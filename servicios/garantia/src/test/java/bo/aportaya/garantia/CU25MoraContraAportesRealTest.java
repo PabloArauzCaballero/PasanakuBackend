@@ -1,7 +1,6 @@
 package bo.aportaya.garantia;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente;
 import bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora;
@@ -117,13 +116,22 @@ class CU25MoraContraAportesRealTest extends BaseDeGarantia {
 
     private void llega(ConsumerRecord<String, String> aviso, Caso c, ObligacionesEnMora aportes) {
         var apertura = new AperturaAutomaticaDelExpediente(
-                new Datos(dsl), expedienteCU, new ExpedienteRepositorio(), Reloj.delSistema());
+                new Datos(dsl),
+                expedienteCU,
+                new ExpedienteRepositorio(),
+                new bo.aportaya.garantia.infraestructura.AvisosDeMoraRepositorio(),
+                Reloj.delSistema());
         var proceso =
                 new ExpedientePorCuotaEnMora(p -> Optional.of(c.usuario()), aportes, apertura, Reloj.delSistema());
         transaccion.executeWithoutResult(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             new ConsumidorDeCuotasEnMoraKafka(proceso).alRecibir(aviso);
         });
+    }
+
+    private static String espera(UUID cuota) {
+        return (String)
+                dslFixtura.fetchValue("SELECT espera FROM garantia.aviso_de_mora WHERE obligacion_id = ?", cuota);
     }
 
     private int expedientes(UUID cuota) {
@@ -196,8 +204,8 @@ class CU25MoraContraAportesRealTest extends BaseDeGarantia {
                 RETURNING id
                 """,
                 c.cuota());
-        assertThatThrownBy(() -> llega(aviso, c, AportesReal.adaptador()))
-                .isInstanceOf(ExpedientePorCuotaEnMora.PagoSinConfirmar.class);
+        llega(aviso, c, AportesReal.adaptador());
+        assertThat(espera(c.cuota())).isEqualTo("PAGO_EN_CURSO");
         assertThat(expedientes(c.cuota())).isZero();
 
         dslFixtura.execute(
@@ -225,8 +233,8 @@ class CU25MoraContraAportesRealTest extends BaseDeGarantia {
                 "UPDATE aportes.obligacion_aporte SET fecha_vencimiento = current_date + 5, fecha_fin_gracia = current_date + 8 WHERE id = ?",
                 c.cuota());
 
-        assertThatThrownBy(() -> llega(aviso, c, AportesReal.adaptador()))
-                .isInstanceOf(ExpedientePorCuotaEnMora.GraciaEnCurso.class);
+        llega(aviso, c, AportesReal.adaptador());
+        assertThat(espera(c.cuota())).isEqualTo("GRACIA");
         assertThat(expedientes(c.cuota())).isZero();
     }
 
@@ -237,8 +245,8 @@ class CU25MoraContraAportesRealTest extends BaseDeGarantia {
         var aviso = esperarAviso(c.cuota());
 
         AportesReal.parar();
-        assertThatThrownBy(() -> llega(aviso, c, AportesReal.adaptador()))
-                .isInstanceOf(ExpedientePorCuotaEnMora.DeudaSinConfirmar.class);
+        llega(aviso, c, AportesReal.adaptador());
+        assertThat(espera(c.cuota())).isEqualTo("SIN_RESPUESTA");
         assertThat(expedientes(c.cuota())).isZero();
 
         AportesReal.arrancar();

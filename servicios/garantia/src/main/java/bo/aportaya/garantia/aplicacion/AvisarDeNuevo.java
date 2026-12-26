@@ -5,12 +5,14 @@ import bo.aportaya.garantia.dominio.Firmeza.Situacion;
 import bo.aportaya.garantia.dominio.PrimerDiaSinAviso;
 import bo.aportaya.garantia.infraestructura.AccesosDePersonas;
 import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
+import bo.aportaya.garantia.infraestructura.AvisosDeMoraRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio.Expediente;
 import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -153,6 +155,10 @@ public class AvisarDeNuevo {
     /** El aviso que le falta a ese expediente, si le falta alguno. */
     private Optional<Pendiente> pendiente(DSLContext dsl, Expediente e, ContextoSesion ctx) {
         UUID id = e.id();
+        // R-GAR-24: sin confirmar que la cuota se debe no se le avisa a nadie, por ningun camino.
+        if (AvisosDeMoraRepositorio.sinConfirmar(dsl, id)) {
+            return Optional.empty();
+        }
         Situacion situacion = firmeza.de(dsl, e, ahora());
         if (situacion == Situacion.EN_PLAZO_DE_DESCARGO
                 && firmeza.limiteDeDescargo(dsl, id).isEmpty()) {
@@ -202,6 +208,11 @@ public class AvisarDeNuevo {
                 throw new ErrorDeNegocio(
                         CodigoError.de(25, 15),
                         "El plazo de ese expediente esta frenado: a la persona se le avisa cuando recupere su cuenta.");
+            }
+            if (AvisosDeMoraRepositorio.sinConfirmar(dsl, expedienteId)) {
+                throw new ConflictoDeEstado(
+                        CodigoError.de(25, 19),
+                        "Todavia no se confirmo que esa cuota se deba: el aviso sale solo cuando se confirme.");
             }
             Pendiente p = pendiente(dsl, e, ctx)
                     .orElseThrow(() ->

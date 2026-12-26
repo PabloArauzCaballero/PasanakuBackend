@@ -94,6 +94,11 @@ ALTER TABLE garantia.apelacion_sancion
   ADD CONSTRAINT fk_apelacion_sancion_sancion_id
   FOREIGN KEY (sancion_id) REFERENCES garantia.sancion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE garantia.aviso_de_mora DROP CONSTRAINT IF EXISTS fk_aviso_de_mora_registro_id;
+ALTER TABLE garantia.aviso_de_mora
+  ADD CONSTRAINT fk_aviso_de_mora_registro_id
+  FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE garantia.candidato_reemplazo DROP CONSTRAINT IF EXISTS fk_candidato_reemplazo_reemplazo_id;
 ALTER TABLE garantia.candidato_reemplazo
   ADD CONSTRAINT fk_candidato_reemplazo_reemplazo_id

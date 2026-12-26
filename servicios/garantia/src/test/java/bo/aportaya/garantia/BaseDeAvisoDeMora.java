@@ -8,6 +8,7 @@ import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -72,6 +73,7 @@ abstract class BaseDeAvisoDeMora extends BaseDeGarantia {
                 new Datos(dsl),
                 expedienteCU,
                 new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio(),
+                new bo.aportaya.garantia.infraestructura.AvisosDeMoraRepositorio(),
                 bo.aportaya.plataforma.dominio.Reloj.delSistema());
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
@@ -82,6 +84,12 @@ abstract class BaseDeAvisoDeMora extends BaseDeGarantia {
                             bo.aportaya.plataforma.dominio.Reloj.delSistema())
                     .procesar(cuota);
         });
+    }
+
+    protected String esperaDe(CuotaEnMora cuota) {
+        return (String) dslFixtura.fetchValue(
+                "SELECT estado || '/' || COALESCE(espera, '') FROM garantia.aviso_de_mora WHERE obligacion_id = ?",
+                cuota.obligacionId());
     }
 
     protected int expedientes(UUID obligacionId) {
@@ -110,12 +118,13 @@ abstract class BaseDeAvisoDeMora extends BaseDeGarantia {
     }
 
     /** Como en el servicio: cada paso confirma lo suyo, y un fallo de aportes no deshace lo ya abierto. */
-    protected Resultado enDosTransacciones(CuotaEnMora cuota, Caso c, ObligacionesEnMora aportes) {
+    protected ExpedientePorCuotaEnMora servicio(Caso c, ObligacionesEnMora aportes, Reloj reloj) {
         var real = new AperturaAutomaticaDelExpediente(
                 new Datos(dsl),
                 expedienteCU,
                 new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio(),
-                bo.aportaya.plataforma.dominio.Reloj.delSistema());
+                new bo.aportaya.garantia.infraestructura.AvisosDeMoraRepositorio(),
+                reloj);
         var apertura = org.mockito.Mockito.mock(
                 AperturaAutomaticaDelExpediente.class,
                 llamada -> transaccion.execute(t -> {
@@ -126,11 +135,16 @@ abstract class BaseDeAvisoDeMora extends BaseDeGarantia {
                         throw new IllegalStateException(e);
                     }
                 }));
-        return new ExpedientePorCuotaEnMora(
-                        p -> Optional.of(c.usuario()),
-                        aportes,
-                        apertura,
-                        bo.aportaya.plataforma.dominio.Reloj.delSistema())
-                .procesar(cuota);
+        return new ExpedientePorCuotaEnMora(p -> Optional.of(c.usuario()), aportes, apertura, reloj);
+    }
+
+    protected Resultado enDosTransacciones(CuotaEnMora cuota, Caso c, ObligacionesEnMora aportes) {
+        return servicio(c, aportes, Reloj.delSistema()).procesar(cuota);
+    }
+
+    /** Lo que hace el trabajo cuando pasaron {@code horas}. */
+    protected int retomarEn(int horas, Caso c, ObligacionesEnMora aportes) {
+        var momento = java.time.Instant.now().plus(java.time.Duration.ofHours(horas));
+        return servicio(c, aportes, Reloj.fijo(momento)).retomar(50);
     }
 }

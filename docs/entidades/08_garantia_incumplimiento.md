@@ -271,6 +271,19 @@ mientras no podía defenderse. Vale el cambio más nuevo por su fecha, aunque lo
 
 ---
 
+### `AvisoDeMora` / `aviso_de_mora`
+
+**Qué es.** Lo que `aportes` avisó sobre una cuota atrasada, una fila por cuota, y en qué quedó: si falta confirmar que se debe,
+qué se espera y cuándo se vuelve a preguntar.
+
+**Para qué sirve (negocio).** A nadie se le dice que debe hasta que `aportes` lo confirma. Si `aportes` no contesta, hay un pago
+en curso o la gracia corre otra vez, el aviso espera acá y se retoma solo.
+
+**Por qué debe existir.** `aportes` avisa cada cuota una sola vez. Sin este lugar propio, un aviso que no se pudo resolver en un
+minuto se perdía: o la persona recibía una acusación sin confirmar, o quien sí debía quedaba sin expediente.
+
+---
+
 ### `DescargoParticipante` / `descargo_participante`
 
 **Qué es.** La versión del participante: su argumento y sus pruebas.

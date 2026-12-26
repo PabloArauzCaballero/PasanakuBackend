@@ -25,6 +25,7 @@ public class ExpedientesDeAtrasoRepositorio {
                 .and(DSL.field("obligacion_id", UUID.class).isNotNull())
                 .and(DSL.field("tipo", String.class).in("APORTE_ATRASADO", "APORTE_IMPAGO", "APORTE_PARCIAL"))
                 .and(ReemplazoDeExpedientes.SIN_REEMPLAZO)
+                .and(ExpedientesConfirmados.CONFIRMADO)
                 .orderBy(DSL.field("obligacion_id"), DSL.field("id"))
                 .fetch(expedientes::aExpediente);
     }

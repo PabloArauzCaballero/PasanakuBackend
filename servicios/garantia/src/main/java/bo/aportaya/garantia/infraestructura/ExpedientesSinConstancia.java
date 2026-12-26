@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
  * <p>Se vuelve a avisar solo a los que estaban en plazo con la cuenta anterior. A una persona se le muestran todos los que
  * ya cumplieron un dia habil sin aviso. A quien tiene el plazo frenado (R-GAR-22) no se le vuelve a
  * avisar todavia, pero se lista enseguida, con desde cuando, por que y cuantas veces: nadie frena su plazo sin que se vea.
+ * Tampoco se le avisa a quien falta confirmarle que debe (R-GAR-24): si pasa un dia asi, se lista.
  */
 @Component
 public class ExpedientesSinConstancia {
@@ -60,6 +61,7 @@ public class ExpedientesSinConstancia {
                    WHERE COALESCE(h.estado_nuevo, r.estado)
                            NOT IN ('SUBSANADO', 'CASTIGADO_INCOBRABLE', 'ANULADO_POR_ERROR', 'PRESCRITO')
                      AND (d.id IS NULL OR d.estado = 'RECHAZADO')
+                     AND (?::boolean OR NOT garantia.fn_gar_sin_confirmar(r.id))
                      AND COALESCE(ap.por_avisar, NOT EXISTS (
                            SELECT 1 FROM garantia.constancia_aviso_expediente c
                             WHERE c.registro_id = r.id
@@ -77,6 +79,7 @@ public class ExpedientesSinConstancia {
                  LIMIT ? OFFSET ?
                 """,
                 diasDeApelacion,
+                todos,
                 ahora,
                 todos,
                 ahora,

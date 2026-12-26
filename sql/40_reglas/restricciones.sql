@@ -4153,6 +4153,48 @@ DROP POLICY IF EXISTS pol_acceso_de_persona_alta ON acceso_de_persona;
 CREATE POLICY pol_acceso_de_persona_alta ON acceso_de_persona
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
+-- R-GAR-24 · lo que `aportes` avisó de una cuota y todavía no se resolvió. Lo escribe y lo lee solo el sistema.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_de_mora_obligacion
+  ON aviso_de_mora (obligacion_id);
+CREATE INDEX IF NOT EXISTS ix_aviso_de_mora_por_retomar
+  ON aviso_de_mora (proximo_intento_en, id) WHERE estado IN ('PENDIENTE', 'POR_CONFIRMAR');
+ALTER TABLE aviso_de_mora DROP CONSTRAINT IF EXISTS ck_aviso_de_mora_por_confirmar;
+ALTER TABLE aviso_de_mora DROP CONSTRAINT IF EXISTS ck_aviso_de_mora_espera_con_fecha;
+ALTER TABLE aviso_de_mora
+  ADD CONSTRAINT ck_aviso_de_mora_por_confirmar CHECK (estado <> 'POR_CONFIRMAR' OR registro_id IS NOT NULL),
+  ADD CONSTRAINT ck_aviso_de_mora_espera_con_fecha CHECK ((espera IS NULL OR espera = 'GRACIA') = (esperando_desde IS NULL));
+ALTER TABLE aviso_de_mora ENABLE ROW LEVEL SECURITY;
+ALTER TABLE aviso_de_mora FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_aviso_de_mora_lectura ON aviso_de_mora;
+CREATE POLICY pol_aviso_de_mora_lectura ON aviso_de_mora
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_aviso_de_mora_alta ON aviso_de_mora;
+CREATE POLICY pol_aviso_de_mora_alta ON aviso_de_mora
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_aviso_de_mora_cambio ON aviso_de_mora;
+CREATE POLICY pol_aviso_de_mora_cambio ON aviso_de_mora
+  FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
+
+-- Ese expediente se abrió solo y falta confirmar que la cuota se debe. La usa quien lee con la sesión de la persona, que no ve
+-- la tabla: por eso SECURITY DEFINER, y contesta una sola pregunta.
+CREATE OR REPLACE FUNCTION garantia.fn_gar_sin_confirmar(expediente UUID) RETURNS boolean AS $$
+  SELECT EXISTS (SELECT 1 FROM garantia.aviso_de_mora a WHERE a.registro_id = expediente AND a.estado = 'POR_CONFIRMAR')
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- Para una alarma: cuántos avisos llevan más de un día sin poder resolverse, o sin que nadie los retome. Tiene que dar cero. Los
+-- que esperan el fin de una gracia no cuentan. No dice de quién ni cuánto.
+CREATE OR REPLACE FUNCTION fn_ops_avisos_de_mora_demorados() RETURNS INTEGER AS $$
+  SELECT count(*)::integer FROM garantia.aviso_de_mora
+   WHERE estado IN ('PENDIENTE', 'POR_CONFIRMAR')
+     AND (esperando_desde < now() - interval '1 day' OR proximo_intento_en < now() - interval '1 day')
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_avisos_de_mora_demorados() FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_mora_demorados() TO rol_alarmas;
+  END IF;
+END $$;
+
 -- Cuándo estuvo frenado el plazo de un expediente, y por qué. Es la única definición: la usan el servicio y los triggers.
 --   · SIN_ACCESO: la persona no podía entrar a su cuenta (bloqueo de seguridad).
 --   · VENCIO_SUSPENDIDA: la cuota venció con la cuenta suspendida, que no puede verla ni pagarla (403).

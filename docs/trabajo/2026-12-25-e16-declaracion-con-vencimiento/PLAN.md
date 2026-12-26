@@ -40,6 +40,9 @@
 | H1.S1.M15 | Un expediente nuevo reemplaza al anulado por error nuestro, y solo a ese (R-GAR-23) | la base rechaza dos vivos | `CU25ReemplazoDeExpedienteTest` → verde | HECHO |
 | H1.S1.M16 | El esquema se aplica sobre una base que ya existe | dos veces, sin perder filas, igual que una nueva | `scripts/ci/esquema_sobre_base_existente.sh 9c52b00de` → OK | HECHO |
 | H1.S1.M17 | El portal muestra a cuál reemplaza, con enlace | Cumplimiento abre el anterior desde el nuevo | prueba de portal | TODO |
+| H1.S1.M18 | El aviso que no se puede resolver al llegar se guarda y se retoma solo (R-GAR-24, revisión) | aportes caído, pago en curso o gracia nueva no pierden el aviso ni abren dos | `CU25ColaDeAvisosDeMoraTest` → verde | HECHO |
+| H1.S1.M19 | Sin confirmar la deuda, ni se avisa ni se muestra el expediente (revisión) | cero avisos a las siete horas, a pedido y al recuperar la cuenta; la persona y su grupo no lo ven | misma prueba → verde | HECHO |
+| H1.S1.M20 | El código del expediente cabe siempre en su columna (revisión) | 20 caracteres o menos hasta el reemplazo 120 | `CodigoDelExpedienteAutomaticoTest` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

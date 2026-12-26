@@ -197,6 +197,7 @@ class FixturaDeGarantia {
             {"garantia", "reemplazo_participante"},
             {"garantia", "disolucion_anticipada"},
             // La contingencia de caja es GLOBAL (frena las reservas de todos): ninguna prueba hereda la de otra.
+            {"garantia", "aviso_de_mora"},
             {"garantia", "evento_dominio"},
             {"garantia", "evento_consumido"}
         }) {

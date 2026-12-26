@@ -273,6 +273,27 @@ package "Expediente de Incumplimiento" {
     + frenarElPlazo()
   }
 
+  class AvisoDeMora {
+    - id: UUID
+    - obligacionId: UUID
+    - eventoId: UUID
+    - correlationId: UUID
+    - grupoId: UUID
+    - periodoId: UUID
+    - cupoId: UUID
+    - participanteId: UUID
+    - registroId: UUID
+    - estado: String <<AVISADO | PENDIENTE | POR_CONFIRMAR | YA_NO_SE_DEBE | YA_TENIA_EXPEDIENTE>>
+    - espera: String <<FALLO | GRACIA | PAGO_EN_CURSO | SIN_RESPUESTA | SIN_TITULAR>>
+    - intentos: Integer
+    - proximoIntentoEn: DateTime
+    - esperandoDesde: DateTime
+    - recibidoEn: DateTime
+    - actualizadoEn: DateTime
+    --
+    + volverAPreguntar()
+  }
+
   class DescargoParticipante {
     - id: UUID
     - registroId: UUID
@@ -762,6 +783,7 @@ FondoGarantia "1" *-- "0..*" DevolucionFondo
 RegistroIncumplimiento "1" *-- "0..*" EvidenciaIncumplimiento
 RegistroIncumplimiento "1" *-- "1..*" HistorialEstadoIncumplimiento
 RegistroIncumplimiento "1" *-- "0..*" DescargoParticipante
+RegistroIncumplimiento "0..1" -- "0..1" AvisoDeMora : por confirmar >
 RegistroIncumplimiento "1" *-- "0..2" ConstanciaAvisoExpediente
 RegistroIncumplimiento "1" *-- "0..1" GestionCobranza
 RegistroIncumplimiento "1" *-- "0..1" CoberturaIncumplimiento
@@ -1015,6 +1037,26 @@ entity "acceso_de_persona" as accesoper {
   desde : TIMESTAMPTZ
   evento_id : UUID
   registrada_en : TIMESTAMPTZ
+}
+
+entity "aviso_de_mora" as avisomora {
+  * id : UUID <<PK>>
+  --
+  obligacion_id : UUID <<UQ>>
+  evento_id : UUID
+  correlation_id : UUID
+  grupo_id : UUID
+  periodo_id : UUID
+  cupo_id : UUID
+  participante_id : UUID
+  # registro_id : UUID <<FK, NULL, IDX>>
+  estado : VARCHAR(25) <<CK>>
+  espera : VARCHAR(15) <<CK, NULL>>
+  intentos : INTEGER
+  proximo_intento_en : TIMESTAMPTZ
+  esperando_desde : TIMESTAMPTZ <<NULL>>
+  recibido_en : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
 }
 
 entity "descargo_participante" as descargo {
@@ -1372,6 +1414,7 @@ reginc ||--o{ evid : "acredita con"
 reginc ||--|{ histinc : "transiciona"
 reginc ||--o{ descargo : "recibe"
 reginc ||--o{ constaviso : "se aviso"
+reginc |o--o{ avisomora : "por confirmar"
 reginc ||--o| gestion : "gestiona en"
 reginc ||--o| cobertura : "activa"
 reginc ||--o| deuda : "genera"

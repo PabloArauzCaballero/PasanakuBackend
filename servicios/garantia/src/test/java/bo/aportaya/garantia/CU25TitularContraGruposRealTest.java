@@ -1,13 +1,11 @@
 package bo.aportaya.garantia;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
 import bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora;
-import bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora.TitularNoResuelto;
 import bo.aportaya.garantia.infraestructura.TitularDelParticipantePorHttp;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -89,6 +87,7 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
                 new Datos(dsl),
                 expedienteCU,
                 new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio(),
+                new bo.aportaya.garantia.infraestructura.AvisosDeMoraRepositorio(),
                 bo.aportaya.plataforma.dominio.Reloj.delSistema());
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
@@ -203,7 +202,7 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
         UUID evento = UUID.randomUUID();
 
         GruposReal.pararGrupos();
-        assertThatThrownBy(() -> procesar(cuota(c, evento), titulares)).isInstanceOf(TitularNoResuelto.class);
+        assertThat(procesar(cuota(c, evento), titulares)).isEqualTo(Resultado.EN_ESPERA);
         assertThat(expedientes(c.escenario().obligacionId()))
                 .as("grupos caido: sin expediente")
                 .isZero();

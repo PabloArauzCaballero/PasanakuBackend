@@ -2341,6 +2341,23 @@ COMMENT ON COLUMN garantia.acceso_de_persona.acceso IS '[NEGOCIO] Atributo que r
 COMMENT ON COLUMN garantia.acceso_de_persona.desde IS '[NEGOCIO] Atributo que representa desde en el modelo de `acceso_de_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.acceso_de_persona.evento_id IS '[NEGOCIO] Identificador de referencia para el concepto de evento en `acceso_de_persona`. [SISTEMA] uuid, obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.acceso_de_persona.registrada_en IS '[NEGOCIO] Marca temporal o fecha de registrada en `acceso_de_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE garantia.aviso_de_mora IS '[NEGOCIO] Lo que `aportes` avisó sobre una cuota atrasada, una fila por cuota, y en qué quedó: si falta confirmar que se debe, qué se espera y cuándo se vuelve a preguntar.. A nadie se le dice que debe hasta que `aportes` lo confirma. Si `aportes` no contesta, hay un pago en curso o la gracia corre otra vez, el aviso espera acá y se retoma solo. [SISTEMA] Esquema `garantia`, servicio dueño `garantia`.';
+COMMENT ON COLUMN garantia.aviso_de_mora.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN garantia.aviso_de_mora.obligacion_id IS '[NEGOCIO] Identificador de referencia para el concepto de obligacion en `aviso_de_mora`. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN garantia.aviso_de_mora.evento_id IS '[NEGOCIO] Identificador de referencia para el concepto de evento en `aviso_de_mora`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.correlation_id IS '[NEGOCIO] Identificador de referencia para el concepto de correlation en `aviso_de_mora`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.periodo_id IS '[NEGOCIO] Identificador de referencia para el concepto de periodo en `aviso_de_mora`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.cupo_id IS '[NEGOCIO] Identificador de referencia para el concepto de cupo en `aviso_de_mora`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.participante_id IS '[NEGOCIO] Referencia al miembro participante en el círculo de ahorro pasanaku. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.registro_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `registro_incumplimiento`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `registro_incumplimiento`, con índice B-tree.';
+COMMENT ON COLUMN garantia.aviso_de_mora.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.espera IS '[NEGOCIO] Atributo que representa espera en el modelo de `aviso_de_mora`. [SISTEMA] varchar(15), opcional.';
+COMMENT ON COLUMN garantia.aviso_de_mora.intentos IS '[NEGOCIO] Atributo que representa intentos en el modelo de `aviso_de_mora`. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.proximo_intento_en IS '[NEGOCIO] Marca temporal o fecha de proximo intento en `aviso_de_mora`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.esperando_desde IS '[NEGOCIO] Atributo que representa esperando desde en el modelo de `aviso_de_mora`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN garantia.aviso_de_mora.recibido_en IS '[NEGOCIO] Marca temporal o fecha de recibido en `aviso_de_mora`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.aviso_de_mora.actualizado_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre este registro. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE garantia.descargo_participante IS '[NEGOCIO] La versión del participante: su argumento y sus pruebas.. **Es el derecho a ser oído**, y no es un formalismo. Los descargos legítimos son frecuentes y concretos: pagó pero la conciliación falló; el sistema le mostró la fecha equivocada; hubo un acuerdo verbal con el organizador; estuvo internado.
 
 Sin este canal, la única forma de reclamar es por WhatsApp al soporte, sin trazabilidad, sin plazo y sin criterio uniforme. Y sobre todo: **sin descargo, una sanción es indefendible ante cualquier reclamo formal.**

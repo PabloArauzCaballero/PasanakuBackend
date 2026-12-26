@@ -3764,6 +3764,7 @@ CREATE TRIGGER tg_politica_marketing_aprobada
 | R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente, tipo y origen (aviso guardado o caso abierto en la app), si constan los dos vale el límite más tardío, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-22 | Mientras la persona no puede entrar a su cuenta, sus expedientes no quedan firmes ni la restringen: la constancia cuyo plazo corría deja de valer y el plazo empieza entero con una posterior al regreso. Lo mismo, provisoriamente, con la cuenta suspendida, que no puede pagar: si la cuota venció estando suspendida el plazo empieza entero al volver; si venció antes, sigue con los días hábiles que le quedaban. Una apelación rechazada durante el freno rige recién cuando consta que la persona se enteró, ya de vuelta. Lo que ya estaba firme antes del freno no cambia. Los cambios de acceso los escribe solo el sistema y no se editan ni se borran | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-23 | Una cuota tiene un solo expediente vivo: el primero es único por obligación, y otro solo entra si reemplaza a uno de la misma cuota y persona que quedó anulado por error nuestro, con motivo de lista cerrada, y que nadie reemplazó | Debido proceso (regla 91.4): nadie responde dos veces por lo mismo | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-24 | Una cuota tiene un solo aviso de mora, y un expediente que nació de él no se muestra ni se comunica hasta que `aportes` confirme otra vez que se debe | Debido proceso (regla 91.4): a nadie se le dice que debe sin haberlo confirmado | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -4129,6 +4130,43 @@ CREATE POLICY pol_acceso_de_persona_lectura ON acceso_de_persona
   USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR usuario_id = fn_seg_usuario_actual());
 CREATE POLICY pol_acceso_de_persona_alta ON acceso_de_persona
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+-- R-GAR-24 · lo que `aportes` avisó de una cuota y todavía no se resolvió. Lo escribe y lo lee solo el sistema.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_de_mora_obligacion
+  ON aviso_de_mora (obligacion_id);
+CREATE INDEX IF NOT EXISTS ix_aviso_de_mora_por_retomar
+  ON aviso_de_mora (proximo_intento_en, id) WHERE estado IN ('PENDIENTE', 'POR_CONFIRMAR');
+ALTER TABLE aviso_de_mora
+  ADD CONSTRAINT ck_aviso_de_mora_por_confirmar CHECK (estado <> 'POR_CONFIRMAR' OR registro_id IS NOT NULL),
+  ADD CONSTRAINT ck_aviso_de_mora_espera_con_fecha CHECK ((espera IS NULL OR espera = 'GRACIA') = (esperando_desde IS NULL));
+ALTER TABLE aviso_de_mora ENABLE ROW LEVEL SECURITY;
+ALTER TABLE aviso_de_mora FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_aviso_de_mora_lectura ON aviso_de_mora
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+CREATE POLICY pol_aviso_de_mora_alta ON aviso_de_mora
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+CREATE POLICY pol_aviso_de_mora_cambio ON aviso_de_mora
+  FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
+
+-- Ese expediente se abrió solo y falta confirmar que la cuota se debe. La usa quien lee con la sesión de la persona, que no ve
+-- la tabla: por eso SECURITY DEFINER, y contesta una sola pregunta.
+CREATE OR REPLACE FUNCTION garantia.fn_gar_sin_confirmar(expediente UUID) RETURNS boolean AS $$
+  SELECT EXISTS (SELECT 1 FROM garantia.aviso_de_mora a WHERE a.registro_id = expediente AND a.estado = 'POR_CONFIRMAR')
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- Para una alarma: cuántos avisos llevan más de un día sin poder resolverse, o sin que nadie los retome. Tiene que dar cero. Los
+-- que esperan el fin de una gracia no cuentan. No dice de quién ni cuánto.
+CREATE OR REPLACE FUNCTION fn_ops_avisos_de_mora_demorados() RETURNS INTEGER AS $$
+  SELECT count(*)::integer FROM garantia.aviso_de_mora
+   WHERE estado IN ('PENDIENTE', 'POR_CONFIRMAR')
+     AND (esperando_desde < now() - interval '1 day' OR proximo_intento_en < now() - interval '1 day')
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_avisos_de_mora_demorados() FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_mora_demorados() TO rol_alarmas;
+  END IF;
+END $$;
 
 -- Cuándo estuvo frenado el plazo de un expediente, y por qué. Es la única definición: la usan el servicio y los triggers.
 --   · SIN_ACCESO: la persona no podía entrar a su cuenta (bloqueo de seguridad).

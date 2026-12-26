@@ -33,6 +33,7 @@
 #   AP-CU25-15  PLAZO_FRENADO         · avisar de nuevo: su plazo esta frenado y se le avisa cuando recupere su cuenta (422)
 #   AP-CU25-16  CUOTA_NO_EXIGIBLE     · declarar un atraso: la gracia de la cuota no termino, o no tiene saldo (422)
 #   AP-CU25-17  PAGO_CONFIRMANDOSE    · declarar un atraso: hay un pago de esa cuota esperando el debito (409, temporal)
+#   AP-CU25-19  DEUDA_SIN_CONFIRMAR   · avisar de nuevo: todavia no se confirmo que esa cuota se deba (409, temporal)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -393,6 +394,8 @@ paths:
         '401': { description: Sin sesion }
         '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
         '404': { description: El expediente no existe (AP-CU25-02) }
+        '409':
+          description: Todavia no se confirmo que esa cuota se deba (AP-CU25-19); el aviso sale solo cuando se confirme
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/descargo/resolucion:

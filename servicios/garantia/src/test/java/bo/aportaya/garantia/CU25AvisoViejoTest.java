@@ -1,11 +1,9 @@
 package bo.aportaya.garantia;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
-import bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora;
 import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -26,7 +24,11 @@ class CU25AvisoViejoTest extends BaseDeAvisoDeMora {
         var cuota = cuota(c, UUID.randomUUID());
 
         assertThat(procesar(cuota, c, debiendo(cuota, Dinero.cero(Moneda.BOB)))).isEqualTo(Resultado.YA_NO_SE_DEBE);
-        assertThat(procesar(cuota, c, id -> ObligacionesEnMora.Resultado.noExiste()))
+        var inexistente = caso();
+        assertThat(procesar(
+                        cuota(inexistente, UUID.randomUUID()),
+                        inexistente,
+                        id -> ObligacionesEnMora.Resultado.noExiste()))
                 .isEqualTo(Resultado.YA_NO_SE_DEBE);
 
         assertThat(expedientes(cuota.obligacionId())).isZero();
@@ -42,8 +44,9 @@ class CU25AvisoViejoTest extends BaseDeAvisoDeMora {
         var hoy = bo.aportaya.plataforma.dominio.Reloj.delSistema().hoy();
 
         for (var fin : new java.time.LocalDate[] {hoy, hoy.plusDays(1)}) {
-            assertThatThrownBy(() -> procesar(cuota, c, debiendo(cuota, cuota.montoPendiente(), fin)))
-                    .isInstanceOf(ExpedientePorCuotaEnMora.GraciaEnCurso.class);
+            assertThat(procesar(cuota, c, debiendo(cuota, cuota.montoPendiente(), fin)))
+                    .isEqualTo(Resultado.EN_ESPERA);
+            assertThat(esperaDe(cuota)).isEqualTo("PENDIENTE/GRACIA");
         }
         assertThat(expedientes(cuota.obligacionId())).isZero();
         assertThat(avisos(c.usuario())).isZero();
@@ -58,8 +61,8 @@ class CU25AvisoViejoTest extends BaseDeAvisoDeMora {
         var c = caso();
         var cuota = cuota(c, UUID.randomUUID());
 
-        assertThatThrownBy(() -> procesar(cuota, c, id -> ObligacionesEnMora.Resultado.sinRespuesta()))
-                .isInstanceOf(ExpedientePorCuotaEnMora.DeudaSinConfirmar.class);
+        assertThat(procesar(cuota, c, id -> ObligacionesEnMora.Resultado.sinRespuesta()))
+                .isEqualTo(Resultado.EN_ESPERA);
         assertThat(expedientes(cuota.obligacionId())).isZero();
 
         assertThat(procesar(cuota, c, debiendo(cuota, Dinero.de("120.00", Moneda.BOB))))
@@ -89,7 +92,16 @@ class CU25AvisoViejoTest extends BaseDeAvisoDeMora {
                 1,
                 hoy.avisadaEn().minusDays(5));
 
-        assertThat(procesar(vieja, c, seDebe(vieja))).isEqualTo(Resultado.ABIERTO);
+        assertThat(procesar(
+                        vieja,
+                        c,
+                        debiendo(
+                                vieja,
+                                vieja.montoPendiente(),
+                                bo.aportaya.plataforma.dominio.Reloj.delSistema()
+                                        .hoy()
+                                        .minusDays(6))))
+                .isEqualTo(Resultado.ABIERTO);
 
         assertThat(dslFixtura
                         .fetchOne(

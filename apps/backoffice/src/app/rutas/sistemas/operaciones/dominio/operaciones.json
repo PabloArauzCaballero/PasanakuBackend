@@ -26416,6 +26416,14 @@
         "impacto": "Consulta de lectura sobre `constancia_aviso_expediente` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "aviso_de_mora",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `aviso_de_mora` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -26847,6 +26855,14 @@
       },
       {
         "esquema": "garantia",
+        "tabla": "aviso_de_mora",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aviso_de_mora` al invocar `avisarDeNuevo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -26915,6 +26931,12 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Todavia no se confirmo que esa cuota se deba (AP-CU25-19); el aviso sale solo cuando se confirme",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

@@ -3,7 +3,6 @@ package bo.aportaya.garantia;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
-import bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora;
 import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -43,13 +42,14 @@ class CU25AbrirYConfirmarTest extends BaseDeAvisoDeMora {
         var c = caso();
         var cuota = cuota(c, UUID.randomUUID());
         var respuestas = new java.util.concurrent.atomic.AtomicInteger();
-        var fallo = org.assertj.core.api.Assertions.catchThrowable(() -> enDosTransacciones(
-                cuota,
-                c,
-                id -> respuestas.getAndIncrement() == 0
-                        ? seDebe(cuota).de(id)
-                        : ObligacionesEnMora.Resultado.sinRespuesta()));
-        assertThat(fallo).isInstanceOf(ExpedientePorCuotaEnMora.DeudaSinConfirmar.class);
+        assertThat(enDosTransacciones(
+                        cuota,
+                        c,
+                        id -> respuestas.getAndIncrement() == 0
+                                ? seDebe(cuota).de(id)
+                                : ObligacionesEnMora.Resultado.sinRespuesta()))
+                .isEqualTo(Resultado.EN_ESPERA);
+        assertThat(esperaDe(cuota)).isEqualTo("POR_CONFIRMAR/SIN_RESPUESTA");
         assertThat(expedientes(cuota.obligacionId())).isEqualTo(1);
         assertThat(avisos(c.usuario()))
                 .as("sin confirmar la deuda no se le avisa")
@@ -97,12 +97,12 @@ class CU25AbrirYConfirmarTest extends BaseDeAvisoDeMora {
         var c = caso();
         var cuota = cuota(c, UUID.randomUUID());
         var respuestas = new java.util.concurrent.atomic.AtomicInteger();
-        org.assertj.core.api.Assertions.catchThrowable(() -> enDosTransacciones(
+        enDosTransacciones(
                 cuota,
                 c,
                 id -> respuestas.getAndIncrement() == 0
                         ? seDebe(cuota).de(id)
-                        : ObligacionesEnMora.Resultado.sinRespuesta()));
+                        : ObligacionesEnMora.Resultado.sinRespuesta());
 
         assertThat(enDosTransacciones(cuota, c, seDebe(cuota))).isEqualTo(Resultado.ABIERTO);
         assertThat(enDosTransacciones(cuota, c, seDebe(cuota))).isEqualTo(Resultado.DUPLICADO);

@@ -88,7 +88,9 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
 > `APORTE_PARCIAL`) o por vencimiento automático, `garantia` comprueba por sí misma que terminó la gracia, contando el día en
 > hora de Bolivia, y que queda saldo; si no, `AP-CU25-16` y nada se escribe. El último día de gracia todavía se puede pagar.
 > Si hay un pago de esa cuota confirmándose, no se señala a nadie: `AP-CU25-17` por la ruta, y el aviso automático se
-> reintenta. En el camino automático la persona recibe el aviso recién cuando se confirmó otra vez que debe.
+> guarda y se retoma. En el camino automático la persona recibe el aviso, y ve el expediente, recién cuando `aportes` confirmó otra
+> vez que debe ([[aviso_de_mora]], `R-GAR-24`): si no contesta, hay un pago en curso o la gracia corre de nuevo, se vuelve a
+> preguntar solo. Pedir el aviso a mano antes de eso es 409 `AP-CU25-19`.
 > Un solo expediente vivo por cuota (`R-GAR-23`): se abre otro únicamente si el anterior se anuló por error nuestro, con
 > motivo de lista cerrada; lleva número, plazo y aviso nuevos, dice a cuál reemplaza y las pruebas del anterior se siguen
 > leyendo. El que se cerró por descargo aceptado o por resolución no se reemplaza (*provisorio, a confirmar con Pablo*).
@@ -181,7 +183,7 @@ export const ErroresCU25 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-GAR-22` · `R-GAR-23` · `R-CON-01`
+`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-GAR-22` · `R-GAR-23` · `R-GAR-24` · `R-CON-01`
 
 ## Evidencia que deja
 

@@ -1,6 +1,6 @@
 # Reporte — CU-25: declarar con la fecha de la cuota
 
-> **AVANCE: 16 / 17 — 94,1 %.**
+> **AVANCE: 19 / 20 — 95,0 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e16-mora-sin-vencer-20261225` · Destino: producción
 - Peldaño de evidencia alcanzado: `TESTED`. Incluye los dos servicios juntos por HTTP, sin Kafka. Falta la revisión de otra persona y el CI.
@@ -15,7 +15,7 @@
 | H1.S1.M5 | Vencimiento, último día y último segundo de gracia en Bolivia: no; el instante siguiente: sí | la primera | PASS |
 | H1.S1.M6 | Sin la fecha, o ilegible, no se declara (503) | `ObligacionesEnMoraPorHttpTest` | PASS |
 | H1.S1.M7 | Contratos, catálogos, simulado y CU-25 al día | verificadores del CI | PASS |
-| H1.S1.M8 | Regresión, con todo unido | garantía 574, aportes 724 | 0 fallas |
+| H1.S1.M8 | Regresión, con todo unido | garantía 584, aportes 724 (sin cambios desde entonces) | 0 fallas |
 | H1.S1.M9 | Una sola regla para la ruta y para el aviso automático, unida con la 240 | suites de los dos servicios | PASS |
 | H1.S1.M10 | Una cuota anulada o exonerada ya no figura con saldo; antes la fila seguía diciendo la cuota entera | `CU67ObligacionParaDeclaracionTest` | PASS (8 en rojo antes) |
 | H1.S1.M11 | Repetir una declaración ya hecha devuelve ese expediente, aunque se haya pagado en el medio | `CU25DeclararConLaObligacionDeSuDuenoTest` | PASS |
@@ -23,7 +23,10 @@
 | H1.S1.M13 | En el camino automático la persona recibe el aviso recién cuando se confirmó que debe: a quien se le anula nunca se le dijo que debía | `CU25AbrirYConfirmarTest` | PASS |
 | H1.S1.M14 | Con un pago confirmándose, 409 `AP-CU25-17` por la ruta y reintento en el automático; si el pago falla, se abre | las de la ruta y la de `aportes` real | PASS |
 | H1.S1.M15 | Otro expediente por la misma cuota solo si el anterior se anuló por error nuestro: número, plazo y aviso nuevos, enlazado y sin contar como reincidencia. Lo garantiza la base (`R-GAR-23`) | `CU25ReemplazoDeExpedienteTest` | PASS |
-| H1.S1.M16 | El esquema se aplica dos veces sobre una base de `dev` con datos, por los dos caminos, y queda igual que una nueva | `esquema_sobre_base_existente.sh 9c52b00de` | OK, 2431 filas |
+| H1.S1.M16 | El esquema se aplica dos veces sobre una base de `dev` con datos, por los dos caminos, y queda igual que una nueva | `esquema_sobre_base_existente.sh 9c52b00de` | OK, 2431 filas; repetido con la tabla nueva: OK |
+| H1.S1.M18 | Cola propia de avisos de mora: una fila por cuota, con lo que falta y cuándo se vuelve a preguntar. Dos copias a la vez no abren dos ni avisan dos veces, y uno que falla no frena a los demás | `CU25ColaDeAvisosDeMoraTest` | PASS, 9 casos |
+| H1.S1.M19 | El expediente que nació solo no se avisa por ningún camino ni se muestra hasta confirmar la deuda; pedirlo a mano antes es 409 `AP-CU25-19` | la misma | PASS |
+| H1.S1.M20 | El código no pasa de 20 caracteres desde el décimo reemplazo | `CodigoDelExpedienteAutomaticoTest` | PASS |
 
 ## A medias
 Ninguna.
@@ -46,10 +49,11 @@ Ninguna.
 - La prueba que daba por válido declarar con saldo cero se corrigió, no se borró: sigue probando el reintento, ahora con saldo, y el saldo cero pasó a ser un rechazo probado. Motivo en el PLAN y en la propia prueba.
 
 ## Riesgos residuales
-- **Orden de publicación:** `aportes` antes que `garantia`. Al revés, no se declara nada (503) y los avisos automáticos se reintentan hasta agotar sus intentos.
-- Si se reprograma una cuota ya avisada, el aviso se reintenta hasta su tope y termina en la cola muerta. Hoy ningún código reprograma cuotas.
+- **Orden de publicación:** `aportes` antes que `garantia`. Al revés, no se declara nada (503) y los avisos automáticos esperan en su cola.
+- Si se reprograma una cuota ya avisada, el aviso espera el fin de la gracia nueva. Hoy ningún código reprograma cuotas.
 - `REPROGRAMADO` contesta saldo cero. Hoy nadie escribe ese estado; quien agregue la reprogramación tiene que decidirlo.
-- Si `aportes` queda caído después de abrir y se agotan los reintentos, el expediente queda sin avisar: lo retoma el trabajo que avisa de nuevo, a las seis horas, y su plazo no corre mientras tanto.
+- Si `aportes` queda caído después de abrir, el expediente espera sin avisar ni mostrarse. Pasado un día hábil aparece en la lista para revisar, y `fn_ops_avisos_de_mora_demorados()` deja de dar cero. Falta conectar esa función a una alarma: la regla la define quien lleva las alarmas.
+- **Al publicar:** el consumidor estrena grupo y relee lo que el tema conserve. Así recupera los avisos que habían agotado sus reintentos, mientras el tema los retenga; los más viejos hay que buscarlos en la cola muerta. No hay expedientes abiertos sin confirmar de antes: lo publicado hasta hoy avisa al abrir.
 - Los expedientes anulados antes de este cambio no tienen motivo de lista cerrada y no se pueden reemplazar.
 - `despliegue/ensayos/integracion/h14.py` todavía manda a esta ruta dos campos que el contrato retiró el 2026-12-10. No se tocó.
 

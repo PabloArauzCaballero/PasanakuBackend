@@ -891,6 +891,8 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-GAR-22 uq_acceso_de_persona_cambio',   'uq_acceso_de_persona_cambio'),
       ('R-GAR-23 uq_registro_incumplimiento_primero','uq_registro_incumplimiento_primero'),
       ('R-GAR-23 tg_registro_reemplaza_a_un_anulado','tg_registro_reemplaza_a_un_anulado'),
+      ('R-GAR-24 uq_aviso_de_mora_obligacion',   'uq_aviso_de_mora_obligacion'),
+      ('R-GAR-24 ck_aviso_de_mora_por_confirmar','ck_aviso_de_mora_por_confirmar'),
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
       ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),

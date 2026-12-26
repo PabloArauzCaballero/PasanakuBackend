@@ -81,6 +81,9 @@ aportaya:
       # abrir nada. El grupo de consumo lee desde el principio del topico (ver REPORTE de EJEC-19b). Apagable con
       # EXPEDIENTE_AUTOMATICO_HABILITADO=false.
       habilitado: ${EXPEDIENTE_AUTOMATICO_HABILITADO:true}
+      # R-GAR-24: los avisos que no se pudieron resolver al llegar (aportes caido, un pago en curso, gracia que corre).
+      cron: "0 */5 * * * *"
+      tanda: 50
   incumplimiento:
     # Lo que tiene el participante para presentar su descargo antes de que la declaracion quede firme. Es debido
     # proceso, no un parametro tecnico. En dias HABILES y desde que consta que el aviso se guardo (R-GAR-21): decision

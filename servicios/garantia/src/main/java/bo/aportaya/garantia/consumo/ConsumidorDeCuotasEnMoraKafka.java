@@ -41,9 +41,12 @@ public class ConsumidorDeCuotasEnMoraKafka {
     // R19-02r · el grupo nace apagado (aportaya.garantia.expediente-automatico.habilitado=false): sin `earliest`, al
     // encenderlo arrancaria en `latest` (omision de Kafka) y las cuotas que pasaron a mora mientras tanto quedarian sin
     // expediente. Releer lo retenido es seguro: el consumidor es idempotente por event_id y por obligacion.
+    // R-GAR-24 · el grupo es otro que antes a proposito: al publicarse relee lo retenido y recupera los avisos que
+    // habian
+    // agotado sus reintentos, de los que no quedo marca. Los que si se resolvieron la tienen y no se repiten.
     @KafkaListener(
             topics = "aportaya.aportes.cuota_en_mora",
-            groupId = "${spring.application.name}-cuotas-en-mora",
+            groupId = "${spring.application.name}-avisos-de-mora",
             properties = "auto.offset.reset=earliest")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         CuotaEnMora cuota = leer(registro);
