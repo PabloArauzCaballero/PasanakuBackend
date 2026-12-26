@@ -1,0 +1,28 @@
+[20:58:15] la guia avisa que se pierde lo cargado despues del respaldo; compras y cuentas nuevas: 3|68
+[20:58:15] C. VUELTA ATRAS: respaldo restaurado y codigo viejo
+[20:58:46]    todo detenido
+NOTICE:  database "vuelta" does not exist, skipping
+[20:58:52]    respaldo restaurado: 6s
+[20:58:58]    nombres cambiados y PgBouncer arriba
+[21:00:46]    sanos: 18 de 18 en 107s
+[21:01:14]    el gateway ve a todos: SEGUIR a los 135s
+[21:01:14]    CORTE TOTAL de la vuelta atras: 179s
+## vuelta
+BIEN ingreso con segundo factor: HTTP 200 
+BIEN leer el perfil propio: HTTP 200 
+BIEN leer el perfil sin token: HTTP 401 
+BIEN pedir la bandeja de grupos (403 si el rol no puede): HTTP 403 AP-SEG-01
+BIEN abrir el segundo factor de un retiro: HTTP 201 
+BIEN enrolar otro autenticador: HTTP 422 AP-CU04-09
+BIEN ver la billetera propia: HTTP 200 
+mayor: suma global 0.00; transacciones descuadradas 0
+operaciones mal: 0
+[21:01:17] tras la vuelta: 0|55; impuestos vigentes: IT 4, IVA 4 
+[21:01:25] respaldo contra la base de antes del pase: 0 lineas distintas
+[21:01:26] base viva despues de volver contra la de antes del pase:
+tablas 537 pierden filas 0 []
+contenido distinto: 36 ganan 18
+{"servicio":"gateway","estado":"en linea","contrato":"2"}
+19
+[21:01:26] fin-vuelta
+mismas filas, otro contenido: aportes.shedlock, auditoria.disponibilidad_servicio_dia, auditoria.shedlock, conversaciones.shedlock, cumplimiento.shedlock, entregas.shedlock, erp.shedlock, garantia.shedlock, grupos.shedlock, identidad.shedlock, inversiones.shedlock, kyc.shedlock, notificaciones.shedlock, nucleo_financiero.shedlock, organizador.shedlock, publicidad.shedlock, tarifas.shedlock, transparencia.shedlock

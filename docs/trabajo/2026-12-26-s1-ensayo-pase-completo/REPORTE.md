@@ -1,0 +1,105 @@
+> **AVANCE: 14 / 15 — 93,3 %.**
+
+# Reporte — Ensayo del pase completo a TEST, ida y vuelta
+
+> **SEGUIR. Ningún freno.** Ensayado de `2cb096d08` a `2dd060be4` (#1205) y vuelta, con los servicios reales en Docker.
+> Vale también para `33248b721`, la fusión de #1205 en `dev`: los archivos son los mismos (`git diff` vacío, mismo árbol `69d426e32`).
+
+- Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s1-ensayo-pase-completo-20261226`
+- Peldaño: `VERIFIED` en esta máquina, con datos sintéticos y el banco simulado. El servidor de TEST no se tocó.
+- Todo se levantó junto, no por grupos: 17 servicios, Kong, Kafka, Redis, MinIO y PostgreSQL, en 4 núcleos y 16 GB.
+
+## Lo que frena el pase
+Nada.
+
+## Lo que conviene saber antes de empezar
+1. **Crear los canales de Kafka antes de cerrar TEST.** Tardó 398 s de a 3, en esta máquina y con una construcción corriendo a la vez. El guion revisa todos, también los que ya existen. Si se corta, se vuelve a correr y sigue.
+2. **La única variable que suma la segunda tanda es `PUBLICIDAD_PUBLICOS_POR_COMPRAS`.** No se carga: vale `false`. El resto es la lista del paso 1 de la guía; sin `PUBLICIDAD_ENTREGA_PEPPER`, `publicidad` no arranca.
+3. **Mirar las colas de error de Kafka antes de empezar.** Volver atrás restaura la base, no Kafka: lo que ya estaba en una cola de error sigue ahí.
+4. **Volver atrás borra lo cargado después del respaldo**, como dice la guía. En el ensayo se fueron las 3 compras y las 13 personas creadas después.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | Las dos versiones compiladas: 17 servicios, esquema y Kong | `compilar.sh` | PASS · [compilacion.txt](./evidencia/compilacion.txt) |
+| H1.S1.M2 | Variables: 78 nombres nuevos desde `2cb096d08`; 1 nuevo desde el paso 1 | comparar los `${…}` del compose | PASS |
+| H1.S1.M3 | Cambio de base dos veces: 0 filas perdidas, 0 columnas borradas, la segunda no cambia nada, 0 deriva sobre 13.195 objetos | `datos.sh 2cb096d08 2dd060be4` | PASS · [base-dos-veces.txt](./evidencia/base-dos-veces.txt) |
+| H1.S1.M4 | Versión vieja con datos: 18 de 18 sanos y 12 cuentas de servicio | `ida.sh` | PASS · [version-vieja.txt](./evidencia/version-vieja.txt) |
+| H1.S1.M5 | `guardadas`: SEGUIR con todas y PARAR si falta una. Canales: PARAR con 61 faltantes y SEGUIR con los 503 | `antes.sh`, `canales.sh` | PASS · [antes-del-pase.txt](./evidencia/antes-del-pase.txt) |
+| H1.S2.M1 | La ida: 18 de 18 sanos, 0 operaciones mal, mayor en 0. Corte de 175 s, sin contar la construcción | `pasar.sh` | PASS · [la-ida.txt](./evidencia/la-ida.txt) |
+| H1.S2.M2 | Después: canales, interruptores, impuestos y gateway en SEGUIR; 13 cuentas con token | `despues.sh` | PASS · [despues-del-pase.txt](./evidencia/despues-del-pase.txt) |
+| H1.S2.M3 | Compra a un negocio, con código de entrega y cobro | `compra.py` | 0 mal · [recorridos-nuevos.txt](./evidencia/recorridos-nuevos.txt) |
+| H1.S2.M4 | Bandeja: se ve, se marca leída, otra persona recibe 404 | `avisos2.py` | 0 mal · misma evidencia |
+| H1.S2.M5 | Entrega pagada con fecha y monto; la vieja queda corregida | `entrega.py` | 0 mal · misma evidencia |
+| H1.S2.M6 | Ticket vencido: un solo aviso; lo ve soporte y no tesorería | `avisos.py`, `avisos2.py`, `avisos3.py` | 0 mal · misma evidencia |
+| H1.S2.M7 | Invitar por número, aceptar y anular; el enlace anulado no sirve | `avisos.py`, `invitar.py` de T1 | 0 mal · misma evidencia y [despues-del-pase.txt](./evidencia/despues-del-pase.txt) |
+| H1.S2.M8 | Versión de contrato: el servidor pasa de `2` a `3`. La app vieja trae `2` y la nueva `3` | `GET /version` y la constante de cada app | PASS, ver «No cubierto» |
+| H1.S3.M1 | La vuelta: 18 de 18 sanos en 179 s, 0 operaciones mal, un pago de 500 Bs después | `volver.sh` | PASS · [la-vuelta.txt](./evidencia/la-vuelta.txt) |
+
+### La corrección de las entregas pagadas (304)
+```text
+con la version vieja:   ENTREGADA | tiene fecha f | monto entregado 0.00   | orden ACREDITADA 300.00
+durante el pase:        Condicion 304: 1 entregas pagadas completadas y 0 sin un pago confirmado que copiar
+despues del pase:       ENTREGADA | tiene fecha t | monto entregado 300.00 | misma fecha que la orden
+pagada con la nueva:    ENTREGADA | tiene fecha t | monto entregado 300.00 | misma fecha que la orden
+```
+
+### Dinero (regla 91.6)
+- **Asientos** del turno pagado con la versión nueva, debe y haber:
+```text
+3 x PAGO     2.1.01 debe 100.00 | 2.1.02 haber 100.00
+1 x ENTREGA  2.1.02 debe 300.00 | 1.1.01 haber 300.00
+```
+- **Repetir la misma operación:** cuota, compra y transferencia con la misma clave no movieron plata dos veces.
+- **Cuadre:** el mayor quedó en debe 18295.00 y haber 18295.00, con 0 asientos descuadrados y suma global 0.00.
+- **Reversa:** no se ejercitó. **Redondeo:** no intervino; todos los importes eran exactos.
+
+### Seguridad (regla 90.6)
+Probado contra Kong: sin segundo factor no se compra ni se transfiere y no se aparta saldo; una confirmación no sirve para otra operación; otra persona no saca el código de entrega ni marca un aviso ajeno; quien compró no cobra por el negocio; quien no administra el grupo no invita ni anula; el retiro de un negocio sigue apagado (409).
+
+## Tiempos en esta máquina
+No es el servidor de TEST: sirven para comparar, no para prometer.
+
+| Tramo | Tiempo |
+|---|---|
+| Compilar los 17 juntos con Gradle, sin Docker | 2 min 31 s |
+| Canales de Kafka, de a 3 | 6 min 38 s |
+| Respaldo · cambio de base | 0,5 s · 23 s, con una base chica |
+| Arrancar los 17 y que el gateway los vea | 2 min 19 s |
+| Corte de la ida · de la vuelta | 2 min 55 s · 2 min 59 s |
+
+## A medias
+### H1.S3.M2 — Tiempo de construir las 17 imágenes con el Dockerfile real
+- Qué anda: 10 de 17 construidas; la primera tardó 213 s y las demás entre 44 y 82 s.
+- Qué no anda: nada falló.
+- Qué falta exactamente: las 7 últimas, que se están construyendo.
+- Dónde quedó: `ensayo/construir-real.sh`.
+
+## Pendiente
+ninguna
+
+## Evidencia
+Salidas en [`evidencia/`](./evidencia/) y guiones propios en [`ensayo/`](./ensayo/). El resto son los guiones de T1 y D1, sin cambios salvo los de «Desvíos».
+- Artifact de capturas: ninguno, sin cambio visual.
+
+## No cubierto
+- **Las apps en un teléfono o un navegador.** Flutter no está en esta máquina: se comparó la versión de contrato, no se vio el cartel en pantalla.
+- **Las webs** (backoffice, sitio y portal) y la app web: ni construidas ni abiertas.
+- **El banco, el QR y los correos reales.** Todo contra simuladores.
+- **Coolify y el guion del servidor** (`reconstruir-si-cambio.sh`), y el volumen real de TEST.
+- **Grafana público**, que va aparte y no se publica en este pase.
+- **Reversas**, la compra que vence sin entregarse y la recuperación de una entrega detenida.
+
+## Desvíos del plan
+- La entrega automática se encendió un rato en cada versión para poder pagar un turno, y se apagó. El pase corrió con ella apagada, como manda la guía.
+- El sorteo, las cuentas de destino verificadas y el saldo inicial se sembraron por SQL. El vencimiento del ticket también se adelantó por SQL. El resto pasó por Kong.
+- Corté la creación de canales de a uno, que era lenta, y la retomé de a 3. No hay un tiempo completo de a uno.
+- El guion de T1 que repite la semilla de impuestos necesitó el `search_path`.
+- Para construir con el Dockerfile real se cambió solo la imagen base, por una igual con el certificado y el proxy de esta máquina.
+
+## Riesgos residuales
+- Dos mensajes quedaron en colas de error con la versión **vieja**: `transparencia` corría sin su cuenta de servicio en este ensayo. Con la nueva no cayó ninguno más.
+- Si cambia el commit final, vale lo ensayado menos lo que toque la diferencia.
+
+## Decisiones y ambigüedades
+- Ninguna abierta. Encender la entrega automática en TEST sigue siendo decisión de la orquestadora y del usuario (paso 8-D).

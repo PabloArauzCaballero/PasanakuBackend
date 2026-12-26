@@ -44,7 +44,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Vuelta atrás | 18 de 18 sanos, 0 operaciones mal, datos iguales a los del respaldo | `stack.sh … vuelta` y huellas | EN CURSO |
+| H1.S3.M1 | Vuelta atrás | 18 de 18 sanos, 0 operaciones mal, datos iguales a los del respaldo | `stack.sh … vuelta` y huellas | HECHO |
 | H1.S3.M2 | Tiempo de construir las 17 imágenes con el Dockerfile real | Un tiempo medido, en esta máquina | `docker compose build` | EN CURSO |
 
 ## Riesgos y bloqueos previstos

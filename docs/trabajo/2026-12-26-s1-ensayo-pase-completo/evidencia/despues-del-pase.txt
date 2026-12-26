@@ -1,0 +1,45 @@
+Salida de despues.sh (20:53:09 a 20:53:37), copiada de la sesion. La primera linea de filas perdidas salio mal
+por el orden de `join`; la comparacion correcta es la de cmp.py, abajo.
+
+[cuentas] creadas: 2 · completadas: 0 · registradas: 2
+ Container aportaya-d3-notificaciones-1 Healthy
+ Container aportaya-d3-alarmas-1 Healthy
+[20:53:33] canales
+503
+SEGUIR
+[20:53:36] apagados
+INVERSIONES_ORDENES_HABILITADAS: apagado
+INVERSIONES_ALIADO_MODO: apagado
+SOCIOS_RETIROS_HABILITADOS: apagado
+SEGUIR
+[20:53:37] gateway: SEGUIR
+alarmas: 38 reglas cada 60 s; las criticas NO salen por correo
+{"servicio":"gateway","estado":"en linea","contrato":"3"}
+
+cta --comprobar: 13 lineas «token»
+cmp.py: tablas 537 pierden filas 0 []
+
+avisos3.py
+BIEN sigue habiendo un solo aviso: 1
+BIEN SOPORTE: el aviso exacto esta
+BIEN TESORERIA: el aviso exacto no esta
+aviso exacto: 0 mal
+
+invitar.py (T1)
+quien administra invita por numero           HTTP 201
+quien NO administra invita                   HTTP 422 AP-CU69-07
+otra persona abre el enlace                  HTTP 422 AP-CU69-05
+la invitada abre el enlace                   HTTP 200
+acepta                                       HTTP 201
+otra vez con el mismo enlace                 HTTP 422 AP-CU69-05
+queda en el grupo: [['ACTIVO']]
+
+pago.py retiro (T1)
+retiro de negocio 1.00                       HTTP 409 AP-CU149-01
+retiro de negocio 999999.00                  HTTP 409 AP-CU149-01
+
+pago.py pago 1, con la version vieja, despues de volver
+pagar 500.00 con saldo 600.00                HTTP 201
+  misma clave otra vez                       HTTP 200
+  saldo 600.00 -> 100.00 pendiente 0.00
+pagadas 1 mayor 0.00 descuadradas 0
