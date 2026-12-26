@@ -180,7 +180,7 @@ class SegregacionDeFuncionesTest {
         Set<String> heredados = new TreeSet<>(roles.get(equivalente));
         heredados.removeAll(excepciones);
         Set<String> adiciones = ADICIONES_A_D6.getOrDefault(nuevo, Set.of());
-        assertThat(roles.get(equivalente)).doesNotContainAnyElementsOf(adiciones);
+        assertThat(adiciones).noneMatch(roles.get(equivalente)::contains);
         heredados.addAll(adiciones);
         assertThat(roles.get(nuevo)).as("permisos de %s", nuevo).containsExactlyInAnyOrderElementsOf(heredados);
     }
