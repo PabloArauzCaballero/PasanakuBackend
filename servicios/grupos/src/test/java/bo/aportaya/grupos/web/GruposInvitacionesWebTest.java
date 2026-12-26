@@ -208,13 +208,11 @@ class GruposInvitacionesWebTest {
     @DisplayName("201: la invitacion devuelve el enlace una vez, sin cache")
     void invitacionDevuelveElEnlaceSinCache() throws Exception {
         when(afuera.contactoSuprimidoSiResponde(any(), any(), any())).thenReturn(Optional.of(false));
-        when(afuera.usuarioDelTelefono(any())).thenReturn(Optional.empty());
         when(afuera.tokenDeInvitacion(any(), any(), any(), any(), any()))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(
                         TOKEN, SECRETO, OffsetDateTime.now().plusDays(1)));
         when(cu69.invitar(any(), any()))
-                .thenReturn(
-                        new CU69Invitar.Resultado(Optional.of(INVITACION), "Invitacion disponible para compartir."));
+                .thenReturn(new CU69Invitar.Resultado(INVITACION, "Invitacion disponible para compartir."));
 
         invitar()
                 .andExpect(status().isCreated())
@@ -240,7 +238,6 @@ class GruposInvitacionesWebTest {
     @DisplayName("Si la invitacion no llega a existir (ya hay una vigente), el enlace recien emitido se revoca")
     void enlaceHuerfanoSeRevoca() throws Exception {
         when(afuera.contactoSuprimidoSiResponde(any(), any(), any())).thenReturn(Optional.of(false));
-        when(afuera.usuarioDelTelefono(any())).thenReturn(Optional.empty());
         when(afuera.tokenDeInvitacion(any(), any(), any(), any(), any()))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(
                         TOKEN, SECRETO, OffsetDateTime.now().plusDays(1)));
@@ -258,7 +255,6 @@ class GruposInvitacionesWebTest {
     @DisplayName("Una clave que corresponde a OTRA invitacion (69-06) NO revoca el enlace: ese enlace tiene dueno")
     void claveDeOtraInvitacionNoRevocaElEnlaceAjeno() throws Exception {
         when(afuera.contactoSuprimidoSiResponde(any(), any(), any())).thenReturn(Optional.of(false));
-        when(afuera.usuarioDelTelefono(any())).thenReturn(Optional.empty());
         when(afuera.tokenDeInvitacion(any(), any(), any(), any(), any()))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(
                         TOKEN, SECRETO, OffsetDateTime.now().plusDays(1)));

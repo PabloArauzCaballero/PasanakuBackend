@@ -154,6 +154,19 @@ class CU69CanjeOrdenWebTest {
     }
 
     @Test
+    @DisplayName("quien ya integra el grupo no canjea: 422 AP-CU69-03 a esa persona, y el enlace no se consume")
+    void quienYaIntegraElGrupoNoCanjea() throws Exception {
+        when(consultas.yaEsParticipante(any(), any(), any())).thenReturn(true);
+
+        canjear()
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU69-03"));
+
+        verify(afuera, never()).consumirInvitacion(any(), any(), any(), any());
+        verify(canjes, never()).ejecutar(any(), any(), any(), any());
+    }
+
+    @Test
     void invitacionAjenaNoConsumeElEnlace() throws Exception {
         // Recurso ajeno: la invitacion no es de este canje.
         doThrow(new ErrorDeNegocio(CodigoError.de(69, 5), "Esa invitacion ya no es valida."))

@@ -67,6 +67,10 @@ public class InvitacionesWeb {
     /**
      * Resuelve identidad fuera de la transaccion y emite el enlace con la clave del cliente: reintentar
      * recupera el mismo enlace. Si la invitacion no llega a existir, el enlace emitido se revoca.
+     *
+     * <p>Todo numero sigue el mismo camino y recibe la misma respuesta: se emite siempre, porque ahi cuenta
+     * {@code identidad} el tope de quien invita ({@code AP-CU69-08}), y no se averigua si ese numero tiene cuenta ni si ya
+     * integra el grupo. Eso se comprueba cuando la persona invitada usa el enlace, en su propia sesion.
      */
     public SalidaInvitacion invitar(UUID grupoId, UUID clave, EntradaInvitacion cuerpo) {
         var ctx = sesion.actual();
@@ -78,12 +82,7 @@ public class InvitacionesWeb {
         boolean suprimido = afuera.contactoSuprimidoSiResponde(telefono, "INVITACION_GRUPO", ctx.usuarioId())
                 .orElseThrow(() -> new ServicioNoDisponible(
                         CodigoError.de(69, 20), "No pudimos crear la invitación ahora, probá en un minuto.", 30));
-        boolean yaEsta = afuera.usuarioDelTelefono(telefono)
-                .map(usuario -> consultas.yaEsParticipante(grupoId, usuario, ctx))
-                .orElse(false);
-        var token = suprimido || yaEsta
-                ? null
-                : afuera.tokenDeInvitacion(clave, grupoId, cuerpo.getCanal().getValue(), telefono, ctx.usuarioId());
+        var token = afuera.tokenDeInvitacion(clave, grupoId, cuerpo.getCanal().getValue(), telefono, ctx.usuarioId());
         CU69Invitar.Resultado salida;
         try {
             salida = cu69.invitar(
@@ -93,27 +92,24 @@ public class InvitacionesWeb {
                             cuerpo.getNombreSugerido(),
                             cuerpo.getCanal().getValue(),
                             suprimido,
-                            yaEsta,
                             topeDeReenvios,
-                            token == null ? null : token.tokenId(),
-                            token == null ? null : token.expiraEn()),
+                            token.tokenId(),
+                            token.expiraEn()),
                     ctx);
         } catch (ErrorDeNegocio rechazada) {
             // Un enlace emitido que no llego a ser invitacion no debe quedar vivo sin dueno.
             // El 69-06 es otra invitacion con esa clave: ese enlace SI tiene dueno.
-            if (token != null && !"AP-CU69-06".equals(rechazada.codigo().valor())) {
+            if (!"AP-CU69-06".equals(rechazada.codigo().valor())) {
                 afuera.revocarTokenDeInvitacion(token.tokenId(), ctx.usuarioId());
             }
             throw rechazada;
         }
         var respuesta = new SalidaInvitacion();
-        salida.invitacionId().ifPresent(respuesta::setInvitacionId);
+        respuesta.setInvitacionId(salida.invitacionId());
         respuesta.setMensaje(salida.mensaje());
-        if (salida.invitacionId().isPresent() && token != null) {
-            respuesta.setToken(token.token());
-            respuesta.setExpiraEn(token.expiraEn());
-            respuesta.setEnlace("aportaya://unirse/" + token.tokenId() + "." + token.token());
-        }
+        respuesta.setToken(token.token());
+        respuesta.setExpiraEn(token.expiraEn());
+        respuesta.setEnlace("aportaya://unirse/" + token.tokenId() + "." + token.token());
         return respuesta;
     }
 

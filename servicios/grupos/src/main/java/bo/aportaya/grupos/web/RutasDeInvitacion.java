@@ -108,6 +108,10 @@ abstract class RutasDeInvitacion extends RutasDeSolicitudes {
         // Consumir el enlace es irreversible: todo lo que se puede saber de antemano se comprueba ANTES. La etapa
         // tambien, salvo en el reintento de un canje completo, que devuelve la misma solicitud (regla 96.3.3).
         if (!canjes.comprobarAntesDeConsumir(invitacionId, entrada, ctx)) {
+            // A quien invita no se le dice que ese numero ya integra el grupo: se le dice a la propia persona, aca.
+            if (consultas.yaEsParticipante(grupoId, ctx.usuarioId(), ctx)) {
+                throw new ErrorDeNegocio(CodigoError.de(69, 3), "Ya sos participante de este grupo.");
+            }
             MapeoDePostulacion.exigirEtapa(grupoId, consultas, afuera, ctx);
         }
         var recibo = afuera.consumirInvitacion(invitacion.tokenId(), grupoId, idempotencyKey, cuerpo.getToken());

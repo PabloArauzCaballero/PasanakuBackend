@@ -163,7 +163,7 @@ public class ConsultasRepositorio {
                 fila.get("cupos_libres", Integer.class)));
     }
 
-    /** Si ese usuario ya esta en el grupo. Invitar a quien ya entro es ruido. */
+    /** Si ese usuario ya esta en el grupo: no canjea otra invitacion. */
     public boolean yaEsParticipante(DSLContext dsl, UUID grupoId, UUID usuarioId) {
         return dsl.fetchExists(org.jooq
                 .impl

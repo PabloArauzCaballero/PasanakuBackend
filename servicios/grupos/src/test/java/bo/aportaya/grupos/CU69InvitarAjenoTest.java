@@ -27,15 +27,15 @@ class CU69InvitarAjenoTest extends BaseDeCU69 {
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-07"));
-        assertThatThrownBy(() -> invitar(grupo, ajeno, "+59176000099", false, false))
+        assertThatThrownBy(() -> invitar(grupo, ajeno, "+59176000099", false))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-07"));
 
         assertThat(invitacionesDe(grupo)).as("la invitacion ajena no existe").isEqualTo(antes);
         // Limite: quien SI es del grupo invita (la negativa no es un 422 para todos).
-        assertThat(invitar(grupo, miembro, "+59176000098", false, false).invitacionId())
-                .isPresent();
+        assertThat(invitar(grupo, miembro, "+59176000098", false).invitacionId())
+                .isNotNull();
     }
 
     @Test
@@ -56,7 +56,7 @@ class CU69InvitarAjenoTest extends BaseDeCU69 {
                                 t -> invitar.comprobarEmisor(grupo, contexto(integrante))),
                         () -> transaccion.executeWithoutResult(
                                 t -> invitar.comprobarAdministrador(grupo, contexto(integrante))),
-                        () -> invitar(grupo, integrante, "+59176000097", false, false))) {
+                        () -> invitar(grupo, integrante, "+59176000097", false))) {
             assertThatThrownBy(intento).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
                             e.codigo().valor())
                     .isEqualTo("AP-CU69-07"));
