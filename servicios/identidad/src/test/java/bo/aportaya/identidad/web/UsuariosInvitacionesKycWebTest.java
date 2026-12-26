@@ -211,7 +211,7 @@ class UsuariosInvitacionesKycWebTest {
     @Test
     @DisplayName("grupos con su identidad de servicio emite y revoca, y queda como emisora la persona que invita")
     void gruposActuaANombreDeQuienInvita() throws Exception {
-        var grupos = Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS");
+        var grupos = Sesiones.como("BACKOFFICE", "SERVICIO_GRUPOS");
         when(tokens.ejecutar(any(), any()))
                 .thenReturn(new EmitirTokenDeInvitacion.Emitido(TOKEN_ID, SECRETO, OffsetDateTime.now()));
         when(consumirInvitacion.revocar(any(), any())).thenReturn(true);
@@ -230,7 +230,7 @@ class UsuariosInvitacionesKycWebTest {
             "rechaza: con la sesion de una persona no se nombra a nadie (403), y el servicio tiene que decir quien (422)")
     void nadieMasActuaANombreDeOtraPersona() throws Exception {
         var persona = Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR");
-        var grupos = Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS");
+        var grupos = Sesiones.como("BACKOFFICE", "SERVICIO_GRUPOS");
         for (UUID nombrada : new UUID[] {QUIEN_INVITA, Sesiones.USUARIO}) {
             emitir(persona, nombrada).andExpect(status().isForbidden());
             revocarPor(persona, nombrada).andExpect(status().isForbidden());

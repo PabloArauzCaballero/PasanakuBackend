@@ -47,7 +47,9 @@ public abstract class InvitacionesController implements UsuariosApi {
     @Permiso("GRUPO_ADMINISTRAR")
     @PermisoAlternativo(EmisorDeInvitacion.SERVICIO)
     public ResponseEntity<Void> revocarInvitacion(UUID tokenId, UUID emisorId) {
-        if (!consumo.revocar(tokenId, EmisorDeInvitacion.de(sesion.actual(), emisorId))) throw invalida();
+        if (!consumo.revocar(
+                tokenId, EmisorDeInvitacion.de(sesion.comoServicio(EmisorDeInvitacion.SERVICIO), emisorId)))
+            throw invalida();
         return ResponseEntity.noContent().build();
     }
 

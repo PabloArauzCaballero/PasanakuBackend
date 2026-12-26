@@ -105,7 +105,7 @@ public class NotificacionesController extends AvisosInternosController {
         return preguntar(
                 cuerpo.getIdentificador(),
                 cuerpo.getCategoria(),
-                QuienPregunta.por(sesion.actual(), cuerpo.getQuienInvitaId()));
+                QuienPregunta.por(sesion.comoServicio("SERVICIO_GRUPOS"), cuerpo.getQuienInvitaId()));
     }
 
     private ResponseEntity<Supresion> preguntar(String identificador, String categoria, UUID quien) {

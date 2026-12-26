@@ -228,7 +228,7 @@ class AutorizacionNegativaWebTest {
             "grupos pregunta con su identidad de servicio y el tope es de cada persona que invita, no del servicio")
     void elTopeEsDeQuienInvita() throws Exception {
         when(supresiones.estaSuprimido(any(), any(), any())).thenReturn(false);
-        var grupos = Sesiones.de(UUID.randomUUID(), "SERVICIO_GRUPOS", "SERVICIO_GRUPOS");
+        var grupos = Sesiones.de(UUID.randomUUID(), "BACKOFFICE", "SERVICIO_GRUPOS");
         UUID insistente = UUID.randomUUID();
 
         for (int i = 0; i < 30; i++) {
@@ -246,7 +246,7 @@ class AutorizacionNegativaWebTest {
         var persona = Sesiones.de(propio, "ORGANIZADOR", "GRUPO_ADMINISTRAR");
         preguntarPor(persona, UUID.randomUUID()).andExpect(status().isForbidden());
         preguntarPor(persona, propio).andExpect(status().isForbidden());
-        preguntar(Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS")).andExpect(status().isUnprocessableEntity());
+        preguntar(Sesiones.como("BACKOFFICE", "SERVICIO_GRUPOS")).andExpect(status().isUnprocessableEntity());
         verifyNoInteractions(supresiones);
     }
 }

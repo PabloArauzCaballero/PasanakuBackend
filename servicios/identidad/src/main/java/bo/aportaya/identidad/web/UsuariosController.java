@@ -116,8 +116,9 @@ public class UsuariosController extends PerfilController {
                 "CU-69", cuerpo.getCanal().getValue());
         // F1.L4.M19: pertenecer al grupo, no solo tener el permiso. Antes de abrir la transaccion de emision.
         // Si lo pide grupos con su identidad de servicio, ya comprobo que esa persona administra ese grupo.
-        var emisor = EmisorDeInvitacion.de(sesion.actual(), cuerpo.getEmisorId());
-        if (!EmisorDeInvitacion.loPideGrupos(sesion.actual())) tokens.exigirMiembro(cuerpo.getGrupoId(), emisor);
+        var quienLlama = sesion.comoServicio(EmisorDeInvitacion.SERVICIO);
+        var emisor = EmisorDeInvitacion.de(quienLlama, cuerpo.getEmisorId());
+        if (!EmisorDeInvitacion.loPideGrupos(quienLlama)) tokens.exigirMiembro(cuerpo.getGrupoId(), emisor);
         String agente = agente();
         var emitido = tokens.ejecutar(
                 new EmitirTokenDeInvitacion.Entrada(
