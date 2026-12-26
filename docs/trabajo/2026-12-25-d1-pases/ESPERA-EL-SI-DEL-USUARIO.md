@@ -16,7 +16,7 @@ Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque
 | 6 | E7 | Selector cortado en el alta de negocios (202) | cab7df5be | `claude/e7-selector-alta-20261225` | **Sí** | Visto de R2 |
 | 7 | E8, con V1 | 63, 215, 224 | 0bf4680fc, unida con c801b368c. Reemplaza a 045ff96ec. Si fuera sin la 8+9, 7a247dbb5 | `-h5` | **Sí**: los 12 conflictos ya están resueltos en 0bf4680fc | Visto de R2. Suma una fila a la semilla 15; ninguna tabla ni columna |
 | 8 | E9 | 111, 127 | 3d6f758c5 (c82a92772 sobre f3214a853, más un ajuste) | `claude/e9-motor-links-20261225-fotos` | **Sí, con el ajuste.** Sin él, el texto une pero no compila: los adjuntos de Soporte usan la forma anterior. Pruebas de servidor sin fallas, según E9; sobre c801b368c, sin probar | Visto de R3 |
-| 9 | E10 | 202 (webs), con la 249 adentro | 847e26ce4, contiene todo lo suyo | rama propia (`local/e10-visual-webs`) | **No**: 3 archivos, también contra c801b368c: `preparar.ts` y `vista-de-ventas.ts` del portal, y `singular.ts` de `packages/ui`. Resueltos en 1b30a9b55, que es c801b368c más 847e26ce4. La 249 sola, por si va antes: 7bce0114d, sin probar así de separada | La suite de pantallas del backoffice sobre la unión, que está corriendo; visto de R6 |
+| 9 | E10 | 202 (webs), con la 249 adentro | 847e26ce4, contiene todo lo suyo | rama propia (`local/e10-visual-webs`) | **No**: 3 archivos, también contra c801b368c: `preparar.ts` y `vista-de-ventas.ts` del portal, y `singular.ts` de `packages/ui`. Resueltos en 1b30a9b55, que es c801b368c más 847e26ce4. La 249 sola, por si va antes: 7bce0114d, sin probar así de separada | Visto de R6. La suite de pantallas ya pasó: 879 del backoffice y 86 del portal, según E10 |
 
 E10 tiene otras cuatro ramas con el mismo permiso pendiente. **Ninguna va a TEST** (F1), y `e10-archivos` es la 283, de producción. No se traen al día hasta que F1 les dé turno.
 
@@ -36,6 +36,6 @@ E10 tiene otras cuatro ramas con el mismo permiso pendiente. **Ninguna va a TEST
 3. Las revisoras miran esa punta exacta.
 4. F1 o E15 las junta en una sola unión, y D1 repite la comparación de ramas antes del CI.
 
-**E7 tiene sus tres ramas en un solo commit, 6d8f94607**, sobre c801b368c. Suites, pantallas y servicios reales en verde, según E7: el recorrido de los chats da 46 de 46, y un negocio ajeno no puede leer, contestar ni abrir archivos. Se sube con el sí; antes no se comparte por otro camino (orquestadora).
+**E7 tiene sus tres ramas en un solo commit, 2feae1760** (reemplaza a 6d8f94607; le quita a `COMPLIANCE_MANAGER` un permiso, hasta que el usuario decida), sobre c801b368c. Suites, pantallas y servicios reales en verde, según E7: el recorrido de los chats da 46 de 46, y un negocio ajeno no puede leer, contestar ni abrir archivos. Se sube con el sí; antes no se comparte por otro camino (orquestadora).
 
 Sin la fila 1, «piezas del segundo factor» da FALTA y el pase no puede empezar.

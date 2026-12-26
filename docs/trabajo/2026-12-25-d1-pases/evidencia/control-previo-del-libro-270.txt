@@ -1,0 +1,13 @@
+2026-12-26, 01:20 UTC. PostgreSQL 16 en memoria: esquema de `test` 3e2d52360 con semillas de desarrollo, despues el de 9dbc85078 encima. Datos sinteticos.
+Guiones de E15 en 9dbc85078, sin el visto de R1 y R7 todavia.
+Casos: 2 transferencias entre personas, 1 reversada y su reverso, 1 de una persona a un grupo, y 1 rechazada.
+
+                       por_agregar  inversiones  compras_a_negocios  los_demas   debe = haber        2.1.01     2.1.02
+esquema de test             5            0               0              13        17000.00          6789.50    3000.00
+esquema nuevo               5            0               0              13        17000.00          6789.50    3000.00
+agregar: agregados 5, quedan sin asiento 0
+despues                     0            0               0              13        17047.30          6782.50    3007.00
+agregar otra vez: agregados 0. Nada cambia
+Los 47.30 son 10.10 + 20.20 + 5 + 5 + 7. Los 7 pasan de personas a grupos, como la transferencia. Descuadrados: 0. Los 5, con fecha de hoy.
+svc_nucleo_financiero: ERROR en los dos guiones, sin cambiar nada.
+Los 13 de `los_demas` son de los datos de demostracion (a E15 le dio 14 en su base).

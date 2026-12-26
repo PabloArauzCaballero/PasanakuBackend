@@ -1,0 +1,20 @@
+2026-12-26, 01:21 a 01:36 UTC. `identidad` compilado de 88e35be31, PostgreSQL 16 y Kafka 4.2.2 en memoria. Correos a un Gmail falso local. Datos sinteticos.
+
+Punto de partida: un administrador viejo, activo y sin ficha.
+administradores-sin-ficha.sql: administradores|sin ficha
+  solo la siembra, sin el viejo -> 2|0
+  con el viejo                  -> 3|1
+  despues de quitarle el cargo  -> 2|0
+
+Arranque con el correo caido      -> siembra de operadores: {CORREO_NO_SALIO=2}. Las dos cuentas quedan creadas
+Reinicios antes de los 5 minutos  -> {YA_EXISTIA=2}: no manda nada
+Reinicio despues de los 5 minutos -> {REINTENTADO=2}: llegan las dos invitaciones
+
+Las dos definen su clave y su autenticador: 200. ADMIN_PLATAFORMA entra con clave y autenticador; SUPER_ADMIN, ademas con el codigo del correo.
+
+ADMIN_PLATAFORMA da de alta a una persona de TESORERIA: 201, sin cargo. Se aprueba a si misma: 422 AP-CU135-12. La aprueba SUPER_ADMIN: 200 APLICADO. Queda con cargo y ficha.
+SUPER_ADMIN da de alta a una persona de CONTABILIDAD: igual, y la aprueba ADMIN_PLATAFORMA.
+Quitarle el cargo a la cuenta vieja: 200; repetido, contesta que ya estaba.
+
+De paso: sin Kafka, `identidad` arranca y siembra, pero rechaza (401) todo pedido con sesion, porque no puede saber cuales estan cerradas.
+No cubierto: que lo que pide un administrador sin ficha no se pueda aprobar (lo probo E13); el backoffice en pantalla; y el servidor de TEST.

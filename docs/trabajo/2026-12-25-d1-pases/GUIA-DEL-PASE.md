@@ -272,10 +272,10 @@ Tiene que decir el nombre de la aplicación de la API (`aportaya-api`) y `SEGUIR
 **Un token por cada cuenta, con lo cargado en Coolify** (freno). No muestra claves ni tokens:
 
 ```bash
-docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_contains($v->key,"_SERVICIO_")) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | bash /tmp/cuentas.sh --comprobar coolify
+docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_contains($v->key,"_SERVICIO_")) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | bash /tmp/cuentas.sh --comprobar coolify grupos entregas inversiones garantia kyc nucleo-financiero erp cumplimiento publicidad transparencia aportes
 ```
 
-Tiene que terminar en `SEGUIR: 11 cuentas con token`. Si no:
+Se nombran las once porque `notificaciones` y `alarmas` nacen recién con el esquema nuevo (T1). Tiene que terminar en `SEGUIR: 11 cuentas con token`. Si no:
 
 | Dice | Qué hacer |
 |---|---|
@@ -622,7 +622,7 @@ fichas
 
 Con `PARAR`, avisar a la orquestadora y a E13 **antes** del pase. **No se carga la fila a mano en la base.** Una cuenta que ya existe no se completa desde ninguna pantalla: esa persona se da de alta de nuevo en «Usuarios internos», con otro correo y otro teléfono; otra persona aprueba su cargo; y **recién después** se le revoca el rol a la cuenta vieja. Nunca al último administrador.
 
-**Si no hay ningún administrador con ficha** (los dos números son iguales), nadie puede aprobar el alta y por pantalla no hay salida. En TEST la da la siembra: agregar a `IDENTIDAD_SIEMBRA_OPERADORES` **dos** cargos de administrador, `SUPER_ADMIN` y `ADMIN_PLATAFORMA`, con correos que no tengan cuenta, y redesplegar `identidad`. Crea las dos cuentas con su ficha y su cargo, sin pedir aprobación, y les manda la invitación. Cuando las dos entraron (paso 7-C), se revocan las viejas. En producción la siembra no corre: ver `RIESGOS-MAIN.md`, sección 29.
+**Si no hay ningún administrador con ficha** (los dos números son iguales), nadie puede aprobar el alta y por pantalla no hay salida. En TEST la da la siembra: agregar a `IDENTIDAD_SIEMBRA_OPERADORES` **dos** cargos de administrador, `SUPER_ADMIN` y `ADMIN_PLATAFORMA`, con correos que no tengan cuenta, y redesplegar `identidad`. Crea las dos cuentas con su ficha y su cargo, sin pedir aprobación, y les manda la invitación. Si el registro dice `CORREO_NO_SALIO`, arreglar el correo, esperar cinco minutos y reiniciar `identidad`: la vuelve a mandar. Cuando las dos entraron (paso 7-C), una aprueba lo que pide la otra, y recién ahí se revocan las viejas. Ensayado con el servicio real. En producción la siembra no corre: ver `RIESGOS-MAIN.md`, sección 29.
 
 **Expedientes de medidas sobre cuentas, abiertos.** Solo lee, y da cantidades:
 
@@ -633,15 +633,26 @@ expedientes
 
 Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar ninguno.
 
-**Control previo del libro** (condición 270). **Faltan las dos piezas de E15**: la consulta, que solo lee, y la regularización del paso 7-I. Sin las dos, no empezar. El resultado se anota: se compara en el paso 7-I.
-
-**Días ya cerrados** (condición 238). Solo lee:
+**Control previo del libro** (condición 270). Solo lee, y da cantidades. Los dos guiones de E15 esperan el visto de R1 y R7: **sin ese visto, no empezar**.
 
 ```bash
-n=$(sql -tAc "SELECT (SELECT count(*) FROM nucleo_financiero.cierre_diario) + (SELECT count(*) FROM nucleo_financiero.saldo_diario_billetera)"); echo "cierres guardados: $n"; [ "$n" = 0 ] && echo SEGUIR || echo PARAR
+libro() { git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h25 && git -C repo show "FETCH_HEAD:docs/operacion/control-previo-del-libro$1.sql" | sql -X 2>&1; }
+libro | tee respaldos/libro-antes-del-pase.txt
 ```
 
-Tiene que dar `0`. Si no, **parar** y avisar a la orquestadora y a E15 cuántos son, antes de tocar el esquema. No borrarlos.
+| Línea | Qué hacer |
+|---|---|
+| `por_agregar` | Anotarla. La completa el paso 7-I |
+| `inversiones_y_rescates` | Si no da `0`, avisar antes del pase y no tocar nada. No es un error: espera la cuenta de Contabilidad |
+| `compras_a_negocios`, `los_demas` | Tienen que dar `0`. Si no, **PARAR** y pasarle el número a E15. Una base con los datos de demostración da `13` en `los_demas`, por esos datos |
+
+**Días ya cerrados** (condición 238). Solo lee, y separa los de la semilla de demostración de los que cerró una persona:
+
+```bash
+v=$(de_d1 dias-cerrados -tA -F'|' | tail -1); echo "de la semilla|de una persona = $v"; case "$v" in [0-9]*'|0') echo SEGUIR;; [0-9]*'|'*) echo PARAR;; *) echo "PARAR: no se pudo leer";; esac
+```
+
+Con `PARAR`, avisar a la orquestadora y a E15 cuántos son, antes de tocar el esquema. No borrarlos. Los de la semilla se anotan: `12|0` es lo normal en una base con datos de demostración, y el paso 8-C-bis sigue desde el día siguiente al último cerrado.
 
 **Reembolsos que figuran pagados y no volvieron a ninguna billetera:**
 
@@ -1196,12 +1207,13 @@ Con `PARAR`, repetir a los 5 minutos. Si alguien fusionó otra cosa en `test` de
 rm -rf /opt/aportaya/pase-nuevo && mkdir /opt/aportaya/pase-nuevo
 git -C /opt/aportaya/repo fetch -q origin test
 git -C /opt/aportaya/repo archive FETCH_HEAD | tar -x -C /opt/aportaya/pase-nuevo
-bash /opt/aportaya/pase-nuevo/despliegue/host/crear-topicos.sh aportaya-kafka
+docker inspect -f '{{.HostConfig.Memory}}' aportaya-kafka   # 1610612736 o más; si dice menos, PARAR
+KAFKA_TOPICOS_PARALELO=1 bash /opt/aportaya/pase-nuevo/despliegue/host/crear-topicos.sh aportaya-kafka
 ```
 
 Entran solos los del paquete de E11 (`aporte_cerrado`, `reembolso_rechazado`, `reparto_del_cierre` y `reparto_pagado`) y los de la condición 121, porque la lista sale del código.
 
-Tiene que salir la misma cantidad dos veces: `existentes: N de N`. Tarda unos siete minutos, y se puede repetir.
+Tiene que terminar con `rc=0`. **El primer número puede ser mayor que el segundo** (a T1 le dio `477 de 464`): quedan canales viejos. Lo que decide es el freno de abajo. Tarda más de siete minutos, y se puede repetir.
 
 **Freno, antes de levantar un solo servicio** (condición 144). El conteo no alcanza: un canal viejo de más taparía uno que falta. Compara nombre por nombre, incluidas todas las colas de error:
 
@@ -1211,6 +1223,8 @@ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list | s
 wc -l < respaldos/canales-esperados.txt; comm -23 respaldos/canales-esperados.txt respaldos/canales-existentes.txt > respaldos/canales-que-faltan.txt
 if [ "$(wc -l < respaldos/canales-esperados.txt)" -gt 100 ] && [ ! -s respaldos/canales-que-faltan.txt ]; then echo SEGUIR; else head -20 respaldos/canales-que-faltan.txt; echo PARAR; fi
 ```
+
+**De a uno** (`KAFKA_TOPICOS_PARALELO=1`), porque corre dentro del contenedor de Kafka: con poca memoria, T1 vio que el sistema lo mataba. Si pasa, Kafka vuelve solo; repetir el paso.
 
 ## Paso 6 · Construir y desplegar
 
@@ -1239,7 +1253,7 @@ Tiene que salir: seis líneas `igual`. Si alguna difiere, repetir el paso 4-C co
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
 ya lo pone el despliegue, no hay que hacer nada. Por eso no importa que cada cambio pida su propio orden: el esquema va siempre primero y los
 servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar servicios sueltos a mano desde Coolify**: ahí sí el orden importa
-(`entregas` antes que `nucleo-financiero`; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, `grupos`, después `aportes` y después `nucleo-financiero` (condiciones 219, 227 y 228; sin `grupos` primero no se puede aprobar ningún reembolso de cuota; si `nucleo-financiero` sube antes que `aportes`, no se rompe nada, pero la app no muestra el comprometido y no se cierran billeteras hasta que suba); con la 102, `tarifas` antes que `cumplimiento`; y `publicidad` al final; todo después del esquema).
+(`entregas` antes que `nucleo-financiero`; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, `grupos`, después `aportes` y después `nucleo-financiero` (condiciones 219, 227 y 228; sin `grupos` primero no se puede aprobar ningún reembolso de cuota; si `nucleo-financiero` sube antes que `aportes`, no se rompe nada, pero la app no muestra el comprometido y no se cierran billeteras hasta que suba); con la 286, la app publicada antes que `nucleo-financiero`; con la 102, `tarifas` antes que `cumplimiento`; y `publicidad` al final; todo después del esquema).
 
 Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
 Si no se puede resolver en el momento, reabrir como estaba: `docker start $(docker ps -aq --filter name='^gateway-' | head -1)`, y seguir con el paso 8 para volver a
@@ -1475,7 +1489,7 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 **Descargos aceptados** (condición 261; freno para cerrar el pase). Quince minutos después de tener arriba `garantia`, que publica, y `aportes`, que aplica, correr `descargos` (paso 3) otra vez:
 
 - `SE_ANULA`: sin filas.
-- `ESPERA_UN_PAGO`: sin filas. Se resuelve solo cuando termina ese pago; si sigue, avisar a E6 y repetir más tarde.
+- `ESPERA_UN_PAGO`: sin filas. Es un pago ya mandado cuyo débito todavía no contestó, y dura segundos. No frena el pase. Si sigue, mirar que `nucleo-financiero` esté arriba y su cola.
 - `PARA_TESORERIA`: la misma cantidad que muestra el backoffice en Operación → Pagos sin aplicar → Recargos por devolver. Los devuelven dos personas, por pantalla.
 
 Si `SE_ANULA` sigue con filas, **PARAR**: mirar en Sistemas → Eventos y reprocesar el aviso. Repetirlo no hace el efecto dos veces (E6). Nadie corrige datos a mano.
@@ -1711,7 +1725,7 @@ Con `PARAR`, borrar la variable en Coolify, redesplegar y repetir. Además se pr
 bash /tmp/cuentas.sh --comprobar
 ```
 
-Tiene que terminar en `SEGUIR: 11 cuentas con token`. Que los contenedores estén sanos no alcanza: un servicio con la clave vieja arranca igual, y falla recién cuando la necesita.
+Tiene que terminar en `SEGUIR: 13 cuentas con token`: las once de antes, `notificaciones` y `alarmas`. Si faltan esas dos, primero crearlas y cargarlas. Que los contenedores estén sanos no alcanza: un servicio con la clave vieja arranca igual, y falla recién cuando la necesita.
 
 **Funciones y roles de la base** (condición 131). Solo lee:
 
@@ -1866,14 +1880,17 @@ Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las ve
 
 ## Paso 7-I · Regularizar el libro (condición 270)
 
-**Lugar reservado: falta lo de E15.** Va con el pase desplegado y **antes de cerrar ningún día** (paso 8-C-bis). Cuando llegue, en este orden:
+Con el pase desplegado y **antes de cerrar ningún día** (paso 8-C-bis). Con el administrador de la base, y la entrada cerrada. Solo agrega asientos, con la fecha de hoy; no cambia ni borra ninguno, y es todo o nada.
 
-1. La consulta, que solo lee. Tiene que dar lo mismo que en el paso 3.
-2. La regularización. Agrega asientos; no modifica ni borra ninguno.
-3. La consulta otra vez: tiene que dar `0`.
-4. La regularización por segunda vez: no agrega nada.
+1. `libro` otra vez (la función está en el paso 3). `por_agregar` puede dar más que antes del pase, si alguien operó en el medio; las otras tres líneas, lo mismo.
+2. `libro -agregar`. Tiene que terminar en `agregados: N, quedan sin asiento: 0`, con la misma N.
+3. `libro`: `por_agregar` tiene que dar `0`.
+4. `libro -agregar` por segunda vez: `agregados: 0`.
+5. Asientos descuadrados del paso 3: `0`.
 
-Si algo no da así, **PARAR**: no cerrar días y avisar a E15 con la cantidad, sin importes.
+Con un `ERROR`, no agregó nada. Si algo no da así, **PARAR**: no cerrar días y avisar a E15 con las cantidades, sin importes.
+
+**El esquema y `nucleo-financiero` nuevo van juntos**, con la entrada cerrada: con la base nueva y el servicio viejo, las transferencias se rechazan. No se mueve plata.
 
 ## Paso 8 · Volver a prender lo automático
 

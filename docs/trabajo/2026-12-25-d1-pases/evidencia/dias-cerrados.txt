@@ -1,0 +1,2 @@
+2026-12-26, PostgreSQL 16 en memoria con el esquema de `test` 3e2d52360. dias-cerrados.sql: de la semilla|de una persona
+  sin semillas -> 0|0 · con las de desarrollo -> 12|0, los mismos 12 que vio T1 · ademas, un cierre y un saldo de una persona -> 12|2
