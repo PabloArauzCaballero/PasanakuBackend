@@ -2,7 +2,7 @@
 
 # Reporte — A quien le aceptan el descargo no se le cobra el recargo (condición 261)
 
-- Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e6-observabilidad-proveedores-20261225-h31`, sobre la última unión `c6bdf535b`
+- Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e6-observabilidad-proveedores-20261225-h31`, sobre la base común `88e35be31`
 - Peldaño de evidencia alcanzado: `VERIFIED` en `aportes`, `garantia` y `nucleo-financiero`; `TESTED` en el aviso a la persona; `VERIFIED_FUNCTIONAL_ONLY` no aplica: la pantalla se miró en tres tamaños y dos temas, con backend simulado. Falta el CI.
 
 ## Completado
@@ -28,9 +28,11 @@ Ninguna de esta condición. La devolución automática y el expediente anulado p
 - [recorrido-antes.txt](./evidencia/recorrido-antes.txt): con la versión anterior, la billetera queda en Bs 990 y no hay reembolso.
 - [recorrido-despues.txt](./evidencia/recorrido-despues.txt): `aportes`, `garantia`, `grupos` y `nucleo-financiero` reales, con Kafka y PostgreSQL.
 ```text
-garantia:       unidad 178/0 · web 110/0 · integración 312/0 · contratos 8/0 · barrido 2/0
-aportes:        unidad 137/0 · web 172/0 · integración 489/0 · contratos 7/0 · barrido 4/0
-notificaciones: unidad 214/0 · web 98/0 · integración 384/0 · barrido 1 falla, de la base
+garantia:       unidad 178/0 · web 110/0 · integración 313/0 · contratos 9/0 · barrido 2/0
+aportes:        unidad 139/0 · web 175/0 · integración 496/0 · contratos 8/0 · barrido 4/0
+notificaciones: unidad 214/0 · web 98/0 · integración 385/0 · barrido 2/0
+auditoria:      unidad 140/0
+backoffice:     2341 pasan, 1 falla (de la base) · accesibilidad 54/54 archivos · build falla (de la base)
 prueba visual:  60/60 · esquema desde test 3e2d52360: OK, dos veces, sin perder filas
 ```
 - Capturas: se miraron en local; no se versionan ni se publicaron.
@@ -47,6 +49,7 @@ mismo pedido. Cuadre: la billetera vuelve de Bs 990 a Bs 1.000 y ninguna transac
 como estaba y se anula al volver. Orden de actualización: da igual; se probó `garantia` primero.
 
 ## No cubierto
+- El recorrido y la prueba visual se hicieron antes de unir `88e35be31` y del último retoque de las consultas del recargo; después se repitieron las suites, no el recorrido.
 - El aviso saliendo de verdad por correo o teléfono: se probó hasta la bandeja, en su servicio.
 - Apelación aceptada con los servicios juntos: está probada en `garantia` sola.
 - El descuento en el fondo de garantía dentro del recorrido: el grupo de prueba no tenía fondo.
@@ -60,7 +63,8 @@ como estaba y se anula al volver. Orden de actualización: da igual; se probó `
 ## Riesgos residuales
 - Lo que se pagó por QR no vuelve por esta vía (CU-19 no lo admite): queda en la lista, con el texto «resolvelo con Soporte».
 - Si se acepta un descargo, la cuota misma se sigue debiendo. No se cambió.
-- De la base, no de este cambio: `NotificacionRepositorio` tiene 300 líneas; el backoffice tiene 3 pruebas en rojo (`matriz-de-roles`, `tareas-por-rol`) y pasa por 16,5 kB el tamaño inicial permitido.
+- De la base, no de este cambio: `tareas-por-rol` falla con las mismas 21 líneas en `88e35be31` sola, y el backoffice pasa el tamaño inicial permitido (550 kB): 566,38 kB medidos en
+  `c6bdf535b` sola, 566,50 kB con este cambio.
 
 ## Decisiones y ambigüedades
 - El recargo ya pagado no se devuelve solo: decisión de la orquestadora, a confirmar con Pablo.
