@@ -198,7 +198,8 @@ public class CU13PagarAlAliado {
             }
 
             bloquearEnOrden(dsl, cuentas, involucradas);
-            cu13.ejecutarDentroDe(dsl, retencion.id(), ctx);
+            var cuando = reloj.ahora().atOffset(ZoneOffset.UTC);
+            cu13.ejecutarDentroDe(dsl, retencion.id(), cuando, ctx);
             UUID transaccionId = UUID.randomUUID();
             // Con socio, el asiento lo escribe su consumidor (AsentarEnElMayorLoDelSocio); sin socio no lo haria nadie.
             Optional<UUID> asiento = acreedora.equals(obligacion)
@@ -224,7 +225,7 @@ public class CU13PagarAlAliado {
                     Optional.empty(),
                     patas,
                     new Vinculos(Optional.empty(), asiento),
-                    reloj.ahora().atOffset(ZoneOffset.UTC));
+                    cuando);
 
             outbox.emitir(
                     dsl,
