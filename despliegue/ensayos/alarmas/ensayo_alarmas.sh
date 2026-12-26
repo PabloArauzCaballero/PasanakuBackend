@@ -78,6 +78,10 @@ VALUES (uuid_in(md5('s2:otorgante')::cstring), 'S2OTORGANTE', 'Sintetico', 'Otor
 INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)
 SELECT uuid_in(md5('s2:' || r.codigo)::cstring), r.id, 'GLOBAL', uuid_in(md5('s2:otorgante')::cstring), now()
   FROM identidad.rol r WHERE r.codigo IN ('TESORERIA','OFICIAL_CUMPLIMIENTO','SOPORTE','RESPONSABLE_SEGURIDAD');
+-- Lo que un sistema en marcha ya tiene y una base recien sembrada no. Sin cada uno, su alarma suena, y con razon.
+UPDATE identidad.usuario SET correo_verificado_en = now() WHERE codigo_publico LIKE 'S2%'; -- ALR-06
+INSERT INTO catalogo.tipo_cambio (moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en) VALUES ('USD', 'BOB', (now() AT TIME ZONE 'America/La_Paz')::date, 1, 'BCB', 'https://ensayo.invalid/', now()); -- ALR-25, valor sintetico
+INSERT INTO nucleo_financiero.control_saldo_contable (corrido_en, cuentas_revisadas, cuentas_distintas, detalle) VALUES (now(), 1, 0, '[]'); -- ALR-28
 SQL
 
 paso "F1 todo en orden: no debe sonar nada (una operacion anterior a la vigencia de los umbrales es un dato, no una alarma)"
