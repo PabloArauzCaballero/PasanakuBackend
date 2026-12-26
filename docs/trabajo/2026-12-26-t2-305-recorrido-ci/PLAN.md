@@ -17,24 +17,24 @@
 
 ## H1 — El recorrido corre y el control no miente
 **CA:** Dado el trabajo financiero de la CI, cuando un módulo exigido no ejecuta ninguna prueba, entonces el trabajo da rojo; y con las pruebas puestas recorre carga, transferencia y reversa.
-**DoD:** guardián en verde y en rojo demostrado, `e2eTest` de los dos módulos en verde, barrido y formato en verde. **Estado:** TODO
+**DoD:** guardián en verde y en rojo demostrado, `e2eTest` de los dos módulos en verde, barrido y formato en verde. **Estado:** HECHO
 
 ### H1.S1 — El guardián
-**CA:** Cero pruebas, todas omitidas o sin reporte dan rojo. **DoD:** su `--self-test`. **Estado:** TODO
+**CA:** Cero pruebas, todas omitidas o sin reporte dan rojo. **DoD:** su `--self-test`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Guion que cuenta lo ejecutado por módulo | cada caso malo sale con código 1 | `python3 -I scripts/ci/e2e_ejecutadas.py --self-test` | TODO |
-| H1.S1.M2 | Conectarlo a la CI | el trabajo lo corre después de `e2eTest` | lectura del YAML con un analizador | TODO |
-| H1.S1.M3 | Rojo sin la clase nueva | código 1 contra Gradle real | `e2eTest` + guardián sin la clase | TODO |
+| H1.S1.M1 | Guion que cuenta lo ejecutado por módulo | cada caso malo sale con código 1 | `python3 -I scripts/ci/e2e_ejecutadas.py --self-test` | HECHO |
+| H1.S1.M2 | Conectarlo a la CI | el trabajo lo corre después de `e2eTest` | lectura del YAML con un analizador | HECHO |
+| H1.S1.M3 | Rojo sin la clase nueva | código 1 contra Gradle real | `e2eTest` + guardián sin la clase | HECHO |
 
 ### H1.S2 — El recorrido
-**CA:** Dadas dos personas sin saldo, cuando una carga, transfiere y se reversa, todo repetido, entonces cada operación se cuenta una vez en saldo, libro y Kafka. **DoD:** `:servicios:nucleo-financiero:e2eTest`. **Estado:** TODO
+**CA:** Dadas dos personas sin saldo, cuando una carga, transfiere y se reversa, todo repetido, entonces cada operación se cuenta una vez en saldo, libro y Kafka. **DoD:** `:servicios:nucleo-financiero:e2eTest`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Token de acceso firmado y proveedor con otra firma en los ayudantes | el servicio acepta el token por HTTP | la prueba de M2 | TODO |
-| H1.S2.M2 | `RecorridoDelDineroE2ETest` | en verde con PostgreSQL y Kafka reales | `:servicios:nucleo-financiero:e2eTest` | TODO |
-| H1.S2.M3 | Mutaciones descartables | cada una pone la prueba en rojo y se revierte | `e2eTest` con la mutación | TODO |
-| H1.S2.M4 | Regresión de lo tocado | en verde | `spotlessCheck`, `testBarrido` y las pruebas que usan los ayudantes | TODO |
+| H1.S2.M1 | Token de acceso firmado y proveedor con otra firma en los ayudantes | el servicio acepta el token por HTTP | la prueba de M2 | HECHO |
+| H1.S2.M2 | `RecorridoDelDineroE2ETest` | en verde con PostgreSQL y Kafka reales | `:servicios:nucleo-financiero:e2eTest` | HECHO |
+| H1.S2.M3 | Mutaciones descartables | cada una pone la prueba en rojo y se revierte | `e2eTest` con la mutación | HECHO |
+| H1.S2.M4 | Regresión de lo tocado | en verde | `spotlessCheck`, `testBarrido` y las pruebas que usan los ayudantes | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -1,0 +1,24 @@
+== MUTACION A
+BUILD FAILED in 1m 39s
+rc=1
+<testsuite name="bo.aportaya.nucleofinanciero.RecorridoDelDineroE2ETest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-12-26T19:16:51.928Z" time="70.134">
+    <failure message="org.opentest4j.AssertionFailedError: [cuerpo del 409]  expected: 201  but was: 409"
+== MUTACION B
++        if (!Thread.currentThread().isInterrupted()) return;
+BUILD FAILED in 2m 9s
+rc=1
+<testsuite name="bo.aportaya.nucleofinanciero.RecorridoDelDineroE2ETest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-12-26T19:38:05.449Z" time="91.134">
+    <failure message="org.opentest4j.AssertionFailedError:  expected: "AP-CU10-05"  but was: """
+== MUTACION D
+-            UUID asientoId = Datos.comoSistema(dsl, () -> asientos.asentar(dsl, transaccionId, entrada.monto(), ctx));
++            UUID asientoId = Datos.comoSistema(dsl, () -> asientos.asentar(dsl, transaccionId, entrada.monto().mas(entrada.monto()), ctx));
+BUILD FAILED in 1m 38s
+rc=1
+<testsuite name="bo.aportaya.nucleofinanciero.RecorridoDelDineroE2ETest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-12-26T19:46:32.200Z" time="57.912">
+    <failure message="org.opentest4j.AssertionFailedError:  Expecting actual:   ["PASIVO debe=240.70 haber=0.00 BOB", "PASIVO debe=0.00 haber=240.70 BOB"] to contain exactly (and in same order):   ["PASIVO debe=120.35 haber=0.00 BOB", "PASIVO debe=0.00 haber=120.35 BOB"] but some elements were not found:   ["PASIVO debe=120.35 haber=0.00 BOB", 
+== MUTACION C (repetida)
+BUILD FAILED in 39s
+rc=1
+<testsuite name="bo.aportaya.nucleofinanciero.RecorridoDelDineroE2ETest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-12-26T20:02:51.122Z" time="25.778">
+    <failure message="org.opentest4j.AssertionFailedError:  expected: 1L  but was: 2L"
+	at bo.aportaya.nucleofinanciero.RecorridoDelDineroE2ETest.cargaTransferenciaYReverso(RecorridoDelDineroE2ETest.java:162)
