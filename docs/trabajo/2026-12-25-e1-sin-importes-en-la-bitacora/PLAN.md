@@ -18,12 +18,12 @@ Se corrige donde se escribe, no en cada mensaje: vale para todos los servicios y
 - Ambigüedades: ninguna.
 
 ## H1 — Los registros no dicen cuánta plata tiene nadie
-**CA:** Dado un rechazo que lleva un importe, cuando se registra, entonces queda el código y no el importe. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un rechazo que lleva un importe, cuando se registra, entonces queda el código y no el importe. **DoD:** los de abajo. **Estado:** A MEDIAS (en pausa desde el 2026-12-26)
 
 ### H1.S1 — El manejador y el detalle
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** A MEDIAS (en pausa desde el 2026-12-26)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Solo el código | Ni el texto ni el detalle de una regla de negocio en la bitácora; la respuesta no cambia | `*BitacoraDeErroresSinContenido*`, `*CU40CuantoQueda*` | TODO |
-| H1.S1.M2 | El disponible, a su dueño | Quien opera por otro recibe AP-CU40-02 sin detalle | `*CU40Test*` | TODO |
-| H1.S1.M3 | Regresión | 0 fallas | `comun-web`, `nucleo-financiero`, `testBarrido` | TODO |
+| H1.S1.M1 | Solo el código | Ni el texto ni el detalle de una regla de negocio en la bitácora; la respuesta no cambia | `*BitacoraDeErroresSinContenido*`, `*CU40CuantoQueda*` | A MEDIAS |
+| H1.S1.M2 | El disponible, a su dueño | Quien opera por otro recibe AP-CU40-02 sin detalle | `*CU40Test*` | A MEDIAS |
+| H1.S1.M3 | Regresión | 0 fallas | `comun-web`, `nucleo-financiero`, `testBarrido` | A MEDIAS |
