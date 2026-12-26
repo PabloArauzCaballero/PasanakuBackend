@@ -110,8 +110,7 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
     final motivoCorto = _motivo.text.trim().length < 10;
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
-      // La acción, anclada abajo como en pedir cupo: dentro del cuerpo, para que
-      // suba con el teclado mientras se escribe.
+      // La acción va anclada abajo, dentro del cuerpo: sube con el teclado.
       body: PantallaConCabecera(
         titulo: TextosPasanaku.tituloRetiro,
         // El pie (`BarraDeAccion`) respeta el área segura de abajo por su cuenta.
