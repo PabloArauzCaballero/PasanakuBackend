@@ -1,20 +1,23 @@
-./gradlew de tarifas, cumplimiento, auditoria (test, integrationTest, webTest, contractTest) y comun-pruebas (contractTest, testBarrido)
+./gradlew de tarifas, cumplimiento, auditoria (test, integrationTest, webTest, contractTest, testBarrido) y comun-pruebas (contractTest, testBarrido)
 
 tarifas            integrationTest  pruebas=248 salteadas=0 fallas=0
 tarifas            test             pruebas=83 salteadas=0 fallas=0
+tarifas            testBarrido      pruebas=2 salteadas=0 fallas=0
 tarifas            webTest          pruebas=121 salteadas=0 fallas=0
 cumplimiento       contractTest     pruebas=6 salteadas=0 fallas=0
 cumplimiento       integrationTest  pruebas=504 salteadas=0 fallas=0
 cumplimiento       test             pruebas=64 salteadas=0 fallas=0
+cumplimiento       testBarrido      pruebas=2 salteadas=0 fallas=0
 cumplimiento       webTest          pruebas=147 salteadas=0 fallas=0
 auditoria          integrationTest  pruebas=122 salteadas=0 fallas=0
 auditoria          test             pruebas=93 salteadas=0 fallas=0
+auditoria          testBarrido      pruebas=2 salteadas=0 fallas=0
 auditoria          webTest          pruebas=101 salteadas=0 fallas=0
 comun-pruebas      contractTest     pruebas=25 salteadas=0 fallas=0
 comun-pruebas      testBarrido      pruebas=10 salteadas=0 fallas=0
-TOTAL 1524
+TOTAL 1530
 
-backoffice: test:front 1953 y visual de operaciones 36, corridas otra vez con este cambio: 0 fallas. test:a11y 111 y visual de cotizacion 54: corridas el 2026-12-25; este cambio no toca esas pantallas.
+backoffice: test:front 1953 y visual de operaciones 36: 0 fallas. test:a11y 111 y visual de cotizacion 54: corridas el 2026-12-25; este cambio no toca esas pantallas.
 Con el motor roto a proposito (un formulario que ya no alcanza sigue cerrando la ventana), CotizacionCorregidaRepositorioTest da 5 fallas (corrida del 2026-12-25).
 
 Pruebas de la condicion 102:
@@ -29,8 +32,8 @@ Pruebas de la condicion 102:
  PASS CotizacionCorregidaRepositorioTest | dos corridas a la vez: cada operacion se corrige una vez y nace un solo formulario
  PASS CotizacionCorregidaRepositorioTest | el control muestra las dos medidas, deja rastro de quien miro, y las dos tablas no se editan
  PASS CotizacionCorregidaRepositorioTest | el formulario de una operacion en dolares que sumaba una mal medida tambien se mide de nuevo
- PASS CotizacionCorregidaRepositorioTest | la oficial del dia llega despues de medir: la medida no depende de la hora en que se cargo
- PASS CotizacionCorregidaRepositorioTest | la oficial llega despues de una manual: rige y se vuelve a medir; si vale lo mismo, no se toca nada
+ PASS MedicionConOtraCotizacionRepositorioTest | la oficial del dia llega despues de medir: la medida no depende de la hora en que se cargo
+ PASS MedicionConOtraCotizacionRepositorioTest | la oficial llega despues de una manual: rige y se vuelve a medir; si vale lo mismo, no se toca nada
  PASS CotizacionCorregidaRepositorioTest | media de mas: el formulario queda igual, se ve que ya no alcanza, y deja de cortar la cuenta de la persona
  PASS CotizacionCorregidaRepositorioTest | media de menos: al corregirla nace el formulario que faltaba, uno solo, y las dos medidas quedan a la vista
  PASS CotizacionCorregidaRepositorioTest | repetir no duplica nada: ni medidas, ni formularios, ni mediciones nuevas de los formularios
@@ -43,9 +46,9 @@ Pruebas de la condicion 102:
  PASS CotizacionCorregidaRepositorioTest | serie 7
  PASS CotizacionCorregidaRepositorioTest | serie 8
  PASS CotizacionCorregidaRepositorioTest | si con la corregida sigue alcanzando, cierra la ventana como antes; corregir dos veces guarda cada paso
- PASS CotizacionCorregidaRepositorioTest | si mientras tanto llego la oficial, se vuelve a medir con la oficial
+ PASS MedicionConOtraCotizacionRepositorioTest | si mientras tanto llego la oficial, se vuelve a medir con la oficial
  PASS CotizacionCorregidaRepositorioTest | un ROG de una sola operacion tambien se mide de nuevo, y la operacion pasa a sumar en su ventana
- PASS CotizacionCorregidaRepositorioTest | una cotizacion de un dia posterior a la operacion no la vuelve a medir
+ PASS MedicionConOtraCotizacionRepositorioTest | una cotizacion de un dia posterior a la operacion no la vuelve a medir
  PASS CotizacionDeUmbralesRepositorioTest | correcto: divide por la vigente y guarda cual fue; el acumulado usa lo ya medido, no lo recalcula
  PASS CotizacionDeUmbralesRepositorioTest | invalido: ni la inversa, ni otra fuente, ni otra moneda sirven: queda pendiente
  PASS CotizacionDeUmbralesRepositorioTest | limite: a los cinco dias todavia mide; a los seis queda pendiente y se mide sola al llegar una nueva

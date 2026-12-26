@@ -46,7 +46,6 @@ public class CargarCotizacionManual {
     private static final CodigoError NO_RESOLUBLE = CodigoError.de(30, 11);
     private static final CodigoError YA_HAY_UN_PEDIDO = CodigoError.de(30, 12);
     private static final CodigoError FALTA_EL_MOTIVO = CodigoError.de(30, 13);
-    private static final BigDecimal CIEN = new BigDecimal("100");
     private static final int ULTIMAS = 50;
 
     public record Pedido(
@@ -170,7 +169,7 @@ public class CargarCotizacionManual {
 
     /**
      * @param motivo obligatorio si el valor se aparta de la ultima oficial mas de lo configurado, o si no hay ninguna con que
-     *     compararlo (AP-CU30-13)
+     *     compararlo (AP-CU30-13). Si viene, se guarda siempre; uno muy corto se rechaza, no se descarta
      */
     @Transactional
     public CotizacionManual autorizar(UUID id, Optional<String> motivo, ContextoSesion ctx) {
@@ -183,7 +182,11 @@ public class CargarCotizacionManual {
                 exigirSinOficial(dsl, pedida.fecha());
                 exigirSinAutorizada(dsl, pedida.fecha());
             }
-            Optional<String> explicado = motivo.map(String::strip).filter(m -> m.length() >= 10);
+            Optional<String> explicado = motivo.map(String::strip).filter(m -> !m.isEmpty());
+            if (explicado.filter(m -> m.length() < 10).isPresent()) {
+                throw new ErrorDeNegocio(
+                        FALTA_EL_MOTIVO, "Ese motivo es muy corto: explicalo con al menos 10 caracteres.");
+            }
             if (explicado.isEmpty() && comparar(dsl, pedida).exigeMotivo()) {
                 throw new ErrorDeNegocio(
                         FALTA_EL_MOTIVO,
@@ -262,7 +265,7 @@ public class CargarCotizacionManual {
                 .or(() -> ultimaOficial(dsl, reloj.hoy()))
                 .map(oficial -> c.bolivianosPorDolar()
                         .subtract(oficial.tasa())
-                        .multiply(CIEN)
+                        .movePointRight(2)
                         .divide(oficial.tasa(), 2, RoundingMode.HALF_EVEN));
         return new CargadaAMano(
                 c, desvio, desvio.map(d -> d.abs().compareTo(desvioMaximo) > 0).orElse(true));
