@@ -81,9 +81,11 @@ export class FichaDeFactura {
   private readonly enviarPago = crearPagoDeFactura()
   private readonly valorInicialDeForma = 'TRANSFERENCIA'
 
-  protected readonly errorDeMonto = computed(() =>
-    this.montoDelContrato() && pagoExcedeElSaldo(this.factura(), this.montoDelContrato()!) ? 'El pago no puede exceder el saldo pendiente de la factura.' : undefined,
-  )
+  protected readonly errorDeMonto = computed(() => {
+    const monto = this.montoDelContrato()
+    if (!monto || /^[0.]+$/.test(monto)) return this.intentado() ? 'Escribí un monto mayor que cero, como 1.240,00.' : undefined
+    return pagoExcedeElSaldo(this.factura(), monto) ? 'El pago no puede exceder el saldo pendiente de la factura.' : undefined
+  })
 
   /** Ver el mismo comentario en `ficha-de-cobro.ts`: candidato mínimo sin un `dirty` propio de campo. */
   protected readonly hayCambiosSinGuardar = computed(() => this.monto() !== '' || this.comprobante() !== '' || this.forma() !== this.valorInicialDeForma)

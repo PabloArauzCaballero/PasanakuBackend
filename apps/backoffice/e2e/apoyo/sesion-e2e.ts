@@ -41,7 +41,7 @@ function tokenDePruebaConPermisos(permisos: readonly string[], rol: string, suje
  * `permisos` pedidos. Deja al operador en `/tablero` (redirección real del componente
  * tras el login).
  */
-export async function iniciarSesionDePrueba(page: Page, permisos: readonly string[], rol = 'oficial'): Promise<void> {
+export async function iniciarSesionDePrueba(page: Page, permisos: readonly string[], rol = 'oficial', sujeto = 'e2e-operador'): Promise<void> {
   await page.route('**/ingreso', async (route) => {
     const respuesta = await route.fetch()
     const html = await respuesta.text()
@@ -67,7 +67,7 @@ export async function iniciarSesionDePrueba(page: Page, permisos: readonly strin
         expiraEn: new Date(Date.now() + 3_600_000).toISOString(),
         requiereFactorAdicional: false,
         dispositivoConfiable: true,
-        tokenAcceso: tokenDePruebaConPermisos(permisos, rol, 'e2e-operador'),
+        tokenAcceso: tokenDePruebaConPermisos(permisos, rol, sujeto),
       }),
     })
   })

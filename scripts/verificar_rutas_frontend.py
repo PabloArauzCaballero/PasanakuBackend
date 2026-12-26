@@ -27,12 +27,6 @@ METODOS = ("get", "post", "put", "patch", "delete")
 # ruta usada -> por qué no tiene contrato todavía (a quién se le pide). Clave: "MÉTODO /ruta/{x}".
 CONOCIDAS_SIN_CONTRATO: dict[str, str] = {
     # Tienen contrato, pero la pantalla arma la ruta con una variable y este control no la puede leer. Cada una dice cual es.
-    "GET /erp/${tipo()": "/erp/facturas-de-proveedor/{facturaId}/pagos y /erp/cuentas-por-cobrar/{cuentaId}/cobros",
-    "POST /erp/{x}/{x}/anulacion": "/erp/<documento>/{id}/anulacion, los cuatro documentos",
-    "POST /erp/{x}/{x}/anulacion/resolucion": "/erp/<documento>/{id}/anulacion/resolucion, los cuatro documentos",
-    "POST /{x}/resoluciones": "pagos sin aplicar (aportes) y recargas sin acreditar (nucleo-financiero)",
-    "POST /resoluciones/{x}/aprobacion": "la misma bandeja, en los dos servicios",
-    "POST /resoluciones/{x}/rechazo": "la misma bandeja, en los dos servicios",
     "POST /{x}/copias": "tableros propios (auditoria, CU-240)",
     "PUT /{x}/areas": "tableros propios (auditoria, CU-241)",
     "PUT /{x}/dueno": "tableros propios (auditoria, CU-240)",

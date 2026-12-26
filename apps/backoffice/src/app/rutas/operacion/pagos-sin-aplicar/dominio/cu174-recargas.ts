@@ -1,6 +1,10 @@
+import { HttpClient } from '@angular/common/http'
+import { inject } from '@angular/core'
 import type { RecargaSinAcreditar } from 'clientes/angular/nucleo-financiero/model/recargaSinAcreditar'
+import { GATEWAY } from '../../../../nucleo/gateway'
+import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
 import type { Origen, PagoSinAplicar } from './origen'
-import { pedidosDe } from './resolver'
+import { listaDe } from './resolver'
 
 const MOTIVOS = {
   IMPORTE_DISTINTO: 'Pagó otro importe',
@@ -15,8 +19,10 @@ const ESTADOS = { PENDIENTE: 'PENDIENTE', ACREDITADA: 'APLICADO', ANULADA: 'ANUL
 
 /** CU-174 · recargas que el banco cobró y no se pudieron sumar al saldo (`nucleo-financiero`). */
 export function origenRecargas(): Origen {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
   return {
-    ...pedidosDe<RecargaSinAcreditar>('/billetera/recargas-sin-acreditar', (r) => ({
+    pedir: listaDe<RecargaSinAcreditar>(`${gateway}/billetera/recargas-sin-acreditar`, (r) => ({
       id: r.id,
       monto: r.monto,
       referencia: r.referencia,
@@ -26,6 +32,10 @@ export function origenRecargas(): Origen {
       acciones: ['ACREDITAR', 'ANULAR'],
       propuesta: r.propuesta,
     })),
+    // La clave la gobierna el contenido: reintentar la misma propuesta no crea otra.
+    proponer: (id, accion, motivo) => http.post(`${gateway}/billetera/recargas-sin-acreditar/${encodeURIComponent(id)}/resoluciones`, { accion, motivo }, { context: contextoIdempotente() }),
+    aprobar: (id) => http.post<void>(`${gateway}/billetera/recargas-sin-acreditar/resoluciones/${encodeURIComponent(id)}/aprobacion`, {}),
+    rechazar: (id, motivo) => http.post<void>(`${gateway}/billetera/recargas-sin-acreditar/resoluciones/${encodeURIComponent(id)}/rechazo`, { motivo }),
     textos: {
       vacio: 'No hay recargas pagadas sin acreditar.',
       explicacionVacio: 'Todo lo que el banco cobró ya está en el saldo de cada persona.',

@@ -52,7 +52,7 @@
 #   AP-CU103-07  MONEDA_DISTINTA              · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden
 #   AP-CU103-08  APROBACION_NO_ADMITIDA       · R-CTB-15: aprueba otra persona, una sola vez
 #   AP-CU103-09  COMPROBANTE_NO_ADMITIDO      · R-CTB-16: falta, esta repetido, o el pago es en efectivo
-#   AP-CU103-10  IMPORTE_NO_ADMITIDO          · por ahora solo BOB, y hasta dos decimales
+#   AP-CU103-10  IMPORTE_NO_ADMITIDO          · por ahora solo BOB, mayor que cero y hasta dos decimales
 #   AP-CU103-11  SIN_AUTOR_CONOCIDO           · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta
 #   AP-CU103-12  SIN_PERIODO_DONDE_ASENTAR    · el mes de la factura cerro y no hay otro abierto
 #
@@ -700,7 +700,8 @@ paths:
         estado se derivan de los pagos registrados (la factura es append-only). aprobadaPorLaSesion la
         resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades.
         Cursor (fechaEmision, id) descendente. Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR,
-        CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.
+        CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Quien solo tiene CONTABILIDAD_ERP_PAGAR ve las aprobadas y las pagadas: ni las que esperan aprobacion ni las anuladas.
+        Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.
       parameters:
         - name: estados
           in: query

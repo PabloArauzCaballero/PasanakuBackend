@@ -94,7 +94,11 @@ abstract class ListadosDeErpController implements ErpApi {
     public ResponseEntity<PaginaDeFacturas> listarFacturasDeProveedor(
             List<String> estados, Integer limite, LocalDate antesDe, UUID antesDeId) {
         Traza.marcarCasoDeUso("CU-103", "facturas");
-        var pagina = listados.facturas(filtro(estados, limite, antesDe, antesDeId), sesion.actual());
+        var visibles = FacturasQueVeQuienPaga.estados(estados, sesion);
+        if (visibles.isEmpty()) {
+            return ResponseEntity.ok(new PaginaDeFacturas().items(List.of()));
+        }
+        var pagina = listados.facturas(filtro(visibles.get(), limite, antesDe, antesDeId), sesion.actual());
         return ResponseEntity.ok(new PaginaDeFacturas()
                 .items(pagina.items().stream()
                         .map(MapeoDeListados::factura)

@@ -29,7 +29,7 @@ const CONTROL = {
   porRevisar: [
     { tipo: 'RETIRO', situacion: 'ASIENTO_NO_COINCIDE', cantidad: 1, importe: { monto: '100.00', moneda: 'BOB' } },
     { tipo: 'COMPRA_A_ALIADO', situacion: 'SIN_ASIENTO', cantidad: 2, importe: { monto: '310.00', moneda: 'BOB' } },
-    { tipo: 'TRANSFERENCIA_P2P', situacion: 'SIN_REGLA_CONTABLE', cantidad: 87, importe: { monto: '15420.75', moneda: 'BOB' } },
+    { tipo: 'RESCATE_INVERSION', situacion: 'SIN_REGLA_CONTABLE', cantidad: 87, importe: { monto: '15420.75', moneda: 'BOB' } },
   ],
 }
 const desembolso = (n: number) => ({ ordenId: id(n), entregaId: id(100 + n), proveedorId: id(1), monto: { monto: '6000.00', moneda: 'BOB' }, estado: 'ACREDITADA', intentos: 1, creadaEn: '2026-12-08T12:00:00Z' })
@@ -45,7 +45,7 @@ const PANTALLAS: { nombre: string; url: string; titulo: RegExp; espera: RegExp |
   { nombre: 'libro-error', url: '/contabilidad/asientos', titulo: /Libro de asientos/, espera: /No se pudo cargar el libro/, rutas: [[/contabilidad\/asientos/, { codigo: 'X', trazaId: 'traza-visual' }, 500]] },
   { nombre: 'asiento', url: `/contabilidad/asientos/${id(1041)}`, titulo: /Asiento 1041/, espera: /Cuadra: el debe/, rutas: [[/contabilidad\/asientos\//, REVERSADO]] },
   { nombre: 'asiento-roto', url: `/contabilidad/asientos/${id(1039)}`, titulo: /Asiento 1039/, espera: /Este asiento no cuadra/, rutas: [[/contabilidad\/asientos\//, ROTO]] },
-  { nombre: 'operacion', url: `/contabilidad/operaciones/TRANSFERENCIA/${id(1)}`, titulo: /Transferencia entre personas/, espera: /Todavía no genera asiento/, rutas: [[/contabilidad\/operaciones\//, { clase: 'TRANSFERENCIA', operacionId: id(1), situacion: 'SIN_REGLA_CONTABLE', movimientos: [mov(1, 'TRANSFERENCIA_P2P', 'TRANSFERENCIA', '35.00', 'SIN_REGLA_CONTABLE')] }]] },
+  { nombre: 'operacion', url: `/contabilidad/operaciones/RESCATE/${id(1)}`, titulo: /Rescate de inversión/, espera: /Todavía no genera asiento/, rutas: [[/contabilidad\/operaciones\//, { clase: 'RESCATE', operacionId: id(1), situacion: 'SIN_REGLA_CONTABLE', movimientos: [mov(1, 'RESCATE_INVERSION', 'RESCATE', '35.00', 'SIN_REGLA_CONTABLE')] }]] },
   {
     nombre: 'control', url: '/contabilidad/control', titulo: /Control de asientos/, espera: /Falta el asiento en 1 de 2/,
     rutas: [

@@ -24,7 +24,7 @@ export const ERRORES_DE_LA_EMPRESA: Readonly<Record<string, string>> = {
   'AP-CU103-07': 'El pago va en la misma moneda que la factura.',
   'AP-CU103-08': 'Esta factura la aprueba otra persona, y una sola vez. Actualizá la lista para ver cómo está.',
   'AP-CU103-09': 'Revisá el número del comprobante: falta o ya respalda otro pago. No se paga en efectivo.',
-  'AP-CU103-10': 'Por ahora las compras se cargan solo en bolivianos, con hasta dos decimales.',
+  'AP-CU103-10': 'El importe tiene que ser mayor que cero, en bolivianos y con hasta dos decimales.',
   'AP-CU103-11': 'No consta quién cargó esta compra. Otra persona la tiene que reconfirmar en «Por reconfirmar».',
   'AP-CU103-12': 'El mes de esta factura ya cerró y no hay otro abierto donde asentarla. Pedile a Contabilidad que abra un período.',
   'AP-CU210-01': 'Ese documento no existe o ya estaba anulado.',

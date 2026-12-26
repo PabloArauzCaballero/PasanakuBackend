@@ -1,6 +1,10 @@
+import { HttpClient } from '@angular/common/http'
+import { inject } from '@angular/core'
 import type { PagoSinAplicar as DeAportes } from 'clientes/angular/aportes/model/pagoSinAplicar'
+import { GATEWAY } from '../../../../nucleo/gateway'
+import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
 import type { Origen } from './origen'
-import { pedidosDe } from './resolver'
+import { listaDe } from './resolver'
 
 const MOTIVOS = {
   ORDEN_INEXISTENTE: 'No existe esa orden de cobro',
@@ -14,8 +18,10 @@ const MOTIVOS = {
 
 /** CU-173 · pagos por QR que no se pudieron acreditar a su cuota (`aportes`). */
 export function origenCuotas(): Origen {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
   return {
-    ...pedidosDe<DeAportes>('/pagos/sin-aplicar', (p) => ({
+    pedir: listaDe<DeAportes>(`${gateway}/pagos/sin-aplicar`, (p) => ({
       id: p.id,
       monto: p.monto,
       referencia: p.referencia,
@@ -26,6 +32,10 @@ export function origenCuotas(): Origen {
       acciones: p.sePuedeAplicar ? ['APLICAR_A_LA_CUOTA', 'ANULAR'] : ['ANULAR'],
       propuesta: p.propuesta,
     })),
+    // La clave la gobierna el contenido: reintentar la misma propuesta no crea otra.
+    proponer: (id, accion, motivo) => http.post(`${gateway}/pagos/sin-aplicar/${encodeURIComponent(id)}/resoluciones`, { accion, motivo }, { context: contextoIdempotente() }),
+    aprobar: (id) => http.post<void>(`${gateway}/pagos/sin-aplicar/resoluciones/${encodeURIComponent(id)}/aprobacion`, {}),
+    rechazar: (id, motivo) => http.post<void>(`${gateway}/pagos/sin-aplicar/resoluciones/${encodeURIComponent(id)}/rechazo`, { motivo }),
     textos: {
       vacio: 'No hay cuotas pagadas sin aplicar.',
       explicacionVacio: 'Todo lo que la pasarela confirmó está acreditado a su cuota.',
