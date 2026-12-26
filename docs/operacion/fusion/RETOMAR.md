@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 07:21 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 16:20 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -21,10 +21,12 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 **Primeros pasos**
 
 1. **#1196 ya está en `dev`** (fusionada a las 07:21 UTC): `2dbb9fbc1152b9a756753619075355f3a44a3049`, con todo el paso 1, #1189 y #1200.
-   Esperar la CI de `dev` en verde, incluido «Punta a punta financiero».
-2. D1 abre el PR a `test` en borrador («NO FUSIONAR antes del pase»): rama y guion en `claude/d1-pases-20261225`, texto en
-   `PR-A-TEST.md`. Chocan 18 archivos y se resuelven con la versión de `dev`. Después, la corrida completa a mano (`workflow_dispatch`)
-   sobre su punta, y el ensayo de T1 desde `2cb096d08`.
+   CI de `dev` (corrida 51914842242): todo en verde, incluido «Punta a punta financiero», salvo «Release iOS», que GitHub canceló
+   por falta de máquina macOS. Relanzado solo ese trabajo a las 16:08 UTC. El árbol es idéntico al de `a2145cef3`, donde iOS pasó.
+2. **El PR a `test` está abierto: #1203**, en borrador, rama `claude/d1-pase-test-20261227`, punta `6c73a4266`. Chocaron los 18
+   archivos previstos, resueltos con `dev`; fuera de `docs` es idéntico a `dev`. «Piezas»: `SEGUIR`. Corrida completa a mano:
+   51973210685. **No abrir otro.** El ensayo de T1 y el de datos, hechos sobre `7db59ce4c`, valen: desde ahí solo cambian cinco
+   archivos de prueba y una nota de pantalla del backoffice.
 3. Recién ahí, #1178 y el resto del paso 2. Mientras tanto nadie fusiona a `dev` ni a `test`.
 
 ## Dónde está todo
@@ -47,10 +49,10 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | # | Qué | PR | Commit | Qué falta |
 |---|---|---|---|---|
 | — | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | No se fusiona sola: entra dentro de #1196 |
-| 1 | Última unión, con #1189, #1200 y la corrida chica | #1196 | `2dbb9fbc1` | FUSIONADA. Falta `dev` en verde |
+| 1 | Última unión, con #1189, #1200 y la corrida chica | #1196 | `2dbb9fbc1` | FUSIONADA. En `dev` falta solo «Release iOS», relanzado |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
 | — | Corrida chica | #1196 | rama `claude/e5-soporte-20261225-h32` | No va aparte: entra dentro de #1196 |
-| 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
+| 5 | Pase a TEST | #1203 (borrador; reemplaza a #1198) | `6c73a4266` | CI completa, y la guía del pase con las personas |
 
 **Paso 2**
 
