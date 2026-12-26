@@ -92,11 +92,10 @@ Definitiva: `61372503e`. Base `88e35be31`. Los vistos de una pieza no aprueban l
 Antes de fusionarla: que contenga cada commit de la tabla y NO contenga `f4ba6eaa7`, `0c9c8e696` ni `1e8b4b37d` (comprobado
 sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `61372503e` y toda la CI en verde.
 
-**Vistos sobre el commit final `61372503e`, sujetos a su CI:** R4 (servicios), R5 (permisos, escrito en #1196) y R7 (dinero).
-**Faltan:** R1 (3.141 pruebas sin fallas en núcleo, ERP y aportes; le quedan garantía, inversiones, cumplimiento, auditoría y
-grupos; su estado está en #1196), R2 (aprobó `50c9180b7`; le queda la pantalla de invitar, `b11ca9581`), R3 (peso del panel,
-tableros y #1023) y R6 (pagos, carreras, alarmas, esquema y permisos por cargo bien, 2.386 pruebas de pantallas sin fallas;
-le queda entrar con cada cargo, las capturas y la suite de identidad; su conforme depende del E2E de la CI).
+**Vistos sobre el commit final `61372503e`, sujetos a su CI, escritos en #1196:** R3, R4, R5 y R7. **Faltan:** R1 (3.141 pruebas sin
+fallas en núcleo, ERP y aportes; le quedan garantía, inversiones, cumplimiento, auditoría y grupos), R2 (aprobó `50c9180b7`; le
+queda la pantalla de invitar, `b11ca9581`) y R6 (pagos, carreras, alarmas, esquema y permisos por cargo bien, 2.386 pruebas de
+pantallas sin fallas; le queda entrar con cada cargo, las capturas y la suite de identidad; depende del E2E de la CI).
 T2 pasó con servicios reales 250, 261 y 270. D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
 
 **Condiciones de R7 para subirla:** publicar grupos, después aportes, después núcleo-financiero ·
@@ -137,6 +136,11 @@ otro grupo, sin sesión. Mientras tanto, **invitar con el enlace del grupo funci
 `AP-CU11-25`, la versión de contrato, el ensayo de T1 desde `a1cea2507` ida y vuelta, el ensayo de datos de D1 y la corrida
 completa con iPhone. Avisar a quienes prueban: actualizar la app antes de entrar, invitar con el enlace del grupo, y que un
 segundo retiro igual se rechaza hasta que pasen 10 minutos. En TEST no se aplican medidas sobre cuentas hasta la 293.
+
+**El ensayo del pase que vale NO está hecho:** hay que correrlo desde `a1cea2507` hasta la punta final de la corrida chica y volver.
+Solo se hizo uno de práctica. Cómo repetirlo: rama `claude/t1-permisos-reales-20261225-h28`,
+`docs/trabajo/2026-12-26-t1-ensayo-del-pase/REPORTE.md`. Si se vuelve atrás, la app nueva también muestra «Hay una versión nueva»:
+no bloquea operar, pero hay que avisarlo.
 
 **Para el paso 2**, además: la app de E2 se publica antes que el servidor de la cuota y de la 286; `CUOTA_EXIGIR_SEGUNDO_FACTOR=true`
 recién ahí; visual sin los dos commits excluidos; corrida completa forzada (`workflow_dispatch`) con iPhone.
