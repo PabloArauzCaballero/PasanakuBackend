@@ -141,7 +141,7 @@
 | H4.S1.M1 | Anuncio marcado, con impresión y clic | lista cerrada de lugares; falla en silencio sin hueco | `flutter test test/anuncios` | HECHO contra dobles (`evidencia/h4-anuncio-y-toque.txt`, commit local) |
 | H4.S1.M2 | Consentimiento de avisos comerciales | apagado por omisión; el fallo no lo da por guardado | `flutter test test/notificaciones` | HECHO (`evidencia/h2-permiso.txt`, commit local) |
 | H4.S1.M3 | Registrar la apertura del push | una por envío | `flutter test test/unidad` | HECHO contra dobles (`evidencia/h4-anuncio-y-toque.txt`, commit local) |
-| H4.S1.M4 | CU-184: la bandeja muestra los avisos del servidor | cuatro estados | `flutter test test/notificaciones` | TODO |
+| H4.S1.M4 | CU-184: la bandeja muestra los avisos del servidor | cuatro estados | `flutter test test/notificaciones` | HECHO contra dobles en la app y con PostgreSQL real en el servidor (`evidencia/h4-bandeja.txt`, commit local) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

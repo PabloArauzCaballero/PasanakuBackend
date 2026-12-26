@@ -8309,7 +8309,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Sin bandeja, un usuario que borró el WhatsApp no tiene cómo enterarse de nada, y la única constancia de lo comunicado está fuera de la plataforma.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`) · CU-184 Leer mis avisos
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `notificacion`.
 
@@ -8710,7 +8710,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Sin el nivel de "hecho a comunicar" separado del envío, no se puede escalar a canal de respaldo sin duplicar la notificación, ni deduplicar, ni mostrar en la bandeja de la app.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-81 Programar recordatorios de aporte
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-81 Programar recordatorios de aporte · CU-184 Leer mis avisos
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `evento_notificable`, `identidad.usuario`. La referencian `bandeja_entrada`, `enlace_pago_notificado`, `envio_notificacion`, `garantia.accion_cobranza`, `respuesta_entrante`.
 

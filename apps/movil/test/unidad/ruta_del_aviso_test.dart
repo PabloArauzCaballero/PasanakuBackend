@@ -33,7 +33,7 @@ void main() {
       final delServidor = RegExp(
         r'static final String \w+ = "(/[^"]+)"',
       ).allMatches(fuente).map((m) => m.group(1)!).toSet();
-      expect(delServidor, hasLength(11));
+      expect(delServidor, hasLength(12));
       for (final ruta in delServidor) {
         expect(rutaDelAviso(ruta), ruta, reason: ruta);
       }

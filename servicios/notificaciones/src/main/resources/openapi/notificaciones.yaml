@@ -2,7 +2,7 @@
 # SE ESCRIBE PRIMERO, antes que la implementacion (ADR-020). Es lo que permite que
 # otro carril genere el cliente y programe contra vos sin esperar a que termines.
 #
-# Prefijos reservados de este servicio: /notificaciones · /campanas-push
+# Prefijos reservados de este servicio: /notificaciones · /campanas-push · /bandeja
 #   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
 #   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
 #
@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: notificaciones
-  version: 1.5.0
+  version: 1.6.0
   description: >-
     Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -32,6 +32,9 @@ info:
     `emitirAvisoInterno` tambien admite ALARMA_EMITIR, solo para avisos de tipo ALERTA dirigidos a un rol.
 
     1.5.0 (2026-12-25) · E6 (aditivo): `registrarSenalDeAlarmas`, y `AvisoInterno.leidoPor` opcional (quien lo vio primero).
+
+    1.6.0 (2026-12-25) · E8 (CU-184, aditivo): la bandeja de la persona, con prefijo propio `/bandeja`: leer sus avisos,
+    marcar uno o todos como leidos.
 
 servers:
   - url: /api/v1
@@ -788,6 +791,72 @@ paths:
           description: Sin canal PUSH activo para esta persona
         '401':
           $ref: '#/components/responses/NoAutenticado'
+
+  /bandeja:
+    get:
+      operationId: listarMisAvisos   # CU-184
+      summary: Los avisos de la persona autenticada, el mas nuevo primero
+      description: >-
+        Exige PARTICIPANTE. Solo los propios: la persona sale de la sesion, no de un parametro. Trae el aviso aunque el
+        push o el correo no hayan salido. La publicidad es un grupo aparte. Los codigos de un solo uso no se listan.
+        Cursor (recibidoEn, id): los dos o ninguno.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: grupo, in: query, required: false, schema: { $ref: '#/components/schemas/GrupoDeAvisos' } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina de avisos, con cuantos faltan leer en cada grupo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMisAvisos' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin el permiso de la operacion
+        '422':
+          description: AP-CU184-02 · cursor a medias
+
+  /bandeja/leidos:
+    post:
+      operationId: marcarMisAvisosLeidos   # CU-184
+      summary: Marca como leidos los avisos que la persona tenia a la vista
+      description: >-
+        Exige PARTICIPANTE. Marca los recibidos hasta `hasta`: uno que llego despues sigue sin leer. Idempotente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLecturaDeAvisos' }
+      responses:
+        '204':
+          description: Marcados
+        '400':
+          description: Falta `hasta`, o trae un campo que no existe
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin el permiso de la operacion
+
+  /bandeja/{avisoId}/leido:
+    post:
+      operationId: marcarMiAvisoLeido   # CU-184
+      summary: Marca un aviso propio como leido
+      description: >-
+        Exige PARTICIPANTE. Idempotente: conserva la primera lectura. Un aviso ajeno responde 404, igual que uno que no
+        existe.
+      parameters:
+        - { name: avisoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204':
+          description: Marcado
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin el permiso de la operacion
+        '404':
+          description: AP-CU184-01 · ese aviso no existe, o no es de quien pregunta
 
   /campanas-push:
     get:
@@ -1754,6 +1823,45 @@ components:
         leidoEn: { type: string, format: date-time, nullable: true }
         leidoPor: { type: string, format: uuid, nullable: true, description: Quien lo marco primero }
         creadoEn: { type: string, format: date-time }
+
+    GrupoDeAvisos:
+      type: string
+      enum: [CUENTA, PUBLICIDAD]
+      description: CUENTA es lo que paso con la plata, los grupos y el acceso; PUBLICIDAD, los avisos comerciales.
+
+    MiAviso:
+      type: object
+      additionalProperties: false
+      required: [avisoId, grupo, titulo, detalle, recibidoEn, leido]
+      properties:
+        avisoId: { type: string, format: uuid }
+        grupo: { $ref: '#/components/schemas/GrupoDeAvisos' }
+        titulo: { type: string }
+        detalle: { type: string }
+        recibidoEn: { type: string, format: date-time }
+        leido: { type: boolean }
+        ruta: { type: string, description: La pantalla de la app que lo explica. Ausente si solo informa. }
+
+    PaginaDeMisAvisos:
+      type: object
+      additionalProperties: false
+      required: [items, sinLeerDeCuenta, sinLeerDePublicidad]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/MiAviso' }
+        sinLeerDeCuenta: { type: integer }
+        sinLeerDePublicidad: { type: integer }
+        proximoAntesDe: { type: string, format: date-time }
+        proximoAntesDeId: { type: string, format: uuid }
+
+    EntradaLecturaDeAvisos:
+      type: object
+      additionalProperties: false
+      required: [hasta]
+      properties:
+        hasta: { type: string, format: date-time, description: El `recibidoEn` del aviso mas nuevo que se mostro. }
+        grupo: { $ref: '#/components/schemas/GrupoDeAvisos' }
 
     PaginaDeAvisosInternos:
       type: object

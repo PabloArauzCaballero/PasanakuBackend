@@ -1,4 +1,4 @@
-> **AVANCE: 52 / 56 — 92,9 %.** #978, #998 y #999 están en `dev`; los anuncios (CU-183) van en `-h4`.
+> **AVANCE: 53 / 56 — 94.6 %.** #978, #998 y #999 están en `dev`; la bandeja y los anuncios, unidos en esta rama.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -28,6 +28,7 @@
 | H2.S1.M8 | 401 y 403 por operación | `CampanasPushWebTest` | PASS, 24 |
 | H2.S2.M1 a M4 | Lista, editor con vista previa, prueba, aprobación, resultados, menú y capturas | specs + `visual-avisos.e2e.ts` | PASS |
 | H2.S1.M3 | La persona da y retira el permiso; queda versión, huella, fecha y origen, y `notificaciones` se entera por evento | `--tests '*CU181*'` | PASS · `evidencia/h2-permiso.txt` |
+| H4.S1.M4 | La persona lee sus avisos en la app, con la publicidad aparte y el contador en la campana, aunque el push no haya salido (CU-184) | `integrationTest --tests '*CU184*'` + `flutter test test/notificaciones` | PASS · `evidencia/h4-bandeja.txt` |
 | H4.S1.M2 | La app permite y retira el permiso con un interruptor, apagado por omisión | `flutter test test/identidad/permiso_de_avisos_test.dart` | PASS |
 | H4.S1.M1 | La app muestra el anuncio marcado «Publicidad» en Inicio y Grupos, lo pide recién a la vista, una vez por sesión, y cuenta el toque; si falla no se ve nada | `flutter test test/anuncios test/goldens/e8_anuncio_visual_test.dart` | PASS contra dobles, goldens miradas · `evidencia/h4-anuncio-y-toque.txt` |
 | H4.S1.M3 | La app informa el toque de un aviso comercial, una vez y con sesión | `flutter test test/unidad/toques_de_campana_test.dart` | PASS contra dobles |
@@ -55,12 +56,14 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 a M4, H3.S1.M7, H4.S1.M1, M3 y M4 (8 microtareas) | TODO | nada externo, salvo M7, que depende de Contabilidad; van en PR separados |
+| H3.S1.M1 a M4, H3.S1.M7, H4.S1.M1 y M3 (7 microtareas) | TODO | nada externo, salvo M7, que depende de Contabilidad; van en PR separados |
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
 - Recorrido contra los servicios reales sobre la unión 8+9: `evidencia/h3-recorrido-union.txt`. Capturas miradas en 3 anchos y 2 temas; se generan con `visual-anuncios.e2e.ts` y `visual-campanas-por-permiso.e2e.ts`, no van al repositorio.
 - Anuncios unidos a la unión 8+9 (`c801b368c`), 2026-12-26: `publicidad` 903 pruebas sin fallas (529 de integración, 218 web, 154 unitarias, 2 de barrido); humo 184 de 184; esquema y siembra dos veces. Los topes de gasto son los de `dev` (#998): día, total y mes, también por toque.
+- **La bandeja contra los 17 servicios reales, con la app en la web (2026-12-25):** el contador de la campana coincide con la base; tocar un aviso lo marca y abre su pantalla; «Marcar todos» sin red no marca nada y con red sí; al reabrir la app se conserva. **Encontró un error que ninguna prueba con dobles mostraba:** tocar cualquier aviso dejaba la app en blanco, y lo mismo podía pasar al tocar una notificación del teléfono (código que ya está en `dev`). Corregido en `abrir_destino.dart`; sus 12 pruebas usan el árbol de rutas verdadero y 11 fallan sin el arreglo. «Ver mis grupos» llevaba a «no está disponible en esta versión»: también corregido.
+- Unida con la corrida 5 de TEST (`3d06cb021`): `notificaciones` 658 pruebas, 0 fallas; contrato 1.6.0; esquema dos veces sobre `test` y `dev`; humo 173 de 173 y siembra dos veces después; accesibilidad de la app 32; `dart analyze` limpio.
 - **Con #1114 unido (`21e11fb22`, que trae #977, #1065, #1113, #1120 y #1069):** `publicidad` 764, `erp` 212, `identidad` 1094 y `notificaciones` 642, con `testClasses`, `contractTest` de todos y barrido de plataforma, 0 fallas y 0 salteadas. El control nuevo de esquema sobre base existente pasa contra `test` y contra `dev`; humo, 168 de 168. `yarn test:front`: 16 de 17 tareas en verde (backoffice 1911, app 2273, `diseno_flutter` 465). **La que falla es `packages/simulado`, por el ejemplo `garantia/listarExpedientesSinAviso`: viene de esa punta y lo corrige E4; este PR no lo toca.** Los dos eventos de campañas y política quedan declarados como rastro en `eventos-sin-oyente.json`.
 - Con #998 y la punta definitiva de #977 (`9f85a84bc`) unidos, 0 fallas y 0 salteadas: `publicidad` 763, `erp` 210, `notificaciones` 591, `identidad` 1089; `testClasses` completo, `contractTest` de todos y barrido de plataforma. Con la punta anterior de #977, que no difiere en estas partes: `cumplimiento` 615, backoffice 2000 con tipos y lint, y app 2225 con `analyze`.
 - Esquema y semillas dos veces sobre bases creadas con `dev`, con `test` e74ddb1b6 y una nueva: 0 errores. Humo 167 OK, 0 FALLA en las tres.
@@ -77,7 +80,7 @@ ninguna
 - FCM y APNs reales y un teléfono: no hay credenciales.
 - Las capturas usan un doble de `publicidad`; el permiso real lo prueban las pruebas web.
 - Tocar un aviso real en la app: se probó la validación de la ruta, no el toque.
-- El orden entre el push y la bandeja en la app: la app todavía no lee la bandeja del servidor (H4.S1.M4).
+- La bandeja a través del gateway, con un token de `identidad`, y en un teléfono. Contra `notificaciones` de verdad sí se probó.
 
 ## Desvíos del plan
 - Se retiraron el formulario viejo de «Crear campaña», que pedía identificadores, y las pruebas que lo cubrían: la pantalla ya no existe. Las reemplazan las del armado de anuncios.

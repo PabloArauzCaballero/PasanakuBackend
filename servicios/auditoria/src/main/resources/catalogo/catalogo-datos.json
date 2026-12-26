@@ -70165,6 +70165,11 @@
        "operationId": "procesarRespuestaEntrante"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-184",
+     "titulo": "Leer mis avisos",
+     "endpoints": []
     }
    ]
   },
@@ -73448,6 +73453,11 @@
     {
      "casoDeUso": "CU-81",
      "titulo": "Programar recordatorios de aporte",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-184",
+     "titulo": "Leer mis avisos",
      "endpoints": []
     }
    ]

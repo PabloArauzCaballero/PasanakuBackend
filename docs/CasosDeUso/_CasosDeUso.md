@@ -257,6 +257,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] | Una vez por persona, con permiso, descanso y tope | Sistema | Regla 90.2.8 |
 | [[CU-182 Medir un aviso comercial sin inventar]] | Cada número con su definición; lo que no se mide lo dice | Operador de publicidad · Participante | Regla 91.3 |
 | [[CU-183 Armar un anuncio y ver su desempeño]] | Imagen, lugar, público, fechas y tope en palabras, con sus resultados | Operador de publicidad · Anunciante | Regla 91 |
+| [[CU-184 Leer mis avisos]] | La bandeja propia: lo que se avisó, aunque el teléfono no haya sonado | Participante | Regla 90.1 |
 | [[CU-194 Activar el primer autenticador desde el ingreso]] | Permiso corto y de un uso que solo enrola | Operador | NIST SP 800-63B-4 |
 | [[CU-195 Usar y regenerar códigos de respaldo]] | Entrar sin el teléfono, una vez por código | Operador | NIST SP 800-63B-4 |
 | [[CU-196 Recuperar el autenticador sin abrir un atajo]] | Otra persona aprueba; el dueño puede frenarlo | Operador · Seguridad | OWASP MFA |

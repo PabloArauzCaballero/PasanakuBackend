@@ -440,9 +440,9 @@
       "contrato": {
         "ruta": "servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml",
         "titulo": "notificaciones",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "descripcion": "Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 38
+        "rutas": 41
       },
       "fuentes": {
         "contrato": "openapi info",

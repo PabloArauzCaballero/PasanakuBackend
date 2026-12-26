@@ -8,8 +8,10 @@ import 'package:go_router/go_router.dart';
 import '../../dominio/cliente.dart';
 import '../../dominio/toques_de_campana.dart';
 import '../../navegacion/abridor_de_avisos.dart';
+import '../../navegacion/abrir_destino.dart';
 import '../../proveedores/avisos_push.dart';
 import '../../proveedores/sesion.dart';
+import '../notificaciones/proveedor_bandeja.dart';
 
 /// Apertura de marca y listener de avisos push por encima del router.
 ///
@@ -35,6 +37,7 @@ class _CapaDeAperturaState extends ConsumerState<CapaDeApertura> {
   Timer? _respaldo;
   AbridorDeAvisos? _avisos;
   ToquesDeCampana? _campanas;
+  AppLifecycleListener? _alVolver;
   Sesion? _sesion;
   bool _tokenPedido = false;
 
@@ -43,12 +46,16 @@ class _CapaDeAperturaState extends ConsumerState<CapaDeApertura> {
     super.initState();
     _avisos = AbridorDeAvisos(
       toques: ref.read(avisosPushProvider).toques,
-      abrir: (ruta) => widget.enrutador.push(ruta),
+      abrir: (ruta) => abrirDestino(widget.enrutador, ruta),
     )..iniciar();
     _campanas = ToquesDeCampana(
       toques: ref.read(avisosPushProvider).campanasTocadas,
       dio: () => ref.read(dioProvider),
     )..iniciar();
+    // La campana se pone al día al volver a la app: el aviso pudo llegar sin que suene nada.
+    _alVolver = AppLifecycleListener(
+      onResume: () => ref.invalidate(bandejaProvider),
+    );
     final sesion = ref.read(sesionProvider)..addListener(_alCambiarLaSesion);
     _sesion = sesion;
     _alCambiarLaSesion();
@@ -82,6 +89,7 @@ class _CapaDeAperturaState extends ConsumerState<CapaDeApertura> {
     _respaldo?.cancel();
     _avisos?.detener();
     _campanas?.detener();
+    _alVolver?.dispose();
     _sesion?.removeListener(_alCambiarLaSesion);
     super.dispose();
   }
