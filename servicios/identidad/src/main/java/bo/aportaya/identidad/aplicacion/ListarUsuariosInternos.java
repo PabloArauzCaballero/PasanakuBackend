@@ -43,7 +43,6 @@ public class ListarUsuariosInternos {
     public List<UsuarioInternoResumen> listar(
             String estado,
             String rol,
-            String busqueda,
             Integer limite,
             OffsetDateTime antesDe,
             UUID antesDeId,
@@ -55,12 +54,7 @@ public class ListarUsuariosInternos {
                     "El cursor del listado va con antesDe y antesDeId juntos, o sin ninguno.");
         }
         FiltroDeUsuariosInternos filtro = new FiltroDeUsuariosInternos(
-                estado,
-                rol,
-                busqueda,
-                limite == null ? FiltroDeUsuariosInternos.FILAS_POR_PAGINA : limite,
-                antesDe,
-                antesDeId);
+                estado, rol, limite == null ? FiltroDeUsuariosInternos.FILAS_POR_PAGINA : limite, antesDe, antesDeId);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             List<UsuarioInternoResumen> filas = repositorio.listar(dsl, filtro, ahora);

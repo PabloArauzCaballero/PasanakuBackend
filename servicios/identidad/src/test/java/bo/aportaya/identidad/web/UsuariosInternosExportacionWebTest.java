@@ -53,7 +53,7 @@ class UsuariosInternosExportacionWebTest {
     @Test
     @DisplayName("200 text/csv con el permiso de exportar; el filtro llega tal cual al caso de uso")
     void exporta() throws Exception {
-        when(exportacion.exportar(any(), any(), any(), any(), any())).thenReturn("codigoPublico\n");
+        when(exportacion.exportar(any(), any(), any(), any())).thenReturn("codigoPublico\n");
 
         mvc.perform(get("/usuarios-internos/exportacion")
                         .param("rol", "TESORERIA")
@@ -63,7 +63,17 @@ class UsuariosInternosExportacionWebTest {
                 .andExpect(header().string("Content-Disposition", "attachment; filename=\"usuarios-internos.csv\""))
                 .andExpect(content().string("codigoPublico\n"));
 
-        verify(exportacion).exportar(eq(null), eq("TESORERIA"), eq(null), any(), any());
+        verify(exportacion).exportar(eq(null), eq("TESORERIA"), any(), any());
+    }
+
+    @Test
+    @DisplayName("400 si lo que se busca llega en la URL: la descarga entera no es la respuesta a esa busqueda")
+    void sinBusqueda() throws Exception {
+        mvc.perform(get("/usuarios-internos/exportacion")
+                        .param("busqueda", "Sintetica")
+                        .with(Sesiones.como("INTERNAL_IDENTITY_ADMIN", "USUARIOS_INTERNOS_EXPORTAR")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(exportacion);
     }
 
     @Test

@@ -52,7 +52,7 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
         }
         var administrador = como(operador());
 
-        String csv = comoServicio(() -> exportador().exportar(null, codigo, null, administrador, "10.0.0.8"));
+        String csv = comoServicio(() -> exportador().exportar(null, codigo, administrador, "10.0.0.8"));
 
         String[] lineas = csv.split("\n");
         assertThat(lineas[0]).isEqualTo("codigoPublico,nombres,apellidos,departamento,cargo,estado,roles");
@@ -73,7 +73,7 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
         var administrador = como(operador());
 
         String csv = comoServicio(
-                () -> exportador().exportar(null, "NO_EXISTE_" + codigoDeRol(), null, administrador, "10.0.0.8"));
+                () -> exportador().exportar(null, "NO_EXISTE_" + codigoDeRol(), administrador, "10.0.0.8"));
 
         assertThat(csv).isEqualTo("codigoPublico,nombres,apellidos,departamento,cargo,estado,roles\n");
         assertThat(((Number) dsl.fetchValue(
@@ -100,7 +100,7 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
         fixtura.asignarRol(operador(), fixtura.rolGlobal(codigo));
         var administrador = como(operador());
 
-        assertThatThrownBy(() -> comoServicio(() -> exportador().exportar(null, codigo, null, administrador, null)))
+        assertThatThrownBy(() -> comoServicio(() -> exportador().exportar(null, codigo, administrador, null)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(((Number) dsl.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",

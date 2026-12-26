@@ -23,7 +23,9 @@ import bo.aportaya.identidad.web.generado.modelo.SolicitudVerificacionCorreo;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioEncontrado;
 import bo.aportaya.identidad.web.generado.modelo.VerificacionCorreoConfirmada;
 import bo.aportaya.identidad.web.generado.modelo.VerificacionCorreoSolicitada;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -86,24 +88,25 @@ public class UsuariosController extends PerfilController {
         this.pimienta = pimienta;
     }
 
-    /** @deprecated el telefono viaja en la query; usar {@link #buscarUsuarioPorTelefono} hasta que grupos migre. */
+    /** Retirada: el telefono viajaba en la URL (90.2.2). No mira lo que llego. */
     @Deprecated
     @Override
     @Permiso("SERVICIO_GRUPOS")
-    public ResponseEntity<UsuarioEncontrado> buscarPorTelefono(String telefono) {
+    public ResponseEntity<Void> buscarPorTelefono() {
+        throw new OperacionRetirada(
+                CodigoError.de(69, 20), "Esta consulta se retiro: el telefono va en el cuerpo de la busqueda nueva.");
+    }
+
+    /** Con el telefono en el cuerpo: una URL queda en logs y proxies (90.2.2). */
+    @Override
+    @Permiso("SERVICIO_GRUPOS")
+    public ResponseEntity<UsuarioEncontrado> buscarUsuarioPorTelefono(EntradaBusquedaPorTelefono cuerpo) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-69", "busqueda");
-        var encontrado = busqueda.ejecutar(telefono, sesion.actual(), OrigenDeLaPeticion.ip());
+        var encontrado = busqueda.ejecutar(cuerpo.getTelefono(), sesion.actual(), OrigenDeLaPeticion.ip());
         var respuesta = new UsuarioEncontrado();
         respuesta.setExiste(encontrado.isPresent());
         encontrado.ifPresent(respuesta::setUsuarioId);
         return ResponseEntity.ok(respuesta);
-    }
-
-    /** La misma pregunta, con el telefono en el cuerpo: una URL queda en logs y proxies (90.2.2). */
-    @Override
-    @Permiso("SERVICIO_GRUPOS")
-    public ResponseEntity<UsuarioEncontrado> buscarUsuarioPorTelefono(EntradaBusquedaPorTelefono cuerpo) {
-        return buscarPorTelefono(cuerpo.getTelefono());
     }
 
     @Override

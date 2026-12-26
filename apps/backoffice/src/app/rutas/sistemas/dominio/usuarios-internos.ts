@@ -8,28 +8,10 @@ import type {
   PermisoCatalogo,
   RolCatalogo,
   UsuarioInternoDetalle,
-  UsuarioInternoResumen,
 } from 'clientes/angular/identidad'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 import type { ConEvidencia } from './gobierno-de-accesos'
-
-export function usuariosInternos(filtros: {
-  estado: Signal<string>
-  rol: Signal<string>
-  busqueda: Signal<string>
-}) {
-  const gateway = inject(GATEWAY)
-  return httpResource<UsuarioInternoResumen[]>(() => {
-    const params = new URLSearchParams()
-    if (filtros.estado() && filtros.estado() !== 'TODOS') params.set('estado', filtros.estado())
-    if (filtros.rol()) params.set('rol', filtros.rol())
-    if (filtros.busqueda()) params.set('busqueda', filtros.busqueda())
-    const q = params.toString()
-    const base = `${gateway}/usuarios-internos`
-    return q ? `${base}?${q}` : base
-  })
-}
 
 export function usuarioInterno(id: Signal<string | null>) {
   const gateway = inject(GATEWAY)

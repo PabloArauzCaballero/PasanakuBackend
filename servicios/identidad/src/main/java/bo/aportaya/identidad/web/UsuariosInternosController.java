@@ -25,9 +25,11 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -72,18 +74,26 @@ public class UsuariosInternosController extends RutasDeAccesos {
     @Permiso("USUARIOS_INTERNOS_LEER")
     @PermisoAlternativo("ACCESOS_ADMINISTRAR")
     public ResponseEntity<List<UsuarioInternoResumen>> listarUsuariosInternos(
-            String estado, String rol, String busqueda, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
+            String estado, String rol, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
+        sinBusquedaEnLaUrl();
         ContextoSesion ctx = sesion.actual();
-        return ResponseEntity.ok(
-                listado.listar(estado, rol, busqueda, limite, antesDe, antesDeId, ctx, OrigenDeLaPeticion.ip()));
+        return ResponseEntity.ok(listado.listar(estado, rol, limite, antesDe, antesDeId, ctx, OrigenDeLaPeticion.ip()));
+    }
+
+    /** Lo que se busca de una persona no va en la URL (90.2.2). Ignorarlo mostraria el padron entero como si fuera el resultado de esa busqueda. */
+    private void sinBusquedaEnLaUrl() {
+        if (peticion.getParameter("busqueda") != null) {
+            throw new ConstraintViolationException("busqueda no va en la URL", Set.of());
+        }
     }
 
     /** F1.L6.M09: la exportacion es del servidor, con su propio permiso (no basta poder leer) y rastro por persona. */
     @Override
     @Permiso("USUARIOS_INTERNOS_EXPORTAR")
-    public ResponseEntity<String> exportarUsuariosInternos(String estado, String rol, String busqueda) {
+    public ResponseEntity<String> exportarUsuariosInternos(String estado, String rol) {
+        sinBusquedaEnLaUrl();
         ContextoSesion ctx = sesion.actual();
-        String csv = exportacion.exportar(estado, rol, busqueda, ctx, OrigenDeLaPeticion.ip());
+        String csv = exportacion.exportar(estado, rol, ctx, OrigenDeLaPeticion.ip());
         return ResponseEntity.ok()
                 .contentType(org.springframework.http.MediaType.parseMediaType("text/csv;charset=UTF-8"))
                 .header("Content-Disposition", "attachment; filename=\"usuarios-internos.csv\"")

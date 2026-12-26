@@ -129,7 +129,7 @@ class UsuariosInternosLecturaRepositorioTest {
     }
 
     private static FiltroDeUsuariosInternos filtro(String rol, int limite, OffsetDateTime antesDe, UUID antesDeId) {
-        return new FiltroDeUsuariosInternos(null, rol, null, limite, antesDe, antesDeId);
+        return new FiltroDeUsuariosInternos(null, rol, limite, antesDe, antesDeId);
     }
 
     private static UsuarioInternoDetalle consultar(UUID usuarioId) {

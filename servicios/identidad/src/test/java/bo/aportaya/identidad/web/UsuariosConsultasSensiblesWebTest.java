@@ -144,8 +144,9 @@ class UsuariosConsultasSensiblesWebTest {
         void buscarPorTelefono() throws Exception {
             when(busqueda.ejecutar(any(), any(), any())).thenReturn(Optional.of(USUARIO));
 
-            String cuerpo = mvc.perform(get("/usuarios/por-telefono")
-                            .param("telefono", "+59171234567")
+            String cuerpo = mvc.perform(post("/usuarios/busquedas/por-telefono")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"telefono\":\"+59171234567\"}")
                             .with(Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.existe").value(true))
@@ -167,12 +168,24 @@ class UsuariosConsultasSensiblesWebTest {
         void telefonoQueNoExiste() throws Exception {
             when(busqueda.ejecutar(any(), any(), any())).thenReturn(Optional.empty());
 
-            mvc.perform(get("/usuarios/por-telefono")
-                            .param("telefono", "+59171234567")
+            mvc.perform(post("/usuarios/busquedas/por-telefono")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"telefono\":\"+59171234567\"}")
                             .with(Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.existe").value(false))
                     .andExpect(jsonPath("$.usuarioId").doesNotExist());
+        }
+
+        @Test
+        @DisplayName("CU-69 · la consulta con el telefono en la URL esta retirada: 410 sin mirar nada")
+        void porUrlRetirada() throws Exception {
+            mvc.perform(get("/usuarios/por-telefono")
+                            .param("telefono", "+59171234567")
+                            .with(Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS")))
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU69-20"));
+            verifyNoInteractions(busqueda);
         }
 
         @Test

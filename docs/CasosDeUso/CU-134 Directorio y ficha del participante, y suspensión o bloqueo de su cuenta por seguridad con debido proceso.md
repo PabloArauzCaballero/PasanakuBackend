@@ -526,8 +526,8 @@ Cuando se confirma
 Entonces se avisa a Sistemas y Seguridad, sin el dato ni la persona
 
 Dado un operador
-Cuando otro lo lista, abre su ficha o lo busca por el correo
-Entonces el correo y el telefono nunca salen completos y el correo no lo encuentra
+Cuando otro lo lista o abre su ficha
+Entonces el correo y el telefono nunca salen completos
 ```
 
 ## Decisiones aprobadas

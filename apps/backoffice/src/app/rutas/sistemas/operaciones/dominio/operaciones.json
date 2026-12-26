@@ -39526,7 +39526,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "Si ese telefono ya tiene cuenta (el telefono viaja en el cuerpo)",
-    "explicacionNegocio": "Lo mismo que `GET /usuarios/por-telefono`, sin el telefono en la URL: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto (regla 90.2.2). Es el que tienen que usar los consumidores; el GET queda deprecado hasta que `grupos` migre (`HechosPorHttp`) y se retira despues.\nMismo permiso y misma respuesta: el identificador y nada mas. Lee, no escribe: por eso no lleva `Idempotency-Key`.\nF1.L4.M19 (2.1.0): es de SERVICIO A SERVICIO (rol `SERVICIO_GRUPOS`, la cuenta de servicio de `grupos`); un organizador ya no la llama con su sesion. Tiene un tope persistente por actor y por hora (`aportaya.identidad.busqueda-por-telefono.tope-por-hora`, 600 por omision): cada busqueda deja una fila de rastro y quien llega al tope recibe 422 AP-CU69-08 sin que se consulte el telefono.",
+    "explicacionNegocio": "El telefono no va en la URL: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto (regla 90.2.2). El GET esta retirado y contesta 410.\nMismo permiso y misma respuesta: el identificador y nada mas. Lee, no escribe: por eso no lleva `Idempotency-Key`.\nF1.L4.M19 (2.1.0): es de SERVICIO A SERVICIO (rol `SERVICIO_GRUPOS`, la cuenta de servicio de `grupos`); un organizador ya no la llama con su sesion. Tiene un tope persistente por actor y por hora (`aportaya.identidad.busqueda-por-telefono.tope-por-hora`, 600 por omision): cada busqueda deja una fila de rastro y quien llega al tope recibe 422 AP-CU69-08 sin que se consulte el telefono.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `buscarUsuarioPorTelefono`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -39613,9 +39613,9 @@
     "ruta": "/usuarios/por-telefono",
     "operationId": "buscarPorTelefono",
     "modulo": "identidad",
-    "cu": "CU-69",
-    "proposito": "Si ese telefono ya tiene cuenta (DEPRECADO - usar la busqueda por cuerpo)",
-    "explicacionNegocio": "DEPRECADO: el telefono viaja en la query. Reemplazo: `POST /usuarios/busquedas/por-telefono`.\nLa pregunta `grupos` antes de invitar (CU-69): invitar a quien ya es participante es ruido, y para saberlo hay que poder ir del telefono al usuario.\nDevuelve el identificador y nada mas —ni nombre, ni estado, ni cuando entro—. Exige permiso: una ruta que dice si un telefono tiene cuenta es, sin permiso, una forma de enumerar clientes. Desde 2.1.0 solo `SERVICIO_GRUPOS` y con el mismo tope por actor.",
+    "cu": null,
+    "proposito": "RETIRADA - usar la busqueda por cuerpo",
+    "explicacionNegocio": "Retirada: el telefono viajaba en la URL (regla 90.2.2). Contesta siempre 410 sin mirar nada. Reemplazo: `POST /usuarios/busquedas/por-telefono`.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `buscarPorTelefono`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -39632,50 +39632,16 @@
         "auditoria": false
       }
     ],
-    "dtoEntrada": {
-      "nombre": "Parametros_buscarPorTelefono",
-      "campos": [
-        {
-          "nombre": "telefono",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parámetro telefono"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "UsuarioEncontrado",
-      "campos": [
-        {
-          "nombre": "existe",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo existe de la operación"
-        },
-        {
-          "nombre": "usuarioId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo usuarioId de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "telefono": "1"
-    },
-    "payloadRespuesta": {
-      "existe": true,
-      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
+    "dtoEntrada": null,
+    "dtoSalida": null,
+    "payloadEjemplo": null,
+    "payloadRespuesta": null,
     "decisiones": [
       {
-        "codigo": "EXITO",
-        "http": 200,
-        "condicion": "Si existe, con su identificador",
-        "siguiente": "Respuesta de la operación"
+        "codigo": "HTTP_410",
+        "http": 410,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -40203,13 +40169,6 @@
           "requerido": false,
           "validacion": "Ubicación: query",
           "descripcion": "Parámetro rol"
-        },
-        {
-          "nombre": "busqueda",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
         }
       ]
     },
@@ -40219,8 +40178,7 @@
     },
     "payloadEjemplo": {
       "estado": "1",
-      "rol": "1",
-      "busqueda": "1"
+      "rol": "1"
     },
     "payloadRespuesta": "Ejemplo de texto",
     "decisiones": [
@@ -40261,7 +40219,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "Lista de usuarios internos con sus roles y estado",
-    "explicacionNegocio": "Permite filtrar por estado, codigo de rol vigente y busqueda libre. Paginada por cursor (GU-17): orden creadoEn descendente y, a igual fecha, id descendente; como mucho `limite` filas (50 si no se pide). La pagina siguiente se pide con `antesDe` = creadoEn y `antesDeId` = id de la ultima fila recibida; una pagina con menos filas que `limite` es la ultima. El cursor va en los dos parametros o en ninguno: a medias, 422 AP-CU08-12. El cursor no lleva datos de la persona (fecha e id).",
+    "explicacionNegocio": "Permite filtrar por estado y codigo de rol vigente. `busqueda` en la URL se rechaza con 400. Paginada por cursor (GU-17): orden creadoEn descendente y, a igual fecha, id descendente; como mucho `limite` filas (50 si no se pide). La pagina siguiente se pide con `antesDe` = creadoEn y `antesDeId` = id de la ultima fila recibida; una pagina con menos filas que `limite` es la ultima. El cursor va en los dos parametros o en ninguno: a medias, 422 AP-CU08-12. El cursor no lleva datos de la persona (fecha e id).",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `listarUsuariosInternos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -40296,13 +40254,6 @@
           "descripcion": "Parámetro rol"
         },
         {
-          "nombre": "busqueda",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
-        },
-        {
           "nombre": "limite",
           "tipo": "integer",
           "requerido": false,
@@ -40332,7 +40283,6 @@
     "payloadEjemplo": {
       "estado": "1",
       "rol": "1",
-      "busqueda": "1",
       "limite": "1",
       "antesDe": "1",
       "antesDeId": "ejemplo-uuid"

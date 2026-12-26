@@ -61,8 +61,7 @@ class UsuariosInternosListadoWebTest {
         UsuarioInternoResumen u = new UsuarioInternoResumen();
         u.setId(PERFIL_ID);
         u.setCreadoEn(CREADO);
-        when(listado.listar(any(), any(), any(), any(), any(), any(), any(), any()))
-                .thenReturn(List.of(u));
+        when(listado.listar(any(), any(), any(), any(), any(), any(), any())).thenReturn(List.of(u));
 
         mvc.perform(get("/usuarios-internos")
                         .param("rol", "TESORERIA")
@@ -78,7 +77,6 @@ class UsuariosInternosListadoWebTest {
                 .listar(
                         isNull(),
                         eq("TESORERIA"),
-                        isNull(),
                         eq(20),
                         eq(OffsetDateTime.parse("2026-11-21T00:00:00Z")),
                         eq(PERFIL_ID),
@@ -102,6 +100,16 @@ class UsuariosInternosListadoWebTest {
         mvc.perform(get("/usuarios-internos").param("limite", "5")).andExpect(status().isUnauthorized());
         mvc.perform(get("/usuarios-internos").param("limite", "5").with(Sesiones.como("SOPORTE", "RECLAMO_VER")))
                 .andExpect(status().isForbidden());
+        verifyNoInteractions(listado);
+    }
+
+    @Test
+    @DisplayName("400 si lo que se busca llega en la URL: no se muestra el padron entero como si fuera el resultado")
+    void sinBusquedaEnLaUrl() throws Exception {
+        mvc.perform(get("/usuarios-internos")
+                        .param("busqueda", "Sintetica")
+                        .with(Sesiones.como("INTERNAL_IDENTITY_ADMIN", "USUARIOS_INTERNOS_LEER")))
+                .andExpect(status().isBadRequest());
         verifyNoInteractions(listado);
     }
 }

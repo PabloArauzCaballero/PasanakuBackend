@@ -7095,7 +7095,7 @@
       "description": "Humo de `buscarUsuarioPorTelefono`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "buscarPorTelefono · Si ese telefono ya tiene cuenta (DEPRECADO - usar la busqueda por cuerpo)",
+      "name": "buscarPorTelefono · RETIRADA - usar la busqueda por cuerpo",
       "item": [
         {
           "name": "1 · valido",
@@ -7116,15 +7116,7 @@
                 "usuarios",
                 "por-telefono"
               ],
-              "variable": [],
-              "query": [
-                {
-                  "key": "telefono",
-                  "value": "+59178123456",
-                  "description": "",
-                  "disabled": false
-                }
-              ]
+              "variable": []
             }
           },
           "response": [],
@@ -7150,7 +7142,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"existe\"]) {",
+                  "    for (const campo of []) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -7203,15 +7195,7 @@
                 "usuarios",
                 "por-telefono"
               ],
-              "variable": [],
-              "query": [
-                {
-                  "key": "telefono",
-                  "value": "+59178123456",
-                  "description": "",
-                  "disabled": false
-                }
-              ]
+              "variable": []
             }
           },
           "response": [],
@@ -7224,7 +7208,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([400, 404, 409, 410, 422]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
@@ -7255,15 +7239,7 @@
                 "usuarios",
                 "por-telefono"
               ],
-              "variable": [],
-              "query": [
-                {
-                  "key": "telefono",
-                  "value": "+59178123456",
-                  "description": "",
-                  "disabled": false
-                }
-              ]
+              "variable": []
             }
           },
           "response": [],
@@ -8296,12 +8272,6 @@
                   "value": "rol-de-prueba",
                   "description": "",
                   "disabled": false
-                },
-                {
-                  "key": "busqueda",
-                  "value": "busqueda-de-prueba",
-                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
-                  "disabled": false
                 }
               ]
             }
@@ -8395,12 +8365,6 @@
                   "value": "rol-de-prueba",
                   "description": "",
                   "disabled": false
-                },
-                {
-                  "key": "busqueda",
-                  "value": "busqueda-de-prueba",
-                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
-                  "disabled": false
                 }
               ]
             }
@@ -8458,12 +8422,6 @@
                   "key": "rol",
                   "value": "rol-de-prueba",
                   "description": "",
-                  "disabled": false
-                },
-                {
-                  "key": "busqueda",
-                  "value": "busqueda-de-prueba",
-                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
                   "disabled": false
                 }
               ]
@@ -8535,12 +8493,6 @@
                   "disabled": false
                 },
                 {
-                  "key": "busqueda",
-                  "value": "busqueda-de-prueba",
-                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
-                  "disabled": false
-                },
-                {
                   "key": "limite",
                   "value": "1",
                   "description": "",
@@ -8651,12 +8603,6 @@
                   "disabled": false
                 },
                 {
-                  "key": "busqueda",
-                  "value": "busqueda-de-prueba",
-                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
-                  "disabled": false
-                },
-                {
                   "key": "limite",
                   "value": "1",
                   "description": "",
@@ -8729,12 +8675,6 @@
                   "key": "rol",
                   "value": "rol-de-prueba",
                   "description": "",
-                  "disabled": false
-                },
-                {
-                  "key": "busqueda",
-                  "value": "busqueda-de-prueba",
-                  "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
                   "disabled": false
                 },
                 {
