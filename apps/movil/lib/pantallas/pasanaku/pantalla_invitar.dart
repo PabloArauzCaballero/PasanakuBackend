@@ -14,6 +14,7 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../dominio/errores.dart';
 import 'dominio/cu69_invitar_al_grupo.dart';
 import 'invitacion_creada.dart';
 import 'textos_de_conversion.dart';
@@ -46,6 +47,20 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
   String get _telefono => _digitos.isEmpty ? '' : '$_prefijo$_digitos';
 
   bool get _telefonoValido => RegExp(r'^\+591\d{8}$').hasMatch(_telefono);
+
+  /// `AP-CU69-20`: el servidor no creó la invitación ni envió nada, así que reintentar es mandarla
+  /// de nuevo con lo que ya está escrito.
+  static bool _noSeCreo(Object? error) =>
+      error is ErrorDeApi && error.codigo == 'AP-CU69-20';
+
+  Future<void> _enviar() => ref
+      .read(invitarAlGrupoProvider.notifier)
+      .enviar(
+        grupoId: widget.grupoId,
+        telefonoInvitado: _telefono,
+        canal: EntradaInvitacionCanalEnum.values.byName(_canal),
+        nombreSugerido: _nombre.isEmpty ? null : _nombre,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +137,10 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
         const SizedBox(height: Espacio.s4),
         EstadoError(
           error: estado.error!,
-          reintentar: () => ref.invalidate(invitarAlGrupoProvider),
+          titulo: _noSeCreo(estado.error) ? TextosInvitacion.noSeCreo : null,
+          reintentar: _noSeCreo(estado.error) && _telefonoValido
+              ? _enviar
+              : () => ref.invalidate(invitarAlGrupoProvider),
         ),
       ],
     ],
@@ -135,16 +153,7 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
         motivoDeBloqueo: _telefonoValido
             ? null
             : TextosDeConversion.telefonoBloqueado,
-        onPressed: _telefonoValido
-            ? () => ref
-                  .read(invitarAlGrupoProvider.notifier)
-                  .enviar(
-                    grupoId: widget.grupoId,
-                    telefonoInvitado: _telefono,
-                    canal: EntradaInvitacionCanalEnum.values.byName(_canal),
-                    nombreSugerido: _nombre.isEmpty ? null : _nombre,
-                  )
-            : null,
+        onPressed: _telefonoValido ? _enviar : null,
       ),
     ),
   );
