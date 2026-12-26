@@ -1,0 +1,32 @@
+$ integrationTest --tests *CU245* (rol real svc_nucleo_financiero): 17 pruebas, 0 fallos
+nucleo-financiero contractTest 23 fallos 0
+nucleo-financiero integrationTest 1202 fallos 0
+nucleo-financiero test 202 fallos 0
+nucleo-financiero testBarrido 4 fallos 1
+nucleo-financiero webTest 232 fallos 0
+auditoria integrationTest 129 fallos 0
+auditoria test 118 fallos 0
+auditoria testBarrido 2 fallos 0
+auditoria webTest 101 fallos 0
+
+$ mutaciones: cada una rompe una regla y alguna prueba tiene que caer
+ROJO autoriza quien lo pidio (servicio)
+ROJO participa quien autorizo el reverso
+ROJO un titular decide
+ROJO se paga mas de lo que falta
+ROJO sin cuentas se pide igual
+ROJO la constancia se repite
+ROJO la perdida va a la cuenta de lo cobrado
+ROJO sin rastro al mirar
+ROJO lo recuperado no baja el indicador
+
+$ esquema: base nueva y base de la unión 8+9 (4452dfc2a), con el esquema aplicado dos veces
+15028 objetos comparados, 0 diferencias
+
+$ probar_con_el_rol.py: ALR-19 responde con rol_alarmas; fallan ALR-06 y ALR-07, que ya fallaban en 4452dfc2a
+
+Asientos (cuentas sintéticas: las verdaderas las tiene que decir Contabilidad)
+recuperada 100,00 | RST-COBRADA debe 100.00 | RST-POR-DEVOLVER haber 100.00 | suma 100.00 = 100.00
+parte 60,00       | RST-COBRADA debe 60.00  | RST-POR-DEVOLVER haber 60.00
+asumida 74,50     | RST-PERDIDA debe 74.50  | RST-POR-DEVOLVER haber 74.50
+corrección 100,00 | RST-POR-DEVOLVER debe 100.00 | RST-COBRADA haber 100.00
