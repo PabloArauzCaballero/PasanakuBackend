@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 04:04 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 04:08 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -25,10 +25,10 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 2. **#1196 lleva todo el paso 1.** Punta: `16d7ae1b80417ea094b3676df2a517573a39411e` (rama `claude/e13-union-arreglos-20261226`). Es
    `7db59ce4c` más dos archivos de `docs/trabajo/`: los vistos y ensayos sobre `7db59ce4c` valen. CI lanzada a las 04:03 UTC, corridas
    51894064148 y 51894063787, unos 75 minutos. Se fusiona a `dev` con merge commit cuando esté toda en verde, con iPhone, y estén los
-   vistos por la diferencia desde `61372503e` (R3 y R5 ya; R1, R2, R4, R6 y R7 renovando). Árbol esperado con `dev` en `0f9d66ea4`:
+   vistos por la diferencia desde `61372503e` (R2, R3, R4, R5 y R7 ya; R1 y R6 renovando). Árbol esperado con `dev` en `0f9d66ea4`:
    `8ac31bd501db84d62d6c50ef78b496f05777155d` (`git merge-tree --write-tree origin/dev <punta>`); si no coincide, unir `dev` y repetir
    la CI. Nadie suma nada más, salvo un rojo. D1 ya comparó ramas y ensayó datos: bien. Falta, antes de TEST: ensayo del pase desde
-   `2cb096d08` ida y vuelta (T1), recorrido del dinero e invitaciones con servicios reales (T2) y en la app (E4).
+   `2cb096d08` ida y vuelta (T1), recorrido del dinero e invitaciones con servicios reales (T2). E4 ya vio las invitaciones en la app: bien.
 3. Esperar `dev` en verde y seguir la tabla del paso 1. Hasta entonces nadie fusiona otra cosa a `dev`.
 
 ## Dónde está todo
@@ -66,6 +66,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
 | 306: el aviso al equipo por un ticket vencido se dirige por el permiso `TICKET_ATENDER`, no por nombre de rol | sin PR | por escribir (E5) | R4 |
 | 307: límites de las invitaciones por número | sin PR | por escribir (E12) | R5 |
+| 309: al abrir una invitación que no corresponde, la app explica y ofrece una salida útil, sin «Reintentar» y sin decir de quién es | sin PR | por escribir (E4) | R2 |
 | Texto del cierre | sin PR | `672427062` | revisión |
 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`; falta R1) |
 | Mejora visual | sin PR | `77bd73a94` (V1) y piezas sin publicar | Cherry-pick, SIN `1e8b4b37d` ni `3e5991fe2`. Las imágenes de referencia se regeneran una vez |
@@ -245,4 +246,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 308.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 309.
