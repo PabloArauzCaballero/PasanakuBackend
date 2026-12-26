@@ -275,6 +275,58 @@ void main() {
     },
   );
 
+  // El servidor llama ACREEDORA también a quien se va de un grupo que no arrancó sin haber aportado nada.
+  for (final (caso, previa, antes, despues, sigue) in [
+    (
+      'sin haber aportado, queda en cero y no hay nada que seguir',
+      {'posicion': 'ACREEDORA', 'momento': 'AL_INSTANTE'},
+      'No debés nada y no queda nada por devolverte.',
+      'En cero',
+      false,
+    ),
+    (
+      'si el grupo no arrancó, se le devuelve completo y no «al cierre»',
+      {
+        'posicion': 'ACREEDORA',
+        'momento': 'AL_INSTANTE',
+        'montoADevolver': {'monto': '500.00', 'moneda': 'BOB'},
+      },
+      'se te devuelve completo',
+      'Bs 500,00. Es lo que aportaste. El grupo todavía no arrancó, así que se te devuelve completo.',
+      true,
+    ),
+    (
+      'con el grupo en marcha, la misma cuenta y la misma previsión',
+      {
+        'posicion': 'ACREEDORA',
+        'momento': 'AL_CIERRE',
+        'montoADevolver': {'monto': '200.00', 'moneda': 'BOB'},
+        'desde': '2027-02-01',
+      },
+      'previsto para el 1 feb 2027',
+      'Hasta Bs 200,00. Es lo que aportaste. Se te devuelve a tu saldo cuando el grupo termine, previsto para el 1 feb 2027',
+      true,
+    ),
+  ]) {
+    testWidgets('lo que lee después de retirarse es lo que vio antes: $caso', (
+      t,
+    ) async {
+      await abrir(t, previa: (200, previa));
+      expect(find.textContaining(antes), findsOneWidget);
+      alPedirlo(201, {
+        'solicitudId': 'c6900000-0000-4000-8000-000000000401',
+        'posicion': 'ACREEDORA',
+      });
+      await pedir(t);
+      expect(find.textContaining(despues), findsOneWidget);
+      expect(
+        find.text('Ver lo que te toca'),
+        sigue ? findsOneWidget : findsNothing,
+      );
+      expect(find.textContaining('al cierre del ciclo'), findsNothing);
+    });
+  }
+
   testWidgets('quien ya cobró ve cuánto le falta aportar', (t) async {
     await abrir(t);
     alPedirlo(
@@ -285,6 +337,9 @@ void main() {
     expect(find.text('Todavía no podés salir del grupo'), findsOneWidget);
     expect(find.textContaining('Bs 300,00'), findsOneWidget);
     expect(find.text('Hablar con soporte'), findsOneWidget);
+    // No se habló de una cuota: el botón tampoco.
+    expect(find.text('Ya lo completé, volver a pedirlo'), findsOneWidget);
+    expect(find.text('Ya la pagué, volver a pedirlo'), findsNothing);
   });
 
   testWidgets(

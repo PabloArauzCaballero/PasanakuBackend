@@ -26,8 +26,7 @@ import 'retiro_pedido.dart';
 import 'textos.dart';
 import 'textos_de_tramites_del_grupo.dart';
 
-/// CU-65 · solicitar el retiro. La posición se muestra ANTES de confirmar y con el
-/// texto exacto que llega — nunca se recalcula del lado del cliente.
+/// CU-65 · solicitar el retiro. La cuenta se muestra ANTES de confirmar y nunca se recalcula acá.
 class PantallaRetiro extends ConsumerStatefulWidget {
   const PantallaRetiro({
     super.key,
@@ -43,6 +42,9 @@ class PantallaRetiro extends ConsumerStatefulWidget {
 
 class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
   final _motivo = TextEditingController();
+
+  /// La cuenta que la persona confirmó: se le repite cuando el retiro queda pedido.
+  PreviaDeRetiro? _confirmada;
 
   @override
   void dispose() {
@@ -78,6 +80,7 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
       peligro: true,
       onConfirmar: () {
         Navigator.of(context).pop();
+        _confirmada = previa;
         ref
             .read(solicitarRetiroProvider.notifier)
             .enviar(
@@ -107,8 +110,7 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
     final motivoCorto = _motivo.text.trim().length < 10;
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
-      // La acción, anclada abajo como en pedir cupo: dentro del cuerpo, para que
-      // suba con el teclado mientras se escribe.
+      // La acción va anclada abajo, dentro del cuerpo: sube con el teclado.
       body: PantallaConCabecera(
         titulo: TextosPasanaku.tituloRetiro,
         // El pie (`BarraDeAccion`) respeta el área segura de abajo por su cuenta.
@@ -116,7 +118,10 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
           top: false,
           bottom: resultado != null,
           child: resultado != null
-              ? RetiroPedido(posicion: resultado.posicion.name)
+              ? RetiroPedido(
+                  posicion: resultado.posicion.name,
+                  loQueVio: _confirmada!,
+                )
               : impedimento != null
               ? CuerpoConPie(
                   relleno: const EdgeInsets.all(Espacio.s4),
@@ -129,7 +134,7 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
                   ],
                   pie: BarraDeAccion(
                     hijo: Boton(
-                      texto: TextosDeTramitesDelGrupo.volverAPedirlo,
+                      texto: impedimento.volverAPedirlo,
                       expandido: true,
                       cargando: previa.isLoading,
                       onPressed: _volverAPedirlo,
