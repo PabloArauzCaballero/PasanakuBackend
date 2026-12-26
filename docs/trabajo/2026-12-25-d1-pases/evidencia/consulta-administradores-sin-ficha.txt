@@ -1,0 +1,9 @@
+2026-12-26, PostgreSQL 16 de ensayo con las tablas de identidad de `test` 3e2d52360, datos sinteticos.
+administradores-sin-ficha.sql, administradores|sin ficha:
+  con ficha -> 1|0
+  ademas: rol revocado, cuenta suspendida, sin el permiso, y cuenta de servicio -> 1|0
+  ademas, uno sin ficha -> 2|1
+  un administrador por cada uno de los tres permisos, uno con ficha -> 3|2
+  rol que no ve todas las filas -> ERROR
+La decision de la guia: 3|0 SEGUIR; 3|2 PARAR; 0|0 y vacio, PARAR.
+E13 probo una consulta equivalente, con dos de los tres permisos, sobre la semilla de 88e35be31.

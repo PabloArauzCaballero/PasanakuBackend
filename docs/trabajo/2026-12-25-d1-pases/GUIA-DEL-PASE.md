@@ -613,6 +613,17 @@ v=$(de_d1 inversiones-vivas -tA -F'|' | awk -F'|' '$1 == 1 {print $2 + $3 + $4; 
 
 Con `AVISAR Y SEGUIR`, avisar la cantidad **antes del pase** a la orquestadora, a E15 y a E11. **No se toca ninguna.** Con `PARAR`, el usuario de la base no ve todas las filas: volver al paso 2-B.
 
+**Administradores sin ficha de personal** (E13). Lo que pida uno de ellos no lo podría aprobar nadie. Solo lee, y no muestra personas:
+
+```bash
+fichas() { local v; v=$(de_d1 administradores-sin-ficha -tA -F'|' | tail -1); case "$v" in [1-9]*'|0') echo "SEGUIR ($v)";; [1-9]*'|'[1-9]*) echo "PARAR: administradores|sin ficha = $v";; *) echo "PARAR: no se pudo leer";; esac; }
+fichas
+```
+
+Con `PARAR`, avisar a la orquestadora y a E13 **antes** del pase. **No se carga la fila a mano en la base.** Una cuenta que ya existe no se completa desde ninguna pantalla: esa persona se da de alta de nuevo en «Usuarios internos», con otro correo y otro teléfono; otra persona aprueba su cargo; y a la cuenta vieja se le revoca el rol.
+
+**Plazos de descargo y de apelación abiertos** (condición 282). **Falta la consulta de E12**, que los cuenta y solo lee. Sin ella y sin el guion del paso 7-J, no empezar. El resultado se anota.
+
 **Control previo del libro** (condición 270). **Faltan las dos piezas de E15**: la consulta, que solo lee, y la regularización del paso 7-I. Sin las dos, no empezar. El resultado se anota: se compara en el paso 7-I.
 
 **Días ya cerrados** (condición 238). Solo lee:
@@ -1534,6 +1545,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Entrar, y ver el saldo.
 - [ ] Transferir entre las dos cuentas y comprar en la tienda: tiene que pedir el código las dos veces.
 - [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
+- [ ] **`fichas`** (paso 3) dice `SEGUIR`. Con `PARAR`, TEST no se abre.
 - [ ] **Antes de avisar que TEST volvió**, avisar a quienes prueban: **«actualizá la app antes de entrar»**, con la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
 - [ ] Avisarles también que, en el backoffice, entrar a una pantalla que no es de su cargo los devuelve al Tablero sin explicación. Es lo esperado: el aviso llega después de TEST.

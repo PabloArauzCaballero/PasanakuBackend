@@ -1,0 +1,17 @@
+2026-12-26, comparacion previa de 547 ramas (las del 25 y 26/12 y las de pablo/) contra la ultima union sin cuota, 88e35be31.
+No es la 275 formal: esa va sobre el sha definitivo. Metodo en ensayo/comparar-ramas/.
+
+1169 commits sin fusionar por historia; 483 tienen algun archivo que la union nunca tuvo, en 153 ramas.
+De las 115 ramas ya clasificadas en QUE-QUEDO-AFUERA.md, 111 siguen con algo afuera: 78 a proposito, 16 reemplazadas, 10 por confirmar, 7 olvidos.
+Las demas, mirando que parte de sus lineas esta en la union:
+
+ENTRARON DE OTRA FORMA (75 a 100% de las lineas): ERP de E14 (8 ramas), liquidacion de publicidad, E15 -h6 y -h14, E5 -h10 y -h14, T1 -h5.
+AFUERA PORQUE VAN CON LA CUOTA: E1 -h6 (#1059), -h8 y -h22; E17 -h16 y -h25. Estan en f4ba6eaa7.
+AFUERA, ESPERADAS: E11 -h24 (269), E6 -h31 (261), visual (E15 -h21, E16 ficha de tabla, V1), #1023 (234), #1190 y #1191.
+AFUERA, DE PRODUCCION: E12 -h30 (253), E13 -h34 (259), E16 mora -h2 y -h3 (230 y 240), E18 (derechos sobre datos), E11 -h23 (CU-245, a medias).
+AFUERA, PRUEBA QUE ESPERA A LA 224: E4 -h21.
+POR CONFIRMAR: E17 -h24 (471f18804), los plazos de una medida cuentan solo dias habiles en hora de Bolivia (CU-134).
+
+LA CUOTA NO ESTA: ni 645cae8d0 ni f4ba6eaa7 son antecesores.
+piezas del segundo factor sobre 88e35be31: solo FALTAN las cinco de la cuota, la cuenta destino y el retiro repetido, todas con la app de E2.
+variables: 47 nuevas contra dev 95a738a15; las 22 que no estaban anotadas ya estan en VARIABLES.md. Obligatoria, solo GRAFANA_ADMIN_PASSWORD.
