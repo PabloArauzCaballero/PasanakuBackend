@@ -7,7 +7,22 @@ import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pant
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
 import { accionesDeRoles, solicitudesDeRol, type SalidaDeRol, type SolicitudDeRol } from '../dominio/gobierno-de-roles'
 
-const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear rol', EDITAR: 'Editar rol', RETIRAR: 'Retirar rol', ASIGNAR: 'Dar el rol' }
+const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear rol', EDITAR: 'Editar rol', RETIRAR: 'Retirar rol', ASIGNAR: 'Dar el rol', REVOCAR: 'Quitar el rol', REVISAR: 'Revisar una suspensión' }
+
+type Resolucion = { s: SolicitudDeRol; modo: 'aprobar' | 'rechazar' }
+
+/** Lo que provoca cada decisión cuando no es un cambio de rol común. */
+const EFECTO: Readonly<Record<Resolucion['modo'], Partial<Record<SolicitudDeRol['tipo'], string>>>> = {
+  aprobar: {
+    ASIGNAR: 'La persona recibe el rol ahora, con tu nombre como quien lo otorgó.',
+    REVOCAR: 'La persona deja de ser superusuario ahora y se cierran sus sesiones.',
+    REVISAR: 'La cuenta sigue suspendida y sin roles. Después se la puede reactivar o dar de baja.',
+  },
+  rechazar: {
+    REVOCAR: 'El pedido se descarta: la persona sigue siendo superusuario.',
+    REVISAR: 'La cuenta vuelve a estar activa, pero sin roles: hay que dárselos de nuevo, uno por uno.',
+  },
+}
 
 /** Un plazo vence a la medianoche de Bolivia, esté donde esté el navegador. */
 const LA_PAZ = '-0400'
@@ -29,9 +44,15 @@ const LA_PAZ = '-0400'
             <li>
               <div class="que">
                 <strong>{{ tipo(s) }} · {{ s.nombre }}</strong> <code>{{ s.codigo }}</code>
-                <span class="sub">Lo pide {{ s.propuestaPorNombre ?? 'alguien que ya no es personal activo' }} · motivo: {{ s.motivo }}</span>
+                <span class="sub">{{ s.tipo === 'REVISAR' ? 'La hizo' : 'Lo pide' }} {{ s.propuestaPorNombre ?? 'alguien que ya no es personal activo' }} · motivo: {{ s.motivo }}</span>
                 @if (s.permisosDeRiesgo.length) {
                   <span class="sub">Permisos de riesgo alto: <strong>{{ s.permisosDeRiesgo.join(', ') }}</strong></span>
+                }
+                @if (s.afectado; as a) {
+                  <span class="sub">{{ s.tipo === 'REVISAR' ? 'Se suspendió a' : 'Lo pierde' }}: <a [routerLink]="['/sistemas/usuarios-internos', a.usuarioId]">{{ a.nombre ?? 'Ver la ficha' }}</a></span>
+                }
+                @if (s.sinOtroSuperusuario) {
+                  <span class="sub vencida">{{ s.tipo === 'REVISAR' ? 'No queda ningún superusuario que pueda entrar: designá a otra persona ahora.' : 'Hoy no hay otro superusuario que pueda entrar: no se puede aprobar hasta designar a uno.' }}</span>
                 }
                 @if (s.tipo === 'ASIGNAR' || s.tipo === 'EDITAR') {
                   <span class="sub">
@@ -54,9 +75,9 @@ const LA_PAZ = '-0400'
               </div>
               <div class="acciones">
                 @if (!vencida(s)) {
-                  <ap-boton variante="primario" tamano="sm" (pulsado)="resolver.set({ s, modo: 'aprobar' })">Aprobar</ap-boton>
+                  <ap-boton variante="primario" tamano="sm" (pulsado)="resolver.set({ s, modo: 'aprobar' })">{{ s.tipo === 'REVISAR' ? 'Confirmar suspensión' : 'Aprobar' }}</ap-boton>
                 }
-                <ap-boton variante="fantasma" tamano="sm" (pulsado)="resolver.set({ s, modo: 'rechazar' })">Rechazar</ap-boton>
+                <ap-boton variante="fantasma" tamano="sm" (pulsado)="resolver.set({ s, modo: 'rechazar' })">{{ s.tipo === 'REVISAR' ? 'No correspondía' : 'Rechazar' }}</ap-boton>
               </div>
             </li>
           }
@@ -64,8 +85,12 @@ const LA_PAZ = '-0400'
       </ap-estado-de-pantalla>
 
       @if (resolver(); as r) {
-        <ap-dialogo-de-acto [atadura]="{ acto: r.modo === 'aprobar' ? 'APROBAR_SOLICITUD_DE_ROL' : 'RECHAZAR_SOLICITUD_DE_ROL', recurso: r.s.id }" [titulo]="(r.modo === 'aprobar' ? 'Aprobar: ' : 'Rechazar: ') + tipo(r.s) + ' ' + r.s.codigo" [textoDeConfirmar]="r.modo === 'aprobar' ? 'Aprobar cambio' : 'Rechazar cambio'" [destructivo]="r.modo === 'rechazar'" [maximoDeMotivo]="160" [efecto]="r.modo === 'aprobar' ? r.s.tipo === 'ASIGNAR' ? 'La persona recibe el rol ahora, con tu nombre como quien lo otorgó.' : 'El cambio se aplica ahora, con tu nombre como segunda persona.' : 'La propuesta se descarta y no cambia ningún rol.'" [accion]="accion(r)" [abierto]="true" (abiertoChange)="!$event && resolver.set(null)" (completado)="alResolver($event)">
-          <p>Permisos: {{ r.s.permisos.join(', ') }}</p>
+        <ap-dialogo-de-acto [atadura]="{ acto: r.modo === 'aprobar' ? 'APROBAR_SOLICITUD_DE_ROL' : 'RECHAZAR_SOLICITUD_DE_ROL', recurso: r.s.id }" [titulo]="titulo(r)" [textoDeConfirmar]="confirmar(r)" [destructivo]="r.modo === 'rechazar'" [maximoDeMotivo]="160" [efecto]="efecto(r)" [accion]="accion(r)" [abierto]="true" (abiertoChange)="!$event && resolver.set(null)" (completado)="alResolver($event)">
+          @if (r.s.afectado; as a) {
+            <p>{{ r.s.tipo === 'REVISAR' ? 'Se suspendió a' : 'Lo pierde' }}: {{ a.nombre ?? 'una persona sin nombre a la vista' }}</p>
+          } @else {
+            <p>Permisos: {{ r.s.permisos.join(', ') }}</p>
+          }
           @if (r.s.recibirian.length) {
             <p>Lo recibe{{ r.s.recibirian.length === 1 ? '' : 'n' }}: {{ nombres(r.s) }}</p>
           }
@@ -88,15 +113,27 @@ export class PanelDeSolicitudesDeRol {
   private readonly acciones = accionesDeRoles()
   protected readonly recurso = solicitudesDeRol()
   protected readonly solicitudes = computed(() => (this.recurso.hasValue() ? this.recurso.value() : []))
-  protected readonly resolver = signal<{ s: SolicitudDeRol; modo: 'aprobar' | 'rechazar' } | null>(null)
+  protected readonly resolver = signal<Resolucion | null>(null)
   readonly resuelta = output<SalidaDeRol>()
 
   protected readonly estaVacio = (l: SolicitudDeRol[]) => l.length === 0
   protected readonly tipo = (s: SolicitudDeRol) => TIPO[s.tipo]
   protected readonly LA_PAZ = LA_PAZ
-  protected readonly vencida = (s: SolicitudDeRol) => Date.parse(s.venceEn) < Date.now()
+  /** Una suspensión ya hecha no vence: siempre hay que poder revisarla. */
+  protected readonly vencida = (s: SolicitudDeRol) => s.tipo !== 'REVISAR' && Date.parse(s.venceEn) < Date.now()
   protected readonly nombres = (s: SolicitudDeRol) => s.recibirian.map((p) => p.nombre ?? 'una persona que ya no es personal activo').join(', ')
-  protected accion(r: { s: SolicitudDeRol; modo: 'aprobar' | 'rechazar' }) {
+  protected titulo(r: Resolucion): string {
+    if (r.s.tipo === 'REVISAR') return r.modo === 'aprobar' ? 'Confirmar la suspensión' : 'La suspensión no correspondía'
+    return `${r.modo === 'aprobar' ? 'Aprobar' : 'Rechazar'}: ${this.tipo(r.s)} ${r.s.codigo}`
+  }
+  protected confirmar(r: Resolucion): string {
+    if (r.s.tipo === 'REVISAR') return r.modo === 'aprobar' ? 'Confirmar suspensión' : 'Devolver la cuenta'
+    return r.modo === 'aprobar' ? 'Aprobar cambio' : 'Rechazar cambio'
+  }
+  protected efecto(r: Resolucion): string {
+    return EFECTO[r.modo][r.s.tipo] ?? (r.modo === 'aprobar' ? 'El cambio se aplica ahora, con tu nombre como segunda persona.' : 'La propuesta se descarta y no cambia ningún rol.')
+  }
+  protected accion(r: Resolucion) {
     return (evidenciaMfa: string, motivo: string) =>
       r.modo === 'aprobar' ? this.acciones.aprobar(r.s.id, { motivo, evidenciaMfa }) : this.acciones.rechazar(r.s.id, { motivo, evidenciaMfa })
   }

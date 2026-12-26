@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.PedidoDeEdicion;
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.Solicitud;
+import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio.FilaDeRol;
 import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio.FilaDeSolicitud;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -42,6 +43,12 @@ final class PropuestaDeRol {
         return serializar(codigo, nombre, descripcion, permisos, extra);
     }
 
+    /** La de quitar un rol, o de revisar una suspension: a quien. */
+    static String deQuita(FilaDeRol rol, Set<String> permisos, UUID afectado) {
+        return serializar(
+                rol.codigo(), rol.nombre(), rol.descripcion(), permisos, Map.of("usuarioId", afectado.toString()));
+    }
+
     private static String serializar(
             String codigo, String nombre, String descripcion, Set<String> permisos, Map<String, Object> extra) {
         Map<String, Object> m = new LinkedHashMap<>(extra);
@@ -74,7 +81,10 @@ final class PropuestaDeRol {
                     fila.propuestaEn(),
                     AsignacionesPedidas.TIPO.equals(fila.tipo()) ? Optional.of(asignacionDe(m)) : Optional.empty(),
                     ((List<String>) m.getOrDefault("titulares", List.of()))
-                            .stream().map(UUID::fromString).toList());
+                            .stream().map(UUID::fromString).toList(),
+                    QuitaDeSuperusuario.esSuya(fila)
+                            ? Optional.of(UUID.fromString((String) m.get("usuarioId")))
+                            : Optional.empty());
         } catch (JsonProcessingException ilegible) {
             throw new IllegalStateException("La propuesta guardada de la solicitud no se puede leer", ilegible);
         }

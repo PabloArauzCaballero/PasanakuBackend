@@ -54,6 +54,8 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
    permisos nunca.
 7. Dar a una persona un rol con un permiso `ALTO` o `CRÍTICO` (CU-08) usa la misma bandeja, con tipo `ASIGNAR` (ADR-095):
    la asignación se escribe recién cuando otra persona, que no la pidió ni la recibe, la aprueba. Queda a nombre de quien aprobó.
+   Quitarle `SUPER_ADMIN` a alguien usa el tipo `REVOCAR`, y revisar la suspensión urgente de un superusuario, el tipo `REVISAR`
+   (CU-08). En los dos, tampoco resuelve la persona afectada. `REVISAR` no vence, y sirve aunque quien suspendió ya no esté activo.
 8. Retirar escribe `retirado_en` (la fila no se borra) y deja `identidad.rol_retirado`.
 
 ## Flujos alternativos

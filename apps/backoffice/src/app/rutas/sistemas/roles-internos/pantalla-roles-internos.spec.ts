@@ -130,4 +130,30 @@ describe('PantallaRolesInternos · listado del kit en los tres niveles', () => {
     expect(texto(panel)).toContain('Venció el 01/01/2020')
     expect(Array.from(panel.querySelectorAll('button')).map((b) => b.textContent!.trim())).toEqual(['Rechazar'])
   })
+
+  const QUITA = { ...PEDIDO, tipo: 'REVOCAR', codigo: 'SUPER_ADMIN', nombre: 'Superusuario', permisosDeRiesgo: [], recibirian: [], afectado: { usuarioId: 'usr-1', nombre: 'Persona Sintética' }, sinOtroSuperusuario: false }
+  const botones = (panel: Element) => Array.from(panel.querySelectorAll('li button')).map((b) => b.textContent!.trim())
+
+  it('quitar a un superusuario dice quién pierde el rol y qué pasa al aprobar', async () => {
+    const panel = await panelCon(QUITA)
+    expect(texto(panel)).toContain('Quitar el rol · Superusuario')
+    expect(texto(panel)).toContain('Lo pierde: Persona Sintética')
+    expect(texto(panel)).not.toContain('Lo recibe')
+    pulsar(panel, 'Aprobar')
+    TestBed.tick()
+    expect(texto(panel.querySelector('dialog[open]'))).toContain('deja de ser superusuario ahora')
+  })
+
+  it('revisar una suspensión ofrece confirmarla o devolver la cuenta, no vence y avisa si no queda nadie', async () => {
+    const panel = await panelCon({ ...QUITA, tipo: 'REVISAR', venceEn: '2020-01-02T03:00:00Z', sinOtroSuperusuario: true })
+    expect(texto(panel)).toContain('Revisar una suspensión')
+    expect(texto(panel)).toContain('Se suspendió a: Persona Sintética')
+    expect(texto(panel)).toContain('La hizo Persona Que Pide')
+    expect(texto(panel)).toContain('No queda ningún superusuario que pueda entrar')
+    expect(texto(panel)).not.toContain('Venció')
+    expect(botones(panel)).toEqual(['Confirmar suspensión', 'No correspondía'])
+    pulsar(panel, 'No correspondía')
+    TestBed.tick()
+    expect(texto(panel.querySelector('dialog[open]'))).toContain('vuelve a estar activa, pero sin roles')
+  })
 })

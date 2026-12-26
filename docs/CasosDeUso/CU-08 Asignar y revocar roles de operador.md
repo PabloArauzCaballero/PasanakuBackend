@@ -90,6 +90,8 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 | — | El listado del personal interno (`GET /usuarios-internos`, GU-17) llega con el cursor a medias: `antesDe` sin `antesDeId`, o `antesDeId` sin `antesDe` | Rechazo `FILTRO_DE_LISTADO_INVALIDO` (`AP-CU08-12`, HTTP 422) **antes de consultar la base**: una sola mitad del cursor no identifica la última fila vista, y tomarla por la siguiente repetiría o saltearía operadores sin aviso. El cursor va completo (las dos mitades de la última fila de la página anterior) o no va (primera página) |
 | — | Llega el reemplazo deprecado `PUT /usuarios-internos/{id}/roles` | Rechazo `OPERACION_RETIRADA` (`AP-CU08-16`, HTTP 410) sin tocar nada: el reemplazo no pedía step-up y ningún cliente lo usa (2026-12-02, R2-01). Los roles se asignan y revocan de a uno, con su justificación y step-up |
 | — | El rol tiene un permiso `ALTO` o `CRITICO` | 202: queda pedido y otra persona, ni quien lo pidió ni quien lo recibe, lo aprueba o lo rechaza (CU-135, ADR-095). En el alta de un operador rige lo mismo: la cuenta nace sin ese rol |
+| — | Se quita `SUPER_ADMIN` (provisorio, a confirmar por el usuario) | 202: queda pedido (`REVOCAR`) y no cambia nada hasta que otra persona lo apruebe. No la resuelven ni quien la pidió ni la persona afectada. Tiene que quedar otro superusuario que pueda entrar: un invitado que nunca activó su segundo factor no cuenta |
+| — | Hay que cortarle el acceso a un superusuario ya mismo (provisorio, a confirmar por el usuario) | Una sola persona lo suspende, con motivo y segundo factor: pierde sesiones y roles en el acto. Queda por revisar (`REVISAR`) y suena ALR-65 hasta que otra persona la confirme o la rechace; rechazarla devuelve la cuenta, sin roles. Se puede suspender al último: la respuesta y la alarma avisan que no queda ninguno, y la guía de ALR-65 dice cómo se repone |
 | — | Acceso de emergencia fuera de horario | Se otorga con `vigente_hasta` de horas y queda marcado para revisión obligatoria del oficial de cumplimiento |
 
 ## Postcondiciones
@@ -161,6 +163,9 @@ export const ErroresCU08 = {
   ESPERAR_PARA_REENVIAR:        'AP-CU08-18',
   SIN_SUPERUSUARIOS:            'AP-CU08-19',
   CLAVE_DE_OTRAS_ALARMAS:       'AP-CU08-20',
+  ULTIMO_SUPERUSUARIO:          'AP-CU08-21',
+  SUPERUSUARIO_SIN_QUITAR:      'AP-CU08-22',
+  SUSPENSION_POR_REVISAR:       'AP-CU08-23',
 } as const
 ```
 
@@ -186,6 +191,9 @@ export const ErroresCU08 = {
 | `ESPERAR_PARA_REENVIAR` | `AP-CU08-18` · se pide otra invitación antes de la espera o pasado el tope del día (CU-197) |
 | `SIN_SUPERUSUARIOS` | `AP-CU08-19` · el evaluador de alarmas pide avisar por correo y nadie tiene hoy un cargo de superusuario de sistemas con la cuenta activa: no se da por entregado (condición 173, [[CU-80 Despachar una notificación]]) |
 | `CLAVE_DE_OTRAS_ALARMAS` | `AP-CU08-20` · el evaluador repite la clave de un aviso con otras alarmas: contestar «aceptado» sería decir que se avisaron |
+| `ULTIMO_SUPERUSUARIO` | `AP-CU08-21` · fuera de esa persona no queda ningún superusuario que pueda entrar (cuenta activa, rol vigente y TOTP confirmado). Se mira al pedirlo y otra vez al aprobarlo |
+| `SUPERUSUARIO_SIN_QUITAR` | `AP-CU08-22` · se quiere dar de baja a quien tiene `SUPER_ADMIN`: antes se le quita el rol, con la aprobación de otra persona |
+| `SUSPENSION_POR_REVISAR` | `AP-CU08-23` · se quiere reactivar o dar de baja a un superusuario suspendido de urgencia y todavía no lo revisó otra persona |
 
 ### Contrato de eventos (bitácora y aviso) · forma v1
 
@@ -584,6 +592,54 @@ Entonces sale igual, y el siguiente se rechaza
 Dados más de 50 superusuarios
 Cuando el evaluador pide avisar
 Entonces salen varios pedidos de hasta 50, y nadie queda afuera ni repetido
+
+Dado un superusuario
+Cuando una persona pide quitarle el rol
+Entonces no cambia nada hasta que otra lo aprueba
+
+Dado un pedido de quitar a un superusuario
+Cuando lo resuelve quien lo pidió o la persona afectada
+Entonces se rechaza
+
+Dado un solo superusuario que puede entrar
+Cuando se pide quitarlo
+Entonces se rechaza con ULTIMO_SUPERUSUARIO aunque haya otro invitado que nunca activó su segundo factor
+
+Dado un pedido en espera
+Cuando antes de aprobarlo se suspendió al otro superusuario
+Entonces aprobar se rechaza con ULTIMO_SUPERUSUARIO
+
+Dado un superusuario
+Cuando se lo quiere dar de baja directamente
+Entonces se rechaza con SUPERUSUARIO_SIN_QUITAR
+
+Dado un pedido de quitar a un superusuario de hace ocho días
+Cuando se pide de nuevo
+Entonces el viejo vence y queda uno nuevo
+
+Dado un superusuario con la cuenta tomada
+Cuando una sola persona lo suspende
+Entonces pierde el acceso en el acto y queda por revisar
+
+Dada una suspensión por revisar
+Cuando se quiere reactivar o dar de baja sin revisarla
+Entonces se rechaza con SUSPENSION_POR_REVISAR
+
+Dada una suspensión por revisar
+Cuando otra persona la confirma
+Entonces la cuenta sigue suspendida, la alarma se apaga y ya se puede dar de baja
+
+Dada una suspensión que no correspondía
+Cuando otra persona la rechaza
+Entonces la cuenta vuelve activa y sin roles
+
+Dado el último superusuario con la cuenta tomada
+Cuando se lo suspende
+Entonces se permite y se avisa que no queda ninguno
+
+Dado un operador sin SUPER_ADMIN
+Cuando se lo suspende
+Entonces no queda nada por revisar
 ```
 
 ## Ver también

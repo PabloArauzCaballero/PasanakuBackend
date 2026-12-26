@@ -97,6 +97,15 @@ public class GobiernoDeAccesosRepositorio {
                 .execute();
     }
 
+    /** Devuelve la cuenta solo si sigue suspendida: una baja posterior no se deshace. */
+    public int reactivarSuspendido(DSLContext dsl, UUID usuarioId) {
+        return dsl.update(USUARIO)
+                .set(USUARIO.ESTADO, "ACTIVO")
+                .where(USUARIO.ID.eq(usuarioId))
+                .and(USUARIO.ESTADO.eq("SUSPENDIDO"))
+                .execute();
+    }
+
     /**
      * Vence en un paso las asignaciones cuyo {@code vigente_hasta} ya paso: escribe {@code revocada_en =
      * vigente_hasta} (el permiso efectivo a cualquier fecha pasada no cambia) y el motivo. {@code SKIP

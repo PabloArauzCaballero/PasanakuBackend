@@ -60692,7 +60692,8 @@
     "ck_solicitud_cambio_rol_cuatro_ojos",
     "ck_solicitud_cambio_rol_resolucion",
     "ck_solicitud_cambio_rol_rol_requerido",
-    "uq_solicitud_asignacion_pendiente"
+    "uq_solicitud_asignacion_pendiente",
+    "uq_solicitud_quita_pendiente"
    ],
    "columnas": [
     {
@@ -60847,7 +60848,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de rol, usuario. Reglas nombradas: ck_solicitud_cambio_rol_cuatro_ojos, ck_solicitud_cambio_rol_resolucion, ck_solicitud_cambio_rol_rol_requerido, uq_solicitud_asignacion_pendiente.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de rol, usuario. Reglas nombradas: ck_solicitud_cambio_rol_cuatro_ojos, ck_solicitud_cambio_rol_resolucion, ck_solicitud_cambio_rol_rol_requerido, uq_solicitud_asignacion_pendiente, uq_solicitud_quita_pendiente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

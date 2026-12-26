@@ -54,6 +54,10 @@ final class ReglasDeGobiernoDeRoles {
         if (permisos == null || permisos.isEmpty()) {
             throw new ErrorDeNegocio(SIN_PERMISOS, "Un rol necesita al menos un permiso.");
         }
+        exigirMotivo(motivo);
+    }
+
+    static void exigirMotivo(String motivo) {
         if (!motivoValido(motivo)) {
             throw new ErrorDeNegocio(MOTIVO_REQUERIDO, "Escribi el motivo (hasta 160 caracteres).");
         }

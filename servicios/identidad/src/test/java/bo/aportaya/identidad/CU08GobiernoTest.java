@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.PedidoDeAsignacion;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeAsignacion;
-import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeRevocacion;
+import bo.aportaya.identidad.aplicacion.ResultadoDeRevocacion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.util.Optional;

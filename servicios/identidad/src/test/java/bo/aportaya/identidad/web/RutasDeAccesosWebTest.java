@@ -15,7 +15,7 @@ import bo.aportaya.identidad.aplicacion.CU08DarDeBaja;
 import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeAsignacion;
-import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeRevocacion;
+import bo.aportaya.identidad.aplicacion.ResultadoDeRevocacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -179,8 +179,10 @@ class RutasDeAccesosWebTest {
     void revocar() throws Exception {
         OffsetDateTime revocada = OffsetDateTime.parse("2026-11-24T12:00:00Z");
         when(gobierno.revocar(eq(ASIGNACION), any(), anyBoolean(), any(), any()))
-                .thenReturn(new ResultadoDeRevocacion(ASIGNACION, OPERADOR, revocada, 2, false))
-                .thenReturn(new ResultadoDeRevocacion(ASIGNACION, OPERADOR, revocada, 0, true));
+                .thenReturn(new ResultadoDeRevocacion(
+                        ASIGNACION, OPERADOR, "ANALISTA", revocada, 2, false, Optional.empty()))
+                .thenReturn(new ResultadoDeRevocacion(
+                        ASIGNACION, OPERADOR, "ANALISTA", revocada, 0, true, Optional.empty()));
 
         mvc.perform(revocar(Sesiones.como("ADMIN_PLATAFORMA", "ACCESOS_ADMINISTRAR")))
                 .andExpect(status().isOk())
@@ -192,6 +194,21 @@ class RutasDeAccesosWebTest {
                 .andExpect(jsonPath("$.yaEstabaRevocada").value(true));
         verify(gobierno, times(2))
                 .revocar(eq(ASIGNACION), eq("Cambio de funcion aprobado"), eq(true), eq(EVIDENCIA), any());
+    }
+
+    @Test
+    @DisplayName("revocar SUPER_ADMIN: 202 con la solicitud, sin decir que ya se quito")
+    void quitarASuperusuarioQuedaPedido() throws Exception {
+        UUID solicitud = UUID.randomUUID();
+        when(gobierno.revocar(eq(ASIGNACION), any(), anyBoolean(), any(), any()))
+                .thenReturn(new ResultadoDeRevocacion(
+                        ASIGNACION, OPERADOR, "SUPER_ADMIN", null, 0, false, Optional.of(solicitud)));
+
+        mvc.perform(revocar(Sesiones.como("ADMIN_PLATAFORMA", "ACCESOS_ADMINISTRAR")))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.solicitudId").value(solicitud.toString()))
+                .andExpect(jsonPath("$.rolCodigo").value("SUPER_ADMIN"))
+                .andExpect(jsonPath("$.revocadaEn").doesNotExist());
     }
 
     @Test

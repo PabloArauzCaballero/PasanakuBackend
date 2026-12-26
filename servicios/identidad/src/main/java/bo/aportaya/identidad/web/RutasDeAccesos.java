@@ -5,7 +5,7 @@ import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.PedidoDeAsignacion;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeAsignacion;
-import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeRevocacion;
+import bo.aportaya.identidad.aplicacion.ResultadoDeRevocacion;
 import bo.aportaya.identidad.web.generado.UsuariosInternosApi;
 import bo.aportaya.identidad.web.generado.modelo.AsignacionPendienteDeAprobacion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAsignacionDeRol;
@@ -96,6 +96,9 @@ abstract class RutasDeAccesos implements UsuariosInternosApi {
                 !Boolean.FALSE.equals(entrada.getCerrarSesiones()),
                 entrada.getEvidenciaMfa(),
                 sesion.actual());
+        if (r.solicitudId().isPresent()) {
+            return pendiente(r.rolCodigo(), r.solicitudId().get());
+        }
         SalidaRevocacionDeRol salida = new SalidaRevocacionDeRol();
         salida.setAsignacionId(r.asignacionId());
         salida.setUsuarioId(r.usuarioId());
@@ -136,9 +139,9 @@ abstract class RutasDeAccesos implements UsuariosInternosApi {
 
     /** 202: el contrato declara otro cuerpo para lo que espera a la segunda persona, y el generador tipa solo el 201. */
     @SuppressWarnings("unchecked")
-    private static ResponseEntity<SalidaAsignacionDeRol> pendiente(String rolCodigo, UUID solicitudId) {
+    private static <T> ResponseEntity<T> pendiente(String rolCodigo, UUID solicitudId) {
         ResponseEntity<?> respuesta = ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(new AsignacionPendienteDeAprobacion().rolCodigo(rolCodigo).solicitudId(solicitudId));
-        return (ResponseEntity<SalidaAsignacionDeRol>) respuesta;
+        return (ResponseEntity<T>) respuesta;
     }
 }

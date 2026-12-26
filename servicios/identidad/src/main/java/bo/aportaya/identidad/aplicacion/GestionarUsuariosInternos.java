@@ -8,12 +8,12 @@ import bo.aportaya.identidad.dominio.HechoDeAcceso;
 import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
-import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio.Asignacion;
 import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.PermisoCatalogo;
+import bo.aportaya.identidad.web.generado.modelo.RevisionDeSuspension;
 import bo.aportaya.identidad.web.generado.modelo.RolCatalogo;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
 import bo.aportaya.plataforma.datos.Datos;
@@ -25,7 +25,6 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -57,6 +56,7 @@ public class GestionarUsuariosInternos {
     private final Outbox outbox;
     private final InvitadorDeOperador invitador;
     private final AsignacionesPedidas pedidas;
+    private final QuitaDeSuperusuario quitas;
 
     public GestionarUsuariosInternos(
             Datos datos,
@@ -80,6 +80,7 @@ public class GestionarUsuariosInternos {
         this.outbox = aviso.outbox();
         this.invitador = invitador;
         this.pedidas = new AsignacionesPedidas(datos, accesos, aviso, reloj);
+        this.quitas = new QuitaDeSuperusuario(datos, accesos, aviso, reloj);
     }
 
     @ConTurno
@@ -137,7 +138,8 @@ public class GestionarUsuariosInternos {
     @Transactional(readOnly = true)
     public Optional<UsuarioInternoDetalle> consultar(UUID id, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> repositorio.consultar(dsl, id, ahora));
+        return datos.conContexto(
+                ctx, dsl -> repositorio.consultar(dsl, id, ahora).map(d -> conRevision(dsl, d, ahora)));
     }
 
     @Transactional
@@ -158,7 +160,9 @@ public class GestionarUsuariosInternos {
                 String antes = gobierno.estadoDelOperador(dsl, usuario).orElse("");
                 String nuevo = entrada.getEstado().getValue();
                 if (SUSPENDIDO.equals(nuevo) && !SUSPENDIDO.equals(antes)) {
+                    boolean esSuperusuario = quitas.loTiene(dsl, usuario, ahora);
                     RetiroDeAccesos.Retiro hecho = retiro.retirar(dsl, usuario, "SUSPENSION", motivo, ahora);
+                    if (esSuperusuario) quitas.dejarPorRevisar(dsl, usuario, motivo, ctx, ahora);
                     acto = Optional.of(HechoDeAcceso.Accion.OPERADOR_SUSPENDIDO);
                     detalleDelActo = Map.of(
                             "estadoAnterior", antes,
@@ -166,6 +170,7 @@ public class GestionarUsuariosInternos {
                                     hecho.asignacionesRevocadas().size(),
                             "sesionesCerradas", hecho.sesionesCerradas());
                 } else if (ACTIVO.equals(nuevo) && !ACTIVO.equals(antes)) {
+                    quitas.exigirSuspensionRevisada(dsl, usuario);
                     // Vuelve SIN roles: los retiro la suspension y se otorgan de nuevo uno por uno.
                     acto = Optional.of(HechoDeAcceso.Accion.OPERADOR_REACTIVADO);
                     detalleDelActo = Map.of("estadoAnterior", antes);
@@ -207,7 +212,7 @@ public class GestionarUsuariosInternos {
             if (acto.isPresent()) {
                 registrar(dsl, acto.get(), detalle.getUsuarioId(), motivo, detalleDelActo, ctx, ahora);
             }
-            return detalle;
+            return conRevision(dsl, detalle, ahora);
         });
     }
 
@@ -241,6 +246,14 @@ public class GestionarUsuariosInternos {
         return datos.conContexto(ctx, rolesYPermisos::listarPermisos);
     }
 
+    /** La suspension urgente de un superusuario espera que otra persona la revise (condicion 268). */
+    private UsuarioInternoDetalle conRevision(DSLContext dsl, UsuarioInternoDetalle detalle, OffsetDateTime ahora) {
+        quitas.porRevisar(dsl, detalle.getUsuarioId(), ahora)
+                .ifPresent(r -> detalle.setRevisionDeSuspension(
+                        new RevisionDeSuspension(r.solicitudId(), r.sinOtroSuperusuario())));
+        return detalle;
+    }
+
     private static final String ACTIVO = "ACTIVO";
     private static final String SUSPENDIDO = "SUSPENDIDO";
 
@@ -265,31 +278,5 @@ public class GestionarUsuariosInternos {
                 new HechoDeAcceso(accion, Optional.of(ctx.usuarioId()), afectado, motivo, ahora, detalle),
                 afectado,
                 ctx);
-    }
-
-    private void registrarRol(
-            DSLContext dsl,
-            HechoDeAcceso.Accion accion,
-            Asignacion asignacion,
-            String motivo,
-            ContextoSesion ctx,
-            OffsetDateTime ahora) {
-        Map<String, Object> detalle = Map.of(
-                "asignacionId", asignacion.id().toString(),
-                "rolId", asignacion.rolId().toString(),
-                "rolCodigo", asignacion.rolCodigo(),
-                "ambito", asignacion.ambito(),
-                "origen", "PUT /usuarios-internos/{id}/roles");
-        bitacora.registrar(
-                dsl,
-                new HechoDeAcceso(accion, Optional.of(ctx.usuarioId()), asignacion.usuarioId(), motivo, ahora, detalle),
-                asignacion.id(),
-                ctx);
-    }
-
-    private static Map<UUID, Asignacion> porId(List<Asignacion> asignaciones) {
-        Map<UUID, Asignacion> mapa = new LinkedHashMap<>();
-        asignaciones.forEach(a -> mapa.put(a.id(), a));
-        return mapa;
     }
 }

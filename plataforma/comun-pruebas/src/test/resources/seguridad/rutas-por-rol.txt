@@ -24,6 +24,7 @@ identidad AvisoDeAcceso a-mano SUPER_ADMIN
 identidad AvisoDeAcceso a-mano SYSTEMS_ADMIN
 identidad ConsultarNivelKyc a-mano ADMIN_PLATAFORMA
 identidad PerfilDeAcceso a-mano SOPORTE
+identidad SuperusuariosRepositorio a-mano SUPER_ADMIN
 identidad UsuarioRepositorio a-mano SUPER_ADMIN
 notificaciones AlertasDelEvaluador a-mano ADMIN_PLATAFORMA
 notificaciones AvisosInternosController.consultarAvisosInternos ADMIN_PLATAFORMA

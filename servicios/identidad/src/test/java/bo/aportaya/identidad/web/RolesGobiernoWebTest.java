@@ -186,20 +186,25 @@ class RolesGobiernoWebTest {
                 ROL,
                 pedida,
                 Optional.empty(),
-                List.of(SOLICITUD));
+                List.of(SOLICITUD),
+                Optional.empty());
         when(gobierno.solicitudesPendientes(any()))
                 .thenReturn(List.of(new SolicitudPendiente(
                         solicitud,
                         new SolicitudPendiente.Persona(ROL, "Quien Pide"),
                         List.of(new SolicitudPendiente.Persona(SOLICITUD, null)),
                         Set.of("B"),
-                        pedida.plusDays(7))));
+                        pedida.plusDays(7),
+                        Optional.of(new SolicitudPendiente.Persona(SOLICITUD, "Quien Pierde")),
+                        true)));
 
         mvc.perform(get("/roles/solicitudes").with(Sesiones.como("AUDITOR_INTERNO", "ROLES_INTERNOS_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].propuestaPorNombre").value("Quien Pide"))
                 .andExpect(jsonPath("$[0].recibirian[0].usuarioId").value(SOLICITUD.toString()))
                 .andExpect(jsonPath("$[0].permisosDeRiesgo[0]").value("B"))
+                .andExpect(jsonPath("$[0].afectado.nombre").value("Quien Pierde"))
+                .andExpect(jsonPath("$[0].sinOtroSuperusuario").value(true))
                 .andExpect(jsonPath("$[0].venceEn").exists());
     }
 

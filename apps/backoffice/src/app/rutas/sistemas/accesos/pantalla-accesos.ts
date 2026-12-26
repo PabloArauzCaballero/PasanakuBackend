@@ -10,7 +10,7 @@ import { Paginacion } from '@aportaya/ui/paginacion/paginacion'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
-import { accionesDeAccesos, informeDeAccesos, type FilaDeAcceso, type PaginaDeAccesos, type SeccionDeAccesos, type SalidaRevocacionDeRol } from '../dominio/gobierno-de-accesos'
+import { ROL_DE_SUPERUSUARIO, accionesDeAccesos, avisoDeRevocacion, informeDeAccesos, type AsignacionPendienteDeAprobacion, type FilaDeAcceso, type PaginaDeAccesos, type SeccionDeAccesos, type SalidaRevocacionDeRol } from '../dominio/gobierno-de-accesos'
 import { PERMISOS_DE_GESTION_DE_PERSONAL } from '../personal-y-accesos'
 import { textosSistemas } from '../textos'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
@@ -58,7 +58,7 @@ type FilaVisible = FilaDeAcceso & { accion?: undefined }
       </ap-estado-de-pantalla>
 
       @if (paraRevocar(); as fila) {
-        <ap-dialogo-de-acto [atadura]="{ acto: 'REVOCAR_ASIGNACION', recurso: fila.asignacionId }" titulo="Revocar asignación" textoDeConfirmar="Revocar acceso" [destructivo]="true" [maximoDeMotivo]="120" efecto="La persona pierde este acceso. Para devolverlo, hay que otorgar otra asignación." [accion]="revocar" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alRevocar($event)">
+        <ap-dialogo-de-acto [atadura]="{ acto: 'REVOCAR_ASIGNACION', recurso: fila.asignacionId }" titulo="Revocar asignación" textoDeConfirmar="Revocar acceso" [destructivo]="true" [maximoDeMotivo]="120" [efecto]="efectoDeRevocar(fila)" [accion]="revocar" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alRevocar($event)">
           <p>{{ fila.nombre }} · {{ fila.rolCodigo }}</p>
           <ap-casilla [(marcada)]="cerrarSesiones">Cerrar también sus sesiones activas</ap-casilla>
         </ap-dialogo-de-acto>
@@ -124,12 +124,19 @@ export class PantallaAccesos {
     this.paraRevocar.set(fila)
   }
 
+  /** Lo que provoca, dicho antes de confirmar: a un superusuario no se le quita el rol con una sola persona. */
+  protected readonly efectoDeRevocar = (fila: FilaDeAcceso) =>
+    fila.rolCodigo === ROL_DE_SUPERUSUARIO
+      ? 'Es superusuario: esto deja el pedido y otra persona lo tiene que aprobar. Mientras tanto la persona sigue teniendo el rol. Si es urgente, suspendé su cuenta desde la ficha.'
+      : 'La persona pierde este acceso. Para devolverlo, hay que otorgar otra asignación.'
+
   protected readonly revocar = (evidenciaMfa: string, motivoRevocacion: string) =>
     this.acciones.revocar(this.paraRevocar()!.asignacionId, { motivoRevocacion, cerrarSesiones: this.cerrarSesiones(), evidenciaMfa })
 
   protected alRevocar(resultado: unknown): void {
-    const r = resultado as SalidaRevocacionDeRol
-    this.aviso.set(r.yaEstabaRevocada ? 'Esa asignación ya estaba revocada.' : `Se revocó el acceso. Sesiones cerradas: ${r.sesionesCerradas}.`)
+    const r = resultado as SalidaRevocacionDeRol | AsignacionPendienteDeAprobacion
+    this.aviso.set(avisoDeRevocacion(r))
+    if ('solicitudId' in r) return
     if (this.pagina() > 1 && this.informe()?.items.length === 1) this.pagina.update((p) => p - 1)
     else this.accesos.reload()
   }

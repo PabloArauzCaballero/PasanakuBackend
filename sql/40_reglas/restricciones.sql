@@ -2833,6 +2833,10 @@ ALTER TABLE solicitud_cambio_rol
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_asignacion_pendiente
   ON solicitud_cambio_rol (rol_id, (propuesta ->> 'usuarioId'))
   WHERE (tipo = 'ASIGNAR' AND estado = 'PENDIENTE');
+-- Condición 268 · quitarle SUPER_ADMIN a alguien, o revisar su suspensión urgente: un solo pedido en espera por persona
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_quita_pendiente
+  ON solicitud_cambio_rol (tipo, (propuesta ->> 'usuarioId'))
+  WHERE (tipo IN ('REVOCAR', 'REVISAR') AND estado = 'PENDIENTE');
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio DROP CONSTRAINT IF EXISTS ck_cuenta_servicio_revocacion;
 ALTER TABLE cuenta_servicio
@@ -6252,6 +6256,25 @@ RETURNS TABLE (cuantos BIGINT, ultima DATE) AS $$
    WHERE t.fuente = 'BCB'
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-65 · suspensiones urgentes de un superusuario que nadie reviso todavia, y cuantos superusuarios pueden entrar hoy (cuenta
+-- activa, rol vigente y TOTP confirmado). Solo cantidades.
+CREATE OR REPLACE FUNCTION fn_ops_superusuarios_por_revisar()
+RETURNS TABLE (cuantas BIGINT, desde TIMESTAMPTZ, quedan BIGINT) AS $$
+  SELECT count(*), min(s.propuesta_en),
+         (SELECT count(DISTINCT u.id)
+            FROM identidad.usuario u
+            JOIN identidad.asignacion_rol a ON a.usuario_id = u.id
+            JOIN identidad.rol r ON r.id = a.rol_id
+           WHERE u.estado = 'ACTIVO' AND r.codigo = 'SUPER_ADMIN' AND a.revocada_en IS NULL AND a.otorgada_en <= now()
+             AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())
+             AND EXISTS (SELECT 1 FROM identidad.factor_mfa f
+                          WHERE f.usuario_id = u.id AND f.tipo = 'TOTP' AND f.activo AND f.confirmado_en IS NOT NULL))
+    FROM identidad.solicitud_cambio_rol s
+   WHERE s.tipo = 'REVISAR' AND s.estado = 'PENDIENTE'
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_superusuarios_por_revisar() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_superusuarios_por_revisar() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_incidentes_detectados() FROM PUBLIC;

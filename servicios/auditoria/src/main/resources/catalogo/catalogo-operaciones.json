@@ -47601,6 +47601,13 @@
           "descripcion": "true cuando la persona esta «sin dato» de fecha de nacimiento (GU-17, A8): se dio de alta antes de que el alta la pidiera. El backoffice pide completarla con `PATCH /usuarios-internos/{id}`."
         },
         {
+          "nombre": "revisionDeSuspension",
+          "tipo": "RevisionDeSuspension",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La suspension urgente de un superusuario que todavia no reviso otra persona (CU-08)"
+        },
+        {
           "nombre": "debeCambiarContrasena",
           "tipo": "boolean",
           "requerido": true,
@@ -47682,6 +47689,10 @@
       "cargo": "Ejemplo de texto",
       "estado": "Ejemplo de texto",
       "fechaNacimientoPendiente": true,
+      "revisionDeSuspension": {
+        "solicitudId": {},
+        "sinOtroSuperusuario": {}
+      },
       "debeCambiarContrasena": true,
       "tieneSegundoFactor": true,
       "bloqueadoHasta": "2026-10-20T14:30:00Z",
@@ -47837,6 +47848,13 @@
           "descripcion": "true cuando la persona esta «sin dato» de fecha de nacimiento (GU-17, A8): se dio de alta antes de que el alta la pidiera. El backoffice pide completarla con `PATCH /usuarios-internos/{id}`."
         },
         {
+          "nombre": "revisionDeSuspension",
+          "tipo": "RevisionDeSuspension",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La suspension urgente de un superusuario que todavia no reviso otra persona (CU-08)"
+        },
+        {
           "nombre": "debeCambiarContrasena",
           "tipo": "boolean",
           "requerido": true,
@@ -47909,6 +47927,10 @@
       "cargo": "Ejemplo de texto",
       "estado": "Ejemplo de texto",
       "fechaNacimientoPendiente": true,
+      "revisionDeSuspension": {
+        "solicitudId": {},
+        "sinOtroSuperusuario": {}
+      },
       "debeCambiarContrasena": true,
       "tieneSegundoFactor": true,
       "bloqueadoHasta": "2026-10-20T14:30:00Z",
@@ -47954,7 +47976,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "Actualizar departamento, cargo o suspender con motivo",
-    "explicacionNegocio": "F1.L4.M10 (2.3.0): solo personal interno. El id de cualquier otra persona (un participante) responde 404 sin tocar nada: la activacion de participantes es del KYC y no pasa por aca. `estado` solo alterna ACTIVO y SUSPENDIDO de quien ya es personal interno; una baja no se reactiva con este PATCH (422 AP-CU08-10).",
+    "explicacionNegocio": "F1.L4.M10 (2.3.0): solo personal interno. El id de cualquier otra persona (un participante) responde 404 sin tocar nada: la activacion de participantes es del KYC y no pasa por aca. `estado` solo alterna ACTIVO y SUSPENDIDO de quien ya es personal interno; una baja no se reactiva con este PATCH (422 AP-CU08-10). Suspender a quien tiene SUPER_ADMIN es inmediato y deja una solicitud REVISAR: hasta que otra persona la resuelva no se reactiva (422 AP-CU08-23), y la respuesta trae `revisionDeSuspension`.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `actualizarUsuarioInterno`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -48107,6 +48129,13 @@
           "descripcion": "true cuando la persona esta «sin dato» de fecha de nacimiento (GU-17, A8): se dio de alta antes de que el alta la pidiera. El backoffice pide completarla con `PATCH /usuarios-internos/{id}`."
         },
         {
+          "nombre": "revisionDeSuspension",
+          "tipo": "RevisionDeSuspension",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La suspension urgente de un superusuario que todavia no reviso otra persona (CU-08)"
+        },
+        {
           "nombre": "debeCambiarContrasena",
           "tipo": "boolean",
           "requerido": true,
@@ -48184,6 +48213,10 @@
       "cargo": "Ejemplo de texto",
       "estado": "Ejemplo de texto",
       "fechaNacimientoPendiente": true,
+      "revisionDeSuspension": {
+        "solicitudId": {},
+        "sinOtroSuperusuario": {}
+      },
       "debeCambiarContrasena": true,
       "tieneSegundoFactor": true,
       "bloqueadoHasta": "2026-10-20T14:30:00Z",
@@ -48652,6 +48685,13 @@
           "descripcion": "true cuando la persona esta «sin dato» de fecha de nacimiento (GU-17, A8): se dio de alta antes de que el alta la pidiera. El backoffice pide completarla con `PATCH /usuarios-internos/{id}`."
         },
         {
+          "nombre": "revisionDeSuspension",
+          "tipo": "RevisionDeSuspension",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La suspension urgente de un superusuario que todavia no reviso otra persona (CU-08)"
+        },
+        {
           "nombre": "debeCambiarContrasena",
           "tipo": "boolean",
           "requerido": true,
@@ -48727,6 +48767,10 @@
       "cargo": "Ejemplo de texto",
       "estado": "Ejemplo de texto",
       "fechaNacimientoPendiente": true,
+      "revisionDeSuspension": {
+        "solicitudId": {},
+        "sinOtroSuperusuario": {}
+      },
       "debeCambiarContrasena": true,
       "tieneSegundoFactor": true,
       "bloqueadoHasta": "2026-10-20T14:30:00Z",
@@ -48787,6 +48831,12 @@
         "codigo": "AP-CU08-06",
         "http": null,
         "condicion": "ULTIMO_ADMINISTRADOR · AP-CU08-09",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-22",
+        "http": null,
+        "condicion": "SUPERUSUARIO_SIN_QUITAR · AP-CU08-23 SUSPENSION_POR_REVISAR",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -48933,6 +48983,13 @@
           "descripcion": "true cuando la persona esta «sin dato» de fecha de nacimiento (GU-17, A8): se dio de alta antes de que el alta la pidiera. El backoffice pide completarla con `PATCH /usuarios-internos/{id}`."
         },
         {
+          "nombre": "revisionDeSuspension",
+          "tipo": "RevisionDeSuspension",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La suspension urgente de un superusuario que todavia no reviso otra persona (CU-08)"
+        },
+        {
           "nombre": "debeCambiarContrasena",
           "tipo": "boolean",
           "requerido": true,
@@ -49006,6 +49063,10 @@
       "cargo": "Ejemplo de texto",
       "estado": "Ejemplo de texto",
       "fechaNacimientoPendiente": true,
+      "revisionDeSuspension": {
+        "solicitudId": {},
+        "sinOtroSuperusuario": {}
+      },
       "debeCambiarContrasena": true,
       "tieneSegundoFactor": true,
       "bloqueadoHasta": "2026-10-20T14:30:00Z",
@@ -49292,6 +49353,12 @@
         "http": null,
         "condicion": "ULTIMO_ADMINISTRADOR · AP-CU08-09",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-22",
+        "http": null,
+        "condicion": "SUPERUSUARIO_SIN_QUITAR · AP-CU08-23 SUSPENSION_POR_REVISAR",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -49428,6 +49495,12 @@
         "codigo": "EXITO",
         "http": 200,
         "condicion": "Asignacion revocada (o ya lo estaba)",
+        "siguiente": "FIN"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "La asignacion es de SUPER_ADMIN: nada cambio todavia. Queda pendiente hasta que otra persona, que no es quien lo pide ni la afectada, lo apruebe con `aprobarSolicitudDeRol`. Pedir lo mismo devuelve la misma solicitud",
         "siguiente": "FIN"
       },
       {
@@ -50176,7 +50249,9 @@
         ],
         "permisosDeRiesgo": [
           {}
-        ]
+        ],
+        "afectado": "Ejemplo de texto",
+        "sinOtroSuperusuario": true
       }
     ],
     "decisiones": [

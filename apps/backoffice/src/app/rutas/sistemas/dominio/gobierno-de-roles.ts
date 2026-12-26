@@ -16,7 +16,8 @@ export type EntradaDeEdicionDeRol = { nombre: string; descripcion?: string | nul
 export type EntradaConMotivo = { motivo: string; evidenciaMfa: string }
 export type SolicitudDeRol = {
   id: string
-  tipo: 'CREAR' | 'EDITAR' | 'RETIRAR' | 'ASIGNAR'
+  /** `REVOCAR` quita `SUPER_ADMIN` si se aprueba; `REVISAR` es una suspensión ya hecha que otra persona confirma o rechaza. */
+  tipo: 'CREAR' | 'EDITAR' | 'RETIRAR' | 'ASIGNAR' | 'REVOCAR' | 'REVISAR'
   /** En `ASIGNAR`, quién recibiría el rol y hasta cuándo. */
   usuarioId?: string | null
   vigenteHasta?: string | null
@@ -36,6 +37,10 @@ export type SolicitudDeRol = {
   recibirian: { usuarioId: string; nombre?: string | null }[]
   /** Los de riesgo alto o crítico que esas personas pasarían a tener. */
   permisosDeRiesgo: string[]
+  /** En `REVOCAR` y `REVISAR`, a quién afecta. */
+  afectado?: { usuarioId: string; nombre?: string | null }
+  /** Fuera de esa persona, no queda ningún superusuario que pueda entrar. */
+  sinOtroSuperusuario?: boolean
 }
 
 export type CuentaDeServicio = {

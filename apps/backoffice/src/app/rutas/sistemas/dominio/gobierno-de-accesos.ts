@@ -1,7 +1,7 @@
 import { HttpClient, httpResource } from '@angular/common/http'
 import { inject, type Signal } from '@angular/core'
 import type { Observable } from 'rxjs'
-import type { RolCatalogo, UsuarioInternoDetalle, UsuarioInternoResumen } from 'clientes/angular/identidad'
+import type { RevisionDeSuspension, RolCatalogo, UsuarioInternoDetalle, UsuarioInternoResumen } from 'clientes/angular/identidad'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 
@@ -31,6 +31,23 @@ export function avisoDeAsignacion(r: RespuestaDeAsignacion): string {
   if (quedoPendiente(r)) return `El rol ${r.rolCodigo} quedó pendiente: tiene permisos de riesgo alto o crítico y otra persona lo tiene que aprobar en «Roles internos». Todavía no lo tiene.`
   if (r.yaExistia) return `Ya tenía el rol ${r.rolCodigo} con ese ámbito: no se cambió nada.`
   return `Rol ${r.rolCodigo} asignado.${r.requiereMfa ? ' Todavía no tiene segundo factor confirmado: no podrá entrar hasta configurarlo.' : ''}`
+}
+
+/** Quitárselo a alguien pide dos personas (CU-08). */
+export const ROL_DE_SUPERUSUARIO = 'SUPER_ADMIN'
+
+/** Lo que se le dice a quien pidió quitar un rol. A un superusuario no se le quita hasta que otra persona lo aprueba. */
+export function avisoDeRevocacion(r: SalidaRevocacionDeRol | AsignacionPendienteDeAprobacion): string {
+  if ('solicitudId' in r) return `Quedó pedido, pero todavía no cambió nada: la persona sigue teniendo ${r.rolCodigo}. Otra persona lo tiene que aprobar en «Roles internos».`
+  if (r.yaEstabaRevocada) return 'Esa asignación ya estaba revocada.'
+  return `Se revocó el acceso. Sesiones cerradas: ${r.sesionesCerradas}.`
+}
+
+/** Lo que se le dice a quien suspendió, según si era un superusuario y si queda otro. */
+export function avisoDeSuspension(revision: RevisionDeSuspension | undefined): string {
+  if (!revision) return 'Cuenta suspendida: se revocaron todos sus roles.'
+  const ninguno = revision.sinOtroSuperusuario ? ' No queda ningún superusuario que pueda entrar: designá a otra persona ahora.' : ''
+  return `Cuenta suspendida: ya no puede entrar y perdió todos sus roles. Otra persona tiene que revisarlo en «Roles internos».${ninguno}`
 }
 
 export type SalidaAsignacionDeRol = {

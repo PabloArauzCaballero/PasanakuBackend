@@ -38,8 +38,10 @@ import { ModalCompletarFecha } from './modal-completar-fecha'
               <ng-container acciones>
               <ap-boton icono="editar" (pulsado)="gestor().editar(u)">{{ t.editarUsuario }}</ap-boton>
               @if (u.estado === 'ACTIVO') { <ap-boton icono="escudo" (pulsado)="mostrarModalRol.set(true)">Asignar rol</ap-boton> }
+              @if (!u.revisionDeSuspension) {
               <ap-boton [icono]="u.estado === 'ACTIVO' ? 'pausa' : 'reproducir'" [variante]="u.estado === 'ACTIVO' ? 'peligro' : 'secundario'" (pulsado)="gestor().cambiarEstado(u)">{{ u.estado === 'ACTIVO' ? 'Suspender cuenta' : 'Reactivar cuenta' }}</ap-boton>
               <ap-boton icono="candado" variante="peligro" (pulsado)="gestor().darDeBaja(u)">Dar de baja</ap-boton>
+              }
               </ng-container>
             }
           </ap-cabecera-de-pagina>
@@ -47,6 +49,12 @@ import { ModalCompletarFecha } from './modal-completar-fecha'
           @if (aviso(); as texto) { <ap-alerta tono="ok" titulo="Listo">{{ texto }}</ap-alerta> }
           @if (deBaja(u)) {
             <ap-alerta tono="neutro" titulo="Baja laboral">La cuenta está dada de baja: sin roles, sin sesiones y sin acceso. Se conserva el historial de quién le otorgó qué.</ap-alerta>
+          }
+          @if (u.revisionDeSuspension; as r) {
+            <ap-alerta tono="aviso" titulo="La suspensión espera que otra persona la revise">
+              Era superusuario y se lo suspendió de urgencia: no puede entrar ni tiene roles. Hasta que alguien que no lo suspendió la confirme o la rechace en <a routerLink="/sistemas/roles-internos">Roles internos</a>, no se reactiva ni se da de baja.
+              @if (r.sinOtroSuperusuario) { <strong>No queda ningún superusuario que pueda entrar: designá a otra persona ahora.</strong> }
+            </ap-alerta>
           }
           @if (u.bloqueadoHasta || u.motivoBloqueo) {
             <ap-alerta tono="aviso" [titulo]="u.bloqueadoHasta ? 'Cuenta bloqueada por seguridad' : 'Cuenta bloqueada sin fecha de fin'">

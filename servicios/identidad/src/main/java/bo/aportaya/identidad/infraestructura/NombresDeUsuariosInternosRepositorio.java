@@ -7,7 +7,9 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,6 +21,15 @@ import org.springframework.stereotype.Component;
 public class NombresDeUsuariosInternosRepositorio {
 
     public Map<UUID, Nombre> activos(DSLContext dsl, Collection<UUID> usuarioIds) {
+        return leer(dsl, usuarioIds, USUARIO.ESTADO.eq("ACTIVO"));
+    }
+
+    /** Tambien los suspendidos: quien revisa una suspension tiene que saber a quien se suspendio y quien lo hizo. */
+    public Map<UUID, Nombre> enCualquierEstado(DSLContext dsl, Collection<UUID> usuarioIds) {
+        return leer(dsl, usuarioIds, DSL.noCondition());
+    }
+
+    private static Map<UUID, Nombre> leer(DSLContext dsl, Collection<UUID> usuarioIds, Condition filtro) {
         Map<UUID, Nombre> resultado = new LinkedHashMap<>();
         if (usuarioIds.isEmpty()) {
             return resultado;
@@ -28,7 +39,7 @@ public class NombresDeUsuariosInternosRepositorio {
                 .join(USUARIO)
                 .on(USUARIO.ID.eq(USUARIO_INTERNO.USUARIO_ID))
                 .where(USUARIO_INTERNO.USUARIO_ID.in(usuarioIds))
-                .and(USUARIO.ESTADO.eq("ACTIVO"))
+                .and(filtro)
                 .fetch()
                 .forEach(r -> resultado.put(
                         r.get(USUARIO_INTERNO.USUARIO_ID),

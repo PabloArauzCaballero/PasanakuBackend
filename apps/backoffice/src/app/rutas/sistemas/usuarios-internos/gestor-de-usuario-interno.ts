@@ -7,7 +7,7 @@ import { ListaDeOpciones, type Opcion } from '@aportaya/ui/lista-de-opciones/lis
 import { EntradaActualizarUsuarioInternoEstadoEnum as EstadoEnum, type UsuarioInternoResumen } from 'clientes/angular/identidad'
 import { map, type Observable } from 'rxjs'
 import { mensajeDeError } from '../compartido/carga'
-import { accionesDeAccesos } from '../dominio/gobierno-de-accesos'
+import { ROL_DE_SUPERUSUARIO, accionesDeAccesos, avisoDeSuspension, type UsuarioInternoFicha } from '../dominio/gobierno-de-accesos'
 import { DEPARTAMENTOS_INTERNOS, actualizadorUsuarioInterno, desbloqueadorUsuarioInterno } from '../dominio/usuarios-internos'
 import { textosSistemas } from '../textos'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
@@ -79,6 +79,7 @@ export class GestorDeUsuarioInterno {
   protected readonly puedeCerrar = () => !this.enviando()
 
   private readonly suspende = computed(() => this.modo() === 'estado' && this.usuario()?.estado === 'ACTIVO')
+  private readonly esSuperusuario = computed(() => !!this.usuario()?.roles?.includes(ROL_DE_SUPERUSUARIO))
   protected readonly destructivo = computed(() => this.suspende() || this.modo() === 'baja')
   protected readonly titulo = computed(() => {
     const m = this.modo()
@@ -96,7 +97,9 @@ export class GestorDeUsuarioInterno {
   protected readonly efecto = computed(() => {
     const m = this.modo()
     if (m === 'desbloqueo') return 'Se levanta el bloqueo de acceso. Sus roles no cambian.'
+    if (m === 'baja' && this.esSuperusuario()) return 'Es superusuario: no se puede dar de baja directamente. Primero pedí que se le quite el rol en «Revisión de accesos»; lo aprueba otra persona.'
     if (m === 'baja') return 'Baja laboral: se revocan todos sus roles, se cierran todas sus sesiones y la cuenta queda en BAJA_LABORAL. No se borra nada: el historial de quién otorgó qué se conserva.'
+    if (this.suspende() && this.esSuperusuario()) return 'Es superusuario: pierde el acceso ahora, con todos sus roles, y otra persona tiene que revisar la suspensión en «Roles internos». Usalo si creés que tomaron su cuenta. Para quitarle el rol sin urgencia, hacelo desde «Revisión de accesos».'
     return this.suspende()
       ? 'Suspender revoca todos sus roles. Al reactivar la cuenta vuelve sin roles: hay que asignarlos de nuevo, uno por uno.'
       : 'La cuenta vuelve a estar activa sin roles. Después hay que asignarle los que correspondan, uno por uno, desde su ficha.'
@@ -160,7 +163,7 @@ export class GestorDeUsuarioInterno {
       const r = (resultado ?? {}) as ResultadoDeBaja
       this.resumen.emit(r.yaEstabaDeBaja ? 'La cuenta ya estaba dada de baja: no se cambió nada.' : `Baja registrada: se revocaron ${r.asignacionesRevocadas ?? 0} roles y se cerraron ${r.sesionesCerradas ?? 0} sesiones.`)
     } else if (m === 'desbloqueo') this.resumen.emit('Cuenta desbloqueada. Sus roles no cambiaron.')
-    else this.resumen.emit(u?.estado === 'ACTIVO' ? 'Cuenta suspendida: se revocaron todos sus roles.' : 'Cuenta reactivada sin roles: asignale los que correspondan, uno por uno.')
+    else this.resumen.emit(u?.estado === 'ACTIVO' ? avisoDeSuspension((resultado as UsuarioInternoFicha | null)?.revisionDeSuspension) : 'Cuenta reactivada sin roles: asignale los que correspondan, uno por uno.')
     this.actualizado.emit()
   }
 

@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
 import { idempotenciaInterceptor } from '../../../nucleo/idempotencia.interceptor'
-import { asignarRolDeOperador, cursorDespuesDe, darDeBajaUsuarioInterno, paginaDeUsuariosInternos, revocarAsignacionDeRol, type UsuarioInternoDeLista } from './gobierno-de-accesos'
+import { asignarRolDeOperador, avisoDeRevocacion, avisoDeSuspension, cursorDespuesDe, darDeBajaUsuarioInterno, paginaDeUsuariosInternos, revocarAsignacionDeRol, type UsuarioInternoDeLista } from './gobierno-de-accesos'
 import { esCodigoValido, obtenerEvidenciaDeStepUp } from './paso-de-seguridad'
 import { esRechazoDefinitivo, traducirErrorDeGobierno } from './errores-de-gobierno'
 import { withInterceptors } from '@angular/common/http'
@@ -157,5 +157,21 @@ describe('errores de gobierno · traducción por campo', () => {
   it('inválido: el error envuelto por resource() (cause) también se traduce', () => {
     const envuelto = new Error('wrapped', { cause: { codigo: 'AP-CU08-11', estado: 422, trazaId: 'tz-1' } })
     expect(traducirErrorDeGobierno(envuelto, 'x')).toMatchObject({ campo: 'motivo', trazaId: 'tz-1' })
+  })
+})
+
+describe('lo que se dice después de quitar un rol o suspender (CU-08)', () => {
+  it('correcto: un rol común se revocó en el acto', () => {
+    expect(avisoDeRevocacion({ asignacionId: 'a', usuarioId: 'u', revocadaEn: '2026-12-26T10:00:00Z', sesionesCerradas: 2, yaEstabaRevocada: false })).toBe('Se revocó el acceso. Sesiones cerradas: 2.')
+    expect(avisoDeSuspension(undefined)).toBe('Cuenta suspendida: se revocaron todos sus roles.')
+  })
+  it('límite: a un superusuario no se le quitó nada todavía', () => {
+    const aviso = avisoDeRevocacion({ solicitudId: 's', rolCodigo: 'SUPER_ADMIN' })
+    expect(aviso).toContain('todavía no cambió nada')
+    expect(aviso).not.toContain('Se revocó')
+  })
+  it('límite: si era el último, pide designar a otro', () => {
+    expect(avisoDeSuspension({ solicitudId: 's', sinOtroSuperusuario: false })).not.toContain('designá')
+    expect(avisoDeSuspension({ solicitudId: 's', sinOtroSuperusuario: true })).toContain('designá a otra persona ahora')
   })
 })

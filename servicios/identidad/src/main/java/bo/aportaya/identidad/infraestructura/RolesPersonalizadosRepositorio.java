@@ -79,6 +79,10 @@ public class RolesPersonalizadosRepositorio {
                         r.get(ROL.RETIRADO_EN) != null));
     }
 
+    public Optional<UUID> idDelRol(DSLContext dsl, String codigo) {
+        return dsl.select(ROL.ID).from(ROL).where(ROL.CODIGO.eq(codigo)).fetchOptional(ROL.ID);
+    }
+
     public boolean existeCodigo(DSLContext dsl, String codigo) {
         return dsl.fetchExists(dsl.selectOne().from(ROL).where(ROL.CODIGO.eq(codigo)));
     }
@@ -214,6 +218,16 @@ public class RolesPersonalizadosRepositorio {
                 .and(S_ROL.eq(rolId))
                 .and(DSL.condition("propuesta ->> 'usuarioId' = ?", usuarioId.toString()))
                 .limit(1)
+                .fetchOptional(S_ID);
+    }
+
+    /** El pedido {@code REVOCAR} o {@code REVISAR} que espera por esa persona. */
+    public Optional<UUID> quitaPendiente(DSLContext dsl, String tipo, UUID usuarioId) {
+        return dsl.select(S_ID)
+                .from(SOLICITUD)
+                .where(S_TIPO.eq(tipo))
+                .and(S_ESTADO.eq("PENDIENTE"))
+                .and(DSL.condition("propuesta ->> 'usuarioId' = ?", usuarioId.toString()))
                 .fetchOptional(S_ID);
     }
 

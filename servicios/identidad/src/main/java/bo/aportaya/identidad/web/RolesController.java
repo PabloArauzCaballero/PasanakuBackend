@@ -151,6 +151,11 @@ public class RolesController implements RolesApi {
         salida.setPropuestaPorNombre(p.pidio().nombre());
         salida.setVenceEn(p.venceEn());
         salida.setPermisosDeRiesgo(List.copyOf(p.permisosDeRiesgo()));
+        p.afectado().ifPresent(a -> {
+            salida.setUsuarioId(a.id());
+            salida.setAfectado(new PersonaDeSolicitudDeRol(a.id()).nombre(a.nombre()));
+        });
+        salida.setSinOtroSuperusuario(p.sinOtroSuperusuario());
         salida.setRecibirian(p.recibirian().stream()
                 .map(r -> new PersonaDeSolicitudDeRol(r.id()).nombre(r.nombre()))
                 .toList());

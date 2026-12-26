@@ -34,6 +34,7 @@ public class CU08DarDeBaja {
     private final ReglasDeGobierno reglas;
     private final RetiroDeAccesos retiro;
     private final BitacoraDeAccesos bitacora;
+    private final QuitaDeSuperusuario quitas;
     private final Reloj reloj;
 
     public CU08DarDeBaja(
@@ -48,6 +49,7 @@ public class CU08DarDeBaja {
         this.reglas = reglas;
         this.retiro = new RetiroDeAccesos(accesos, gobierno);
         this.bitacora = new BitacoraDeAccesos(aviso);
+        this.quitas = new QuitaDeSuperusuario(datos, accesos, aviso, reloj);
         this.reloj = reloj;
     }
 
@@ -66,6 +68,7 @@ public class CU08DarDeBaja {
                 return new ResultadoDeBaja(usuario, ESTADO_DE_BAJA, 0, 0, true);
             }
 
+            quitas.exigirQueYaNoLoSea(dsl, usuario, ahora);
             RetiroDeAccesos.Retiro hecho = retiro.retirar(dsl, usuario, "BAJA", motivo, ahora);
             gobierno.cambiarEstado(dsl, usuario, ESTADO_DE_BAJA);
             bitacora.registrar(

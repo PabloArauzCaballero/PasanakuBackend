@@ -47,6 +47,7 @@ public class CU135GobernarRoles {
     private final CambiosDeRoles cambios;
     private final AsignacionesPedidas asignaciones;
     private final ReglasDeSegundaPersona segunda;
+    private final QuitaDeSuperusuario quitas;
     private final BandejaDeSolicitudes bandeja;
     private final Reloj reloj;
 
@@ -67,6 +68,7 @@ public class CU135GobernarRoles {
         this.segunda = new ReglasDeSegundaPersona(roles);
         this.bandeja = new BandejaDeSolicitudes(roles, accesos);
         this.asignaciones = new AsignacionesPedidas(datos, accesos, aviso, reloj);
+        this.quitas = new QuitaDeSuperusuario(datos, accesos, aviso, reloj);
         this.reloj = reloj;
     }
 
@@ -91,7 +93,8 @@ public class CU135GobernarRoles {
             UUID propuestaPor,
             OffsetDateTime propuestaEn,
             Optional<AsignacionPedida> asignacion,
-            List<UUID> titulares) {}
+            List<UUID> titulares,
+            Optional<UUID> afectado) {}
 
     // ---------------------------------------------------------------- crear
 
@@ -186,9 +189,7 @@ public class CU135GobernarRoles {
 
     @Transactional
     public Resultado retirar(UUID rolId, String motivo, String evidencia, ContextoSesion ctx) {
-        if (!motivoValido(motivo)) {
-            throw new ErrorDeNegocio(MOTIVO_REQUERIDO, "Escribi el motivo (hasta 160 caracteres).");
-        }
+        ReglasDeGobiernoDeRoles.exigirMotivo(motivo);
         reglas.exigirStepUp(ctx, evidencia, ActoDeGobierno.RETIRAR_ROL, rolId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
@@ -209,18 +210,17 @@ public class CU135GobernarRoles {
 
     @Transactional(readOnly = true)
     public List<SolicitudPendiente> solicitudesPendientes(ContextoSesion ctx) {
-        return datos.conContexto(ctx, bandeja::listar);
+        return datos.conContexto(ctx, dsl -> bandeja.listar(dsl, ahora()));
     }
 
     @Transactional
     public Resultado aprobar(UUID solicitudId, String motivo, String evidencia, ContextoSesion ctx) {
-        if (!motivoValido(motivo)) {
-            throw new ErrorDeNegocio(MOTIVO_REQUERIDO, "Escribi el motivo (hasta 160 caracteres).");
-        }
+        ReglasDeGobiernoDeRoles.exigirMotivo(motivo);
         reglas.exigirStepUp(ctx, evidencia, ActoDeGobierno.APROBAR_SOLICITUD_DE_ROL, solicitudId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeSolicitud fila = reglas.pendiente(dsl, solicitudId, ctx);
+            if (QuitaDeSuperusuario.esSuya(fila)) return quitas.aprobar(dsl, fila, motivo, ctx, ahora);
             segunda.exigirQuePuedaAprobar(dsl, fila, ctx, ahora);
             Solicitud s = PropuestaDeRol.leer(fila);
             Map<String, String> riesgo = reglas.validarPermisos(dsl, s.permisos());
@@ -268,14 +268,14 @@ public class CU135GobernarRoles {
 
     @Transactional
     public Resultado rechazar(UUID solicitudId, String motivo, String evidencia, ContextoSesion ctx) {
-        if (!motivoValido(motivo)) {
-            throw new ErrorDeNegocio(MOTIVO_REQUERIDO, "Escribi el motivo (hasta 160 caracteres).");
-        }
+        ReglasDeGobiernoDeRoles.exigirMotivo(motivo);
         reglas.exigirStepUp(ctx, evidencia, ActoDeGobierno.RECHAZAR_SOLICITUD_DE_ROL, solicitudId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeSolicitud fila = reglas.pendiente(dsl, solicitudId, ctx);
-            if (!roles.resolver(dsl, solicitudId, "RECHAZADA", ctx.usuarioId(), motivo, ahora)) {
+            if (QuitaDeSuperusuario.esSuya(fila)) {
+                quitas.rechazar(dsl, fila, motivo, ctx, ahora);
+            } else if (!roles.resolver(dsl, solicitudId, "RECHAZADA", ctx.usuarioId(), motivo, ahora)) {
                 throw new ErrorDeNegocio(SOLICITUD_YA_RESUELTA, "Otra persona ya resolvio esta solicitud.");
             }
             eventos.emitir(

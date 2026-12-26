@@ -49,6 +49,7 @@ public class GobiernoDeAccesos {
     private final BitacoraDeAccesos bitacora;
     private final Reloj reloj;
     private final AsignacionesPedidas pedidas;
+    private final QuitaDeSuperusuario quitas;
 
     public GobiernoDeAccesos(
             Datos datos,
@@ -70,6 +71,7 @@ public class GobiernoDeAccesos {
         this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
         this.pedidas = new AsignacionesPedidas(datos, accesos, aviso, reloj);
+        this.quitas = new QuitaDeSuperusuario(datos, accesos, aviso, reloj);
     }
 
     /** Lo que pide quien asigna. {@code operador} es el usuarioId o el id de su perfil interno. */
@@ -118,9 +120,6 @@ public class GobiernoDeAccesos {
                     Optional.empty());
         }
     }
-
-    public record ResultadoDeRevocacion(
-            UUID asignacionId, UUID usuarioId, OffsetDateTime revocadaEn, int sesionesCerradas, boolean yaEstaba) {}
 
     @Transactional
     public ResultadoDeAsignacion asignar(PedidoDeAsignacion pedido, ContextoSesion ctx) {
@@ -212,18 +211,18 @@ public class GobiernoDeAccesos {
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(8, 1), "Esa asignacion no existe."));
             ReglasDeGobierno.noSobreSiMismo(ctx, asignacion.usuarioId());
             if (asignacion.revocadaEn().isPresent()) {
-                return new ResultadoDeRevocacion(
-                        asignacionId,
-                        asignacion.usuarioId(),
-                        asignacion.revocadaEn().get(),
-                        0,
-                        true);
+                return ResultadoDeRevocacion.yaEstaba(asignacion);
+            }
+            var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+            Optional<UUID> pedida = quitas.pedirSiHaceFalta(dsl, asignacion, motivo, ctx, ahora);
+            if (pedida.isPresent()) {
+                return ResultadoDeRevocacion.pedida(asignacion, pedida.get());
             }
             int sesiones = revocar.ejecutar(asignacionId, motivo, cerrarSesiones, ctx);
             OffsetDateTime revocadaEn = gobierno.asignacion(dsl, asignacionId)
                     .flatMap(Asignacion::revocadaEn)
                     .orElseThrow();
-            return new ResultadoDeRevocacion(asignacionId, asignacion.usuarioId(), revocadaEn, sesiones, false);
+            return ResultadoDeRevocacion.hecha(asignacion, revocadaEn, sesiones);
         });
     }
 

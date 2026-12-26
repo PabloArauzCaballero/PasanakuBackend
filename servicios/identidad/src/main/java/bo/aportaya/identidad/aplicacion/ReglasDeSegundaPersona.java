@@ -32,6 +32,11 @@ final class ReglasDeSegundaPersona {
                     ReglasDeRolPersonalizado.SOLICITUD_DESACTUALIZADA,
                     "El pedido vencio o quien lo hizo ya no esta activo. Rechazalo y que se pida de nuevo.");
         }
+        exigirAprobadorConfirmado(dsl, pedido, ctx, ahora);
+    }
+
+    /** Quien resuelve no le debe el acceso solo a quien pidio. */
+    void exigirAprobadorConfirmado(DSLContext dsl, FilaDeSolicitud pedido, ContextoSesion ctx, OffsetDateTime ahora) {
         if (gobierno.debeSuAccesoSoloA(dsl, ctx.usuarioId(), pedido.propuestaPor(), ahora)) {
             throw new ErrorDeNegocio(
                     ReglasDeRolPersonalizado.APROBADOR_SIN_CONFIRMAR,

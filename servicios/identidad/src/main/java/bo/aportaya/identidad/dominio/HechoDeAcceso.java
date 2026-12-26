@@ -61,6 +61,8 @@ public record HechoDeAcceso(
         ROL_VENCIDO("identidad.rol_vencido"),
         OPERADOR_DADO_DE_ALTA("identidad.usuario_interno_creado"),
         OPERADOR_SUSPENDIDO("identidad.usuario_interno_suspendido"),
+        /** Otra persona reviso la suspension urgente de un superusuario (condicion 268). */
+        SUSPENSION_REVISADA("identidad.usuario_interno_suspension_revisada"),
         OPERADOR_REACTIVADO("identidad.usuario_interno_reactivado"),
         OPERADOR_DADO_DE_BAJA("identidad.usuario_interno_dado_de_baja"),
         OPERADOR_DESBLOQUEADO("identidad.usuario_interno_desbloqueado"),

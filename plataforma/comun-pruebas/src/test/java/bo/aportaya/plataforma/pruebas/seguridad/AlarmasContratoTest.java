@@ -70,6 +70,7 @@ class AlarmasContratoTest {
             "saldos_contables_distintos",
             "control_de_saldos_detenido",
             "cuentas_de_cobro_sin_comprobar",
+            "superusuario_suspendido_sin_revisar",
             "falta_dinero_en_custodia",
             "sobra_dinero_en_custodia",
             "aprobada_sin_activar",

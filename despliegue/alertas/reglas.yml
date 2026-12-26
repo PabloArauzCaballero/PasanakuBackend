@@ -491,6 +491,25 @@ reglas:
     detector: |
       ceil(sum((identidad_avisos_sin_superusuario_total - identidad_avisos_sin_superusuario_total offset 24h) >= 0 or identidad_avisos_sin_superusuario_total) > 0)
 
+  - id: ALR-65
+    nombre: superusuario_suspendido_sin_revisar
+    aviso: "Se suspendió a un superusuario de urgencia y otra persona tiene que revisarlo. Si no queda ninguno, hay que designar a otro ahora."
+    enlace: /sistemas/roles-internos
+    descripcion: >-
+      Una sola persona suspendio la cuenta de alguien con SUPER_ADMIN, que es lo que se hace si la cuenta fue tomada. Suena desde
+      el primer minuto y se apaga cuando otra persona confirma la suspension o la rechaza. No vence sola.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_SUPERUSUARIO_SUSPENDIDO
+    runbook: docs/operacion/alarmas/ALR-65-superusuario-suspendido-sin-revisar.md
+    detector: |
+      SELECT cuantas FROM aportes.fn_ops_superusuarios_por_revisar()
+    evidencia: |
+      SELECT cuantas, desde, quedan FROM aportes.fn_ops_superusuarios_por_revisar()
+
   - id: ALR-18
     nombre: compras_a_medio_pedir
     aviso: "Hay compras que quedaron a medio pedir: puede haber dinero apartado de una persona sin que la compra exista."
