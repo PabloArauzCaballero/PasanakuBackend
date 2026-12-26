@@ -25,6 +25,7 @@ void main() {
     '/pasanaku/repartos',
     '/pasanaku/mi-puntaje',
     '/pasanaku/obligaciones/demo/aportar',
+    '/pasanaku/reclamos',
     '/pasanaku/reclamos/nuevo',
     '/pasanaku/escanear',
     '/identidad/dispositivos',
