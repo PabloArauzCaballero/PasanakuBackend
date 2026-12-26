@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Mata una etapa con kill -9 mientras corre un comando, y la repite. Uso: cortar.sh <etapa> <parte del nombre o numero del comando> <segundos> [palabra]
+# Mata una etapa con kill -9 mientras corre un comando, y la repite. Uso: cortar.sh <etapa> <parte del nombre o numero del comando> <segundos, o «cuando:» y una condicion> [palabra]
 . /opt/aportaya/sim/entorno; E=$1 N=$2 S=$3 W=${4:-}; F=respaldos/pase
 rm -f "$F/$E"*-"$N".txt
 (echo "$W" | setsid bash pase/pase.sh "$E" > sim/corte.log 2>&1 & echo $! > sim/pid; wait)&
 for _ in $(seq 900); do ls "$F"/*-"$N".txt > /dev/null 2>&1 && break; /usr/bin/sleep 0.1; done
-/usr/bin/sleep "$S"; P=$(ps -eo pid,sid,args | awk '/pase\/pase.sh '"$E"'/ && !/awk/ {print $2; exit}')
+case $S in cuando:*) for _ in $(seq 900); do eval "${S#cuando:}" > /dev/null 2>&1 && break; /usr/bin/sleep 0.1; done; S="${S#cuando:}" ;; *) /usr/bin/sleep "$S"; S="a los ${S}s" ;; esac; P=$(ps -eo pid,sid,args | awk '/pase\/pase.sh '"$E"'/ && !/awk|setsid/ {print $2; exit}')
 [ -n "$P" ] && { pkill -9 -s "$P"; q=cortado; } || q="YA HABIA TERMINADO"
 # lo que quedara dentro de la base, tambien se corta: es un reinicio
 docker exec aportaya-postgres psql -U pasanaku -d postgres -qtAc "select count(pg_terminate_backend(pid)) from pg_stat_activity where pid<>pg_backend_pid() and datname is not null" > /dev/null 2>&1
 wait 2> /dev/null; bien=$(cat pase/estado/"$E" 2> /dev/null | cut -d' ' -f1)
 for i in 1 2 3; do R=$(echo "$W" | bash pase/pase.sh "$E" 2>&1); grep -q "por detras" <<< "$R" || break; /usr/bin/sleep 5; done
-echo "$E · comando $N a los ${S}s: $q · estado al cortar: ${bien:-ninguno} · al repetir: $(grep -E '^(SEGUIR|PARAR)' <<< "$R" | tail -1)"
+echo "$E · comando $N ($S): $q · estado al cortar: ${bien:-ninguno} · al repetir: $(grep -E '^(SEGUIR|PARAR)' <<< "$R" | tail -1)"
 grep -E '^PARAR' <<< "$R" | head -2 | cut -c1-200

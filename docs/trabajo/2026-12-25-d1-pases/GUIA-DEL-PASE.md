@@ -529,7 +529,7 @@ Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuá
 
 **Reemplazo, disolución y traspaso, sin cargar** (condición 185). El despliegue abre la entrada solo, así que se mira antes de cortar:
 
-<!-- pase: preparar | seguir -->
+<!-- pase: preparar,cerrar | seguir -->
 ```bash
 [ -s respaldos/valores-de-test.txt ] && ! grep -E '^(REEMPLAZO_Y_DISOLUCION|TRASPASO_DE_CUPO)_HABILITADO=' respaldos/valores-de-test.txt | grep -v '=(vacia)$' && echo SEGUIR || echo "PARAR: borrar en Coolify la que figura y repetir el paso 1-D"
 ```
