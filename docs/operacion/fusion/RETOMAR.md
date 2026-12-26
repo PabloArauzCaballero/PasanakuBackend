@@ -67,7 +67,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | 309: al abrir una invitación que no corresponde, la app explica y ofrece una salida útil, sin «Reintentar» y sin decir de quién es | sin PR | por escribir (E4) | R2 |
 | 311: al cambiar el número, la app manda un pedido de invitación nuevo; solo repite la clave al reintentar el mismo | sin PR | por escribir (E4) | R2 |
 | 312: anular desde la app una invitación por número, con confirmación y solo quien administra (el servidor ya lo permite) | sin PR | por escribir (E4) | R2, R5 |
-| 316: en el armador de tableros, mantener o repetir Enter no agrega el indicador de al lado | sin PR | escrita, `103fb3543`, rama `claude/e16-armador-enter-20261226` | R6 u otra sesión, y CI |
+| 316: en el armador de tableros, mantener o repetir Enter no agrega el indicador de al lado | sin PR | escrita, `103fb3543`, rama `claude/e16-armador-enter-20261226` | Aprobada por un revisor independiente en `103fb3543`: 2387 unitarias, 121 de accesibilidad y 6 de 6 en navegador; sin el arreglo, la prueba nueva falla. Falta CI. A confirmar: 500 ms de freno, que ignora pulsaciones rápidas a propósito. Solo mira teclas: no cubre un lector de pantalla que active con click |
 | Pruebas y pacto de la 302 | sin PR | `d20475df9` (E12) | revisión |
 | Texto del cierre | sin PR | `672427062` | revisión |
 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`; falta R1) |
