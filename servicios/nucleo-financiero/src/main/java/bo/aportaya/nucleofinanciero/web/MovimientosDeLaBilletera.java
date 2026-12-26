@@ -124,6 +124,7 @@ class MovimientosDeLaBilletera {
                         Optional.empty(),
                         Optional.ofNullable(cuerpo.getObligacionId())),
                 Optional.ofNullable(cuerpo.getEvidenciaMfa()),
+                Boolean.TRUE.equals(cuerpo.getEsOtro()),
                 ctx);
 
         var respuesta = new SalidaTransferencia();

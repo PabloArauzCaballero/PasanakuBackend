@@ -65,6 +65,7 @@ Transferir y pagar por QR se confirman siempre con segundo factor, sin importar 
 | 3a | Saldo insuficiente | Rechazo por `R-BIL-02`; no se crea transacción parcial |
 | 3b | La transferencia dice qué cuota paga | Rechazo `AP-CU12-23`; no se mueve saldo |
 | 3c | El destino es un grupo | Rechazo `AP-CU12-24`, también al consultar el destino; no se mueve saldo y el mensaje lleva a pagar la cuota |
+| 3d | Ya mandó lo mismo a esa persona hace menos de cinco minutos, con otra clave | Aviso `AP-CU12-25` con cuál fue; no se mueve saldo ni se gasta el segundo factor. Si es otra, la persona lo confirma |
 | 4a | Se supera el umbral acumulado | Se registra la operación relevante; la transferencia **no se bloquea** por ese solo hecho |
 
 ## Postcondiciones
@@ -82,6 +83,7 @@ export const EntradaCU12 = z.object({
   monto:             MontoSchema,
   concepto:          z.string().max(140),
   obligacionId:      z.string().uuid().optional(),
+  esOtro:            z.boolean().optional(),
 }).strict()
 
 export const SalidaCU12 = z.object({
@@ -116,6 +118,7 @@ export const ErroresCU12 = {
   IMPORTE_CERO: 'AP-CU12-22',
   LA_CUOTA_SE_PAGA_EN_APORTES: 'AP-CU12-23',
   DESTINO_GRUPO: 'AP-CU12-24',
+  TRANSFERENCIA_IGUAL_RECIENTE: 'AP-CU12-25',
 } as const
 ```
 
@@ -145,6 +148,7 @@ export const ErroresCU12 = {
 | `IMPORTE_CERO` | El importe tiene que ser mayor que cero |
 | `LA_CUOTA_SE_PAGA_EN_APORTES` | La transferencia dice qué cuota paga. No se admite: la plata salía y la cuota seguía impaga. Una cuota se paga con `pagarCuotaConSaldo` ([[CU-21 Cobrar el aporte del período]]) |
 | `DESTINO_GRUPO` | A un grupo no se le transfiere: se paga la cuota desde el grupo. Repetir la clave de una ya hecha devuelve la original |
+| `TRANSFERENCIA_IGUAL_RECIENTE` | (AP-CU12-25) Ya mandó el mismo importe a la misma persona hace menos de cinco minutos. No lo prohíbe: con `esOtro` sale. Una reversada no cuenta |
 
 El rescate de una inversión tiene además dos rechazos: `AP-CU12-17`, si no dice de qué orden sale o esa orden no es del titular
 que cobra, y `AP-CU12-18`, si el importe supera el capital de **esa** orden que queda en la custodia (`R-BIL-39`). Entran a la
@@ -289,6 +293,12 @@ Dada una transferencia a otra persona
 Cuando quien la envía la confirma con su segundo factor
 Entonces se hace una vez y la evidencia queda gastada
 Y repetir la misma clave devuelve la misma transferencia sin pedir otra
+
+# Transferencia igual y reciente (nucleo-financiero 3.42.0)
+Dada una transferencia recién hecha
+Cuando se manda otra igual con otra clave
+Entonces AP-CU12-25 con cuál es, y no se mueve nada ni se gasta el código
+Y si la persona dice que es otra, sale con esa misma clave y el mismo código
 ```
 
 ## Ver también

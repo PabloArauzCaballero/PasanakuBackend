@@ -53,6 +53,7 @@
 #   AP-CU12-22  IMPORTE_CERO         · el importe tiene que ser mayor que cero (3.23.0)
 #   AP-CU12-23  LA_CUOTA_SE_PAGA_EN_APORTES · transferirSaldo con obligacionId: no se mueve nada (3.23.0)
 #   AP-CU12-24  DESTINO_GRUPO        · a un grupo no se le transfiere, se paga la cuota: no se mueve nada (3.23.0)
+#   AP-CU12-25  TRANSFERENCIA_IGUAL_RECIENTE · ya mando lo mismo a esa persona hace menos de 5 minutos: si es otra, `esOtro: true` (3.42.0)
 #   AP-CU13-12  SEGUNDO_FACTOR_REQUERIDO · retenerSaldo de una compra sin evidenciaMfa (3.0.0)
 #   AP-CU13-13  SEGUNDO_FACTOR_INVALIDO · idem, vencida, usada o de otra cosa: no se aparta saldo (3.0.0)
 #   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).
@@ -66,10 +67,17 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.41.0
+  version: 3.42.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.42.0 (2026-12-26) · COMPATIBLE (condicion 286). `transferirSaldo`: si ya se mando el mismo importe, en la misma moneda, de la
+    misma billetera a la misma persona hace menos de 5 minutos, 422 AP-CU12-25 y no se mueve nada; si es otra, se repite con
+    `esOtro: true`, la misma `Idempotency-Key` y la misma evidencia, que no se gasto. Repetir la clave de una ya hecha devuelve
+    la original, sin aviso. Cuenta la que se pago con el QR de esa persona; una reversada, no. `pagarQr` no cambia. Una app que no
+    conoce el codigo ve un rechazo.
 
 
     3.41.0 (2026-12-25) · UN OPERADOR SIMULA RECARGAS Y RETIROS DE PRUEBA. Aditivo. `/pagos-de-prueba/operacion/**` lista y termina
@@ -1382,6 +1390,7 @@ paths:
           # AP-CU12-05 P2P_NO_HABILITADO · AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
           # AP-CU12-21 DESTINO_PROPIO · AP-CU12-22 IMPORTE_CERO
           # AP-CU12-23 LA_CUOTA_SE_PAGA_EN_APORTES · AP-CU12-24 DESTINO_GRUPO
+          # AP-CU12-25 TRANSFERENCIA_IGUAL_RECIENTE (con `transaccionId` y `ejecutadaEn` de la otra)
         '503':
           description: >-
             `grupos` no respondio y no se sabe a quien va (AP-CU12-19). No es un rechazo ni se movio nada en este intento:
@@ -3223,6 +3232,11 @@ components:
           description: >-
             El JWT de step-up de identidad (`proposito: TRANSFERENCIA`) ligado a ESTA transferencia (3.0.0). Sin el, 422
             AP-CU12-15, salvo al repetir una ya hecha con la misma Idempotency-Key.
+        esOtro:
+          type: boolean
+          description: >-
+            La persona ya vio que hay una transferencia igual y reciente (AP-CU12-25) y confirma que esta es otra (3.42.0). Ausente,
+            se avisa.
     EntradaDestinoDeTransferencia:
       type: object
       additionalProperties: false

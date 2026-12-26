@@ -77109,6 +77109,13 @@
           "requerido": false,
           "validacion": "Máx: 4096",
           "descripcion": "El JWT de step-up de identidad (`proposito: TRANSFERENCIA`) ligado a ESTA transferencia (3.0.0). Sin el, 422 AP-CU12-15, salvo al repetir una ya hecha con la misma Idempotency-Key."
+        },
+        {
+          "nombre": "esOtro",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La persona ya vio que hay una transferencia igual y reciente (AP-CU12-25) y confirma que esta es otra (3.42.0). Ausente, se avisa."
         }
       ]
     },
@@ -77157,7 +77164,8 @@
       },
       "concepto": "Ejemplo de texto",
       "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "evidenciaMfa": "Ejemplo de texto"
+      "evidenciaMfa": "Ejemplo de texto",
+      "esOtro": true
     },
     "payloadRespuesta": {
       "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -79647,6 +79655,12 @@
         "codigo": "AP-CU12-24",
         "http": null,
         "condicion": "DESTINO_GRUPO · a un grupo no se le transfiere, se paga la cuota: no se mueve nada (3.23.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-25",
+        "http": null,
+        "condicion": "TRANSFERENCIA_IGUAL_RECIENTE · ya mando lo mismo a esa persona hace menos de 5 minutos: si es otra, `esOtro: true` (3.42.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
