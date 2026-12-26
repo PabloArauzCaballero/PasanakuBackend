@@ -12,9 +12,13 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -137,6 +141,24 @@ class CU18CuentaConfirmadaTest extends BaseDeEntregas {
         var otra = confirmadas.registrar(datos, Optional.empty(), de(persona));
         assertThat(otra.cuentaId()).isEqualTo(id);
         assertThat(otra.esNueva()).isFalse();
+        assertThat(cuentas()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("concurrencia · la misma cuenta confirmada seis veces a la vez queda una sola, y todas dicen cual")
+    void aLaVez() throws Exception {
+        var datos = cuenta("4077788899", "Banco");
+        String evidencia = evidencia(confirmadas.prepararRegistro(datos, de(persona)));
+        var ids = new HashSet<UUID>();
+        try (var hilos = Executors.newFixedThreadPool(6)) {
+            Callable<UUID> uno = () -> confirmadas
+                    .registrar(datos, Optional.of(evidencia), de(persona))
+                    .cuentaId();
+            for (var f : hilos.invokeAll(Collections.nCopies(6, uno))) {
+                ids.add(f.get());
+            }
+        }
+        assertThat(ids).hasSize(1);
         assertThat(cuentas()).isEqualTo(1);
     }
 

@@ -26,6 +26,11 @@ public class CuentaDestinoRepositorio {
                 .fetchOptional(this::aCuenta);
     }
 
+    /** Los registros de una persona van de a uno: el segundo de la misma cuenta la encuentra hecha en vez de chocar con el indice. */
+    public void turnarRegistros(DSLContext dsl, UUID usuarioId) {
+        dsl.execute("select pg_advisory_xact_lock(hashtextextended(?, 0))", "registro-de-cuenta-destino:" + usuarioId);
+    }
+
     /** La misma cuenta del mismo usuario, si ya la registro (uq_cuenta_benef_hash). */
     public Optional<Cuenta> porHash(DSLContext dsl, UUID usuarioId, String hash) {
         return dsl.select(campos())
