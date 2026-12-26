@@ -23,7 +23,9 @@ class FormularioDeCuenta extends StatefulWidget {
     required this.registrar,
     required this.alGuardar,
   });
-  final Future<CuentaDestino> Function(DatosDeCuenta) registrar;
+
+  /// `null`: la persona no confirmó con su código; no cambió nada y sigue lo escrito.
+  final Future<CuentaDestino?> Function(DatosDeCuenta) registrar;
   final ValueChanged<CuentaDestino> alGuardar;
 
   @override
@@ -84,7 +86,7 @@ class _FormularioDeCuentaState extends State<FormularioDeCuenta> {
           moneda: _moneda,
         ),
       );
-      if (mounted) widget.alGuardar(cuenta);
+      if (mounted && cuenta != null) widget.alGuardar(cuenta);
     } catch (e) {
       if (!mounted) return;
       final campo = e is ErrorDeApi ? campoDelRechazo(e.codigo) : null;

@@ -12,9 +12,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dominio/errores.dart';
 import 'dominio/mi_cobro.dart';
 import 'dominio/proveedores_del_cobro.dart';
-import 'dominio/puerto_del_cobro.dart';
 import 'disponibilidad_de_la_cuenta.dart';
 import 'formulario_de_cuenta.dart';
+import 'guardar_cuenta.dart';
 import 'textos_del_cobro.dart';
 
 /// Dónde cobra la persona (CU-18), tal como lo dijo la LECTURA del cobro. Solo se monta con
@@ -50,18 +50,6 @@ class _SeccionDeCuentaState extends ConsumerState<SeccionDeCuenta> {
   void didUpdateWidget(SeccionDeCuenta anterior) {
     super.didUpdateWidget(anterior);
     if (widget.cuenta != null) _cuenta = widget.cuenta;
-  }
-
-  /// Guardar y, en TEST, validar en el mismo paso: el botón del formulario queda cargando
-  /// durante los dos y un fallo conserva lo escrito. Si la validación falla, la cuenta ya
-  /// quedó registrada: volver a guardar devuelve la MISMA (AP-CU18-02) y la valida.
-  Future<CuentaDestino> _registrarYValidar(DatosDeCuenta datos) async {
-    final nueva = await ref.read(puertoDelCobroProvider).registrarCuenta(datos);
-    final validar = ref.read(validarCuentaDePruebaProvider);
-    if (validar == null || nueva.estado != EstadoDeCuenta.pendiente) {
-      return nueva;
-    }
-    return await validar(nueva.cuentaId) ?? nueva;
   }
 
   Future<void> _validar(CuentaDestino c) async {
@@ -112,7 +100,7 @@ class _SeccionDeCuentaState extends ConsumerState<SeccionDeCuenta> {
             ),
           const SizedBox(height: Espacio.s4),
           FormularioDeCuenta(
-            registrar: _registrarYValidar,
+            registrar: (datos) => guardarCuenta(context, ref, datos),
             alGuardar: (nueva) => setState(() {
               _cuenta = nueva;
               _cambiando = false;
