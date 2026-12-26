@@ -11,6 +11,7 @@ import { CampoOTP } from '@aportaya/ui/campo-otp/campo-otp'
 import { CuentaEnmascarada } from '@aportaya/ui/cuenta-enmascarada/cuenta-enmascarada'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
+import { enfocarPrimerCampoAlCambiar } from '@aportaya/ui/foco/foco'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import type { Plano } from '../../nucleo/plano'
@@ -74,7 +75,7 @@ type Billetera = Plano<BilleteraDeSocio>
               @case (2) {
                 @if (f.igual(); as otro) {
                   <section class="tarjeta" aria-labelledby="titulo-igual">
-                    <h2 id="titulo-igual">¿Es otro retiro?</h2>
+                    <h2 id="titulo-igual" tabindex="-1">¿Es otro retiro?</h2>
                     <ap-alerta tono="aviso">Hace poco se pidió un retiro igual desde tu negocio. Este todavía no se hizo.</ap-alerta>
                     <p class="importe"><ap-monto [monto]="f.montoContrato()!" [moneda]="b.disponible.moneda" /> @if (otro.pedidoEn) { · pedido el <ap-fecha [iso]="otro.pedidoEn" /> } @if (otro.estado) { · {{ rotulo(otro.estado) }} }</p>
                     <div class="acciones">
@@ -84,7 +85,7 @@ type Billetera = Plano<BilleteraDeSocio>
                   </section>
                 } @else {
                 <form class="tarjeta" novalidate aria-labelledby="titulo-codigo" (submit)="$event.preventDefault(); f.confirmar()">
-                  <h2 id="titulo-codigo">Confirmá con tu código</h2>
+                  <h2 id="titulo-codigo" tabindex="-1">Confirmá con tu código</h2>
                   <p class="importe">Vas a retirar <ap-monto [monto]="f.montoContrato()!" [moneda]="b.disponible.moneda" /></p>
                   <ap-campo-otp etiqueta="Código de 6 dígitos de tu aplicación" [(valor)]="f.codigo" [error]="f.errorDe('codigo')" (valorChange)="f.limpiar()" (completado)="f.confirmar()" />
                   @if (f.errorGeneral(); as e) { <ap-alerta tono="error">{{ e }}</ap-alerta> }
@@ -125,6 +126,8 @@ export class VistaDeRetiro {
   private readonly socio = inject(SocioActivo)
   protected readonly f = inject(FlujoDeRetiro)
   private readonly router = inject(Router)
+  /** WCAG 2.4.3: al preguntar «¿Es otro retiro?», y al contestar, el foco no se pierde. */
+  protected readonly foco = enfocarPrimerCampoAlCambiar(this.f.igual, '#titulo-igual, #titulo-codigo')
   protected readonly rotulo = (estado: string) => rotuloDe(ESTADO_DE_RETIRO, estado).texto
   protected readonly pasos = ['Monto', 'Código', 'Listo']
   protected readonly puede = computed(() => this.socio.puede('retirar'))

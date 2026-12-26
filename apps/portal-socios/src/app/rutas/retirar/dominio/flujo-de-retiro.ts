@@ -106,8 +106,9 @@ export class FlujoDeRetiro {
       switchMap((ev) => {
         this.pidiendoRetiro = true
         this.habiaDuda = this.dudas.monto(this.socioId) !== null
-        this.dudas.anotar(this.socioId, this.montoContrato()!) // antes de enviar: si se recarga la página, no se pierde
-        return this.api.retirar({ monto: this.montoContrato()!, moneda: 'BOB' }, ev, this.dudas.clave(this.socioId), esOtro)
+        const otro = esOtro || this.dudas.esOtro(this.socioId) // el reintento repite el mismo cuerpo
+        this.dudas.anotar(this.socioId, this.montoContrato()!, otro) // antes de enviar: si se recarga la página, no se pierde
+        return this.api.retirar({ monto: this.montoContrato()!, moneda: 'BOB' }, ev, this.dudas.clave(this.socioId), otro)
       }),
     )
     retiro$.subscribe({

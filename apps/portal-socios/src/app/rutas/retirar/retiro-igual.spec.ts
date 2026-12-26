@@ -3,8 +3,8 @@ import { Router } from '@angular/router'
 import { describe, expect, it, vi } from 'vitest'
 import { estabilizar, fallar, pedido } from '../../../../pruebas/entorno'
 import { error } from '../../../../pruebas/doble/comunes'
-import { evidencia, retiro } from '../../../../pruebas/doble/nucleo'
-import { RETIROS, VERIFICACION, boton, escribirCodigo, hastaElCodigo, montar } from '../../../../pruebas/retiro'
+import { desafio, evidencia, retiro } from '../../../../pruebas/doble/nucleo'
+import { DESAFIOS, RETIROS, VERIFICACION, boton, escribirCodigo, hastaElCodigo, montar } from '../../../../pruebas/retiro'
 
 type Montado = Awaited<ReturnType<typeof montar>>
 
@@ -53,5 +53,57 @@ describe('Ya hay un retiro igual (422 AP-CU11-25)', () => {
     m.ctrl.expectNone((r) => r.url.endsWith('/retiros'))
     expect(sessionStorage.length).toBe(0)
     expect(ir).toHaveBeenCalledWith('/billetera')
+  })
+
+  it('si dijo que es otro y la respuesta se pierde, el reintento manda lo mismo y muestra el retiro hecho', async () => {
+    const m = await avisado()
+    boton(m.el, 'Es otro')!.click()
+    await estabilizar()
+    const perdido = pedido(m.ctrl, 'POST', RETIROS)
+    fallar(perdido, 503, error('AP-CU00-03'))
+    await estabilizar()
+    boton(m.el, 'Confirmar retiro')!.click()
+    await estabilizar()
+    const otraVez = pedido(m.ctrl, 'POST', RETIROS)
+    expect(claveDe(otraVez)).toBe(m.clave)
+    expect(otraVez.request.body).toEqual(perdido.request.body)
+    otraVez.flush(retiro)
+    await estabilizar()
+    expect(m.el.textContent).toContain('Pedimos tu retiro')
+    expect(sessionStorage.length).toBe(0)
+  })
+
+  it('después de recargar, el reintento sigue diciendo que es otro', async () => {
+    const m = await avisado()
+    boton(m.el, 'Es otro')!.click()
+    await estabilizar()
+    fallar(pedido(m.ctrl, 'POST', RETIROS), 503, error('AP-CU00-03'))
+    await estabilizar()
+    TestBed.resetTestingModule()
+    const n = await montar()
+    boton(n.el, 'Continuar')!.click()
+    await estabilizar()
+    pedido(n.ctrl, 'POST', DESAFIOS).flush(desafio)
+    await estabilizar()
+    await escribirCodigo(n.el, '654321')
+    boton(n.el, 'Confirmar retiro')?.click()
+    await estabilizar()
+    pedido(n.ctrl, 'POST', VERIFICACION).flush(evidencia)
+    await estabilizar()
+    const otraVez = pedido(n.ctrl, 'POST', RETIROS)
+    expect(claveDe(otraVez)).toBe(m.clave)
+    expect(otraVez.request.body.esOtro).toBe(true)
+  })
+
+  it('al preguntar, el foco va al título de la pregunta; al contestar, no se pierde', async () => {
+    const m = await montar()
+    document.body.append(m.el)
+    fallar(await primerPedido(m), 422, error('AP-CU11-25', { estado: 'EN_PROCESO' }))
+    await estabilizar()
+    expect(document.activeElement?.textContent).toBe('¿Es otro retiro?')
+    boton(m.el, 'Es otro')!.click()
+    await estabilizar()
+    expect(document.activeElement?.id).toBe('titulo-codigo')
+    m.el.remove()
   })
 })
