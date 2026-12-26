@@ -19,7 +19,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `2cb096d08` (entró #1199) | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Paso 1 completo, #1196 | `5abea7ed5` | punta CONGELADA; CI desde las 04:31 UTC. Es `16d7ae1b8` (seis vistos, falta R1) sin la pieza `83e57687c` (313), que falló en la CI. Unida a `dev` `0f9d66ea4` da su mismo árbol. Vistos renovados: R1, R2, R4, R5, R6 y R7. Falta R3. **CI con un solo rojo** (`CU25ReaperturaDelPlazoTest`, garantía, 05:01 UTC): F1 confirma si depende de la hora (314); no repetir sin la causa |
+| Paso 1 completo, #1196 | `5abea7ed5` | punta CONGELADA; CI desde las 04:31 UTC. Es `16d7ae1b8` (seis vistos, falta R1) sin la pieza `83e57687c` (313), que falló en la CI. Unida a `dev` `0f9d66ea4` da su mismo árbol. Vistos renovados: R1, R2, R4, R5, R6 y R7. Falta R3. **CI con un solo rojo** (`CU25ReaperturaDelPlazoTest`, garantía, 05:01 UTC): es la prueba, que falla entre las 04:00 y las 12:00 UTC, no el producto (314). E13 la corrige en #1196: sale un commit nuevo que cambia solo pruebas y se repite la CI |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
 | Todo junto a `test`, #1198 | — | borrador; no fusionar, reemplazarlo por el PR del pase |
