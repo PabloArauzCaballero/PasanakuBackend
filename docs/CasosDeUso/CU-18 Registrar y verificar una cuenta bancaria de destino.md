@@ -204,7 +204,8 @@ export const ErroresCU18 = {
   evento `entregas.cuenta_destino_verificada|rechazada`.
 - **Revisión de una RECHAZADA (P-25b, decisión de Pablo del 2026-12-02, R10-27; `entregas` 2.9.0).** El titular que
   vuelve a registrar la MISMA cuenta rechazada pide su revisión: la cuenta queda `EN_REVISION` (misma cuenta, bitácora y
-  evento `entregas.cuenta_destino_revision_pedida`). La decide un SEGUNDO operador, distinto del que rechazó (403
+  evento `entregas.cuenta_destino_revision_pedida`). Puede volver con el banco, el tipo o la moneda corregidos (`entregas`
+  6.4.0): se guardan en la misma cuenta y los anteriores quedan en la bitácora. La decide un SEGUNDO operador, distinto del que rechazó (403
   AP-CU18-15, también en la base por `R-DES-08`) y del titular, por la misma operación y con el mismo acto step-up. La
   decisión nueva es otra fila con `revisa_a_id` = la rechazada, que queda intacta; dos revisiones a la vez dejan una.
 

@@ -1,0 +1,79 @@
+package bo.aportaya.entregas.infraestructura;
+
+import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio.Cuenta;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.JSONB;
+import org.jooq.impl.DSL;
+
+/** P-25b · el titular vuelve a registrar una cuenta RECHAZADA, igual o con los datos corregidos, y otro operador la revisa. */
+public final class PedidoDeRevision {
+
+    private PedidoDeRevision() {}
+
+    /**
+     * RECHAZADA → EN_REVISION, con los datos de {@code pedida}. La precondicion va en la escritura: una PENDIENTE, EN_REVISION o
+     * VERIFICADA no cambia. El numero, el titular, si es la principal y el enfriamiento no se tocan; la decision RECHAZADA queda en
+     * {@code verificacion_ref} y en su fila append-only.
+     */
+    public static boolean aplicar(DSLContext dsl, UUID cuentaId, Datos pedida) {
+        return dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
+                        .set(DSL.field("estado_verificacion", String.class), "EN_REVISION")
+                        .set(DSL.field("entidad_financiera", String.class), pedida.entidad())
+                        .set(DSL.field("tipo_cuenta", String.class), pedida.tipo())
+                        .set(DSL.field("moneda", String.class), pedida.moneda())
+                        .where(DSL.field("id", UUID.class).eq(cuentaId))
+                        .and(DSL.field("estado_verificacion", String.class).eq("RECHAZADA"))
+                        .execute()
+                == 1;
+    }
+
+    /**
+     * Quien lo pidio, sobre que cuenta, antes y despues. Si corrigio los datos, tambien cuales eran: la fila ya no los tiene. Sin
+     * numero, titular ni documento (regla 90.2.1); el banco lo escribe la persona, asi que se tapa lo que parezca un dato suyo.
+     */
+    public static void bitacora(
+            DSLContext dsl, Cuenta previa, Datos pedida, String rol, UUID correlacion, OffsetDateTime cuando) {
+        boolean corrige = !Datos.de(previa).equals(pedida);
+        dsl.insertInto(DSL.table(DSL.name("comun", "bitacora_evento")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("entidad", String.class), "cuenta_bancaria_beneficiario")
+                .set(DSL.field("entidad_id", UUID.class), previa.id())
+                .set(DSL.field("accion", String.class), "CAMBIO_ESTADO")
+                .set(DSL.field("actor_usuario_id", UUID.class), previa.usuarioId())
+                .set(DSL.field("actor_rol", String.class), rol)
+                .set(DSL.field("origen", String.class), "API_PUBLICA")
+                .set(DSL.field("correlation_id", UUID.class), correlacion)
+                .set(DSL.field("valor_anterior", JSONB.class), valor("RECHAZADA", Datos.de(previa), corrige))
+                .set(DSL.field("valor_nuevo", JSONB.class), valor("EN_REVISION", pedida, corrige))
+                .set(
+                        DSL.field("campos_modificados", String.class),
+                        "estado_verificacion" + (corrige ? ",entidad_financiera,tipo_cuenta,moneda" : ""))
+                .set(
+                        DSL.field("motivo", String.class),
+                        "P-25b el titular pidio revision de la cuenta rechazada" + (corrige ? " con otros datos" : ""))
+                .set(DSL.field("fecha_hora", OffsetDateTime.class), cuando)
+                .execute();
+    }
+
+    private static org.jooq.Field<JSONB> valor(String estado, Datos d, boolean corrige) {
+        var clave = DSL.key("estado_verificacion").value(estado);
+        return corrige
+                ? DSL.jsonbObject(
+                        clave,
+                        DSL.key("entidad_financiera").value(TextoSinDatosPersonales.de(d.entidad())),
+                        DSL.key("tipo_cuenta").value(d.tipo()),
+                        DSL.key("moneda").value(d.moneda()))
+                : DSL.jsonbObject(clave);
+    }
+
+    /** Lo que se puede corregir de una cuenta rechazada. */
+    public record Datos(String entidad, String tipo, String moneda) {
+
+        public static Datos de(Cuenta c) {
+            return new Datos(c.entidad(), c.tipo(), c.moneda());
+        }
+    }
+}

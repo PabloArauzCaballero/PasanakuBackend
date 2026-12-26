@@ -48,7 +48,7 @@ abstract final class TextosDelCobro {
       'Pediste revisar esta cuenta. La revisa otra persona de AportaYa y te avisamos.';
   static const rechazada = 'No pudimos validar esa cuenta';
   static const rechazadaDetalle =
-      'Registrá otra cuenta a tu nombre para poder cobrar.';
+      'Si algún dato estaba mal, corregilo y guardala de nuevo. También podés registrar otra cuenta a tu nombre.';
   static const disponible = 'Lista para recibir';
   static const comprobandoDisponibilidad =
       'Comprobando si tu cuenta ya puede recibir';

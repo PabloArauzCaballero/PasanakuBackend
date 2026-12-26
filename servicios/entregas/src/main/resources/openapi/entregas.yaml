@@ -27,7 +27,7 @@
 #   AP-CU18-15  MISMO_OPERADOR_REVISA · quien tomo la decision revisada no la revisa: 403 (P-25b, R10-27, 2.9.0)
 #   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
 #   AP-CU18-17  SEGUNDO_FACTOR_REQUERIDO · registrar la cuenta donde se cobra, o elegir la principal, sin evidenciaMfa (6.0.0)
-#   AP-CU18-19  CUENTA_CON_OTROS_DATOS  · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada (6.3.0)
+#   AP-CU18-19  CUENTA_CON_OTROS_DATOS  · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada; una RECHAZADA se corrige (6.4.0)
 #   AP-CU18-18  SEGUNDO_FACTOR_INVALIDO  · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)
 #
 # CU-22 · Liquidar y entregar el fondo
@@ -101,7 +101,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 6.3.0
+  version: 6.4.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -305,6 +305,9 @@ info:
     no la pide (`hayQueConfirmar: false`); pedir la revision de una RECHAZADA, si. Una app anterior recibe el 422 con un
     mensaje que le pide actualizarse. En un perfil de prueba, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR=false` admite que falte
     mientras se actualiza la app; en produccion ese valor impide arrancar. identidad 2.9.0 se despliega antes.
+    6.4.0 (2026-12-26) · COMPATIBLE. Volver a registrar una cuenta RECHAZADA con otro banco, tipo o moneda la corrige y pide su
+    revision, con su confirmacion: queda EN_REVISION y la decide otro operador. En cualquier otro estado sigue siendo AP-CU18-19.
+
     6.3.0 (2026-12-26) · COMPATIBLE. `prepararCuentaDestino` y `registrarCuentaDestino`: un numero ya registrado con otro banco, tipo
     de cuenta o moneda es 422 AP-CU18-19 y no cambia nada (antes devolvia la cuenta registrada, sin decir que el banco era otro).
     `CuentaPorConfirmar` y `SalidaRegistroCuenta` suman `entidadFinanciera`: el banco de la cuenta registrada, que es el que se
@@ -346,7 +349,7 @@ paths:
         '200':
           description: >-
             La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba
-            RECHAZADA, volver a registrarla es pedir su revision (P-25b, 2.9.0): queda EN_REVISION y la decide otro
+            RECHAZADA, volver a registrarla, igual o con los datos corregidos (6.4.0), es pedir su revision (P-25b): queda EN_REVISION y la decide otro
             operador.
           content:
             application/json:
@@ -378,7 +381,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU18-01 la cuenta no es de quien la registra · AP-CU18-03 numero demasiado corto
           # AP-CU18-06 ya tiene el maximo de cuentas: se dice antes de pedir el codigo
-          # AP-CU18-19 ese numero ya esta registrado con otro banco, tipo o moneda
+          # AP-CU18-19 ese numero ya esta registrado con otro banco, tipo o moneda, y no esta RECHAZADA
 
   /cuentas-bancarias/{cuentaId}/principal/confirmacion:
     post:
