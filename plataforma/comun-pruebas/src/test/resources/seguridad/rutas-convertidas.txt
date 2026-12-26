@@ -39,5 +39,5 @@ nucleo-financiero BilleteraController.acreditarRecarga RECARGA_ACREDITAR *FINANC
 nucleo-financiero ContabilidadController.ejecutarCierreDiario CIERRE_DIARIO_EJECUTAR CONTABILIDAD
 nucleo-financiero CustodiaController.conciliarCustodia CUSTODIA_CONCILIAR *CONTABILIDAD
 # ADR-091: el libro dejo de abrirse con AUDITORIA_LEER, que es el permiso de la bitacora; el suyo lo tienen menos roles.
-nucleo-financiero RutasDelLibroDeAsientos.listarAsientos CONTABILIDAD_LIBRO_LEER AUDITOR_INTERNO,AUDITOR_READONLY,CONTABILIDAD,FINANCE_MANAGER,TESORERIA
-nucleo-financiero RutasDelLibroDeAsientos.verAsiento CONTABILIDAD_LIBRO_LEER AUDITOR_INTERNO,AUDITOR_READONLY,CONTABILIDAD,FINANCE_MANAGER,TESORERIA
+nucleo-financiero RutasDelLibroDeAsientos.listarAsientos CONTABILIDAD_LIBRO_LEER AUDITOR_INTERNO,AUDITOR_READONLY,CONTABILIDAD,FINANCE_MANAGER,SUPER_ADMIN,TESORERIA
+nucleo-financiero RutasDelLibroDeAsientos.verAsiento CONTABILIDAD_LIBRO_LEER AUDITOR_INTERNO,AUDITOR_READONLY,CONTABILIDAD,FINANCE_MANAGER,SUPER_ADMIN,TESORERIA

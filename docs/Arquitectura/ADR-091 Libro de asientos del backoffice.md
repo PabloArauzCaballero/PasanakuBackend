@@ -36,6 +36,9 @@ varios movimientos.
 7. **Leer el libro tiene su propio permiso, `CONTABILIDAD_LIBRO_LEER`.** `AUDITORIA_LEER` es el de la bitácora y lo tienen 16
    roles, entre ellos sistemas, identidades, fraude y seguridad: con él, todos verían cada importe del mayor. El nuevo lo reciben
    `CONTABILIDAD`, `FINANCE_MANAGER`, `TESORERIA`, `AUDITOR_INTERNO` y `AUDITOR_READONLY` (supuesto a confirmar por el usuario).
+   `SUPER_ADMIN` **conserva** la lectura que ya tenía: sacarle algo está reservado al sí expreso del usuario. Es solo leer, deja el mismo
+   rastro, no puede exportar y no le abre la sección Contabilidad del menú, que tampoco tenía. Los otros diez cargos que leían el libro
+   con `AUDITORIA_LEER` dejan de hacerlo.
 8. **`REVERSADO` no se muestra crudo.** En la base marca al contra-asiento (R-AUD-11); la pantalla usa vigente,
    reversado y reversa, sacados de los enlaces.
 
