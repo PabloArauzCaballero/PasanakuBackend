@@ -6,10 +6,10 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 
 /** Texto acotado y enmascarado para lo que se persiste de una verificación de correo. */
-final class TextoDeVerificacion {
+public final class TextoDeVerificacion {
     private TextoDeVerificacion() {}
 
-    static String enmascarar(String correo) {
+    public static String enmascarar(String correo) {
         String normal = correo.strip().toLowerCase(Locale.ROOT);
         int arroba = normal.indexOf('@');
         String nombre = arroba > 0 ? normal.substring(0, arroba) : normal;

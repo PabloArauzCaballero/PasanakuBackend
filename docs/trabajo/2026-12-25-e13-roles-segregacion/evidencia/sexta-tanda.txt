@@ -1,0 +1,35 @@
+# Sexta tanda · 2026-12-25
+
+== -h12 unida a E14 (282f9922f)
+identidad: integrationTest 536 · test 271 · webTest 235 · contractTest 22 · testBarrido 4 · fallas 0
+nucleo-financiero: integrationTest 929 · test 172 · webTest 203 · contractTest 16 · testBarrido 4 · fallas 0
+auditoria: integrationTest 120 · test 92 · webTest 101 · testBarrido 2 · fallas 0
+erp: integrationTest 201 · fallas 0
+comun-pruebas: contractTest 26 · test 70 · testBarrido 11 · fallas 0
+backoffice 1917 · portal-socios 127 · web 92 · fallas 0
+aplicar-esquema.sh dos veces, desde origin/dev y origin/test: diferencias 0
+prueba de humo sobre base sembrada: OK 168, FALLA 0
+
+== -h20, pedido real por la entrada publica con los 17 servicios levantados (datos sinteticos)
+valido (201, proveedorId, codigo PRUEBA_129, activo True)
+codigo repetido (422, AP-CU99-01)
+direccion larga (400, AP-VAL-01, detalle urlBase)
+nombre 81 (400, AP-VAL-01, detalle nombre)
+comision 4 decimales (400, AP-VAL-01, detalle comisionPorcentual)
+fila guardada: PRUEBA_129 | https://ejemplo.invalid/v1 | 1.250 | t
+tutorial ADMIN_PLATAFORMA, COMERCIAL, OPERADOR_PUBLICIDAD, EXECUTIVE_READONLY, APROBADOR_PUBLICIDAD, MODERADOR_CONTENIDO, CONTABILIDAD: guardar 200, leer 200
+webTest: comun-web 78 · aportes 160 · publicidad 184 · identidad 236 · fallas 0
+
+== -h21 (cc5a9f754)
+kyc: integrationTest 76 · webTest 106 · test 25 · contractTest 13 · fallas 0
+aportes: integrationTest 359 · webTest 160 · fallas 0
+auditoria: integrationTest 121 · test 112 · webTest 101 · fallas 0
+identidad: integrationTest 542 · test 300 · webTest 236 · contractTest 22 · testBarrido 4 · fallas 0
+backoffice, Cumplimiento: 289 · punta a punta contra un doble: 11 · fallas 0
+aplicar-esquema.sh dos veces, desde origin/dev y origin/test: diferencias 0
+
+== -h22 (3eec6ae3a)
+webTest: transparencia 81 · notificaciones 63 · cumplimiento 137 · fallas 0
+auditoria: integrationTest 121 · test 112 · fallas 0
+identidad: 542 · 300 · 236 · 22 · 4 · fallas 0 (corrida antes del cambio de formato y del patron de correos)
+TextoSinDatosPersonalesTest: 30 · fallas 0; un millon de caracteres sin arroba, dentro del tope de 5 s

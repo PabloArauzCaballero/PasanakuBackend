@@ -1,5 +1,6 @@
 package bo.aportaya.kyc.aplicacion;
 
+import bo.aportaya.kyc.dominio.AprobadaVigente;
 import bo.aportaya.kyc.dominio.ExpedienteDeIdentidad;
 import bo.aportaya.kyc.dominio.HechosDeVerificacion;
 import bo.aportaya.kyc.infraestructura.RegistroDeAccesoRepositorio;
@@ -100,5 +101,15 @@ public class LecturasDelExpediente {
     @Transactional(readOnly = true)
     public Optional<HechosDeVerificacion> hechosDe(UUID verificacionId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> registros.hechosDe(dsl, verificacionId)));
+    }
+
+    /**
+     * Quienes de esas personas estan aprobadas y vigentes HOY, para la identidad de servicio de identidad (puesta al dia
+     * de cuentas en revision). Rol de sistema SOLO para esta lectura, como {@link #hechosDe}.
+     */
+    @Transactional(readOnly = true)
+    public List<AprobadaVigente> aprobadasVigentes(Collection<UUID> usuarios, ContextoSesion ctx) {
+        return datos.conContexto(
+                ctx, dsl -> Datos.comoSistema(dsl, () -> registros.aprobadasVigentes(dsl, usuarios, reloj.hoy())));
     }
 }

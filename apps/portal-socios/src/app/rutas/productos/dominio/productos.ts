@@ -118,6 +118,8 @@ export function cambiosDe(p: Producto, b: Borrador): Plano<EntradaEdicionDeProdu
 /** ¿El cambio vuelve a pasar por moderación? (título, texto o imagen; el precio y el stock no). */
 export const vuelveAModeracion = (c: Plano<EntradaEdicionDeProducto>, conImagen: boolean): boolean => conImagen || 'titulo' in c || 'texto' in c
 
+export const SIN_CATEGORIA = 'Tu paquete no incluye esa categoría. Elegí otra o pedinos cambiar de paquete.'
+
 /** AP-CU175-05 al cargar un producto: el tope, cuántos hay y qué hacer. Los números vienen del servidor, no se inventan. */
 export function sinLugar(detalle: Record<string, unknown> | undefined): string {
   const { maximo, usados } = detalle ?? {}

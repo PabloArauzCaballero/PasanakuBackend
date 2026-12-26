@@ -1,0 +1,14 @@
+BEGIN
+SET
+-[ RECORD 1 ]------------+-------------------------------------
+fondo_id                 | 7ef0797c-3c31-46cd-80b1-f1c8893ac634
+moneda                   | BOB
+camino                   | REEMBOLSO
+transaccion_original_id  | 7de42152-5a15-4c63-88e1-e94a6fb02765
+transaccion_que_devolvio | 52316bde-662d-43c1-8c19-ee1988493195
+importe_de_mas           | 25.00
+saldo_actual             | 75.00
+recargo_anotado_en       | 2026-12-25 00:57:08.121298-04
+devuelto_en              | 2026-12-25 00:57:09.830614-04
+
+ROLLBACK

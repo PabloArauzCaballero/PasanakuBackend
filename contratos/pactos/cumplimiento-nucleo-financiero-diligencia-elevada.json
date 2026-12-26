@@ -15,7 +15,6 @@
   "campos": {
     "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
     "nivel": "SIMPLIFICADA | ESTANDAR | AMPLIADA | REFORZADA",
-    "nivelRiesgo": "BAJO | MEDIO | ALTO (nucleo-financiero no lo usa)",
     "elevadaEn": "ISO-8601 con zona, UTC: cuando se DECIDIO, no cuando se publico. Los eventos anteriores al campo no lo traen: se usa la cabecera occurred_at"
   },
   "consumidorExige": [
@@ -25,7 +24,6 @@
   "ejemplo": {
     "usuarioId": "f1000000-0000-4000-8000-000000000002",
     "nivel": "ESTANDAR",
-    "nivelRiesgo": "MEDIO",
     "elevadaEn": "2026-12-25T12:00:00Z"
   },
   "garantias": [

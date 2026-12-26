@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza.EntradaRevision;
+import bo.aportaya.publicidad.dominio.VersionDePieza;
 import bo.aportaya.publicidad.infraestructura.CreativaRepositorio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio;
@@ -54,8 +55,15 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
         return uno("SELECT estado_moderacion FROM publicidad.pieza_creativa WHERE id = ?", pieza);
     }
 
+    static String huella(UUID pieza) {
+        var p = fixtura.fetchOne(
+                "SELECT titulo, texto, url_recurso, tipo_recurso FROM publicidad.pieza_creativa WHERE id = ?", pieza);
+        return VersionDePieza.de(
+                p.get(0, String.class), p.get(1, String.class), p.get(2, String.class), p.get(3, String.class));
+    }
+
     private void moderar(String decision, String motivo) {
-        cu112.moderar(new EntradaRevision(pieza(), decision, motivo), sesionDe(usuario()));
+        cu112.moderar(new EntradaRevision(pieza(), huella(pieza()), decision, motivo), sesionDe(usuario()));
     }
 
     private ProductoDelSocio reanudar() {
@@ -148,8 +156,8 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
         List<String> salidas;
         try (var hilos = Executors.newFixedThreadPool(2)) {
             var turnos = hilos.invokeAll(List.<Callable<String>>of(
-                    () -> decidir(largada, uno, new EntradaRevision(pieza, "APROBADA", null)),
-                    () -> decidir(largada, otro, new EntradaRevision(pieza, "RECHAZADA", "No se lee"))));
+                    () -> decidir(largada, uno, new EntradaRevision(pieza, huella(pieza), "APROBADA", null)),
+                    () -> decidir(largada, otro, new EntradaRevision(pieza, huella(pieza), "RECHAZADA", "No se lee"))));
             salidas = List.of(turnos.get(0).get(), turnos.get(1).get());
         }
 

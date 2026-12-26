@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.env.Environment;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
@@ -43,9 +44,11 @@ public class GuardiaDePermiso implements HandlerInterceptor {
     private static final Logger BITACORA = LoggerFactory.getLogger(GuardiaDePermiso.class);
 
     private final SesionDeLaPeticion sesion;
+    private final Environment entorno;
 
-    public GuardiaDePermiso(SesionDeLaPeticion sesion) {
+    public GuardiaDePermiso(SesionDeLaPeticion sesion, Environment entorno) {
         this.sesion = sesion;
+        this.entorno = entorno;
     }
 
     @Override
@@ -67,7 +70,7 @@ public class GuardiaDePermiso implements HandlerInterceptor {
         // lista cerrada. Va antes del permiso: el permiso correcto no abre una ruta que la medida cierra.
         if (sesion.restringida() && !permitidaEnRestriccion(metodo)) {
             BITACORA.info("acceso denegado: sesion restringida fuera de su lista");
-            throw new AccessDeniedException("sesion restringida");
+            throw new SesionRestringida("sesion restringida fuera de su lista");
         }
         String codigo = exigido.value();
 
@@ -87,9 +90,12 @@ public class GuardiaDePermiso implements HandlerInterceptor {
         throw new AccessDeniedException("falta " + codigo);
     }
 
-    private static boolean permitidaEnRestriccion(HandlerMethod metodo) {
-        return metodo.hasMethodAnnotation(PermitidoEnRestriccion.class)
-                || metodo.getBeanType().isAnnotationPresent(PermitidoEnRestriccion.class);
+    private boolean permitidaEnRestriccion(HandlerMethod metodo) {
+        var propia = metodo.getMethodAnnotation(PermitidoEnRestriccion.class);
+        var anotacion = propia != null ? propia : metodo.getBeanType().getAnnotation(PermitidoEnRestriccion.class);
+        return anotacion != null
+                && (anotacion.interruptor().isEmpty()
+                        || "true".equalsIgnoreCase(entorno.getProperty(anotacion.interruptor())));
     }
 
     /** Lo del metodo gana sobre lo de la clase: lo mas especifico manda, como en Spring. */

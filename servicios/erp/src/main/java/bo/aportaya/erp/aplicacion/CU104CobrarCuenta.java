@@ -88,6 +88,9 @@ public class CU104CobrarCuenta {
                     .bloqueada(dsl, entrada.cuentaPorCobrarId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(104, 1), "Esa cuenta por cobrar no existe."));
 
+            if (cuenta.conAnulacion()) {
+                throw RechazoDeAnulacion.ANULADO.error();
+            }
             if ("INCOBRABLE".equals(cuenta.estado())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(104, 3), "Esa cuenta esta dada por incobrable: primero se rehabilita.");

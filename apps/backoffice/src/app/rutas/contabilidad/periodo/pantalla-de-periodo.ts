@@ -16,8 +16,7 @@ import {
   periodosDelEjercicio,
   periodoVigente,
   puedeAsentarEn,
-  puedeCerrar,
-  yaTermino,
+  puedeCerrar, yaTermino,
   sinPeriodos,
   type PeriodoContable,
 } from '../dominio/cu100-periodos'
@@ -76,6 +75,7 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
                 } @else {
                   <p class="nota">{{ t.sinCierre }}</p>
                 }
+                @if (p.facturasSinAprobar) { <p class="nota">{{ sinAprobar(p.facturasSinAprobar) }}</p> }
                 @if (p.cerradoEn) { <p class="nota">{{ t.cerradoEl }} <ap-fecha [iso]="p.cerradoEn" /></p> }
                 @if (puedeAsentar(p)) {
                   <p class="admite"><ap-icono nombre="verificado" tamano="s4" />{{ t.admiteAsientos }}</p>
@@ -107,7 +107,7 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
         (confirmar)="confirmarCierre(p)"
         (cancelar)="cerrarConfirmacion()"
       >
-        <p>{{ t.confirmarCierre(p.nombre) }}</p>
+        <p>{{ t.confirmarCierre(p.nombre) }} @if (p.facturasSinAprobar) { {{ sinAprobar(p.facturasSinAprobar) }} Si las aprueban después, se asientan en el mes abierto. }</p>
         <ap-error-de-envio [error]="errorDeEnvio()" />
       </ap-dialogo>
     }
@@ -163,6 +163,7 @@ export class PantallaDePeriodo {
   protected readonly errorDeEnvio = signal<ErrorTraducido | null>(null)
   private readonly enviarCierre = crearCierreDePeriodo()
 
+  protected readonly sinAprobar = textosContabilidad.compras.sinAprobarAlCerrar
   protected puedeAsentar = puedeAsentarEn
   protected motivo = motivoParaNoAsentar
   protected cuadraElCierre = cuadra

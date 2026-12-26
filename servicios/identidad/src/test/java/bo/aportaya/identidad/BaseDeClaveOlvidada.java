@@ -10,11 +10,13 @@ import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.aplicacion.RastroDeClaveOlvidada;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
 import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
+import bo.aportaya.identidad.infraestructura.CupoDeCorreosEnBase;
 import bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.identidad.infraestructura.PersonaQueRecuperaRepositorio;
@@ -64,6 +66,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     protected CU09PedirClaveOlvidada pedir;
     protected CU09ConfirmarClaveOlvidada confirmar;
     protected CU04StepUp stepUp;
+    protected bo.aportaya.identidad.dominio.puertos.DesafioDeFactor factor;
     protected CU04Autenticar ingreso;
 
     /** Cada transaccion del caso de uso empieza como el servicio; las semillas y las comprobaciones, como el dueno. */
@@ -90,7 +93,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
         correo = new CorreoEnMemoria();
         armar(Runnable::run);
         var accesos = new AccesoRepositorio();
-        var factor = Mockito.mock(bo.aportaya.identidad.dominio.puertos.DesafioDeFactor.class);
+        factor = Mockito.mock(bo.aportaya.identidad.dominio.puertos.DesafioDeFactor.class);
         Mockito.when(factor.emitir(Mockito.any(), Mockito.any())).thenAnswer(i -> UUID.randomUUID());
         stepUp = new CU04StepUp(
                 new Datos(dsl),
@@ -117,6 +120,13 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 PiezasDeOperador.acceso());
     }
 
+    /** El reparto que usa la prueba; por omision, sin limite a la vista. */
+    protected RepartoDeCorreos reparto = PiezasDeOperador.DE_SOBRA;
+
+    protected CupoDeCorreosEnBase cupo(Datos datos) {
+        return PiezasDeOperador.cupo(datos, transaccion.getTransactionManager(), reloj, reparto);
+    }
+
     protected void armar(Executor ejecutor) {
         servicio = new ComoServicio(transaccion.getTransactionManager());
         var datos = new Datos(dsl);
@@ -132,7 +142,8 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 correos(),
                 personas,
                 codigos,
-                new EnvioDeClaveOlvidada(correo, codigos, datos, servicio, reloj, ejecutor),
+                new EnvioDeClaveOlvidada(correo, codigos, cupo(datos), datos, servicio, reloj, ejecutor),
+                cupo(datos),
                 reloj,
                 ERRORES_POR_DIA,
                 0);

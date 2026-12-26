@@ -1,0 +1,14 @@
+La CPU de la JVM de la prueba se limito con cgroups (cpu.cfs_quota_us); el resto de Gradle, no. Sin cache de Gradle.
+
+clase · prueba                                                     limite   antes            despues
+InterruptoresEstrictosTest · lo que no es un interruptor…           40 %    6,60 s  ROJO      2,59 s
+InterruptoresEstrictosTest · [1] valor=true                         40 %    7,30 s  ROJO      2,00 s
+InterruptoresEstrictosTest · lo que no es un interruptor…           25 %   10,90 s  ROJO      3,99 s
+InterruptoresEstrictosTest · [1] valor=true                         25 %   13,20 s  ROJO      3,80 s
+InterruptoresEstrictosTest · una variable mal cargada…              25 %    5,40 s  ROJO      menos de 1,6 s
+PasarelaSimuladaPerfilTest · EJEC-18 invalido…                      40 %    7,30 s  ROJO (1)  1,20 s
+ResolucionDeAcuerdoTest · un acuerdo ya EJECUTADO…                  40 %    5,60 s  (1)       1,29 s
+AdministracionPorHttpTest · invalido: 500, 401, ilegible, lento     40 %    5,20 s  ROJO (1)  3,52 s
+
+(1) Con Spring ya calentado: lo que faltaba era jOOQ, los dobles y el cliente HTTP.
+Al 15 % de un nucleo las dos primeras siguen cayendo (6,8 y 7,2 s): el arreglo da margen, no lo hace imposible.

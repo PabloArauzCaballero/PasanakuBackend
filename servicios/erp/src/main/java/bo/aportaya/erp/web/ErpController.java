@@ -11,11 +11,15 @@ import static bo.aportaya.erp.web.PermisosDeContabilidad.PRESUPUESTO;
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo;
 import bo.aportaya.erp.aplicacion.CU101Presupuestar;
 import bo.aportaya.erp.aplicacion.CU102AltaDeTercero;
+import bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor;
+import bo.aportaya.erp.aplicacion.CU103AprobarFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
 import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
 import bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero;
 import bo.aportaya.erp.aplicacion.CU106GenerarEstadoFinanciero;
+import bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros;
+import bo.aportaya.erp.aplicacion.CU210AnularDocumento;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.web.generado.modelo.EntradaCierre;
 import bo.aportaya.erp.web.generado.modelo.EntradaCobro;
@@ -23,9 +27,7 @@ import bo.aportaya.erp.web.generado.modelo.EntradaCuentaPorCobrar;
 import bo.aportaya.erp.web.generado.modelo.EntradaDepreciacion;
 import bo.aportaya.erp.web.generado.modelo.EntradaEjercicio;
 import bo.aportaya.erp.web.generado.modelo.EntradaEstadoFinanciero;
-import bo.aportaya.erp.web.generado.modelo.EntradaFactura;
 import bo.aportaya.erp.web.generado.modelo.EntradaOrden;
-import bo.aportaya.erp.web.generado.modelo.EntradaPago;
 import bo.aportaya.erp.web.generado.modelo.EntradaPresupuesto;
 import bo.aportaya.erp.web.generado.modelo.EntradaTercero;
 import bo.aportaya.erp.web.generado.modelo.PaginaDeEjercicios;
@@ -38,7 +40,6 @@ import bo.aportaya.erp.web.generado.modelo.SalidaCuentaPorCobrar;
 import bo.aportaya.erp.web.generado.modelo.SalidaDepreciacion;
 import bo.aportaya.erp.web.generado.modelo.SalidaEjercicio;
 import bo.aportaya.erp.web.generado.modelo.SalidaEstadoFinanciero;
-import bo.aportaya.erp.web.generado.modelo.SalidaFactura;
 import bo.aportaya.erp.web.generado.modelo.SalidaOrden;
 import bo.aportaya.erp.web.generado.modelo.SalidaPlantilla;
 import bo.aportaya.erp.web.generado.modelo.SalidaPresupuesto;
@@ -60,22 +61,23 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p><b>Un solo controlador.</b> El generador agrupa todo {@code /erp} en {@code ErpApi}: dos
  * {@code @RestController} registrarian dos veces cada mapeo. Los listados del backoffice viven
- * en {@link ListadosDeErpController}, que esta clase extiende.
+ * en {@link ListadosDeErpController} y las facturas en
+ * {@link FacturasDeProveedorController}, que esta clase extiende.
  *
  * <p>Los importes entran y salen como CADENA decimal (ADR-019): un {@code number} de
  * JSON es un doble, y un doble no cuenta plata.
  */
 @RestController
-public class ErpController extends ListadosDeErpController {
+public class ErpController extends FacturasDeProveedorController {
 
     private final CU100AbrirCerrarPeriodo cu100;
     private final CU101Presupuestar cu101;
     private final CU102AltaDeTercero cu102;
-    private final CU103FacturaDeProveedor cu103;
     private final CU104CobrarCuenta cu104;
     private final CU105DepreciarActivo cu105;
     private final CU106GenerarEstadoFinanciero cu106;
     private final CU106DescargarEstadoFinanciero descarga;
+    private final CU106ListarEstadosFinancieros generados;
     private final SesionDeLaPeticion sesion;
 
     public ErpController(
@@ -83,21 +85,25 @@ public class ErpController extends ListadosDeErpController {
             CU101Presupuestar cu101,
             CU102AltaDeTercero cu102,
             CU103FacturaDeProveedor cu103,
+            CU103AprobarFactura aprobarFactura,
+            CU102ReconfirmarAutor autores,
+            CU210AnularDocumento cu210,
             CU104CobrarCuenta cu104,
             CU105DepreciarActivo cu105,
             CU106GenerarEstadoFinanciero cu106,
             CU106DescargarEstadoFinanciero descarga,
+            CU106ListarEstadosFinancieros generados,
             ConsultarListadosDeErp listados,
             SesionDeLaPeticion sesion) {
-        super(listados, sesion);
+        super(cu103, aprobarFactura, autores, cu210, listados, sesion);
         this.cu100 = cu100;
         this.cu101 = cu101;
         this.cu102 = cu102;
-        this.cu103 = cu103;
         this.cu104 = cu104;
         this.cu105 = cu105;
         this.cu106 = cu106;
         this.descarga = descarga;
+        this.generados = generados;
         this.sesion = sesion;
     }
 
@@ -198,29 +204,6 @@ public class ErpController extends ListadosDeErpController {
         return ResponseEntity.ok(MapeoDeErp.orden(cu102.aprobarOrden(ordenId, sesion.actual())));
     }
 
-    // ------------------------------------------------------------------ CU-103 --
-
-    @Override
-    @Permiso("CONTABILIDAD_ERP_CUENTAS_POR_PAGAR")
-    public ResponseEntity<SalidaFactura> registrarFacturaDeProveedor(UUID idempotencyKey, EntradaFactura cuerpo) {
-        Traza.marcarCasoDeUso("CU-103", cuerpo.getNumeroFactura());
-
-        var salida = cu103.registrar(MapeoDeErp.factura(cuerpo), sesion.actual());
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeErp.factura(salida));
-    }
-
-    @Override
-    @Permiso("CONTABILIDAD_ERP_PAGAR")
-    public ResponseEntity<SalidaFactura> pagarFacturaDeProveedor(
-            UUID facturaId, UUID idempotencyKey, EntradaPago cuerpo) {
-        Traza.marcarCasoDeUso("CU-103", facturaId.toString());
-
-        var salida = cu103.pagar(MapeoDeErp.pago(facturaId, idempotencyKey, cuerpo), sesion.actual());
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeErp.factura(salida));
-    }
-
     // ------------------------------------------------------------------ CU-104 --
 
     @Override
@@ -272,7 +255,7 @@ public class ErpController extends ListadosDeErpController {
     // ------------------------------------------------------------------ CU-106 --
 
     @Override
-    @Permiso("CONTABILIDAD_ERP_REPORTES")
+    @Permiso("CONTABILIDAD_ERP_ESTADOS_GENERAR")
     public ResponseEntity<SalidaEstadoFinanciero> generarEstadoFinanciero(
             UUID periodoId, UUID idempotencyKey, EntradaEstadoFinanciero cuerpo) {
         Traza.marcarCasoDeUso("CU-106", cuerpo.getTipo().getValue());
@@ -286,6 +269,15 @@ public class ErpController extends ListadosDeErpController {
     public ResponseEntity<Resource> descargarEstadoFinanciero(UUID estadoFinancieroId) {
         Traza.marcarCasoDeUso("CU-106", estadoFinancieroId.toString());
         return MapeoDeErp.documento(descarga.descargar(estadoFinancieroId, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_REPORTES")
+    public ResponseEntity<bo.aportaya.erp.web.generado.modelo.PaginaDeEstadosFinancieros> listarEstadosFinancieros(
+            Integer limite, java.time.OffsetDateTime antesDe, UUID antesDeId) {
+        Traza.marcarCasoDeUso("CU-106", "generados");
+        return ResponseEntity.ok(MapeoDeListados.estados(generados.listar(
+                Optional.ofNullable(antesDe), Optional.ofNullable(antesDeId), limite, sesion.actual())));
     }
 
     @Override

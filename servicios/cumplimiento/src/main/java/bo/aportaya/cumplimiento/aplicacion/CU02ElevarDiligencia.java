@@ -183,13 +183,14 @@ public class CU02ElevarDiligencia {
                             t.ventana()))
                     .toList();
 
+            // Lo escucha nucleo-financiero para poner el nivel de la cuenta. Dice el nivel y no por que se elevo: ni el
+            // riesgo ni la condicion que lo motivo salen de este servicio.
             outbox.emitir(
                     dsl,
                     AvisoDeDiligenciaElevada.evento(
                             diligenciaId,
                             usuarioId,
                             destino.name(),
-                            riesgo.name(),
                             ahora,
                             UUID.fromString(ctx.traza().id())));
 

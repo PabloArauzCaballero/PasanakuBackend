@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -47,11 +46,7 @@ class CU44RechazosTest extends BaseDeCumplimiento {
     @BeforeEach
     void escenario() {
         decisionCU = new CU44DecidirComoRevisor(
-                new Datos(dsl),
-                new CasoLftRepositorio(),
-                new MonitoreoLftRepositorio(),
-                new Outbox("cumplimiento"),
-                Reloj.delSistema());
+                new Datos(dsl), new CasoLftRepositorio(), new MonitoreoLftRepositorio(), Reloj.delSistema());
         titular = fixtura.usuario();
         analista = fixtura.usuario();
         revisor = fixtura.usuario();

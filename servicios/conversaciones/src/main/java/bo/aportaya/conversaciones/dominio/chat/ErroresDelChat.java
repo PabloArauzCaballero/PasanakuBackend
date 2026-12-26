@@ -46,7 +46,17 @@ public final class ErroresDelChat {
         private final transient Duration reintentarEn;
 
         public LimiteDeEnvio(Duration reintentarEn) {
-            super(CodigoError.de(152, 5), "Enviaste demasiados mensajes seguidos. Espera un momento.");
+            this(CodigoError.de(152, 5), reintentarEn);
+        }
+
+        /** El mismo desenlace con el codigo de otro caso de uso (soporte, AP-CU160-04). */
+        public LimiteDeEnvio(CodigoError codigo, Duration reintentarEn) {
+            super(codigo, "Enviaste demasiados mensajes seguidos. Espera un momento.");
+            this.reintentarEn = reintentarEn;
+        }
+
+        public LimiteDeEnvio(CodigoError codigo, String mensaje, Duration reintentarEn) {
+            super(codigo, mensaje);
             this.reintentarEn = reintentarEn;
         }
 

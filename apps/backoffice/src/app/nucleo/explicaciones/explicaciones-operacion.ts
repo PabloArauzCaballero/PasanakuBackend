@@ -39,7 +39,7 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/custodia': {
       sistemas:
-        'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Requiere rol `TESORERIA` para registrar extractos y bloquea retiros si existe desbalance mayor a cero.',
+        'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Registrar un extracto exige `CUSTODIA_CONCILIAR`, que no puede tener quien acredita recargas o paga, y bloquea retiros si existe desbalance mayor a cero.',
       negocio:
         'La prueba máxima de honestidad de AportaYa. Todos los días a primera hora, se compara el dinero que los usuarios tienen en su app contra el dinero que está en la cuenta protegida del banco. Si falta un solo peso, la plataforma frena desembolsos inmediatamente hasta encontrar el error.',
     },
@@ -66,6 +66,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
         'Entregas (CU-22 y CU-28). Desde D35 la saga `entrega-automatica` mide el pozo, autoriza la entrega y emite la orden de desembolso ACH por sistema; `POST /entregas/pozo-completo`, `POST /entregas/{id}/refondeo` y `POST /entregas/{id}/autorizacion` responden 410. La pantalla no escribe: explica el camino y remite a la bandeja de desembolsos.',
       negocio:
         'El momento en que el pozo del turno se le paga a quien le toca cobrar. Ya no hay pasos manuales: el sistema mide el pozo, autoriza y ordena la transferencia interbancaria a la cuenta verificada del beneficiario, y la entrega queda entregada cuando el banco acredita.',
+    },
+    '/operacion/entregas-detenidas': {
+      sistemas:
+        'Entregas automáticas que no avanzan solas (CU-22, `listarEntregasDetenidas`). Las FALLIDAS terminaron en un rechazo definitivo y las reabren dos personas distintas (`ENTREGA_EJECUTAR` pide, `ENTREGA_AUTORIZAR` confirma); las ATASCADAS llevan varios intentos y la saga las sigue probando. Reabrir no paga dos veces: la clave es una por período.',
+      negocio:
+        'Los pagos de turno que se trabaron. Acá se ve qué pasó con cada uno y, si hace falta, una persona pide volver a intentarlo y otra lo confirma. Quien ya cobró no cobra de nuevo.',
     },
     '/operacion/desembolsos': {
       sistemas:

@@ -48,7 +48,7 @@ DOC = RAIZ / "docs" / "auditoria-produccion" / "endpoints.md"
 
 VERBOS = ("get", "post", "put", "patch", "delete")
 RE_MAPEO_LITERAL = re.compile(
-    r'@(?:Get|Post|Put|Patch|Delete|Request)Mapping\(\s*(?:value\s*=\s*)?"([^"]*)"'
+    r'@(?:[\w.]+\.)?(?:Get|Post|Put|Patch|Delete|Request)Mapping\(\s*(?:value\s*=\s*)?"([^"]*)"'
 )
 # `ResponseEntity<...>` con hasta UN nivel de genericos anidados adentro
 # (`ResponseEntity<List<X>>`, `ResponseEntity<Map<String, Object>>`): un `[^>]*`
@@ -142,7 +142,7 @@ def _controladores(servicio: Path) -> list[Path]:
     (`implements XxxApi`) y otras extienden a esas (`Rutas*`, `*Controller` abstractos). Leer solo
     los `@RestController` declaraba «sin controlador» operaciones que si estan implementadas.
     """
-    fuentes = {c: c.read_text(encoding="utf-8") for c in sorted(servicio.glob("src/main/java/**/web/*.java"))}
+    fuentes = {c: c.read_text(encoding="utf-8") for c in sorted(servicio.glob("src/main/java/**/*.java"))}
     elegidos = {c for c, texto in fuentes.items() if RE_RESTCONTROLLER.search(texto) or RE_IMPLEMENTA_API.search(texto)}
     crecio = True
     while crecio:
@@ -287,6 +287,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"escrito: {DOC.relative_to(RAIZ)} ({len(endpoints)} endpoints)")
 
     print(f"endpoints relevados: {len(endpoints)} · hallazgos: {len(hallazgos)}")
+    if not endpoints:
+        print("FALLA no se encontro ningun contrato en servicios/: este control no miro nada.")
+        return 1
     if hallazgos:
         print(f"\n{len(hallazgos)} FALLAS:")
         for h in hallazgos:

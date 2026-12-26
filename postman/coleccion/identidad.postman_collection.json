@@ -1,10 +1,95 @@
 {
   "info": {
     "name": "AportaYa · identidad",
-    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**87 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**91 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "avisarASuperusuarios · [CONTRATO · SOLO SERVICIO] Manda un correo a los superusuarios de sistemas por las alarmas criticas",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/identidad/avisos/superusuarios",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "identidad",
+            "avisos",
+            "superusuarios"
+          ],
+          "variable": []
+        },
+        "description": "## [CONTRATO · SOLO SERVICIO] Manda un correo a los superusuarios de sistemas por las alarmas criticas\n\nLa pide el evaluador de alarmas. Exige ALARMA_EMITIR. Un pedido es un solo correo por persona, con todas las alarmas juntas. Solo viajan el codigo y la situacion: el texto lo pone la plantilla, sin importes ni datos de personas. Destinatarios: quienes tienen hoy SUPER_ADMIN, ADMIN_PLATAFORMA o SYSTEMS_ADMIN con la cuenta activa. 202 quiere decir aceptado, no entregado. Repetir la clave no manda otro correo. La misma clave con otras alarmas se rechaza. Tiene su propio tope por dia, contado en correos, y no usa el cupo de los codigos ni el de los avisos a las personas.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `avisarASuperusuarios` |\n| **Ruta** | `POST /api/v1/identidad/avisos/superusuarios` |\n| **Permiso** | `ALARMA_EMITIR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422`, `429`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU08-19` | Sin superusuarios |\n| `AP-CU08-20` | Clave de otras alarmas |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"alarmas\": [\n    {\n      \"codigo\": \"ALR-1\",\n      \"situacion\": \"DISPARADA\",\n      \"prueba\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [202, 401, 403, 422, 429];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "solicitarVerificacionCorreo · Enviar el codigo que confirma el correo del alta",
       "request": {
@@ -195,7 +280,7 @@
           ],
           "variable": []
         },
-        "description": "## Registro y apertura de billetera\n\nUna transaccion: usuario, KYC, debida diligencia, calificacion de riesgo, expediente y cuenta de billetera. Ruta publica: es el unico momento en que todavia no hay sesion.\n**Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un telefono, un correo o un documento que ya tienen cuenta reciben EXACTAMENTE la misma respuesta que uno libre: el mismo `202`, la misma forma de cuerpo (un `usuarioId`, el `estado` que habria tenido y un `tokenDeAlta`) y el mismo margen de tiempo. No se crea ni se escribe nada de quien escribe; el `usuarioId` devuelto en ese caso no corresponde a ninguna cuenta. Al DUENO del dato se le avisa por su canal verificado («alguien intento abrir una cuenta con tus datos; si fuiste vos, ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. Las validaciones (clave, contrato, licencia, tope del piloto, correo confirmado) corren igual, para que un error no delate la cuenta. El cliente NO debe esperar `AP-CU01-03` de esta ruta: el paso siguiente del alta (subir las fotos con el `tokenDeAlta`) es el que le dice, sin revelar nada, que si la cuenta ya era suya puede ingresar o recuperar su clave.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarUsuario` |\n| **Ruta** | `POST /api/v1/usuarios` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-01` | Kyc rechazado |\n| `AP-CU01-02` | Coincidencia en lista |\n| `AP-CU01-03` | Cuenta ya existe |\n| `AP-CU01-04` | Contrato no aceptado |\n| `AP-CU01-05` | Servicio no autorizado |\n| `AP-CU01-14` | Limite del piloto de personas |\n| `AP-CU01-06` | Clave rechazada |\n| `AP-CU01-07` | Documento vencido |\n| `AP-CU01-12` | Verificacion ya iniciada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Registro y apertura de billetera\n\nUna transaccion: usuario, KYC, debida diligencia, calificacion de riesgo, expediente y cuenta de billetera. Ruta publica: es el unico momento en que todavia no hay sesion.\n**Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un telefono, un correo o un documento que ya tienen cuenta reciben EXACTAMENTE la misma respuesta que uno libre: el mismo `202`, la misma forma de cuerpo (un `usuarioId`, el `estado` que habria tenido y un `tokenDeAlta`) y el mismo margen de tiempo. No se crea ni se escribe nada de quien escribe; el `usuarioId` devuelto en ese caso no corresponde a ninguna cuenta. Al DUENO del dato se le avisa por su canal verificado («alguien intento abrir una cuenta con tus datos; si fuiste vos, ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. Las validaciones (clave, contrato, licencia, tope del piloto, correo confirmado) corren igual, para que un error no delate la cuenta. El cliente NO debe esperar `AP-CU01-03` de esta ruta: el paso siguiente del alta (subir las fotos con el `tokenDeAlta`) es el que le dice, sin revelar nada, que si la cuenta ya era suya puede ingresar o recuperar su clave.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarUsuario` |\n| **Ruta** | `POST /api/v1/usuarios` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-01` | Kyc rechazado |\n| `AP-CU01-02` | Coincidencia en lista |\n| `AP-CU01-03` | Cuenta ya existe |\n| `AP-CU01-04` | Contrato no aceptado |\n| `AP-CU01-05` | Servicio no autorizado |\n| `AP-CU01-14` | Limite del piloto de personas |\n| `AP-CU01-06` | Clave rechazada |\n| `AP-CU01-07` | Documento vencido |\n| `AP-CU01-17` | Fecha de nacimiento invalida |\n| `AP-CU01-18` | Menor de edad |\n| `AP-CU01-12` | Verificacion ya iniciada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"telefonoE164\": \"+59178123456\",\n  \"nombres\": \"nombres-de-prueba\",\n  \"apellidos\": \"apellidos-de-prueba\",\n  \"fechaNacimiento\": \"{{fecha_hoy}}\",\n  \"contrasena\": \"contrasena-de-prueba\",\n  \"correo\": \"correo-de-prueba\",\n  \"verificacionCorreoId\": \"{{verificacionCorreoId}}\",\n  \"canalVerificacion\": \"CORREO\",\n  \"documento\": {\n    \"tipo\": \"CI\",\n    \"numero\": \"numero-de-prueba\",\n    \"lugarExpedicion\": \"LP\",\n    \"fechaExpiracion\": \"{{fecha_hoy}}\"\n  },\n  \"aceptaContratos\": [\n    \"{{aceptaContratos}}\"\n  ]\n}",
@@ -724,6 +809,224 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [201, 401, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarMiCorreo · Saber si el correo de la cuenta del operador ya esta confirmado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/sesion/correo",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "sesion",
+            "correo"
+          ],
+          "variable": []
+        },
+        "description": "## Saber si el correo de la cuenta del operador ya esta confirmado\n\nEl titular sale del token. Sin confirmar no le llega ningun aviso de seguridad por correo. El correo viaja enmascarado; `destinoEnmascarado` es null si la cuenta no tiene ninguno cargado.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarMiCorreo` |\n| **Ruta** | `GET /api/v1/sesion/correo` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "enviarCodigoDeMiCorreo · Mandar un codigo al correo de la propia cuenta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/sesion/correo/codigo",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "sesion",
+            "correo",
+            "codigo"
+          ],
+          "variable": []
+        },
+        "description": "## Mandar un codigo al correo de la propia cuenta\n\nEl destino es el correo de la cuenta del token: no se elige. Mismos limites que el codigo del alta. Si el correo no sale responde AP-CU01-07 y el codigo queda invalidado; el backoffice deja seguir sin confirmar.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `enviarCodigoDeMiCorreo` |\n| **Ruta** | `POST /api/v1/sesion/correo/codigo` |\n| **Permiso** | `BACKOFFICE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `401`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-07` | Envio fallido |\n| `AP-CU01-08` | Limite de codigos |\n| `AP-CU194-01` | Sin correo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [202, 401, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "confirmarMiCorreo · Confirmar el correo de la propia cuenta con el codigo recibido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/sesion/correo/confirmacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "sesion",
+            "correo",
+            "confirmacion"
+          ],
+          "variable": []
+        },
+        "description": "## Confirmar el correo de la propia cuenta con el codigo recibido\n\nUn codigo incorrecto cuenta un intento. Repetirlo con el correo ya confirmado responde lo mismo. Desde ahi le llegan los avisos de seguridad.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `confirmarMiCorreo` |\n| **Ruta** | `POST /api/v1/sesion/correo/confirmacion` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `200`, `401`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-09` | Codigo incorrecto |\n| `AP-CU01-10` | Codigo vencido |\n| `AP-CU194-01` | Sin correo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"verificacionId\": \"{{verificacionId}}\",\n  \"codigo\": \"111111\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1675,7 +1978,7 @@
           ],
           "variable": []
         },
-        "description": "## Abrir un desafio de segundo factor para una operacion sensible\n\nPaso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio). Mientras corre la espera de una reinscripcion del factor (ADR-038 §5) responde AP-CU04-11 y, desde 2.7.0, `detalle.habilitadoDesde` (ISO-8601, UTC; opcional): desde cuando se puede confirmar.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `abrirDesafioDeStepUp` |\n| **Ruta** | `POST /api/v1/sesiones/desafios` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-06` | Factor no enrolado |\n| `AP-CU04-11` | Factor en enfriamiento |\n| `AP-CU04-12` | Atadura invalida |\n| `AP-CU09-14` | Cuenta en espera |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Abrir un desafio de segundo factor para una operacion sensible\n\nPaso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio). Mientras corre la espera de una reinscripcion del factor (ADR-038 §5) responde AP-CU04-11 y, desde 2.7.0, `detalle.habilitadoDesde` (ISO-8601, UTC; opcional): desde cuando se puede confirmar.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `abrirDesafioDeStepUp` |\n| **Ruta** | `POST /api/v1/sesiones/desafios` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-06` | Factor no enrolado |\n| `AP-CU04-11` | Factor en enfriamiento |\n| `AP-CU04-12` | Atadura invalida |\n| `AP-CU04-17` | Sin codigo por ahora |\n| `AP-CU09-14` | Cuenta en espera |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"proposito\": \"RETIRO\"\n}",
@@ -2709,7 +3012,7 @@
             }
           ]
         },
-        "description": "## El telefono de un integrante, para otro integrante del mismo grupo\n\nEl dueño decidio el 2026-10-21 que el telefono de un integrante lo ve solo quien esta en el mismo grupo. La pertenencia es de `grupos`: se le pregunta con el token de quien llama (`GET /grupos/{grupoId}/integrantes/{usuarioId}/comparte`) y, si no responde o responde que no, es el mismo 403 que para quien no comparte el grupo. Quien pregunta sale del token. Devuelve el telefono y nada mas: ni correo, ni documento, ni estado de la cuenta.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarContactoEnGrupo` |\n| **Ruta** | `GET /api/v1/identidad/contactos/grupos/{grupoId}/integrantes/{usuarioId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## El telefono de un integrante, para otro integrante del mismo grupo\n\nEl dueño decidio el 2026-10-21 que el telefono de un integrante lo ve solo quien esta en el mismo grupo. La pertenencia es de `grupos`: se le pregunta con el token de quien llama (`GET /grupos/{grupoId}/integrantes/{usuarioId}/comparte`) y, si no responde o responde que no, es el mismo 403 que para quien no comparte el grupo. Quien pregunta sale del token. Devuelve el telefono y nada mas: ni correo, ni documento, ni estado de la cuenta. Nace apagado (`CONTACTO_EN_GRUPO_HABILITADO`): mientras lo este responde el mismo 403 a todos y no lee nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarContactoEnGrupo` |\n| **Ruta** | `GET /api/v1/identidad/contactos/grupos/{grupoId}/integrantes/{usuarioId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2863,7 +3166,7 @@
             {
               "key": "busqueda",
               "value": "busqueda-de-prueba",
-              "description": "",
+              "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
               "disabled": true
             }
           ]
@@ -2948,7 +3251,7 @@
             {
               "key": "busqueda",
               "value": "busqueda-de-prueba",
-              "description": "",
+              "description": "Parte del nombre, del apellido o del codigo publico. No busca por correo.",
               "disabled": true
             },
             {
@@ -3624,7 +3927,7 @@
             }
           ]
         },
-        "description": "## Asignar UN rol a un operador, con ambito, vigencia opcional y justificacion\n\nCU-08 por asignacion (decision P-2a). Agrega una asignacion sin tocar las demas: quien y cuando otorgo los roles que no cambian se conservan (GU-06) y agregar un rol NO cierra sesiones. Exige step-up (evidenciaMfa con proposito ADMIN de quien actua, un solo uso) y nadie se asigna nada a si mismo. Idempotente por contenido: si ya hay una asignacion viva igual (usuario, rol, ambito, ambitoId) responde 200 con la misma asignacionId y yaExistia=true, sin escribir ni emitir nada. requiereMfa=true avisa que el destinatario no tiene TOTP confirmado y no podra entrar (R-SEG-10). Cada asignacion deja un evento de bitacora y un pedido de aviso (CU-08 § Eventos).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `asignarRolDeOperador` |\n| **Ruta** | `POST /api/v1/usuarios-internos/{id}/asignaciones` |\n| **Permiso** | `ACCESOS_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU08-01` | Rol inexistente |\n| `AP-CU08-02` | Ambito incompleto |\n| `AP-CU08-03` | Incompatibilidad de funciones |\n| `AP-CU08-04` | Autoasignacion |\n| `AP-CU08-09` | Step up requerido |\n| `AP-CU08-10` | Destinatario no habilitado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Asignar UN rol a un operador, con ambito, vigencia opcional y justificacion\n\nCU-08 por asignacion (decision P-2a). Agrega una asignacion sin tocar las demas: quien y cuando otorgo los roles que no cambian se conservan (GU-06) y agregar un rol NO cierra sesiones. Exige step-up (evidenciaMfa con proposito ADMIN de quien actua, un solo uso) y nadie se asigna nada a si mismo. Idempotente por contenido: si ya hay una asignacion viva igual (usuario, rol, ambito, ambitoId) responde 200 con la misma asignacionId y yaExistia=true, sin escribir ni emitir nada. requiereMfa=true avisa que el destinatario no tiene TOTP confirmado y no podra entrar (R-SEG-10). Cada asignacion deja un evento de bitacora y un pedido de aviso (CU-08 § Eventos).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `asignarRolDeOperador` |\n| **Ruta** | `POST /api/v1/usuarios-internos/{id}/asignaciones` |\n| **Permiso** | `ACCESOS_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `202`, `200`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU08-01` | Rol inexistente |\n| `AP-CU08-02` | Ambito incompleto |\n| `AP-CU08-03` | Incompatibilidad de funciones |\n| `AP-CU08-04` | Autoasignacion |\n| `AP-CU08-09` | Step up requerido |\n| `AP-CU08-10` | Destinatario no habilitado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"rolId\": \"{{rolId}}\",\n  \"ambito\": \"GLOBAL\",\n  \"ambitoId\": \"{{ambitoId}}\",\n  \"vigenteHasta\": \"{{momento_ahora}}\",\n  \"justificacion\": \"justificacion-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
@@ -3643,7 +3946,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 201, 400, 401, 403, 422];",
+              "const esperadas = [200, 201, 202, 400, 401, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -4129,7 +4432,7 @@
           ],
           "variable": []
         },
-        "description": "## Crear un rol personalizado\n\nGU-16 (decision P-9). El rol nace GLOBAL, nunca `es_sistema`, con al menos un permiso del catalogo y sin un par incompatible (R-SEG-04, AP-CU135-05). El codigo no puede ser SERVICIO_* ni de participante (AP-CU135-01). Exige step-up y motivo. Si incluye algun permiso de riesgo ALTO o CRITICO no se crea: responde 202 con la solicitud que otra persona debe aprobar. Deja `identidad.rol_creado` o `identidad.rol_solicitado` en la bitacora.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `crearRol` |\n| **Ruta** | `POST /api/v1/roles` |\n| **Permiso** | `ROLES_INTERNOS_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `202`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU135-01` | Codigo invalido |\n| `AP-CU135-02` | Codigo en uso |\n| `AP-CU135-03` | Sin permisos |\n| `AP-CU135-04` | Permiso inexistente |\n| `AP-CU135-05` | Par incompatible |\n| `AP-CU135-06` | Rol de sistema |\n| `AP-CU135-07` | Rol inexistente |\n| `AP-CU135-08` | Motivo requerido |\n| `AP-CU135-09` | Step up requerido |\n| `AP-CU135-10` | Con asignaciones vigentes |\n| `AP-CU135-11` | Solicitud inexistente |\n| `AP-CU135-12` | Aprobador es el proponente |\n| `AP-CU135-13` | Asignado quedaria en conflicto |\n| `AP-CU135-14` | Solicitud ya resuelta |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Crear un rol personalizado\n\nGU-16 (decision P-9). El rol nace GLOBAL, nunca `es_sistema`, con al menos un permiso del catalogo y sin un par incompatible (R-SEG-04, AP-CU135-05). El codigo no puede ser SERVICIO_* ni de participante (AP-CU135-01). Exige step-up y motivo. Si incluye algun permiso de riesgo ALTO o CRITICO no se crea: responde 202 con la solicitud que otra persona debe aprobar. Deja `identidad.rol_creado` o `identidad.rol_solicitado` en la bitacora.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `crearRol` |\n| **Ruta** | `POST /api/v1/roles` |\n| **Permiso** | `ROLES_INTERNOS_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `202`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU135-01` | Codigo invalido |\n| `AP-CU135-02` | Codigo en uso |\n| `AP-CU135-03` | Sin permisos |\n| `AP-CU135-04` | Permiso inexistente |\n| `AP-CU135-05` | Par incompatible |\n| `AP-CU135-06` | Rol de sistema |\n| `AP-CU135-07` | Rol inexistente |\n| `AP-CU135-08` | Motivo requerido |\n| `AP-CU135-09` | Step up requerido |\n| `AP-CU135-10` | Con asignaciones vigentes |\n| `AP-CU135-11` | Solicitud inexistente |\n| `AP-CU135-12` | Aprobador es el proponente |\n| `AP-CU135-13` | Asignado quedaria en conflicto |\n| `AP-CU135-14` | Solicitud ya resuelta |\n| `AP-CU135-15` | Solicitud desactualizada |\n| `AP-CU135-16` | Ya hay otra solicitud |\n| `AP-CU135-17` | Titular del rol |\n| `AP-CU135-18` | Aprobador sin confirmar |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"codigo\": \"A11\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"permisos\": [\n    \"permisos-de-prueba\"\n  ],\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
@@ -4287,7 +4590,7 @@
             }
           ]
         },
-        "description": "## Aprobar la solicitud de otra persona y aplicar el cambio\n\nExige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `aprobarSolicitudDeRol` |\n| **Ruta** | `POST /api/v1/roles/solicitudes/{solicitudId}/aprobacion` |\n| **Permiso** | `ROLES_INTERNOS_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aprobar la solicitud de otra persona y aplicar el cambio\n\nExige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol, y que quienes lo tienen sean los mismos que en `recibirian`: si cambiaron, se rechaza con AP-CU135-15 y hay que pedirlo de nuevo.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `aprobarSolicitudDeRol` |\n| **Ruta** | `POST /api/v1/roles/solicitudes/{solicitudId}/aprobacion` |\n| **Permiso** | `ROLES_INTERNOS_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
@@ -5625,7 +5928,7 @@
           ],
           "variable": []
         },
-        "description": "## Directorio de participantes, paginado, con rastro de la busqueda (CU-134)\n\nDevuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `buscarParticipantes` |\n| **Ruta** | `POST /api/v1/identidad/participantes/busquedas` |\n| **Permiso** | `PARTICIPANTES_LEER` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-01` | Justificacion insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Directorio de participantes, paginado, con rastro de la busqueda (CU-134)\n\nDevuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la justificacion, tambien si no encuentra a nadie, y cuenta para un tope por persona y hora. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina siguiente se pide con el cursor de la ultima fila.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `buscarParticipantes` |\n| **Ruta** | `POST /api/v1/identidad/participantes/busquedas` |\n| **Permiso** | `PARTICIPANTES_LEER` |\n| **Respuestas** | `200`, `401`, `403`, `429`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-01` | Justificacion insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"codigoPublico\": \"codigoPublico-de-prueba\",\n  \"telefonoE164\": \"+11111111\",\n  \"estado\": \"ACTIVO\",\n  \"justificacion\": \"justificacion-de-prueba\",\n  \"ticketSoporteId\": \"ticketSoporteId-de-prueba\",\n  \"antesDe\": \"{{momento_ahora}}\",\n  \"antesDeId\": \"{{antesDeId}}\",\n  \"limite\": 1\n}",
@@ -5644,7 +5947,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 422];",
+              "const esperadas = [200, 401, 403, 422, 429];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

@@ -89,9 +89,10 @@ class CU45Test extends BaseDeCumplimiento {
         var salida = transaccion.execute(t -> oficioCU.registrar(oficio(vencido), ctx));
 
         // Se responde IGUAL: no responder agrega un incumplimiento al retraso.
-        transaccion.execute(t -> oficioCU.responder(
-                new EntradaRespuesta(salida.requerimientoId(), oficio, vencido, "https://oficios.bo/r/" + oficio),
-                ctx));
+        var respuesta =
+                new EntradaRespuesta(salida.requerimientoId(), oficio, vencido, "https://oficios.bo/r/" + oficio);
+        transaccion.execute(t -> oficioCU.preparar(respuesta, ctx));
+        transaccion.execute(t -> oficioCU.aprobar(respuesta, otraPersona()));
 
         assertThat(contar(
                         "SELECT count(*)::int FROM cumplimiento.hallazgo_auditoria WHERE codigo = ? AND estado = 'ABIERTO'",
@@ -171,10 +172,13 @@ class CU45Test extends BaseDeCumplimiento {
         var salida = transaccion.execute(t -> oficioCU.registrar(oficio(plazo), ctx));
         var respuesta = new EntradaRespuesta(salida.requerimientoId(), oficio, plazo, "https://oficios.bo/r/1");
 
-        transaccion.execute(t -> oficioCU.responder(respuesta, ctx));
+        transaccion.execute(t -> oficioCU.preparar(respuesta, ctx));
+        transaccion.execute(t -> oficioCU.aprobar(respuesta, otraPersona()));
         // La segunda respuesta llega tarde: el oficio ya fue respondido y no se pisa.
-        assertThatThrownBy(() -> transaccion.execute(t -> oficioCU.responder(respuesta, ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> oficioCU.preparar(respuesta, ctx)))
                 .hasMessageContaining("ya fue respondido");
+        assertThatThrownBy(() -> transaccion.execute(t -> oficioCU.aprobar(respuesta, otraPersona())))
+                .hasMessageContaining("ya fue resuelta");
         assertThat(contar(
                         """
                         SELECT count(*)::int FROM cumplimiento.evento_dominio
@@ -210,6 +214,11 @@ class CU45Test extends BaseDeCumplimiento {
         // Con el documento y un alcance concreto, el mismo camino cierra.
         var buena = transaccion.execute(t -> oficioCU.registrar(oficio(plazo), ctx));
         assertThat(buena.requerimientoId()).isNotNull();
+    }
+
+    private ContextoSesion otraPersona() {
+        return ContextoSesion.de(
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     /**

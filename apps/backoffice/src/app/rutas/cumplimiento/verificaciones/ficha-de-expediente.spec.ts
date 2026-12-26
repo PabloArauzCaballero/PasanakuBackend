@@ -7,6 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
+import { Sesion } from '../../../nucleo/sesion'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { idempotenciaInterceptor } from '../../../nucleo/idempotencia.interceptor'
 import { trazaInterceptor } from '../../../nucleo/traza.interceptor'
@@ -46,6 +47,7 @@ describe('FichaDeExpediente', () => {
       ],
     })
     http = TestBed.inject(HttpTestingController)
+    TestBed.inject(Sesion).abrir('t', ['DOCUMENTO_IDENTIDAD_VER'], 'r')
   })
   afterEach(() => http.verify())
 
@@ -77,10 +79,40 @@ describe('FichaDeExpediente', () => {
     expect(exp['Carpeta en el archivo']).toContain('identidad/u-7/')
   })
 
+  it('límite: quien revisa ve la fecha de nacimiento y la edad; a un menor se lo dice en la ficha y al decidir', async () => {
+    const { el } = await abrir('/cumplimiento/verificaciones/v-7', [expediente({ fechaNacimiento: '1990-05-20', edad: 36 })])
+    expect(filas(el, 'La persona')).toMatchObject({ 'Fecha de nacimiento': '20 may 1990', 'Edad hoy': '36 años' })
+  })
+
+  it('límite: un menor de edad se marca en la decisión, con qué hacer', async () => {
+    const { el } = await abrir('/cumplimiento/verificaciones/v-7?vista=decision', [expediente({ fechaNacimiento: '2009-12-26', edad: 16 })])
+    expect(el.textContent).toContain('La persona es menor de edad')
+    expect(el.textContent).toContain('abrí un caso para Cumplimiento')
+  })
+
+  it('límite: sin permiso del documento dice que no se puede ver la edad, no que falta, y avisa al decidir', async () => {
+    TestBed.inject(Sesion).abrir('t', [], 'r')
+    const resumen = await abrir('/cumplimiento/verificaciones/v-7', [expediente()])
+    const persona = filas(resumen.el, 'La persona')
+    for (const dato of ['Fecha de nacimiento', 'Edad hoy']) expect(persona[dato]).toBe('No tenés permiso para verla. La ve alguien de Cumplimiento.')
+  })
+
+  it('límite: sin permiso del documento, la decisión avisa que no se sabe si es menor', async () => {
+    TestBed.inject(Sesion).abrir('t', [], 'r')
+    const { el } = await abrir('/cumplimiento/verificaciones/v-7?vista=decision', [expediente()])
+    expect(el.textContent).toContain('no vas a saber si es menor')
+  })
+
+  it('inválido: sin fecha lo explica, y una fecha futura no se muestra como edad', async () => {
+    const { el } = await abrir('/cumplimiento/verificaciones/v-7', [expediente({ fechaNacimiento: '2030-01-01', edad: -4 })])
+    expect(filas(el, 'La persona')['Edad hoy']).toContain('Fecha imposible')
+  })
+
   it('límite: un dato ausente se explica en vez de quedar vacío (sin correo, sin documento, sin fecha)', async () => {
     const { el } = await abrir('/cumplimiento/verificaciones/v-7', [expediente({ correo: undefined, documento: undefined, fechaExpiracionDocumento: undefined, documentoVigente: false, fotos: ['ANVERSO'] })])
     const persona = filas(el, 'La persona')
     expect(persona['Correo']).toContain('No registrado')
+    expect(persona['Edad hoy']).toContain('No consta')
     const doc = filas(el, 'El documento')
     expect(doc['Tipo de documento']).toBe('La persona todavía no cargó su documento.')
     expect(doc['Fecha de vencimiento']).toContain('no se aprueba')

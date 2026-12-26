@@ -1,4 +1,4 @@
-# Reporte — E3 · La categoría del producto en «Mis compras»
+> **AVANCE: 9 / 9 — 100 %.**
 
 > **AVANCE: 5 / 5 — 100 %.**
 
@@ -13,6 +13,10 @@
 | H2.S1.M1 | Un error de validación no suelta la clave de un retiro en duda | `yarn workspace @aportaya/portal-socios test` | PASS, 175 |
 | H2.S1.M2 | Ante un retiro igual, el portal pregunta y manda `esOtro` solo si la persona lo confirma | la misma y `playwright test` | PASS, 64 recorridos; capturas miradas |
 | H3.S1.M1 | La prueba de dos moderadores prepara todo antes y tiene plazo | `integrationTest --tests '*ProductoCorregido*'` | PASS |
+| H4.S1.M1 | El tope del paquete se contesta con su código (entregado aparte, en 9ef3ee24e) | `integrationTest --tests '*TopeDelPaquete*'` | PASS |
+| H4.S1.M2 | Buscar con el carácter nulo da 400 `AP-CU140-04`, sin tocar la base | `integrationTest --tests '*CU140*'` | PASS |
+| H4.S1.M3 | Núcleo mudo durante todo el plazo: la compra cerrada se sigue mirando y el saldo se devuelve cuando contesta | `integrationTest --tests '*SaldoDeCompraCerrada*'` | PASS |
+| H4.S2.M1 | El error del formulario recibe el foco (entregado aparte) | `yarn test` del portal | PASS |
 
 ## A medias
 ninguna

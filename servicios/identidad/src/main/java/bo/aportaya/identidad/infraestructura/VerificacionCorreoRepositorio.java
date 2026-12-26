@@ -24,6 +24,7 @@ public class VerificacionCorreoRepositorio {
     private final RegistroRepositorio registros;
     private final BorradorOnboardingRepositorio borradores;
     private final GeneradorDeCodigoDeCorreo codigos;
+    private final LimitesDelCodigoDeAlta limites;
 
     public VerificacionCorreoRepositorio(
             Datos datos,
@@ -31,13 +32,15 @@ public class VerificacionCorreoRepositorio {
             ProteccionDeVerificacionCorreo proteccion,
             RegistroRepositorio registros,
             BorradorOnboardingRepositorio borradores,
-            GeneradorDeCodigoDeCorreo codigos) {
+            GeneradorDeCodigoDeCorreo codigos,
+            LimitesDelCodigoDeAlta limites) {
         this.datos = datos;
         this.ids = ids;
         this.proteccion = proteccion;
         this.registros = registros;
         this.borradores = borradores;
         this.codigos = codigos;
+        this.limites = limites;
     }
 
     /** La misma pregunta que CU-01 hace al final del alta, en su propia transaccion corta. */
@@ -49,8 +52,21 @@ public class VerificacionCorreoRepositorio {
         return datos.conContexto(ctx, dsl -> registros.correoConCuentaActiva(dsl, correo));
     }
 
+    /** El codigo de quien abre una cuenta: gasta el cupo de las altas. */
     public Preparada preparar(
             String correo, UUID claveIdempotencia, String ip, String agente, OffsetDateTime ahora, ContextoSesion ctx) {
+        return preparar(correo, claveIdempotencia, ip, agente, ahora, ctx, null);
+    }
+
+    /** @param operador quien confirma su correo, que gasta el cupo del personal; nulo si es un alta */
+    public Preparada preparar(
+            String correo,
+            UUID claveIdempotencia,
+            String ip,
+            String agente,
+            OffsetDateTime ahora,
+            ContextoSesion ctx,
+            UUID operador) {
         return datos.conContexto(ctx, dsl -> {
             String huella = proteccion.huellaDestino(correo);
             Record existente = dsl.fetchOne(
@@ -71,7 +87,8 @@ public class VerificacionCorreoRepositorio {
                                 existente.get("destino_enmascarado", String.class),
                                 existente.get("expira_en", OffsetDateTime.class)),
                         null,
-                        false);
+                        false,
+                        null);
             }
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", huella);
             Record pol = dsl.fetchOne(
@@ -81,7 +98,8 @@ public class VerificacionCorreoRepositorio {
             if (pol == null || pol.get("longitud_codigo", Integer.class) != 6) {
                 throw new ErrorDeNegocio(CodigoError.de(1, 7), "No hay una politica vigente para el codigo de correo.");
             }
-            verificarLimites(dsl, huella, ahora, pol);
+            limites.verificar(dsl, huella, ahora, pol);
+            UUID reserva = operador == null ? limites.reservar(dsl, ip) : limites.reservarDelPersonal(dsl, operador);
             dsl.execute(
                     "UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz, motivo_invalidacion = 'Reemplazado por un codigo nuevo' WHERE proposito = ? AND firma_hmac = ? AND estado IN ('EMITIDO', 'ENVIADO')",
                     ahora,
@@ -105,37 +123,9 @@ public class VerificacionCorreoRepositorio {
                     UUID.fromString(ctx.traza().id()),
                     claveIdempotencia.toString(),
                     huella);
-            return new Preparada(new Solicitada(id, TextoDeVerificacion.enmascarar(correo), expira), codigo, true);
+            return new Preparada(
+                    new Solicitada(id, TextoDeVerificacion.enmascarar(correo), expira), codigo, true, reserva);
         });
-    }
-
-    private void verificarLimites(DSLContext dsl, String huella, OffsetDateTime ahora, Record pol) {
-        Integer dia = (Integer) dsl.fetchValue(
-                "SELECT count(*)::int FROM identidad.token_verificacion WHERE proposito = ? AND firma_hmac = ? AND emitido_en >= ?::timestamptz",
-                PROPOSITO,
-                huella,
-                ahora.minusDays(1));
-        if (dia != null && dia >= pol.get("max_emisiones_por_dia", Short.class)) {
-            throw new ErrorDeNegocio(CodigoError.de(1, 8), "Alcanzaste el limite diario de codigos para este correo.");
-        }
-        Integer hora = (Integer) dsl.fetchValue(
-                "SELECT count(*)::int FROM identidad.token_verificacion WHERE proposito = ? AND firma_hmac = ? AND emitido_en >= ?::timestamptz",
-                PROPOSITO,
-                huella,
-                ahora.minusHours(1));
-        if (hora != null && hora >= pol.get("max_reenvios_por_hora", Short.class) + 1) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(1, 8), "Alcanzaste el limite de codigos por hora para este correo.");
-        }
-        OffsetDateTime ultima = (OffsetDateTime) dsl.fetchValue(
-                "SELECT max(emitido_en) FROM identidad.token_verificacion WHERE proposito = ? AND firma_hmac = ?",
-                PROPOSITO,
-                huella);
-        if (ultima != null
-                && ultima.plusSeconds(pol.get("cooldown_reenvio_segundos", Integer.class))
-                        .isAfter(ahora)) {
-            throw new ErrorDeNegocio(CodigoError.de(1, 8), "Espera un momento antes de pedir otra combinacion.");
-        }
     }
 
     public void marcarEnviada(UUID id, OffsetDateTime ahora, ContextoSesion ctx) {
@@ -293,5 +283,5 @@ public class VerificacionCorreoRepositorio {
 
     public record Solicitada(UUID verificacionId, String destinoEnmascarado, OffsetDateTime expiraEn) {}
 
-    public record Preparada(Solicitada salida, String codigo, boolean nueva) {}
+    public record Preparada(Solicitada salida, String codigo, boolean nueva, UUID reserva) {}
 }

@@ -21,6 +21,10 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # Un grupo de consumo nuevo lee desde el principio: con el `latest` de Kafka se perderia lo publicado antes de su
+      # primer arranque. Releer no duplica (`evento_consumido`). Mismo motivo que en notificaciones (R12-14).
+      auto-offset-reset: earliest
 
 aportaya:
   esquema: cumplimiento
@@ -112,6 +116,16 @@ cumplimiento:
     # Cada cuanto se revisa a una persona de riesgo alto. Es calibracion del m
     # odelo, y se mueve cuando el regulador o los datos lo piden.
     meses-riesgo-alto: 6
+  umbrales-uif:
+    # CU-41 y CU-42. Aca no hay importes ni ventanas: esos son de la norma y viven en catalogo.umbral_reporte_uif.
+    # Cada cuanto se recorre el libro para recuperar lo que no llego por aviso y reintentar lo pendiente.
+    cada: PT2M
+    # Cuanto se vuelve a mirar hacia atras: dos transacciones pueden confirmarse en otro orden que su secuencia.
+    margen: PT15M
+    por-pagina: 200
+    paginas-por-corrida: 50
+    # Cuantos dias hacia atras revisa el control de la pantalla: un mes y la ventana mas larga (igual que ALR-07).
+    dias-de-control: 35
   caso-lft:
     # El plazo de un caso de lavado y financiamiento del terrorismo.
     dias-plazo: 30

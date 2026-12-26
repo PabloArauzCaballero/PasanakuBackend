@@ -7,20 +7,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 /// La puerta a CU-64 aparece solo a quien ocupa un cupo. Datos SINTÉTICOS.
-DetalleDelGrupo _detalle(List<IntegranteDelGrupo> integrantes) =>
-    DetalleDelGrupo(
-      grupoId: 'g1',
-      nombre: 'Vecinos',
-      estado: 'CONFORMADO',
-      montoAporte: '100.00',
-      moneda: 'BOB',
-      periodicidad: 'MENSUAL',
-      cuposTotales: 2,
-      cuposOcupados: 2,
-      soyOrganizador: false,
-      debeFirmar: false,
-      integrantes: integrantes,
-    );
+DetalleDelGrupo _detalle(
+  List<IntegranteDelGrupo> integrantes, {
+  bool? disponible = true,
+}) => DetalleDelGrupo(
+  traspasoDisponible: disponible,
+  grupoId: 'g1',
+  nombre: 'Vecinos',
+  estado: 'CONFORMADO',
+  montoAporte: '100.00',
+  moneda: 'BOB',
+  periodicidad: 'MENSUAL',
+  cuposTotales: 2,
+  cuposOcupados: 2,
+  soyOrganizador: false,
+  debeFirmar: false,
+  integrantes: integrantes,
+);
 
 IntegranteDelGrupo _i({
   required bool yo,
@@ -84,4 +87,16 @@ void main() {
     );
     expect(find.text('Traspasar mi cupo'), findsNothing);
   });
+
+  for (final valor in [false, null]) {
+    testWidgets('apagado en el servidor ($valor): lo dice y no lleva a nada', (
+      t,
+    ) async {
+      await _montar(t, _detalle([_i(yo: true, cupo: 'c1')], disponible: valor));
+      expect(find.text('Todavía no está disponible'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('traspasar-mi-cupo')));
+      await t.pumpAndSettle();
+      expect(find.text('traspaso c1'), findsNothing);
+    });
+  }
 }

@@ -1,13 +1,21 @@
 package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.ActivacionPorVerificacionKyc;
 import bo.aportaya.identidad.aplicacion.ActivacionPorVerificacionKyc.Resultado;
 import bo.aportaya.identidad.aplicacion.ActivacionPorVerificacionKyc.VerificacionResuelta;
+import bo.aportaya.identidad.aplicacion.RevisionPorVerificacionKyc;
+import bo.aportaya.identidad.aplicacion.RevisionPorVerificacionKyc.VerificacionIniciada;
+import bo.aportaya.identidad.infraestructura.RegistroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import java.time.Duration;
 import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -30,6 +38,8 @@ class CUActivacionPorKycTest {
     private static TransactionTemplate transaccion;
     private static ActivacionPorVerificacionKyc activacion;
     private static FixturaDeIdentidad fixtura;
+    private static RevisionPorVerificacionKyc revision;
+    private static DSLContext otraConexion;
 
     @BeforeAll
     static void armar() {
@@ -40,6 +50,8 @@ class CUActivacionPorKycTest {
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         activacion = new ActivacionPorVerificacionKyc(new Datos(dsl));
         fixtura = new FixturaDeIdentidad(dsl);
+        revision = new RevisionPorVerificacionKyc(new Datos(dsl), new RegistroRepositorio());
+        otraConexion = DSL.using(fuente, SQLDialect.POSTGRES);
         // El contenedor aplica el esquema sin semillas: el rol del catalogo se carga como en CU02RevisionTest.
         dsl.execute(
                 """
@@ -136,5 +148,87 @@ class CUActivacionPorKycTest {
         assertThat(estadoDe(usuario)).isEqualTo("PENDIENTE_VERIFICACION/NINGUNO");
         assertThat(participantes(usuario)).isZero();
         assertThat(marcas(eventoId)).isEqualTo(1);
+    }
+
+    private static RevisionPorVerificacionKyc.Resultado iniciar(UUID eventoId, UUID usuario) {
+        return transaccion.execute(estado -> revision.aplicar(
+                new VerificacionIniciada(eventoId, UUID.randomUUID(), UUID.randomUUID(), usuario, "INTERMEDIO")));
+    }
+
+    @Test
+    @DisplayName(
+            "fuera de orden: la APROBADA que llega antes que la iniciada se rechaza sin marcarse, y al reintentarla activa la cuenta")
+    void aprobadaAntesQueIniciada() {
+        UUID usuario = cuenta("INCOMPLETO_KYC");
+        UUID aprobada = UUID.randomUUID();
+        UUID iniciada = UUID.randomUUID();
+        var e = evento(aprobada, usuario, "APROBADA", "INTERMEDIO");
+
+        // Tambien si se repite: ningun intento la da por atendida.
+        for (int intento = 0; intento < 3; intento++) {
+            assertThatThrownBy(() -> aplicar(e))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("antes que iniciada");
+        }
+        assertThat(estadoDe(usuario)).isEqualTo("INCOMPLETO_KYC/NINGUNO");
+        assertThat(participantes(usuario)).isZero();
+        assertThat(marcas(aprobada)).isZero();
+
+        assertThat(iniciar(iniciada, usuario)).isEqualTo(RevisionPorVerificacionKyc.Resultado.EN_REVISION);
+        assertThat(aplicar(e)).isEqualTo(Resultado.ACTIVADA);
+        assertThat(aplicar(e)).isEqualTo(Resultado.DUPLICADO);
+        assertThat(iniciar(iniciada, usuario)).isEqualTo(RevisionPorVerificacionKyc.Resultado.DUPLICADO);
+
+        assertThat(estadoDe(usuario)).isEqualTo("ACTIVO/INTERMEDIO");
+        assertThat(participantes(usuario)).isEqualTo(1);
+        assertThat(marcas(aprobada)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("en orden: la iniciada, repetida, y despues la APROBADA dejan la cuenta activa")
+    void enOrden() {
+        UUID usuario = cuenta("INCOMPLETO_KYC");
+        UUID iniciada = UUID.randomUUID();
+
+        iniciar(iniciada, usuario);
+        iniciar(iniciada, usuario);
+
+        assertThat(aplicar(evento(UUID.randomUUID(), usuario, "APROBADA", "BASICO")))
+                .isEqualTo(Resultado.ACTIVADA);
+        assertThat(estadoDe(usuario)).isEqualTo("ACTIVO/BASICO");
+    }
+
+    @Test
+    @DisplayName("concurrencia: si la iniciada se esta aplicando a la vez, la APROBADA la espera y activa")
+    void iniciadaYAprobadaALaVez() throws Exception {
+        UUID usuario = cuenta("INCOMPLETO_KYC");
+        var e = evento(UUID.randomUUID(), usuario, "APROBADA", "BASICO");
+        var pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<Resultado> aprobada = transaccion.execute(estado -> {
+                revision.aplicar(new VerificacionIniciada(
+                        UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), usuario, "BASICO"));
+                Future<Resultado> pedida = pool.submit(() -> aplicar(e));
+                esperarQueAlguienEspere();
+                return pedida;
+            });
+
+            assertThat(aprobada.get(20, TimeUnit.SECONDS)).isEqualTo(Resultado.ACTIVADA);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(estadoDe(usuario)).isEqualTo("ACTIVO/BASICO");
+    }
+
+    /** Hasta que la base diga que hay una consulta sobre la cuenta frenada por un candado. */
+    private static void esperarQueAlguienEspere() {
+        long limite = System.nanoTime() + Duration.ofSeconds(20).toNanos();
+        while (otraConexion.fetchCount(
+                        DSL.table("pg_stat_activity"),
+                        DSL.condition("wait_event_type = 'Lock' AND query LIKE '%identidad.usuario%'"))
+                == 0) {
+            assertThat(System.nanoTime()).as("la APROBADA tenia que esperar").isLessThan(limite);
+            Thread.onSpinWait();
+        }
     }
 }

@@ -42,23 +42,23 @@
 | H3.S1.M1 | Los usuarios se crean antes de los hilos y la largada tiene plazo | mismas comprobaciones | `integrationTest --tests '*ProductoCorregido*'` → verde | HECHO |
 
 ## H4 — Lo que encontró la pasada con servicios reales (E9 y propia)
-**CA:** Dado un tope, un error fuera de la vista o una respuesta que no llega, cuando pasa, entonces se explica y no se da nada por hecho. **DoD:** los comandos de la tabla. **Estado:** TODO
+**CA:** Dado un tope, un error fuera de la vista o una respuesta que no llega, cuando pasa, entonces se explica y no se da nada por hecho. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 ### H4.S1 — Servidor
-**CA:** ver H4. **DoD:** los comandos de la tabla. **Estado:** TODO
+**CA:** ver H4. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | El tope y la categoría del paquete se contestan con su código al cargar un producto | 409 `AP-CU175-05` y `06`; retirar uno libera el lugar | `integrationTest --tests '*TopeDelPaquete*'` → verde | TODO |
-| H4.S1.M2 | Buscar con el carácter nulo es un filtro inválido | 400 `AP-CU140-04`, sin consultar la base | `integrationTest --tests '*CU140Rechazos*'` → verde | TODO |
-| H4.S1.M3 | Una compra cerrada sin respuesta de núcleo se sigue vigilando (R1) | núcleo mudo 15 días: al contestar, el saldo se devuelve | `integrationTest --tests '*SaldoDeCompraCerrada*'` → verde | TODO |
+| H4.S1.M1 | El tope y la categoría del paquete se contestan con su código al cargar un producto | 409 `AP-CU175-05` y `06`; retirar uno libera el lugar | `integrationTest --tests '*TopeDelPaquete*'` → verde | HECHO |
+| H4.S1.M2 | Buscar con el carácter nulo es un filtro inválido | 400 `AP-CU140-04`, sin consultar la base | `integrationTest --tests '*CU140Rechazos*'` → verde | HECHO |
+| H4.S1.M3 | Una compra cerrada sin respuesta de núcleo se sigue vigilando (R1) | núcleo mudo 15 días: al contestar, el saldo se devuelve | `integrationTest --tests '*SaldoDeCompraCerrada*'` → verde | HECHO |
 
 ### H4.S2 — Portal
-**CA:** ver H4. **DoD:** el comando de la tabla. **Estado:** TODO
+**CA:** ver H4. **DoD:** el comando de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S2.M1 | El error del formulario de producto se ve y recibe el foco | campo señalado o aviso general; lo escrito se conserva | `yarn test vista-de-productos` → verde | TODO |
+| H4.S2.M1 | El error del formulario de producto se ve y recibe el foco | campo señalado o aviso general; lo escrito se conserva | `yarn test vista-de-productos` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

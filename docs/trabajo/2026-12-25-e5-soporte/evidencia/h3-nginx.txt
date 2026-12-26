@@ -1,0 +1,21 @@
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+--- REST normal
+{"url":"/api/v1/x","upgrade":null,"connection":"close","origin":null,"http":"1.0"}
+--- REST, origen externo
+{"url":"/api/v1/x","upgrade":null,"connection":"close","origin":"https://externo.example","http":"1.0"}
+--- canal, origen propio
+{"url":"/api/v1/conversaciones/tiempo-real","upgrade":null,"connection":"close","origin":null,"http":"1.1"}
+--- canal, origen externo
+{"url":"/api/v1/conversaciones/tiempo-real","upgrade":null,"connection":"close","origin":"https://externo.example","http":"1.1"}
+--- pagina
+<html><head><meta name="aportaya-gateway" content="/api/v1"></head><body>hola</body></html>
+Content-Security-Policy: default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'
+socket exacto [
+  'abierto aportaya.chat.v1',
+  '0s {"url":"/api/v1/conversaciones/tiempo-real","upgrade":"websocket","connection":"upgrade","origin":null,"http":"1.1"}',
+  '40s tarde'
+]
+otra ruta con Upgrade [ 'rechazado' ]
+--- registro del proxy
+1

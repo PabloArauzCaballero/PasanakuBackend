@@ -27,9 +27,9 @@ describe('PantallaDeAdmision · accesibilidad (axe, [UI contra HTTP simulado])',
   })
 
   for (const [nombre, permisos, respuesta] of [
-    ['con propuesta y formulario de resolución', ['ADMIN_PLATAFORMA'], () => http.expectOne(URL).flush(ejemploDe('grupos', 'historialAdmision', 'ok').cuerpo as object[])],
-    ['vacío', ['ADMIN_PLATAFORMA'], () => http.expectOne(URL).flush([])],
-    ['error', ['ADMIN_PLATAFORMA'], () => http.expectOne(URL).flush({ codigo: 'AP-CU68-06', mensaje: '', trazaId: 't' }, { status: 422, statusText: 'x' })],
+    ['con propuesta y formulario de resolución', ['SOLICITUD_INGRESO_RESOLVER'], () => http.expectOne(URL).flush(ejemploDe('grupos', 'historialAdmision', 'ok').cuerpo as object[])],
+    ['vacío', ['SOLICITUD_INGRESO_RESOLVER'], () => http.expectOne(URL).flush([])],
+    ['error', ['SOLICITUD_INGRESO_RESOLVER'], () => http.expectOne(URL).flush({ codigo: 'AP-CU68-06', mensaje: '', trazaId: 't' }, { status: 422, statusText: 'x' })],
     ['solo lectura (sin permiso de resolver)', ['CUMPLIMIENTO_CASOS'], () => http.expectOne(URL).flush(ejemploDe('grupos', 'historialAdmision', 'ok').cuerpo as object[])],
   ] as const) {
     it(`sin violaciones en el estado ${nombre}`, async () => {

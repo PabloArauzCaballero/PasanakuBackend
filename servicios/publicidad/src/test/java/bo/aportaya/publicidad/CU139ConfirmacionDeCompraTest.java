@@ -126,6 +126,35 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
     }
 
     @Test
+    @DisplayName("reintento: si el producto se corrigió antes de confirmar, la compra guarda lo que se vende ahora")
+    void reabrirCorregido() {
+        String clave = UUID.randomUUID().toString();
+        rechazada(clave, null, "AP-CU13-12");
+        UUID corregida = fixtura.piezaAprobada(anuncianteDe(fixtura.socio("ACTIVO")));
+        dslFixtura.execute(
+                """
+                UPDATE publicidad.pieza_creativa SET anunciante_id =
+                       (SELECT c.anunciante_id FROM publicidad.publicacion_comercial p
+                          JOIN publicidad.pieza_creativa c ON c.id = p.pieza_creativa_id WHERE p.id = ?)
+                 WHERE id = ?
+                """,
+                oferta,
+                corregida);
+        dslFixtura.execute(
+                "UPDATE publicidad.publicacion_comercial SET pieza_creativa_id = ? WHERE id = ?", corregida, oferta);
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+
+        var compra = comprarCon(clave, EVIDENCIA);
+
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "SELECT pieza_creativa_id FROM publicidad.compra_a_aliado WHERE id = ?",
+                                compra.compraId())
+                        .get(0, UUID.class))
+                .isEqualTo(corregida);
+    }
+
+    @Test
     @DisplayName("rechaza reabrir la compra sin confirmar si la oferta se agotó: AP-CU139-03 y no toma stock")
     void reabrirAgotada() {
         String clave = UUID.randomUUID().toString();

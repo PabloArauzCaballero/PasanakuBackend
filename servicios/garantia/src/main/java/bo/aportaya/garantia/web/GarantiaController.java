@@ -8,6 +8,8 @@ import bo.aportaya.garantia.web.generado.GarantiaApi;
 import bo.aportaya.garantia.web.generado.modelo.AprobarReemplazo200Response;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDisolucion;
+import bo.aportaya.garantia.web.generado.modelo.ReemplazoYDisolucion;
+import bo.aportaya.garantia.web.generado.modelo.SalidaCancelacion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaCierreDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDisolucion;
@@ -123,5 +125,32 @@ public class GarantiaController implements GarantiaApi {
         respuesta.setEstado(SalidaCierreDisolucion.EstadoEnum.fromValue(salida.estado()));
         respuesta.setCerradaEn(salida.cerradaEn());
         return ResponseEntity.ok(respuesta);
+    }
+
+    @Override
+    @Permiso("GRUPO_ADMINISTRAR")
+    public ResponseEntity<SalidaCancelacion> cancelarReemplazo(UUID reemplazoId) {
+        Traza.marcarCasoDeUso("CU-66", reemplazoId.toString());
+        administrador.exigirDelReemplazo(reemplazoId, sesion.actual());
+        return ResponseEntity.ok(
+                MapeoDeLoIniciado.cancelacion(reemplazoId, cu66.cancelar(reemplazoId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("GRUPO_ADMINISTRAR")
+    public ResponseEntity<SalidaCancelacion> cancelarDisolucion(UUID disolucionId) {
+        Traza.marcarCasoDeUso("CU-67", disolucionId.toString());
+        administrador.exigirDeLaDisolucion(disolucionId, sesion.actual());
+        return ResponseEntity.ok(
+                MapeoDeLoIniciado.cancelacion(disolucionId, cu67.cancelar(disolucionId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("GRUPO_ADMINISTRAR")
+    public ResponseEntity<ReemplazoYDisolucion> consultarReemplazoYDisolucion(UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-67", grupoId.toString());
+        administrador.exigirDelGrupo(grupoId, 67, sesion.actual());
+        return ResponseEntity.ok(MapeoDeLoIniciado.salida(
+                cu67.habilitada(), cu66.delGrupo(grupoId, sesion.actual()), cu67.delGrupo(grupoId, sesion.actual())));
     }
 }

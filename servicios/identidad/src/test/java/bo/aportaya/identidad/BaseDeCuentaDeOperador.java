@@ -9,8 +9,10 @@ import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso;
 import bo.aportaya.identidad.aplicacion.ReglasDeGobierno;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
+import bo.aportaya.identidad.infraestructura.CupoDeCorreosEnBase;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.identidad.infraestructura.LlavesDeFactor;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
@@ -21,7 +23,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +65,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
         var llaves = new LlavesDeFactor("1:" + LLAVE, "1");
         var verificador =
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
-        var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
+        var bitacora = new BitacoraDeCuenta(Avisos.deIdentidad());
         correo = new CorreoDeCuentaEnMemoria();
         invitaciones = new InvitacionesDeCuenta(
                 datos,
@@ -86,6 +87,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 tokens,
                 correo,
                 bitacora,
+                cupo(),
                 Reloj.delSistema(),
                 PiezasDeOperador.envios(datos, transaccion.getTransactionManager()),
                 false,
@@ -123,6 +125,19 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
     }
 
     // apoyo compartido
+
+    /** Una prueba del cupo devuelve aca el suyo. */
+    protected RepartoDeCorreos reparto() {
+        return PiezasDeOperador.DE_SOBRA;
+    }
+
+    protected CupoDeCorreosEnBase cupo() {
+        return PiezasDeOperador.cupo(
+                new Datos(dsl),
+                new GestorComoServicio(transaccion.getTransactionManager(), dsl),
+                Reloj.delSistema(),
+                reparto());
+    }
 
     protected UUID operadorConClaveInutilizable(String telefono) {
         UUID usuario = fixtura.usuario(telefono);

@@ -64,6 +64,7 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2f | Se reversa la cuota de alguien que se fue de un grupo que ya terminó, o el pago de ese reparto | `AP-CU14-01`; esa plata ya se repartió ([[CU-215 Repartir lo que queda al terminar el grupo]]) |
 | 2e | Se reversa una inversión que ya se rescató, entera o en parte | `AP-CU14-07`; no se paga dos veces el mismo capital (`R-BIL-39`). Primero se reversa el rescate. Reversar un rescate devuelve ese capital a su orden y se puede volver a rescatar |
 | 2g | El movimiento ya se devolvió por otra vía, entero o en parte | `AP-CU14-01`, al pedir y al autorizar; entre todas las vías no vuelve más de lo que se movió (`R-BIL-51`) |
+| 2h | Se quiere deshacer un reverso, de lo que sea | `AP-CU14-01`, al pedir y al autorizar, y lo frena la base (`R-BIL-53`); nada se mueve. El mensaje dice qué hacer: registrar la operación, pagar la cuota o pedir el reembolso de nuevo |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
@@ -107,7 +108,7 @@ export const ErroresCU14 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `TRANSACCION_NO_REVERSABLE` | No está aplicada, ya fue reversada (R-BIL-15) o ya se devolvió por otra vía (R-BIL-51) |
+| `TRANSACCION_NO_REVERSABLE` | No está aplicada, ya fue reversada (R-BIL-15), ya se devolvió por otra vía (R-BIL-51) o es un reverso (R-BIL-53) |
 | `FALTA_AUTORIZACION` | Quien autoriza no puede ser quien solicita (R-SEG-04, R-BIL-27) |
 | `SALDO_INSUFICIENTE_PARA_REVERSO` | Se generó obligación de restitución en su lugar |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
@@ -175,6 +176,10 @@ Dado un reverso que dejaría el saldo negativo
 Cuando se ejecuta
 Entonces se genera una obligación de restitución
 Y el saldo_disponible no baja de cero
+
+Dado un reverso que no se pudo hacer porque la plata ya se gasto
+Cuando Tesorería lista los reversos
+Entonces sale como pendiente de restitución, sin fecha de ejecución, y no entre los ejecutados
 
 # Reverso de una recarga con cargo
 Dada una recarga acreditada con un cargo cotizado
@@ -260,15 +265,16 @@ Dado un aporte cuyo grupo ya gastó el dinero
 Cuando se reversa
 Entonces se genera la restitución y ni la billetera ni el mayor se mueven
 
-Dado un reverso ya ejecutado
-Cuando se reversa el reverso
-Entonces el mayor y la billetera vuelven al efecto de la operación original
+Dado el reverso de cualquier operación
+Cuando se pide o se autoriza deshacerlo
+Entonces se rechaza con AP-CU14-01, dice qué hacer y no se mueve nada
 
 # Una sola devolución entre todas las vías (R-BIL-51)
 Dada una cuota ya reembolsada, entera o en parte
 Cuando se pide o se autoriza su reverso
 Entonces se rechaza con AP-CU14-01 y no vuelve más de lo que se movió
 
+# Salvo el de un recargo que salió del fondo de garantía: ese se rechaza (AP-CU14-01)
 Dado un reembolso hecho por error
 Cuando se lo reversa
 Entonces la cuota se puede devolver otra vez, una sola

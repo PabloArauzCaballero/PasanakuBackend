@@ -10,9 +10,9 @@ const textos = (c: Credenciales) => entradasVisibles(c).flatMap((g) => g.entrada
 
 /** El árbol del menú (A1), sus requisitos (F1) y las migas que salen de la URL. */
 describe('menú del backoffice', () => {
-  it('correcto: siete entradas de primer nivel (sin «Inicio»: se vuelve con el logo, 2026-10-28), ninguna sección con más de ocho pestañas, todas con ícono y ruta absoluta', () => {
+  it('correcto: ocho entradas de primer nivel (sin «Inicio»: se vuelve con el logo, 2026-10-28; con Soporte, CU-161), ninguna sección con más de ocho pestañas, todas con ícono y ruta absoluta', () => {
     const entradas = MENU.flatMap((g) => g.entradas)
-    expect(entradas.map((e) => e.texto)).toEqual(['Operación', 'Cumplimiento', 'Contabilidad', 'Publicidad', 'Sistemas', 'Personal y accesos', 'Configuración'])
+    expect(entradas.map((e) => e.texto)).toEqual(['Operación', 'Soporte', 'Cumplimiento', 'Contabilidad', 'Publicidad', 'Sistemas', 'Personal y accesos', 'Configuración'])
     for (const e of entradas) {
       expect(e.pantallas?.length ?? 0, e.texto).toBeLessThanOrEqual(8)
       for (const h of (e.pantallas ?? []).flatMap(hojas)) {
@@ -46,7 +46,7 @@ describe('menú del backoffice', () => {
   it('límite: la entrada lleva a la primera pestaña que la sesión puede abrir, no a una fija', () => {
     expect(destinoDe(entrada('publicidad'), sesion(['PUBLICIDAD_MODERAR']))).toBe('/publicidad/moderacion')
     expect(destinoDe(entrada('operacion'), sesion(['RECLAMO_VER']))).toBe('/operacion/reclamos')
-    expect(destinoDe(entrada('operacion'), sesion(['ADMIN_PLATAFORMA']))).toBe('/admisiones')
+    expect(destinoDe(entrada('operacion'), sesion(['SOLICITUD_INGRESO_RESOLVER']))).toBe('/admisiones')
     // Un grupo con una sola pantalla posible queda con esa sola.
     const riesgo = pantallasVisibles(entrada('cumplimiento'), sesion(['RESPONSABLE_SEGURIDAD'], 'RESPONSABLE_SEGURIDAD')).find((p) => p.grupo)
     expect(riesgo?.grupo?.map((h) => h.texto)).toEqual(['Incidentes de seguridad'])
@@ -64,11 +64,12 @@ describe('menú del backoffice', () => {
   })
 
   it('inválido: una sección cuyas pestañas no puede abrir ninguna no se dibuja, aunque tenga el permiso de sección', () => {
-    // `ver:operacion` por TESORERIA, sin AUDITORIA_LEER ni los permisos finos: ninguna pestaña de Operación abre.
-    expect(textos(sesion(['TESORERIA']))).toEqual([])
+    // `ver:operacion` por CUSTODIA_CONCILIAR, sin AUDITORIA_LEER ni los permisos finos: ninguna pestaña de Operación abre.
+    expect(textos(sesion(['CUSTODIA_CONCILIAR']))).toEqual([])
     // Con AUDITORIA_LEER abre custodia y cierres, que son de Operación: no aparece una «Contabilidad» que no tiene.
-    expect(textos(sesion(['TESORERIA', 'AUDITORIA_LEER']))).toEqual(['Operación'])
-    expect(cumple([{ permisos: [], roles: [] }], sesion(['TESORERIA']))).toBe(false)
+    // Y Configuración, por Reportes.
+    expect(textos(sesion(['CUSTODIA_CONCILIAR', 'AUDITORIA_LEER']))).toEqual(['Operación', 'Configuración'])
+    expect(cumple([{ permisos: [], roles: [] }], sesion(['CUSTODIA_CONCILIAR']))).toBe(false)
     expect(cumple([{ roles: ['PLATAFORMA'] }], sesion([], ''))).toBe(false)
   })
 

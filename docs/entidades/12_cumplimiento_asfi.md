@@ -513,6 +513,36 @@ cumplimiento de acuerdo de nivel de servicio e incidentes atribuibles.
 
 ---
 
+### `OperacionEvaluadaUif` / `operacion_evaluada_uif`
+
+**Qué es.** Una fila por cada transacción confirmada del libro que cumplimiento ya recibió, con el resultado de medirla
+contra los umbrales de la UIF.
+
+**Para qué sirve (negocio).** Acumular por persona dentro de la ventana que manda la norma, y poder demostrar que ninguna
+operación quedó sin evaluar: lo que debía reportarse se compara con lo que se reportó.
+
+**Por qué debe existir.** [[registro_operacion_relevante]] solo guarda lo que alcanzó un umbral. Sin las demás no se puede
+acumular, ni reconocer un aviso repetido o tardío, ni saber si falta alguna.
+
+**A nivel de sistema.**
+
+- `transaccion_id`: la transacción del libro, por valor y sin clave foránea entre servicios.
+- `secuencia`: su orden en el libro; la usa la puesta al día para detectar huecos.
+- `usuario_id`: el titular. Vacío cuando ninguna de las cuentas es de una persona.
+- `tipo_transaccion` y `concepto_operacion`: el tipo del libro y su concepto en el instructivo.
+- `monto` y `moneda`: los de la transacción.
+- `tipo_cambio_aplicado` y `monto_equivalente_usd`: con qué cotización se midió; vacíos mientras falte.
+- `fecha_operacion`: el día calendario de La Paz, que es el que cuenta para la ventana y el período.
+- `ocurrida_en`: el instante en que ocurrió.
+- `estado`: `EVALUADA`, `PENDIENTE_TIPO_CAMBIO`, `PENDIENTE_UMBRAL` o `SIN_TITULAR`.
+- `evaluada_en`: cuándo se midió.
+- `cotejada_en`: cuándo la puesta al día confirmó que el libro la tiene y cumplimiento también.
+- `registrada_en`: cuándo se recibió.
+
+La persona titular no puede leerla: cae en la política reservada, como todo lo que cumplimiento anota sobre alguien.
+
+---
+
 ### `CribadoContraparte` / `cribado_contraparte`
 
 **Qué es.** El cribado de una contraparte (hoy: un socio comercial y su representante legal) contra las

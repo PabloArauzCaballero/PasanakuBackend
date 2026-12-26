@@ -3,16 +3,14 @@ package bo.aportaya.cumplimiento.aplicacion;
 import bo.aportaya.cumplimiento.dominio.ConsumoDeLimites;
 import bo.aportaya.cumplimiento.dominio.EvaluacionDeLimites;
 import bo.aportaya.cumplimiento.infraestructura.LimiteRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.RastroDeLimites;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.ZoneOffset;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -44,7 +42,7 @@ public class CU40EvaluarLimites {
     private final Datos datos;
     private final LimiteRepositorio limites;
     private final ConsumoDeLimites consumos;
-    private final Outbox outbox;
+    private final RastroDeLimites rastro;
     private final Reloj reloj;
     private final TransactionTemplate transaccion;
 
@@ -52,13 +50,13 @@ public class CU40EvaluarLimites {
             Datos datos,
             LimiteRepositorio limites,
             ConsumoDeLimites consumos,
-            Outbox outbox,
+            RastroDeLimites rastro,
             Reloj reloj,
             PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.limites = limites;
         this.consumos = consumos;
-        this.outbox = outbox;
+        this.rastro = rastro;
         this.reloj = reloj;
         this.transaccion = new TransactionTemplate(transacciones);
     }
@@ -101,21 +99,11 @@ public class CU40EvaluarLimites {
             var veredicto = EvaluacionDeLimites.evaluar(topes, entrada.monto());
 
             // La evaluacion queda registrada tanto si permite como si no: sin el rastro,
-            // nadie puede reconstruir despues por que una operacion se dejo pasar.
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.limites_evaluados",
-                            "cuenta_billetera",
-                            entrada.cuentaBilleteraId(),
-                            Map.of(
-                                    "concepto", entrada.concepto(),
-                                    "monto", entrada.monto().toPlainString(),
-                                    "nivelDiligencia", nivel,
-                                    "permitido", Boolean.toString(veredicto.permitido()),
-                                    "motivoRechazo",
-                                            veredicto.motivoRechazo() == null ? "" : veredicto.motivoRechazo()),
-                            UUID.fromString(ctx.traza().id())));
+            // nadie puede reconstruir despues por que una operacion se dejo pasar. Va a la bitacora, no a la
+            // mensajeria:
+            // lleva un importe atribuible y nadie de afuera lo necesita.
+            rastro.evaluacion(
+                    dsl, entrada.cuentaBilleteraId(), entrada.concepto(), entrada.monto(), nivel, veredicto, ctx);
 
             // AP-CU40-01 · denegar por omision.
             if (veredicto.sinLimiteConfigurado()) {

@@ -79,8 +79,8 @@ export class DetalleDeGrupo {
 
   protected readonly detalle = grupoDeBackoffice(this.grupoId)
   private readonly sesion = inject(Sesion)
-  /** R18-01 · solo ADMIN_PLATAFORMA sondea, y el enlace aparece solo si el servidor respondió 200 (perfil local/test). */
-  private readonly sondaDelSimulador = pagosSimuladosDelGrupo(computed(() => (this.sesion.puede('ADMIN_PLATAFORMA') ? this.grupoId() : '')))
+  /** R18-01 · solo PAGO_SIMULAR sondea, y el enlace aparece solo si el servidor respondió 200 (perfil local/test). */
+  private readonly sondaDelSimulador = pagosSimuladosDelGrupo(computed(() => (this.sesion.puede('PAGO_SIMULAR') ? this.grupoId() : '')))
   protected readonly puedeSimular = computed(() => this.sondaDelSimulador.hasValue())
   private readonly grupo = computed(() => (this.detalle.hasValue() ? this.detalle.value()?.grupo : undefined))
   protected readonly titulo = computed(() => this.grupo()?.nombre ?? this.t.titulo)

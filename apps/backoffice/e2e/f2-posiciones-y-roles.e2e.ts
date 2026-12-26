@@ -143,7 +143,8 @@ const ROLES: { rol: string; ve: (typeof SECCIONES)[number][]; prohibida: string;
   // `matriz-de-roles.spec.ts` lo espera. La guardia que lo rebotaba era la de antes de ese cambio.
   // D-2 (2026-12-25): además administra Publicidad (PUBLICIDAD_ADMINISTRAR). No aprueba, no modera ni da de alta: lo fija la prueba de abajo.
   { rol: 'ADMIN_PLATAFORMA', ve: ['Operación', 'Cumplimiento', 'Publicidad', 'Sistemas', 'Configuración'], prohibida: '/contabilidad', billeteraDeTerceros: false },
-  { rol: 'CONTABILIDAD', ve: ['Operación', 'Contabilidad'], prohibida: '/cumplimiento', billeteraDeTerceros: true },
+  // Lee la bitácora (AUDITORIA_LEER), que abre las pantallas de consulta de Configuración: `matriz-de-roles.spec.ts` lo espera así.
+  { rol: 'CONTABILIDAD', ve: ['Operación', 'Contabilidad', 'Configuración'], prohibida: '/cumplimiento', billeteraDeTerceros: true },
 ]
 
 test.describe('[token de prueba, permisos del catálogo] recorrido por roles sin acciones ajenas', () => {

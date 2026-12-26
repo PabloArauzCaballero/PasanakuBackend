@@ -35,6 +35,8 @@ class ArranqueTest {
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {
         var contenedor = BaseDePrueba.contenedor();
+        // Sin perfil local ni test, el servicio exige los umbrales de la UIF: se cargan los de la semilla.
+        SemillaDeUmbrales.encenderLosDelMotor();
         registro.add("spring.datasource.url", contenedor::getJdbcUrl);
         registro.add("spring.datasource.username", contenedor::getUsername);
         registro.add("spring.datasource.password", contenedor::getPassword);

@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.springframework.security.access.AccessDeniedException;
 
 /**
  * CU-134 · los efectos y las reglas del expediente que comparten las transiciones de
@@ -145,9 +144,12 @@ final class EfectosDeMedida {
                 .orElseThrow(() -> new IllegalStateException("Sin plazo vigente para resolver apelaciones CU-134"));
     }
 
+    private static ErrorDeNegocio noExiste() {
+        return new ErrorDeNegocio(CodigoError.de(134, 10), "No existe ese expediente.");
+    }
+
     Expediente abierto(DSLContext dsl, UUID id) {
-        Expediente e = medidas.paraActualizar(dsl, id)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(134, 10), "No existe ese expediente."));
+        Expediente e = medidas.paraActualizar(dsl, id).orElseThrow(EfectosDeMedida::noExiste);
         if (e.cerradaEn() != null) {
             throw new ErrorDeNegocio(CodigoError.de(134, 10), "Ese expediente ya esta cerrado.");
         }
@@ -161,16 +163,29 @@ final class EfectosDeMedida {
         }
     }
 
-    void soloElTitular(Expediente e, ContextoSesion ctx) {
-        if (!e.usuarioId().equals(ctx.usuarioId())) {
-            throw new AccessDeniedException("solo el titular presenta descargo o apelacion");
+    /**
+     * El expediente abierto de quien pregunta. Primero se comprueba, en la consulta, que sea suyo y que ya lo sepa: lo ajeno,
+     * lo inventado y lo que no se le aviso responden igual, abiertos o cerrados, y no se bloquea ninguna fila ajena.
+     */
+    Expediente suyo(DSLContext dsl, UUID id, ContextoSesion ctx) {
+        if (!medidas.esDeLaTitular(dsl, id, ctx.usuarioId())) {
+            throw noExiste();
         }
+        return abierto(dsl, id);
     }
 
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
         Set<java.time.LocalDate> no =
                 medidas.noHabiles(dsl, desde.toLocalDate(), desde.toLocalDate().plusDays(90));
         return no::contains;
+    }
+
+    /** La titular lee la version sin notas internas, tambien si trabaja en la casa. */
+    CU134GestionarMedida.Vista vista(DSLContext dsl, UUID id, ContextoSesion ctx) {
+        CU134GestionarMedida.Vista completa = vista(dsl, id);
+        return completa.expediente().usuarioId().equals(ctx.usuarioId())
+                ? LecturaDeExpediente.paraLaTitular(completa)
+                : completa;
     }
 
     CU134GestionarMedida.Vista vista(DSLContext dsl, UUID id) {

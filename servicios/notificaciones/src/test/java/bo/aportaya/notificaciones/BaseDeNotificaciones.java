@@ -152,7 +152,8 @@ abstract class BaseDeNotificaciones {
                 java.time.Duration.ofSeconds(2),
                 adaptador,
                 new DataSourceTransactionManager(fuente),
-                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()));
+                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()),
+                MedicionDePrueba.nueva());
     }
 
     protected ContextoSesion contexto() {
@@ -169,10 +170,10 @@ abstract class BaseDeNotificaciones {
         return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
-    protected String rechazaLaBase(String sql) {
+    protected String rechazaLaBase(String sql, Object... parametros) {
         try {
             transaccion.execute(estado -> {
-                dsl.execute(sql);
+                dsl.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

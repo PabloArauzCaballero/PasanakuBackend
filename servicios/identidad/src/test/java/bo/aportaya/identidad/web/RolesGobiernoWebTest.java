@@ -13,10 +13,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles;
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.Resultado;
 import bo.aportaya.identidad.aplicacion.GestionarUsuariosInternos;
+import bo.aportaya.identidad.aplicacion.SolicitudPendiente;
 import bo.aportaya.identidad.dominio.ReglasDeRolPersonalizado;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -162,6 +168,39 @@ class RolesGobiernoWebTest {
         mvc.perform(get("/roles/solicitudes").with(Sesiones.como("AUDITOR_INTERNO", "ROLES_INTERNOS_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    @DisplayName("cada solicitud dice quien la pide, quien recibiria los permisos, cuales son de riesgo y cuando vence")
+    void laSolicitudDiceQuienes() throws Exception {
+        var pedida = OffsetDateTime.of(2026, 12, 25, 10, 0, 0, 0, ZoneOffset.UTC);
+        var solicitud = new CU135GobernarRoles.Solicitud(
+                SOLICITUD,
+                "EDITAR",
+                ROL,
+                "ROL_X",
+                "Rol X",
+                null,
+                Set.of("A", "B"),
+                "m",
+                ROL,
+                pedida,
+                Optional.empty(),
+                List.of(SOLICITUD));
+        when(gobierno.solicitudesPendientes(any()))
+                .thenReturn(List.of(new SolicitudPendiente(
+                        solicitud,
+                        new SolicitudPendiente.Persona(ROL, "Quien Pide"),
+                        List.of(new SolicitudPendiente.Persona(SOLICITUD, null)),
+                        Set.of("B"),
+                        pedida.plusDays(7))));
+
+        mvc.perform(get("/roles/solicitudes").with(Sesiones.como("AUDITOR_INTERNO", "ROLES_INTERNOS_LEER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].propuestaPorNombre").value("Quien Pide"))
+                .andExpect(jsonPath("$[0].recibirian[0].usuarioId").value(SOLICITUD.toString()))
+                .andExpect(jsonPath("$[0].permisosDeRiesgo[0]").value("B"))
+                .andExpect(jsonPath("$[0].venceEn").exists());
     }
 
     @Test

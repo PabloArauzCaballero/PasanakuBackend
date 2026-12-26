@@ -206,7 +206,7 @@ public class TarifasController implements TarifasApi {
     }
 
     @Override
-    @Permiso("CONTABILIDAD")
+    @Permiso("LIQUIDACION_COMISIONES_CERRAR")
     public ResponseEntity<SalidaLiquidacion> cerrarLiquidacion(String periodo, EntradaLiquidacion cuerpo) {
         Traza.marcarCasoDeUso("CU-35", periodo);
 

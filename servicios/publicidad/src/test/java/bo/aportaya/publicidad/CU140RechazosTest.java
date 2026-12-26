@@ -120,7 +120,8 @@ class CU140RechazosTest extends BaseDeLaTienda {
     }
 
     @Test
-    @DisplayName("rechaza AP-CU140-04: q con menos de 2 o más de 80 caracteres después de normalizar, o con el carácter nulo")
+    @DisplayName(
+            "rechaza AP-CU140-04: q con menos de 2 o más de 80 caracteres después de normalizar, o con el carácter nulo")
     void busquedaFueraDeRango() {
         for (String q : List.of("a", "  á  ", " ", "x".repeat(81), "é".repeat(81), "pan\0")) {
             var rechazo = rechazoDe(() -> pagina(consulta().q(q).armar()));

@@ -20,7 +20,8 @@ public class IndicadoresDelMayorRepositorio {
 
     /**
      * Lo movido por las transacciones APLICADAS de un tipo, en el periodo. Una transaccion reversada (CU-14 ejecutado)
-     * no cuenta: lo que se devolvio no se cargo, ni se retiro, ni se cobro.
+     * no cuenta: lo que se devolvio no se cargo, ni se retiro, ni se cobro. Un reverso sin transaccion no movio plata (quedo como
+     * restitucion pendiente, AP-CU14-03): la original sigue contando.
      */
     public Total porTipoDeTransaccion(DSLContext dsl, String tipo, Periodo periodo, Moneda moneda) {
         org.jooq.Record r = dsl.fetchOne(
@@ -32,7 +33,8 @@ public class IndicadoresDelMayorRepositorio {
                          WHERE t.tipo = ? AND t.estado = 'APLICADA' AND m.moneda = ?
                            AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                            AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.reverso_transaccion r
-                                            WHERE r.transaccion_original_id = t.id AND r.estado = 'EJECUTADO')
+                                            WHERE r.transaccion_original_id = t.id AND r.estado = 'EJECUTADO'
+                                              AND r.transaccion_reverso_id IS NOT NULL)
                         """,
                 tipo,
                 moneda.name(),

@@ -17,6 +17,7 @@ import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
 import bo.aportaya.erp.aplicacion.CU106GenerarEstadoFinanciero;
 import bo.aportaya.erp.dominio.CuadreContable;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -71,6 +73,15 @@ class ErpControllerWebTest {
     private CU103FacturaDeProveedor cu103;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104;
 
     @MockitoBean
@@ -81,6 +92,9 @@ class ErpControllerWebTest {
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero descarga;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.ConsultarListadosDeErp listados;
@@ -135,7 +149,7 @@ class ErpControllerWebTest {
                             OffsetDateTime.of(2026, 2, 1, 6, 0, 0, 0, ZoneOffset.UTC)));
 
             mvc.perform(post("/erp/periodos/{id}/estados-financieros", PERIODO)
-                            .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_REPORTES"))
+                            .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_ESTADOS_GENERAR"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"tipo\":\"BALANCE_GENERAL\"}"))
@@ -160,7 +174,7 @@ class ErpControllerWebTest {
             // Esconderlo con un error seria peor: el descuadre queda registrado y
             // visible, que es lo que permite ir a buscarlo.
             mvc.perform(post("/erp/periodos/{id}/estados-financieros", PERIODO)
-                            .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_REPORTES"))
+                            .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_ESTADOS_GENERAR"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"tipo\":\"BALANCE_GENERAL\"}"))
@@ -172,7 +186,7 @@ class ErpControllerWebTest {
         @DisplayName("CU-106 · 400: un tipo de estado financiero que el contrato no enumera")
         void tipoFueraDelContrato() throws Exception {
             mvc.perform(post("/erp/periodos/{id}/estados-financieros", PERIODO)
-                            .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_REPORTES"))
+                            .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_ESTADOS_GENERAR"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"tipo\":\"FLUJO_DE_CAJA\"}"))
@@ -219,6 +233,19 @@ class ErpControllerWebTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"tipo\":\"BALANCE_GENERAL\"}"))
                     .andExpect(status().isForbidden());
+            verifyNoInteractions(cu106);
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @DisplayName("auditar no escribe: con los permisos sembrados, solo Contabilidad genera un estado financiero")
+        @CsvSource({"CONTABILIDAD, 400", "AUDITOR_INTERNO, 403", "AUDITOR_READONLY, 403", "TESORERIA, 403"})
+        void auditarNoGenera(String cargo, int esperado) throws Exception {
+            mvc.perform(post("/erp/periodos/{id}/estados-financieros", PERIODO)
+                            .with(SesionDeCargo.de(cargo))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().is(esperado));
             verifyNoInteractions(cu106);
         }
 
