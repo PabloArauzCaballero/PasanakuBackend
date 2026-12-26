@@ -1,0 +1,11 @@
+Armado: los 17 servicios, base, colas y borde en contenedores locales; la app compilada para navegador (Chromium). Personas SINTETICAS.
+Entrar            clave buena -> inicio; clave cambiada: la vieja ya no entra; enlace de invitacion -> ingreso -> vuelve a la invitacion
+Crear grupo       respuesta perdida y reintento -> 1 grupo; servicio caido -> aviso claro, sin perder lo escrito
+Entrar y firmar   pedir lugar, aceptar, firmar e iniciar con respuesta perdida -> sin duplicados; firma pendiente frena el inicio
+Sorteo            los integrantes ven el mismo orden que la base; la verificacion coincide; transparencia caida -> aviso y reintento
+Cambiar clave     actual equivocada, buena, y respuesta perdida -> «no sabemos si se guardo»
+Recuperar clave   codigo malo -> aviso; identidad caida -> aviso; respuesta perdida al pedir -> 1 pedido; al confirmar -> el reintento
+                  confirma el mismo cambio; se entra con la nueva
+Soporte           ticket con respuesta perdida -> 1 ticket; servicio caido -> el mensaje queda escrito y sale al volver
+Retiro            cotizar, codigo y retiro -> 1 retiro; el segundo igual, ver REPORTE
+Alta              codigo de correo malo y bueno -> documentos. Edad minima, por HTTP: 17 anios y 364 dias no, 18 si, fecha futura no
