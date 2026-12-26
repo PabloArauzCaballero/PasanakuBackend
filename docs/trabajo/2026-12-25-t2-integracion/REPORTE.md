@@ -1,6 +1,6 @@
 # Reporte — T2 · Integración de todas las ramas
 
-> **AVANCE: 43 / 53 — 81,1 %.** #1200 tiene un hallazgo abierto que frena, informado en privado a F1. Las devoluciones están corriendo sobre la punta definitiva. Quedan otras fallas abiertas (abajo).
+> **AVANCE: 45 / 55 — 81,8 %.** El dinero entero y las devoluciones PASAN en `61372503e`; se repiten en la punta final. Sigue abierta la condición 302 y otras fallas (abajo).
 
 - Fecha: 2026-12-25 y 26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/t2-integracion-20261225` (descartable: sin PR)
 - Peldaño de evidencia alcanzado: `WRITTEN` como trabajo completo, porque hay fallas abiertas; por recorrido, ver las tablas.
@@ -31,11 +31,14 @@ Contabilidad), `SOCIOS_RETIROS_HABILITADOS=false` sin dictamen L-11 y `SOCIOS_RE
 | Quitarle el cargo a alguien con la sesión abierta (276) | PASA: el mismo token deja de servir en 0,3 s en `aportes`, núcleo y `erp`; al volver a entrar, 403; otra persona con el mismo cargo sigue | F1 |
 | Quitarle un permiso a su rol (276) | PASA: 0,2 s; al volver a entrar ya no lo tiene | F1 |
 | Invitar con `notificaciones` apagado o colgado (#1200) | PASA: 503 en 0 y 3 s, sin crear invitación ni enlace | F1 |
-| Invitar otra vez cuando vuelve (#1200) | Hallazgo abierto, informado en privado | F1 |
-| Devoluciones contra el cierre del grupo | En curso: con cuota vencida no se puede ir, al pagarla sí, y las entregas del turno se pagan; falta el cierre | F1 |
+| Invitar otra vez cuando vuelve (#1200), con el permiso puesto a mano | PASA: tres a la vez con la misma clave y otra más, una sola invitación; con otra clave, 422 | F1 |
+| Invitar a un teléfono con el rol común | Hallazgo abierto, informado en privado (condición 302) | F1 |
+| Entrar por el enlace del grupo, todos con el rol común | PASA de punta a punta por HTTP: enlace, ver, pedir, aceptar y firmar. Sin probar en la app | F1 |
+| Devoluciones contra el cierre del grupo | PASA y cuadra: antes, a la vez y después, una sola devolución; el aviso repetido no paga otra vez | F1 |
+| El dinero entero, cada pedido dos veces | PASA y cuadra: carga, compra con entrega, retiro, aporte y entrega del turno; el aviso del banco reenviado y copiado con otro id no hace nada | F1 |
 
 ## Qué falta, en orden
-1. Repetir #1200 cuando esté su arreglo.
+1. Sobre la punta final: `recorrido/dinero_entero.sh <TMP>` (unos 8 minutos, un solo comando) y #1200 con el arreglo de la 302.
 2. Repetir la recarga trabada con la prueba corregida, sobre la punta final.
 3. La 276 por la pantalla del backoffice.
 4. Del paso 2 de TEST, no antes: 224 y 286. Cuando entren: 120 (E7), 215 (E8), 208 (E2), 283 (E10).
@@ -143,15 +146,9 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 - Qué falta exactamente: repetirlo cuando entren las dos.
 - Dónde quedó: guion listo.
 
-### H3.S5.M6 — Ciclo central sobre la última unión
-- Qué anda: todo lo de la tabla de la vuelta 15.
-- Qué no anda: nada observado.
-- Qué falta exactamente: el final del recorrido de la entrega (lo que sigue al pago); devoluciones contra el cierre (G4) en la última unión; QR y retirar pasaron en `482350fc0` y no se repitieron.
-- Dónde quedó: guiones en `recorrido/`.
-
 ### H3.S5.M12 — Invitar con `notificaciones` apagado (#1200)
-- Qué anda: con el servicio apagado o colgado avisa con 503 y no crea nada.
-- Qué no anda: el reintento; el detalle se informó en privado porque sigue abierto en `test`.
+- Qué anda: con el servicio apagado o colgado avisa con 503 y no crea nada; al reintentar queda una sola invitación.
+- Qué no anda: invitar a un teléfono con el rol común; el detalle se informó en privado porque sigue abierto en `test`.
 - Qué falta exactamente: el arreglo, de otra dueña, y repetirlo.
 - Dónde quedó: guion listo.
 
@@ -170,6 +167,7 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| H3.S5.M14 | TODO | el commit de la punta final (F1) |
 | H3.S3.M7 | TODO | nada; es de T2 |
 
 ## Evidencia
@@ -179,6 +177,8 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 - Artifact de capturas: ninguno, sin cambio visual propio. Miré dos de las pantallas del autenticador; las del backoffice solo por errores de red y consola.
 
 ## No cubierto
+- En el dinero entero, la billetera y la tienda usan una persona y el grupo usa otras: no es una sola persona de punta a punta. El banco es simulado.
+- El enlace del grupo en la app, vencido o con `notificaciones` apagado; invitar siendo ajeno al grupo.
 - El portal en pantalla lo recorrió E9, sin Kong; T2 no lo abrió en esta vuelta.
 - La espera real de 24 h (personas) y de 72 h (negocio): se usan valores cortos.
 - La devolución del banco tras avisar el cobro, la app en estos recorridos y el pago automático de la cuota.

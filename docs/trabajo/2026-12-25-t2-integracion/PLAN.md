@@ -120,13 +120,15 @@
 | H3.S5.M3 | Misma clave y otro código, en transferir, QR y retirar | nunca se cobra dos veces | guion de dinero, sobre #1162 | HECHO |
 | H3.S5.M4 | Recarga vencida, pagada tarde o dudosa (#1186) | cada pago del banco queda acreditado o en revisión | doce casos sobre `32b835128` | HECHO |
 | H3.S5.M5 | Fotos y audios del chat (condición 262) | los ven las dos partes y nadie más | guion de adjuntos | A MEDIAS: quien los manda, sí; al negocio le falta la condición 120, y el almacén caído espera demasiado (283) |
-| H3.S5.M6 | Ciclo central, cuota y tienda sobre la última unión | todo pasa y cuadra | pasada final | A MEDIAS: en `50c9180b7`, alta, carga, compra con entrega, y cuota con un gasto a la vez PASAN y cuadran; la entrega se pagó una vez, con el recorrido cortado después; devoluciones, sin repetir |
+| H3.S5.M6 | Ciclo central, cuota y tienda sobre la última unión | todo pasa y cuadra | pasada final | HECHO |
 | H3.S5.M7 | Recargas y retiros simulados desde la pantalla (234) | la operadora contesta y en producción no existe | recorrido por pantalla | HECHO |
 | H3.S5.M8 | Recargo cuando se acepta un descargo (261) | impago se anula, pagado se devuelve entre dos | recorrido con `aportes` y `garantia` reales | HECHO |
 | H3.S5.M9 | Las webs se construyen como en producción | código 0 | `yarn workspace @aportaya/backoffice build` | HECHO |
 | H3.S5.M10 | Matriz de lo mostrado sin filas de dinero o identidad en «sin probar» | ninguna | la matriz | A MEDIAS: versión 8, quedan filas |
 | H3.S5.M11 | Quitar un acceso con la sesión abierta (276), sobre `61372503e` | el mismo token deja de servir enseguida | recorrido contra `aportes`, núcleo y `erp` | HECHO |
-| H3.S5.M12 | Invitar con `notificaciones` apagado (#1200), sobre `61372503e` | 503 sin crear nada; al reintentar, una sola invitación | recorrido con el servicio apagado y colgado | A MEDIAS: lo primero PASA; lo segundo tiene un hallazgo informado en privado a F1 |
+| H3.S5.M12 | Invitar con `notificaciones` apagado (#1200), sobre `61372503e` | 503 sin crear nada; al reintentar, una sola invitación | recorrido con el servicio apagado y colgado | A MEDIAS: apagado, colgado y reintento PASAN; queda un hallazgo informado en privado (condición 302, E12) |
+| H3.S5.M13 | El dinero entero, cada pedido dos veces | un efecto por pedido y el libro cuadra | `recorrido/dinero_entero.sh <TMP>` sobre `61372503e` | HECHO |
+| H3.S5.M14 | El dinero entero y #1200 sobre la punta final de TEST | lo mismo | `recorrido/dinero_entero.sh <TMP>` | TODO: espera el commit de F1 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

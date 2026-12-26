@@ -1,4 +1,4 @@
-# Matriz de lo mostrado · versión 8 (2026-12-26, 03:25 UTC)
+# Matriz de lo mostrado · versión 8 (2026-12-26, 03:58 UTC)
 
 > **Cerradas en los tres escenarios, tocando la pantalla contra servicios: ventas, sucursales y billetera con retiro del portal.** Con fallas o huecos
 > declarados: todo lo demás. App (E8): 35 de 47 casos pasan. Portal y backoffice (E9): las fallas que quedan están abajo.
@@ -21,7 +21,10 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 | Pagar a un proveedor (279) | REAL N: PASA. Pantalla: SIN PROBAR por T2 | REAL N: seis a la vez, un pago | REAL N: de más, cero, sin aprobar y sin permiso PASA |
 | Pagos simulados (234) | REAL N, **pantalla**: recarga y retiro PASA | REAL N, pantalla: doble toque, un movimiento | REAL N: rechazo, sin permiso, y perfil de producción sin la función |
 | Cuota y otro gasto a la vez | REAL N: PASA | | |
-| Entrega del turno | REAL N: pagada una vez y cuadra, revisado en la base; queda sin fecha ni importe entregado | SIN PROBAR | SIN PROBAR |
+| Entrega del turno, en `61372503e` | REAL: pagada una vez y cuadra; queda sin fecha ni importe entregado | REAL: el aviso del banco repetido y copiado con otro id PASA | SIN PROBAR |
+| Devoluciones contra el cierre, en `61372503e` | REAL: PASA | REAL: a la vez y después, una sola | REAL: libro y reparto apagados PASA |
+| Carga, compra con entrega, retiro y aporte, en `61372503e` | REAL: PASA | REAL: cada pedido dos veces PASA | ver abajo, por fila |
+| Enlace del grupo, en `61372503e` | REAL: PASA. Pantalla: SIN PROBAR | SIN PROBAR | SIN PROBAR |
 | Planilla de productos | E3 `14a2a3dcd`: PASA | | |
 | Quitar un acceso con la sesión abierta (276), en `61372503e` | REAL: cargo y permiso, 0,3 s o menos PASA. Pantalla: SIN PROBAR | REAL: aunque se pida no cerrar la sesión, cierra | REAL: quitárselo una misma sin permiso, 403 |
 | Invitar a un grupo (#1200), en `61372503e` | **Hallazgo abierto**, informado en privado | SIN PROBAR | REAL: `notificaciones` apagado y colgado, 503 sin crear nada PASA |
