@@ -49,9 +49,10 @@ Decisión pendiente del dueño (producción, 268, E12 `-h32`): al último superu
 suspender de urgencia, con aviso de que no queda ninguno?
 El ensayo del pase sobre el commit final no está hecho: pasos en el REPORTE de T1, rama `claude/t1-permisos-reales-20261225-h28`.
 
-Prueba de punta a punta (T2, rama de T2, `af7e0ee1d`, REPORTE y matriz v8), hecha sobre `50c9180b7`. Antes de abrir TEST falta, sobre
-el commit final: quitar un acceso (276), la invitación con #1200, las devoluciones, y por el guion completo la recarga trabada y la
-entrega del turno. Hallazgo abierto, no mueve plata: la entrega pagada queda sin fecha ni importe entregado; es la 304, paso 2, E1.
+Prueba de punta a punta (T2, su rama, vuelta 17, sobre `7db59ce4c`, 17 servicios, base vacía): pasan el dinero completo con cada
+pedido dos veces y el libro cuadrado, invitar por número, revocar, y servicios caídos. E4 vio las invitaciones en la app.
+Por confirmar con D1 y T1, obligatorio antes del PR a `test`: actualizar una base CON datos del `test` actual hasta ese código.
+Hallazgo abierto, no mueve plata: la entrega pagada queda sin fecha ni importe entregado; es la 304, paso 2, E1.
 
 ## Trabajo que NO está en GitHub
 
