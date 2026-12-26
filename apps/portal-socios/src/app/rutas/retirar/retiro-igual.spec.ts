@@ -3,7 +3,7 @@ import { Router } from '@angular/router'
 import { describe, expect, it, vi } from 'vitest'
 import { estabilizar, fallar, pedido } from '../../../../pruebas/entorno'
 import { error } from '../../../../pruebas/doble/comunes'
-import { billetera, evidencia, retiro } from '../../../../pruebas/doble/nucleo'
+import { evidencia, retiro } from '../../../../pruebas/doble/nucleo'
 import { RETIROS, VERIFICACION, boton, escribirCodigo, hastaElCodigo, montar } from '../../../../pruebas/retiro'
 
 type Montado = Awaited<ReturnType<typeof montar>>
