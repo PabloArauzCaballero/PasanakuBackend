@@ -124,7 +124,8 @@ info:
     5.3.0 (2026-12-26) · E8 · CU-183 y CU-113 (ADR-087), ADITIVO: alta de anuncios en palabras para el backoffice (lugares,
     publicos, imagen propia y tamano aproximado del publico) y el anuncio que ve la app, marcado como publicidad y sin su
     costo. `aprobarCampana` y `reanudarAnuncio` rechazan una campana sin autor registrado (AP-CU111-07);
-    `listarCampanas` las filtra con `sinAutor`. Ningun campo existente cambia.
+    `listarCampanas` las filtra con `sinAutor`. Quien anuncia no reanuda lo que pauso la plataforma (AP-CU183-08). Ningun
+    campo existente cambia.
 
 
     4.2.0 (2026-12-25) · E14 · NADA CONSUMIDO QUEDA SIN COBRAR (CU-114). COMPATIBLE: solo agrega. `listarLiquidacionesPendientes`
@@ -1621,6 +1622,7 @@ paths:
               schema: { $ref: '#/components/schemas/AnuncioCompleto' }
         '404': { $ref: '#/components/responses/ReglaDeNegocio' }
         '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { description: 'Lo puso en pausa la plataforma (AP-CU183-08)', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '403': { description: Sin permiso o la campana no es suya }
         '401': { description: Sin sesion }
 
@@ -3347,7 +3349,7 @@ components:
         proximoAntesDeId: { type: [string, 'null'], format: uuid }
     AnuncioCompleto:
       type: object
-      required: [campanaId, cuentaPublicitariaId, sinAutor, nombre, anunciante, piezaCreativaId, titulo, lugar, nombreDelLugar, nombreDelPublico, estado, fechaInicio, presupuestoTotal, presupuestoDiario, cobro, precio, desempeno]
+      required: [campanaId, cuentaPublicitariaId, sinAutor, nombre, anunciante, piezaCreativaId, titulo, lugar, nombreDelLugar, nombreDelPublico, estado, pausadoPorLaPlataforma, fechaInicio, presupuestoTotal, presupuestoDiario, cobro, precio, desempeno]
       properties:
         campanaId: { type: string, format: uuid }
         cuentaPublicitariaId: { type: string, format: uuid }
@@ -3362,6 +3364,7 @@ components:
         nombreDelPublico: { type: string }
         publico: { type: string, enum: [TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA, SIN_COMPRAS], description: Ausente si el criterio guardado no es uno de estos }
         estado: { type: string, enum: [BORRADOR, EN_REVISION, ACTIVA, PAUSADA, RECHAZADA, FINALIZADA] }
+        pausadoPorLaPlataforma: { type: boolean, description: 'Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar' }
         noSalePor:
           type: string
           enum: [EMPIEZA_DESPUES, TERMINO, LIMITE_DEL_MES, SIN_LUGAR]

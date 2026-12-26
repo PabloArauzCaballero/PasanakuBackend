@@ -53,13 +53,12 @@ const dinero = (d: { monto: string; moneda: string }) => `${d.monto} ${d.moneda}
             <ap-tarjeta-kpi etiqueta="Rechazadas" [valor]="'' + cuenta('RECHAZADA')" icono="rechazar" pista="En lo cargado" />
           </div>
         }
-        <ap-listado data-tutorial-id="publicidad-tabla-campanas" [titulo]="t.tituloLista" [columnas]="columnas" [listado]="listado" [carga]="lotes.carga()" [identidad]="porId" [exportables]="exportables" nombreDeRegistros="campañas" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.sinCampanas" [explicacionVacio]="t.porOmision" (reintentar)="lotes.recargar()">
+        <ap-listado densidad="compacta" data-tutorial-id="publicidad-tabla-campanas" [titulo]="t.tituloLista" [columnas]="columnas" [listado]="listado" [carga]="lotes.carga()" [identidad]="porId" [exportables]="exportables" nombreDeRegistros="campañas" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.sinCampanas" [explicacionVacio]="t.porOmision" (reintentar)="lotes.recargar()">
           <ap-barra-de-lotes accionesDeListado [hayMas]="lotes.hayMas()" [cargando]="lotes.cargandoMas()" [error]="lotes.errorDeMas()" (cargarMas)="lotes.cargarMas()" />
           <ng-template #celda let-c let-columna="columna">
             @switch (columna.clave) {
-              @case ('nombre') { <span class="nombre">{{ c.nombre }}</span> @if (c.sinAutor) { <ap-chip-estado tono="aviso">{{ t.sinAutor }}</ap-chip-estado> } }
+              @case ('nombre') { <span class="nombre">{{ c.nombre }}<small>{{ textoDeObjetivo(c) }}</small></span> @if (c.sinAutor) { <ap-chip-estado tono="aviso">{{ t.sinAutor }}</ap-chip-estado> } }
               @case ('estado') { <ap-chip-estado [tono]="tonoDe(c)">{{ textoDeEstado(c) }}</ap-chip-estado> }
-              @case ('objetivo') { {{ textoDeObjetivo(c) }} }
               @case ('fechaInicio') { <ap-fecha [iso]="c.fechaInicio" [conHora]="false" /> }
               @case ('presupuestoTotal') { <ap-monto [monto]="c.presupuestoTotal.monto" [moneda]="c.presupuestoTotal.moneda" [etiqueta]="t.columnaPresupuesto" /> }
               @case ('presupuestoConsumido') { <ap-monto [monto]="c.presupuestoConsumido.monto" [moneda]="c.presupuestoConsumido.moneda" [etiqueta]="t.columnaConsumido" /> }
@@ -85,10 +84,13 @@ const dinero = (d: { monto: string; moneda: string }) => `${d.monto} ${d.moneda}
   `,
   styles: `
     /* El host de ap-listado es una grilla de columna automática: sin esto, una tabla ancha lo ensancha (pedido al dueño del kit). */
-    ap-listado { grid-template-columns: minmax(0, 1fr); }
+    ap-listado { --accion-texto-ajuste: normal; grid-template-columns: minmax(0, 1fr); }
+    /* En tablet la columna fija de acciones tapaba el presupuesto: el objetivo va bajo el nombre y el texto se parte; los importes, no. */
+    ap-chip-estado { white-space: normal; }
+    small { display: block; color: var(--text-2); font: var(--t-cuerpo-chico); }
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .cifras { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
-    .nombre { display: inline-block; min-width: 14ch; max-width: 30ch; font-weight: 600; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
+    .nombre { display: inline-block; min-width: 9ch; max-width: 30ch; font-weight: 600; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
     .sin-accion { color: var(--text-3); font: var(--t-cuerpo-chico); }
   `,
 })
@@ -122,7 +124,6 @@ export class PantallaDeCampanas {
   protected readonly columnas: Columna<Campana>[] = [
     { clave: 'nombre', titulo: 'Campaña', ordenable: true },
     { clave: 'estado', titulo: 'Estado', ordenable: true },
-    { clave: 'objetivo', titulo: 'Objetivo', ordenable: true },
     { clave: 'fechaInicio', titulo: 'Inicio', ordenable: true },
     { clave: 'presupuestoTotal', titulo: 'Presupuesto', numerica: true, ordenable: true },
     { clave: 'presupuestoConsumido', titulo: 'Consumido', numerica: true, ordenable: true },

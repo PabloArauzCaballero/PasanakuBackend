@@ -218,6 +218,8 @@ ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
 ALTER TABLE publicidad.campana_publicitaria ADD COLUMN IF NOT EXISTS creada_por UUID;
 COMMENT ON COLUMN publicidad.campana_publicitaria.creada_por IS 'NULL';
+ALTER TABLE publicidad.campana_publicitaria ADD COLUMN IF NOT EXISTS pausada_por UUID;
+COMMENT ON COLUMN publicidad.campana_publicitaria.pausada_por IS 'NULL';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS vista_cobrada UUID;

@@ -45,6 +45,7 @@ normas: [Regla 91 — dinero; regla 90.1 — autorización por recurso]
 | 3a | La misma creación llega dos veces con la misma `Idempotency-Key` | Se devuelve la primera; el presupuesto no se duplica |
 | 3b | La misma clave con otro contenido | 409 `CLAVE_DE_OTRO_ANUNCIO` |
 | 5a | Se reanuda algo que no estaba pausado | 409 `ESTADO_NO_PERMITE` |
+| 5c | Quien anuncia quiere volver a mostrar lo que pausó la plataforma | 422 `PAUSA_DE_LA_PLATAFORMA`; la pausa de la plataforma la levanta la plataforma |
 | 5b | Nadie lo vio todavía | «Sin medición», nunca 0 % |
 
 ## Postcondiciones
@@ -65,6 +66,7 @@ export const ErroresCU183 = {
   ESTADO_NO_PERMITE: 'AP-CU183-05',
   CLAVE_DE_OTRO_ANUNCIO: 'AP-CU183-06',
   ALMACEN_CAIDO: 'AP-CU183-07',
+  PAUSA_DE_LA_PLATAFORMA: 'AP-CU183-08',
 } as const
 ```
 
@@ -77,6 +79,7 @@ export const ErroresCU183 = {
 | `ESTADO_NO_PERMITE` | Se pausa o reanuda desde un estado que no corresponde |
 | `CLAVE_DE_OTRO_ANUNCIO` | La clave ya creó un anuncio distinto |
 | `ALMACEN_CAIDO` | No se pudo guardar o leer la imagen (503) |
+| `PAUSA_DE_LA_PLATAFORMA` | Lo pausó la plataforma y lo quiere reanudar quien anuncia |
 
 ## Descomposición atómica
 
@@ -133,6 +136,14 @@ Entonces dice 50 % y lo gastado al centavo
 Dado un anuncio que está saliendo
 Cuando se lo pausa y después se lo reanuda
 Entonces deja de verse y vuelve a verse
+
+Dado un anuncio que pausó la plataforma
+Cuando quien anuncia quiere volver a mostrarlo
+Entonces responde 422 PAUSA_DE_LA_PLATAFORMA y sigue en pausa
+
+Dado un anuncio que pausó quien anuncia
+Cuando lo quiere volver a mostrar
+Entonces puede, salvo que la plataforma también lo haya pausado
 
 Dado un anuncio de antes, sin autor, que está saliendo
 Cuando se lo mira, se lo pausa y se lo reanuda

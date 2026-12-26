@@ -10755,6 +10755,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `aprobada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `creada_por` | UUID | Atributo que representa creada por en el modelo de `campana_publicitaria`. | UUID, opcional. | NINGUNA |
+| `pausada_por` | UUID | Atributo que representa pausada por en el modelo de `campana_publicitaria`. | UUID, opcional. | NINGUNA |
 
 ### `categoria_comercial`
 

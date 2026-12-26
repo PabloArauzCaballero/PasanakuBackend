@@ -24,7 +24,7 @@ class CU183PorQueNoSaleTest extends EscenarioDeAnuncios {
         assertThat(noSale(primero)).isEmpty();
         assertThat(noSale(segundo)).isEqualTo("SIN_LUGAR");
 
-        comoServicio(() -> gestion.pausar(primero, operadora));
+        comoServicio(() -> gestion.pausar(primero, true, operadora));
         assertThat(noSale(primero)).as("la pausa ya la dice el estado").isEmpty();
         assertThat(noSale(segundo)).isEmpty();
     }

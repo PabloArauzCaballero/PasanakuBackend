@@ -12,6 +12,7 @@ import java.util.UUID;
  * El anuncio entero, como lo ve quien lo gestiona.
  *
  * @param noSalePor por que no esta saliendo aunque este aprobado y activo; vacio si puede salir o si su estado ya lo dice
+ * @param pausadoPorLaPlataforma esta en pausa y no lo pauso quien anuncia: solo la plataforma lo vuelve a mostrar
  * @param sinAutor no guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)
  */
 public record Anuncio(
@@ -21,6 +22,7 @@ public record Anuncio(
         String nombre,
         String anunciante,
         String estado,
+        boolean pausadoPorLaPlataforma,
         Optional<String> noSalePor,
         OffsetDateTime fechaInicio,
         Optional<OffsetDateTime> fechaFin,

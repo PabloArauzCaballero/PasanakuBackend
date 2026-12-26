@@ -123,13 +123,29 @@ public class CampanaRepositorio {
                 == 1;
     }
 
-    /** Pausa o reanuda, solo desde el estado que se espera (regla 96.3.2). */
-    public boolean cambiarEstado(DSLContext dsl, UUID campanaId, String desde, String hacia) {
-        return dsl.update(DSL.table(DSL.name(ESQUEMA, "campana_publicitaria")))
-                        .set(DSL.field("estado", String.class), hacia)
-                        .where(DSL.field("id", UUID.class).eq(campanaId))
-                        .and(DSL.field("estado", String.class).eq(desde))
-                        .execute()
+    /** Pausa y anota quien. La plataforma puede hacer suya la pausa del anunciante; al reves, no. */
+    public boolean pausar(DSLContext dsl, UUID campanaId, UUID por, boolean laPlataforma) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.campana_publicitaria SET estado = 'PAUSADA', pausada_por = ?
+                         WHERE id = ? AND (estado = 'ACTIVA' OR (estado = 'PAUSADA' AND ?))
+                        """,
+                        por,
+                        campanaId,
+                        laPlataforma)
+                == 1;
+    }
+
+    /** Reanuda, solo desde PAUSADA. El anunciante, solo si la pauso el (regla 96.3.2: la condicion va en la escritura). */
+    public boolean reanudar(DSLContext dsl, UUID campanaId, UUID por, boolean laPlataforma) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.campana_publicitaria SET estado = 'ACTIVA', pausada_por = NULL
+                         WHERE id = ? AND estado = 'PAUSADA' AND (? OR pausada_por = ?)
+                        """,
+                        campanaId,
+                        laPlataforma,
+                        por)
                 == 1;
     }
 

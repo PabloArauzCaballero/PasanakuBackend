@@ -23,10 +23,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.AfterEach;
@@ -44,6 +44,7 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
     protected UUID socioId;
     protected UUID anuncianteId;
     protected UUID cuentaId;
+    protected ContextoSesion duena;
     private List<UUID> apagados;
 
     @BeforeEach
@@ -76,12 +77,13 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
     /** De aca en mas, los pedidos son de un socio nuevo, con su propia cuenta. */
     protected void cambiarDeSocio() {
         socioId = fixtura.socio("ACTIVO");
+        duena = contextoDe(fixtura.usuario());
         var alta = transaccion.execute(t -> anuncianteCU.darDeAlta(
                 new EntradaAnunciante(
                         "SOCIO_COMERCIAL",
                         null,
                         socioId,
-                        fixtura.usuario(),
+                        duena.usuarioId(),
                         "Socio que anuncia SRL",
                         new BigDecimal("9000.00"),
                         "BOB"),
@@ -209,7 +211,7 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
 
     /** Doble declarado del almacen (regla 65): guarda en memoria y se puede dar por caido. */
     static final class AlmacenDeEnsayo implements AlmacenDelSocio {
-        final Map<String, byte[]> objetos = new HashMap<>();
+        final Map<String, byte[]> objetos = new ConcurrentHashMap<>();
         boolean caido;
 
         @Override

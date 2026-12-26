@@ -22,7 +22,7 @@ const campana = (n: number, nombre: string, estado: string, sinAutor = false) =>
   aprobadaPor: null,
   sinAutor,
 })
-const PAGINA = { items: [campana(1, 'Útiles escolares sintéticos', 'EN_REVISION'), campana(2, 'Ferretería sintética de fin de año', 'EN_REVISION')], proximoFecha: null, proximoId: null }
+const PAGINA = { items: [campana(1, 'Útiles escolares sintéticos', 'EN_REVISION'), { ...campana(2, 'Ferretería sintética de fin de año', 'EN_REVISION'), presupuestoTotal: { monto: '12500.00', moneda: 'BOB' }, presupuestoConsumido: { monto: '1120.50', moneda: 'BOB' } }], proximoFecha: null, proximoId: null }
 const DE_ANTES = { items: [campana(3, 'Feria de invierno', 'EN_REVISION', true), campana(4, 'Vuelta a clases', 'EN_REVISION', true)], proximoFecha: null, proximoId: null }
 
 async function abrir(page: Page, permiso: string, llega = true): Promise<string[]> {
@@ -74,3 +74,20 @@ test('las campañas sin autor registrado quedan en una lista aparte, para duplic
   await recorrer(page, 'sin-autor')
   expect(errores, 'consola sin errores').toEqual([])
 })
+
+for (const permiso of ['PUBLICIDAD_ADMINISTRAR', 'PUBLICIDAD_APROBAR_CAMPANA']) {
+  test(`el presupuesto se lee entero en tablet, con una letra más ancha (${permiso})`, async ({ page }) => {
+    await abrir(page, permiso)
+    await page.setViewportSize(VIEWPORTS.tablet)
+    // La pantalla usa la letra del sistema: DejaVu Sans es la más ancha de las que hay donde corre el CI.
+    await page.addStyleTag({ content: "* { font-family: 'DejaVu Sans', sans-serif !important; }" })
+    await expect.poll(() => page.locator('.desplazable').evaluate((m) => m.scrollWidth - m.clientWidth), 'las acciones no tapan importes').toBeLessThanOrEqual(0)
+    for (const importe of await page.locator('td ap-monto').all()) {
+      const entero = await importe.evaluate((m) => {
+        const r = m.getBoundingClientRect()
+        return [r.left + 1, r.right - 1].every((x) => m.contains(document.elementFromPoint(x, r.top + r.height / 2)))
+      })
+      expect(entero, 'el importe se ve de punta a punta').toBe(true)
+    }
+  })
+}

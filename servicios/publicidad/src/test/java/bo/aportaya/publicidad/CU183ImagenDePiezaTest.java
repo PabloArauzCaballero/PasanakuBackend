@@ -11,7 +11,13 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -90,6 +96,35 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
 
         assertThat(otra.id()).isEqualTo(una.id());
         assertThat(almacen.objetos).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("concurrencia: la misma subida varias veces a la vez deja una sola imagen y todas la reciben")
+    void aLaVez() throws Exception {
+        UUID clave = UUID.randomUUID();
+        var subida = new Subida(anuncianteId, "Oferta", null, png(1200, 600));
+        int veces = 4;
+        var largada = new CountDownLatch(1);
+        var hilos = Executors.newFixedThreadPool(veces);
+        try {
+            var pedidos = new ArrayList<Future<UUID>>();
+            for (int i = 0; i < veces; i++) {
+                pedidos.add(hilos.submit(() -> {
+                    largada.await();
+                    return imagenes.subir(subida, clave, operadora).id();
+                }));
+            }
+            largada.countDown();
+            var ids = new HashSet<UUID>();
+            for (var p : pedidos) {
+                ids.add(p.get(30, TimeUnit.SECONDS));
+            }
+            assertThat(ids).hasSize(1);
+        } finally {
+            hilos.shutdownNow();
+        }
+        assertThat(contar("SELECT count(*)::int FROM publicidad.pieza_creativa WHERE anunciante_id = ?", anuncianteId))
+                .isEqualTo(1);
     }
 
     @Test

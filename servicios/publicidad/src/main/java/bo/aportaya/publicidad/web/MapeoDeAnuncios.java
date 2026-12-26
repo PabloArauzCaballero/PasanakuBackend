@@ -88,6 +88,7 @@ final class MapeoDeAnuncios {
                         .map(p -> AnuncioCompleto.PublicoEnum.fromValue(p.name()))
                         .orElse(null))
                 .estado(AnuncioCompleto.EstadoEnum.fromValue(a.estado()))
+                .pausadoPorLaPlataforma(a.pausadoPorLaPlataforma())
                 .noSalePor(a.noSalePor()
                         .map(AnuncioCompleto.NoSalePorEnum::fromValue)
                         .orElse(null))

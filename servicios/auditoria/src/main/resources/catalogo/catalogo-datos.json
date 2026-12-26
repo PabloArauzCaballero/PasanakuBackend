@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 397,
+   "columnas": 398,
    "relaciones": 82,
    "appendOnly": 6,
    "conDatosPersonales": 3,
@@ -90227,6 +90227,16 @@
      "nulable": true,
      "pk": false,
      "negocio": "Atributo que representa creada por en el modelo de campana_publicitaria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pausada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa pausada por en el modelo de campana_publicitaria.",
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"

@@ -89,7 +89,8 @@ public class PropiedadDeAnunciante {
         }
     }
 
-    private static boolean esBackoffice(Set<String> permisos) {
+    /** Si opera la publicidad de cualquiera, y no solo la suya. */
+    public static boolean esBackoffice(Set<String> permisos) {
         return permisos.contains(PERMISO_DE_BACKOFFICE) || permisos.contains(PERMISO_DE_ADMINISTRACION);
     }
 

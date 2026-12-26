@@ -96598,6 +96598,13 @@
           "descripcion": "Campo estado de la operación"
         },
         {
+          "nombre": "pausadoPorLaPlataforma",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar"
+        },
+        {
           "nombre": "noSalePor",
           "tipo": "string",
           "requerido": false,
@@ -96694,6 +96701,7 @@
       "nombreDelPublico": "Ejemplo de texto",
       "publico": "TODAS",
       "estado": "BORRADOR",
+      "pausadoPorLaPlataforma": true,
       "noSalePor": "EMPIEZA_DESPUES",
       "fechaInicio": "2026-10-20T14:30:00Z",
       "fechaFin": "2026-10-20T14:30:00Z",
@@ -96912,6 +96920,13 @@
           "descripcion": "Campo estado de la operación"
         },
         {
+          "nombre": "pausadoPorLaPlataforma",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar"
+        },
+        {
           "nombre": "noSalePor",
           "tipo": "string",
           "requerido": false,
@@ -96996,6 +97011,7 @@
       "nombreDelPublico": "Ejemplo de texto",
       "publico": "TODAS",
       "estado": "BORRADOR",
+      "pausadoPorLaPlataforma": true,
       "noSalePor": "EMPIEZA_DESPUES",
       "fechaInicio": "2026-10-20T14:30:00Z",
       "fechaFin": "2026-10-20T14:30:00Z",
@@ -97223,6 +97239,13 @@
           "descripcion": "Campo estado de la operación"
         },
         {
+          "nombre": "pausadoPorLaPlataforma",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar"
+        },
+        {
           "nombre": "noSalePor",
           "tipo": "string",
           "requerido": false,
@@ -97307,6 +97330,7 @@
       "nombreDelPublico": "Ejemplo de texto",
       "publico": "TODAS",
       "estado": "BORRADOR",
+      "pausadoPorLaPlataforma": true,
       "noSalePor": "EMPIEZA_DESPUES",
       "fechaInicio": "2026-10-20T14:30:00Z",
       "fechaFin": "2026-10-20T14:30:00Z",
@@ -97540,6 +97564,13 @@
           "descripcion": "Campo estado de la operación"
         },
         {
+          "nombre": "pausadoPorLaPlataforma",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar"
+        },
+        {
           "nombre": "noSalePor",
           "tipo": "string",
           "requerido": false,
@@ -97624,6 +97655,7 @@
       "nombreDelPublico": "Ejemplo de texto",
       "publico": "TODAS",
       "estado": "BORRADOR",
+      "pausadoPorLaPlataforma": true,
       "noSalePor": "EMPIEZA_DESPUES",
       "fechaInicio": "2026-10-20T14:30:00Z",
       "fechaFin": "2026-10-20T14:30:00Z",
@@ -97680,6 +97712,12 @@
         "codigo": "HTTP_409",
         "http": 409,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Lo puso en pausa la plataforma (AP-CU183-08)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

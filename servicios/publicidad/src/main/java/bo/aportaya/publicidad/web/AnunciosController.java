@@ -172,7 +172,7 @@ public class AnunciosController implements AnunciosApi {
     public ResponseEntity<AnuncioCompleto> pausarAnuncio(UUID campanaId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-183", campanaId.toString());
         propiedad.exigirCampana(campanaId, sesion.actual(), sesion.permisos());
-        return ResponseEntity.ok(MapeoDeAnuncios.anuncio(gestion.pausar(campanaId, sesion.actual())));
+        return ResponseEntity.ok(MapeoDeAnuncios.anuncio(gestion.pausar(campanaId, laPlataforma(), sesion.actual())));
     }
 
     @Override
@@ -181,7 +181,7 @@ public class AnunciosController implements AnunciosApi {
     public ResponseEntity<AnuncioCompleto> reanudarAnuncio(UUID campanaId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-183", campanaId.toString());
         propiedad.exigirCampana(campanaId, sesion.actual(), sesion.permisos());
-        return ResponseEntity.ok(MapeoDeAnuncios.anuncio(gestion.reanudar(campanaId, sesion.actual())));
+        return ResponseEntity.ok(MapeoDeAnuncios.anuncio(gestion.reanudar(campanaId, laPlataforma(), sesion.actual())));
     }
 
     // ------------------------------------------------------------------ la app --
@@ -213,6 +213,10 @@ public class AnunciosController implements AnunciosApi {
     }
 
     /** Quien revisa imagenes o aprueba campanas mira las de cualquiera: es su trabajo. */
+    private boolean laPlataforma() {
+        return PropiedadDeAnunciante.esBackoffice(sesion.permisos());
+    }
+
     private boolean puedeRevisar() {
         var permisos = sesion.permisos();
         return permisos.contains("PUBLICIDAD_MODERAR") || permisos.contains("PUBLICIDAD_APROBAR_CAMPANA");

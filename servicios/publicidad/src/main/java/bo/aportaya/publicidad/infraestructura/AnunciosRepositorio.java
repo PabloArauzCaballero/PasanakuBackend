@@ -63,7 +63,9 @@ public class AnunciosRepositorio {
     /** Solo un socio comercial tiene pagina en la tienda, que es a donde lleva el toque: los demas no admiten toques. */
     private static final String VISTA =
             """
-            SELECT c.id, cu.id AS cuenta_id, (c.creada_por IS NULL) AS sin_autor, c.nombre, an.razon_social_facturacion AS anunciante, c.estado, c.fecha_inicio, c.fecha_fin,
+            SELECT c.id, cu.id AS cuenta_id, (c.creada_por IS NULL) AS sin_autor, c.nombre, an.razon_social_facturacion AS anunciante, c.estado,
+                   (c.estado = 'PAUSADA' AND COALESCE(c.pausada_por <> an.usuario_dueno_id, true)) AS pausado_por_la_plataforma,
+                   c.fecha_inicio, c.fecha_fin,
                    c.presupuesto_total, c.moneda, cj.presupuesto_diario, cj.modelo_puja, cj.puja_maxima,
                    cj.tope_por_persona_dia, e.tipo AS tipo_de_espacio, s.nombre AS publico,
                    s.criterios->>'publico' AS codigo_de_publico,
@@ -139,6 +141,7 @@ public class AnunciosRepositorio {
                 f.get("nombre", String.class),
                 f.get("anunciante", String.class),
                 f.get("estado", String.class),
+                f.get("pausado_por_la_plataforma", Boolean.class),
                 Optional.ofNullable(f.get("no_sale_por", String.class)),
                 f.get("fecha_inicio", OffsetDateTime.class),
                 Optional.ofNullable(f.get("fecha_fin", OffsetDateTime.class)),

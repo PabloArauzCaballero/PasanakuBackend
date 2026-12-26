@@ -751,6 +751,7 @@ entity "campana_publicitaria" as campub {
   estado : VARCHAR(15) <<CK, IDX>>
   # aprobada_por : UUID <<FK, NULL>>
   creada_por : UUID <<NULL>>
+  pausada_por : UUID <<NULL>>
 }
 
 entity "segmento_audiencia" as segaud {

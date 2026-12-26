@@ -44,13 +44,14 @@ const importe = (d: { monto: string; moneda: string }) => `${d.monto.replace('.'
       } @else if (anuncio(); as a) {
         <div class="fila"><ap-chip-estado [tono]="tono(a)">{{ estado(a) }}</ap-chip-estado><p>{{ sigue(a) }}</p></div>
         @if (a.sinAutor) { <ap-alerta tono="aviso">{{ t.sinAutor }}</ap-alerta> }
+        @if (a.estado === 'PAUSADA') { <ap-alerta tono="info">{{ a.pausadoPorLaPlataforma ? t.pausaDeLaPlataforma : t.pausaDeQuienAnuncia }}</ap-alerta> }
         @if (hecho()) { <ap-alerta tono="ok">{{ hecho() }}</ap-alerta> }
         <div class="fila">
           @if (aprueba() && a.estado === 'EN_REVISION') {
             @if (!a.sinAutor) { <ap-boton variante="primario" icono="aprobar" (pulsado)="abrir('APROBAR')">Aprobar</ap-boton> }
             <ap-boton variante="peligro" icono="rechazar" (pulsado)="abrir('RECHAZAR')">No aprobar</ap-boton>
           }
-          @if (arma() && a.estado === 'ACTIVA') { <ap-boton icono="pausa" (pulsado)="abrir('PAUSAR')">Poner en pausa</ap-boton> }
+          @if (arma() && (a.estado === 'ACTIVA' || (a.estado === 'PAUSADA' && !a.pausadoPorLaPlataforma))) { <ap-boton icono="pausa" (pulsado)="abrir('PAUSAR')">Poner en pausa</ap-boton> }
           @if (arma() && a.estado === 'PAUSADA' && !a.sinAutor) { <ap-boton icono="reproducir" (pulsado)="abrir('REANUDAR')">Volver a mostrarlo</ap-boton> }
           @if (arma() && a.sinAutor) { <ap-boton icono="copiar" (pulsado)="duplicar()">Duplicar</ap-boton> }
         </div>

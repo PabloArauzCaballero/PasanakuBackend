@@ -3,8 +3,11 @@ package bo.aportaya.publicidad.web;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -158,6 +161,32 @@ class AnunciosWebTest {
     }
 
     @Test
+    @DisplayName(
+            "quien anuncia pausa y reanuda como tal; solo los permisos de la plataforma cuentan como la plataforma")
+    void quienPausa() throws Exception {
+        when(gestion.pausar(any(), anyBoolean(), any())).thenReturn(anuncio());
+        when(gestion.reanudar(any(), anyBoolean(), any())).thenReturn(anuncio());
+        String[][] quienes = {
+            {"ANUNCIANTE", "PUBLICIDAD_CAMPANA_GESTIONAR", "false"},
+            {"OPERADOR", "PUBLICIDAD_ANUNCIANTES", "true"},
+            {"MARKETING", "PUBLICIDAD_ADMINISTRAR", "true"}
+        };
+        for (var q : quienes) {
+            clearInvocations(gestion);
+            for (String paso : new String[] {"pausa", "reanudacion"}) {
+                mvc.perform(post("/anuncios/campanas/" + ID + "/" + paso)
+                                .with(Sesiones.como(q[0], q[1]))
+                                .header("Idempotency-Key", UUID.randomUUID().toString()))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.pausadoPorLaPlataforma").value(false));
+            }
+            boolean laPlataforma = Boolean.parseBoolean(q[2]);
+            verify(gestion).pausar(eq(ID), eq(laPlataforma), any());
+            verify(gestion).reanudar(eq(ID), eq(laPlataforma), any());
+        }
+    }
+
+    @Test
     @DisplayName("un anunciante no sube imagenes en nombre de otro")
     void anuncianteAjeno() throws Exception {
         doThrow(new AccessDeniedException("ajeno")).when(propiedad).exigirAnunciante(any(), any(), any());
@@ -216,6 +245,7 @@ class AnunciosWebTest {
                 "Campaña",
                 "Socio SRL",
                 "ACTIVA",
+                false,
                 Optional.of("SIN_LUGAR"),
                 OffsetDateTime.now(),
                 Optional.empty(),

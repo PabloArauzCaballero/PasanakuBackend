@@ -95,4 +95,15 @@ describe('anuncios · ficha', () => {
     boton(f.nativeElement, 'Duplicar')!.click()
     expect(ir).toHaveBeenCalledWith(['/publicidad/anuncios/nuevo'], { queryParams: { copiar: ID } })
   })
+
+  it('en pausa dice quién lo pausó, y la plataforma puede hacer suya la pausa de quien anuncia', async () => {
+    const deLaPlataforma = await ficha([ARMAR], anuncio({ estado: 'PAUSADA', pausadoPorLaPlataforma: true }))
+    expect(texto(deLaPlataforma.f)).toContain('Lo puso en pausa la plataforma')
+    expect(boton(deLaPlataforma.f.nativeElement.querySelector('.pantalla'), 'Poner en pausa')).toBeUndefined()
+    expect(boton(deLaPlataforma.f.nativeElement.querySelector('.pantalla'), 'Volver a mostrarlo')).toBeDefined()
+    TestBed.resetTestingModule()
+    const { f } = await ficha([ARMAR], anuncio({ estado: 'PAUSADA', pausadoPorLaPlataforma: false }))
+    expect(texto(f)).toContain('Lo puso en pausa quien anuncia')
+    expect(boton(f.nativeElement.querySelector('.pantalla'), 'Poner en pausa')).toBeDefined()
+  })
 })

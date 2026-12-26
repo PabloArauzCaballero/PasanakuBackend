@@ -18,12 +18,15 @@ import bo.aportaya.publicidad.infraestructura.AnunciosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
 import bo.aportaya.publicidad.infraestructura.FichaDeAnuncianteRepositorio;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -165,27 +168,45 @@ public class CU183GestionarAnuncio {
         return datos.conContexto(comoProceso(ctx), dsl -> anuncios.pagina(dsl, antesDe, antesDeId, limite, ahora()));
     }
 
+    /** @param laPlataforma si quien pide opera la publicidad de cualquiera, y no solo la suya */
     @Transactional
-    public Anuncio pausar(UUID campanaId, ContextoSesion ctx) {
-        return cambiar(campanaId, "ACTIVA", "PAUSADA", "publicidad.campana_pausada", ctx);
-    }
-
-    @Transactional
-    public Anuncio reanudar(UUID campanaId, ContextoSesion ctx) {
-        return cambiar(campanaId, "PAUSADA", "ACTIVA", "publicidad.campana_reanudada", ctx);
-    }
-
-    private Anuncio cambiar(UUID campanaId, String desde, String hacia, String evento, ContextoSesion ctx) {
+    public Anuncio pausar(UUID campanaId, boolean laPlataforma, ContextoSesion ctx) {
         var actual = ver(campanaId, ctx);
-        // Repetir el boton no es un error: ya esta como se pidio.
-        if (hacia.equals(actual.estado())) {
+        // Repetir el boton no es un error. Pero si la pauso quien anuncia y ahora la pausa la plataforma, cambia de
+        // duenio.
+        if ("PAUSADA".equals(actual.estado()) && (!laPlataforma || actual.pausadoPorLaPlataforma())) {
             return actual;
         }
+        return cambiar(
+                campanaId,
+                "publicidad.campana_pausada",
+                dsl -> campanas.pausar(dsl, campanaId, ctx.usuarioId(), laPlataforma),
+                ctx);
+    }
+
+    @Transactional
+    public Anuncio reanudar(UUID campanaId, boolean laPlataforma, ContextoSesion ctx) {
+        var actual = ver(campanaId, ctx);
+        if ("ACTIVA".equals(actual.estado())) {
+            return actual;
+        }
+        if (!laPlataforma && actual.pausadoPorLaPlataforma()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(183, 8), "Lo puso en pausa la plataforma: solo la plataforma lo vuelve a mostrar.");
+        }
+        return cambiar(
+                campanaId,
+                "publicidad.campana_reanudada",
+                dsl -> {
+                    campanas.bloqueada(dsl, campanaId).ifPresent(CU111CrearCampana::exigirAutor);
+                    return campanas.reanudar(dsl, campanaId, ctx.usuarioId(), laPlataforma);
+                },
+                ctx);
+    }
+
+    private Anuncio cambiar(UUID campanaId, String evento, Predicate<DSLContext> cambio, ContextoSesion ctx) {
         datos.conContexto(ctx, dsl -> {
-            if ("ACTIVA".equals(hacia)) {
-                campanas.bloqueada(dsl, campanaId).ifPresent(CU111CrearCampana::exigirAutor);
-            }
-            if (!campanas.cambiarEstado(dsl, campanaId, desde, hacia)) {
+            if (!cambio.test(dsl)) {
                 throw new ConflictoDeEstado(
                         CodigoError.de(183, 5),
                         "El anuncio cambio de estado: actualiza la pantalla y mira como quedo.");
@@ -277,15 +298,26 @@ public class CU183GestionarAnuncio {
             return porToque ? SubastaDelEspacio.CPC : SubastaDelEspacio.CPM;
         }
 
-        /** Lo que identifica al anuncio y a su plata: con la misma clave y otro de estos, no es un reintento. */
+        /** Todo lo que se pidio: con la misma clave y algo distinto, no es un reintento. */
         boolean esElMismoQue(Anuncio a) {
-            return nombre.equals(a.nombre())
+            return cuentaPublicitariaId.equals(a.cuentaPublicitariaId())
+                    && nombre.equals(a.nombre())
                     && piezaCreativaId.equals(a.piezaId())
                     && lugar == a.lugar()
+                    && a.codigoDePublico().filter(publico::equals).isPresent()
+                    && mismoInstante(fechaInicio, a.fechaInicio())
+                    && a.fechaFin().filter(f -> mismoInstante(fechaFin, f)).isPresent()
                     && moneda.equals(a.moneda())
                     && presupuestoTotal.compareTo(a.presupuestoTotal()) == 0
                     && presupuestoDiario.compareTo(a.presupuestoDiario()) == 0
-                    && precio.compareTo(a.precio()) == 0;
+                    && modeloPuja().equals(a.modeloPuja())
+                    && precio.compareTo(a.precio()) == 0
+                    && a.topePorPersonaDia().filter(t -> t == topePorPersonaDia).isPresent();
+        }
+
+        /** La base guarda microsegundos y redondea: lo que se pidio con mas detalle sigue siendo lo mismo. */
+        private static boolean mismoInstante(OffsetDateTime pedido, OffsetDateTime guardado) {
+            return Duration.between(pedido, guardado).abs().compareTo(Duration.ofNanos(1_000)) <= 0;
         }
     }
 }

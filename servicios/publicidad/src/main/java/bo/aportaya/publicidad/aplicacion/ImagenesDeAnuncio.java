@@ -49,10 +49,20 @@ public class ImagenesDeAnuncio {
         }
         var imagen = ImagenDeAnuncio.de(s.archivo());
         String recurso = guardar(imagen.sinRastro(s.archivo()), imagen.tipoMime());
-        moderacion.subir(
-                id,
-                new CU112ModerarPieza.EntradaPieza(s.anuncianteId(), s.titulo(), s.texto(), recurso, "IMAGEN"),
-                ctx);
+        try {
+            transaccion.en(
+                    ctx,
+                    dsl -> moderacion.subir(
+                            id,
+                            new CU112ModerarPieza.EntradaPieza(
+                                    s.anuncianteId(), s.titulo(), s.texto(), recurso, "IMAGEN"),
+                            ctx));
+        } catch (RuntimeException e) {
+            // Dos subidas iguales a la vez: gano la otra, y es la misma imagen. Queda un archivo que nadie referencia.
+            if (!TransaccionDeSocios.violo(e, "pk_pieza_creativa")) {
+                throw e;
+            }
+        }
         return una(s.anuncianteId(), id, ctx).orElseThrow();
     }
 

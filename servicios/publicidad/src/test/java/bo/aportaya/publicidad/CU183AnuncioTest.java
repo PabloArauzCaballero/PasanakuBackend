@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.dominio.LugarDeAnuncio;
 import bo.aportaya.publicidad.dominio.PublicoDeAnuncio;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.DisplayName;
@@ -144,18 +145,88 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
         UUID id = enElAire(pedido());
         var ana = contextoDe(fixtura.usuario());
 
-        assertThat(comoServicio(() -> gestion.pausar(id, operadora)).estado()).isEqualTo("PAUSADA");
-        assertThat(comoServicio(() -> gestion.pausar(id, operadora)).estado()).isEqualTo("PAUSADA");
+        assertThat(comoServicio(() -> gestion.pausar(id, true, operadora)).estado())
+                .isEqualTo("PAUSADA");
+        assertThat(comoServicio(() -> gestion.pausar(id, true, operadora)).estado())
+                .isEqualTo("PAUSADA");
         assertThat(comoServicio(() -> app.mostrar(LugarDeAnuncio.INICIO, null, UUID.randomUUID(), ana)))
                 .isEmpty();
 
-        comoServicio(() -> gestion.reanudar(id, operadora));
+        comoServicio(() -> gestion.reanudar(id, true, operadora));
         assertThat(comoServicio(() -> app.mostrar(LugarDeAnuncio.INICIO, null, UUID.randomUUID(), ana)))
                 .isPresent();
         assertThat(contar(
                         "SELECT count(*)::int FROM publicidad.evento_dominio WHERE agregado_id = ? AND tipo = 'publicidad.campana_pausada'",
                         id))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un anuncio que pausó la plataforma · Cuando quien anuncia quiere volver a mostrarlo · Entonces responde 422 PAUSA_DE_LA_PLATAFORMA y sigue en pausa")
+    void laPausaDeLaPlataformaNoSeDeshace() {
+        UUID id = enElAire(pedido());
+        var pausado = comoServicio(() -> gestion.pausar(id, true, operadora));
+        assertThat(pausado.pausadoPorLaPlataforma()).isTrue();
+
+        assertThatThrownBy(() -> comoServicio(() -> gestion.reanudar(id, false, duena)))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU183-08"));
+        // Volver a pausarlo no lo hace suyo.
+        comoServicio(() -> gestion.pausar(id, false, duena));
+        assertThatThrownBy(() -> comoServicio(() -> gestion.reanudar(id, false, duena)))
+                .hasMessageContaining("solo la plataforma");
+        assertThat(comoServicio(() -> gestion.ver(id, duena)).estado()).isEqualTo("PAUSADA");
+
+        assertThat(comoServicio(() -> gestion.reanudar(id, true, operadora)).estado())
+                .isEqualTo("ACTIVA");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un anuncio que pausó quien anuncia · Cuando lo quiere volver a mostrar · Entonces puede, salvo que la plataforma también lo haya pausado")
+    void suPropiaPausa() {
+        UUID id = enElAire(pedido());
+        assertThat(comoServicio(() -> gestion.pausar(id, false, duena)).pausadoPorLaPlataforma())
+                .isFalse();
+        var vuelto = comoServicio(() -> gestion.reanudar(id, false, duena));
+        assertThat(vuelto.estado()).isEqualTo("ACTIVA");
+        assertThat(vuelto.pausadoPorLaPlataforma()).isFalse();
+
+        comoServicio(() -> gestion.pausar(id, false, duena));
+        assertThat(comoServicio(() -> gestion.pausar(id, true, operadora)).pausadoPorLaPlataforma())
+                .isTrue();
+        assertThatThrownBy(() -> comoServicio(() -> gestion.reanudar(id, false, duena)))
+                .hasMessageContaining("solo la plataforma");
+    }
+
+    @Test
+    @DisplayName("rechaza · la misma clave con otras fechas, publico, tope o cobro no devuelve el anuncio viejo")
+    void claveConOtroPedido() {
+        UUID clave = UUID.randomUUID();
+        var original = pedido();
+        var creado = comoServicio(() -> gestion.crear(original.armar(), clave, operadora));
+        assertThat(comoServicio(() -> gestion.crear(original.armar(), clave, operadora))
+                        .campanaId())
+                .isEqualTo(creado.campanaId());
+
+        List<Consumer<Pedido>> cambios = List.of(
+                p -> p.inicio = original.inicio.plusHours(1),
+                p -> p.fin = original.fin.plusDays(1),
+                p -> p.publico = PublicoDeAnuncio.ANDROID,
+                p -> p.tope = original.tope + 1,
+                p -> p.porToque = true,
+                p -> p.cuenta = UUID.randomUUID());
+        for (var cambio : cambios) {
+            var otro = new Pedido(original.imagen);
+            otro.inicio = original.inicio;
+            otro.fin = original.fin;
+            cambio.accept(otro);
+            assertThatThrownBy(() -> comoServicio(() -> gestion.crear(otro.armar(), clave, operadora)))
+                    .isInstanceOf(ConflictoDeEstado.class)
+                    .hasMessageContaining("otro anuncio");
+        }
     }
 
     @Test
@@ -171,8 +242,8 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
         assertThat(comoServicio(() -> app.mostrar(LugarDeAnuncio.INICIO, null, UUID.randomUUID(), ana)))
                 .isPresent();
         assertThat(comoServicio(() -> gestion.ver(id, operadora)).sinAutor()).isTrue();
-        comoServicio(() -> gestion.pausar(id, operadora));
-        assertThatThrownBy(() -> comoServicio(() -> gestion.reanudar(id, operadora)))
+        comoServicio(() -> gestion.pausar(id, true, operadora));
+        assertThatThrownBy(() -> comoServicio(() -> gestion.reanudar(id, true, operadora)))
                 .hasMessageContaining("no tiene autor registrado");
         assertThat(comoServicio(() -> gestion.ver(id, operadora)).estado()).isEqualTo("PAUSADA");
 
@@ -187,7 +258,7 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
         var pedido = pedido();
         UUID id = comoServicio(() -> gestion.crear(pedido.armar(), UUID.randomUUID(), operadora))
                 .campanaId();
-        assertThatThrownBy(() -> comoServicio(() -> gestion.reanudar(id, operadora)))
+        assertThatThrownBy(() -> comoServicio(() -> gestion.reanudar(id, true, operadora)))
                 .isInstanceOf(ConflictoDeEstado.class);
     }
 

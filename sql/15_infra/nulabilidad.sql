@@ -957,6 +957,7 @@ ALTER TABLE publicidad.beneficiario_final_socio ALTER COLUMN sustituido_en DROP 
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN creada_por DROP NOT NULL;
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN fecha_fin DROP NOT NULL;
+ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN pausada_por DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN vista_cobrada DROP NOT NULL;

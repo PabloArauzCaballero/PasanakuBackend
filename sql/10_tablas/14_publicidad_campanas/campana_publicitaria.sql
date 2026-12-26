@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS publicidad.campana_publicitaria (
   estado                             VARCHAR(15) NOT NULL,
   aprobada_por                       UUID,
   creada_por                         UUID,
+  pausada_por                        UUID,
   CONSTRAINT pk_campana_publicitaria PRIMARY KEY (id),
   CONSTRAINT ck_campana_publicitaria_objetivo CHECK (objetivo IN ('CONVERSION', 'DESCARGA_APP', 'POSTULACION_GRUPO', 'TRAFICO', 'VISIBILIDAD_MARCA')),
   CONSTRAINT ck_campana_publicitaria_presupuesto_total CHECK (presupuesto_total > 0),

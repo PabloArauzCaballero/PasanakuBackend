@@ -173,6 +173,8 @@ COLUMNAS_AGREGADAS = {
     # R-PUB-43 y R-PUB-05 · quien creo la campana y quien subio la imagen, para que no apruebe lo suyo. NULL en las de
     # antes: no se guardaba, y no se inventa.
     ("campana_publicitaria", "creada_por"),
+    # CU-183 · quien la puso en pausa: lo que pauso la plataforma no lo reanuda el anunciante. NULL si no esta en pausa.
+    ("campana_publicitaria", "pausada_por"),
     ("pieza_creativa", "subida_por"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.

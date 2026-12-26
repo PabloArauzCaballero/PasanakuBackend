@@ -74,6 +74,7 @@ ninguna
 
 - Unión con `61372503e`: `evidencia/h5-union-definitiva.txt`
 - Correcciones de la revisión de R2, sobre `16d7ae1b8`: `evidencia/h6-correcciones-r2.txt`
+- Correcciones de la revisión de R3, sobre `5abea7ed5`: `evidencia/h7-correcciones-r3.txt`
 
 ## No cubierto
 - Sobre la unión definitiva no se repitieron los recorridos contra servicios reales, ni las suites de los demás servicios.
