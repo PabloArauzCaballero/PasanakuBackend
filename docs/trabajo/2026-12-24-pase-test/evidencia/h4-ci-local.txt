@@ -1,0 +1,34 @@
+# Secuencia del CI sobre HEAD 8ed7d6428 = dev d3d7f9ca5 + test 5b391ffd8 + N1 #990 + N2 #981
+### ./gradlew spotlessCheck
+### rc=0 7s :: spotlessCheck
+### ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+### rc=0 269s :: check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+### ./gradlew testBarrido
+### rc=0 5s :: testBarrido
+### ./gradlew test
+### rc=0 197s :: test
+### ./gradlew webTest
+### rc=0 4s :: webTest
+### ./gradlew integrationTest --continue
+### rc=0 859s :: integrationTest --continue
+### ./gradlew contractTest
+### rc=0 61s :: contractTest
+### ./gradlew sagaTest
+### rc=0 20s :: sagaTest
+### ./gradlew jacocoTestCoverageVerification --continue
+### rc=0 6s :: jacocoTestCoverageVerification --continue
+### ./gradlew generateOpenApiClients --no-parallel --no-build-cache
+### rc=0 3s :: generateOpenApiClients --no-parallel --no-build-cache
+vcrit rc=0
+pruebas: contractTest ok=135, integrationTest ok=4468, sagaTest ok=8, test ok=1807, testBarrido ok=54, webTest ok=2059
+
+casos de uso implementados y verificados: 128
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+
+scripts/test_generar_compose.py:
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.502s
+
+OK

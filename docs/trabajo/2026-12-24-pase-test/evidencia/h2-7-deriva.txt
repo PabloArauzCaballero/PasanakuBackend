@@ -1,0 +1,30 @@
+huella actualizada=14394 limpia=14367
+=== solo en la base LIMPIA (le falta a la actualizada): 0
+=== solo en la ACTUALIZADA (sobra): 27
+COL aportes.webhook_pasarela_previa.clave_idempotencia character varying(120) null=NO def=-
+COL aportes.webhook_pasarela_previa.error_procesamiento text null=YES def=-
+COL aportes.webhook_pasarela_previa.estado character varying(15) null=NO def=-
+COL aportes.webhook_pasarela_previa.evento character varying(60) null=NO def=-
+COL aportes.webhook_pasarela_previa.firma character varying(255) null=NO def=-
+COL aportes.webhook_pasarela_previa.firma_valida boolean null=NO def=false
+COL aportes.webhook_pasarela_previa.id uuid null=NO def=gen_random_uuid()
+COL aportes.webhook_pasarela_previa.intentos_procesamiento smallint null=NO def=0
+COL aportes.webhook_pasarela_previa.pago_id uuid null=YES def=-
+COL aportes.webhook_pasarela_previa.payload_crudo jsonb null=NO def=-
+COL aportes.webhook_pasarela_previa.procesado_en timestamp with time zone null=YES def=-
+COL aportes.webhook_pasarela_previa.proveedor_id uuid null=NO def=-
+COL aportes.webhook_pasarela_previa.recibido_en timestamp with time zone null=NO def=now()
+CON aportes.webhook_pasarela_previa ck_webhook_pasarela_estado CHECK estado = ANY ARRAY['DESCARTADO', 'DUPLICADO', 'FALLIDO', 'PROCESADO', 'RECIBIDO']
+CON aportes.webhook_pasarela_previa fk_webhook_pasarela_pago_id FOREIGN KEY pago_id REFERENCES aportes.pagoid ON UPDATE CASCADE ON DELETE SET NULL
+CON aportes.webhook_pasarela_previa fk_webhook_pasarela_proveedor_id FOREIGN KEY proveedor_id REFERENCES aportes.proveedor_pagoid ON UPDATE CASCADE ON DELETE RESTRICT
+CON aportes.webhook_pasarela_previa pk_webhook_pasarela_previa PRIMARY KEY id
+GRT rol_auditor aportes.webhook_pasarela_previa SELECT
+GRT svc_aportes aportes.webhook_pasarela_previa INSERT
+GRT svc_aportes aportes.webhook_pasarela_previa SELECT
+GRT svc_aportes aportes.webhook_pasarela_previa UPDATE
+IDX aportes.ix_webhook_pasarela_estado_previa CREATE INDEX ix_webhook_pasarela_estado_previa ON aportes.webhook_pasarela_previa USING btree (estado)
+IDX aportes.ix_webhook_pasarela_proveedor_id_previa CREATE INDEX ix_webhook_pasarela_proveedor_id_previa ON aportes.webhook_pasarela_previa USING btree (proveedor_id)
+IDX aportes.ix_webhook_pasarela_recibido_en_previa CREATE INDEX ix_webhook_pasarela_recibido_en_previa ON aportes.webhook_pasarela_previa USING btree (recibido_en)
+IDX aportes.pk_webhook_pasarela_previa CREATE UNIQUE INDEX pk_webhook_pasarela_previa ON aportes.webhook_pasarela_previa USING btree (id)
+IDX aportes.uq_webhook_idem_previa CREATE UNIQUE INDEX uq_webhook_idem_previa ON aportes.webhook_pasarela_previa USING btree (proveedor_id, clave_idempotencia)
+TRG aportes.webhook_pasarela_previa tg_webhook_pasarela_append_only
