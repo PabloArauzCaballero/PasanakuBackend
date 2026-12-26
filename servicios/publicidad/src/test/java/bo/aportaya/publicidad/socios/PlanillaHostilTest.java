@@ -90,7 +90,10 @@ class PlanillaHostilTest {
     void noEsUtf8() {
         byte[] datos = (CABECERA + "\nCafé,,45.00,,3,HOGAR,a.jpg,\n")
                 .getBytes(java.nio.charset.Charset.forName("windows-1252"));
-        assertThatThrownBy(() -> PlanillaDeCatalogo.leer(datos, "CSV")).isInstanceOf(PlanillaInvalida.class);
+        assertThatThrownBy(() -> PlanillaDeCatalogo.leer(datos, "CSV"))
+                .isInstanceOfSatisfying(PlanillaInvalida.class, mala -> assertThat(mala.porCodificacion())
+                        .as("la pantalla pide guardarlo de otra forma")
+                        .isTrue());
         // El tabulador sigue siendo texto admitido.
         assertThat(PlanillaDeCatalogo.leer(
                         (CABECERA + "\nTaza\tgrande,,45.00,,3,HOGAR,a.jpg,\n").getBytes(StandardCharsets.UTF_8), "CSV"))

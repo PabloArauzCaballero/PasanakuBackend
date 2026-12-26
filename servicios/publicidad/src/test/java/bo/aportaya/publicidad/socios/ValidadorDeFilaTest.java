@@ -95,6 +95,10 @@ class ValidadorDeFilaTest {
         assertThat(validar(fila("titulo", null)))
                 .extracting(ErrorDeCelda::codigo)
                 .containsExactly("OBLIGATORIO");
+        assertThat(validar(fila("titulo", "Va")))
+                .extracting(ErrorDeCelda::codigo)
+                .containsExactly("FUERA_DE_RANGO");
+        assertThat(validar(fila("titulo", "Pan"))).isEmpty();
         assertThat(validar(fila("categoria", "JUGUETES")))
                 .extracting(ErrorDeCelda::codigo)
                 .containsExactly("CATEGORIA_DESCONOCIDA");

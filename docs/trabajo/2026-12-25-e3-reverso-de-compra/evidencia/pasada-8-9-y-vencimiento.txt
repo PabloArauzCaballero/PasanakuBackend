@@ -1,0 +1,44 @@
+Pasada del marketplace con servicios reales (17 servicios, PostgreSQL y Kafka, dobles solo de S3, correo y aliado de
+inversiones). Personas y negocio sinteticos. Salida literal del guion, una linea por escenario.
+
+==== 1 · Sobre la union 8+9 (6732add15), 2026-12-25 23:30-23:41 UTC. El vencimiento FALLA.
+
+[compra] ANDA (204s) ideal 201 RETENIDA, saldo ('220.00', '0.00') -> ('140.00', '80.00'), reservado 1 -> 2 · ultimo por dos a la vez ['201 RETENIDA', '422 AP-CU139-03'], bajo en total 15.0 · sin stock 422 AP-CU139-03 · editar el precio 200 PUBLICADA; comprar con el precio viejo 422 AP-CU139-01, saldo ('140.00', '80.00') -> ('140.00', '80.00') · precio 0,01 201 RETENIDA · saldo justo 201 RETENIDA, ('80.00', '0.00') -> ('0.00', '80.00') · sin un centavo 422 AP-CU139-04, saldo ('0.00', '80.00') · con la billetera de otra persona 422 AP-CU13-13
+
+[entrega] ANDA (30s) codigo mal 422 AP-CU167-02 quedan 4 · codigo pedido por otra persona 404 AP-VAL-05 · tres a la vez ['200 PAGADA', '200 PAGADA', '200 PAGADA'] -> PAGADA, pagos 1, negocio ('78.40', '175.01', '0.00') -> ('156.80', '175.01', '0.00'); n.º 31 debe 80.00 = haber 80.00 · repetir despues 200 PAGADA · seis codigos malos ['422 AP-CU167-04', '422 AP-CU167-04'], el bueno despues 422 AP-CU167-04, con uno nuevo 200 PAGADA
+
+[catalogo] ANDA (0s) lampara 200 True · Lámpara 200 True · LÁMPARA 200 True · emoji 200 n=0 · % 200 n=0 · _ 200 n=0 · 500 letras 400 AP-VAL-02 · comilla 200 n=0 · orden raro 400 AP-CU140-01 · precio negativo 400 AP-VAL-02 · rango al reves 400 AP-CU140-02 · cursor roto 400 AP-CU140-05 · limite 51 400 AP-VAL-02 · nulo 422 AP-BD-03 · cerca 200 n=5 {'sucursalId': '6121cac3-f7c9-372f-8332-76a06b735d4c', 'nombre': 'Sucursal A', 'ciudad': 'Santa Cruz', 'distanciaKm': 1} · tres decimales 400 AP-VAL-02 · guardar 204 204, en la lista 1 · la otra persona ve 0
+
+[locales] ANDA (59s) cerrar B con una compra pendiente 200 INACTIVA; se entrega igual 200 PAGADA, la persona ve Sucursal B; comprar en B cerrada 422 AP-CU139-11 · nombre de 200 400 AP-VAL-01, cruza medianoche 422 AP-CU168-02, tramos que se pisan 422 AP-CU168-02, nombre repetido 409 AP-CU168-03, latitud 91 400 AP-VAL-01 · habia 1; once fotos ['201', '422 AP-CU147-06', '422 AP-CU147-06']; html 422 AP-CU147-05; de otra persona 403 AP-SEG-01; del cajero 403 AP-CU147-04
+
+[chat] FALLA (61s) FALLAS: el negocio no ve su chat || vacio 400 AP-VAL-01, 2000 201 VISIBLE, 4000 201 VISIBLE, 4001 400 AP-VAL-01; repetido mismo=True 201/200; otra persona lee 404 AP-VAL-05, escribe 404 AP-VAL-05 · bandeja del negocio 404 AP-VAL-05
+
+[congelado] ANDA (32s) bloquear 201 · quien bloqueo levanta 403 AP-SEG-01 · negocio ('313.60', '255.01', '0.00') -> ('0.00', '255.01', '0.00'); retirar 422 AP-CU11-01; comprarle 201 RETENIDA; entregar una anterior 200 PAGADA -> PAGADA; negocio ('78.40', '255.01', '0.00') · retirar lo que entro despues del bloqueo 422 AP-CU11-05 · levantar 200 LEVANTADO, negocio ('392.00', '255.01', '0.00')
+
+[reembolso] ANDA (35s) misma persona 422 AP-CU14-02; otra 201 None; otra vez 422 AP-CU14-05; ana 260.00 -> 340.00; negocio 470.40 -> 392.00; original [['USUARIO', 'DEBITO', '80.00'], ['SOCIO_COMERCIAL', 'CREDITO', '78.40'], ['PLATAFORMA_INGRESOS', 'CREDITO', '1.60']] mayor [['2.1.01', '80.00', '0.00'], ['2.3.02', '78.40', '0.00'], ['4.1.01', '1.60', '0.00'], ['2.1.01', '0.00', '80.00'], ['2.3.02', '0.00', '78.40'], ['4.1.01', '0.00', '1.60 · avisos APARTADA,ENTREGADA,PAGO_ACREDITADO,PAGO_REVERTIDO
+
+[rn] ANDA (112s) antes ('392.00', '0.00'), cuenta VERIFICADO · dentro de la espera 422 AP-CU11-03 · codigo inventado 422 AP-CU11-07 · feliz AUTORIZADA ('382.00', '10.00') filas +1 · al morir 502 AP-BOR-01 (en el candado 1, filas 0); repetir igual 422 AP-CU11-07 · misma clave y codigo nuevo 201 AUTORIZADA; otra vez 201 misma=True; filas +1; saldo ('382.00', '10.00') -> ('367.00', '25.00')
+
+[cancelar] FALLA (563s) FALLAS: el vencimiento no devuelve todo || otra persona 404 AP-VAL-05; cancelar 200 LIBERADA, de nuevo 200 LIBERADA; saldo ('340.00', '160.00') -> ('340.00', '160.00'), reservado 9 -> 9 · entregar contra cancelar [('LIBERADA', 0.0, 0.0, 0), ('PAGADA', -80.0, 78.4, 1), ('LIBERADA', 0.0, 0.0, 0)] · vencida: entregar 422 AP-CU167-01; queda RETENIDA RETENIDA a los 404 s, saldo ('260.00', '160.00') -> ('180.00', '240.00'), reservado 10 -> 11 · aviso repetido: reservado 10
+
+asientos descuadrados: [['0']]
+
+==== 2 · Condicion 250: sobre 6e968e9c7 de E1 mas 444570189 y 9ef3ee24e, 2026-12-25 23:52-23:57 UTC. El vencimiento ANDA.
+
+En "cancelar", el tramo "vencida": se compra por 80,00, se ponen en la base de prueba las dos fechas de vencimiento
+(retencion y compra) 25 horas atras, y no se llama a nada mas. El trabajo de nucleo libera la retencion y publica
+nucleo_financiero.retencion_liberada; publicidad lo consume por Kafka y cierra la compra: LIBERADA/VENCIDA a los 12 s, con el
+mismo saldo y el mismo stock reservado que antes de comprar.
+"aviso repetido": el mismo hecho otra vez no mueve el stock.
+En "chat", los miembros del negocio se cargaron a mano (doble declarado de la pieza de E7).
+
+[compra] ANDA (202s) ideal 201 RETENIDA, saldo ('320.00', '0.00') -> ('240.00', '80.00'), reservado 1 -> 2 · ultimo por dos a la vez ['201 RETENIDA', '422 AP-CU139-03'], bajo en total 15.0 · sin stock 422 AP-CU139-03 · editar el precio 200 PUBLICADA; comprar con el precio viejo 422 AP-CU139-01, saldo ('240.00', '80.00') -> ('240.00', '80.00') · precio 0,01 201 RETENIDA · saldo justo 201 RETENIDA, ('80.00', '0.00') -> ('0.00', '80.00') · sin un centavo 422 AP-CU139-04, saldo ('0.00', '80.00') · con la billetera de otra persona 422 AP-CU13-13
+
+[chat] ANDA (1s) vacio 400 AP-VAL-01, 2000 201 VISIBLE, 4000 201 VISIBLE, 4001 400 AP-VAL-01; repetido mismo=True 201/200; otra persona lee 404 AP-VAL-05, escribe 404 AP-VAL-05 · bandeja del negocio 200 · responde 201 VISIBLE · bloquear 200 ACTIVA, el negocio escribe 409 AP-CU152-01
+
+[cancelar] ANDA (141s) otra persona 404 AP-VAL-05; cancelar 200 LIBERADA, de nuevo 200 LIBERADA; saldo ('540.00', '80.00') -> ('540.00', '80.00'), reservado 3 -> 3 · entregar contra cancelar [('LIBERADA', 0.0, 0.0, 0), ('LIBERADA', 0.0, 0.0, 0), ('PAGADA', -80.0, 78.4, 1)] · vencida: entregar 422 AP-CU167-01; queda LIBERADA LIBERADA/VENCIDA a los 12 s, saldo ('460.00', '80.00') -> ('460.00', '80.00'), reservado 4 -> 4 · aviso repetido: reservado 4
+
+asientos descuadrados: [['0']]
+
+NO CUBIERTO: vencer y entregar al mismo tiempo en vivo; que dentro de las 24 horas de margen no se libere; la difusion real de
+los miembros del chat.

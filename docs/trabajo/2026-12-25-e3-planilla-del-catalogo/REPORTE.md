@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 5 — 100 %.**
+> **AVANCE: 8 / 8 — 100 %.**
 
 # Reporte — La planilla del catálogo se puede usar
 
@@ -13,6 +13,9 @@
 | H1.S1.M3 | Plantilla para bajar, columnas en el orden del servidor y ZIP pedido | `yarn test` del portal | PASS: 179 |
 | H1.S1.M4 | Pantalla en tres anchos y dos temas | `test:e2e` del portal, completa | PASS: 69, capturas miradas |
 | H1.S1.M5 | Plantilla del servidor completada, subida y confirmada, con coma y con punto y coma | recorrido con servicios reales | PASS |
+| H1.S1.M6 | Se completan los centavos y se acepta la coma decimal cuando el CSV usa punto y coma; un separador de miles nunca se adivina | `test --tests '*LectorDePlanilla*'` | PASS: 12 casos |
+| H1.S1.M7 | «Guardalo como CSV UTF-8 o como libro de Excel» | `yarn test` del portal | PASS: 180 |
+| H1.S1.M8 | Título de 3 a 120 letras también por planilla | `test --tests '*ValidadorDeFila*'` | PASS |
 
 ## A medias
 Ninguna.
@@ -30,14 +33,14 @@ Ninguno.
 - Capturas: salen con la suite del portal en CI (`importar--*`).
 
 ## No cubierto
-El XLSX completado con Excel de verdad: se bajó y se leyó la plantilla, no una planilla guardada por Excel. El portal contra
-servicios reales: lo recorre E9.
+Una planilla guardada con Excel: E9 la completó y guardó con LibreOffice, en pantalla y con servicios reales, y creó los
+productos (sobre 235a10bbf). M6 a M8 no se repitieron con servicios reales.
 
 ## Desvíos del plan
 Los rechazos de la importación pasaron a `RechazoDeImportacion`, por el tope de tamaño de las clases.
 
 ## Riesgos residuales
-Un precio con coma decimal («12,50») sigue siendo un error de la celda, explicado: nunca se adivina un importe.
+Un precio con separador de miles sigue siendo un error de la celda, explicado: nunca se adivina un importe.
 
 ## Decisiones y ambigüedades
 La ficha CU-144 exige imagen por fila y la pantalla la daba por opcional: se siguió la ficha. A confirmar con el usuario si
