@@ -1,0 +1,21 @@
+<?php
+// Coolify SIMULADO: contesta las consultas `tinker` de la guia y del vigia con PHP real. Los valores salen de /variables.env.
+namespace App\Models {
+  class Fila { public $key; public $value; public $name = 'aportaya-api'; public $id = 13;
+    function __construct($k = null, $v = null) { $this->key = $k; $this->value = $v; }
+    function environment_variables() { $f = [];
+      foreach (file('/variables.env', FILE_IGNORE_NEW_LINES) as $l) { $p = explode('=', $l, 2); if (count($p) === 2) $f[] = new Fila($p[0], trim($p[1], "'")); }
+      return new Lista($f); } }
+  class Lista implements \IteratorAggregate { private $f; function __construct($f) { $this->f = $f; }
+    function getIterator(): \Traversable { return new \ArrayIterator($this->f); }
+    function where($c, $o, $v = null) { $v = $v ?? $o; return new Lista(array_values(array_filter($this->f, fn($x) => $o === 'like' ? true : $x->$c === $v))); }
+    function whereIn(...$a) { return $this; } function get() { return $this; } function first() { return $this->f[0] ?? null; }
+    function orderBy($c) { $f = $this->f; usort($f, fn($a, $b) => strcmp($a->$c, $b->$c)); return new Lista($f); }
+    function pluck($c) { return new Lista(array_map(fn($x) => $x->$c, $this->f)); } function push($v) { $this->f[] = $v; return $this; }
+    function map($g) { return new Lista(array_map($g, $this->f)); } function count() { return count($this->f); } }
+  class Application { static function find($i) { return $i == 13 ? new Fila() : null; } static function where(...$a) { return new Lista([new Fila()]); } }
+  // Un despliegue en curso se simula con el archivo /desplegando.
+  class ApplicationDeploymentQueue { static function whereIn(...$a) { return new Lista(file_exists('/desplegando') ? [new Fila()] : []); } }
+}
+namespace { function now() { return new class { function subHours($h) { return time() - $h * 3600; } }; }
+  foreach ($argv as $a) if (str_starts_with($a, '--execute=')) eval(substr($a, 10)); }
