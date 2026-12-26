@@ -9,3 +9,4 @@ verificar_criterios.py                         Sin divergencias entre la boveda 
 spotlessCheck / testBarrido                    BUILD SUCCESSFUL
 entregas          test 109, webTest 128, contractTest 9     0 fallos
 nucleo-financiero test 293, webTest 246, contractTest 30    0 fallos
+integrationTest entero, base real: entregas 315, nucleo-financiero 1348    0 fallos, BUILD SUCCESSFUL in 12m 54s
