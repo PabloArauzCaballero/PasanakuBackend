@@ -65,6 +65,9 @@ dependencies {
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)
     implementation(libs.spring.boot.validation)
+    // Valida la evidencia step-up de la cuota (JWT de identidad) con el JwtDecoder comun, como entregas y nucleo-financiero. Ya
+    // llegaba en tiempo de ejecucion por comun-web; ahora tambien al compilar.
+    implementation(libs.spring.boot.oauth2)
     implementation(libs.jooq)
     implementation(libs.kafka)
     implementation(libs.shedlock)

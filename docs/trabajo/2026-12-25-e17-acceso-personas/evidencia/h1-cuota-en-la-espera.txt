@@ -1,0 +1,26 @@
+# La cuota propia durante la espera de 24 horas: identidad, grupos, aportes y nucleo-financiero reales
+# PostgreSQL 16 con los roles svc_*, Kafka 7.7.1. Persona sintetica de la siembra de desarrollo; el correo fue un doble.
+# Las fechas de ingreso al grupo del paso 7 se cambiaron en la base para el ensayo. Limite: no paso por Kong ni por la app.
+# La cuota nace PENDIENTE y pasa a PAGADO cuando el mayor confirma el debito (pasos 9 y 11).
+PASS 1 sin recuperar: la evidencia no lleva la marca · 200
+PASS 2 sin recuperar: el pago automatico se puede firmar · 200
+PASS 3 recupera la clave · {'sesionesCerradas': 1, 'retirosDesde': '2026-12-26T12:01:00.576792Z'}
+PASS 4 RETIRO queda en espera · (422, 'AP-CU09-14')
+PASS 4 PAGO_QR queda en espera · (422, 'AP-CU09-14')
+PASS 4 TRANSFERENCIA queda en espera · (422, 'AP-CU09-14')
+PASS 4 COMPRA queda en espera · (422, 'AP-CU09-14')
+PASS 4 COMPRA_EN_MERCADO queda en espera · (422, 'AP-CU09-14')
+PASS 4 CUENTA_DESTINO queda en espera · (422, 'AP-CU09-14')
+PASS 4 PAGO_AUTOMATICO queda en espera · (422, 'AP-CU09-14')
+PASS 5 la cuota se firma y lleva la hora de la recuperacion · (200, True)
+PASS 6 grupos dice desde cuando participa · (200, '2026-11-10T11:58:31.838052Z')
+PASS 7 entro despues: no se paga · (422, 'AP-CU21-17', 'PENDIENTE 0.00')
+PASS 7 entro en el mismo segundo: no se paga · (422, 'AP-CU21-17', 'PENDIENTE 0.00')
+PASS 8 sin confirmacion: no se paga · (422, 'AP-CU21-13')
+PASS 9 ya estaba en el grupo: se paga una sola vez aunque lleguen cinco pedidos iguales · ([200, 200, 200, 200, 201], None, 'PENDIENTE 0.00')
+PASS 10 el saldo baja exactamente la cuota · ('600.00', '100.00', '500.00')
+PASS 11 cuando el mayor confirma, la cuota queda pagada · PAGADO 500.00
+PASS 12 repetir con la misma clave devuelve el mismo pago · (200, 'PAGADO')
+PASS 13 apagar el pago automatico no pide nada · (200, None)
+PASS 14 encenderlo sin codigo no se puede · (422, 'AP-CU21-16')
+asientos «Aporte cobrado» de la corrida: 1 · debe 500.00 · haber 500.00

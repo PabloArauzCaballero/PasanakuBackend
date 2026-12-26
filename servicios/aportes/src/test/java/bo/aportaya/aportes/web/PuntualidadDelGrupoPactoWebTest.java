@@ -72,7 +72,7 @@ class PuntualidadDelGrupoPactoWebTest {
     private bo.aportaya.aportes.aplicacion.ConsultarPrimeraCuota primeraCuota;
 
     @MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada conSaldo;
 
     @MockitoBean
     private ConsultarPuntualidadDelGrupo puntualidad;

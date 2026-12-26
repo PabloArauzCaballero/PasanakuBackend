@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
-import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -42,7 +41,7 @@ class CU04StepUpBitacoraTest extends EscenarioDeCU134 {
         var factor = mock(DesafioDeFactor.class);
         when(factor.emitir(any(), any())).thenAnswer(i -> UUID.randomUUID());
         when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
-        var accesos = mock(AccesoRepositorio.class);
+        var accesos = AccesosDePrueba.conCuentaActiva();
         when(accesos.factorActivo(any(), any())).thenReturn(Optional.of("TOTP"));
         stepUp = new CU04StepUp(
                 new Datos(dsl),

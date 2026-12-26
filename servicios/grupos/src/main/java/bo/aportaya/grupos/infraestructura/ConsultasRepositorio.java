@@ -210,13 +210,13 @@ public class ConsultasRepositorio {
                         Boolean.TRUE.equals(r.get("es_organizador", Boolean.class))));
     }
 
-    /** Si ese participante es la persona de la sesion. */
-    public boolean esElParticipanteDe(DSLContext dsl, UUID participanteId, UUID usuarioId) {
-        return Boolean.TRUE.equals(dsl.fetchOne(
-                        "SELECT EXISTS (SELECT 1 FROM grupos.participante WHERE id = ? AND usuario_id = ?) AS si",
+    /** Desde cuando ese participante es la persona de la sesion; vacio si no es suyo. */
+    public Optional<java.time.OffsetDateTime> participaDesde(DSLContext dsl, UUID participanteId, UUID usuarioId) {
+        return dsl.fetchOptional(
+                        "SELECT fecha_ingreso FROM grupos.participante WHERE id = ? AND usuario_id = ?",
                         participanteId,
                         usuarioId)
-                .get("si", Boolean.class));
+                .map(f -> f.get(0, java.time.OffsetDateTime.class).withOffsetSameInstant(java.time.ZoneOffset.UTC));
     }
 
     /**

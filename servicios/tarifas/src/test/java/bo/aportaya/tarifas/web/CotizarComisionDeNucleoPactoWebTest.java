@@ -175,7 +175,14 @@ class CotizarComisionDeNucleoPactoWebTest {
 
     @ParameterizedTest(name = "hecho {0}")
     @ValueSource(
-            strings = {"RETIRO_ACREDITADO", "RECARGA", "APORTE_ACREDITADO", "COBRO_POR_QR", "compra_a_aliado", "OTRO"})
+            strings = {
+                "RETIRO_EJECUTADO",
+                "RECARGA_ACREDITADA",
+                "APORTE_ACREDITADO",
+                "COBRO_POR_QR",
+                "compra_a_aliado",
+                "OTRO"
+            })
     @DisplayName("autorizacion: el servicio publicidad no cotiza ningun hecho que no sea COMPRA_A_ALIADO (403)")
     void elServicioSoloCotizaLaCompra(String hecho) throws Exception {
         var peticion = (ObjectNode)

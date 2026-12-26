@@ -1,11 +1,11 @@
 package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarAportadoDelGrupo;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionParaDeclaracion;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
 import bo.aportaya.aportes.web.generado.modelo.AportadoDeUnParticipante;
 import bo.aportaya.aportes.web.generado.modelo.AportadoDelGrupo;
 import bo.aportaya.aportes.web.generado.modelo.AportadoEnUnaMoneda;
@@ -34,7 +34,7 @@ abstract class RutasDelAportadoParaGarantia extends RutasDeObligacionesDelPartic
             CU21CobrarAporte cu21,
             SesionDeLaPeticion sesion,
             HechosDeGrupos grupos,
-            CU21PagarConSaldo conSaldo,
+            PagarCuotaConfirmada conSaldo,
             ObjectProvider<ConsultarObligacionesDelParticipante> obligacionesDelParticipante) {
         super(cu21, sesion, grupos, conSaldo, obligacionesDelParticipante);
     }

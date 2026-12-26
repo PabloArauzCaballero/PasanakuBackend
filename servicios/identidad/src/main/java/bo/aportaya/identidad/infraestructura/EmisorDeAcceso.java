@@ -195,14 +195,14 @@ public class EmisorDeAcceso {
      */
     public Emitido emitirEvidencia(
             UUID usuarioId, String proposito, UUID desafioId, String amr, Duration vigencia, String audiencia) {
-        return emitirEvidencia(usuarioId, proposito, desafioId, amr, vigencia, audiencia, null, null);
+        return emitirEvidencia(
+                usuarioId, proposito, desafioId, amr, vigencia, audiencia, null, null, java.util.Optional.empty());
     }
 
     /**
      * Step-up v2 (contrato §v2, R10-03): con {@code atadura}, la evidencia lleva la audiencia del servicio que ejecuta el
      * acto (no {@code audiencia}) y los claims {@code acto}, {@code recurso}, {@code monto} y {@code moneda}. F1.L4.M17: con
-     * {@code huellaDeLigadura} la de un RETIRO lleva el claim {@code ligadura} (la huella de cuenta, destino, monto, moneda
-     * y clave). Sin ninguna es la evidencia v1 de siempre (convivencia).
+     * {@code huellaDeLigadura}, el claim {@code ligadura}. {@code claveRecuperadaEn} (CU-09 §5): segundos, hacia abajo.
      */
     public Emitido emitirEvidencia(
             UUID usuarioId,
@@ -212,22 +212,22 @@ public class EmisorDeAcceso {
             Duration vigencia,
             String audiencia,
             bo.aportaya.identidad.dominio.AtaduraDeEvidencia atadura,
-            String huellaDeLigadura) {
+            String huellaDeLigadura,
+            java.util.Optional<Instant> claveRecuperadaEn) {
         Instant ahora = Instant.now();
         Instant vence = ahora.plus(vigencia);
         var constructor = new JWTClaimsSet.Builder();
         if (huellaDeLigadura != null) constructor.claim("ligadura", huellaDeLigadura);
+        claveRecuperadaEn.ifPresent(c -> constructor.claim("claveRecuperadaEn", c.getEpochSecond()));
         if (atadura != null) {
             constructor.claim("acto", atadura.acto());
             // R10-15: un acto de gobierno de alta no tiene recurso, y ninguno de gobierno lleva monto.
-            if (atadura.recurso() != null) {
+            if (atadura.recurso() != null)
                 constructor.claim("recurso", atadura.recurso().toString());
-            }
-            if (atadura.monto() != null) {
+            if (atadura.monto() != null)
                 constructor
                         .claim("monto", atadura.montoFirmado())
                         .claim("moneda", atadura.moneda().name());
-            }
         }
         var reclamos = constructor
                 .issuer("aportaya-identidad")

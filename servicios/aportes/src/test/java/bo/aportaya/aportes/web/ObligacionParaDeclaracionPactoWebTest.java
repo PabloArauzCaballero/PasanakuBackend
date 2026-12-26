@@ -71,7 +71,7 @@ class ObligacionParaDeclaracionPactoWebTest {
     private bo.aportaya.aportes.aplicacion.ConsultarPrimeraCuota primeraCuota;
 
     @MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada conSaldo;
 
     @MockitoBean
     private ConsultarAportadoDelGrupo aportado;

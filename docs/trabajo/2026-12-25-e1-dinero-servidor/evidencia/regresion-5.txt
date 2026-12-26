@@ -1,0 +1,44 @@
+# H4.S2.M9 a M11 y pacto de la compra. 2026-12-25
+
+## check, webTest, integrationTest y cobertura de nucleo-financiero y tarifas: BUILD SUCCESSFUL in 8m 47s
+  CuentaEnEsperaTest: 5 pruebas, 0 fallas
+nucleo-financiero/build/test-results/test -> 177 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 179 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+  CU11RetiroRechazadoTest: 10 pruebas, 0 fallas
+  CU12ContraTarifasRealTest: 5 pruebas, 0 fallas
+  CU12PactoTarifasTest: 7 pruebas, 0 fallas
+  CU12PagoANegocioPorQrTest: 5 pruebas, 0 fallas
+  CU13ContraTarifasRealTest: 4 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 889 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/test -> 83 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/webTest -> 114 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/integrationTest -> 223 pruebas, 0 fallas, 0 omitidas
+
+## Semillas minimas sobre una base que ya existia, dos veces
+antes: 7|APORTE_ACREDITADO,CICLO_INICIADO,ENTREGA_FONDO_ACREDITADA,PARTICIPANTE_INSCRITO,RECARGA_ACREDITADA,RETIRO_EJECUTADO,TRANSFERENCIA_EJECUTADA
+corrida 1 rc=0: 8|APORTE_ACREDITADO,CICLO_INICIADO,COMPRA_A_ALIADO,ENTREGA_FONDO_ACREDITADA,PARTICIPANTE_INSCRITO,RECARGA_ACREDITADA,RETIRO_EJECUTADO,TRANSFERENCIA_EJECUTADA
+corrida 2 rc=0: 8|APORTE_ACREDITADO,CICLO_INICIADO,COMPRA_A_ALIADO,ENTREGA_FONDO_ACREDITADA,PARTICIPANTE_INSCRITO,RECARGA_ACREDITADA,RETIRO_EJECUTADO,TRANSFERENCIA_EJECUTADA
+
+## Mitad productora de contratos/pactos/publicidad-nucleo-financiero.json (E3 escribio el pacto y la consumidora)
+PACTO | cuenta-del-negocio -> 200
+PACTO | cuenta-sin-registrar -> 404
+PACTO | liberar -> 200
+PACTO | liberar-ya-entregada -> 422
+PACTO | marcar-entrega -> 204
+PACTO | pagar -> 200
+PACTO | pagar-06 -> 422
+PACTO | pagar-07 -> 422
+PACTO | pagar-11 -> 422
+PACTO | pagar-repetido -> 200
+PACTO | pagar-ya-liberada -> 422
+PACTO | retener-confirmacion-invalida -> 422
+PACTO | retener-confirmada -> 201
+PACTO | retener-en-convivencia -> 201
+PACTO | retener-repetida -> 201
+PACTO | retener-sin-confirmar -> 422
+PACTO | retener-sin-saldo -> 422
+
+## Despues de sumar monto, moneda y negocio a qr_pagado: *CU13PactoCompra*, *CU12SegundoFactor*, *CU12PagoP*
+BUILD SUCCESSFUL in 51s

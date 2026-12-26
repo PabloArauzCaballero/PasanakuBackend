@@ -1,11 +1,12 @@
 package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
 import bo.aportaya.aportes.dominio.ObligacionAPagar;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
@@ -27,7 +28,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
             CU21CobrarAporte cu21,
             SesionDeLaPeticion sesion,
             HechosDeGrupos grupos,
-            CU21PagarConSaldo conSaldo,
+            PagarCuotaConfirmada conSaldo,
             ObjectProvider<ConsultarObligacionesDelParticipante> obligacionesDelParticipante) {
         super(cu21, sesion, grupos, conSaldo);
         this.sesion = sesion;
@@ -40,6 +41,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
      */
     @Override
     @Permiso("BILLETERA_VER")
+    @PermitidoEnRestriccion
     public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante> consultarMiObligacion(
             UUID obligacionId) {
         Traza.marcarCasoDeUso("CU-21", obligacionId.toString());
@@ -53,6 +55,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
     /** B-39 · las abiertas de una participacion propia, paginadas por (vencimiento, id). Ajena: 404. */
     @Override
     @Permiso("BILLETERA_VER")
+    @PermitidoEnRestriccion
     public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.PaginaDeObligaciones> listarMisObligacionesAbiertas(
             UUID participanteId, Integer limite, java.time.LocalDate despuesDe, UUID despuesDeId) {
         Traza.marcarCasoDeUso("CU-21", participanteId.toString());

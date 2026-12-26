@@ -58,7 +58,7 @@ abstract class BaseDeReplicasDeIdentidad {
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         fixtura = new FixturaDeIdentidad(dsl);
         PoliticaDeSegundoFactor.sembrar(dsl);
-        accesos = mock(AccesoRepositorio.class);
+        accesos = AccesosDePrueba.conCuentaActiva();
         when(accesos.factorActivo(any(), any())).thenReturn(Optional.of("CORREO"));
         when(accesos.factorReinscritoDesde(any(), any(), any())).thenReturn(false);
         // El correo verificado de la persona: lo que el alta confirma. Doble declarado; el envio real es del canal.

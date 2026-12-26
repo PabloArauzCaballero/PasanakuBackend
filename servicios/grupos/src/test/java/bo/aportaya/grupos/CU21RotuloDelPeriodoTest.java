@@ -65,6 +65,11 @@ class CU21RotuloDelPeriodoTest extends BaseDeInicio {
 
         assertThat(a.esDelUsuario()).isTrue();
         assertThat(a.rotulo()).contains(new Consultas.Rotulo("Pasanaku sintetico B58", 2));
+        // CU-09: la misma fecha que guarda la base; al titular, y a nadie mas.
+        var ingreso = dslFixtura
+                .fetchOne("SELECT fecha_ingreso FROM grupos.participante WHERE id = ?", delOrganizador(grupo))
+                .get(0, java.time.OffsetDateTime.class);
+        assertThat(a.participaDesde()).hasValueSatisfying(d -> assertThat(d).isEqualTo(ingreso));
     }
 
     @Test
@@ -91,5 +96,6 @@ class CU21RotuloDelPeriodoTest extends BaseDeInicio {
 
         assertThat(a.esDelUsuario()).isFalse();
         assertThat(a.rotulo()).isEmpty();
+        assertThat(a.participaDesde()).isEmpty();
     }
 }

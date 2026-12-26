@@ -114,17 +114,22 @@ public class AutorizacionDePago {
         return switch (proposito) {
             case TRANSFERENCIA -> exigirEnTransferencia;
             case COMPRA -> exigirEnCompra;
-            case PAGO_QR, RETIRO -> true;
+            case PAGO_QR, RETIRO, COMPRA_EN_MERCADO -> true;
         };
     }
 
     private static CodigoError requerido(Proposito proposito) {
-        return proposito == Proposito.COMPRA ? CodigoError.de(13, 12) : CodigoError.de(12, 15);
+        return aparta(proposito) ? CodigoError.de(13, 12) : CodigoError.de(12, 15);
+    }
+
+    /** Las dos compras apartan saldo (CU-13); lo demas lo mueve en el acto (CU-12). */
+    private static boolean aparta(Proposito proposito) {
+        return proposito == Proposito.COMPRA || proposito == Proposito.COMPRA_EN_MERCADO;
     }
 
     private static ErrorDeNegocio invalida(Proposito proposito) {
         return new ErrorDeNegocio(
-                proposito == Proposito.COMPRA ? CodigoError.de(13, 13) : CodigoError.de(12, 16),
+                aparta(proposito) ? CodigoError.de(13, 13) : CodigoError.de(12, 16),
                 "Esa confirmacion no vale para esto: vencio, ya se uso o era para otra cosa. No se movio nada de tu saldo.");
     }
 

@@ -68,7 +68,7 @@ class ExcepcionesDelGrupoPactoWebTest {
     private bo.aportaya.aportes.aplicacion.ConsultarPrimeraCuota primeraCuota;
 
     @MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada conSaldo;
 
     @MockitoBean
     private ConsultarExcepcionesDelGrupo excepciones;

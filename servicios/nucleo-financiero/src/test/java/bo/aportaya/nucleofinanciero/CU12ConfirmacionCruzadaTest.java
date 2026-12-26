@@ -12,11 +12,12 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
- * Los cuatro actos que mueven saldo contra las evidencias de los cuatro: solo pasa la propia. Todas son evidencias bien
+ * Todos los actos que mueven o apartan saldo contra las evidencias de todos: solo pasa la propia. Todas son evidencias bien
  * firmadas y vigentes de la misma persona, por la misma billetera, el mismo importe y la misma clave.
  */
 class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
@@ -40,6 +41,7 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
         destinos.put(Proposito.RETIRO, cuentaDeCobroLista());
         destinos.put(Proposito.PAGO_QR, destinoDe(contenido));
         destinos.put(Proposito.TRANSFERENCIA, DestinoDeConfirmacion.deTransferencia(suBilletera));
+        destinos.put(Proposito.COMPRA_EN_MERCADO, compra);
         destinos.put(Proposito.COMPRA, DestinoDeConfirmacion.deCompra(publicacion, java.util.Optional.of(negocio)));
     }
 
@@ -56,6 +58,16 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
                         {"cuentaOrigenId":"%s","destino":{"tipo":"ALIAS","valor":"ana.qr"},
                          "monto":{"monto":"%s","moneda":"BOB"},"concepto":"Prueba","evidenciaMfa":"%s"}"""
                                 .formatted(billetera, MONTO, evidencia));
+            case COMPRA_EN_MERCADO ->
+                enviar(
+                        persona,
+                        post("/billetera/retenciones"),
+                        clave,
+                        """
+                        {"cuentaBilleteraId":"%s","monto":{"monto":"%s","moneda":"BOB"},"motivo":"COMPRA_EN_MERCADO",
+                         "referenciaTipo":"OFERTA_CUPO","referenciaId":"%s","expiraEn":"2030-01-01T00:00:00Z",
+                         "confirmacionDeMercado":{"evidenciaMfa":"%s"}}"""
+                                .formatted(billetera, MONTO, compra, evidencia));
             case COMPRA ->
                 enviar(
                         persona,
@@ -69,6 +81,10 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
         };
     }
 
+    private static boolean apartaSaldo(Proposito acto) {
+        return acto == Proposito.COMPRA || acto == Proposito.COMPRA_EN_MERCADO;
+    }
+
     private String evidencia(Proposito firmado, Proposito ligado, UUID destino) {
         return identidad.ligada(
                 firmado.name(),
@@ -80,10 +96,9 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
 
     @ParameterizedTest(name = "acto {0}")
     @EnumSource(Proposito.class)
-    @DisplayName("rechaza · la evidencia de un acto no sirve para ninguno de los otros tres; la propia si")
+    @DisplayName("rechaza · la evidencia de un acto no sirve para ninguno de los otros; la propia si")
     void cruce(Proposito acto) {
-        String rechazo =
-                acto == Proposito.RETIRO ? "AP-CU11-07" : acto == Proposito.COMPRA ? "AP-CU13-13" : "AP-CU12-16";
+        String rechazo = acto == Proposito.RETIRO ? "AP-CU11-07" : apartaSaldo(acto) ? "AP-CU13-13" : "AP-CU12-16";
         for (Proposito otro : Proposito.values()) {
             if (otro == acto) {
                 continue;
@@ -116,8 +131,7 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
         var otraVez = hacer(acto, evidencia(acto, acto, destinos.get(acto)));
 
         assertThat(otraVez.estado()).as(otraVez.crudo()).isEqualTo(201);
-        String id =
-                acto == Proposito.RETIRO ? "ordenRetiroId" : acto == Proposito.COMPRA ? "retencionId" : "transaccionId";
+        String id = acto == Proposito.RETIRO ? "ordenRetiroId" : apartaSaldo(acto) ? "retencionId" : "transaccionId";
         assertThat(otraVez.json().path(id).asText())
                 .isNotBlank()
                 .isEqualTo(primera.json().path(id).asText());
@@ -126,5 +140,28 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
                         "SELECT count(*)::int FROM nucleo_financiero.evidencia_mfa_consumida WHERE usuario_id = ?",
                         persona))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · comprar en el mercado sin confirmar (AP-CU13-12), sin decir la oferta o con otro motivo (AP-CU13-05)")
+    void mercadoSinConfirmar() {
+        String sinNada = "\"cuentaBilleteraId\":\"" + billetera
+                + "\",\"monto\":{\"monto\":\"20.00\",\"moneda\":\"BOB\"},\"expiraEn\":\"2030-01-01T00:00:00Z\"";
+        String confirmada = ",\"confirmacionDeMercado\":{\"evidenciaMfa\":\"x\"}";
+        String oferta = ",\"motivo\":\"COMPRA_EN_MERCADO\",\"referenciaTipo\":\"OFERTA_CUPO\",\"referenciaId\":\""
+                + compra + "\"";
+
+        assertThat(retener("{" + sinNada + oferta + "}")).isEqualTo("AP-CU13-12");
+        assertThat(retener("{" + sinNada + ",\"motivo\":\"COMPRA_EN_MERCADO\"" + confirmada + "}"))
+                .isEqualTo("AP-CU13-05");
+        assertThat(retener("{" + sinNada + ",\"motivo\":\"DISPUTA\"" + confirmada + "}"))
+                .isEqualTo("AP-CU13-05");
+        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
+    }
+
+    private String retener(String cuerpo) {
+        return enviar(persona, post("/billetera/retenciones"), UUID.randomUUID(), cuerpo)
+                .codigo();
     }
 }

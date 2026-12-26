@@ -23,6 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class RetencionConfirmada {
 
     private static final String COMPRA = "COMPRA_A_ALIADO";
+    private static final String MERCADO = "COMPRA_EN_MERCADO";
 
     private final Datos datos;
     private final TransactionTemplate transaccion;
@@ -41,13 +42,15 @@ public class RetencionConfirmada {
     }
 
     public SalidaRetencion retener(
-            EntradaRetencion entrada, String clave, Optional<Compra> compra, ContextoSesion ctx) {
-        if (!COMPRA.equals(entrada.motivo())) {
-            if (compra.isPresent()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(13, 5),
-                        "La confirmacion de compra solo acompana a una retencion " + COMPRA + ".");
-            }
+            EntradaRetencion entrada,
+            String clave,
+            Optional<Compra> compra,
+            Optional<String> evidenciaDelMercado,
+            ContextoSesion ctx) {
+        soloConSuMotivo(entrada, COMPRA, compra);
+        soloConSuMotivo(entrada, MERCADO, evidenciaDelMercado);
+        boolean mercado = MERCADO.equals(entrada.motivo());
+        if (!mercado && !COMPRA.equals(entrada.motivo())) {
             return retenciones.retener(entrada, clave, ctx);
         }
         var hecha = repetida(entrada, clave, ctx);
@@ -55,8 +58,10 @@ public class RetencionConfirmada {
             return hecha.get();
         }
         // Sin los datos de la compra no hay evidencia que comparar: es ausencia, y se decide como ausencia.
-        var acto = compra.map(c -> acto(entrada, c)).orElseGet(() -> sinConfirmar(entrada, clave));
-        var permiso = autorizacion.exigir(acto, compra.map(Compra::evidenciaMfa), ctx);
+        var acto = mercado
+                ? delMercado(entrada, clave)
+                : compra.map(c -> acto(entrada, c)).orElseGet(() -> sinConfirmar(entrada, clave));
+        var permiso = autorizacion.exigir(acto, mercado ? evidenciaDelMercado : compra.map(Compra::evidenciaMfa), ctx);
         return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             var previa = retenciones.repetida(dsl, entrada, clave, ctx);
             if (previa.isPresent()) {
@@ -65,6 +70,13 @@ public class RetencionConfirmada {
             autorizacion.gastar(dsl, permiso, acto, ctx);
             return retenciones.retener(entrada, clave, ctx);
         }));
+    }
+
+    private static void soloConSuMotivo(EntradaRetencion entrada, String motivo, Optional<?> confirmacion) {
+        if (confirmacion.isPresent() && !motivo.equals(entrada.motivo())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(13, 5), "Esa confirmacion solo acompana a una retencion " + motivo + ".");
+        }
     }
 
     private Optional<SalidaRetencion> repetida(EntradaRetencion entrada, String clave, ContextoSesion ctx) {
@@ -78,6 +90,18 @@ public class RetencionConfirmada {
                 DestinoDeConfirmacion.deCompra(compra.publicacionId(), entrada.socioComercialId()),
                 entrada.monto(),
                 compra.claveDeCompra());
+    }
+
+    /** La persona confirma la OFERTA, que es la referencia de la retencion: sin oferta no hay que confirmar. */
+    private static LigaduraDeRetiro delMercado(EntradaRetencion entrada, String clave) {
+        return new LigaduraDeRetiro(
+                Proposito.COMPRA_EN_MERCADO,
+                entrada.cuentaBilleteraId(),
+                entrada.referenciaId()
+                        .orElseThrow(() -> new ErrorDeNegocio(
+                                CodigoError.de(13, 5), "Una compra en el mercado tiene que decir que oferta compra.")),
+                entrada.monto(),
+                clave);
     }
 
     private static LigaduraDeRetiro sinConfirmar(EntradaRetencion entrada, String clave) {

@@ -6,6 +6,7 @@ import static bo.aportaya.identidad.generado.Tables.FACTOR_MFA;
 import static bo.aportaya.identidad.generado.Tables.INTENTO_AUTENTICACION;
 import static bo.aportaya.identidad.generado.Tables.SESION;
 import static bo.aportaya.identidad.generado.Tables.SOLICITUD_RECUPERACION_ACCESO;
+import static bo.aportaya.identidad.generado.Tables.USUARIO;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -180,6 +181,23 @@ public class AccesoRepositorio {
                 .map(fila -> fila.get("cuando", OffsetDateTime.class));
     }
 
+    /**
+     * La PRIMERA de la ventana, para decidir en que grupos la persona ya estaba (CU-09 §5): con la ultima, volver a recuperar
+     * haria pasar por anterior a un grupo al que se entro entre las dos.
+     */
+    public Optional<OffsetDateTime> primeraRecuperacionDeClaveDesde(
+            DSLContext dsl, UUID usuarioId, OffsetDateTime desde) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT min(consumido_en) AS cuando FROM identidad.token_verificacion
+                        WHERE usuario_id = ? AND proposito = ? AND estado = 'CONSUMIDO' AND consumido_en > ?::timestamptz
+                        """,
+                        usuarioId,
+                        ClaveOlvidadaRepositorio.PROPOSITO,
+                        desde)
+                .map(fila -> fila.get("cuando", OffsetDateTime.class));
+    }
+
     /** Cuando se completo la ultima: desde ahi corre el plazo que se le informa a la persona. */
     public Optional<OffsetDateTime> ultimaReinscripcionDelFactor(DSLContext dsl, UUID usuarioId) {
         return dsl.select(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN)
@@ -213,6 +231,14 @@ public class AccesoRepositorio {
                 .returning(SESION.ID)
                 .fetchOne(SESION.ID);
         return new SesionAbierta(id, expira);
+    }
+
+    /** El estado que tiene la cuenta AHORA, de la base: un acceso emitido antes no sabe que cambio. */
+    public Optional<String> estadoDeLaCuenta(DSLContext dsl, UUID usuarioId) {
+        return dsl.select(USUARIO.ESTADO)
+                .from(USUARIO)
+                .where(USUARIO.ID.eq(usuarioId))
+                .fetchOptional(USUARIO.ESTADO);
     }
 
     public void bloquear(DSLContext dsl, UUID usuarioId, Duration duracion, OffsetDateTime ahora) {

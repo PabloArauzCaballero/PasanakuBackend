@@ -167,7 +167,8 @@ public class CotizadorPorHttp implements CotizadorDeComision {
                 throw new IllegalStateException("tarifas respondio sin cuerpo");
             }
             exigirQueSeaDeEsteImporte(salida, montoBase);
-            return Optional.of(salida);
+            // Un concepto GRATUITO contesta 0: es la misma respuesta que «sin concepto», y no hay precio que aceptar.
+            return new BigDecimal(salida.montoTotal().monto()).signum() == 0 ? Optional.empty() : Optional.of(salida);
         } catch (RestClientResponseException respondio) {
             if (esGratuita(respondio)) {
                 return Optional.empty();
@@ -224,8 +225,8 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     /** Cada hecho generador se cotiza contra el tipo de referencia del contrato que le corresponde. */
     static String referenciaTipoDe(String hechoGenerador) {
         return switch (hechoGenerador) {
-            case "RECARGA" -> "ORDEN_RECARGA";
-            case "RETIRO_ACREDITADO" -> "ORDEN_RETIRO";
+            case "RECARGA_ACREDITADA" -> "ORDEN_RECARGA";
+            case "RETIRO_EJECUTADO" -> "ORDEN_RETIRO";
             default -> "TRANSACCION_BILLETERA";
         };
     }

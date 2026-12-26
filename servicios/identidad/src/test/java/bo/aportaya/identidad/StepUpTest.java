@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 
 import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
-import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -51,7 +50,7 @@ class StepUpTest {
         when(factor.emitir(eq(usuario), any())).thenReturn(UUID.randomUUID());
         when(factor.validar(eq(usuario), any(), eq(CODIGO))).thenReturn(true);
         var datos = ContextoSinBase.datos();
-        var accesos = mock(AccesoRepositorio.class);
+        var accesos = AccesosDePrueba.conCuentaActiva();
         when(accesos.factorActivo(any(), eq(usuario))).thenReturn(Optional.of("TOTP"));
         stepUp = new CU04StepUp(
                 datos,

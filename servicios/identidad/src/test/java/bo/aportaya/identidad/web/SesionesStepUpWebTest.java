@@ -156,4 +156,30 @@ class SesionesStepUpWebTest {
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cu04StepUp);
     }
+
+    @Test
+    @DisplayName(
+            "CU-134 · la cuenta suspendida llega a pedir y a verificar su codigo; para que sirve lo decide el caso de uso")
+    void cuentaSuspendida() throws Exception {
+        var suspendida = bo.aportaya.plataforma.pruebas.web.Sesiones.restringida("PARTICIPANTE");
+        when(cu04StepUp.abrir(any(), any()))
+                .thenThrow(new org.springframework.security.access.AccessDeniedException("prueba"));
+        mvc.perform(post("/sesiones/desafios")
+                        .with(suspendida)
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"proposito\":\"RETIRO\"}"))
+                .andExpect(status().isForbidden());
+        org.mockito.Mockito.verify(cu04StepUp).abrir(any(), any());
+
+        UUID desafio = UUID.randomUUID();
+        when(cu04StepUp.verificar(any(), any(), any()))
+                .thenReturn(new CU04StepUp.Evidencia(
+                        "evidencia-de-prueba", Instant.parse("2026-04-01T12:05:00Z"), UUID.randomUUID()));
+        mvc.perform(post("/sesiones/desafios/{id}/verificacion", desafio)
+                        .with(suspendida)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"factor\":{\"tipo\":\"OTP\",\"valor\":\"123456\"}}"))
+                .andExpect(status().isOk());
+    }
 }

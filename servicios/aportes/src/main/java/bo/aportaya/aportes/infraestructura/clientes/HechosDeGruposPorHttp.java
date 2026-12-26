@@ -4,6 +4,9 @@ import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos.Rotulo;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,7 +61,12 @@ public class HechosDeGruposPorHttp implements HechosDeGrupos {
     }
 
     /** Sin alguno de los dos hechos no hay respuesta: no se completa con {@code false} lo que grupos no dijo. */
-    private record Respuesta(Boolean esDelUsuario, Boolean periodoAbierto, String grupoNombre, Integer periodoNumero) {
+    private record Respuesta(
+            Boolean esDelUsuario,
+            Boolean periodoAbierto,
+            String grupoNombre,
+            Integer periodoNumero,
+            String participaDesde) {
         Optional<Admisibilidad> aAdmisibilidad() {
             if (esDelUsuario == null || periodoAbierto == null) {
                 return Optional.empty();
@@ -68,7 +76,17 @@ public class HechosDeGruposPorHttp implements HechosDeGrupos {
                     grupoNombre != null && !grupoNombre.isBlank() && periodoNumero != null && periodoNumero > 0
                             ? Optional.of(new Rotulo(grupoNombre, periodoNumero))
                             : Optional.empty();
-            return Optional.of(new Admisibilidad(esDelUsuario, periodoAbierto, rotulo));
+            return Optional.of(new Admisibilidad(esDelUsuario, periodoAbierto, rotulo, instante(participaDesde)));
+        }
+
+        /** Una fecha que no se entiende es no tenerla: quien la necesita rechaza. */
+        private static Optional<Instant> instante(String texto) {
+            try {
+                return Optional.ofNullable(texto)
+                        .map(t -> OffsetDateTime.parse(t).toInstant());
+            } catch (DateTimeParseException ilegible) {
+                return Optional.empty();
+            }
         }
     }
 }

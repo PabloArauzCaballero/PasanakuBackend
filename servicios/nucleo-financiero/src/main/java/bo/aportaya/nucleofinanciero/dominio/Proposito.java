@@ -8,7 +8,8 @@ public enum Proposito {
     RETIRO("retiro-v1"),
     PAGO_QR("pago-qr-v1"),
     TRANSFERENCIA("transferencia-v1"),
-    COMPRA("compra-v1");
+    COMPRA("compra-v1"),
+    COMPRA_EN_MERCADO("mercado-v1");
 
     private final String version;
 

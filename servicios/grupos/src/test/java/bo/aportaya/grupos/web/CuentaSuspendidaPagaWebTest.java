@@ -34,7 +34,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 
 /**
  * CU-134 (D-6, D-10): la cuenta suspendida sigue pagando su cuota. Aportes pregunta aca con la sesion de quien paga: esa
- * lectura, y ninguna otra de grupos, admite la sesion restringida. El consumidor lo prueba {@code PagoConSaldoWebTest}.
+ * lectura y la de sus propias participaciones, y ninguna otra de grupos, admiten la sesion restringida. El consumidor lo prueba {@code PagoConSaldoWebTest}.
  */
 @PruebaWeb(
         value = GruposController.class,
@@ -105,7 +105,7 @@ class CuentaSuspendidaPagaWebTest {
     @DisplayName("CU-134 · correcto: con la sesion restringida se sabe si la cuota propia se puede pagar")
     void admisibilidadConSesionRestringida() throws Exception {
         when(consultas.admisibilidadDePago(eq(PARTICIPANTE), eq(PERIODO), any()))
-                .thenReturn(new Consultas.Admisibilidad(true, true, Optional.empty()));
+                .thenReturn(new Consultas.Admisibilidad(true, true, Optional.empty(), Optional.empty()));
         mvc.perform(admisibilidad().with(Sesiones.restringida("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.esDelUsuario").value(true))
@@ -116,7 +116,7 @@ class CuentaSuspendidaPagaWebTest {
     @DisplayName("CU-134 · limite: la cuota de otro sigue diciendo que no es suya, sin nombrar el grupo")
     void ajena() throws Exception {
         when(consultas.admisibilidadDePago(eq(PARTICIPANTE), eq(PERIODO), any()))
-                .thenReturn(new Consultas.Admisibilidad(false, true, Optional.empty()));
+                .thenReturn(new Consultas.Admisibilidad(false, true, Optional.empty(), Optional.empty()));
         mvc.perform(admisibilidad().with(Sesiones.restringida("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.esDelUsuario").value(false))
@@ -133,14 +133,14 @@ class CuentaSuspendidaPagaWebTest {
     }
 
     @Test
-    @DisplayName("CU-134 · es la unica ruta de este controlador abierta a una cuenta bajo medida")
-    void esLaUnica() {
+    @DisplayName("CU-134 · una cuenta bajo medida solo llega a sus participaciones y a si puede pagar su cuota")
+    void nadaMas() {
         assertThat(rutas.getHandlerMethods().values().stream()
                         .filter(m -> m.hasMethodAnnotation(PermitidoEnRestriccion.class)
                                 || m.getBeanType().isAnnotationPresent(PermitidoEnRestriccion.class))
                         .map(HandlerMethod::getMethod)
                         .map(java.lang.reflect.Method::getName))
-                .containsExactly("consultarAdmisibilidadDePago");
+                .containsExactlyInAnyOrder("consultarAdmisibilidadDePago", "listarMisParticipaciones");
     }
 
     private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder admisibilidad() {

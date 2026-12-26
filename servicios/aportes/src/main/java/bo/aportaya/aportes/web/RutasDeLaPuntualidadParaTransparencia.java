@@ -1,10 +1,10 @@
 package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante;
 import bo.aportaya.aportes.aplicacion.ConsultarPuntualidadDelGrupo;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
 import bo.aportaya.aportes.web.generado.modelo.CuotaPuntual;
 import bo.aportaya.aportes.web.generado.modelo.PuntualidadDeUnParticipante;
 import bo.aportaya.aportes.web.generado.modelo.PuntualidadDelGrupo;
@@ -31,7 +31,7 @@ abstract class RutasDeLaPuntualidadParaTransparencia extends RutasDelAportadoPar
             CU21CobrarAporte cu21,
             SesionDeLaPeticion sesion,
             HechosDeGrupos grupos,
-            CU21PagarConSaldo conSaldo,
+            PagarCuotaConfirmada conSaldo,
             ObjectProvider<ConsultarObligacionesDelParticipante> obligacionesDelParticipante) {
         super(cu21, sesion, grupos, conSaldo, obligacionesDelParticipante);
     }

@@ -74,6 +74,15 @@ class CU12SegundoFactorDelPagoTest extends BaseDeNegocioPorQr {
         assertThat(pagado.estado()).as(pagado.crudo()).isEqualTo(201);
         assertThat(pagado.json().path("pagadoEn").asText()).isNotBlank();
         assertThat(consumidas()).isEqualTo(1);
+        var avisado = dslFixtura.fetchOne(
+                """
+                SELECT payload->>'monto' AS monto, payload->>'moneda' AS moneda, payload->>'socioComercialId' AS negocio
+                  FROM nucleo_financiero.evento_dominio
+                 WHERE payload->>'transaccionId' = ? AND tipo = 'nucleo_financiero.qr_pagado'
+                """,
+                pagado.json().path("transaccionId").asText());
+        assertThat(avisado.intoList())
+                .containsExactly("30.00", "BOB", "NEGOCIO".equals(cobra) ? negocio.toString() : "");
         for (String evidencia : new String[] {null, "cualquier-cosa"}) {
             var otraVez = pagarCon(persona, billetera, contenido, "30.00", clave, evidencia);
             assertThat(otraVez.estado()).as(otraVez.crudo()).isEqualTo(201);

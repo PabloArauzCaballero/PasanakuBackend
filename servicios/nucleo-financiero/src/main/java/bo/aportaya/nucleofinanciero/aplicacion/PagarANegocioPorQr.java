@@ -3,7 +3,6 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites.EntradaLimites;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno.ComprobanteQr;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno.EntradaPagoQr;
-import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
@@ -60,7 +59,7 @@ public class PagarANegocioPorQr {
     private final LibroDeBilletera libro;
     private final CU40EvaluarLimites limites;
     private final AsientoEspejoDeSalida asientos;
-    private final CotizadorDeComision tarifas;
+    private final ComisionDelQrEnElLocal comisiones;
     private final AutorizacionDePago autorizacion;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -76,7 +75,7 @@ public class PagarANegocioPorQr {
             LibroDeBilletera libro,
             CU40EvaluarLimites limites,
             AsientoEspejoDeSalida asientos,
-            CotizadorDeComision tarifas,
+            ComisionDelQrEnElLocal comisiones,
             AutorizacionDePago autorizacion,
             Outbox outbox,
             Reloj reloj) {
@@ -89,7 +88,7 @@ public class PagarANegocioPorQr {
         this.libro = libro;
         this.limites = limites;
         this.asientos = asientos;
-        this.tarifas = tarifas;
+        this.comisiones = comisiones;
         this.autorizacion = autorizacion;
         this.outbox = outbox;
         this.reloj = reloj;
@@ -111,7 +110,7 @@ public class PagarANegocioPorQr {
             return ReglasDeQr.importeConfirmado(qr, entrada);
         }));
         UUID pagoId = pagoDe(ctx, entrada);
-        Optional<Dinero> comision = tarifas.costoDe(ORIGEN, pagoId, importe, ClaveDeComision.de(pagoId));
+        Optional<Dinero> comision = comisiones.de(pagoId, importe);
         if (comision.isEmpty()) {
             return hechoPorOtroEnvio(qrId, entrada, ctx);
         }
@@ -199,7 +198,14 @@ public class PagarANegocioPorQr {
                         "nucleo_financiero.qr_pagado",
                         "qr_transferencia",
                         qr.id(),
-                        Map.of("transaccionId", transaccionId.toString()),
+                        Map.of(
+                                "transaccionId", transaccionId.toString(),
+                                "monto", importe.monto().toPlainString(),
+                                "moneda", importe.moneda().name(),
+                                "socioComercialId",
+                                        qrs.negocioDe(dsl, qr.cuentaId())
+                                                .map(UUID::toString)
+                                                .orElse("")),
                         UUID.fromString(ctx.traza().id())));
         return comprobante(dsl, qr, transaccionId, importe, entrada);
     }
