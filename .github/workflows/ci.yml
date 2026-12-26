@@ -1222,35 +1222,50 @@ jobs:
       - name: 12b · el reparto cubre todos los servicios
         run: bash scripts/ci/test_parte_de_corredores.sh
 
+      # El reparto va en su propia linea: adentro de `./gradlew $(...)`, si falla, Gradle corre sin tareas y da verde.
       - name: 13 · test
-        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} test)
+        run: |
+          tareas=$(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} test)
+          ./gradlew $tareas
 
       # Antes que integrationTest a proposito: no necesita Docker y tarda segundos,
       # asi que un 403 roto se ve en el primer minuto del pipeline y no en el sexto.
       - name: 13b · webTest — contrato HTTP y guardia (ADR-043)
-        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} webTest)
+        run: |
+          tareas=$(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} webTest)
+          ./gradlew $tareas
 
       - name: 14 · integrationTest (Testcontainers, PostgreSQL real)
-        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} integrationTest) --continue
+        run: |
+          tareas=$(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} integrationTest)
+          ./gradlew $tareas --continue
 
       - name: 15 · contractTest
-        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} contractTest)
+        run: |
+          tareas=$(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} contractTest)
+          ./gradlew $tareas
 
       - name: 16 · sagaTest
-        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} sagaTest)
+        run: |
+          tareas=$(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} sagaTest)
+          ./gradlew $tareas
 
       # H2.S6.M2/F-06/F-07: los pisos de ADR-026 (`pisoDeCobertura`, `pisoDeRamas`,
       # `pisoDelDominio`) solo se verificaban en `verificarProduccion` local — ningun
       # job del CI los corria (el paso 3 los excluye con `-x`). Aca se miden con los
       # `.exec` de los cinco corredores de ESTE job, que es lo que el piso promete.
       - name: 16b · cobertura — los pisos de ADR-026 con los cinco corredores
-        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} jacocoTestCoverageVerification) --continue
+        run: |
+          tareas=$(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} jacocoTestCoverageVerification)
+          ./gradlew $tareas --continue
 
       # Si un piso falla, el porcentaje agregado no dice que clases necesitan
       # pruebas. Publicar el XML permite corregir cobertura sin aflojar el gate.
       - name: 16c · informe de cobertura para diagnosticar un piso rojo
         if: failure()
-        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} jacocoTestReport) --continue
+        run: |
+          tareas=$(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} jacocoTestReport)
+          ./gradlew $tareas --continue
 
       - name: 16d · publicar desglose de cobertura si falla
         if: failure()
