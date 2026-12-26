@@ -44,10 +44,12 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
 
     @Override
     public ArchivoGuardado guardar(ContenidoEntrante contenido, AmbitoArchivo ambito, DestinoDeObjeto destino) {
-        byte[] datos = leerTodo(contenido.datos(), ambito);
-        ambito.exigirQueQuepa(datos.length);
-        String tipo = TipoPorContenido.detectar(datos);
+        byte[] recibido = leerTodo(contenido.datos(), ambito);
+        ambito.exigirQueQuepa(recibido.length);
+        String tipo = TipoPorContenido.detectar(recibido);
         ambito.exigirTipoAdmitido(tipo);
+        // El peso y la huella que se devuelven son los de lo guardado, no los de lo que se mando (condicion 111).
+        byte[] datos = ambito.quitaElRastro() ? sinRastro(recibido, tipo) : recibido;
 
         ClaveObjeto clave = nuevaClave(ambito, destino, tipo);
         try (InputStream flujo = new ByteArrayInputStream(datos)) {
@@ -67,7 +69,7 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
     public ContenidoAlmacenado leer(ClaveObjeto clave) {
         try {
             if (quitaElRastro(clave)) {
-                // El original no se toca: puede ser prueba de un caso.
+                // Lo nuevo ya se guarda limpio; lo de antes se limpia aca, sin tocar el original.
                 byte[] original = original(clave);
                 String tipo = TipoPorContenido.detectar(original);
                 byte[] limpio = sinRastro(original, tipo);

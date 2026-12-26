@@ -83,7 +83,7 @@ public class AdjuntosDelTicket {
                         autor,
                         guardado.clave().toString(),
                         tipo,
-                        archivo.bytes(),
+                        guardado.bytes(),
                         guardado.hashSha256(),
                         tx.ahora()));
             });

@@ -5,7 +5,7 @@
 - Resultado observable: la foto queda guardada sin ubicación ni datos del teléfono; una subida sin permiso o pasada de peso se
   rechaza sin cargarla en memoria; el detalle de un grupo que empezó dice «En curso»
 - Kill-test: subir un JPEG con GPS y buscar la marca en el objeto guardado · contar cuántos bytes se leen de una subida sin
-  permiso · abrir el detalle de un grupo CONFORMADO con `iniciado` verdadero
+  permiso · abrir el detalle de un grupo iniciado (CONFORMADO)
 
 ## Descubrimiento (en la base)
 | # | Hecho | Dónde |
@@ -16,7 +16,7 @@
 | D4 | La cédula, los comprobantes y los documentos de negocio no se tocan: son evidencia | `AmbitoArchivo.quitaElRastro` |
 | D5 | Las rutas leen el archivo entero antes de llamar al caso de uso, que es quien mira permiso y peso | `RespuestasDelTicket`, `RutasDeMensajes`, publicidad |
 | D6 | Spring recibe el archivo antes de `@Permiso` (`resolve-lazily` apagado) y nada limita cuántos hay en memoria a la vez | `application.yml` |
-| D7 | `iniciado` está en el contrato de `grupos`; los indicadores ya lo cuentan. La app no lo usa | `grupos.yaml`, `apps/movil` |
+| D7 | La 225 ya está completa en la base: iniciar es el único paso a `CONFORMADO`, la app lo muestra «En curso» y los indicadores lo cuentan. Solo queda verificarla | `e28d0a563`, `7bf800bba` |
 
 ## Alcance
 - IN: lo de arriba, con pruebas · OUT: analítica y chats de negocios (otra sesión); limpiar lo ya guardado (la 285 lo cubre al
@@ -29,10 +29,10 @@
 **CA:** peso y huella son los del archivo guardado. **DoD:** suites de abajo. **Estado:** TODO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El almacén limpia al guardar | Sin marca; con orientación; cédula intacta | `:plataforma:comun-archivos:test` | TODO |
-| H1.S1.M2 | Soporte guarda el peso limpio | Fila = objeto | `conversaciones` integración | TODO |
-| H1.S1.M3 | Chat guarda el peso limpio | Fila = objeto | `conversaciones` integración | TODO |
-| H1.S1.M4 | El ZIP del catálogo se guarda con las fotos limpias | Sin marca en el ZIP | `publicidad` integración | TODO |
+| H1.S1.M1 | El almacén limpia al guardar | Sin marca; con orientación; cédula intacta | `:plataforma:comun-archivos:test` | HECHO |
+| H1.S1.M2 | Soporte guarda el peso limpio | Fila = objeto | `conversaciones` integración | HECHO |
+| H1.S1.M3 | Chat guarda el peso limpio | Fila = objeto | `conversaciones` integración | HECHO |
+| H1.S1.M4 | El ZIP del catálogo se guarda con las fotos limpias | Sin marca en el ZIP | `publicidad` integración | HECHO |
 
 ## H2 — Permiso y peso antes de leer, con memoria acotada (127)
 **CA:** Dada una subida sin permiso o pasada de peso, entonces no se carga en memoria. **DoD:** HTTP real. **Estado:** TODO
@@ -48,12 +48,12 @@
 | H2.S1.M6 | Chat | Conversación ajena: cero bytes leídos | `conversaciones` | TODO |
 
 ## H3 — El grupo que empezó dice «En curso» (225)
-**CA:** Dado un grupo CONFORMADO e iniciado, su detalle dice «En curso». **DoD:** widget y capturas. **Estado:** TODO
+**CA:** Dado un grupo iniciado, su detalle dice «En curso». **DoD:** widget y capturas. **Estado:** TODO
 ### H3.S1 — Pantalla
 **CA:** sin iniciar sigue igual. **DoD:** `flutter test`. **Estado:** TODO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Etiqueta del detalle | «En curso» solo si empezó y no terminó | `flutter test` dirigido | TODO |
+| H3.S1.M1 | Etiqueta del detalle | Iniciado: «En curso»; el que junta gente, no | `flutter test` dirigido | TODO |
 | H3.S1.M2 | Los indicadores lo cuentan (servidor) | La prueba de la base pasa | `CU69CicloRolRealTest` | TODO |
 
 ## H4 — Regresión y controles

@@ -180,6 +180,28 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
     }
 
     @Test
+    @DisplayName("cuadre: el ZIP y las fotos se guardan sin metadatos, y la que no es una foto no se guarda")
+    void elZipSeGuardaSinRastro() throws Exception {
+        UUID socio = socioNuevo();
+        byte[] conRastro = FotoConMetadatos.jpeg(true);
+        byte[] zip = zip(Map.of("a.jpg", conRastro, "b.jpg", conRastro, "c.png", png(), "nota.jpg", new byte[] {1}));
+        cu144.cargar(socio, tresFilas(), zip, UUID.randomUUID().toString(), portal(vinculado(socio, "ADMIN")), false);
+        String guardado = uno(
+                "SELECT clave_objeto_imagenes FROM publicidad.importacion_catalogo WHERE socio_comercial_id = ?",
+                socio);
+        var nombres = new ArrayList<String>();
+        try (var entradas =
+                new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(almacen.objetos.get(guardado)))) {
+            for (var e = entradas.getNextEntry(); e != null; e = entradas.getNextEntry()) {
+                nombres.add(e.getName());
+                assertThat(new String(entradas.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1))
+                        .doesNotContain("GPS-16.4955");
+            }
+        }
+        assertThat(nombres).containsExactly("a.jpg", "b.jpg", "c.png");
+    }
+
+    @Test
     @DisplayName("rechaza piezas aprobadas sin moderación: lo confirmado queda PENDIENTE para CU-112 (R-PUB-04)")
     void moderacionPrevia() {
         UUID socio = socioNuevo();

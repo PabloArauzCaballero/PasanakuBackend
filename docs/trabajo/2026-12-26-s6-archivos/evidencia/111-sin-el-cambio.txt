@@ -1,0 +1,30 @@
+CU144CargarCatalogoTest > cuadre: el ZIP y las fotos se guardan sin metadatos, y la que no es una foto no se guarda FAILED
+    java.lang.AssertionError: 
+    Expecting actual:
+9 tests completed, 1 failed
+> Task :servicios:publicidad:integrationTest FAILED
+CU152FotosSinRastroAlSubirMinioRealTest > cuadre · foto de perfil de costado: se guarda sin la ubicacion, con los mismos pixeles y su orientacion FAILED
+    org.opentest4j.AssertionFailedError: 
+    Expecting value to be false but was true
+        at app//bo.aportaya.conversaciones.chat.CU152FotosSinRastroAlSubirMinioRealTest.seSigueViendoDerecha(CU152FotosSinRastroAlSubirMinioRealTest.java:114)
+CU152FotosSinRastroAlSubirMinioRealTest > cuadre · chat y soporte: el objeto no dice donde se hizo, y la fila lleva su peso y su huella > image/jpeg FAILED
+    org.opentest4j.AssertionFailedError: [adjunto_chat] 
+    Expecting value to be false but was true
+        at app//bo.aportaya.conversaciones.chat.CU152FotosSinRastroAlSubirMinioRealTest.comparar(CU152FotosSinRastroAlSubirMinioRealTest.java:102)
+        at app//bo.aportaya.conversaciones.chat.CU152FotosSinRastroAlSubirMinioRealTest.enElChatYEnSoporte(CU152FotosSinRastroAlSubirMinioRealTest.java:89)
+CU152FotosSinRastroAlSubirMinioRealTest > cuadre · chat y soporte: el objeto no dice donde se hizo, y la fila lleva su peso y su huella > image/png FAILED
+    org.opentest4j.AssertionFailedError: [adjunto_chat] 
+    Expecting value to be false but was true
+        at app//bo.aportaya.conversaciones.chat.CU152FotosSinRastroAlSubirMinioRealTest.comparar(CU152FotosSinRastroAlSubirMinioRealTest.java:102)
+        at app//bo.aportaya.conversaciones.chat.CU152FotosSinRastroAlSubirMinioRealTest.enElChatYEnSoporte(CU152FotosSinRastroAlSubirMinioRealTest.java:89)
+CU152FotosSinRastroAlSubirMinioRealTest > cuadre · chat y soporte: el objeto no dice donde se hizo, y la fila lleva su peso y su huella > image/webp FAILED
+    org.opentest4j.AssertionFailedError: [adjunto_chat] 
+    Expecting value to be false but was true
+        at app//bo.aportaya.conversaciones.chat.CU152FotosSinRastroAlSubirMinioRealTest.comparar(CU152FotosSinRastroAlSubirMinioRealTest.java:102)
+        at app//bo.aportaya.conversaciones.chat.CU152FotosSinRastroAlSubirMinioRealTest.enElChatYEnSoporte(CU152FotosSinRastroAlSubirMinioRealTest.java:89)
+CU152FotosSinRastroAlSubirMinioRealTest > rechaza un archivo que dice ser foto y no lo es, y una foto cortada: no guarda nada FAILED
+    java.lang.AssertionError: 
+    Expecting code to raise a throwable.
+6 tests completed, 5 failed
+> Task :servicios:conversaciones:integrationTest FAILED
+BUILD FAILED in 26s

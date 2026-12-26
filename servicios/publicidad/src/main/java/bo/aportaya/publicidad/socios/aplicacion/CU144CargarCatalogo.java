@@ -113,8 +113,8 @@ public class CU144CargarCatalogo {
         try {
             clavePlanilla = almacen.guardar(
                     carpeta, planilla, "XLSX".equals(formato) ? PlanillaDeCatalogo.TIPO_XLSX : TipoRealDeArchivo.CSV);
-            if (!contenidoImagenes.isEmpty()) {
-                claveZip = almacen.guardar(carpeta, zip, TipoRealDeArchivo.ZIP);
+            if (vista.hayImagenes()) {
+                claveZip = almacen.guardar(carpeta, vista.zipSinRastro(), TipoRealDeArchivo.ZIP);
             }
             if ("LISTA".equals(estado)) {
                 // Solo una importacion confirmable guarda cada imagen por separado (una vez por nombre).

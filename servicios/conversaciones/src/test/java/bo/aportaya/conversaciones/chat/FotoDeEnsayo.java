@@ -36,6 +36,44 @@ final class FotoDeEnsayo {
         return junta(Arrays.copyOf(limpio, 2), segmento, Arrays.copyOfRange(limpio, 2, limpio.length));
     }
 
+    /** Un JPEG que se abre de verdad, sacado con el telefono de costado (orientacion 6) y con la ubicacion en el EXIF. */
+    static byte[] jpegDeCostado() {
+        byte[] limpio = jpegQueSeAbre();
+        byte[] tiff = ByteBuffer.allocate(26 + MARCA.length)
+                .put(new byte[] {'M', 'M', 0, 42})
+                .putInt(8)
+                .putShort((short) 1)
+                .putShort((short) 0x0112)
+                .putShort((short) 3)
+                .putInt(1)
+                .putInt(6 << 16)
+                .putInt(0)
+                .put(MARCA)
+                .array();
+        byte[] exif = junta("Exif\0\0".getBytes(StandardCharsets.US_ASCII), tiff);
+        byte[] segmento = ByteBuffer.allocate(4 + exif.length)
+                .putShort((short) 0xFFE1)
+                .putShort((short) (2 + exif.length))
+                .put(exif)
+                .array();
+        return junta(Arrays.copyOf(limpio, 2), segmento, Arrays.copyOfRange(limpio, 2, limpio.length));
+    }
+
+    /** La misma imagen, sin metadatos. */
+    static byte[] jpegQueSeAbre() {
+        var imagen = new java.awt.image.BufferedImage(16, 8, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        for (int x = 0; x < 8; x++) {
+            imagen.setRGB(x, 1, 0xCC3344);
+        }
+        var b = new java.io.ByteArrayOutputStream();
+        try {
+            javax.imageio.ImageIO.write(imagen, "jpg", b);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return b.toByteArray();
+    }
+
     static byte[] pngConUbicacion() {
         byte[] firma = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10};
         return junta(
