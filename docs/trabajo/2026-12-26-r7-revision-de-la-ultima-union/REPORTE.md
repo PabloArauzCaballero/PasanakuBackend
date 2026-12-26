@@ -22,6 +22,8 @@ ninguna
 ## Pendiente
 | Qué | Estado | Qué lo destraba |
 |---|---|---|
+| Visto de las semillas (corrida chica) | BLOQUEADO | La punta corregida de E13 |
+| Lo de dinero que cambie en la corrida chica | TODO | La punta que anuncie E5 |
 | Revisiones de PRODUCCIÓN | BLOQUEADO | Aviso de la orquestadora |
 
 ## Evidencia
@@ -36,6 +38,7 @@ ninguna
 - Parte de los ataques corrió sobre uniones anteriores con el mismo código de dinero, no sobre el commit final.
 
 ## Desvíos del plan
+- Se agregó la revisión del día de La Paz en las semillas (`2a329924c`): sembrar de noche ya no deja vigencias para mañana y repetir el mismo día no agrega nada. Lo observado se dio por mensaje; falta revisar la respuesta de su dueña.
 - Las suites corrieron sobre `50c9180b7`. Después entraron dos cambios que no tocan dinero; en lugar de repetirlas se comparó el código.
 
 ## Riesgos residuales
