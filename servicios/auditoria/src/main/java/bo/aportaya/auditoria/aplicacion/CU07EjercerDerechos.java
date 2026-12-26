@@ -68,7 +68,7 @@ public class CU07EjercerDerechos {
 
     /** Pide para {@code entrada.usuarioId()}: la propia persona, o quien atiende si el pedido llego por otro canal. */
     @Transactional
-    public SolicitudDeDatos pedir(EntradaDerechos entrada, UUID clave, ContextoSesion ctx) {
+    public SolicitudDeDatos ejecutar(EntradaDerechos entrada, UUID clave, ContextoSesion ctx) {
         TipoDeSolicitud tipo = TipoDeSolicitud.de(entrada.tipo());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         LocalDate hoy = ahora.atZoneSameInstant(Reloj.ZONA).toLocalDate();

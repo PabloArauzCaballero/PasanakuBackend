@@ -1,0 +1,1 @@
+Esquema y semillas aplicados dos veces en una base vacia: 1366 filas las dos veces. Humo 173 de 173, 0 fallas. Segunda regeneracion sin cambios.

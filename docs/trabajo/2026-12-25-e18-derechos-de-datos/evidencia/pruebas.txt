@@ -1,0 +1,13 @@
+./gradlew :servicios:auditoria:{test,integrationTest,webTest,contractTest,testBarrido} :plataforma:comun-pruebas:{contractTest,testBarrido} spotlessCheck
+
+auditoria          integrationTest  pruebas=135 salteadas=0 fallas=0
+auditoria          test             pruebas=96 salteadas=0 fallas=0
+auditoria          testBarrido      pruebas=2 salteadas=0 fallas=0
+auditoria          webTest          pruebas=103 salteadas=0 fallas=0
+comun-pruebas      contractTest     pruebas=28 salteadas=0 fallas=0
+comun-pruebas      testBarrido      pruebas=10 salteadas=0 fallas=0
+TOTAL 374
+
+app: bash apps/movil/scripts/test_front.sh -> 2351, 0 fallas; capturas de «Mis datos» 30
+backoffice: typecheck y lint 0; test:front 1987; test:a11y 114; visual de derechos 48: 0 fallas
+scripts/verificar_*.py: 0 fallas

@@ -15400,36 +15400,6 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-07",
-     "titulo": "Ejercer derechos sobre datos personales",
-     "endpoints": [
-      {
-       "servicio": "auditoria",
-       "metodo": "POST",
-       "ruta": "/auditoria/derechos",
-       "operationId": "ejercerDerechos"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/yo/foto-de-perfil",
-       "operationId": "cambiarMiFotoDePerfil"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "GET",
-       "ruta": "/usuarios/yo/perfil",
-       "operationId": "consultarMiPerfil"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/certificados/{codigo}/revocacion",
-       "operationId": "revocarCertificado"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-55",
      "titulo": "Gestionar un incidente de seguridad",
      "endpoints": [
@@ -17004,36 +16974,6 @@
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-07",
-     "titulo": "Ejercer derechos sobre datos personales",
-     "endpoints": [
-      {
-       "servicio": "auditoria",
-       "metodo": "POST",
-       "ruta": "/auditoria/derechos",
-       "operationId": "ejercerDerechos"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/yo/foto-de-perfil",
-       "operationId": "cambiarMiFotoDePerfil"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "GET",
-       "ruta": "/usuarios/yo/perfil",
-       "operationId": "consultarMiPerfil"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/certificados/{codigo}/revocacion",
-       "operationId": "revocarCertificado"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-44",
      "titulo": "De alerta de monitoreo a reporte de operación sospechosa",
      "endpoints": [
@@ -18114,36 +18054,6 @@
     "derivados": 0
    },
    "operaciones": [
-    {
-     "casoDeUso": "CU-07",
-     "titulo": "Ejercer derechos sobre datos personales",
-     "endpoints": [
-      {
-       "servicio": "auditoria",
-       "metodo": "POST",
-       "ruta": "/auditoria/derechos",
-       "operationId": "ejercerDerechos"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/yo/foto-de-perfil",
-       "operationId": "cambiarMiFotoDePerfil"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "GET",
-       "ruta": "/usuarios/yo/perfil",
-       "operationId": "consultarMiPerfil"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/certificados/{codigo}/revocacion",
-       "operationId": "revocarCertificado"
-      }
-     ]
-    },
     {
      "casoDeUso": "CU-55",
      "titulo": "Gestionar un incidente de seguridad",
@@ -21726,36 +21636,6 @@
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-07",
-     "titulo": "Ejercer derechos sobre datos personales",
-     "endpoints": [
-      {
-       "servicio": "auditoria",
-       "metodo": "POST",
-       "ruta": "/auditoria/derechos",
-       "operationId": "ejercerDerechos"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/yo/foto-de-perfil",
-       "operationId": "cambiarMiFotoDePerfil"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "GET",
-       "ruta": "/usuarios/yo/perfil",
-       "operationId": "consultarMiPerfil"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/certificados/{codigo}/revocacion",
-       "operationId": "revocarCertificado"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-16",
      "titulo": "Cerrar billetera y devolver saldo",
      "endpoints": [
@@ -22168,36 +22048,6 @@
     "derivados": 0
    },
    "operaciones": [
-    {
-     "casoDeUso": "CU-07",
-     "titulo": "Ejercer derechos sobre datos personales",
-     "endpoints": [
-      {
-       "servicio": "auditoria",
-       "metodo": "POST",
-       "ruta": "/auditoria/derechos",
-       "operationId": "ejercerDerechos"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/yo/foto-de-perfil",
-       "operationId": "cambiarMiFotoDePerfil"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "GET",
-       "ruta": "/usuarios/yo/perfil",
-       "operationId": "consultarMiPerfil"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/certificados/{codigo}/revocacion",
-       "operationId": "revocarCertificado"
-      }
-     ]
-    },
     {
      "casoDeUso": "CU-17",
      "titulo": "Bloquear saldo por orden de autoridad",
@@ -27194,36 +27044,6 @@
     "derivados": 1
    },
    "operaciones": [
-    {
-     "casoDeUso": "CU-07",
-     "titulo": "Ejercer derechos sobre datos personales",
-     "endpoints": [
-      {
-       "servicio": "auditoria",
-       "metodo": "POST",
-       "ruta": "/auditoria/derechos",
-       "operationId": "ejercerDerechos"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/yo/foto-de-perfil",
-       "operationId": "cambiarMiFotoDePerfil"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "GET",
-       "ruta": "/usuarios/yo/perfil",
-       "operationId": "consultarMiPerfil"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/certificados/{codigo}/revocacion",
-       "operationId": "revocarCertificado"
-      }
-     ]
-    },
     {
      "casoDeUso": "CU-17",
      "titulo": "Bloquear saldo por orden de autoridad",
@@ -70128,36 +69948,6 @@
     "derivados": 0
    },
    "operaciones": [
-    {
-     "casoDeUso": "CU-07",
-     "titulo": "Ejercer derechos sobre datos personales",
-     "endpoints": [
-      {
-       "servicio": "auditoria",
-       "metodo": "POST",
-       "ruta": "/auditoria/derechos",
-       "operationId": "ejercerDerechos"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/yo/foto-de-perfil",
-       "operationId": "cambiarMiFotoDePerfil"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "GET",
-       "ruta": "/usuarios/yo/perfil",
-       "operationId": "consultarMiPerfil"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/certificados/{codigo}/revocacion",
-       "operationId": "revocarCertificado"
-      }
-     ]
-    },
     {
      "casoDeUso": "CU-69",
      "titulo": "Invitar a un contacto y registrar sus referencias",

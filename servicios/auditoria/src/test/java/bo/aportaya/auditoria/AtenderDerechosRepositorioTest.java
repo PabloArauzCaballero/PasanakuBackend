@@ -50,16 +50,16 @@ class AtenderDerechosRepositorioTest extends BaseDeDerechos {
         assertThat(codigoDe(() -> responder(s.id(), "PARCIAL", una))).isEqualTo("AP-CU07-07");
         proponer(s.id(), AYER, una);
         confirmar(s.id(), otra);
-        String cerrar = "UPDATE auditoria.solicitud_datos_personales SET estado = '%s' WHERE id = '" + s.id() + "'";
-        assertThat(rechazaLaBase(cerrar.formatted("ATENDIDA"))).contains("R-SEG-23");
-        assertThat(rechazaLaBase(cerrar.formatted("PARCIAL"))).contains("R-SEG-23");
-        assertThat(rechazaLaBase(cerrar.formatted("RECHAZADA"))).contains("R-SEG-23");
+        String cerrar = "UPDATE auditoria.solicitud_datos_personales SET estado = '%s' WHERE id = '%s'";
+        assertThat(rechazaLaBase(cerrar.formatted("ATENDIDA", s.id()))).contains("R-SEG-23");
+        assertThat(rechazaLaBase(cerrar.formatted("PARCIAL", s.id()))).contains("R-SEG-23");
+        assertThat(rechazaLaBase(cerrar.formatted("RECHAZADA", s.id()))).contains("R-SEG-23");
 
         // Con la constancia de que se ejecuto, si.
         dslFixtura.execute(
                 "UPDATE auditoria.proceso_anonimizacion SET estado = 'EJECUTADO', ejecutado_en = now() WHERE solicitud_id = ?",
                 s.id());
-        assertThat(rechazaLaBase(cerrar.formatted("PARCIAL"))).isEmpty();
+        assertThat(rechazaLaBase(cerrar.formatted("PARCIAL", s.id()))).isEmpty();
     }
 
     @Test

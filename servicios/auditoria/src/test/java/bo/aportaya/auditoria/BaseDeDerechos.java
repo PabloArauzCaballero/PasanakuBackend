@@ -41,7 +41,7 @@ abstract class BaseDeDerechos extends BaseDeAuditoria {
     }
 
     protected static SolicitudDeDatos pedir(ContextoSesion quien, String tipo, UUID clave) {
-        return hacer(() -> derechosCU.pedir(
+        return hacer(() -> derechosCU.ejecutar(
                 new EntradaDerechos(
                         quien.usuarioId(), tipo, "Quiero ejercer mi derecho sobre mis datos", Optional.empty()),
                 clave,

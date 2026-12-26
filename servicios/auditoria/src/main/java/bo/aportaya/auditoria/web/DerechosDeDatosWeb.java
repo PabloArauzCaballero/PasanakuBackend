@@ -65,25 +65,25 @@ class DerechosDeDatosWeb {
                         .toList());
     }
 
-    MiDerecho pedirElMio(UUID clave, EntradaMiDerecho cuerpo) {
+    MiDerecho pedirElMio(UUID claveIdempotencia, EntradaMiDerecho cuerpo) {
         var ctx = sesion.actual();
         Traza.marcarCasoDeUso("CU-07", "pedir-el-mio");
-        return mio(pedir.pedir(
+        return mio(pedir.ejecutar(
                 new CU07EjercerDerechos.EntradaDerechos(
                         ctx.usuarioId(), cuerpo.getTipo().getValue(), cuerpo.getDescripcion(), Optional.empty()),
-                clave,
+                claveIdempotencia,
                 ctx));
     }
 
-    SalidaDerechos abrirParaOtro(UUID clave, EntradaDerechos cuerpo) {
+    SalidaDerechos abrirParaOtro(UUID claveIdempotencia, EntradaDerechos cuerpo) {
         Traza.marcarCasoDeUso("CU-07", String.valueOf(cuerpo.getUsuarioId()));
-        var s = pedir.pedir(
+        var s = pedir.ejecutar(
                 new CU07EjercerDerechos.EntradaDerechos(
                         cuerpo.getUsuarioId(),
                         cuerpo.getTipo().getValue(),
                         cuerpo.getDescripcion(),
                         Optional.ofNullable(cuerpo.getUltimaActividad())),
-                clave,
+                claveIdempotencia,
                 sesion.actual());
         return new SalidaDerechos(s.id(), s.limite(), SalidaDerechos.EstadoEnum.fromValue(s.estado()), List.of());
     }

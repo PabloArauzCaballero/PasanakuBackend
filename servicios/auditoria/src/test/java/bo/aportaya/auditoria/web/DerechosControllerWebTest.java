@@ -44,6 +44,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** CU-07 en el borde: cada uno pide lo suyo, atiende solo quien tiene el permiso propio y borrar lleva dos personas. */
@@ -101,7 +102,12 @@ class DerechosControllerWebTest {
     }
 
     private ResultActions enviar(String ruta, String cuerpo, RequestPostProcessor quien) throws Exception {
-        var pedido = post(ruta).with(quien).header("Idempotency-Key", CLAVE);
+        return enviar(post(ruta), cuerpo, quien);
+    }
+
+    private ResultActions enviar(MockHttpServletRequestBuilder ruta, String cuerpo, RequestPostProcessor quien)
+            throws Exception {
+        var pedido = ruta.with(quien).header("Idempotency-Key", CLAVE);
         return mvc.perform(
                 cuerpo == null
                         ? pedido
@@ -111,13 +117,13 @@ class DerechosControllerWebTest {
     @Test
     @DisplayName("Correcto · la persona pide lo suyo: el titular sale del token, no del cuerpo")
     void pidoLoMio() throws Exception {
-        when(pedir.pedir(any(), any(), any())).thenReturn(solicitud("RECIBIDA", Optional.empty()));
+        when(pedir.ejecutar(any(), any(), any())).thenReturn(solicitud("RECIBIDA", Optional.empty()));
         enviar(MIOS, PEDIDO, Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estado").value("RECIBIDA"))
                 .andExpect(jsonPath("$.respondemosHasta").exists());
         var entrada = ArgumentCaptor.forClass(EntradaDerechos.class);
-        verify(pedir).pedir(entrada.capture(), eq(UUID.fromString(CLAVE)), any());
+        verify(pedir).ejecutar(entrada.capture(), eq(UUID.fromString(CLAVE)), any());
         assertThat(entrada.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
         enviar(
                         MIOS,
@@ -208,7 +214,7 @@ class DerechosControllerWebTest {
                 .thenReturn(solicitud("ATENDIDA", Optional.empty()));
         when(atender.proponerBorrado(eq(ID), any(), any(), any()))
                 .thenReturn(solicitud("EN_PROCESO", propuesto(false)));
-        when(pedir.pedir(any(), any(), any())).thenReturn(solicitud("RECIBIDA", Optional.empty()));
+        when(pedir.ejecutar(any(), any(), any())).thenReturn(solicitud("RECIBIDA", Optional.empty()));
         enviar(DERECHOS + "/" + ID + "/respuesta", RESPUESTA, atiende(Sesiones.USUARIO))
                 .andExpect(status().isOk());
         enviar(DERECHOS + "/" + ID + "/borrado", BORRADO, atiende(Sesiones.USUARIO))
@@ -231,23 +237,18 @@ class DerechosControllerWebTest {
     @DisplayName(
             "Inválido · 401 sin token, 403 sin el permiso propio (tampoco con DATOS_SENSIBLES_LEER), y nadie llega al caso de uso")
     void sinPermiso() throws Exception {
-        var rutas = List.of(
-                DERECHOS + "/" + ID + "/respuesta",
-                DERECHOS + "/" + ID + "/borrado",
-                DERECHOS + "/" + ID + "/borrado/confirmacion",
-                DERECHOS + "/" + ID + "/borrado/descarte",
-                DERECHOS);
         for (var sesion : List.of(
                 Sesiones.como("PARTICIPANTE", "PARTICIPANTE"),
                 Sesiones.como("BACKOFFICE", "DATOS_SENSIBLES_LEER"),
                 Sesiones.como("BACKOFFICE", "AUDITORIA_LEER"),
                 Sesiones.sinPermisos())) {
-            for (String ruta : rutas) {
-                String cuerpo = ruta.endsWith("respuesta")
-                        ? RESPUESTA
-                        : ruta.endsWith("borrado") ? BORRADO : ruta.equals(DERECHOS) ? PEDIDO : null;
-                enviar(ruta, cuerpo, sesion).andExpect(status().isForbidden());
-            }
+            enviar(post(DERECHOS), PEDIDO, sesion).andExpect(status().isForbidden());
+            enviar(post(DERECHOS + "/" + ID + "/respuesta"), RESPUESTA, sesion).andExpect(status().isForbidden());
+            enviar(post(DERECHOS + "/" + ID + "/borrado"), BORRADO, sesion).andExpect(status().isForbidden());
+            enviar(post(DERECHOS + "/" + ID + "/borrado/confirmacion"), null, sesion)
+                    .andExpect(status().isForbidden());
+            enviar(post(DERECHOS + "/" + ID + "/borrado/descarte"), null, sesion)
+                    .andExpect(status().isForbidden());
             mvc.perform(get(DERECHOS).with(sesion)).andExpect(status().isForbidden());
             mvc.perform(get(DERECHOS + "/" + ID).with(sesion)).andExpect(status().isForbidden());
         }

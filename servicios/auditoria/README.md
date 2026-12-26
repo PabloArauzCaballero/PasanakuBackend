@@ -21,9 +21,10 @@ Modulo 09 de la boveda — Auditoría, Reportes y Cumplimiento.
 | CU-58 | Definir, programar y exportar un reporte | **Implementado** |
 | CU-98 | Publicar el tablero de indicadores | **Implementado** |
 
-**CU-07 no elige entre el derecho y la obligacion de conservar: reparte.** Borra lo
-que ya vencio, seudonimiza lo que la ley obliga a guardar, y le devuelve al titular la
-lista de lo que quedo con su base legal. Por eso el estado puede ser `PARCIAL`.
+**CU-07 no elige entre el derecho y la obligacion de conservar: reparte.** La persona pide desde la app y Cumplimiento
+contesta desde el backoffice (`DERECHOS_DATOS_ATENDER`). Un borrado lo aprueban dos personas: deja el plan con lo que se
+borra y lo que la ley obliga a guardar, y la solicitud sigue en proceso. Se da por cumplida recien con la constancia de que
+se ejecuto (R-SEG-23). La ejecucion en cada servicio es otra entrega (condicion 248).
 
 **El tablero publica, no calcula.** El valor lo deja el trabajo de calculo en
 `indicador_kpi`; CU-98 lo lee unido a su `definicion_indicador` y decide tres cosas
@@ -59,7 +60,7 @@ parametros y huella.
 | Tema | Cuando |
 | --- | --- |
 | `auditoria.derecho_solicitado` | Se abre un expediente de datos personales (CU-07) |
-| `auditoria.anonimizacion_planificada` | La supresion se resuelve y queda un proceso (CU-07) |
+| `auditoria.anonimizacion_planificada` | Dos personas aprueban un borrado y queda el plan (CU-07) |
 | `auditoria.reporte_ejecutado` | Un reporte termina con resultado (CU-58) |
 | `auditoria.reporte_denegado` | Se rechaza por permiso o por tiempo excedido (CU-58) |
 | `auditoria.reporte_descargado` | Se autoriza y cuenta una descarga (CU-58) |
