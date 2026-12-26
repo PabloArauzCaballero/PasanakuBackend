@@ -19,3 +19,9 @@ salida 1
 sitios `new EventoDominio(` leidos=292 · resueltos=292 · descartes=0 · tipos sin payload estable=60
 extraer --verificar: 274 esquemas en el codigo, 274 en disco, 0 con deriva
 salida 0
+PASS esquemas de eventos · el codigo manda un dato nuevo
+PASS esquemas de eventos · un aviso que se vuelve a publicar suma un dato
+PASS esquemas de eventos · el codigo deja de decir el tipo de un dato
+PASS esquemas de eventos · uno escrito a mano que ya no cumple
+PASS registrar_esquemas · sin nada que mirar
+5 fallas puestas, 0 sin ver

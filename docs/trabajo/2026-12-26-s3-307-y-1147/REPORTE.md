@@ -1,6 +1,6 @@
 # Reporte — Límites de las invitaciones por número (307) y esquemas de eventos (#1147)
 
-> **AVANCE: 10 / 10 — 100 %.**
+> **AVANCE: 13 / 13 — 100 %.**
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s3-307-y-1147-20261226` · Base: `2dd060be4`
 - Peldaño de evidencia alcanzado: `TESTED`. Falta la CI, la revisión de otra persona y probarlo en TEST.
@@ -23,6 +23,9 @@
 | H2.S1.M3 | El control ve cada falla puesta | `test_controles_en_rojo.py esquemas` | PASS, 4 vistas; `test_registrar_esquemas.py` 16 |
 | H3.S1.M1 | Generados y guardias al día | `regenerar.sh`, `verificar_boveda.py`, `verificar_criterios.py`, `verificar_frontend.py movil` | PASS |
 | H3.S1.M2 | Formato y barrido | `./gradlew spotlessCheck testBarrido` | PASS |
+| H4.S1.M1 | Quien ya integra el grupo lo lee, también con el grupo lleno o con admisión humana, y su enlace no se gasta | `:servicios:grupos:integrationTest` y `webTest` | PASS, 491 y 264 |
+| H4.S1.M2 | El control ve cuando el código deja de decir el tipo de un dato | `test_controles_en_rojo.py esquemas` | PASS, 5 vistas; `test_registrar_esquemas.py` 21 |
+| H4.S1.M3 | 6 esquemas a mano y 9 datos sin confirmar, listados con tope que solo baja | `registrar_esquemas.py extraer --verificar` | PASS |
 
 Contratos de grupos: 13 PASS. Unitarias de grupos: 160 PASS.
 
@@ -44,6 +47,8 @@ esquemas             Ran 16 tests · FAILED (failures=4, errors=2)
 - [`307-servidor-sin-el-cambio.txt`](evidencia/307-servidor-sin-el-cambio.txt) · [`307-servidor-en-verde.txt`](evidencia/307-servidor-en-verde.txt)
 - [`307-app-sin-el-cambio.txt`](evidencia/307-app-sin-el-cambio.txt) · [`307-app-en-verde.txt`](evidencia/307-app-en-verde.txt)
 - [`1147-sin-el-cambio.txt`](evidencia/1147-sin-el-cambio.txt) · [`1147-con-el-cambio.txt`](evidencia/1147-con-el-cambio.txt)
+- [`307-ya-integra-sin-el-cambio.txt`](evidencia/307-ya-integra-sin-el-cambio.txt) · [`307-ya-integra-en-verde.txt`](evidencia/307-ya-integra-en-verde.txt)
+- [`1147-sin-confirmar.txt`](evidencia/1147-sin-confirmar.txt): con `grupoId` como entero, el control anterior daba verde y ahora da rojo
 - Artifact de capturas: ninguno publicado (no hay PR ni corrida de CI). Se regeneran con `yarn workspace @aportaya/movil test:capturas`.
 
 ## No cubierto
@@ -56,8 +61,11 @@ esquemas             Ran 16 tests · FAILED (failures=4, errors=2)
 - Se quitó la prueba `elTelefonoNoVaEnLaUrl` y una afirmación de `HechosCaidaTest`: probaban `usuarioDelTelefono`, que ya no existe. Grupos dejó de preguntar de quién es un teléfono.
 - El control nuevo dejó a la vista seis avisos de `medida_cuenta_*` que nadie escucha. Se declararon en `eventos-sin-oyente.json`: uno informativo y cinco como huecos.
 - Seis avisos vivos sin esquema lo ganaron, y seis esquemas viejos se pusieron al día.
+- Pedido de la revisión: `encendidoCierraLaPuerta` pedía que la puerta cerrada no tocara nada; ahora admite una sola lectura, la de si ya integra el grupo.
 
 ## Riesgos residuales
+- Al abrir su invitación, quien ya integra el grupo todavía ve la pantalla del grupo, y lee «Ya formás parte» al tocar «Unirme». Si el grupo ya inició, lee que la invitación no es válida. Cambiarlo es de la consulta del enlace y de la app; no se hizo.
+- De 6 esquemas a mano y 9 datos nadie confirma que el código cumpla lo escrito. Están en `docs/auditoria-produccion/esquemas-sin-confirmar.json`.
 - **CU-134:** nadie le avisa a la persona que se le propuso, decidió o levantó una medida; hoy el aviso se acredita a mano. Falta dueña.
 - `cumplimiento.diligencia_elevada` y `erp.hecho_contable` tienen datos que pasan a obligatorios. Ya viajan siempre y nadie valida contra el esquema; un registro con compatibilidad hacia atrás podría rechazarlos.
 - 60 tipos de aviso no tienen carga estable: los que además no tienen esquema a mano siguen sin contrato.

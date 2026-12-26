@@ -75,6 +75,22 @@ No hace falta un valor nuevo.
 | H3.S1.M1 | Generados y guardias al día | sin diferencias | `scripts/regenerar.sh`, `verificar_boveda.py`, `verificar_criterios.py`, `verificar_frontend.py movil` | HECHO |
 | H3.S1.M2 | Formato y barrido | sin fallas | `./gradlew spotlessCheck testBarrido` | HECHO |
 
+## H4 — Lo que pidió la revisión
+**CA:** Dado lo aprobado en `2f253b56c`, cuando se suman los tres pedidos de la revisión, entonces cada uno tiene su prueba y va en un commit aparte.
+**DoD:** suites de grupos, pruebas del control y guardias en verde.
+**Estado:** HECHO
+
+### H4.S1 — Pedidos de la revisión
+**CA:** quien ya integra el grupo lo lee siempre; el control dice lo que no confirma.
+**DoD:** las pruebas de abajo, que fallan sin el cambio.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Quien ya integra el grupo lee `AP-CU69-03` con el grupo lleno o con admisión humana, sin gastar el enlace | sí / no | `:servicios:grupos:integrationTest --tests '*CU69YaIntegra*'` y `webTest` → verde | HECHO |
+| H4.S1.M2 | Un tipo que el código deja de decir es falla, con tope que solo baja | sí / no | `test_controles_en_rojo.py esquemas` → 0 sin ver | HECHO |
+| H4.S1.M3 | Los esquemas a mano sin comparar están listados y el ADR lo dice | sí / no | `registrar_esquemas.py extraer --verificar` → 6 (tope 6) | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
