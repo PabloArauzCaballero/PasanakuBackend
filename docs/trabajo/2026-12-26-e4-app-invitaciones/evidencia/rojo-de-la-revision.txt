@@ -1,0 +1,28 @@
+== M1a, teléfono en el nombre de la clave
+00:00 +0 -1: test/pasanaku/invitaciones_y_sesion_test.dart: correcto: la clave en duda no lleva el teléfono ni el nombre, y al cambiar la sesión no queda ninguno [E]
+00:17 +23 -1: Some tests failed.
+== M1a, no vaciar al cambiar la sesión
+00:00 +0 -1: test/pasanaku/invitaciones_y_sesion_test.dart: correcto: la clave en duda no lleva el teléfono ni el nombre, y al cambiar la sesión no queda ninguno [E]
+00:01 +0 -2: test/pasanaku/invitaciones_y_sesion_test.dart: límite: la invitación hecha se olvida al cambiar la sesión, y las claves de otras operaciones quedan [E]
+00:01 +0 -3: test/pasanaku/invitaciones_y_sesion_test.dart: inválido: si la sesión cambia mientras se espera, la respuesta (creada) no se guarda ni se muestra [E]
+00:01 +0 -4: test/pasanaku/invitaciones_y_sesion_test.dart: inválido: si la sesión cambia mientras se espera, la respuesta (rechazada) no se guarda ni se muestra [E]
+00:18 +20 -4: Some tests failed.
+== M1b, sin mirar si la sesión cambió en la espera
+00:00 +2 -1: test/pasanaku/invitaciones_y_sesion_test.dart: inválido: si la sesión cambia mientras se espera, la respuesta (creada) no se guarda ni se muestra [E]
+00:00 +2 -2: test/pasanaku/invitaciones_y_sesion_test.dart: inválido: si la sesión cambia mientras se espera, la respuesta (rechazada) no se guarda ni se muestra [E]
+00:19 +22 -2: Some tests failed.
+== B1, recordar solo el último pedido
+00:16 +16 -1: test/pasanaku/invitar_clave_por_numero_test.dart: límite: el mismo pedido repite la clave, aunque en el medio se haya probado con otro número [E]
+00:21 +18 -2: test/pasanaku/invitar_clave_por_numero_test.dart: límite: cambiar cómo la conocés es otro pedido, y volver al original usa la primera clave [E]
+00:24 +22 -2: Some tests failed.
+== B2, texto anterior de -09
+00:18 +19 -1: test/pasanaku/anular_invitacion_test.dart: límite: al volver a entrar, si ese número ya tiene una vigente, se ofrece anularla [E]
+00:19 +19 -2: test/pasanaku/anular_invitacion_test.dart: límite: si la vigente es de otra sesión, dice que vence sola y no manda a anularla [E]
+00:22 +22 -2: Some tests failed.
+== B4, sin -03 -05 -07 -08 -17
+00:01 +5 -1: test/pasanaku/invitaciones_y_sesion_test.dart: AP-CU69-03 suelta la clave [E]
+00:01 +5 -2: test/pasanaku/invitaciones_y_sesion_test.dart: AP-CU69-05 suelta la clave [E]
+00:01 +5 -3: test/pasanaku/invitaciones_y_sesion_test.dart: AP-CU69-07 suelta la clave [E]
+00:01 +5 -4: test/pasanaku/invitaciones_y_sesion_test.dart: AP-CU69-08 suelta la clave [E]
+00:01 +6 -5: test/pasanaku/invitaciones_y_sesion_test.dart: AP-CU69-17 suelta la clave [E]
+00:18 +19 -5: Some tests failed.

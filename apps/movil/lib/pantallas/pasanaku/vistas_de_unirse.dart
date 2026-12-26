@@ -3,12 +3,14 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
+import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../navegacion/invitacion_pendiente.dart';
+import 'textos_enlace_del_grupo.dart';
 import 'textos_invitacion.dart';
 
 // Los estados de «Invitación al grupo» (verificando, falta ingresar, ingresó, falló). Salen
@@ -126,6 +128,37 @@ class IngresoAceptado extends StatelessWidget {
       ),
     );
   }
+}
+
+/// La invitación existe pero no es para usar desde esta cuenta, o ya no sirve: se explica sin
+/// contar de quién es y se sale a los grupos o a otro QR. Sin reintento.
+class InvitacionQueNoCorresponde extends StatelessWidget {
+  const InvitacionQueNoCorresponde({super.key});
+
+  @override
+  Widget build(BuildContext context) => EstadoVacio(
+    titulo: TextosInvitacion.noCorrespondeTitulo,
+    mensaje: TextosInvitacion.noCorrespondeDetalle,
+    icono: IconosDeMarca.escanear,
+    accion: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Boton(
+          texto: TextosInvitacion.verMisGrupos,
+          variante: BotonVariante.primario,
+          expandido: true,
+          onPressed: () => context.go('/pasanaku/mi-estado'),
+        ),
+        const SizedBox(height: Espacio.s2),
+        Boton(
+          texto: TextosEnlaceDelGrupo.escanearOtroQr,
+          variante: BotonVariante.fantasma,
+          expandido: true,
+          onPressed: () => context.push('/pasanaku/escanear'),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Lo que salió mal, con la salida a un toque cuando se puede volver a intentar.
