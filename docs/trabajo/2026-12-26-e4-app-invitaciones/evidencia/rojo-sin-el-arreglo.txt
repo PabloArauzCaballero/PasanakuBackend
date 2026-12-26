@@ -1,0 +1,14 @@
+$ flutter test test/pasanaku/pantalla_unirse_test.dart test/pasanaku/invitar_clave_por_numero_test.dart test/pasanaku/anular_invitacion_test.dart   # con lib/ de f8fd5e2f6
+00:05 +1 -1: test/pasanaku/pantalla_unirse_test.dart: inválido (309): la invitación no corresponde: explica, ofrece salida y no reintenta ni dice de quién es [E]
+00:06 +1 -2: test/pasanaku/pantalla_unirse_test.dart: límite (309): un enlace mal copiado tampoco se reintenta [E]
+00:10 +3 -3: test/pasanaku/invitar_clave_por_numero_test.dart: correcto: sin respuesta y otro número → otra clave [E]
+00:13 +3 -4: test/pasanaku/invitar_clave_por_numero_test.dart: correcto: «Volver a intentar» con el número cambiado también es otro pedido [E]
+00:16 +3 -5: test/pasanaku/invitar_clave_por_numero_test.dart: límite: el mismo pedido repite la clave, aunque en el medio se haya probado con otro número [E]
+00:18 +3 -6: test/pasanaku/anular_invitacion_test.dart: correcto: pide confirmación, anula esa invitación y se puede invitar de nuevo con otra clave [E]
+00:19 +3 -7: test/pasanaku/invitar_clave_por_numero_test.dart: límite: cambiar cómo la conocés es otro pedido [E]
+00:21 +3 -8: test/pasanaku/anular_invitacion_test.dart: límite: cancelar no manda nada [E]
+00:22 +3 -9: test/pasanaku/invitar_clave_por_numero_test.dart: inválido: un rechazo que dice «no se hizo» suelta la clave [E]
+00:23 +3 -10: test/pasanaku/anular_invitacion_test.dart: límite: al volver a entrar, si ese número ya tiene una vigente, se ofrece anularla [E]
+00:24 +3 -11: test/pasanaku/anular_invitacion_test.dart: inválido: si el servidor no la anula, lo dice y se puede repetir [E]
+00:26 +4 -12: test/pasanaku/anular_invitacion_test.dart: inválido: quien dejó de administrar recibe el motivo [E]
+00:26 +4 -12: Some tests failed.

@@ -2,7 +2,6 @@ import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
-import '../../../dominio/errores.dart';
 import '../../../proveedores/sesion.dart';
 
 typedef Invitado = ({String grupoId, String telefono});

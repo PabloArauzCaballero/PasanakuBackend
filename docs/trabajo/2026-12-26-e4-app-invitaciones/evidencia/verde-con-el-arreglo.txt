@@ -1,0 +1,2 @@
+$ flutter test test/pasanaku/pantalla_unirse_test.dart test/pasanaku/invitar_clave_por_numero_test.dart test/pasanaku/anular_invitacion_test.dart   # con el arreglo
+00:19 +16: All tests passed!

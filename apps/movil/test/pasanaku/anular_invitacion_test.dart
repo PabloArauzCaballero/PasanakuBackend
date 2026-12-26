@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'servidor_de_invitaciones.dart';
@@ -27,6 +28,7 @@ void main() {
     expect(find.text('Listo, esa invitación ya no sirve.'), findsOneWidget);
     expect(find.text('Invitación creada'), findsNothing);
 
+    await _irseElAviso(t);
     await invitarA(t, _tel);
     expect(s.claves[1], isNot(s.claves[0]));
   });
@@ -48,7 +50,7 @@ void main() {
     );
     await montarInvitar(t, s);
     await invitarA(t, _tel);
-    await t.pageBack();
+    t.state<NavigatorState>(find.byType(Navigator)).pop();
     await t.pumpAndSettle();
     await tocar(t, 'ABRIR');
     expect(find.text('Invitación creada'), findsNothing);
@@ -63,6 +65,7 @@ void main() {
     await tocar(t, 'Sí, anular');
     expect(s.anuladas, [ruta(1)]);
 
+    await _irseElAviso(t);
     await tocar(t, 'Crear la invitación');
     expect(find.text('Invitación creada'), findsOneWidget);
     expect(s.claves[2], isNot(s.claves[1]));
@@ -102,4 +105,11 @@ void main() {
     await tocar(t, 'Sí, anular');
     expect(find.textContaining('Solo quien administra'), findsOneWidget);
   });
+}
+
+/// El aviso flotante dura unos segundos y tapa el botón del pie: se avanza el reloj de la prueba.
+Future<void> _irseElAviso(WidgetTester t) async {
+  await t.pump(const Duration(seconds: 5));
+  await t.pumpAndSettle();
+  expect(find.text('Listo, esa invitación ya no sirve.'), findsNothing);
 }
