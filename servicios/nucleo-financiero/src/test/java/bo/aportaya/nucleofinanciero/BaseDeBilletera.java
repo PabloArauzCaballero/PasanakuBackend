@@ -260,11 +260,7 @@ abstract class BaseDeBilletera {
             });
             return "";
         } catch (RuntimeException e) {
-            Throwable raiz = e;
-            while (raiz.getCause() != null && raiz.getCause() != raiz) {
-                raiz = raiz.getCause();
-            }
-            return String.valueOf(raiz.getMessage());
+            return raizDe(e);
         }
     }
 
@@ -277,11 +273,7 @@ abstract class BaseDeBilletera {
             });
             return "";
         } catch (RuntimeException e) {
-            Throwable raiz = e;
-            while (raiz.getCause() != null && raiz.getCause() != raiz) {
-                raiz = raiz.getCause();
-            }
-            return String.valueOf(raiz.getMessage());
+            return raizDe(e);
         }
     }
 
