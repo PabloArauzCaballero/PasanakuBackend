@@ -106,9 +106,9 @@ D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
 
 ## Corrida chica (paso 1)
 
-Rama `claude/e5-soporte-20261225-h32`, punta `759e7cb77b4dc06afaac8e21cd73608c8e0b2d70`, sobre `61372503e`, con todo en
-`[skip ci]` y sin PR. Estado y pruebas en `docs/trabajo/2026-12-26-e5-corrida-chica/`. Falta: compilar Java entero, integración,
-backoffice y app; sumar las filas «por escribir»; los vistos; abrir el PR hacia `dev` con un último commit sin `[skip ci]`.
+Rama `claude/e5-soporte-20261225-h32`, punta `12fcd1569057471239c6d57f59493632421b230b`, sobre `61372503e`, con todo en
+`[skip ci]` y sin PR. Estado y pruebas en `docs/trabajo/2026-12-26-e5-corrida-chica/`. Backoffice completo en verde (2.509 pruebas). Falta: check de Java, integración
+y app completa; sumar la 303 y, si se aprueba, la 302; los vistos; abrir el PR hacia `dev` con un último commit sin `[skip ci]`.
 Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corrigieron en `b447e2152`).
 
 | Condición | Commit | Vistos que faltan |
