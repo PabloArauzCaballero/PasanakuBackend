@@ -1,6 +1,6 @@
-# Lo que falta aprobar para TEST: 34
+# Lo que falta aprobar para TEST: 36
 
-Generado el 26/12, 00:13 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:15 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -25,6 +25,8 @@ Generado el 26/12, 00:13 UTC, mirado contra GitHub ese día, con las correccione
 | 234 | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023; #1014 ya aprobado por R1 | última | Los tres vistos (F1) sobre la punta nueva de E5, unida con c801b368c. El visto que había era de una anterior, 7466e00e1 |
 | 277 | El negocio ve y contesta los mensajes de sus clientes en su bandeja | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 737e695df (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar |
 | 279 | Tesorería abre la pantalla de pagos a proveedores y paga | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit |
+| 280 | SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida | E11 | R4 y R5 | por confirmar | No tengo el commit |
+| 282 | El plazo para apelar se cuenta completo, en horario de La Paz (corrida chica) | E12 | R5 | la corrida chica | No tengo el commit |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`) |
@@ -41,10 +43,10 @@ Generado el 26/12, 00:13 UTC, mirado contra GitHub ese día, con las correccione
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
 
-**La corrida chica** va después de la última unión y antes del pase. Lleva la 261, y la 269, la 270, la 276, la 277 y la 279 si no llegaron antes, y lo que espera el sí del usuario ([lista](./ESPERA-EL-SI-DEL-USUARIO.md)). Nada más sin número de la orquestadora.
+**La corrida chica** va después de la última unión y antes del pase. Lleva la 261 y la 282, y la 269, la 270, la 276, la 277 y la 279 si no llegaron antes, y lo que espera el sí del usuario ([lista](./ESPERA-EL-SI-DEL-USUARIO.md)). Nada más sin número de la orquestadora.
 
 **Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.
 
 **Para la tanda después de TEST, todavía sin número de condición:** cuando un cargo entra a una pantalla que no le corresponde, vuelve al Tablero sin explicación. Tiene que decir «Tu cargo no tiene acceso a esta pantalla». Cambia la guardia de todas las rutas del backoffice: no es chico (lo midió E14). Dueña: E14, o E12, que ya lo había visto (F1).
 
-También después de TEST: que el CI corra las pruebas de dinero con el reloj fijo entre las 20:00 y las 24:00 de La Paz, cuando la fecha UTC ya es la del día siguiente. Hoy el resultado depende de la hora en que se sube: `dev` (95a738a15) dio rojo a las 00:09 UTC por un dato de prueba con la fecha UTC (F1). E13 arregla ese dato en #1189. **Sin respuesta todavía:** si el producto tiene el mismo problema; lo miran R7 y T2.
+También después de TEST, en la primera tanda: la 281 (E13, con R7 y R1), el día de negocio siempre en hora de La Paz, con el CI probando el dinero con el reloj fijo de noche. R7 no encontró errores graves de dinero por la hora en TEST (F1): cuotas, mora, cierre, topes y extracto ya usan La Paz. T2 todavía lo mide en vivo.
