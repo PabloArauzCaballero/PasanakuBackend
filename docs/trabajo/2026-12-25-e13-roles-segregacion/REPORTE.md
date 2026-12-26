@@ -41,7 +41,7 @@
 | `claude/e13-accesos-rigen-enseguida-20261225` (sobre 88e35be31, para TEST) | 7f9fa697e | Revocar o quitar un permiso rige enseguida (condición 276) | **Aprobada** por R5; R4 corrió su suite en verde |
 | `claude/e13-guion-operador-20261226` | 7d475afbf | El guion de TEST ya no crea administradores sin ficha | Pedida a R4; corrida chica |
 | `claude/e13-semillas-dia-de-la-paz-20261226` | 2a329924c | Catálogos vigentes desde el día de La Paz (condición 281) | Sin pedir; corrida chica |
-| `claude/e13-union-arreglos-20261226` | 61372503e | Última unión para TEST: #1196, con su CI corriendo | La siguen F1, R1, R4, R5, R6 y R7 |
+| `claude/e13-union-arreglos-20261226` | a2145cef3 | Última unión para TEST: #1196, con su CI completo en verde; falta fusionarla | **Conforme** de R1, R2, R3, R5 y R7 sobre 61372503e; lo posterior lo cubre el CI y las revisiones de cada pieza |
 | `claude/e13-semillas-sin-repetidos-20261226` | 10556ae07 | 303, semillas de tarifas sin repetidos | **Aprobada** por R7 en 4d2f017f0 |
 | `claude/e13-bitacora-reservada-20261226` (sobre `-h34`) | 17062f93b | Permiso para lo reservado de la bitácora (236, PRODUCCIÓN) | Pedida a R4 |
 | `claude/e13-rol-retirado-20261226` | 46a6a3f38 | No se asigna un rol que se está retirando | Sin pedir; va en el paso 2 |
@@ -59,7 +59,7 @@ Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`
 | H4.S1.M8 | Diseño de la 290, segunda versión con lo que pidió R4 | `DISENO-290-PRIMEROS-ADMINISTRADORES.md` | Escrito, sin código |
 | H4.S1.M9 | De 67 filas que regían desde mañana a ninguna, sembrando a las 21:33 | `evidencia/semillas-dia-de-la-paz.txt` | PASS, dos corridas |
 | H4.S1.M10 | Tres cargos de Cumplimiento reciben el permiso; sembrado dos veces, 366 concesiones | pruebas de segregación y roles, contrato y barrido | PASS |
-| H4.S1.M12 | Unión cerrada: compila; grupos 908, notificaciones 698, organizador 151, publicidad 912, tarifas 445, transparencia 388, auditoría 517, backoffice 2.386 | suites completas y build de producción (465 kB) | PASS, 0 fallas; el CI sigue corriendo |
+| H4.S1.M12 | Unión cerrada: compila; grupos 908, notificaciones 698, organizador 151, publicidad 912, tarifas 445, transparencia 388, auditoría 517, backoffice 2.386 | suites completas y build de producción (465 kB) | PASS, 0 fallas; CI completo en verde sobre a2145cef3 |
 | H4.S1.M13 | 303 | tarifas 448, cumplimiento 711 | PASS |
 | H4.S1.M14 | Asignar mientras se retira se niega | identidad 1.327 | PASS |
 | H1.S1.M1 | ADR-095 | `verificar_boveda.py` | TODO OK |
