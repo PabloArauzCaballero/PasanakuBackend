@@ -94,7 +94,7 @@ class _PantallaDeBajaState extends ConsumerState<PantallaDeBaja> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(Espacio.s4),
             child: r is BajaSolicitada
-                ? _Recibido(alVolver: () => context.go('/'))
+                ? _Recibido(alVolver: () => context.go('/identidad/perfil'))
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
