@@ -16,9 +16,9 @@ Generado el 26/12, 00:50 UTC, mirado contra GitHub ese día, con las correccione
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía |
 | 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | Dentro de 297befa68, sin subir: espera el permiso del usuario |
 | 284 | Reintentar una operación de dinero desde la app es siempre la misma operación | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario. E4 ya probó la compra, y pasa; faltan retiro, transferencia, QR, cuota y cuenta destino |
-| 285 | Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono | E5, con E3 | R4 | última, o la corrida chica | No tengo el commit. Alcanza a las fotos de chat, soporte y perfil; lo ya guardado se limpia al entregarlo, sin tocar el original |
+| 285 | Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono | E5, con E3 | R4 | última, o la corrida chica | No tengo el commit. Alcanza a las fotos de chat, soporte y perfil; lo ya guardado se limpia al entregarlo, sin tocar el original. Limpiar al subir es la 111, de E9 |
 | 286 | Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) | E1 y E2 | R1 y R7 | la corrida chica | No tengo el commit. La parte de E2 va a necesitar el permiso del usuario |
-| 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos |
+| 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | Los vistos sobre 9c383692c |
 | 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Los vistos sobre 903dd75ce (`-h31`). La consulta ya está probada y en la guía |
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | En `-h25`, sobre 1c25e8e20: fotos y audios, hecho; en curso, la operación adjunta y «te respondieron». «Mis reclamos», si llega |
 | 269 | Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66) |
@@ -53,6 +53,8 @@ Generado el 26/12, 00:50 UTC, mirado contra GitHub ese día, con las correccione
 | Con una parte que espera ese permiso | 3 | 202, 225, 7 |
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
+
+**Dos PR de Pablo, abiertos** (26/12, 00:50 UTC): #1191 a `dev` y #1190 a `test`, saldo rápido con muchos grupos y primera invitación tras un reinicio. No tocan base, configuración ni contratos. #1191 choca con la 228 (#1192) en `HechosPorHttp.java`, porque las dos aceleran la misma consulta, y con la última unión en `FixturaDeBilletera.java`. Si #1190 entra, `test` deja de ser 3e2d52360: hay que actualizar el paso 4 de la guía y repetir la comparación y el ensayo.
 
 **El orden** (F1, 26/12): #1189; la última unión, sin la cuota; la corrida chica; la cuota (645cae8d0) con la app de E2; la visual; la corrida completa del CI; y el pase. La cuota va aparte porque sin la app de E2 no compila, y esa app espera el sí del usuario. Si el sí llega antes, se suma encima. **Pagar la cuota con código sigue siendo obligatorio para TEST.** La comparación de ramas (275) y los vistos sobre la punta exacta van **antes** de gastar el CI de la última unión (orquestadora).
 

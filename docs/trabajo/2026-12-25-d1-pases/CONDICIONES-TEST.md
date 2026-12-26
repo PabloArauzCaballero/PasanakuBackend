@@ -145,7 +145,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4, con un ajuste de pantalla en curso; revisan R2 y R6)
 - **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)
 - **245** · La pantalla de una recarga sin QR muestra cómo terminó (E2; revisa R1)
-- **258** · El cambio de contraseña, del lado del servidor; entra junto con la 239 (E17; revisan R5 y R4; va con la 239)
+- **258** · El cambio de contraseña, del lado del servidor; entra junto con la 239 (E17 en 9c383692c; revisan R5 y R4; va con la 239)
 - **261** · Efectos de un descargo aceptado, comprobados en ejecución (E6 en 903dd75ce; revisan R1 y R7, y T2)
 - **262** · Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación (E5, desde la -h2; revisan R3 y R4; T2 la prueba)
 - **269** · Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad (E11, desde la -h15 (dfd552f66); revisan R1 y R2)
