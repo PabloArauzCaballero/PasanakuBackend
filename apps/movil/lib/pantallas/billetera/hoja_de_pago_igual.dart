@@ -19,6 +19,7 @@ Future<bool> esOtroPago(
   required String monto,
   required String moneda,
   ActoQueMuevePlata acto = ActoQueMuevePlata.pago,
+  void Function(DateTime miradoEn)? alConfirmarQueEsOtro,
 }) async {
   final hallado = await ref
       .read(buscadorDePagoIgualProvider.notifier)
@@ -53,6 +54,38 @@ Future<bool> esOtroPago(
       textoConfirmar: hallado is HayPagoIgual
           ? textos.esOtro
           : TextosDePagoIgual.seguirIgual,
+      onConfirmar: () => Navigator.of(context).pop(true),
+      onCancelar: () => Navigator.of(context).pop(false),
+    ),
+  );
+  if (sigue == true && hallado is HayPagoIgual) {
+    alConfirmarQueEsOtro?.call(hallado.miradoEn);
+  }
+  return sigue ?? false;
+}
+
+/// El servidor avisó que ya salió una igual A ESA persona (condición 286) y no movió nada.
+Future<bool> esOtraTransferencia(
+  BuildContext context, {
+  required String monto,
+  required String moneda,
+  required String destinatario,
+  required Duration? hace,
+}) async {
+  final sigue = await HojaDeConfirmacion.mostrar<bool>(
+    context,
+    hoja: HojaDeConfirmacion(
+      titulo: TextosDePagoIgual.otraTransferencia,
+      detalle: Alerta(
+        titulo: TextosDePagoIgual.yaTransferiste(
+          formatearMonto(monto: monto, moneda: moneda),
+          destinatario,
+          hace,
+        ),
+        detalle: TextosDePagoIgual.siEsLaMisma,
+        tono: Tono.aviso,
+      ),
+      textoConfirmar: TextosDePagoIgual.esOtraTransferencia,
       onConfirmar: () => Navigator.of(context).pop(true),
       onCancelar: () => Navigator.of(context).pop(false),
     ),

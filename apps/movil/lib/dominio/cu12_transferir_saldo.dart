@@ -11,6 +11,7 @@ import 'cu13_consultar_saldo.dart';
 import 'operacion_a_confirmar.dart';
 import 'operacion_en_duda.dart';
 import 'operacion_sin_respuesta.dart';
+import 'transferencia_igual.dart';
 
 /// Lo que se va a transferir, antes de confirmarlo.
 class Transferencia {
@@ -131,7 +132,13 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
       .read(idempotenciaProvider.notifier)
       .claveDe(t.formularioId, contenido: t._contenido);
 
-  Future<void> enviar(Transferencia t, {required String evidenciaMfa}) async {
+  /// [esOtra]: el servidor avisó que hay una igual y la persona confirmó que esta es distinta. No se
+  /// manda antes de ese aviso: un servidor que no conoce el campo rechazaría la transferencia.
+  Future<void> enviar(
+    Transferencia t, {
+    required String evidenciaMfa,
+    bool esOtra = false,
+  }) async {
     if (state.isLoading) return;
     final yaEnDuda = state.error is ErrorEnDuda;
     state = const AsyncLoading<SalidaTransferencia?>();
@@ -144,7 +151,11 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
     try {
       final r = await dio.post<Map<String, dynamic>>(
         ruta,
-        data: {...o.cuerpo, 'evidenciaMfa': evidenciaMfa},
+        data: {
+          ...o.cuerpo,
+          'evidenciaMfa': evidenciaMfa,
+          if (esOtra) 'esOtro': true,
+        },
         options: Options(headers: {'Idempotency-Key': o.clave}),
       );
       idempotencia.cerrar(t.formularioId);
@@ -156,7 +167,10 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
         ..invalidate(movimientosBilleteraProvider(t.cuentaOrigenId));
     } catch (e) {
       idempotencia.trasElFallo(t.formularioId, e);
-      final error = errorDeOperacion(e, yaEnDuda: yaEnDuda);
+      // Si con esta clave ya se hubiera hecho, habría contestado esa: el aviso resuelve la duda.
+      final error =
+          TransferenciaIgual.desde(e) ??
+          errorDeOperacion(e, yaEnDuda: yaEnDuda);
       if (error is! ErrorEnDuda) await enDuda.resuelta(o);
       if (!ref.mounted) return;
       state = AsyncError(error, StackTrace.current);

@@ -25,9 +25,16 @@ class NoSePudoMirar extends BusquedaDePagoIgual {
 }
 
 class HayPagoIgual extends BusquedaDePagoIgual {
-  const HayPagoIgual({required this.glosa, required this.hace});
+  const HayPagoIgual({
+    required this.glosa,
+    required this.hace,
+    required this.miradoEn,
+  });
   final String? glosa;
   final Duration hace;
+
+  /// La hora del servidor cuando se miró: lo que salga después, la persona no lo vio.
+  final DateTime miradoEn;
 }
 
 /// Plata que ya salió de la billetera. [glosa] es `null` en un retiro: se cuenta su estado.
@@ -153,6 +160,7 @@ class BuscadorDePagoIgual extends Notifier<bool> {
       return HayPagoIgual(
         glosa: iguales.first.glosa,
         hace: hace.isNegative ? Duration.zero : hace,
+        miradoEn: ahora,
       );
     } catch (_) {
       return const NoSePudoMirar();
