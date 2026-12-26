@@ -21,15 +21,15 @@
 - Ambigüedades: ninguna. Orden de despliegue: `aportes` antes que `nucleo-financiero`. Al revés no se rompe nada: el comprometido se omite y las billeteras no se cierran hasta que suba `aportes`.
 
 ## H1 — El saldo no depende de cuántos grupos hay
-**CA:** Dada una persona con muchos grupos, cuando mira su saldo, entonces ve lo mismo que antes, sin esperar por cada uno. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dada una persona con muchos grupos, cuando mira su saldo, entonces ve lo mismo que antes, sin esperar por cada uno. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — Una sola pregunta
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Los mismos números | Igual que sumar grupo por grupo, con cuotas en los once estados, un grupo terminado y uno sin cuotas; dos monedas no se suman | `*CU21MisCompromisos*` | TODO |
-| H1.S1.M2 | Solo lo propio | Lo de otra persona no se suma; sin permiso 403, sin token 401 | `*CU21MisCompromisos*`, `*MisCompromisosWeb*` | TODO |
-| H1.S1.M3 | Cuando no contestan | 503 y nunca cero; el saldo omite el comprometido; la billetera no se cierra | `*ParticipacionesDeLaSesion*`, `*HechosPorHttpPorUsuario*`, `*CU16CierreConDeuda*` | TODO |
-| H1.S1.M4 | Servicios reales | 0, 1, 16 y 32 grupos: mismos importes que antes; medida antes y después | ensayo con los tres servicios | TODO |
-| H1.S1.M5 | Regresión | 0 fallas | `aportes`, `nucleo-financiero`, `testBarrido`, `lint`, `test:front` | TODO |
-| H1.S1.M6 | Con lo que viene | E17 y #1180 se unen encima y compilan | unión de prueba | TODO |
+| H1.S1.M1 | Los mismos números | Igual que sumar grupo por grupo, con cuotas en los once estados, un grupo terminado y uno sin cuotas; dos monedas no se suman | `*CU21MisCompromisos*` | HECHO |
+| H1.S1.M2 | Solo lo propio | Lo de otra persona no se suma; sin permiso 403, sin token 401 | `*CU21MisCompromisos*`, `*MisCompromisosWeb*` | HECHO |
+| H1.S1.M3 | Cuando no contestan | 503 y nunca cero; el saldo omite el comprometido; la billetera no se cierra | `*ParticipacionesDeLaSesion*`, `*HechosPorHttpPorUsuario*`, `*CU16CierreConDeuda*` | HECHO |
+| H1.S1.M4 | Servicios reales | 0, 1, 16 y 32 grupos: mismos importes que antes; medida antes y después | ensayo con los tres servicios | HECHO |
+| H1.S1.M5 | Regresión | 0 fallas | `aportes`, `nucleo-financiero`, `testBarrido`, `lint`, `test:front` | HECHO |
+| H1.S1.M6 | Con lo que viene | E17 y #1180 se unen encima y compilan | unión de prueba | HECHO |
