@@ -72,7 +72,8 @@ public class ArmadoDeTickets {
                         t.getProximoVencimientoEn(),
                         t.getProximoVencimientoEn() != null
                                 && t.getProximoVencimientoEn().isBefore(ahora),
-                        t.getCuentaSuspendida()))
+                        t.getCuentaSuspendida(),
+                        t.getReferenciaTipo() == null ? null : Boolean.TRUE.equals(t.getReferenciaVerificada())))
                 .toList();
     }
 

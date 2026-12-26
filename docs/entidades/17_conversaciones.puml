@@ -311,6 +311,7 @@ package "Soporte (ADR-075)" {
     - asignadoA: UUID
     - referenciaTipo: ReferenciaDeTicket
     - referenciaId: UUID
+    - referenciaVerificada: boolean
     - ultimaSecuencia: long
     - ultimaVersion: long
     - leidoPersona: long
@@ -595,6 +596,7 @@ entity "ticket_atencion" as ticket {
   # asignado_a : UUID <<FK, NULL, IDX>>
   referencia_tipo : VARCHAR(20) <<CK, NULL>>
   referencia_id : UUID <<NULL>>
+  referencia_verificada : BOOLEAN <<NULL>>
   ultima_secuencia : BIGINT <<CK: >= 0>>
   ultima_version : BIGINT <<CK: >= 0>>
   leido_persona : BIGINT <<CK: >= 0>>

@@ -2232,6 +2232,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `asignado_a` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `referencia_tipo` | VARCHAR(20) | Atributo que representa referencia tipo en el modelo de `ticket_atencion`. | VARCHAR(20), opcional. | NINGUNA |
 | `referencia_id` | UUID | Identificador de referencia para el concepto de referencia en `ticket_atencion`. | UUID, opcional. | NINGUNA |
+| `referencia_verificada` | BOOLEAN | Atributo que representa referencia verificada en el modelo de `ticket_atencion`. | BOOLEAN, opcional. | NINGUNA |
 | `ultima_secuencia` | BIGINT | Atributo que representa ultima secuencia en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |
 | `ultima_version` | BIGINT | Atributo que representa ultima version en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |
 | `leido_persona` | BIGINT | Atributo que representa leido persona en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |

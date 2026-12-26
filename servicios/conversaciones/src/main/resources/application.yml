@@ -98,6 +98,10 @@ aportaya:
       operador-activo: P7D                    # a quien se le puede reasignar
     soporte-cron: "0 5 * * * *"
     timeout-publicidad: PT2S                  # ADR-070 §2: socio y producto por API, con circuit breaker
+    timeout-referencia: PT1S                  # la operacion adjunta a un ticket: si no contesta, queda sin verificar
+    referencia:                               # cuantas se miran hacia atras: el maximo que admite cada dueno
+      movimientos: 100
+      compras: 50
     circuito-publicidad:                      # regla 98.2.3; valores SINTETICOS (sin trafico real medido)
       ventana: 10
       umbral-de-fallos: 50
@@ -108,6 +112,9 @@ aportaya:
   servicios:
     # ADR-070 §2: el socio y el producto los da su dueno por contrato (regla 98.1.1).
     publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
+    # ADR-075: si la operacion adjunta a un ticket es de quien lo abre.
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    grupos: ${URL_GRUPOS:http://grupos:8080}
 
 management:
   endpoints:
