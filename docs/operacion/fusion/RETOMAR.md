@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 04:17 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 04:32 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -22,13 +22,14 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 
 1. Mirar `dev`. Con #1200 ya fusionada está en `0f9d66ea43923cbdc988628914f14dd1a9e1467a`. **Por eso #1189 ya no se fusiona
    sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
-2. **#1196 lleva todo el paso 1.** Punta: `16d7ae1b80417ea094b3676df2a517573a39411e` (rama `claude/e13-union-arreglos-20261226`). Es
-   `7db59ce4c` más dos archivos de `docs/trabajo/`: los vistos y ensayos sobre `7db59ce4c` valen. CI lanzada a las 04:03 UTC, corridas
-   51894064148 y 51894063787, unos 75 minutos. Se fusiona a `dev` con merge commit cuando esté toda en verde, con iPhone, y estén los
-   vistos por la diferencia desde `61372503e` (R2 a R7 ya; R1 renovando). Árbol esperado con `dev` en `0f9d66ea4`:
-   `8ac31bd501db84d62d6c50ef78b496f05777155d` (`git merge-tree --write-tree origin/dev <punta>`); si no coincide, unir `dev` y repetir
-   la CI. Nadie suma nada más, salvo un rojo. D1 ya comparó ramas y ensayó datos: bien. Falta, antes de TEST: ensayo del pase desde
-   `2cb096d08` ida y vuelta (T1), y las invitaciones con servicios reales (T2; el recorrido del dinero ya pasó y cuadra). E4 vio las invitaciones en la app: bien.
+2. **#1196 lleva todo el paso 1.** Punta: `5abea7ed566a5f0f62151698a0c7656f1a80fbf5` (rama `claude/e13-union-arreglos-20261226`). CI
+   lanzada a las 04:31 UTC, corridas 51897104873 y 51897104604, unos 75 minutos. La anterior, sobre `16d7ae1b8`, dio un solo rojo
+   (`shell.e2e.ts:87`): se sacó entera la pieza `83e57687c`, que vuelve en el paso 2 (313). Contra `7db59ce4c`, servicios, base, app y
+   despliegue son idénticos: los ensayos valen. Se fusiona a `dev` con merge commit cuando esté toda en verde, con iPhone, y estén los
+   vistos de R1 a R7 sobre esa punta, escritos en el PR (R1 todavía no dio ninguno desde `61372503e`; los demás renuevan por la diferencia).
+   Árbol esperado con `dev` en `0f9d66ea4`: `0bd9fb57691d7c3b49e7176c1a11ae1e3e05456b` (`git merge-tree --write-tree origin/dev <punta>`);
+   si no coincide, unir `dev` y repetir la CI. Nadie suma nada más, salvo un rojo. D1 ensayó datos y T2 el dinero e invitaciones: bien.
+   Falta, antes de TEST, terminar el ensayo del pase ida y vuelta (T1).
 3. Esperar `dev` en verde y seguir la tabla del paso 1. Hasta entonces nadie fusiona otra cosa a `dev`.
 
 ## Dónde está todo
@@ -51,7 +52,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | # | Qué | PR | Commit | Qué falta |
 |---|---|---|---|---|
 | — | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | No se fusiona sola: entra dentro de #1196 |
-| 1 | Última unión, con #1189 y #1200, más la corrida chica | #1196 | `16d7ae1b8` | Ver «Primeros pasos», punto 2 |
+| 1 | Última unión, con #1189 y #1200, más la corrida chica | #1196 | `5abea7ed5` | Ver «Primeros pasos», punto 2 |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
 | — | Corrida chica | #1196 | rama `claude/e5-soporte-20261225-h32` | No va aparte: entra dentro de #1196 |
 | 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
@@ -60,7 +61,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 
 | Qué | PR | Commit | Qué falta |
 |---|---|---|---|
-| Bandeja, anuncios y 224 | #1202 (borrador) | `3bdace539` | Actualizada sobre `61372503e`. Vistos de R2 y R3; CI y servicios reales |
+| Bandeja, anuncios y 224 | #1202 (borrador) | `3bdace539` | R2 y R3 pidieron correcciones: E8 las hace sobre la punta de #1196. No unir todavía |
 | Negocios | #1178 | `f9bfcc68c` | R2, R3 |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
@@ -137,7 +138,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | Extracto en la app | `7eaded9d1`, y `bfa6ea46b` con dos retoques más (E4, rama `claude/e4-app-marketplace-20261225-h28`) | Paso 2. R2 aprobó el primero; faltan los retoques. La versión vieja `89e12bcba` se sacó con `94ab544e1`: antes de sumar la nueva, revertir ese revert |
 | 296 | `0b393c73a` | R4 y R5 conformes. Sin teléfono real |
 | 299 (#1201) | `c5b65fb87` | R4 conforme |
-| Guía que no se puede bajar (E16) | `83e57687c` | R3 conforme |
+| Guía que no se puede bajar (E16) | `83e57687c`, sacada con `5abea7ed5` | Paso 2 (313): dio rojo en la CI. Para sumarla, revertir ese revert, con la causa resuelta. R6 |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | `b575dc935` (E4, sobre `759e7cb77`) | R2 y R7 conformes. Obligatorio. Pendiente sin frenar: quien quiere otro retiro igual todavía no puede confirmarlo; llega con la app de E2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | `6381968a3` (E4, encima del anterior) | R4 conforme por lectura; T1 en vivo. Kong y la app nueva salen juntos. Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
 | 303, semillas de tarifas sin repetidos | `c1d62f3a0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | R7 conforme (esquema y semillas; tarifas 445 pruebas, 0 fallas). R4 confirma la diferencia desde `4d2f017f0`. Obligatorio antes de subir a TEST. El control previo está en la guía de D1 |
@@ -249,4 +250,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 312.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 313.
