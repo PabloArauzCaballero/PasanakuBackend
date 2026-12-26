@@ -14,7 +14,7 @@ if k == 1:
                  g.turnos[i], g.id, g.periodos[i], g.cupos[i], g.participantes[i], gente[i].id)
         doc = f"9{secrets.randbelow(10**7):07d}"; mundo.documento_del_titular(gente[i].id, doc)
         cta = mundo.cuenta_destino_sembrada(gente[i].id, 'Persona Sintetica', doc)
-        lib.psql("UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion='VERIFICADA', verificada_en=now()-interval '2 days', bloqueada_hasta=NULL WHERE id=%s", cta)
+        lib.psql("UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion='VERIFICADA', verificada_en=now()-interval '2 days', bloqueada_hasta=NULL, verificacion_ref='SINTETICA' WHERE id=%s", cta)
     json.dump({'grupo': g.id, 'periodos': g.periodos, 'turnos': g.turnos, 'gente': [c.id for c in gente], 'admin': e.admin.id, 'billeteras': [e.billeteras[c.codigo] for c in gente], 'bolsa': g.billetera}, open(F, 'w'))
 d = json.load(open(F)); per, tur = d['periodos'][k-1], d['turnos'][k-1]
 lib.psql("UPDATE grupos.periodo SET estado='ABIERTO', fecha_inicio=least(fecha_inicio,current_date), fecha_limite_pago=current_date+1, fecha_fin_gracia=current_date+4 WHERE id=%s", per)
@@ -38,5 +38,5 @@ if f:
     if version == 'nueva': ok('con fecha y monto (304)', f[0][1] == 't' and Decimal(f[0][2]) == Decimal(f[0][4]) > 0)
     else: ok('version vieja: queda sin fecha ni monto (lo que arregla la 304)', f[0][1] == 'f' and Decimal(f[0][2]) == 0)
 print('  asientos de este periodo:')
-for a in lib.psql("select a.numero, a.origen_tipo, left(regexp_replace(a.glosa,'[0-9a-f-]{36}','<id>','g'),50), c.codigo, sum(m.debe), sum(m.haber) from nucleo_financiero.asiento_contable a join nucleo_financiero.movimiento_contable m on m.asiento_id=a.id join nucleo_financiero.cuenta_contable c on c.id=m.cuenta_contable_id where a.numero>%s group by 1,2,3,4 order by 1,5 desc", antes_asiento, comprobar=False): print('   ', *a, sep=' | ')
+for a in lib.psql("select a.numero, a.origen_tipo, left(regexp_replace(a.glosa,'[0-9a-f-]{36}','<id>','g'),50), c.codigo, sum(m.debe), sum(m.haber) from nucleo_financiero.asiento_contable a join nucleo_financiero.movimiento_contable m on m.asiento_id=a.id join nucleo_financiero.cuenta_contable c on c.id=m.cuenta_id where a.numero>%s group by 1,2,3,4 order by 1,5 desc", antes_asiento, comprobar=False): print('   ', *a, sep=' | ')
 print('  saldo de la bolsa del grupo', lib.saldo_del_libro(d['bolsa'])); libro(); fin('entrega ' + version)

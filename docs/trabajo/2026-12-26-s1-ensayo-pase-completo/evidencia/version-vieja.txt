@@ -1,0 +1,45 @@
+crear-topicos: 421 topicos en aportaya-d3-infra-kafka-1 (kafka:9092), 3 a la vez
+crear-topicos: rc=0, topicos aportaya.* existentes: 422 de 422
+[20:32:12]    sanos: 18 de 18 en 105s
+[20:32:45]    el gateway ve a todos: SEGUIR a los 138s
+## viejo
+BIEN ingreso con segundo factor: HTTP 200 
+BIEN leer el perfil propio: HTTP 200 
+BIEN leer el perfil sin token: HTTP 401 
+BIEN pedir la bandeja de grupos (403 si el rol no puede): HTTP 403 AP-SEG-01
+BIEN abrir el segundo factor de un retiro: HTTP 201 
+BIEN enrolar otro autenticador: HTTP 422 AP-CU04-09
+BIEN ver la billetera propia: HTTP 200 
+mayor: suma global 0.00; transacciones descuadradas 0
+operaciones mal: 0
+[20:32:47] 303: la semilla vieja, otra vez como si fuera el dia anterior (y dos antes)
+ codigo | vigente_desde | vigente_hasta 
+--------+---------------+---------------
+ IT     | 2026-12-23    | 
+ IT     | 2026-12-24    | 
+ IT     | 2026-12-25    | 
+ IT     | 2026-12-26    | 
+ IVA    | 2026-12-23    | 
+ IVA    | 2026-12-24    | 
+ IVA    | 2026-12-25    | 
+ IVA    | 2026-12-26    | 
+(8 rows)
+
+[20:32:49] cuentas
+[cuentas] creadas: 12 · completadas: 0 · registradas: 12
+[20:33:11] fin-ida
+== entrega pagada con la version vieja (banco simulado)
+BIEN cuotas del periodo: HTTP 200
+BIEN paga la cuota 1: HTTP 201
+BIEN misma clave otra vez: un solo pago: HTTP 200, pagos 1
+BIEN paga la cuota 2: HTTP 201
+BIEN paga la cuota 3: HTTP 201
+BIEN la entrega llega a ENTREGADA: ENTREGADA
+  entrega ENTREGADA | tiene fecha f | monto entregado 0.00 | orden ACREDITADA 300.00 | acreditada t | misma fecha que la orden f
+BIEN una sola orden: 1
+BIEN version vieja: queda sin fecha ni monto (lo que arregla la 304)
+  asientos de este periodo:
+  saldo de la bolsa del grupo 0.00
+BIEN el libro cuadra: suma global 0.00, transacciones descuadradas 0
+BIEN el mayor cuadra: debe 17600.00, haber 17600.00, asientos descuadrados 0
+entrega vieja: 0 mal
