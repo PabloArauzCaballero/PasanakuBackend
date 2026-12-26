@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 19 — 94,7 %.** La que falta (H3.S1.M1) está DESCARTADA: esa alarma ya existe.
+> **AVANCE: 19 / 20 — 95 %.** La que falta (H3.S1.M1) está DESCARTADA: esa alarma ya existe.
 
 # Reporte — Cotización diaria para el control de umbrales (condición 102, E18)
 
@@ -30,6 +30,7 @@ dos medidas, y los formularios ya generados no se tocan.
 | H4.S2.M1 | Lo medido con la corregida se vuelve a medir, junto con las ventanas que toca; repetir no duplica (R-UIF-23) | `:servicios:cumplimiento:integrationTest --tests '*CotizacionCorregida*'` | PASS |
 | H4.S2.M2 | El control de Cumplimiento muestra las dos medidas y qué formulario ya no alcanza, sin personas; queda rastro de quien miró | el mismo, `webTest` y capturas miradas | PASS |
 | H4.S2.M3 | Cada medición y cada formulario dicen con qué fila del catálogo se midieron: así se distingue el sentido del tipo de cambio | el mismo | PASS |
+| H4.S2.M4 | Si la cotización del día, o la oficial, llega después de medir, se vuelve a medir; la medida no depende de la hora de la carga | `:servicios:cumplimiento:integrationTest --tests '*CotizacionCorregida*'` | PASS |
 | H4.S3.M1 | La pantalla dice cuántas operaciones esperan una cotización y de qué días | `webTest --tests '*OperacionesUifWeb*'` | PASS |
 | H4.S3.M2 | Cargar una a mano mide las que esperaban | `CotizacionDeUmbralesRepositorioTest.unaManualMideLasPendientes` | PASS |
 
@@ -42,7 +43,7 @@ ninguna
 | H3.S1.M1 | DESCARTADO por E18 | La ALR-25 de E6 (condición 100) vigila la misma cotización. Se le pidió que su texto nombre las operaciones sin medir |
 
 ## Evidencia
-- [`evidencia/pruebas.txt`](./evidencia/pruebas.txt): 1.520 pruebas de servicios, 2.064 del backoffice y 90 visuales, 0 fallas.
+- [`evidencia/pruebas.txt`](./evidencia/pruebas.txt): 1.524 pruebas de servicios, 2.064 del backoffice y 90 visuales, 0 fallas.
 - [`evidencia/esquema.txt`](./evidencia/esquema.txt)
 - Capturas: no se versionan. Las genera `e2e/visual-cotizacion-del-dolar.e2e.ts` (9 estados, 3 anchos, 2 temas) y `e2e/visual-operaciones-uif.e2e.ts` con el
   servidor simulado. El artifact se publica con el PR, cuando haya turno.
@@ -71,7 +72,7 @@ la medida anterior quedan guardadas. Redondeo: al par, a 2 decimales, sin residu
 - Lo medido antes de este cambio conserva su importe y no dice con qué cotización se midió, así que una corrección no lo alcanza.
 - Un formulario que ya no alcanza el umbral no se anula solo, y uno nuevo puede caer en un mes ya remitido. El sistema los muestra; qué hacer lo decide Cumplimiento.
 - Entre actualizar la base y desplegar `cumplimiento`, la versión anterior no puede guardar mediciones en bolivianos: la puesta al día las recupera.
-- Volver a medir solo pasa al corregir una manual. Si la oficial llega después de una manual correcta, lo ya medido queda como está.
+- Volver a medir mira los días que toca una cotización cargada en los últimos 30 días. Si la puesta al día estuviera parada más tiempo, habría que ampliarlo.
 - La unicidad de `catalogo.tipo_cambio` ahora incluye la fuente. Entre actualizar la base y desplegar `tarifas`, la descarga de la versión anterior falla y se reintenta al mediodía. Orden: base, tarifas, cumplimiento.
 - Un ambiente sin salida al Banco Central deja las operaciones en bolivianos pendientes de medir hasta que alguien cargue una a mano. Vale también para TEST.
 - Las semillas de desarrollo con la inversa sintética ya no se usan para medir. No se agregó ningún valor nuevo; retirarlas queda para su dueña.
@@ -82,7 +83,7 @@ la medida anterior quedan guardadas. Redondeo: al par, a 2 decimales, sin residu
 | Qué cotización corresponde | La oficial única que publica la portada del Banco Central | Cumplimiento |
 | Vigencia | 5 días corridos | Cumplimiento |
 | Desvío desde el que se pide motivo | 10 % contra la última oficial, provisorio y configurable | Cumplimiento |
-| Si llega la oficial después de una manual | Lo medido con la manual no se vuelve a medir | Cumplimiento |
+| La cotización del día llega después de medir | Se vuelve a medir con la que corresponde a ese día | Cumplimiento |
 | Formulario que deja de alcanzar, o que nace en un mes ya remitido | Se muestra y no se toca | Cumplimiento |
-| Operación de la madrugada | Se mide con la última publicada hasta ese momento, que puede ser la del día anterior | Cumplimiento |
+| Operación de la madrugada | Se mide con la última publicada y se vuelve a medir cuando llega la de su día | Cumplimiento |
 | Quién pide y quién autoriza | Dos personas con `TESORERIA_OPERAR` (hoy TESORERIA y FINANCE_MANAGER) | Orquestadora y E13 |

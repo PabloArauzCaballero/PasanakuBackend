@@ -49,18 +49,21 @@ public class ConsultarFormulariosDeOperaciones {
     private final MedicionCorregidaRepositorio correcciones;
     private final Reloj reloj;
     private final int diasRevisados;
+    private final int vigenciaEnDias;
 
     public ConsultarFormulariosDeOperaciones(
             Datos datos,
             FormulariosDeOperacionesRepositorio operaciones,
             MedicionCorregidaRepositorio correcciones,
             Reloj reloj,
-            @Value("${cumplimiento.umbrales-uif.dias-de-control}") int diasRevisados) {
+            @Value("${cumplimiento.umbrales-uif.dias-de-control}") int diasRevisados,
+            @Value("${cumplimiento.umbrales-uif.cotizacion.vigencia-dias}") int vigenciaEnDias) {
         this.datos = datos;
         this.operaciones = operaciones;
         this.correcciones = correcciones;
         this.reloj = reloj;
         this.diasRevisados = diasRevisados;
+        this.vigenciaEnDias = vigenciaEnDias;
     }
 
     @Transactional
@@ -143,7 +146,7 @@ public class ConsultarFormulariosDeOperaciones {
                     sinMedir.isEmpty() ? 0 : sinMedir.getFirst().total(),
                     sinFormulario,
                     sinMedir,
-                    correcciones.porVolverAMedir(dsl),
+                    correcciones.porVolverAMedir(dsl, vigenciaEnDias),
                     corregidas.isEmpty() ? 0 : corregidas.getFirst().total(),
                     corregidas,
                     medidos.isEmpty() ? 0 : medidos.getFirst().total(),

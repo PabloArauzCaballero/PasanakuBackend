@@ -13,48 +13,70 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
- * R-UIF-23 · lo medido con una cotizacion que despues se corrigio: cual es, la medida vieja al lado de la nueva, y que da ahora
+ * R-UIF-23 · lo medido con una cotizacion que ya no es la de su dia (se corrigio, o llego otra despues): cual es, la medida vieja al lado de la nueva, y que da ahora
  * cada formulario ya generado. Las dos tablas son append-only.
  */
 @Component
 public class MedicionCorregidaRepositorio {
 
-    /** Las personas con alguna operacion medida con una cotizacion corregida, de la que espera hace mas a la que hace menos. */
-    public List<UUID> titularesPorCorregir(DSLContext dsl, int limite) {
+    /**
+     * Las operaciones cuya medida ya no es la que corresponde a su dia: la cotizacion se corrigio, o la del dia (o la oficial) llego
+     * despues de medirlas. Asi la medida no depende de la hora en que se cargo. Mira solo los dias que toca una cotizacion cargada en
+     * los ultimos {@value #DIAS_QUE_MIRA} dias. Si la que rige vale lo mismo, no hay nada que volver a medir. Lo medido antes de
+     * guardar con que fila del catalogo se midio queda como esta.
+     */
+    private static final String POR_CORREGIR =
+            """
+            WITH rige AS (
+              SELECT d.dia, r.tipo_cambio
+                FROM (SELECT DISTINCT t.fecha + g AS dia
+                        FROM catalogo.tipo_cambio t CROSS JOIN generate_series(0, ?) g
+                       WHERE t.moneda_origen = 'USD' AND t.moneda_destino = 'BOB' AND t.fuente IN ('BCB', 'MANUAL')
+                         AND t.reemplazado_en IS NULL AND t.cargado_en > now() - make_interval(days => ?)) d
+                CROSS JOIN LATERAL (
+                  SELECT c.tipo_cambio FROM catalogo.tipo_cambio c
+                   WHERE c.moneda_origen = 'USD' AND c.moneda_destino = 'BOB' AND c.fuente IN ('BCB', 'MANUAL')
+                     AND c.reemplazado_en IS NULL AND c.fecha BETWEEN d.dia - ? AND d.dia
+                   ORDER BY c.fecha DESC, (c.fuente = 'BCB') DESC LIMIT 1) r),
+            por_corregir AS (
+              SELECT o.* FROM cumplimiento.operacion_evaluada_uif o JOIN rige ON rige.dia = o.fecha_operacion
+               WHERE o.estado = 'EVALUADA' AND o.moneda = 'BOB' AND o.cotizacion_id IS NOT NULL
+                 AND o.tipo_cambio_aplicado <> rige.tipo_cambio)
+            """;
+
+    private static final int DIAS_QUE_MIRA = 30;
+
+    /** Las personas con alguna, de la operacion mas vieja a la mas nueva. */
+    public List<UUID> titularesPorCorregir(DSLContext dsl, int vigenciaEnDias, int limite) {
         return dsl.fetch(
-                        """
-                        SELECT o.usuario_id FROM catalogo.tipo_cambio t
-                          JOIN cumplimiento.operacion_evaluada_uif o ON o.cotizacion_id = t.id
-                         WHERE t.reemplazado_en IS NOT NULL AND o.estado = 'EVALUADA'
-                         GROUP BY o.usuario_id ORDER BY min(t.reemplazado_en), o.usuario_id LIMIT ?
-                        """,
+                        POR_CORREGIR
+                                + "SELECT usuario_id FROM por_corregir GROUP BY usuario_id ORDER BY min(ocurrida_en), usuario_id LIMIT ?",
+                        vigenciaEnDias,
+                        DIAS_QUE_MIRA,
+                        vigenciaEnDias,
                         limite)
                 .map(f -> f.get(0, UUID.class));
     }
 
-    /** Sus operaciones medidas con una cotizacion que ya no rige, con la medida vieja, en el orden del libro. */
-    public List<Medida> porCorregir(DSLContext dsl, UUID usuarioId) {
+    /** Las de una persona, con la medida vieja, en el orden del libro. */
+    public List<Medida> porCorregir(DSLContext dsl, UUID usuarioId, int vigenciaEnDias) {
         return dsl.fetch(
-                        """
-                        SELECT o.transaccion_id, o.concepto_operacion, o.monto, o.moneda, o.tipo_cambio_aplicado, o.cotizacion_id,
-                               o.cotizacion_fecha, o.cotizacion_fuente, o.monto_equivalente_usd, o.fecha_operacion, o.ocurrida_en
-                          FROM cumplimiento.operacion_evaluada_uif o
-                          JOIN catalogo.tipo_cambio t ON t.id = o.cotizacion_id
-                         WHERE o.usuario_id = ? AND o.estado = 'EVALUADA' AND t.reemplazado_en IS NOT NULL
-                         ORDER BY o.ocurrida_en, o.secuencia
-                        """,
+                        POR_CORREGIR
+                                + "SELECT * FROM por_corregir WHERE usuario_id = ? ORDER BY ocurrida_en, secuencia",
+                        vigenciaEnDias,
+                        DIAS_QUE_MIRA,
+                        vigenciaEnDias,
                         usuarioId)
                 .map(OperacionEvaluadaRepositorio::medida);
     }
 
     /** Cuantas siguen con la medida vieja: se vuelven a medir en la proxima corrida. */
-    public int porVolverAMedir(DSLContext dsl) {
+    public int porVolverAMedir(DSLContext dsl, int vigenciaEnDias) {
         return dsl.fetchOne(
-                        """
-                        SELECT count(*)::int FROM catalogo.tipo_cambio t
-                          JOIN cumplimiento.operacion_evaluada_uif o ON o.cotizacion_id = t.id
-                         WHERE t.reemplazado_en IS NOT NULL AND o.estado = 'EVALUADA'
-                        """)
+                        POR_CORREGIR + "SELECT count(*)::int FROM por_corregir",
+                        vigenciaEnDias,
+                        DIAS_QUE_MIRA,
+                        vigenciaEnDias)
                 .get(0, Integer.class);
     }
 

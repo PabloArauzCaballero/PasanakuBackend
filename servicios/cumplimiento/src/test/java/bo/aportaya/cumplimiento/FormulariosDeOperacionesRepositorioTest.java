@@ -45,7 +45,8 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
                 new FormulariosDeOperacionesRepositorio(),
                 new MedicionCorregidaRepositorio(),
                 Reloj.delSistema(),
-                400);
+                400,
+                5);
         oficial = fixtura.usuario();
     }
 

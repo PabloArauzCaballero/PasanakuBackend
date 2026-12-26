@@ -21,7 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Que ninguna operacion quede sin evaluar: recorre el libro por secuencia y evalua lo que no haya llegado por aviso (un
  * mensaje perdido, el servicio caido, la cola muerta), y despues reintenta las pendientes. Antes de todo, vuelve a medir lo que se
- * habia medido con una cotizacion corregida (R-UIF-23).
+ * habia medido con una cotizacion que ya no es la de su dia (R-UIF-23).
  *
  * <p>Recuerda hasta donde confirmo en la propia tabla ({@code cotejada_en}) y vuelve a mirar un margen hacia atras, porque
  * dos transacciones pueden confirmarse en un orden distinto al de su secuencia. Repetir no duplica. Cada operacion va en su
@@ -40,6 +40,7 @@ public class PonerAlDiaOperacionesUif {
     private final OperacionEvaluadaRepositorio evaluadas;
     private final MedicionCorregidaRepositorio correcciones;
     private final EvaluarOperacionUif motor;
+    private final int vigenciaEnDias;
     private final Reloj reloj;
     private final Duration margen;
     private final int porPagina;
@@ -53,6 +54,7 @@ public class PonerAlDiaOperacionesUif {
             MedicionCorregidaRepositorio correcciones,
             EvaluarOperacionUif motor,
             Reloj reloj,
+            @Value("${cumplimiento.umbrales-uif.cotizacion.vigencia-dias}") int vigenciaEnDias,
             @Value("${cumplimiento.umbrales-uif.margen}") Duration margen,
             @Value("${cumplimiento.umbrales-uif.por-pagina}") int porPagina,
             @Value("${cumplimiento.umbrales-uif.paginas-por-corrida}") int paginasPorCorrida) {
@@ -62,6 +64,7 @@ public class PonerAlDiaOperacionesUif {
         this.evaluadas = evaluadas;
         this.correcciones = correcciones;
         this.motor = motor;
+        this.vigenciaEnDias = vigenciaEnDias;
         this.reloj = reloj;
         this.margen = margen;
         this.porPagina = porPagina;
@@ -117,7 +120,8 @@ public class PonerAlDiaOperacionesUif {
     private Correcciones volverAMedir(ContextoSesion ctx) {
         int operaciones = 0;
         int fallidas = 0;
-        for (UUID titular : leer(ctx, dsl -> correcciones.titularesPorCorregir(dsl, porPagina * paginasPorCorrida))) {
+        for (UUID titular : leer(
+                ctx, dsl -> correcciones.titularesPorCorregir(dsl, vigenciaEnDias, porPagina * paginasPorCorrida))) {
             try {
                 operaciones += transaccion.execute(t -> motor.corregir(titular, ctx));
             } catch (RuntimeException noSePudo) {

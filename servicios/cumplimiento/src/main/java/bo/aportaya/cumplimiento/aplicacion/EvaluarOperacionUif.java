@@ -119,7 +119,7 @@ public class EvaluarOperacionUif {
     }
 
     /**
-     * R-UIF-23 · vuelve a medir lo que esa persona tenia medido con una cotizacion que se corrigio, todo junto: primero cada
+     * R-UIF-23 · vuelve a medir lo que esa persona tenia medido con una cotizacion que ya no es la de su dia, todo junto: primero cada
      * operacion y despues las ventanas, para no mezclar medidas viejas con nuevas.
      *
      * @return cuantas operaciones corrigio
@@ -129,7 +129,7 @@ public class EvaluarOperacionUif {
         return datos.conContexto(ctx, dsl -> {
             evaluadas.bloquearPersona(dsl, titular);
             List<Medida> corregidas = new ArrayList<>();
-            for (Medida vieja : correcciones.porCorregir(dsl, titular)) {
+            for (Medida vieja : correcciones.porCorregir(dsl, titular, cotizaciones.vigenciaEnDias())) {
                 EnDolares ahora = cotizaciones
                         .convertir(dsl, vieja.monto(), vieja.moneda(), vieja.fecha())
                         .orElseThrow(() -> new IllegalStateException("No rige ninguna cotizacion: se reintenta"));

@@ -104,7 +104,8 @@ class CotizacionDeUmbralesRepositorioTest extends EscenarioDeUmbrales {
                 new FormulariosDeOperacionesRepositorio(),
                 new MedicionCorregidaRepositorio(),
                 Reloj.delSistema(),
-                35);
+                35,
+                5);
         var tesoreria = ContextoSesion.de(
                 fixtura.usuario(), "TESORERIA", new Traza(UUID.randomUUID().toString()));
         avisar(confirmar("RECARGA", "70.00", "BOB", mediodia(0)));

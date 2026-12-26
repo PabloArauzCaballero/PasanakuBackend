@@ -94,4 +94,19 @@ class CU30CotizacionManualTest extends BaseDeCotizacionManual {
                                 "UPDATE tarifas.cotizacion_manual SET estado = 'AUTORIZADA', resuelta_por = pedida_por, resuelta_en = now()"))
                 .contains("ck_cotizacion_manual_dos_personas");
     }
+
+    @Test
+    @DisplayName("rechaza por R-TAR-28 una cotizacion manual que nace autorizada")
+    void rechazaNacerAutorizada() {
+        assertThat(
+                        rechazaLaBase(
+                                """
+                        INSERT INTO tarifas.cotizacion_manual
+                            (fecha, bolivianos_por_dolar, fuente_nombre, fuente_url, pedida_por, pedida_en, resuelta_por,
+                             resuelta_en, estado, clave_idempotencia)
+                        VALUES (current_date, 7, 'Boletin', 'https://ejemplo.invalid/', gen_random_uuid(), now(),
+                                gen_random_uuid(), now(), 'AUTORIZADA', gen_random_uuid())
+                        """))
+                .contains("nace pedida");
+    }
 }

@@ -208,6 +208,46 @@ class CotizacionCorregidaRepositorioTest extends EscenarioDeUmbrales {
     }
 
     @Test
+    @DisplayName("la oficial del dia llega despues de medir: la medida no depende de la hora en que se cargo")
+    void llegaLaDelDia() {
+        cotizacion("2026-11-09", "10.00", "BCB");
+        UUID temprana = cargar("9000.00", "BOB", 0);
+        assertThat(registradas("PCC-01")).isEmpty();
+        cotizacion("2026-11-10", "9.00", "BCB");
+        UUID tarde = confirmar("RETIRO", "4.50", "BOB", mediodia(0).plusHours(2));
+        avisar(tarde);
+        puestaAlDia().ejecutar();
+        assertThat(medidas(temprana)).containsExactly("900.00 -> 1000.00");
+        assertThat(registradas("PCC-01")).contains(temprana);
+        assertThat(faltantes()).isZero();
+        assertThat(puestaAlDia().ejecutar().corregidas()).isZero();
+    }
+
+    @Test
+    @DisplayName("la oficial llega despues de una manual: rige y se vuelve a medir; si vale lo mismo, no se toca nada")
+    void llegaLaOficial() {
+        cotizacion("2026-11-10", "8.00");
+        cotizacion("2026-11-12", "7.00");
+        UUID una = cargar("700.00", "BOB", 0);
+        UUID otra = cargar("700.00", "BOB", 2);
+        cotizacion("2026-11-10", "7.00", "BCB");
+        cotizacion("2026-11-12", "7.00", "BCB");
+        assertThat(puestaAlDia().ejecutar().corregidas()).isEqualTo(1);
+        assertThat(medidas(una)).containsExactly("87.50 -> 100.00");
+        assertThat(medidas(otra)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("una cotizacion de un dia posterior a la operacion no la vuelve a medir")
+    void laPosteriorNoCuenta() {
+        cotizacion("2026-11-10", "7.00", "BCB");
+        UUID una = cargar("700.00", "BOB", 0);
+        cotizacion("2026-11-11", "14.00", "BCB");
+        assertThat(puestaAlDia().ejecutar().corregidas()).isZero();
+        assertThat(medidas(una)).isEmpty();
+    }
+
+    @Test
     @DisplayName("un ROG de una sola operacion tambien se mide de nuevo, y la operacion pasa a sumar en su ventana")
     void rogIndividual() {
         cotizacion("2026-11-10", "0.70");
@@ -271,7 +311,8 @@ class CotizacionCorregidaRepositorioTest extends EscenarioDeUmbrales {
                 new FormulariosDeOperacionesRepositorio(),
                 new MedicionCorregidaRepositorio(),
                 Reloj.delSistema(),
-                400);
+                400,
+                5);
         var ctx = ContextoSesion.de(
                 oficial, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
         var antes = transaccion.execute(t -> consulta.control(ctx, "127.0.0.1"));

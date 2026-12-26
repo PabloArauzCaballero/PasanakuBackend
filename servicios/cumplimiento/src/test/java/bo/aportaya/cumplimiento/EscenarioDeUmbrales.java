@@ -137,6 +137,7 @@ abstract class EscenarioDeUmbrales extends BaseDeCumplimiento {
                 new MedicionCorregidaRepositorio(),
                 motor,
                 Reloj.delSistema(),
+                5,
                 Duration.ofMinutes(15),
                 2,
                 50);
