@@ -47,6 +47,12 @@ en TEST 274 (18,4 %).
 8. Pasada final de cada flujo en tres escenarios (ideal, límite y errores), repetida hasta que no quede nada grave.
 9. Condiciones de PRODUCCIÓN y recién después `main`. Al retomarlas, la primera es la 298.
 
+Sin confirmar que se haya empezado: 302 (invitar por número). Si no llega con vistos, va al paso 2 y el aviso a quienes prueban
+dice que usen el enlace del grupo.
+Decisión pendiente del dueño (producción, 268, E12 `-h32`): al último superusuario no se le puede quitar el rol; ¿se lo puede
+suspender de urgencia, con aviso de que no queda ninguno?
+El ensayo del pase sobre el commit final no está hecho: pasos en el REPORTE de T1, rama `claude/t1-permisos-reales-20261225-h28`.
+
 ## Trabajo que NO está en GitHub
 
 App y visuales (E2), alta y chats (E7), visuales de las webs (E10) y enlaces (E9). Cada sesión dejó un `git bundle` en su
