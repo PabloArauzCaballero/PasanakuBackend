@@ -651,19 +651,25 @@ expedientes
 
 Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar ninguno.
 
-**Catálogo de impuestos y comisiones calculadas** (condición 303). Solo lee:
+**Catálogo de impuestos y comisiones calculadas** (condición 303). Solo lee. **Se corre el sábado**, y se repite el domingo. Cambiar `NUMERO` por el del PR del pase; si todavía no hay PR, dejarlo así, y entonces es más estricto:
 
 ```bash
-impuestos() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' '{print} /^vigentes/ {n++; if ($2!=1) m++} /^codigos distintos/ {d++; if ($2!=0) m++} /por revisar/ {c++; if ($2!=0) a++} END {print (!n || d!=1 || c!=2 || m) ? "PARAR" : a ? "AVISAR" : "SEGUIR"}'; }
-impuestos | tee respaldos/impuestos-antes.txt
+impuestos() { # antes <ref del pase>, o despues
+  local arregla=0
+  [ "$1" = antes ] && git -C repo fetch -q origin "$2" 2>/dev/null && git -C repo cat-file -e FETCH_HEAD:sql/15_infra/correccion_303_semillas_sin_repetidos.sql 2>/dev/null && arregla=1
+  git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' -v arregla=$arregla '{print} /^vigentes/ {n++; if ($2<1 || ($2>1 && !arregla)) m++; else if ($2>1) a++} /^codigos distintos/ {d++; if ($2!=0) m++} /por revisar/ {c++; if ($2!=0) a++} END {print (!n || d!=1 || c!=2 || m) ? "PARAR" : a ? "AVISAR" : "SEGUIR"}'
+}
+impuestos antes refs/pull/NUMERO/head | tee respaldos/impuestos-antes.txt
 ```
 
-**Se corre el sábado**, y se repite el domingo. Se espera `1` en cada `vigentes`, `0` en `codigos distintos a la vez` y `0` en las dos `por revisar`. `sin comprobar` no es un error: son las que la consulta no puede mirar; se anota la cantidad.
+Se espera `1` en cada `vigentes`, `0` en `codigos distintos a la vez` y `0` en las dos `por revisar`. `sin comprobar` no es un error: son las que la consulta no puede mirar; se anota la cantidad.
 
-- **`PARAR`: no empezar.** Tampoco se cierra ningún día.
+- **`PARAR`: no empezar**, y no cerrar ningún día.
   - Si `codigos distintos a la vez` no da `0`, el despliegue se va a detener solo. **Contabilidad decide cuál rige, antes del domingo.** Nadie lo cambia sin esa respuesta por escrito.
-  - Si solo es por `vigentes`, avisar a F1 y a E13. El arreglo de la 303 los cierra solo cuando dicen lo mismo, pero todavía no está aprobado: hasta que R7 lo confirme, también frena.
-- **`AVISAR`:** pasarle las cantidades a la orquestadora y a Contabilidad, que decide si va un contra-asiento. **Nadie corrige nada a mano.** No se cierra ningún día hasta tener su respuesta.
+  - Si solo es por `vigentes`, el pase no trae el arreglo de la 303 (E13): avisar a F1 y a E13.
+- **`AVISAR`: se puede seguir**, sin cerrar ningún día. Pasarle las cantidades a la orquestadora y a Contabilidad. **Nadie corrige nada a mano.**
+  - Con `vigentes` mayor que 1 y valores iguales, el despliegue lo cierra solo. **Guardar ese número:** el arreglo no recalcula las comisiones ya devengadas, y hay que mirarlas (R7).
+  - Con `por revisar`, Contabilidad decide si va un contra-asiento.
 
 En el paso 7-I se repite, antes de cerrar días.
 
@@ -1959,7 +1965,11 @@ En el paso 2 esto cambia: va a pedir el código.
 
 ## Paso 7-I · Regularizar el libro (condición 270)
 
-**Primero, `impuestos | tee respaldos/impuestos-despues.txt`** (la función está en el paso 3): tiene que decir `SEGUIR`. Con `PARAR`, no seguir con este paso ni cerrar ningún día, y avisar a F1 y a E13. Con `AVISAR`, seguir con este paso, pero sin cerrar días: si es por `cotizaciones en uso`, repetir hasta que dé `0`, porque vencen solas; si es por `comisiones`, espera a Contabilidad.
+**Primero, `impuestos despues | tee respaldos/impuestos-despues.txt`** (la función está en el paso 3). Ahora cada código tiene que dar `1` exacto.
+
+- `PARAR`: no seguir con este paso ni cerrar ningún día, y avisar a F1 y a E13.
+- `AVISAR`: seguir con este paso, sin cerrar días. Si es por `cotizaciones en uso`, repetir hasta que dé `0`: vencen solas. Si es por `comisiones`, espera a Contabilidad.
+- **Si antes del pase algún `vigentes` daba más de 1**, tampoco se cierran días hasta que Contabilidad mire las comisiones ya devengadas, aunque ahora diga `SEGUIR`.
 
 Con el pase desplegado y **antes de cerrar ningún día** (paso 8-C-bis). Con el administrador de la base, y la entrada cerrada: mientras corre, las operaciones que usan esas cuentas esperan. Solo agrega asientos, con la fecha de hoy; no cambia ni borra ninguno, y es todo o nada.
 
