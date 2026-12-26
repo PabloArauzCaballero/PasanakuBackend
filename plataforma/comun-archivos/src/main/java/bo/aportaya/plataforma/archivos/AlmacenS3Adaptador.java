@@ -27,7 +27,8 @@ import java.util.UUID;
  *
  * <p>El contenido se lee entero a memoria antes de subir, y a proposito: hay que
  * mirarle los primeros bytes para decidir el tipo y calcular el SHA-256 del mismo
- * contenido que se sube. Los tamaños maximos son de megabytes, no de gigabytes.
+ * contenido que se sube. Los tamaños maximos son de megabytes, no de gigabytes, y
+ * cuantos hay en memoria a la vez lo acota quien sube, con {@code CupoDeMemoria}.
  */
 public class AlmacenS3Adaptador implements AlmacenDeArchivos {
 
@@ -44,6 +45,9 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
 
     @Override
     public ArchivoGuardado guardar(ContenidoEntrante contenido, AmbitoArchivo ambito, DestinoDeObjeto destino) {
+        if (contenido.bytes() > 0) {
+            ambito.exigirQueQuepa(contenido.bytes()); // lo que ya dice que no cabe ni se empieza a leer
+        }
         byte[] recibido = leerTodo(contenido.datos(), ambito);
         ambito.exigirQueQuepa(recibido.length);
         String tipo = TipoPorContenido.detectar(recibido);
