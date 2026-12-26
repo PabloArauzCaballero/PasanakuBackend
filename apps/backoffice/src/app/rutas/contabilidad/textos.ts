@@ -114,7 +114,7 @@ export const textosContabilidad = {
     segregacionGeneral: 'Una persona carga la factura, otra la aprueba y otra la paga. Cada fila dice qué podés hacer vos y, si no podés, por qué.',
     sinPermisoDePago: 'Registrar el pago es de Tesorería: esta cuenta no tiene CONTABILIDAD_ERP_PAGAR.',
     confirmarAprobacion: (proveedor: string, importe: string) => `La empresa pasa a deberle ${importe} a ${proveedor}. Revisá que la compra se haya recibido. Después la paga otra persona.`,
-    confirmarPago: (numero: string) => `Vas a registrar el pago de la factura ${numero}. Hacé primero la transferencia o el cheque: esto lo deja anotado y no se puede editar.`,
+    confirmarPago: (numero: string) => `Vas a registrar el pago de la factura ${numero}. Acá no está la cuenta del proveedor: tomala de la factura. Hacé primero la transferencia o el cheque; esto lo deja anotado y no se puede editar.`,
     estadosOrden: { BORRADOR: 'Borrador', APROBADA: 'Aprobada', RECIBIDA_PARCIAL: 'Recibida en parte', RECIBIDA_TOTAL: 'Recibida', CANCELADA: 'Cancelada' } as const,
     sinCentroDeCosto: 'Sin centro de costo',
     estadosFactura: { REGISTRADA: 'Registrada', APROBADA: 'Aprobada', PAGADA_PARCIAL: 'Pagada en parte', PAGADA: 'Pagada', ANULADA: 'Anulada' } as const,

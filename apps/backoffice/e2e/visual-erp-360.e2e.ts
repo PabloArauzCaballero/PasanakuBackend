@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { permisosDeCargo } from './apoyo/cargos'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
 /**
@@ -111,7 +112,7 @@ for (const tema of ['light', 'dark'] as const) {
       expect(await cortados(page), 'ningún texto queda cortado').toEqual([])
       await page.screenshot({ path: `../../.playwright/backoffice/visual/e14/360/generar-${nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
     }
-    await iniciarSesionDePrueba(page, ['CONTABILIDAD_ERP_REPORTES'])
+    await iniciarSesionDePrueba(page, permisosDeCargo('CONTABILIDAD'))
     await navegarSinRecargar(page, `/contabilidad/estados/${id(3)}`)
     const generar = page.getByRole('button', { name: 'Generar el estado financiero' })
     await expect(page.getByText('marzo 2026')).toBeVisible()

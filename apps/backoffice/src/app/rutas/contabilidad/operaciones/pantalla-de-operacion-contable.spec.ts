@@ -23,7 +23,7 @@ describe('Operación en el libro · [UI contra HTTP simulado] CU-192', () => {
   })
 
   it.each([
-    ['TRANSFERENCIA', 'SIN_REGLA_CONTABLE', 'todavía no genera asiento'],
+    ['RESCATE', 'SIN_REGLA_CONTABLE', 'todavía no genera asiento'],
     ['RETIRO', 'SIN_MOVIMIENTO', 'no tiene ningún movimiento de esta operación'],
     ['ENTREGA', 'SIN_MOVIMIENTO', 'Si ya figura acreditado, falta'],
   ])('%s %s ⇒ explica por qué no hay asiento y no ofrece ninguno', async (clase, situacion, mensaje) => {
