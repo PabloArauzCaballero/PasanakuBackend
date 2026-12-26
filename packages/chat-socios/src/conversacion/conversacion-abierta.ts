@@ -84,9 +84,9 @@ export class ConversacionAbierta {
         if (this.intento && confirmados.includes(this.intento.idCliente)) this.darPorEnviado()
       })
     })
-    // Adjuntos: se pide la URL temporal de cada uno (5 min) y se cachea por adjunto.
+    // Adjuntos: se piden los bytes de cada uno y se guardan mientras la conversación está abierta.
     effect(() => {
-      for (const m of this.datos.mensajes()) if (m.adjunto && m.estado === 'VISIBLE') void this.datos.urlDe(m.adjunto.adjuntoId)
+      for (const m of this.datos.mensajes()) if (m.adjunto && m.estado === 'VISIBLE') void this.datos.traerAdjunto(m.adjunto.adjuntoId)
     })
     // Lectura: avanza la posición hasta el último mensaje cargado; nunca la repite ni la retrocede.
     effect(() => {

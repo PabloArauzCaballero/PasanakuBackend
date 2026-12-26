@@ -1,8 +1,8 @@
 # Reporte — Las fotos y los audios del chat se ven
 
-> **AVANCE: 8 / 8 — 100 %.**
+> **AVANCE: 11 / 11 — 100 %.** Son 8 de H1 y H2 más 3 de H4; H3 (audios de Android) está en `-h30`, con 3 de 3.
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/e5-soporte-20261225-h25` (H1) y `-h28` (H2)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/e5-soporte-20261225-h25` (H1) y `-h28` (H2) y `-h31` (H4)
 - Peldaño de evidencia alcanzado: `TESTED`. Falta la prueba con la app y todos los servicios juntos.
 
 ## Completado
@@ -16,6 +16,9 @@
 | H2.S1.M2 | Los audios M4A salen sin ubicación ni etiquetas | `:plataforma:comun-archivos:check` | PASS |
 | H2.S1.M3 | Chat, soporte y perfil entregan limpio, contra MinIO real | `*CU152SinUbicacionMinioRealTest` | PASS |
 | H2.S1.M4 | El enlace directo se niega si el archivo guardado lleva datos | ídem | PASS |
+| H4.S1.M1 | El portal pide los bytes al servicio y los muestra desde el navegador | `ng test` de `chat-socios`: 107 | PASS |
+| H4.S1.M2 | Si un adjunto no llega, lo dice y cómo reintentar | ídem | PASS |
+| H4.S1.M3 | Con la política nueva el audio suena; con la anterior el navegador lo bloqueaba | Chromium con la política de `nginx.desplegado.conf` | PASS |
 
 ## A medias
 ninguna
@@ -37,6 +40,7 @@ BUILD SUCCESSFUL in 5m 1s
 - Riesgo residual: un archivo ya descargado queda en el teléfono de quien lo abrió.
 
 ## No cubierto
+- El portal contra el servicio corriendo: se probó contra el doble de `chat-socios`.
 - La app contra el servicio corriendo: lo prueba el equipo de TEST con una foto y un audio.
 
 - Audios AAC y Ogg: se entregan como están. La app graba M4A.
