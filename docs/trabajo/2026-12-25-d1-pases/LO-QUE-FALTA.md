@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 38
 
-Generado el 26/12, 00:39 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:44 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -32,7 +32,7 @@ Generado el 26/12, 00:39 UTC, mirado contra GitHub ese día, con las correccione
 | 282 | El plazo para apelar se cuenta completo, en horario de La Paz (corrida chica) | E12 | R5 | la corrida chica | El arreglo, el visto, y sus dos piezas para la guía (pasos 3 y 7-J) |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |
-| 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`) |
+| 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Escrita, sin subir (0bf4680fc, destino `-h5`): espera el permiso del usuario |
 | 111 | Las fotos se guardan sin metadatos | E9 | R3 | última | Escrita en 3d6f758c5, sin subir: espera el permiso del usuario |
 | 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | E9 | R3 | última | En el mismo commit que la 111 |
 | 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11 y E2 | R7 en el servidor; R2 ya lo aprobó, y falta la pantalla | última, si llega | Servidor de E11 en 7bf800bba: falta R7. Pantalla de E2 en 0d7ca0e32, sin subir: espera el permiso del usuario. No frena (orquestadora) |

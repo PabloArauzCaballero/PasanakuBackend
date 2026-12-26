@@ -30,7 +30,7 @@ FILAS = '''
 282 | E12 | R5 | la corrida chica | El arreglo, el visto, y sus dos piezas para la guía (pasos 3 y 7-J)
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
-63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)
+63 | E8 | R2 | última | Escrita, sin subir (0bf4680fc, destino `-h5`): espera el permiso del usuario
 111 | E9 | R3 | última | Escrita en 3d6f758c5, sin subir: espera el permiso del usuario
 127 | E9 | R3 | última | En el mismo commit que la 111
 225 | E11 y E2 | R7 en el servidor; R2 ya lo aprobó, y falta la pantalla | última, si llega | Servidor de E11 en 7bf800bba: falta R7. Pantalla de E2 en 0d7ca0e32, sin subir: espera el permiso del usuario. No frena (orquestadora)
