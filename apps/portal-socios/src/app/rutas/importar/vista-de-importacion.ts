@@ -75,7 +75,7 @@ const PASOS = ['Cargar la planilla', 'Revisar', 'Listo']
     <ap-dialogo-de-confirmacion titulo="¿Crear los productos?" [descripcion]="'Se crean ' + (importacion()?.filasValidas ?? 0) + ' productos como borradores y pasan a moderación. La importación queda cerrada.'" [textoDeConfirmar]="'Crear ' + (importacion()?.filasValidas ?? 0) + ' productos'" [cargando]="enviando() === 'confirmacion'" [(abierto)]="confirmando" (confirmar)="confirmar()" />
   `,
   styles: `
-    :host { display: grid; gap: var(--s4); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     .tarjeta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
     .final p { margin: 0; color: var(--text-2); }
@@ -130,7 +130,7 @@ export class VistaDeImportacion {
     const imp = this.importacion()
     if (!imp || this.enviando()) return
     this.enviando.set('confirmacion')
-    this.api.confirmarImportacion(imp.importacionId, this.clave.valor()).subscribe({
+    this.api.confirmarImportacion(imp.importacionId, this.clave.valor(`confirmar ${imp.importacionId}`)).subscribe({
       next: (r) => this.listo(r),
       error: (e: ErrorTraducido) => this.fallar(e, {}),
     })
@@ -140,7 +140,7 @@ export class VistaDeImportacion {
     const imp = this.importacion()
     if (!imp || this.enviando()) return
     this.enviando.set('descarte')
-    this.api.descartarImportacion(imp.importacionId, this.clave.valor()).subscribe({
+    this.api.descartarImportacion(imp.importacionId, this.clave.valor(`descartar ${imp.importacionId}`)).subscribe({
       next: () => {
         this.listo(null)
         this.aviso.set('Descartamos la importación. No se creó ningún producto.')

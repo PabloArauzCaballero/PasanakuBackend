@@ -101,11 +101,74 @@ CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_estado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_compra_a_aliado_clave_idempotencia
   ON publicidad.compra_a_aliado (clave_idempotencia);
 
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_pieza_creativa_id
+  ON publicidad.compra_a_aliado (pieza_creativa_id);
+
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_sucursal_socio_id
+  ON publicidad.compra_a_aliado (sucursal_socio_id);
+
+CREATE INDEX IF NOT EXISTS ix_sucursal_socio_socio_comercial_id
+  ON publicidad.sucursal_socio (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_sucursal_socio_estado
+  ON publicidad.sucursal_socio (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sucursal_socio_clave_idempotencia
+  ON publicidad.sucursal_socio (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_imagen_publicacion_comercial_id
+  ON publicidad.publicacion_imagen (publicacion_comercial_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_publicacion_imagen_pieza_creativa_id
+  ON publicidad.publicacion_imagen (pieza_creativa_id);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_usuario_id
+  ON publicidad.publicacion_guardada (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_publicacion_comercial_id
+  ON publicidad.publicacion_guardada (publicacion_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_codigo_de_entrega_compra_a_aliado_id
+  ON publicidad.codigo_de_entrega (compra_a_aliado_id);
+
 CREATE INDEX IF NOT EXISTS ix_representante_socio_comercial_socio_comercial_id
   ON publicidad.representante_socio_comercial (socio_comercial_id);
 
 CREATE INDEX IF NOT EXISTS ix_representante_socio_comercial_usuario_id
   ON publicidad.representante_socio_comercial (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_permiso_usuario_socio_representante_socio_comercial_id
+  ON publicidad.permiso_usuario_socio (representante_socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_sucursal_usuario_socio_representante_socio_comercial_id
+  ON publicidad.sucursal_usuario_socio (representante_socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_sucursal_usuario_socio_sucursal_id
+  ON publicidad.sucursal_usuario_socio (sucursal_id);
+
+CREATE INDEX IF NOT EXISTS ix_beneficiario_final_socio_socio_comercial_id
+  ON publicidad.beneficiario_final_socio (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_actuacion_expediente_kyb_socio_comercial_id
+  ON publicidad.actuacion_expediente_kyb (socio_comercial_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_paquete_socio_codigo
+  ON publicidad.paquete_socio (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_paquete_socio_categoria_paquete_socio_id
+  ON publicidad.paquete_socio_categoria (paquete_socio_id);
+
+CREATE INDEX IF NOT EXISTS ix_paquete_socio_categoria_categoria_id
+  ON publicidad.paquete_socio_categoria (categoria_id);
+
+CREATE INDEX IF NOT EXISTS ix_paquete_asignado_socio_socio_comercial_id
+  ON publicidad.paquete_asignado_socio (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_paquete_asignado_socio_paquete_socio_id
+  ON publicidad.paquete_asignado_socio (paquete_socio_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_paquete_asignado_socio_clave_idempotencia
+  ON publicidad.paquete_asignado_socio (clave_idempotencia);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_expediente_kyb_socio_socio_comercial_id
   ON publicidad.expediente_kyb_socio (socio_comercial_id);

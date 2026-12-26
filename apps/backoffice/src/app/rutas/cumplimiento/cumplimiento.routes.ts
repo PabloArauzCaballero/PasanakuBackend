@@ -56,6 +56,13 @@ export const rutasCumplimiento: Routes = [
     title: 'Descargos por resolver · AportaYa',
   },
   {
+    // R-GAR-21 · antes que `:expedienteId`, que si no la tomaría como un identificador.
+    path: 'descargos/sin-aviso',
+    canMatch: [guardiaDe('descargos/sin-aviso')],
+    loadComponent: () => import('./descargos/expedientes-sin-aviso').then((m) => m.ExpedientesSinAviso),
+    title: 'Expedientes sin aviso · AportaYa',
+  },
+  {
     path: 'descargos/:expedienteId',
     canMatch: [guardiaDe('descargos')],
     loadComponent: () => import('./descargos/pantalla-de-descargo').then((m) => m.PantallaDeDescargo),
@@ -84,6 +91,7 @@ export const rutasCumplimiento: Routes = [
   },
   {
     path: 'casos/:casoId',
+    canMatch: [guardiaDe('casos')],
     loadComponent: () => import('./casos/pantalla-de-caso').then((m) => m.PantallaDeCaso),
     title: 'Caso de cumplimiento · AportaYa',
   },
@@ -113,6 +121,12 @@ export const rutasCumplimiento: Routes = [
     canMatch: [guardiaDe('uif/reportes')],
     loadComponent: () => import('./uif/bandeja-de-reportes').then((m) => m.BandejaDeReportes),
     title: 'Reportes a la UIF · AportaYa',
+  },
+  {
+    path: 'uif/operaciones',
+    canMatch: [guardiaDe('uif/operaciones')],
+    loadComponent: () => import('./uif/bandeja-de-operaciones').then((m) => m.BandejaDeOperaciones),
+    title: 'Formularios de operaciones · AportaYa',
   },
   {
     path: 'uif/requerimientos',

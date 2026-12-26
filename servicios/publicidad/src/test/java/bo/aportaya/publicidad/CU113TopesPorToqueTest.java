@@ -1,7 +1,6 @@
 package bo.aportaya.publicidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
@@ -82,18 +81,52 @@ class CU113TopesPorToqueTest extends EscenarioDeTopes {
     }
 
     @Test
-    @DisplayName("rechaza · R-PUB-02 · un toque que pasa el limite mensual no se registra ni se cobra")
-    void elToqueQuePasaElLimiteNoSeCobra() {
+    @DisplayName("rechaza cobrar un toque que pasa el limite mensual: la persona llega igual y no se cobra")
+    void elToqueQuePasaElLimiteNoSeCobra() throws Exception {
         var enAire = campanaEnAire("30.00", "30.00", "3.00", "CPC");
-        var primera = mostrar();
-        var segunda = mostrar();
+        var vistas = List.of(
+                mostrar().impresionId(), mostrar().impresionId(), mostrar().impresionId());
         limiteMensual("5.00");
-        transaccion.execute(t -> entregaCU.registrarClic(primera.impresionId(), operaciones));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> entregaCU.registrarClic(segunda.impresionId(), operaciones)))
-                .satisfies(e -> assertThat(raizDe(e)).contains("limite mensual"));
+        tocarALaVez(vistas);
+
+        assertThat(toques(enAire.campanaId())).isEqualTo(3);
+        assertThat(toquesCobrados(enAire.campanaId())).isEqualTo(1);
         assertThat(consumido(enAire.campanaId())).isEqualByComparingTo("3.00");
         assertThat(consumidoDelMes()).isEqualByComparingTo("3.00");
+    }
+
+    @Test
+    @DisplayName("rechaza cobrar un toque que pasa el total de la campana: la persona llega igual y no se cobra")
+    void elToqueQuePasaElTotalNoSeCobra() throws Exception {
+        var enAire = campanaEnAire("5.00", "5.00", "3.00", "CPC");
+        var vistas = List.of(
+                mostrar().impresionId(), mostrar().impresionId(), mostrar().impresionId());
+        dsl.execute(
+                "UPDATE publicidad.conjunto_anuncios SET presupuesto_diario = 100 WHERE campana_publicitaria_id = ?",
+                enAire.campanaId());
+
+        tocarALaVez(vistas);
+
+        assertThat(toques(enAire.campanaId())).isEqualTo(3);
+        assertThat(toquesCobrados(enAire.campanaId())).isEqualTo(1);
+        assertThat(consumido(enAire.campanaId())).isEqualByComparingTo("3.00");
+        assertThat(estado(enAire.campanaId())).isEqualTo("FINALIZADA");
+    }
+
+    @Test
+    @DisplayName(
+            "fuera de orden: un toque del mes anterior que llega tarde se guarda, no se cobra y no toca el mes nuevo")
+    void elToqueAtrasadoNoSeCobra() {
+        var enAire = campanaEnAire("30.00", "30.00", "3.00", "CPC");
+        var vista = mostrar().impresionId();
+        dsl.execute(
+                "UPDATE publicidad.cuenta_publicitaria SET mes_consumido = '2999-01', saldo_consumido_mes = 0.7000 WHERE id = ?",
+                cuentaId);
+
+        assertThat(tocar(entregaCU, vista)).isEqualByComparingTo("0");
+        assertThat(toques(enAire.campanaId())).isEqualTo(1);
+        assertThat(consumidoDelMes()).isEqualByComparingTo("0.70");
     }
 
     @Test

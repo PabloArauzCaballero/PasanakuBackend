@@ -11,10 +11,33 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.7.0   # 2.7.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.27.0   # 2.27.0 = E12 (aditivo): el operador confirma el correo de su cuenta (`consultarMiCorreo`, `enviarCodigoDeMiCorreo`, `confirmarMiCorreo`). 2.23.0 = CU-01 (aditivo): el alta valida nombre y fecha (AP-CU01-17..19). 2.22.0 = CU-04 §2a, sin cambio de forma: las claves equivocadas de otro no dejan afuera a la persona. 2.25.0 = cupo comun de correos: AP-CU01-15, AP-CU01-16 y AP-CU04-17 (ver abajo). 2.21.0 = E13 (aditivo, condicion 173): `avisarASuperusuarios`. 2.26.0 = union con E13 (aditivos): 2.12.0 (CU-01, `fechaNacimiento` y `edad`; AP-CU01-17..19) 2.11.0 (ADR-095: cada solicitud de rol dice quien la pide, quienes reciben, los permisos de riesgo alto y cuando vence; AP-CU135-15) y 2.10.0 (ADR-095, 202 y solicitudes de rol tipo ASIGNAR). 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc Trae ademas de E17: 2.23.0 = CU-01 (aditivo): `fechaNacimiento` y `edad` en TitularDeExpediente; el alta valida nombre y fecha (AP-CU01-17..19). 2.22.0 = CU-04 §2a, sin cambio de forma: las claves equivocadas de otro no dejan afuera a la persona. 2.25.0 = cupo comun de correos: AP-CU01-15, AP-CU01-16 y AP-CU04-17 (ver abajo). 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.19.0 (2026-12-25) · ADITIVO: las operaciones que calculan o comprueban una clave (`autenticar`, `registrarUsuario`,
+    `completarInvitacion`, `confirmarClaveOlvidada`, el cambio de clave y la rotacion de una cuenta de servicio) pueden responder 503 `AP-CU04-16` con
+    `Retry-After`: hay mas calculos a la vez de los que entran en la memoria. No se hizo nada y se puede repetir igual.
+
+
+    2.25.0 (2026-12-25) · ADITIVO, tres codigos de error nuevos: los correos que manda identidad comparten un cupo por 24 horas
+    corridas. `solicitarVerificacionCorreo` puede responder 422 `AP-CU01-15` (desde esa red ya se pidieron los del dia) o
+    `AP-CU01-16` (entre todos ya salieron los del dia), con `detalle.desde`: el instante en que se libera un lugar. La respuesta
+    es la misma tenga o no cuenta el correo. `abrirDesafioDeStepUp` puede responder 422 `AP-CU04-17` si el codigo por correo no
+    salio: no se hizo nada y `detalle.desde` dice cuando pedir otro (un minuto entre envios, y un tope por persona y por dia).
+    Con autenticador no pasa. Una app que no los conoce muestra su mensaje general.
+
+    2.9.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite `CUENTA_DESTINO` (registrar la cuenta donde se cobra, o elegir la
+    principal). Lleva `ligadura` OBLIGATORIA: los cinco campos los entrega entregas 6.0.0 (`prepararCuentaDestino`,
+    `prepararCuentaPrincipal`) y se copian sin tocarlos; la evidencia va dirigida a `aportaya-entregas`. Se despliega ANTES que
+    entregas 6.0.0.
+
+
+    2.7.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite los propositos `PAGO_QR`, `TRANSFERENCIA` y `COMPRA` (decision
+    del usuario: cada uno de esos actos se confirma siempre con segundo factor). Llevan `ligadura` OBLIGATORIA (sin ella, 422
+    AP-CU04-12), con `instrumentoDestinoId` = el `destinoDeConfirmacion` que entrega nucleo-financiero 3.0.0. RETIRO,
+    CAMBIO_CUENTA y ADMIN no cambian. Se despliega ANTES que nucleo-financiero 3.0.0.
 
 
     2.2.0 (2026-12-10) · dec11 lote8, ADITIVO: `SalidaDesafioDeStepUp` suma `tipoDeFactor` opcional (TOTP, CORREO, SMS,
@@ -38,6 +61,40 @@ servers:
   - url: /api/v1
 
 paths:
+  /identidad/avisos/superusuarios:
+    post:
+      operationId: avisarASuperusuarios            # CU-08 · condicion 173
+      summary: "[CONTRATO · SOLO SERVICIO] Manda un correo a los superusuarios de sistemas por las alarmas criticas"
+      description: >-
+        La pide el evaluador de alarmas. Exige ALARMA_EMITIR. Un pedido es un solo correo por persona, con todas las alarmas
+        juntas. Solo viajan el codigo y la situacion: el texto lo pone la plantilla, sin importes ni datos de personas.
+        Destinatarios: quienes tienen hoy SUPER_ADMIN, ADMIN_PLATAFORMA o SYSTEMS_ADMIN con la cuenta activa. 202 quiere decir
+        aceptado, no entregado. Repetir la clave no manda otro correo. La misma clave con
+        otras alarmas se rechaza. Tiene su propio tope por dia, contado en correos, y no usa el cupo de los codigos ni el de los
+        avisos a las personas.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAvisoDeAlarmas' }
+      responses:
+        '202':
+          description: Aceptado, o ya lo estaba con esa clave
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAvisoDeAlarmas' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU08-19 SIN_SUPERUSUARIOS · AP-CU08-20 CLAVE_DE_OTRAS_ALARMAS
+        '429':
+          description: Se llego al tope de correos de alarmas del dia (AP-LIM-01), con Retry-After
+        '403':
+          description: Sin ALARMA_EMITIR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /usuarios/verificaciones/correo:
     post:
       operationId: solicitarVerificacionCorreo
@@ -69,7 +126,8 @@ paths:
               schema: { $ref: '#/components/schemas/VerificacionCorreoSolicitada' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU01-07 envio fallido · AP-CU01-08 limite de codigos. (AP-CU01-03 ya no se devuelve aca: F1.L4.M13)
+          # AP-CU01-07 envio fallido · AP-CU01-08 limite de codigos de ese correo · AP-CU01-15 limite de la red · AP-CU01-16
+          # limite de todos; los dos ultimos con `detalle.desde` (fecha y hora). (AP-CU01-03 ya no se devuelve aca: F1.L4.M13)
 
   /usuarios/verificaciones/correo/{verificacionId}/confirmacion:
     post:
@@ -150,6 +208,8 @@ paths:
           #            la pausa de altas. Parametro `aportaya.piloto.max-personas`, fuente: Pablo, D31, 2026-12-09)
           # AP-CU01-06 CLAVE_RECHAZADA: corta, o derivada del telefono o del documento
           # AP-CU01-07 DOCUMENTO_VENCIDO: la fecha de vencimiento ya paso
+          # AP-CU01-17 FECHA_DE_NACIMIENTO_INVALIDA · AP-CU01-18 MENOR_DE_EDAD (`detalle.edadMinima`) · AP-CU01-19
+          #            NOMBRE_INVALIDO. Los tres traen `detalle.campo` y salen antes de mirar ninguna cuenta.
           # AP-CU01-12 VERIFICACION_YA_INICIADA (solo en POST /usuarios/{id}/verificacion)
           # (F1.L4.M13: el detalle.campo de AP-CU01-03 ya no se emite en el alta; era el oraculo de enumeracion.)
           # Si dos altas con el mismo dato se cruzan, la segunda rebota en el indice
@@ -176,6 +236,9 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaAutenticacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+          # CU-04 §2a (2.22.0): a una persona no se le bloquea la cuenta por claves equivocadas. AP-CU04-01 es la misma para clave
+          #   mala, cuenta que no existe y lugar en espera; AP-CU04-03 puede pedir un codigo desde un telefono no conocido, este bien
+          #   o mal la clave. AP-CU04-02 y AP-CU04-05 por intentos son solo del personal interno.
           # AP-CU04-01 CREDENCIAL_INVALIDA · AP-CU04-02 CUENTA_BLOQUEADA
           # AP-CU04-03 FACTOR_REQUERIDO   · AP-CU04-04 TOKEN_VENCIDO
           # AP-CU04-05 DEMASIADOS_INTENTOS · AP-CU04-06 FACTOR_NO_ENROLADO
@@ -183,6 +246,19 @@ paths:
           # AP-CU04-02 tambien para cuenta no habilitada (SUSPENDIDO, BLOQUEADO_SEGURIDAD, BAJA_VOLUNTARIA, BAJA_LABORAL, ELIMINADO)
           # AP-CU04-13 TRIPLE_FACTOR_REQUERIDO: SUPER_ADMIN necesita codigoCorreo y TOTP, ademas de su credencial.
           # AP-CU04-10 FACTOR_ENVIADO_POR_CORREO: el codigo ya salio al correo verificado (vence en 10 minutos)
+          # AP-CU04-14 ENROLAMIENTO_REQUERIDO (CU-194): operador sin autenticador; el codigo ya salio a su correo.
+          #   Con `codigoCorreo` valido responde 200 con `enrolamiento` y SIN tokenAcceso ni cookie.
+          # AP-CU04-15 CORREO_NO_ENVIADO: el proveedor no acepto el mensaje; se puede reintentar.
+          # AP-CU09-13 RECUPERACIONES_ENCADENADAS (CU-196): sin autenticador y con la clave recuperada hace menos de 72 h.
+        '503':
+          description: >-
+            AP-CU04-16 SIN_TURNO_DE_CALCULO. Hay mas ingresos a la vez de los que el servicio puede calcular. No se miro la clave:
+            no cuenta como intento fallido ni bloquea. `Retry-After` dice en cuantos segundos conviene probar.
+          headers:
+            Retry-After: { schema: { type: integer } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
       # Con `plataforma: WEB` la respuesta 200 trae ademas `Set-Cookie: aportaya_refresco`
       # (HttpOnly; Secure; SameSite=Strict; Path=/api/v1/sesion), el refresh de ADR-010.
       # Android/iOS reciben el refresh rotatorio en tokenRefresco (cuerpo); WEB lo recibe
@@ -260,7 +336,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaInicioEnrolamientoTotp' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU04-09 FACTOR_YA_ENROLADO
+          # AP-CU04-09 FACTOR_YA_ENROLADO · AP-CU09-14 CUENTA_EN_ESPERA
 
     get:
       operationId: consultarFactorTotp          # CU-04 (L2)
@@ -312,6 +388,97 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO
           # AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
+          # AP-CU09-14 CUENTA_EN_ESPERA (la clave se recupero hace poco)
+
+  /sesion/factores/respaldo:
+    post:
+      operationId: regenerarCodigosDeRespaldo   # CU-195
+      summary: Generar codigos de respaldo nuevos y anular los anteriores
+      description: >-
+        El titular sale del token. Exige un codigo vigente de su autenticador (no admite uno de respaldo) y aplica la
+        politica de intentos y bloqueo del ingreso. Devuelve los codigos UNA sola vez; en la base queda solo su hash.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionTotp' }
+      responses:
+        '201':
+          description: Codigos nuevos
+          headers:
+            Cache-Control:
+              description: La respuesta lleva credenciales; no se guarda en ningun cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCodigosDeRespaldo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-07 NO_ES_PERSONAL_INTERNO
+          # AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
+
+  /sesion/correo:
+    get:
+      operationId: consultarMiCorreo            # CU-194
+      summary: Saber si el correo de la cuenta del operador ya esta confirmado
+      description: >-
+        El titular sale del token. Sin confirmar no le llega ningun aviso de seguridad por correo. El correo viaja
+        enmascarado; `destinoEnmascarado` es null si la cuenta no tiene ninguno cargado.
+      tags: [CorreoDeLaCuenta]
+      responses:
+        '200':
+          description: Estado del correo
+          headers:
+            Cache-Control:
+              description: Cambia al confirmar; no se guarda en cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaEstadoDeMiCorreo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /sesion/correo/codigo:
+    post:
+      operationId: enviarCodigoDeMiCorreo       # CU-194
+      summary: Mandar un codigo al correo de la propia cuenta
+      description: >-
+        El destino es el correo de la cuenta del token: no se elige. Mismos limites que el codigo del alta. Si el correo no
+        sale responde AP-CU01-07 y el codigo queda invalidado; el backoffice deja seguir sin confirmar.
+      tags: [CorreoDeLaCuenta]
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '202':
+          description: Codigo enviado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VerificacionCorreoSolicitada' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU01-07 ENVIO_FALLIDO · AP-CU01-08 LIMITE_DE_CODIGOS · AP-CU194-01 SIN_CORREO
+
+  /sesion/correo/confirmacion:
+    post:
+      operationId: confirmarMiCorreo            # CU-194
+      summary: Confirmar el correo de la propia cuenta con el codigo recibido
+      description: >-
+        Un codigo incorrecto cuenta un intento. Repetirlo con el correo ya confirmado responde lo mismo. Desde ahi le llegan
+        los avisos de seguridad.
+      tags: [CorreoDeLaCuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionDeMiCorreo' }
+      responses:
+        '200':
+          description: Correo confirmado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaEstadoDeMiCorreo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU01-09 CODIGO_INCORRECTO · AP-CU01-10 CODIGO_VENCIDO · AP-CU194-01 SIN_CORREO
 
   /sesion/factores/totp/{factorId}/confirmacion:
     post:
@@ -450,6 +617,55 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU09-01 CREDENCIAL_INVALIDA · AP-CU09-02 CLAVE_DEBIL · AP-CU09-03 CLAVE_REUTILIZADA
 
+  /cuenta/clave-olvidada:
+    post:
+      operationId: pedirClaveOlvidada         # CU-09 §4
+      summary: Pedir el codigo para elegir una clave nueva (la persona, sin sesion)
+      description: >-
+        Publica. Exactamente uno de `telefonoE164` o `correo`; ninguno o los dos es 400 AP-VAL-02. Responde 202 con el
+        MISMO cuerpo exista o no la cuenta, tenga o no un correo confirmado, sea o no de personal interno y se haya o no
+        llegado al tope. Manda un codigo de un solo uso al correo que la cuenta ya habia confirmado SOLO si
+        `huellaDispositivo` es de un dispositivo donde esa persona ya habia ingresado; desde otro corresponde la via
+        asistida. Un codigo nuevo invalida el anterior. `pedidoId` lo genera el cliente: repetir el mismo no manda otro codigo.
+      security: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPedidoDeClaveOlvidada' }
+      responses:
+        '202':
+          description: Pedido recibido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaPedidoDeClaveOlvidada' }
+
+  /cuenta/clave-olvidada/confirmacion:
+    post:
+      operationId: confirmarClaveOlvidada     # CU-09 §4-§5
+      summary: Presentar el codigo y elegir la clave nueva
+      description: >-
+        Publica por codigo. En una sola transaccion cambia la clave, cierra TODAS las sesiones, levanta el freno por
+        intentos y consume el codigo. No abre sesion: la persona ingresa con la clave nueva. Un codigo errado, vencido,
+        usado o de un pedido que no existe responde el mismo AP-CU09-04. Una clave que no cumple la politica NO gasta el
+        codigo. Repetir la misma confirmacion ya hecha responde lo mismo, sin repetir el efecto.
+      security: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionDeClaveOlvidada' }
+      responses:
+        '200':
+          description: Clave cambiada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaConfirmacionDeClaveOlvidada' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-02 CLAVE_DEBIL · AP-CU09-03 CLAVE_REUTILIZADA · AP-CU09-04 TOKEN_INVALIDO
+
   /cuenta/recuperaciones:
     post:
       operationId: pedirRecuperacion          # CU-09 §11
@@ -572,6 +788,8 @@ paths:
         Paso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva
         sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el
         operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio).
+        Mientras corre la espera de una reinscripcion del factor (ADR-038 §5) responde AP-CU04-11 y, desde 2.7.0,
+        `detalle.habilitadoDesde` (ISO-8601, UTC; opcional): desde cuando se puede confirmar.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -591,7 +809,9 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
+          # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
+          # AP-CU04-17 SIN_CODIGO_POR_AHORA: el codigo por correo no salio; `detalle.desde` dice cuando pedir otro
+          # AP-CU09-14 CUENTA_EN_ESPERA (la clave se recupero hace menos de lo que pide el plazo; detalle.habilitadoDesde)
 
   /sesiones/desafios/{desafioId}/verificacion:
     post:
@@ -898,6 +1118,8 @@ paths:
         (`GET /grupos/{grupoId}/integrantes/{usuarioId}/comparte`) y, si no responde o responde
         que no, es el mismo 403 que para quien no comparte el grupo. Quien pregunta sale del token.
         Devuelve el telefono y nada mas: ni correo, ni documento, ni estado de la cuenta.
+        Nace apagado (`CONTACTO_EN_GRUPO_HABILITADO`): mientras lo este responde el mismo 403 a todos
+        y no lee nada.
       parameters:
         - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -908,7 +1130,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ContactoEnGrupo' }
         '403':
-          description: Quien pregunta no comparte el grupo con esa persona, o no se pudo comprobar
+          description: Quien pregunta no comparte el grupo con esa persona, no se pudo comprobar, o esta apagado
   /usuarios/{usuarioId}/kyc:
     get:
       operationId: consultarNivelKyc
@@ -950,6 +1172,7 @@ paths:
         - name: busqueda
           in: query
           required: false
+          description: Parte del nombre, del apellido o del codigo publico. No busca por correo.
           schema: { type: string }
       responses:
         '200':
@@ -982,6 +1205,7 @@ paths:
         - name: busqueda
           in: query
           required: false
+          description: Parte del nombre, del apellido o del codigo publico. No busca por correo.
           schema: { type: string }
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
         - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
@@ -1058,6 +1282,49 @@ paths:
               schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
         '404': { $ref: '#/components/responses/ReglaDeNegocio' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios-internos/{id}/invitacion:
+    get:
+      operationId: consultarInvitacionDeOperador   # CU-197
+      summary: Saber si la invitacion del operador salio, se uso o vencio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Estado de la ultima invitacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeInvitacionDeOperador' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+    post:
+      operationId: reenviarInvitacionDeOperador    # CU-197
+      summary: Mandar otra invitacion al correo registrado y anular la anterior
+      description: >-
+        Solo mientras la persona no definio su clave. El destino es siempre el correo registrado: no se puede indicar
+        otro. Hay una espera entre envios y un tope diario (politica INVITACION_OPERADOR). El cooldown hace que repetir
+        el pedido no mande dos correos.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReenvioDeInvitacion' }
+      responses:
+        '200':
+          description: Estado de la invitacion nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeInvitacionDeOperador' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU08-10 CUENTA_NO_ACTIVA · AP-CU08-17 INVITACION_YA_USADA · AP-CU08-18 ESPERAR_PARA_REENVIAR
 
   /usuarios-internos/{id}/roles:
     put:
@@ -1149,6 +1416,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaAsignacionDeRol' }
+        '202':
+          description: >-
+            El rol tiene un permiso ALTO o CRITICO: queda pendiente hasta que otra persona lo apruebe con
+            `aprobarSolicitudDeRol` (ADR-095). Pedir lo mismo devuelve la misma solicitud
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AsignacionPendienteDeAprobacion' }
         '200':
           description: Ya existia una asignacion viva igual; se devuelve sin cambios
           content:
@@ -1399,6 +1673,8 @@ paths:
   # AP-CU135-07 ROL_INEXISTENTE · AP-CU135-08 MOTIVO_REQUERIDO · AP-CU135-09 STEP_UP_REQUERIDO
   # AP-CU135-10 CON_ASIGNACIONES_VIGENTES · AP-CU135-11 SOLICITUD_INEXISTENTE · AP-CU135-12 APROBADOR_ES_EL_PROPONENTE
   # AP-CU135-13 ASIGNADO_QUEDARIA_EN_CONFLICTO · AP-CU135-14 SOLICITUD_YA_RESUELTA
+  # AP-CU135-15 SOLICITUD_DESACTUALIZADA · AP-CU135-16 YA_HAY_OTRA_SOLICITUD · AP-CU135-17 TITULAR_DEL_ROL
+  # AP-CU135-18 APROBADOR_SIN_CONFIRMAR
 
   /roles/solicitudes:
     get:
@@ -1430,7 +1706,8 @@ paths:
       summary: Aprobar la solicitud de otra persona y aplicar el cambio
       description: >-
         Exige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la
-        base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol.
+        base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol, y que quienes lo tienen sean los
+        mismos que en `recibirian`: si cambiaron, se rechaza con AP-CU135-15 y hay que pedirlo de nuevo.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - name: solicitudId
@@ -1910,7 +2187,7 @@ paths:
       description: >-
         Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de
         registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la
-        justificacion. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina
+        justificacion, tambien si no encuentra a nadie, y cuenta para un tope por persona y hora. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina
         siguiente se pide con el cursor de la ultima fila.
       requestBody:
         required: true
@@ -1925,6 +2202,7 @@ paths:
               schema: { $ref: '#/components/schemas/PaginaDeParticipantes' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '429': { description: Supero el tope de busquedas por hora; `Retry-After` dice cuando volver a intentar }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU134-01 JUSTIFICACION_INSUFICIENTE
@@ -2207,12 +2485,15 @@ paths:
   # socio-usuario y su rol son de publicidad; identidad pone la cuenta, el rol global ANUNCIANTE y el correo).
   # La aceptacion reusa `consultarInvitacion` / `iniciarFactorDeInvitacion` / `completarInvitacion` con el
   # proposito INVITACION_SOCIO (politica sembrada: 72 h, un uso, solo CORREO). El enlace apunta al portal:
-  # `${aportaya.portal-socios.url}/acceso/invitacion#token=...` (el token en el fragmento, nunca en la query).
+  # `${aportaya.acceso.url-portal-socios}/invitacion#token=...` (el token en el fragmento, nunca en la query).
   #
   # CU-145 · Invitar y administrar a los usuarios del socio (lado identidad)
   #   AP-CU145-06  SOLO_SERVICIO              · una sesion de persona no invita ni revoca por esta via (403)
   #   AP-CU145-07  CORREO_DE_PERSONAL_INTERNO · el correo es de un operador interno: no recibe el rol ANUNCIANTE
   #   AP-CU145-08  CLAVE_DE_OTRA_OPERACION    · la Idempotency-Key ya identifica otra invitacion
+  #   AP-CU145-09  FALTAN_DATOS_DE_LA_PERSONA · el correo no tiene cuenta y no llegaron telefono y fecha de nacimiento
+  #   AP-CU145-10  DATOS_NO_ACEPTADOS         · no se abrio la cuenta con esos datos (no dice cual: no confirma telefonos ajenos)
+  #   AP-CU145-15  DEMASIADOS_ENVIOS          · ya se le mandaron hoy las invitaciones que permite la politica (E7)
   # =====================================================================================================
 
   /usuarios-de-socio/invitaciones:
@@ -2224,9 +2505,9 @@ paths:
         ya es de un participante, se reusa su cuenta y se le agrega ANUNCIANTE (`yaExistia = true`); si es de personal
         interno → 422 AP-CU145-07 (RolesParaPersonalInterno). El token se emite con `EmisorDeInvitaciones` (hash con
         pepper, invalida los anteriores del mismo proposito) y el correo sale DESPUES del commit. Respuesta minima: ni
-        el token ni el correo vuelven. Un correo SIN cuenta responde 501 sin escribir nada (brecha L3-A7: el contrato
-        no transporta telefono ni fecha de nacimiento, que `identidad.usuario` exige): el llamador lo trata como
-        dependencia no disponible.
+        el token ni el correo vuelven. Un correo SIN cuenta la crea con el telefono y la fecha de nacimiento que declara
+        quien invita (la base los exige, R-SEG-18); si faltan, 422 AP-CU145-09 sin escribir nada. A quien ya entra con
+        segundo factor no se le manda credencial, sino un aviso de que lo sumaron al negocio.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -2242,13 +2523,74 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaInvitacionDeSocio' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION
+          # AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION · AP-CU145-09 · AP-CU145-10
         '403':
           description: AP-CU145-06 SOLO_SERVICIO
         '401':
           $ref: '#/components/responses/NoAutenticado'
-        '501':
-          description: El correo no tiene cuenta y el contrato no transporta los datos para crearla (L3-A7). No se escribio nada
+
+  /usuarios-de-socio/busqueda:
+    post:
+      operationId: buscarPersonaParaSocio          # CU-143 (2.11.0)
+      summary: "[CONTRATO · SOLO SERVICIO] La persona de ese correo, con su nivel de KYC, para designarla representante legal"
+      description: El correo viaja en el cuerpo. publicidad la pide a nombre de un operador y deja ella el rastro de lectura.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CorreoAComprobar' }
+      responses:
+        '200':
+          description: La persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonaParaSocio' }
+        '404': { description: Ningun participante tiene ese correo }
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /usuarios-de-socio/consulta:
+    post:
+      operationId: consultarAccesosDeSocio         # CU-143, CU-145 (2.11.0)
+      summary: "[CONTRATO · SOLO SERVICIO] Nombre, KYC y estado del acceso de unas personas; un id sin cuenta no aparece"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeTitulares' }
+      responses:
+        '200':
+          description: Las que existen, en cualquier orden
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PersonaParaSocio' }
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /usuarios-de-socio/{usuarioId}/reenvio:
+    post:
+      operationId: reenviarInvitacionDeSocio       # CU-145 (2.11.0)
+      summary: "[CONTRATO · SOLO SERVICIO] Emite un enlace nuevo e invalida el anterior"
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Reenviada (o la misma si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaInvitacionDeSocio' }
+        '404': { description: El usuario no existe o no tiene acceso de socio }
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
 
   /usuarios-de-socio/{usuarioId}/revocacion:
     post:
@@ -2304,6 +2646,30 @@ components:
       required: [versionTexto]
       properties:
         versionTexto: { type: string, minLength: 1, maxLength: 20, description: La version del texto que leyo. }
+    EntradaAvisoDeAlarmas:
+      type: object
+      additionalProperties: false
+      required: [alarmas]
+      properties:
+        alarmas:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: '#/components/schemas/AlarmaPorAvisar' }
+    AlarmaPorAvisar:
+      type: object
+      additionalProperties: false
+      required: [codigo, situacion]
+      properties:
+        codigo: { type: string, pattern: '^ALR-[0-9]{1,4}$', maxLength: 8 }
+        situacion: { type: string, enum: [DISPARADA, SIGUE, RESUELTA] }
+        prueba: { type: boolean, default: false, description: La pidio alguien para ver si el correo llega. El correo dice que es una prueba. }
+    SalidaAvisoDeAlarmas:
+      type: object
+      additionalProperties: false
+      required: [destinatarios]
+      properties:
+        destinatarios: { type: integer, minimum: 1, description: A cuantas personas se les manda. }
     ProgresoDeTutorial:
       type: object
       required: [tutorialId, version, estado, indice, iniciadoEn, ultimaInteraccion]
@@ -2339,6 +2705,8 @@ components:
         apellidos: { type: string }
         telefono:  { type: string }
         correo:    { type: string }
+        fechaNacimiento: { type: string, format: date, description: 'Para compararla con el documento.' }
+        edad:            { type: integer, description: 'Anos cumplidos hoy en La Paz. Negativa si la fecha es futura.' }
     CorreoAComprobar:
       type: object
       additionalProperties: false
@@ -2356,7 +2724,7 @@ components:
       additionalProperties: false
       required: [alcance, venceEn, requiereClaveActual, requiereFactor]
       properties:
-        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE o FACTOR' }
+        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE, FACTOR o ENROLAR' }
         nombres: { type: string, maxLength: 80 }
         venceEn: { type: string, format: date-time }
         requiereClaveActual: { type: boolean }
@@ -2376,8 +2744,57 @@ components:
       additionalProperties: false
       required: [alcance, sesionesCerradas]
       properties:
-        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE o FACTOR' }
+        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE, FACTOR o ENROLAR' }
         sesionesCerradas: { type: integer, minimum: 0 }
+        codigosDeRespaldo: { $ref: '#/components/schemas/CodigosDeRespaldo' }
+    CodigosDeRespaldo:
+      type: array
+      description: 'CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva.'
+      maxItems: 10
+      items: { type: string, maxLength: 40 }
+    SalidaEstadoDeMiCorreo:
+      type: object
+      additionalProperties: false
+      required: [confirmado]
+      properties:
+        confirmado: { type: boolean }
+        destinoEnmascarado: { type: [string, 'null'], maxLength: 40 }
+    EntradaConfirmacionDeMiCorreo:
+      type: object
+      additionalProperties: false
+      required: [verificacionId, codigo]
+      properties:
+        verificacionId: { type: string, format: uuid }
+        codigo: { type: string, pattern: '^[0-9]{6}$' }
+    SalidaCodigosDeRespaldo:
+      type: object
+      additionalProperties: false
+      required: [codigos]
+      properties:
+        codigos: { $ref: '#/components/schemas/CodigosDeRespaldo' }
+    EntradaReenvioDeInvitacion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 5, maxLength: 200 }
+    EstadoDeInvitacionDeOperador:
+      type: object
+      additionalProperties: false
+      required: [estado, puedeReenviar]
+      properties:
+        estado:
+          type: string
+          enum: [SIN_INVITACION, SIN_CONFIRMAR, ENVIADA, ACEPTADA, VENCIDA, ANULADA]
+          description: >-
+            SIN_CONFIRMAR es que el proveedor de correo no confirmo haber aceptado el mensaje. ENVIADA es que lo acepto:
+            no prueba que la persona lo haya leido.
+        destinoEnmascarado: { type: string, maxLength: 40 }
+        emitidaEn:          { type: string, format: date-time }
+        enviadaEn:          { type: string, format: date-time }
+        venceEn:            { type: string, format: date-time }
+        puedeReenviar:      { type: boolean }
+        reenviarDesde:      { type: string, format: date-time, description: Presente si hay que esperar para reenviar. }
     EntradaCambioDeClave:
       type: object
       additionalProperties: false
@@ -2392,6 +2809,49 @@ components:
       properties:
         sesionesCerradas: { type: integer, minimum: 0 }
         cierraLaSesionActual: { type: boolean }
+    EntradaPedidoDeClaveOlvidada:
+      type: object
+      additionalProperties: false
+      required: [pedidoId, huellaDispositivo]
+      example:
+        pedidoId: 0b9f0c52-7d0e-4c58-9a51-3a1f4a7d9e10
+        telefonoE164: '+59178123456'
+        huellaDispositivo: huellaDispositivo-de-prueba
+      properties:
+        pedidoId:          { type: string, format: uuid, description: 'Aleatorio, del cliente. Un codigo nuevo lleva uno nuevo.' }
+        telefonoE164:      { type: string, pattern: '^\+591\d{8}$' }
+        correo:            { type: string, format: email, maxLength: 150 }
+        huellaDispositivo: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._:-]+$' }
+    SalidaPedidoDeClaveOlvidada:
+      type: object
+      additionalProperties: false
+      required: [mensaje, vigenciaSegundos, esperaParaReenviarSegundos]
+      properties:
+        mensaje:                    { type: string, maxLength: 300 }
+        vigenciaSegundos:           { type: integer, minimum: 1 }
+        esperaParaReenviarSegundos: { type: integer, minimum: 0 }
+    EntradaConfirmacionDeClaveOlvidada:
+      type: object
+      additionalProperties: false
+      required: [pedidoId, codigo, claveNueva]
+      example:
+        pedidoId: 0b9f0c52-7d0e-4c58-9a51-3a1f4a7d9e10
+        codigo: '00000000'
+        claveNueva: clave-nueva-de-prueba
+      properties:
+        pedidoId:   { type: string, format: uuid }
+        codigo:     { type: string, pattern: '^\d{8}$' }
+        claveNueva: { type: string, minLength: 8, maxLength: 128 }
+    SalidaConfirmacionDeClaveOlvidada:
+      type: object
+      additionalProperties: false
+      required: [sesionesCerradas, retirosDesde]
+      properties:
+        sesionesCerradas: { type: integer, minimum: 0 }
+        retirosDesde:
+          type: string
+          format: date-time
+          description: 'Hasta esta fecha no se puede retirar, cambiar la cuenta de cobro ni transferir a otra persona.'
     EntradaPedirRecuperacion:
       type: object
       additionalProperties: false
@@ -2641,7 +3101,7 @@ components:
       example:
         proposito: RETIRO
       properties:
-        proposito: { type: string, enum: [RETIRO, CAMBIO_CUENTA, ADMIN] }
+        proposito: { type: string, enum: [RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA, CUENTA_DESTINO, CAMBIO_CUENTA, ADMIN] }
         audiencia:
           type: string
           enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad]
@@ -2702,12 +3162,13 @@ components:
       type: object
       additionalProperties: false
       description: >-
-        F1.L4.M17 (desde 2.1.0, aditivo): solo con `proposito: RETIRO`. Liga la evidencia a UN retiro: la cuenta de la
+        F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi
+        es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero); con CUENTA_DESTINO (2.9.0), los cinco los entrega entregas. Liga la evidencia a UN retiro: la cuenta de la
         billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a
         enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la
         recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un
         retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre.
-        Los cinco campos juntos o ninguno; con `proposito` distinto de RETIRO responde 422 AP-CU04-12.
+        Los cinco campos juntos o ninguno; con CAMBIO_CUENTA o ADMIN responde 422 AP-CU04-12.
       required: [cuentaBilleteraId, instrumentoDestinoId, monto, moneda, claveIdempotencia]
       properties:
         cuentaBilleteraId: { type: string, format: uuid }
@@ -2720,7 +3181,7 @@ components:
         claveIdempotencia:
           type: string
           maxLength: 80
-          description: La misma `Idempotency-Key` con que se enviara el retiro.
+          description: La misma `Idempotency-Key` con que se enviara el retiro, el pago, la transferencia o la compra.
     SalidaInicioEnrolamientoTotp:
       type: object
       additionalProperties: false
@@ -2735,6 +3196,7 @@ components:
       required: [confirmado]
       properties:
         confirmado: { type: boolean, description: 'true si el titular tiene un TOTP activo y confirmado.' }
+        codigosDeRespaldoDisponibles: { type: integer, minimum: 0, description: 'CU-195: cuantos quedan sin usar.' }
     EntradaRotacionTotp:
       type: object
       additionalProperties: false
@@ -2754,6 +3216,7 @@ components:
       properties:
         factorId:     { type: string, format: uuid }
         confirmadoEn: { type: string, format: date-time }
+        codigosDeRespaldo: { $ref: '#/components/schemas/CodigosDeRespaldo' }
     SalidaDesafioDeStepUp:
       type: object
       additionalProperties: false
@@ -2785,8 +3248,8 @@ components:
       additionalProperties: false
       required: [tipo, valor]
       properties:
-        tipo:  { type: string, enum: [OTP, BIOMETRIA, TOTP] }
-        valor: { type: string, maxLength: 12 }
+        tipo:  { type: string, enum: [OTP, BIOMETRIA, TOTP, RESPALDO] }
+        valor: { type: string, maxLength: 40 }
     EntradaAutenticacion:
       type: object
       additionalProperties: false
@@ -2822,6 +3285,7 @@ components:
         expiraEn:                { type: string, format: date-time }
         requiereFactorAdicional: { type: boolean }
         dispositivoConfiable:    { type: boolean }
+        enrolamiento:            { $ref: '#/components/schemas/PermisoDeEnrolamiento' }
         tokenAcceso:
           type: string
           description: >-
@@ -2834,6 +3298,16 @@ components:
             Solo para ANDROID/IOS: token rotatorio que el teléfono guarda en almacenamiento
             seguro y manda en el cuerpo a /sesion/refrescar. WEB recibe el valor solo en
             la cookie HttpOnly.
+    PermisoDeEnrolamiento:
+      type: object
+      additionalProperties: false
+      description: >-
+        CU-194: permiso opaco, corto y de un solo uso para activar el primer autenticador. No es un token de acceso: solo
+        lo aceptan, en el cuerpo, las operaciones de `/cuenta/invitacion`.
+      required: [token, venceEn]
+      properties:
+        token:   { type: string, minLength: 20, maxLength: 200 }
+        venceEn: { type: string, format: date-time }
     EntradaRenovacion:
       type: object
       additionalProperties: false
@@ -2997,8 +3471,8 @@ components:
         codigoPublico: { type: string }
         nombres: { type: string }
         apellidos: { type: string }
-        correo: { type: string, format: email }
-        telefono: { type: string }
+        correo: { type: string, description: "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)." }
+        telefono: { type: string, description: "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)." }
         departamento: { type: string }
         cargo: { type: string }
         estado: { type: string }
@@ -3035,8 +3509,8 @@ components:
         codigoPublico: { type: string }
         nombres: { type: string }
         apellidos: { type: string }
-        correo: { type: string, format: email }
-        telefono: { type: string }
+        correo: { type: string, description: "Enmascarado por el servidor (`j•••@d•••.example`): nunca viaja completo (ADR-095)." }
+        telefono: { type: string, description: "Enmascarado por el servidor: prefijo, primer digito y los dos ultimos (ADR-095)." }
         departamento: { type: string }
         cargo: { type: string }
         estado: { type: string }
@@ -3197,6 +3671,14 @@ components:
           description: true = rol GLOBAL y el destinatario sin TOTP confirmado (SIN_MFA_CONFIGURADO, AP-CU08-05)
         yaExistia: { type: boolean }
 
+    AsignacionPendienteDeAprobacion:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, rolCodigo]
+      properties:
+        solicitudId: { type: string, format: uuid }
+        rolCodigo: { type: string }
+
     EntradaRevocacionDeRol:
       type: object
       additionalProperties: false
@@ -3333,10 +3815,12 @@ components:
     SolicitudDeRol:
       type: object
       additionalProperties: false
-      required: [id, tipo, codigo, nombre, permisos, motivo, propuestaPor, propuestaEn]
+      required: [id, tipo, codigo, nombre, permisos, motivo, propuestaPor, propuestaEn, recibirian, permisosDeRiesgo, venceEn]
       properties:
         id: { type: string, format: uuid }
-        tipo: { type: string, enum: [CREAR, EDITAR, RETIRAR] }
+        tipo: { type: string, enum: [CREAR, EDITAR, RETIRAR, ASIGNAR] }
+        usuarioId: { type: string, format: uuid, nullable: true, description: En ASIGNAR, quien recibiria el rol }
+        vigenteHasta: { type: string, format: date-time, nullable: true, description: En ASIGNAR, hasta cuando }
         rolId: { type: string, format: uuid, nullable: true }
         codigo: { type: string }
         nombre: { type: string }
@@ -3344,7 +3828,25 @@ components:
         permisos: { type: array, items: { type: string } }
         motivo: { type: string }
         propuestaPor: { type: string, format: uuid }
+        propuestaPorNombre: { type: string, nullable: true, description: Vacio si ya no es personal activo }
         propuestaEn: { type: string, format: date-time }
+        venceEn: { type: string, format: date-time, description: Despues de esta hora no se puede aprobar }
+        recibirian:
+          type: array
+          description: Quienes pasarian a tener los permisos. En ASIGNAR, la persona; en EDITAR, quienes tienen el rol
+          items: { $ref: '#/components/schemas/PersonaDeSolicitudDeRol' }
+        permisosDeRiesgo:
+          type: array
+          description: Los de riesgo ALTO o CRITICO que esas personas pasarian a tener
+          items: { type: string }
+
+    PersonaDeSolicitudDeRol:
+      type: object
+      additionalProperties: false
+      required: [usuarioId]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        nombre: { type: string, nullable: true, description: Vacio si ya no es personal activo }
 
     CuentaDeServicio:
       type: object
@@ -3625,6 +4127,20 @@ components:
         correo: { type: string, format: email, maxLength: 120 }
         nombre: { type: string, minLength: 2, maxLength: 120 }
         socioComercialId: { type: string, format: uuid, description: Solo para el texto del correo y la auditoria; el vinculo vive en publicidad }
+        telefono: { type: [string, 'null'], pattern: '^\+[1-9]\d{7,14}$', description: Solo si el correo no tiene cuenta }
+        fechaNacimiento: { type: [string, 'null'], format: date }
+    PersonaParaSocio:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, nombres, apellidos, nivelKyc, estadoDeAcceso]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        nombres: { type: string }
+        apellidos: { type: string }
+        correoEnmascarado: { type: [string, 'null'] }
+        nivelKyc: { type: string, enum: [NINGUNO, BASICO, INTERMEDIO, COMPLETO] }
+        estadoDeAcceso: { type: string, enum: [INVITACION_PENDIENTE, INVITACION_VENCIDA, ACTIVO, SIN_ACCESO] }
+        invitacionVenceEn: { type: [string, 'null'], format: date-time }
     SalidaInvitacionDeSocio:
       type: object
       additionalProperties: false

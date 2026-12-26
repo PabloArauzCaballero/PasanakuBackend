@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.springframework.security.access.AccessDeniedException;
 
 /**
  * CU-134 · los efectos y las reglas del expediente que comparten las transiciones de
@@ -61,10 +60,10 @@ final class EfectosDeMedida {
             quedaFirme(dsl, e, ctx, ahora);
         } else if ("FIRME".equals(e.estado())) {
             medidas.transicion(dsl, e, "CUMPLIDA", null, "Vencio la suspension", ahora);
-            revertir(dsl, e, null, ahora);
+            revertir(dsl, e, null, ctx, ahora);
         } else {
             medidas.transicion(dsl, e, "PRESCRITO", null, "Prescribio sin decision", ahora);
-            revertir(dsl, e, null, ahora);
+            revertir(dsl, e, null, ctx, ahora);
         }
     }
 
@@ -72,7 +71,7 @@ final class EfectosDeMedida {
             DSLContext dsl, Expediente e, Apelacion apelacion, ContextoSesion ctx, OffsetDateTime ahora) {
         medidas.resolverApelacion(dsl, apelacion.id(), "ACEPTADA_POR_VENCIMIENTO", null, APELACION_VENCIDA, ahora);
         medidas.transicion(dsl, e, "REVOCADA", null, APELACION_VENCIDA, ahora);
-        revertir(dsl, e, null, ahora);
+        revertir(dsl, e, null, ctx, ahora);
         emitir(dsl, "identidad.medida_cuenta_revocada", e.id(), e.usuarioId(), ctx);
     }
 
@@ -81,14 +80,21 @@ final class EfectosDeMedida {
         medidas.transicion(dsl, e, "FIRME", ctx.esSistema() ? null : ctx.usuarioId(), "Medida firme", ahora);
         if (!e.cautelar()) {
             // D-7: sin cautelar, la suspension rige recien al quedar firme.
-            aplicarMedida(dsl, e.usuarioId(), CausalDeMedida.valueOf(e.causal()), e.medida(), ahora);
+            aplicarMedida(dsl, e.usuarioId(), CausalDeMedida.valueOf(e.causal()), e.medida(), ctx, ahora);
         }
         emitir(dsl, "identidad.medida_cuenta_firme", e.id(), e.usuarioId(), ctx);
     }
 
-    void aplicarMedida(DSLContext dsl, UUID usuarioId, CausalDeMedida causal, String medida, OffsetDateTime ahora) {
-        medidas.estadoDeCuenta(
-                dsl, usuarioId, "BLOQUEO_CAUTELAR".equals(medida) ? "BLOQUEADO_SEGURIDAD" : "SUSPENDIDO");
+    void aplicarMedida(
+            DSLContext dsl,
+            UUID usuarioId,
+            CausalDeMedida causal,
+            String medida,
+            ContextoSesion ctx,
+            OffsetDateTime ahora) {
+        String estado = "BLOQUEO_CAUTELAR".equals(medida) ? "BLOQUEADO_SEGURIDAD" : "SUSPENDIDO";
+        medidas.estadoDeCuenta(dsl, usuarioId, estado);
+        CuentasRestringidas.emitir(outbox, dsl, usuarioId, estado, ctx);
         if ("BLOQUEO_CAUTELAR".equals(medida)) {
             medidas.bloquear(
                     dsl,
@@ -100,7 +106,7 @@ final class EfectosDeMedida {
     }
 
     /** Cierra el expediente y revierte los efectos solo si la medida llegó a aplicarse. */
-    void revertir(DSLContext dsl, Expediente e, UUID por, OffsetDateTime ahora) {
+    void revertir(DSLContext dsl, Expediente e, UUID por, ContextoSesion ctx, OffsetDateTime ahora) {
         if (!e.cautelar() && e.firmeEn() == null) {
             medidas.cerrar(dsl, e.id(), ahora);
             return;
@@ -108,6 +114,7 @@ final class EfectosDeMedida {
         medidas.estadoDeCuenta(dsl, e.usuarioId()).ifPresent(actual -> {
             if (actual.equals("SUSPENDIDO") || actual.equals("BLOQUEADO_SEGURIDAD")) {
                 medidas.estadoDeCuenta(dsl, e.usuarioId(), e.estadoCuentaPrevio());
+                CuentasRestringidas.emitir(outbox, dsl, e.usuarioId(), e.estadoCuentaPrevio(), ctx);
             }
         });
         if ("BLOQUEO_CAUTELAR".equals(e.medida())) {
@@ -137,9 +144,12 @@ final class EfectosDeMedida {
                 .orElseThrow(() -> new IllegalStateException("Sin plazo vigente para resolver apelaciones CU-134"));
     }
 
+    private static ErrorDeNegocio noExiste() {
+        return new ErrorDeNegocio(CodigoError.de(134, 10), "No existe ese expediente.");
+    }
+
     Expediente abierto(DSLContext dsl, UUID id) {
-        Expediente e = medidas.paraActualizar(dsl, id)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(134, 10), "No existe ese expediente."));
+        Expediente e = medidas.paraActualizar(dsl, id).orElseThrow(EfectosDeMedida::noExiste);
         if (e.cerradaEn() != null) {
             throw new ErrorDeNegocio(CodigoError.de(134, 10), "Ese expediente ya esta cerrado.");
         }
@@ -153,16 +163,29 @@ final class EfectosDeMedida {
         }
     }
 
-    void soloElTitular(Expediente e, ContextoSesion ctx) {
-        if (!e.usuarioId().equals(ctx.usuarioId())) {
-            throw new AccessDeniedException("solo el titular presenta descargo o apelacion");
+    /**
+     * El expediente abierto de quien pregunta. Primero se comprueba, en la consulta, que sea suyo y que ya lo sepa: lo ajeno,
+     * lo inventado y lo que no se le aviso responden igual, abiertos o cerrados, y no se bloquea ninguna fila ajena.
+     */
+    Expediente suyo(DSLContext dsl, UUID id, ContextoSesion ctx) {
+        if (!medidas.esDeLaTitular(dsl, id, ctx.usuarioId())) {
+            throw noExiste();
         }
+        return abierto(dsl, id);
     }
 
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
         Set<java.time.LocalDate> no =
                 medidas.noHabiles(dsl, desde.toLocalDate(), desde.toLocalDate().plusDays(90));
         return no::contains;
+    }
+
+    /** La titular lee la version sin notas internas, tambien si trabaja en la casa. */
+    CU134GestionarMedida.Vista vista(DSLContext dsl, UUID id, ContextoSesion ctx) {
+        CU134GestionarMedida.Vista completa = vista(dsl, id);
+        return completa.expediente().usuarioId().equals(ctx.usuarioId())
+                ? LecturaDeExpediente.paraLaTitular(completa)
+                : completa;
     }
 
     CU134GestionarMedida.Vista vista(DSLContext dsl, UUID id) {

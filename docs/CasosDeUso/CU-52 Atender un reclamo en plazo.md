@@ -108,6 +108,10 @@ viaja como cadena decimal con su `moneda` (desde el contrato 1.1.0, EJEC-7b · B
 trae `moneda` OPCIONAL y se guarda en `reclamo_cliente.moneda`; un monto sin moneda se acepta y queda `null`
 (ambigüedad A-7: no se supone BOB), y una moneda sin monto no se guarda.
 
+**Freno de una restricción (2.3.0).** `GET /reclamos/usuarios/{usuarioId}/frena-deuda`
+(`consultarSiUnReclamoFrenaLaDeuda`, `RECLAMO_FRENO_LEER`) la consulta `garantia` antes de restringir
+(CU-27): contesta sí o no, sin decir cuáles son los reclamos, y cada consulta queda en `registro_acceso_datos`.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -127,6 +131,7 @@ trae `moneda` OPCIONAL y se guarda en `reclamo_cliente.moneda`; un monto sin mon
 | `reclamo.respondido` | Reparación si corresponde y aviso | `RECLAMO_ATENDER` |
 | — (bandeja del Punto de Reclamo) | — | `RECLAMO_VER` |
 | — (ficha con el texto del reclamo) | — | `RECLAMO_ATENDER` |
+| — (si un reclamo frena restringir a la persona: solo sí o no, para `garantia`) | — | `RECLAMO_FRENO_LEER` |
 | `reclamo.vencido` | Hallazgo de auditoría | — |
 
 ## Interfaz
@@ -200,4 +205,4 @@ Entonces se acepta sin monto y la moneda no se guarda
 
 ## Ver también
 
-[[CU-15 Emitir extracto y certificado de saldo]] · [[CU-19 Reembolsar un pago y atender una disputa]] · [[CU-27 Restringir al deudor e incluirlo en la lista interna]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-53 Elevar un reclamo a segunda instancia]] · [[CU-59 Mantener el calendario de días no hábiles]] · [[CU-76 Reseñar a un participante y moderar la reseña]] · [[CU-82 Procesar una respuesta entrante]] · [[Cumplimiento]] · [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]]
+[[CU-15 Emitir extracto y certificado de saldo]] · [[CU-19 Reembolsar un pago y atender una disputa]] · [[CU-27 Restringir al deudor e incluirlo en la lista interna]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-53 Elevar un reclamo a segunda instancia]] · [[CU-59 Mantener el calendario de días no hábiles]] · [[CU-76 Reseñar a un participante y moderar la reseña]] · [[CU-82 Procesar una respuesta entrante]] · [[Cumplimiento]] · [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] · [[CU-160 Pedir ayuda y conversar con soporte]]

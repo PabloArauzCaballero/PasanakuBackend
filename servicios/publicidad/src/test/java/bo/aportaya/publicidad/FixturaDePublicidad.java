@@ -18,6 +18,7 @@ class FixturaDePublicidad {
 
     UUID usuario() {
         UUID id = UUID.randomUUID();
+        long numero = SECUENCIA.incrementAndGet();
         dsl.execute(
                 """
                 INSERT INTO identidad.usuario
@@ -27,8 +28,8 @@ class FixturaDePublicidad {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "PUB-" + id.toString().substring(0, 8),
-                "+591" + SECUENCIA.incrementAndGet());
+                "PUB-" + numero, // de la secuencia: 8 caracteres de un UUID chocaban de vez en cuando
+                "+591" + numero);
         return id;
     }
 
@@ -58,7 +59,32 @@ class FixturaDePublicidad {
                 "Socio " + SECUENCIA.incrementAndGet(),
                 "NIT-PUB-" + SECUENCIA.incrementAndGet(),
                 estado);
+        if ("ACTIVO".equals(estado)) {
+            verificar(id);
+        }
         return id;
+    }
+
+    /** El expediente KYB APROBADO por otra persona y el paquete sin topes: lo que la tienda exige para vender. */
+    void verificar(UUID socio) {
+        dsl.execute(
+                """
+                INSERT INTO publicidad.expediente_kyb_socio
+                    (id, socio_comercial_id, estado, cribado_id, resultado_cribado, kyc_representante_aprobado,
+                     abierto_por, resuelto_por, resuelto_en, clave_idempotencia, creado_en, actualizado_en)
+                VALUES (gen_random_uuid(), ?, 'APROBADO', gen_random_uuid(), 'SIN_COINCIDENCIA', TRUE, ?, ?, now(),
+                        gen_random_uuid()::text, now(), now())
+                """,
+                socio,
+                usuario(),
+                usuario());
+        dsl.execute(
+                """
+                INSERT INTO publicidad.paquete_asignado_socio
+                    (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)
+                VALUES (gen_random_uuid(), ?, 'e7000000-0000-4000-8000-000000000001', gen_random_uuid()::text, now())
+                """,
+                socio);
     }
 
     UUID espacio(String codigo, String tipo, int capacidad, boolean activo) {
@@ -139,6 +165,10 @@ class FixturaDePublicidad {
 
     /** Una factura electronica de modulo 11: el comprobante fiscal del periodo. */
     UUID facturaElectronica(UUID usuarioId, String monto) {
+        return facturaElectronica(usuarioId, monto, "BOB", "VALIDADA");
+    }
+
+    UUID facturaElectronica(UUID usuarioId, String monto, String moneda, String estadoFiscal) {
         UUID datosId = UUID.randomUUID();
         dsl.execute(
                 """
@@ -156,7 +186,7 @@ class FixturaDePublicidad {
                 INSERT INTO tarifas.factura_electronica
                     (id, usuario_id, datos_facturacion_id, nit_emisor, sucursal, punto_venta, numero_factura,
                      cuf, cufd, fecha_emision, monto_total, moneda, estado_fiscal, hash_documento)
-                VALUES (?, ?, ?, '1234567890', 0, 0, ?, ?, ?, now(), ?::numeric, 'BOB', 'VALIDADA', ?)
+                VALUES (?, ?, ?, '1234567890', 0, 0, ?, ?, ?, now(), ?::numeric, ?, ?, ?)
                 """,
                 id,
                 usuarioId,
@@ -165,6 +195,8 @@ class FixturaDePublicidad {
                 "CUF-" + numero,
                 "CUFD-" + numero,
                 monto,
+                moneda,
+                estadoFiscal,
                 "hash-" + numero);
         return id;
     }

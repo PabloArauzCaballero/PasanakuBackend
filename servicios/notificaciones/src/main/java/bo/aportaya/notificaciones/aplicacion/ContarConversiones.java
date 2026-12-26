@@ -2,6 +2,7 @@ package bo.aportaya.notificaciones.aplicacion;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.AporteAplicado;
 import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.AvisoTodaviaSinPreparar;
+import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -23,16 +24,19 @@ public class ContarConversiones {
     private final Datos datos;
     private final Consumidos consumidos;
     private final NotificacionRepositorio notificaciones;
+    private final CampanaPushRepositorio hechos;
     private final CU182MedirCampanaPush campanas;
 
     public ContarConversiones(
             Datos datos,
             NotificacionRepositorio notificaciones,
+            CampanaPushRepositorio hechos,
             CU182MedirCampanaPush campanas,
             @Value("${aportaya.esquema}") String esquema) {
         this.datos = datos;
         this.consumidos = new Consumidos(esquema);
         this.notificaciones = notificaciones;
+        this.hechos = hechos;
         this.campanas = campanas;
     }
 
@@ -47,8 +51,7 @@ public class ContarConversiones {
             if (!consumidos.registrar(dsl, aplicado.pagoId(), MARCA)) {
                 return 0;
             }
-            return notificaciones
-                    .usuarioDelHecho(dsl, AvisosDelCiclo.claveDelHecho(aplicado.pagoId()))
+            return hechos.usuarioDelHecho(dsl, AvisosDelCiclo.claveDelHecho(aplicado.pagoId()))
                     .map(usuario -> campanas.convertirAhora(dsl, usuario, "PAGAR_APORTE"))
                     .orElse(0);
         });

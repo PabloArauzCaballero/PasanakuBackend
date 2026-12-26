@@ -106,6 +106,20 @@ public class NotificacionRepositorio {
                         .startsWith(prefijo)));
     }
 
+    /** Cuando quedo en la bandeja de esa persona el ultimo aviso de ese hecho; vacio si no quedo ninguno. */
+    public Optional<OffsetDateTime> guardadoEn(DSLContext dsl, UUID usuarioId, String prefijo) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT n.creada_en FROM notificaciones.bandeja_entrada b
+                          JOIN notificaciones.notificacion n ON n.id = b.notificacion_id
+                         WHERE b.usuario_id = ? AND starts_with(n.clave_deduplicacion, ?)
+                         ORDER BY n.creada_en DESC LIMIT 1
+                        """,
+                        usuarioId,
+                        prefijo)
+                .map(f -> f.get(0, OffsetDateTime.class));
+    }
+
     /** El canal verificado del destinatario, o vacio si no lo tiene. */
     public Optional<CanalDestino> canalVerificado(DSLContext dsl, UUID usuarioId, Canal canal) {
         Record fila = dsl.select(DSL.field("id", UUID.class), DSL.field("identificador", String.class))
@@ -164,15 +178,6 @@ public class NotificacionRepositorio {
                 .from(DSL.table(DSL.name("notificaciones", "evento_consumido")))
                 .where(DSL.field("id_evento", UUID.class).eq(pagoId))
                 .and(DSL.field("consumidor", String.class).eq(marca)));
-    }
-
-    /** De quien es el hecho de esas claves de deduplicacion; vacio si no se preparo ningun aviso. */
-    public Optional<UUID> usuarioDelHecho(DSLContext dsl, String prefijo) {
-        return Optional.ofNullable(dsl.select(DSL.field("usuario_id", UUID.class))
-                .from(DSL.table(DSL.name("notificaciones", "notificacion")))
-                .where(DSL.field("clave_deduplicacion", String.class).startsWith(prefijo))
-                .limit(1)
-                .fetchOne(0, UUID.class));
     }
 
     /** El evento notificable activo de ese tipo del catalogo (por ejemplo {@code APORTE_ACREDITADO}). */

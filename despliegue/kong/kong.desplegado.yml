@@ -1,7 +1,7 @@
 # GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-060).
 #
 # Kong Gateway OSS 3.9.1, DB-less. Un service + upstream por servicio de
-# scripts/modelo.py -> PREFIJOS, una route por prefijo real, una route por cada
+# scripts/modelo.py -> PREFIJOS (el upstream, solo con mas de una replica), una route por prefijo real, una route por cada
 # operacion `@Publico` del codigo (sin `jwt`), y `rate-limiting` en las rutas de
 # RUTAS_SENSIBLES. La clave publica de identidad y los origenes de CORS del entorno
 # desplegado los inyecta la imagen al arrancar (despliegue/kong/inyectar.lua).
@@ -10,12 +10,12 @@ _transform: true
 services:
 - name: aportes
   protocol: http
-  host: aportes.upstream
+  host: aportes
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: aportes--aportes
     paths:
@@ -95,12 +95,12 @@ services:
     regex_priority: 300
 - name: auditoria
   protocol: http
-  host: auditoria.upstream
+  host: auditoria
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: auditoria--auditoria
     paths:
@@ -268,12 +268,12 @@ services:
           timeout: 1000
 - name: conversaciones
   protocol: http
-  host: conversaciones.upstream
+  host: conversaciones
   port: 8080
   connect_timeout: 3000
   read_timeout: 75000
   write_timeout: 75000
-  retries: 2
+  retries: 0
   routes:
   - name: conversaciones--conversaciones
     paths:
@@ -314,12 +314,12 @@ services:
           timeout: 1000
 - name: cumplimiento
   protocol: http
-  host: cumplimiento.upstream
+  host: cumplimiento
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: cumplimiento--cribados
     paths:
@@ -416,12 +416,12 @@ services:
     regex_priority: 300
 - name: entregas
   protocol: http
-  host: entregas.upstream
+  host: entregas
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: entregas--cuentas-bancarias
     paths:
@@ -484,12 +484,12 @@ services:
     regex_priority: 300
 - name: erp
   protocol: http
-  host: erp.upstream
+  host: erp
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: erp--erp
     paths:
@@ -510,12 +510,12 @@ services:
         run_on_preflight: false
 - name: garantia
   protocol: http
-  host: garantia.upstream
+  host: garantia
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: garantia--cobranza
     paths:
@@ -570,12 +570,12 @@ services:
         run_on_preflight: false
 - name: grupos
   protocol: http
-  host: grupos.upstream
+  host: grupos
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: grupos--acuerdos
     paths:
@@ -638,12 +638,12 @@ services:
     regex_priority: 300
 - name: identidad
   protocol: http
-  host: identidad.upstream
+  host: identidad
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: identidad--cuenta
     paths:
@@ -899,6 +899,26 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: identidad--publico--confirmarclaveolvidada
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/clave\-olvidada/confirmacion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: identidad--publico--confirmarverificacioncorreo
     methods:
     - POST
@@ -944,6 +964,26 @@ services:
     - POST
     paths:
     - ~/api/v1(?<camino>/cuenta/invitacion/factor)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--pedirclaveolvidada
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/clave\-olvidada)$
     strip_path: false
     preserve_host: false
     regex_priority: 300
@@ -1041,12 +1081,12 @@ services:
           timeout: 1000
 - name: inversiones
   protocol: http
-  host: inversiones.upstream
+  host: inversiones
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: inversiones--inversiones
     paths:
@@ -1067,12 +1107,12 @@ services:
         run_on_preflight: false
 - name: kyc
   protocol: http
-  host: kyc.upstream
+  host: kyc
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: kyc--identidad-verificaciones
     paths:
@@ -1330,12 +1370,12 @@ services:
           timeout: 1000
 - name: notificaciones
   protocol: http
-  host: notificaciones.upstream
+  host: notificaciones
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: notificaciones--campanas-push
     paths:
@@ -1381,12 +1421,12 @@ services:
     regex_priority: 300
 - name: nucleo-financiero
   protocol: http
-  host: nucleo-financiero.upstream
+  host: nucleo-financiero
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: nucleo-financiero--billetera
     paths:
@@ -1523,6 +1563,23 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: nucleo-financiero--pagos-de-prueba
+    paths:
+    - ~/api/v1(?<camino>/pagos\-de\-prueba(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: nucleo-financiero--puntos-atencion
     paths:
     - ~/api/v1(?<camino>/puntos\-atencion(?:/.*)?)$
@@ -1559,12 +1616,12 @@ services:
         run_on_preflight: false
 - name: organizador
   protocol: http
-  host: organizador.upstream
+  host: organizador
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: organizador--automatizacion
     paths:
@@ -1602,12 +1659,12 @@ services:
         run_on_preflight: false
 - name: publicidad
   protocol: http
-  host: publicidad.upstream
+  host: publicidad
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: publicidad--anunciantes
     paths:
@@ -1694,14 +1751,22 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: publicidad--publico--verimagendelatienda
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/publicidad/imagenes/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
 - name: tarifas
   protocol: http
-  host: tarifas.upstream
+  host: tarifas
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: tarifas--comisiones
     paths:
@@ -1756,12 +1821,12 @@ services:
         run_on_preflight: false
 - name: transparencia
   protocol: http
-  host: transparencia.upstream
+  host: transparencia
   port: 8080
   connect_timeout: 3000
   read_timeout: 15000
   write_timeout: 15000
-  retries: 2
+  retries: 0
   routes:
   - name: transparencia--publico
     paths:
@@ -1846,146 +1911,7 @@ services:
     strip_path: false
     preserve_host: false
     regex_priority: 300
-upstreams:
-- name: aportes.upstream
-  algorithm: round-robin
-  healthchecks: &id001
-    active:
-      type: http
-      http_path: /actuator/health/readiness
-      timeout: 2
-      concurrency: 10
-      healthy:
-        interval: 5
-        successes: 2
-        http_statuses:
-        - 200
-      unhealthy:
-        interval: 2
-        http_failures: 2
-        tcp_failures: 2
-        timeouts: 2
-        http_statuses:
-        - 429
-        - 404
-        - 500
-        - 501
-        - 502
-        - 503
-        - 504
-        - 505
-    passive:
-      type: http
-      healthy:
-        successes: 5
-      unhealthy:
-        http_failures: 3
-        tcp_failures: 1
-        timeouts: 3
-        http_statuses:
-        - 500
-        - 502
-        - 503
-        - 504
-  targets:
-  - target: aportes:8080
-    weight: 100
-- name: auditoria.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: auditoria:8080
-    weight: 100
-- name: conversaciones.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: conversaciones:8080
-    weight: 100
-- name: cumplimiento.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: cumplimiento:8080
-    weight: 100
-- name: entregas.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: entregas:8080
-    weight: 100
-- name: erp.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: erp:8080
-    weight: 100
-- name: garantia.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: garantia:8080
-    weight: 100
-- name: grupos.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: grupos:8080
-    weight: 100
-- name: identidad.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: identidad:8080
-    weight: 100
-- name: inversiones.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: inversiones:8080
-    weight: 100
-- name: kyc.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: kyc:8080
-    weight: 100
-- name: notificaciones.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: notificaciones:8080
-    weight: 100
-- name: nucleo-financiero.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: nucleo-financiero:8080
-    weight: 100
-- name: organizador.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: organizador:8080
-    weight: 100
-- name: publicidad.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: publicidad:8080
-    weight: 100
-- name: tarifas.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: tarifas:8080
-    weight: 100
-- name: transparencia.upstream
-  algorithm: round-robin
-  healthchecks: *id001
-  targets:
-  - target: transparencia:8080
-    weight: 100
+upstreams: []
 routes:
 - name: gateway--separadores-codificados-fuera-de-produccion
   paths:
@@ -2025,6 +1951,31 @@ routes:
       status_code: 404
       content_type: application/json
       body: '{"message":"no Route matched with those values"}'
+- name: gateway--erp-pagar-factura-fuera-de-produccion
+  paths:
+  - ~/(?i)api/v1(?<camino>(?:/|%2f)+erp(?:/|%2f)+facturas\-de\-proveedor(?:/|%2f)+[^/]*(?:/|%2f)+pagos(?:[^a-z0-9_-].*)?)$
+  - ~/(?i)api/v1(?<camino>(?:/|%2f)+erp(?:/|%2f)+(?:[^/]*(?:/|%2f)+){0,2}[^/]*%25.*)$
+  regex_priority: 400
+  plugins:
+  - name: request-transformer
+    config: {}
+  - name: request-termination
+    config:
+      status_code: 404
+      content_type: application/json
+      body: '{"message":"no Route matched with those values"}'
+- name: gateway--erp-registrar-cobro-fuera-de-produccion
+  paths:
+  - ~/(?i)api/v1(?<camino>(?:/|%2f)+erp(?:/|%2f)+cuentas\-por\-cobrar(?:/|%2f)+[^/]*(?:/|%2f)+cobros(?:[^a-z0-9_-].*)?)$
+  regex_priority: 400
+  plugins:
+  - name: request-transformer
+    config: {}
+  - name: request-termination
+    config:
+      status_code: 404
+      content_type: application/json
+      body: '{"message":"no Route matched with those values"}'
 - name: gateway--version
   paths:
   - ~/api/v1(?<camino>/version)$
@@ -2036,7 +1987,7 @@ routes:
     config:
       status_code: 200
       content_type: application/json
-      body: '{"servicio":"gateway","estado":"en linea"}'
+      body: '{"servicio":"gateway","estado":"en linea","contrato":"2"}'
 consumers:
 - username: aportaya-identidad
 plugins:

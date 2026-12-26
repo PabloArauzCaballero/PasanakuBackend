@@ -86,7 +86,7 @@ ESQUEMA = {
 # misma transaccion ACID. Si estas cuatro tablas quedaran en "aportes", el cuadre
 # de la partida doble pasaria a depender de una saga.
 LIBRO_CONTABLE = {
-    "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario",
+    "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario", "control_saldo_contable",
 }
 
 # ADR-029 · catalogo: parametros que TODO servicio LEE para denegar por omision
@@ -194,6 +194,19 @@ LECTURA_DE_REPORTES = {
     "nucleo_financiero.transaccion_billetera": ("id", "tipo"),
     "organizador.organizador": ("id", "usuario_id", "estado"),
 }
+
+# E6 (2026-12-25) · Lo que lee el evaluador de alarmas (despliegue/alertas/reglas.yml), columna por columna y nada mas.
+# Rol propio, NOLOGIN hasta que el entorno le da clave (despliegue/aplicar-esquema.sh, ALARMAS_BD_CLAVE). No es un svc_*:
+# no es dueño de ningun esquema y no escribe en ningun lado. El outbox de cada servicio se agrega en generar_ddl.py.
+LECTOR_DE_ALARMAS = "rol_alarmas"
+LECTURA_DE_ALARMAS = {
+    "aportes.obligacion_aporte": ("saldo_pendiente", "estado", "fecha_fin_gracia", "grupo_id", "moneda"),
+    "nucleo_financiero.conciliacion_custodia": ("cuenta_custodia_id", "fecha", "ejecutada_en", "saldo_custodia",
+                                                "saldo_dinero_electronico", "diferencia"),
+    "nucleo_financiero.cuenta_custodia": ("id", "estado", "tipo", "moneda"),
+}
+LECTURA_DEL_OUTBOX_PARA_ALARMAS = ("estado", "ocurrido_en", "tomado_en")
+
 LECTOR_DE_REPORTES = "auditoria"
 
 ESQUEMA_COMUN = "comun"
@@ -394,7 +407,7 @@ PREFIJOS = {
     # la Ola 2 no comparten controladores con los de la Ola 1.
     "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/cuenta", "/usuarios-de-socio"],
     "grupos":            ["/grupos", "/turnos", "/acuerdos"],
-    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio"],
+    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
     "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
     "notificaciones":    ["/notificaciones", "/campanas-push"],
@@ -516,6 +529,8 @@ def rol_de(esquema):
 APPEND_ONLY = {
     # ADR-086 · la politica de avisos comerciales se cambia con una fila nueva: la anterior explica los envios de su momento.
     "politica_marketing",
+    # E7 · quien cargo que del expediente KYB: decide quien NO puede aprobarlo (R-PUB-30), asi que no se reescribe.
+    "actuacion_expediente_kyb",
     # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
     # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
     "foto_expediente",
@@ -540,10 +555,22 @@ APPEND_ONLY = {
     "despliegue_registrado", "respaldo_registrado",
     "evento_reputacion", "registro_sellado", "bitacora_evento",
     "registro_acceso_datos", "movimiento_fondo", "abono_recuperacion",
+    # R-GAR-19 · el reverso que llego antes que su recargo es un hecho recibido: borrarlo o editarlo reabre el error.
+    "reverso_sin_recargo",
+    # R-GAR-21 · la constancia fija desde cuando corre el plazo de una persona: moverla se lo acorta o se lo borra.
+    "constancia_aviso_expediente",
+    # R-GAR-22 · cuando no pudo entrar la persona: borrarlo haria correr un plazo que estuvo frenado.
+    "acceso_de_persona",
+    # R-GAR-20 · lo que el fondo debe descontar y no pudo es un hecho: se resuelve con un movimiento, no editandolo.
+    "devolucion_sin_saldo",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
+    # R-CTB-22 · la constancia de cada control: retocarla esconderia una diferencia.
+    "control_saldo_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
+    # R-BIL-51 · por donde volvio cada movimiento: borrarla o editarla permite devolverlo otra vez.
+    "devolucion_de_movimiento",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",
@@ -559,6 +586,8 @@ APPEND_ONLY = {
     "evidencia_step_up_consumida",
     # EJEC10 (B-20): el jti de la evidencia step-up de autorizar una entrega o emitir su orden de desembolso.
     "evidencia_step_up_entrega",
+    # E6 (2026-12-25): el jti de la evidencia step-up de proponer o aprobar un cambio de proveedor de mensajeria.
+    "evidencia_step_up_mensajeria",
     # EJEC10 (R10-05): cada pedido de refondeo con su Idempotency-Key; un reintento no vuelve a escribir.
     "pedido_refondeo",
     # EJEC10 (P-25): la decision del operador sobre la titularidad de una cuenta destino; se corrige con otra cuenta.
@@ -569,6 +598,8 @@ APPEND_ONLY = {
     "acta_comite",
     # --- M13: contabilidad financiera y ERP ---
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
+    "enlace_asiento_documento", "aprobacion_factura_proveedor", "reconfirmacion_de_autor",
+    "anulacion_de_documento", "resolucion_de_anulacion", "ejecucion_presupuestaria",
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---
@@ -578,6 +609,9 @@ APPEND_ONLY = {
     # El feed de cambios de una conversacion es lo que se reanuda tras un corte: reescribirlo
     # haria que dos clientes reanuden historias distintas (R-CON-03).
     "evento_conversacion",
+    # ADR-075: lo que se dijeron la persona y soporte, las notas internas y el historial del ticket son
+    # evidencia de atencion. No se editan ni se borran: se agrega (R-TKT-01).
+    "mensaje_ticket", "nota_ticket", "evento_ticket",
     # --- M15: inversiones voluntarias ---
     # Lo que la persona acepto, lo que se devengo, lo que se publico y lo que se
     # documento no se corrige: se agrega una fila nueva (contra-movimiento).
@@ -630,6 +664,25 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25: ADR-095 (E13) — ASIGNAR: dar un rol de riesgo ALTO o CRITICO espera a una segunda persona.
+    # 2026-12-25 · E14 (R-CTB-50): un presupuesto de antes, sin autor, tambien se reconfirma.
+    "reconfirmacion_de_autor": ["documento_tipo"],
+    # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
+    # entrada la base ya aplicada no lo acepta.
+    "periodo_contable": ["estado"],
+    # 2026-12-25: condicion 185 — lo iniciado antes de apagar CU-66 y CU-67 se puede cancelar: CANCELADA y CANCELADO.
+    "disolucion_anticipada": ["estado"],
+    "acuerdo": ["estado"],
+    # 2026-12-25: E7 — A_MEDIDA, el usuario del socio con permisos elegidos uno por uno (CU-145).
+    "representante_socio_comercial": ["rol"],
+    # 2026-12-25 · ADR-094: RENDIR acredita la ganancia que el aliado entrego. Sin esta entrada la base ya aplicada la rechaza.
+    "instruccion_libro": ["tipo"],
+    # VENCIDA: nadie la resolvio a tiempo y un pedido nuevo la reemplazo.
+    "solicitud_cambio_rol": ["tipo", "estado"],
+    # 2026-12-25: el usuario confirma con segundo factor cada pago por QR, transferencia y compra: propositos PAGO_QR,
+    # TRANSFERENCIA y COMPRA. Los tres valores anteriores siguen valiendo. Sin estas entradas la base ya aplicada los rechaza.
+    "desafio_step_up": ["proposito"],
+    "evidencia_mfa_consumida": ["proposito"],
     # 2026-12-10: dec6 L4 H1.S3.M2 — la diligencia de un PEP espera su segunda revision (cuatro ojos reales,
     # R-UIF-10): estado PENDIENTE_2DA. Sin esta entrada la base ya aplicada no lo acepta.
     "debida_diligencia": ["estado"],
@@ -805,8 +858,10 @@ OVERRIDES = {
 POR_MODULO = {
     # MKT Ola 3 (ADR-070): el cliente y el autor de un mensaje son usuarios de identidad.
     ("17", "cliente_id"): "usuario", ("17", "autor_id"): "usuario",
+    ("17", "persona_id"): "usuario", ("17", "operador_id"): "usuario", ("17", "actor_id"): "usuario",
+    ("17", "asignado_a"): "usuario",
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
-    ("05", "proveedor_id"): "proveedor_mensajeria",
+    ("05", "proveedor_id"): "proveedor_mensajeria", ("05", "cambio_id"): "cambio_proveedor",
     ("10", "proveedor_id"): "proveedor_pago", ("11", "proveedor_id"): "proveedor_pago",
     # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11).
     ("11", "parametro_id"): "parametro_financiero",

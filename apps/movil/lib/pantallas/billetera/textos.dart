@@ -8,9 +8,9 @@ abstract final class TextosBilletera {
   // Checklist de activación de Inicio (H7.S2.M1): cada paso dice qué hacer, no qué falta.
   static const activacionIdentidad = 'Verificá tu identidad';
   static const activacionGrupo = 'Entrá a tu primer grupo';
-  static const activacionRecarga = 'Recargá tu billetera';
+  static const activacionRecarga = 'Cargá saldo';
   // Estados de una operación de dinero: dónde está, sin decir que ya pasó (regla 91.3).
-  static const montoARecargar = 'Monto a recargar';
+  static const montoARecargar = 'Monto a cargar';
   static const montoARetirar = 'Monto a retirar';
   static const montoATransferir = 'Monto a transferir';
   // H6.S1.M4: contacto con avatar y hoja de confirmación con resumen.
@@ -22,6 +22,7 @@ abstract final class TextosBilletera {
   static const resumenVasATransferir = 'Vas a transferir';
   static const resumenA = 'A';
   static const resumenConcepto = 'Concepto';
+  static const resumenCuentaQueRecibe = 'Cuenta que recibe';
   static const resumenAvisoTransferencia =
       'Se asienta en el acto y no se puede deshacer desde la app.';
   static const pasoPedida = 'Pedida';
@@ -67,13 +68,15 @@ abstract final class TextosBilletera {
   static const verAportesPendientes = 'Ver aportes pendientes';
   static const movimientos = 'Movimientos';
   static const sinMovimientos =
-      'Todavía no tenés movimientos. Tu primera recarga va a aparecer acá.';
+      'Todavía no tenés movimientos. Cuando cargues saldo, aparece acá.';
   static const alCorteDe = 'Actualizado';
   static const cargandoMovimientos = 'Cargando movimientos';
   static const errorMovimientos =
       'No pudimos cargar tus movimientos. Probá de nuevo en un momento.';
   static const reintentar = 'Reintentar';
-  static const recargar = 'Recargar';
+  static const recargar = 'Cargar saldo';
+  static const cargar = 'Cargar';
+  static const generarQr = 'Generar QR';
   static const aportar = 'Aportar';
   static const retirar = 'Retirar';
   static const vales = 'Vales';
@@ -133,10 +136,9 @@ abstract final class TextosBilletera {
   static const cuentaVerificada = 'Verificada';
   static const cuentaPendiente = 'Pendiente de verificación';
   static const cuentaRechazada = 'Rechazada';
-  static const cuentaVencida = 'Verificación vencida';
   static const cuentaEnEnfriamiento = 'Tu cuenta está en espera de seguridad';
   static const cuentaEnEnfriamientoDetalle =
-      'Después de registrar o cambiar la cuenta esperamos un tiempo antes de enviarle plata. Si pedís el retiro ahora, lo vamos a rechazar.';
+      'Después de registrar o cambiar la cuenta esperamos un tiempo antes de enviarle plata.';
   static const cuentaDisponibleDesde = 'Disponible desde';
   static const motivoCuentaSinVerificar =
       'La cuenta de destino todavía no está verificada.';
@@ -144,7 +146,7 @@ abstract final class TextosBilletera {
   static const concepto = 'Concepto';
   static const enviarConMfa = 'Confirmar con tu segundo factor';
   static const factorMfa = 'Código de tu segundo factor';
-  static const motivoRecarga = 'Escribí cuánto querés recargar.';
+  static const motivoRecarga = 'Escribí cuánto querés cargar.';
   static String? motivoTransferencia({
     required bool hayMonto,
     required bool hayDestino,

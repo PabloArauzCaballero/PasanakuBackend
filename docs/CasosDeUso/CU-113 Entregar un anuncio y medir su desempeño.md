@@ -91,12 +91,12 @@ export const ErroresCU113 = {
 | --- | --- |
 | `SIN_ANUNCIO_ELEGIBLE` | No hay ningún `anuncio` elegible con presupuesto disponible (no es un error de cliente: el espacio simplemente no muestra nada) |
 | `ESPACIO_SIN_CUPO` | Los anuncios que se turnan llenan la `capacidad_maxima_simultanea`, ninguno puede salir ahora y hay otro esperando. A la app se le responde sin anuncio |
-| `PRESUPUESTO_AGOTADO` | El cargo de una impresión o de un clic supera el presupuesto restante de la `campana_publicitaria` (422; el tope se aplica en la escritura, no con el CHECK) |
+| `PRESUPUESTO_AGOTADO` | El cargo de una impresión supera el presupuesto restante de la `campana_publicitaria` (422; el tope se aplica en la escritura, no con el CHECK) |
 | `ANUNCIO_SIN_DESTINO` | Se toca un anuncio cuyo anunciante no tiene página en la tienda |
-| `LIMITE_MENSUAL_ALCANZADO` | El cargo pasa el límite mensual de la cuenta, que comparten todas sus campañas (R-PUB-02) |
+| `LIMITE_MENSUAL_ALCANZADO` | El cargo de una impresión pasa el límite mensual de la cuenta, que comparten todas sus campañas (R-PUB-02) |
 
-Un toque que no entra en lo que queda del `presupuesto_diario` no es un error: se registra con costo cero y la persona llega igual al
-anuncio. El día es el del toque.
+Un toque que no entra en lo que queda del `presupuesto_diario`, del total de la campaña o del límite mensual de la cuenta no es un
+error: se registra con costo cero y la persona llega igual al anuncio. El día y el mes son los del toque.
 
 ## Descomposición atómica
 

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'cobro/pantalla_cobrar_mi_turno.dart';
 import 'cobro/pantalla_mi_cuenta_de_cobro.dart';
+import 'expediente/rutas_del_expediente.dart';
 import 'pantalla_aportar.dart';
 import 'pantalla_crear_grupo.dart';
 import 'pantalla_enlace_del_grupo.dart';
@@ -16,7 +17,7 @@ import 'pantalla_unirse_al_grupo.dart';
 import 'pantalla_mi_estado_de_la_sesion.dart';
 import 'pantalla_mi_puntaje.dart';
 import 'pantalla_pedir_cupo.dart';
-import 'pantalla_reclamo_pendiente.dart';
+import 'pantalla_reclamo.dart';
 import 'pantalla_retiro.dart';
 import 'pantalla_transparencia.dart';
 import 'pantalla_traspaso.dart';

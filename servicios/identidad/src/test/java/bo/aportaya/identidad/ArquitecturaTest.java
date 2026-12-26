@@ -2,11 +2,19 @@ package bo.aportaya.identidad;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import bo.aportaya.plataforma.pruebas.arquitectura.TransaccionAbierta;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.util.List;
 
 /**
  * La direccion de dependencia no se pide: se verifica (ADR-023).
@@ -57,4 +65,28 @@ class ArquitecturaTest {
             .should()
             .dependOnClassesThat()
             .resideInAPackage("..infraestructura..");
+
+    /**
+     * El personal abre sesion con uno de dos roles: BACKOFFICE o, si su departamento no justifica ver a otras personas,
+     * OPERADOR. Una ruta abierta solo al primero le responde 403 a la mitad comercial del equipo sobre SU propia sesion.
+     */
+    @ArchTest
+    static final ArchRule loDelPersonalEsDeTodoElPersonal = methods()
+            .that()
+            .areAnnotatedWith(PermisoAlternativo.class)
+            .should(new ArchCondition<JavaMethod>("abrirse a OPERADOR si se abren a BACKOFFICE") {
+                @Override
+                public void check(JavaMethod metodo, ConditionEvents eventos) {
+                    var roles = List.of(
+                            metodo.getAnnotationOfType(PermisoAlternativo.class).value());
+                    eventos.add(new SimpleConditionEvent(
+                            metodo,
+                            !roles.contains("BACKOFFICE") || roles.contains("OPERADOR"),
+                            metodo.getFullName() + " admite BACKOFFICE y no OPERADOR"));
+                }
+            });
+
+    // Quien llega a Datos sin transaccion falla para todos, y una prueba que abre la suya no lo ve.
+    @ArchTest
+    static final ArchRule todoCaminoALosDatosAbreSuTransaccion = TransaccionAbierta.EN_TODO_CAMINO_A_LOS_DATOS;
 }

@@ -27,6 +27,8 @@ aportaya:
     persistida: true
   esquema: erp
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # H4.S5.M1: el libro contable lo da su dueno por contrato (regla 98.1.1): erp no suma la base ajena.
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde erp entra con su cuenta de servicio (ADR-024, unico emisor).
@@ -45,6 +47,11 @@ aportaya:
     facturas-de-publicidad:
       habilitado: ${ERP_FACTURAS_PUBLICIDAD_HABILITADO:false}
       dias-de-vencimiento: ${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:}
+    dinero:
+      # Si este ambiente registra pagos a proveedor y cobros. Apagado por omision: produccion lo corta en el borde
+      # (despliegue/kong/rutas-solo-test.yml) y la pantalla lo dice en vez de ofrecer un boton que responde 404.
+      # Se enciende junto con esa lista, con decision registrada.
+      habilitado: false
     nucleo-financiero:
       timeout: PT3S
       # Identidad de SERVICIO con que erp lee el libro (rol SERVICIO_ERP, regla 98.6). Vacia = sin credencial: el

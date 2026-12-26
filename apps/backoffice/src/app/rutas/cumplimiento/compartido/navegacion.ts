@@ -12,10 +12,13 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   { ruta: '/cumplimiento/casos', texto: 'Casos', codigos: ['CUMPLIMIENTO_CASOS'] },
   // P-12: resolver un descargo es `INCUMPLIMIENTO_RESOLVER` (garantia 1.6.0); lo exige el servidor en cada lectura y escritura.
   { ruta: '/cumplimiento/descargos', texto: 'Descargos', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
+  { ruta: '/cumplimiento/descargos/sin-aviso', texto: 'Expedientes sin aviso', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
   { ruta: '/cumplimiento/bloqueos', texto: 'Bloqueos de autoridad', codigos: ['BLOQUEO_AUTORIDAD_REGISTRAR', 'BLOQUEO_AUTORIDAD_LEVANTAR'] },
   { ruta: '/cumplimiento/participantes', texto: 'Participantes', codigos: ['PARTICIPANTES_LEER'] },
   { ruta: '/cumplimiento/uif/reportes', texto: 'Reportes UIF', codigos: ['CUMPLIMIENTO_REPORTAR', 'AUDITORIA_LEER'] },
-  { ruta: '/cumplimiento/uif/requerimientos', texto: 'Requerimientos', codigos: ['OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
+  // CU-41 y CU-42: permiso propio; reportar y auditar no lo abren.
+  { ruta: '/cumplimiento/uif/operaciones', texto: 'Formularios de operaciones', codigos: ['OPERACIONES_RELEVANTES_VER'] },
+  { ruta: '/cumplimiento/uif/requerimientos', texto: 'Requerimientos', codigos: ['REQUERIMIENTO_AUTORIDAD_VER', 'OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/continuidad', texto: 'Continuidad', codigos: ['RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/actas', texto: 'Actas de comité', codigos: ['OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/riesgos/eventos', texto: 'Eventos de riesgo', codigos: ['RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'] },

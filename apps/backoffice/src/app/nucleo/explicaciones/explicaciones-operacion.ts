@@ -33,13 +33,13 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/solicitudes-escaladas': {
       sistemas:
-        'Cola de solicitudes de ingreso que fueron observadas por el motor de scoring de riesgo o presentaron discrepancias en las referencias comunitarias. Permite al analista aprobar o rechazar con causal fundada que se guarda en la bitácora.',
+        'Solicitudes de ingreso PENDIENTES que el organizador no respondió en 48 horas (CU-68, `GET /grupos/solicitudes-escaladas`). Un trabajo programado les pone la fecha de escalamiento una sola vez; al resolverse salen de la lista. Verlas exige `SOLICITUD_INGRESO_VER`; decidirlas se hace en Admisiones.',
       negocio:
-        'Revisión manual de personas que desean unirse a un grupo pero el sistema automático detectó alguna duda (por ejemplo, datos no legibles en su documento). El operador analiza el caso con criterio humano para no dejar afuera a nadie honesto sin motivo.',
+        'Personas que pidieron entrar a un grupo y llevan dos días sin respuesta de quien lo organiza. Aparece primero la que más espera, para que nadie quede olvidado. La decisión la toma quien trabaja en Admisiones.',
     },
     '/operacion/custodia': {
       sistemas:
-        'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Requiere rol `TESORERIA` para registrar extractos y bloquea retiros si existe desbalance mayor a cero.',
+        'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Registrar un extracto exige `CUSTODIA_CONCILIAR`, que no puede tener quien acredita recargas o paga, y bloquea retiros si existe desbalance mayor a cero.',
       negocio:
         'La prueba máxima de honestidad de AportaYa. Todos los días a primera hora, se compara el dinero que los usuarios tienen en su app contra el dinero que está en la cuenta protegida del banco. Si falta un solo peso, la plataforma frena desembolsos inmediatamente hasta encontrar el error.',
     },
@@ -48,6 +48,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
         'Cierre contable de la jornada (CU-51). Ejecuta el cuadre de todos los asientos de partida doble generados en las últimas 24 horas, congela la ventana transaccional y genera el snapshot inmutable de balances para auditoría. Exige rol `CONTABILIDAD`.',
       negocio:
         'El cierre de caja diario. Como en cualquier institución financiera seria, al finalizar el día se cierran los libros contables, se asegura que cada débito tenga su crédito exacto y se congela el registro para que nadie pueda alterar el pasado.',
+    },
+    '/operacion/retiros-pendientes': {
+      sistemas:
+        'Órdenes de retiro de personas y de negocios en AUTORIZADA (sin enviar) o EN_PROCESO (en el banco), de la más antigua a la más nueva (CU-11 y CU-149, `GET /contabilidad/retiros-pendientes`). Exige `AUDITORIA_LEER`. No trae nombres, cuentas ni destino, y la pantalla no escribe.',
+      negocio:
+        'Plata que alguien pidió sacar y que todavía no le llegó. El que más espera aparece primero, y los que pasaron un día quedan marcados para que Tesorería pregunte qué los frena.',
     },
     '/operacion/reversos': {
       sistemas:
@@ -60,6 +66,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
         'Entregas (CU-22 y CU-28). Desde D35 la saga `entrega-automatica` mide el pozo, autoriza la entrega y emite la orden de desembolso ACH por sistema; `POST /entregas/pozo-completo`, `POST /entregas/{id}/refondeo` y `POST /entregas/{id}/autorizacion` responden 410. La pantalla no escribe: explica el camino y remite a la bandeja de desembolsos.',
       negocio:
         'El momento en que el pozo del turno se le paga a quien le toca cobrar. Ya no hay pasos manuales: el sistema mide el pozo, autoriza y ordena la transferencia interbancaria a la cuenta verificada del beneficiario, y la entrega queda entregada cuando el banco acredita.',
+    },
+    '/operacion/entregas-detenidas': {
+      sistemas:
+        'Entregas automáticas que no avanzan solas (CU-22, `listarEntregasDetenidas`). Las FALLIDAS terminaron en un rechazo definitivo y las reabren dos personas distintas (`ENTREGA_EJECUTAR` pide, `ENTREGA_AUTORIZAR` confirma); las ATASCADAS llevan varios intentos y la saga las sigue probando. Reabrir no paga dos veces: la clave es una por período.',
+      negocio:
+        'Los pagos de turno que se trabaron. Acá se ve qué pasó con cada uno y, si hace falta, una persona pide volver a intentarlo y otra lo confirma. Quien ya cobró no cobra de nuevo.',
     },
     '/operacion/desembolsos': {
       sistemas:

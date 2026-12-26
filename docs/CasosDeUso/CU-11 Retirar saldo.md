@@ -31,6 +31,11 @@ normas: [BCB, UIF art. 52 inc. i, antifraude]
 
 ## Flujo principal
 
+> **2.2.0 (2026-12-25).** El destino es la cuenta de cobro propia que vive en `entregas` (CU-18): `nucleo-financiero`
+> la consulta en cada retiro con el token de la persona y exige que esté verificada, en la moneda del retiro y pasado
+> su enfriamiento. El segundo factor se valida igual en todos los perfiles. Si no hay proveedor de desembolso
+> habilitado, se rechaza **antes** de retener. El despacho al proveedor lo hace el trabajo `DespachoDeRetiros`.
+
 1. Se cotiza el costo con [[CU-30 Cotizar la comisión antes de operar]] y se muestra
    el neto final.
 2. Se evalúan límites ([[CU-40 Evaluar límites antes de una operación]]) y
@@ -104,6 +109,11 @@ export const ErroresCU11 = {
   CLAVE_DE_OTRA_PETICION: 'AP-CU11-13',
   CURSOR_INCOMPLETO: 'AP-CU11-14',
   PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO: 'AP-CU11-15',
+  RETIRO_NO_ENCONTRADO: 'AP-CU11-16',
+  SOLO_OPERADOR: 'AP-CU11-17',
+  DESTINO_NO_VERIFICABLE: 'AP-CU11-18',
+  DESEMBOLSO_DE_PRUEBA_NO_APLICA: 'AP-CU11-19',
+  CURSOR_NO_VALIDO: 'AP-CU11-20',
 } as const
 ```
 
@@ -111,6 +121,7 @@ export const ErroresCU11 = {
 | --- | --- |
 | `SALDO_INSUFICIENTE` | El disponible no cubre monto más costo (R-BIL-02) |
 | `MFA_REQUERIDO` | No se envió evidencia de segundo factor (R-BIL-09) |
+| `RETIRO_IGUAL_RECIENTE` | (AP-CU11-25) Hay un retiro de la misma billetera, importe y destino en camino, o ya pagado y pedido hace menos de diez minutos. No lo prohíbe: con `esOtro` sale |
 | `INSTRUMENTO_EN_ENFRIAMIENTO` | El destino se agregó dentro de la ventana de enfriamiento |
 | `TITULAR_NO_COINCIDE` | El instrumento no es del titular |
 | `BLOQUEO_DE_AUTORIDAD` | Hay saldo inmovilizado por oficio |
@@ -123,7 +134,12 @@ export const ErroresCU11 = {
 | `COSTO_NO_MENOR_AL_IMPORTE` | La cotización devuelve un costo que iguala o supera el importe del retiro |
 | `CLAVE_DE_OTRA_PETICION` | La `Idempotency-Key` ya identifica otra petición (otro retiro) |
 | `CURSOR_INCOMPLETO` | Retirado en 2.0.0 (F2.L4.M01): la bandeja ya no existe |
-| `PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO` | Fuera de `local`/`test` todavía no hay proveedor de desembolso contratado (P-15): nada sale, la orden queda `AUTORIZADA` con su saldo retenido |
+| `PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO` | Fuera de `local`/`test` todavía no hay proveedor de desembolso contratado (P-15): desde 2.2.0 el retiro se rechaza antes de retener |
+| `RETIRO_NO_ENCONTRADO` | La orden no existe o no es de quien pregunta: 404 igual en los dos casos |
+| `SOLO_OPERADOR` | Retirado en 2.0.0 (F2.L4.M01): ya no se emite |
+| `DESTINO_NO_VERIFICABLE` | `entregas` no contesta o contesta incompleto: no se retiene nada |
+| `DESEMBOLSO_DE_PRUEBA_NO_APLICA` | Simulación de prueba: el retiro ya terminó de otra forma |
+| `CURSOR_NO_VALIDO` | El cursor de «mis retiros» no es legible |
 
 **Sin segunda aprobación (F2.L4.M01).** Se retiraron `GET /billetera/retiros` (bandeja), `POST /billetera/retiros/{ordenId}/aprobacion`, el estado `EN_REVISION` y el permiso de aprobación; contrato 2.0.0. Los códigos AP-CU11-10, AP-CU11-11, AP-CU11-14 y AP-CU11-17 quedan reservados, sin emitirse.
 
@@ -296,6 +312,36 @@ Entonces el alta se acepta (otra moneda no afecta)
 Dado un encaje roto en BOB
 Cuando una orden BOB pendiente intenta pasar a AUTORIZADA
 Entonces R-BIL-11 la rechaza
+
+# Retiro de punta a punta (nucleo-financiero 2.2.0)
+Dado un retiro hacia la cuenta de cobro propia, verificada y pasado su enfriamiento
+Cuando el planificador lo despacha y el proveedor confirma el pago
+Entonces la orden queda PAGADA con su asiento: debe el saldo de la persona y haber la custodia
+Y repetir el despacho o la confirmación no paga ni asienta dos veces
+
+Dada una persona con tres retiros
+Cuando los lista de a dos
+Entonces los ve del más nuevo al más viejo, sin repetir ni saltear
+Y un cursor inventado se rechaza con AP-CU11-20
+
+Dado un retiro PAGADA que el banco devolvió
+Cuando dos operadores lo reversan
+Entonces el saldo vuelve, la orden queda REVERSADA y nace el contra-asiento
+Y las dos cuentas del mayor quedan en cero
+
+Dado que no hay proveedor de desembolso habilitado
+Cuando corre el planificador
+Entonces no toca nada: la orden sigue AUTORIZADA y nadie recibe un envío
+
+# Retiro igual y reciente (nucleo-financiero 3.22.0)
+Dado un retiro recién pedido
+Cuando se pide otro igual con otra clave
+Entonces AP-CU11-25 con cuál es, y no se aparta nada
+Y si la persona dice que es otro, sale con esa misma clave y el mismo código
+
+Dado un retiro de 100.00 con un costo de 2.00
+Cuando se paga
+Entonces el asiento debe 100.00 al saldo de la persona y haber 98.00 de custodia y 2.00 de ingreso
 ```
 
 ## Ver también

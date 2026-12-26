@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
@@ -29,10 +30,11 @@ const RECURSOS: Record<PiezaCreativa['tipoRecurso'], string> = { IMAGEN: 'Imagen
 @Component({
   selector: 'ap-cola-de-moderacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, BarraDeLotes, CabeceraDePagina, ChipEstado, DialogoDeModeracion, Fecha, Icono, ListadoDeDatos, TarjetaKPI],
+  imports: [AccionesDeFila, Alerta, BarraDeLotes, CabeceraDePagina, ChipEstado, DialogoDeModeracion, Fecha, Icono, ListadoDeDatos, TarjetaKPI],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
+      @if (cambio(); as aviso) { <ap-alerta tono="aviso">{{ aviso }}</ap-alerta> }
       <!-- Las cifras cuentan lo cargado: sin carga (error o cargando) no se muestran, un «0» afirmaría algo que no se midió. -->
       @if (lotes.carga().tipo === 'lista') {
         <div class="cifras">
@@ -64,7 +66,7 @@ const RECURSOS: Record<PiezaCreativa['tipoRecurso'], string> = { IMAGEN: 'Imagen
         </ng-template>
       </ap-listado>
     </section>
-    <ap-dialogo-de-moderacion (resuelta)="alResolver($event.pieza, $event.decision)" />
+    <ap-dialogo-de-moderacion (resuelta)="alResolver($event.pieza, $event.decision)" (cambio)="alCambiar($event)" />
   `,
   styles: `
     /* El host de ap-listado es una grilla de columna automática: sin esto, una tabla ancha lo ensancha (pedido al dueño del kit). */
@@ -86,6 +88,8 @@ export class ColaDeModeracion {
   protected readonly lotes = lotesDePiezas()
   /** Lo que el servidor ya confirmó (2xx), por pieza: la fila cambia de estado sin esperar a recargar. */
   protected readonly resueltas = signal<Readonly<Record<string, DecisionDeModeracion>>>({})
+  /** El aviso de que una pieza cambió mientras se revisaba: queda hasta la próxima decisión. */
+  protected readonly cambio = signal<string | null>(null)
   private readonly filas = computed(() => this.lotes.filas().map((p) => ({ ...p, estadoModeracion: this.resueltas()[p.piezaCreativaId] ?? p.estadoModeracion })))
   protected readonly porId = (p: PiezaCreativa) => p.piezaCreativaId
   protected readonly puedeModerar = () => this.sesion.puede('PUBLICIDAD_MODERAR')
@@ -134,6 +138,12 @@ export class ColaDeModeracion {
   }
 
   protected alResolver(p: PiezaCreativa, decision: DecisionDeModeracion): void {
+    this.cambio.set(null)
     this.resueltas.update((r) => ({ ...r, [p.piezaCreativaId]: decision }))
+  }
+
+  protected alCambiar(aviso: string): void {
+    this.cambio.set(aviso)
+    this.lotes.recargar()
   }
 }

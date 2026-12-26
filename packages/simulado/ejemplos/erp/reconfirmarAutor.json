@@ -1,0 +1,42 @@
+{
+  "servicio": "erp",
+  "operacion": "reconfirmarAutor",
+  "metodo": "post",
+  "ruta": "/erp/documentos-sin-autor/{documentoTipo}/{documentoId}/reconfirmacion",
+  "escenarios": {
+    "ok": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": null
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU102-07",
+        "mensaje": "Reconfirmacion no admitida",
+        "detalle": {},
+        "trazaId": "traza-reconfirmarAutor-rechazo"
+      }
+    }
+  }
+}

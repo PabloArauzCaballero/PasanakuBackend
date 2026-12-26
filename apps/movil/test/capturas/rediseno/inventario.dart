@@ -78,6 +78,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   PantallaDeCaptura('entrada', 'portada', '/portada', sesion: _anonima),
   PantallaDeCaptura('entrada', 'tour', '/tour', sesion: _anonima),
   PantallaDeCaptura('entrada', 'ingreso', '/ingreso', sesion: _anonima),
+  PantallaDeCaptura(
+    'entrada',
+    'clave-olvidada',
+    '/ingreso/clave-olvidada',
+    sesion: _anonima,
+  ),
   PantallaDeCaptura('entrada', 'mfa', '/identidad/mfa', sesion: _anonima),
   // Alta y KYC
   PantallaDeCaptura(
@@ -142,7 +148,19 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/billetera/recargas/fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2',
     patron: '/billetera/recargas/:ordenId',
   ),
+  PantallaDeCaptura('billetera', 'pagar', '/billetera/pagar'),
+  PantallaDeCaptura(
+    'billetera',
+    'pagar-confirmar',
+    '/billetera/pagar/confirmar',
+  ),
   PantallaDeCaptura('billetera', 'retirar', '/billetera/retirar'),
+  PantallaDeCaptura(
+    'billetera',
+    'retiro-seguimiento',
+    '/billetera/retiros/fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2',
+    patron: '/billetera/retiros/:ordenId',
+  ),
   PantallaDeCaptura('billetera', 'transferir', '/billetera/transferir'),
   PantallaDeCaptura('billetera', 'extracto', '/billetera/extracto'),
   // Grupos
@@ -335,6 +353,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
 
 /// Rutas registradas que NO se fotografían, con su motivo.
 const rutasExcluidas = <String, String>{
+  '/pasanaku/expedientes':
+      'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
+  r'$rutaDeMisExpedientes/:expedienteId':
+      'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
+  r'$rutaDeMisExpedientes/:expedienteId/${tipo.name}':
+      'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
   '/identidad':
       'Marcador del shell (rutas.dart): redirige, no tiene pantalla propia',
   '/pasanaku':
@@ -348,4 +372,8 @@ const rutasExcluidas = <String, String>{
   // SEG-005 (dec10 lote6): sin esta entrada el inventario quedaba en rojo en la rama; dec11 lote8 la declara.
   '/pasanaku/unirse/pendiente':
       'Trampolín (SEG-005): lee el código del almacén seguro y muestra PantallaUnirse, que se captura en /pasanaku/unirse/:codigo; sin código redirige al inicio',
+  // ADR-075: soporte tiene su propia matriz (anchos × temas × estados) en test/capturas/soporte_capturas_test.dart.
+  '/soporte/tickets': 'Capturada en soporte_capturas_test (mis tickets)',
+  '/soporte/tickets/nuevo': 'Capturada en soporte_capturas_test (pedir ayuda)',
+  '/soporte/tickets/:ticketId': 'Capturada en soporte_capturas_test (el hilo)',
 };

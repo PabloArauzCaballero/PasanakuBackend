@@ -19,6 +19,7 @@ import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_RETIRO, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
+import { cuentaEnEspera } from '../comun/espera-de-la-cuenta'
 import { VerMas } from '../comun/ver-mas'
 
 type Billetera = Plano<BilleteraDeSocio>
@@ -39,7 +40,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
   imports: [Alerta, CabeceraDePagina, ChipEstado, CuentaEnmascarada, EstadoDePantalla, Fecha, Icono, Monto, RouterLink, TablaDeDatos, TarjetaKPI, VerMas, ErrorDeLectura],
   template: `
     <div class="encabezado">
-      <ap-cabecera-de-pagina eyebrow="Dinero" titulo="Billetera" descripcion="Lo que ganaste con tus ventas, lo que está por liberarse y lo que estás retirando." />
+      <ap-cabecera-de-pagina eyebrow="Dinero" titulo="Billetera" descripcion="Lo que ganaste con tus ventas, lo que espera la entrega y lo que estás retirando." />
       @if (puedeRetirar()) { <a class="retirar" routerLink="/retirar"><ap-icono nombre="retiro" tamano="s5" />Retirar</a> }
     </div>
     <ap-estado-de-pantalla [recurso]="billetera" etiquetaDeCarga="Cargando la billetera" mensajeVacio="Todavía no hay billetera para este negocio." (reintentar)="billetera.reload()">
@@ -48,8 +49,8 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
         @let b = billetera.value();
         <div class="saldos">
           <ap-tarjeta-kpi etiqueta="Disponible" [valor]="b.disponible.monto" [moneda]="b.disponible.moneda" icono="billetera" tono="ok" pista="Lo que podés retirar ahora." />
-          <ap-tarjeta-kpi etiqueta="Por liberar" [valor]="b.porLiberar.monto" [moneda]="b.porLiberar.moneda" icono="reloj" tono="info" pista="Ventas entregadas que se liberan en los próximos días." />
-          <ap-tarjeta-kpi etiqueta="En retiro" [valor]="b.enRetiro.monto" [moneda]="b.enRetiro.moneda" icono="retiro" tono="aviso" [pista]="noEsCero(b.enRetiro.monto) ? 'Procesando: llega a tu cuenta en 1 a 2 días hábiles.' : 'Sin retiros en curso.'" />
+          <ap-tarjeta-kpi etiqueta="Por liberar" [valor]="b.porLiberar.monto" [moneda]="b.porLiberar.moneda" icono="reloj" tono="info" pista="Ventas que todavía no se acreditaron. Pasan a Disponible al confirmar la entrega." />
+          <ap-tarjeta-kpi etiqueta="En retiro" [valor]="b.enRetiro.monto" [moneda]="b.enRetiro.moneda" icono="retiro" tono="aviso" [pista]="noEsCero(b.enRetiro.monto) ? 'Procesando: lo enviamos a tu banco.' : 'Sin retiros en curso.'" />
         </div>
         <p class="actualizado">Calculado el <ap-fecha [iso]="b.calculadoEn" /> @if (noEsCero(b.enRetiro.monto)) { <ap-chip-estado tono="aviso" icono="recarga" [vivo]="true">Procesando</ap-chip-estado> }</p>
         @if (b.cuentaBancaria; as c) {
@@ -58,7 +59,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
             <ap-cuenta-enmascarada [numero]="c.enmascarado" [banco]="c.entidadFinanciera" />
             @if (c.estadoVerificacion === 'VERIFICADO') { <ap-chip-estado tono="ok" icono="verificado">Verificada</ap-chip-estado> }
             @else { <ap-chip-estado tono="aviso" icono="reloj">Operaciones la está verificando</ap-chip-estado> }
-            @if (c.bloqueadoHasta) { <ap-alerta tono="aviso">La cuenta cambió hace poco: por seguridad, los retiros se habilitan desde el <ap-fecha [iso]="c.bloqueadoHasta" />.</ap-alerta> }
+            @if (enEspera(c)) { <ap-alerta tono="aviso">La cuenta cambió hace poco: por seguridad, los retiros se habilitan desde el <ap-fecha [iso]="c.bloqueadoHasta!" />.</ap-alerta> }
           </section>
         } @else {
           <ap-alerta tono="info">Todavía no hay una cuenta bancaria para recibir retiros. Pedile a Operaciones que la registre.</ap-alerta>
@@ -105,7 +106,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s5); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
     .retirar { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--area-tactil); padding: 0 var(--s5); border-radius: var(--r-md); background: var(--verde-solido); color: var(--sobre-verde-solido); font: var(--t-cuerpo-fuerte); text-decoration: none; }
     .retirar:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
@@ -138,6 +139,7 @@ export class VistaDeBilletera {
   protected readonly idMov = (m: Movimiento): string => m.movimientoId
   protected readonly idRet = (r: Retiro): string => r.ordenRetiroId
   protected readonly noEsCero = noEsCero
+  protected readonly enEspera = cuentaEnEspera
   protected readonly concepto = (t: string): string => CONCEPTO[t] ?? t
   protected readonly rotulo = (e: string) => rotuloDe(ESTADO_DE_RETIRO, e)
   protected readonly colMov: Columna<Movimiento>[] = [

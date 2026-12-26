@@ -62,6 +62,8 @@ APPEND_ONLY = {
     "registro_operacion_relevante", "evento_riesgo_operativo",
     "acta_comite",
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
+    "enlace_asiento_documento", "aprobacion_factura_proveedor", "reconfirmacion_de_autor",
+    "anulacion_de_documento", "resolucion_de_anulacion", "ejecucion_presupuestaria",
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",

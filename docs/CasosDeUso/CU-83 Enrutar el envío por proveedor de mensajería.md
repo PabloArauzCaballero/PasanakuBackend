@@ -96,6 +96,18 @@ export const ErroresCU83 = {
   PROVEEDOR_DEGRADADO:      'AP-CU83-04',
   AGOTADOS_LOS_REINTENTOS:  'AP-CU83-05',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU83-06',
+  PROVEEDOR_DUPLICADO: 'AP-CU83-07',
+  CANAL_DESCONOCIDO: 'AP-CU83-08',
+  NO_EXISTE: 'AP-CU83-09',
+  NO_SE_CAMBIA_DESDE_ACA: 'AP-CU83-10',
+  YA_ESTA_ASI: 'AP-CU83-11',
+  YA_HAY_UN_CAMBIO_PENDIENTE: 'AP-CU83-12',
+  MISMA_PERSONA: 'AP-CU83-13',
+  YA_RESUELTO: 'AP-CU83-14',
+  EL_PROVEEDOR_CAMBIO: 'AP-CU83-15',
+  SEGUNDO_FACTOR_INVALIDO: 'AP-CU83-16',
+  SIN_CONEXION_REAL: 'AP-CU83-17',
+  CLAVE_YA_USADA: 'AP-CU83-18',
 } as const
 ```
 
@@ -107,6 +119,18 @@ export const ErroresCU83 = {
 | `PROVEEDOR_DEGRADADO` | El elegido está por debajo del umbral de salud; se conmuta |
 | `AGOTADOS_LOS_REINTENTOS` | Todos los proveedores fallaron; va a cola muerta |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado de envíos recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
+| `PROVEEDOR_DUPLICADO` | Alta con un código que ya existe (409) |
+| `CANAL_DESCONOCIDO` | Alta con un canal que el catálogo no tiene (422) |
+| `NO_EXISTE` | El proveedor no existe (404) |
+| `NO_SE_CAMBIA_DESDE_ACA` | Ese cambio no se hace desde acá: la bandeja de la app está fija y Gmail se enciende por configuración; o la prioridad falta o está de más (422) |
+| `YA_ESTA_ASI` | Se pide el estado o la prioridad que ya tiene (409) |
+| `YA_HAY_UN_CAMBIO_PENDIENTE` | Ese proveedor ya tiene un cambio esperando (409) |
+| `MISMA_PERSONA` | Quien propuso quiere resolverlo (409) |
+| `YA_RESUELTO` | Otra persona ya lo aprobó o rechazó (409) |
+| `EL_PROVEEDOR_CAMBIO` | El proveedor cambió después de la propuesta; hay que proponer de nuevo (409) |
+| `SEGUNDO_FACTOR_INVALIDO` | La evidencia falta, venció, ya se usó o no corresponde a este acto (422) |
+| `SIN_CONEXION_REAL` | Encender, fuera de TEST, un proveedor que solo tiene el simulador (422) |
+| `CLAVE_YA_USADA` | La clave de idempotencia es de otro pedido o de otra persona (409) |
 
 **Intentos de envío para Auditoría (backoffice carril A · A6).** `GET /notificaciones/envios`
 (`listarEnvios`, `AUDITORIA_LEER`) lista cada envío con su estado, proveedor, orden, intentos y máximo,
@@ -115,6 +139,13 @@ encolado/envío/entrega/lectura/reintento y el último acuse del proveedor (tipo
 Sin filtro trae todos los estados. **No devuelve destinatario, contenido enviado, identificador del mensaje
 en el proveedor, clave de idempotencia ni la carga cruda del acuse**: teléfono y correo son datos personales
 (regla 90.2). Pagina por `(encoladoEn, id)` del más reciente al más antiguo.
+
+**Gobierno de proveedores (E6, 2026-12-25 · Sistemas › Proveedores).** `GET /notificaciones/proveedores/operacion` dice, por
+proveedor, qué adaptador corre de verdad, si está encendido y quién lo decide, la latencia p95 y el porcentaje de error de 24
+horas (Prometheus) y los envíos y el costo estimado de 30 días (base propia). Lo que nadie midió queda vacío. Encender, apagar o
+cambiar la prioridad son dos pedidos: una persona propone con motivo y segundo factor, y **otra** aprueba con el suyo
+(`R-NOT-05`). Rechazar pide motivo. Cada propuesta queda en `cambio_proveedor` y cada evidencia, de un solo uso, en
+`evidencia_step_up_mensajeria`. Solo mensajería: dinero e identidad no se conmutan por acá.
 
 ## Descomposición atómica
 
@@ -126,6 +157,7 @@ en el proveedor, clave de idempotencia ni la carga cruda del acuse**: teléfono 
 | Molécula | `RegistroDeSalud` | Ventana móvil de entregados sobre enviados por proveedor |
 | Molécula | `AdaptadorMensajeria` | Uno por proveedor, misma interfaz |
 | Organismo | `CU83DespacharLote` | Toma, envía, registra acuses y conmuta |
+| Organismo | `GobernarProveedores` | Propone, aprueba y rechaza cambios de proveedor |
 | Página | Trabajo `enviar-notificaciones` · `POST /webhooks/:proveedor/acuses` | Sin endpoint público |
 
 ## Eventos, trabajos y permisos
@@ -146,13 +178,13 @@ en el proveedor, clave de idempotencia ni la carga cruda del acuse**: teléfono 
 
 ## Restricciones aplicables
 
-`R-NOT-01` · `R-NOT-02` · `R-NOT-03` · `R-AUD-01` · `R-AUD-04` · `R-RIS-03`
+`R-NOT-01` · `R-NOT-02` · `R-NOT-03` · `R-NOT-05` · `R-AUD-01` · `R-AUD-04` · `R-RIS-03`
 
 ## Evidencia que deja
 
 [[cola_envio]] · [[envio_notificacion]] · [[proveedor_mensajeria]] ·
 [[evento_entrega_mensaje]] · [[cola_muerta]] · [[costo_proveedor_operacion]] ·
-`evento_dominio`
+`cambio_proveedor` · `evidencia_step_up_mensajeria` · `evento_dominio`
 
 ## Criterios de aceptación
 
@@ -196,6 +228,31 @@ Dado el correo real conectado y su único proveedor inactivo
 Cuando Mensajería consulta el estado
 Entonces el correo sale INACTIVO
 
+# E6 (2026-12-25) · operación y gobierno de proveedores
+Dado un proveedor con llamadas
+Cuando se consulta la operación
+Entonces trae p95 y porcentaje de error; el que no tuvo llamadas queda sin medir
+
+Dado Prometheus caído, sin configurar o con error
+Cuando se consulta la operación
+Entonces responde igual y sin inventar un número
+
+Dado Gmail encendido por variable de entorno y su fila inactiva
+Cuando se consulta la operación
+Entonces figura encendido y con su adaptador real
+
+Dado un proveedor encendido
+Cuando una persona propone apagarlo y otra lo aprueba
+Entonces se apaga recién al aprobar y queda quién y por qué
+
+Dado un cambio de prioridad aprobado
+Cuando se consulta el proveedor
+Entonces tiene la prioridad nueva y el cambio guarda la anterior
+
+Dado un proveedor cambiado después de la propuesta
+Cuando otra persona aprueba
+Entonces recibe AP-CU83-15, el cambio sigue pendiente y la evidencia no se gastó
+
 # Continuacion del backoffice: contratos y escenarios ya implementados
 Dado un envio CORREO con proveedor Gmail configurado
 Cuando se despacha
@@ -212,6 +269,22 @@ Entonces usa el adaptador anterior sin llamar a Gmail
 Dado un rechazo 503 de Gmail
 Cuando se reintenta el envio
 Entonces conserva el mismo Message-ID y supera PROVEEDOR_NO_DISPONIBLE
+
+Dado el tope diario del correo lleno para lo obligatorio
+Cuando se despacha
+Entonces la seguridad sale igual y lo obligatorio espera en la cola sin gastar intentos ni ir a la cola muerta
+
+Dado el cupo de correo de las alarmas lleno
+Cuando se despacha
+Entonces la alarma espera y el aviso a la persona sale
+
+Dado el cupo de los avisos a las personas lleno
+Cuando se despacha
+Entonces el aviso espera y la alarma sale
+
+Dado que Gmail corta por cuota
+Cuando se despacha muchas veces
+Entonces el aviso sigue en la cola, sin gastar intentos ni bajar la salud del proveedor
 ```
 
 ## Ver también

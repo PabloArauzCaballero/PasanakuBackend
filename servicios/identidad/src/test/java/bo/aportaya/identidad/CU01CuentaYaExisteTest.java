@@ -172,7 +172,8 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
                         3),
                 kyc,
                 Reloj.delSistema(),
-                600L);
+                600L,
+                18);
         registrar("+59177000042", "4242421");
         long[] libres = new long[5];
         long[] repetidos = new long[5];

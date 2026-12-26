@@ -42,7 +42,7 @@ const POR_CODIGO: Partial<Record<string, CampoDeIngreso>> = { 'AP-CU04-01': 'cla
     </ap-marco-de-acceso>
   `,
   styles: `
-    form { display: grid; gap: var(--s4); }
+    form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     .ayuda { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
   `,
 })

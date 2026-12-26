@@ -45,8 +45,13 @@ public class EntregaAutomatica {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(EntregaAutomatica.class);
 
-    /** aportes no respondio (22-06) u otro pedido movio el fondeo primero (22-09): se reintenta. */
-    private static final Set<CodigoError> REINTENTABLES = Set.of(CodigoError.de(22, 6), CodigoError.de(22, 9));
+    /**
+     * Lista CERRADA de lo que no cambia por insistir: el periodo es de otro grupo (22-07) y el monto ya esta autorizado
+     * con otro fondeo (22-17). Todo lo demas, tambien un codigo nuevo o desconocido, se reintenta.
+     */
+    private static final Set<CodigoError> DEFINITIVOS = Set.of(CodigoError.de(22, 7), CodigoError.de(22, 17));
+
+    private static final CodigoError SIN_TITULAR = CodigoError.de(22, 26);
 
     public enum Resultado {
         /** Fondeada, autorizada y con la orden de desembolso enviada (o ya enviada antes). */
@@ -56,9 +61,13 @@ public class EntregaAutomatica {
         ESPERA_DESTINO,
         /** Fondeada, pero aportes informa que el recaudo ya no esta completo: no se ordena el pago. */
         SIN_RECAUDO,
+        /** El turno ya no tiene dueño (se retiro): no se entrega a nadie y la plata queda en el grupo. */
+        RETENIDA_SIN_TITULAR,
         ESPERA_TURNO,
         ESPERA_APORTES,
         ESPERA_METODO,
+        /** Fallo por algo que puede pasar: se vuelve a probar, cada vez mas espaciado. */
+        REINTENTO,
         RECHAZADO,
         SIN_PENDIENTE,
         DUPLICADO
@@ -100,15 +109,23 @@ public class EntregaAutomatica {
         if (p == null) {
             return Resultado.SIN_PENDIENTE;
         }
+        try {
+            return avanzar(periodoId, p);
+        } catch (RuntimeException e) {
+            // Cuenta como intento: sin esto el barrido la tomaba primera en cada vuelta y tapaba a las demas.
+            BITACORA.error("entrega automatica del periodo {}: fallo el paso", periodoId, e);
+            return reintentar(p, "ERROR_INESPERADO", Resultado.REINTENTO);
+        }
+    }
+
+    private Resultado avanzar(UUID periodoId, Pendiente p) {
         String correlacion = p.saga().correlationId();
         if (p.turno().isEmpty()) {
-            pasos.postergar(periodoId, correlacion);
-            BITACORA.info("entrega automatica del periodo {}: todavia no se conoce el turno", periodoId);
-            return Resultado.ESPERA_TURNO;
+            return reintentar(p, "TURNO_DESCONOCIDO", Resultado.ESPERA_TURNO);
         }
         var turno = p.turno().get();
         if (!turno.grupoId().equals(p.saga().grupoId())) {
-            return rechazar(periodoId, correlacion, "el turno del periodo es de otro grupo");
+            return rechazar(periodoId, correlacion, "TURNO_DE_OTRO_GRUPO");
         }
         var metodo = metodos.para(turno.titularParticipanteId());
         if (metodo.isEmpty()) {
@@ -117,7 +134,7 @@ public class EntregaAutomatica {
             return Resultado.ESPERA_METODO;
         }
         if (!MetodoDeDesembolso.METODOS.contains(metodo.get())) {
-            return rechazar(periodoId, correlacion, "metodo de desembolso fuera del contrato");
+            return reintentar(p, "METODO_FUERA_DEL_CONTRATO", Resultado.REINTENTO);
         }
         try {
             // Un aviso nuevo de aportes es un hecho nuevo: crea el fondeo o completa el que tenia faltante (R4-17).
@@ -142,22 +159,27 @@ public class EntregaAutomatica {
                 pasos.cerrar(periodoId, "EN_CURSO", 1, correlacion);
                 return Resultado.CON_PENDIENTE;
             }
-            return desembolsar(salida.entregaId(), periodoId, metodo.get(), correlacion);
+            return desembolsar(salida.entregaId(), p, metodo.get());
         } catch (ErrorDeNegocio e) {
-            if (REINTENTABLES.contains(e.codigo())) {
-                pasos.postergar(periodoId, correlacion);
-                BITACORA.warn("entrega automatica del periodo {}: se reintenta ({})", periodoId, e.codigo());
-                return Resultado.ESPERA_APORTES;
+            if (DEFINITIVOS.contains(e.codigo())) {
+                return rechazar(periodoId, correlacion, e.codigo().toString());
             }
-            return rechazar(periodoId, correlacion, e.codigo().toString());
+            if (SIN_TITULAR.equals(e.codigo())) {
+                return retener(periodoId, correlacion);
+            }
+            // 22-06: aportes, grupos o garantia no contestaron (tambien 401, 403 y 429). 22-09: otro pedido lo movio
+            // primero.
+            boolean sinRespuesta = CodigoError.de(22, 6).equals(e.codigo())
+                    || CodigoError.de(22, 9).equals(e.codigo());
+            return reintentar(p, e.codigo().toString(), sinRespuesta ? Resultado.ESPERA_APORTES : Resultado.REINTENTO);
         }
     }
 
     /** Toma las sagas que esperan desde hace mas de {@code espera} y les da un paso a cada una. */
     public int barrer(Duration espera, int limite) {
-        var antesDe = reloj.ahora().minus(espera).atOffset(ZoneOffset.UTC);
+        var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         int avanzadas = 0;
-        for (UUID periodoId : pasos.iniciadas(antesDe, limite)) {
+        for (UUID periodoId : pasos.iniciadas(ahora.minus(espera), ahora, limite)) {
             try {
                 var r = avanzar(periodoId);
                 if (r == Resultado.ORDENADA || r == Resultado.CON_PENDIENTE) {
@@ -171,8 +193,24 @@ public class EntregaAutomatica {
         return avanzadas;
     }
 
+    /** Cuantos periodos ya recaudados esperan porque su turno no tiene dueño: la plata esta en el grupo. */
+    public int retenidas() {
+        return pasos.retenidas();
+    }
+
+    /** Cuantos periodos siguen fallando despues de varios intentos, y cuantos terminaron en un rechazo definitivo. */
+    public int atascadas() {
+        return pasos.atascadas();
+    }
+
+    public int fallidas() {
+        return pasos.fallidas();
+    }
+
     /** Lo que sigue al fondeo completo: autorizar y ordenar el pago por sistema (H3.S2.M1). */
-    private Resultado desembolsar(UUID entregaId, UUID periodoId, String metodo, String correlacion) {
+    private Resultado desembolsar(UUID entregaId, Pendiente p, String metodo) {
+        UUID periodoId = p.saga().periodoId();
+        String correlacion = p.saga().correlationId();
         return switch (desembolso.avanzar(entregaId, periodoId, metodo, correlacion)) {
             case ORDENADA, YA_ORDENADA -> {
                 pasos.cerrar(periodoId, "COMPLETADA", 4, correlacion);
@@ -183,20 +221,39 @@ public class EntregaAutomatica {
                 pasos.cerrar(periodoId, "EN_CURSO", 3, correlacion);
                 yield Resultado.SIN_RECAUDO;
             }
-            case ESPERA_APORTES -> {
-                pasos.postergar(periodoId, correlacion);
-                yield Resultado.ESPERA_APORTES;
-            }
+            case ESPERA_APORTES -> reintentar(p, "APORTES_O_GRUPOS_SIN_RESPUESTA", Resultado.ESPERA_APORTES);
+            case ESPERA_IDENTIDAD -> reintentar(p, "IDENTIDAD_SIN_RESPUESTA", Resultado.REINTENTO);
             case ESPERA_DESTINO, ESPERA_PROVEEDOR, ESPERA_MEDIDA, ESPERA_VALIDACION -> {
                 pasos.postergar(periodoId, correlacion);
                 yield Resultado.ESPERA_DESTINO;
             }
-            case RECHAZADO -> rechazar(periodoId, correlacion, "el desembolso automatico no cumple las condiciones");
+            case SIN_TITULAR -> retener(periodoId, correlacion);
+            case CERRADA_POR_UNA_PERSONA -> rechazar(periodoId, correlacion, "ENTREGA_CERRADA_POR_UNA_PERSONA");
         };
     }
 
+    /** Sigue abierta. Repetir no paga dos veces: el fondeo es unico por turno y la orden, por su clave. */
+    private Resultado reintentar(Pendiente p, String motivo, Resultado resultado) {
+        UUID periodoId = p.saga().periodoId();
+        int intento = p.saga().intentos() + 1;
+        if (pasos.reintentar(p.saga(), motivo, reloj.ahora().atOffset(ZoneOffset.UTC))) {
+            BITACORA.error("entrega automatica del periodo {}: ATASCADA, intento {} ({})", periodoId, intento, motivo);
+        } else {
+            BITACORA.warn(
+                    "entrega automatica del periodo {}: se reintenta, intento {} ({})", periodoId, intento, motivo);
+        }
+        return resultado;
+    }
+
+    /** Queda anotada y abierta: si otra persona toma el cupo, el barrido la entrega; si no, la resuelve el fin del ciclo. */
+    private Resultado retener(UUID periodoId, String correlacion) {
+        pasos.retener(periodoId, correlacion);
+        BITACORA.warn("entrega automatica del periodo {}: RETENIDA, el turno ya no tiene dueño", periodoId);
+        return Resultado.RETENIDA_SIN_TITULAR;
+    }
+
     private Resultado rechazar(UUID periodoId, String correlacion, String motivo) {
-        pasos.cerrar(periodoId, "FALLIDA", 9, correlacion);
+        pasos.fallar(periodoId, motivo, correlacion);
         // Pide una persona: el aviso no cierra con lo que afirman aportes o grupos.
         BITACORA.error("entrega automatica del periodo {}: RECHAZADA ({})", periodoId, motivo);
         return Resultado.RECHAZADO;

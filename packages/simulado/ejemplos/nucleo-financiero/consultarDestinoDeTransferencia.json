@@ -1,0 +1,54 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarDestinoDeTransferencia",
+  "metodo": "post",
+  "ruta": "/billetera/transferencias/destino",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "destinoDeConfirmacion": "ecdbf4e5-af05-4e09-83de-5aec9be1a2ee",
+        "destinatario": "destinatario"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "destinoDeConfirmacion": "ecdbf4e5-af05-4e09-83de-5aec9be1a2ee",
+        "destinatario": "destinatario"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "destinoDeConfirmacion": "ecdbf4e5-af05-4e09-83de-5aec9be1a2ee",
+        "destinatario": "destinatario"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "destinoDeConfirmacion": "ecdbf4e5-af05-4e09-83de-5aec9be1a2ee",
+        "destinatario": "destinatario"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU12-02",
+        "mensaje": "Destino inexistente",
+        "detalle": {},
+        "trazaId": "traza-consultarDestinoDeTransferencia-rechazo"
+      }
+    }
+  }
+}

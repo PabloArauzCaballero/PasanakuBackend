@@ -32,7 +32,7 @@ class PasarelaSimuladaEnProduccionWebTest {
     @Test
     @DisplayName("invalido · en production las 5 rutas del simulador responden 404, aun con todos los permisos")
     void noExistenEnProduccion() throws Exception {
-        var todos = Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA", "BILLETERA_VER", "BILLETERA_OPERAR");
+        var todos = Sesiones.como("ADMIN_PLATAFORMA", "PAGO_SIMULAR", "BILLETERA_VER", "BILLETERA_OPERAR");
         mvc.perform(get("/qr/simulador/pagos/" + PAGO).with(todos)).andExpect(status().isNotFound());
         mvc.perform(post("/qr/simulador/pagos/" + PAGO + "/aviso").with(todos)).andExpect(status().isNotFound());
         mvc.perform(get("/qr/simulador/grupos/" + GRUPO + "/pagos").with(todos)).andExpect(status().isNotFound());

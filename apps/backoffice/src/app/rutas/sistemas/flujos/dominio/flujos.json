@@ -637,7 +637,7 @@
       },
       {
         "id": "conciliar-custodia",
-        "actor": "TESORERIA",
+        "actor": "CONTABILIDAD",
         "servicio": "nucleo-financiero",
         "operacion": "conciliarCustodia",
         "operacionId": "nucleo-financiero-conciliarCustodia",
@@ -3127,10 +3127,10 @@
         "servicio": "nucleo-financiero",
         "operacion": null,
         "operacionId": null,
-        "disparador": "sin-cablear",
-        "componente": "RetirosConProveedor",
+        "disparador": "programado",
+        "componente": "DespachoDeRetiros",
         "precondicion": "Orden AUTORIZADA con su retención VIGENTE.",
-        "hallazgo": "H8-01 · Ningún trabajo, endpoint ni consumidor llama a RetirosConProveedor.despachar ni a CU11RetirarSaldo.instruirPago en producción; el evento nucleo_financiero.retiro_autorizado se publica y nadie lo consume. Una orden AUTORIZADA queda retenida sin instruirse. Decisión tomada (P-09, ADR-055 E9): instrucción automática con controles; falta el código (F3.S5.M2)."
+        "hallazgo": null
       },
       {
         "id": "reconciliar-retiro",
@@ -3139,7 +3139,7 @@
         "operacion": null,
         "operacionId": null,
         "disparador": "programado",
-        "componente": "ReconciliacionDeRetiros",
+        "componente": "DespachoDeRetiros",
         "precondicion": "Orden EN_PROCESO sin respuesta firme del proveedor.",
         "hallazgo": null
       }
@@ -3226,7 +3226,28 @@
         "de": "solicitar-retiro",
         "a": "FIN",
         "tipo": "error",
+        "etiqueta": "AP-CU11-04 · El destino no es la cuenta de cobro propia",
+        "http": 422
+      },
+      {
+        "de": "solicitar-retiro",
+        "a": "FIN",
+        "tipo": "error",
         "etiqueta": "AP-CU11-13 · La clave de idempotencia ya identifica otro retiro",
+        "http": 422
+      },
+      {
+        "de": "solicitar-retiro",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU11-15 · No hay proveedor de desembolso habilitado; no se retiene nada",
+        "http": 422
+      },
+      {
+        "de": "solicitar-retiro",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU11-18 · entregas no confirmó la cuenta de cobro; no se retiene nada",
         "http": 422
       },
       {

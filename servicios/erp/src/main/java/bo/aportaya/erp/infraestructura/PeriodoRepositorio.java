@@ -2,7 +2,6 @@ package bo.aportaya.erp.infraestructura;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -96,13 +95,13 @@ public class PeriodoRepositorio {
     }
 
     /**
-     * El periodo abierto mas antiguo del ejercicio.
+     * El periodo sin cerrar mas antiguo del ejercicio (abierto o en cierre).
      *
      * <p>Es lo que sostiene que los periodos se cierren en orden: cerrar marzo con
      * febrero abierto dejaria a marzo incluyendo asientos que febrero todavia puede
      * recibir, y el balance de marzo cambiaria despues de publicado.
      */
-    public Optional<Periodo> primerPeriodoAbierto(DSLContext dsl, UUID ejercicioId) {
+    public Optional<Periodo> primerPeriodoSinCerrar(DSLContext dsl, UUID ejercicioId) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("ejercicio_fiscal_id", UUID.class),
@@ -113,10 +112,27 @@ public class PeriodoRepositorio {
                 .from(DSL.table(DSL.name("erp", "periodo_contable")))
                 .where(DSL.field("ejercicio_fiscal_id", UUID.class)
                         .eq(ejercicioId)
-                        .and(DSL.field("estado", String.class).eq("ABIERTO")))
+                        .and(DSL.field("estado", String.class).ne("CERRADO")))
                 .orderBy(DSL.field("mes").asc())
                 .limit(1)
                 .fetchOptional(f -> new Periodo(
+                        f.get("id", UUID.class),
+                        f.get("ejercicio_fiscal_id", UUID.class),
+                        f.get("mes", Short.class).intValue(),
+                        f.get("estado", String.class),
+                        f.get("fecha_inicio", LocalDate.class),
+                        f.get("fecha_fin", LocalDate.class)));
+    }
+
+    /** El primer mes abierto que termina en esa fecha o despues: ahi entra lo que cae en uno cerrado. */
+    public Optional<Periodo> primerAbiertoDesde(DSLContext dsl, LocalDate fecha) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                SELECT id, ejercicio_fiscal_id, mes, estado, fecha_inicio, fecha_fin FROM erp.periodo_contable
+                 WHERE estado = 'ABIERTO' AND fecha_fin >= ?::date ORDER BY fecha_inicio, id LIMIT 1
+                """,
+                        fecha))
+                .map(f -> new Periodo(
                         f.get("id", UUID.class),
                         f.get("ejercicio_fiscal_id", UUID.class),
                         f.get("mes", Short.class).intValue(),
@@ -145,45 +161,6 @@ public class PeriodoRepositorio {
                         f.get("estado", String.class),
                         f.get("fecha_inicio", LocalDate.class),
                         f.get("fecha_fin", LocalDate.class)));
-    }
-
-    /**
-     * Cierra el periodo y deja constancia del cuadre.
-     *
-     * <p>El cierre guarda el debe y el haber **del momento**: si mañana alguien discute
-     * el balance, la constancia dice contra que cifras se cerro.
-     */
-    public UUID cerrar(
-            DSLContext dsl,
-            UUID periodoId,
-            UUID cerradoPor,
-            BigDecimal totalDebe,
-            BigDecimal totalHaber,
-            String observaciones,
-            OffsetDateTime ahora) {
-
-        // **Un periodo se cierra una vez y nada mas.** La constancia es append-only
-        // (R-AUD-01) y unica por periodo, asi que ni se puede guardar una segunda ni
-        // corregir la que hay. Es la restriccion mas fuerte del modulo y tiene sentido:
-        // el cierre es el acto que congela un mes, y un cierre que se puede repetir no
-        // congela nada.
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("erp", "cierre_periodo_contable")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("periodo_contable_id", UUID.class), periodoId)
-                .set(DSL.field("cerrado_en", OffsetDateTime.class), ahora)
-                .set(DSL.field("cerrado_por", UUID.class), cerradoPor)
-                .set(DSL.field("total_debe", BigDecimal.class), totalDebe)
-                .set(DSL.field("total_haber", BigDecimal.class), totalHaber)
-                .set(DSL.field("diferencia", BigDecimal.class), totalDebe.subtract(totalHaber))
-                .set(DSL.field("observaciones", String.class), observaciones)
-                .execute();
-
-        dsl.update(DSL.table(DSL.name("erp", "periodo_contable")))
-                .set(DSL.field("estado", String.class), "CERRADO")
-                .where(DSL.field("id", UUID.class).eq(periodoId))
-                .execute();
-        return id;
     }
 
     /**

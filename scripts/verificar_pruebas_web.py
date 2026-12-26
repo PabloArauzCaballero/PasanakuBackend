@@ -256,6 +256,8 @@ def main():
                 fallas.append(f"DEUDA nombra {servicio}/{n}, que ya no existe: sacalo de la lista")
 
     total = sum(len(c) for c in todos.values())
+    if not total:
+        fallas.append("no se encontro ningun controlador en servicios/: este control no miro nada")
     divergencias = sum(len(v) for v in DIVERGENCIA_DE_ESTADO.values())
     print(f"controladores: {total} · con matriz propia: {con_matriz} · en deuda: {pendientes}")
     print(f"operaciones con el estado HTTP fuera de su contrato: {divergencias}")

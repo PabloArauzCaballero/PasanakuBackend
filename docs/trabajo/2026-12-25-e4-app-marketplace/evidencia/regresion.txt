@@ -47,3 +47,31 @@ flutter test test/capturas/rediseno          -> 0 · +6: All tests passed!
 scripts/ci/sin_capturas.sh                   -> OK
 Las 6 imágenes de la tienda se regeneraron porque el doble ahora informa guardados; se miraron 4.
 Los textos nuevos de la hoja de compra (por estado y sin sucursales) tienen prueba, pero no se miraron en captura.
+
+== Parte 2, en local (2026-12-25) ==
+yarn workspace @aportaya/movil lint          -> TODO OK
+yarn workspace @aportaya/movil test:front    -> +1717: All tests passed!
+flutter test test/a11y test/conversaciones   -> +307: All tests passed!
+flutter test test/goldens                    -> 3 en rojo por el alto del botón; miradas y regeneradas: +30: All tests passed!
+diseno_flutter front / goldens / a11y        -> +457 / +56 / +16: All tests passed!
+
+== Parte 2, con la hoja de E2 enchufada y dev integrado (2026-12-25) ==
+yarn workspace @aportaya/movil lint          -> TODO OK
+dart analyze --fatal-infos lib test          -> No issues found!
+yarn workspace @aportaya/movil test:front    -> +1923: All tests passed!
+yarn workspace @aportaya/movil test:goldens  -> +492: All tests passed!
+yarn workspace @aportaya/movil test:a11y     -> +32: All tests passed!
+flutter test conversaciones + rediseno       -> +284: All tests passed!
+diseno_flutter widget / goldens / a11y       -> +442 / +56 / +16: All tests passed! (sin cambios desde entonces)
+scripts/ci/sin_capturas.sh                   -> OK
+La primera corrida dio 1 rojo (TEST_BUG): la prueba nueva pasaba el error crudo de la red, que la app traduce antes.
+
+== Parte 2, con E2 3bc34ef61 y dev b95f22c96 integrados (2026-12-25) ==
+lint TODO OK · analyze 0 · front +1938 · goldens +492 · a11y +32 · conversaciones y rediseno +288 · diseno_flutter +538: PASS
+Capturas miradas: compra-en-duda y compra-procesando, en teléfono y tableta, claro y oscuro, y 320 px con letra al doble.
+
+== Parte 2 sobre el tramo completo de #1120 (319bbf1a0), que trae #977 (2026-12-25) ==
+app: front +2321 · goldens +492 · a11y +32 · analyze 0: PASS
+diseno_flutter +466 y a11y +16 · backoffice 1879 y a11y 108 · portal 156 · web 129, builds y E2E de web: PASS
+nucleo-financiero CU13CompraConfirmadaTest 4 pruebas, 0 fallas: sin confirmar, AP-CU13-12
+test_generar_compose.py: COMPRA_EXIGIR_SEGUNDO_FACTOR es true por omision en local y en Coolify

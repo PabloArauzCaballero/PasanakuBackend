@@ -9,6 +9,7 @@ import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Conflicto;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.CursorInvalido;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.RechazosDeLaBase;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -51,10 +52,12 @@ class CU142RechazosTest extends FixturaDeResenas {
                 .get(0, UUID.class);
         for (UUID quien : List.of(comprador, revocado, deOtroSocio)) {
             assertThatThrownBy(() -> cu142.delSocio(socio, null, null, contextoDe(quien)))
-                    .isInstanceOf(NoEncontrado.class);
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
             assertThatThrownBy(() -> cu142.marcarLeidas(socio, List.of(id), contextoDe(quien)))
                     .as("marcar leídas tampoco (1.4.0)")
-                    .isInstanceOf(NoEncontrado.class);
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         }
         assertThat(contar(
                         "SELECT count(*) FROM publicidad.sugerencia_socio WHERE socio_comercial_id = ? AND estado = 'LEIDA'",

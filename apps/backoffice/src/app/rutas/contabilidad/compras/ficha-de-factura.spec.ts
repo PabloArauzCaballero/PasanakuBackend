@@ -40,6 +40,19 @@ function escribirMonto(fixture: ReturnType<typeof montar>, texto: string) {
   fixture.detectChanges()
 }
 
+/** El de importe también lleva un `ap-campo` adentro: el del comprobante es el último. */
+function campoDelComprobante(fixture: ReturnType<typeof montar>) {
+  const campos = fixture.nativeElement.querySelectorAll('ap-campo input') as NodeListOf<HTMLInputElement>
+  return campos[campos.length - 1]!
+}
+
+function escribirComprobante(fixture: ReturnType<typeof montar>, texto: string) {
+  const input = campoDelComprobante(fixture)
+  input.value = texto
+  input.dispatchEvent(new Event('input'))
+  fixture.detectChanges()
+}
+
 describe('FichaDeFactura · el contenedor es el único dueño del borrador (H4)', () => {
   let http: HttpTestingController
   let confirmSpy: ReturnType<typeof vi.spyOn>
@@ -65,10 +78,10 @@ describe('FichaDeFactura · el contenedor es el único dueño del borrador (H4)'
     expect(confirmSpy).not.toHaveBeenCalled()
   })
 
-  it('formas de pago: solo las tres que admite el pago a proveedor (TRANSFERENCIA, CHEQUE, EFECTIVO), sin QR', () => {
+  it('formas de pago: solo transferencia y cheque: a un proveedor no se le paga en efectivo ni por QR', () => {
     const fixture = montar()
     const etiquetas = Array.from(fixture.nativeElement.querySelectorAll('ap-grupo-radio label') as NodeListOf<HTMLElement>).map((l) => l.textContent?.trim())
-    expect(etiquetas).toEqual(['Transferencia', 'Cheque', 'Efectivo'])
+    expect(etiquetas).toEqual(['Transferencia', 'Cheque'])
     expect(fixture.nativeElement.textContent).not.toContain('QR')
   })
 
@@ -86,19 +99,32 @@ describe('FichaDeFactura · el contenedor es el único dueño del borrador (H4)'
     let cerrada = false
     fixture.componentRef.instance.cerrada.subscribe(() => (cerrada = true))
     escribirMonto(fixture, '100')
+    escribirComprobante(fixture, ' TRF-88 ')
     const botonConfirmar = fixture.nativeElement.querySelectorAll('ap-boton')[1].querySelector('button') as HTMLButtonElement
     botonConfirmar.click()
     fixture.detectChanges()
     const req = http.expectOne(URL)
-    expect(req.request.body).toEqual({ monto: '100.00', moneda: 'BOB', formaPago: 'TRANSFERENCIA' })
+    expect(req.request.body).toEqual({ monto: '100.00', moneda: 'BOB', formaPago: 'TRANSFERENCIA', numeroComprobante: 'TRF-88' })
     req.flush(FACTURA)
     fixture.detectChanges()
     expect(cerrada).toBe(true)
   })
 
+  it.each(['', '  ', '--'])('sin número de comprobante («%s») no se envía y el campo dice qué falta', (vacio) => {
+    const fixture = montar()
+    escribirMonto(fixture, '100')
+    escribirComprobante(fixture, vacio)
+    ;(fixture.nativeElement.querySelectorAll('ap-boton')[1].querySelector('button') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    http.expectNone(URL)
+    expect(campoDelComprobante(fixture).getAttribute('aria-invalid')).toBe('true')
+    expect(fixture.nativeElement.textContent).toContain('Escribí el número')
+  })
+
   it('doble envío bloqueado: dos clics rápidos antes de que responda el servidor generan UN solo POST', () => {
     const fixture = montar()
     escribirMonto(fixture, '100')
+    escribirComprobante(fixture, ' TRF-88 ')
     const botonConfirmar = fixture.nativeElement.querySelectorAll('ap-boton')[1].querySelector('button') as HTMLButtonElement
     botonConfirmar.click()
     fixture.detectChanges()
@@ -110,6 +136,7 @@ describe('FichaDeFactura · el contenedor es el único dueño del borrador (H4)'
   it('error remoto: conserva el borrador y no cierra el diálogo', () => {
     const fixture = montar()
     escribirMonto(fixture, '100')
+    escribirComprobante(fixture, ' TRF-88 ')
     const botonConfirmar = fixture.nativeElement.querySelectorAll('ap-boton')[1].querySelector('button') as HTMLButtonElement
     botonConfirmar.click()
     fixture.detectChanges()

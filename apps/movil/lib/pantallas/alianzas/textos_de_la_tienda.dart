@@ -9,8 +9,7 @@ abstract final class TextosDeLaTienda {
   static const cargando = 'Cargando la tienda';
   static const vacioTitulo = 'Todavía no hay ofertas de aliados';
   static const vacioDetalle =
-      'Cuando un comercio aliado publique algo, lo vas a ver acá. Mientras tanto, '
-      'si querés ceder tu turno, entrá a tu grupo y tocá «Traspasar mi cupo».';
+      'Cuando un comercio aliado publique algo, lo vas a ver acá.';
   static const irAMisGrupos = 'Ir a mis grupos';
   static const cargandoMas = 'Cargando más ofertas';
   static const probarDeNuevo = 'Probar de nuevo';
@@ -77,6 +76,14 @@ abstract final class TextosDeLaTienda {
   static const confirmarTitulo = 'Confirmá tu compra';
   static String confirmar(String importe) => 'Comprar por $importe';
   static const comprando = 'Comprando…';
+  static const compraSinConfirmar =
+      'Hace poco intentaste comprar esto y no llegamos a saber si se hizo. Mirá «Mis compras» '
+      'antes de seguir.';
+  static const terminando = 'Estamos terminando tu compra. No cierres la app.';
+  static const hacerOtra = 'Hacer otra compra';
+  static const compraYaMandada =
+      'Esta compra ya se mandó y puede estar hecha. Mirala en «Mis compras» antes de comprar de '
+      'nuevo.';
   static String avisoDe(SalidaCompraEstadoEnum estado, String aliado) =>
       switch (estado) {
         SalidaCompraEstadoEnum.RETENIDA => listo(aliado),

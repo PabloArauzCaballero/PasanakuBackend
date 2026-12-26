@@ -5,13 +5,16 @@ import type { Tono } from '@aportaya/ui/tono/tono'
 export type Rotulo = { texto: string; tono: Tono; icono: NombreDeIcono; ayuda?: string }
 
 export const ESTADO_DE_VENTA: Readonly<Record<string, Rotulo>> = {
-  RETENIDA: { texto: 'Pago retenido', tono: 'aviso', icono: 'reloj', ayuda: 'El cliente pagó; el dinero se libera cuando confirma la entrega.' },
-  ENTREGA_CONFIRMADA: { texto: 'Entregada', tono: 'info', icono: 'entrega', ayuda: 'El cliente confirmó la entrega; el dinero pasa a «Por liberar».' },
+  RETENIDA: { texto: 'Pago retenido', tono: 'aviso', icono: 'reloj', ayuda: 'El cliente pagó; el dinero se libera cuando confirmás la entrega con su código.' },
+  ENTREGA_CONFIRMADA: { texto: 'Entregada', tono: 'info', icono: 'entrega', ayuda: 'Ya confirmaste la entrega; el pago se está completando.' },
   PAGADA: { texto: 'Liberada', tono: 'ok', icono: 'aprobar', ayuda: 'El dinero ya está en tu billetera.' },
   CANCELADA: { texto: 'Cancelada', tono: 'apagado', icono: 'cerrar' },
   VENCIDA: { texto: 'Vencida', tono: 'error', icono: 'alerta' },
   PAGO_FALLIDO: { texto: 'Pago fallido', tono: 'error', icono: 'advertencia' },
 }
+
+/** El pago de una venta ya entregada se devolvió: se dice en lugar del estado, que sigue siendo «pagada» en el contrato. */
+export const PAGO_REVERTIDO: Rotulo = { texto: 'Pago revertido', tono: 'error', icono: 'advertencia' }
 
 export const ESTADO_DE_PRODUCTO: Readonly<Record<string, Rotulo>> = {
   BORRADOR: { texto: 'Borrador', tono: 'neutro', icono: 'editar' },
@@ -28,7 +31,7 @@ export const MODERACION: Readonly<Record<string, Rotulo>> = {
 
 export const ESTADO_DE_RETIRO: Readonly<Record<string, Rotulo>> = {
   PENDIENTE: { texto: 'Pendiente', tono: 'info', icono: 'reloj' },
-  AUTORIZADA: { texto: 'Autorizado', tono: 'info', icono: 'verificado' },
+  AUTORIZADA: { texto: 'Procesando', tono: 'aviso', icono: 'recarga' }, // para quien retira es lo mismo que EN_PROCESO
   EN_PROCESO: { texto: 'Procesando', tono: 'aviso', icono: 'recarga' },
   PAGADA: { texto: 'Pagado', tono: 'ok', icono: 'aprobar' },
   RECHAZADA: { texto: 'Rechazado', tono: 'error', icono: 'rechazar' },

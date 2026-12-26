@@ -24,12 +24,17 @@ public class EnrutadorDeCorreo implements AdaptadorMensajeria {
     private final AdaptadorMensajeria otrosCanales;
     private final Optional<CorreoPorGmail> gmail;
     private final ContenidoDelEnvio contenidos;
+    private final CupoDeCorreo cupo;
 
     public EnrutadorDeCorreo(
-            AdaptadorMensajeria otrosCanales, Optional<CorreoPorGmail> gmail, ContenidoDelEnvio contenidos) {
+            AdaptadorMensajeria otrosCanales,
+            Optional<CorreoPorGmail> gmail,
+            ContenidoDelEnvio contenidos,
+            CupoDeCorreo cupo) {
         this.otrosCanales = otrosCanales;
         this.gmail = gmail;
         this.contenidos = contenidos;
+        this.cupo = cupo;
     }
 
     @Override
@@ -41,9 +46,17 @@ public class EnrutadorDeCorreo implements AdaptadorMensajeria {
         if (gmail.isEmpty()) {
             return new Resultado(false, null, PROVEEDOR_NO_CONFIGURADO);
         }
-        return contenidos
+        var prioridad = cupo.prioridadDe(envioId);
+        if (!cupo.hayLugar(prioridad)) {
+            return new Resultado(false, null, CupoDeCorreo.TOPE_DIARIO);
+        }
+        Resultado resultado = contenidos
                 .de(envioId)
                 .map(c -> gmail.get().enviar(destinatario, c.asunto(), c.texto(), claveIdempotencia))
                 .orElseGet(() -> new Resultado(false, null, SIN_CONTENIDO));
+        if (resultado.aceptado()) {
+            cupo.salioUno(prioridad);
+        }
+        return resultado;
     }
 }

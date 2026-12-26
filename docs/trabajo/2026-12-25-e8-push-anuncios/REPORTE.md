@@ -1,9 +1,9 @@
-> **AVANCE: 49 / 53 — 92.5 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
+> **AVANCE: 49 / 53 — 92.5 %.** #978, #998 y #999 están en `dev`; los anuncios (CU-183) van en `-h4`.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225` y sus partes `-h2` y `-h3`; anuncios en local
-- Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. H2 en `TESTED`: backend con PostgreSQL real, pantallas contra un doble de la API. De H3 hay un arreglo local; H4 en `TESTED` contra dobles, salvo la bandeja (M4).
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225-h2`, con #998 unido
+- Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. H2 en `TESTED`: backend con PostgreSQL real, pantallas contra un doble de la API. De H3, la entrega, la liquidación, la factura y los topes en `TESTED` con PostgreSQL y Kafka reales.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -43,6 +43,11 @@
 | H3.S1.M5, M6 y M8 | Entrega y liquidación con el rol real, factura con líneas y cuenta por cobrar en `erp` | `publicidad` y `erp` completos | PASS · #998 |
 | H3.S1.M9 a M12 | Arreglos de la revisión de R5: una sola moneda por cuenta, solo meses terminados, una cuenta por cobrar por factura y líneas que suman el total. Los tres primeros cobraban mal; las pruebas se vieron en rojo antes | `integrationTest` de `publicidad` y `erp` + `prueba_humo.sql` | PASS · `evidencia/h3-revision-r5.txt` |
 | H2.S1.M9 a M14 | Arreglos de la revisión de R5: vencimiento, tope que cuenta la duda, `identidad` confirma el permiso, dos personas para el horario y el tope, y lo menor | `check` + `integrationTest` de `notificaciones` e `identidad` + `prueba_humo.sql` | PASS · `evidencia/h2-revision-r5.txt` |
+| H3.S1.M6 | La factura tiene una línea por campaña y suma el total al centavo | `--tests '*LineasDeFactura*' '*CU114*'` | PASS · `evidencia/h3-factura-publicidad.txt` |
+| H3.S1.M5 | P0: con `svc_publicidad`, entregar, medir y liquidar dan lo correcto; las 4 pruebas fallan sin el arreglo. En `dev` sigue roto hasta fusionar | `integrationTest --tests '*CU113CU114RolReal*'` | PASS · `evidencia/h3-anuncios-rol-real.txt` |
+| H3.S1.M8 | `erp` abre una sola cuenta por cobrar por factura | `:servicios:erp:integrationTest --tests '*CU114*'` | PASS |
+| H3.S1.M17 | Los topes de gasto del anunciante se cumplen y la factura del mes no pasa el límite | `--tests '*TopesDeGasto*'` | PASS, 8 · `evidencia/h3-topes-de-gasto.txt` |
+| H3.S1.M9 a M12 | Arreglos de la revisión de R5: una sola moneda por cuenta, solo meses terminados, una cuenta por cobrar por factura y líneas que suman el total. Los tres primeros cobraban mal; las pruebas se vieron en rojo antes | `integrationTest` de `publicidad` y `erp` + `prueba_humo.sql` | PASS · `evidencia/h3-revision-r5.txt` |
 
 ## A medias
 ninguna
@@ -50,12 +55,14 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S1.M4 (la bandeja) | TODO | nada externo |
-| H3.S1.M7 (corregir una factura) | TODO | #989 y Contabilidad |
+| H3.S1.M1 a M4, H3.S1.M7, H4.S1.M1, M3 y M4 (8 microtareas) | TODO | nada externo, salvo M7, que depende de Contabilidad; van en PR separados |
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
-- Con `dev` unido: `notificaciones` 490 pruebas e `identidad` 973, sin fallas ni salteadas; `prueba_humo.sql` 161 OK, 0 FALLA.
+- Anuncios unidos a la unión 8+9 (`c801b368c`), 2026-12-26: `publicidad` 903 pruebas sin fallas (529 de integración, 218 web, 154 unitarias, 2 de barrido); humo 184 de 184; esquema y siembra dos veces. Los topes de gasto son los de `dev` (#998): día, total y mes, también por toque.
+- **Con #1114 unido (`21e11fb22`, que trae #977, #1065, #1113, #1120 y #1069):** `publicidad` 764, `erp` 212, `identidad` 1094 y `notificaciones` 642, con `testClasses`, `contractTest` de todos y barrido de plataforma, 0 fallas y 0 salteadas. El control nuevo de esquema sobre base existente pasa contra `test` y contra `dev`; humo, 168 de 168. `yarn test:front`: 16 de 17 tareas en verde (backoffice 1911, app 2273, `diseno_flutter` 465). **La que falla es `packages/simulado`, por el ejemplo `garantia/listarExpedientesSinAviso`: viene de esa punta y lo corrige E4; este PR no lo toca.** Los dos eventos de campañas y política quedan declarados como rastro en `eventos-sin-oyente.json`.
+- Con #998 y la punta definitiva de #977 (`9f85a84bc`) unidos, 0 fallas y 0 salteadas: `publicidad` 763, `erp` 210, `notificaciones` 591, `identidad` 1089; `testClasses` completo, `contractTest` de todos y barrido de plataforma. Con la punta anterior de #977, que no difiere en estas partes: `cumplimiento` 615, backoffice 2000 con tipos y lint, y app 2225 con `analyze`.
+- Esquema y semillas dos veces sobre bases creadas con `dev`, con `test` e74ddb1b6 y una nueva: 0 errores. Humo 167 OK, 0 FALLA en las tres.
 - `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
 - Con `dev` unido: `erp` 206 pruebas y `publicidad` 561, sin fallas ni salteadas; `prueba_humo.sql` 162 OK, 0 FALLA; esquema aplicado dos veces sobre la misma base.
 - `evidencia/h1.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
@@ -78,13 +85,13 @@ ninguna
 
 ## Riesgos residuales
 - La ficha no dice desde cuándo espera un anuncio: no se guarda la hora de la aprobación.
-- Con cobro por toque, el tope del día decide si se muestra; los toques sobre vistas ya mostradas pueden pasarlo. El total y el límite mensual no se pasan nunca.
 - Lo gastado antes de este cambio quedó guardado con dos decimales y no se recalcula.
 - **Los anuncios tienen que entrar después de #977.** En `dev`, el filtro de idempotencia consume el cuerpo de toda subida de archivos con `Idempotency-Key`: no se pueden subir imágenes de anuncios, y tampoco documentos del socio, imágenes de producto ni catálogos. Lo corrigió E7 y viaja en #977. Sin eso, `IdempotenciaPersistidaEnSubidasTest` falla.
 - Las campañas e imágenes anteriores no guardaron quién las creó: para esas, la regla de dos personas no se puede comprobar.
 - Si el proveedor no contesta o el proceso muere en el medio, el aviso no se repite: alguien puede quedarse sin recibirlo. Se informa como «sin confirmar».
 - Con `identidad` caída no sale ninguna campaña. Para encender el envío hace falta la cuenta `SERVICIO_NOTIFICACIONES`, que hoy no existe.
 - El interruptor apagado se distingue poco en modo oscuro. Es del sistema de diseño; el texto «No las recibís» lo aclara.
+- Una cuenta por cobrar abierta a mano por otro importe ya no tapa la factura, pero `erp` no tiene cómo anularla: la diferencia queda en la cola muerta hasta que Contabilidad defina el documento (`docs/operacion/facturacion-de-publicidad.md`). El cliente no se compara: el evento no lo trae.
 - Un evento nuevo sin texto seguro sale con el general. La prueba contra el catálogo lo detecta en CI.
 - Con el horario corregido, los avisos no obligatorios entre las 17:00 y las 21:00 salen en el día y los de 4:00 a 8:00 esperan. Es lo que la configuración ya decía.
 
@@ -92,10 +99,12 @@ ninguna
 - **Falta que Legal confirme** elegir el público de un anuncio por historial de compras: está hecho y apagado (`PUBLICIDAD_PUBLICOS_POR_COMPRAS`).
 - Un anuncio abre la página del socio en la tienda, nunca un enlace externo (ADR-087).
 - La pestaña Desempeño salió del menú: el resultado se ve en cada anuncio. La pantalla sigue en Anunciantes y Liquidación.
-- Quien arma una campaña y tiene además el permiso de aprobar podría aprobar la suya: `campana_publicitaria` no guarda quién la creó.
 - **Falta que Legal confirme** el texto del permiso (versión 1). Cambiarlo es una versión nueva.
 - Del retiro queda la fecha, no el origen (IP y equipo): la base solo deja escribir la fecha.
 - El descanso (20:00 a 09:00) y el tope (2 cada 7 días) figuran confirmados: la orquestadora informó que el usuario los confirmó. No lo recibí directamente.
+- **Falta que Contabilidad decida** el plazo de vencimiento de la factura de publicidad (sin él, `erp` no la consume) y si el ingreso se devenga al facturar.
+- Las preguntas para Contabilidad están en [decision-contabilidad-publicidad.md](./decision-contabilidad-publicidad.md). Cobrar no genera asiento hoy, también en `dev`: nadie consume `erp.cobro_registrado`.
+- La cuenta por cobrar nace sin tercero: `publicidad` y `erp` no comparten todavía la identidad comercial del anunciante.
 - `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
 - Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).
 - `menu.ts` es de E5: la orquestadora autorizó cambiar tres `requiere`.

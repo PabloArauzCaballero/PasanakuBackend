@@ -26,7 +26,7 @@ append_only: false
 | `nombre` | VARCHAR(120) | — | no | — |
 | `objetivo` | VARCHAR(25) | — | no | CK |
 | `presupuesto_total` | DECIMAL(14,2) | — | no | CK: > 0 |
-| `presupuesto_consumido` | DECIMAL(14,2) | — | no | — |
+| `presupuesto_consumido` | DECIMAL(16,4) | — | no | — |
 | `moneda` | CHAR(3) | — | no | — |
 | `fecha_inicio` | TIMESTAMPTZ | — | no | — |
 | `fecha_fin` | TIMESTAMPTZ | — | sí | NULL |

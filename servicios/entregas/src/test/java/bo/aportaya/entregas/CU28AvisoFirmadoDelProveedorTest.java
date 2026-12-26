@@ -127,9 +127,9 @@ class CU28AvisoFirmadoDelProveedorTest extends EscenarioDeDesembolso {
         String cuerpo = cuerpo(orden, "ev5", true, "6000.00", "BOB");
         String firmaBuena = FirmaDelAvisoDeDesembolso.firmar(ts(0), cuerpo, SECRETO);
 
-        assertThat(enviar(new Entrada(ts(0), cuerpo, "00" + firmaBuena.substring(2)))
-                        .resultado())
-                .isEqualTo(Resultado.FIRMA_INVALIDA);
+        // Siempre distinta de la buena: con «00» fijo, una firma que ya empezaba asi quedaba igual y se aceptaba.
+        String firmaMala = (firmaBuena.startsWith("0") ? "1" : "0") + firmaBuena.substring(1);
+        assertThat(enviar(new Entrada(ts(0), cuerpo, firmaMala)).resultado()).isEqualTo(Resultado.FIRMA_INVALIDA);
         assertThat(enviar(new Entrada(ts(0), cuerpo, FirmaDelAvisoDeDesembolso.firmar(ts(0), cuerpo, "otro")))
                         .resultado())
                 .isEqualTo(Resultado.FIRMA_INVALIDA);

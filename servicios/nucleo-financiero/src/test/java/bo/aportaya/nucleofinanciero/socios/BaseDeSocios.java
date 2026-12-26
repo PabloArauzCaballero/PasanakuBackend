@@ -18,7 +18,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -32,7 +32,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -64,9 +63,12 @@ abstract class BaseDeSocios {
 
     @BeforeAll
     static void armarSocios() {
-        DataSource fuente = fuente();
+        // El codigo bajo prueba, con el rol REAL: conectado como dueno no se ven las politicas de fila (asi paso
+        // inadvertido que
+        // el comprobante del retiro salia sin fecha). Las fixturas si van como dueno.
+        DataSource fuente = ComoElServicio.conRol("svc_nucleo_financiero");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         retencionCU = new CU13RetenerSaldo(
                 new Datos(dsl),
@@ -75,18 +77,6 @@ abstract class BaseDeSocios {
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
                 new RegistroDeIdempotencia());
-    }
-
-    private static DataSource fuente() {
-        String urlExterna = System.getenv("APORTAYA_TEST_DB_URL");
-        if (urlExterna != null && !urlExterna.isBlank()) {
-            return new DriverManagerDataSource(
-                    urlExterna,
-                    System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku"),
-                    System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", ""));
-        }
-        var contenedor = BaseDePrueba.contenedor();
-        return new DriverManagerDataSource(contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
     }
 
     CU13PagarAlAliado pagoCU() {

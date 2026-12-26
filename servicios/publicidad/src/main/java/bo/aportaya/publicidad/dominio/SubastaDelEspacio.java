@@ -36,6 +36,8 @@ public final class SubastaDelEspacio {
      * Un candidato a entregarse: su puja, su modelo y lo que le queda del dia.
      *
      * @param gastadoHoy lo ya consumido del {@code presupuestoDiario}
+     * @param quedaDelTotal lo que le queda a la campana
+     * @param quedaDelMes lo que le queda a la cuenta este mes (R-PUB-02), o vacio si no tiene limite
      */
     public record Candidato(
             UUID anuncioId,
@@ -43,7 +45,9 @@ public final class SubastaDelEspacio {
             String modeloPuja,
             BigDecimal pujaMaxima,
             BigDecimal presupuestoDiario,
-            BigDecimal gastadoHoy) {
+            BigDecimal gastadoHoy,
+            BigDecimal quedaDelTotal,
+            Optional<BigDecimal> quedaDelMes) {
 
         public BigDecimal disponibleHoy() {
             return presupuestoDiario.subtract(gastadoHoy).max(BigDecimal.ZERO);
@@ -57,8 +61,16 @@ public final class SubastaDelEspacio {
          * Cierto si lo que puede costar mostrarlo cabe en lo que le queda del dia. En CPC mostrarlo es gratis, pero trae
          * un toque que si se cobra: sin plata para ese toque no se muestra, o el tope del dia no seria un tope.
          */
-        public boolean puedeEntregar() {
+        public boolean alcanzaElDia() {
             return costoPosible(modeloPuja, pujaMaxima).compareTo(disponibleHoy()) <= 0;
+        }
+
+        /** Los tres topes: el dia, el total de la campana y el limite mensual de la cuenta. */
+        public boolean puedeEntregar() {
+            var costo = costoPosible(modeloPuja, pujaMaxima);
+            return alcanzaElDia()
+                    && costo.compareTo(quedaDelTotal) <= 0
+                    && quedaDelMes.map(queda -> costo.compareTo(queda) <= 0).orElse(true);
         }
     }
 

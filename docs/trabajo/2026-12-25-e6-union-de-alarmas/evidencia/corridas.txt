@@ -1,0 +1,23 @@
+Punta probada: la de esta rama, sobre el tramo 2B (18581895b) y su commit de formato (f5308c0f2). Cada servicio: casos / fallas.
+
+                     unidad   web       integracion (roles svc_*, PostgreSQL y Kafka reales)
+auditoria            97/0     101/0     128/0
+erp                  16/0     52/0      157/0
+garantia             170/0    98/0      294/0
+notificaciones       210/0    98/0      366/0
+nucleo-financiero    175/0    190/0     1047/0
+tarifas              83/0     114/0     225/0
+transparencia        61/0     76/0      209/0
+
+./gradlew contractTest :plataforma:comun-pruebas:test   -> 0
+./gradlew testBarrido                                   -> BUILD SUCCESSFUL
+python3 -m unittest (despliegue/alertas)                -> Ran 53 tests, OK
+backoffice: yarn typecheck -> 0 · yarn test:front -> Test Files 275 passed, Tests 1945 passed · yarn lint -> 0
+yarn turbo run lint (9 paquetes sin Dart)               -> 0
+bash scripts/regenerar.sh                               -> solo cambio el catalogo de servicios (version 3.25.0), ya sumado
+Esquema: base nueva dos veces, 0 errores; humo 176/176; sobre bases con datos de 7f2521afc y de origin/test, OK
+
+La falla que aparecio al unir (antes de corregirla):
+  CU24ControlDeSaldosTest, 3 de 1047
+  ERROR: function fn_ctb_saldos_distintos() does not exist
+  El rol svc_nucleo_financiero ve nucleo_financiero, catalogo y comun; la funcion vive en aportes.

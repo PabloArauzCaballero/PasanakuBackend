@@ -32,9 +32,10 @@ normas: [Ley 393 (libros y conservación), plan de cuentas, NIIF]
    [[asiento_contable]] con `origen_tipo` / `origen_id` apuntando al hecho, y sus
    [[movimiento_contable]].
 3. Un trigger valida `SUM(debe) = SUM(haber)` al confirmar el asiento (`R-AUD-05`), **en una sola moneda**: cada cuenta y cada movimiento llevan su moneda, un movimiento es de la moneda de su cuenta (`R-CTB-10`) y un asiento no mezcla monedas (`R-AUD-12`). Sin un tipo de cambio registrado con su fecha no se suman BOB con USD: una operación en dos monedas son dos asientos. Cada movimiento va al debe o al haber, nunca a los dos, y nunca es negativo (`R-AUD-13`); las líneas entran en la misma transacción que crea el asiento, y un asiento en firme no recibe líneas nuevas ni queda con menos de dos (`R-AUD-14`, `R-AUD-05`).
-4. El saldo de cada [[cuenta_contable]] tocada se sincroniza **desde el libro, por
-   trigger** (`R-CTB-09`): la aplicación no lo escribe, igual que no escribe el de
-   billetera. Se emite `evento_dominio` en la misma transacción.
+4. El saldo de cada [[cuenta_contable]] tocada avanza con cada línea, **por trigger**
+   (`R-CTB-09`, `R-CTB-22`): la aplicación no lo escribe ni tiene permiso para hacerlo. Es
+   una copia para mirar: **ningún caso de uso decide con él**, todos suman el mayor. Se
+   emite `evento_dominio` en la misma transacción.
 5. El asiento entra al [[cierre_diario]] de su fecha ([[CU-51 Ejecutar el cierre diario]]).
 
 ## Flujos alternativos
@@ -50,6 +51,11 @@ normas: [Ley 393 (libros y conservación), plan de cuentas, NIIF]
 
 - El mayor refleja exactamente la posición de dinero del sistema.
 - La suma de saldos de billetera reconcilia contra las cuentas del mayor.
+
+**El saldo guardado contra el mayor (`R-CTB-22`).** Todos los días se comparan todas las
+cuentas en una sola lectura y queda una fila en [[control_saldo_contable]], aunque no haya
+diferencias. El control no corrige: una diferencia la mira Contabilidad, y mientras exista
+la base no deja cerrar el mes ([[CU-100 Abrir y cerrar el período contable]]).
 
 ## Contrato · `openapi/nucleo-financiero.yaml`
 
@@ -76,6 +82,8 @@ export const ErroresCU24 = {
   REVERSA_NO_COINCIDE: 'AP-CU24-05',
   ORIGEN_PENDIENTE: 'AP-CU24-06',
   EVENTO_ILEGIBLE: 'AP-CU24-07',
+  FILTRO_DE_LISTADO_INVALIDO: 'AP-CU24-08',
+  ASIENTO_NO_ENCONTRADO: 'AP-CU24-09',
 } as const
 ```
 
@@ -88,6 +96,8 @@ export const ErroresCU24 = {
 | `REVERSA_NO_COINCIDE` | Las partidas del evento de reversa no son el inverso del asiento original |
 | `ORIGEN_PENDIENTE` | El asiento que el evento reversa todavía no llegó: se reintenta, no se descarta |
 | `EVENTO_ILEGIBLE` | El asiento propuesto por el evento no se puede leer (origen, importe o moneda inválidos) |
+| `FILTRO_DE_LISTADO_INVALIDO` | Libro de asientos: `hasta` es anterior a `desde` |
+| `ASIENTO_NO_ENCONTRADO` | Libro de asientos: no hay asiento con ese identificador |
 
 ## Descomposición atómica
 
@@ -111,11 +121,11 @@ export const ErroresCU24 = {
 ## Interfaz
 
 - **App:** No tiene pantalla: sostiene lo que el usuario ve en el panel de transparencia.
-- **Backoffice:** Libro mayor con filtro por cuenta, período y origen.
+- **Backoffice:** Libro mayor con filtro por cuenta, período y origen: `GET /contabilidad/asientos` (2.2.0), con `AUDITORIA_LEER`; cada lectura deja rastro en `registro_acceso_datos`.
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-AUD-11` · `R-AUD-12` · `R-AUD-13` · `R-AUD-14` · `R-CTB-02` · `R-CTB-09` · `R-CTB-10`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-AUD-11` · `R-AUD-12` · `R-AUD-13` · `R-AUD-14` · `R-CTB-02` · `R-CTB-09` · `R-CTB-10` · `R-CTB-22`
 
 ## Evidencia que deja
 
@@ -160,8 +170,23 @@ Entonces no se registra ningún asiento
 Dado un evento de devolución del fondo cuya cuenta de saldo de usuarios no tiene código en el plan
 Cuando se consume
 Entonces se rechaza con AP-CU24-02 sin asiento ni marca
+
+# Libro de asientos para operadores (nucleo-financiero 2.2.0)
+Dada una operación asentada
+Cuando un auditor la busca por su origen
+Entonces ve el asiento con sus líneas y sus totales iguales
+Y queda registrado a quién se leyó
+
+Dados más asientos de una cuenta que los que entran en una página
+Cuando se recorren las páginas
+Entonces salen todos, del último al primero, sin repetir ni saltear
+
+Dado un asiento de las 23:30 de Bolivia
+Cuando se filtra por ese día
+Entonces aparece, porque los días son los de Bolivia y los dos extremos se incluyen
+Y un rango al revés se rechaza con AP-CU24-08
 ```
 
 ## Ver también
 
-[[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]]
+[[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-210 Anular un documento de compra o de cobro]]

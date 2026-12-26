@@ -7,7 +7,7 @@ import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import { ExportarListado } from '@aportaya/ui/exportar-listado/exportar-listado'
 import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
 import { Paginacion } from '@aportaya/ui/paginacion/paginacion'
-import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
+import { TablaDeDatos, type Columna, type Densidad } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { ListadoPorCursor } from './listado-por-cursor'
 import { nombreSegunCantidad } from '@aportaya/ui/listado/singular'
 
@@ -51,7 +51,7 @@ const CLAVE_ACCIONES = '__acciones'
             <ap-estado-vacio [titulo]="textoVacio()" [explicacion]="explicacionVacio()" />
           }
         } @else {
-          <ap-tabla-de-datos [titulo]="titulo()" [tituloVisible]="false" [columnas]="columnasVisibles()" [filas]="listado().visibles()" [identidad]="identidad()" [plantillaDeCelda]="combinada" />
+          <ap-tabla-de-datos [titulo]="titulo()" [tituloVisible]="false" [columnas]="columnasVisibles()" [filas]="listado().visibles()" [identidad]="identidad()" [densidad]="densidad()" [plantillaDeCelda]="combinada" />
         }
         @if (listado().filas().length > 0 || listado().pagina() > 1) {
           <ap-paginacion [etiqueta]="'Paginación de ' + titulo()" [pagina]="listado().pagina()" (paginaChange)="listado().irAPagina($event)" [totalDeFilas]="listado().total()" [porPagina]="listado().porPagina()" (porPaginaChange)="listado().cambiarPorPagina($event)" [opcionesPorPagina]="listado().opcionesPorPagina" [conRegistros]="false" />
@@ -74,6 +74,7 @@ export class TablaPorCursor<T extends object> {
   readonly exportables = input.required<readonly ColumnaExportable<T>[]>()
   readonly ayudaDeBusqueda = input<string>()
   readonly nombreDeRegistros = input('registros')
+  readonly densidad = input<Densidad>('confortable')
   readonly textoVacio = input('Todavía no hay registros.')
   readonly explicacionVacio = input<string>()
   readonly textoSinCoincidencias = input('Ningún registro de esta página coincide con la búsqueda o los filtros.')

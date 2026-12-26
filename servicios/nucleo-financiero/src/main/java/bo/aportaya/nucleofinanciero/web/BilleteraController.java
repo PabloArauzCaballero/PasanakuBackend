@@ -8,14 +8,12 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaDeLaSesion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaBloqueo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierre;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCotizacionOperacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDebitoInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaLecturaQr;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaPagoQr;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaQr;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRecarga;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRetiro;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ListaMovimientosBilletera;
@@ -24,7 +22,6 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaBloqueo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreBilletera;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCotizacionOperacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaEjecucionDeRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaExtracto;
@@ -32,12 +29,12 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaPagoQr;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaQrEmitido;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaQrLeido;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRecarga;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetiro;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaTransferencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
@@ -60,7 +57,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @Permiso("BILLETERA_OPERAR")
-public class BilleteraController extends RutasDeRecargasDeLaBilletera {
+public class BilleteraController extends RutasDeRetirosPropios {
 
     private final FondeoDeLaBilletera fondeo;
     private final QrDeLaBilletera qr;
@@ -94,8 +91,10 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
         this.sesion = sesion;
     }
 
+    /** CU-134 (D-6): una cuenta suspendida sigue pagando lo que debe, y para eso {@code aportes} pregunta si le alcanza. */
     @Override
     @Permiso("BILLETERA_VER")
+    @PermitidoEnRestriccion
     public ResponseEntity<CuentaDeLaSesion> consultarCuentaPropia(String moneda) {
         return fondeo.cuentaPropia(moneda, sesion.actual());
     }
@@ -103,11 +102,16 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
     @Override
     @Permiso("BILLETERA_VER")
     @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
-    public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId) {
+    @PermitidoEnRestriccion // CU-134: como consultarCuentaPropia
+    public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId, Boolean soloLibro) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
-        var delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS"); // D2: la cuenta ajena lo exige
-        return ResponseEntity.ok(
-                MapeoDeBilletera.saldo(saldos.ejecutar(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip())));
+        // D2: la cuenta ajena exige el permiso. En una sesion restringida no vale: solo la propia, para pagar lo que
+        // debe.
+        var delegado = !sesion.restringida() && sesion.permisos().contains("BILLETERA_VER_TERCEROS");
+        var salida = Boolean.TRUE.equals(soloLibro)
+                ? saldos.soloLibro(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip())
+                : saldos.ejecutar(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip());
+        return ResponseEntity.ok(MapeoDeBilletera.saldo(salida));
     }
 
     @Override
@@ -139,7 +143,7 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
     // Acreditar es confirmar que la plata llego: no lo hace quien la pide (91.3). Hasta que
     // exista el webhook de la pasarela para recargas, lo confirma tesoreria.
     @Override
-    @Permiso("TESORERIA")
+    @Permiso("RECARGA_ACREDITAR")
     public ResponseEntity<SalidaAcreditacion> acreditarRecarga(UUID ordenId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-10", ordenId.toString());
         return fondeo.acreditarRecarga(ordenId, sesion.actual());
@@ -159,32 +163,6 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
     public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(
             UUID ordenId) {
         return fondeo.consultarRetiro(ordenId, sesion.actual());
-    }
-
-    @Override
-    @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaRetencion> retenerSaldo(UUID idempotencyKey, EntradaRetencion cuerpo) {
-        Traza.marcarCasoDeUso("CU-13", cuerpo.getCuentaBilleteraId().toString());
-
-        var salida =
-                cu13.retener(MapeoDeBilletera.entradaDeRetencion(cuerpo), idempotencyKey.toString(), sesion.actual());
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeBilletera.retencion(salida));
-    }
-
-    @Override
-    @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaCierreRetencion> cerrarRetencion(
-            UUID retencionId, UUID idempotencyKey, EntradaCierreRetencion cuerpo) {
-        Traza.marcarCasoDeUso("CU-13", retencionId.toString());
-
-        // Liberar devuelve el saldo al titular; ejecutar lo entrega. Son dos actos
-        // distintos y el desenlace es lo unico que los distingue.
-        var salida = cuerpo.getDesenlace() == EntradaCierreRetencion.DesenlaceEnum.LIBERADA
-                ? cu13.liberar(retencionId, sesion.actual())
-                : cu13.ejecutar(retencionId, sesion.actual());
-
-        return ResponseEntity.ok(MapeoDeBilletera.cierre(salida));
     }
 
     /**

@@ -56,6 +56,9 @@ class TutorialesWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.AvisarASuperusuarios avisosASuperusuarios;
+
+    @MockitoBean
     private ProgresoDeTutoriales progreso;
 
     /** El tutorial de la ruta, como metodo para que la matriz negativa lo lea como un parametro de ruta. */
@@ -80,6 +83,13 @@ class TutorialesWebTest {
                 .andExpect(jsonPath("$[0].estado").value("en-progreso"))
                 .andExpect(jsonPath("$[0].indice").value(2))
                 .andExpect(jsonPath("$[0].usuarioId").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("listar · 200: tambien el personal sin datos ajenos (sesion OPERADOR), y solo su propio avance")
+    void elPersonalComercialTambien() throws Exception {
+        when(progreso.listar(any())).thenReturn(List.of(fila()));
+        mvc.perform(get(BASE).with(Sesiones.como("OPERADOR"))).andExpect(status().isOk());
     }
 
     @Test
@@ -144,6 +154,23 @@ class TutorialesWebTest {
                         .content(CUERPO.replace("{", "{\"usuarioId\":\"" + UUID.randomUUID() + "\",")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(progreso);
+    }
+
+    @Test
+    @DisplayName(
+            "los cargos del personal sin datos personales (rol de sesion OPERADOR) tambien guardan su propio avance")
+    void elPersonalSinDatosPersonales() throws Exception {
+        when(progreso.guardar(any(), any())).thenReturn(fila());
+
+        mvc.perform(get(BASE).with(Sesiones.como("OPERADOR"))).andExpect(status().isOk());
+        mvc.perform(put(BASE + "/" + tutorial())
+                        .with(Sesiones.como("OPERADOR"))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isOk());
+        mvc.perform(delete(BASE + "/" + tutorial()).with(Sesiones.como("OPERADOR")))
+                .andExpect(status().isNoContent());
     }
 
     @Test

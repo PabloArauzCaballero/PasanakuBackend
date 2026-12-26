@@ -140,7 +140,12 @@ class MisComprasWebTest {
                 "PAGADA",
                 OffsetDateTime.of(2026, 12, 1, 12, 0, 0, 0, ZoneOffset.UTC),
                 puedeCalificar,
-                resena);
+                resena,
+                Optional.empty(),
+                Optional.empty(),
+                false,
+                Optional.empty(),
+                Optional.of(OffsetDateTime.of(2026, 12, 20, 10, 0, 0, 0, ZoneOffset.UTC)));
     }
 
     @Test

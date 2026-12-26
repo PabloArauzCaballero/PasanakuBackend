@@ -1,0 +1,56 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "consultarAtencion",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/horario",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "dias": [
+          "LUNES"
+        ],
+        "desde": "44:44",
+        "hasta": "44:44",
+        "zonaHoraria": "zonaHoraria",
+        "abiertoAhora": true,
+        "primeraRespuestaMinutos": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "dias": [
+          "LUNES"
+        ],
+        "desde": "00:00",
+        "hasta": "00:00",
+        "zonaHoraria": "zonaHoraria",
+        "abiertoAhora": false,
+        "primeraRespuestaMinutos": 1
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "dias": [
+          "LUNES"
+        ],
+        "desde": "44:44",
+        "hasta": "44:44",
+        "zonaHoraria": "zonaHoraria",
+        "abiertoAhora": true,
+        "primeraRespuestaMinutos": 1
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU160-01",
+        "mensaje": "Demasiados tickets abiertos",
+        "detalle": {},
+        "trazaId": "traza-consultarAtencion-rechazo"
+      }
+    }
+  }
+}

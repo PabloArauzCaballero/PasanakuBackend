@@ -124,4 +124,10 @@ final class ReglasDeGobiernoDeRoles {
                     STEP_UP_REQUERIDO, "Confirma esta accion con tu segundo factor y volve a intentarlo.");
         }
     }
+
+    static Set<String> diferencia(Set<String> a, Set<String> b) {
+        Set<String> d = new TreeSet<>(a);
+        d.removeAll(b);
+        return d;
+    }
 }

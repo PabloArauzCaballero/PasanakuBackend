@@ -1,0 +1,34 @@
+Inicio con red SIMULADA (reloj falso de flutter test, Linux). No es un teléfono ni TEST.
+Guion: apps/movil/test/rendimiento/latencia_de_inicio_test.dart (AY_LATENCIA=<archivo>)
+
+== ANTES (los tres archivos como en dev a1839f59)
+red simulada: 150 ms por llamada
+grupos: 6
+llamadas: 18
+saldo a la vista: 300 ms
+movimientos pedidos a los: 310 ms
+próxima cuota a la vista: 1500 ms
+máximo en vuelo: 7
+  1 × GET /billetera/cuentas/propia
+  1 × GET /billetera/{id}/saldo
+  1 × GET /billetera/{id}/movimientos
+  2 × GET /grupos/participaciones
+  1 × GET /usuarios/{id}/verificacion
+  6 × GET /aportes/participantes/{id}/estado
+  6 × GET /aportes/participantes/{id}/obligaciones-abiertas
+
+== DESPUÉS
+red simulada: 150 ms por llamada
+grupos: 6
+llamadas: 17
+saldo a la vista: 300 ms
+movimientos pedidos a los: 160 ms
+próxima cuota a la vista: 450 ms
+máximo en vuelo: 9
+  1 × GET /grupos/participaciones
+  1 × GET /billetera/cuentas/propia
+  6 × GET /aportes/participantes/{id}/obligaciones-abiertas
+  1 × GET /billetera/{id}/saldo
+  1 × GET /billetera/{id}/movimientos
+  6 × GET /aportes/participantes/{id}/estado
+  1 × GET /usuarios/{id}/verificacion

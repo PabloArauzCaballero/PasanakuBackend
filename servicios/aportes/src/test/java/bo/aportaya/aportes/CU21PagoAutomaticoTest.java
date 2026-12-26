@@ -34,6 +34,11 @@ class CU21PagoAutomaticoTest extends BaseDeAportes {
         boolean explota;
 
         @Override
+        public boolean conectado() {
+            return true;
+        }
+
+        @Override
         public Optional<Dinero> saldoDeBilletera(UUID participanteId, Moneda moneda) {
             if (explota) {
                 throw new IllegalStateException("timeout");

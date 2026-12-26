@@ -14,6 +14,8 @@ import 'aviso_de_revision_en_grupos.dart';
 import 'aporte/dominio/proxima_cuota.dart';
 import 'dominio/mis_grupos.dart';
 import 'dominio/mis_limites.dart';
+import 'expediente/acceso_a_los_expedientes.dart';
+import 'expediente/dominio/mis_expedientes.dart';
 import 'resumen_de_compromisos.dart';
 import 'secciones_de_mis_grupos.dart';
 import 'textos.dart';
@@ -35,6 +37,7 @@ class PantallaMisGrupos extends ConsumerWidget {
           child: ListaConRefrescoDeMarca(
             alRefrescar: () {
               ref.invalidate(misCuotasAbiertasProvider);
+              ref.invalidate(misExpedientesProvider);
               return ref.refresh(misGruposProvider.future);
             },
 
@@ -48,6 +51,7 @@ class PantallaMisGrupos extends ConsumerWidget {
               ),
               const SizedBox(height: Espacio.s4),
               const AvisoDeRevisionEnGrupos(),
+              const AccesoALosExpedientes(aunSinLeer: false),
               const ResumenDeCompromisos(),
               MarcaDeTutorial(
                 id: 'pasanaku.mi-estado',

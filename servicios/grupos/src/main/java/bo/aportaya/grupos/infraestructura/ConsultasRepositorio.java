@@ -27,38 +27,6 @@ import org.springframework.stereotype.Component;
 public class ConsultasRepositorio {
 
     /**
-     * La cuenta de billetera detras de un alias.
-     *
-     * <p>Devuelve la cuenta y **nada mas**: ni el nombre ni el telefono de nadie. Quien
-     * transfiere ya sabe a quien le manda; esta consulta no es un directorio.
-     */
-    public Optional<UUID> usuarioDelAlias(DSLContext dsl, String alias) {
-        var usuarios = usuariosDelAlias(dsl, alias);
-        return usuarios.size() == 1 ? Optional.of(usuarios.get(0)) : Optional.empty();
-    }
-
-    /**
-     * Hasta DOS usuarios distintos que la sesion ve con ese alias (0, 1 o "mas de uno").
-     *
-     * <p>D1 (Pablo, 2026-12-08): ya NO se lee con rol de sistema. La politica de fila `pol_participante_companero`
-     * deja ver el participante ACTIVO de un grupo al que la sesion tambien pertenece (ACTIVA), y a nadie mas.
-     * La consulta devuelve unicamente ids de usuario, no la fila. El alias es visible y no es unico: con mas de
-     * uno no hay destino y quien llama debe distinguirlo de "no existe" (tanda2-l3l5 H1.S1.M5, DINERO-002).
-     */
-    public java.util.List<UUID> usuariosDelAlias(DSLContext dsl, String alias) {
-        return dsl.fetch(
-                        """
-                SELECT DISTINCT p.usuario_id AS usuario
-                  FROM grupos.participante p
-                 WHERE p.alias = ? AND p.estado = 'ACTIVO'
-                 ORDER BY p.usuario_id
-                 LIMIT 2
-                """,
-                        alias)
-                .map(fila -> fila.get("usuario", UUID.class));
-    }
-
-    /**
      * En cuantos grupos vivos participa hoy. Cero significa que se puede ir.
      *
      * <p>Los estados salen del dominio ({@link EstadoDeGrupo#TERMINALES}, {@link EstadoDeParticipante#VINCULADOS}),
@@ -195,19 +163,6 @@ public class ConsultasRepositorio {
                 fila.get("cupos_libres", Integer.class)));
     }
 
-    /** Si ya cobro su turno. Cambia de que lado queda al retirarse. */
-    public boolean yaCobroSuTurno(DSLContext dsl, UUID participanteId) {
-        var fila = dsl.fetchOne(
-                """
-                SELECT COUNT(*)::int AS cobrados
-                  FROM grupos.turno t
-                  JOIN grupos.cupo c ON c.id = t.cupo_id
-                 WHERE c.participante_id = ? AND t.estado = 'COBRADO'
-                """,
-                participanteId);
-        return fila != null && fila.get("cobrados", Integer.class) > 0;
-    }
-
     /** Si ese usuario ya esta en el grupo. Invitar a quien ya entro es ruido. */
     public boolean yaEsParticipante(DSLContext dsl, UUID grupoId, UUID usuarioId) {
         return dsl.fetchExists(org.jooq
@@ -264,10 +219,13 @@ public class ConsultasRepositorio {
                 .get("si", Boolean.class));
     }
 
-    /** Un periodo admite pago salvo que este CERRADO, LIQUIDADO o CANCELADO (o no exista). */
+    /**
+     * Un periodo admite pago salvo que se haya CANCELADO (o no exista). Uno ya LIQUIDADO o CERRADO lo admite: el turno se
+     * entrego sin la cuota de quien se atraso, y esa cuota se sigue debiendo. Que la cuota este viva lo dice {@code aportes}.
+     */
     public boolean periodoAdmitePago(DSLContext dsl, UUID periodoId) {
         return Boolean.TRUE.equals(dsl.fetchOne(
-                        "SELECT EXISTS (SELECT 1 FROM grupos.periodo WHERE id = ? AND estado IN ('PROGRAMADO','ABIERTO','EN_GRACIA')) AS si",
+                        "SELECT EXISTS (SELECT 1 FROM grupos.periodo WHERE id = ? AND estado <> 'CANCELADO') AS si",
                         periodoId)
                 .get("si", Boolean.class));
     }

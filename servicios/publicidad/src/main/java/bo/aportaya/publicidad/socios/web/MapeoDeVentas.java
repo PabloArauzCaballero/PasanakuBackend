@@ -15,8 +15,14 @@ public final class MapeoDeVentas {
     private MapeoDeVentas() {}
 
     public static PaginaDeVentasDelSocio pagina(VentasDelSocio.Pagina p) {
-        var salida = new PaginaDeVentasDelSocio(p.items().stream()
-                .map(v -> new VentaDelSocio(
+        var salida = new PaginaDeVentasDelSocio(
+                p.items().stream().map(MapeoDeVentas::venta).toList());
+        p.proximoCursor().ifPresent(salida::proximoCursor);
+        return salida;
+    }
+
+    static VentaDelSocio venta(bo.aportaya.publicidad.socios.dominio.VentaDelSocio v) {
+        return new VentaDelSocio(
                         v.compraId(),
                         v.publicacionId(),
                         v.titulo(),
@@ -25,9 +31,10 @@ public final class MapeoDeVentas {
                                 v.monto().setScale(2, RoundingMode.UNNECESSARY).toPlainString(),
                                 Dinero.MonedaEnum.fromValue(v.moneda())),
                         VentaDelSocio.EstadoEnum.fromValue(v.estado()),
-                        v.creadaEn()))
-                .toList());
-        p.proximoCursor().ifPresent(salida::proximoCursor);
-        return salida;
+                        v.creadaEn())
+                .venceEn(v.venceEn())
+                .entregadaEn(v.entregadaEn())
+                .sucursal(v.sucursal())
+                .pagoRevertidoEn(v.pagoRevertidoEn());
     }
 }

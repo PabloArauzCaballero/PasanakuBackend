@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -69,6 +70,7 @@ public class ConsumidorDeTransaccionesReversadasKafka {
                 reverso.transaccionOriginalId(),
                 salida.resultado());
         if (salida.resultado() == CU14RevertirAporte.Resultado.NO_REVERTIBLE
+                || salida.resultado() == CU14RevertirAporte.Resultado.REVERSO_DE_UN_REVERSO
                 || salida.resultado() == CU14RevertirAporte.Resultado.SIN_PAGO_QUE_COINCIDA
                 || salida.resultado() == CU14RevertirAporte.Resultado.OBLIGACION_INEXISTENTE) {
             BITACORA.warn(
@@ -91,7 +93,8 @@ public class ConsumidorDeTransaccionesReversadasKafka {
                     uuid(cuerpo, "transaccionOriginalId"),
                     texto(cuerpo, "origenTipo"),
                     uuid(cuerpo, "origenId"),
-                    Dinero.de(texto(cuerpo, "monto"), Moneda.valueOf(texto(cuerpo, "moneda"))));
+                    Dinero.de(texto(cuerpo, "monto"), Moneda.valueOf(texto(cuerpo, "moneda"))),
+                    cuerpo.hasNonNull("pagoId") ? Optional.of(uuid(cuerpo, "pagoId")) : Optional.empty());
         } catch (JsonProcessingException | IllegalArgumentException | ErrorDeDominio ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }

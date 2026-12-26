@@ -6,13 +6,13 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento;
 import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio.Cuenta;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.NuevoSocio;
-import bo.aportaya.publicidad.socios.dominio.KycDeIdentidad;
+import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -23,8 +23,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * CU-143 · Dar de alta un socio comercial con su expediente KYB. Organismo: abre, designa al representante (identidad),
- * pide el cribado (cumplimiento) y resuelve con cuatro ojos y faltantes (nucleo informa la cuenta). Cada paso es una
+ * CU-143 · Dar de alta un socio comercial con su expediente KYB. Organismo: abre y resuelve con cuatro ojos y faltantes
+ * (nucleo informa la cuenta). Lo que se carga en el medio esta en {@link CargarExpediente} y el cribado en
+ * {@link CribarExpediente}. Cada paso es una
  * transaccion local; las llamadas a otros servicios van FUERA de toda transaccion y fallan cerrado (503 AP-CU143-08,
  * nada cambia). La lectura de la ficha y los documentos esta en {@link ExpedientesDeSocio} y
  * {@link DocumentosDelExpediente}.
@@ -35,10 +36,8 @@ public class CU143AltaDeSocioConKyb {
     private final TransaccionDeSocios tx;
     private final ExpedienteKybRepositorio expedientes;
     private final ExpedientesDeSocio lectura;
-    private final KycDeIdentidad kyc;
-    private final CribadoDeCumplimiento cribado;
+    private final CargaDelExpedienteRepositorio carga;
     private final CuentaDelNegocio cuentas;
-    private final ConfiguracionDeSocios config;
     private final Outbox outbox;
     private final Reloj reloj;
 
@@ -46,19 +45,15 @@ public class CU143AltaDeSocioConKyb {
             TransaccionDeSocios tx,
             ExpedienteKybRepositorio expedientes,
             ExpedientesDeSocio lectura,
-            KycDeIdentidad kyc,
-            CribadoDeCumplimiento cribado,
+            CargaDelExpedienteRepositorio carga,
             CuentaDelNegocio cuentas,
-            ConfiguracionDeSocios config,
             Outbox outbox,
             Reloj reloj) {
         this.tx = tx;
         this.expedientes = expedientes;
         this.lectura = lectura;
-        this.kyc = kyc;
-        this.cribado = cribado;
+        this.carga = carga;
         this.cuentas = cuentas;
-        this.config = config;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -102,6 +97,7 @@ public class CU143AltaDeSocioConKyb {
                                 ctx.usuarioId(),
                                 clave),
                         ahora());
+                carga.anotar(dsl, id, ctx.usuarioId(), Actuacion.DATOS, ahora());
                 return id;
             });
         } catch (RuntimeException falla) {
@@ -115,66 +111,11 @@ public class CU143AltaDeSocioConKyb {
         return lectura.ver(socioId, ctx);
     }
 
-    // ------------------------------------------------------------------ representante (paso 3)
-
-    public ExpedientesDeSocio.Vista designarRepresentante(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
-        tx.en(ctx, dsl -> abierto(expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado)));
-        var nivel = kyc.nivelDe(usuarioId);
-        switch (nivel.desenlace()) {
-            case NO_DISPONIBLE -> throw dependenciaCaida();
-            case INEXISTENTE -> throw ErrorDeSocio.noEncontrado(); // el contrato: «el usuario no existe» → 404
-            default -> {
-                if (!config.kycAlcanza(nivel.nivel())) {
-                    throw sinKyc();
-                }
-            }
-        }
-        tx.en(ctx, dsl -> {
-            abierto(expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
-            expedientes.designarRepresentante(dsl, socioId, usuarioId, true, ahora());
-            return null;
-        });
-        return lectura.ver(socioId, ctx);
-    }
-
-    // ------------------------------------------------------------------ cribado (paso 5)
-
-    public ExpedientesDeSocio.Vista solicitarCribado(UUID socioId, String clave, ContextoSesion ctx) {
-        Ficha f = tx.en(ctx, dsl -> abierto(expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado)));
-        if (f.representanteLegalId() == null) {
-            throw new ErrorDeSocio(
-                    409,
-                    "AP-CU143-05",
-                    "Antes del cribado hay que designar al representante legal.",
-                    Map.of("faltantes", List.of("REPRESENTANTE_LEGAL")));
-        }
-        var resultado = cribado.cribar(
-                        new CribadoDeCumplimiento.Pedido(socioId, f.razonSocial(), f.nit(), f.representanteLegalId()),
-                        clave)
-                .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
-        int guardado = tx.en(
-                ctx,
-                dsl -> expedientes.guardarCribado(
-                        dsl, socioId, f.representanteLegalId(), resultado.cribadoId(), resultado.resultado(), ahora()));
-        if (guardado == 0) {
-            Ficha ahoraFicha =
-                    tx.en(ctx, dsl -> expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
-            if (yaResuelto(ahoraFicha)) {
-                return lectura.ver(socioId, ctx); // resuelto mientras cumplimiento respondia: nada que guardar
-            }
-            // R1-641 #1: el representante cambio durante la llamada remota; ese cribado era de otra persona
-            throw new ErrorDeSocio(
-                    409,
-                    "AP-CU143-05",
-                    "El representante legal cambio mientras se cribaba: hay que pedir el cribado de nuevo con una Idempotency-Key nueva.",
-                    Map.of("faltantes", List.of("CRIBADO")));
-        }
-        return lectura.ver(socioId, ctx);
-    }
-
     // ------------------------------------------------------------------ resolver (paso 6)
 
-    public ExpedientesDeSocio.Vista resolver(UUID socioId, String decision, String motivo, ContextoSesion ctx) {
+    /** {@code version}: la que se estaba mirando; si alguien cambio el expediente en el medio, no se decide a ciegas. */
+    public ExpedientesDeSocio.Vista resolver(
+            UUID socioId, String decision, String motivo, int version, ContextoSesion ctx) {
         Ficha f = tx.en(ctx, dsl -> expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
         String destino =
                 switch (decision) {
@@ -202,7 +143,13 @@ public class CU143AltaDeSocioConKyb {
         }
         tx.en(ctx, dsl -> {
             Ficha actual = expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
+            if (version != actual.version()) {
+                throw ErrorDeSocio.versionVieja("AP-CU143-13");
+            }
             if ("APROBADO".equals(destino)) {
+                if (carga.cargo(dsl, socioId, ctx.usuarioId())) {
+                    throw ErrorDeSocio.rolInsuficiente("AP-CU143-06"); // R-PUB-30: quien cargo algo tampoco aprueba
+                }
                 List<String> faltan = lectura.faltantes(dsl, actual, cuenta.estadoVerificacion());
                 if (!faltan.isEmpty()) {
                     throw new ErrorDeSocio(
@@ -217,6 +164,7 @@ public class CU143AltaDeSocioConKyb {
                         ? ErrorDeSocio.conflicto("AP-CU143-07", "El expediente ya esta resuelto.")
                         : ErrorDeSocio.rolInsuficiente("AP-CU143-06");
             }
+            carga.anotar(dsl, socioId, ctx.usuarioId(), Actuacion.DECISION, ahora());
             if ("APROBADO".equals(destino)) {
                 expedientes.activar(dsl, socioId, ctx.usuarioId());
                 expedientes.asegurarAnunciante(dsl, socioId, actual.razonSocial(), ahora());
@@ -236,24 +184,20 @@ public class CU143AltaDeSocioConKyb {
 
     // ------------------------------------------------------------------ apoyo
 
-    private static Ficha abierto(Ficha f) {
-        if (yaResuelto(f)) {
-            throw ErrorDeSocio.conflicto("AP-CU143-07", "El expediente ya esta resuelto.");
-        }
-        return f;
-    }
-
-    private static boolean yaResuelto(Ficha f) {
+    static boolean yaResuelto(Ficha f) {
         return "APROBADO".equals(f.estado()) || "RECHAZADO".equals(f.estado());
     }
 
     static ErrorDeSocio dependenciaCaida() {
         return ErrorDeSocio.noDisponible(
-                "AP-CU143-08", "Un servicio que necesitamos para verificar al socio no respondio. Proba de nuevo.");
+                "AP-CU143-08",
+                "Un servicio que necesitamos no respondio y no se guardo nada. Proba de nuevo en un momento.");
     }
 
-    private static ErrorDeSocio sinKyc() {
-        return ErrorDeSocio.conflicto("AP-CU143-04", "Esa persona no tiene la verificacion de identidad aprobada.");
+    /** El almacen no recibio la foto: no se guardo, y quien la sube tiene que saberlo. */
+    static ErrorDeSocio fotoNoGuardada() {
+        return ErrorDeSocio.noDisponible(
+                "AP-CU147-09", "No pudimos guardar la foto. Lo demas sigue como estaba: proba de nuevo en un momento.");
     }
 
     private OffsetDateTime ahora() {

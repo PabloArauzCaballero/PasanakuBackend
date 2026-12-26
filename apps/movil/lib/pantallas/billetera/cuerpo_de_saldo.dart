@@ -12,6 +12,7 @@ import '../../navegacion/escritorio/corte.dart';
 import '../anuncios/anuncio_del_lugar.dart';
 import '../anuncios/dominio/anuncio.dart';
 import '../escritorio/inicio_en_columnas.dart';
+import 'acceso_a_simular_carga.dart';
 import 'acciones_de_saldo.dart';
 import 'activacion_de_inicio.dart';
 import 'explicacion_del_retenido.dart';
@@ -82,6 +83,7 @@ class CuerpoDeSaldo extends StatelessWidget {
         ),
       ),
       ExplicacionDelRetenido(monto: saldo.retenido.monto),
+      const AccesoASimularCarga(),
       const TarjetaDeProximoAporte(),
       // Para quien recién llega: tres pasos hasta su primera recarga y su primer grupo.
       // Se oculta sola al completarlos y mientras no se sepa alguno.

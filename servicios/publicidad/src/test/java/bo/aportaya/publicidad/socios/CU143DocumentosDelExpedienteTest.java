@@ -169,5 +169,25 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
         assertThatThrownBy(() -> documentos.descargar(otroSocio, doc.id(), "10.0.0.7", sesionDe(revisor)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+        almacen.objetos.clear();
+        assertThatThrownBy(() -> documentos.descargar(socio, doc.id(), "10.0.0.7", sesionDe(revisor)))
+                .as("el archivo no esta: no es una caida")
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza aprobar con la versión que se miró antes de que alguien reemplazara un documento (409 AP-CU143-13)")
+    void reemplazarCambiaLaVersion() {
+        UUID abre = usuario();
+        UUID socio = expedienteCompleto(abre);
+        int mirada = version(socio);
+        documentos.subir(socio, "PODER_REPRESENTANTE", pdf(), UUID.randomUUID().toString(), sesionDe(abre));
+        assertThat(version(socio)).isEqualTo(mirada + 1);
+        CU145PermisosDelUsuarioTest.rechaza(
+                409, "AP-CU143-13", () -> cu143.resolver(socio, "APROBAR", null, mirada, sesionDe(usuario())));
+        assertThat(uno("SELECT estado FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio))
+                .isNotEqualTo("APROBADO");
     }
 }

@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.ExigeSegundoFactor;
 import bo.aportaya.identidad.dominio.FactorAdmisible;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
@@ -17,13 +18,12 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CU04Autenticar {
 
     private static final String FACTOR_CORREO = "CORREO";
+    private static final String NO_HABILITADA = "Tu cuenta no esta habilitada para ingresar. Escribinos a soporte.";
 
     private final Datos datos;
     private final UsuarioRepositorio usuarios;
@@ -52,8 +53,10 @@ public class CU04Autenticar {
     private final Outbox outbox;
     private final Reloj reloj;
     private final FactorPorCorreoDeOperador correoDeOperador;
+    private final CU194AccesoDeOperador operador;
+    private final CierreDeIntento cierre;
 
-    private final CredencialSenuelo senuelo;
+    private IngresoDePersona persona;
 
     public CU04Autenticar(
             Datos datos,
@@ -64,19 +67,30 @@ public class CU04Autenticar {
             CorreoDeAccesoRepositorio correos,
             Outbox outbox,
             Reloj reloj,
-            FactorPorCorreoDeOperador correoDeOperador) {
+            FactorPorCorreoDeOperador correoDeOperador,
+            CU194AccesoDeOperador operador) {
+        this.operador = operador;
         this.correoDeOperador = correoDeOperador;
         this.datos = datos;
         this.usuarios = usuarios;
         this.accesos = accesos;
         this.hasheador = hasheador;
-        this.senuelo = new CredencialSenuelo(hasheador);
         this.desafio = desafio;
         this.correos = correos;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.cierre = new CierreDeIntento(accesos, outbox);
+        this.persona = new IngresoDePersona(
+                FrenoDeIngreso.porOmision(accesos, outbox), Optional.empty(), cierre, hasheador, desafio);
     }
 
+    /** CU-04 §2a: con los plazos de la configuracion, y el codigo fuera del pedido. */
+    @Autowired
+    void conFreno(FrenoDeIngreso frenoDeIngreso, EnvioDelCodigoDeIngreso envioDelCodigo) {
+        this.persona = new IngresoDePersona(frenoDeIngreso, Optional.of(envioDelCodigo), cierre, hasheador, desafio);
+    }
+
+    @ConTurno
     @Transactional
     public ResultadoDeAutenticacion ejecutar(EntradaAutenticacion entrada, PoliticaDeIntentos politica) {
         OffsetDateTime ahora = reloj.ahora().atOffset(java.time.ZoneOffset.UTC);
@@ -91,46 +105,65 @@ public class CU04Autenticar {
 
     private ResultadoDeAutenticacion autenticar(
             DSLContext dsl, EntradaAutenticacion entrada, PoliticaDeIntentos politica, OffsetDateTime ahora) {
+        // CU-195: en el ingreso, donde se pide el TOTP vale tambien un codigo de respaldo.
+        DesafioDeFactor desafio = operador.conRespaldo(this.desafio, dsl, entrada, ahora);
         Optional<UUID> usuarioId = entrada.esCorreo()
                 ? usuarios.porCorreo(dsl, entrada.identificador())
                 : usuarios.porTelefono(dsl, entrada.identificador());
         // IDCU-FRAGIL-101: un ingreso a la vez por usuario; el conteo de fallidos tiene que ver los anteriores.
         usuarioId.ifPresent(u -> accesos.serializarPorUsuario(dsl, u));
         UUID intentoId = accesos.registrarIntento(
-                dsl, usuarioId, entrada.identificador(), entrada.ip(), entrada.agente(), entrada.huella(), ahora);
+                dsl,
+                usuarioId,
+                entrada.identificadorQueCuenta(),
+                entrada.ip(),
+                entrada.agente(),
+                entrada.huella(),
+                ahora);
+
+        PerfilDeAcceso perfil = usuarioId.map(u -> usuarios.perfilDe(dsl, u)).orElse(PerfilDeAcceso.participante());
+        // Las personas no se bloquean por claves ajenas (§2a). El personal interno conserva el bloqueo de cuenta.
+        FrenoDeIngreso.Estado estadoDelFreno = persona.freno().mirar(dsl, usuarioId, entrada, ahora);
 
         if (usuarioId.isEmpty()) {
-            // El mismo mensaje que para una credencial mala: decir «ese numero (o ese
-            // correo) no existe» convierte el ingreso en un buscador de usuarios registrados.
-            // Tampoco por el tiempo: se paga el mismo Argon2 que con un usuario real.
-            hasheador.coincide(entrada.credencial(), senuelo.hash());
-            return cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", credencialInvalida());
+            return persona.queNoExiste(dsl, intentoId, estadoDelFreno, entrada);
         }
         UUID usuario = usuarioId.get();
 
-        if (usuarios.tieneBloqueoVigente(dsl, usuario, ahora)) {
-            return cerrar(
+        if (!perfil.esOperador()) {
+            var rechazo = persona.mirarLaClave(
+                    dsl,
+                    usuario,
+                    intentoId,
+                    estadoDelFreno,
+                    entrada,
+                    () -> persona.credencialCorrecta(usuarios.hashDeCredencial(dsl, usuario), entrada));
+            if (rechazo.isPresent()) {
+                return rechazo.get();
+            }
+        }
+
+        if (perfil.esOperador()
+                ? usuarios.tieneBloqueoVigente(dsl, usuario, ahora)
+                : persona.otroBloqueo(dsl, usuario, ahora)) {
+            return cierre.cerrar(
                     dsl,
                     intentoId,
                     "CUENTA_BLOQUEADA",
-                    ResultadoDeAutenticacion.rechazado(
-                            CodigoError.de(4, 2), "Tu cuenta esta bloqueada temporalmente por seguridad."));
+                    persona.noHabilitada(
+                            estadoDelFreno, entrada, perfil, "Tu cuenta esta bloqueada temporalmente por seguridad."));
         }
 
-        if (!credencialCorrecta(dsl, usuario, entrada)) {
-            int fallidos =
-                    accesos.fallidosConsecutivos(dsl, usuario, ahora.minus(PoliticaDeIntentos.VENTANA_DE_CONTEO));
-            if (politica.debeBloquear(fallidos)) {
-                accesos.bloquear(dsl, usuario, politica.duracionDelBloqueo(), ahora);
-                outbox.emitir(dsl, evento("identidad.acceso_bloqueado", usuario, entrada));
-                return cerrar(
+        if (perfil.esOperador() && !persona.credencialCorrecta(usuarios.hashDeCredencial(dsl, usuario), entrada)) {
+            if (cierre.bloquearSiCorresponde(dsl, usuario, entrada, politica, ahora)) {
+                return cierre.cerrar(
                         dsl,
                         intentoId,
                         "DEMASIADOS_INTENTOS",
                         ResultadoDeAutenticacion.rechazado(
                                 CodigoError.de(4, 5), "Demasiados intentos. Volve a probar mas tarde."));
             }
-            return cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", credencialInvalida());
+            return cierre.cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", FrenoDeIngreso.noCoinciden());
         }
 
         // IDCU-SEG-075: una cuenta suspendida, bloqueada o de baja no abre sesion. Se mira
@@ -138,25 +171,22 @@ public class CU04Autenticar {
         // clave contaria el estado de la cuenta de otro. El codigo es el de cuenta
         // bloqueada del contrato; el motivo queda distinto en el intento, para auditar.
         // CU-134 (D-6): el participante suspendido si entra, con alcance restringido (lo pone EmitirAcceso).
-        PerfilDeAcceso perfil = usuarios.perfilDe(dsl, usuario);
         Optional<String> estado = usuarios.estadoDe(dsl, usuario);
         if (!PuedeAutenticarse.segun(estado) && !PuedeAutenticarse.conAlcanceRestringido(estado, perfil.esOperador())) {
-            return cerrar(
+            return cierre.cerrar(
                     dsl,
                     intentoId,
                     "CUENTA_NO_HABILITADA",
-                    ResultadoDeAutenticacion.rechazado(
-                            CodigoError.de(4, 2), "Tu cuenta no esta habilitada para ingresar. Escribinos a soporte."));
+                    persona.noHabilitada(estadoDelFreno, entrada, perfil, NO_HABILITADA));
         }
 
         // GU-18 (CU-136): una cuenta de servicio vencida o revocada no abre sesion, aunque su clave sea correcta.
         if (usuarios.cuentaDeServicioNoVigente(dsl, usuario, ahora)) {
-            return cerrar(
+            return cierre.cerrar(
                     dsl,
                     intentoId,
                     "CUENTA_DE_SERVICIO_NO_VIGENTE",
-                    ResultadoDeAutenticacion.rechazado(
-                            CodigoError.de(4, 2), "Tu cuenta no esta habilitada para ingresar. Escribinos a soporte."));
+                    persona.noHabilitada(estadoDelFreno, entrada, perfil, NO_HABILITADA));
         }
 
         var dispositivo = accesos.dispositivoPorHuella(dsl, usuario, entrada.huella(), entrada.plataforma(), ahora);
@@ -175,29 +205,29 @@ public class CU04Autenticar {
                 enrolado.isEmpty() && correoDeAcceso.isPresent() ? Optional.of(FACTOR_CORREO) : enrolado;
 
         boolean superAdmin = usuarios.esSuperAdmin(dsl, usuario);
+        // CU-194: el operador sin autenticador lo activa desde aca. Con D39 encendido (solo TEST) sigue entrando por
+        // correo.
+        boolean sinAutenticador = perfil.esOperador()
+                && !enrolado.map("TOTP"::equals).orElse(false)
+                && (superAdmin || !correoDeOperador.encendido());
+        if (sinAutenticador) {
+            var primero = operador.primerEnrolamiento(dsl, usuario, entrada, desafio, ahora);
+            if (primero.isPresent()) {
+                return cierre.cerrarContando(dsl, intentoId, usuario, entrada, politica, ahora, primero.get());
+            }
+        }
         if (superAdmin) {
             var rechazo = new TripleFactorSuperAdmin(desafio, correos)
                     .verificar(dsl, usuario, entrada, enrolado, dispositivo.confiable());
             if (rechazo.isPresent()) {
-                var resultado = rechazo.get();
-                boolean pideFactor = resultado.requiereFactorAdicional();
-                if (!pideFactor && entrada.codigoCorreo().isPresent()) {
-                    accesos.cerrarIntento(dsl, intentoId, false, "TOKEN_VENCIDO");
-                    int fallidos = accesos.fallidosConsecutivos(
-                            dsl, usuario, ahora.minus(PoliticaDeIntentos.VENTANA_DE_CONTEO));
-                    if (politica.debeBloquear(fallidos)) {
-                        accesos.bloquear(dsl, usuario, politica.duracionDelBloqueo(), ahora);
-                        outbox.emitir(dsl, evento("identidad.acceso_bloqueado", usuario, entrada));
-                    }
-                }
-                return cerrar(dsl, intentoId, pideFactor ? "FACTOR_REQUERIDO" : "TOKEN_VENCIDO", resultado);
+                return cierre.cerrarContando(dsl, intentoId, usuario, entrada, politica, ahora, rechazo.get());
             }
         }
 
         if (perfil.esOperador() && factor.isEmpty()) {
             // Una asignacion de rol sin factor deja al operador afuera, y eso es lo
             // correcto: entrar sin segundo factor seria peor que no entrar.
-            return cerrar(
+            return cierre.cerrar(
                     dsl,
                     intentoId,
                     "FACTOR_NO_ENROLADO",
@@ -205,7 +235,7 @@ public class CU04Autenticar {
                             CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de entrar."));
         }
         if (factor.isPresent() && !FactorAdmisible.para(perfil, factor.get(), correoDeOperador)) {
-            return cerrar(
+            return cierre.cerrar(
                     dsl,
                     intentoId,
                     "FACTOR_NO_ADMISIBLE",
@@ -215,27 +245,32 @@ public class CU04Autenticar {
 
         // La cuenta pendiente de aprobacion entra sin confiar el dispositivo ni activarse:
         // abrir la sesion no aprueba nada.
-        if (!superAdmin && ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
+        if (!perfil.esOperador() && estadoDelFreno.pideCodigo()) {
+            var rechazo = persona.pasoMas(dsl, usuario, intentoId, estadoDelFreno, entrada, factor, correoDeAcceso);
+            if (rechazo.isPresent()) {
+                return rechazo.get();
+            }
+        } else if (!superAdmin && ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
             if (entrada.factorPresentado().isEmpty()) {
                 factor.ifPresent(tipo -> desafio.emitir(usuario, tipo, correoDeAcceso.orElse(null)));
                 if (desafio.entregaPorCorreoConfirmada(usuario)) {
-                    return cerrar(
+                    return cierre.cerrar(
                             dsl,
                             intentoId,
                             "FACTOR_REQUERIDO",
                             ResultadoDeAutenticacion.factorEnviadoPorCorreo(dispositivo.confiable()));
                 }
-                return cerrar(
+                return cierre.cerrar(
                         dsl,
                         intentoId,
                         "FACTOR_REQUERIDO",
                         ResultadoDeAutenticacion.faltaSegundoFactor(dispositivo.confiable()));
             }
-            boolean valido = factor.map(tipo -> desafio.validar(
-                            usuario, tipo, entrada.factorPresentado().get()))
-                    .orElse(false);
+            String valor = entrada.factorPresentado().get();
+            boolean valido = (perfil.esOperador() || !estadoDelFreno.sinMasCodigos())
+                    && factor.map(tipo -> desafio.validar(usuario, tipo, valor)).orElse(false);
             if (!valido) {
-                return cerrar(
+                return cierre.cerrar(
                         dsl,
                         intentoId,
                         "TOKEN_VENCIDO",
@@ -253,37 +288,12 @@ public class CU04Autenticar {
         var sesion =
                 accesos.abrirSesion(dsl, usuario, dispositivo.id(), entrada.ip(), entrada.vigenciaDeSesion(), ahora);
         accesos.cerrarIntento(dsl, intentoId, true, null);
-        outbox.emitir(dsl, evento("identidad.sesion_iniciada", usuario, entrada));
+        if (perfil.esOperador()) {
+            operador.alAbrirSesion(dsl, usuario, entrada, ahora);
+        }
+        outbox.emitir(dsl, CierreDeIntento.evento("identidad.sesion_iniciada", usuario, entrada));
 
         return ResultadoDeAutenticacion.sesionAbierta(
                 usuario, sesion.id(), sesion.expiraEn(), dispositivo.confiable(), perfil.esOperador());
-    }
-
-    private boolean credencialCorrecta(DSLContext dsl, UUID usuario, EntradaAutenticacion entrada) {
-        Optional<String> hash = usuarios.hashDeCredencial(dsl, usuario);
-        if (hash.isEmpty()) {
-            // Sin credencial guardada tambien se paga el Argon2 (mismo motivo que el usuario inexistente).
-            hasheador.coincide(entrada.credencial(), senuelo.hash());
-            return false;
-        }
-        return hasheador.coincide(entrada.credencial(), hash.get());
-    }
-
-    private ResultadoDeAutenticacion credencialInvalida() {
-        return ResultadoDeAutenticacion.rechazado(
-                CodigoError.de(4, 1), "El telefono, el correo o la contrasena no coinciden.");
-    }
-
-    private ResultadoDeAutenticacion cerrar(
-            DSLContext dsl, UUID intentoId, String motivo, ResultadoDeAutenticacion resultado) {
-        accesos.cerrarIntento(dsl, intentoId, false, motivo);
-        return resultado;
-    }
-
-    private EventoDominio evento(String tipo, UUID usuario, EntradaAutenticacion entrada) {
-        // Identificadores, no datos derivados: el consumidor pregunta y obtiene la
-        // verdad de ahora, no una copia que quedo vieja entre el commit y el relevo.
-        return new EventoDominio(
-                tipo, "usuario", usuario, Map.of("usuarioId", usuario.toString()), UUID.fromString(entrada.trazaId()));
     }
 }

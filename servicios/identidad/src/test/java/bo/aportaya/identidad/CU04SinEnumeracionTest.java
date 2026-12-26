@@ -9,7 +9,6 @@ import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
-import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.DesafioLocal;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -68,11 +67,13 @@ class CU04SinEnumeracionTest extends BaseDeCU04 {
                                 dsl,
                                 new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion(
                                         "pepper-de-prueba-de-al-menos-32-caracteres")),
+                        new CupoLibre(),
                         Reloj.delSistema()),
-                new CorreoDeAccesoRepositorio(proteccion),
+                PiezasDeOperador.correos(),
                 new Outbox("identidad"),
                 Reloj.delSistema(),
-                bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO);
+                bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO,
+                PiezasDeOperador.acceso());
     }
 
     @Test

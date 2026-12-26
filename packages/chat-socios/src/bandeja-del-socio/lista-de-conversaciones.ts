@@ -7,7 +7,7 @@ import { cuando, textoDeNoLeidos, vistaPrevia } from './formato'
 
 /**
  * Lista de conversaciones de la bandeja (CU-155). Cada fila abre la conversación y tiene su propio
- * «Mover a…» — un botón, no un arrastre: se usa igual con teclado, mouse o lector (regla 95.4).
+ * «Mover a…» — un botón con ícono (el texto tapaba el nombre del cliente), no un arrastre: se usa igual con teclado, mouse o lector (regla 95.4).
  * Presentacional: recibe las conversaciones ya filtradas y emite la intención.
  */
 @Component({
@@ -36,7 +36,7 @@ import { cuando, textoDeNoLeidos, vistaPrevia } from './formato'
               </span>
             </span>
           </button>
-          <ap-boton variante="fantasma" tamano="sm" (pulsado)="mover.emit(c)"><span aria-hidden="true">Mover a…</span><span class="sr">Mover la conversación con {{ c.nombreCliente }} a otra carpeta</span></ap-boton>
+          <ap-boton variante="fantasma" tamano="sm" icono="carpeta" title="Mover a otra carpeta" (pulsado)="mover.emit(c)"><span class="sr">Mover la conversación con {{ c.nombreCliente }} a otra carpeta</span></ap-boton>
         </li>
       }
     </ul>
@@ -44,7 +44,7 @@ import { cuando, textoDeNoLeidos, vistaPrevia } from './formato'
   styles: `
     :host { display: block; min-width: 0; }
     .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-    li { display: flex; align-items: center; gap: var(--s1); padding: var(--s1) var(--s2) var(--s1) 0; border-bottom: var(--borde-fino) solid var(--line); }
+    li { display: flex; align-items: center; gap: var(--s1); padding: var(--s1) var(--s2) var(--s1) 0; border-bottom: var(--borde-fino) solid var(--border); }
     li.elegida { background: var(--surface-2); }
     .abrir { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s2); border: 0; border-radius: var(--r-md); background: transparent; color: var(--text); font: var(--t-cuerpo); text-align: start; cursor: pointer; }
     .abrir:hover { background: var(--surface-2); }

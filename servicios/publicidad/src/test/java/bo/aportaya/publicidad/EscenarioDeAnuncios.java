@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.aplicacion.ImagenesDeAnuncio;
 import bo.aportaya.publicidad.aplicacion.MostrarAnuncioEnLaApp;
 import bo.aportaya.publicidad.dominio.LugarDeAnuncio;
 import bo.aportaya.publicidad.dominio.PublicoDeAnuncio;
+import bo.aportaya.publicidad.dominio.VersionDePieza;
 import bo.aportaya.publicidad.infraestructura.AnunciosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
 import bo.aportaya.publicidad.infraestructura.FichaDeAnuncianteRepositorio;
@@ -132,7 +133,15 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
 
     protected UUID imagenAprobada() {
         UUID id = imagenSubida();
-        comoServicio(() -> moderacionCU.moderar(new CU112ModerarPieza.EntradaRevision(id, "APROBADA", null), revisora));
+        var leida = dslFixtura.fetchOne(
+                "SELECT titulo, texto, url_recurso, tipo_recurso FROM publicidad.pieza_creativa WHERE id = ?", id);
+        String version = VersionDePieza.de(
+                leida.get(0, String.class),
+                leida.get(1, String.class),
+                leida.get(2, String.class),
+                leida.get(3, String.class));
+        comoServicio(() ->
+                moderacionCU.moderar(new CU112ModerarPieza.EntradaRevision(id, version, "APROBADA", null), revisora));
         return id;
     }
 

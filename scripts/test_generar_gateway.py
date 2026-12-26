@@ -10,6 +10,7 @@ que es lo que la entrada publica tiene que reflejar. La validacion de Kong
 Kong de verdad (evidencia H3.S2.* y H3.S3.*).
 """
 
+import json
 import pathlib
 import re
 import shlex
@@ -440,12 +441,21 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(_camino(ruta, "/api/v1/sesion/factores/totp/rotacion"),
                          "/sesion/factores/totp/rotacion")
 
-    def test_un_service_y_un_upstream_por_servicio(self):
-        self.assertEqual(sorted(s["name"] for s in self.local["services"]), sorted(gg.anfitrion(s) for s in PREFIJOS))
-        for s in self.local["services"]:
-            self.assertEqual(s["host"], f"{s['name']}.upstream")
-        self.assertEqual(sorted(u["name"] for u in self.local["upstreams"]),
-                         sorted(f"{gg.anfitrion(s)}.upstream" for s in PREFIJOS))
+    def test_un_service_por_servicio_y_balanceador_solo_con_varias_replicas(self):
+        """Con una sola replica no hay a quien balancear: el service apunta directo al contenedor."""
+        balanceados = {gg.anfitrion(s) for s, n in REPLICAS_GATEWAY.items() if n > 1}
+        self.assertTrue(balanceados)
+        for config, con_upstream in ((self.local, balanceados), (self.test, set()), (self.desplegado, set())):
+            self.assertEqual(sorted(s["name"] for s in config["services"]), sorted(gg.anfitrion(s) for s in PREFIJOS))
+            self.assertEqual({u["name"] for u in config["upstreams"]}, {f"{s}.upstream" for s in con_upstream})
+            for s in config["services"]:
+                if s["name"] in con_upstream:
+                    self.assertEqual((s["host"], s["retries"]), (f"{s['name']}.upstream", 2))
+                else:
+                    self.assertEqual((s["host"], s["retries"]), (s["name"], 0))
+                # Lo que corta a un servicio colgado: sin esto, un pedido espera para siempre.
+                self.assertEqual(s["connect_timeout"], 3000, s["name"])
+                self.assertLessEqual(s["read_timeout"], gg.TIMEOUT_EN_VIVO_MS, s["name"])
 
     def test_el_camino_se_reescribe_como_strip_prefix_2(self):
         _, aportes = self.rutas["aportes--aportes"]
@@ -638,10 +648,8 @@ class GenerarGatewayTest(unittest.TestCase):
     def test_replicas_solo_en_local(self):
         targets = {u["name"]: [t["target"] for t in u["targets"]] for u in self.local["upstreams"]}
         self.assertEqual(targets["aportes.upstream"], ["aportes:8080", "aportes-2:8080"][: REPLICAS_GATEWAY["aportes"]])
-        self.assertEqual(targets["grupos.upstream"], ["grupos:8080"])
         for config in (self.test, self.desplegado):
-            for u in config["upstreams"]:
-                self.assertEqual(len(u["targets"]), 1, u["name"])
+            self.assertEqual(config["upstreams"], [], "con una sola replica no hay a quien balancear")
 
     def test_upstreams_con_salud_activa_y_pasiva(self):
         for u in self.local["upstreams"]:
@@ -651,7 +659,10 @@ class GenerarGatewayTest(unittest.TestCase):
             self.assertEqual(activa["http_path"], "/actuator/health/readiness")
             self.assertGreater(activa["healthy"]["interval"], 0)
             self.assertGreater(activa["unhealthy"]["interval"], 0)
-            self.assertEqual(u["healthchecks"]["passive"]["unhealthy"]["tcp_failures"], 1)
+            pasiva = u["healthchecks"]["passive"]["unhealthy"]
+            self.assertEqual(pasiva["tcp_failures"], 1)
+            # 0 = no cuenta: un 5xx que contesta el servicio suele ser de una dependencia suya.
+            self.assertEqual(pasiva["http_failures"], 0)
 
     def test_cors_local_y_desplegado_sin_origenes_fijos(self):
         cors = lambda c: next(p for p in c["plugins"] if p["name"] == "cors")["config"]  # noqa: E731
@@ -818,7 +829,8 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(emitidas, esperadas)
         self.assertEqual(re.search(r'^local HUELLA_REDIS = "([0-9a-f]{32})"', guardia, re.M).group(1), huella(gg.REDIS))
         camino = re.search(r'^local HTTP_PATH_SALUD = "([^"]*)"', guardia, re.M).group(1)
-        for u in self.desplegado["upstreams"]:
+        self.assertTrue(self.local["upstreams"])
+        for u in self.local["upstreams"]:
             self.assertEqual(u["healthchecks"]["active"]["http_path"], camino, u["name"])
             for t in u["targets"]:
                 self.assertRegex(t["target"], r"^[\w.\-\[\]:]+$", u["name"])
@@ -928,7 +940,8 @@ class GenerarGatewayTest(unittest.TestCase):
         cortan = [r for r in self.desplegado["routes"] if _plugins(r).get("request-termination", {}).get("status_code") == 404]
         self.assertEqual({r["name"] for r in cortan},
                          {"gateway--simulador-fuera-de-produccion", "gateway--separadores-codificados-fuera-de-produccion",
-                          "gateway--verificacion-de-prueba-fuera-de-produccion"})
+                          "gateway--verificacion-de-prueba-fuera-de-produccion",
+                          "gateway--erp-pagar-factura-fuera-de-produccion", "gateway--erp-registrar-cobro-fuera-de-produccion"})
         for r in cortan:
             self.assertIn("request-transformer", _plugins(r), r["name"])
             self.assertEqual(_plugins(r)["request-transformer"], {}, r["name"])
@@ -1019,7 +1032,8 @@ class GenerarGatewayTest(unittest.TestCase):
 
     # --- H3.S2.M7: toda ruta solo-TEST (no solo el simulador) queda fuera del borde de produccion ---------------
     def test_produccion_corta_cada_ruta_solo_test_y_test_la_reenvia(self):
-        self.assertGreaterEqual({r["nombre"] for r in gg.RUTAS_SOLO_TEST}, {"simulador", "verificacion-de-prueba"})
+        self.assertGreaterEqual({r["nombre"] for r in gg.RUTAS_SOLO_TEST}, {"simulador", "verificacion-de-prueba",
+                                                                        "erp-pagar-factura", "erp-registrar-cobro"})
         uuid = "00000000-0000-4000-8000-000000000000"
         for ruta in gg.RUTAS_SOLO_TEST:
             camino = _camino_ejemplo(ruta["camino"])
@@ -1046,6 +1060,11 @@ class GenerarGatewayTest(unittest.TestCase):
                        f"/cuentas-bancarias/{uuid}/verificacion-de-pruebas", f"/cuentas-bancarias/{uuid}/verificacion"):
             servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
             self.assertEqual(servicio, "entregas", camino)
+        # Lo vecino del ERP tambien: se cierran pagar y cobrar, no consultar, registrar ni aprobar.
+        for camino in ("/erp/facturas-de-proveedor", f"/erp/facturas-de-proveedor/{uuid}/aprobacion", "/erp/cuentas-por-cobrar",
+                       f"/erp/cuentas-por-cobrar/{uuid}", "/erp/presupuestos"):
+            servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
+            self.assertEqual(servicio, "erp", camino)
 
     def test_una_ruta_solo_test_que_el_contrato_no_declara_no_se_genera(self):
         original = gg.RUTAS_SOLO_TEST
@@ -1089,6 +1108,14 @@ class GenerarGatewayTest(unittest.TestCase):
                          "0b1c2d3e-0000-4000-8000-00000000beeg", "0b1c2d3e00004000800000000000beef0",
                          "a" * 5000, "' OR 1=1 --", "0b1c2d3e_0000_4000_8000_00000000beef"):
             self.assertFalse(acepta(invalido), invalido[:40])
+
+    def test_la_app_nueva_y_el_borde_dicen_el_mismo_contrato(self):
+        """Si uno se sube sin el otro, o nadie ve el aviso de actualizar, o lo ve quien ya actualizo."""
+        dart = (gg.RAIZ / "apps/movil/lib/dominio/verificacion_contrato.dart").read_text(encoding="utf-8")
+        compilada = re.search(r"versionDeContratoCompilada = '([^']+)'", dart).group(1)
+        for config in (self.local, self.test, self.desplegado):
+            ruta = next(r for r in config["routes"] if r["name"] == "gateway--version")
+            self.assertEqual(json.loads(ruta["plugins"][0]["config"]["body"])["contrato"], compilada)
 
     def test_es_deterministico(self):
         self.assertEqual(gg.emitir("local"), gg.emitir("local"))

@@ -121,14 +121,32 @@ código de verificación de correo fijo. **Solo en TEST:**
   **`CODIGO_CORREO_FIJO`** (seis dígitos; ya está declarada en `docker-compose.coolify.yml` con
   `${CODIGO_CORREO_FIJO:-}`). Vacía o ausente = código aleatorio, como siempre.
 - Un valor que no sea de seis dígitos impide arrancar identidad, sin mostrar el valor en el error.
-- El valor no se loguea ni se devuelve en ninguna respuesta. El correo con el código se sigue enviando
-  igual que con el aleatorio (si el proveedor de correo está activo).
+- El valor no se loguea ni se devuelve en ninguna respuesta. Con el código fijo **no se manda ningún correo**
+  en el alta: quien prueba ya lo conoce. Un alta que anda así no prueba que el correo de TEST salga.
+- Sirve **solo** para confirmar el correo del alta de una persona. No sirve para el ingreso del personal, ni como código de correo de
+  un `SUPER_ADMIN`, ni para el segundo factor de una operación: esos códigos salen siempre al azar o del autenticador.
 - Las reglas del código no cambian: vence, tiene tope de intentos y de reenvíos por hora/día, y solo
   confirma el correo para el que se pidió.
 
 Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO_CORREO_FIJO=<seis dígitos>`
 → redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
 El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
+
+## Antes de aplicar un esquema que trae `R-SEG-21` (ADR-095)
+
+Paso **obligatorio** del pase, en TEST y en producción. La consulta solo lee:
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/personas_con_permisos_incompatibles.sql
+```
+
+1. **S1** lista a quien reúne funciones incompatibles. Se corrige desde el backoffice, revocando uno de los dos roles con su motivo. El
+   esquema se aplica igual: el control mira los cambios nuevos.
+2. **S2** tiene que salir vacía. Si no, un rol reúne las dos funciones y hay que corregirlo antes.
+3. **S3** cuenta quién administra accesos. Con menos de dos, primero se suma a otra persona.
+4. **S4** tiene que decir `t`, corrida con el mismo usuario que aplica el esquema. Con `f` **no se aplica**: la base se negaría a
+   asignar cualquier rol, también el que recibe una persona al terminar su verificación de identidad. `aplicar-esquema.sh` lo
+   frena antes de tocar nada, e identidad lo vuelve a comprobar al arrancar y no levanta.
 
 ## Operador de TEST con código por correo (D39, 2026-12-11)
 
@@ -340,14 +358,13 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
 
 ## Tipo de cambio sintético para que «Simular pago» acredite (CORR-A, 2026-12-04)
 
-**Por qué.** Toda transacción de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo)
-dispara al confirmar `tg_movimiento_umbrales_uif`, que convierte a dólares con `fn_fx_a_usd` y **rechaza el COMMIT** si
-no hay tipo de cambio BOB→USD (R-UIF-04). La base de TEST no trae ninguno: el único del repo vive en `infra/seeders/dev/01`.
-Reproducido contra PostgreSQL real en `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-rojo-uif.txt`.
+**Por qué.** El registro de operaciones de Cumplimiento convierte cada operación a dólares. Sin tipo de cambio BOB→USD la
+operación se completa igual, queda pendiente de medir y suena la alarma `ALR-07`. La base de TEST no trae ninguno: el único
+del repo vive en `infra/seeders/dev/01`.
 
 **Qué se hace.** `despliegue/ensayos/tipo_cambio_test.sh` aplica `infra/seeders/dev/20-tipo-cambio-test.json`: **una** fila
 BOB→USD con fecha 2026-01-01, el mismo valor sintético de las semillas de dev (`MANUAL`, **no es del BCB**). Cubre toda
-operación posterior (`fn_fx_a_usd` toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
+operación posterior (se toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
 perfil `local` y la base sin marca de producción. **Nunca en producción**, que necesita la carga real con procedencia.
 
 ```bash
@@ -355,6 +372,36 @@ ssh root@161.97.85.216 'bash -s -- --estado'  < despliegue/ensayos/tipo_cambio_t
 ssh root@161.97.85.216 'bash -s'              < despliegue/ensayos/tipo_cambio_test.sh   # aplica (idempotente)
 ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/tipo_cambio_test.sh   # borra solo esa fila
 ```
+
+## «Simular» en la app web (E2, 2026-12-25)
+
+**Por qué.** El APK de prueba ya se compila con `PAGOS_DE_PRUEBA=true` (`.github/workflows/apk-de-prueba.yml`); la app web
+no lo pasaba, así que en el navegador no había forma de cargar saldo de prueba. El Dockerfile ahora acepta el argumento, y
+**va apagado por omisión**: sin él, ni el texto «Simular carga» ni la ruta quedan en el paquete.
+
+**Qué hay que cambiar en el host.** El guion que construye la imagen, `/opt/aportaya/bin/construir-movil-web.sh`, **no está en
+este repositorio**: el cambio no llega solo con el despliegue. A su `docker build` hay que agregarle el argumento:
+
+```bash
+docker build -f apps/movil/docker/Dockerfile.movil-web \
+  --build-arg PAGOS_DE_PRUEBA=true \
+  -t aportaya/movil-web:test .
+```
+
+Solo acepta `true` o `false`; otro valor corta la construcción. Con `true` contra el host de producción la app no arranca
+(`validarGateway`, `apps/movil/lib/dominio/configuracion.dart`).
+
+**Cómo comprobarlo**, sin entrar a la app (la respuesta esperada con el argumento es 1 o más; sin él, 0):
+
+```bash
+js=$(curl -s https://<app web>/flutter_bootstrap.js | grep -o 'main\.dart\.[0-9a-f]*\.js' | head -1)
+curl -s "https://<app web>/$js" | grep -c 'Simular carga'
+```
+
+**Lo que además tiene que simular el servidor.** La app muestra el botón; el que decide es `nucleo-financiero`, que fuera de un
+ambiente de prueba responde 404: el QR de carga de prueba (`aportaya.recarga.qr.modo=prueba`), el desembolso del retiro y el
+negocio de prueba (`RETIRO_DESEMBOLSO_MODO=prueba` y `QR_NEGOCIO_DE_PRUEBA_SOCIO`, del contrato 2.2.0). Si falta uno, la app lo
+dice («Este servidor no simula…») y no cambia nada.
 
 ## El corpus de identidad
 
@@ -497,6 +544,10 @@ fallido —el de la imagen del esquema, acá arriba— que destruyó los contene
 recreó a mano: quedó un estado intermedio en el que el proxy no alcanzaba la IP del
 contenedor nuevo en la red del compose.
 
+**Después de reiniciar un servicio**, el gateway lo vuelve a usar en menos de 5 s desde que está sano: si a los 15 s sigue en
+503 o 504, el problema es el servicio y no la espera. Mientras está caído, cada pedido a ese servicio da
+504 (AP-BOR-03) a los 3 s, y los demás servicios siguen. Se comprueba con `bash despliegue/kong/probar_caida.sh`.
+
 **El arreglo es un despliegue limpio**, que es lo que lo resolvió de verdad:
 
 ```bash
@@ -589,6 +640,11 @@ terminal propia (`ssh root@161.97.85.216 'cat /opt/aportaya/secretos/grupos-cuen
 chat. Se redespliega y se comprueba que `grupos` está `UP` en `/actuator/health/readiness` y que invitar por teléfono a
 alguien con cuenta responde 201. A medias (teléfono sin clave o sin semilla), `grupos` no arranca; el procedimiento
 paso a paso está en `docs/trabajo/2026-11-21-plan-correcciones/SERVIDOR-TEST.md` (paso 4).
+
+**Si una cuenta de servicio deja de entrar** (`sin credencial de servicio` en su registro), la base puede tener otra clave que Coolify.
+Que el guion diga `clave=si` no lo descarta. `aprovisionar_cuentas_servicio_test.sh --comprobar` pide un token por cada cuenta;
+`--resincronizar <servicio>` dice qué cambiaría, y con `--confirmar --por <código público> --motivo "…"` deja en la base la clave y la semilla del archivo, sin borrar nada y con su evento de auditoría, y levanta el bloqueo de 30 minutos por
+intentos fallidos. Después, las tres variables de ese archivo tienen que ser las de Coolify.
 
 Ninguna de las dos tiene valor por omision a proposito (regla 90.3.4). **`INVITACIONES_CLAVE`
 no puede rotarse a la ligera**: las invitaciones ya emitidas se firman con esa clave y dejarian
@@ -690,7 +746,12 @@ linea no se refrescan (la semilla de la cuenta `CUSTODIA_INVERSION` violaba el `
 referencia descartable, y por cada columna que le falta a una tabla real emite
 `ADD COLUMN`, y por cada `CHECK` cuya definicion cambio lo reemplaza. Es derivado y aditivo (ver
 el comentario del script); sobre una base vacia no hace nada; sin permiso para `CREATE DATABASE`
-avisa y sigue como antes. Una columna `NOT NULL` sin `DEFAULT` entra opcional.
+**frena** antes de tocar nada, porque no tendria con que comparar. Una columna `NOT NULL` sin `DEFAULT` entra opcional.
+
+**Entra todo o nada.** La expansion, `aplicar.sql`, los `CHECK` nuevos y la comparacion de tipos van en una sola transaccion: si
+algo no entra, la base queda como estaba y el registro nombra todo lo que falta, sin mostrar filas. Una columna de texto o
+numero que quedo mas chica que en el modelo se ensancha; cualquier otra diferencia de tipo frena. La columna obligatoria que
+entro opcional se cierra despues de las semillas, si no tiene filas vacias; si las tiene, avisa.
 
 Medido contra una base con los datos de `59370bbd` (402 tablas, 11 usuarios, 25 movimientos):
 esquema `exit 0`, 436 tablas, **0 tablas pierden filas**, y una segunda corrida no agrega nada.
@@ -787,6 +848,42 @@ diff <(git show origin/test:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]
      <(git show origin/<rama-del-pase>:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u)
 ```
 
+## Comprobantes fiscales repetidos: contarlos antes de subir (CU-114, 2026-12-25)
+
+El esquema crea un índice único: un comprobante fiscal respalda una sola factura de publicidad (`R-PUB-41`). Si la base ya
+tiene un comprobante en dos facturas, el índice no se puede crear y **el esquema se corta**. Antes de promover, en la base:
+
+```sql
+SELECT factura_electronica_id, count(*) AS facturas, array_agg(id ORDER BY generada_en) AS factura_publicidad_ids
+  FROM publicidad.factura_publicidad
+ WHERE factura_electronica_id IS NOT NULL
+ GROUP BY factura_electronica_id
+HAVING count(*) > 1;
+```
+
+Lo esperado es ninguna fila. Si aparece alguna, **no se promueve**: pasale los identificadores a Contabilidad para que decida
+cuál factura respalda ese comprobante. No edites ni borres facturas a mano.
+
+## Anunciantes que ya pasaron su límite de gasto (2026-12-25)
+
+Al aplicar el esquema, lo gastado en publicidad se recalcula una sola vez desde los cargos. El registro dice cuántas campañas
+habían pasado su presupuesto y cuántas cuentas su límite del mes (`NOTICE: R-PUB-02/03`): quedan en el tope y no gastan más.
+Lo ya cobrado de más **sigue en la factura de ese mes**.
+
+**Antes de aplicar**, con el mismo usuario que aplica el esquema, corré la consulta de
+[facturacion-de-publicidad.md](../docs/operacion/facturacion-de-publicidad.md) (punto 3) y guardá el resultado: dice quiénes se
+pasaron y por cuánto. También comprueba que ese usuario ve todos los cargos: si da error, el esquema se va a cortar.
+
+Si aparece `query would be affected by row-level security`, el esquema se aplicó con un usuario que no ve todos los cargos: no
+cambió nada; hay que aplicarlo con el administrador de la base.
+
+## Primer ingreso al backoffice y siembra de operadores (ADR-092, 2026-12-25)
+
+Variables, orden y pasos para entrar: `docs/operacion/ingreso-al-backoffice.md`. Variables nuevas de identidad, opcionales y
+vacías por omisión: `IDENTIDAD_SIEMBRA_OPERADORES` y `IDENTIDAD_SIEMBRA_ARCHIVO`. Antes de redesplegar hay que correr
+`politica_invitacion_test.sh`: agrega la política `ENROLAMIENTO_FACTOR`. Con `IDENTIDAD_FACTOR_CORREO_OPERADOR=true` (D39) no
+se pide activar el autenticador.
+
 ## Correo real, URL del backoffice y métricas: variables del carril L4 (2026-12-12)
 
 Solo NOMBRES y valores no secretos. Los secretos se cargan en Coolify → aplicación `aportaya-api` →
@@ -796,6 +893,9 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | Variable | La lee | ¿Secreta? | Valor en TEST | Sin ella / mal cargada |
 | --- | --- | --- | --- | --- |
 | `URL_BACKOFFICE` | `identidad` (`EmisorDeInvitaciones`) | no | la URL pública del backoffice de TEST, `https://…` (la misma que publica Traefik para el front `backoffice`) | **identidad no arranca** (sin `:-`, Coolify la pide): vacía, que no sea http(s) o en `localhost` → «aportaya.acceso.url-backoffice (URL_BACKOFFICE) …». Como identidad va en la primera ola, ningún otro servicio valida tokens. Antes, el enlace de invitación del operador salía con `http://localhost:4200` |
+| `PUBLICIDAD_ENTREGA_PEPPER` | `publicidad` (CU-167) | **sí** | 32 caracteres o más, al azar: `openssl rand -hex 32` | con `PERFIL_SPRING=production` **publicidad no arranca** y el error nombra la variable; en TEST (`local`) arranca, pero pedir o confirmar un código de entrega responde 503 `AP-CU167-05`: nadie puede entregar y las compras vuelven al cliente a los 7 días. Cambiarla solo anula los códigos vigentes (10 minutos) |
+| `SOCIOS_KYB_NIVEL_KYC_MINIMO` | `publicidad` (CU-143) | no | `BASICO`: el nivel que kyc otorga al aprobar documento, fotos y revisión | con `INTERMEDIO`, el valor por defecto, nadie puede ser representante legal y **ningún negocio nuevo se aprueba**: ningún proceso otorga ese nivel. publicidad arranca y lo avisa en su registro. Chequeo tras desplegar: buscar `SOCIOS_KYB_NIVEL_KYC_MINIMO pide` en el registro de publicidad; no tiene que aparecer |
+| `PORTAL_SOCIOS_URL` | `identidad` | no | la URL pública del portal del socio, `https://…` | el enlace de invitación al portal sale vacío |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `notificaciones` (`ConfiguracionDeCorreo`) | no | `gmail_api` para que salga correo de verdad; por omisión `simulado` | `simulado`: no sale ningún correo y la fila `CORREO_GMAIL_API` no enruta (los avisos por CORREO no se crean). Un valor distinto de `simulado`/`gmail_api` → **notificaciones no arranca** |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
 | `GMAIL_FROM_EMAIL` | `identidad` y `notificaciones` | no | la cuenta de Gmail dueña del refresh token | con `gmail_api`, vacía o que no sea una dirección → **notificaciones no arranca** |
@@ -806,8 +906,20 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `PUBLICIDAD_PUBLICOS_POR_COMPRAS` | `publicidad` (`CU183GestionarAnuncio`) | no | `false` | `true`: se puede elegir el público de un anuncio por historial de compras. **Lo confirma Legal** (ADR-087) |
 | `NOTIFICACIONES_CONSULTAS_HABILITADO` | `notificaciones` (`ConfiguracionDeConsultas`) | no | `false`; `true` junto con las campañas | `false`: antes de mandar no se puede confirmar el permiso con `identidad` y **no sale ninguna campaña** (esperan, no se pierden) |
 | `NOTIFICACIONES_SERVICIO_TELEFONO`, `NOTIFICACIONES_SERVICIO_CLAVE`, `NOTIFICACIONES_SERVICIO_TOTP_SEMILLA` | `notificaciones` | **sí** | un usuario propio con el rol `SERVICIO_NOTIFICACIONES` **y ningún otro permiso** (ese rol abre solo `GET /identidad/permiso-de-avisos/vigentes`), con clave y TOTP confirmado. Se aprovisiona fuera del repositorio, como las demás cuentas `SERVICIO_*`, y después se registra en Backoffice › Sistemas › Cuentas de servicio con nombre y vencimiento | con las consultas encendidas y alguna vacía → **`notificaciones` no arranca** |
+| `ERP_FACTURAS_PUBLICIDAD_HABILITADO` | `erp` (`ConsumidorDeFacturasDePublicidadKafka`, CU-114) | no | `false` | `true`: cada factura de publicidad abre su cuenta por cobrar. Exige el plazo de abajo. Los eventos `factura_publicidad_generada` anteriores a esta versión no traen moneda y se rechazan (cola muerta); no debería haber ninguno: con el rol real la liquidación leía consumo cero y no emitía factura. Antes de encender, comprobá que `publicidad.factura_publicidad` esté vacía y corré las consultas de `docs/operacion/facturacion-de-publicidad.md` |
+| `ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO` | `erp` | sí, si lo anterior es `true` | — | Días hasta el vencimiento. **Lo decide Contabilidad**; sin él, encendido, `erp` no arranca |
 | `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
+| `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE`, `_TOTP_SEMILLA` | `aportes`, `cumplimiento`, `entregas`, `erp`, `garantia`, `grupos`, `inversiones`, `kyc`, `nucleo-financiero`, `publicidad` y `transparencia` | **sí** (`_CLAVE` y `_TOTP_SEMILLA`) | las crea `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` | **ese servicio no arranca** y el error nombra la variable que falta. Como arrancan en olas, frena también a los que vienen después: comprobarlas antes de desplegar |
+| `EXIGIR_CUENTA_DE_SERVICIO` | los mismos once | no | no cargarla: por omisión es `true` | `false`: arrancan sin cuenta, como antes, y fallan recién al consultar a otro servicio. Solo para una emergencia en TEST: cada servicio sin cuenta lo advierte al arrancar. Con cualquier perfil que no sea `local` o `test` no tiene efecto |
 | `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
+
+**Todo interruptor de sí o no que declara un `application.yml` vale exactamente `true` o `false`** (hoy, todos los del compose). Con un espacio de más, mayúsculas, `1`, `si` o vacío, el servicio **no
+arranca** y nombra la variable (`InterruptoresEstrictos`). Antes, según quién lo leyera, la misma variable quedaba encendida o
+apagada en silencio. Al arrancar, cada servicio deja en su log el valor efectivo: `interruptor <propiedad>=<valor>`.
+
+Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas con las
+que pide el compose. Si falta una **no despliega**, deja los nombres en `logs/autodespliegue.log` y lo que corre no se toca; al
+cargarla, la corrida siguiente despliega sola. Un despliegue a mano desde Coolify **no** pasa por este control.
 
 **Qué agrega el compose (L4).** Dos servicios en la red `aportaya-interna`, sin puertos publicados:
 `otel-collector` (contrib 0.115.1, config `despliegue/observabilidad/otel-collector.coolify.yml`: solo métricas, con
@@ -836,3 +948,75 @@ OTLP: `aportaya_outbox_pendientes`, `aportaya_outbox_fallidos`, `aportaya_outbox
    persona puede recibir el correo repetido.
 5. Apagar: `NOTIFICACIONES_CORREO_PROVEEDOR=simulado` y redesplegar. Los envíos por CORREO que ya estaban en cola
    terminan en cola muerta (`SIN_PROVEEDOR_PARA_CANAL`); no salen por el simulador.
+
+## El portal del socio, por primera vez (2026-12-25)
+
+El portal (`apps/portal-socios`) tiene su Dockerfile y su bloque en `scripts/generar_compose.py`, que escribe
+`despliegue/coolify/portal-socios.yml`. **Todavía no se desplegó.** El orden importa (ver «Dos cosas de Coolify que
+cuestan caro»):
+
+1. Cargar `PUBLICIDAD_ENTREGA_PEPPER` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`. Poner `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
+2. Instalar en el host la versión nueva de `despliegue/host/reconstruir-si-cambio.sh`: construye `aportaya/portal-socios:test`.
+   A mano:
+
+   ```bash
+   cd /opt/aportaya/repo && /opt/aportaya/bin/generar-clientes.sh
+   docker build -f apps/portal-socios/docker/Dockerfile.portal-socios \
+     --build-arg CONF_NGINX=apps/portal-socios/docker/nginx.desplegado.conf -t aportaya/portal-socios:test .
+   ```
+3. Crear en Coolify la aplicación `aportaya-portal-socios` con ese compose y su dominio, el mismo de `PORTAL_SOCIOS_URL`.
+4. Comprobar: la página abre, `/api/v1/socios/mios` sin sesión responde 401 y en «Chats con clientes» dice «Mensajes en vivo».
+
+Las fotos de los productos de demostración se copian una vez al almacén, con el `mc` que ya apunta al MinIO de TEST:
+
+```bash
+for n in almacen tecnologia hogar; do
+  mc cp --attr Content-Type=image/png herramientas/iconos-3d/maestros/$n.png <alias>/aportaya-archivos/demo/$n
+done
+```
+
+## Tableros y alarmas: variables del carril E6 (2026-12-25)
+
+El compose agrega dos servicios: `grafana` (tableros sobre el Prometheus que ya estaba) y `alarmas` (revisa las reglas de
+`despliegue/alertas/reglas.yml` cada minuto y deja un aviso en la campana del backoffice). Plan y evidencia:
+`docs/trabajo/2026-12-25-e6-observabilidad-proveedores/`.
+
+| Variable | La lee | ¿Secreta? | Valor | Sin ella / mal cargada |
+| --- | --- | --- | --- | --- |
+| `GRAFANA_ADMIN_PASSWORD` | `grafana` | **sí** | 16 caracteres o más, generada fuera del repositorio | Grafana no arranca y lo dice en su log. El resto sigue igual. Se aplica solo en el **primer** arranque: después se cambia desde Grafana |
+| `TABLEROS_URL` | `grafana` y `notificaciones` | no | vacía por ahora; `http://localhost:3310` si se entra por túnel; una `https://…` si se publica | vacía: la pantalla Proveedores dice que falta configurar la dirección. Un valor que no sea `https` (o `localhost`) → **notificaciones no arranca** |
+| `GRAFANA_PUERTO_LOCAL` | `grafana` | no | `3310` (por omisión) | si está ocupado en el servidor, Grafana no levanta: poner otro |
+| `GRAFANA_COOKIE_SEGURA` | `grafana` | no | `false` por túnel; `true` si se publica por https | `true` por túnel: no deja entrar |
+| `ALARMAS_BD_CLAVE` | `migrar` (la fija) y `alarmas` (la usa) | **sí** | 24 caracteres o más | las alarmas que leen la base no se evalúan; `alarmas` queda **no sano** |
+| `ALARMAS_SERVICIO_TELEFONO`, `ALARMAS_SERVICIO_CLAVE`, `ALARMAS_SERVICIO_TOTP_SEMILLA` | `alarmas` | **sí** (las dos últimas) | las escribe el guion de cuentas de servicio | se calcula pero no se avisa: el log lo dice y `alarmas` queda **no sano** |
+| `ALARMAS_CORREO_HABILITADO` | `alarmas` | no | `true` o `false` (omisión: `false`) | las alarmas críticas llegan solo a la campana. No encender hasta que `identidad` tenga `POST /identidad/avisos/superusuarios` (E13) |
+| `ALARMAS_VIGIA_HABILITADO` | `notificaciones` | no | `true` o `false` (omisión: `true`) | en `false`, si el servicio `alarmas` se cae no se entera nadie |
+
+**Crear la cuenta de las alarmas.** `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` conoce el servicio `alarmas` (rol
+`SERVICIO_ALARMAS`, que solo puede emitir avisos de alerta). Se corre con el argumento `alarmas`, después de desplegar el
+esquema, y deja las tres variables en `/opt/aportaya/secretos/alarmas-cuenta-servicio-test.env`. Vence a los 90 días, como las demás.
+
+**Entrar a Grafana.** No tiene dirección pública: el puerto queda atado al propio servidor. Desde tu máquina,
+`ssh -L 3310:127.0.0.1:3310 <usuario>@<servidor>`, y abrir `http://localhost:3310` con `admin` y la clave. Los tableros son de solo
+lectura: se cambian en `despliegue/observabilidad/grafana/generar_tableros.py`. Publicarlo con dominio es decisión de Pablo.
+
+**Cuánto ocupa** (30 minutos, 107 muestras, los 17 servicios encendidos con tráfico de prueba y los cuatro tableros abiertos; no es la
+máquina de TEST ni carga de usuarios):
+
+| Servicio | Mediana | Máximo | Tope |
+| --- | --- | --- | --- |
+| `grafana` | 286 MiB | 354 MiB | 512 MiB |
+| `prometheus` | 177 MiB | 243 MiB, y seguía subiendo | 512 MiB |
+| `otel-collector` | 144 MiB | 170 MiB | 256 MiB |
+| `alarmas` | 14 MiB | 17 MiB | 96 MiB |
+
+Conviene mirar «Memoria de Prometheus» (tablero «Java y base de datos») el primer día: en media hora no llegó a su techo. Si se acerca
+al tope, lo primero a recortar en `despliegue/observabilidad/prometheus.yml` son los tramos de `http_server_requests_milliseconds_bucket`
+(14.559 de 21.645 series). También los usan los indicadores de operación del backoffice: con menos tramos, el p95 es menos fino.
+
+Prometheus guarda 15 días o 2 GB, lo que se cumpla primero.
+
+**Alarma de prueba.** Con todo levantado, pedirla y comprobar que una persona la vio: `docs/operacion/alarmas/ALR-43-prueba-de-alarmas.md`.
+
+**Comprobar después del despliegue.** `grafana` y `alarmas` sanos (`alarmas` tarda hasta tres minutos); los cuatro tableros con datos;
+y en el log de `alarmas`, una línea por vuelta sin errores. Los umbrales son **provisorios** (`apto_produccion: false`).

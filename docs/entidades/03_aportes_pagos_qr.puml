@@ -541,6 +541,14 @@ package "Contabilidad de doble partida" {
     + importe(): Decimal
   }
 
+  class ControlSaldoContable {
+    - id: UUID
+    - corridoEn: DateTime
+    - cuentasRevisadas: Integer
+    - cuentasDistintas: Integer
+    - detalle: List<Diferencia> <<cuenta, saldo guardado y saldo segun el mayor>>
+  }
+
   class ServicioConciliacion <<Svc>> {
     --
     + procesarWebhook(payload): Pago
@@ -885,8 +893,9 @@ entity "historial_estado_reembolso" as histreemb {
   # reembolso_id : UUID <<FK, IDX>>
   estado_anterior : VARCHAR(15)
   estado_nuevo : VARCHAR(15)
-  # ejecutado_por : UUID <<FK>>
+  # ejecutado_por : UUID <<FK, NULL>>
   fecha_hora : TIMESTAMPTZ
+  motivo : VARCHAR(300) <<NULL>>
 }
 
 entity "disputa_pago" as disp {
@@ -1037,6 +1046,15 @@ entity "movimiento_contable" as movcta {
   haber : DECIMAL(16,2)
   moneda : CHAR(3)
   descripcion : VARCHAR(160)
+}
+
+entity "control_saldo_contable" as ctrlsaldo {
+  * id : UUID <<PK>>
+  --
+  corrido_en : TIMESTAMPTZ <<IDX>>
+  cuentas_revisadas : INTEGER
+  cuentas_distintas : INTEGER
+  detalle : JSONB
 }
 
 entity "cierre_diario" as cierre {

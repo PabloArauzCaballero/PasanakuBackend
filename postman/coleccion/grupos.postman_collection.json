@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · grupos",
-    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**43 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**47 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -372,7 +372,7 @@
             }
           ]
         },
-        "description": "## Todos los grupos, para el backoffice\n\nSolo lectura. Para quien opera la plataforma (ADMIN_PLATAFORMA) o la audita (AUDITORIA_LEER). Datos del grupo, nunca de una persona: sin organizador, telefono ni correo. Acotada a `limite` filas (maximo 200). Orden: primero los que aun no tienen fecha de inicio (se estan armando), despues por fecha de inicio de la mas reciente a la mas vieja, y el codigo como desempate estable (la tabla no guarda fecha de creacion).\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarGruposDeBackoffice` |\n| **Ruta** | `GET /api/v1/grupos/backoffice` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Todos los grupos, para el backoffice\n\nSolo lectura. Exige AUDITORIA_LEER, que tiene quien opera la plataforma y quien la audita. Datos del grupo, nunca de una persona: sin organizador, telefono ni correo. Acotada a `limite` filas (maximo 200). Orden: primero los que aun no tienen fecha de inicio (se estan armando), despues por fecha de inicio de la mas reciente a la mas vieja, y el codigo como desempate estable (la tabla no guarda fecha de creacion).\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarGruposDeBackoffice` |\n| **Ruta** | `GET /api/v1/grupos/backoffice` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -445,7 +445,7 @@
             }
           ]
         },
-        "description": "## Un grupo con sus cupos y quien ocupa cada uno, para el backoffice\n\nSolo lectura, mismos permisos que el listado. Por cupo: numero, estado, el alias con que la persona se presento al grupo y si es quien lo organiza. Sin importes atribuibles a una persona ni datos de contacto. AP-CU64-01 el grupo no existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarGrupoDeBackoffice` |\n| **Ruta** | `GET /api/v1/grupos/backoffice/{grupoId}` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Un grupo con sus cupos y quien ocupa cada uno, para el backoffice\n\nSolo lectura, mismos permisos que el listado. Por cupo: numero, estado, el alias con que la persona se presento al grupo y si es quien lo organiza. Sin importes atribuibles a una persona ni datos de contacto. AP-CU64-01 el grupo no existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarGrupoDeBackoffice` |\n| **Ruta** | `GET /api/v1/grupos/backoffice/{grupoId}` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -620,7 +620,7 @@
             }
           ]
         },
-        "description": "## Backoffice resuelve la propuesta vigente con motivo y separación de responsables\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAdmision` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/resoluciones` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Backoffice resuelve la propuesta vigente con motivo y separación de responsables\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAdmision` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/resoluciones` |\n| **Permiso** | `SOLICITUD_INGRESO_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"decision\": \"ACEPTAR\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"revisionEsperada\": 0,\n  \"propuestaId\": \"{{propuestaId}}\"\n}",
@@ -712,7 +712,7 @@
             }
           ]
         },
-        "description": "## Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones\n\nContinuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave. AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante sin KYC suficiente.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `sustituirAdministrador` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/administrador/sustitucion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones\n\nContinuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave. AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante sin KYC suficiente.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `sustituirAdministrador` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/administrador/sustitucion` |\n| **Permiso** | `GRUPO_ADMINISTRADOR_SUSTITUIR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nuevoAdministradorId\": \"{{nuevoAdministradorId}}\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
@@ -1371,7 +1371,7 @@
           ],
           "variable": []
         },
-        "description": "## Proponer un acuerdo y abrir su votación\n\nNingun efecto colectivo se ejecuta sin acuerdo aprobado, y el efecto va en la MISMA transaccion que la aprobacion: si el efecto falla, el acuerdo no queda aprobado sin su efecto — que seria un grupo convencido de que decidio algo que no ocurrio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | Proponente no habilitado |\n| `AP-CU63-02` | Acuerdo duplicado |\n| `AP-CU63-06` | Traspaso sin entrante |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Proponer un acuerdo y abrir su votación\n\nNingun efecto colectivo se ejecuta sin acuerdo aprobado, y el efecto va en la MISMA transaccion que la aprobacion: si el efecto falla, el acuerdo no queda aprobado sin su efecto — que seria un grupo convencido de que decidio algo que no ocurrio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | Proponente no habilitado |\n| `AP-CU63-02` | Acuerdo duplicado |\n| `AP-CU63-06` | Traspaso sin entrante |\n| `AP-CU63-07` | Disolucion no disponible |\n| `AP-CU63-09` | Traspaso no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"TRASPASO_CUPO\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1\n}",
@@ -1462,7 +1462,7 @@
             }
           ]
         },
-        "description": "## Emitir el voto, con el peso de los cupos\n\nEl afectado por el acuerdo vota y su voto QUEDA REGISTRADO, como abstencion con peso cero. Impedirle votar lo dejaria sin constancia de que se presento; dejarlo ponderar convertiria el quorum en una formalidad en los dos casos donde mas importa.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `votarAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos/{acuerdoId}/votos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-03` | Voto ya emitido |\n| `AP-CU63-04` | Votacion cerrada |\n| `AP-CU63-05` | Parte interesada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Emitir el voto, con el peso de los cupos\n\nEl afectado por el acuerdo vota y su voto QUEDA REGISTRADO, como abstencion con peso cero. Impedirle votar lo dejaria sin constancia de que se presento; dejarlo ponderar convertiria el quorum en una formalidad en los dos casos donde mas importa.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `votarAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos/{acuerdoId}/votos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-03` | Voto ya emitido |\n| `AP-CU63-04` | Votacion cerrada |\n| `AP-CU63-05` | Parte interesada |\n| `AP-CU63-07` | Disolucion no disponible |\n| `AP-CU63-09` | Traspaso no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"voto\": \"A_FAVOR\"\n}",
@@ -1482,6 +1482,84 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [201, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancelarAcuerdo · Cancelar una votación abierta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/acuerdos/:acuerdoId/cancelacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "acuerdos",
+            ":acuerdoId",
+            "cancelacion"
+          ],
+          "variable": [
+            {
+              "key": "acuerdoId",
+              "value": "{{acuerdoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Cancelar una votación abierta\n\nSolo quien la propuso o quien administra el grupo. Funciona aunque lo que se vota todavía no esté disponible. Repetirla devuelve lo mismo.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `cancelarAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos/{acuerdoId}/cancelacion` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | No existe |\n| `AP-CU63-08` | Votacion ya terminada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1553,10 +1631,10 @@
             }
           ]
         },
-        "description": "## Solicitar el retiro y ver la posición exacta antes de confirmar\n\nEl numero se calcula y se MUESTRA ANTES de confirmar, con su desglose. Un retiro donde el monto aparece despues es un retiro que alguien va a discutir, y con razon.\nAcreedora sin reemplazo se liquida AL CIERRE DEL CICLO, no antes: sacar plata de la bolsa a mitad de camino perjudica a los que faltan cobrar.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarRetiro` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/retiros` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `403` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU65-01` | Participante no activo |\n| `AP-CU65-02` | Posicion deudora sin plan |\n| `AP-CU65-03` | Retiro rechazado por grupo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Solicitar el retiro y ver la posición exacta antes de confirmar\n\nEl numero se calcula y se MUESTRA ANTES de confirmar, con su desglose. Un retiro donde el monto aparece despues es un retiro que alguien va a discutir, y con razon.\nAcreedora sin reemplazo se liquida AL CIERRE DEL CICLO, no antes: sacar plata de la bolsa a mitad de camino perjudica a los que faltan cobrar.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarRetiro` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/retiros` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503`, `403` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU65-01` | Participante no activo |\n| `AP-CU65-02` | Posicion deudora sin plan |\n| `AP-CU65-03` | Retiro rechazado por grupo |\n| `AP-CU65-04` | Turno en curso |\n| `AP-CU65-05` | Cuotas por confirmar |\n| `AP-CU65-08` | Cuenta cambio |\n| `AP-CU65-06` | Cuota vencida |\n| `AP-CU65-07` | Cuotas no disponibles |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"participanteId\": \"{{participanteId}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"aceptaPlanDePago\": true\n}",
+          "raw": "{\n  \"participanteId\": \"{{participanteId}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"aceptaPlanDePago\": true,\n  \"montoQueVio\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  }\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1572,7 +1650,81 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 403, 422];",
+              "const esperadas = [201, 403, 422, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarPreviaDeRetiro · Que pasaria si me retiro ahora, sin pedirlo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/retiros/previa",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "retiros",
+            "previa"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Que pasaria si me retiro ahora, sin pedirlo\n\nSolo lo propio. No escribe nada y usa la misma cuenta que `solicitarRetiro`: si no puede irse, responde el mismo rechazo. `montoADevolver` es lo que aporto; el importe final sale del libro al cerrar el grupo y puede ser menor, nunca mayor. `desde` es la fecha prevista de la ultima entrega, no una promesa.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarPreviaDeRetiro` |\n| **Ruta** | `GET /api/v1/grupos/{grupoId}/retiros/previa` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422`, `503`, `403` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU65-07` | Cuotas no disponibles |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 403, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1651,7 +1803,7 @@
             }
           ]
         },
-        "description": "## Traspasar un cupo a otro participante\n\nLo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se exige, decision 2026-10-30). El acuerdo se usa una sola vez.\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el orden por calificacion dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `traspasarCupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/cupos/{cupoId}/traspasos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU64-01` | Cupo no traspasable |\n| `AP-CU64-02` | Saliente con deuda |\n| `AP-CU64-03` | Entrante sin kyc |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-05` | Acuerdo requerido |\n| `AP-CU64-06` | No es titular |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-07` | Identidad no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Traspasar un cupo a otro participante\n\nTodavia no esta disponible: apagado por omision (TRASPASO_DE_CUPO_HABILITADO), responde 422 AP-CU64-08.\nLo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se exige, decision 2026-10-30). El acuerdo se usa una sola vez.\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el orden por calificacion dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `traspasarCupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/cupos/{cupoId}/traspasos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU64-01` | Cupo no traspasable |\n| `AP-CU64-02` | Saliente con deuda |\n| `AP-CU64-03` | Entrante sin kyc |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-05` | Acuerdo requerido |\n| `AP-CU64-06` | No es titular |\n| `AP-CU64-08` | Traspaso no disponible |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-07` | Identidad no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"acuerdoId\": \"{{acuerdoId}}\"\n}",
@@ -2306,7 +2458,7 @@
             }
           ]
         },
-        "description": "## Si quien pregunta puede pagar esa obligacion, y si el periodo sigue abierto\n\nLo pregunta `aportes` ANTES de registrar un pago (B15/B5). `esDelUsuario` es si el participante es la persona de la sesion: pagar la obligacion de otro no es un favor, es un registro falso. `periodoAbierto` es falso para un periodo CERRADO, LIQUIDADO o CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarAdmisibilidadDePago` |\n| **Ruta** | `GET /api/v1/grupos/obligaciones/admisibilidad` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si quien pregunta puede pagar esa obligacion, y si el periodo sigue abierto\n\nLo pregunta `aportes` ANTES de registrar un pago (B15/B5). `esDelUsuario` es si el participante es la persona de la sesion: pagar la obligacion de otro no es un favor, es un registro falso. `periodoAbierto` es falso para un periodo CERRADO, LIQUIDADO o CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago. Admite la sesion restringida de una cuenta suspendida (CU-134, D-6): su cuota sigue siendo exigible y la puede pagar.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarAdmisibilidadDePago` |\n| **Ruta** | `GET /api/v1/grupos/obligaciones/admisibilidad` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2380,7 +2532,7 @@
             }
           ]
         },
-        "description": "## Quien aporta, cuanto y hasta cuando en un periodo (hecho de grupos para generar obligaciones)\n\n[CONTRATO · LO PIDE `aportes`] Para generar las obligaciones de un periodo `aportes` no cree nada que afirme el cliente: pregunta aqui quien es titular de cada cupo OCUPADO, el turno (numero de periodo), cuanto aporta cada cupo y las fechas del reglamento. El importe de un cupo es el aporte del grupo por la fraccion del cupo (redondeo half-even a 2 decimales; las fracciones distintas de 1 son una ambiguedad abierta, ver docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-B3/). Exige `ADMIN_PLATAFORMA`: es el permiso de quien dispara la generacion y su token viaja en la llamada entre servicios; un participante recibe 403 aunque sea titular de un cupo del periodo, porque el calendario enumera a TODOS los titulares. Se lee con rol de sistema (la politica de fila no deja ver cupos ajenos) y la autorizacion ya la hizo el permiso. Un periodo que no existe responde 422 `AP-CU21-08`.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarCalendarioDeAportes` |\n| **Ruta** | `GET /api/v1/grupos/periodos/{periodoId}/calendario-de-aportes` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Quien aporta, cuanto y hasta cuando en un periodo (hecho de grupos para generar obligaciones)\n\n[CONTRATO · LO PIDE `aportes`] Para generar las obligaciones de un periodo `aportes` no cree nada que afirme el cliente: pregunta aqui quien es titular de cada cupo OCUPADO, el turno (numero de periodo), cuanto aporta cada cupo y las fechas del reglamento. El importe de un cupo es el aporte del grupo por la fraccion del cupo (redondeo half-even a 2 decimales; las fracciones distintas de 1 son una ambiguedad abierta, ver docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-B3/). Exige `OBLIGACIONES_GENERAR`: es el permiso de quien dispara la generacion y su token viaja en la llamada entre servicios; un participante recibe 403 aunque sea titular de un cupo del periodo, porque el calendario enumera a TODOS los titulares. Se lee con rol de sistema (la politica de fila no deja ver cupos ajenos) y la autorizacion ya la hizo el permiso. Un periodo que no existe responde 422 `AP-CU21-08`.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarCalendarioDeAportes` |\n| **Ruta** | `GET /api/v1/grupos/periodos/{periodoId}/calendario-de-aportes` |\n| **Permiso** | `OBLIGACIONES_GENERAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2447,6 +2599,86 @@
           "variable": []
         },
         "description": "## Cuantos grupos organizo y en cuantos participo, contra su tope\n\nPara que la app muestre los contadores y no ofrezca lo que el servidor va a rechazar. El tope de participar se aplica al entrar a un grupo (AP-CU69-15); esto solo lo informa. Desde 3.0.0 `limiteDeOrganizar` llega siempre nulo (ya no hay habilitacion que lo fije).\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarMisLimites` |\n| **Ruta** | `GET /api/v1/grupos/mis-limites` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarMisRetirosDeGrupos · Los grupos de los que me fui y que pasa con lo que aporte",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/mis-retiros",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "mis-retiros"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDe",
+              "value": "{{despuesDe}}",
+              "description": "La solicitudId de la ultima fila recibida",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Los grupos de los que me fui y que pasa con lo que aporte\n\nSolo lo propio, el mas reciente primero. ESPERA_AL_CIERRE = se devuelve cuando el grupo termine; `desde` es la fecha prevista de la ultima entrega, no una promesa: si alguien se atrasa, se corre. EN_REPARTO = el grupo termino y el pago se sigue en `listarMisRepartos` de nucleo-financiero. SIN_DEVOLUCION = no quedo nada a favor. `estimado` es lo calculado al irse; el importe final sale del libro y puede ser menor, nunca mayor.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarMisRetirosDeGrupos` |\n| **Ruta** | `GET /api/v1/grupos/mis-retiros` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2738,7 +2970,7 @@
             }
           ]
         },
-        "description": "## Si quien pregunta y otra persona son integrantes del mismo grupo\n\nLo preguntan `identidad` (el telefono) y `transparencia` (la reputacion) antes de mostrarle a alguien el perfil de un integrante: el dueño decidio el 2026-10-21 que esos datos los ve solo quien esta en el mismo grupo, y la pertenencia es de este servicio. Quien pregunta sale del token, nunca de la peticion. Integrante es quien esta en el grupo y no se fue (ni RETIRADO, EXPULSADO, REEMPLAZADO, POSTULANTE o INVITADO), igual que en `/detalle`. No dice nada mas: ni el estado ni el cupo del otro.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarSiCompartenGrupo` |\n| **Ruta** | `GET /api/v1/grupos/{grupoId}/integrantes/{usuarioId}/comparte` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si quien pregunta y otra persona son integrantes del mismo grupo\n\nLo preguntan `identidad` (el telefono) y `transparencia` (la reputacion) antes de mostrarle a alguien el perfil de un integrante: el dueño decidio el 2026-10-21 que esos datos los ve solo quien esta en el mismo grupo, y la pertenencia es de este servicio. Quien pregunta sale del token, nunca de la peticion. Entre dos personas, las DOS tienen que estar y haber firmado el reglamento (ACTIVO, EN_MORA o SUSPENDIDO): quien fue aceptado y no firmo no ve ni muestra nada. Sobre uno mismo alcanza con estar en el grupo y no haberse ido, igual que en `/detalle`. No dice nada mas: ni el estado ni el cupo del otro.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarSiCompartenGrupo` |\n| **Ruta** | `GET /api/v1/grupos/{grupoId}/integrantes/{usuarioId}/comparte` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2908,7 +3140,7 @@
             }
           ]
         },
-        "description": "## Aceptar o rechazar una solicitud de ingreso\n\nQuien decide es el organizador del grupo o backoffice (ADMIN_PLATAFORMA): sin propuesta del organizador no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera. Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION: se reserva un cupo libre, nace el participante pendiente de firmar el reglamento y se emite el evento. Rechazada, queda el motivo en el evento.\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta se cierra con 422 `AP-CU68-15` y la decision del organizador pasa por `proponerAdmision`, que resuelve backoffice; apagado conserva el comportamiento de TEST.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `decidirSolicitudDeIngreso` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/decision` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-08` | Solicitud no encontrada |\n| `AP-CU68-09` | Solicitud ya resuelta |\n| `AP-CU68-10` | Motivo requerido |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aceptar o rechazar una solicitud de ingreso\n\nQuien decide es el organizador del grupo o backoffice (SOLICITUD_INGRESO_RESOLVER), si no participa ni organiza ese grupo: sin propuesta del organizador no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera. Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION: se reserva un cupo libre, nace el participante pendiente de firmar el reglamento y se emite el evento. Rechazada, queda el motivo en el evento.\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta se cierra con 422 `AP-CU68-15` y la decision del organizador pasa por `proponerAdmision`, que resuelve backoffice; apagado conserva el comportamiento de TEST.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `decidirSolicitudDeIngreso` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/decision` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-08` | Solicitud no encontrada |\n| `AP-CU68-09` | Solicitud ya resuelta |\n| `AP-CU68-10` | Motivo requerido |\n| `AP-CU68-17` | Quien resuelve participa |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"decision\": \"ACEPTAR\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
@@ -3439,6 +3671,80 @@
       ]
     },
     {
+      "name": "consultarTitularDelTurno · Quien es hoy el dueño de un turno, antes de pagarlo (CU-22, CU-28)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/turnos/:turnoId/titular",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "turnos",
+            ":turnoId",
+            "titular"
+          ],
+          "variable": [
+            {
+              "key": "turnoId",
+              "value": "{{turnoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Quien es hoy el dueño de un turno, antes de pagarlo (CU-22, CU-28)\n\n[CONTRATO · SOLO SERVICIO] La usa `entregas` al fondear el pozo y otra vez justo antes de ordenar el pago: su copia de los turnos conserva a quien se retiro, y pagarle seria darle la bolsa y ademas la devolucion de lo que aporto. Exige la identidad de servicio `SERVICIO_ENTREGAS`; una persona recibe 403. Respuesta minima (96.5.3): el participante, sin nombre, alias ni motivo. `tieneTitular` falso es una respuesta («nadie»), no una falla. Un turno inexistente es 404 sin cuerpo.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarTitularDelTurno` |\n| **Ruta** | `GET /api/v1/grupos/turnos/{turnoId}/titular` |\n| **Permiso** | `SERVICIO_ENTREGAS` |\n| **Respuestas** | `200`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 404];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "consultarPaqueteDelSorteo · El paquete publicado de un sorteo, para poder recomputarlo",
       "request": {
         "method": "GET",
@@ -3549,6 +3855,10 @@
       "value": ""
     },
     {
+      "key": "despuesDe",
+      "value": ""
+    },
+    {
       "key": "fecha_hoy",
       "value": ""
     },
@@ -3606,6 +3916,10 @@
     },
     {
       "key": "tokenId",
+      "value": ""
+    },
+    {
+      "key": "turnoId",
       "value": ""
     },
     {

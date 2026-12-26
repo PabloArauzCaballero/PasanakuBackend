@@ -7,13 +7,13 @@ import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
 import bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso;
 import bo.aportaya.identidad.aplicacion.ReglasDeGobierno;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
+import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.EvidenciaStepUpConsumidaRepositorio;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -49,9 +49,11 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
                 datos,
                 new RecuperacionesRepositorio(),
                 emisor,
-                new BitacoraDeCuenta(new Outbox("identidad")),
+                new BitacoraDeCuenta(Avisos.deIdentidad()),
                 new ReglasDeGobierno(firmaDoble, datos),
                 Reloj.delSistema(),
+                new CredencialRepositorio(),
+                Duration.ofHours(72),
                 Duration.ofHours(24),
                 Duration.ofDays(7),
                 25,

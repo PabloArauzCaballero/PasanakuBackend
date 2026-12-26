@@ -8,6 +8,7 @@ import bo.aportaya.nucleofinanciero.socios.aplicacion.AsentarEnElMayorLoDelSocio
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AsentarEnElMayorLoDelSocio.Resultado;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -92,8 +93,8 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
                         retiro,
                         "ERROR_OPERATIVO",
                         "Retiro pagado a una cuenta equivocada del negocio, se devuelve el importe al socio"),
-                contextoDe(usuario())));
-        transaccion.execute(t -> cu.autorizar(solicitud.solicitudId(), contextoDe(usuario())));
+                ComoElServicio.operador(contextoDe(usuario()))));
+        transaccion.execute(t -> cu.autorizar(solicitud.solicitudId(), ComoElServicio.operador(contextoDe(usuario()))));
         var evReversa = eventoDeBandeja(AsentarEnElMayorLoDelSocio.REVERSA, "transaccionOriginalId", retiro);
         var contra = consumir(UUID.randomUUID(), AsentarEnElMayorLoDelSocio.REVERSA, evReversa);
         assertThat(contra.resultado()).isEqualTo(Resultado.REVERSADO);
@@ -108,6 +109,18 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
         assertThat(repetida.resultado()).isEqualTo(Resultado.YA_REVERSADO);
         System.out.println("CONTRA-ASIENTO (reversa del retiro)" + lineasContra + " | mayor de la obligacion vuelve a "
                 + movidoEnLaObligacion() + " | repetir la reversa -> " + repetida.resultado());
+
+        // R-BIL-53: ese reverso no se deshace. La billetera volveria a -300.00 y el mayor, no.
+        UUID delReverso = UUID.fromString(evReversa.path("transaccionReversoId").asText());
+        assertThatThrownBy(() -> transaccion.execute(t -> cu.solicitar(
+                        new EntradaReverso(
+                                "rev-" + UUID.randomUUID(),
+                                delReverso,
+                                "ERROR_OPERATIVO",
+                                "El reverso del retiro se hizo por error y se quiere deshacer"),
+                        ComoElServicio.operador(contextoDe(usuario())))))
+                .hasMessageContaining("Un reverso no se deshace: registra la operacion de nuevo");
+        assertThat(movidoEnLaObligacion()).isEqualByComparingTo("114.65");
 
         // 6. El mayor es append-only: ni UPDATE ni DELETE (regla 91.1.3), lo dice la base.
         UUID movimiento = dslFixtura

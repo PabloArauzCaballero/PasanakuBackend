@@ -175,11 +175,12 @@ public class CU113EntregarAnuncio {
             var origen = entregas.origenDeLaImpresion(dsl, impresionId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(113, 1), "Esa impresion no existe."));
             BigDecimal costo = SubastaDelEspacio.costoDeClic(origen.modeloPuja(), origen.pujaMaxima());
-            // Lo del dia y un cobro por vista (R-PUB-44) valen tambien para el toque de algo mostrado antes: se guarda
-            // igual y
-            // no se cobra. Primero lo que queda: bloquea el conjunto, y lo segundo se lee ya sin carrera.
+            // Un toque que no entra en el dia, el total o el mes, o que repite una vista ya cobrada (R-PUB-44), se
+            // guarda
+            // sin costo: la persona llega igual. Primero lo que queda, que bloquea; lo segundo se lee ya sin carrera.
+            var hoy = ahora.atZoneSameInstant(Reloj.ZONA).toLocalDate();
             if (costo.signum() > 0
-                    && (costo.compareTo(eleccion.quedaHoy(dsl, origen.conjuntoId())) > 0
+                    && (costo.compareTo(eleccion.quedaParaUnToque(dsl, origen, hoy)) > 0
                             || entregas.yaSeCobroUnToque(dsl, impresionId))) {
                 costo = SIN_COSTO;
             }
@@ -254,7 +255,7 @@ public class CU113EntregarAnuncio {
     /** Los conjuntos que ya no pueden pagar ni una impresion mas dejan de estar ACTIVOS. */
     private void agotarLosQueNoLlegan(org.jooq.DSLContext dsl, java.util.List<SubastaDelEspacio.Candidato> candidatos) {
         candidatos.stream()
-                .filter(c -> !c.puedeEntregar())
+                .filter(c -> !c.alcanzaElDia())
                 .map(SubastaDelEspacio.Candidato::conjuntoId)
                 .distinct()
                 .forEach(conjuntoId -> campanas.agotarConjunto(dsl, conjuntoId));

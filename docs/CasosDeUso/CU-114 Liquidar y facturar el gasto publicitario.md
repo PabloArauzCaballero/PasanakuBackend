@@ -87,6 +87,8 @@ export const ErroresCU114 = {
   PERIODO_INVALIDO: 'AP-CU114-05',
   CONSUMO_EN_OTRA_MONEDA: 'AP-CU114-06',
   CUENTA_POR_COBRAR_NO_SE_MANDA: 'AP-CU114-07',
+  COMPROBANTE_YA_USADO: 'AP-CU114-08',
+  COMPROBANTE_NO_CORRESPONDE: 'AP-CU114-09',
 } as const
 ```
 
@@ -99,6 +101,8 @@ export const ErroresCU114 = {
 | `PERIODO_INVALIDO` | El mes no existe (`2026-13`) |
 | `CONSUMO_EN_OTRA_MONEDA` | Una impresión o un clic del mes costó en otra moneda que la de la cuenta |
 | `CUENTA_POR_COBRAR_NO_SE_MANDA` | El pedido trae `cuentaPorCobrarId`: la cuenta la abre `erp` |
+| `COMPROBANTE_YA_USADO` | El comprobante fiscal ya respalda otra factura |
+| `COMPROBANTE_NO_CORRESPONDE` | El comprobante es por otro importe u otra moneda, o está anulado o rechazado |
 
 ## Descomposición atómica
 
@@ -126,7 +130,7 @@ export const ErroresCU114 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-PUB-06` · `R-PUB-40`
+`R-AUD-01` · `R-PUB-06` · `R-PUB-40` · `R-PUB-41` · `R-PUB-42`
 
 ## Evidencia que deja
 
@@ -146,6 +150,14 @@ Entonces no se genera ninguna factura_publicidad para esa cuenta
 Dada una factura_publicidad ya generada para una cuenta y un período
 Cuando se intenta liquidar ese mismo período de nuevo
 Entonces el sistema devuelve PERIODO_YA_LIQUIDADO
+
+Dado un comprobante fiscal que ya respalda una factura_publicidad
+Cuando se liquida otro período con el mismo comprobante
+Entonces el sistema devuelve COMPROBANTE_YA_USADO y no emite la factura
+
+Dados dos meses sin comprobante fiscal
+Cuando se liquidan
+Entonces los dos se facturan
 ```
 
 ## Ver también

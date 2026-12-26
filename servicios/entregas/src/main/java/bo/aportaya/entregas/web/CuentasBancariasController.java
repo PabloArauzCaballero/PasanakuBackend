@@ -3,13 +3,18 @@ package bo.aportaya.entregas.web;
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro;
+import bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada;
 import bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba;
+import bo.aportaya.entregas.dominio.LigaduraDeCuenta;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.entregas.web.generado.CuentasBancariasApi;
+import bo.aportaya.entregas.web.generado.modelo.CuentaPorConfirmar;
 import bo.aportaya.entregas.web.generado.modelo.DesignarCuentaPrincipal200Response;
 import bo.aportaya.entregas.web.generado.modelo.Disponibilidad;
+import bo.aportaya.entregas.web.generado.modelo.EntradaCuentaPrincipal;
 import bo.aportaya.entregas.web.generado.modelo.EntradaRegistroCuenta;
 import bo.aportaya.entregas.web.generado.modelo.EntradaVerificacionOperador;
+import bo.aportaya.entregas.web.generado.modelo.LigaduraDeCuentaDestino;
 import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobro;
 import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobroCuenta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaRegistroCuenta;
@@ -18,14 +23,17 @@ import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionDePrueba;
 import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionOperador;
 import bo.aportaya.entregas.web.generado.modelo.VerificarCuentaDestinoRequest;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -43,6 +51,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CuentasBancariasController implements CuentasBancariasApi {
 
     private final CU18RegistrarCuentaDestino cu18;
+    private final CuentaDestinoConfirmada confirmadas;
     private final CU18VerificarPorOperador verificacionPorOperador;
     private final TitularDeLaBilletera titular;
     private final SesionDeLaPeticion sesion;
@@ -51,12 +60,14 @@ public class CuentasBancariasController implements CuentasBancariasApi {
 
     public CuentasBancariasController(
             CU18RegistrarCuentaDestino cu18,
+            CuentaDestinoConfirmada confirmadas,
             CU18VerificarPorOperador verificacionPorOperador,
             TitularDeLaBilletera titular,
             SesionDeLaPeticion sesion,
             ConsultarMiCuentaDeCobro miCuenta,
             VerificacionDeCuentaDePrueba verificacionDePrueba) {
         this.cu18 = cu18;
+        this.confirmadas = confirmadas;
         this.verificacionPorOperador = verificacionPorOperador;
         this.titular = titular;
         this.sesion = sesion;
@@ -79,6 +90,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
             cuenta.setNumeroEnmascarado(x.numeroEnmascarado());
             cuenta.setEntidadFinanciera(x.entidadFinanciera());
             cuenta.setEstado(MiCuentaDeCobroCuenta.EstadoEnum.fromValue(x.estado()));
+            cuenta.setMoneda(MiCuentaDeCobroCuenta.MonedaEnum.fromValue(x.moneda()));
             cuenta.setDisponibleDesde(x.bloqueadaHasta());
             respuesta.setCuenta(cuenta);
         });
@@ -154,26 +166,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         // numero.
         Traza.marcarCasoDeUso("CU-18", "registro");
 
-        // AP-CU18-01 · R-SEG-02. Se resuelve ANTES de la transaccion: es una llamada de
-        // red, y una llamada de red adentro es el invariante 6.
-        if (!titular.esElMismo(ctx.usuarioId(), cuerpo.getTitularNombre(), cuerpo.getTitularDocumento())) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(18, 1), "El titular de la cuenta no coincide con quien la registra.");
-        }
-
-        var salida = cu18.registrar(
-                new CU18RegistrarCuentaDestino.EntradaRegistro(
-                        cuerpo.getTipoCuenta().getValue(),
-                        cuerpo.getEntidadFinanciera(),
-                        cuerpo.getNumeroCuenta(),
-                        cuerpo.getTitularNombre(),
-                        cuerpo.getTitularDocumento(),
-                        // Ya comprobados contra identidad: se pasan iguales para que el
-                        // atomo del dominio siga siendo el unico que decide.
-                        cuerpo.getTitularNombre(),
-                        cuerpo.getTitularDocumento(),
-                        cuerpo.getMoneda().getValue()),
-                ctx);
+        var salida = confirmadas.registrar(propia(cuerpo, ctx), Optional.ofNullable(cuerpo.getEvidenciaMfa()), ctx);
 
         var respuesta = new SalidaRegistroCuenta();
         respuesta.setCuentaId(salida.cuentaId());
@@ -183,6 +176,55 @@ public class CuentasBancariasController implements CuentasBancariasApi {
 
         var estado = salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(estado).body(respuesta);
+    }
+
+    /** AP-CU18-01 · R-SEG-02. Se pregunta ANTES de la transaccion: es una llamada de red (invariante 6). */
+    private CU18RegistrarCuentaDestino.EntradaRegistro propia(EntradaRegistroCuenta cuerpo, ContextoSesion ctx) {
+        if (!titular.esElMismo(ctx.usuarioId(), cuerpo.getTitularNombre(), cuerpo.getTitularDocumento())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(18, 1), "El titular de la cuenta no coincide con quien la registra.");
+        }
+        return new CU18RegistrarCuentaDestino.EntradaRegistro(
+                cuerpo.getTipoCuenta().getValue(),
+                cuerpo.getEntidadFinanciera(),
+                cuerpo.getNumeroCuenta(),
+                cuerpo.getTitularNombre(),
+                cuerpo.getTitularDocumento(),
+                // Ya comprobados contra identidad: se pasan iguales para que el atomo del dominio siga siendo el unico
+                // que decide.
+                cuerpo.getTitularNombre(),
+                cuerpo.getTitularDocumento(),
+                cuerpo.getMoneda().getValue());
+    }
+
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<CuentaPorConfirmar> prepararCuentaDestino(EntradaRegistroCuenta cuerpo) {
+        var ctx = sesion.actual();
+        Traza.marcarCasoDeUso("CU-18", "preparar-registro");
+        return ResponseEntity.ok(porConfirmar(confirmadas.prepararRegistro(propia(cuerpo, ctx), ctx)));
+    }
+
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<CuentaPorConfirmar> prepararCuentaPrincipal(UUID cuentaId) {
+        Traza.marcarCasoDeUso("CU-18", cuentaId.toString());
+        return ResponseEntity.ok(porConfirmar(confirmadas.prepararPrincipal(cuentaId, sesion.actual())));
+    }
+
+    private static CuentaPorConfirmar porConfirmar(CuentaDestinoConfirmada.PorConfirmar acto) {
+        var ligadura = new LigaduraDeCuentaDestino();
+        ligadura.setCuentaBilleteraId(acto.ligadura().usuarioId());
+        ligadura.setInstrumentoDestinoId(acto.ligadura().destinoId());
+        ligadura.setMonto(LigaduraDeCuenta.MONTO);
+        ligadura.setMoneda(acto.ligadura().moneda());
+        ligadura.setClaveIdempotencia(acto.ligadura().clave());
+        var respuesta = new CuentaPorConfirmar();
+        respuesta.setNumeroEnmascarado(acto.numeroEnmascarado());
+        respuesta.setHayQueConfirmar(acto.hayQueConfirmar());
+        respuesta.setProposito(LigaduraDeCuenta.PROPOSITO);
+        respuesta.setLigadura(ligadura);
+        return respuesta;
     }
 
     @Override
@@ -215,12 +257,15 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         return ResponseEntity.ok(respuesta);
     }
 
+    /** El cuerpo es optativo tambien ACA: sin repetirlo, un cliente anterior, que no manda cuerpo, recibe 415 y no el motivo. */
     @Override
     @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<DesignarCuentaPrincipal200Response> designarCuentaPrincipal(UUID cuentaId) {
+    public ResponseEntity<DesignarCuentaPrincipal200Response> designarCuentaPrincipal(
+            UUID cuentaId, @RequestBody(required = false) EntradaCuentaPrincipal cuerpo) {
         Traza.marcarCasoDeUso("CU-18", cuentaId.toString());
 
-        boolean designada = cu18.designarPrincipal(cuentaId, sesion.actual());
+        var evidencia = Optional.ofNullable(cuerpo).map(EntradaCuentaPrincipal::getEvidenciaMfa);
+        boolean designada = confirmadas.designarPrincipal(cuentaId, evidencia, sesion.actual());
 
         var respuesta = new DesignarCuentaPrincipal200Response();
         respuesta.setDesignada(designada);

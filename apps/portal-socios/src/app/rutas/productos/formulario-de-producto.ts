@@ -116,7 +116,7 @@ export class FormularioDeProducto {
     if (p && cambios && Object.keys(cambios).length === 0 && !archivo) return this.abierto.set(false)
     this.enviando.set(true)
     this.error.set(null)
-    const datos$ = !p ? this.api.crearProducto(entradaDeAlta(this.borrador()), this.claveDatos.valor()) : Object.keys(cambios!).length ? this.api.editarProducto(p.publicacionId, cambios!, this.claveDatos.valor()) : null
+    const datos$ = !p ? this.api.crearProducto(entradaDeAlta(this.borrador()), this.claveDatos.valor()) : Object.keys(cambios!).length ? this.api.editarProducto(p.publicacionId, cambios!, this.claveDatos.valor(p.publicacionId)) : null
     const aModeracion = !p || vuelveAModeracion(cambios!, !!archivo)
     if (!datos$) return this.subirImagen(p!, archivo!, false, aModeracion)
     datos$.subscribe({
@@ -130,7 +130,7 @@ export class FormularioDeProducto {
   }
 
   private subirImagen(p: Producto, archivo: File, nuevo: boolean, aModeracion: boolean): void {
-    this.api.subirImagen(p.publicacionId, archivo, this.claveImagen.valor()).subscribe({
+    this.api.subirImagen(p.publicacionId, archivo, this.claveImagen.valor(p.publicacionId)).subscribe({
       next: (conImagen) => {
         this.claveImagen.cerrar()
         this.terminar(conImagen, nuevo, aModeracion)

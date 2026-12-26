@@ -54,7 +54,7 @@ class FacturasControllerWebTest {
 
     private org.springframework.test.web.servlet.ResultActions emitir(String cuerpo) throws Exception {
         return mvc.perform(post("/facturas")
-                .with(Sesiones.como("CONTABILIDAD"))
+                .with(Sesiones.como("FACTURA_EMITIR"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(cuerpo));
     }

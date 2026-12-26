@@ -19,6 +19,8 @@
 #   AP-CU41-01  SIN_TIPO_DE_CAMBIO      · sin cotizacion el umbral no seria reproducible
 #   AP-CU41-02  TITULAR_NO_IDENTIFICADO · operativa propia: queda exenta
 #   AP-CU41-03  REGISTRO_DUPLICADO      · esa transaccion ya registro ese umbral (R-UIF-13)
+#   AP-CU41-04  SOLO_SERVICIO           · lo devuelve nucleo-financiero: las operaciones confirmadas las lee solo cumplimiento
+#   AP-CU41-05  FILTRO_DE_LISTADO_INVALIDO · periodo o formulario que no existen, o cursor a medias
 #
 # CU-42 · Detectar umbral y registrar ROG
 #   AP-CU42-01  SIN_TIPO_DE_CAMBIO · falta cotizacion para convertir a dolares
@@ -48,6 +50,9 @@
 #   AP-CU45-03  ALCANCE_AMBIGUO  · se pide aclaracion antes de entregar informacion
 #   AP-CU45-04  PLAZO_VENCIDO    · se responde igual y se abre hallazgo
 #   AP-CU45-05  FILTRO_DE_LISTADO_INVALIDO · estado desconocido o cursor a medias (carril A · H9)
+#   AP-CU45-06  APROBADOR_ES_QUIEN_PREPARO · la respuesta la aprueba otra persona (R-UIF-15)
+#   AP-CU45-07  SIN_RESPUESTA_PREPARADA · no hay nada que aprobar
+#   AP-CU45-08  RESPUESTA_CAMBIO · cambio despues de que quien aprueba la vio
 #
 # CU-47 · Evaluar el riesgo del producto antes de lanzarlo
 #   AP-CU47-01  FUERA_DE_ALCANCE        · el producto excede la licencia vigente (R-LIC-01)
@@ -116,11 +121,18 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.0.0
+  version: 3.1.0   # 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    2.6.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
+    Cumplimiento (CU-41 y CU-42), con el permiso propio OPERACIONES_RELEVANTES_VER. `SalidaReporteRegulatorio` suma
+    `sinDeclaracion`, opcional. Ninguna operacion existente cambia.
+
+    2.3.0 (2026-12-25) · aditivo: `GET /reclamos/usuarios/{usuarioId}/frena-deuda` (`consultarSiUnReclamoFrenaLaDeuda`), la
+    pregunta de `garantia` antes de restringir (CU-27), con permiso propio. Ninguna operacion existente cambia.
 
     2.0.0 (2026-12-10) · dec6 L4 H1.S3.M2, INCOMPATIBLE: cuatro ojos reales en la diligencia (R-UIF-10). `EntradaDiligencia`
     ya no lleva `aprobadaPor` ni `segundaRevisionPor` (el aprobador es el actor del token; quien los mande recibe 400 por
@@ -524,6 +536,31 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /reclamos/usuarios/{usuarioId}/frena-deuda:
+    get:
+      operationId: consultarSiUnReclamoFrenaLaDeuda   # CU-52 / CU-27
+      summary: Si algun reclamo de la persona frena restringirla por su deuda (servicio a servicio)
+      description: >-
+        La consulta `garantia` ANTES de restringir a un deudor (debido proceso, regla 91.4). Contesta SOLO si o no: ni
+        cuantos reclamos hay, ni cuales, ni por que. La regla es la de `/efecto` (`bloqueaDeudaEjecutable`). Ante un caso
+        que no se puede interpretar, frena.
+
+        Permiso propio `RECLAMO_FRENO_LEER`, que solo tiene la credencial de `garantia`: no abre `/efecto`, la bandeja ni
+        la ficha. Cada consulta queda en el registro de acceso a datos. Una persona que no existe no se distingue de una
+        sin reclamos.
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Si frena o no
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrenoDeReclamo' }
+        '403':
+          description: Sin el permiso RECLAMO_FRENO_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /reclamos:
     get:
       operationId: listarBandejaDeReclamos     # CU-52 (backoffice carril A · H3)
@@ -904,12 +941,68 @@ paths:
           description: Sin CUMPLIMIENTO_REPORTAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
+  /uif/operaciones/formularios:
+    get:
+      operationId: listarFormulariosDeOperacion   # CU-41 y CU-42
+      summary: Formularios de operaciones generados, del mas nuevo al mas viejo
+      description: >-
+        Lo que se registro por CU-41 (PCC-01) y CU-42 (ROG). El titular viaja enmascarado. Cada pagina deja rastro de
+        lectura por persona vista. Cursor descendente (registradaEn, id). Exige OPERACIONES_RELEVANTES_VER. Deber de reserva:
+        ninguna superficie de la persona lee ni nombra esta operacion.
+      parameters:
+        - { name: periodo, in: query, required: false, schema: { type: string, maxLength: 7 }, description: 'Mes de remision, por ejemplo 2026-12.' }
+        - name: formularios
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            maxItems: 5
+            items: { type: string, maxLength: 10 }
+        - { name: soloSinDeclaracion, in: query, required: false, schema: { type: boolean, default: false } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeFormulariosDeOperacion' }
+        '422':
+          # AP-CU41-05 FILTRO_DE_LISTADO_INVALIDO
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin OPERACIONES_RELEVANTES_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /uif/operaciones/control:
+    get:
+      operationId: consultarControlDeOperaciones   # CU-41 y CU-42
+      summary: Formularios que faltan y operaciones que no se pudieron medir
+      description: >-
+        Compara lo que debia generar formulario con lo generado (R-UIF-21) en los ultimos dias configurados, y lista lo que
+        sigue sin medir (R-UIF-20) desde que rigen los umbrales; lo anterior solo se cuenta. Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas
+        ni importes. Exige OPERACIONES_RELEVANTES_VER.
+      responses:
+        '200':
+          description: El control del momento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ControlDeOperaciones' }
+        '403':
+          description: Sin OPERACIONES_RELEVANTES_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /uif/requerimientos:
     get:
       operationId: listarRequerimientosDeAutoridad   # CU-45 (backoffice carril A · H9)
       summary: Requerimientos de autoridad, del recibido mas reciente al mas antiguo
       description: >-
-        Autoridad, oficio, plazo y estado; sin alcance ni enlace al documento (respuesta minima). Cursor descendente con desempate por id. Exige OFICIAL_CUMPLIMIENTO o AUDITORIA_LEER.
+        Autoridad, oficio, plazo y estado; sin alcance ni enlace al documento (respuesta minima). Cursor descendente con desempate por id. Exige REQUERIMIENTO_AUTORIDAD_VER o AUDITORIA_LEER.
       parameters:
         - name: estados
           in: query
@@ -932,7 +1025,7 @@ paths:
           # AP-CU45-05 FILTRO_DE_LISTADO_INVALIDO
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin OFICIAL_CUMPLIMIENTO ni AUDITORIA_LEER
+          description: Sin REQUERIMIENTO_AUTORIDAD_VER ni AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -941,7 +1034,7 @@ paths:
       summary: Registrar un requerimiento de autoridad
       description: >-
         Sin documento y su hash no se actua; un alcance ambiguo pide aclaracion. El mismo oficio con el mismo hash es un reintento. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
-        Exige el rol OFICIAL_CUMPLIMIENTO.
+        Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -964,7 +1057,7 @@ paths:
           # AP-CU45-01 · AP-CU45-02 · AP-CU45-03
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin el rol OFICIAL_CUMPLIMIENTO
+          description: Sin REQUERIMIENTO_AUTORIDAD_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
   /cumplimiento/continuidad/pruebas:
@@ -1115,12 +1208,36 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
   /uif/requerimientos/{requerimientoId}/respuesta:
-    post:
-      operationId: responderRequerimientoDeAutoridad   # CU-45 (backoffice carril A · H9)
-      summary: Responder un requerimiento de autoridad
+    get:
+      operationId: consultarRespuestaDeRequerimiento   # CU-45
+      summary: La respuesta preparada, para aprobarla
       description: >-
-        Se responde siempre, dentro o fuera de plazo; el plazo y el numero de oficio son los registrados, nunca los del cliente. Fuera de plazo abre hallazgo. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
-        Exige el rol OFICIAL_CUMPLIMIENTO.
+        El alcance pedido, el oficio y la respuesta que preparo otra persona. Es informacion reservada: cada consulta queda en la bitacora. Exige REQUERIMIENTO_AUTORIDAD_APROBAR; AUDITORIA_LEER no alcanza.
+      parameters:
+        - name: requerimientoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La respuesta preparada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespuestaPreparada' }
+        '422':
+          # AP-CU45-01 · AP-CU45-07
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin REQUERIMIENTO_AUTORIDAD_APROBAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    post:
+      operationId: prepararRespuestaDeRequerimiento   # CU-45
+      summary: Preparar la respuesta a un requerimiento de autoridad
+      description: >-
+        Deja la respuesta lista y no la entrega: la aprueba otra persona (R-UIF-15). Prepararla de nuevo reemplaza la anterior. El plazo y el numero de oficio son los registrados. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
+        Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - name: requerimientoId
@@ -1147,7 +1264,44 @@ paths:
           # AP-CU45-01
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin el rol OFICIAL_CUMPLIMIENTO
+          description: Sin REQUERIMIENTO_AUTORIDAD_GESTIONAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /uif/requerimientos/{requerimientoId}/respuesta/aprobacion:
+    post:
+      operationId: aprobarRespuestaDeRequerimiento   # CU-45
+      summary: Aprobar la respuesta que preparo otra persona
+      description: >-
+        La respuesta sale recien aca (R-UIF-15). El cuerpo lleva la que vio quien aprueba: si la cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
+        Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: requerimientoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRespuestaRequerimiento' }
+      responses:
+        '201':
+          description: Registrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRequerimientoDeAutoridad' }
+        '200':
+          description: Ya estaba registrado (reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRequerimientoDeAutoridad' }
+        '422':
+          # AP-CU45-01 · AP-CU45-06 · AP-CU45-07 · AP-CU45-08
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin REQUERIMIENTO_AUTORIDAD_APROBAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1205,7 +1359,7 @@ paths:
         Nombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por
         `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con
         representante legal (`representanteUsuarioId`) coteja tambien su nombre y documento en el mismo cribado y suma
-        las coincidencias. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se
+        las coincidencias. Con `beneficiario` coteja solo a esa persona. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se
         levanta una alerta CU-44: brecha L3-A3, hoy no existe tal alerta); sin → SIN_COINCIDENCIA. Las listas sin
         respuesta → 503 con `Retry-After`, sin fila (falla cerrado). Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.
       parameters:
@@ -1299,6 +1453,13 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    FrenoDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, frena]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        frena:     { type: boolean, description: Verdadero si algun reclamo impide volver ejecutable la deuda }
     EfectoDeReclamos:
       type: object
       additionalProperties: false
@@ -1849,6 +2010,84 @@ components:
         estado:        { type: string, enum: [CERRADO] }
         resultado:     { type: string, enum: [FAVORABLE, DESFAVORABLE, PARCIAL, DESISTIDO] }
         limiteVigente: { type: string, format: date-time }
+    PaginaDeFormulariosDeOperacion:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FormularioDeOperacion' }
+        proximoAntesDe: { type: string, format: date-time }
+        proximoAntesDeId: { type: string, format: uuid }
+    FormularioDeOperacion:
+      type: object
+      additionalProperties: false
+      required: [registroId, titularEnmascarado, transaccionId, formulario, inciso, concepto, baseNormativa, acumulada, monto, montoUsd, acumuladoUsd, umbralUsd, periodo, fechaOperacion, registradaEn, declaracion]
+      properties:
+        registroId: { type: string, format: uuid }
+        titularEnmascarado: { type: string, description: 'Cuatro asteriscos y los ultimos cuatro caracteres del seudonimo.' }
+        transaccionId: { type: string, format: uuid }
+        formulario: { type: string }
+        inciso: { type: string }
+        concepto: { type: string }
+        baseNormativa: { type: string }
+        acumulada: { type: boolean, description: 'true si alcanzo el umbral sumando la ventana; false si lo alcanzo sola.' }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        montoUsd: { $ref: '#/components/schemas/Dinero' }
+        acumuladoUsd: { $ref: '#/components/schemas/Dinero' }
+        umbralUsd: { $ref: '#/components/schemas/Dinero' }
+        periodo: { type: string }
+        fechaOperacion: { type: string, format: date-time }
+        registradaEn: { type: string, format: date-time }
+        declaracion:
+          type: string
+          enum: [PENDIENTE, DECLARADA, NO_CORRESPONDE]
+          description: Declaracion de origen y destino (art. 52). Los ROG no la exigen.
+    ControlDeOperaciones:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta, vigenciaDesde, totalAnteriores, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir]
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        vigenciaDesde:
+          type: string
+          format: date
+          nullable: true
+          description: Desde que dia rige el primer umbral activo; null si no hay ninguno.
+        totalAnteriores:
+          type: integer
+          minimum: 0
+          description: Operaciones sin medir anteriores a `vigenciaDesde`. Es un dato; no cuentan como falla del control.
+        totalSinFormulario: { type: integer, minimum: 0 }
+        totalSinMedir: { type: integer, minimum: 0 }
+        sinFormulario:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/OperacionSinFormulario' }
+        sinMedir:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/OperacionSinMedir' }
+    OperacionSinFormulario:
+      type: object
+      additionalProperties: false
+      required: [transaccionId, formulario, fechaOperacion]
+      properties:
+        transaccionId: { type: string, format: uuid }
+        formulario: { type: string }
+        fechaOperacion: { type: string, format: date }
+    OperacionSinMedir:
+      type: object
+      additionalProperties: false
+      required: [transaccionId, motivo, moneda, fechaOperacion, recibidaEn]
+      properties:
+        transaccionId: { type: string, format: uuid }
+        motivo: { type: string, enum: [PENDIENTE_TIPO_CAMBIO, PENDIENTE_UMBRAL] }
+        moneda: { type: string, enum: [BOB, USD] }
+        fechaOperacion: { type: string, format: date }
+        recibidaEn: { type: string, format: date-time }
     PaginaDeReportesRegulatorios:
       type: object
       additionalProperties: false
@@ -1904,8 +2143,26 @@ components:
         estado: { type: string, enum: [RECIBIDO, EN_PROCESO, RESPONDIDO, VENCIDO, ARCHIVADO] }
         usuarioAfectadoId: { type: string, format: uuid }
         conBloqueoDeSaldo: { type: boolean }
-        respondidoPor: { type: string, format: uuid }
+        registradoPor: { type: string, format: uuid }
+        preparadaPor: { type: string, format: uuid, description: Con valor y sin responder, espera a que otra persona la apruebe }
+        preparadaEn: { type: string, format: date-time }
+        respondidoPor: { type: string, format: uuid, description: Quien aprobo la respuesta }
         respondidoEn: { type: string, format: date-time }
+    RespuestaPreparada:
+      type: object
+      additionalProperties: false
+      required: [requerimientoId, autoridad, numeroOficio, plazoRespuesta, alcance, documentoUrl, respuestaUrl, preparadaPor, preparadaEn, laPreparoQuienConsulta]
+      properties:
+        requerimientoId: { type: string, format: uuid }
+        autoridad: { type: string, enum: [ASFI, FISCALIA, JUZGADO, POLICIA, SIN, UIF] }
+        numeroOficio: { type: string }
+        plazoRespuesta: { type: string, format: date-time }
+        alcance: { type: string }
+        documentoUrl: { type: string }
+        respuestaUrl: { type: string }
+        preparadaPor: { type: string, format: uuid }
+        preparadaEn: { type: string, format: date-time }
+        laPreparoQuienConsulta: { type: boolean, description: Si es true, no la puede aprobar }
     PaginaDeEventosDeRiesgo:
       type: object
       additionalProperties: false
@@ -2120,6 +2377,7 @@ components:
         reporteEnCero: { type: boolean }
         hashArchivo: { type: string }
         fueraDePlazo: { type: boolean }
+        sinDeclaracion: { type: integer, minimum: 0, description: 'Solo al preparar (desde 2.6.0): registros incluidos que todavia no tienen la declaracion de origen y destino.' }
     EntradaRequerimientoDeAutoridad:
       type: object
       additionalProperties: false
@@ -2207,9 +2465,19 @@ components:
         referenciaId: { type: string, format: uuid, description: 'El socio comercial (publicidad), por valor' }
         razonSocial: { type: string, minLength: 2, maxLength: 150 }
         nit: { type: string, pattern: '^\d{5,15}$' }
-        representanteUsuarioId: { type: [string, 'null'], format: uuid, description: 'Si viene, se coteja tambien al representante legal: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste' }
+        representanteUsuarioId: { type: [string, 'null'], format: uuid, description: 'La cuenta del representante (tiene que existir en identidad). Si viene, se lo coteja tambien: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste' }
         representanteNombre: { type: [string, 'null'], minLength: 2, maxLength: 150, description: 'Nombre completo del representante, tomado de su expediente de identidad por publicidad. Viaja en el cuerpo y no se persiste' }
         representanteDocumento: { type: [string, 'null'], pattern: '^[A-Za-z0-9-]{4,20}$', description: 'Documento del representante (se coteja contra el identificador de cada registro). Opcional. No se persiste' }
+        beneficiario:
+          description: 'Un beneficiario final del negocio (2.1.0). Si viene, se coteja a esa persona y no a la empresa, que tiene su propio cribado. No necesita cuenta en AportaYa. No se persiste'
+          oneOf: [{ $ref: '#/components/schemas/BeneficiarioACribar' }, { type: 'null' }]
+    BeneficiarioACribar:
+      type: object
+      additionalProperties: false
+      required: [nombre, documento]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 150 }
+        documento: { type: string, pattern: '^[A-Za-z0-9-]{4,20}$', description: 'Tal como se declaro: cedula con o sin extension, o pasaporte' }
     Cribado:
       type: object
       additionalProperties: false

@@ -64,12 +64,15 @@ normas: [ASFI Seguridad de la Información, ISO/IEC 27001 A.5.15-A.5.18, ISO/IEC
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 2a | N intentos fallidos consecutivos | Se crea [[bloqueo_cuenta]] con motivo y vencimiento; se notifica al titular |
+| 2a | **Persona**: varias claves equivocadas | Nadie bloquea su cuenta. Tras 5 fallos seguidos desde un mismo lugar, ese lugar espera 1 minuto, y el doble con cada fallo más, hasta 1 hora. El lugar es su teléfono, si ya entró en él; si no, el teléfono ajeno o su red. Un teléfono conocido no paga por los fallos ajenos |
+| 2b | **Persona**: 20 fallos en 24 horas sumando los teléfonos no conocidos | Desde un teléfono no conocido hace falta además un código (su autenticador o el correo confirmado). Se pide siempre, esté bien o mal la clave, y el código sale solo si estaba bien. Quien no tiene ninguno de los dos entra desde un teléfono conocido, recupera la clave o espera |
+| 2c | Los dos anteriores | La dueña recibe un aviso al empezar y otro al llegar al techo. Ninguna respuesta dice si la cuenta existe ni si está en espera: una cuenta inexistente recorre el mismo camino. Pasado el techo, además, tardan lo mismo. Recuperar la clave pone la cuenta en cero |
+| 2d | **Personal interno**: N intentos fallidos consecutivos | Se crea [[bloqueo_cuenta]] con motivo y vencimiento |
 | 4a | Fuerza bruta sobre el token | La política corta por `intentos_maximos`; se emite alerta de seguridad |
 | 3a | Dispositivo nuevo + retiro inmediato | [[evaluacion_antifraude]] eleva el puntaje y puede exigir revisión manual (`R-BIL-09`) |
 | 5a | Sesión expirada o revocada | Toda operación en curso se rechaza; no hay continuidad silenciosa |
 | 3b | **Operador** en un dispositivo ya marcado confiable | Se le exige el factor igual; `es_confiable` no habilita ningún atajo (`R-SEG-10`) |
-| 4c | **Operador sin TOTP enrolado** | No entra: `FACTOR_NO_ENROLADO`. Se lo deriva a la **invitación de un solo uso** que recibió en su correo institucional al darse de alta, donde elige su clave y enrola su TOTP sin necesitar una sesión previa ([[CU-09 Cambiar credenciales y solicitar la baja]] §10); si perdió el teléfono, pide la reinscripción del factor, que otra persona de seguridad aprueba (§11). Una asignación de rol sin factor deja al operador afuera, y eso es lo correcto |
+| 4c | **Operador sin TOTP enrolado** | No entra. Si nunca tuvo uno, lo activa desde el ingreso con un código a su correo ([[CU-194 Activar el primer autenticador desde el ingreso]]); si no, `FACTOR_NO_ENROLADO`. También se lo deriva a la **invitación de un solo uso** que recibió en su correo institucional al darse de alta, donde elige su clave y enrola su TOTP sin necesitar una sesión previa ([[CU-09 Cambiar credenciales y solicitar la baja]] §10); si perdió el teléfono, pide la reinscripción del factor, que otra persona de seguridad aprueba (§11). Una asignación de rol sin factor deja al operador afuera, y eso es lo correcto |
 | 4d | Alguien intenta enrolar `SMS` o `WHATSAPP` como factor de un operador | Rechazo `FACTOR_NO_ADMISIBLE`: canales apagados ([[ADR-035 Canales por defecto]]) y expuestos al intercambio de SIM (`R-SEG-10`) |
 | 1b | **Cuenta de servicio** (CU-136) vencida o revocada, con la clave correcta | No entra: `AP-CU04-02` y el intento queda con motivo `CUENTA_DE_SERVICIO_NO_VIGENTE`; quien no es cuenta de servicio no se ve afectado |
 | 6b | Acción con `permiso.requiere_mfa` sin desafío vigente | Se pide reautenticación por paso; la vigencia del desafío es corta y está atada a la operación, no a la sesión |
@@ -112,13 +115,17 @@ export const ErroresCU04 = {
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `CREDENCIAL_INVALIDA` | Usuario o credencial no coinciden |
-| `CUENTA_BLOQUEADA` | Hay bloqueo vigente por intentos fallidos |
-| `FACTOR_REQUERIDO` | Dispositivo nuevo u operación sensible |
+| `CUENTA_BLOQUEADA` | Personal interno con bloqueo vigente por intentos fallidos. A una persona se le dice solo si su clave está bien y la cuenta está frenada por otro motivo o no habilitada |
+| `FACTOR_REQUERIDO` | Dispositivo nuevo u operación sensible, o el paso de más de §2b |
 | `TOKEN_VENCIDO` | El código expiró según su política |
 | `DEMASIADOS_INTENTOS` | Se agotaron los intentos del token |
 | `FACTOR_NO_ENROLADO` | El usuario tiene rol operativo y no tiene TOTP confirmado (`R-SEG-10`) |
 | `FACTOR_NO_ADMISIBLE` | Se intentó usar `SMS` o `WHATSAPP` como factor de un operador (`R-SEG-10`) |
 | `ATADURA_INVALIDA` (`AP-CU04-12`) | Step-up v2: la firma de operador pide atadura a medias, un acto de otra audiencia, un propósito que no es `ADMIN`, o un recurso, monto o moneda mal formados (`step-up-jwt.md §v2`) |
+| `ENROLAMIENTO_REQUERIDO` (`AP-CU04-14`) | Operador sin autenticador, clave correcta: el código para activarlo ya salió a su correo (CU-194) |
+| `CORREO_NO_ENVIADO` (`AP-CU04-15`) | El proveedor no aceptó el correo con el código; no cuenta para el bloqueo |
+| `SIN_TURNO_DE_CALCULO` (`AP-CU04-16`, `503`) | Hay más ingresos a la vez de los que el servicio puede calcular: pide probar de nuevo en unos segundos. No se miró la clave: no cuenta como intento ni bloquea. Las cuentas de servicio tienen turnos reservados |
+| `SIN_CODIGO_POR_AHORA` (`AP-CU04-17`) | El código por correo para confirmar un acto no salió: pasó menos de un minuto del anterior, o la persona o esa parte de los correos llegó a su tope de 24 horas. No se hizo nada; dice desde cuándo pedir otro. Con autenticador no pasa |
 
 ## Descomposición atómica
 
@@ -139,7 +146,8 @@ export const ErroresCU04 = {
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `sesion.iniciada` | Registro de dispositivo y notificación si es nuevo | Ninguno: ruta pública |
-| `acceso.bloqueado` | Bloqueo de cuenta y aviso al titular | — |
+| `acceso.bloqueado` | Bloqueo de cuenta del personal interno | — |
+| `identidad.aviso_de_acceso_solicitado` (`INTENTOS_DE_INGRESO`) | Aviso a la dueña por bandeja, teléfono y correo | — |
 
 ## Interfaz
 
@@ -204,9 +212,25 @@ Dado un retiro de 10.00 BOB con step-up ligado
 Cuando se verifica en otra replica
 Entonces la evidencia lleva la huella de ESE retiro
 
-Dado cinco intentos fallidos consecutivos
+Dado un operador con cinco intentos fallidos consecutivos
 Cuando ocurre el sexto
 Entonces existe un bloqueo_cuenta vigente para ese usuario
+
+Dado un tercero que prueba 200 claves desde 200 redes
+Cuando la dueña entra desde su teléfono
+Entonces entra siempre, y nadie bloquea su cuenta
+
+Dada una dueña que se equivoca cinco veces en su teléfono
+Cuando prueba de nuevo
+Entonces espera un minuto, sin que se lo confirmemos a nadie, y entra
+
+Dada una cuenta que existe y otra que no
+Cuando se prueban igual, desde uno o muchos lugares
+Entonces se responde lo mismo en cada intento
+
+Dado el techo alcanzado
+Cuando la dueña entra desde un teléfono nuevo con su clave y su código
+Entonces entra, y ese teléfono ya es conocido
 
 Dado un operador con rol de ámbito GLOBAL vigente y su dispositivo marcado confiable
 Cuando inicia sesión
@@ -285,7 +309,7 @@ Entonces se le pide su factor enrolado y no se envia correo
 
 Dado un operador sin factor y con correo confirmado
 Cuando entra
-Entonces sigue rechazado con AP-CU04-06 y no se envia correo (R-SEG-10)
+Entonces el codigo del correo solo le sirve para activar su autenticador (AP-CU04-14) y no se abre sesion (R-SEG-10)
 
 Dado el interruptor ENCENDIDO y un operador con correo verificado y sin TOTP
 Cuando ingresa
@@ -309,7 +333,7 @@ Entonces nada cambia para el: AP-CU04-10
 
 Dado el interruptor APAGADO (como en produccion) y un operador con correo verificado y sin TOTP
 Cuando ingresa
-Entonces AP-CU04-06 y no se manda correo, igual que hoy
+Entonces solo puede activar su autenticador (AP-CU04-14) y no se abre sesion
 
 Dado el interruptor APAGADO
 Cuando un operador sin TOTP abre un step-up
@@ -421,7 +445,7 @@ Entonces el tiempo medio difiere menos que el margen declarado
 
 Dadas 12 peticiones paralelas con clave errónea y tope 5
 Cuando terminan
-Entonces hay exactamente un bloqueo, 5 fallidos que cuentan y el resto ve la cuenta bloqueada
+Entonces se miran 5 claves, el resto espera y la cuenta no se bloquea
 
 Dado un refresh emitido antes del HMAC (SHA-256 sin pepper)
 Cuando se canjea
@@ -501,7 +525,7 @@ Sus criterios están en el bloque gherkin de arriba (el que lee `scripts/verific
 
 ## Ver también
 
-[[CU-08 Asignar y revocar roles de operador]] · [[CU-09 Cambiar credenciales y solicitar la baja]] · [[CU-11 Retirar saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] · [[Restricciones]] · [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]]
+[[CU-08 Asignar y revocar roles de operador]] · [[CU-09 Cambiar credenciales y solicitar la baja]] · [[CU-11 Retirar saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] · [[Restricciones]] · [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]] · [[CU-194 Activar el primer autenticador desde el ingreso]] · [[CU-195 Usar y regenerar códigos de respaldo]] · [[CU-196 Recuperar el autenticador sin abrir un atajo]]
 
 El avance de los tutoriales de quien ya ingresó (backoffice y app) se guarda en [[progreso_tutorial]]; no es evidencia de autenticación, es el estado de ayuda de la sesión (ADR-045, supuesto a confirmar con Pablo).
 

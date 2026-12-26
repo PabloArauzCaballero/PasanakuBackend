@@ -53,6 +53,7 @@ RE_OPCIONAL = re.compile(r"\bvar (\w+)\s*=\s*[^;]*?\b([a-z]\w*)\s*\.\s*(?:getIfA
 RE_ESTATICA = re.compile(r"(?<![.\w])([A-Z]\w*)\s*\.\s*([a-z]\w*)\(")
 RE_CONSTANTE = re.compile(r"^\s*(?:private |public |protected |static |final )*String\s+\w+\s*=\s*\"[^\"]*\"\s*;", re.M)
 RE_LLAMADA = re.compile(r"\b([a-z]\w*)(?:\s*\.\s*getObject\(\))?\s*\.\s*(\w+)\(")
+RE_REFERENCIA = re.compile(r"(?<![.\w])(?:this\s*\.\s*)?([a-z]\w*)\s*::\s*([a-z]\w*)")
 RE_NUEVO = re.compile(r"new (?:[a-z_]\w*\.)*([A-Z]\w*)\(")
 RETIRADA = ("OperacionRetirada", "410")
 RE_COMENTARIO = re.compile(r"/\*.*?\*/|(?<!:)//[^\n]*", re.S)
@@ -81,8 +82,8 @@ def cerrar(texto: str, desde: int, abre: str, cierra: str) -> int:
 
 
 def llamadas(texto: str, tipos: dict[str, str]) -> set[tuple[str, str]]:
-    """(tipo, metodo) de cada `variable.metodo(` con tipo conocido y de cada `new Tipo(...).metodo(`."""
-    salida = {(tipos[v], m) for v, m in RE_LLAMADA.findall(texto) if v in tipos}
+    """(tipo, metodo) de cada `variable.metodo(` o `variable::metodo` con tipo conocido y de cada `new Tipo(...).metodo(`."""
+    salida = {(tipos[v], m) for v, m in RE_LLAMADA.findall(texto) + RE_REFERENCIA.findall(texto) if v in tipos}
     for n in RE_NUEVO.finditer(texto):
         m = re.match(r"\s*\.\s*(\w+)\(", texto[cerrar(texto, n.end() - 1, "(", ")"):])
         if m:
@@ -236,6 +237,8 @@ def self_test() -> int:
             " public Object ver(UUID id) { return cu1.ver(id); }\n"
             " public Object listar() { return Vista.de(cu1); }\n"
             " public Object cerrar() { return Vista.cierre(cu1); }\n"
+            " public Object pausar(UUID id) { return sobre(id, cu1::pausar); }\n"
+            " public Object reanudar(UUID id) { return sobre(id, cu1::reanudar); }\n"
             " public Object otro() { Vista cu1 = null; return cu1; }\n}\n")
         (web / "Vista.java").write_text(
             "class Vista {\n    static bo.x.Modelo de(CU1Pagar cu1) { return cu1.listar(); }\n"
@@ -252,7 +255,9 @@ def self_test() -> int:
             " void t() { armar(f(1)).listar(); otra(); } }")
         (pru / "CerrarTest.java").write_text(
             "class CerrarTest extends BaseDueno { CU1Pagar armar() { return null; } void t() { armar().cerrar(); } }")
-        eps = [E("x", "GET", "/p", "listar"), E("x", "POST", "/c", "cerrar"), E("x", "POST", "/p/{id}", "pagar"), E("x", "DELETE", "/p/{id}", "anular"), E("x", "GET", "/p/{id}", "ver")]
+        (pru / "PausarTest.java").write_text("class PausarTest extends BaseReal { void t() { pagoCU.pausar(id); } }")
+        eps = [E("x", "POST", "/p/{id}/pausa", "pausar"), E("x", "DELETE", "/p/{id}/pausa", "reanudar")]
+        eps += [E("x", "GET", "/p", "listar"), E("x", "POST", "/c", "cerrar"), E("x", "POST", "/p/{id}", "pagar"), E("x", "DELETE", "/p/{id}", "anular"), E("x", "GET", "/p/{id}", "ver")]
         m = medir(raiz, eps)["x"]
         casos = [
             ("pagar" not in m["operaciones"], "correcto: probada con rol real, aunque la variable se llame distinto"),
@@ -261,7 +266,9 @@ def self_test() -> int:
             (m["conexiones"] == ["BaseDueno"], "conexion propia detectada"),
             ("listar" not in m["operaciones"], "correcto: la prueba arma el caso de uso en un metodo, y el controlador delega"),
             ("cerrar" in m["operaciones"], "invalido: el mismo patron probado como dueno no cuenta"),
-            (len(comparar({"x": m}, {})) == 4, "sin tope, todo hueco falla"),
+            ("pausar" not in m["operaciones"], "correcto: el controlador pasa el metodo por referencia (`cu1::pausar`)"),
+            ("reanudar" in m["operaciones"], "invalido: por referencia y sin prueba tampoco cuenta"),
+            (len(comparar({"x": m}, {})) == 5, "sin tope, todo hueco falla"),
             (not comparar({"x": m}, {"x": m}), "igual al tope no falla"),
         ]
         for ok, nombre in casos:
@@ -293,6 +300,7 @@ def main() -> int:
     huecos = sum(len(v["operaciones"]) for v in medido.values())
     print(f"TOTAL operaciones={total} con_rol_real={total - huecos} huecos={huecos}")
     mal = comparar(medido, tope or {})
+    mal += [f"{s}: esta en el tope y no se encontro su contrato: no se miro" for s in tope or {} if s not in medido]
     for m in mal:
         print("FALLA", m)
     return 1 if mal else 0

@@ -1,0 +1,165 @@
+---
+tags:
+  - caso-uso
+  - modulo/13-contabilidad-erp
+codigo: CU-210
+criticidad: alta
+actores: [Contabilidad, Tesorería]
+normas: [Código de Comercio, NIIF]
+---
+
+# CU-210 — Anular un documento de compra o de cobro
+
+> **Objetivo.** Que una factura, un pago o una cuenta por cobrar mal cargada deje de contar sin
+> borrarse, con un motivo, dos personas y su contra-asiento.
+
+## Actores y disparador
+
+- **Actor principal:** quien opera ese documento. Contabilidad, una factura de proveedor; Tesorería, un
+  pago o una cuenta por cobrar.
+- **Disparador:** alguien nota el error y pide anularlo.
+
+## Precondiciones
+
+1. La [[factura_proveedor]], el [[pago_a_proveedor]] o la [[cuenta_por_cobrar]] existe y no está anulada.
+2. Una factura no tiene pagos sin anular; una cuenta por cobrar no tiene cobros.
+
+## Flujo principal
+
+1. Una persona pide la anulación con su motivo: queda una fila en [[anulacion_de_documento]]. En un pago dice
+   además cuál de dos casos es: `DINERO_VOLVIO`, con el número de la devolución, o `NUNCA_SALIO`.
+2. Mientras espera, el documento no se aprueba, no se paga y no se cobra. **Un pago pendiente de anular sigue
+   contando como pagado**, para que no se pague dos veces.
+3. **Otra persona** la confirma: queda una fila en [[resolucion_de_anulacion]]. En un pago, tampoco puede ser quien lo
+   hizo ni quien cargó la factura.
+4. **En la misma transacción**, la factura anulada devuelve a su partida lo que había gastado
+   ([[ejecucion_presupuestaria]]), una sola vez y aunque ese mes ya haya cerrado. También se informa `erp.hecho_contable_anulado`, y el libro registra el contra-asiento
+   en el mes abierto, citando al original (ADR-096).
+
+## Flujos alternativos
+
+| # | Situación | Resultado |
+| :-: | --- | --- |
+| 1a | Ya hay una anulación pedida o confirmada | Se rechaza |
+| 3a | Se descarta el pedido | El documento vuelve a valer igual que antes y se puede volver a pedir. La puede descartar quien la pidió |
+| 3b | Dos personas confirman a la vez | Queda una; la otra recibe `NADA_QUE_RESOLVER` |
+| 4a | El documento nunca se informó al libro | No se informa la anulación: no hay asiento que revertir |
+| — | Se vuelve a cargar una factura anulada con el mismo número | Entra como su corrección (`correccion_de`), una sola vez |
+| — | Se quiere reusar el comprobante de un pago anulado | Se rechaza: sigue ocupado |
+
+## Postcondiciones
+
+- El documento original no cambió; dice quién pidió anularlo, por qué y quién lo confirmó.
+- Al anular un pago, la factura recupera ese saldo.
+
+## Contrato · `openapi/erp.yaml`
+
+```ts
+export const EntradaCU210 = z.object({
+  motivo: z.string().min(1).max(300),
+  caso: z.enum(['DINERO_VOLVIO', 'NUNCA_SALIO']).optional(),
+  numeroDevolucion: z.string().max(40).optional(),
+}).strict()
+
+export const SalidaCU210 = z.object({
+  anulacionId: z.string().uuid(),
+}).strict()
+
+export const ErroresCU210 = {
+  DOCUMENTO_INEXISTENTE: 'AP-CU210-01',
+  ANULACION_YA_PEDIDA: 'AP-CU210-02',
+  DOCUMENTO_CON_MOVIMIENTOS: 'AP-CU210-03',
+  MISMA_PERSONA: 'AP-CU210-04',
+  FALTAN_DATOS: 'AP-CU210-05',
+  NADA_QUE_RESOLVER: 'AP-CU210-06',
+  DOCUMENTO_ANULADO: 'AP-CU210-07',
+  CORRECCION_NO_ADMITIDA: 'AP-CU210-08',
+  FILTRO_DE_LISTADO_INVALIDO: 'AP-CU210-09',
+  DEVOLUCION_REPETIDA: 'AP-CU210-10',
+} as const
+```
+
+| Error | Cuándo se devuelve |
+| --- | --- |
+| `DOCUMENTO_INEXISTENTE` | No existe, o ya nació anulado |
+| `ANULACION_YA_PEDIDA` | Ya tiene una anulación pedida o confirmada |
+| `DOCUMENTO_CON_MOVIMIENTOS` | La factura tiene pagos sin anular, o la cuenta tiene cobros |
+| `MISMA_PERSONA` | Confirma quien la pidió, quien hizo el pago o quien cargó la factura |
+| `FALTAN_DATOS` | Falta el motivo; en un pago, el caso o el número de la devolución |
+| `NADA_QUE_RESOLVER` | No hay una anulación esperando, u otra persona ya respondió |
+| `DOCUMENTO_ANULADO` | Se quiere aprobar, pagar o cobrar un documento anulado o con la anulación pedida |
+| `CORRECCION_NO_ADMITIDA` | La factura corrige a una que no está anulada |
+| `FILTRO_DE_LISTADO_INVALIDO` | El cursor del listado de pendientes llega a medias |
+| `DEVOLUCION_REPETIDA` | Ese número de devolución del banco ya respalda la anulación de otro pago |
+
+Las rutas son una por documento, `POST …/anulacion` y `POST …/anulacion/resolucion`, para que cada una exija el permiso
+de quien lo opera. `GET /erp/anulaciones-pendientes` devuelve la cola, de la más vieja a la más nueva.
+
+## Descomposición atómica
+
+| Nivel | Pieza | Responsabilidad |
+| --- | --- | --- |
+| Átomo | `RechazoDeAnulacion` | Del código de la base al mensaje |
+| Molécula | `AnulacionesRepositorio` | Alta de pedidos y resoluciones, y la cola |
+| Organismo | `CU210AnularDocumento` | La transacción: pedir, resolver e informar al libro |
+
+## Eventos, trabajos y permisos
+
+| Emite | Dispara | Exige |
+| --- | --- | --- |
+| `erp.hecho_contable_anulado` | El contra-asiento en `nucleo-financiero` | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` (factura), `CONTABILIDAD_ERP_PAGAR` (pago) o `CONTABILIDAD_ERP_COBRAR` (cuenta por cobrar) |
+
+## Interfaz
+
+- **App:** No tiene pantalla: es gestión interna.
+- **Backoffice:** «Pedir anulación» en cada factura, en cada pago (cajón «Pagos» de la factura) y en cada cuenta por
+  cobrar. La pestaña «Anulaciones» de Compras y de Cobros muestra la cola: otra persona confirma o descarta, y quien
+  la pidió solo puede retirarla.
+
+## Restricciones aplicables
+
+`R-CTB-18`
+
+## Evidencia que deja
+
+[[anulacion_de_documento]] · [[resolucion_de_anulacion]] · [[ejecucion_presupuestaria]]
+
+## Criterios de aceptación
+
+```gherkin
+Dada una factura que gastó su partida
+Cuando se anula y se carga su corrección
+Entonces la partida queda con un solo gasto
+
+Dada una factura de un mes que ya cerró
+Cuando se anula
+Entonces su partida recupera lo gastado una sola vez
+
+Dada una anulación descartada
+Cuando se mira el presupuesto
+Entonces el gasto sigue
+
+Dado un pago que nunca salió
+Cuando una persona pide anularlo y otra lo confirma
+Entonces la factura recupera su saldo, el pago sigue registrado y el libro recibe un solo hecho para revertir
+
+Dada una anulación pedida por Ana
+Cuando la confirma Ana, quien hizo el pago o quien cargó la factura
+Entonces el sistema devuelve MISMA_PERSONA y el pago sigue vigente
+
+Dada una factura con un pago vigente
+Cuando se pide anularla
+Entonces el sistema devuelve DOCUMENTO_CON_MOVIMIENTOS hasta que se anule el pago
+
+Dada una factura anulada
+Cuando se carga otra con el mismo número
+Entonces entra como su corrección, una sola vez, y la anulada no se toca
+
+Dada una cuenta por cobrar mal abierta
+Cuando una persona pide anularla y otra lo confirma
+Entonces no se cobra más, y con cobros registrados no se anula
+```
+
+## Ver también
+
+[[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-24 Registrar el asiento contable de una operación]]

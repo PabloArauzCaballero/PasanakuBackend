@@ -23,6 +23,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 /**
@@ -35,10 +36,16 @@ import org.springframework.http.ResponseEntity;
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.RetencionConfirmada retenciones;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDeInversion liberacionDeInversion;
+
     @Test
     @DisplayName("retención · 201 con disponible y retenido; la clave llega al caso de uso")
     void retener() throws Exception {
-        when(cu13.retener(any(), eq(CLAVE), any()))
+        when(retenciones.retener(any(), eq(CLAVE), any(), any()))
                 .thenReturn(new CU13RetenerSaldo.SalidaRetencion(RETENCION, bob("400.00"), bob("100.00"), null));
 
         mvc.perform(operar(
@@ -52,26 +59,46 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
     }
 
     @Test
-    @DisplayName("cierre de retención · LIBERADA libera y EJECUTADA ejecuta: son dos finales y los dice el llamador")
+    @DisplayName("cierre de retención · 403 a la persona aunque opere su billetera; inversiones solo la libera")
     void cerrarRetencion() throws Exception {
-        var cierre = new CU13RetenerSaldo.SalidaCierre(RETENCION, "LIBERADA", bob("500.00"), bob("0.00"));
-        when(cu13.liberar(eq(RETENCION), any())).thenReturn(cierre);
-        when(cu13.ejecutar(eq(RETENCION), any()))
-                .thenReturn(new CU13RetenerSaldo.SalidaCierre(RETENCION, "EJECUTADA", bob("400.00"), bob("0.00")));
-        mvc.perform(operar(
-                        post("/billetera/retenciones/{id}/cierre", RETENCION),
-                        "{\"desenlace\":\"LIBERADA\"}",
-                        "BILLETERA_OPERAR"))
+        when(liberacionDeInversion.liberar(eq(RETENCION), any()))
+                .thenReturn(new CU13RetenerSaldo.SalidaCierre(RETENCION, "LIBERADA", bob("500.00"), bob("0.00")));
+        var ruta = "/billetera/retenciones/{id}/cierre";
+        mvc.perform(operar(post(ruta, RETENCION), "{\"desenlace\":\"LIBERADA\"}", "BILLETERA_OPERAR"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(liberacionDeInversion);
+        mvc.perform(operar(post(ruta, RETENCION), "{\"desenlace\":\"LIBERADA\"}", "SERVICIO_INVERSIONES"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("LIBERADA"));
-        mvc.perform(operar(
-                        post("/billetera/retenciones/{id}/cierre", RETENCION),
-                        "{\"desenlace\":\"EJECUTADA\"}",
-                        "BILLETERA_OPERAR"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.estado").value("EJECUTADA"));
-        verify(cu13).liberar(eq(RETENCION), any());
-        verify(cu13).ejecutar(eq(RETENCION), any());
+        mvc.perform(operar(post(ruta, RETENCION), "{\"desenlace\":\"EJECUTADA\"}", "SERVICIO_INVERSIONES"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU13-05"));
+        verify(liberacionDeInversion).liberar(eq(RETENCION), any());
+    }
+
+    @Test
+    @DisplayName(
+            "cierre de retención · 401 sin sesión; 403 a la persona, a otro servicio y al backoffice; no se cierra nada")
+    void cerrarRetencionSinPermiso() throws Exception {
+        String libera = "{\"desenlace\":\"LIBERADA\"}";
+        mvc.perform(post("/billetera/retenciones/{id}/cierre", RETENCION)
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(libera))
+                .andExpect(status().isUnauthorized());
+        for (var sesion : List.of(
+                Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR", "BILLETERA_VER"),
+                Sesiones.como("SERVICIO_PUBLICIDAD"),
+                Sesiones.como("BACKOFFICE", "TESORERIA"),
+                Sesiones.sinPermisos())) {
+            mvc.perform(post("/billetera/retenciones/{id}/cierre", RETENCION)
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(libera)
+                            .with(sesion))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(liberacionDeInversion);
     }
 
     @Test
@@ -80,9 +107,9 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
         mvc.perform(operar(
                         post("/billetera/retenciones/{id}/cierre", RETENCION),
                         "{\"desenlace\":\"BORRADA\"}",
-                        "BILLETERA_OPERAR"))
+                        "SERVICIO_INVERSIONES"))
                 .andExpect(status().isBadRequest());
-        verifyNoInteractions(cu13);
+        verifyNoInteractions(liberacionDeInversion);
     }
 
     @Test
@@ -106,7 +133,7 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("AP-VAL-01"))
                 .andExpect(jsonPath("$.detalle['monto.monto']").exists());
-        verifyNoInteractions(movimientos, cu13);
+        verifyNoInteractions(movimientos, cu13, retenciones);
     }
 
     @Test

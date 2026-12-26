@@ -1,0 +1,73 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarMensajesEnAtencion",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/mensajes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "mensajeId": "73b450fc-ab9c-471c-8828-27e01f50c818",
+            "ticketId": "af95c601-9e42-4757-81d7-b1564dd83d58",
+            "secuencia": 1,
+            "lado": "PERSONA",
+            "esMio": true,
+            "idCliente": "20c4e141-b9e3-4f5b-8927-5e1adaa8a09c",
+            "texto": "texto",
+            "adjunto": {
+              "adjuntoId": "76f18c8f-5280-4597-8471-f918c9720226",
+              "tipoDetectado": "image/jpeg",
+              "bytes": 1
+            },
+            "enviadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayAnteriores": true,
+        "hayPosteriores": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [],
+        "hayAnteriores": false,
+        "hayPosteriores": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "mensajeId": "73b450fc-ab9c-471c-8828-27e01f50c818",
+            "ticketId": "af95c601-9e42-4757-81d7-b1564dd83d58",
+            "secuencia": 1,
+            "lado": "PERSONA",
+            "esMio": true,
+            "idCliente": "20c4e141-b9e3-4f5b-8927-5e1adaa8a09c",
+            "texto": "texto",
+            "adjunto": {
+              "adjuntoId": "76f18c8f-5280-4597-8471-f918c9720226",
+              "tipoDetectado": "image/jpeg",
+              "bytes": 1
+            },
+            "enviadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayAnteriores": true,
+        "hayPosteriores": true
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU161-01",
+        "mensaje": "Ticket ya tomado",
+        "detalle": {},
+        "trazaId": "traza-listarMensajesEnAtencion-rechazo"
+      }
+    }
+  }
+}

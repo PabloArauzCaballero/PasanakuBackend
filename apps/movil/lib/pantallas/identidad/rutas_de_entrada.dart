@@ -1,10 +1,12 @@
 import 'package:go_router/go_router.dart';
 
+import '../../navegacion/acceso_a_rutas.dart';
 import 'dominio/capturas_del_expediente.dart';
 import 'pantalla_bienvenida.dart';
 import 'dominio/juez_de_pose.dart';
 import 'pagina_con_transicion_de_marca.dart';
 import 'pantalla_camara.dart';
+import 'pantalla_clave_olvidada.dart';
 import 'pantalla_prueba_de_vida.dart';
 import 'pantalla_contrato.dart';
 import 'pantalla_estado_de_verificacion.dart';
@@ -68,6 +70,11 @@ final List<RouteBase> rutasDeEntrada = [
         cuentaRecienCreada: state.uri.queryParameters['alta'] == 'lista',
       ),
     ),
+  ),
+  GoRoute(
+    path: rutaDeClaveOlvidada,
+    name: 'identidad.claveOlvidada',
+    builder: (context, state) => const PantallaDeClaveOlvidada(),
   ),
   GoRoute(
     path: '/registro',

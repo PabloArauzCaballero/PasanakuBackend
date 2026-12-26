@@ -101,6 +101,8 @@ public class AportesController extends RutasDelPagoAutomatico {
         respuesta.setAlDia(estado.alDia());
         respuesta.setTotalAportado(MapeoDeAportes.importe(estado.totalAportado()));
         respuesta.setDeudaVigente(MapeoDeAportes.importe(estado.deudaVigente()));
+        respuesta.setVencido(MapeoDeAportes.importe(estado.vencido()));
+        respuesta.setPagoEnProceso(estado.pagoEnProceso());
         respuesta.setPorAportar(MapeoDeAportes.importe(estado.porAportar()));
         respuesta.setObligacionesAbiertas(estado.obligacionesAbiertas());
         respuesta.setMoneda(EstadoDelParticipante.MonedaEnum.fromValue(estado.moneda()));
@@ -162,8 +164,7 @@ public class AportesController extends RutasDelPagoAutomatico {
      * el token de quien cierra. Contabilidad lo opera; Auditoria lo lee.
      */
     @Override
-    @Permiso("CONTABILIDAD")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @Permiso("AUDITORIA_LEER")
     public ResponseEntity<RecaudoDiario> consultarRecaudoDiario(LocalDate fecha) {
         Traza.marcarCasoDeUso("CU-51", fecha.toString());
         var salida = recaudosDiarios.ejecutar(fecha, sesion.actual());
@@ -239,7 +240,7 @@ public class AportesController extends RutasDelPagoAutomatico {
      * la plataforma; todo lo que se escribe lo afirma `grupos`, no el cuerpo (que no existe).
      */
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("OBLIGACIONES_GENERAR")
     public ResponseEntity<CalendarioDeObligaciones> generarObligacionesDelPeriodo(UUID periodoId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-21", periodoId.toString());
 

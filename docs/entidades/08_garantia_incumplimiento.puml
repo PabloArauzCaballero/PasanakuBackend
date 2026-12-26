@@ -247,6 +247,30 @@ package "Expediente de Incumplimiento" {
     - fechaHora: DateTime
   }
 
+  class ConstanciaAvisoExpediente {
+    - id: UUID
+    - registroId: UUID
+    - tipo: String <<APELACION_RESUELTA | DESCARGO_HABILITADO | DESCARGO_RESUELTO>>
+    - origen: String <<APP | AVISO>>
+    - guardadoEn: DateTime
+    - limite: DateTime
+    - eventoId: UUID
+    - registradaEn: DateTime
+    --
+    + hacerCorrerElPlazo()
+  }
+
+  class AccesoDePersona {
+    - id: UUID
+    - usuarioId: UUID
+    - acceso: String <<COMPLETO | NINGUNO | RESTRINGIDO>>
+    - desde: DateTime
+    - eventoId: UUID
+    - registradaEn: DateTime
+    --
+    + frenarElPlazo()
+  }
+
   class DescargoParticipante {
     - id: UUID
     - registroId: UUID
@@ -706,7 +730,7 @@ package "Continuidad del Grupo" {
     - totalAportadoGrupo: Decimal
     - totalEntregado: Decimal
     - saldoADistribuir: Decimal
-    - estado: String <<INICIADA | CALCULADA | EJECUTADA | CERRADA>>
+    - estado: String <<INICIADA | CALCULADA | EJECUTADA | CERRADA | CANCELADA>>
     - iniciadaEn: DateTime
     - cerradaEn: DateTime
     --
@@ -736,6 +760,7 @@ FondoGarantia "1" *-- "0..*" DevolucionFondo
 RegistroIncumplimiento "1" *-- "0..*" EvidenciaIncumplimiento
 RegistroIncumplimiento "1" *-- "1..*" HistorialEstadoIncumplimiento
 RegistroIncumplimiento "1" *-- "0..*" DescargoParticipante
+RegistroIncumplimiento "1" *-- "0..2" ConstanciaAvisoExpediente
 RegistroIncumplimiento "1" *-- "0..1" GestionCobranza
 RegistroIncumplimiento "1" *-- "0..1" CoberturaIncumplimiento
 RegistroIncumplimiento "1" *-- "0..1" DeudaParticipante
@@ -845,7 +870,8 @@ legend top right
   <b>Notacion</b>
   * PK    # FK    <<UQ>> unico    <<IDX>> indexado
   <<CK>> CHECK    <<NULL>> admite nulos
-  registro_incumplimiento, movimiento_fondo, abono_recuperacion
+  registro_incumplimiento, movimiento_fondo, abono_recuperacion,
+  reverso_sin_recargo, constancia_aviso_expediente, devolucion_sin_saldo
   e historial_estado_incumplimiento son APPEND-ONLY.
 endlegend
 
@@ -880,6 +906,28 @@ entity "movimiento_fondo" as movfondo {
   fecha : TIMESTAMPTZ <<IDX>>
   # registrado_por : UUID <<FK, NULL>>
   clave_idempotencia : VARCHAR(100) <<NULL>>
+}
+
+entity "reverso_sin_recargo" as revsinrec {
+  * id : UUID <<PK>>
+  --
+  transaccion_original_id : UUID <<UK>>
+  transaccion_reverso_id : UUID
+  correlation_id : UUID
+  recibido_en : TIMESTAMPTZ
+}
+
+entity "devolucion_sin_saldo" as devsinsaldo {
+  * id : UUID <<PK>>
+  --
+  # fondo_id : UUID <<FK, IDX>>
+  camino : VARCHAR(30) <<CK>>
+  transaccion_devolucion_id : UUID <<UK>>
+  monto : DECIMAL(14,2)
+  moneda : CHAR(3)
+  saldo_del_fondo : DECIMAL(16,2)
+  correlation_id : UUID
+  detectado_en : TIMESTAMPTZ
 }
 
 entity "devolucion_fondo" as devfondo {
@@ -954,6 +1002,28 @@ entity "historial_estado_incumplimiento" as histinc {
   # ejecutado_por : UUID <<FK, NULL>>
   es_automatico : BOOLEAN
   fecha_hora : TIMESTAMPTZ <<IDX>>
+}
+
+entity "constancia_aviso_expediente" as constaviso {
+  * id : UUID <<PK>>
+  --
+  # registro_id : UUID <<FK, IDX>>
+  tipo : VARCHAR(25) <<CK>>
+  origen : VARCHAR(10) <<CK>>
+  guardado_en : TIMESTAMPTZ
+  limite : TIMESTAMPTZ
+  evento_id : UUID
+  registrada_en : TIMESTAMPTZ
+}
+
+entity "acceso_de_persona" as accesoper {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  acceso : VARCHAR(12) <<CK>>
+  desde : TIMESTAMPTZ
+  evento_id : UUID
+  registrada_en : TIMESTAMPTZ
 }
 
 entity "descargo_participante" as descargo {
@@ -1310,6 +1380,7 @@ fondo ||--o{ cobertura : "cubre con"
 reginc ||--o{ evid : "acredita con"
 reginc ||--|{ histinc : "transiciona"
 reginc ||--o{ descargo : "recibe"
+reginc ||--o{ constaviso : "se aviso"
 reginc ||--o| gestion : "gestiona en"
 reginc ||--o| cobertura : "activa"
 reginc ||--o| deuda : "genera"

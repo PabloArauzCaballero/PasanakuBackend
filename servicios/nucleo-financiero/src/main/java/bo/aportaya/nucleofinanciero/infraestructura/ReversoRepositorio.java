@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -26,7 +27,11 @@ public class ReversoRepositorio {
                         DSL.field("monto_total", BigDecimal.class),
                         DSL.field("origen_tipo", String.class),
                         DSL.field("origen_id", UUID.class),
-                        DSL.field("asiento_contable_id", UUID.class))
+                        DSL.field("asiento_contable_id", UUID.class),
+                        DSL.field(
+                                        "substring(clave_idempotencia FROM '^aporte-cobrado:([0-9a-f-]{36})$')::uuid",
+                                        UUID.class)
+                                .as("pago_id"))
                 .from(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
                 .where(DSL.field("id", UUID.class).eq(transaccionId))
                 .fetchOne();
@@ -57,7 +62,32 @@ public class ReversoRepositorio {
                 patas,
                 cabecera.get("origen_tipo", String.class),
                 cabecera.get("origen_id", UUID.class),
-                Optional.ofNullable(cabecera.get("asiento_contable_id", UUID.class))));
+                Optional.ofNullable(cabecera.get("asiento_contable_id", UUID.class)),
+                Optional.ofNullable(cabecera.get("pago_id", UUID.class))));
+    }
+
+    /** La operacion con la que empezo esa cadena de reversos, y si despues de todos ellos sigue en pie. */
+    public record OrigenDelReverso(String tipo, boolean esDeCuota, boolean sigueEnPie) {}
+
+    /** De que operacion es ese reverso, aunque sea el reverso de otro (los hay de antes de R-BIL-53). */
+    public OrigenDelReverso origenDe(DSLContext dsl, UUID reversoId) {
+        // SQL-SEGURO: literal de texto, `?` con bind real, sin entrada interpolada.
+        return dsl.fetchSingle(
+                        """
+                        WITH RECURSIVE cadena AS (
+                          SELECT t.tipo, t.origen_tipo, t.origen_id, 0 AS reversos
+                            FROM nucleo_financiero.transaccion_billetera t WHERE t.id = ?
+                          UNION ALL
+                          SELECT t.tipo, t.origen_tipo, t.origen_id, c.reversos + 1
+                            FROM cadena c JOIN nucleo_financiero.transaccion_billetera t ON t.id = c.origen_id
+                           WHERE c.tipo = 'REVERSO'
+                        )
+                        SELECT tipo, origen_tipo = 'OBLIGACION_APORTE' AS de_cuota, reversos % 2 = 0 AS en_pie
+                          FROM cadena ORDER BY reversos DESC LIMIT 1
+                        """,
+                        reversoId)
+                .map(f -> new OrigenDelReverso(
+                        f.get("tipo", String.class), f.get("de_cuota", Boolean.class), f.get("en_pie", Boolean.class)));
     }
 
     /**
@@ -121,9 +151,18 @@ public class ReversoRepositorio {
     }
 
     /**
-     * La recarga reversada deja de figurar como acreditada. El retiro no se marca: su UPDATE de estado dispara
-     * el control de encaje (R-BIL-11b), y deshacer una salida no puede quedar frenado por el encaje.
+     * El retiro reversado deja de figurar como pagado. El control de encaje no lo frena: desde F1.L4.M22 solo mira el alta
+     * y el paso a AUTORIZADA (R-BIL-11b).
      */
+    public void marcarRetiroReversado(DSLContext dsl, UUID ordenId) {
+        dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
+                .set(DSL.field("estado", String.class), "REVERSADA")
+                .where(DSL.field("id", UUID.class).eq(ordenId))
+                .and(DSL.field("estado").eq("PAGADA"))
+                .execute();
+    }
+
+    /** La recarga reversada deja de figurar como acreditada. */
     public void marcarRecargaReversada(DSLContext dsl, UUID ordenId) {
         dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
                 .set(DSL.field("estado", String.class), "REVERSADA")
@@ -142,6 +181,41 @@ public class ReversoRepositorio {
                         DSL.field("transaccion_original_id", UUID.class).eq(transaccionOriginalId),
                         DSL.field("estado").ne("RECHAZADO"))
                 > 0;
+    }
+
+    /**
+     * ¿Reversar esto pagaria dos veces el mismo capital? Pasa al reversar una inversion ya rescatada: el rescate devolvio la
+     * plata y el reverso la devolveria otra vez, desde el capital de otra persona (R-BIL-39). La base lo garantiza; se pregunta
+     * antes, con las cuentas ya bloqueadas, para devolver el codigo del contrato. Lectura de sistema: la custodia no es de nadie.
+     */
+    public boolean pasariaElCapitalInvertido(DSLContext dsl, UUID transaccionOriginalId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
+                        """
+                        SELECT nucleo_financiero.fn_bil_capital_en_custodia(o.orden, t.moneda::text)
+                               + (SELECT COALESCE(SUM(CASE WHEN m.sentido = 'CREDITO' THEN -m.monto ELSE m.monto END), 0)
+                                    FROM nucleo_financiero.movimiento_billetera m
+                                    JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+                                   WHERE m.transaccion_id = t.id AND c.tipo = 'CUSTODIA_INVERSION') < 0 AS pasaria
+                          FROM nucleo_financiero.transaccion_billetera t
+                          CROSS JOIN LATERAL (SELECT nucleo_financiero.fn_bil_orden_de_inversion(t.id) AS orden) o
+                         WHERE t.id = ? AND o.orden IS NOT NULL
+                        """,
+                        transaccionOriginalId)
+                .map(f -> f.get("pasaria", Boolean.class))
+                .orElse(false));
+    }
+
+    /** ¿La plata salio de la billetera de un fondo de garantia? Lectura de sistema: esa billetera no es de una persona. */
+    public boolean salioDelFondo(DSLContext dsl, UUID transaccionId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+                                         JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+                                        WHERE m.transaccion_id = ? AND m.sentido = 'DEBITO'
+                                          AND c.tipo IN ('FONDO_GRUPO', 'FONDO_GARANTIA')) AS salio
+                        """,
+                        transaccionId)
+                .get("salio", Boolean.class));
     }
 
     public UUID registrar(
@@ -192,11 +266,18 @@ public class ReversoRepositorio {
             UUID origenId,
             // B-47: el asiento del mayor que la transaccion lleva enlazado, si lo tiene. Su reverso deja el
             // contra-asiento.
-            Optional<UUID> asientoId) {
+            Optional<UUID> asientoId,
+            // El pago de aportes que ese movimiento debito, si era el aporte de una cuota.
+            Optional<UUID> pagoId) {
 
         /** Solo se reversa lo aplicado: lo rechazado o ya reversado no tiene efecto que deshacer. */
         public boolean esReversable() {
             return "APLICADA".equals(estado);
+        }
+
+        /** La devolucion que hace CU-19 (la del fondo al cerrar el grupo tiene otro origen). */
+        public boolean esReembolsoDeUnAporte() {
+            return "DEVOLUCION".equals(tipo) && "OBLIGACION_APORTE".equals(origenTipo);
         }
     }
 

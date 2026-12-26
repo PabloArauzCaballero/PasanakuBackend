@@ -145,12 +145,10 @@ class TextosIdentidad {
   static const sesionCorreoAyuda = 'El correo que pusiste al abrir tu cuenta';
   static const sesionUsarCorreo = 'Entrar con mi correo';
   static const sesionUsarCelular = 'Entrar con mi celular';
+  // El servidor no dice si hay que esperar (CU-04 §2a); esto se sugiere desde el tercer rechazo.
+  static const siSigueSinCoincidir =
+      'Si estás seguro de tu contraseña, esperá unos minutos y probá de nuevo, o recuperala.';
   static const sesionOlvide = '¿Olvidaste tu contraseña?';
-  // Sin número ni canal inventado: cuál es el de AportaYa es dato de producto, y
-  // poner uno falso acá lo copiaría alguien.
-  static const sesionOlvideAyuda =
-      'Todavía no se puede recuperar desde la app. Comunicate con soporte de '
-      'AportaYa y te ayudamos a entrar.';
   static const sesionSinCuenta = '¿Todavía no tenés cuenta?';
   static const sesionCustodia =
       'Tu plata queda en una cuenta de custodia, separada del dinero de la empresa.';
@@ -162,7 +160,8 @@ class TextosIdentidad {
       'ese correo, comunicate con soporte de AportaYa.';
   static const explicacionMfa =
       'Para cuidar tu cuenta te pedimos un código de 6 dígitos además de tu '
-      'contraseña. Escribilo para terminar de entrar.';
+      'contraseña. Buscalo en tu app de autenticación o en el correo que '
+      'confirmaste, y escribilo para terminar de entrar.';
   // Solo cuando el servidor confirmó que lo mandó por correo.
   static const explicacionMfaCorreo =
       'Para cuidar tu cuenta te mandamos un código de 6 dígitos al correo de tu '

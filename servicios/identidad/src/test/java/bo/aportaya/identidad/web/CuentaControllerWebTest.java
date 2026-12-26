@@ -62,6 +62,12 @@ class CuentaControllerWebTest {
     @MockitoBean
     private CambiarClaveDeCuenta cambioDeClave;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09PedirClaveOlvidada pedirClaveOlvidada;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09ConfirmarClaveOlvidada confirmarClaveOlvidada;
+
     private static RequestPostProcessor token(UUID usuario, String rol, String... permisos) {
         return jwt().jwt(t -> t.subject(usuario.toString())
                 .claim("rol", rol)
@@ -118,7 +124,10 @@ class CuentaControllerWebTest {
     void completarRechazado() throws Exception {
         when(invitaciones.completar(any(), any()))
                 .thenReturn(new InvitacionesDeCuenta.Resultado(
-                        null, 0, new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo no coincide.")));
+                        null,
+                        0,
+                        new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo no coincide."),
+                        java.util.List.of()));
 
         mvc.perform(post("/cuenta/invitacion/completar")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -130,7 +139,7 @@ class CuentaControllerWebTest {
     @DisplayName("correcto: completar devuelve el alcance y las sesiones cerradas")
     void completarCorrecto() throws Exception {
         when(invitaciones.completar(any(), any()))
-                .thenReturn(new InvitacionesDeCuenta.Resultado(AlcanceDeCuenta.CLAVE, 2, null));
+                .thenReturn(new InvitacionesDeCuenta.Resultado(AlcanceDeCuenta.CLAVE, 2, null, java.util.List.of()));
 
         mvc.perform(post("/cuenta/invitacion/completar")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -37,5 +37,6 @@ INSERT INTO definicion_indicador (codigo, version, familia, dueno_familia, senti
   ('LATENCIA_P50', 'v1', 'OPERACION', 'Plataforma', 'MENOR_ES_MEJOR', 'Percentil 50 de la duración de las solicitudes, en milisegundos', 'Prometheus · histograma http_server_requests', 0, '2025-01-01T00:00:00-04:00'),
   ('LATENCIA_P95', 'v1', 'OPERACION', 'Plataforma', 'MENOR_ES_MEJOR', 'Percentil 95, en milisegundos', 'Prometheus · histograma http_server_requests', 0, '2025-01-01T00:00:00-04:00'),
   ('LATENCIA_P99', 'v1', 'OPERACION', 'Plataforma', 'MENOR_ES_MEJOR', 'Percentil 99, en milisegundos', 'Prometheus · histograma http_server_requests', 0, '2025-01-01T00:00:00-04:00'),
-  ('USUARIOS_ACTIVOS_HOY', 'v1', 'OPERACION', 'Plataforma', 'MAYOR_ES_MEJOR', 'Personas distintas con una sesión usada en el período (desde identidad, nunca desde la telemetría)', 'identidad.sesion', 0, '2025-01-01T00:00:00-04:00')
+  ('USUARIOS_ACTIVOS_HOY', 'v1', 'OPERACION', 'Plataforma', 'MAYOR_ES_MEJOR', 'Personas distintas con una sesión usada en el período (desde identidad, nunca desde la telemetría)', 'identidad.sesion', 0, '2025-01-01T00:00:00-04:00'),
+  ('ADMINISTRADORES_SIN_CORREO', 'v1', 'OPERACION', 'Plataforma', 'MENOR_ES_MEJOR', 'Personal activo con cargo de administración o seguridad al que no le llegan los avisos por correo, hoy', 'identidad.usuario + identidad.asignacion_rol', 0, '2025-01-01T00:00:00-04:00')
 ON CONFLICT (version, codigo) DO NOTHING;

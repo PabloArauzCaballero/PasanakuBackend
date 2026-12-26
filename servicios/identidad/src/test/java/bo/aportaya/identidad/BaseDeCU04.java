@@ -69,11 +69,13 @@ abstract class BaseDeCU04 {
                                 dsl,
                                 new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion(
                                         "pepper-de-prueba-de-al-menos-32-caracteres")),
+                        new CupoLibre(),
                         Reloj.delSistema()),
-                new bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio(proteccion),
+                PiezasDeOperador.correos(),
                 new Outbox("identidad"),
                 Reloj.delSistema(),
-                bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO);
+                bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO,
+                PiezasDeOperador.acceso());
         fixtura = new FixturaDeIdentidad(dsl);
         PoliticaDeSegundoFactor.sembrar(dsl);
         consumidos = new Consumidos("identidad");

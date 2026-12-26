@@ -4,6 +4,7 @@ import bo.aportaya.aportes.dominio.MotivoDeReembolso;
 import bo.aportaya.aportes.dominio.PagoReembolsable;
 import bo.aportaya.aportes.dominio.TipoDeDisputa;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
@@ -118,6 +119,7 @@ public class CU19ReembolsarPago {
             var pago = pagos.ver(dsl, entrada.pagoId()).orElseThrow();
 
             PagoReembolsable.exigir(pago.estado());
+            exigirSinCerrar(dsl, pago.id());
 
             // F1.L1.M12 · AP-CU19-02: se devuelve en la moneda en que se pago, sin conversion implicita.
             if (entrada.monto().moneda() != pago.monto().moneda()) {
@@ -173,6 +175,13 @@ public class CU19ReembolsarPago {
         return new SalidaSolicitud(previo.id(), previo.estado(), disponible);
     }
 
+    /** AP-CU19-07 · R-BIL-51. */
+    private static void exigirSinCerrar(org.jooq.DSLContext dsl, UUID pagoId) {
+        if (CierreDeAportesRepositorio.estaCerrado(dsl, pagoId)) {
+            throw PagoReembolsable.devueltoAlTerminarElGrupo();
+        }
+    }
+
     /** Aprobar y ejecutar. Quien aprueba no puede ser quien solicito. */
     @Transactional
     public SalidaEjecucion aprobar(UUID reembolsoId, ContextoSesion ctx) {
@@ -193,11 +202,12 @@ public class CU19ReembolsarPago {
             var obligacion = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
             if (!pagos.ejecutarReembolso(dsl, reembolsoId, ctx.usuarioId(), ahora)) {
                 // F1.L1.M09 · el reintento de quien ya lo aprobo recibe la misma respuesta, sin volver a mover nada.
-                if (ctx.usuarioId().equals(pagos.ejecutadoPor(dsl, reembolsoId).orElse(null))) {
+                if (CierreDeAportesRepositorio.sigueAprobadoPor(dsl, reembolsoId, ctx.usuarioId())) {
                     return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), obligacion.estado());
                 }
                 PagoReembolsable.exigir(
                         pagos.ver(dsl, reembolso.pagoId()).orElseThrow().estado());
+                exigirSinCerrar(dsl, reembolso.pagoId());
                 if (ReversaDePagoRepositorio.conReversaNoAplicada(dsl, reembolso.pagoId())) {
                     throw PagoReembolsable.devueltoEnLaBilletera(); // R8-27
                 }

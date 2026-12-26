@@ -13,13 +13,13 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
  */
 const CINCO = ['ANVERSO', 'REVERSO', 'SELFIE', 'PERFIL_IZQUIERDO', 'PERFIL_DERECHO']
 const EXPEDIENTES = [
-  { verificacionId: '0f6199ea-0000-4000-8000-000000000001', usuarioId: '0f6199ea-0000-4000-8000-0000000000a1', nombreCompleto: 'Juana Sintética Quispe', telefono: '+59170000101', correo: 'juana@ejemplo.invalid', documento: 'CI SC', estado: 'EN_REVISION', iniciadaEn: '2026-10-20T13:10:00Z', fechaExpiracionDocumento: '2031-08-08', documentoVigente: true, fotos: CINCO },
-  { verificacionId: '0f6199ea-0000-4000-8000-000000000002', usuarioId: '0f6199ea-0000-4000-8000-0000000000a2', nombreCompleto: 'Mario Ejemplo Choque', telefono: '+59170000102', documento: 'CI LP', estado: 'EN_REVISION', iniciadaEn: '2026-10-22T09:00:00Z', fechaExpiracionDocumento: '2024-01-31', documentoVigente: false, fotos: ['ANVERSO', 'REVERSO', 'SELFIE'] },
+  { verificacionId: '0f6199ea-0000-4000-8000-000000000001', usuarioId: '0f6199ea-0000-4000-8000-0000000000a1', nombreCompleto: 'Juana Sintética Quispe', telefono: '+59170000101', correo: 'juana@ejemplo.invalid', fechaNacimiento: '1990-05-20', edad: 36, documento: 'CI SC', estado: 'EN_REVISION', iniciadaEn: '2026-10-20T13:10:00Z', fechaExpiracionDocumento: '2031-08-08', documentoVigente: true, fotos: CINCO },
+  { verificacionId: '0f6199ea-0000-4000-8000-000000000002', usuarioId: '0f6199ea-0000-4000-8000-0000000000a2', nombreCompleto: 'Mario Ejemplo Choque', telefono: '+59170000102', fechaNacimiento: '2010-03-14', edad: 16, documento: 'CI LP', estado: 'EN_REVISION', iniciadaEn: '2026-10-22T09:00:00Z', fechaExpiracionDocumento: '2024-01-31', documentoVigente: false, fotos: ['ANVERSO', 'REVERSO', 'SELFIE'] },
   { verificacionId: '0f6199ea-0000-4000-8000-000000000003', usuarioId: '0f6199ea-0000-4000-8000-0000000000a3', nombreCompleto: 'Lucía Prueba Vargas', telefono: '+59170000103', correo: 'lucia@ejemplo.invalid', documento: 'PASAPORTE', estado: 'PENDIENTE', iniciadaEn: '2026-10-27T18:30:00Z', documentoVigente: false, fotos: [] },
   { verificacionId: '0f6199ea-0000-4000-8000-000000000004', usuarioId: '0f6199ea-0000-4000-8000-0000000000a4', nombreCompleto: 'Pedro Ficticio Rojas', telefono: '+59170000104', correo: 'pedro@ejemplo.invalid', documento: 'CI CB', estado: 'APROBADA', iniciadaEn: '2026-10-10T10:00:00Z', resueltaEn: '2026-10-11T15:20:00Z', fechaExpiracionDocumento: '2029-02-01', documentoVigente: true, fotos: CINCO },
   { verificacionId: '0f6199ea-0000-4000-8000-000000000005', usuarioId: '0f6199ea-0000-4000-8000-0000000000a5', nombreCompleto: 'Ana Inventada Flores', telefono: '+59170000105', documento: 'CI OR', estado: 'RECHAZADA', iniciadaEn: '2026-10-09T10:00:00Z', resueltaEn: '2026-10-09T16:00:00Z', motivoRechazo: 'La selfie no coincide con la foto del anverso.', fechaExpiracionDocumento: '2030-06-15', documentoVigente: true, fotos: CINCO },
 ]
-const PERMISOS = ['ver:cumplimiento', 'VERIFICACION_RESOLVER', 'exportar:expedientes-de-identidad', 'ver:sistemas', 'ver:configuracion', 'AUDITORIA_LEER']
+const PERMISOS = ['ver:cumplimiento', 'VERIFICACION_RESOLVER', 'DOCUMENTO_IDENTIDAD_VER', 'exportar:expedientes-de-identidad', 'ver:sistemas', 'ver:configuracion', 'AUDITORIA_LEER']
 const DIR = '../../docs/trabajo/2026-10-28-verificacion-tabla-ficha-y-menu/evidencia/capturas'
 
 function foto(cara: string): string {
@@ -27,10 +27,10 @@ function foto(cara: string): string {
 }
 
 /** El doble del servicio identidad, y un registro de lo que la consola y la red dicen mientras tanto. */
-async function prepararDoble(page: Page): Promise<{ problemas: string[] }> {
+async function prepararDoble(page: Page, conEdad = true): Promise<{ problemas: string[] }> {
   const problemas: string[] = []
   // Una copia por prueba: decidir en una prueba no puede cambiar los datos de la siguiente.
-  const datos = structuredClone(EXPEDIENTES)
+  const datos = structuredClone(EXPEDIENTES).map((e) => (conEdad ? e : { ...e, fechaNacimiento: undefined, edad: undefined }))
   page.on('console', (m) => { if (m.type() === 'error') problemas.push(`consola: ${m.text()}`) })
   page.on('response', (r) => { if (r.status() >= 400 && r.url().includes('/api/v1/identidad/verificaciones')) problemas.push(`red: ${r.status()} ${r.url()}`) })
   await page.route((u) => /\/api\/v1\/identidad\/verificaciones/.test(u.pathname), async (route) => {
@@ -84,6 +84,45 @@ test('límite e inválido: el menú fija «Plataforma»; un expediente sin fotos
   await expect(page.getByRole('button', { name: 'Aprobar' })).toBeDisabled()
   await navegarSinRecargar(page, '/cumplimiento/verificaciones/no-existe')
   await expect(page.getByText('Este expediente no está en la cola de verificación.')).toBeVisible()
+  expect(problemas).toEqual([])
+})
+
+test('un expediente resuelto pregunta para qué se abren las fotos y lo manda en cada pedido', async ({ page }) => {
+  const { problemas } = await prepararDoble(page)
+  const pedidas: string[] = []
+  page.on('request', (r) => { if (r.url().includes('/fotos/')) pedidas.push(new URL(r.url()).searchParams.get('motivo') ?? 'sin motivo') })
+  await iniciarSesionDePrueba(page, PERMISOS, 'PLATAFORMA')
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000004?vista=fotos')
+  await expect(page.getByRole('button', { name: 'Ver las fotos' })).toBeDisabled()
+  await page.getByText('Reclamo del titular').click()
+  await page.getByRole('button', { name: 'Ver las fotos' }).click()
+  await expect(page.locator('ap-tira-de-fotos img')).toHaveCount(5)
+  expect(new Set(pedidas)).toEqual(new Set(['RECLAMO_DEL_TITULAR']))
+  expect(problemas).toEqual([])
+})
+
+test('sin el permiso del documento la ficha lo dice y no pide ninguna foto', async ({ page }) => {
+  const { problemas } = await prepararDoble(page, false)
+  await iniciarSesionDePrueba(page, PERMISOS.filter((p) => p !== 'DOCUMENTO_IDENTIDAD_VER'), 'PLATAFORMA')
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000001?vista=fotos')
+  await expect(page.getByText('El documento lo abre alguien de Cumplimiento')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver las fotos' })).toHaveCount(0)
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000001?vista=resumen')
+  await expect(page.getByText('No tenés permiso para verla.')).toHaveCount(2)
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000001?vista=decision')
+  await expect(page.getByText('no vas a saber si es menor')).toBeVisible()
+  expect(problemas).toEqual([])
+})
+
+test('límite: a quien revisa se le muestra la edad, y un menor de edad queda señalado antes de decidir', async ({ page }) => {
+  const { problemas } = await prepararDoble(page)
+  await iniciarSesionDePrueba(page, PERMISOS, 'PLATAFORMA')
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000001?vista=resumen')
+  await expect(page.getByText('36 años')).toBeVisible()
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000002?vista=resumen')
+  await expect(page.getByText('16 años · menor de edad')).toBeVisible()
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000002?vista=decision')
+  await expect(page.getByText('La persona es menor de edad')).toBeVisible()
   expect(problemas).toEqual([])
 })
 

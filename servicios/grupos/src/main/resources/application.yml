@@ -43,6 +43,8 @@ aportaya:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta. Un pasanaku se decide con datos de media plataforma y
     # ninguno vive aca: se preguntan por contrato (invariante 11) y fuera de la
     # transaccion (invariante 6).
@@ -112,6 +114,19 @@ aportaya:
         telefono: ${GRUPOS_SERVICIO_TELEFONO:}
         clave: ${GRUPOS_SERVICIO_CLAVE:}
         factor-totp-semilla: ${GRUPOS_SERVICIO_TOTP_SEMILLA:}
+    reemplazo-y-disolucion:
+      # CU-63: votar una disolucion. APAGADO hasta que disolver le pague a cada integrante (InterruptoresDeGrupos).
+      habilitado: ${REEMPLAZO_Y_DISOLUCION_HABILITADO:false}
+    traspaso-de-cupo:
+      # CU-64: ceder el cupo a otro integrante. APAGADO hasta recorrerlo contra los servicios que le pagan al nuevo titular.
+      habilitado: ${TRASPASO_DE_CUPO_HABILITADO:false}
+    precalentamiento:
+      # Al arrancar, recorre una vez las lecturas de crear un grupo para que no las pague la primera persona (504 en TEST,
+      # 2026-12-25). Apagado por omision; lo enciende el despliegue. Insiste porque los demas servicios arrancan despues:
+      # 40 vueltas cada 15 s son 10 minutos, y en TEST el ultimo arranco 6 minutos despues que grupos.
+      habilitado: ${GRUPOS_PRECALENTAMIENTO_HABILITADO:false}
+      intentos: 40
+      espera: PT15S
     sustitucion:
       # DECISION PENDIENTE (negocio y cumplimiento): al revocarse la habilitacion del organizador, sustituye al
       # administrador una PERSONA de backoffice (false, supuesto vigente) o el proceso con una regla sintetica (true)?
@@ -119,6 +134,9 @@ aportaya:
       # Enciende el consumidor de Kafka de organizador.habilitacion_revocada (apagado hasta que operaciones confirme la
       # configuracion del consumidor). Independiente de `automatica`.
       consumo-habilitado: ${SUSTITUCION_CONSUMO_HABILITADO:false}
+    turnos-entregados:
+      # entregas.turno_entregado: el turno queda COBRADO y el periodo LIQUIDADO. ENCENDIDO: sin el, ningun grupo termina.
+      consumo-habilitado: ${TURNOS_ENTREGADOS_CONSUMO_HABILITADO:true}
     apertura:
       # tarifas.tarifa_congelada: el grupo BORRADOR pasa a ABIERTO_A_INSCRIPCION (CU-20). ENCENDIDO por omision: es el
       # camino normal de la creacion; apagado, ningun grupo nuevo puede recibir invitados (carril P, H1). Supuesto A1:

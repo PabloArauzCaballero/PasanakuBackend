@@ -28,6 +28,17 @@ async function escribir(el: HTMLElement, etiqueta: string, valor: string) {
 }
 
 describe('Productos (CU-147)', () => {
+  it('quien solo los mira no recibe crear, editar ni publicar', async () => {
+    const ctrl = configurar({ providers: [socioFijo('ATENCION', true, { permisos: ['PRODUCTOS_VER'] })] })
+    const el = TestBed.createComponent(VistaDeProductos).nativeElement as HTMLElement
+    await estabilizar()
+    pedido(ctrl, 'GET', '/publicidad/categorias').flush(categorias.ok)
+    pedido(ctrl, 'GET', RUTA).flush(productos.ok)
+    await estabilizar()
+    expect(el.textContent).toContain('Licuadora de 600 W')
+    for (const texto of ['Nuevo producto', 'Editar', 'Fotos', 'Publicar', 'Pausar']) expect(botones(el, texto)).toHaveLength(0)
+  })
+
   it('cargando → esqueleto', async () => {
     const { el } = await montar(null)
     expect(el.querySelector('ap-esqueleto')).not.toBeNull()

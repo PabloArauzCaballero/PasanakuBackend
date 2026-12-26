@@ -17,7 +17,7 @@ normas: [UIF art. 53 inc. g, límites BCB]
 ## Actores y disparador
 
 - **Actor principal:** usuario ordenante.
-- **Disparadores:** aporte a un grupo; envío a otra persona; movimiento interno
+- **Disparadores:** envío a otra persona; movimiento interno
   del sistema (cobertura, comisión, devolución).
 
 ## Precondiciones
@@ -28,23 +28,33 @@ normas: [UIF art. 53 inc. g, límites BCB]
 
 ## Flujo principal
 
-1. Se resuelve la cuenta destino (alias público o grupo) y se muestra al ordenante
+1. Se resuelve la cuenta destino (alias público) y se muestra al ordenante
    **a quién le está enviando** antes de confirmar.
 2. Se evalúan límites ([[CU-40 Evaluar límites antes de una operación]]) y
    antifraude.
 3. **En una sola transacción**:
-   - se crea [[transaccion_billetera]] `tipo='TRANSFERENCIA_P2P'` o
-     `'APORTE_A_GRUPO'`, con `clave_idempotencia`;
+   - se crea [[transaccion_billetera]] `tipo='TRANSFERENCIA_P2P'`, con `clave_idempotencia`;
    - se crean dos [[movimiento_billetera]]: débito al ordenante, crédito al
      destino (suma cero);
-   - se crea [[transferencia_p2p]] con `concepto` y, si es aporte,
-     `obligacion_id` apuntando a la [[obligacion_aporte]] que salda;
-   - si es aporte, se actualiza la obligación y se registra el
-     [[asiento_contable]] correspondiente;
+   - se crea [[transferencia_p2p]] con `concepto`. Una transferencia **no paga una cuota**: si dice cuál, se
+     rechaza sin mover nada (`AP-CU12-23`). Una cuota se paga por [[CU-21 Cobrar el aporte del período]].
+     A un grupo tampoco se le transfiere (`AP-CU12-24`): esa plata entraba al pozo sin imputarse a nadie;
    - se emite `evento_dominio` `TRANSFERENCIA_EJECUTADA`.
 4. El motor de umbrales evalúa acumulados de transferencia desde billetera →
    [[CU-42 Detectar umbral y registrar ROG]].
 5. Se notifica a ambas partes.
+
+## Confirmación con segundo factor (3.0.0)
+
+Transferir y pagar por QR se confirman siempre con segundo factor, sin importar el monto (decisión del usuario, 2026-12-25). Antes de confirmar, la app pide el `destinoDeConfirmacion` (`POST /billetera/transferencias/destino` o la lectura del QR) y lo liga en el desafío de identidad (`TRANSFERENCIA` o `PAGO_QR`) junto con la billetera, el importe, la moneda y la clave. La evidencia se gasta en la transacción del movimiento.
+
+## Pago a un negocio por su QR (2.2.0)
+
+1. El negocio (ADMIN o VENTAS, socio ACTIVO) emite su QR: estático para el mostrador o dinámico con importe.
+2. La persona lo lee y ve el nombre verificado del negocio, consultado a `publicidad` en ese momento.
+3. Confirma con su segundo factor (3.0.0), siempre y también si cobra una persona: la evidencia queda ligada a la billetera, el QR y su destinatario, el importe, la moneda y la clave, y sirve una sola vez.
+4. Al pagar se debita su saldo y el negocio lo tiene **disponible al instante**, sin retención: la compra en la tienda, en cambio, sigue retenida hasta confirmar la entrega.
+5. En la misma transacción nace el asiento (debe saldo de usuarios; haber obligación con aliados y comisión, si la hay).
 
 ## Flujos alternativos
 
@@ -53,13 +63,14 @@ normas: [UIF art. 53 inc. g, límites BCB]
 | 1a | Alias inexistente o cuenta cerrada | Se rechaza antes de mover nada |
 | 2a | Antifraude detecta circularidad (A→B→A en minutos) | Se retiene la operación y se genera [[alerta_monitoreo_lft]] |
 | 3a | Saldo insuficiente | Rechazo por `R-BIL-02`; no se crea transacción parcial |
-| 3b | El aporte excede el saldo pendiente de la obligación | Se acredita el excedente como saldo a favor o se rechaza según política del grupo |
+| 3b | La transferencia dice qué cuota paga | Rechazo `AP-CU12-23`; no se mueve saldo |
+| 3c | El destino es un grupo | Rechazo `AP-CU12-24`, también al consultar el destino; no se mueve saldo y el mensaje lleva a pagar la cuota |
 | 4a | Se supera el umbral acumulado | Se registra la operación relevante; la transferencia **no se bloquea** por ese solo hecho |
 
 ## Postcondiciones
 
 - La suma de saldos del sistema no cambió: el dinero cambió de cuenta.
-- Si era aporte, la obligación quedó saldada o parcialmente pagada, con traza.
+- Ninguna cuota cambió: eso es de `aportes`.
 
 ## Contrato · `openapi/nucleo-financiero.yaml`
 
@@ -89,19 +100,55 @@ export const ErroresCU12 = {
   CLAVE_DE_OTRO_RESCATE: 'AP-CU12-06',
   CUSTODIA_NO_CONFIGURADA: 'AP-CU12-07',
   SOLO_SERVICIO: 'AP-CU12-08',
+  QR_YA_USADO: 'AP-CU12-09',
+  QR_INTEROPERABLE_NO_HABILITADO: 'AP-CU12-10',
+  IMPORTE_NO_CONFIRMADO: 'AP-CU12-11',
+  NEGOCIO_NO_VERIFICABLE: 'AP-CU12-12',
+  NEGOCIO_NO_HABILITADO: 'AP-CU12-13',
+  REPARTO_NO_VERIFICABLE: 'AP-CU12-14',
+  SEGUNDO_FACTOR_REQUERIDO: 'AP-CU12-15',
+  SEGUNDO_FACTOR_INVALIDO: 'AP-CU12-16',
+  INVERSION_NO_IDENTIFICADA: 'AP-CU12-17',
+  EXCEDE_EL_CAPITAL: 'AP-CU12-18',
+  DESTINO_NO_VERIFICABLE: 'AP-CU12-19',
+  ALIAS_AMBIGUO: 'AP-CU12-20',
+  DESTINO_PROPIO: 'AP-CU12-21',
+  IMPORTE_CERO: 'AP-CU12-22',
+  LA_CUOTA_SE_PAGA_EN_APORTES: 'AP-CU12-23',
+  DESTINO_GRUPO: 'AP-CU12-24',
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `SALDO_INSUFICIENTE` | No alcanza el disponible (R-BIL-02) |
-| `DESTINO_INEXISTENTE` | El alias o el grupo no existe |
+| `DESTINO_INEXISTENTE` | El alias no existe |
 | `CUENTA_DESTINO_NO_OPERATIVA` | Está cerrada o congelada |
 | `LIMITE_EXCEDIDO` | Supera el techo de transferencia del nivel |
 | `P2P_NO_HABILITADO` | La política de la cuenta no permite transferencias |
 | `CLAVE_DE_OTRO_RESCATE` | La clave, o el rescate, ya identifica otro importe o destino |
 | `CUSTODIA_NO_CONFIGURADA` | No hay custodia de inversión activa en esa moneda |
 | `SOLO_SERVICIO` | Acreditar un rescate lo hace la identidad de servicio de inversiones, nunca el titular que lo espera |
+| `QR_YA_USADO` | El QR dinámico ya se pagó |
+| `QR_INTEROPERABLE_NO_HABILITADO` | El QR es de otro sistema de pagos: no se procesa |
+| `IMPORTE_NO_CONFIRMADO` | El importe falta, es cero o no es el del QR |
+| `NEGOCIO_NO_VERIFICABLE` | `publicidad` no pudo decir si el negocio puede cobrar: no se paga |
+| `NEGOCIO_NO_HABILITADO` | El negocio del QR no existe o no está activo |
+| `REPARTO_NO_VERIFICABLE` | `tarifas` no contestó la comisión del pago al negocio: no se paga |
+| `SEGUNDO_FACTOR_REQUERIDO` | Pagar por QR o transferir sin evidencia de segundo factor |
+| `SEGUNDO_FACTOR_INVALIDO` | La evidencia venció, ya se usó, o confirma otro destino, importe, billetera, clave o acto |
+| `INVERSION_NO_IDENTIFICADA` | (`AP-CU12-17`) Reservado para el rescate de inversiones; todavía no se emite |
+| `EXCEDE_EL_CAPITAL` | (`AP-CU12-18`) Reservado para el rescate de inversiones; todavía no se emite |
+| `DESTINO_NO_VERIFICABLE` | No se pudo comprobar a quién pertenece el alias en este momento: no se transfiere, y no se dice que no existe |
+| `ALIAS_AMBIGUO` | Más de una persona visible tiene ese alias (lo responde `grupos`) |
+| `DESTINO_PROPIO` | El alias es de quien transfiere |
+| `IMPORTE_CERO` | El importe tiene que ser mayor que cero |
+| `LA_CUOTA_SE_PAGA_EN_APORTES` | La transferencia dice qué cuota paga. No se admite: la plata salía y la cuota seguía impaga. Una cuota se paga con `pagarCuotaConSaldo` ([[CU-21 Cobrar el aporte del período]]) |
+| `DESTINO_GRUPO` | A un grupo no se le transfiere: se paga la cuota desde el grupo. Repetir la clave de una ya hecha devuelve la original |
+
+El rescate de una inversión tiene además dos rechazos: `AP-CU12-17`, si no dice de qué orden sale o esa orden no es del titular
+que cobra, y `AP-CU12-18`, si el importe supera el capital de **esa** orden que queda en la custodia (`R-BIL-39`). Entran a la
+tabla con #976, que trae los códigos 12 a 16.
 
 ## Descomposición atómica
 
@@ -153,10 +200,15 @@ Dada una transferencia con 50 reintentos simultáneos
 Cuando se procesan
 Entonces se registra una sola transferencia
 
-Dado un aporte con obligacion_id
-Cuando se acredita
-Entonces obligacion_aporte.monto_pagado aumenta en el importe
-Y existe un asiento_contable con SUM(debe) = SUM(haber)
+Dada una transferencia que dice qué cuota paga
+Cuando se envía
+Entonces se rechaza
+Y no se mueve saldo
+
+Dada una transferencia cuyo destino es un grupo
+Cuando se consulta el destino o se envía
+Entonces se rechaza con AP-CU12-24 y no se mueve saldo
+Y repetir la clave de una hecha antes devuelve la original
 
 Dado un usuario que acumula USD 1.000 en transferencias desde billetera en 3 días
 Cuando ejecuta la que alcanza el umbral
@@ -191,10 +243,48 @@ Cuando se intenta transferir Bs 500
 Entonces se rechaza con AP-CU12-01 porque manda el libro
 
 # Rescate de una inversión (lo pide el servicio de inversiones)
+
+Dadas dos personas con 1000 invertidos cada una
+Cuando se rescatan 1005,63 de la primera
+Entonces se rechaza con AP-CU12-18
+Y cada una cobra sus 1000
+
 Dada una custodia de inversión con fondos suficientes
 Cuando el servicio de inversiones acredita un rescate de Bs 300 al titular
 Entonces el titular recibe Bs 300 y la custodia baja Bs 300
 Y la transacción cuadra
+
+# Pago a un negocio por el QR del local (nucleo-financiero 2.2.0)
+Dado un QR con importe emitido por un negocio verificado
+Cuando la persona lo lee y lo paga con su saldo
+Entonces ve el nombre del negocio, y el negocio tiene el importe disponible al instante, sin retención
+Y queda un asiento: debe el saldo de la persona y haber la obligación con el negocio
+
+Dado un pago a un negocio con comisión en el tarifario
+Cuando se paga
+Entonces la comisión es su propia línea del asiento y el negocio recibe el resto
+Y si la comisión no se puede cotizar no se paga (AP-CU12-14)
+
+Dado un entorno de prueba con su negocio de prueba activo
+Cuando se pide su QR
+Entonces se paga por el mismo camino que el de cualquier negocio
+Y si el negocio no está activo no se emite
+
+Dado un pago a un negocio que se cobró por error
+Cuando dos operadores lo reversan
+Entonces la persona recupera el importe, el negocio lo pierde y nace el contra-asiento exacto
+
+# Segundo factor del pago por QR (nucleo-financiero 3.0.0): siempre, sin importar el monto
+Dado un QR de una persona o de un negocio
+Cuando quien paga lo confirma con su segundo factor
+Entonces se paga una vez y la evidencia queda gastada
+Y repetir la misma clave devuelve el mismo pago sin pedir otra
+
+# Segundo factor de la transferencia (nucleo-financiero 3.0.0): siempre, sin importar el monto
+Dada una transferencia a otra persona
+Cuando quien la envía la confirma con su segundo factor
+Entonces se hace una vez y la evidencia queda gastada
+Y repetir la misma clave devuelve la misma transferencia sin pedir otra
 ```
 
 ## Ver también

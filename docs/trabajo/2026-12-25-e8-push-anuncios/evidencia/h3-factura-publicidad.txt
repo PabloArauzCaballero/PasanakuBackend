@@ -25,3 +25,12 @@ Outbox y relevo reales de publicidad -> broker real -> proceso real de erp con e
    mensaje sin moneda no frena a los que siguen.
 erp completo: test 15, barrido 2, web 52, integracion 136, 0 fallas.
 No cubierto: el proceso de publicidad. La carga es el ejemplo del pacto; el lado productor lo verifica CU113CU114RolRealTest.
+
+--- Unión con #977 (c4701b605, que contiene #978 y dev) ---
+22 conflictos: README, planes, notas del modelo y archivos generados. En Restricciones.md van las reglas de los dos lados
+(R-PUB-17 a 34 y R-PUB-40 a 42); 72 tablas selladas. Regenerado sin deriva, clientes incluidos; compuertas en verde.
+Esquema y semillas dos veces sobre bases creadas con dev 971a29d0a, #977 y test e74ddb1b6: 0 errores; igual a una base nueva salvo el orden
+de columnas. Humo: 164 OK, 0 FALLA en tres bases.
+publicidad 736 · erp 212 · auditoria test 92 · tarifas test 83 · contractTest de todos: 0 fallas, 0 salteadas · verificar_rol_real.py: 0
+backoffice: 1856 specs, tipos y lint. No se repitieron los E2E ni la app: #998 no los cambia.
+Paso previo al despliegue (comprobantes repetidos): despliegue/TEST.md. La consulta se probó sobre el esquema que viene de test.

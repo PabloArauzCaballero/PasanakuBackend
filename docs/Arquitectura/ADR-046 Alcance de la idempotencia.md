@@ -146,7 +146,45 @@ protegiendo el error contra la corrección.
   `AP-SEG-01` / `AP-VAL-0n`) para infraestructura transversal; alguien que busque "CU 0"
   en `docs/CasosDeUso/` no lo va a encontrar, y eso hay que saberlo de antemano.
 
+## Enmienda 2026-12-25 · operaciones retomables
+
+**Problema.** Si el proceso muere entre reservar la clave y guardar la respuesta, el reintento recibe `409 AP-CU00-02` hasta que
+venza la reserva: 24 horas. T2 lo reprodujo con una compra cuyo saldo ya estaba apartado.
+
+**Decisión.** Se declara por operación, nunca para todas (`aportaya.idempotencia.operaciones-retomables`, sin comodines; una ruta que
+no existe impide arrancar). Mientras no haya respuesta, su reserva dura `aportaya.idempotencia.en-proceso`, medido con el reloj de la
+base. Hoy la usa solo `POST /publicidad/compras`, con un minuto: veinte veces el tiempo máximo de una llamada a otro servicio (3 s).
+
+- Cada reserva tiene un **testigo**, el `id` de la fila, que cambia al retomarla. Guardar y soltar lo llevan en la condición: quien
+  perdió la reserva no escribe nada.
+- Retomar es un solo `UPDATE` condicionado a lo leído. De varios reintentos a la vez, gana uno.
+- Quien la perdió contesta lo que quedó guardado o, si todavía no hay nada, `409 AP-CU00-02`. Nunca lo suyo: podría diferir.
+- Otro cuerpo con la misma clave sigue siendo `409 AP-CU00-01` aunque la reserva haya vencido.
+
+**Requisito para declararla.** El filtro protege la respuesta, no el efecto: el pedido anterior puede seguir vivo. La operación tiene
+que aguantar dos ejecuciones **simultáneas** con un solo efecto, y tener la prueba que lo demuestre
+(`CompraPorHttpRealRepositorioTest`). Las no declaradas siguen en 24 horas.
+
+## Enmienda 2026-12-25 · un pedido con clave tiene plazo
+
+**Problema.** Nada detenía un pedido demorado: con la base trabada, un retiro se confirmaba minutos después de que quien lo pidió ya
+había dejado de esperar. «No figura» no quería decir que no se hizo.
+
+**Decisión.** `aportaya.plazo-del-pedido` (20 segundos en `nucleo-financiero` y `aportes`; sin declarar, no hay plazo). Vencido, no se
+confirma ninguna transacción más: lo mira la aplicación justo antes del `COMMIT` y la base corta cada espera.
+
+- Contesta `503 AP-CU00-04`: «todavía no sabemos cómo terminó». No dice que no se hizo, porque pudo confirmarse una parte.
+- Se repite con la **misma** clave: un `503` no queda como respuesta final. Código propio y no `AP-CU00-02`, que es otro intento en curso.
+- No es `AP-CU00-03` (otro servicio no contestó; `RespuestaAjena`, condición 183): ese no promete que se pueda repetir con la misma
+  clave. Ninguno de los tres dice que no se hizo, y la app no los cuenta como rechazo definitivo.
+- Si la base rechaza la operación recién al confirmar (una regla diferida, un choque entre transacciones), sí se sabe que no se hizo:
+  sale su propio error. En duda queda solo lo que nadie contestó.
+- El plazo rodea la operación, no el guardado de su respuesta. Alcanza a los pedidos con `Idempotency-Key`; no a trabajos ni avisos.
+
 ## Cómo se verifica
+
+- [x] `GestorConPlazoRepositorioTest`, `FiltroDePlazoTest`, `CU11TopeDeDuracionTest` y `CU12TopeDeDuracionTest` — la enmienda del plazo.
+- [x] `IdempotenciaRetomableRepositorioTest` y `OperacionesRetomablesExistenTest` — la enmienda de operaciones retomables.
 
 - [x] `IdempotenciaRepositorioTest` — 10 casos (Testcontainers PostgreSQL, esquema
       `nucleo_financiero`): nueva, replay, conflicto, otro usuario, otra operación, 50

@@ -21,13 +21,16 @@
 #   AP-CU25-03  PLAZO_DESCARGO_VENCIDO · aca: el descargo lo presenta un tercero
 #   AP-CU25-04  DESCARGO_DUPLICADO    · reservado (el duplicado devuelve el que hay)
 #   AP-CU25-05  SIN_POLITICA_SANCION  · aca: quien resuelve es el imputado
-#   AP-CU25-06  REGISTRO_YA_CERRADO   · reservado
+#   AP-CU25-06  REGISTRO_YA_CERRADO   · descargo: el expediente ya se cerro (422)
 #   AP-CU25-07  SIN_DESCARGO_RECHAZADO · apelacion: no hay descargo rechazado que apelar, o el plazo de apelacion vencio
 #   AP-CU25-08  APELA_UN_TERCERO      · reservado: apelar un expediente ajeno es 404 AP-CU25-02 (D4, no revela que existe)
 #   AP-CU25-09  MISMO_RESOLUTOR       · apelacion: la resuelve quien resolvio el descargo (cuatro ojos)
 #   AP-CU25-10  SIN_APELACION         · apelacion: no existe o ya fue resuelta
 #   AP-CU25-11  OBLIGACION_AJENA      · declarar: la obligacion no existe o no es de ese participante en ese grupo (422)
 #   AP-CU25-12  DUENO_SIN_RESPUESTA   · declarar: aportes no contesto el saldo de la obligacion (503, reintentable)
+#   AP-CU25-13  EVIDENCIA_ILEGIBLE    · descargo: evidenciasJson no es un arreglo JSON (422)
+#   AP-CU25-14  AVISO_NO_PENDIENTE    · avisar de nuevo: a ese expediente no le falta ningun aviso (422)
+#   AP-CU25-15  PLAZO_FRENADO         · avisar de nuevo: su plazo esta frenado y se le avisa cuando recupere su cuenta (422)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -51,7 +54,7 @@
 #
 # CU-29 · Devolver los aportes del fondo
 #   AP-CU29-01  COBERTURA_EN_CURSO    · el grupo no termino, o carrera perdida
-#   AP-CU29-02  OBLIGACIONES_VIVAS    · quedan deudas sin resolver
+#   AP-CU29-02  OBLIGACIONES_VIVAS    · quedan deudas sin resolver, o devoluciones que el fondo no pudo descontar (R-GAR-20)
 #   AP-CU29-03  FONDO_NO_CUADRA       · sin aportantes o total aportado en cero
 #   AP-CU29-04  FONDO_YA_CERRADO      · reservado (el reparto repetido devuelve cero)
 #   AP-CU29-05  SUBROGACION_ABIERTA   · reservado
@@ -63,12 +66,21 @@
 #   AP-CU66-02  SIN_ACUERDO_DE_EXPULSION · aca: el entrante asume mas de lo que hay
 #   AP-CU66-03  CANDIDATO_NO_ELEGIBLE · el entrante es el mismo que sale
 #   AP-CU66-04  MOROSO_REGULARIZADO   · aca: el reemplazo no estaba aprobado
+#   AP-CU66-07  AUN_SIN_FIRMEZA       · reservado
+#   AP-CU66-08  MISMA_PERSONA         · reservado
+#   AP-CU66-09  REEMPLAZO_APAGADO     · interruptor apagado: no se propone, aprueba ni ejecuta
+#   AP-CU66-10  REEMPLAZO_EN_CURSO    · reservado
+#   AP-CU66-11  CUPO_AJENO            · reservado
+#   AP-CU66-12  REEMPLAZO_YA_EJECUTADO · no se puede cancelar
 #
 # CU-67 · Disolver el grupo anticipadamente
 #   AP-CU67-01  SIN_ACUERDO_NI_CAUSAL · sin motivo escrito no se disuelve
 #   AP-CU67-02  ENTREGA_EN_CURSO      · aca: no hay participantes que liquidar
 #   AP-CU67-03  LIQUIDACION_NO_CUADRA · la masa no alcanza para lo que hay que devolver
 #   AP-CU67-04  GRUPO_YA_DISUELTO     · la disolucion no estaba lista para cerrarse
+#   AP-CU67-07  DISOLUCION_APAGADA    · interruptor apagado: no se inicia ni se cierra
+#   AP-CU67-08  TITULAR_SIN_CONFIRMAR · reservado
+#   AP-CU67-09  DISOLUCION_YA_EJECUTADA · no se puede cancelar
 #
 #
 # CU-23 (respaldo empresarial) · Reservar, cubrir y recuperar con la empresa (carril C, H7/H8)
@@ -88,7 +100,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.0.0
+  version: 5.2.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -232,6 +244,83 @@ paths:
         '422':
           description: La identidad no es la de transparencia (AP-CU74-22)
 
+  /incumplimientos/mios:
+    get:
+      operationId: listarMisExpedientes
+      summary: Los expedientes abiertos a quien tiene la sesion
+      description: >-
+        Lo que se le imputa a quien pregunta, del mas nuevo al mas viejo (notificado_en, id), con hasta cuando puede
+        responder y en que quedo (regla 91.4). Solo los propios: no recibe ningun identificador de persona. Admite la
+        sesion restringida de una cuenta suspendida (CU-134).
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 1 }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 25 }
+      responses:
+        '200':
+          description: Una pagina de expedientes propios
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMisExpedientes' }
+        '400': { description: pagina o limite fuera de su dominio }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el rol PARTICIPANTE }
+
+  /incumplimientos/mios/{expedienteId}:
+    get:
+      operationId: consultarMiExpediente
+      summary: Un expediente propio, con sus plazos, su descargo y su apelacion
+      description: >-
+        Uno ajeno y uno inexistente responden igual: 404 AP-CU25-02. Admite la sesion restringida de una cuenta
+        suspendida (CU-134). Si no constaba que la persona recibio el aviso, abrirlo deja la constancia y desde ahi corre
+        su plazo entero (R-GAR-21); volver a abrirlo no lo mueve.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El expediente propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiExpediente' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el rol PARTICIPANTE }
+        '404': { description: El expediente no existe o no es de quien pregunta (AP-CU25-02) }
+
+  /incumplimientos/sin-aviso:
+    get:
+      operationId: listarExpedientesSinAviso
+      summary: Expedientes abiertos a los que no les consta el aviso
+      description: >-
+        Expedientes abiertos que ya cumplieron un dia habil sin que conste que la persona recibio el aviso. No quedan firmes ni se ejecutan solos: los revisa una persona (regla 91.4). `restringida` avisa
+        que ya hay una restriccion vigente nacida de ese expediente; `frenadoDesde`, que su plazo esta frenado, y `frenadoPor` dice por que. Del mas antiguo al mas nuevo. Exige
+        `INCUMPLIMIENTO_RESOLVER` y deja rastro de lectura.
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 1 }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: Una pagina de expedientes para revisar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeExpedientesSinAviso' }
+        '400': { description: pagina o limite fuera de su dominio }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+
   /incumplimientos/{expedienteId}:
     get:
       operationId: consultarExpediente          # CU-25 (P-12)
@@ -278,6 +367,30 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDescargo' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /incumplimientos/{expedienteId}/aviso:
+    post:
+      operationId: avisarDeNuevo
+      summary: Volver a avisarle a la persona que tiene un expediente
+      description: >-
+        Para los de `/incumplimientos/sin-aviso`. Publica el hecho otra vez; cuando consta que el aviso se guardo empieza a
+        correr un plazo entero (R-GAR-21). Una vez por dia y expediente: repetirlo no publica nada (`pedido: false`). Queda
+        en el historial quien lo pidio. Exige `INCUMPLIMIENTO_RESOLVER`; el imputado no puede (AP-CU25-05).
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El aviso se pidio, o ya se habia pedido hoy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAviso' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+        '404': { description: El expediente no existe (AP-CU25-02) }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/descargo/resolucion:
@@ -506,6 +619,8 @@ paths:
       operationId: proponerReemplazo            # CU-66
       summary: Proponer el reemplazo de un participante moroso
       description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.
+
         La deuda del saliente NO se le traslada al entrante salvo que este la asuma
         expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo
         que no asume queda como deuda del saliente — perdonarla se la cobraria a los
@@ -532,6 +647,8 @@ paths:
     post:
       operationId: aprobarReemplazo             # CU-66
       summary: Aprobar el reemplazo — lo decide el grupo
+      description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.
       parameters:
         - name: reemplazoId
           in: path
@@ -568,6 +685,8 @@ paths:
     post:
       operationId: ejecutarReemplazo            # CU-66
       summary: Ejecutar el reemplazo aprobado
+      description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.
       parameters:
         - name: reemplazoId
           in: path
@@ -595,11 +714,72 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /garantia/reemplazos/{reemplazoId}/cancelacion:
+    post:
+      operationId: cancelarReemplazo
+      summary: Cancelar un reemplazo que no se ejecuto
+      description: >-
+        Funciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se
+        ejecuto, AP-CU66-12.
+      parameters:
+        - name: reemplazoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Cancelado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCancelacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /garantia/grupos/{grupoId}/reemplazo-y-disolucion:
+    get:
+      operationId: consultarReemplazoYDisolucion
+      summary: Los reemplazos y la disolucion que el grupo ya inicio
+      description: >-
+        Para quien administra el grupo: que hay iniciado y si se puede cancelar. Sin personas ni importes.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Lo iniciado; los reemplazos mas nuevos primero, hasta 50
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReemplazoYDisolucion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /garantia/grupos/{grupoId}/disolucion:
     post:
       operationId: iniciarDisolucion            # CU-67
       summary: Calcular la disolucion anticipada del grupo
       description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.
+
         Es el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La
         posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le
         devolveria a quien ya cobro lo mismo que a quien nunca cobro.
@@ -640,6 +820,8 @@ paths:
       operationId: cerrarDisolucion             # CU-67
       summary: Cerrar la disolucion
       description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.
+
         La cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es
         plata de alguien que quedo sin dueno.
       parameters:
@@ -665,6 +847,36 @@ paths:
           description: >-
             `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06). Falla cerrado, nada
             cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /garantia/disoluciones/{disolucionId}/cancelacion:
+    post:
+      operationId: cancelarDisolucion
+      summary: Cancelar una disolucion que no se cerro
+      description: >-
+        Funciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se
+        ejecuto, AP-CU67-09.
+      parameters:
+        - name: disolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Cancelado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCancelacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -788,8 +1000,8 @@ components:
       additionalProperties: false
       required: [argumento, evidenciasJson]
       properties:
-        argumento:      { type: string }
-        evidenciasJson: { type: string }
+        argumento:      { type: string, minLength: 1, maxLength: 2000 }
+        evidenciasJson: { type: string, maxLength: 4000, description: 'Un arreglo JSON de referencias; [] si no hay. Otra cosa es 422 AP-CU25-13.' }
     SalidaDescargo:
       type: object
       additionalProperties: false
@@ -822,6 +1034,42 @@ components:
         pagina: { type: integer }
         limite: { type: integer }
         total:  { type: integer, format: int64 }
+    PaginaDeExpedientesSinAviso:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ExpedienteSinAviso' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total:  { type: integer, format: int64 }
+    SalidaAviso:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, pedido]
+      properties:
+        expedienteId: { type: string, format: uuid }
+        pedido:       { type: boolean, description: 'false: hoy ya se habia pedido.' }
+    ExpedienteSinAviso:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, codigoExpediente, avisoQueFalta, desde, habriaVencidoEl, restringida, frenadoDesde, frenadoPor, vecesFrenado]
+      properties:
+        expedienteId:     { type: string, format: uuid }
+        codigoExpediente: { type: string }
+        avisoQueFalta:    { type: string, enum: [APELACION_RESUELTA, DESCARGO_HABILITADO, DESCARGO_RESUELTO] }
+        desde:            { type: string, format: date-time, description: 'Cuando se abrio, o cuando se rechazo el descargo o la apelacion.' }
+        habriaVencidoEl:  { type: string, format: date-time, description: 'La fecha limite si el aviso hubiera constado al abrirse. Puede no haber llegado.' }
+        restringida:      { type: boolean }
+        frenadoDesde:     { type: [string, 'null'], format: date-time, description: 'Desde cuando esta frenado su plazo (R-GAR-22). Nulo si corre o si solo falta el aviso.' }
+        frenadoPor:
+          type: [string, 'null']
+          enum: [SIN_ACCESO, SUSPENDIDA, VENCIO_SUSPENDIDA, null]
+          description: 'SIN_ACCESO: no puede entrar a su cuenta. VENCIO_SUSPENDIDA: la cuota vencio con la cuenta suspendida. SUSPENDIDA: vencio antes, y al volver le quedan los dias que tenia.'
+        vecesFrenado:     { type: integer, minimum: 0, description: 'Cuantas veces se freno desde que se abrio el expediente.' }
     VistaDeDescargo:
       type: object
       additionalProperties: false
@@ -866,6 +1114,82 @@ components:
         resolucion:
           type: string
           enum: [EN_PROCESO, FIRME, A_FAVOR_DE_LA_PERSONA, CERRADO_CON_ATRASO]
+    PaginaDeMisExpedientes:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/MiExpediente' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total: { type: integer, format: int64 }
+
+    MiExpediente:
+      type: object
+      additionalProperties: false
+      required:
+        [expedienteId, codigoExpediente, tipo, montoInvolucrado, abiertoEn, obligacionId, situacion, descargoHasta,
+         apelarHasta, evidencias, descargo, apelacion]
+      properties:
+        expedienteId: { type: string, format: uuid }
+        codigoExpediente: { type: string, description: El numero con que soporte lo encuentra. }
+        tipo: { type: string }
+        montoInvolucrado: { $ref: '#/components/schemas/Dinero' }
+        abiertoEn: { type: string, format: date-time }
+        obligacionId: { type: [string, 'null'], format: uuid, description: 'La cuota, para poder pagarla.' }
+        situacion:
+          type: string
+          description: Se deduce de los hechos guardados (regla 91.4); nunca es un campo que alguien escribe.
+          enum: [EN_PLAZO_DE_DESCARGO, DESCARGO_SIN_RESOLVER, EN_PLAZO_DE_APELACION, EN_APELACION, TERMINADO, FIRME]
+        descargoHasta:
+          type: [string, 'null']
+          format: date-time
+          description: >-
+            Hasta cuando puede presentar su descargo. Es null mientras no conste que el aviso se guardo: el plazo todavia
+            no corre (R-GAR-21) y puede responder igual.
+        apelarHasta:
+          type: [string, 'null']
+          format: date-time
+          description: Hasta cuando puede apelar un rechazo. Es null si no hay rechazo o si su aviso todavia no consta.
+        evidencias:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/EvidenciaDeMiExpediente' }
+        descargo:
+          oneOf:
+            - { $ref: '#/components/schemas/VistaDeDescargo' }
+            - { type: 'null' }
+        apelacion:
+          oneOf:
+            - { $ref: '#/components/schemas/VistaDeMiApelacion' }
+            - { type: 'null' }
+
+    EvidenciaDeMiExpediente:
+      type: object
+      additionalProperties: false
+      required: [tipo, descripcion, fechaHora]
+      properties:
+        tipo: { type: string }
+        descripcion: { type: string }
+        fechaHora: { type: string, format: date-time }
+
+    VistaDeMiApelacion:
+      type: object
+      additionalProperties: false
+      required: [estado, argumento, presentadaEn, resolverAntesDe, resolucion, resueltaEn]
+      properties:
+        estado:
+          type: string
+          enum: [PRESENTADA, ADMITIDA, EN_REVISION, ACEPTADA, RECHAZADA, DESISTIDA]
+        argumento: { type: string }
+        presentadaEn: { type: string, format: date-time }
+        resolverAntesDe: { type: string, format: date-time }
+        resolucion: { type: [string, 'null'] }
+        resueltaEn: { type: [string, 'null'], format: date-time }
+
     VistaDeExpediente:
       type: object
       additionalProperties: false
@@ -1091,6 +1415,33 @@ components:
           type: array
           items: { $ref: '#/components/schemas/LiquidacionDeParticipante' }
         esNueva: { type: boolean }
+    SalidaCancelacion:
+      type: object
+      additionalProperties: false
+      required: [id, estado]
+      properties:
+        id:     { type: string, format: uuid }
+        estado: { type: string, enum: [CANCELADA, FALLIDO], description: FALLIDO en un reemplazo; CANCELADA en una disolucion }
+    ReemplazoYDisolucion:
+      type: object
+      additionalProperties: false
+      required: [habilitado, iniciados]
+      properties:
+        habilitado: { type: boolean, description: Si hoy se puede pedir y ejecutar }
+        iniciados:
+          type: array
+          maxItems: 51
+          items: { $ref: '#/components/schemas/GestionIniciada' }
+    GestionIniciada:
+      type: object
+      additionalProperties: false
+      required: [id, tipo, estado, iniciadoEn, sePuedeCancelar]
+      properties:
+        id:              { type: string, format: uuid }
+        tipo:            { type: string, enum: [DISOLUCION, REEMPLAZO] }
+        estado:          { type: string }
+        iniciadoEn:      { type: string, format: date-time }
+        sePuedeCancelar: { type: boolean }
     SalidaCierreDisolucion:
       type: object
       additionalProperties: false

@@ -24,6 +24,9 @@ CREATE INDEX IF NOT EXISTS ix_movimiento_fondo_referencia_id
 CREATE INDEX IF NOT EXISTS ix_movimiento_fondo_fecha
   ON garantia.movimiento_fondo (fecha);
 
+CREATE INDEX IF NOT EXISTS ix_devolucion_sin_saldo_fondo_id
+  ON garantia.devolucion_sin_saldo (fondo_id);
+
 CREATE INDEX IF NOT EXISTS ix_devolucion_fondo_fondo_id
   ON garantia.devolucion_fondo (fondo_id);
 
@@ -70,6 +73,12 @@ CREATE INDEX IF NOT EXISTS ix_historial_estado_incumplimiento_registro_id
 
 CREATE INDEX IF NOT EXISTS ix_historial_estado_incumplimiento_fecha_hora
   ON garantia.historial_estado_incumplimiento (fecha_hora);
+
+CREATE INDEX IF NOT EXISTS ix_constancia_aviso_expediente_registro_id
+  ON garantia.constancia_aviso_expediente (registro_id);
+
+CREATE INDEX IF NOT EXISTS ix_acceso_de_persona_usuario_id
+  ON garantia.acceso_de_persona (usuario_id);
 
 CREATE INDEX IF NOT EXISTS ix_descargo_participante_registro_id
   ON garantia.descargo_participante (registro_id);

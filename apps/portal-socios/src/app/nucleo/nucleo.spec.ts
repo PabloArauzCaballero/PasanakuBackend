@@ -7,12 +7,16 @@ import { billetera } from '../../../pruebas/doble/nucleo'
 import { conRol, misSocios } from '../../../pruebas/doble/publicidad'
 import { NO_IMPLEMENTADO, SOCIO_A, SOCIO_B, error } from '../../../pruebas/doble/comunes'
 import { ClaveDeOperacion } from './clave-de-operacion'
-import { mensajeDe, sinConfirmar, traducir, type ErrorTraducido } from './errores'
+import { desenlace } from './rechazos'
+import { CATALOGO, mensajeDe, sinConfirmar, traducir, type ErrorTraducido } from './errores'
 import { GW } from './gateway'
 import { conClave } from './interceptores'
-import { MATRIZ, permite } from './roles'
+import { PERMISO_DE, permite, type Vista } from './roles'
+import { PERMISOS_DE } from '../../../pruebas/doble/permisos'
 import { Sesion } from './sesion'
 import { SocioActivo } from './socio-activo'
+
+const de = (rol: keyof typeof PERMISOS_DE) => new Set(PERMISOS_DE[rol])
 
 describe('errores · traducción sin texto del backend', () => {
   it('un 501 se dice «todavía no disponible», nunca el mensaje crudo', () => {
@@ -35,33 +39,61 @@ describe('errores · traducción sin texto del backend', () => {
 
 describe('roles · matriz de vistas (D14, CU-145 a CU-150)', () => {
   it('VENTAS no ve Usuarios ni Retirar', () => {
-    expect(permite('usuarios', 'VENTAS')).toBe(false)
-    expect(permite('retirar', 'VENTAS')).toBe(false)
-    expect(permite('productos', 'VENTAS')).toBe(true)
+    expect(permite('usuarios', de('VENTAS'))).toBe(false)
+    expect(permite('retirar', de('VENTAS'))).toBe(false)
+    expect(permite('productos', de('VENTAS'))).toBe(true)
   })
   it('ATENCIÓN no ve Billetera, Productos, Importar ni Ventas', () => {
-    for (const v of ['billetera', 'productos', 'importar', 'ventas'] as const) expect(permite(v, 'ATENCION')).toBe(false)
-    for (const v of ['analitica', 'resenas', 'sugerencias', 'perfil'] as const) expect(permite(v, 'ATENCION')).toBe(true)
+    for (const v of ['billetera', 'productos', 'importar', 'ventas'] as const) expect(permite(v, de('ATENCION'))).toBe(false)
+    for (const v of ['analitica', 'resenas', 'sugerencias', 'perfil'] as const) expect(permite(v, de('ATENCION'))).toBe(true)
   })
   it('ADMIN ve todo y nadie sin rol ve nada', () => {
-    for (const v of Object.keys(MATRIZ) as (keyof typeof MATRIZ)[]) {
-      expect(permite(v, 'ADMIN')).toBe(true)
-      expect(permite(v, null)).toBe(false)
+    for (const v of Object.keys(PERMISO_DE) as Vista[]) {
+      expect(permite(v, de('ADMIN'))).toBe(true)
+      expect(permite(v, new Set())).toBe(false)
     }
   })
 })
 
 describe('clave de idempotencia por operación', () => {
-  it('se conserva si no sabemos si llegó y se renueva ante una respuesta definitiva', () => {
+  const con = (estado: number, codigo?: string): ErrorTraducido => ({ mensaje: '', estado, codigo })
+
+  it('se renueva solo con el éxito o con un rechazo que el servidor nombra', () => {
+    for (const e of [undefined, con(422, 'AP-CU11-01'), con(400, 'AP-VAL-02'), con(409, 'AP-CU149-01')]) {
+      const c = new ClaveDeOperacion()
+      const primera = c.valor()
+      c.cerrar(e)
+      expect(c.valor()).not.toBe(primera)
+    }
+  })
+
+  it('se conserva en la duda: sin red, 5xx, en proceso, un código desconocido o uno que no habla de la operación', () => {
+    const dudas = [con(0), con(500), con(503, 'AP-CU00-03'), con(503, 'AP-CU00-04'), con(409, 'AP-CU00-01'), con(409, 'AP-CU00-02'), con(422, 'AP-CU11-99'), con(409), con(422), con(401, 'AP-SES-01'), con(403, 'AP-SEG-01'), con(429, 'AP-LIM-01'), con(409, 'AP-BD-02'), con(422, 'AP-CU04-04'), con(422, 'AP-CU11-07')]
     const c = new ClaveDeOperacion()
     const primera = c.valor()
-    c.cerrar({ mensaje: '', estado: 0, sinConexion: true })
-    expect(c.valor()).toBe(primera)
-    c.cerrar({ mensaje: '', estado: 422 })
-    expect(c.valor()).not.toBe(primera)
-    const segunda = c.valor()
+    for (const e of dudas) {
+      c.cerrar(e)
+      expect(c.valor(), `${e.estado} ${e.codigo}`).toBe(primera)
+    }
+  })
+
+  it('cada cosa tiene la suya: la duda sobre una no bloquea a otra', () => {
+    const c = new ClaveDeOperacion()
+    const a = c.valor('a')
+    c.cerrar(con(409, 'AP-CU00-02'))
+    const b = c.valor('b')
+    expect(b).not.toBe(a)
     c.cerrar()
-    expect(c.valor()).not.toBe(segunda)
+    expect(c.valor('a')).toBe(a)
+    expect(c.valor('b')).not.toBe(b)
+  })
+
+  it('cada código con texto propio está decidido: rechazo definitivo o duda, nunca por olvido', () => {
+    const sinResolver = Object.keys(CATALOGO).filter((codigo) => desenlace(con(422, codigo)) !== 'rechazada')
+    expect(sinResolver.sort()).toEqual([
+      'AP-CU04-01', 'AP-CU04-02', 'AP-CU04-03', 'AP-CU04-04', 'AP-CU04-05', 'AP-CU09-02', 'AP-CU09-03', 'AP-CU09-04', 'AP-CU11-02', 'AP-CU11-07',
+      'AP-CU139-08', 'AP-CU139-09', 'AP-CU143-02', 'AP-CU145-05', 'AP-CU147-09', 'AP-CU148-01', 'AP-CU148-02', 'AP-CU150-01', 'AP-CU150-02', 'AP-CU167-05',
+    ])
   })
 })
 
@@ -104,14 +136,14 @@ describe('cadena de red', () => {
 })
 
 describe('socio activo', () => {
-  it('con un solo negocio queda elegido y el rol sale de listarMisSocios', async () => {
+  it('con un solo negocio queda elegido y lo que puede sale de listarMisSocios', async () => {
     const ctrl = configurar()
     const socio = TestBed.inject(SocioActivo)
     await estabilizar()
     pedido(ctrl, 'GET', '/socios/mios').flush(conRol('VENTAS'))
     await estabilizar()
     expect(socio.elegidoId()).toBe(SOCIO_A)
-    expect(socio.rol()).toBe('VENTAS')
+    expect(socio.plantilla()).toBe('VENTAS')
     expect(socio.puede('usuarios')).toBe(false)
     ctrl.verify()
   })
@@ -125,7 +157,7 @@ describe('socio activo', () => {
     expect(socio.elegidoId()).toBeNull()
     socio.elegir(SOCIO_B)
     await estabilizar()
-    expect(socio.rol()).toBe('ATENCION')
+    expect(socio.plantilla()).toBe('ATENCION')
     expect(socio.puede('billetera')).toBe(false)
   })
 

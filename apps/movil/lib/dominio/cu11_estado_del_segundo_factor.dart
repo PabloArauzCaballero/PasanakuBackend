@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart' show DioException, Response;
+
 import 'errores.dart';
 
 /// Las fases del segundo factor de un retiro; el camino está en `cu11_segundo_factor_de_retiro.dart`.
@@ -32,6 +34,10 @@ enum FallaDelSegundoFactor {
   /// El factor se acaba de reinscribir y todavía no habilita retiros (AP-CU04-11).
   enEnfriamiento,
 
+  /// El código por correo no salió: falta un rato, o por ahora no quedan (AP-CU04-17).
+  /// La operación sigue sin hacer. Con autenticador no pasa.
+  sinCodigoPorAhora,
+
   /// Cualquier otra: se muestra el error traducido.
   otra,
 }
@@ -46,6 +52,7 @@ class EstadoDelSegundoFactor {
     this.error,
     this.evidencia,
     this.ligadura,
+    this.habilitadoDesde,
   });
 
   final FaseDelSegundoFactor fase;
@@ -62,6 +69,10 @@ class EstadoDelSegundoFactor {
 
   /// Con qué retiro se abrió el desafío (`monto|destino`): si cambia, este desafío ya no sirve.
   final String? ligadura;
+
+  /// Con [FallaDelSegundoFactor.enEnfriamiento] o [FallaDelSegundoFactor.sinCodigoPorAhora]:
+  /// desde cuándo se puede seguir, si lo dijo.
+  final DateTime? habilitadoDesde;
 
   bool get esTotp => tipoDeFactor == 'TOTP';
 
@@ -103,8 +114,23 @@ FallaDelSegundoFactor fallaDelSegundoFactor(Object error) {
       (_, 'AP-CU04-05') || (429, _) => FallaDelSegundoFactor.demasiadosIntentos,
       (_, 'AP-CU04-06') => FallaDelSegundoFactor.sinFactorInscripto,
       (_, 'AP-CU04-11') => FallaDelSegundoFactor.enEnfriamiento,
+      (_, 'AP-CU04-17') => FallaDelSegundoFactor.sinCodigoPorAhora,
       _ => FallaDelSegundoFactor.otra,
     };
   }
   return FallaDelSegundoFactor.otra;
 }
+
+/// `detalle.habilitadoDesde` de AP-CU04-11 o `detalle.desde` de AP-CU04-17. `null` si no vino o no se
+/// entiende.
+DateTime? habilitadoDesdeDe(Object e) => switch (e) {
+  DioException(
+    response: Response(data: {'detalle': {'habilitadoDesde': final String d}}),
+  ) =>
+    DateTime.tryParse(d),
+  DioException(
+    response: Response(data: {'detalle': {'desde': final String d}}),
+  ) =>
+    DateTime.tryParse(d),
+  _ => null,
+};

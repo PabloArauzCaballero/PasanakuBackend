@@ -7,7 +7,9 @@ import bo.aportaya.publicidad.dominio.SubastaDelEspacio.Candidato;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio.Espacio;
 import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio.EnCarrera;
+import bo.aportaya.publicidad.infraestructura.EntregaRepositorio;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -41,7 +43,7 @@ public class EleccionDeAnuncio {
     Eleccion elegir(DSLContext dsl, Espacio espacio, CU113EntregarAnuncio.Entrada entrada, OffsetDateTime ahora) {
         var vivos = candidatos.vivos(dsl, espacio.id(), ahora, reloj.hoy());
         var suyos = vivos.stream()
-                .filter(EnCarrera::loPuedePagar)
+                .filter(c -> c.candidato().puedeEntregar())
                 .filter(c -> lePuedeTocar(dsl, c, entrada))
                 .toList();
         boolean lleno = vivos.stream().filter(EnCarrera::ocupaLugar).count() >= espacio.capacidadMaximaSimultanea();
@@ -49,13 +51,13 @@ public class EleccionDeAnuncio {
                 .filter(c -> !lleno || c.ocupaLugar())
                 .map(EnCarrera::candidato)
                 .toList());
-        boolean esperando = lleno && suyos.stream().anyMatch(c -> c.candidato().puedeEntregar());
+        boolean esperando = lleno && !suyos.isEmpty();
         return new Eleccion(ganador, vivos.stream().map(EnCarrera::candidato).toList(), ganador.isEmpty() && esperando);
     }
 
-    /** Lo que le queda hoy a un conjunto, con el bloqueado. */
-    BigDecimal quedaHoy(DSLContext dsl, UUID conjuntoId) {
-        return candidatos.quedaHoy(dsl, conjuntoId, reloj.hoy());
+    /** Lo que se le puede cobrar a un toque, con el conjunto, la campana y la cuenta bloqueados. */
+    BigDecimal quedaParaUnToque(DSLContext dsl, EntregaRepositorio.Origen origen, LocalDate dia) {
+        return candidatos.quedaParaUnToque(dsl, origen, dia);
     }
 
     /** El publico elegido, el tope por persona y, si lo pide la app, que haya una imagen propia para mostrar. */

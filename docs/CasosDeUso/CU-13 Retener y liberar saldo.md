@@ -46,6 +46,7 @@ normas: [Integridad de saldo, ASFI Consumidor Financiero]
 | 5a | La retención vence sin resolverse | Un proceso diario la libera por `expira_en` y deja constancia. Ninguna retención queda viva indefinidamente |
 | — | La retención se **ejecuta con destino** (inversión voluntaria → custodia de inversión) | Una operación **de servicio a servicio** (`SERVICIO_INVERSIONES`; un usuario final recibe 403 aunque opere su billetera) cierra la retención `EJECUTADA` y escribe el movimiento en la **misma transacción**. El pago de una compra del mercado de turnos se **retiró** con la cesión (D-L2-1): `pagarAlTercero` responde 410 `AP-CU13-10` sin efecto |
 | — | Retención por orden de autoridad | No expira: solo se levanta con [[CU-17 Bloquear saldo por orden de autoridad]] |
+| — | La persona pide soltar una retención | Ninguna: recibe 403. Cada una la cierra quien la puso. La de una inversión la libera solo `inversiones` (`SERVICIO_INVERSIONES`), porque el aliado puede estar por confirmarla |
 | — | El titular reclama por saldo retenido | Se responde con la fila: motivo, monto, referencia y vencimiento ([[CU-52 Atender un reclamo en plazo]]) |
 
 ## Postcondiciones
@@ -173,6 +174,12 @@ Entonces AP-CU13-09 y la retención sigue RETENIDA
 Dada una retención que no es de una compra en el mercado
 Cuando entregas la quiere liberar
 Entonces AP-CU13-08 y no se toca
+
+# Segundo factor de la compra (nucleo-financiero 3.0.0): publicidad lo transporta, este servicio lo verifica
+Dada una compra en la tienda
+Cuando quien compra la confirma con su segundo factor
+Entonces su saldo queda apartado una vez y la evidencia gastada
+Y repetir el pedido devuelve la misma retención sin pedir otra
 ```
 
 ## Ver también

@@ -108,25 +108,27 @@ class CU10Test extends BaseDeBilletera {
     @DisplayName(
             "Dado que el usuario acumula USD 1.000 en cargas en 3 días calendario · Cuando se acredita la última · Entonces existe un registro_operacion_relevante con formulario PCC-01")
     void criterio3() {
-        // El umbral y el formulario son de la norma UIF y los aplica la BASE: el
-        // caso de uso no decide cuando una operacion es relevante, solo escribe el
-        // movimiento y deja que la regla lo detecte. Se verifica que la regla existe
-        // y esta activa sobre la tabla del libro.
-        assertThat(
-                        contar(
-                                "SELECT count(*)::int FROM pg_trigger WHERE tgrelid = 'nucleo_financiero.transaccion_billetera'::regclass AND NOT tgisinternal"))
-                .isPositive();
-        assertThat(
-                        contar(
-                                "SELECT count(*)::int FROM information_schema.tables WHERE table_name = 'registro_operacion_relevante'"))
-                .isEqualTo(1);
+        // El umbral lo mide cumplimiento (CU-41). De este lado, la carga se acredita igual y sale un aviso por cada
+        // una.
+        AvisosDelLibro.conUmbral(dslFixtura, "PCC-01", "CARGA_BILLETERA", () -> {
+            UUID cuenta = billeteraConLimite();
+            ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
+            for (String clave : new String[] {"umbral-1", "umbral-2"}) {
+                SalidaSolicitud orden = solicitar(cuenta, "300.00", clave, ctx);
+                SalidaAcreditacion acreditada = transaccion.execute(e -> recargaCU.acreditar(
+                        orden.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, orden.ordenRecargaId()), ctx));
+                AvisosDelLibro.verificarUno(dslFixtura, acreditada.transaccionId());
+            }
+            int saldo =
+                    contar("SELECT saldo_disponible::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta);
+            assertThat(saldo).isEqualTo(600);
+        });
     }
 
     @Test
     @DisplayName("rechaza por R-BIL-01")
     void rechazaRBIL01() {
-        // Una transaccion sin movimientos no existe. El trigger es DIFERIDO: solo
-        // dispara al COMMIT, asi que hay que adelantarlo para poder observarlo.
+        // Una transaccion sin movimientos no existe. El trigger es DIFERIDO: se adelanta para poder observarlo.
         assertThat(
                         rechazaLaBaseAlCerrar(
                                 """

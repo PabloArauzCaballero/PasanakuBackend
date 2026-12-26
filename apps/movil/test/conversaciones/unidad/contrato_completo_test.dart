@@ -64,9 +64,14 @@ const _deOtroLote = {
 
 final _dir = Directory('../../packages/simulado/ejemplos/conversaciones');
 
+/// Soporte (CU-160/161) tiene su propio adaptador y su propio inventario en
+/// `test/widget/soporte/api_de_soporte_test.dart`.
+bool _esDeSoporte(File f) =>
+    f.readAsStringSync().contains('"ruta": "/conversaciones/soporte/');
+
 Map<String, Map<String, Object?>> _ejemplos() => {
   for (final f in _dir.listSync().whereType<File>().where(
-    (f) => f.path.endsWith('.json'),
+    (f) => f.path.endsWith('.json') && !_esDeSoporte(f),
   ))
     (jsonDecode(f.readAsStringSync()) as Map<String, Object?>)['operacion']!
             as String:

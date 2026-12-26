@@ -1,13 +1,14 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "cumplimiento.diligencia_elevada",
-  "description": "Carga de aportaya.cumplimiento.diligencia_elevada. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU02ElevarDiligencia.java",
+  "description": "Carga de aportaya.cumplimiento.diligencia_elevada. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/AvisoDeDiligenciaElevada.java",
   "type": "object",
   "properties": {
-    "nivel": {
-      "type": "string"
+    "elevadaEn": {
+      "type": "string",
+      "description": "Cuando se decidio (ISO-8601, UTC). Los eventos anteriores a este campo no lo traen."
     },
-    "nivelRiesgo": {
+    "nivel": {
       "type": "string"
     },
     "usuarioId": {
@@ -16,7 +17,6 @@
   },
   "required": [
     "nivel",
-    "nivelRiesgo",
     "usuarioId"
   ],
   "additionalProperties": false

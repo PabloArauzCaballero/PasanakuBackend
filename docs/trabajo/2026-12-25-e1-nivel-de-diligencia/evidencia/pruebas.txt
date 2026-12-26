@@ -1,0 +1,53 @@
+$ ./gradlew {check,webTest,integrationTest,contractTest,sagaTest} de nucleo-financiero, cumplimiento y auditoria --continue
+BUILD SUCCESSFUL in 9m 46s
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 912 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 19 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/sagaTest -> 0 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/test -> 48 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/webTest -> 137 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/integrationTest -> 423 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/contractTest -> 3 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/sagaTest -> 0 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 120 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/contractTest -> 0 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/sagaTest -> 0 pruebas, 0 fallas, 0 omitidas
+
+$ clases nuevas
+  CU02DiligenciasElevadasKafkaTest: 1 pruebas, 0 fallas
+  CU02NivelDeLaBilleteraTest: 8 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 912 pruebas, 0 fallas, 0 omitidas
+  DiligenciaElevadaPactoContratoTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/contractTest -> 19 pruebas, 0 fallas, 0 omitidas
+  DiligenciaElevadaPactoContratoTest: 3 pruebas, 0 fallas
+cumplimiento/build/test-results/contractTest -> 3 pruebas, 0 fallas, 0 omitidas
+
+$ sql/aplicar.sql dos veces sobre una base ya existente
+aplicar 1 rc=0
+aplicar 2 rc=0
+nivel_desde timestamp with time zone nullable=YES
+
+$ generadores y verificadores del repo
+boveda, seguridad, criterios, matriz_negativa, pruebas_web, carriles, narrativas, maqueta, rol_real, flujos: rc=0
+
+== Union con dev 6f953ac69 (unico conflicto: scripts/generar_ddl.py, quedan las dos columnas) ==
+$ nucleo-financiero, cumplimiento y auditoria: check webTest integrationTest contractTest sagaTest; y testBarrido del repo
+BUILD SUCCESSFUL in 12m 8s
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 189 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 931 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 19 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/sagaTest -> 0 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/test -> 48 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/webTest -> 137 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/integrationTest -> 423 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/contractTest -> 4 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/sagaTest -> 0 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 120 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/contractTest -> 0 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/sagaTest -> 0 pruebas, 0 fallas, 0 omitidas

@@ -1,6 +1,8 @@
 package bo.aportaya.erp.aplicacion;
 
+import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
+import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -33,11 +35,14 @@ public class CU102AltaDeTercero {
 
     private final Datos datos;
     private final ComprasRepositorio compras;
+    private final OrdenesDeCompraRepositorio ordenes;
     private final Outbox outbox;
 
-    public CU102AltaDeTercero(Datos datos, ComprasRepositorio compras, Outbox outbox) {
+    public CU102AltaDeTercero(
+            Datos datos, ComprasRepositorio compras, OrdenesDeCompraRepositorio ordenes, Outbox outbox) {
         this.datos = datos;
         this.compras = compras;
+        this.ordenes = ordenes;
         this.outbox = outbox;
     }
 
@@ -64,7 +69,8 @@ public class CU102AltaDeTercero {
                     entrada.razonSocial(),
                     entrada.numeroDocumento(),
                     entrada.email(),
-                    entrada.cuentaContableId());
+                    entrada.cuentaContableId(),
+                    ctx.usuarioId());
 
             outbox.emitir(
                     dsl,
@@ -82,6 +88,9 @@ public class CU102AltaDeTercero {
 
     @Transactional
     public SalidaOrden crearOrden(EntradaOrden entrada, ContextoSesion ctx) {
+        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
+            throw new ErrorDeNegocio(CodigoError.de(102, 6), motivo);
+        });
         return datos.conContexto(ctx, dsl -> {
             var tercero = compras.terceroPorId(dsl, entrada.terceroId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(102, 1), "Ese tercero no existe."));
@@ -95,14 +104,15 @@ public class CU102AltaDeTercero {
                         CodigoError.de(102, 1), "Ese tercero es cliente, no proveedor: no se le compra.");
             }
 
-            UUID id = compras.crearOrden(
+            UUID id = ordenes.crearOrden(
                     dsl,
                     entrada.terceroId(),
                     entrada.centroCostoId(),
                     entrada.numero(),
                     entrada.descripcion(),
                     entrada.monto(),
-                    entrada.moneda());
+                    entrada.moneda(),
+                    ctx.usuarioId());
 
             outbox.emitir(
                     dsl,
@@ -122,9 +132,21 @@ public class CU102AltaDeTercero {
     @Transactional
     public SalidaOrden aprobarOrden(UUID ordenId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            var orden = compras.orden(dsl, ordenId)
+            var orden = ordenes.ordenBloqueada(dsl, ordenId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(102, 3), "Esa orden no existe."));
-            if (!compras.aprobarOrden(dsl, ordenId, ctx.usuarioId())) {
+            // AP-CU102-05 · R-CTB-14. Se comprueba aca para explicarlo; la base lo frena igual. Si no
+            // consta quien la creo no se puede probar que sean dos personas, y no se aprueba.
+            if (orden.creadaPor() == null) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(102, 5),
+                        "La orden no dice quien la creo: antes la tiene que reconfirmar otra persona.");
+            }
+            if (orden.creadaPor().equals(ctx.usuarioId())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(102, 5),
+                        "Quien crea una orden no la aprueba: la tiene que aprobar otra persona.");
+            }
+            if (!ordenes.aprobarOrden(dsl, ordenId, ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(102, 3), "Esa orden ya no esta en borrador.");
             }
             outbox.emitir(

@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.grupos.dominio.PosicionAlRetirarse;
+import bo.aportaya.grupos.dominio.RetiroPedido;
 import bo.aportaya.grupos.infraestructura.RetiroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -13,6 +14,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -71,21 +73,24 @@ public class CU65Retirarse {
                 throw new ErrorDeNegocio(CodigoError.de(65, 1), "Ese participante ya no esta activo en el grupo.");
             }
 
-            boolean arranco = "EN_CURSO".equals(retiros.estadoDelGrupoDe(dsl, entrada.participanteId()));
-            PosicionAlRetirarse posicion = PosicionAlRetirarse.calcular(
-                    entrada.yaCobroSuTurno(),
-                    arranco,
-                    entrada.totalAportado(),
-                    entrada.deudaVigente(),
-                    entrada.aportesRestantesDelCiclo());
+            // Como sistema: la persona lee sus turnos y no los escribe, y tomar la fila exige poder escribirla.
+            // Despues de los turnos, su propia fila: dos pedidos a la vez pasan de a uno y el segundo ya la ve
+            // retirada.
+            boolean sigueActivo = Datos.comoSistema(dsl, () -> {
+                retiros.tomarSusTurnos(dsl, entrada.participanteId());
+                return retiros.tomarSiSigueActivo(dsl, entrada.participanteId());
+            });
+            if (!sigueActivo) {
+                throw new ErrorDeNegocio(CodigoError.de(65, 1), "Ese participante ya no esta activo en el grupo.");
+            }
+            var ciclo = retiros.cicloDe(dsl, entrada.participanteId(), entrada.aportesLeidosEn());
+            boolean arranco = ciclo.arranco();
+            PosicionAlRetirarse posicion = EvaluacionDeRetiro.de(ciclo, entrada, ahora);
 
-            if (posicion.exigePlanDePago()) {
+            // Lo que la persona vio antes de confirmar: si la cuenta cambio, se le muestra de nuevo y decide otra vez.
+            if (entrada.montoQueVio().filter(v -> !v.equals(posicion.aFavor())).isPresent()) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(65, 2),
-                        "Todavia tenes un saldo pendiente: salda lo que debes o traspasa tu cupo antes de retirarte.",
-                        Map.of(
-                                "monto", posicion.monto().monto().toPlainString(),
-                                "moneda", posicion.monto().moneda().name()));
+                        CodigoError.de(65, 8), "La cuenta cambio desde que la viste: revisala y volve a confirmar.");
             }
 
             boolean inmediato = posicion.momentoDeLiquidacion() == PosicionAlRetirarse.Momento.INMEDIATO;
@@ -96,6 +101,8 @@ public class CU65Retirarse {
                     posicion.tipo().name(),
                     posicion.tipo() == PosicionAlRetirarse.Tipo.ACREEDORA && arranco,
                     posicion.monto().monto(),
+                    entrada.deudaVigente().monto(),
+                    entrada.clave(),
                     ahora);
             // La persona LEE su fila de participante y no la escribe (politica de fila): la salida la escribe el
             // servicio como
@@ -126,6 +133,16 @@ public class CU65Retirarse {
             }
             return new SalidaRetiro(solicitud, posicion);
         });
+    }
+
+    /**
+     * El retiro que quien llama ya pidio con esa clave. Se pregunta antes que nada: despues de irse ya no integra el grupo, y al
+     * reintento se le contestaria que no tiene permiso cuando el retiro salio bien.
+     */
+    @Transactional(readOnly = true)
+    public Optional<RetiroPedido> yaPedido(UUID grupoId, UUID clave, ContextoSesion ctx) {
+        return datos.conContexto(
+                ctx, dsl -> Datos.comoSistema(dsl, () -> retiros.pedidoCon(dsl, grupoId, ctx.usuarioId(), clave)));
     }
 
     /**
@@ -182,13 +199,57 @@ public class CU65Retirarse {
                         traza));
     }
 
+    /** {@code aportesLeidosEn}: el instante ANTES de preguntarle a {@code aportes}; lo confirmado despues no esta incluido. */
     public record EntradaRetiro(
             UUID participanteId,
             String motivo,
-            boolean yaCobroSuTurno,
+            OffsetDateTime aportesLeidosEn,
             Dinero totalAportado,
             Dinero deudaVigente,
-            Dinero aportesRestantesDelCiclo) {}
+            Dinero vencido,
+            Dinero aportesRestantesDelCiclo,
+            boolean pagoEnProceso,
+            Optional<Dinero> montoQueVio,
+            Optional<UUID> clave) {
+
+        /** Sin clave: la consulta previa, que no escribe nada. */
+        public EntradaRetiro(
+                UUID participanteId,
+                String motivo,
+                OffsetDateTime aportesLeidosEn,
+                Dinero totalAportado,
+                Dinero deudaVigente,
+                Dinero vencido,
+                Dinero aportesRestantesDelCiclo,
+                boolean pagoEnProceso,
+                Optional<Dinero> montoQueVio) {
+            this(
+                    participanteId,
+                    motivo,
+                    aportesLeidosEn,
+                    totalAportado,
+                    deudaVigente,
+                    vencido,
+                    aportesRestantesDelCiclo,
+                    pagoEnProceso,
+                    montoQueVio,
+                    Optional.empty());
+        }
+
+        public EntradaRetiro conClave(UUID suClave) {
+            return new EntradaRetiro(
+                    participanteId,
+                    motivo,
+                    aportesLeidosEn,
+                    totalAportado,
+                    deudaVigente,
+                    vencido,
+                    aportesRestantesDelCiclo,
+                    pagoEnProceso,
+                    montoQueVio,
+                    Optional.of(suClave));
+        }
+    }
 
     public record SalidaRetiro(UUID solicitudId, PosicionAlRetirarse posicion) {}
 }

@@ -44,37 +44,22 @@ public final class VariablesDelAviso {
         return FECHA.format(dia);
     }
 
-    /** {@code GRUPO_COMPLETO_*}: {@code grupo, cupos, fecha_sorteo} (D-16: consultados a grupos). */
-    public static Map<String, String> grupoCompleto(String grupo, int cupos, java.time.LocalDate fechaSorteo) {
-        return Map.of("grupo", grupo, "cupos", Integer.toString(cupos), "fecha_sorteo", fecha(fechaSorteo));
+    private static final java.time.format.DateTimeFormatter FECHA_Y_HORA = java.time.format.DateTimeFormatter.ofPattern(
+                    "dd/MM/yyyy HH:mm")
+            .withZone(bo.aportaya.plataforma.dominio.Reloj.ZONA);
+
+    /** Cuando ocurrio el hecho, en hora de Bolivia: un aviso puede llegar mucho despues. */
+    public static String fechaYHora(java.time.Instant cuando) {
+        return FECHA_Y_HORA.format(cuando);
     }
 
-    /** {@code SORTEO_REALIZADO_*}: {@code grupo, turno, total, fecha_turno}. */
-    public static Map<String, String> sorteoRealizado(
-            String grupo, int turno, int total, java.time.LocalDate fechaTurno) {
-        return Map.of(
-                "grupo",
-                grupo,
-                "turno",
-                Integer.toString(turno),
-                "total",
-                Integer.toString(total),
-                "fecha_turno",
-                fecha(fechaTurno));
-    }
-
-    /** {@code ENTREGA_ACREDITADA_*}: {@code monto, grupo, turno, saldo} (neto de entregas, saldo del mayor). */
-    public static Map<String, String> entregaAcreditada(
-            BigDecimal neto, String moneda, String grupo, int turno, BigDecimal saldo) {
-        return Map.of(
-                "monto",
-                importe(neto, moneda),
-                "grupo",
-                grupo,
-                "turno",
-                Integer.toString(turno),
-                "saldo",
-                importe(saldo, moneda));
+    /** «2», «2 y 5» o «2, 5 y 7»: los turnos de quien tiene mas de un cupo. */
+    public static String enumerar(java.util.SortedSet<Integer> numeros) {
+        var textos = numeros.stream().map(String::valueOf).toList();
+        int ultimo = textos.size() - 1;
+        return ultimo <= 0
+                ? String.join("", textos)
+                : String.join(", ", textos.subList(0, ultimo)) + " y " + textos.get(ultimo);
     }
 
     /** {@code APORTE_POR_VENCER_*} / {@code APORTE_VENCIDO_*}: {@code monto, grupo, fecha_limite}. */

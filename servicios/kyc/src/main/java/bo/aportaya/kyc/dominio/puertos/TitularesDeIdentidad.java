@@ -29,7 +29,19 @@ public interface TitularesDeIdentidad {
     }
 
     /** Lo minimo que muestra el portal de riesgo para localizar a la persona. */
-    record Titular(UUID usuarioId, String nombres, String apellidos, String telefono, String correo) {
+    record Titular(
+            UUID usuarioId,
+            String nombres,
+            String apellidos,
+            String telefono,
+            String correo,
+            java.time.LocalDate fechaNacimiento,
+            Integer edad) {
+
+        /** Una identidad anterior a la fecha: sin ella, la ficha lo dice. */
+        public Titular(UUID usuarioId, String nombres, String apellidos, String telefono, String correo) {
+            this(usuarioId, nombres, apellidos, telefono, correo, null, null);
+        }
 
         public String nombreCompleto() {
             return nombres + " " + apellidos;

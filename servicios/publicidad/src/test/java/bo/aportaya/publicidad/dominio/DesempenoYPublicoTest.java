@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.dominio;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -57,6 +58,8 @@ class DesempenoYPublicoTest {
                 SubastaDelEspacio.CPC,
                 new BigDecimal(puja),
                 new BigDecimal(diario),
-                BigDecimal.ZERO);
+                BigDecimal.ZERO,
+                new BigDecimal("1000"),
+                Optional.empty());
     }
 }

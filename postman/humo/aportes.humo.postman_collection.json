@@ -1677,7 +1677,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigo\": \"codigo-de-prueba\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipo\": \"BANCO\",\n  \"urlBase\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"referenciaCredenciales\": \"referenciaCredenciales-de-prueba\",\n  \"comisionFija\": \"1.11\",\n  \"comisionPorcentual\": \"1.1111\",\n  \"soportaWebhook\": true,\n  \"soportaConsultaEstado\": true,\n  \"prioridad\": 1,\n  \"tieneContratoVigente\": true,\n  \"pruebasCompletas\": true\n}",
+              "raw": "{\n  \"codigo\": \"codigo-de-prueba\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipo\": \"BANCO\",\n  \"urlBase\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"referenciaCredenciales\": \"referenciaCredenciales-de-prueba\",\n  \"comisionFija\": \"1.11\",\n  \"comisionPorcentual\": \"1.1110\",\n  \"soportaWebhook\": true,\n  \"soportaConsultaEstado\": true,\n  \"prioridad\": 1,\n  \"tieneContratoVigente\": true,\n  \"pruebasCompletas\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1774,7 +1774,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"nombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"tipo\": \"PASARELA\",\n  \"urlBase\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"referenciaCredenciales\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"comisionFija\": \"1.11\",\n  \"comisionPorcentual\": \"1.1111\",\n  \"soportaWebhook\": false,\n  \"soportaConsultaEstado\": false,\n  \"prioridad\": 1,\n  \"tieneContratoVigente\": false,\n  \"pruebasCompletas\": false\n}",
+              "raw": "{\n  \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"nombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"tipo\": \"PASARELA\",\n  \"urlBase\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"referenciaCredenciales\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"comisionFija\": \"1.11\",\n  \"comisionPorcentual\": \"1.1110\",\n  \"soportaWebhook\": false,\n  \"soportaConsultaEstado\": false,\n  \"prioridad\": 1,\n  \"tieneContratoVigente\": false,\n  \"pruebasCompletas\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1837,7 +1837,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigo\": \"codigo-de-prueba\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipo\": \"BANCO\",\n  \"urlBase\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"referenciaCredenciales\": \"referenciaCredenciales-de-prueba\",\n  \"comisionFija\": \"1.11\",\n  \"comisionPorcentual\": \"1.1111\",\n  \"soportaWebhook\": true,\n  \"soportaConsultaEstado\": true,\n  \"prioridad\": 1,\n  \"tieneContratoVigente\": true,\n  \"pruebasCompletas\": true\n}",
+              "raw": "{\n  \"codigo\": \"codigo-de-prueba\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipo\": \"BANCO\",\n  \"urlBase\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"referenciaCredenciales\": \"referenciaCredenciales-de-prueba\",\n  \"comisionFija\": \"1.11\",\n  \"comisionPorcentual\": \"1.1110\",\n  \"soportaWebhook\": true,\n  \"soportaConsultaEstado\": true,\n  \"prioridad\": 1,\n  \"tieneContratoVigente\": true,\n  \"pruebasCompletas\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1904,7 +1904,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipo\": \"BANCO\",\n  \"urlBase\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"referenciaCredenciales\": \"referenciaCredenciales-de-prueba\",\n  \"comisionFija\": \"1.11\",\n  \"comisionPorcentual\": \"1.1111\",\n  \"soportaWebhook\": true,\n  \"soportaConsultaEstado\": true,\n  \"prioridad\": 1,\n  \"tieneContratoVigente\": true,\n  \"pruebasCompletas\": true,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipo\": \"BANCO\",\n  \"urlBase\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"referenciaCredenciales\": \"referenciaCredenciales-de-prueba\",\n  \"comisionFija\": \"1.11\",\n  \"comisionPorcentual\": \"1.1110\",\n  \"soportaWebhook\": true,\n  \"soportaConsultaEstado\": true,\n  \"prioridad\": 1,\n  \"tieneContratoVigente\": true,\n  \"pruebasCompletas\": true,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3224,7 +3224,7 @@
       "description": "Humo de `listarMisObligacionesAbiertas`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "consultarMiPagoAutomatico · Si el pago automatico de la cuota esta encendido en una participacion propia",
+      "name": "consultarMiPagoAutomatico · Si el pago automatico de la cuota esta encendido en una participacion propia (todavia no disponible)",
       "item": [
         {
           "name": "1 · valido",
@@ -3279,7 +3279,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"participanteId\", \"activo\"]) {",
+                  "    for (const campo of [\"participanteId\", \"activo\", \"disponible\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -3426,7 +3426,7 @@
       "description": "Humo de `consultarMiPagoAutomatico`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "fijarMiPagoAutomatico · Encender o apagar el pago automatico de la cuota con el saldo de la billetera",
+      "name": "fijarMiPagoAutomatico · Pago automatico de la cuota (todavia no disponible; solo se puede apagar)",
       "item": [
         {
           "name": "1 · valido",
@@ -3494,7 +3494,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"participanteId\", \"activo\"]) {",
+                  "    for (const campo of [\"participanteId\", \"activo\", \"disponible\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",

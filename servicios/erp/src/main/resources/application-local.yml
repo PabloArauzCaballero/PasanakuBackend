@@ -1,0 +1,5 @@
+# erp — perfil local: solo lo que varia por entorno. El resto esta en application.yml.
+aportaya:
+  erp:
+    dinero:
+      habilitado: true

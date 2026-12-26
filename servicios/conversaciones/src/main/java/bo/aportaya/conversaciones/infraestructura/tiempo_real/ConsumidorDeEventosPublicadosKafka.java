@@ -43,7 +43,7 @@ public class ConsumidorDeEventosPublicadosKafka {
     }
 
     @KafkaListener(
-            topics = TEMA,
+            topics = "aportaya.conversaciones.evento_publicado", // literal: scripts/listar_topicos.py crea su DLT
             groupId = "conversaciones-tiempo-real-${aportaya.conversaciones.tiempo-real.instancia:${HOSTNAME:local}}",
             properties = {"auto.offset.reset=latest"})
     public void alRecibir(ConsumerRecord<String, String> mensaje) {

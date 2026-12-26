@@ -14,7 +14,7 @@ export type ErrorTraducido = {
   detalle?: Record<string, unknown>
 }
 
-const CATALOGO: Readonly<Record<string, string>> = {
+export const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-01': 'El correo o la clave no coinciden. Revisalos y probá de nuevo.',
   'AP-CU04-02': 'Tu cuenta quedó bloqueada por intentos fallidos. Esperá unos minutos o pedí ayuda a quien te invitó.',
   'AP-CU04-03': 'Falta el código de tu aplicación de autenticación.',
@@ -27,6 +27,11 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU11-02': 'Falta confirmar con tu segundo factor.',
   'AP-CU11-03': 'La cuenta del negocio cambió hace poco y todavía está en período de seguridad. Vas a poder retirar cuando termine.',
   'AP-CU11-07': 'La confirmación con tu segundo factor no sirve o ya se usó. Pedí un código nuevo.',
+  'AP-CU139-06': 'Esta compra se cerró o el cliente pidió cancelarla: no entregues el producto.',
+  'AP-CU139-07': 'El plazo de esta compra venció y el dinero ya volvió al cliente. No entregues el producto.',
+  'AP-CU139-08': 'Esta confirmación ya se registró con otros datos. Actualizá la pantalla antes de repetirla.',
+  'AP-CU139-09': 'La entrega quedó confirmada, pero el pago todavía no se completó. Lo reintentamos solos: no hace falta repetirla.',
+  'AP-CU139-10': 'La billetera rechazó el pago de esta compra. Escribinos para revisarlo antes de entregar.',
   'AP-CU141-03': 'La respuesta no se puede publicar así: revisala sin datos de contacto ni palabras ofensivas y probá de nuevo.',
   'AP-CU141-04': 'Esta reseña ya tiene una respuesta: se responde una sola vez.',
   'AP-CU143-02': 'Esta operación ya se registró con otros datos. Actualizá la pantalla antes de repetirla.',
@@ -39,13 +44,17 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU145-03': 'Solo un administrador de tu negocio puede hacer esto.',
   'AP-CU145-04': 'Tu negocio no puede quedarse sin un administrador activo. Designá a otra persona antes.',
   'AP-CU145-05': 'No pudimos registrar la invitación ahora. Probá de nuevo en un momento: no se duplica.',
+  'AP-CU145-16': 'Tu acceso a este negocio no tiene un rol asignado. Pedile a quien administra el negocio que te invite de nuevo.',
   'AP-CU145-07': 'Ese correo pertenece al personal de AportaYa. Usá el correo de la persona en tu negocio.',
   'AP-CU146-01': 'Ese dato lo cambia Operaciones. Escribinos si hay que corregirlo.',
   'AP-CU147-01': 'El producto cambió de estado mientras tanto. Actualizá la lista y probá de nuevo.',
   'AP-CU147-02': 'El producto todavía no fue aprobado por moderación. Vas a poder publicarlo cuando lo aprueben.',
   'AP-CU147-03': 'Esa categoría no existe o no está activa. Elegí otra.',
   'AP-CU147-04': 'Tu rol no puede gestionar productos.',
-  'AP-CU147-05': 'La imagen tiene que ser JPEG, PNG o WebP.',
+  'AP-CU147-05': 'La imagen tiene que ser JPEG, PNG o WebP, abrirse bien y no pasar de 25 megapíxeles.',
+  'AP-CU147-06': 'El producto ya tiene el máximo de 10 fotos. Quitá una para sumar otra.',
+  'AP-CU147-09': 'No pudimos guardar la foto. Lo demás sigue como estaba: probá de nuevo en un momento.',
+  'AP-CU147-07': 'Las fotos cambiaron mientras tanto. Ya las actualizamos: ordenalas de nuevo.',
   'AP-CU148-01': 'Tu rol no puede ver las ventas ni la billetera del negocio.',
   'AP-CU148-02': 'No pudimos confirmar que representás a este negocio. Probá de nuevo en un momento.',
   'AP-CU149-01': 'Los retiros todavía no están habilitados para tu negocio.',
@@ -53,9 +62,29 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU149-03': 'La cuenta bancaria del negocio todavía no está verificada. Operaciones la revisa antes del primer retiro.',
   'AP-CU150-01': 'El período elegido no es válido: puede abarcar hasta un año.',
   'AP-CU150-02': 'Tu rol no puede ver la analítica del negocio.',
+  'AP-CU167-02': 'Ese código no coincide. Pedile al cliente que te lo muestre de nuevo.',
+  'AP-CU167-03': 'Ese código venció o ya no sirve. Pedile al cliente que genere uno nuevo en su app.',
+  'AP-CU167-04': 'Hubo demasiados intentos con ese código. Pedile al cliente que genere uno nuevo en su app.',
+  'AP-CU167-05': 'No podemos comprobar códigos en este momento. No entregues el producto todavía y probá de nuevo en unos minutos.',
+  'AP-CU167-06': 'Tu rol no puede confirmar entregas. Pedíselo a alguien de Ventas o de Administración.',
+  'AP-CU175-05': 'Tu paquete no admite más. Cerrar algo no libera el lugar: pedinos cambiar de paquete.',
+  'AP-CU168-01': 'No tenés permiso para crear o cambiar sucursales. Pedíselo a quien administra el negocio.',
+  'AP-CU168-02': 'Revisá el horario: hay tramos que se pisan o que cierran antes de abrir.',
+  'AP-CU168-03': 'Ya tenés una sucursal con ese nombre. Usá otro para que el cliente no se confunda.',
+  'AP-CU168-04': 'Tu negocio llegó al máximo de sucursales.',
+}
+
+/** La clave de idempotencia ya está en uso, o el servidor cortó por tiempo: solo con estos estados. */
+const DE_LA_CLAVE: Readonly<Record<string, string>> = {
+  '409 AP-CU00-01': 'Un envío anterior quedó registrado con otros datos. Actualizá la pantalla y revisá antes de repetir.',
+  '409 AP-CU00-02': 'Tu pedido anterior todavía se está procesando. Esperá unos segundos.',
+  '503 AP-CU00-03': 'Todavía no sabemos si quedó registrado. Esperá unos segundos.',
+  '503 AP-CU00-04': 'Todavía no sabemos si quedó registrado. Esperá unos segundos.',
 }
 
 export function mensajeDe(codigo: string | undefined, estado: number): string {
+  const deLaClave = DE_LA_CLAVE[`${estado} ${codigo}`]
+  if (deLaClave) return deLaClave
   if (codigo && CATALOGO[codigo]) return CATALOGO[codigo]
   switch (estado) {
     case 401: return 'Tu sesión venció. Volvé a ingresar.'
@@ -81,9 +110,9 @@ export function mensajeDeTiempoAgotado(escritura: boolean): string {
  */
 export const sirveReintentar = (e: Pick<ErrorTraducido, 'estado'>): boolean => ![403, 404, 501].includes(e.estado ?? -1)
 
-/** ¿No sabemos si la escritura llegó? (sin red, plazo vencido, 5xx). Lo escrito se conserva y reintentar es seguro. */
+/** ¿No sabemos si la escritura llegó? (sin red, plazo vencido, 5xx, o 409 `AP-CU00-*`: la clave ya está en uso). */
 export function sinConfirmar(e: ErrorTraducido): boolean {
-  return !!(e.sinConexion || e.tiempoAgotado || (e.estado ?? 0) === 0 || (e.estado ?? 0) >= 500)
+  return !!(e.sinConexion || e.tiempoAgotado || (e.estado ?? 0) === 0 || (e.estado ?? 0) >= 500 || (e.estado === 409 && e.codigo?.startsWith('AP-CU00-')))
 }
 
 /** Para las pruebas: lo mismo que entrega el interceptor a partir de un cuerpo de error del contrato. */

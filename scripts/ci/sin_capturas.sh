@@ -9,7 +9,7 @@
 #
 # BASE = git merge-base HEAD <ref-base>, calculado EN LA CORRIDA (decisión del orquestador tras REV-A2).
 #   <ref-base>: argumento; si no, origin/$BASE_REF (pull_request: github.base_ref); si no, $BEFORE_SHA
-#   (push: github.event.before, salvo ceros); si no, origin/dev.
+#   (push: la última corrida verde, ver base_del_ci.py, o github.event.before; salvo ceros); si no, origin/dev.
 # No se usa pull_request.base.sha: queda congelado al abrir/actualizar el PR, mientras actions/checkout evalúa el
 # merge commit contra la punta ACTUAL de la base; comparar contra ese sha le atribuía al PR las capturas que la base
 # sumó después (run 47023527011: 252 de dev). El merge-base de HEAD con la base del momento no tiene ese desfase.
@@ -53,23 +53,26 @@ if ! BASE="$(git merge-base HEAD "$REF")"; then
   exit 2
 fi
 
+# grep sale con 1 si nada coincide (normal) y con 2 si no pudo buscar: un patron roto no puede leerse como «no hay».
+buscar() { grep "$@" || [ $? = 1 ]; }
 NUEVAS="$(git diff --no-renames --name-only --diff-filter=A -z "$BASE" HEAD \
   | tr '\0' '\n' \
-  | grep -iE "$EXTENSIONES" \
-  | grep -vE "$ALLOWLIST" \
-  | grep -vE "$EXCEPCION_ICONOS" \
-  | grep -vE "$EXCEPCION_MAESTROS" \
-  | grep -vE "$EXCEPCION_MARCA" || true)"
+  | buscar -iE "$EXTENSIONES" \
+  | buscar -vE "$ALLOWLIST" \
+  | buscar -vE "$EXCEPCION_ICONOS" \
+  | buscar -vE "$EXCEPCION_MAESTROS" \
+  | buscar -vE "$EXCEPCION_MARCA")"
 
 # PROMOCIÓN (trabajo 2026-12-25-promocion-dev-a-main, H1.S1.M5): en un PR a `test` o a `main`, la base es la rama
 # destino y todo lo que dev ya tiene aparece como "agregado" (PR #972: 328 capturas versionadas en dev entre
 # 2026-10-10 y 2026-12-03, antes del guard). Una captura que YA está en la punta de origin/dev no es nueva: entró a
 # dev por este mismo guard o es preexistente. Solo se descuentan rutas presentes en origin/dev; una captura que dev
 # no tiene sigue fallando. En un PR a dev el filtro no cambia nada (lo que está en dev no figura como agregado).
+# Al revisar dev mismo (push a dev) no se descuenta nada: todo lo que trae ya está en dev, y el guard no podía fallar.
 REF_DEV="origin/dev"
-if [ -n "$NUEVAS" ] && [ "$REF" != "$REF_DEV" ] && git rev-parse --verify --quiet "${REF_DEV}^{commit}" >/dev/null; then
+if [ -n "$NUEVAS" ] && [ "$REF" != "$REF_DEV" ] && ! git merge-base --is-ancestor HEAD "$REF_DEV" && git rev-parse --verify --quiet "${REF_DEV}^{commit}" >/dev/null; then
   EN_DEV="$(git ls-tree -r --name-only -z "$REF_DEV" | tr '\0' '\n')"
-  NUEVAS="$(printf '%s\n' "$NUEVAS" | grep -vxF -f <(printf '%s\n' "$EN_DEV") || true)"
+  NUEVAS="$(printf '%s\n' "$NUEVAS" | buscar -vxF -f <(printf '%s\n' "$EN_DEV"))"
 fi
 
 if [ -n "$NUEVAS" ]; then

@@ -2,6 +2,7 @@ package bo.aportaya.grupos;
 
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo.EntradaTraspaso;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.grupos.infraestructura.TraspasoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -48,7 +49,8 @@ abstract class BaseDeCU64 {
                 new TraspasoRepositorio(),
                 new bo.aportaya.grupos.infraestructura.AcuerdoRepositorio(),
                 new Outbox("grupos"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                new InterruptoresDeGrupos("true", "true"));
         fixtura = new FixturaDeGrupos(dslFixtura);
         consumidos = new Consumidos("grupos");
         actor = fixtura.usuario();
@@ -88,7 +90,11 @@ abstract class BaseDeCU64 {
     }
 
     protected UUID ejecutarConAcuerdo(Escenario escenario, UUID acuerdo) {
-        return transaccion.execute(e -> traspasar.ejecutar(
+        return ejecutarConAcuerdo(traspasar, escenario, acuerdo);
+    }
+
+    protected UUID ejecutarConAcuerdo(CU64TraspasarCupo cu, Escenario escenario, UUID acuerdo) {
+        return transaccion.execute(e -> cu.ejecutar(
                 new EntradaTraspaso(
                         escenario.cupo(),
                         escenario.entrante(),

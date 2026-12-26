@@ -51,7 +51,7 @@
   }
   <ap-gestor-de-usuario-interno (actualizado)="recargar()" (resumen)="aviso.set($event)" />
   @if (mostrarAlta()) {
-    <ap-modal-alta-usuario-interno (cerrar)="mostrarAlta.set(false)" (guardado)="onUsuarioCreado()" />
+    <ap-modal-alta-usuario-interno (cerrar)="mostrarAlta.set(false)" (guardado)="onUsuarioCreado($event)" />
   }
   @if (rolDe(); as u) {
     <ap-modal-asignar-rol [usuarioId]="u.id" (cerrar)="rolDe.set(null)" (guardado)="onRolAsignado($event)" />

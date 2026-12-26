@@ -74,8 +74,16 @@ public class LibroDeBilletera {
                 ahora);
     }
 
-    /** A que grupo pertenece la transaccion y con que asiento del mayor quedo asentada (ambos opcionales). */
-    public record Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
+    /** Opcionales: {@code ordenInversionId}, solo en un rescate (R-BIL-39); {@code participanteId}, solo en un aporte (CU-215). */
+    public record Vinculos(
+            Optional<UUID> grupoId,
+            Optional<UUID> asientoId,
+            Optional<UUID> ordenInversionId,
+            Optional<UUID> participanteId) {
+        public Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
+            this(grupoId, asientoId, Optional.empty(), Optional.empty());
+        }
+
         public static Vinculos ninguno() {
             return new Vinculos(Optional.empty(), Optional.empty());
         }
@@ -129,8 +137,9 @@ public class LibroDeBilletera {
             List<Pata> patas,
             Vinculos vinculos,
             OffsetDateTime ahora) {
-
         String hashAnterior = ultimoHash(dsl);
+        UUID ordenDeInversion = vinculos.ordenInversionId().orElse(null);
+        UUID participante = vinculos.participanteId().orElse(null);
         dsl.insertInto(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("tipo", String.class), tipo)
@@ -143,6 +152,8 @@ public class LibroDeBilletera {
                         vinculos.asientoId().orElse(null))
                 .set(DSL.field("origen_tipo", String.class), origenTipo)
                 .set(DSL.field("origen_id", UUID.class), origenId)
+                .set(DSL.field("orden_inversion_id", UUID.class), ordenDeInversion)
+                .set(DSL.field("participante_id", UUID.class), participante)
                 .set(DSL.field("canal", String.class), canal)
                 .set(DSL.field("iniciada_por", UUID.class), iniciadaPor.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
@@ -180,6 +191,7 @@ public class LibroDeBilletera {
                     ahora);
         }
         insert.execute();
+        TransaccionAplicada.avisar(dsl, id);
         return id;
     }
 
@@ -279,11 +291,7 @@ public class LibroDeBilletera {
         try {
             byte[] resumen = java.security.MessageDigest.getInstance("SHA-256")
                     .digest(material.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder texto = new StringBuilder(resumen.length * 2);
-            for (byte b : resumen) {
-                texto.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
-            }
-            return texto.toString();
+            return java.util.HexFormat.of().formatHex(resumen);
         } catch (java.security.NoSuchAlgorithmException imposible) {
             throw new IllegalStateException("Toda JVM trae SHA-256", imposible);
         }

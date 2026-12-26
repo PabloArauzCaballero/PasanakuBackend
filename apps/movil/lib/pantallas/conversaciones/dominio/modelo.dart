@@ -4,8 +4,8 @@ import 'coordenada.dart';
 export 'catalogos.dart';
 export 'coordenada.dart';
 
-/// Un adjunto (`Adjunto` del contrato). Nunca trae URL: se pide con `verAdjunto`,
-/// que devuelve una temporal de 5 minutos.
+/// Un adjunto (`Adjunto` del contrato). Nunca trae URL: sus bytes se piden con la sesión
+/// (`verContenidoDeAdjunto`).
 class Adjunto {
   const Adjunto({
     required this.adjuntoId,

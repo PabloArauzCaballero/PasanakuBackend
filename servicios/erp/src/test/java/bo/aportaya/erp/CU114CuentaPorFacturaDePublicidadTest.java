@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.erp.aplicacion.CuentaPorFacturaDePublicidad;
 import bo.aportaya.erp.aplicacion.CuentaPorFacturaDePublicidad.FacturaGenerada;
 import bo.aportaya.erp.aplicacion.CuentaPorFacturaDePublicidad.Resultado;
+import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -20,16 +21,23 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** CU-114 → CU-104 · una cuenta por cobrar por factura de publicidad, con el rol {@code svc_erp} y PostgreSQL real. */
 class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
 
     private static CuentaPorFacturaDePublicidad conPlazo(int dias) {
-        return new CuentaPorFacturaDePublicidad(new Datos(dsl), cobroCU, Reloj.delSistema(), "erp", dias);
+        return new CuentaPorFacturaDePublicidad(
+                new Datos(dsl), cobroCU, new CobranzasRepositorio(), Reloj.delSistema(), "erp", dias);
     }
 
     private static Resultado abrir(UUID evento, UUID factura) {
-        var hecho = new FacturaGenerada(evento, factura, new BigDecimal("125.50"), Moneda.BOB);
+        return abrir(evento, factura, "125.50");
+    }
+
+    private static Resultado abrir(UUID evento, UUID factura, String monto) {
+        var hecho = new FacturaGenerada(evento, factura, new BigDecimal(monto), Moneda.BOB);
         var sistema = ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
         return transaccion.execute(t -> {
@@ -86,6 +94,10 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
     }
 
     private static UUID aMano(UUID factura) {
+        return aMano(factura, "125.50", "BOB");
+    }
+
+    private static UUID aMano(UUID factura, String monto, String moneda) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_erp");
             return cobroCU.abrir(
@@ -93,8 +105,8 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
                             "FACTURA_PUBLICIDAD",
                             factura,
                             null,
-                            new BigDecimal("125.50"),
-                            "BOB",
+                            new BigDecimal(monto),
+                            moneda,
                             LocalDate.now(Reloj.ZONA).plusDays(30)),
                     ContextoSesion.deSistema(
                             UUID.randomUUID(), new Traza(UUID.randomUUID().toString())));
@@ -114,6 +126,38 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
         abrir(UUID.randomUUID(), primeroElEvento);
         assertThatThrownBy(() -> aMano(primeroElEvento)).hasMessageContaining("ya tiene su cuenta");
         assertThat(cuentas(primeroElEvento)).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1.00, USD", "125.50, USD", "125.49, BOB", "125.51, BOB"})
+    @DisplayName("rechaza · una cuenta abierta a mano por otro importe o moneda no tapa la factura")
+    void aManoPorOtroImporte(String monto, String moneda) {
+        UUID factura = UUID.randomUUID();
+        UUID evento = UUID.randomUUID();
+        aMano(factura, monto, moneda);
+
+        // Dos veces: rechazar no lo deja marcado como atendido, asi que un reproceso vuelve a avisar.
+        for (int i = 0; i < 2; i++) {
+            assertThatThrownBy(() -> abrir(evento, factura))
+                    .isInstanceOf(CuentaPorFacturaDePublicidad.DiferenciaConLaCuenta.class)
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining(factura.toString())
+                    .hasMessageNotContaining(monto);
+        }
+        assertThat(contar("SELECT count(*)::int FROM erp.evento_consumido WHERE id_evento IN (?, ?)", evento, factura))
+                .isZero();
+        assertThat(contar("SELECT count(*)::int FROM erp.cuenta_por_cobrar WHERE origen_id = ?", factura))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza · la misma factura en otro mensaje y por otro importe no se da por atendida")
+    void otroImporteDespues() {
+        UUID factura = UUID.randomUUID();
+        abrir(UUID.randomUUID(), factura);
+        assertThatThrownBy(() -> abrir(UUID.randomUUID(), factura, "300.00"))
+                .isInstanceOf(CuentaPorFacturaDePublicidad.DiferenciaConLaCuenta.class);
+        assertThat(cuentas(factura)).isEqualTo(1);
     }
 
     @Test

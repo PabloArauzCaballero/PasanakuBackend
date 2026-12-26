@@ -1,5 +1,6 @@
-import type { AnaliticaDelSocio, ImportacionDeCatalogo, ListaDeCategorias, ListaDeMisSocios, ListaDeUsuariosDelSocio, PaginaDeProductosDelSocio, PaginaDeResenas, PaginaDeSugerencias, PaginaDeVentasDelSocio, PerfilDelPortal, ProductoDelSocio } from 'clientes/angular/publicidad'
+import type { AnaliticaDelSocio, ImportacionDeCatalogo, ListaDeCategorias, ListaDeFotos, ListaDeMisSocios, ListaDeSucursales, ListaDeUsuariosDelSocio, PaginaDeProductosDelSocio, PaginaDeResenas, PaginaDeSugerencias, PaginaDeVentasDelSocio, PerfilDelPortal, ProductoDelSocio } from 'clientes/angular/publicidad'
 import type { Plano } from '../../src/app/nucleo/plano'
+import { PERMISOS_DE } from './permisos'
 import { PUB_1, PUB_2, PUB_3, SOCIO_A, SOCIO_B } from './comunes'
 
 type P<T> = Plano<T>
@@ -10,12 +11,17 @@ const bob = (monto: string) => ({ monto, moneda: 'BOB' as const })
  */
 const SIN_PROMEDIO = null as unknown as undefined
 
+type Mio = P<ListaDeMisSocios>['items'][number]
+const mio = (socioId: string, razonSocial: string, rol: 'ADMIN' | 'VENTAS' | 'ATENCION'): Mio => ({ socioId, razonSocial, estado: 'ACTIVO', rol, plantilla: rol, permisos: PERMISOS_DE[rol], todasLasSucursales: true, sucursales: [] })
+const UNO = 'Tienda Sintética Uno'
 export const misSocios = {
-  uno: { items: [{ socioId: SOCIO_A, razonSocial: 'Tienda Sintética Uno', estado: 'ACTIVO', rol: 'ADMIN' }] } satisfies P<ListaDeMisSocios>,
-  dos: { items: [{ socioId: SOCIO_A, razonSocial: 'Tienda Sintética Uno', estado: 'ACTIVO', rol: 'ADMIN' }, { socioId: SOCIO_B, razonSocial: 'Ferretería Sintética Dos', estado: 'ACTIVO', rol: 'ATENCION' }] } satisfies P<ListaDeMisSocios>,
+  uno: { items: [mio(SOCIO_A, UNO, 'ADMIN')] } satisfies P<ListaDeMisSocios>,
+  dos: { items: [mio(SOCIO_A, UNO, 'ADMIN'), mio(SOCIO_B, 'Ferretería Sintética Dos', 'ATENCION')] } satisfies P<ListaDeMisSocios>,
   vacio: { items: [] } satisfies P<ListaDeMisSocios>,
 }
-export const conRol = (rol: 'ADMIN' | 'VENTAS' | 'ATENCION'): P<ListaDeMisSocios> => ({ items: [{ ...misSocios.uno.items[0]!, rol }] })
+export const conRol = (rol: 'ADMIN' | 'VENTAS' | 'ATENCION'): P<ListaDeMisSocios> => ({ items: [mio(SOCIO_A, UNO, rol)] })
+/** Un acceso a medida: el rol que ven los sistemas viejos no dice lo que la persona puede. */
+export const aMedida = (permisos: Mio['permisos'], sucursales: string[] = []): P<ListaDeMisSocios> => ({ items: [{ ...mio(SOCIO_A, UNO, 'ATENCION'), plantilla: 'A_MEDIDA', permisos, todasLasSucursales: sucursales.length === 0, sucursales }] })
 
 const producto = (publicacionId: string, titulo: string, monto: string, estado: P<ProductoDelSocio>['estado'], estadoModeracion: P<ProductoDelSocio>['estadoModeracion'], extra: Partial<P<ProductoDelSocio>> = {}): P<ProductoDelSocio> => ({
   publicacionId, titulo, texto: 'Descripción sintética del producto.', imagenUrl: null, precio: bob(monto), stock: 12, stockReservado: 2, entregaEstimadaDias: 3, categoria: 'HOGAR', estado, estadoModeracion, motivoRechazo: null, vigenteHasta: null, creadaEn: '2026-11-20T14:00:00Z', ...extra,
@@ -31,9 +37,10 @@ export const productoCreado = producto(PUB_2, 'Licuadora de 600 W', '389.90', 'B
 export const TITULO_SIN_ESPACIOS = 'REF-' + '0123456789'.repeat(11) + 'ABCDEF'
 export const ventas = {
   ok: { items: [
-    { compraId: 'b1a2c3d4-0000-4000-8000-000000000001', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente A.', monto: bob('450.00'), estado: 'RETENIDA', creadaEn: '2026-12-02T10:00:00Z', entregadaEn: null },
+    { compraId: 'b1a2c3d4-0000-4000-8000-000000000001', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente A.', monto: bob('450.00'), estado: 'RETENIDA', creadaEn: '2026-12-02T10:00:00Z', entregadaEn: null, venceEn: '2030-01-10T10:00:00Z', sucursal: 'Centro' },
     { compraId: 'b1a2c3d4-0000-4000-8000-000000000002', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente B.', monto: bob('450.00'), estado: 'PAGADA', creadaEn: '2026-11-25T10:00:00Z', entregadaEn: '2026-11-27T16:30:00Z' },
     { compraId: 'b1a2c3d4-0000-4000-8000-000000000003', publicacionId: PUB_3, titulo: 'Set de cuchillos', comprador: 'Cliente C.', monto: bob('120.50'), estado: 'CANCELADA', creadaEn: '2026-11-21T10:00:00Z', entregadaEn: null },
+    { compraId: 'b1a2c3d4-0000-4000-8000-000000000004', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente D.', monto: bob('450.00'), estado: 'PAGADA', creadaEn: '2026-11-20T10:00:00Z', entregadaEn: '2026-11-21T16:30:00Z', pagoRevertidoEn: '2026-12-01T10:00:00Z' },
   ], proximoCursor: null } satisfies P<PaginaDeVentasDelSocio>,
   vacio: { items: [], proximoCursor: null } satisfies P<PaginaDeVentasDelSocio>,
   get tituloLargo(): P<PaginaDeVentasDelSocio> { return { ...this.ok, items: this.ok.items.map((v) => ({ ...v, titulo: TITULO_SIN_ESPACIOS })) } },
@@ -103,8 +110,8 @@ export const perfil = {
 
 export const usuarios = {
   ok: { items: [
-    { representanteId: 'e0e00000-0000-4000-8000-000000000001', usuarioId: 'f0f00000-0000-4000-8000-000000000001', nombre: 'Persona Sintética A', correoEnmascarado: 'a***@ejemplo.test', rol: 'ADMIN', estado: 'ACTIVO', creadoEn: '2026-11-01T10:00:00Z' },
-    { representanteId: 'e0e00000-0000-4000-8000-000000000002', usuarioId: 'f0f00000-0000-4000-8000-000000000002', nombre: 'Persona Sintética B', correoEnmascarado: 'b***@ejemplo.test', rol: 'VENTAS', estado: 'ACTIVO', creadoEn: '2026-11-10T10:00:00Z' },
+    { representanteId: 'e0e00000-0000-4000-8000-000000000001', usuarioId: 'f0f00000-0000-4000-8000-000000000001', nombre: 'Persona Sintética A', correoEnmascarado: 'a***@ejemplo.test', rol: 'ADMIN', estado: 'ACTIVO', creadoEn: '2026-11-01T10:00:00Z', acceso: { estado: 'ACTIVO' }, version: 0 },
+    { representanteId: 'e0e00000-0000-4000-8000-000000000002', usuarioId: 'f0f00000-0000-4000-8000-000000000002', nombre: 'Persona Sintética B', correoEnmascarado: 'b***@ejemplo.test', rol: 'VENTAS', estado: 'ACTIVO', creadoEn: '2026-11-10T10:00:00Z', acceso: { estado: 'ACTIVO' }, version: 0 },
   ] } satisfies P<ListaDeUsuariosDelSocio>,
   vacio: { items: [] } satisfies P<ListaDeUsuariosDelSocio>,
 }
@@ -119,4 +126,23 @@ export const importacionConfirmada: P<ImportacionDeCatalogo> = { ...importacion.
 /** Catálogo interno sintético de categorías (CU-140): códigos y nombres de prueba, no el catálogo real. */
 export const categorias = {
   ok: { items: [{ codigo: 'HOGAR', nombre: 'Hogar', orden: 1, iconoClave: 'hogar' }, { codigo: 'TECNOLOGIA', nombre: 'Tecnología', orden: 2, iconoClave: 'tecnologia' }] } satisfies P<ListaDeCategorias>,
+}
+
+/** Sucursales sintéticas (CU-168): una con corte al mediodía, una sin horario y una cerrada. */
+const tramos = (dias: number[], ...horas: [string, string][]) => dias.flatMap((dia) => horas.map(([abre, cierra]) => ({ dia, abre, cierra })))
+export const SUC_1 = '5e7a0000-0000-4000-8000-000000000201'
+export const sucursales = {
+  ok: { items: [
+    { sucursalId: SUC_1, nombre: 'Centro', direccion: 'Calle de prueba 123', ciudad: 'La Paz', referencia: 'Puerta verde', latitud: '-16.495545', longitud: '-68.133623', horario: [...tramos([1, 2, 3, 4, 5], ['08:30', '12:30'], ['14:30', '18:30']), ...tramos([6], ['09:00', '13:00'])], estado: 'ACTIVA' },
+    { sucursalId: '5e7a0000-0000-4000-8000-000000000202', nombre: 'Zona Sur', direccion: 'Avenida de prueba 456', ciudad: 'La Paz', referencia: null, latitud: '-16.541230', longitud: '-68.077910', horario: [], estado: 'ACTIVA' },
+    { sucursalId: '5e7a0000-0000-4000-8000-000000000203', nombre: 'El Alto', direccion: 'Calle de prueba 789', ciudad: 'El Alto', referencia: null, latitud: '-16.504720', longitud: '-68.163020', horario: tramos([1], ['20:00', '24:00']), estado: 'INACTIVA' },
+  ] } satisfies P<ListaDeSucursales>,
+  vacio: { items: [] } satisfies P<ListaDeSucursales>,
+}
+
+/** Fotos de un producto (CU-147): portada, una aprobada, una en revisión y una rechazada. */
+const foto = (n: number, portada: boolean, estadoModeracion: 'EN_REVISION' | 'APROBADA' | 'RECHAZADA', textoAlternativo: string | null = null, motivoRechazo: string | null = null) => ({ fotoId: `5e7a0000-0000-4000-8000-00000000030${n}`, portada, textoAlternativo, estadoModeracion, motivoRechazo })
+export const fotos = {
+  ok: { items: [foto(1, true, 'APROBADA'), foto(2, false, 'APROBADA', 'De costado'), foto(3, false, 'EN_REVISION', 'Con su caja'), foto(4, false, 'RECHAZADA', null, 'La foto tiene un teléfono.')] } satisfies P<ListaDeFotos>,
+  llena: { items: Array.from({ length: 10 }, (_, i) => ({ ...foto(0, i === 0, 'APROBADA'), fotoId: `5e7a0000-0000-4000-8000-0000000004${String(i).padStart(2, '0')}` })) } satisfies P<ListaDeFotos>,
 }

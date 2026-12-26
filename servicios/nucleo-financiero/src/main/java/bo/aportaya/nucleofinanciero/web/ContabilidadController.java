@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  * (null en los cierres anteriores o sin recaudo). No se supone BOB.
  */
 @RestController
-public class ContabilidadController extends RutasDelPozoParaAportes implements ContabilidadApi {
+public class ContabilidadController extends RutasDeRetirosPendientes implements ContabilidadApi {
 
     private final ConsultarTesoreria tesoreria;
     private final CierreDiarioDesdeContabilidad cierres;
@@ -45,9 +45,8 @@ public class ContabilidadController extends RutasDelPozoParaAportes implements C
         this.sesion = sesion;
     }
 
-    // Contabilidad por rol, como conciliar con TESORERIA: el token lleva el codigo de cada rol vigente.
     @Override
-    @Permiso("CONTABILIDAD")
+    @Permiso("CIERRE_DIARIO_EJECUTAR")
     public ResponseEntity<SalidaCierreDiario> ejecutarCierreDiario(UUID idempotencyKey, EntradaCierreDiario cuerpo) {
         Traza.marcarCasoDeUso("CU-51", cuerpo.getFecha().toString());
         var salida = cierres.cerrar(cuerpo.getFecha(), sesion.actual());

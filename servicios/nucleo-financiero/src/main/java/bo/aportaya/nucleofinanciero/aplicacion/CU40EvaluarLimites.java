@@ -13,6 +13,8 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -58,7 +60,7 @@ public class CU40EvaluarLimites {
     /** La consulta suelta, para que la app pueda mostrar cuanto queda del mes. */
     @Transactional
     public SalidaLimites ejecutar(EntradaLimites entrada, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> evaluar(dsl, entrada, ctx, false));
+        return datos.conContexto(ctx, dsl -> evaluar(dsl, entrada, ctx, false, reloj.ahora()));
     }
 
     /**
@@ -69,27 +71,41 @@ public class CU40EvaluarLimites {
      * puede fallar.
      */
     public List<LimiteAplicado> exigirDentroDe(DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx) {
-        SalidaLimites salida = evaluar(dsl, entrada, ctx, true);
+        return exigirDentroDe(dsl, entrada, ctx, reloj.ahora());
+    }
+
+    /**
+     * Lo mismo, en el instante que dice quien llama: el de la operacion, si no es ahora. Quien anota con un reloj y compara con otro
+     * puede, a medianoche, compararse contra un dia y sumar en el otro.
+     */
+    public List<LimiteAplicado> exigirDentroDe(
+            DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx, Instant momento) {
+        SalidaLimites salida = evaluar(dsl, entrada, ctx, true, momento);
         if (!salida.permitido()) {
             throw new ErrorDeNegocio(codigoDe(salida.motivoRechazo()), salida.motivoRechazo());
         }
         return salida.aplicados();
     }
 
-    private SalidaLimites evaluar(DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx, boolean bloqueando) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+    private SalidaLimites evaluar(
+            DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx, boolean bloqueando, Instant momento) {
+        // El dia y el mes son los de La Paz. Que limite rige se mira con la fecha de la base (UTC), que es la que pone
+        // el catalogo:
+        // con la de La Paz, un limite cargado de noche no regiria hasta la medianoche.
+        OffsetDateTime enLaPaz = momento.atZone(Reloj.ZONA).toOffsetDateTime();
+        LocalDate vigencia = momento.atOffset(ZoneOffset.UTC).toLocalDate();
 
         var cuenta = cuentas.ver(dsl, entrada.cuentaBilleteraId())
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(40, 1), "Esa billetera no existe."));
 
-        var vigentes = limites.vigentes(dsl, entrada.concepto(), cuenta.nivelDiligencia(), ahora.toLocalDate());
+        var vigentes = limites.vigentes(dsl, entrada.concepto(), cuenta.nivelDiligencia(), vigencia);
         List<EvaluacionDeTope.Tope> topes = new ArrayList<>();
         List<LimiteAplicado> aplicados = new ArrayList<>();
 
         for (var limite : vigentes) {
-            var rango = VentanaDeLimite.resolver(limite.ventana(), ahora);
+            var rango = VentanaDeLimite.resolver(limite.ventana(), enLaPaz);
             var consumo = bloqueando
-                    ? limites.acumuladoBloqueado(dsl, cuenta.id(), limite.id(), rango.inicio(), limite.moneda())
+                    ? consumido(dsl, cuenta.id(), entrada.concepto(), limite, rango, enLaPaz)
                     : new LimiteRepositorio.Consumo(Dinero.cero(limite.moneda()), 0);
             topes.add(new EvaluacionDeTope.Tope(
                     entrada.concepto(),
@@ -125,6 +141,24 @@ public class CU40EvaluarLimites {
                         .toList(),
                 resultado.motivoRechazo(),
                 aplicados);
+    }
+
+    /**
+     * Lo consumido en la ventana, segun el libro y no segun un contador: no lo alteran un cambio de nivel, un reverso ni el dia en
+     * que la ventana paso de UTC a la hora de La Paz. Por eso se llama antes de escribir la operacion.
+     */
+    private LimiteRepositorio.Consumo consumido(
+            DSLContext dsl,
+            UUID cuentaId,
+            String concepto,
+            LimiteRepositorio.Limite limite,
+            VentanaDeLimite.Rango rango,
+            OffsetDateTime ahora) {
+        if (rango.inicio().equals(rango.fin())) {
+            return new LimiteRepositorio.Consumo(Dinero.cero(limite.moneda()), 0);
+        }
+        limites.escribirDesdeElLibro(dsl, cuentaId, limite, concepto, rango, ahora);
+        return limites.acumuladoBloqueado(dsl, cuentaId, limite.id(), rango.inicio(), limite.moneda());
     }
 
     /** Suma la operacion al acumulado. Se llama DESPUES de escribir el movimiento. */

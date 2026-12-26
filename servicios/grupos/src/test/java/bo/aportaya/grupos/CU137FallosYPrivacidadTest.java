@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.grupos.aplicacion.OrdenDeCobro;
 import bo.aportaya.plataforma.datos.Datos;
 import java.util.List;
@@ -77,7 +78,7 @@ class CU137FallosYPrivacidadTest extends BaseDeCU137 {
                 .conPuntaje(u.get(1), "720.50")
                 .conPuntaje(u.get(3), "698.25");
         iniciarConRolReal(grupo, UUID.randomUUID());
-        var consulta = new ConsultarDetalleDelGrupo(new Datos(dsl));
+        var consulta = new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"));
 
         var mio = transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_grupos");

@@ -133,6 +133,25 @@ class BilleteraSaldoWebTest {
     }
 
     @Test
+    @DisplayName("soloLibro: contesta lo del libro sin preguntarle a nadie por los pozos")
+    void soloLibro() throws Exception {
+        when(saldos.soloLibro(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+                .thenReturn(new ConsultarSaldo.Salida(
+                        CUENTA,
+                        bob("99.99"),
+                        bob("0.00"),
+                        OffsetDateTime.of(2026, 3, 15, 14, 30, 0, 0, ZoneOffset.UTC)));
+        mvc.perform(get("/billetera/{id}/saldo?soloLibro=true", CUENTA)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.disponible.monto").value("99.99"))
+                .andExpect(jsonPath("$.comprometidoEnPozos").doesNotExist())
+                .andExpect(jsonPath("$.gastable").doesNotExist());
+        org.mockito.Mockito.verify(saldos, org.mockito.Mockito.never())
+                .ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any());
+    }
+
+    @Test
     @DisplayName(
             "F1.L6.M06: el contrato trae gastable (840.00) junto al comprometido; ausente cuando el libro es incoherente")
     void gastableEnElContrato() throws Exception {
@@ -213,5 +232,29 @@ class BilleteraSaldoWebTest {
         mvc.perform(get("/billetera/{id}/movimientos", CUENTA)).andExpect(status().isUnauthorized());
         verifyNoInteractions(saldos);
         verifyNoInteractions(consultasDeMovimientos);
+    }
+
+    @Test
+    @DisplayName(
+            "CU-134 · una cuenta suspendida (sesion restringida) ve su saldo: lo necesita para pagar lo que debe; mover plata, no")
+    void sesionRestringida() throws Exception {
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+                .thenReturn(new ConsultarSaldo.Salida(
+                        CUENTA,
+                        bob("100.00"),
+                        bob("0.00"),
+                        OffsetDateTime.of(2026, 3, 15, 14, 30, 0, 0, ZoneOffset.UTC)));
+
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA)
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR")))
+                .andExpect(status().isOk());
+        // Suspendido, un operador no conserva la vista de billeteras ajenas: se pide como quien ve solo lo suyo.
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA)
+                .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_VER_TERCEROS")));
+        org.mockito.Mockito.verify(saldos, org.mockito.Mockito.never())
+                .ejecutar(any(), any(), org.mockito.ArgumentMatchers.eq(true), any());
+        mvc.perform(get("/billetera/{id}/movimientos", CUENTA)
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
     }
 }

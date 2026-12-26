@@ -2,7 +2,6 @@ package bo.aportaya.publicidad.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.PublicoDeAnuncio;
-import bo.aportaya.publicidad.dominio.SubastaDelEspacio;
 import bo.aportaya.publicidad.dominio.SubastaDelEspacio.Candidato;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -80,38 +79,61 @@ public class CandidatosRepositorio {
                         f.get("modelo_puja", String.class),
                         f.get("puja_maxima", BigDecimal.class),
                         f.get("presupuesto_diario", BigDecimal.class),
-                        gastadoHoy(dsl, f.get("conjunto_id", UUID.class), dia)),
+                        gastadoHoy(dsl, f.get("conjunto_id", UUID.class), dia),
+                        f.get("queda_del_total", BigDecimal.class),
+                        Optional.ofNullable(f.get("queda_del_mes", BigDecimal.class))),
                 "EN_ENTREGA".equals(f.get("estado_anuncio", String.class)),
                 PublicoDeAnuncio.de(f.get("publico", String.class)),
                 Optional.ofNullable(f.get("tope", Integer.class)),
-                f.get("recurso", String.class),
-                f.get("queda_del_total", BigDecimal.class),
-                Optional.ofNullable(f.get("queda_del_mes", BigDecimal.class))));
+                f.get("recurso", String.class)));
     }
 
     /**
-     * Lo que le queda hoy a un conjunto, con el bloqueado: dos toques a la vez no leen el mismo resto. Bloquear primero y
-     * sumar despues, en otra sentencia, es lo que hace que el segundo vea lo que gasto el primero.
+     * Lo que se le puede cobrar a un toque: el menor resto entre el dia, el total de la campana y el mes de la cuenta.
+     *
+     * <p>Bloquea el conjunto, la campana y la cuenta, en el mismo orden que el cargo: dos toques a la vez no leen el
+     * mismo resto ni se esperan entre si. Lo del dia se suma en otra sentencia, ya con el conjunto bloqueado.
      */
-    public BigDecimal quedaHoy(DSLContext dsl, UUID conjuntoId, LocalDate dia) {
-        var diario = dsl.fetchOne(
+    public BigDecimal quedaParaUnToque(DSLContext dsl, EntregaRepositorio.Origen origen, LocalDate dia) {
+        BigDecimal delDia = importe(
+                        dsl,
                         "SELECT presupuesto_diario FROM publicidad.conjunto_anuncios WHERE id = ? FOR UPDATE",
-                        conjuntoId)
-                .get(0, BigDecimal.class);
-        return diario.subtract(gastadoHoy(dsl, conjuntoId, dia)).max(BigDecimal.ZERO);
+                        origen.conjuntoId())
+                .subtract(gastadoHoy(dsl, origen.conjuntoId(), dia));
+        BigDecimal delTotal = importe(
+                dsl,
+                """
+                SELECT presupuesto_total - presupuesto_consumido FROM publicidad.campana_publicitaria
+                 WHERE id = ? FOR UPDATE
+                """,
+                origen.campanaId());
+        String mes = YearMonth.from(dia).toString();
+        // Sin limite no hay resto que mirar (NULL). Si la cuenta ya esta en un mes posterior, el toque llego tarde:
+        // cero.
+        BigDecimal delMes = importe(
+                dsl,
+                """
+                SELECT CASE WHEN mes_consumido > ? THEN 0
+                            ELSE limite_gasto_mensual
+                                 - CASE WHEN mes_consumido = ? THEN saldo_consumido_mes ELSE 0 END END
+                  FROM publicidad.cuenta_publicitaria WHERE id = ? FOR UPDATE
+                """,
+                mes,
+                mes,
+                origen.cuentaPublicitariaId());
+        BigDecimal queda = delDia.min(delTotal);
+        return (delMes == null ? queda : queda.min(delMes)).max(BigDecimal.ZERO);
+    }
+
+    private static BigDecimal importe(DSLContext dsl, String consulta, Object... parametros) {
+        return dsl.fetchOne(consulta, parametros).get(0, BigDecimal.class);
     }
 
     /**
      * Lo que un conjunto gasto hoy: la suma de sus impresiones y sus clics.
      *
-     * <p>Los dos bordes del dia viajan como instantes ya calculados en la zona del negocio
-     * ({@link Reloj#ZONA}), no como {@code ?::date}. Con {@code ?::date} la frontera la
-     * decidia la ZONA DE LA SESION, y la sesion la fija el driver JDBC con la zona de la
-     * JVM: el mismo codigo partia el dia en un lugar distinto segun donde corriera. Con la
-     * JVM en La Paz y el dia calculado en UTC daban cuatro horas de desfase, y entre las
-     * 20:00 y la medianoche la consulta no veia NINGUNA impresion del dia — el presupuesto
-     * diario se reiniciaba y la campana podia gastarlo dos veces. La prueba de CU-113 lo
-     * caza; en el CI pasaba porque ahi la JVM es UTC.
+     * <p>Los dos bordes del dia viajan como instantes en la zona del negocio ({@link Reloj#ZONA}), no como {@code ?::date}:
+     * asi la frontera la decidia la zona de la JVM, y entre las 20:00 y la medianoche el presupuesto diario se reiniciaba.
      *
      * <p>Un toque cuenta en el dia en que se toca, no en el de la vista: es el mismo que mira la factura.
      *
@@ -183,7 +205,6 @@ public class CandidatosRepositorio {
 
     /**
      * @param ocupaLugar ya se esta turnando: cuenta para la capacidad del espacio
-     * @param quedaDelMes vacio si la cuenta no tiene limite
      * @param publico vacio si el criterio guardado no es uno que el servicio sepa comprobar
      */
     public record EnCarrera(
@@ -191,15 +212,5 @@ public class CandidatosRepositorio {
             boolean ocupaLugar,
             Optional<PublicoDeAnuncio> publico,
             Optional<Integer> topePorPersonaDia,
-            String recurso,
-            BigDecimal quedaDelTotal,
-            Optional<BigDecimal> quedaDelMes) {
-
-        /** Lo que puede costar mostrarlo cabe en el total de la campana y en el limite mensual de la cuenta (R-PUB-02). */
-        public boolean loPuedePagar() {
-            var costo = SubastaDelEspacio.costoPosible(candidato.modeloPuja(), candidato.pujaMaxima());
-            return costo.compareTo(quedaDelTotal) <= 0
-                    && quedaDelMes.map(queda -> costo.compareTo(queda) <= 0).orElse(true);
-        }
-    }
+            String recurso) {}
 }

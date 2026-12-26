@@ -3,11 +3,14 @@ package bo.aportaya.identidad.web;
 import bo.aportaya.identidad.aplicacion.CU04Autenticar;
 import bo.aportaya.identidad.aplicacion.EmitirAcceso;
 import bo.aportaya.identidad.aplicacion.EntradaAutenticacion;
+import bo.aportaya.identidad.aplicacion.FrenoDeIngreso;
+import bo.aportaya.identidad.aplicacion.PisoDeRespuesta;
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.web.generado.SesionesApi;
+import bo.aportaya.identidad.web.generado.modelo.PermisoDeEnrolamiento;
 import bo.aportaya.identidad.web.generado.modelo.SalidaAutenticacion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Publico;
@@ -67,6 +70,7 @@ public class SesionesController implements SesionesApi {
     private final HttpServletRequest peticion;
     private final RenovarSesion refresco;
     private final CookieDeRefresco cookie;
+    private final PisoDeRespuesta piso;
 
     public SesionesController(
             CU04Autenticar cu04,
@@ -78,7 +82,9 @@ public class SesionesController implements SesionesApi {
             CookieDeRefresco cookie,
             @Value("${aportaya.acceso.intentos-maximos}") int intentosMaximos,
             @Value("${aportaya.acceso.duracion-bloqueo}") Duration duracionDelBloqueo,
-            @Value("${aportaya.acceso.vigencia-sesion}") Duration vigenciaDeSesion) {
+            @Value("${aportaya.acceso.vigencia-sesion}") Duration vigenciaDeSesion,
+            @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
+        this.piso = new PisoDeRespuesta(pisoMs);
         this.cu04 = cu04;
         this.stepUp = stepUp;
         this.sesion = sesion;
@@ -97,7 +103,12 @@ public class SesionesController implements SesionesApi {
         // El telefono es dato personal: no va al MDC ni a ningun log (regla 90.2.1). Se marca el caso, no la persona.
         Traza.marcarCasoDeUso("CU-04", "ingreso");
 
+        long inicio = piso.iniciar();
         ResultadoDeAutenticacion resultado = cu04.ejecutar(mapear(cuerpo), politica);
+        if (FrenoDeIngreso.ocultaSiLaClaveEstaba(resultado)) {
+            // Ya sin transaccion ni conexion: la clave buena hace mas trabajo que la mala, y no se tiene que notar.
+            piso.completar(inicio);
+        }
 
         if (!resultado.exitoso()) {
             throw new ErrorDeNegocio(resultado.codigo().orElseThrow(), resultado.mensaje());
@@ -113,7 +124,7 @@ public class SesionesController implements SesionesApi {
             var emitido = refresco.emitir(
                     resultado.usuarioId().orElseThrow(),
                     resultado.sesionId().orElseThrow(),
-                    Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                    OrigenDeLaPeticion.real(peticion),
                     Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido"),
                     Traza.actual());
             if (web) {
@@ -122,12 +133,12 @@ public class SesionesController implements SesionesApi {
                 salida.setTokenRefresco(emitido.token());
             }
         }
-        return respuesta.body(salida);
+        return respuesta.header(HttpHeaders.CACHE_CONTROL, "no-store").body(salida);
     }
 
     @Override
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
-    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp> abrirDesafioDeStepUp(
             java.util.UUID idempotencyKey, bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", cuerpo.getProposito().getValue());
@@ -177,7 +188,7 @@ public class SesionesController implements SesionesApi {
 
     @Override
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
-    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaEvidenciaDeStepUp> verificarDesafioDeStepUp(
             java.util.UUID desafioId, bo.aportaya.identidad.web.generado.modelo.EntradaVerificacionDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", desafioId.toString());
@@ -195,7 +206,7 @@ public class SesionesController implements SesionesApi {
                 cuerpo.getCredencial() != null ? cuerpo.getCredencial().toCharArray() : new char[0],
                 cuerpo.getHuellaDispositivo(),
                 cuerpo.getPlataforma() != null ? cuerpo.getPlataforma().getValue() : "ANDROID",
-                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                OrigenDeLaPeticion.real(peticion),
                 Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido"),
                 Traza.actual(),
                 Optional.ofNullable(cuerpo.getFactor())
@@ -232,6 +243,13 @@ public class SesionesController implements SesionesApi {
                 new SalidaAutenticacion(resultado.requiereFactorAdicional(), resultado.dispositivoConfiable());
         resultado.sesionId().ifPresent(salida::setSesionId);
         resultado.expiraEn().ifPresent(salida::setExpiraEn);
+
+        // CU-194: el permiso de enrolamiento no es un token de acceso ni abre sesion: ni token ni cookie en esta
+        // respuesta.
+        resultado
+                .enrolamiento()
+                .ifPresent(permiso ->
+                        salida.setEnrolamiento(new PermisoDeEnrolamiento(permiso.token(), permiso.venceEn())));
 
         if (!resultado.requiereFactorAdicional()) {
             resultado

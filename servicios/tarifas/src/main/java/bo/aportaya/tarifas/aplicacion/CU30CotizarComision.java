@@ -2,6 +2,7 @@ package bo.aportaya.tarifas.aplicacion;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -81,17 +82,10 @@ public class CU30CotizarComision {
 
         return datos.conContexto(ctx, dsl -> {
             // Invariante 7: la clave se valida ANTES de escribir.
-            var repetida = cotizaciones.porClave(dsl, entrada.referenciaId(), entrada.claveIdempotencia());
+            var repetida =
+                    cotizaciones.porClave(dsl, ctx.usuarioId(), entrada.referenciaId(), entrada.claveIdempotencia());
             if (repetida.isPresent()) {
-                var previa = repetida.get();
-                return new SalidaCotizacion(
-                        previa.id(),
-                        previa.montoComision(),
-                        previa.montoImpuesto(),
-                        previa.montoTotal(),
-                        List.of(),
-                        previa.validaHasta(),
-                        false);
+                return laDeAntes(repetida.get(), entrada);
             }
 
             // R-TAR-07: si el grupo tiene tarifa congelada manda el snapshot. Perder el
@@ -159,7 +153,7 @@ public class CU30CotizarComision {
             lineaDeConversion.ifPresent(desglose::add);
 
             var vigencia = VigenciaDeCotizacion.desde(ahora, vigenciaDeLaCotizacion);
-            UUID cotizacionId = cotizaciones.guardar(
+            var guardada = cotizaciones.guardar(
                     dsl,
                     elegido.id(),
                     tarifarioId,
@@ -169,7 +163,18 @@ public class CU30CotizarComision {
                     aJson(desglose),
                     vigencia.validaHasta(),
                     ahora,
-                    entrada.claveIdempotencia());
+                    entrada.claveIdempotencia(),
+                    ctx.usuarioId(),
+                    HuellaDeCotizacion.de(entrada));
+            if (guardada.isEmpty()) {
+                // Otra igual a la vez: la operacion es retomable, asi que puede pasar. Vale la que entro primero.
+                return laDeAntes(
+                        cotizaciones
+                                .porClave(dsl, ctx.usuarioId(), entrada.referenciaId(), entrada.claveIdempotencia())
+                                .orElseThrow(),
+                        entrada);
+            }
+            UUID cotizacionId = guardada.get();
 
             outbox.emitir(
                     dsl,
@@ -194,6 +199,26 @@ public class CU30CotizarComision {
         });
     }
 
+    private static SalidaCotizacion laDeAntes(CotizacionRepositorio.Cotizacion previa, EntradaCotizacion entrada) {
+        exigirElMismoPedido(previa, entrada);
+        return new SalidaCotizacion(
+                previa.id(),
+                previa.montoComision(),
+                previa.montoImpuesto(),
+                previa.montoTotal(),
+                List.of(),
+                previa.validaHasta(),
+                false);
+    }
+
+    /** R-TAR-23: nunca se devuelve el precio de otro importe, otro hecho u otro tarifario porque la clave se repitio. */
+    private static void exigirElMismoPedido(CotizacionRepositorio.Cotizacion previa, EntradaCotizacion entrada) {
+        if (!HuellaDeCotizacion.de(entrada).equals(previa.huellaPedido())) {
+            throw new ConflictoDeEstado(
+                    CodigoError.de(30, 7), "Esa clave de idempotencia ya cotizo otra operacion o otro importe.");
+        }
+    }
+
     /** El usuario acepto el numero que se le mostro. Sin esto no hay consentimiento. */
     @Transactional
     public boolean aceptar(UUID cotizacionId, ContextoSesion ctx) {
@@ -201,6 +226,8 @@ public class CU30CotizarComision {
         return datos.conContexto(ctx, dsl -> {
             var cotizacion = cotizaciones
                     .ver(dsl, cotizacionId)
+                    // La de otra cuenta no existe para quien pregunta: ni se acepta ni se cuenta que esta (R-TAR-23).
+                    .filter(c -> ctx.usuarioId().equals(c.cotizadaPor()))
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(30, 2), "Esa cotizacion no existe."));
             // AP-CU30-03: nunca se acepta una cotizacion vencida. El precio que se
             // acepta tiene que ser el que se vio, y el que se vio ya caduco.

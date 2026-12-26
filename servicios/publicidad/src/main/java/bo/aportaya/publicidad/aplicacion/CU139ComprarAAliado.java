@@ -6,16 +6,20 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
+import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Apartado;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Respuesta;
-import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
+import bo.aportaya.publicidad.dominio.Sucursal;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
+import bo.aportaya.publicidad.infraestructura.ComprasAMediasRepositorio;
+import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
+import bo.aportaya.publicidad.socios.aplicacion.AutorizacionDeEntrega;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -57,11 +61,20 @@ public class CU139ComprarAAliado {
     private final Reloj reloj;
     private final int diasDeRetencion;
     private final EntregaDeCompra entrega;
+    private final CierreDeCompra cierre;
+    private final PendientesDeCompra pendientes;
+    private final AltaDeCompra alta;
+    private final SucursalesRepositorio sucursales;
 
     public CU139ComprarAAliado(
             Datos datos,
             CompraAAliadoRepositorio compras,
             BilleteraDeCompras billetera,
+            CU167EntregarConCodigo codigos,
+            SucursalesRepositorio sucursales,
+            AutorizacionDeEntrega autorizacion,
+            EsperaDeReintentos espera,
+            AvisosDeCompra avisos,
             PlatformTransactionManager transacciones,
             Reloj reloj,
             @Value("${aportaya.publicidad.compras.dias-de-retencion}") int diasDeRetencion) {
@@ -74,41 +87,43 @@ public class CU139ComprarAAliado {
         this.transaccion = new TransactionTemplate(transacciones);
         this.reloj = reloj;
         this.diasDeRetencion = diasDeRetencion;
-        this.entrega = new EntregaDeCompra(this, compras, billetera);
+        this.sucursales = sucursales;
+        this.alta = new AltaDeCompra(this, compras, sucursales, diasDeRetencion, espera.consultarTras());
+        this.entrega = new EntregaDeCompra(this, compras, billetera, codigos, autorizacion, avisos);
+        var aMedias = new ComprasAMediasRepositorio();
+        this.cierre = new CierreDeCompra(this, compras, aMedias, billetera, avisos, espera.primera());
+        this.pendientes = new PendientesDeCompra(this, aMedias, entrega, cierre, espera, avisos, diasDeRetencion);
     }
 
     // ------------------------------------------------------------------ comprar
 
     public Vista comprar(EntradaCompra e, String clave, ContextoSesion ctx) {
-        return vista(comprarCompra(e, clave, ctx));
+        return vista(comprarCompra(e, clave, ctx), ctx);
     }
 
     private Compra comprarCompra(EntradaCompra e, String clave, ContextoSesion ctx) {
-        Compra compra = enTransaccion(ctx, dsl -> registrarOReanudar(dsl, e, clave, ctx));
+        Compra compra = enTransaccion(ctx, dsl -> alta.registrarOReanudar(dsl, e, clave, ctx));
+        if ("RECHAZADA".equals(compra.estado())) {
+            throw RechazoDeCompra.por(compra.motivoCierre().orElse("")); // la misma respuesta que la primera vez
+        }
         if (!"PENDIENTE_RETENCION".equals(compra.estado())) {
             return compra;
         }
         OffsetDateTime vence = compra.creadaEn().plusDays(diasDeRetencion);
         Respuesta r = billetera.retener(
-                compra.cuentaBilleteraId(),
-                compra.monto(),
-                compra.moneda(),
-                compra.id(),
-                vence,
+                new Apartado(
+                        compra.id(),
+                        compra.cuentaBilleteraId(),
+                        compra.monto(),
+                        compra.moneda(),
+                        vence,
+                        compra.publicacionId(),
+                        clave,
+                        e.evidenciaMfa()),
                 derivada("retener", compra.id()));
-        switch (r.resultado()) {
-            case HECHO -> {
-                return enTransaccion(ctx, dsl -> {
-                    compras.retenida(
-                            dsl,
-                            compra.id(),
-                            r.referenciaId().orElseThrow(),
-                            r.expiraEn().orElse(vence),
-                            ahora());
-                    return compras.ver(dsl, compra.id()).orElseThrow();
-                });
-            }
-            case NO_DISPONIBLE -> throw noDisponible();
+        return switch (r.resultado()) {
+            case HECHO -> cierre.apartada(compra, r, vence, false, ctx);
+            case NO_DISPONIBLE -> throw noDisponible(r);
             default -> {
                 enTransaccion(
                         ctx,
@@ -121,84 +136,58 @@ public class CU139ComprarAAliado {
                                 true,
                                 ahora()));
                 BITACORA.info("compra {} rechazada por la billetera: {}", compra.id(), r.resultado());
-                if (r.resultado() == Resultado.SALDO_INSUFICIENTE) {
-                    throw new ErrorDeNegocio(
-                            CodigoError.de(139, 4), "No te alcanza el saldo disponible para esta compra.");
-                }
-                throw new ErrorDeNegocio(CodigoError.de(139, 10), "Tu billetera no permitio esta compra.");
+                throw RechazoDeCompra.por(r.resultado().name());
             }
-        }
-    }
-
-    private Compra registrarOReanudar(DSLContext dsl, EntradaCompra e, String clave, ContextoSesion ctx) {
-        Optional<Compra> previa = compras.porClave(dsl, clave);
-        if (previa.isPresent()) {
-            Compra p = previa.get();
-            if (!p.compradaPor().equals(ctx.usuarioId())
-                    || !p.publicacionId().equals(e.publicacionId())
-                    || !p.cuentaBilleteraId().equals(e.cuentaBilleteraId())) {
-                throw otraOperacion();
-            }
-            return p;
-        }
-        var ahora = ahora();
-        var oferta = compras.ofertaALaVenta(dsl, e.publicacionId(), ahora)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(139, 2), "Esta oferta ya no esta a la venta."));
-        if (oferta.entregaEstimadaDias() >= diasDeRetencion) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(139, 5),
-                    "Esta oferta tarda mas en entregarse que el plazo en que tu saldo puede quedar apartado.");
-        }
-        if (!oferta.moneda().equals(e.moneda()) || oferta.precio().compareTo(e.montoEsperado()) != 0) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(139, 1),
-                    "El precio cambio: revisalo antes de comprar.",
-                    Map.of("precio", oferta.precio().toPlainString(), "moneda", oferta.moneda()));
-        }
-        if (!compras.reservarUna(dsl, oferta.id())) {
-            throw new ErrorDeNegocio(CodigoError.de(139, 3), "No queda stock de esta oferta.");
-        }
-        var compra = new Compra(
-                UUID.randomUUID(),
-                oferta.id(),
-                oferta.socioId(),
-                ctx.usuarioId(),
-                e.cuentaBilleteraId(),
-                Optional.empty(),
-                oferta.precio(),
-                oferta.moneda(),
-                "PENDIENTE_RETENCION",
-                clave,
-                Optional.empty(),
-                Optional.empty(),
-                ahora);
-        compras.registrar(dsl, compra);
-        return compra;
+        };
     }
 
     // ------------------------------------------------------------------ confirmar la entrega
 
-    public Vista confirmarEntrega(UUID compraId, String clave, ContextoSesion ctx) {
-        return vista(entrega.confirmar(compraId, clave, ctx));
+    /** El codigo de un solo uso (CU-167): solo quien compro; para otra persona la compra no existe. */
+    public CU167EntregarConCodigo.CodigoEmitido emitirCodigo(UUID compraId, ContextoSesion ctx) {
+        return entrega.emitirCodigo(compraId, ctx);
+    }
+
+    /** La ruta en desuso (4.0.0): sin decir el negocio. Quien puede es la misma regla que en el portal. */
+    public Vista confirmarEntrega(UUID compraId, String codigo, String clave, ContextoSesion ctx) {
+        return vista(entrega.confirmar(compraId, Optional.empty(), codigo, clave, ctx), ctx);
+    }
+
+    /** La confirmacion desde el portal de {@code socioId}: una compra de otro negocio es 404. */
+    public void confirmarEntrega(UUID socioId, UUID compraId, String codigo, String clave, ContextoSesion ctx) {
+        entrega.confirmar(compraId, Optional.of(socioId), codigo, clave, ctx);
+    }
+
+    /**
+     * Lo que quedo a medias con nucleo caido (CU-167 5a, CU-139): entregas confirmadas sin pagar, cancelaciones sin
+     * liberar y compras que nunca supieron si su saldo se aparto. Devuelve cuantas se terminaron.
+     */
+    public int retomar(int tope) {
+        return pendientes.correr(tope);
+    }
+
+    /** Cuantas compras con plata apartada necesitan que las mire una persona. */
+    public int trabadas() {
+        return pendientes.trabadas();
     }
 
     public Vista cancelar(UUID compraId, String clave, ContextoSesion ctx) {
-        return vista(entrega.cancelar(compraId, clave, ctx));
+        return vista(cierre.cancelar(compraId, clave, ctx), ctx);
     }
 
     /**
      * {@code nucleo_financiero.retencion_liberada} de una compra (vencio o se cancelo): la compra queda LIBERADA y
-     * devuelve su stock UNA vez (ver {@link EntregaDeCompra}). La deduplicacion por evento la hace el consumidor.
+     * devuelve su stock UNA vez (ver {@link CierreDeCompra}). La deduplicacion por evento la hace el consumidor.
      */
-    public boolean alLiberarseLaRetencion(DSLContext dsl, UUID compraId, UUID retencionId) {
-        return entrega.alLiberarseLaRetencion(dsl, compraId, retencionId);
+    public boolean alLiberarseLaRetencion(DSLContext dsl, UUID compraId, UUID retencionId, ContextoSesion ctx) {
+        return cierre.alLiberarseLaRetencion(dsl, compraId, retencionId, ctx);
     }
 
     // ------------------------------------------------------------------ compartido
 
     /**
-     * Como sistema: la politica de fila le deja a la persona LEER su compra, no escribirla. Cada paso valida antes de quien
-     * es la compra (quien compro) o a que negocio representa quien confirma; el usuario del contexto no cambia.
+     * Con el rol de sistema: la politica de fila de {@code compra_a_aliado} deja LEER a quien compro y reserva toda
+     * escritura al sistema. Quien puede que lo decide cada operacion antes de escribir (dueno, representante).
      */
     <T> T enTransaccion(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
         return transaccion.execute(
@@ -211,8 +200,9 @@ public class CU139ComprarAAliado {
                 .toString();
     }
 
+    /** Con la precision de la base: el vencimiento sale de aca, y el reintento lo lee de ahi y tiene que pedir lo mismo. */
     OffsetDateTime ahora() {
-        return OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
+        return OffsetDateTime.ofInstant(reloj.ahora().truncatedTo(ChronoUnit.MICROS), ZoneOffset.UTC);
     }
 
     static ErrorDeNegocio otraOperacion() {
@@ -225,8 +215,8 @@ public class CU139ComprarAAliado {
                 "La compra vencio antes de confirmarse la entrega: el saldo ya volvio a la persona.");
     }
 
-    static ErrorDeNegocio noDisponible() {
-        return new BilleteraNoDisponible();
+    static ErrorDeNegocio noDisponible(Respuesta r) {
+        return new BilleteraNoDisponible(r.codigo());
     }
 
     static CompraNoEncontrada noEncontrada() {
@@ -242,13 +232,26 @@ public class CU139ComprarAAliado {
 
     /** 503: nucleo no respondio; reintentar con la misma clave retoma. */
     public static final class BilleteraNoDisponible extends ErrorDeNegocio {
+        private final String origen;
+
         public BilleteraNoDisponible() {
+            this("SIN_RESPUESTA");
+        }
+
+        /** @param origen con que codigo dijo nucleo que no; es para Operaciones, a la persona no le llega. */
+        public BilleteraNoDisponible(String origen) {
             super(CodigoError.de(139, 9), "No pudimos hablar con tu billetera. Volve a intentar en un momento.");
+            this.origen = origen;
+        }
+
+        String origen() {
+            return origen;
         }
     }
 
-    private static Vista vista(Compra c) {
-        return new Vista(c.id(), c.publicacionId(), c.estado(), c.monto(), c.moneda(), c.expiraEn());
+    private Vista vista(Compra c, ContextoSesion ctx) {
+        var sucursal = c.sucursalId().flatMap(id -> enTransaccion(ctx, dsl -> sucursales.una(dsl, c.socioId(), id)));
+        return new Vista(c.id(), c.publicacionId(), c.estado(), c.monto(), c.moneda(), c.expiraEn(), sucursal);
     }
 
     /** Lo que la persona o el aliado ven de la compra: sin la billetera ni la retencion (respuesta minima). */
@@ -258,7 +261,21 @@ public class CU139ComprarAAliado {
             String estado,
             BigDecimal monto,
             String moneda,
-            Optional<OffsetDateTime> venceEn) {}
+            Optional<OffsetDateTime> venceEn,
+            Optional<Sucursal> sucursal) {}
 
-    public record EntradaCompra(UUID publicacionId, UUID cuentaBilleteraId, BigDecimal montoEsperado, String moneda) {}
+    public record EntradaCompra(
+            UUID publicacionId,
+            UUID cuentaBilleteraId,
+            BigDecimal montoEsperado,
+            String moneda,
+            Optional<UUID> sucursalId,
+            Optional<String> evidenciaMfa) {
+
+        /** Nunca la evidencia (regla 90.2.9). */
+        @Override
+        public String toString() {
+            return "EntradaCompra[publicacionId=" + publicacionId + "]";
+        }
+    }
 }

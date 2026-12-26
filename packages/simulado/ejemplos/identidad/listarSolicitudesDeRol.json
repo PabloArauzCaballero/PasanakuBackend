@@ -10,6 +10,8 @@
         {
           "id": "e4cdffad-82ae-4e7b-8663-61d6677c9e28",
           "tipo": "CREAR",
+          "usuarioId": "d342767d-0b14-4035-8856-6648de5686b2",
+          "vigenteHasta": "2026-01-15T10:30:00Z",
           "rolId": "23fc0740-62bb-4de0-8147-0aa086b71520",
           "codigo": "codigo",
           "nombre": "nombre",
@@ -19,7 +21,18 @@
           ],
           "motivo": "motivo",
           "propuestaPor": "6522377c-2d97-4314-88b5-e46892ba0a90",
-          "propuestaEn": "2026-01-15T10:30:00Z"
+          "propuestaPorNombre": "propuestaPorNombre",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "venceEn": "2026-01-15T10:30:00Z",
+          "recibirian": [
+            {
+              "usuarioId": "d2555dfb-2dbc-43b7-8fe9-3e4c0011c1b2",
+              "nombre": "nombre"
+            }
+          ],
+          "permisosDeRiesgo": [
+            "permisosDeRiesgo[0]"
+          ]
         }
       ]
     },
@@ -33,6 +46,8 @@
         {
           "id": "e4cdffad-82ae-4e7b-8663-61d6677c9e28",
           "tipo": "CREAR",
+          "usuarioId": "d342767d-0b14-4035-8856-6648de5686b2",
+          "vigenteHasta": "2026-01-15T10:30:00Z",
           "rolId": "23fc0740-62bb-4de0-8147-0aa086b71520",
           "codigo": "codigo",
           "nombre": "nombre",
@@ -42,7 +57,18 @@
           ],
           "motivo": "motivo",
           "propuestaPor": "6522377c-2d97-4314-88b5-e46892ba0a90",
-          "propuestaEn": "2026-01-15T10:30:00Z"
+          "propuestaPorNombre": "propuestaPorNombre",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "venceEn": "2026-01-15T10:30:00Z",
+          "recibirian": [
+            {
+              "usuarioId": "d2555dfb-2dbc-43b7-8fe9-3e4c0011c1b2",
+              "nombre": "nombre"
+            }
+          ],
+          "permisosDeRiesgo": [
+            "permisosDeRiesgo[0]"
+          ]
         }
       ]
     },

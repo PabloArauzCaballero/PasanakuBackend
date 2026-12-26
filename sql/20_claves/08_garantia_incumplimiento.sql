@@ -34,6 +34,11 @@ ALTER TABLE garantia.abono_recuperacion
   ADD CONSTRAINT fk_abono_recuperacion_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE garantia.acceso_de_persona DROP CONSTRAINT IF EXISTS fk_acceso_de_persona_usuario_id;
+ALTER TABLE garantia.acceso_de_persona
+  ADD CONSTRAINT fk_acceso_de_persona_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE garantia.accion_cobranza DROP CONSTRAINT IF EXISTS fk_accion_cobranza_ejecutada_por;
 ALTER TABLE garantia.accion_cobranza
   ADD CONSTRAINT fk_accion_cobranza_ejecutada_por
@@ -149,6 +154,11 @@ ALTER TABLE garantia.cobertura_incumplimiento
   ADD CONSTRAINT fk_cobertura_incumplimiento_registro_id
   FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE garantia.constancia_aviso_expediente DROP CONSTRAINT IF EXISTS fk_constancia_aviso_expediente_registro_id;
+ALTER TABLE garantia.constancia_aviso_expediente
+  ADD CONSTRAINT fk_constancia_aviso_expediente_registro_id
+  FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE garantia.descargo_participante DROP CONSTRAINT IF EXISTS fk_descargo_participante_participante_id;
 ALTER TABLE garantia.descargo_participante
   ADD CONSTRAINT fk_descargo_participante_participante_id
@@ -198,6 +208,11 @@ ALTER TABLE garantia.devolucion_fondo DROP CONSTRAINT IF EXISTS fk_devolucion_fo
 ALTER TABLE garantia.devolucion_fondo
   ADD CONSTRAINT fk_devolucion_fondo_participante_id
   FOREIGN KEY (participante_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE garantia.devolucion_sin_saldo DROP CONSTRAINT IF EXISTS fk_devolucion_sin_saldo_fondo_id;
+ALTER TABLE garantia.devolucion_sin_saldo
+  ADD CONSTRAINT fk_devolucion_sin_saldo_fondo_id
+  FOREIGN KEY (fondo_id) REFERENCES garantia.fondo_garantia (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE garantia.disolucion_anticipada DROP CONSTRAINT IF EXISTS fk_disolucion_anticipada_acuerdo_grupo_id;
 ALTER TABLE garantia.disolucion_anticipada

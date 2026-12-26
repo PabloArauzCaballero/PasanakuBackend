@@ -16,13 +16,7 @@ import java.util.UUID;
 public interface BilleteraDeCompras {
 
     /** Con el token de la persona: nucleo verifica que la billetera sea suya y personal. */
-    Respuesta retener(
-            UUID cuentaBilleteraId,
-            BigDecimal monto,
-            String moneda,
-            UUID compraId,
-            OffsetDateTime expiraEn,
-            String clave);
+    Respuesta retener(Apartado apartado, String clave);
 
     /** Con la identidad de servicio: desde aca el vencimiento ya no libera la retencion. */
     Respuesta marcarEjecucionPendiente(UUID retencionId, String clave);
@@ -33,26 +27,84 @@ public interface BilleteraDeCompras {
     /** Con el token de la persona (titular de la retencion): la devuelve a su disponible. */
     Respuesta liberar(UUID retencionId, String clave);
 
+    /**
+     * Si esta compra llego a apartar saldo, cuando la respuesta se perdio. Con la identidad de servicio: el pedido original
+     * lleva el token de la persona y su confirmacion, que no se guardan, asi que no se puede repetir solo.
+     */
+    Consulta consultar(UUID compraId);
+
+    /** Solo {@code NINGUNA} dice que no se aparto nada; todo lo que no se entiende es {@code NO_DISPONIBLE}. */
+    record Consulta(Hallazgo hallazgo, Optional<UUID> retencionId, Optional<OffsetDateTime> expiraEn, String codigo) {
+
+        public enum Hallazgo {
+            APARTADA,
+            /** Se aparto y ya se devolvio, o vencio. */
+            DEVUELTA,
+            NINGUNA,
+            NO_DISPONIBLE
+        }
+
+        public static Consulta de(Hallazgo hallazgo, String codigo) {
+            return new Consulta(hallazgo, Optional.empty(), Optional.empty(), codigo);
+        }
+    }
+
+    /**
+     * Lo que se aparta y la prueba de que la persona lo confirmo. El negocio lo agrega el adaptador desde la compra.
+     *
+     * @param claveDeCompra la {@code Idempotency-Key} de la persona: a esa clave quedo ligada la confirmacion
+     * @param evidenciaMfa la confirmacion con segundo factor, si la mando. Nucleo la verifica y la consume; publicidad
+     *     solo la pasa: no la guarda, no la registra y no decide con ella
+     */
+    record Apartado(
+            UUID compraId,
+            UUID cuentaBilleteraId,
+            BigDecimal monto,
+            String moneda,
+            OffsetDateTime expiraEn,
+            UUID publicacionId,
+            String claveDeCompra,
+            Optional<String> evidenciaMfa) {
+
+        /** Sin la evidencia ni la billetera: un log de este record no puede entregarlas (regla 90.2.1). */
+        @Override
+        public String toString() {
+            return "Apartado[compraId=" + compraId + "]";
+        }
+    }
+
     enum Resultado {
         HECHO,
         /** Nucleo dijo que no hay disponible (AP-CU13-01). */
         SALDO_INSUFICIENTE,
         /** La retencion ya esta cerrada (AP-CU13-03): otra operacion (o el vencimiento) gano. */
         YA_CERRADA,
+        /** Falta confirmar la compra con el segundo factor (AP-CU13-12): no se aparto nada. */
+        SIN_CONFIRMACION,
+        /** La confirmacion vencio, ya se uso o es de otra compra (AP-CU13-13): no se aparto nada. */
+        CONFIRMACION_INVALIDA,
         /** Otra regla de nucleo lo rechazo; no se reintenta. */
         RECHAZADA,
         NO_DISPONIBLE
     }
 
-    /** {@code referenciaId} es la retencion (al retener) o la transaccion (al pagar), cuando aplica. */
-    record Respuesta(Resultado resultado, Optional<UUID> referenciaId, Optional<OffsetDateTime> expiraEn) {
+    /**
+     * {@code referenciaId} es la retencion (al retener) o la transaccion (al pagar), cuando aplica. {@code codigo} es con que
+     * dijo que no: el de nucleo o el estado HTTP, para que Operaciones sepa donde mirar.
+     */
+    record Respuesta(
+            Resultado resultado, Optional<UUID> referenciaId, Optional<OffsetDateTime> expiraEn, String codigo) {
 
         public static Respuesta hecho(UUID id, OffsetDateTime expiraEn) {
-            return new Respuesta(Resultado.HECHO, Optional.ofNullable(id), Optional.ofNullable(expiraEn));
+            return new Respuesta(Resultado.HECHO, Optional.ofNullable(id), Optional.ofNullable(expiraEn), "");
         }
 
         public static Respuesta de(Resultado resultado) {
-            return new Respuesta(resultado, Optional.empty(), Optional.empty());
+            return de(resultado, "SIN_RESPUESTA");
+        }
+
+        public static Respuesta de(Resultado resultado, String codigo) {
+            return new Respuesta(resultado, Optional.empty(), Optional.empty(), codigo);
         }
     }
 }

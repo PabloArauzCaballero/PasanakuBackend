@@ -50,7 +50,7 @@ class RestriccionVigenteProductorContratoTest extends BaseDelPactoRestriccionVig
         UUID usuario = fixtura.usuario();
         UUID e1 = expediente(usuario);
         fixturaDeDeudor.deuda(e1, "450.00", Moneda.BOB, "VIGENTE");
-        restringir(usuario, e1, Dinero.de("450.00", Moneda.BOB));
+        restringir(usuario, Dinero.de("450.00", Moneda.BOB));
 
         JsonNode cuerpo = respuestaDelProductor(usuario);
 
@@ -70,7 +70,7 @@ class RestriccionVigenteProductorContratoTest extends BaseDelPactoRestriccionVig
         UUID e2 = expediente(usuario);
         fixturaDeDeudor.deuda(e1, "450.00", Moneda.BOB, "VIGENTE");
         fixturaDeDeudor.deuda(e2, "30.00", Moneda.USD, "VIGENTE");
-        restringir(usuario, e1, Dinero.de("450.00", Moneda.BOB));
+        restringir(usuario, Dinero.de("450.00", Moneda.BOB));
 
         JsonNode cuerpo = respuestaDelProductor(usuario);
 
@@ -103,7 +103,7 @@ class RestriccionVigenteProductorContratoTest extends BaseDelPactoRestriccionVig
         UUID usuario = fixtura.usuario();
         UUID e1 = expediente(usuario);
         fixturaDeDeudor.deuda(e1, "450.00", Moneda.BOB, "PAGADA");
-        restringir(usuario, e1, Dinero.de("450.00", Moneda.BOB));
+        restringir(usuario, Dinero.de("450.00", Moneda.BOB));
 
         JsonNode cuerpo = respuestaDelProductor(usuario);
 
@@ -132,12 +132,12 @@ class RestriccionVigenteProductorContratoTest extends BaseDelPactoRestriccionVig
         UUID e2 = expediente(mixto);
         fixturaDeDeudor.deuda(e1, "450.00", Moneda.BOB, "VIGENTE");
         fixturaDeDeudor.deuda(e2, "30.00", Moneda.USD, "VIGENTE");
-        restringir(mixto, e1, Dinero.de("450.00", Moneda.BOB));
+        restringir(mixto, Dinero.de("450.00", Moneda.BOB));
 
         UUID usd = fixtura.usuario();
         UUID e3 = expediente(usd);
         fixturaDeDeudor.deuda(e3, "30.00", Moneda.USD, "VIGENTE");
-        restringir(usd, e3, Dinero.de("30.00", Moneda.USD));
+        restringir(usd, Dinero.de("30.00", Moneda.USD));
 
         Pattern monto = Pattern.compile(patronDelMonto());
         for (UUID usuario : List.of(libre, libreSinNada, mixto, usd)) {
