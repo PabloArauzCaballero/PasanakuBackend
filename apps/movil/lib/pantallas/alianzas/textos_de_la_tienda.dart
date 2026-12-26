@@ -51,9 +51,10 @@ abstract final class TextosDeLaTienda {
       'Con ese código el comercio confirma la entrega y cobra.';
   static String retencion(String importe, int dias) =>
       'Apartamos $importe de tu saldo. El comercio cobra recién cuando retirás y le mostrás tu '
-      'código. Si en $dias días no hubo entrega, vuelve sola.';
+      'código. Si en $dias días no hubo entrega, vuelve sola: puede tardar hasta un día más.';
   static String siNoEntrega(int dias) =>
-      'Si en $dias días no hubo entrega, la plata vuelve sola a tu saldo. '
+      'Si en $dias días no hubo entrega, la plata vuelve sola a tu saldo: puede tardar hasta un '
+      'día más. '
       'Hasta la entrega, también podés cancelar.';
 
   // Guardar
@@ -79,6 +80,11 @@ abstract final class TextosDeLaTienda {
   static const compraSinConfirmar =
       'Hace poco intentaste comprar esto y no llegamos a saber si se hizo. Mirá «Mis compras» '
       'antes de seguir.';
+  static const compraSinRespuesta =
+      'Se cortó la conexión y todavía no sabemos si la compra se hizo. Miralo en «Mis compras» '
+      'antes de seguir.';
+  static const compraNoMandada =
+      'No se hizo la compra ni se movió tu saldo. Probá de nuevo cuando tengas conexión.';
   static const terminando = 'Estamos terminando tu compra. No cierres la app.';
   static const hacerOtra = 'Hacer otra compra';
   static const compraYaMandada =

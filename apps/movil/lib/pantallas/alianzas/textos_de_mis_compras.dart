@@ -40,7 +40,8 @@ abstract final class TextosDeMisCompras {
   static String entregadaEl(String fecha, {required bool pagada}) =>
       pagada ? 'El $fecha. El comercio ya cobró.' : 'El $fecha.';
   static String vuelve(String fecha) =>
-      'Si no hay entrega antes del $fecha, la plata vuelve sola a tu saldo.';
+      'Si no hay entrega antes del $fecha, la plata vuelve sola a tu saldo. '
+      'Puede tardar hasta un día más.';
   static const rechazadaDetalle =
       'No se movió plata: tu saldo está como antes. Podés volver a intentar desde la oferta.';
   static const liberadaDetalle =

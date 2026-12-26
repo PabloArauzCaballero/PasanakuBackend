@@ -34,14 +34,20 @@ Object falloAlComprar(Object e) {
           'y no se te va a cobrar dos veces.',
     );
   }
-  return switch (errorDeLaTienda(e)) {
-    ErrorPresentable(sinConexion: true, :final trazaId) => ErrorDeLaTienda(
-      mensaje:
-          'Se cortó la conexión y no sabemos si la compra se hizo. Tocá «Comprar» de nuevo: '
-          'no se te va a cobrar dos veces.',
-      trazaId: trazaId,
-      sinConexion: true,
-    ),
-    final otro => otro,
-  };
+  // Ni un rechazo ni una falla del servidor: se cortó, o contestó algo que no se pudo leer.
+  final respuesta = respuestaDelRechazo(e);
+  if (respuesta == null || respuesta.estado < 400) {
+    return const CompraSinRespuesta();
+  }
+  return errorDeLaTienda(e);
 }
+
+/// Qué se le dice cuando la compra no llegó a salir del teléfono en este intento.
+/// [quedoOtraEnDuda]: hay una anterior de la misma oferta sin resolver, y entonces decir que no
+/// se movió plata podría ser falso.
+Object falloAntesDeComprar(Object e, {required bool quedoOtraEnDuda}) =>
+    switch (errorDeLaTienda(e)) {
+      ErrorPresentable(sinConexion: true) =>
+        quedoOtraEnDuda ? const CompraSinRespuesta() : const CompraNoMandada(),
+      final otro => otro,
+    };
