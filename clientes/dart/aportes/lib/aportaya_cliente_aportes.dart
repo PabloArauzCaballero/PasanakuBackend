@@ -15,6 +15,7 @@ export 'package:aportaya_cliente_aportes/src/model/aportado_de_un_participante.d
 export 'package:aportaya_cliente_aportes/src/model/aportado_del_grupo.dart';
 export 'package:aportaya_cliente_aportes/src/model/aportado_en_una_moneda.dart';
 export 'package:aportaya_cliente_aportes/src/model/calendario_de_obligaciones.dart';
+export 'package:aportaya_cliente_aportes/src/model/compromiso_por_moneda.dart';
 export 'package:aportaya_cliente_aportes/src/model/cuota_puntual.dart';
 export 'package:aportaya_cliente_aportes/src/model/cuotas_del_periodo.dart';
 export 'package:aportaya_cliente_aportes/src/model/dia_salteado_del_calendario.dart';
@@ -34,6 +35,7 @@ export 'package:aportaya_cliente_aportes/src/model/estado_del_participante.dart'
 export 'package:aportaya_cliente_aportes/src/model/excepciones_del_grupo.dart';
 export 'package:aportaya_cliente_aportes/src/model/importe.dart';
 export 'package:aportaya_cliente_aportes/src/model/linea_del_calendario.dart';
+export 'package:aportaya_cliente_aportes/src/model/mis_compromisos.dart';
 export 'package:aportaya_cliente_aportes/src/model/morosos.dart';
 export 'package:aportaya_cliente_aportes/src/model/obligacion_del_participante.dart';
 export 'package:aportaya_cliente_aportes/src/model/obligacion_para_declaracion.dart';

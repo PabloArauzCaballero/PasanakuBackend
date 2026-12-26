@@ -11,7 +11,7 @@ import { textosPropios } from './textos'
   imports: [Boton, ListaDeOpciones],
   template: `
     <section aria-labelledby="armador-elegidos">
-      <h2 id="armador-elegidos">{{ t.elegidos }}</h2>
+      <h2 id="armador-elegidos" tabindex="-1">{{ t.elegidos }}</h2>
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
       @if (tarjetas().length === 0) {
         <p class="vacio">{{ t.sinElegidos }}</p>
@@ -22,9 +22,9 @@ import { textosPropios } from './textos'
               <h3>{{ nombreDe(c.codigo) }}</h3>
               <ap-lista-de-opciones [compacta]="true" [etiqueta]="t.grafico" [opciones]="formas" [valor]="c.forma" (valorChange)="elegir(c.codigo, $event)" />
               <div class="acciones">
-                <ap-boton variante="fantasma" tamano="sm" [deshabilitado]="primera" (pulsado)="mover.emit({ codigo: c.codigo, pasos: -1 })">{{ t.subir }}<span class="oculto"> {{ nombreDe(c.codigo) }}</span></ap-boton>
-                <ap-boton variante="fantasma" tamano="sm" [deshabilitado]="ultima" (pulsado)="mover.emit({ codigo: c.codigo, pasos: 1 })">{{ t.bajar }}<span class="oculto"> {{ nombreDe(c.codigo) }}</span></ap-boton>
-                <ap-boton variante="fantasma" tamano="sm" (pulsado)="quitar.emit(c.codigo)">{{ t.quitar }}<span class="oculto"> {{ nombreDe(c.codigo) }}</span></ap-boton>
+                <ap-boton data-accion="subir" variante="fantasma" tamano="sm" [deshabilitado]="primera" (pulsado)="mover.emit({ codigo: c.codigo, pasos: -1 })">{{ t.subir }}<span class="oculto"> {{ nombreDe(c.codigo) }}</span></ap-boton>
+                <ap-boton data-accion="bajar" variante="fantasma" tamano="sm" [deshabilitado]="ultima" (pulsado)="mover.emit({ codigo: c.codigo, pasos: 1 })">{{ t.bajar }}<span class="oculto"> {{ nombreDe(c.codigo) }}</span></ap-boton>
+                <ap-boton data-accion="quitar" variante="fantasma" tamano="sm" (pulsado)="quitar.emit(c.codigo)">{{ t.quitar }}<span class="oculto"> {{ nombreDe(c.codigo) }}</span></ap-boton>
               </div>
             </li>
           }
@@ -36,6 +36,7 @@ import { textosPropios } from './textos'
     section { display: grid; gap: var(--s3); }
     h2, h3, p { margin: 0; }
     h2 { font-size: 1.15em; }
+    h2:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     h3 { font-size: 1em; overflow-wrap: anywhere; }
     ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
     li { display: grid; gap: var(--s2); padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }

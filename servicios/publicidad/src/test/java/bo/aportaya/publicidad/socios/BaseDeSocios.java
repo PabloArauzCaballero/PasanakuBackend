@@ -154,12 +154,20 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 new ProductosDelSocioRepositorio(),
                 new ImportacionesRepositorio(),
                 expedientesRepo,
+                new LimitesDelPaquete(paquetesRepo),
                 almacen,
                 Reloj.delSistema());
         cu150 = new CU150AnaliticaDelSocio(
                 tx, roles, new OpinionesDelSocioRepositorio(), new RespuestaDeResenaTransitoria(), Reloj.delSistema());
         cu144 = new CU144CargarCatalogo(
-                tx, roles, new ImportacionesRepositorio(), expedientesRepo, almacen, Reloj.delSistema());
+                tx,
+                roles,
+                new ImportacionesRepositorio(),
+                expedientesRepo,
+                new ProductosDelSocioRepositorio(),
+                new LimitesDelPaquete(paquetesRepo),
+                almacen,
+                Reloj.delSistema());
     }
 
     // ------------------------------------------------------------------ fixtura sintetica

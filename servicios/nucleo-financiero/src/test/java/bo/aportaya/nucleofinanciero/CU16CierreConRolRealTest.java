@@ -32,7 +32,7 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
 
     @BeforeEach
     void sinDeudasNiGrupos() {
-        otros.contesta("/grupos/participaciones", 200, "[]");
+        otros.contesta("/aportes/mis-compromisos", 200, "{\"obligacionesAbiertas\":0,\"porMoneda\":[]}");
         otros.contesta("/grupos/participantes/" + persona + "/actividad", 200, "{\"gruposActivos\":0}");
     }
 

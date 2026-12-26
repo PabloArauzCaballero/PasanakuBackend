@@ -45,7 +45,7 @@ public class CU59CalcularPlazo {
 
     @Transactional
     public SalidaPlazo ejecutar(EntradaPlazo entrada, ContextoSesion ctx) {
-        AlcanceDeCalendario alcance = AlcanceDeCalendario.valueOf(entrada.alcance());
+        AlcanceDeCalendario alcance = AlcanceDeCalendario.de(entrada.alcance());
         if (!alcance.completoCon(entrada.referenciaId())) {
             throw new ErrorDeNegocio(
                     CodigoError.de(59, 2), "Un feriado de grupo necesita decir de que grupo se trata.");
@@ -104,7 +104,7 @@ public class CU59CalcularPlazo {
      */
     @Transactional(readOnly = true)
     public SalidaVencimiento vencimientoLocal(EntradaVencimiento entrada, ContextoSesion ctx) {
-        AlcanceDeCalendario alcance = AlcanceDeCalendario.valueOf(entrada.alcance());
+        AlcanceDeCalendario alcance = AlcanceDeCalendario.de(entrada.alcance());
         if (!alcance.completoCon(entrada.referenciaId())) {
             throw new ErrorDeNegocio(
                     CodigoError.de(59, 2), "Un feriado de grupo necesita decir de que grupo se trata.");

@@ -74,6 +74,47 @@ public class ControladorDeEnsayo {
         return Map.of("estado", "abierto");
     }
 
+    /** Un cuerpo con lo que se mira al leer: listas, texto y fechas. */
+    public record Lectura(
+            java.util.List<String> textos,
+            java.util.Set<String> unicos,
+            java.time.LocalDate dia,
+            java.time.OffsetDateTime instante) {}
+
+    @PostMapping("/ensayo/lectura")
+    @Publico("prueba de la lectura del cuerpo: no guarda nada")
+    public Map<String, String> lectura(@RequestBody Lectura cuerpo) {
+        return Map.of("estado", "leido");
+    }
+
+    @GetMapping("/ensayo/dia")
+    @Publico("prueba de la lectura de una fecha: no lee ni escribe nada")
+    public Map<String, String> dia(
+            @RequestParam
+                    @org.springframework.format.annotation.DateTimeFormat(
+                            iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+                    java.time.LocalDate dia) {
+        return Map.of("dia", dia.toString());
+    }
+
+    @GetMapping("/ensayo/archivo-enorme")
+    @Publico("prueba del archivo por encima del limite")
+    public void archivoEnorme() {
+        throw new org.springframework.web.multipart.MaxUploadSizeExceededException(1);
+    }
+
+    @GetMapping("/ensayo/archivo-ilegible")
+    @Publico("prueba del envio ilegible")
+    public void archivoIlegible() {
+        throw new org.springframework.web.multipart.MultipartException("ilegible");
+    }
+
+    @GetMapping("/ensayo/archivo-ausente")
+    @Publico("prueba de la parte que falta")
+    public void archivoAusente() throws Exception {
+        throw new org.springframework.web.multipart.support.MissingServletRequestPartException("archivo");
+    }
+
     /** Una descarga: la ruta solo da una imagen. */
     @GetMapping(value = "/ensayo/archivo", produces = "image/png")
     @Publico("prueba del tipo de respuesta: bytes fijos")

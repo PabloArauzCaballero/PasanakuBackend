@@ -32,7 +32,8 @@ class AvisoDeLaCompra extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final otraPosible = error is CompraSinConfirmar;
-    final enDuda = otraPosible || error is CompraYaMandada;
+    final enDuda =
+        otraPosible || error is CompraYaMandada || error is CompraSinRespuesta;
     return Alerta(
       key: const ValueKey('compra-error'),
       titulo: _mensaje(error),
@@ -66,6 +67,8 @@ class AvisoDeLaCompra extends StatelessWidget {
     SinBilleteraActiva() => TextosDeLaTienda.sinBilletera,
     CompraSinConfirmar() => TextosDeLaTienda.compraSinConfirmar,
     CompraYaMandada() => TextosDeLaTienda.compraYaMandada,
+    CompraSinRespuesta() => TextosDeLaTienda.compraSinRespuesta,
+    CompraNoMandada() => TextosDeLaTienda.compraNoMandada,
     ErrorPresentable(:final mensaje) => mensaje,
     _ => 'No pudimos completar la compra. Probá de nuevo en un momento.',
   };

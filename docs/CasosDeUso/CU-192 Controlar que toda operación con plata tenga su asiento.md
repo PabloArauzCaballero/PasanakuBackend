@@ -16,7 +16,7 @@ normas: [Ley 393 (libros y conservación), Regla 91.1.5, Regla 90.2.7]
 
 ## Actores y disparador
 
-- **Actor principal:** quien tiene `CONTABILIDAD_LIBRO_LEER`: contabilidad, finanzas, tesorería y auditoría. Leer la bitácora (`AUDITORIA_LEER`) no alcanza.
+- **Actor principal:** quien tiene `CONTABILIDAD_LIBRO_LEER`: contabilidad, finanzas, tesorería y auditoría; el superadministrador conserva la lectura que ya tenía. Leer la bitácora (`AUDITORIA_LEER`) no alcanza.
 - **Disparadores:** revisar el libro, abrir el asiento de una recarga, un retiro, un pago o
   una entrega, o el control periódico de contabilidad.
 

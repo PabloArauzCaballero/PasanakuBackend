@@ -41,12 +41,12 @@ export function proveedoresParaElegir(texto: () => string) {
 function crearEnvio<E, S>(ruta: string, aCuerpo: (entrada: E) => object): (entrada: E) => Observable<S> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (entrada) => http.post<S>(`${gateway}/erp/${ruta}`, aCuerpo(entrada), { context: contextoConClave() })
+  return (entrada) => http.post<S>(`${gateway}${ruta}`, aCuerpo(entrada), { context: contextoConClave() })
 }
 
-export const crearAltaDeProveedor = () => crearEnvio<AltaDeProveedor, SalidaDeAlta>('terceros', (p) => ({ tipo: 'PROVEEDOR', ...p }))
-export const crearNuevaOrden = () => crearEnvio<NuevaOrden, unknown>('ordenes-de-compra', (o) => ({ ...o, moneda: 'BOB' }))
-export const crearNuevaFactura = () => crearEnvio<NuevaFactura, unknown>('facturas-de-proveedor', (f) => ({ ...f, moneda: 'BOB' }))
+export const crearAltaDeProveedor = () => crearEnvio<AltaDeProveedor, SalidaDeAlta>('/erp/terceros', (p) => ({ tipo: 'PROVEEDOR', ...p }))
+export const crearNuevaOrden = () => crearEnvio<NuevaOrden, unknown>('/erp/ordenes-de-compra', (o) => ({ ...o, moneda: 'BOB' }))
+export const crearNuevaFactura = () => crearEnvio<NuevaFactura, unknown>('/erp/facturas-de-proveedor', (f) => ({ ...f, moneda: 'BOB' }))
 
 /** A qué campo pertenece cada rechazo del servidor, para mostrarlo junto a él (regla 95.3.2). El resto va arriba. */
 const CAMPO_DEL_CODIGO: Readonly<Record<string, string>> = {

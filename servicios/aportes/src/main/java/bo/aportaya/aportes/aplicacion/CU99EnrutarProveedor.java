@@ -198,7 +198,9 @@ public class CU99EnrutarProveedor {
         public static final int SIN_MEDICION = 100;
 
         public EntradaEnrutamiento {
-            saludObservada = Map.copyOf(saludObservada);
+            // Un nulo explicito es lo mismo que no mandarlo.
+            yaIntentados = yaIntentados == null ? List.of() : List.copyOf(yaIntentados);
+            saludObservada = saludObservada == null ? Map.of() : Map.copyOf(saludObservada);
         }
 
         public static EntradaEnrutamiento primera(String clave) {

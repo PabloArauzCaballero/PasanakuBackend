@@ -28,7 +28,6 @@ METODOS = ("get", "post", "put", "patch", "delete")
 CONOCIDAS_SIN_CONTRATO: dict[str, str] = {
     # Tienen contrato, pero la pantalla arma la ruta con una variable y este control no la puede leer. Cada una dice cual es.
     "GET /erp/${tipo()": "/erp/facturas-de-proveedor/{facturaId}/pagos y /erp/cuentas-por-cobrar/{cuentaId}/cobros",
-    "POST /erp/{x}": "/erp/terceros, /erp/ordenes-de-compra y /erp/facturas-de-proveedor",
     "POST /erp/{x}/{x}/anulacion": "/erp/<documento>/{id}/anulacion, los cuatro documentos",
     "POST /erp/{x}/{x}/anulacion/resolucion": "/erp/<documento>/{id}/anulacion/resolucion, los cuatro documentos",
     "POST /{x}/resoluciones": "pagos sin aplicar (aportes) y recargas sin acreditar (nucleo-financiero)",

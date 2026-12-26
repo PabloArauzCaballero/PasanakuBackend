@@ -1869,6 +1869,82 @@
     }
   },
   {
+    "id": "aportes-consultarMisCompromisos",
+    "servicio": "aportes",
+    "metodo": "GET",
+    "ruta": "/aportes/mis-compromisos",
+    "operationId": "consultarMisCompromisos",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Lo que debo y me falta aportar, en todos mis grupos",
+    "explicacionNegocio": "La usa `nucleo-financiero`, con el token de la persona, para decir cuanto de su saldo no esta comprometido y para saber si debe algo antes de cerrar la billetera. Es siempre de quien pregunta: las participaciones las dice `grupos` con ese mismo token. `deudaVigente` y `porAportar` cuentan lo mismo que en `consultarEstadoDelParticipante`, sumado. Sin ninguna obligacion, `porMoneda` viene vacio: es cero, no «no se sabe». Pacto: nucleo-financiero-aportes-mis-compromisos.json.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `consultarMisCompromisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "politica_mora",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_mora` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "MisCompromisos",
+      "campos": [
+        {
+          "nombre": "obligacionesAbiertas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Sin saldar, vencidas o no, en todos sus grupos"
+        },
+        {
+          "nombre": "porMoneda",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo porMoneda de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "obligacionesAbiertas": 0,
+      "porMoneda": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lo comprometido, una fila por moneda",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU21-07 · `grupos` no contesto; no se sabe, y no se informa cero. Con `Retry-After`",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-consultarEstadoDelParticipante",
     "servicio": "aportes",
     "metodo": "GET",
@@ -12152,6 +12228,93 @@
         "codigo": "EXITO",
         "http": 200,
         "condicion": "URL temporal",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante ni PORTAL_SOCIO (el lado SOCIO entra con PORTAL_SOCIO; el acceso por objeto sigue en el servicio)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe, no es de esa conversacion, esta de baja o la persona no participa",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio o almacen del que depende no respondio a tiempo; no se escribio nada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-verContenidoDeAdjunto",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/{conversacionId}/adjuntos/{adjuntoId}/contenido",
+    "operationId": "verContenidoDeAdjunto",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
+    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna, y la URL de `verAdjunto` no abre en un telefono ni en un navegador. Mismo acceso que `verAdjunto`, comprobado en cada pedido. Content-Type es el tipo detectado al subir (foto o audio), viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que la app y el portal usen esta operacion.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verContenidoDeAdjunto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verContenidoDeAdjunto",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La foto o el audio",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -71691,7 +71854,7 @@
           "tipo": "boolean",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "No pregunta a grupos ni a aportes. Sin el, el servicio hace una llamada por cada grupo de la persona."
+          "descripcion": "No pregunta a grupos ni a aportes. Sin el, pregunta a aportes cuanto tiene comprometido la persona."
         }
       ]
     },
@@ -98792,6 +98955,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU175-05 TOPE_ALCANZADO (no entran todas las filas) · AP-CU175-06 NO_INCLUIDO (la importacion o una categoria)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_413",
         "http": 413,
         "condicion": "Planilla o ZIP por encima del limite",
@@ -99210,7 +99379,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA",
+        "condicion": "AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA · AP-CU175-05 y 06, si el paquete cambio",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -101513,6 +101682,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU175-05 TOPE_ALCANZADO · AP-CU175-06 NO_INCLUIDO (la categoria)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
@@ -101793,7 +101968,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO)",
+        "condicion": "AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO) · AP-CU175-06 NO_INCLUIDO (la categoria nueva)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -109914,7 +110089,7 @@
             "null"
           ],
           "requerido": false,
-          "validacion": "Validación estándar de tipo",
+          "validacion": "Patrón: ^-?[0-9]{1,14}(\\.[0-9]{1,8})?$; Máx: 40",
           "descripcion": "NO sale de aca hacia el usuario. Quien conoce el numero lo puede jugar."
         }
       ]

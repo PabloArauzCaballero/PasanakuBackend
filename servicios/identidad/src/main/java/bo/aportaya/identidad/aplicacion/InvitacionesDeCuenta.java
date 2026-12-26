@@ -4,6 +4,7 @@ import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
+import bo.aportaya.identidad.infraestructura.CandadoDePersona;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.identidad.infraestructura.LlavesDeFactor;
@@ -154,6 +155,9 @@ public class InvitacionesDeCuenta {
     public Resultado completar(Entrada entrada, Origen origen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(deSistema(origen), dsl -> {
+            // Primero la persona y despues el enlace: un ingreso toca el autenticador y los enlaces con el candado
+            // tomado.
+            vigente(dsl, entrada.token(), ahora, false).ifPresent(v -> CandadoDePersona.tomar(dsl, v.usuarioId()));
             var vigente = vigente(dsl, entrada.token(), ahora, true).orElse(null);
             if (vigente == null) {
                 return rechazo(null, tokenInvalido());

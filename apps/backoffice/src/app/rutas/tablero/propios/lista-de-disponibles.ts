@@ -11,18 +11,18 @@ import { textosPropios } from './textos'
   imports: [Boton],
   template: `
     <section aria-labelledby="armador-disponibles">
-      <h2 id="armador-disponibles">{{ t.disponibles }}</h2>
+      <h2 id="armador-disponibles" tabindex="-1">{{ t.disponibles }}</h2>
       @if (lleno()) { <p role="status">{{ t.lleno(maximo) }}</p> }
       @for (g of grupos(); track g.nombre) {
         <h3>{{ g.nombre }}</h3>
         <ul>
           @for (i of g.indicadores; track i.codigo) {
-            <li>
+            <li [attr.data-indicador]="i.codigo">
               <div>
                 <strong>{{ i.nombre }}</strong>
                 <details><summary>Cómo se calcula<span class="oculto"> {{ i.nombre }}</span></summary><p>{{ i.formula }}</p></details>
               </div>
-              <ap-boton tamano="sm" icono="mas" [deshabilitado]="lleno()" (pulsado)="agregar.emit(i.codigo)">{{ t.agregar }}<span class="oculto"> {{ i.nombre }}</span></ap-boton>
+              <ap-boton data-accion="agregar" tamano="sm" icono="mas" [deshabilitado]="lleno()" (pulsado)="agregar.emit(i.codigo)">{{ t.agregar }}<span class="oculto"> {{ i.nombre }}</span></ap-boton>
             </li>
           }
         </ul>
@@ -33,6 +33,7 @@ import { textosPropios } from './textos'
     section { display: grid; gap: var(--s3); }
     h2, h3, p { margin: 0; }
     h2 { font-size: 1.15em; }
+    h2:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     h3 { font-size: 1em; color: var(--text-2); }
     ul { list-style: none; margin: 0; padding: 0; }
     li { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; border-bottom: var(--borde-fino) solid var(--border); }

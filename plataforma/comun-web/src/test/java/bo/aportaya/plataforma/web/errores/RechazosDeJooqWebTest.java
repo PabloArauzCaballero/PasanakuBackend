@@ -62,16 +62,24 @@ class RechazosDeJooqWebTest {
         "23514, 422, AP-BD-03",
         "23502, 422, AP-BD-03",
         "22001, 422, AP-BD-03",
+        "P0001, 422, AP-BD-03",
         "23P01, 409, AP-BD-04",
         "40001, 409, AP-BD-05",
         "40P01, 409, AP-BD-05",
         "57014, 503, AP-BD-06",
     })
-    @DisplayName("cada clase de falla de la base tiene su codigo estable")
+    @DisplayName("cada clase de falla de la base tiene su codigo estable, y el texto de la base no sale")
     void cadaClaseTieneCodigo(String sqlState, int estado, String codigo) throws Exception {
-        mvc.perform(get("/ensayo/jooq/{s}", sqlState).with(Sesiones.como("PARTICIPANTE", CON_PERMISO_DE_LECTURA)))
+        String cuerpo = mvc.perform(
+                        get("/ensayo/jooq/{s}", sqlState).with(Sesiones.como("PARTICIPANTE", CON_PERMISO_DE_LECTURA)))
                 .andExpect(status().is(estado))
-                .andExpect(jsonPath("$.codigo").value(codigo));
+                .andExpect(jsonPath("$.codigo").value(codigo))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(cuerpo)
+                .doesNotContain("tabla_secreta")
+                .doesNotContain("persona@ejemplo.test");
     }
 
     @Test

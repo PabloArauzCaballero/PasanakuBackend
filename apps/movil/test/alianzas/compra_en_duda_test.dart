@@ -4,7 +4,6 @@ import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/dominio/error_de_red.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/compra_en_duda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
-import 'package:aportaya_movil/pantallas/alianzas/dominio/errores_de_la_tienda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/mandar_compra.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/resultado_de_compra.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
@@ -349,10 +348,72 @@ void main() {
     final fallo = falloAlComprar(
       DioException(requestOptions: RequestOptions(), error: ErrorDeRed()),
     );
-    expect(fallo, isA<ErrorDeLaTienda>());
-    fallo as ErrorDeLaTienda;
-    expect(fallo.mensaje, contains('no sabemos si la compra se hizo'));
-    expect(fallo.sinConexion, isTrue);
+    expect(fallo, isA<CompraSinRespuesta>());
+    expect(
+      falloAlComprar(const FormatException('respuesta a medias')),
+      isA<CompraSinRespuesta>(),
+      reason: 'contestó que sí y no se pudo leer',
+    );
+  });
+
+  test('límite: una respuesta ilegible no suelta la clave', () async {
+    final almacen = AlmacenEnMemoria();
+    final errores = <Object?>[];
+    final primera = await comprar(
+      almacen,
+      estado: 201,
+      compra: 'ALGO_QUE_NO_EXISTE',
+      errores: errores,
+    );
+    expect(errores.single, isA<CompraSinRespuesta>());
+    expect(await comprar(almacen, estado: 201), primera);
+  });
+
+  group('sin conexión antes de mandar la compra', () {
+    final corte = DioException(
+      requestOptions: RequestOptions(),
+      error: ErrorDeRed(),
+    );
+    test('correcto: dice que no se hizo ni se movió plata', () async {
+      final errores = <Object?>[];
+      final clave = await comprar(
+        AlmacenEnMemoria(),
+        estado: 201,
+        fallaElDesafio: corte,
+        errores: errores,
+      );
+      expect(clave, isNull, reason: 'no salió ninguna compra');
+      expect(errores.single, isA<CompraNoMandada>());
+    });
+
+    test('límite: con una anterior en duda no afirma que no se hizo', () async {
+      final almacen = AlmacenEnMemoria();
+      final primera = await comprar(almacen, estado: 503);
+      final errores = <Object?>[];
+      await comprar(
+        almacen,
+        estado: 201,
+        fallaElDesafio: corte,
+        errores: errores,
+      );
+      expect(errores.single, isA<CompraSinRespuesta>());
+      expect(await comprar(almacen, estado: 201), primera);
+    });
+
+    test(
+      'inválido: otro rechazo no se cuenta como falta de conexión',
+      () async {
+        final errores = <Object?>[];
+        await comprar(
+          AlmacenEnMemoria(),
+          estado: 201,
+          fallaElDestino: (422, 'AP-CU139-02'),
+          errores: errores,
+        );
+        expect(errores.single, isNot(isA<CompraNoMandada>()));
+        expect(errores.single, isNot(isA<CompraSinRespuesta>()));
+      },
+    );
   });
 
   test('inválido: algo ilegible guardado no impide comprar', () async {

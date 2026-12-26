@@ -1,0 +1,13 @@
+flutter test --dart-define=PAGOS_DE_PRUEBA=true                      -> 07:08 +2929 ~2: All tests passed!
+  (antes del ultimo ajuste de textos de «Cambiar contraseña»; despues: test/identidad y test/a11y completas, en verde)
+yarn workspace @aportaya/movil test:goldens                          -> +510: All tests passed!
+flutter analyze                                                      -> No issues found!
+
+Navegador contra los servicios reales de la union 8+9 (armado local, cuenta y oferta SINTETICAS, Bs 40,00)
+  red cortada al tocar «Comprar»        -> «No se hizo la compra ni se movió tu saldo…»; saldo 450.00, 0 compras
+  vuelve la red, codigo, 201 y corte    -> «Se cortó la conexión y todavía no sabemos…», con «Ver mis compras»; saldo 410.00, 1 compra
+  «Ver mis compras»                     -> la compra, «Para retirar»; 1 sola
+Consola: solo los cortes provocados.
+
+flutter test test/identidad (demasiados intentos y aviso a la vista) -> 01:01 +280: All tests passed!
+  sin llevar el aviso a la vista -> «a 360 y después de escribir, el aviso se ve» [E] en la declaracion

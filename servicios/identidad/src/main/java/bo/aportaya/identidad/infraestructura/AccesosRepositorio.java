@@ -176,6 +176,7 @@ public class AccesosRepositorio {
      * columna ({@code VARCHAR(80)}): un motivo de suspension de 200 caracteres hacia fallar el acto entero.
      */
     public int cerrarSesionesDe(DSLContext dsl, UUID usuarioId, String motivo, OffsetDateTime ahora) {
+        CandadoDePersona.tomar(dsl, usuarioId);
         return dsl.update(SESION)
                 .set(SESION.REVOCADA_EN, ahora)
                 .set(SESION.MOTIVO_REVOCACION, MotivoDeRevocacion.de("", motivo, MotivoDeRevocacion.LARGO_EN_SESION))
