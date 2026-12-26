@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 04:53 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 05:15 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -61,8 +61,9 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 
 | Qué | PR | Commit | Qué falta |
 |---|---|---|---|
-| Bandeja, anuncios y 224 | #1202 (borrador) | `3bdace539` | R2 y R3 pidieron correcciones: E8 las hace sobre la punta de #1196. No unir todavía |
-| Negocios | #1178 | `f9bfcc68c` | R2, R3 |
+| Bandeja, anuncios y 224 | #1202 (borrador) | `0fe2c304a` | Faltan dos observaciones de R3 y los vistos de R2 y R3. Va después de #1178 |
+| Negocios. Va PRIMERO | #1178 | `90d2b4a3a` (ya trae la punta de #1196) | R3 conforme; R2 renueva; su CI cuando #1196 esté en `dev` en verde |
+| Un solo contrato para pagar por un banco. Va DESPUÉS de #1178 | #1181 | `f019cf23a`; E1 la une sobre `90d2b4a3a`, núcleo 3.45.0 | R7, R1. Trae cambio de base: primero el esquema |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
 | 306: el aviso al equipo por un ticket vencido se dirige por el permiso `TICKET_ATENDER`, no por nombre de rol | sin PR | por escribir (E5) | R4 |
@@ -247,7 +248,7 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 
 ## Números libres
 
-nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
+nucleo-financiero 3.46.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
 AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 313.
