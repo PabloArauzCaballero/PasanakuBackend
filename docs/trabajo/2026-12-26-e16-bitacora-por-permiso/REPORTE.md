@@ -26,7 +26,7 @@ ninguna
 
 ## Evidencia
 ```text
-auditoria:         355 pruebas, 0 fallas · contractTest 1, 0 fallas
+auditoria:         355 pruebas, 0 fallas
 nucleo-financiero: 1524 pruebas, 0 fallas · BUILD SUCCESSFUL in 13m 17s
 portal:            293 archivos, 2156 pruebas · typecheck y lint 0
 simulado:          744 pruebas
@@ -39,6 +39,7 @@ humo:              R-AUD-18 tg_bitacora_evento_reservada presente · sin FALLA
 
 ## No cubierto
 - El estado de error de la pantalla no quedó capturado. No se modificó.
+- El recorrido del contrato (`contractTest`): en esta base no hay ninguno para auditoría. Hay que correrlo al unir con la línea que lo trae.
 - Un servicio desplegado, y la pantalla contra el servidor real: se probó con respuestas simuladas.
 
 ## Desvíos del plan
