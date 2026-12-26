@@ -1,22 +1,23 @@
-# Lo que falta aprobar para TEST: 36
+# Lo que falta aprobar para TEST: 37
 
-Generado el 26/12, 00:21 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:23 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
 | 116 | Los documentos de identidad los abre solo Cumplimiento | E13 y E7 | R4 y R6 ya aprobaron la de E13; falta la de E7 | 9 (#1175) y última | E7, con la 216 y la 218 en c2667a8c3 (provisoria, reemplaza a dc742fa6e): corren sus suites. Suma una tabla y tres columnas al esquema. Sin subir: espera el permiso del usuario |
-| 65 | Registrar o cambiar la cuenta destino de una persona pide código | E2 | R1 | 9 | Subir la app (`-h7`) |
-| 205 | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | E2 | R1 | 9 | Subir la app (`-h4`) |
-| 208 | La persona registra su cuenta bancaria desde la app con la segunda confirmación que pide el servidor, y cada rechazo de cargar, registrar y  | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales |
-| 181 | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app | E2; lo de E1 y E6, listo | R1 | 5 y 6 en `dev`, y 9 | Solo la app `-h4` de E2: espera el permiso del usuario |
+| 65 | Registrar o cambiar la cuenta destino de una persona pide código | E2 | R1 | 9 | La app, dentro de 297befa68 de E2, sin subir: espera el permiso del usuario |
+| 205 | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | E2 | R1 | 9 | La app, dentro de 297befa68 de E2, sin subir: espera el permiso del usuario |
+| 208 | La persona registra su cuenta bancaria desde la app con la segunda confirmación que pide el servidor, y cada rechazo de cargar, registrar y  | E2, con E4 | R1 | 9 | La app, dentro de 297befa68 de E2, sin subir; los textos de E4, aprobados. E8 la repite con servicios reales |
+| 181 | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app | E2; lo de E1 y E6, listo | R1 | 5 y 6 en `dev`, y 9 | Solo la app de E2, dentro de 297befa68: espera el permiso del usuario |
 | 120 | Solo quien atiende hoy un negocio lee sus chats | E7 | R4 | última | Escrita en 737e695df, sin subir: espera el permiso del usuario |
 | 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7 | R4 y R2 | última | Dentro de c2667a8c3 (E7), sin subir: espera el permiso del usuario |
 | 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Dentro de c2667a8c3 (E7), sin subir: espera el permiso del usuario |
 | 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | #1182, dentro de la 9 (c801b368c, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía |
-| 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | En trabajo; no tengo el commit |
+| 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | Dentro de 297befa68, sin subir: espera el permiso del usuario |
+| 284 | Reintentar una operación de dinero desde la app es siempre la misma operación | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario |
 | 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos |
-| 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Que E6 suba el arreglo y la consulta (`-h31`), y los vistos |
+| 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Los vistos sobre 903dd75ce (`-h31`). La consulta ya está probada y en la guía |
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta |
 | 269 | Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66) |
 | 270 | El asiento de una transferencia entre personas, comprobado en ejecución | E15 | por definir | última, o la corrida chica; **frena** | El arreglo, los vistos, y las dos piezas de E15 para la guía (pasos 3 y 7-I) |
@@ -30,11 +31,11 @@ Generado el 26/12, 00:21 UTC, mirado contra GitHub ese día, con las correccione
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`) |
-| 111 | Las fotos se guardan sin metadatos | E9 | R3 | última | Escrita en c82a92772, sin subir: espera el permiso del usuario |
+| 111 | Las fotos se guardan sin metadatos | E9 | R3 | última | Escrita en 3d6f758c5, sin subir: espera el permiso del usuario |
 | 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | E9 | R3 | última | En el mismo commit que la 111 |
 | 217 | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | E6 y E14 | R5 | última (578fd82f1), **obligatoria** | R5 |
 | 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11 y E2 | R7 en el servidor; R2 ya lo aprobó, y falta la pantalla | última, si llega | Servidor de E11 en 7bf800bba: falta R7. Pantalla de E2 en 0d7ca0e32, sin subir: espera el permiso del usuario. No frena (orquestadora) |
-| 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y o | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (51a91b5e6): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir: todo en 847e26ce4, mirado; choca en 3 archivos con #1189, ya resueltos; falta la suite de pantallas sobre la unión. Ficha de tabla de E16 en 16b8adbb6: aprobada por R3. ERP de E14, mirado: va en 578fd82f1; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente |
+| 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y o | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (47b098320): no compila hasta que esté la rama visual nueva. E10, local sin subir: todo en 847e26ce4, mirado; choca en 3 archivos con #1189, ya resueltos; falta la suite de pantallas sobre la unión. Ficha de tabla de E16 en 16b8adbb6: aprobada por R3. ERP de E14, mirado: va en 578fd82f1; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente |
 | 228 | La pantalla de saldo no hace una llamada por grupo | E1 | R1 | última (#1192, 08e2a4599) | El visto de R1 en esa punta. Medida: de 5,05 a 0,34 segundos con 16 grupos |
 | 239 | «Cambiar contraseña» funciona en la app, de punta a punta | E4 | R6, y R2 otra vez | última, junto con la 258; **frena** | Un ajuste de pantalla sobre 4f0820f48, y los vistos. R5 no la frena para TEST |
 | 243 | La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó | E4 | R2 y R4 | última | Un ajuste de pantalla sobre 58c2b35cc, y los vistos |
@@ -46,11 +47,9 @@ Generado el 26/12, 00:21 UTC, mirado contra GitHub ese día, con las correccione
 | Qué | Cuántas | Cuáles |
 |---|---|---|
 | Con #1189, y después el ensayo final | 1 | 204 |
-| Con la última unión o la corrida chica | 18 | 209, 238, 245, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 282, 217, 228, 239, 243 |
-| Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión | 14 | 116, 65, 205, 208, 181, 120, 216, 218, 277, 215, 224, 63, 111, 127 |
+| Con la última unión o la corrida chica | 17 | 209, 238, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 282, 217, 228, 239, 243 |
+| Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión | 16 | 116, 65, 205, 208, 181, 120, 216, 218, 277, 215, 224, 63, 111, 127, 245, 284 |
 | Con una parte que espera ese permiso | 3 | 202, 225, 7 |
-
-La 245 todavía se está escribiendo en el chat de E2: cuando esté, también va a necesitar el permiso.
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
 

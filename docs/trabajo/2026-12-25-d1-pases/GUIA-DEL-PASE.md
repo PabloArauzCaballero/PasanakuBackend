@@ -595,7 +595,14 @@ if [ "$n" = 'sin leer' ] || [ "$m" = 'sin leer' ]; then echo PARAR; else echo SE
 - **Error de división por cero, o `PARAR`:** el usuario de la base no ve todas las filas. No sirve: volver al paso 2-B.
 - No copiar los archivos a un chat: tienen importes.
 
-**Descargos ya aceptados** (condición 261). Al desplegar, el sistema también los trata. **Falta la consulta de E6** (`despliegue/diagnosticos/recargos_de_descargos_aceptados.sql`, escrita y sin subir). Sin ella, no empezar. Solo lee, y da error si el rol no ve todas las filas. Anotar las tres cantidades: `SE_ANULA`, `PARA_TESORERIA` y `ESPERA_UN_PAGO`.
+**Descargos ya aceptados** (condición 261). Al desplegar, el sistema también los trata. Solo lee, y da error si el rol no ve todas las filas:
+
+```bash
+descargos() { git -C repo fetch -q origin claude/e6-observabilidad-proveedores-20261225-h31 && git -C repo show FETCH_HEAD:despliegue/diagnosticos/recargos_de_descargos_aceptados.sql | sql -X "$@"; }
+( umask 077; descargos > respaldos/descargos-antes-del-pase.txt 2>&1 ); grep -q '^ROLLBACK' respaldos/descargos-antes-del-pase.txt && echo SEGUIR || echo "PARAR: no se pudo leer"
+```
+
+Mirar el archivo y anotar las cantidades de `SE_ANULA`, `PARA_TESORERIA` y `ESPERA_UN_PAGO`; si no aparecen, son cero. **No copiarlo a un chat:** tiene importes.
 
 **Inversiones vivas** (condición 270). Con el pase, invertir y rescatar se rechazan hasta que Contabilidad defina la cuenta. Cuenta lo que quedó sin terminar; solo lee:
 
@@ -1429,9 +1436,10 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
 5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
 
-**Descargos aceptados** (condición 261; freno para cerrar el pase). Quince minutos después de actualizar los dos servicios, repetir la consulta del paso 3:
+**Descargos aceptados** (condición 261; freno para cerrar el pase). Quince minutos después de tener arriba `garantia`, que publica, y `aportes`, que aplica, correr `descargos` (paso 3) otra vez:
 
-- `SE_ANULA` y `ESPERA_UN_PAGO`: sin filas.
+- `SE_ANULA`: sin filas.
+- `ESPERA_UN_PAGO`: sin filas. Se resuelve solo cuando termina ese pago; si sigue, avisar a E6 y repetir más tarde.
 - `PARA_TESORERIA`: la misma cantidad que muestra el backoffice en Operación → Pagos sin aplicar → Recargos por devolver. Los devuelven dos personas, por pantalla.
 
 Si `SE_ANULA` sigue con filas, **PARAR**: mirar en Sistemas → Eventos y reprocesar el aviso. Repetirlo no hace el efecto dos veces (E6). Nadie corrige datos a mano.

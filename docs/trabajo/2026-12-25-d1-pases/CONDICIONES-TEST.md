@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-26 00:18 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-26 00:23 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 67 |
 | 2. Aprobada, esperando CI y fusión | 34 |
-| 3. Todavía sin aprobar | 36: 29 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 37: 30 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **150** |
+| **Total** | **151** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -146,7 +146,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)
 - **245** · La pantalla de una recarga sin QR muestra cómo terminó (E2; revisa R1)
 - **258** · El cambio de contraseña, del lado del servidor; entra junto con la 239 (E17; revisan R5 y R4; va con la 239)
-- **261** · Efectos de un descargo aceptado, comprobados en ejecución (E6; revisan R1 y R7, y T2)
+- **261** · Efectos de un descargo aceptado, comprobados en ejecución (E6 en 903dd75ce; revisan R1 y R7, y T2)
 - **262** · Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación (E5, desde la -h2; revisan R3 y R4; T2 la prueba)
 - **269** · Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad (E11, desde la -h15 (dfd552f66); revisan R1 y R2)
 - **270** · El asiento de una transferencia entre personas, comprobado en ejecución (E15; frena TEST. Faltan el arreglo, los vistos y sus dos piezas para la guía)
@@ -156,6 +156,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **279** · Tesorería abre la pantalla de pagos a proveedores y paga; Contabilidad registra; nadie paga lo que registró (E14; revisan R6 y R1)
 - **280** · SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida (E11, solo la lectura del libro de asientos; revisan R4 y R5)
 - **282** · El plazo para apelar se cuenta completo, en horario de La Paz (corrida chica) (E12; revisa R5; corrida chica)
+- **284** · Reintentar una operación de dinero desde la app es siempre la misma operación (E2, sin subir; revisa R1 y la ejecuta E4)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 

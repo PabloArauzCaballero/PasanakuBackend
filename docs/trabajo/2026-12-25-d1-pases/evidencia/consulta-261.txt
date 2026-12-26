@@ -1,0 +1,10 @@
+2026-12-26, PostgreSQL 16 de ensayo con las tablas de `garantia` y `aportes` de `test` 3e2d52360, datos sinteticos.
+Las columnas obligatorias que la consulta no usa se aflojaron para poder cargar los casos.
+recargos_de_descargos_aceptados.sql de E6, en 903dd75ce:
+  vacia                                                        -> 0 filas
+  descargo aceptado, recargo impago de 20; apelacion aceptada, impago de 5 -> SE_ANULA 2, 25
+  descargo aceptado, recargo pagado de 10                      -> PARA_TESORERIA 1, 10
+  descargo aceptado, con un pago en proceso de 7               -> ESPERA_UN_PAGO 1, 7
+  descargo rechazado; y pagado pero ya reembolsado             -> no se cuentan
+  rol que no ve todas las filas                                -> ERROR
+No cubierto: la base de TEST; y que el sistema los trate al desplegar (lo prueba E6, y lo repite T2).

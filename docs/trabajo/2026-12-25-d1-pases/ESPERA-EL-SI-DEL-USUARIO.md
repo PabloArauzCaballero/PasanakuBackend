@@ -8,17 +8,16 @@ Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque
 
 | Orden | Chat | Condiciones | Punta local | Rama destino | Une limpio | Qué falta además del sí |
 |---|---|---|---|---|---|---|
-| 1 | E2 | 181, 205 | 7472fa57b | `-h4` | Sin respuesta | Visto de R1; E8 la repite con servicios reales |
-| 2 | E2 | 65, 208 | adcabfbd0 | `-h7` | Sin respuesta | Visto de R1; E8 la repite con servicios reales |
-| 3 | E2 | 202 (dinero en la app) | 51a91b5e6 | por confirmar | Sin respuesta | Pagar la cuota, mirar 412 y 768, regenerar imágenes de referencia |
-| 4 | E2 | 245 | sin commit | por confirmar | Sin respuesta | Terminarla |
-| 5 | E2 | 225 (pantalla; no frena) | 0d7ca0e32 | por confirmar | Sin respuesta | El servidor de E11 (7bf800bba), con el visto de R7 |
-| 6 | E7 | 216, 218, 116, billetera por sucursal y falso conflicto de versión | c2667a8c3, **provisoria**: corren sus suites. Reemplaza a 6294740e5 y a dc742fa6e | `claude/e7-tren-alta-20261225` | **No**: 24 archivos, ninguno en Java ni en pantallas. Se hacen a mano los dos contratos, `prueba_humo.sql`, `TEST.md`, `capturas.e2e.ts`, el cliente Dart de publicidad y el JSON de roles; el resto se regenera | Terminar las suites; vistos de R4, R2 y R6. Cambia el esquema |
-| 7 | E7 | 120 y 277 | 737e695df (el código es el de dc28cc37d; suma pasos al recorrido) | `claude/e7-miembros-chat-20261225` | **No**: 5 archivos, todos generados o cifras | Vistos de R4 y R3. E7 probó ver los chats, no ver los ajenos y quitar a alguien; para la 277, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar |
-| 8 | E7 | Selector cortado en el alta de negocios (202) | cab7df5be | `claude/e7-selector-alta-20261225` | **Sí** | Visto de R2 |
-| 9 | E8, con V1 | 63, 215, 224 | 045ff96ec | `-h5` | Sin respuesta | Visto de R2 |
-| 10 | E9 | 111, 127 | c82a92772 | `claude/e9-motor-links-20261225-fotos` | **Sí**, solo el texto; E9 corre las pruebas de los seis módulos sobre esa unión | Esas pruebas y el visto de R3 |
-| 11 | E10 | 202 (webs), con la 249 adentro | 847e26ce4, contiene todo lo suyo | rama propia (`local/e10-visual-webs`) | **No**: 3 archivos, también contra c801b368c: `preparar.ts` y `vista-de-ventas.ts` del portal, y `singular.ts` de `packages/ui`. Resueltos en 1b30a9b55, que es c801b368c más 847e26ce4. La 249 sola, por si va antes: 7bce0114d, sin probar así de separada | La suite de pantallas del backoffice sobre la unión, que está corriendo; visto de R6 |
+| 1 | E2 | 181, 205, 65, 208, 245 | 297befa68, contiene `-h4`, `-h7`, `-h8` y `-h9` | `ensayo-corrida8y9`; la rama la dice F1 | **Sí**, armada sobre f4ba6eaa7 de E17. Sueltas chocan en 7 u 8 archivos: conviene esta | Vistos de R1 y R4, y la prueba por pantalla con servicios reales |
+| 2 | E2 | 284 | sin decir | por confirmar | Sin respuesta | Visto de R1; E4 la ejecuta con servicios reales |
+| 3 | E2 | 202 (dinero en la app) | 47b098320. Reemplaza a 51a91b5e6 | `claude/e2-visual-limpia` | **Sí**, pero no compila hasta que esté la rama visual nueva; ahí E2 la rearma | Rearmarla |
+| 4 | E2 | 225 (pantalla; no frena) | 0d7ca0e32 | `claude/e2-grupo-en-curso` | **No**: 3 archivos | El servidor de E11 (7bf800bba), con el visto de R7 |
+| 5 | E7 | 216, 218, 116, billetera por sucursal y falso conflicto de versión | c2667a8c3, **provisoria**: corren sus suites. Reemplaza a 6294740e5 y a dc742fa6e | `claude/e7-tren-alta-20261225` | **No**: 24 archivos, ninguno en Java ni en pantallas. Se hacen a mano los dos contratos, `prueba_humo.sql`, `TEST.md`, `capturas.e2e.ts`, el cliente Dart de publicidad y el JSON de roles; el resto se regenera | Terminar las suites; vistos de R4, R2 y R6. Cambia el esquema |
+| 6 | E7 | 120 y 277 | 737e695df (el código es el de dc28cc37d; suma pasos al recorrido) | `claude/e7-miembros-chat-20261225` | **No**: 5 archivos, todos generados o cifras | Vistos de R4 y R3. E7 probó ver los chats, no ver los ajenos y quitar a alguien; para la 277, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar |
+| 7 | E7 | Selector cortado en el alta de negocios (202) | cab7df5be | `claude/e7-selector-alta-20261225` | **Sí** | Visto de R2 |
+| 8 | E8, con V1 | 63, 215, 224 | 045ff96ec | `-h5` | Sin respuesta | Visto de R2 |
+| 9 | E9 | 111, 127 | 3d6f758c5 (c82a92772 sobre f3214a853, más un ajuste) | `claude/e9-motor-links-20261225-fotos` | **Sí, con el ajuste.** Sin él, el texto une pero no compila: los adjuntos de Soporte usan la forma anterior. Pruebas de servidor sin fallas, según E9; sobre c801b368c, sin probar | Visto de R3 |
+| 10 | E10 | 202 (webs), con la 249 adentro | 847e26ce4, contiene todo lo suyo | rama propia (`local/e10-visual-webs`) | **No**: 3 archivos, también contra c801b368c: `preparar.ts` y `vista-de-ventas.ts` del portal, y `singular.ts` de `packages/ui`. Resueltos en 1b30a9b55, que es c801b368c más 847e26ce4. La 249 sola, por si va antes: 7bce0114d, sin probar así de separada | La suite de pantallas del backoffice sobre la unión, que está corriendo; visto de R6 |
 
 E10 tiene otras cuatro ramas con el mismo permiso pendiente. **Ninguna va a TEST** (F1), y `e10-archivos` es la 283, de producción. No se traen al día hasta que F1 les dé turno.
 
@@ -38,4 +37,4 @@ E10 tiene otras cuatro ramas con el mismo permiso pendiente. **Ninguna va a TEST
 
 **E7 ya tiene sus tres ramas en un solo commit, cf68aacf8**, sobre c801b368c, la punta de #1189, con los conflictos resueltos. Todavía no compiló ni pasó pruebas. Se sube con el sí; antes no se comparte por otro camino (orquestadora).
 
-Sin las filas 1 y 2, «piezas del segundo factor» da FALTA y el pase no puede empezar.
+Sin la fila 1, «piezas del segundo factor» da FALTA y el pase no puede empezar.

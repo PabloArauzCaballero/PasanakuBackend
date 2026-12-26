@@ -3,18 +3,19 @@ import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 FILAS = '''
 116 | E13 y E7 | R4 y R6 ya aprobaron la de E13; falta la de E7 | 9 (#1175) y última | E7, con la 216 y la 218 en c2667a8c3 (provisoria, reemplaza a dc742fa6e): corren sus suites. Suma una tabla y tres columnas al esquema. Sin subir: espera el permiso del usuario
-65 | E2 | R1 | 9 | Subir la app (`-h7`)
-205 | E2 | R1 | 9 | Subir la app (`-h4`)
-208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales
-181 | E2; lo de E1 y E6, listo | R1 | 5 y 6 en `dev`, y 9 | Solo la app `-h4` de E2: espera el permiso del usuario
+65 | E2 | R1 | 9 | La app, dentro de 297befa68 de E2, sin subir: espera el permiso del usuario
+205 | E2 | R1 | 9 | La app, dentro de 297befa68 de E2, sin subir: espera el permiso del usuario
+208 | E2, con E4 | R1 | 9 | La app, dentro de 297befa68 de E2, sin subir; los textos de E4, aprobados. E8 la repite con servicios reales
+181 | E2; lo de E1 y E6, listo | R1 | 5 y 6 en `dev`, y 9 | Solo la app de E2, dentro de 297befa68: espera el permiso del usuario
 120 | E7 | R4 | última | Escrita en 737e695df, sin subir: espera el permiso del usuario
 216 | E7 | R4 y R2 | última | Dentro de c2667a8c3 (E7), sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Dentro de c2667a8c3 (E7), sin subir: espera el permiso del usuario
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (c801b368c, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
-245 | E2 | R1 | última | En trabajo; no tengo el commit
+245 | E2 | R1 | última | Dentro de 297befa68, sin subir: espera el permiso del usuario
+284 | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario
 258 | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos
-261 | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Que E6 suba el arreglo y la consulta (`-h31`), y los vistos
+261 | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Los vistos sobre 903dd75ce (`-h31`). La consulta ya está probada y en la guía
 262 | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta
 269 | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66)
 270 | E15 | por definir | última, o la corrida chica; **frena** | El arreglo, los vistos, y las dos piezas de E15 para la guía (pasos 3 y 7-I)
@@ -28,11 +29,11 @@ FILAS = '''
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)
-111 | E9 | R3 | última | Escrita en c82a92772, sin subir: espera el permiso del usuario
+111 | E9 | R3 | última | Escrita en 3d6f758c5, sin subir: espera el permiso del usuario
 127 | E9 | R3 | última | En el mismo commit que la 111
 217 | E6 y E14 | R5 | última (578fd82f1), **obligatoria** | R5
 225 | E11 y E2 | R7 en el servidor; R2 ya lo aprobó, y falta la pantalla | última, si llega | Servidor de E11 en 7bf800bba: falta R7. Pantalla de E2 en 0d7ca0e32, sin subir: espera el permiso del usuario. No frena (orquestadora)
-202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (51a91b5e6): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir: todo en 847e26ce4, mirado; choca en 3 archivos con #1189, ya resueltos; falta la suite de pantallas sobre la unión. Ficha de tabla de E16 en 16b8adbb6: aprobada por R3. ERP de E14, mirado: va en 578fd82f1; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
+202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (47b098320): no compila hasta que esté la rama visual nueva. E10, local sin subir: todo en 847e26ce4, mirado; choca en 3 archivos con #1189, ya resueltos; falta la suite de pantallas sobre la unión. Ficha de tabla de E16 en 16b8adbb6: aprobada por R3. ERP de E14, mirado: va en 578fd82f1; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
 228 | E1 | R1 | última (#1192, 08e2a4599) | El visto de R1 en esa punta. Medida: de 5,05 a 0,34 segundos con 16 grupos
 239 | E4 | R6, y R2 otra vez | última, junto con la 258; **frena** | Un ajuste de pantalla sobre 4f0820f48, y los vistos. R5 no la frena para TEST
 243 | E4 | R2 y R4 | última | Un ajuste de pantalla sobre 58c2b35cc, y los vistos
@@ -46,12 +47,12 @@ assert set(tex) == {f[0] for f in F}, (set(tex) ^ {f[0] for f in F}); assert len
 o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', f'Generado el {datetime.datetime.now(datetime.timezone.utc):%d/%m, %H:%M} UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
 o += [f'| {n} | {tex[n].split(";")[0][:140]} | {d} | {r} | {u} | {q} |' for n, d, r, u, q in F]
 G = {'Con #1189, y después el ensayo final': '204',
-     'Con la última unión o la corrida chica': '209 238 245 258 261 262 269 270 275 276 234 279 280 282 217 228 239 243',
-     'Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión': '116 65 205 208 181 120 216 218 277 215 224 63 111 127',
+     'Con la última unión o la corrida chica': '209 238 258 261 262 269 270 275 276 234 279 280 282 217 228 239 243',
+     'Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión': '116 65 205 208 181 120 216 218 277 215 224 63 111 127 245 284',
      'Con una parte que espera ese permiso': '202 225 7'}
 g = [x for v in G.values() for x in v.split()]
 assert sorted(g) == sorted(f[0] for f in F), set(g) ^ {f[0] for f in F}
-o += ['', '## Qué las destraba', '', '| Qué | Cuántas | Cuáles |', '|---|---|---|'] + [f'| {k} | {len(v.split())} | {v.replace(" ", ", ")} |' for k, v in G.items()] + ['', 'La 245 todavía se está escribiendo en el chat de E2: cuando esté, también va a necesitar el permiso.']
+o += ['', '## Qué las destraba', '', '| Qué | Cuántas | Cuáles |', '|---|---|---|'] + [f'| {k} | {len(v.split())} | {v.replace(" ", ", ")} |' for k, v in G.items()] 
 o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
 o += ['', '**La corrida chica** va después de la última unión y antes del pase. Lleva la 261 y la 282, y la 269, la 270, la 276, la 277 y la 279 si no llegaron antes, y lo que espera el sí del usuario ([lista](./ESPERA-EL-SI-DEL-USUARIO.md)). Nada más sin número de la orquestadora.', '', '**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.']
 o += ['', '**Para la tanda después de TEST, todavía sin número de condición:** cuando un cargo entra a una pantalla que no le corresponde, vuelve al Tablero sin explicación. Tiene que decir «Tu cargo no tiene acceso a esta pantalla». Cambia la guardia de todas las rutas del backoffice: no es chico (lo midió E14). Dueña: E14, o E12, que ya lo había visto (F1).']

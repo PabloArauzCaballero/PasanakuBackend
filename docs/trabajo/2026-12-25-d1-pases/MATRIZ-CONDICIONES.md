@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 285: 1 cerrada, 25 preparadas, 259 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 286: 1 cerrada, 25 preparadas, 260 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -294,6 +294,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 281 | El día de negocio es siempre el de La Paz en todos los servicios, probado de noche | Abierta | No lo reproduje | E13, R7, R1 | Producción |
 | 282 | El plazo para apelar se cuenta completo, en horario de La Paz (corrida chica) | Abierta | No lo reproduje | E12, R5 | TEST |
 | 283 | Con el almacén de fotos colgado, el pedido corta a los 10 segundos con un mensaje claro | Abierta | No lo reproduje | E10, E9, R3 | Producción |
+| 284 | Reintentar una operación de dinero desde la app es siempre la misma operación | Abierta | No lo reproduje | E2, R1, E4 | TEST |
 
 ## Fuera de la lista, y también frena
 
