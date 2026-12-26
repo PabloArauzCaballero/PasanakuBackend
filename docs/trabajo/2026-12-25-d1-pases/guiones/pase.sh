@@ -10,18 +10,22 @@ if [ "$_ETAPA" = ver ]; then grep -H . "$_P"/estado/* 2> /dev/null | sed 's|.*/|
 case $_ETAPA in cuentas | correo | preparar | cerrar | desplegar | comprobar | confirmar | abrir | reabrir | volver) ;; *) sed -n '2,3p' "$0"; exit 2 ;; esac
 trap '' HUP # si se corta la conexion, sigue; con «ver» se mira por donde va
 exec 8> "$_P/.corriendo"; flock -n 8 || { echo "PARAR: ya hay una etapa corriendo. Mirar con: bash pase/pase.sh ver"; exit 1; }
-export PASE; PASE=$(tr -d '[:space:]' < "$_P/PASE")
+( cd "$_P" && [ -s huella ] && sha256sum --quiet -c huella ) > /dev/null 2>&1 || { echo "PARAR: los guiones estan incompletos o alguien los cambio. Repetir el paso 1 de la hoja corta"; exit 1; }
+export PASE GUIA; GUIA=$(cat "$_P/version-de-la-guia"); PASE=$(tr -d '[:space:]' < "$_P/PASE")
 PG=aportaya-postgres; ADMIN=$(docker exec $PG printenv POSTGRES_USER)
 sql() { docker exec -i $PG psql -U "$ADMIN" -d pasanaku -v ON_ERROR_STOP=1 "$@"; }
 GUIONES="reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh"
 . "$_P/bloques/funciones.sh"; . "$_P/juicios.sh"
-[ "$(sql -tAc 'select 1' 2> /dev/null < /dev/null)" = 1 ] || { echo "PARAR: no se puede leer la base"; exit 1; }
+[ "$(sql -tAc 'select 1' 2> /dev/null < /dev/null)" = 1 ] || { echo "PARAR: no se puede leer la base. Si quedo detenida: docker start $PG"; [ ! -s respaldos/levantar-la-base.txt ] || { echo "Si dice que no existe, correr:"; cat respaldos/levantar-la-base.txt; }; exit 1; }
 
 anotar() { echo "$1 $PASE $(date +%s) $(TZ=America/La_Paz date '+%d/%m %H:%M')" > "$_P/estado/$_ETAPA"; }
 bien() { [ "$(cut -d' ' -f1,2 "$_P/estado/$1" 2> /dev/null)" = "SEGUIR $PASE" ]; }
 fresca() { bien "$1" && [ $(($(date +%s) - $(cut -d' ' -f3 "$_P/estado/$1"))) -lt $(($2 * 3600)) ]; }
 exige() { "$@" || { echo "PARAR: antes hay que terminar bien «$2»${3:+, hace menos de $3 horas}, con este mismo codigo (${PASE:0:9})"; exit 1; }; }
 palabra() { local r; read -rp "Escribir $1 para seguir: " r; [ "$r" = "$1" ] || { echo "No se hizo nada."; exit 1; }; }
+# Con la etapa cortada, el despliegue puede seguir solo por detras: no se le cruza nada.
+if [ -e reconstruir.lock ] && ! flock -n reconstruir.lock true || [ -n "$(docker ps -q --filter ancestor=aportaya/esquema:test)" ]; then
+  echo "PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine"; exit 1; fi
 tocada() { [ -e "$_P/estado/base-tocada" ]; } # la base ya puede tener el cambio: el codigo viejo no sirve con ella
 
 # juzgar <archivo> <codigo de salida> <criterio>...: el primero que no se cumple manda
@@ -46,6 +50,7 @@ correr() { # etapa · «para»: se detiene en el primer PARAR
   local _id _etapas _reglas _que _linea _f _rc _v _total _i=0 _vueltas _r _mostrar _seg; _FALTAN=0
   _total=$(awk -F'\t' -v e="$1" 'index("," $2 ",", "," e ",")' "$_P/bloques/indice.tsv" | wc -l)
   [ "$_total" -gt 0 ] || { echo "PARAR: no hay comandos para «$1»"; exit 1; }
+  rm -f "$_P/estado/$_ETAPA" # si se corta, no queda como bien por la vez anterior
   _RESUMEN=$_SALIDAS/resumen-$1.txt; echo "$1 · codigo ${PASE:0:9} · $(TZ=America/La_Paz date '+%d/%m %H:%M')" > "$_RESUMEN"
   while IFS=$'\t' read -r _id _etapas _reglas _que _linea <&7; do
     case ",$_etapas," in *",$1,"*) ;; *) continue ;; esac

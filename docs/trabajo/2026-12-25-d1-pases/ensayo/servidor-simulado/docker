@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Doble de docker para ensayar los guiones del pase. La base es de verdad; el resto contesta como un servidor sano.
+Contenedores: $SIM/contenedores, una linea «nombre estado». Coolify: $SIM/coolify.env. Canales: $SIM/topicos."""
+import os, re, sys
+a = sys.argv[1:]; todo = ' '.join(a)
+F = os.environ['SIM']; REAL = os.environ['DOCKER_REAL']
+def real(): os.execv(REAL, ['docker'] + a)
+def leer(): return [l.split() for l in open(F + '/contenedores') if l.strip()]
+def guardar(c):
+    open(F + '/contenedores.tmp', 'w').write(''.join(f'{n} {e}\n' for n, e in c)); os.replace(F + '/contenedores.tmp', F + '/contenedores')
+if 'aportaya-postgres' in a or any(re.match('ensayo-esquema', x) for x in a[1:3]) or a[0] in ('compose', 'run', 'rm', 'volume', 'network', 'cp', 'build', 'create'): real()
+if a[0] == 'ps':
+    if any(x.startswith('ancestor=') for x in a): sys.exit()
+    c = [(n, e) for n, e in leer() if e == 'si' or any(x in a for x in ('-a', '-aq'))] + [('coolify', 'si'), ('aportaya-kafka', 'si'), ('aportaya-postgres', 'si')]
+    filtros = [x[5:] for x in a if x.startswith('name=')]
+    fmt = a[a.index('--format') + 1] if '--format' in a else '{{.Names}}'
+    for n, e in c:
+        if all(re.search(p, n) for p in filtros):
+            print(n if '-q' in a or '-aq' in a else fmt.replace('{{.Names}}', n).replace('{{.Status}}', 'Up 2 hours (healthy)').replace('{{.Image}}', 'aportaya/x'))
+elif a[0] in ('stop', 'start'):
+    c = leer(); hay = {n for n, _ in c} | {'aportaya-pgbouncer', 'coolify'}
+    for x in a[1:]: print(x) if x in hay else print('No such container: ' + x, file=sys.stderr)
+    guardar([(n, ('no' if a[0] == 'stop' else 'si') if n in a[1:] else e) for n, e in c])
+    sys.exit(any(x not in hay for x in a[1:]) or len(a) < 2)
+elif a[0] == 'logs':
+    print('precalentamiento del alta: listo en el intento 1'); print(open(F + '/interruptores').read())
+elif a[0] == 'info': print('/dev/shm')
+elif a[0] == 'exec' and '/opt/aportaya/kong.yml' in todo: print('SEGUIR')
+elif a[0] == 'exec' and 'kafka-topics' in todo:
+    t = F + '/topicos'
+    if '--list' in a: print(open(t).read(), end='')
+    else: open(t, 'a').write(sys.stdin.read())
+elif a[0] == 'exec' and 'kafka-get-offsets' in a:
+    t = a[a.index('--topic') + 1]
+    for x in open(F + '/topicos').read().split():
+        if re.fullmatch(t, x): print(x + ':0:0')
+elif a[0] == 'exec' and 'kafka-consumer-groups' in a: pass
+elif a[0] == 'exec' and 'coolify' in a:
+    v = dict(l.rstrip('\n').split('=', 1) for l in open(F + '/coolify.env'))
+    if '$ver=explode' in todo: print('\n'.join(k + '=' + x for k, x in sorted(v.items())))
+    elif 'CUENTAS_LEIDAS' in todo: print('\n'.join('CON_VALOR=' + k for k, x in v.items() if x and '_SERVICIO_' in k) + '\nPERFIL_DE_PRUEBA\nCUENTAS_LEIDAS')
+    elif 'aplicacion 13' in todo: print('aplicacion 13: aportaya-api', end='')
+    elif 'PEPPER' in todo: print('SEGUIR', end='')
+    elif 'LISTA' in todo: print('conocidos: 40, cargados: 5\nSEGUIR')
+elif a[0] == 'exec' and 'printenv' in a:
+    print({'CONSUMO_DE_ASIENTOS_HABILITADO': 'true', 'CONSUMO_DE_SOCIOS_HABILITADO': 'true', 'SPRING_PROFILES_ACTIVE': os.environ.get('SIM_PERFIL', 'local'),
+           'MFA_LLAVES': '1:' + 'k' * 40, 'MFA_LLAVE_VIGENTE': '1', 'SEGURIDAD_PIMIENTA': 'p' * 40}.get(a[-1], ''))
+elif a[0] == 'exec' and 'CONTACTO_LLAVES' in todo: print('0123456789ab')
+elif a[0] in ('inspect', 'image'):
+    for x in [y for y in a[1:] if not y.startswith('-') and '{{' not in y and y != 'inspect']:
+        print(open(F + '/variables').read() if '.Config.Env' in todo else f'/{x} cpu=2000000000 memoria=1073741824 reinicios=0' if 'NanoCpus' in todo
+              else 'healthy' if 'Health' in todo else '1610612736' if 'Memory' in todo else 'sha256:1')
+else: sys.exit('sin simular: ' + todo[:80])

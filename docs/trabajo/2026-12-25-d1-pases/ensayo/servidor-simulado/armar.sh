@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Monta en esta maquina un servidor simulado en /opt/aportaya, con PostgreSQL de verdad. Uso: armar.sh <version vieja> <version del pase> <commit de la guia>
+# Necesita docker y python3. NUNCA en el servidor de TEST: se niega si /opt/aportaya ya existe y no es suyo.
+set -euo pipefail
+YO=$(cd "$(dirname "$0")" && pwd); REPO=$(git -C "$YO" rev-parse --show-toplevel); ANTES=$(git -C "$REPO" rev-parse "$1^{commit}"); PASE=$(git -C "$REPO" rev-parse "$2^{commit}"); GUIA=$(git -C "$REPO" rev-parse "$3^{commit}")
+R=${SIM_RAIZ:-/dev/shm/aportaya-simulado}
+[ ! -e "$R" ] && [ ! -e /opt/aportaya ] || { echo "PARAR: ya existe /opt/aportaya o $R"; exit 1; }
+mkdir -p "$R"/{respaldos,logs,secretos,vigia,bin,pg,sim,fake,src/antes,src/despues}; ln -s "$R" /opt/aportaya; cd "$R"
+echo "$R" > sim/es-simulado
+for v in "antes:$ANTES" "despues:$PASE"; do git -C "$REPO" archive "${v#*:}" sql despliegue | tar -x -C "src/${v%%:*}"; done; chmod -R a+rX src
+cat > pg/docker-compose.yml <<Y
+services:
+  # la base
+  postgres:
+    image: postgres:16
+    container_name: aportaya-postgres
+    command: ["-c","fsync=off"]
+    environment: {POSTGRES_USER: pasanaku, POSTGRES_PASSWORD: ensayo, POSTGRES_DB: pasanaku, POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"}
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - $R/src:/t:ro
+volumes:
+  datos: {}
+Y
+docker compose -p pgserv -f pg/docker-compose.yml up -d > /dev/null 2>&1; P=aportaya-postgres
+until docker exec $P psql -h 127.0.0.1 -U pasanaku -tAc 'select 1' > /dev/null 2>&1; do sleep 1; done
+docker exec $P bash -c 'ln -sfn /t/antes/sql /sql && PGUSER=pasanaku PGPASSWORD=ensayo PGHOST=127.0.0.1 PGDATABASE=pasanaku ROLES_CLAVE=ensayo bash /t/antes/despliegue/aplicar-esquema.sh' > logs/esquema.log 2>&1
+docker exec $P psql -U pasanaku -qc "ALTER DATABASE pasanaku SET app.entorno='dev'"
+docker exec -e PGPASSWORD=ensayo $P sh -c 'cd /t/antes/sql && psql -U pasanaku -v ON_ERROR_STOP=1 -q -d pasanaku -f 61_dev/sembrar_dev.sql' > logs/semillas.log 2>&1
+# GitHub local: «test» arranca en la version vieja, y se mueve con sim/fusionar y sim/deshacer
+git init -q --bare gh.git; G=$(git -C "$REPO" rev-parse --absolute-git-dir); echo "$G/objects" > gh.git/objects/info/alternates; [ ! -f "$G/shallow" ] || cp "$G/shallow" gh.git/
+git -C gh.git config uploadpack.allowAnySHA1InWant true; git -C gh.git update-ref refs/heads/test "$ANTES"; git -C gh.git update-ref refs/heads/guia "$GUIA"
+git clone -q --shared --no-checkout "$REPO" repo; git -C repo remote set-url origin "$R/gh.git"; git -C repo checkout -q "$ANTES"
+echo "git -C $R/gh.git update-ref refs/heads/test $PASE" > sim/fusionar; echo "git -C $R/gh.git update-ref refs/heads/test $ANTES" > sim/deshacer
+cp repo/despliegue/host/*.sh repo/despliegue/host/*.py bin/; echo 'PAGOS_DE_PRUEBA=true' > bin/construir-movil-web.sh
+echo "$ANTES" | tee ultimo-construido > desplegados; touch logs/autodespliegue.log
+T=$(mktemp -d); git -C "$REPO" archive "$ANTES" | tar -x -C "$T"; { python3 -B "$T/scripts/listar_topicos.py"; echo aportaya.identidad.revocacion; } | sort -u > sim/topicos; rm -rf "$T"
+for s in $(ls repo/servicios) gateway alarmas; do echo "$s-abcdefghijklmnopqrstuvwx-123456789 si"; done > sim/contenedores
+printf 'interruptor aportaya.%s\n' socios.retiros.habilitados=false transferencia.exigir-segundo-factor=true compra.exigir-segundo-factor=true cuenta-destino.exigir-segundo-factor=true contabilidad.consumo-de-asientos.habilitado=true contabilidad.consumo-de-socios.habilitado=true modelo-a.habilitado=false dinero-real.habilitado=false garantia.reemplazo-y-disolucion.habilitado=false grupos.reemplazo-y-disolucion.habilitado=false grupos.traspaso-de-cupo.habilitado=false > sim/interruptores
+printf '%s_EXIGIR_SEGUNDO_FACTOR=true\n' TRANSFERENCIA COMPRA CUENTA_DESTINO > sim/variables
+{ printf '%s=(cargada)\n' URL_BACKOFFICE CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD GMAIL_CLIENT_ID APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB APORTAYA_RETENCION_VENCIMIENTO_CRON
+  printf '%s\n' PERFIL_SPRING=local SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO CONSUMO_DE_ASIENTOS_HABILITADO=true CONSUMO_DE_SOCIOS_HABILITADO=true NOTIFICACIONES_DESPACHO_HABILITADO=true TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=true COMPRA_EXIGIR_SEGUNDO_FACTOR=true RETIRO_DESEMBOLSO_MODO=prueba CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04 NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api
+  for x in GRUPOS ENTREGAS INVERSIONES GARANTIA KYC NUCLEO_FINANCIERO ERP CUMPLIMIENTO PUBLICIDAD TRANSPARENCIA APORTES NOTIFICACIONES ALARMAS; do printf "${x}_SERVICIO_%s=(cargada)\n" TELEFONO CLAVE TOTP_SEMILLA; done; } > sim/coolify.env
+cp "$YO/docker" "$YO/reconstruir" fake/
+printf '#!/bin/bash\ncase "$*" in *is-active*) shift; for u in "$@"; do echo inactive; done;; *list-timers*) echo aportaya-autodespliegue.timer;; esac\n' > fake/systemctl
+printf '#!/bin/bash\n[ "$1" = "+%%-H" ] && { echo 8; exit; }\nexec /usr/bin/date "$@"\n' > fake/date # siempre de maniana: el freno de la hora se prueba aparte
+printf '#!/bin/bash\nexec /usr/bin/sleep 0.2\n' > fake/sleep
+cat > fake/curl <<'C'
+#!/bin/bash
+case "$*" in *releases*) printf ' "target_commitish": "%s",\n "browser_download_url": "https://x/a.apk"\n' "$(git -C /opt/aportaya/gh.git rev-parse refs/heads/test)" ;;
+  *a.apk*) printf PK ;; *"sin sesion"*) echo '401 sin sesion' ;; *http_code*) echo "200 ${@: -1}" ;; *) exec /usr/bin/curl "$@" ;; esac
+C
+chmod +x fake/*
+echo "export PATH=$R/venv/bin:$R/fake:\$PATH SIM=$R/sim SIM_ANTES=$ANTES DOCKER_REAL=$(command -v docker) PASE_ESPERA=0; cd $R" > sim/entorno
+python3 -m venv venv && venv/bin/pip -q install argon2-cffi cryptography
+bash "$YO/instalar-simulado.sh" "$GUIA"
