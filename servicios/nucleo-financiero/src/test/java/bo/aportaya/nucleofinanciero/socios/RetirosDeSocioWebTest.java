@@ -146,7 +146,9 @@ class RetirosDeSocioWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultado").value("CERRADA"))
                 .andExpect(jsonPath("$.monto").doesNotExist());
-        mvc.perform(pedido).andExpect(status().isForbidden()).andExpect(jsonPath("$.codigo").value("AP-CU149-02"));
+        mvc.perform(pedido)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-CU149-02"));
         mvc.perform(pedido).andExpect(status().isNotFound());
         mvc.perform(post("/billeteras-de-socio/{id}/retiros/claves/cierre", SOCIO)
                         .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000014")

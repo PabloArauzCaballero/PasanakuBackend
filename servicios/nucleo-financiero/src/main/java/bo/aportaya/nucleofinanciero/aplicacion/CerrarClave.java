@@ -59,10 +59,11 @@ public class CerrarClave {
                 case RETIRO -> cerrar(dsl, List.of(retiro(cuentaId, clave)), ctx);
                 case TRANSFERENCIA -> cerrar(dsl, List.of(transaccion(ENTRE_PERSONAS, clave, ctx)), ctx);
                 // Quien no recibio respuesta no sabe si ese QR era de una persona o de un negocio.
-                case PAGO_QR -> cerrar(
-                        dsl,
-                        List.of(transaccion(ENTRE_PERSONAS, clave, ctx), transaccion(A_UN_NEGOCIO, clave, ctx)),
-                        ctx);
+                case PAGO_QR ->
+                    cerrar(
+                            dsl,
+                            List.of(transaccion(ENTRE_PERSONAS, clave, ctx), transaccion(A_UN_NEGOCIO, clave, ctx)),
+                            ctx);
             };
         });
     }

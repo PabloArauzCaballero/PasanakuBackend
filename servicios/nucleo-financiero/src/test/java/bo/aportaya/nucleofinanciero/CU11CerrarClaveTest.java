@@ -63,7 +63,9 @@ class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
         String orden = hecho.json().path("ordenRetiroId").asText();
         for (String estado : new String[] {"AUTORIZADA", "RECHAZADA"}) {
             dslFixtura.execute(
-                    "UPDATE nucleo_financiero.orden_retiro SET estado = ? WHERE id = ?", estado, UUID.fromString(orden));
+                    "UPDATE nucleo_financiero.orden_retiro SET estado = ? WHERE id = ?",
+                    estado,
+                    UUID.fromString(orden));
             var r = cerrar("RETIRO");
             assertThat(resultado(r)).isEqualTo("HECHA");
             assertThat(r.json().path("operacionId").asText()).isEqualTo(orden);
@@ -77,7 +79,8 @@ class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
-    @DisplayName("reintento · no se hizo: se cierra, repetir contesta igual, y el pedido que llega tarde no mueve nada ni gasta el codigo")
+    @DisplayName(
+            "reintento · no se hizo: se cierra, repetir contesta igual, y el pedido que llega tarde no mueve nada ni gasta el codigo")
     void tarde() {
         assertThat(resultado(cerrar("RETIRO"))).isEqualTo("CERRADA");
         assertThat(resultado(cerrar("RETIRO"))).isEqualTo("CERRADA");
@@ -94,7 +97,8 @@ class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
-    @DisplayName("reintento · la transferencia y el pago por QR, igual; cerrar la de un retiro no cierra la de una transferencia")
+    @DisplayName(
+            "reintento · la transferencia y el pago por QR, igual; cerrar la de un retiro no cierra la de una transferencia")
     void transferencia() {
         UUID hecha = UUID.randomUUID();
         var enviada = transferir("40.00", hecha, evidencia(destino(), "40.00", hecha, UUID.randomUUID()));
@@ -154,7 +158,8 @@ class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
-    @DisplayName("concurrencia · cerrar y retirar a la vez, veinte veces: o se hizo y lo dice, o se cerro y no hay retiro")
+    @DisplayName(
+            "concurrencia · cerrar y retirar a la vez, veinte veces: o se hizo y lo dice, o se cerro y no hay retiro")
     void aLaVez() throws Exception {
         try (var hilos = Executors.newFixedThreadPool(2)) {
             for (int i = 0; i < 20; i++) {
@@ -191,7 +196,8 @@ class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
-    @DisplayName("rechaza · la base sola no deja usar una clave cerrada, cerrar la de algo hecho, ni editar o borrar la marca")
+    @DisplayName(
+            "rechaza · la base sola no deja usar una clave cerrada, cerrar la de algo hecho, ni editar o borrar la marca")
     void enLaBase() {
         resultado(cerrar("RETIRO"));
         UUID hecha = UUID.randomUUID();
@@ -237,7 +243,8 @@ class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
               FROM nucleo_financiero.orden_retiro o WHERE o.id = '%s'""";
 
     @Test
-    @DisplayName("concurrencia · por un camino que no tome el candado del servicio, la base sola decide: el segundo espera y no entra")
+    @DisplayName(
+            "concurrencia · por un camino que no tome el candado del servicio, la base sola decide: el segundo espera y no entra")
     void laBaseDecideSola() throws Exception {
         String orden = retirar(UUID.randomUUID()).json().path("ordenRetiroId").asText();
         for (boolean primeroCierra : new boolean[] {true, false}) {

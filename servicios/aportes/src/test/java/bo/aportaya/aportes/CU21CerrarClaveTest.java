@@ -67,7 +67,8 @@ class CU21CerrarClaveTest extends BaseDePagoConSaldoPorHttp {
     }
 
     @Test
-    @DisplayName("reintento · sin hacer, se cierra; el que llega tarde se rechaza para siempre y con otra clave se paga")
+    @DisplayName(
+            "reintento · sin hacer, se cierra; el que llega tarde se rechaza para siempre y con otra clave se paga")
     void tarde() {
         tiene("100.00", "BOB");
         assertThat(resultado(cerrar(clave))).isEqualTo("CERRADA");
@@ -121,7 +122,8 @@ class CU21CerrarClaveTest extends BaseDePagoConSaldoPorHttp {
     }
 
     @Test
-    @DisplayName("rechaza · sin permiso, una cuota que no es suya, o que no se puede comprobar: no se dice nada ni se cierra")
+    @DisplayName(
+            "rechaza · sin permiso, una cuota que no es suya, o que no se puede comprobar: no se dice nada ni se cierra")
     void ajena() throws Exception {
         tiene("100.00", "BOB");
         mvc.perform(post("/aportes/obligaciones/{id}/pago-con-saldo/claves/cierre", obligacion)
@@ -138,7 +140,8 @@ class CU21CerrarClaveTest extends BaseDePagoConSaldoPorHttp {
     }
 
     @Test
-    @DisplayName("rechaza · la base sola no deja pagar con una clave cerrada, cerrar la de un pago hecho, ni borrar la marca (R-BIL-59)")
+    @DisplayName(
+            "rechaza · la base sola no deja pagar con una clave cerrada, cerrar la de un pago hecho, ni borrar la marca (R-BIL-59)")
     void enLaBase() {
         tiene("100.00", "BOB");
         resultado(cerrar(clave));
@@ -171,7 +174,8 @@ class CU21CerrarClaveTest extends BaseDePagoConSaldoPorHttp {
     }
 
     @Test
-    @DisplayName("concurrencia · por un camino que no bloquee la cuota, la base sola decide: el segundo espera y no entra (R-BIL-59)")
+    @DisplayName(
+            "concurrencia · por un camino que no bloquee la cuota, la base sola decide: el segundo espera y no entra (R-BIL-59)")
     void laBaseDecideSola() throws Exception {
         tiene("100.00", "BOB");
         UUID pago = pagoDe(pagar(UUID.randomUUID()));

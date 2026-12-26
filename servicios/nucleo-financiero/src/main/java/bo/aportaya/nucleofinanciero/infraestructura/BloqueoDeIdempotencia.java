@@ -39,11 +39,11 @@ final class BloqueoDeIdempotencia {
     }
 
     private static boolean estaCerrada(DSLContext dsl, AlcanceDeClave alcance) {
-        return dsl.fetchExists(dsl.resultQuery(
+        return dsl.fetchOptional(
                 "SELECT 1 FROM nucleo_financiero.clave_cerrada WHERE recurso = ? AND alcance = ? AND clave_idempotencia = ?",
                 alcance.recurso(),
                 alcance.dueno(),
-                alcance.clave()));
+                alcance.clave()).isPresent();
     }
 
     private static String candado(String recurso, String... partes) {

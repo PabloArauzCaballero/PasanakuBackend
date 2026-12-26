@@ -60,8 +60,8 @@ public final class CarreraEnLaBase {
     }
 
     private static boolean espera(Connection c, int proceso) {
-        try (var s = c.prepareStatement(
-                "SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND pid = ?")) {
+        try (var s =
+                c.prepareStatement("SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND pid = ?")) {
             s.setInt(1, proceso);
             try (var r = s.executeQuery()) {
                 return r.next();
