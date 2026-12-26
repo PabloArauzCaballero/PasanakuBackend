@@ -432,6 +432,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 285 | TEST | Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono | E5, E3, R4 |
 | 286 | TEST | Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) | E1, E2, R1, R7 |
 | 287 | PRODUCCIÓN | Un pago con QR sin importe fijo igual a uno reciente pide confirmar | E1, E2, R1 |
+| 288 | PRODUCCIÓN | Siete detalles de textos y accesibilidad vistos por E4 recorriendo la app | E4, E2, E1, E11, R2 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
