@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:04 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:08 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -24,8 +24,9 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
    sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
 2. **#1196 dio rojo en `61372503e`** (ver «Última unión»). Como el commit cambia igual, **la corrida chica entra en el mismo #1196** y se
    gasta una sola CI: la punta de todo el paso 1 se arma en `claude/e5-soporte-20261225-h32`, que contiene `61372503e`.
-   Falta ahí: la 303 terminada (`c1d62f3a0`), los arreglos de E14 y E16, `RutasPorRolContratoTest` en rojo
-   (`ConsumidorDeSoporteKafka.java:48` nombra roles) y sus pruebas. Después: avanzar la rama de #1196 hasta esa punta sin forzar, con
+   Falta ahí: la 303 terminada (`c1d62f3a0`), los arreglos de E14 y E16, sacar el aviso
+   interno de ticket vencido (`ConsumidorDeSoporteKafka` nombra roles y `RutasPorRolContratoTest` da rojo; **`rutas-por-rol.txt` solo se
+   achica, no se le suman líneas**) con una prueba de que el vencido se ve en la bandeja, y sus pruebas de Java. La app completa ya pasó: 3.060. Después: avanzar la rama de #1196 hasta esa punta sin forzar, con
    un último commit sin `[skip ci]`; vistos de R1 a R7 por la diferencia desde `61372503e`; CI completa con iPhone; y fusionar a
    `dev` con merge commit. Si `dev` sigue en `0f9d66ea4`, el árbol de la fusión tiene que ser el mismo que probó la CI
    (`git merge-tree --write-tree origin/dev <punta>`); si no, unir `dev` y repetir la CI.
@@ -64,6 +65,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | Negocios | #1178 | `f9bfcc68c` | R2, R3 |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
+| 306: el aviso al equipo por un ticket vencido se dirige por el permiso `TICKET_ATENDER`, no por nombre de rol | sin PR | por escribir (E5) | R4 |
 | Texto del cierre | sin PR | `672427062` | revisión |
 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`; falta R1) |
 | Mejora visual | sin PR | `77bd73a94` (V1) y piezas sin publicar | Cherry-pick, SIN `1e8b4b37d` ni `3e5991fe2`. Las imágenes de referencia se regeneran una vez |
@@ -116,7 +118,7 @@ D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
 
 ## Corrida chica (paso 1)
 
-Rama `claude/e5-soporte-20261225-h32`, punta `9affefa01b11aacc488bd63918f448fc018a91f9`, sobre `61372503e`, con todo en
+Rama `claude/e5-soporte-20261225-h32`, punta `04b7b7333dd6c4269fbcbeffc643bff33ef91b97`, sobre `61372503e`, con todo en
 `[skip ci]` y sin PR. Estado y pruebas en `docs/trabajo/2026-12-26-e5-corrida-chica/`. Backoffice completo en verde (2.509 pruebas). Falta: check de Java, integración
 y app completa; sumar el commit de E13 que completa la 303 (prueba y bóveda: sin él `verificar_boveda` y `verificar_seguridad` dan rojo) y, si se aprueba, la 302; los vistos; abrir el PR hacia `dev` con un último commit sin `[skip ci]`.
 Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corrigieron en `b447e2152`).
@@ -137,7 +139,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | 303, semillas de tarifas sin repetidos | `c1d62f3a0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | R7 conforme (esquema y semillas; tarifas 445 pruebas, 0 fallas). R4 confirma la diferencia desde `4d2f017f0`. Obligatorio antes de subir a TEST. El control previo está en la guía de D1 |
 | 302: quien crea un grupo puede invitar por número | en curso, rama `claude/e12-autenticador-20261225-h33` | R5, R4. Si no llega, paso 2 |
 
-Los vistos de R4 son sobre `759e7cb77`, sujetos a CI (2.175 pruebas, 0 fallas).
+R4 aprobó la 303 en `c1d62f3a0`. Su visto del resto, sobre `759e7cb77`, quedó sin efecto hasta que `RutasPorRolContratoTest` dé verde.
 `test_listar_topicos.py` dio rojo una vez y verde once, sin causa conocida: si la CI lo muestra en rojo, investigarlo, no repetirlo.
 
 **302, detalle.** Quien crea un grupo tiene el rol PARTICIPANTE. La consulta de supresión (notificaciones) y emitir y revocar la
@@ -241,4 +243,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 305.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 306.
