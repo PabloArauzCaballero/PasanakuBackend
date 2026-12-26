@@ -193,8 +193,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
   }
 }
 
-/// Se libera al salir: la evidencia de un retiro no sobrevive a su pantalla.
 final segundoFactorDeRetiroProvider =
-    NotifierProvider.autoDispose<SegundoFactorDeRetiro, EstadoDelSegundoFactor>(
+    NotifierProvider<SegundoFactorDeRetiro, EstadoDelSegundoFactor>(
       SegundoFactorDeRetiro.new,
     );

@@ -37,7 +37,6 @@ part 'pantalla_retirar_flujo.dart';
 
 /// CU-11 — retirar saldo **a la cuenta guardada**, la misma donde se cobra. Nunca se pide un
 /// identificador: sin cuenta, se registra y se vuelve acá con el monto como estaba.
-///
 /// Los pasos: monto → cuánto recibís (lo cotiza el servidor) → el código del segundo factor,
 /// ligado a ESTE retiro → el seguimiento. Cambiar el monto o la cuenta descarta la cotización y el
 /// código. El botón se bloquea mientras viaja y todos los pasos llevan la misma clave de
@@ -52,6 +51,14 @@ class PantallaRetirar extends ConsumerStatefulWidget {
 
 class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
     with ConProteccionDePantalla<PantallaRetirar>, _FlujoDelRetiro {
+  /// Un código o una evidencia de una visita anterior no autorizan nada en esta.
+  @override
+  void initState() {
+    super.initState();
+    final factor = ref.read(segundoFactorDeRetiroProvider.notifier);
+    Future.microtask(factor.reiniciar);
+  }
+
   @override
   Widget build(BuildContext context) {
     final resultado = ref.watch(retirarSaldoProvider).value;

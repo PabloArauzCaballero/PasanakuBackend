@@ -410,6 +410,38 @@ void main() {
     },
   );
 
+  testWidgets(
+    'retiro: salir en duda y volver sin cerrar la app deja repetirlo, con la misma clave',
+    (t) async {
+      red = _Red.seCortaAntes;
+      await abrir(t, _Acto.retiro);
+      await hacer(t, _Acto.retiro);
+      final navegador = t.state<NavigatorState>(find.byType(Navigator).first);
+      navegador
+          .pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+          )
+          .ignore();
+      await asentar(t);
+      red = _Red.bien;
+      ahora = ahora.add(const Duration(minutes: 2));
+      navegador
+          .pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) => const PantallaRetirar(cuentaId: _cuenta),
+            ),
+          )
+          .ignore();
+      await asentar(t);
+      await t.tap(find.text('Seguir'));
+      await asentar(t);
+      await hacer(t, _Acto.retiro);
+      expect(claves, hasLength(2));
+      expect(claves.toSet(), hasLength(1));
+      expect(hechas, hasLength(1));
+    },
+  );
+
   testWidgets('lo guardado no lleva la evidencia ni el código', (t) async {
     red = _Red.seCortaAntes;
     await abrir(t, _Acto.retiro);
