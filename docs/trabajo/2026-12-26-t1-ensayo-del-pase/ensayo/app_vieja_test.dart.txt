@@ -1,0 +1,55 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:aportaya/dominio/cliente.dart';
+import 'package:aportaya/dominio/cu12_transferir_saldo.dart';
+import 'package:aportaya/dominio/cu13_consultar_saldo.dart';
+import 'package:aportaya/dominio/segundo_factor_de_operacion.dart';
+import 'package:aportaya/dominio/verificacion_contrato.dart';
+import 'package:aportaya/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
+import 'package:aportaya/pantallas/pasanaku/dominio/cu21_pagar_cuota_con_saldo.dart';
+import 'package:aportaya/proveedores/sesion.dart';
+import 'package:cliente_nucleo_financiero/cliente_nucleo_financiero.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'comun.dart';
+
+const archivo = String.fromEnvironment('DATOS');
+void main() {
+  test('la app instalada contra este servidor', () async {
+    HttpOverrides.global = null;
+    final d = jsonDecode(File(archivo).readAsStringSync()) as Map<String, dynamic>;
+    final sesion = Sesion(AlmacenEnMemoria());
+    await sesion.abrir(acceso: d['token'] as String, refresco: 'no-se-usa');
+    final c = ProviderContainer(overrides: [sesionProvider.overrideWith((_) => sesion), almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria())]);
+    String de(AsyncValue<dynamic> v) => v.hasError ? 'NO SE PUDO: ${v.error.runtimeType} ${v.error}' : 'ok ${v.value?.toJson()}';
+    print('APP aviso de version: ${await c.read(verificacionContratoProvider.future)}');
+    try { print('APP saldo: ${(await c.read(saldoProvider(d['cuenta'] as String).future)).toJson()}'); } catch (e) { print('APP saldo: NO $e'); }
+    if ((d['publicacion'] as String).isNotEmpty) {
+      c.listen(comprarAAliadoProvider, (_, _) {});
+      await c.read(comprarAAliadoProvider.future);
+      await c.read(comprarAAliadoProvider.notifier).enviar(publicacionId: d['publicacion'] as String, monto: d['precio'] as String);
+      print('APP comprar: ${de(c.read(comprarAAliadoProvider))}');
+    }
+    if ((d['cuota'] as String).isNotEmpty) {
+      final p = pagarCuotaConSaldoProvider(d['cuota'] as String);
+      c.listen(p, (_, _) {}); await c.read(p.future);
+      await c.read(p.notifier).pagar();
+      print('APP pagar cuota: ${de(c.read(p))}');
+    }
+    c.listen(transferirSaldoProvider, (_, _) {}); await c.read(transferirSaldoProvider.future);
+    final t = Transferencia(cuentaOrigenId: d['cuenta'] as String, monto: '3.00', tipo: EntradaTransferenciaDestinoTipoEnum.TELEFONO, valor: d['telefono'] as String, concepto: 'ensayo');
+    final n = c.read(transferirSaldoProvider.notifier);
+    final destino = await n.consultarDestino(t);
+    print('APP transferir, destino: ${destino != null ? 'encontrado' : de(c.read(transferirSaldoProvider))}');
+    if (destino != null) {
+      final f = segundoFactorDeOperacionProvider(n.aConfirmar(t, destino));
+      c.listen(f, (_, _) {});
+      await c.read(f.notifier).abrirDesafio();
+      final cod = (await Process.run('python3', [const String.fromEnvironment('TOTP'), archivo])).stdout.toString().trim();
+      await c.read(f.notifier).verificar(cuentaId: d['cuenta'] as String, codigo: cod, ahora: DateTime.now());
+      final e = c.read(f);
+      print('APP segundo factor: ${e.fase} ${e.falla ?? ''} ${e.error ?? ''}');
+      if (e.evidencia != null) { await n.enviar(t, evidenciaMfa: e.evidencia!); print('APP transferir: ${de(c.read(transferirSaldoProvider))}'); }
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+}
