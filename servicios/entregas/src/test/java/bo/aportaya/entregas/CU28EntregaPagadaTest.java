@@ -55,7 +55,7 @@ class CU28EntregaPagadaTest extends EscenarioDePagoTardio {
 
     @Test
     @DisplayName(
-            "correcto · al confirmarse el pago guarda el neto pagado y la fecha de la orden acreditada, no la bolsa")
+            "Dada una entrega con descuentos y su orden emitida · Cuando el proveedor confirma el pago · Entonces la entrega guarda el neto pagado y la fecha de la orden acreditada, no la bolsa")
     void guardaLoConfirmado() {
         Caso c = caso(true, true);
         dslFixtura.execute(
@@ -104,7 +104,8 @@ class CU28EntregaPagadaTest extends EscenarioDePagoTardio {
     }
 
     @Test
-    @DisplayName("limite · el pago que se confirma tarde, con la orden retenida, tambien deja su fecha y su monto")
+    @DisplayName(
+            "Dada una orden retenida · Cuando el pago se confirma tarde · Entonces la entrega tambien guarda su fecha y su monto")
     void pagoTardio() {
         Caso c = caso(true, true);
         SalidaOrden o = retenidaPorDesenlace(c, "pagada-3");
@@ -117,7 +118,8 @@ class CU28EntregaPagadaTest extends EscenarioDePagoTardio {
     }
 
     @Test
-    @DisplayName("rechazo · un pago por otro monto no se acredita y la entrega sigue sin fecha ni monto")
+    @DisplayName(
+            "Dada una orden emitida · Cuando el proveedor informa un pago por otro monto · Entonces no se acredita y la entrega sigue sin fecha ni monto")
     void otroMontoNoGuarda() {
         Caso c = caso(true, true);
         SalidaOrden o = emitida(c, "pagada-4");
@@ -132,7 +134,7 @@ class CU28EntregaPagadaTest extends EscenarioDePagoTardio {
 
     @Test
     @DisplayName(
-            "las de antes · se completan desde su orden acreditada, sin pisar ni inventar, y repetirlo no cambia nada")
+            "Dadas entregas pagadas antes sin fecha ni monto · Cuando se aplica la correccion de datos, una y otra vez · Entonces se completan desde su orden acreditada, sin pisar ni inventar")
     void completaLasDeAntes() throws Exception {
         Caso vieja = caso(true, true);
         SalidaOrden deVieja = emitida(vieja, "vieja-1");

@@ -43,7 +43,7 @@ Rama `claude/f1-tanda-dos-20261226`: los 13 commits visuales sobre la primera ta
 | H2.S2.M2 | Chat: burbujas distinguibles, envío fallido en rojo, «Enviar» destacado | `flutter test test/conversaciones` | PASS |
 | H2.S3.M1 | Suite de la app, final | `flutter test --update-goldens …`, descartando después las 334 imágenes | 2888 PASS, 2 omitidas: ningún rojo de funcionamiento. **Sin** `--update-goldens`, la rama da rojo en las pruebas de imagen, a la espera de la regeneración única de F1 |
 | H2.S3.M2 | Crítica: de 11/20 a 15/20, sin P0 ni P1 conocido abierto | [critica.md](./evidencia/critica.md) | Hecha por V1 sobre su propio trabajo |
-| H2.S3.M3 | Página privada con el antes y el después | https://claude.ai/artifact/S2GdzGf3czWmyHuoUmivvp | Creada |
+| H2.S3.M3 | Página privada con el antes y el después | página privada, sin enlace en el repositorio | Creada |
 | H5.S1 | Marcador guardado en disco sólido, «Entregada y pagada» en un renglón a 360, color por negocio y fondo en no leídos | `flutter test test/alianzas test/conversaciones` | PASS, 484 |
 | H5.S2.M1 a M4 | Segundo lote: grupos, perfil, campana, Inicio y vacíos | `test/capturas/v1_segundo_lote_capturas_test.dart` | 48 capturas; miradas las de los seis formatos en una muestra por pantalla |
 | H5.S2.M5 | `CampoMontoGrande(accion:)` para E2 | `flutter test test/widget/campo_monto_grande_test.dart` | PASS, 9 |

@@ -453,6 +453,23 @@ Entonces se rechaza sin efecto
 Dado un aviso firmado con monto o moneda distintos de los de la orden
 Cuando el receptor lo recibe
 Entonces no se acredita lo que vino y la orden no queda ACREDITADA
+
+# La entrega pagada dice cuando y cuanto se pago (304)
+Dada una entrega con descuentos y su orden emitida
+Cuando el proveedor confirma el pago
+Entonces la entrega guarda el neto pagado y la fecha de la orden acreditada, no la bolsa
+
+Dada una orden retenida
+Cuando el pago se confirma tarde
+Entonces la entrega tambien guarda su fecha y su monto
+
+Dada una orden emitida
+Cuando el proveedor informa un pago por otro monto
+Entonces no se acredita y la entrega sigue sin fecha ni monto
+
+Dadas entregas pagadas antes sin fecha ni monto
+Cuando se aplica la correccion de datos, una y otra vez
+Entonces se completan desde su orden acreditada, sin pisar ni inventar
 ```
 
 ## Ver también
