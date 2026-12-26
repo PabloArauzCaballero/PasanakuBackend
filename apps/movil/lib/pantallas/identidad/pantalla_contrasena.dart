@@ -15,6 +15,7 @@ import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
 import 'dominio/cu09_cambiar_clave.dart';
 import 'dominio/validaciones.dart';
+import 'llevar_a_la_vista.dart';
 import 'textos.dart';
 import 'textos_de_tramites.dart';
 
@@ -30,6 +31,7 @@ class PantallaDeContrasena extends ConsumerStatefulWidget {
 class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
   final _actual = TextEditingController();
   final _nueva = TextEditingController();
+  final _aviso = GlobalKey();
   bool _enviando = false;
   ResultadoDelCambio? _resultado;
 
@@ -52,6 +54,7 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
       _enviando = false;
       _resultado = r;
     });
+    llevarALaVista(_aviso);
   }
 
   /// Al corregir un campo se va lo que el servidor dijo del intento anterior.
@@ -106,11 +109,12 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
                 ),
                 if (r is CambioEnDuda || rechazo?.general != null) ...[
                   Alerta(
+                    key: _aviso,
                     titulo:
                         rechazo?.general ?? TextosDeTramites.contrasenaEnDuda,
                     detalle: rechazo == null
                         ? TextosDeTramites.contrasenaEnDudaDetalle
-                        : null,
+                        : rechazo.detalle,
                     tono: rechazo == null ? Tono.aviso : Tono.error,
                   ),
                   const SizedBox(height: Espacio.s3),

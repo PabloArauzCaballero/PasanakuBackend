@@ -154,6 +154,48 @@ void main() {
     expect(t.renderObject<RenderParagraph>(texto).didExceedMaxLines, isFalse);
   });
 
+  for (final (desde, cuando) in [
+    ('2026-12-26T01:30:00Z', 'desde el 25 dic 2026, 21:30 (La Paz)'),
+    (null, 'más tarde'),
+  ]) {
+    testWidgets('inválido: demasiados intentos dice $cuando y da la salida', (
+      t,
+    ) async {
+      await abrir(t);
+      responde(422, {
+        ...rechazo('AP-CU04-05'),
+        'detalle': {'desde': ?desde},
+      });
+      await escribir(t, _actual, _nueva);
+      await t.tap(guardar);
+      await asentar(t);
+      expect(find.textContaining('Volvé a intentar $cuando'), findsOneWidget);
+      expect(
+        find.text(TextosDeTramites.contrasenaEsperaDetalle),
+        findsOneWidget,
+      );
+      expect(find.textContaining('bloquead'), findsNothing);
+      expect(
+        t.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+        _nueva,
+      );
+    });
+  }
+
+  testWidgets('inválido: a 360 y después de escribir, el aviso se ve', (
+    t,
+  ) async {
+    await abrir(t);
+    responde(503, <String, Object?>{});
+    await conTeclado(t, () => escribir(t, _actual, _nueva));
+    await t.tap(guardar);
+    await asentar(t);
+    expect(
+      find.text(TextosDeTramites.contrasenaEnDuda).hitTestable(),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('inválido: servidor ocupado dice que no se guardó', (t) async {
     await abrir(t);
     responde(503, rechazo('AP-CU04-16'));
@@ -173,7 +215,6 @@ void main() {
 
   for (final (codigo, campo) in [
     ('AP-CU09-01', 0),
-    ('AP-CU04-05', 0),
     ('AP-CU09-02', 1),
     ('AP-CU09-03', 1),
   ]) {

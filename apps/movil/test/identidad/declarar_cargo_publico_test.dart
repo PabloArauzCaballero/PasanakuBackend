@@ -184,6 +184,21 @@ void main() {
     expect(find.text(TextosDeTramites.pepLista), findsOneWidget);
   });
 
+  testWidgets('inválido: a 360 y después de escribir, el aviso se ve', (
+    t,
+  ) async {
+    await abrir(t);
+    responde(503, <String, Object?>{});
+    await elegir(t, TextosDeTramites.pepSi);
+    await conTeclado(t, () async {
+      await t.enterText(find.byType(TextField).at(0), 'Cargo sintético');
+      await t.enterText(find.byType(TextField).at(1), 'Institución sintética');
+    });
+    await t.tap(confirmar);
+    await asentar(t);
+    expect(find.text(TextosDeTramites.pepEnDuda).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('límite: ya declarada, se puede declarar de nuevo en blanco', (
     t,
   ) async {

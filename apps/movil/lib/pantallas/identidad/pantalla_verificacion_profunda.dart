@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 
 import 'dominio/cu03_declarar_cargo_publico.dart';
 import 'formulario_de_cargo_publico.dart';
+import 'llevar_a_la_vista.dart';
 import 'textos_de_tramites.dart';
 
 /// CU-03 — la persona declara si ejerce o ejerció un cargo público. No sube el nivel de
@@ -30,6 +31,7 @@ class _PantallaDeVerificacionProfundaState
     extends ConsumerState<PantallaDeVerificacionProfunda> {
   final _cargo = TextEditingController();
   final _institucion = TextEditingController();
+  final _aviso = GlobalKey();
   bool? _esPep;
   bool _enviando = false;
   bool _otraVez = false;
@@ -65,6 +67,7 @@ class _PantallaDeVerificacionProfundaState
       _resultado = r;
       if (r is DeclaracionRegistrada) _empezarDeNuevo(otraVez: false);
     });
+    llevarALaVista(_aviso);
   }
 
   void _empezarDeNuevo({required bool otraVez}) {
@@ -149,6 +152,7 @@ class _PantallaDeVerificacionProfundaState
       ),
       if (r is DeclaracionEnDuda || rechazo != null) ...[
         Semantics(
+          key: _aviso,
           liveRegion: true,
           child: Alerta(
             titulo: rechazo ?? TextosDeTramites.pepEnDuda,

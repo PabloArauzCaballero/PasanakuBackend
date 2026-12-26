@@ -21,8 +21,9 @@
 | H1.S1.M2 | Corte antes de mandar la compra | «No se hizo la compra ni se movió tu saldo», salvo que haya otra en duda | `flutter test test/alianzas/compra_en_duda_test.dart` → verde | HECHO |
 | H1.S1.M3 | Corte o respuesta ilegible después de mandarla | «Todavía no sabemos», con «Ver mis compras», y la clave se conserva | `flutter test test/alianzas` → verde | HECHO |
 | H1.S1.M4 | La devolución puede tardar hasta un día más (condición 250) | Los tres textos lo dicen | `flutter test test/alianzas` → verde | HECHO |
-| H1.S1.M5 | Varios intentos al cambiar la contraseña, `AP-CU04-05` | El mensaje va en la contraseña actual | `flutter test test/identidad/cambiar_clave_test.dart` → verde | HECHO |
+| H1.S1.M5 | Varios intentos al cambiar la contraseña, `AP-CU04-05` | Dice desde cuándo se puede volver a probar y da la salida | `flutter test test/identidad/cambiar_clave_test.dart` → verde | HECHO |
 | H1.S1.M6 | Recorrido de la compra con servicios reales | Una sola compra tras perder la respuesta | navegador contra el armado local → `evidencia/recorrido.txt` | HECHO |
+| H1.S1.M7 | El aviso de un fallo se ve a 360 px después de escribir, en «Cambiar contraseña» y «Verificación adicional» | El título del aviso se puede tocar | `flutter test test/identidad` → verde; en rojo sin el arreglo en la segunda | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
