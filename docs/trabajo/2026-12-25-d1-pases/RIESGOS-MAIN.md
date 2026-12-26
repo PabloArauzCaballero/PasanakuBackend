@@ -300,7 +300,8 @@ El pase a TEST no cambia: esas filas ya existen. El límite se saca cuando esté
 
 ## 30. Catálogo de impuestos y comisiones calculadas (condición 303, E13; R7)
 
-- [ ] Antes del pase, y otra vez antes de cerrar el primer día, correr `consultas/impuestos-vigentes.sql`. Solo lee. Se espera `1` en cada `vigentes`, y `0` en las dos `por revisar`. `sin comprobar` no es un error: se anota la cantidad.
+- [ ] Antes del pase, y otra vez antes de cerrar el primer día, correr `consultas/impuestos-vigentes.sql`. Solo lee. Se espera `1` en cada `vigentes`, `0` en `codigos distintos a la vez` y `0` en las dos `por revisar`. `sin comprobar` no es un error: se anota la cantidad.
+- [ ] Si `codigos distintos a la vez` no da `0`, el despliegue se detiene solo. Contabilidad decide antes cuál rige, por escrito.
 - [ ] Si alguna línea `vigentes` da otra cosa, no se carga ningún dato inicial ni se cierra ningún día: se avisa a E13 y a R7.
 - [ ] Si `comisiones por revisar` no da `0`, Contabilidad decide si va un contra-asiento. Nadie lo corrige a mano.
 - [ ] Si `cotizaciones en uso por revisar` no da `0`, después de instalar se espera a que venzan y dé `0`.

@@ -654,13 +654,15 @@ Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar 
 **Catálogo de impuestos y comisiones calculadas** (condición 303). Solo lee:
 
 ```bash
-impuestos() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' '{print} /^vigentes/ {n++; if ($2!=1) m++} /por revisar/ {c++; if ($2!=0) a++} END {print (!n || c!=2 || m) ? "PARAR" : a ? "AVISAR" : "SEGUIR"}'; }
+impuestos() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' '{print} /^vigentes/ {n++; if ($2!=1) m++} /^codigos distintos/ {d++; if ($2!=0) m++} /por revisar/ {c++; if ($2!=0) a++} END {print (!n || d!=1 || c!=2 || m) ? "PARAR" : a ? "AVISAR" : "SEGUIR"}'; }
 impuestos | tee respaldos/impuestos-antes.txt
 ```
 
-Se espera `1` en cada `vigentes`, y `0` en las dos `por revisar`. `sin comprobar` no es un error: son las que la consulta no puede mirar; se anota la cantidad.
+**Se corre el sábado**, y se repite el domingo. Se espera `1` en cada `vigentes`, `0` en `codigos distintos a la vez` y `0` en las dos `por revisar`. `sin comprobar` no es un error: son las que la consulta no puede mirar; se anota la cantidad.
 
-- **`PARAR`: no empezar.** El despliegue carga datos iniciales solo. Tampoco se cierra ningún día. Avisar a F1 y a E13.
+- **`PARAR`: no empezar.** Tampoco se cierra ningún día.
+  - Si `codigos distintos a la vez` no da `0`, el despliegue se va a detener solo. **Contabilidad decide cuál rige, antes del domingo.** Nadie lo cambia sin esa respuesta por escrito.
+  - Si solo es por `vigentes`, avisar a F1 y a E13. El arreglo de la 303 los cierra solo cuando dicen lo mismo, pero todavía no está aprobado: hasta que R7 lo confirme, también frena.
 - **`AVISAR`:** pasarle las cantidades a la orquestadora y a Contabilidad, que decide si va un contra-asiento. **Nadie corrige nada a mano.** No se cierra ningún día hasta tener su respuesta.
 
 En el paso 7-I se repite, antes de cerrar días.

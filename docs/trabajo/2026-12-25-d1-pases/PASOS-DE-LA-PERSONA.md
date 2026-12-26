@@ -15,7 +15,7 @@ Las filas con ★ necesitan el número del PR del pase. Si no está el sábado, 
 | 3 ★ | Crear las cuentas de servicio y cargarlas en Coolify | 1 y 1-B | `SEGUIR` |
 | 4 | Mandar el correo de prueba, y ver que nadie del personal quede afuera | 1-C | `MANDADO`, recibido, y ninguna fila `FRENA` |
 | 5 | Anotar los valores de hoy y ver que lo apagado siga apagado | 1-D | `SEGUIR` en todas |
-| 6 | Mirar la base y los datos | 2-B y 3 | Ninguna fila `PARAR` |
+| 6 | Mirar la base y los datos. **`impuestos` tiene que correrse el sábado:** si hay dos valores distintos, Contabilidad decide antes del domingo | 2-B y 3 | Ninguna fila `PARAR` |
 | 7 ★ | Ensayar el cambio de base en una copia | 3-B | `SEGUIR` |
 
 ## Domingo
