@@ -1,0 +1,6 @@
+sin el dato de ALR-06 (lineas quitadas: 1)
+[ALR-06] administrador_sin_correo: DISPARADA (1) -> responsable (1 des
+sin el dato de ALR-25 (lineas quitadas: 1)
+[ALR-25] cotizacion_por_vencer: DISPARADA (1) -> escalamiento (1 desti
+sin el dato de ALR-28 (lineas quitadas: 1)
+[ALR-28] control_de_saldos_detenido: DISPARADA (1) -> escalamiento (1 
