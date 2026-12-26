@@ -118,14 +118,14 @@ export function traducirError(e: unknown): ErrorTraducido {
 }
 
 /**
- * Ata el selector `nombre` del listado (el de estado) a la consulta del servidor: cada vez que la persona elige otro
+ * Ata los selectores `nombres` del listado (el de estado, si no se dice) a la consulta del servidor: cada vez que la persona elige otro
  * valor, se vuelve a pedir el primer lote con ese filtro. El primer disparo del efecto es la carga inicial. El selector
  * sigue filtrando también lo cargado, así que nunca se ve una fila de otro estado mientras llega el lote nuevo.
  */
-export function filtroEnElServidor<T>(listado: Listado<T>, lotes: Pick<LotesDePublicidad<T>, 'recargar'>, nombre = 'estado'): void {
-  const elegido = computed(() => listado.selectores().find((s) => s.nombre === nombre)?.valor ?? '')
+export function filtroEnElServidor<T>(listado: Listado<T>, lotes: Pick<LotesDePublicidad<T>, 'recargar'>, nombres: readonly string[] = ['estado']): void {
+  const elegidos = computed(() => JSON.stringify(Object.fromEntries(listado.selectores().filter((s) => nombres.includes(s.nombre) && s.valor).map((s) => [s.nombre, s.valor]))))
   effect(() => {
-    const valor = elegido()
-    untracked(() => lotes.recargar(valor ? { [nombre]: valor } : {}))
+    const filtros = JSON.parse(elegidos()) as Record<string, string>
+    untracked(() => lotes.recargar(filtros))
   })
 }

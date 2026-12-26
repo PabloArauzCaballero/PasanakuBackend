@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/tableros-foco.e2e.ts:28:5 › armar con el teclado: después de agregar, mover y quitar, el foco sigue en su lugar (2.4s)
+  ✓  2 [chromium] › e2e/tableros-foco.e2e.ts:78:5 › repetir o mantener Enter toca un solo indicador (1.5s)
+  ✓  3 [chromium] › e2e/tableros-propios.e2e.ts:19:5 › armar uno nuevo solo con el teclado, y verlo en el orden elegido (4.6s)
+  ✓  4 [chromium] › e2e/tableros-propios.e2e.ts:58:5 › verlo con cada gráfico, y lo que no puede ver en su lugar y sin número (4.2s)
+  ✓  5 [chromium] › e2e/tableros-propios.e2e.ts:73:5 › compartir dice antes qué no ve cada área; uno ajeno se copia pero no se cambia (3.7s)
+  ✓  6 [chromium] › e2e/tableros-propios.e2e.ts:99:5 › error y cargando: ofrece volver a intentar sin mostrar el detalle interno (2.3s)
+
+  6 passed (19.5s)

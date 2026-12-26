@@ -75,6 +75,14 @@ AvisosPush avisosPushDeLaPlataforma(Dio Function() dio) => kIsWeb
         registro: RegistroDeDispositivoNotificaciones(dio),
       );
 
+/// Con qué nombre conoce `publicidad` a este teléfono, para los anuncios de un solo sistema.
+/// `null` en la web: solo le tocan los anuncios para todas las personas.
+String? plataformaDeAnuncios() => kIsWeb
+    ? null
+    : Platform.isIOS
+    ? 'IPHONE'
+    : 'ANDROID';
+
 /// La baja del canal push al cerrar sesión (`null` en la web: no tiene push). El `Dio`
 /// se pide perezoso, como en el alta.
 Future<bool> Function(String acceso)? bajaDelCanalPushDeLaPlataforma(

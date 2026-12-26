@@ -68763,6 +68763,335 @@
     }
   },
   {
+    "id": "notificaciones-listarMisAvisos",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/bandeja",
+    "operationId": "listarMisAvisos",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Los avisos de la persona autenticada, el mas nuevo primero",
+    "explicacionNegocio": "Exige PARTICIPANTE. Solo los propios: la persona sale de la sesion, no de un parametro. Trae el aviso aunque el push o el correo no hayan salido. La publicidad es un grupo aparte. Los codigos de un solo uso no se listan. Cursor (recibidoEn, id): los dos o ninguno.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `listarMisAvisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "bandeja_entrada",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `bandeja_entrada` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisAvisos",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "grupo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro grupo"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMisAvisos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "sinLeerDeCuenta",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sinLeerDeCuenta de la operación"
+        },
+        {
+          "nombre": "sinLeerDePublicidad",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sinLeerDePublicidad de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "grupo": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "sinLeerDeCuenta": 1,
+      "sinLeerDePublicidad": 1,
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina de avisos, con cuantos faltan leer en cada grupo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "AP-CU184-02 · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-marcarMisAvisosLeidos",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/bandeja/leidos",
+    "operationId": "marcarMisAvisosLeidos",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Marca como leidos los avisos que la persona tenia a la vista",
+    "explicacionNegocio": "Exige PARTICIPANTE. Marca los recibidos hasta `hasta`: uno que llego despues sigue sin leer. Idempotente.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `marcarMisAvisosLeidos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "bandeja_entrada",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bandeja_entrada` al invocar `marcarMisAvisosLeidos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLecturaDeAvisos",
+      "campos": [
+        {
+          "nombre": "hasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El `recibidoEn` del aviso mas nuevo que se mostro."
+        },
+        {
+          "nombre": "grupo",
+          "tipo": "GrupoDeAvisos",
+          "requerido": false,
+          "validacion": "Valores: CUENTA, PUBLICIDAD",
+          "descripcion": "CUENTA es lo que paso con la plata, los grupos y el acceso; PUBLICIDAD, los avisos comerciales."
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "hasta": "2026-10-20T14:30:00Z",
+      "grupo": "CUENTA"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Marcados",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Falta `hasta`, o trae un campo que no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-marcarMiAvisoLeido",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/bandeja/{avisoId}/leido",
+    "operationId": "marcarMiAvisoLeido",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Marca un aviso propio como leido",
+    "explicacionNegocio": "Exige PARTICIPANTE. Idempotente: conserva la primera lectura. Un aviso ajeno responde 404, igual que uno que no existe.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `marcarMiAvisoLeido`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "bandeja_entrada",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bandeja_entrada` al invocar `marcarMiAvisoLeido`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_marcarMiAvisoLeido",
+      "campos": [
+        {
+          "nombre": "avisoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro avisoId"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "avisoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Marcado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU184-01 · ese aviso no existe, o no es de quien pregunta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "notificaciones-listarCampanasPush",
     "servicio": "notificaciones",
     "metodo": "GET",
@@ -93003,6 +93332,13 @@
           "descripcion": "Sin filtro, EN_REVISION."
         },
         {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Solo las que no guardaron quien las creo. No se aprueban ni se reanudan"
+        },
+        {
           "nombre": "limite",
           "tipo": "integer",
           "requerido": false,
@@ -93053,6 +93389,7 @@
     },
     "payloadEjemplo": {
       "estados": "1",
+      "sinAutor": "1",
       "limite": "1",
       "despuesDeFecha": "1",
       "despuesDeId": "ejemplo-uuid"
@@ -93293,6 +93630,18 @@
         "http": null,
         "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-06",
+        "http": null,
+        "condicion": "APROBADOR_ES_QUIEN_LA_CREO · R-PUB-43: quien crea la campana no la aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-07",
+        "http": null,
+        "condicion": "CAMPANA_SIN_AUTOR · R-PUB-43: no guardo quien la creo; no se aprueba ni se reanuda, se duplica",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -93441,6 +93790,18 @@
         "http": null,
         "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-06",
+        "http": null,
+        "condicion": "APROBADOR_ES_QUIEN_LA_CREO · R-PUB-43: quien crea la campana no la aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-07",
+        "http": null,
+        "condicion": "CAMPANA_SIN_AUTOR · R-PUB-43: no guardo quien la creo; no se aprueba ni se reanuda, se duplica",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -93581,6 +93942,18 @@
         "codigo": "AP-CU111-05",
         "http": null,
         "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-06",
+        "http": null,
+        "condicion": "APROBADOR_ES_QUIEN_LA_CREO · R-PUB-43: quien crea la campana no la aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-07",
+        "http": null,
+        "condicion": "CAMPANA_SIN_AUTOR · R-PUB-43: no guardo quien la creo; no se aprueba ni se reanuda, se duplica",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -95307,6 +95680,2506 @@
       "paso": "liquidar-periodo",
       "precondicion": "Mes cerrado con consumo; llegan como dato el comprobante fiscal y la cuenta por cobrar.",
       "exito": "FIN"
+    }
+  },
+  {
+    "id": "publicidad-listarLugaresDeAnuncio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/anuncios/lugares",
+    "operationId": "listarLugaresDeAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · Donde puede salir un anuncio, en palabras",
+    "explicacionNegocio": "Solo los lugares que la app muestra de verdad. Pagar, retirar, confirmar y la billetera no son lugares de anuncio (ADR-087). Exige PUBLICIDAD_CAMPANA_GESTIONAR, PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarLugaresDeAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conjunto_anuncios` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `anuncio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ListaDeLugares",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los lugares",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarPublicosDeAnuncio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/anuncios/publicos",
+    "operationId": "listarPublicosDeAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · A quien se le puede mostrar, en palabras",
+    "explicacionNegocio": "Solo los publicos que el servicio sabe comprobar. Los que usan el historial de compras aparecen cuando `aportaya.publicidad.publicos-por-compras` esta encendido.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarPublicosDeAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conjunto_anuncios` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `anuncio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ListaDePublicosDeAnuncio",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los publicos",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarImagenesDeAnuncio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/anuncios/imagenes",
+    "operationId": "listarImagenesDeAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · Las imagenes de un anunciante, con su revision",
+    "explicacionNegocio": "CU-183 · Las imagenes de un anunciante, con su revision",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarImagenesDeAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conjunto_anuncios` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `anuncio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarImagenesDeAnuncio",
+      "campos": [
+        {
+          "nombre": "anuncianteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro anuncianteId"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ListaDeImagenes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "anuncianteId": "ejemplo-uuid",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "De la mas nueva a la mas vieja",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso o el anunciante no es suyo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-subirImagenDeAnuncio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/anuncios/imagenes",
+    "operationId": "subirImagenDeAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · Sube la imagen de un anuncio, que nace pendiente de revision",
+    "explicacionNegocio": "JPG o PNG de hasta 2 MB y de 600 a 4096 pixeles por lado mayor. El tipo se decide por el contenido, nunca por la extension ni el Content-Type (ADR-034). La misma Idempotency-Key devuelve la misma imagen.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `subirImagenDeAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conjunto_anuncios` al invocar `subirImagenDeAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anuncio` al invocar `subirImagenDeAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "ImagenDeAnuncio",
+      "campos": [
+        {
+          "nombre": "piezaCreativaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo piezaCreativaId de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "estadoModeracion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estadoModeracion de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Por que se rechazo"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "titulo": "Ejemplo de texto",
+      "texto": "valor",
+      "estadoModeracion": "PENDIENTE",
+      "motivo": "valor",
+      "creadaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Guardada, en cola de revision",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso o el anunciante no es suyo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU183-07 · el almacen de archivos no responde; no se guardo nada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verImagenDeAnuncio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/anuncios/imagenes/{piezaId}/contenido",
+    "operationId": "verImagenDeAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · La imagen, para revisarla o previsualizarla",
+    "explicacionNegocio": "CU-183 · La imagen, para revisarla o previsualizarla",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verImagenDeAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conjunto_anuncios` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `anuncio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verImagenDeAnuncio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La imagen",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso o la imagen no es suya",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o no se subio como archivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "El almacen de archivos no responde",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarAnuncios",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/anuncios/campanas",
+    "operationId": "listarAnuncios",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · Los anuncios con su desempeno, el que empieza mas tarde primero",
+    "explicacionNegocio": "Una fila por campana con un anuncio. Con cero vistas el desempeno es SIN_MEDICION y no trae porcentaje. Exige PUBLICIDAD_APROBAR_CAMPANA, PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarAnuncios`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conjunto_anuncios` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `anuncio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarAnuncios",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeAnuncios",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina del listado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-crearAnuncio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/anuncios/campanas",
+    "operationId": "crearAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · Arma el anuncio entero y lo manda a revision",
+    "explicacionNegocio": "Campana, conjunto y anuncio en una sola transaccion, con una imagen ya APROBADA. La misma Idempotency-Key devuelve el mismo anuncio: no reserva el presupuesto dos veces. Otra persona lo aprueba en `/publicidad/campanas/{campanaId}/aprobacion`.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `crearAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conjunto_anuncios` al invocar `crearAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anuncio` al invocar `crearAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAnuncioCompleto",
+      "campos": [
+        {
+          "nombre": "cuentaPublicitariaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaPublicitariaId de la operación"
+        },
+        {
+          "nombre": "piezaCreativaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo piezaCreativaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "lugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INICIO, GRUPOS",
+          "descripcion": "Campo lugar de la operación"
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "fechaInicio",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaInicio de la operación"
+        },
+        {
+          "nombre": "fechaFin",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaFin de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "presupuestoTotal",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{1,12}\\.[0-9]{2}$",
+          "descripcion": "Campo presupuestoTotal de la operación"
+        },
+        {
+          "nombre": "presupuestoDiario",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{1,10}\\.[0-9]{2}$",
+          "descripcion": "Campo presupuestoDiario de la operación"
+        },
+        {
+          "nombre": "cobro",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POR_MIL_VISTAS, POR_TOQUE",
+          "descripcion": "Campo cobro de la operación"
+        },
+        {
+          "nombre": "precio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{1,8}\\.[0-9]{2}$",
+          "descripcion": "Lo que cuestan mil vistas o un toque"
+        },
+        {
+          "nombre": "topePorPersonaDia",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo topePorPersonaDia de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AnuncioCompleto",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "cuentaPublicitariaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaPublicitariaId de la operación"
+        },
+        {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "anunciante",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Razon social con que se le factura"
+        },
+        {
+          "nombre": "piezaCreativaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo piezaCreativaId de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "lugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INICIO, GRUPOS",
+          "descripcion": "Campo lugar de la operación"
+        },
+        {
+          "nombre": "nombreDelLugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombreDelLugar de la operación"
+        },
+        {
+          "nombre": "nombreDelPublico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombreDelPublico de la operación"
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA",
+          "descripcion": "Ausente si el criterio guardado no es uno de estos"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, ACTIVA, PAUSADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pausadoPorLaPlataforma",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar"
+        },
+        {
+          "nombre": "noSalePor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: EMPIEZA_DESPUES, TERMINO, LIMITE_DEL_MES, SIN_LUGAR",
+          "descripcion": "Por que un anuncio ACTIVO no esta saliendo ahora. Ausente si puede salir, o si el estado ya lo dice."
+        },
+        {
+          "nombre": "fechaInicio",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaInicio de la operación"
+        },
+        {
+          "nombre": "fechaFin",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaFin de la operación"
+        },
+        {
+          "nombre": "presupuestoTotal",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo presupuestoTotal de la operación"
+        },
+        {
+          "nombre": "presupuestoDiario",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo presupuestoDiario de la operación"
+        },
+        {
+          "nombre": "cobro",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POR_MIL_VISTAS, POR_TOQUE",
+          "descripcion": "Campo cobro de la operación"
+        },
+        {
+          "nombre": "precio",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo precio de la operación"
+        },
+        {
+          "nombre": "topePorPersonaDia",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo topePorPersonaDia de la operación"
+        },
+        {
+          "nombre": "desempeno",
+          "tipo": "DesempenoDeAnuncio",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desempeno de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "lugar": "INICIO",
+      "publico": "TODAS",
+      "fechaInicio": "2026-10-20T14:30:00Z",
+      "fechaFin": "2026-10-20T14:30:00Z",
+      "moneda": "BOB",
+      "presupuestoTotal": "Ejemplo de texto",
+      "presupuestoDiario": "Ejemplo de texto",
+      "cobro": "POR_MIL_VISTAS",
+      "precio": "Ejemplo de texto",
+      "topePorPersonaDia": 1
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "sinAutor": true,
+      "nombre": "Ejemplo de texto",
+      "anunciante": "Ejemplo de texto",
+      "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "titulo": "Ejemplo de texto",
+      "texto": "valor",
+      "lugar": "INICIO",
+      "nombreDelLugar": "Ejemplo de texto",
+      "nombreDelPublico": "Ejemplo de texto",
+      "publico": "TODAS",
+      "estado": "BORRADOR",
+      "pausadoPorLaPlataforma": true,
+      "noSalePor": "EMPIEZA_DESPUES",
+      "fechaInicio": "2026-10-20T14:30:00Z",
+      "fechaFin": "2026-10-20T14:30:00Z",
+      "presupuestoTotal": {
+        "monto": {},
+        "moneda": {}
+      },
+      "presupuestoDiario": {
+        "monto": {},
+        "moneda": {}
+      },
+      "cobro": "POR_MIL_VISTAS",
+      "precio": {
+        "monto": {},
+        "moneda": {}
+      },
+      "topePorPersonaDia": "valor",
+      "desempeno": {
+        "medicion": {},
+        "vistas": {},
+        "personas": {},
+        "admiteToques": {},
+        "toques": {},
+        "porcentajeDeToques": {},
+        "gastado": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "EN_REVISION",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso o la cuenta no es suya",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verAnuncio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/anuncios/campanas/{campanaId}",
+    "operationId": "verAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · Un anuncio con su desempeno",
+    "explicacionNegocio": "CU-183 · Un anuncio con su desempeno",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conjunto_anuncios` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `anuncio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verAnuncio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AnuncioCompleto",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "cuentaPublicitariaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaPublicitariaId de la operación"
+        },
+        {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "anunciante",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Razon social con que se le factura"
+        },
+        {
+          "nombre": "piezaCreativaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo piezaCreativaId de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "lugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INICIO, GRUPOS",
+          "descripcion": "Campo lugar de la operación"
+        },
+        {
+          "nombre": "nombreDelLugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombreDelLugar de la operación"
+        },
+        {
+          "nombre": "nombreDelPublico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombreDelPublico de la operación"
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA",
+          "descripcion": "Ausente si el criterio guardado no es uno de estos"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, ACTIVA, PAUSADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pausadoPorLaPlataforma",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar"
+        },
+        {
+          "nombre": "noSalePor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: EMPIEZA_DESPUES, TERMINO, LIMITE_DEL_MES, SIN_LUGAR",
+          "descripcion": "Por que un anuncio ACTIVO no esta saliendo ahora. Ausente si puede salir, o si el estado ya lo dice."
+        },
+        {
+          "nombre": "fechaInicio",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaInicio de la operación"
+        },
+        {
+          "nombre": "fechaFin",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaFin de la operación"
+        },
+        {
+          "nombre": "presupuestoTotal",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo presupuestoTotal de la operación"
+        },
+        {
+          "nombre": "presupuestoDiario",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo presupuestoDiario de la operación"
+        },
+        {
+          "nombre": "cobro",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POR_MIL_VISTAS, POR_TOQUE",
+          "descripcion": "Campo cobro de la operación"
+        },
+        {
+          "nombre": "precio",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo precio de la operación"
+        },
+        {
+          "nombre": "topePorPersonaDia",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo topePorPersonaDia de la operación"
+        },
+        {
+          "nombre": "desempeno",
+          "tipo": "DesempenoDeAnuncio",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desempeno de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "sinAutor": true,
+      "nombre": "Ejemplo de texto",
+      "anunciante": "Ejemplo de texto",
+      "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "titulo": "Ejemplo de texto",
+      "texto": "valor",
+      "lugar": "INICIO",
+      "nombreDelLugar": "Ejemplo de texto",
+      "nombreDelPublico": "Ejemplo de texto",
+      "publico": "TODAS",
+      "estado": "BORRADOR",
+      "pausadoPorLaPlataforma": true,
+      "noSalePor": "EMPIEZA_DESPUES",
+      "fechaInicio": "2026-10-20T14:30:00Z",
+      "fechaFin": "2026-10-20T14:30:00Z",
+      "presupuestoTotal": {
+        "monto": {},
+        "moneda": {}
+      },
+      "presupuestoDiario": {
+        "monto": {},
+        "moneda": {}
+      },
+      "cobro": "POR_MIL_VISTAS",
+      "precio": {
+        "monto": {},
+        "moneda": {}
+      },
+      "topePorPersonaDia": "valor",
+      "desempeno": {
+        "medicion": {},
+        "vistas": {},
+        "personas": {},
+        "admiteToques": {},
+        "toques": {},
+        "porcentajeDeToques": {},
+        "gastado": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El anuncio",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso o la campana no es suya",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-pausarAnuncio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/anuncios/campanas/{campanaId}/pausa",
+    "operationId": "pausarAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · Deja de mostrarlo ya mismo",
+    "explicacionNegocio": "CU-183 · Deja de mostrarlo ya mismo",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `pausarAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conjunto_anuncios` al invocar `pausarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anuncio` al invocar `pausarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_pausarAnuncio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AnuncioCompleto",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "cuentaPublicitariaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaPublicitariaId de la operación"
+        },
+        {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "anunciante",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Razon social con que se le factura"
+        },
+        {
+          "nombre": "piezaCreativaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo piezaCreativaId de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "lugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INICIO, GRUPOS",
+          "descripcion": "Campo lugar de la operación"
+        },
+        {
+          "nombre": "nombreDelLugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombreDelLugar de la operación"
+        },
+        {
+          "nombre": "nombreDelPublico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombreDelPublico de la operación"
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA",
+          "descripcion": "Ausente si el criterio guardado no es uno de estos"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, ACTIVA, PAUSADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pausadoPorLaPlataforma",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar"
+        },
+        {
+          "nombre": "noSalePor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: EMPIEZA_DESPUES, TERMINO, LIMITE_DEL_MES, SIN_LUGAR",
+          "descripcion": "Por que un anuncio ACTIVO no esta saliendo ahora. Ausente si puede salir, o si el estado ya lo dice."
+        },
+        {
+          "nombre": "fechaInicio",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaInicio de la operación"
+        },
+        {
+          "nombre": "fechaFin",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaFin de la operación"
+        },
+        {
+          "nombre": "presupuestoTotal",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo presupuestoTotal de la operación"
+        },
+        {
+          "nombre": "presupuestoDiario",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo presupuestoDiario de la operación"
+        },
+        {
+          "nombre": "cobro",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POR_MIL_VISTAS, POR_TOQUE",
+          "descripcion": "Campo cobro de la operación"
+        },
+        {
+          "nombre": "precio",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo precio de la operación"
+        },
+        {
+          "nombre": "topePorPersonaDia",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo topePorPersonaDia de la operación"
+        },
+        {
+          "nombre": "desempeno",
+          "tipo": "DesempenoDeAnuncio",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desempeno de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "sinAutor": true,
+      "nombre": "Ejemplo de texto",
+      "anunciante": "Ejemplo de texto",
+      "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "titulo": "Ejemplo de texto",
+      "texto": "valor",
+      "lugar": "INICIO",
+      "nombreDelLugar": "Ejemplo de texto",
+      "nombreDelPublico": "Ejemplo de texto",
+      "publico": "TODAS",
+      "estado": "BORRADOR",
+      "pausadoPorLaPlataforma": true,
+      "noSalePor": "EMPIEZA_DESPUES",
+      "fechaInicio": "2026-10-20T14:30:00Z",
+      "fechaFin": "2026-10-20T14:30:00Z",
+      "presupuestoTotal": {
+        "monto": {},
+        "moneda": {}
+      },
+      "presupuestoDiario": {
+        "monto": {},
+        "moneda": {}
+      },
+      "cobro": "POR_MIL_VISTAS",
+      "precio": {
+        "monto": {},
+        "moneda": {}
+      },
+      "topePorPersonaDia": "valor",
+      "desempeno": {
+        "medicion": {},
+        "vistas": {},
+        "personas": {},
+        "admiteToques": {},
+        "toques": {},
+        "porcentajeDeToques": {},
+        "gastado": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "PAUSADA",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso o la campana no es suya",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-reanudarAnuncio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/anuncios/campanas/{campanaId}/reanudacion",
+    "operationId": "reanudarAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-183",
+    "proposito": "CU-183 · Lo vuelve a mostrar",
+    "explicacionNegocio": "CU-183 · Lo vuelve a mostrar",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `reanudarAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conjunto_anuncios` al invocar `reanudarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anuncio` al invocar `reanudarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_reanudarAnuncio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AnuncioCompleto",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "cuentaPublicitariaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaPublicitariaId de la operación"
+        },
+        {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "anunciante",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Razon social con que se le factura"
+        },
+        {
+          "nombre": "piezaCreativaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo piezaCreativaId de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "lugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INICIO, GRUPOS",
+          "descripcion": "Campo lugar de la operación"
+        },
+        {
+          "nombre": "nombreDelLugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombreDelLugar de la operación"
+        },
+        {
+          "nombre": "nombreDelPublico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombreDelPublico de la operación"
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA",
+          "descripcion": "Ausente si el criterio guardado no es uno de estos"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, ACTIVA, PAUSADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pausadoPorLaPlataforma",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar"
+        },
+        {
+          "nombre": "noSalePor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: EMPIEZA_DESPUES, TERMINO, LIMITE_DEL_MES, SIN_LUGAR",
+          "descripcion": "Por que un anuncio ACTIVO no esta saliendo ahora. Ausente si puede salir, o si el estado ya lo dice."
+        },
+        {
+          "nombre": "fechaInicio",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaInicio de la operación"
+        },
+        {
+          "nombre": "fechaFin",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaFin de la operación"
+        },
+        {
+          "nombre": "presupuestoTotal",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo presupuestoTotal de la operación"
+        },
+        {
+          "nombre": "presupuestoDiario",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo presupuestoDiario de la operación"
+        },
+        {
+          "nombre": "cobro",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POR_MIL_VISTAS, POR_TOQUE",
+          "descripcion": "Campo cobro de la operación"
+        },
+        {
+          "nombre": "precio",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo precio de la operación"
+        },
+        {
+          "nombre": "topePorPersonaDia",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo topePorPersonaDia de la operación"
+        },
+        {
+          "nombre": "desempeno",
+          "tipo": "DesempenoDeAnuncio",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desempeno de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "sinAutor": true,
+      "nombre": "Ejemplo de texto",
+      "anunciante": "Ejemplo de texto",
+      "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "titulo": "Ejemplo de texto",
+      "texto": "valor",
+      "lugar": "INICIO",
+      "nombreDelLugar": "Ejemplo de texto",
+      "nombreDelPublico": "Ejemplo de texto",
+      "publico": "TODAS",
+      "estado": "BORRADOR",
+      "pausadoPorLaPlataforma": true,
+      "noSalePor": "EMPIEZA_DESPUES",
+      "fechaInicio": "2026-10-20T14:30:00Z",
+      "fechaFin": "2026-10-20T14:30:00Z",
+      "presupuestoTotal": {
+        "monto": {},
+        "moneda": {}
+      },
+      "presupuestoDiario": {
+        "monto": {},
+        "moneda": {}
+      },
+      "cobro": "POR_MIL_VISTAS",
+      "precio": {
+        "monto": {},
+        "moneda": {}
+      },
+      "topePorPersonaDia": "valor",
+      "desempeno": {
+        "medicion": {},
+        "vistas": {},
+        "personas": {},
+        "admiteToques": {},
+        "toques": {},
+        "porcentajeDeToques": {},
+        "gastado": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "ACTIVA",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso o la campana no es suya",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Lo puso en pausa la plataforma (AP-CU183-08)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU183-02",
+        "http": null,
+        "condicion": "IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-mostrarAnuncio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/anuncios/lugares/{lugar}/vistas",
+    "operationId": "mostrarAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-113",
+    "proposito": "CU-113 · El anuncio que le toca a esta persona en este lugar",
+    "explicacionNegocio": "Lo pide la app cuando el lugar esta a la vista. Registra la vista y la cobra a quien anuncia. 204 cuando no hay ninguno: es un resultado normal. La misma Idempotency-Key devuelve la misma vista. Exige PARTICIPANTE; la persona sale de la sesion, nunca del cuerpo.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `mostrarAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conjunto_anuncios` al invocar `mostrarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anuncio` al invocar `mostrarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_mostrarAnuncio",
+      "campos": [
+        {
+          "nombre": "lugar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro lugar"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "plataforma",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro plataforma"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AnuncioParaMostrar",
+      "campos": [
+        {
+          "nombre": "impresionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo impresionId de la operación"
+        },
+        {
+          "nombre": "anunciante",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anunciante de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La pagina de la tienda que abre al tocarlo; null si no abre nada"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "lugar": "1",
+      "null": "1",
+      "plataforma": "1"
+    },
+    "payloadRespuesta": {
+      "impresionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anunciante": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "texto": "valor",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El anuncio, siempre marcado como publicidad",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "No hay anuncio para mostrar",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Ese lugar no muestra anuncios",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-01",
+        "http": null,
+        "condicion": "SIN_ANUNCIO_ELEGIBLE · el espacio no muestra nada. NO es un error",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-02",
+        "http": null,
+        "condicion": "ESPACIO_SIN_CUPO · el espacio esta en su capacidad maxima",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-03",
+        "http": 422,
+        "condicion": "PRESUPUESTO_AGOTADO · el cargo de una impresion supera lo que le queda a la campana (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verImagenDeLaVista",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/anuncios/vistas/{impresionId}/imagen",
+    "operationId": "verImagenDeLaVista",
+    "modulo": "publicidad",
+    "cu": "CU-113",
+    "proposito": "CU-113 · La imagen del anuncio que esta persona esta viendo",
+    "explicacionNegocio": "CU-113 · La imagen del anuncio que esta persona esta viendo",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verImagenDeLaVista`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conjunto_anuncios` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "publicacion_imagen",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `publicacion_imagen` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `anuncio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verImagenDeLaVista",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La imagen",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o la vista es de otra persona",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "El almacen de archivos no responde",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-01",
+        "http": null,
+        "condicion": "SIN_ANUNCIO_ELEGIBLE · el espacio no muestra nada. NO es un error",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-02",
+        "http": null,
+        "condicion": "ESPACIO_SIN_CUPO · el espacio esta en su capacidad maxima",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-03",
+        "http": 422,
+        "condicion": "PRESUPUESTO_AGOTADO · el cargo de una impresion supera lo que le queda a la campana (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-tocarAnuncio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/anuncios/vistas/{impresionId}/toque",
+    "operationId": "tocarAnuncio",
+    "modulo": "publicidad",
+    "cu": "CU-113",
+    "proposito": "CU-113 · La persona toco el anuncio",
+    "explicacionNegocio": "Uno por vista, aunque llegue repetido o con otra clave. Solo sobre una vista propia.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `tocarAnuncio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "conjunto_anuncios",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conjunto_anuncios` al invocar `tocarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "anuncio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anuncio` al invocar `tocarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_tocarAnuncio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Registrado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o la vista es de otra persona",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-01",
+        "http": null,
+        "condicion": "SIN_ANUNCIO_ELEGIBLE · el espacio no muestra nada. NO es un error",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-02",
+        "http": null,
+        "condicion": "ESPACIO_SIN_CUPO · el espacio esta en su capacidad maxima",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-03",
+        "http": 422,
+        "condicion": "PRESUPUESTO_AGOTADO · el cargo de una impresion supera lo que le queda a la campana (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
     }
   },
   {
@@ -105773,6 +108646,135 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "No lo representa (o el socio no existe)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-consultarVinculoConElNegocio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/interno/{socioId}/vinculos/{usuarioId}",
+    "operationId": "consultarVinculoConElNegocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Si el usuario es o fue parte del negocio",
+    "explicacionNegocio": "Solo `SERVICIO_NUCLEO_FINANCIERO`. Nucleo la usa para que nadie del negocio firme la liberacion de su retiro. Verdadero si hoy tiene un vinculo activo con cualquier rol o es su representante legal, o si dejo de ser parte hace menos de `meses`. Una baja sin fecha conocida cuenta como vinculado. Quien nunca fue parte recibe 200 con `false`; un negocio que no existe, 404. No incluye a los beneficiarios finales, que se conocen por documento. No dice el rol ni las fechas.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consultarVinculoConElNegocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarVinculoConElNegocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        },
+        {
+          "nombre": "meses",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro meses"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VinculoConElNegocio",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "vinculado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vinculado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "usuarioId": "ejemplo-uuid",
+      "meses": "1"
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "vinculado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Si es o fue parte del negocio",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "`meses` fuera de 1 a 60",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es el servicio autorizado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El negocio no existe",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -151,7 +151,7 @@ describe('Un retiro en duda no se convierte en dos (CU-149)', () => {
   })
 
   it('con un retiro en duda, lo que el servidor mira antes que la clave no la suelta; sin duda, sí', async () => {
-    for (const conDuda of [true, false]) {
+    for (const [conDuda, estado, codigo] of [[true, 409, 'AP-CU149-03'], [false, 409, 'AP-CU149-03'], [true, 404, 'AP-VAL-05'], [true, 400, 'AP-VAL-02'], [false, 400, 'AP-VAL-02']] as const) {
       TestBed.resetTestingModule()
       sessionStorage.clear()
       const m = await montar()
@@ -164,7 +164,7 @@ describe('Un retiro en duda no se convierte en dos (CU-149)', () => {
         await estabilizar()
         r = pedido(m.ctrl, 'POST', RETIROS)
       }
-      fallar(r, 409, error('AP-CU149-03'))
+      fallar(r, estado, error(codigo))
       await estabilizar()
       expect(boton(m.el, 'Cambiar el monto') === undefined).toBe(conDuda)
       expect(JSON.stringify({ ...sessionStorage }).includes(clave!)).toBe(conDuda)

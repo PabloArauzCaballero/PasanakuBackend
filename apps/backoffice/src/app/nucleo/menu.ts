@@ -117,11 +117,11 @@ export const MENU: readonly Grupo[] = [
         pantallas: [
           { ruta: '/publicidad/anunciantes', texto: 'Anunciantes', icono: 'megafono', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_ADMINISTRAR')] },
           { ruta: '/publicidad/socios', texto: 'Socios', icono: 'banco', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES')] },
+          { ruta: '/publicidad/anuncios', texto: 'Anuncios', icono: 'imagen', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_ADMINISTRAR')] },
           { ruta: '/publicidad/campanas', texto: 'Campañas', icono: 'bandera', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_ADMINISTRAR')] },
           { ruta: '/publicidad/moderacion', texto: 'Moderación', icono: 'imagen', requiere: [PUBLICIDAD, p('PUBLICIDAD_MODERAR')] },
           { ruta: '/publicidad/chat', texto: 'Denuncias del chat', icono: 'mensaje', requiere: [PUBLICIDAD, p('CONVERSACIONES_MODERAR')] },
           { ruta: '/publicidad/avisos', texto: 'Avisos al teléfono', icono: 'campana', requiere: [PUBLICIDAD, p('PUSH_CAMPANA_GESTIONAR', 'PUSH_CAMPANA_APROBAR')] },
-          { ruta: '/publicidad/desempeno', texto: 'Desempeño', icono: 'tendencia', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_ADMINISTRAR')] },
           { ruta: '/publicidad/liquidacion', texto: 'Liquidación', icono: 'recibo', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES')] },
         ],
       },

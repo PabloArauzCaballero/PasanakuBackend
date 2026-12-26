@@ -56,7 +56,19 @@ class CU139CompraRolRealTest extends BaseDeCompras {
         assertThat(comprar(clave, oferta, "120.00").compraId()).isEqualTo(compra.compraId());
         assertThat(misCompras.listar(null, null, contextoDe(comprador)).items())
                 .singleElement()
-                .satisfies(c -> assertThat(c.compraId()).isEqualTo(compra.compraId()));
+                .satisfies(c -> {
+                    assertThat(c.compraId()).isEqualTo(compra.compraId());
+                    assertThat(c.categoriaCodigo())
+                            .as("el producto no tiene categoria")
+                            .isEmpty();
+                });
+        dslFixtura.execute(
+                "UPDATE publicidad.publicacion_comercial SET categoria_id = ?::uuid WHERE id = ?::uuid",
+                new FixturaDeLaTienda(dslFixtura, fixtura).categoria("ALMACEN", "Almacén", 10, true),
+                oferta);
+        assertThat(misCompras.listar(null, null, contextoDe(comprador)).items())
+                .singleElement()
+                .satisfies(c -> assertThat(c.categoriaCodigo()).contains("ALMACEN"));
     }
 
     @Test

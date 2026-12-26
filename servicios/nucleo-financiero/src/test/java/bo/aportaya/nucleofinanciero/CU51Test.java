@@ -66,7 +66,7 @@ class CU51Test extends EscenarioDeCierreDiario {
         SalidaCierre salida = transaccion.execute(t -> cierreDiarioCU.ejecutar(entrada(fecha, 1, true), ctx));
 
         assertThat(salida.cuadrado()).isFalse();
-        assertThat(salida.motivoDelDescuadre()).contains("excepcion(es) de conciliacion abiertas");
+        assertThat(salida.motivoDelDescuadre()).isEqualTo("Queda 1 excepción de conciliación abierta.");
         // El dia se cierra igual, pero marcado: no cerrar nada dejaria el sistema sin
         // foto y sin rastro de que hubo un problema.
         assertThat(contar(

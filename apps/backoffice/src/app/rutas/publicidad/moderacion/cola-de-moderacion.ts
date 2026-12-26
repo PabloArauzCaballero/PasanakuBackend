@@ -13,7 +13,7 @@ import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { BarraDeLotes } from '../barra-de-lotes'
-import { lotesDePiezas, type EstadoModeracion, type PiezaCreativa } from '../dominio/cu112-moderacion'
+import { esArchivoPropio, lotesDePiezas, type EstadoModeracion, type PiezaCreativa } from '../dominio/cu112-moderacion'
 import { filtroEnElServidor } from '../dominio/lotes-por-cursor'
 import { textosPublicidad } from '../textos'
 import { DialogoDeModeracion, type DecisionDeModeracion } from './dialogo-de-moderacion'
@@ -57,7 +57,7 @@ const RECURSOS: Record<PiezaCreativa['tipoRecurso'], string> = { IMAGEN: 'Imagen
         </ng-template>
         <ng-template #acciones let-p>
           <ap-acciones-de-fila [fila]="p.titulo">
-            <a apAccionDeFila [href]="p.urlRecurso" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t.verPieza(p.titulo)"><ap-icono nombre="externo" tamano="s4" /><span>Ver pieza</span></a>
+            @if (!esArchivoPropio(p)) { <a apAccionDeFila [href]="p.urlRecurso" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t.verPieza(p.titulo)"><ap-icono nombre="externo" tamano="s4" /><span>Ver pieza</span></a> }
             @if (estadoDe(p) === 'PENDIENTE' && puedeModerar()) {
               <button type="button" apAccionDeFila [attr.aria-label]="t.aprobar + ' ' + p.titulo" (click)="dialogo().abrir(p, 'APROBADA')"><ap-icono nombre="aprobar" tamano="s4" /><span>Aprobar</span></button>
               <button type="button" apAccionDeFila class="peligro" [attr.aria-label]="t.rechazar + ' ' + p.titulo" (click)="dialogo().abrir(p, 'RECHAZADA')"><ap-icono nombre="rechazar" tamano="s4" /><span>Rechazar</span></button>
@@ -82,6 +82,8 @@ const RECURSOS: Record<PiezaCreativa['tipoRecurso'], string> = { IMAGEN: 'Imagen
 export class ColaDeModeracion {
   private readonly sesion = inject(Sesion)
   protected readonly t = t
+  /** La de un archivo propio se ve al aprobar o rechazar: no hay una dirección que abrir. */
+  protected readonly esArchivoPropio = esArchivoPropio
   protected readonly dialogo = viewChild.required(DialogoDeModeracion)
   protected readonly lotes = lotesDePiezas()
   /** Lo que el servidor ya confirmó (2xx), por pieza: la fila cambia de estado sin esperar a recargar. */

@@ -25,22 +25,38 @@ public class EntregaRepositorio {
         return id;
     }
 
-    /** Cuantos anuncios estan ocupando el espacio ahora mismo. */
-    public int enEntrega(DSLContext dsl, UUID espacioId) {
-        return dsl.fetchCount(DSL.selectOne()
-                .from(DSL.table(DSL.name(ESQUEMA, "anuncio")).as("a"))
-                .join(DSL.table(DSL.name(ESQUEMA, "conjunto_anuncios")).as("cj"))
-                .on(DSL.field("cj.id", UUID.class).eq(DSL.field("a.conjunto_anuncios_id", UUID.class)))
-                .where(DSL.field("cj.espacio_publicitario_id", UUID.class).eq(espacioId))
-                .and(DSL.field("a.estado", String.class).eq("EN_ENTREGA")));
-    }
-
     public void marcarEnEntrega(DSLContext dsl, UUID anuncioId, OffsetDateTime ahora) {
         dsl.update(DSL.table(DSL.name(ESQUEMA, "anuncio")))
                 .set(DSL.field("estado", String.class), "EN_ENTREGA")
-                .set(DSL.field("iniciado_en", OffsetDateTime.class), ahora)
+                .set(
+                        DSL.field("iniciado_en", OffsetDateTime.class),
+                        DSL.coalesce(DSL.field("iniciado_en", OffsetDateTime.class), DSL.val(ahora)))
                 .where(DSL.field("id", UUID.class).eq(anuncioId))
                 .and(DSL.field("estado", String.class).eq("PROGRAMADO"))
+                .execute();
+    }
+
+    /**
+     * Deja su lugar en el espacio y vuelve a la fila. Sin esto, al cambiar el mes volveria junto con quien entro en su
+     * lugar y el espacio mostraria mas anuncios que su cupo.
+     */
+    public void soltarLugar(DSLContext dsl, UUID anuncioId) {
+        dsl.update(DSL.table(DSL.name(ESQUEMA, "anuncio")))
+                .set(DSL.field("estado", String.class), "PROGRAMADO")
+                .where(DSL.field("id", UUID.class).eq(anuncioId))
+                .and(DSL.field("estado", String.class).eq("EN_ENTREGA"))
+                .execute();
+    }
+
+    /**
+     * El conjunto que se agoto ayer vuelve a ACTIVO con su primera entrega de hoy (CU-113, paso 5). No hace falta un
+     * trabajo a medianoche: lo que gasto hoy se suma de los hechos, y si le alcanza, compite.
+     */
+    public void renovarConjunto(DSLContext dsl, UUID conjuntoId) {
+        dsl.update(DSL.table(DSL.name(ESQUEMA, "conjunto_anuncios")))
+                .set(DSL.field("estado", String.class), "ACTIVO")
+                .where(DSL.field("id", UUID.class).eq(conjuntoId))
+                .and(DSL.field("estado", String.class).eq("AGOTADO"))
                 .execute();
     }
 

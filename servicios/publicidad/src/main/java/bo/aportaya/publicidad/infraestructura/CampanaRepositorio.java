@@ -16,17 +16,18 @@ public class CampanaRepositorio {
 
     private static final String ESQUEMA = "publicidad";
 
-    public UUID crear(
+    public void crear(
             DSLContext dsl,
+            UUID id,
             UUID cuentaPublicitariaId,
             String nombre,
             String objetivo,
             BigDecimal presupuestoTotal,
             String moneda,
             OffsetDateTime inicio,
-            OffsetDateTime fin) {
+            OffsetDateTime fin,
+            UUID creadaPor) {
 
-        UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "campana_publicitaria")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("cuenta_publicitaria_id", UUID.class), cuentaPublicitariaId)
@@ -38,8 +39,8 @@ public class CampanaRepositorio {
                 .set(DSL.field("fecha_inicio", OffsetDateTime.class), inicio)
                 .set(DSL.field("fecha_fin", OffsetDateTime.class), fin)
                 .set(DSL.field("estado", String.class), "EN_REVISION")
+                .set(DSL.field("creada_por", UUID.class), creadaPor)
                 .execute();
-        return id;
     }
 
     public UUID agregarConjunto(
@@ -51,7 +52,8 @@ public class CampanaRepositorio {
             BigDecimal presupuestoDiario,
             String moneda,
             BigDecimal pujaMaxima,
-            String modeloPuja) {
+            String modeloPuja,
+            Integer topePorPersonaDia) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "conjunto_anuncios")))
@@ -61,6 +63,7 @@ public class CampanaRepositorio {
                 .set(DSL.field("espacio_publicitario_id", UUID.class), espacioId)
                 .set(DSL.field("nombre", String.class), nombre)
                 .set(DSL.field("presupuesto_diario", BigDecimal.class), presupuestoDiario)
+                .set(DSL.field("tope_por_persona_dia", Integer.class), topePorPersonaDia)
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("puja_maxima", BigDecimal.class), pujaMaxima)
                 .set(DSL.field("modelo_puja", String.class), modeloPuja)
@@ -77,7 +80,8 @@ public class CampanaRepositorio {
                         DSL.field("presupuesto_consumido", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("estado", String.class),
-                        DSL.field("aprobada_por", UUID.class))
+                        DSL.field("aprobada_por", UUID.class),
+                        DSL.field("creada_por", UUID.class))
                 .from(DSL.table(DSL.name(ESQUEMA, "campana_publicitaria")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .forUpdate()
@@ -88,7 +92,8 @@ public class CampanaRepositorio {
                         f.get("presupuesto_consumido", BigDecimal.class),
                         f.get("moneda", String.class),
                         f.get("estado", String.class),
-                        f.get("aprobada_por", UUID.class)));
+                        f.get("aprobada_por", UUID.class),
+                        f.get("creada_por", UUID.class)));
     }
 
     /** Aprueba y deja entrar en entrega a sus conjuntos. */
@@ -115,6 +120,32 @@ public class CampanaRepositorio {
                         .where(DSL.field("id", UUID.class).eq(campanaId))
                         .and(DSL.field("estado", String.class).eq("EN_REVISION"))
                         .execute()
+                == 1;
+    }
+
+    /** Pausa y anota quien. La plataforma puede hacer suya la pausa del anunciante; al reves, no. */
+    public boolean pausar(DSLContext dsl, UUID campanaId, UUID por, boolean laPlataforma) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.campana_publicitaria SET estado = 'PAUSADA', pausada_por = ?
+                         WHERE id = ? AND (estado = 'ACTIVA' OR (estado = 'PAUSADA' AND ?))
+                        """,
+                        por,
+                        campanaId,
+                        laPlataforma)
+                == 1;
+    }
+
+    /** Reanuda, solo desde PAUSADA. El anunciante, solo si la pauso el (regla 96.3.2: la condicion va en la escritura). */
+    public boolean reanudar(DSLContext dsl, UUID campanaId, UUID por, boolean laPlataforma) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.campana_publicitaria SET estado = 'ACTIVA', pausada_por = NULL
+                         WHERE id = ? AND estado = 'PAUSADA' AND (? OR pausada_por = ?)
+                        """,
+                        campanaId,
+                        laPlataforma,
+                        por)
                 == 1;
     }
 
@@ -208,7 +239,8 @@ public class CampanaRepositorio {
             BigDecimal presupuestoConsumido,
             String moneda,
             String estado,
-            UUID aprobadaPor) {}
+            UUID aprobadaPor,
+            UUID creadaPor) {}
 
     public record Espacio(UUID id, String codigo, Short capacidadMaximaSimultanea, Boolean activo) {}
 }

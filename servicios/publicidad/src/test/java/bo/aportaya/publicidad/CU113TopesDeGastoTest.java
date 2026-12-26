@@ -72,8 +72,7 @@ class CU113TopesDeGastoTest extends EscenarioDeTopes {
         limiteMensual("8.00");
         var nueva = transaccion.execute(t -> campanaCU.crear(campana("6.00", "6.00", "3.00", "CPC"), operaciones));
 
-        assertThatThrownBy(
-                        () -> transaccion.execute(t -> campanaCU.aprobar(nueva.campanaPublicitariaId(), operaciones)))
+        assertThatThrownBy(() -> transaccion.execute(t -> campanaCU.aprobar(nueva.campanaPublicitariaId(), aprobadora)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("excede lo disponible del mes"));
     }
 
@@ -86,7 +85,7 @@ class CU113TopesDeGastoTest extends EscenarioDeTopes {
                 fixtura.espacio("ESP-" + UUID.randomUUID().toString().substring(0, 8), "BANNER_INICIO", 3, true);
         var otra = transaccion.execute(
                 t -> campanaCU.crear(campana("1.00", "1.00", "20.00", "CPM", otroEspacio), operaciones));
-        transaccion.execute(t -> campanaCU.aprobar(otra.campanaPublicitariaId(), operaciones));
+        transaccion.execute(t -> campanaCU.aprobar(otra.campanaPublicitariaId(), aprobadora));
         UUID conjunto = dsl.fetchOne(
                         "SELECT id FROM publicidad.conjunto_anuncios WHERE campana_publicitaria_id = ?",
                         otra.campanaPublicitariaId())

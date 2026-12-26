@@ -7,7 +7,6 @@ import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
 import bo.aportaya.publicidad.infraestructura.ComprasAMediasRepositorio;
 import java.time.Duration;
-import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -41,8 +40,8 @@ final class SaldoDeCompraCerrada {
         aMedias.saldoPorDevolver(dsl, compraId, retencionId, cu.ahora().plus(espera), cu.ahora());
     }
 
-    /** {@code limite}: desde ahi, un saldo que no se conoce ya se habria liberado solo. */
-    void revisar(Compra compra, OffsetDateTime limite, Duration espera, ContextoSesion ctx) {
+    /** Si nucleo no contesta se vuelve a preguntar, sin limite: no se da por hecho que el saldo volvio. */
+    void revisar(Compra compra, Duration espera, ContextoSesion ctx) {
         if (compra.retencionId().isPresent()) {
             devolver(compra.id(), compra.retencionId().get(), ctx);
             return;
@@ -61,12 +60,8 @@ final class SaldoDeCompraCerrada {
             case NINGUNA ->
                 cu.enTransaccion(
                         ctx, dsl -> aMedias.revisarPorUltimaVez(dsl, compra.id(), cu.ahora(), ULTIMA_REVISION));
-            case NO_DISPONIBLE -> {
-                if (cu.ahora().isBefore(limite)) {
-                    throw CU139ComprarAAliado.noDisponible(Respuesta.de(Resultado.NO_DISPONIBLE, consulta.codigo()));
-                }
-                terminar(compra.id(), ctx);
-            }
+            case NO_DISPONIBLE ->
+                throw CU139ComprarAAliado.noDisponible(Respuesta.de(Resultado.NO_DISPONIBLE, consulta.codigo()));
         }
     }
 

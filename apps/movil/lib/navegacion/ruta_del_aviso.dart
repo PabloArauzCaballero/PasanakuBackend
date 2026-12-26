@@ -18,6 +18,7 @@ const Set<String> destinosDeAvisos = {
   '/identidad/dispositivos',
   '/identidad/contrasena',
   '/soporte/ayuda',
+  '/alianzas/tienda/mis-compras',
 };
 
 /// **De lo que trae un aviso push a una ruta interna, o a nada.**

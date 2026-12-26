@@ -109,7 +109,7 @@ class FixturaDePublicidad {
         dsl.execute(
                 """
                 INSERT INTO publicidad.segmento_audiencia (id, nombre, criterios, reutilizable, creado_por, creado_en)
-                VALUES (?, ?, '{"ciudad": "Santa Cruz"}'::jsonb, true, ?, now())
+                VALUES (?, ?, '{"publico": "TODAS"}'::jsonb, true, ?, now())
                 """,
                 id,
                 "Segmento " + SECUENCIA.incrementAndGet(),

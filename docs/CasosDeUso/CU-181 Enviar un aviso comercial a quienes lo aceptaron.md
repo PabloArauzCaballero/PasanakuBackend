@@ -223,4 +223,4 @@ Entonces el evento lleva exactamente los campos del pacto con notificaciones
 
 ## Ver también
 
-[[destinatario_campana]] · [[permiso_marketing]] · [[politica_marketing]] · [[ADR-086 Avisos comerciales al teléfono]]
+[[destinatario_campana]] · [[permiso_marketing]] · [[politica_marketing]] · [[ADR-086 Avisos comerciales al teléfono]] · [[CU-184 Leer mis avisos]]

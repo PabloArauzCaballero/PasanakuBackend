@@ -53,6 +53,12 @@ public class CU111CrearCampana {
 
     @Transactional
     public Salida crear(Entrada entrada, ContextoSesion ctx) {
+        return crear(UUID.randomUUID(), entrada, ctx);
+    }
+
+    /** Con el identificador elegido por quien llama: asi un reintento reconoce la campana que ya creo (CU-183). */
+    @Transactional
+    public Salida crear(UUID campanaId, Entrada entrada, ContextoSesion ctx) {
         if (entrada.conjuntos().isEmpty()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(111, 2), "Una campana sin conjuntos no entrega nada: no se crea vacia.");
@@ -84,15 +90,17 @@ public class CU111CrearCampana {
                 }
             }
 
-            UUID campanaId = campanas.crear(
+            campanas.crear(
                     dsl,
+                    campanaId,
                     entrada.cuentaPublicitariaId(),
                     entrada.nombre(),
                     entrada.objetivo(),
                     entrada.presupuestoTotal(),
                     entrada.moneda(),
                     entrada.fechaInicio(),
-                    entrada.fechaFin());
+                    entrada.fechaFin(),
+                    ctx.usuarioId());
 
             for (Conjunto conjunto : entrada.conjuntos()) {
                 campanas.agregarConjunto(
@@ -104,7 +112,8 @@ public class CU111CrearCampana {
                         conjunto.presupuestoDiario(),
                         entrada.moneda(),
                         conjunto.pujaMaxima(),
-                        conjunto.modeloPuja());
+                        conjunto.modeloPuja(),
+                        conjunto.topePorPersonaDia());
             }
 
             outbox.emitir(
@@ -133,6 +142,11 @@ public class CU111CrearCampana {
                 throw new ErrorDeNegocio(
                         CodigoError.de(111, 2),
                         "La campana esta " + campana.estado() + ": solo se aprueba lo que esta en revision.");
+            }
+            exigirAutor(campana);
+            // AP-CU111-06 · R-PUB-43.
+            if (ctx.usuarioId().equals(campana.creadaPor())) {
+                throw new ErrorDeNegocio(CodigoError.de(111, 6), "Quien creo la campana no la aprueba (R-PUB-43).");
             }
             var cuenta = anunciantes
                     .cuentaBloqueada(dsl, campana.cuentaPublicitariaId())
@@ -197,6 +211,14 @@ public class CU111CrearCampana {
         });
     }
 
+    /** AP-CU111-07 · R-PUB-43: sin autor no se sabe si quien la pone a salir es otra persona. Se duplica. */
+    static void exigirAutor(CampanaRepositorio.Campana campana) {
+        if (campana.creadaPor() == null) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(111, 7), "La campana no tiene autor registrado (R-PUB-43): duplicala.");
+        }
+    }
+
     /** AP-CU111-05 · el limite, el consumo y la factura van en la moneda de la cuenta: no se convierte ni se suma otra. */
     private static void exigirMismaMoneda(String deLaCampana, String deLaCuenta) {
         if (!deLaCuenta.equals(deLaCampana)) {
@@ -212,7 +234,20 @@ public class CU111CrearCampana {
             String nombre,
             BigDecimal presupuestoDiario,
             BigDecimal pujaMaxima,
-            String modeloPuja) {}
+            String modeloPuja,
+            Integer topePorPersonaDia) {
+
+        /** Sin tope por persona: el alta de siempre. */
+        public Conjunto(
+                UUID segmentoAudienciaId,
+                UUID espacioPublicitarioId,
+                String nombre,
+                BigDecimal presupuestoDiario,
+                BigDecimal pujaMaxima,
+                String modeloPuja) {
+            this(segmentoAudienciaId, espacioPublicitarioId, nombre, presupuestoDiario, pujaMaxima, modeloPuja, null);
+        }
+    }
 
     public record Entrada(
             UUID cuentaPublicitariaId,

@@ -13,8 +13,10 @@ class EntradaDeEstado extends StatelessWidget {
     tween: Tween<double>(begin: 0, end: 1),
     duration: duracion(context, Movimiento.entrada),
     curve: Curves.easeOut,
+    // Se lee desde el primer cuadro: arrancar invisible lo sacaba de la lectura asistida, y en la
+    // web no volvía a entrar al terminar la animación.
     builder: (context, opacidad, child) =>
-        Opacity(opacity: opacidad, child: child),
+        Opacity(opacity: opacidad, alwaysIncludeSemantics: true, child: child),
     child: child,
   );
 }

@@ -43,7 +43,8 @@ final class FiltrosDeLaTienda {
         Optional<String> normalizada = c.q().map(FiltrosDeLaTienda::normalizar);
         normalizada.ifPresent(n -> {
             int largo = n.codePointCount(0, n.length());
-            if (largo < 2 || largo > 80) {
+            // El caracter nulo no entra en un texto de PostgreSQL: se rechaza aca, no con un error de la base.
+            if (largo < 2 || largo > 80 || n.indexOf('\0') >= 0) {
                 throw new FiltroInvalido(BUSQUEDA_FUERA_DE_RANGO, "Escribi entre 2 y 80 letras para buscar.");
             }
         });

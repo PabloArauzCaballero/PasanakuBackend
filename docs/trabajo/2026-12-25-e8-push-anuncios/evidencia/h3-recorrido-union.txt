@@ -1,0 +1,22 @@
+Recorrido por pantalla, 2026-12-26 (UTC). Backoffice compilado, app web, Kong, identidad, publicidad y PostgreSQL reales; almacén de archivos doble. Datos sintéticos.
+Preparado a mano en la base local: una cuenta publicitaria, el rol de quien aprueba, el cambio de paquete del negocio y quitar el autor a dos campañas.
+
+PASA  error   imagen chica: dice qué medidas acepta y conserva lo escrito
+PASA  ideal   subir imagen (201), llega a moderación, otra persona la aprueba
+PASA  error   faltan datos: marca cada campo y no manda nada
+PASA  límite  un toque cuesta más que lo del día: lo dice antes de mandar
+PASA  error   sin red al mandar: no se pierde nada, no se crea nada
+PASA  error   el paquete del negocio no incluye publicidad: 422 AP-CU175-06 y qué hacer (antes, AP-BD-03 genérico)
+PASA  límite  vence hoy, tope diario igual al precio del toque y doble toque del botón: una sola campaña
+PASA  ideal   quien aprueba la aprueba
+PASA  app     sale en Inicio marcado «Publicidad»; tocarlo abre el negocio en la tienda
+PASA  ideal   la ficha dice 1 vista, 1 persona, 1 toque y 2,00 BOB; campaña y cuenta consumieron 2,0000
+PASA  límite  gastado lo del día, a otra persona no le aparece ni deja hueco
+PASA  límite  total mayor a lo que queda del mes: no se aprueba (AP-CU111-01) y sigue en revisión
+PASA  sin autor, en revisión: no ofrece aprobar, explica, deja rechazar
+PASA  sin autor, saliendo: sigue; se puede pausar y no ofrece volver a mostrarlo
+PASA  duplicar: trae todo menos las fechas; la copia guarda autor y otra persona la aprueba
+PASA  Campañas, filtro «Sin autor»: trae las dos sin autor y ninguna otra
+
+No cubierto: teléfono real, almacén de archivos real, medición con muchas personas.
+Con lo del día ya gastado, la ficha sigue diciendo «Saliendo»: aclara «mientras le quede presupuesto del día».

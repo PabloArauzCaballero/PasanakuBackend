@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -123,7 +124,7 @@ class PublicidadListadosWebTest {
     @Test
     @DisplayName("200: la cola de campanas trae presupuestos como Dinero, y el filtro de estados llega entero")
     void campanas() throws Exception {
-        when(listados.campanas(any(), any(), any(), any(Integer.class), any()))
+        when(listados.campanas(any(), anyBoolean(), any(), any(), any(Integer.class), any()))
                 .thenReturn(new ConsultarListadosDePublicidad.Pagina<>(
                         List.of(new ConsultarListadosDePublicidad.FilaCampana(
                                 CAMPANA,
@@ -137,18 +138,21 @@ class PublicidadListadosWebTest {
                                 CUANDO,
                                 Optional.empty(),
                                 "EN_REVISION",
-                                Optional.empty())),
+                                Optional.empty(),
+                                true)),
                         Optional.of(CUANDO),
                         Optional.of(CAMPANA)));
 
         mvc.perform(get("/publicidad/campanas")
                         .param("estados", "EN_REVISION,PAUSADA")
+                        .param("sinAutor", "true")
                         .with(Sesiones.como("APROBADOR_PUBLICIDAD", "PUBLICIDAD_APROBAR_CAMPANA")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].presupuestoTotal.monto").value("900.00"))
                 .andExpect(jsonPath("$.items[0].estado").value("EN_REVISION"))
+                .andExpect(jsonPath("$.items[0].sinAutor").value(true))
                 .andExpect(jsonPath("$.proximoId").value(CAMPANA.toString()));
-        verify(listados).campanas(eq(List.of("EN_REVISION", "PAUSADA")), any(), any(), eq(25), any());
+        verify(listados).campanas(eq(List.of("EN_REVISION", "PAUSADA")), eq(true), any(), any(), eq(25), any());
     }
 
     @Test
@@ -197,7 +201,7 @@ class PublicidadListadosWebTest {
     @Test
     @DisplayName("200: quien gestiona anunciantes desde backoffice sigue las campanas que crea, sin poder aprobarlas")
     void quienCreaTambienLasVe() throws Exception {
-        when(listados.campanas(any(), any(), any(), any(Integer.class), any()))
+        when(listados.campanas(any(), anyBoolean(), any(), any(), any(Integer.class), any()))
                 .thenReturn(new ConsultarListadosDePublicidad.Pagina<>(List.of(), Optional.empty(), Optional.empty()));
 
         mvc.perform(get("/publicidad/campanas").with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))

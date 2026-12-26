@@ -65,6 +65,7 @@ public class CU181EnviarCampanaPush {
     private final PermisosDeAvisosComerciales permisos;
     private final ProveedorDePush proveedor;
     private final CanalesDePush canales;
+    private final CampanaEnBandeja bandeja;
     private final Reloj reloj;
     private final Duration reserva;
     private final int maxIntentos;
@@ -77,6 +78,7 @@ public class CU181EnviarCampanaPush {
             PermisosDeAvisosComerciales permisos,
             ProveedorDePush proveedor,
             CanalesDePush canales,
+            CampanaEnBandeja bandeja,
             Reloj reloj,
             @Value("${aportaya.notificaciones.campanas.reserva}") Duration reserva,
             @Value("${aportaya.notificaciones.campanas.max-intentos}") int maxIntentos) {
@@ -87,6 +89,7 @@ public class CU181EnviarCampanaPush {
         this.permisos = permisos;
         this.proveedor = proveedor;
         this.canales = canales;
+        this.bandeja = bandeja;
         this.reloj = reloj;
         this.reserva = reserva;
         this.maxIntentos = maxIntentos;
@@ -229,6 +232,7 @@ public class CU181EnviarCampanaPush {
             return Optional.empty();
         }
         destinatarios.contarIntento(dsl, id, ahora());
+        bandeja.guardar(dsl, e, ahora());
         return Optional.of(new Listo(e, telefono.get(), politica.proximoDescanso(reloj.ahora())));
     }
 

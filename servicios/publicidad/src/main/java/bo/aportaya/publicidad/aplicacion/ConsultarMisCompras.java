@@ -94,7 +94,8 @@ public class ConsultarMisCompras {
                 c.entregadaEn(),
                 "RETENIDA".equals(c.estado()),
                 sucursal,
-                c.pagoRevertidoEn());
+                c.pagoRevertidoEn(),
+                c.categoriaCodigo());
     }
 
     // ------------------------------------------------------------------ compartido por los listados de L2
@@ -273,5 +274,6 @@ public class ConsultarMisCompras {
             Optional<OffsetDateTime> entregadaEn,
             boolean puedeRetirar,
             Optional<Sucursal> sucursal,
-            Optional<OffsetDateTime> pagoRevertidoEn) {}
+            Optional<OffsetDateTime> pagoRevertidoEn,
+            Optional<String> categoriaCodigo) {}
 }

@@ -16,4 +16,7 @@ class AvisosPushSinSoporte implements AvisosPush {
 
   @override
   Stream<String> get toques => _toques.stream;
+
+  @override
+  Stream<String> get campanasTocadas => const Stream.empty();
 }
