@@ -93,8 +93,12 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
                         retiro,
                         "ERROR_OPERATIVO",
                         "Retiro pagado a una cuenta equivocada del negocio, se devuelve el importe al socio"),
+                cu.porComprobar(retiro, ComoElServicio.operador(contextoDe(usuario()))),
                 ComoElServicio.operador(contextoDe(usuario()))));
-        transaccion.execute(t -> cu.autorizar(solicitud.solicitudId(), ComoElServicio.operador(contextoDe(usuario()))));
+        transaccion.execute(t -> cu.autorizar(
+                solicitud.solicitudId(),
+                cu.porComprobar(retiro, ComoElServicio.operador(contextoDe(usuario()))),
+                ComoElServicio.operador(contextoDe(usuario()))));
         var evReversa = eventoDeBandeja(AsentarEnElMayorLoDelSocio.REVERSA, "transaccionOriginalId", retiro);
         var contra = consumir(UUID.randomUUID(), AsentarEnElMayorLoDelSocio.REVERSA, evReversa);
         assertThat(contra.resultado()).isEqualTo(Resultado.REVERSADO);
@@ -118,6 +122,7 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
                                 delReverso,
                                 "ERROR_OPERATIVO",
                                 "El reverso del retiro se hizo por error y se quiere deshacer"),
+                        cu.porComprobar(delReverso, ComoElServicio.operador(contextoDe(usuario()))),
                         ComoElServicio.operador(contextoDe(usuario())))))
                 .hasMessageContaining("Un reverso no se deshace: registra la operacion de nuevo");
         assertThat(movidoEnLaObligacion()).isEqualByComparingTo("114.65");

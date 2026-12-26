@@ -1,0 +1,38 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarPrimerHechoDelGrupo",
+  "metodo": "get",
+  "ruta": "/contabilidad/grupos/{grupoId}/hechos/primero",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "3512c690-d44b-4e8e-8159-081e095e951e",
+        "ocurridoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "3512c690-d44b-4e8e-8159-081e095e951e",
+        "ocurridoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "3512c690-d44b-4e8e-8159-081e095e951e",
+        "ocurridoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU72-07",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarPrimerHechoDelGrupo-rechazo"
+      }
+    }
+  }
+}

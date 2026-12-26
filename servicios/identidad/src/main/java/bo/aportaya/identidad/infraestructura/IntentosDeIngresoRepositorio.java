@@ -95,4 +95,24 @@ public class IntentosDeIngresoRepositorio {
                         f.get("codigos_malos", Integer.class)))
                 .orElseThrow();
     }
+
+    /** Las veces que la clave actual no coincidio al querer cambiarla, desde el ultimo cambio de clave. */
+    public record FallosDelCambio(int cuantos, Optional<OffsetDateTime> ultimo) {}
+
+    public FallosDelCambio fallosAlCambiarLaClave(DSLContext dsl, UUID usuarioId, OffsetDateTime desde) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT count(*) AS cuantos, max(i.fecha_hora) AS ultimo
+                          FROM identidad.intento_autenticacion i
+                         WHERE i.usuario_id = ? AND i.motivo_fallo = ?
+                           AND i.fecha_hora > GREATEST(?::timestamptz,
+                                 (SELECT c.cambiada_en FROM identidad.credencial_acceso c WHERE c.usuario_id = i.usuario_id))
+                        """,
+                        usuarioId,
+                        AccesoRepositorio.CLAVE_ACTUAL_INVALIDA,
+                        desde)
+                .map(f -> new FallosDelCambio(
+                        f.get("cuantos", Integer.class), Optional.ofNullable(f.get("ultimo", OffsetDateTime.class))))
+                .orElseThrow();
+    }
 }

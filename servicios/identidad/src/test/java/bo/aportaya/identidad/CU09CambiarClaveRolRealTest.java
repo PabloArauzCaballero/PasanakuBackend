@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
 import bo.aportaya.identidad.aplicacion.CU09CambiarCredencial;
 import bo.aportaya.identidad.aplicacion.CambiarClaveDeCuenta;
+import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -46,6 +47,8 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
                         new UsuarioRepositorio(),
                         new CredencialRepositorio(),
                         hasheador,
+                        new AccesoRepositorio(),
+                        frenoDelCambio(datos, enElServicio.getTransactionManager()),
                         outbox,
                         Reloj.delSistema()),
                 datos,
@@ -67,7 +70,7 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
         fixtura.sesionAbierta(yo);
         String hashAjeno = hash(otra);
 
-        var salida = enElServicio.execute(t -> conRolReal.cambiar(ACTUAL, NUEVA, sesion, como(yo)));
+        var salida = enElServicio.execute(t -> conRolReal.cambiar(ACTUAL, NUEVA, sesion, como(yo), DESDE));
 
         assertThat(salida.sesionesCerradas()).isPositive();
         assertThat(hasheador.coincide(NUEVA.toCharArray(), hash(yo))).isTrue();
@@ -92,8 +95,8 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
         UUID sesion = fixtura.sesionAbierta(yo);
         String antes = hash(yo);
 
-        assertThatThrownBy(() ->
-                        enElServicio.execute(t -> conRolReal.cambiar("otra-clave-cualquiera", NUEVA, sesion, como(yo))))
+        assertThatThrownBy(() -> enElServicio.execute(
+                        t -> conRolReal.cambiar("otra-clave-cualquiera", NUEVA, sesion, como(yo), DESDE)))
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThat(hash(yo)).isEqualTo(antes);
     }

@@ -1,0 +1,79 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarRecargasSinAcreditar",
+  "metodo": "get",
+  "ruta": "/billetera/recargas-sin-acreditar",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "ca2f9ce4-512c-4b92-8b03-d7761b5be876",
+            "ordenId": "0f86da5a-ec9b-4a4e-831d-a014fc2254a8",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "referencia": "referencia",
+            "motivo": "IMPORTE_DISTINTO",
+            "estado": "PENDIENTE",
+            "pagadaEn": "2026-01-15T10:30:00Z",
+            "recibidaEn": "2026-01-15T10:30:00Z",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "propuesta": {
+              "id": "00c7c1a3-6576-491d-85b1-88be663e0ac0",
+              "accion": "ACREDITAR",
+              "motivo": "motivo",
+              "propuestaPor": "0f2bc906-b0d2-40e6-8ff9-e9e0bffde9ec",
+              "propuestaEn": "2026-01-15T10:30:00Z"
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "ca2f9ce4-512c-4b92-8b03-d7761b5be876",
+            "ordenId": "0f86da5a-ec9b-4a4e-831d-a014fc2254a8",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "referencia": "referencia",
+            "motivo": "IMPORTE_DISTINTO",
+            "estado": "PENDIENTE",
+            "pagadaEn": "2026-01-15T10:30:00Z",
+            "recibidaEn": "2026-01-15T10:30:00Z",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "propuesta": {
+              "id": "00c7c1a3-6576-491d-85b1-88be663e0ac0",
+              "accion": "ACREDITAR",
+              "motivo": "motivo",
+              "propuestaPor": "0f2bc906-b0d2-40e6-8ff9-e9e0bffde9ec",
+              "propuestaEn": "2026-01-15T10:30:00Z"
+            }
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU174-01",
+        "mensaje": "Recarga inexistente",
+        "detalle": {},
+        "trazaId": "traza-listarRecargasSinAcreditar-rechazo"
+      }
+    }
+  }
+}

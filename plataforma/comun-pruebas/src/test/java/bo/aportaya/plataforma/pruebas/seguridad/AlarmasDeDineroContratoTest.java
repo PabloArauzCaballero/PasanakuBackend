@@ -23,7 +23,9 @@ class AlarmasDeDineroContratoTest {
     private static final Set<String> SIN_DINERO = Set.of(
             "ConsumidorDeUsuariosKafka.java",
             "ConsumidorDeGruposKafka.java",
-            "ConsumidorDeDiligenciasElevadasKafka.java");
+            "ConsumidorDeDiligenciasElevadasKafka.java",
+            // Los hechos de la empresa los vigila ALR-59.
+            "ConsumidorDeHechosDelErpKafka.java");
 
     private static final Path NUCLEO =
             Path.of("servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero");

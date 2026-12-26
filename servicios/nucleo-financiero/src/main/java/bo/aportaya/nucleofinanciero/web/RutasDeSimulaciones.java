@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 
 /** Que se puede simular en este ambiente: contesta 200 en todos, para que el menu del backoffice no lo averigue con un 404. */
-abstract class RutasDeSimulaciones extends RutasDeConfirmacion {
+abstract class RutasDeSimulaciones extends RutasDeRecargasSinAcreditar {
 
     private ObjectProvider<SimulacionDeOperacion> simulacion;
 

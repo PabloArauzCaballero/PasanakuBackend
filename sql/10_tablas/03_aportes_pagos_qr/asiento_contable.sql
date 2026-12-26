@@ -16,9 +16,13 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.asiento_contable (
   asiento_reversa_id                 UUID,
   registrado_por                     UUID,
   CONSTRAINT pk_asiento_contable PRIMARY KEY (id),
-  CONSTRAINT ck_asiento_contable_origen_tipo CHECK (origen_tipo IN ('AJUSTE', 'BILLETERA', 'COBERTURA', 'COBRO_CXC', 'COMISION', 'DEPRECIACION_ACTIVO', 'ENTREGA', 'FACTURA_PROVEEDOR', 'PAGO')),
+  CONSTRAINT ck_asiento_contable_origen_tipo CHECK (origen_tipo IN ('AJUSTE', 'BILLETERA', 'COBERTURA', 'COBRO_CXC', 'COBRO_ERP', 'COMISION', 'CUENTA_POR_COBRAR', 'DEPRECIACION_ACTIVO', 'ENTREGA', 'FACTURA_PROVEEDOR', 'PAGO', 'PAGO_PROVEEDOR')),
   CONSTRAINT ck_asiento_contable_estado CHECK (estado IN ('BORRADOR', 'CONFIRMADO', 'REVERSADO'))
 );
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE nucleo_financiero.asiento_contable DROP CONSTRAINT IF EXISTS ck_asiento_contable_origen_tipo;
+ALTER TABLE nucleo_financiero.asiento_contable ADD CONSTRAINT ck_asiento_contable_origen_tipo CHECK (origen_tipo IN ('AJUSTE', 'BILLETERA', 'COBERTURA', 'COBRO_CXC', 'COBRO_ERP', 'COMISION', 'CUENTA_POR_COBRAR', 'DEPRECIACION_ACTIVO', 'ENTREGA', 'FACTURA_PROVEEDOR', 'PAGO', 'PAGO_PROVEEDOR'));
 
 COMMENT ON TABLE nucleo_financiero.asiento_contable IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. [append-only] El registro de un hecho económico, compuesto por movimientos que suman igual en el debe y en el haber.';
 COMMENT ON COLUMN nucleo_financiero.asiento_contable.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

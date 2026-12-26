@@ -4,11 +4,14 @@ import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante;
 import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
+import bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaAnunciante;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaCampana;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPieza;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaSocio;
+import bo.aportaya.publicidad.web.generado.modelo.LiquidacionPendiente;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDeLiquidacionesPendientes;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaCampana;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaConsumo;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaLiquidacion;
@@ -121,12 +124,43 @@ final class MapeoDePublicidad {
         return respuesta;
     }
 
-    static SalidaConsumo consumo(UUID cuentaId, String periodo, BigDecimal total) {
+    static SalidaConsumo consumo(UUID cuentaId, String periodo, CU114LiquidarPublicidad.Consumido consumido) {
         var respuesta = new SalidaConsumo();
         respuesta.setCuentaPublicitariaId(cuentaId);
         respuesta.setPeriodo(periodo);
-        respuesta.setTotal(monto(total));
+        respuesta.setTotal(monto(consumido.total()));
+        respuesta.setaFacturar(monto(consumido.aFacturar()));
+        respuesta.setLiquidado(consumido.liquidado());
+        respuesta.setCuentaFrenada(consumido.cuentaFrenada());
         return respuesta;
+    }
+
+    static PaginaDeLiquidacionesPendientes pendientes(ConsultarLiquidacionesPendientes.Pagina pagina) {
+        var respuesta = new PaginaDeLiquidacionesPendientes();
+        respuesta.setItems(pagina.items().stream()
+                .map(p -> {
+                    var fila = new LiquidacionPendiente();
+                    fila.setCuentaPublicitariaId(p.cuentaId());
+                    fila.setRazonSocialFacturacion(p.razonSocial());
+                    fila.setPeriodo(p.mes().toString());
+                    fila.setConsumo(aCentavos(p.consumo()));
+                    fila.setFacturado(aCentavos(p.facturado()));
+                    fila.setPendiente(aCentavos(p.pendiente().max(BigDecimal.ZERO)));
+                    fila.setFacturadoDeMas(aCentavos(p.pendiente().negate().max(BigDecimal.ZERO)));
+                    fila.setMoneda(LiquidacionPendiente.MonedaEnum.fromValue(p.moneda()));
+                    fila.setLiquidado(p.liquidado());
+                    return fila;
+                })
+                .toList());
+        respuesta.setProximoPeriodo(pagina.ultima().map(p -> p.mes().toString()).orElse(null));
+        respuesta.setProximaCuenta(pagina.ultima()
+                .map(ConsultarLiquidacionesPendientes.Pendiente::cuentaId)
+                .orElse(null));
+        return respuesta;
+    }
+
+    private static String aCentavos(BigDecimal importe) {
+        return monto(importe.setScale(2, RoundingMode.HALF_UP));
     }
 
     /** La consulta de un socio: 200 con id y estado, o 404 sin más detalle. */

@@ -159,6 +159,25 @@ class AmbitoDeLaPersonaWebTest {
     }
 
     @Test
+    @DisplayName("quien declara recibe solo el identificador, igual en todos los casos")
+    void soloElIdentificador() throws Exception {
+        for (var resultado : java.util.List.of(
+                new CU03DeclararPep.SalidaDeclaracion(CONTRATO, false, "BAJO"),
+                new CU03DeclararPep.SalidaDeclaracion(CONTRATO, true, "ALTO"))) {
+            Mockito.when(cu03.ejecutar(any(), any())).thenReturn(resultado);
+            mvc.perform(post("/cumplimiento/usuarios/{id}/pep", Sesiones.USUARIO)
+                            .with(Sesiones.como("PARTICIPANTE"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"esPep\":false,\"beneficiariosFinales\":[]}"))
+                    .andExpect(status().isCreated())
+                    .andExpect(content()
+                            .string("{\"declaracionId\":\"" + CONTRATO
+                                    + "\",\"exigeDiligenciaReforzada\":null,\"nivelRiesgo\":null}"));
+        }
+    }
+
+    @Test
     @DisplayName(
             "rechaza: un campo que el contrato no declara devuelve 400 (additionalProperties: false) y nada se ejecuta")
     void rechazaElCampoDeMas() throws Exception {

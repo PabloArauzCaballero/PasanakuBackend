@@ -32,7 +32,7 @@ export const textosTablero = {
   porRol: {
     financiero: {
       titulo: 'Tablero financiero',
-      proposito: 'Lo que entró, lo que salió, la mora y el fondo de garantía, calculado desde el mayor y cada servicio dueño.',
+      proposito: 'Lo que entró, lo que salió, la mora y el fondo de garantía, calculado desde el libro contable. Lo que sale de otro registro lo dice en su tarjeta.',
     },
     sistemas: {
       titulo: 'Tablero de sistemas',
@@ -50,15 +50,47 @@ export const textosTablero = {
     ],
     campo: { dia: 'Día', mes: 'Mes', anio: 'Año' },
     cargando: 'Consultando los indicadores',
-    vacio:
-      'Todavía no hay indicadores de este período. Se calculan cada día de madrugada para el día anterior, y el mes y el año recién al terminar: elegí un período cerrado.',
+    vacio: 'Todavía no hay indicadores de este período',
+    explicacionVacio: 'Se calculan de madrugada: el día, al siguiente; el mes y el año, cuando terminan. Si en los períodos anteriores tampoco hay, pedile a quien administra los accesos que revise tus permisos.',
+    verAnterior: 'Ver el período anterior',
+    mirarPrimero: { titulo: 'Para mirar primero' },
     enCurso: 'Elegiste un período que todavía no terminó: sus indicadores se publican cuando cierre.',
     provisorio: 'Algún indicador de este período es provisorio: puede cambiar.',
     sinDatos: 'Sin datos en el período',
-    sinDatosExplicacion: 'No hubo operaciones que medir, o el servicio dueño todavía no lo publicó.',
+    sinDatosExplicacion: 'Todavía no llegó. Se vuelve a intentar cada madrugada.',
+    motivos: {
+      SIN_DATOS: 'No hubo nada que medir en este período.',
+      MUESTRA_INSUFICIENTE: 'Hay muy pocos casos para publicarlo.',
+      NO_IMPLEMENTADO: 'Todavía no se puede calcular.',
+      FUENTE_NO_CONFIGURADA: 'La fuente de este dato no está disponible.',
+      SIN_HISTORIA: 'Es una foto del momento y no se tomó al cerrar el período. No se puede reconstruir.',
+    },
+    fueraDelLibro: 'Dato operativo, no contable.',
+    corregido: 'Corregido después de publicarse.',
+    diferencia: {
+      falta: { titulo: 'Falta plata', explicacion: 'Hay menos de lo que tendría que haber.' },
+      sobra: { titulo: 'Sobra plata', explicacion: 'Hay que explicarla: puede tapar un faltante del mismo tamaño.' },
+      negativo: { titulo: 'En negativo', explicacion: 'Salió de esta cuenta más de lo que tenía. No paga lo que se debe en otra.' },
+      cuadra: { titulo: 'Cuadra', explicacion: 'Hay exactamente lo que tendría que haber.' },
+    },
+    sinPermiso: 'No lo podés ver',
+    sinPermisoExplicacion: 'Es de otra área. Quien administra los accesos puede darte el permiso.',
     suprimido: 'Oculto por privacidad',
-    suprimidoExplicacion: (minimo?: number) =>
-      minimo ? `Hay menos de ${minimo} casos: mostrarlo identificaría a las personas.` : 'Hay muy pocos casos para mostrarlo sin identificar a las personas.',
+    ocultoPor: {
+      POCAS_PERSONAS: (minimo?: number) =>
+        minimo ? `Hay menos de ${minimo} personas detrás: mostrarlo las identificaría.` : 'Hay muy pocas personas detrás: mostrarlo las identificaría.',
+      UNA_PARTE_DOMINA: () => 'Casi todo este importe es de una sola persona: mostrarlo diría cuánto movió.',
+      SIN_MEDIR: () => 'No sabemos cuántas personas hay detrás, así que no se va a publicar.',
+      SOLO_LIBRO: () => 'Lo ven solo Tesorería, Contabilidad y Auditoría.',
+      SOLO_POR_MES: () => 'Se publica por mes, no por día. Elegí un mes que haya cerrado hace más de una semana.',
+      FALTAN_MESES: () => 'El año se muestra cuando están publicados sus doce meses.',
+      TODAVIA_NO: () => 'Se publica una semana después del cierre, y desde ahí no cambia.',
+      FUERA_DE_PLAZO: () => 'No estaba listo cuando se publicó el mes. Lo publicado no cambia después.',
+    },
+    verLista: (pantalla: string) => `Ver ${pantalla.charAt(0).toLowerCase()}${pantalla.slice(1)}`,
+    listasSinPeriodo: 'Las listas muestran todo lo registrado, no solo el período elegido.',
+    datosDesde: (periodo: string) => `Hay datos desde ${periodo}`,
+    haceUnAnio: (valor: string) => `Mismo mes del año pasado: ${valor}`,
     casos: (n: number) => (n === 1 ? 'Sobre 1 caso' : `Sobre ${n} casos`),
     embudo: {
       titulo: 'Embudo de alta',

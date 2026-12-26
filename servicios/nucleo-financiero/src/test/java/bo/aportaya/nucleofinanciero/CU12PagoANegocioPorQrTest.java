@@ -138,9 +138,13 @@ class CU12PagoANegocioPorQrTest extends BaseDeNegocioPorQr {
                         transaccion,
                         "ERROR_OPERATIVO",
                         "Se cobro dos veces la misma venta en el mostrador del local."),
+                reversos.porComprobar(transaccion, operadorDe(persona)),
                 operadorDe(fixtura.usuario()));
 
-        var reverso = reversos.autorizar(solicitud.solicitudId(), operadorDe(fixtura.usuario()));
+        var reverso = reversos.autorizar(
+                solicitud.solicitudId(),
+                reversos.porComprobar(transaccion, operadorDe(persona)),
+                operadorDe(fixtura.usuario()));
 
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(saldos(cuentaDelNegocio())).isEqualTo("0.00/0.00");

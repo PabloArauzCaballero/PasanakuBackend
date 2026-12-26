@@ -142,7 +142,7 @@ final class AdhesionController {
                         Optional.ofNullable(cuerpo.getTipoPep()).map(t -> t.getValue()),
                         Optional.ofNullable(cuerpo.getCargo()),
                         Optional.ofNullable(cuerpo.getInstitucion()),
-                        cuerpo.getBeneficiariosFinales().stream()
+                        Optional.ofNullable(cuerpo.getBeneficiariosFinales()).orElse(List.of()).stream()
                                 .map(b -> new ClasificacionPep.BeneficiarioFinal(
                                         b.getNombre(),
                                         b.getDocumento(),
@@ -154,8 +154,7 @@ final class AdhesionController {
 
         var respuesta = new SalidaPep();
         respuesta.setDeclaracionId(salida.declaracionId());
-        respuesta.setExigeDiligenciaReforzada(salida.exigeDiligenciaReforzada());
-        respuesta.setNivelRiesgo(SalidaPep.NivelRiesgoEnum.fromValue(salida.nivelRiesgo()));
+        // El nivel y la diligencia son analisis interno: a quien declara solo se le confirma el registro.
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 

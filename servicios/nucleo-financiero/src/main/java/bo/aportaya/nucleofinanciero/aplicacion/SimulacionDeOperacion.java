@@ -16,12 +16,17 @@ public class SimulacionDeOperacion {
     private final OrdenesPorSimular ordenes;
     private final PagoDeRecargaDePrueba recargas;
     private final DesembolsoDePrueba retiros;
+    private final InteresEnLaBilletera interes;
 
     public SimulacionDeOperacion(
-            OrdenesPorSimular ordenes, PagoDeRecargaDePrueba recargas, DesembolsoDePrueba retiros) {
+            OrdenesPorSimular ordenes,
+            PagoDeRecargaDePrueba recargas,
+            DesembolsoDePrueba retiros,
+            InteresEnLaBilletera interes) {
         this.ordenes = ordenes;
         this.recargas = recargas;
         this.retiros = retiros;
+        this.interes = interes;
     }
 
     public boolean simulaRecargas() {
@@ -40,7 +45,9 @@ public class SimulacionDeOperacion {
 
     /** El retiro queda pagado o rechazado; uno que ya termino de otra manera no cambia (AP-CU11-19). */
     public void terminarRetiro(UUID ordenId, boolean pagado, String ip, ContextoSesion ctx) {
-        ordenes.tomar(Clase.RETIRO, ordenId, pagado ? "PAGADA" : "RECHAZADA", ip, ctx);
-        retiros.terminarDeOtraPersona(ordenId, pagado, ctx);
+        ordenes.negocioDelRetiro(ordenId, ctx)
+                .ifPresent(negocio -> interes.exigirNegocioAjenoAlSimular(negocio, ctx.usuarioId()));
+        var orden = ordenes.tomar(Clase.RETIRO, ordenId, pagado ? "PAGADA" : "RECHAZADA", ip, ctx);
+        retiros.terminarDeOtraPersona(ordenId, orden.estado(), pagado, ctx);
     }
 }

@@ -91,6 +91,8 @@ class CU21PeriodoAbiertoEventoTest extends BaseDeInicio {
         assertThat(eventos(dos)).isEqualTo(1);
         assertThat(carga(dos).get("numero").asInt()).isEqualTo(2);
         assertThat(carga(dos).get("estado").asText()).isEqualTo("ABIERTO");
+        // ADR-098 · cada cupo dice de que persona es, para contar personas y no participantes.
+        assertThat(conSuPersona(dos)).isEqualTo(3);
     }
 
     @Test
@@ -115,6 +117,18 @@ class CU21PeriodoAbiertoEventoTest extends BaseDeInicio {
             return inicio.iniciar(grupo, UUID.randomUUID(), de(organizador));
         });
         return grupo;
+    }
+
+    private int conSuPersona(UUID periodo) {
+        return contar(
+                """
+                SELECT count(*)::int
+                  FROM grupos.evento_dominio e, jsonb_array_elements(e.payload -> 'cupos') c
+                  JOIN grupos.participante pa ON pa.id = (c ->> 'participanteId')::uuid
+                 WHERE e.agregado_id = ? AND e.tipo = ? AND pa.usuario_id = (c ->> 'usuarioId')::uuid
+                """,
+                periodo,
+                TIPO);
     }
 
     private void abrir(LocalDate hoy) {

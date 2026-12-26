@@ -9,7 +9,8 @@ import 'contexto_de_error.dart';
 export 'contexto_de_error.dart';
 export 'error_de_red.dart';
 
-export 'errores_catalogados.dart' show campoDelDetalle, desdeDelDetalle;
+export 'errores_catalogados.dart'
+    show campoDelDetalle, desdeDelDetalle, fechaDelDetalle;
 
 export 'errores_campo.dart';
 
@@ -109,8 +110,10 @@ String mensajeDe(
   int? estado,
   ContextoErrorApi contexto = ContextoErrorApi.general,
   String? campoDelServidor,
+  DateTime? fechaDelServidor,
   DateTime? desde,
 }) {
+  if (codigo == 'AP-CU15-10') return todaviaSinCuenta(fechaDelServidor);
   if (codigo == 'AP-CU01-03' && campoDelServidor != null) {
     final porCampo = cuentaYaExistePorCampo[campoDelServidor];
     if (porCampo != null) return porCampo;
@@ -165,12 +168,14 @@ class ErrorDeApi implements Exception, ErrorPresentable {
     required this.estado,
     this.contexto = ContextoErrorApi.general,
     this.campoDelServidor,
+    DateTime? fechaDelServidor,
     DateTime? desde,
   }) : mensaje = mensajeDe(
          codigo,
          estado: estado,
          contexto: contexto,
          campoDelServidor: campoDelServidor,
+         fechaDelServidor: fechaDelServidor,
          desde: desde,
        );
 

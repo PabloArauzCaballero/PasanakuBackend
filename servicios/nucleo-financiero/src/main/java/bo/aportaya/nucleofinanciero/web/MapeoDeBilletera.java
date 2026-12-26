@@ -136,13 +136,17 @@ final class MapeoDeBilletera {
             bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto.SalidaExtracto salida) {
         var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaExtracto();
         respuesta.setCuentaBilleteraId(salida.cuentaBilleteraId());
-        respuesta.setDesde(salida.desde());
-        respuesta.setHasta(salida.hasta());
+        respuesta.setDesde(salida.extracto().desde());
+        respuesta.setHasta(salida.extracto().hasta());
+        respuesta.setSaldoInicial(dinero(salida.extracto().saldoInicial()));
+        respuesta.setTotalDebitos(dinero(salida.extracto().totalDebitos()));
+        respuesta.setTotalCreditos(dinero(salida.extracto().totalCreditos()));
         respuesta.setSaldoFinal(dinero(salida.saldoFinal()));
         respuesta.setCantidadMovimientos(salida.cantidadMovimientos());
         respuesta.setHashArchivo(salida.hashArchivo());
         respuesta.setEmitido(salida.emitido());
         respuesta.setMotivoDelBloqueo(salida.motivoDelBloqueo());
+        respuesta.setDiasSinCerrar(salida.diasSinCerrar());
         return respuesta;
     }
 

@@ -7,6 +7,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion;
 import bo.aportaya.nucleofinanciero.aplicacion.OrdenesExistentes;
 import bo.aportaya.nucleofinanciero.aplicacion.QrDeLaRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
+import bo.aportaya.nucleofinanciero.aplicacion.RecibirPagoDeRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.RegistrarDiscrepancia;
 import bo.aportaya.nucleofinanciero.aplicacion.RetirosConProveedor;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
@@ -16,6 +17,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DiscrepanciaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.RecargaSinAcreditarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -69,8 +71,19 @@ final class FlujosDePrueba {
             ProveedorDeRecargas proveedor, CotizarOperacion cotizaciones, CU10RecargarSaldo recargaCU) {
         var manager = BaseDeBilletera.transaccion.getTransactionManager();
         var dsl = BaseDeBilletera.dsl;
+        var recargas = TransaccionalDePrueba.conTransaccion(recargaCU, manager);
         return new RecargasConProveedor(
-                TransaccionalDePrueba.conTransaccion(recargaCU, manager),
+                recargas,
+                TransaccionalDePrueba.conTransaccion(
+                        new RecibirPagoDeRecarga(
+                                new Datos(dsl),
+                                new OrdenRecargaRepositorio(),
+                                new CuentaBilleteraRepositorio(),
+                                new RecargaSinAcreditarRepositorio(),
+                                SaldoMaximoDePrueba.abono(),
+                                recargas,
+                                Reloj.delSistema()),
+                        manager),
                 TransaccionalDePrueba.conTransaccion(
                         new CU10RechazarRecarga(
                                 new Datos(dsl),

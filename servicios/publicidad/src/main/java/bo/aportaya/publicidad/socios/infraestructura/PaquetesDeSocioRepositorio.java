@@ -141,8 +141,16 @@ public class PaquetesDeSocioRepositorio {
                         f.get("usuarios", Integer.class))));
     }
 
-    /** Bloquea la asignacion vigente: quien cuenta para sumar uno mas se ordena con los otros (R-PUB-32). */
+    /**
+     * Bloquea la asignacion vigente: quien cuenta para sumar uno mas se ordena con los otros (R-PUB-32). Siempre el socio
+     * ANTES que la asignacion, como al habilitar un paquete ({@link #estadoDelSocioBloqueado}): al reves, el alta pedia el
+     * socio despues, por la clave foranea, y las dos operaciones se esperaban entre si. Como sistema: si la politica de filas
+     * ocultara el socio, no se bloquearia nada.
+     */
     public void bloquearVigente(DSLContext dsl, UUID socioId) {
+        Datos.comoSistema(
+                dsl,
+                () -> dsl.fetch("SELECT id FROM publicidad.socio_comercial WHERE id = ?::uuid FOR KEY SHARE", socioId));
         dsl.fetch(
                 """
                 SELECT id FROM publicidad.paquete_asignado_socio

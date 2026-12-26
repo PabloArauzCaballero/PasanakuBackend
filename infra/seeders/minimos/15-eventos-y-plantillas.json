@@ -1023,6 +1023,19 @@
           "activo": true
         },
         {
+          "tipo": "RECARGA_SIN_ACREDITAR",
+          "descripcion": "El banco cobró una recarga que todavía no se pudo sumar al saldo",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
           "tipo": "PAGO_APLICADO_DESPUES",
           "descripcion": "El pago que estaba sin aplicar quedó en la cuota",
           "categoria": "TRANSACCIONAL",
@@ -4107,6 +4120,45 @@
           },
           "canal": "CORREO",
           "descripcion": "Recibimos tu pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGA_SIN_ACREDITAR_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGA_SIN_ACREDITAR"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Recibimos tu recarga",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGA_SIN_ACREDITAR_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGA_SIN_ACREDITAR"
+          },
+          "canal": "PUSH",
+          "descripcion": "Recibimos tu recarga",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGA_SIN_ACREDITAR_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGA_SIN_ACREDITAR"
+          },
+          "canal": "CORREO",
+          "descripcion": "Recibimos tu recarga",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -9687,6 +9739,63 @@
           "idioma": "es-BO",
           "asunto": "Recibimos tu pago",
           "cuerpo": "{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGA_SIN_ACREDITAR_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recibimos tu recarga",
+          "cuerpo": "{{fecha}} · Recibimos tu recarga de {{monto}} y todavía no figura en tu saldo. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGA_SIN_ACREDITAR_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recibimos tu recarga",
+          "cuerpo": "{{fecha}} · Recibimos tu recarga de {{monto}} y todavía no figura en tu saldo. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGA_SIN_ACREDITAR_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recibimos tu recarga",
+          "cuerpo": "{{fecha}} · Recibimos tu recarga de {{monto}} y todavía no figura en tu saldo. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "monto": "money",

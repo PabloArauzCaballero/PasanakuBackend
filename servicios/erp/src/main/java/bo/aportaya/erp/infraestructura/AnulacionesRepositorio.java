@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.Record;
 
 /** {@code anulacion_de_documento} y {@code resolucion_de_anulacion}: solo se agrega. Las reglas son R-CTB-18, en la base. */
 public class AnulacionesRepositorio {
@@ -85,7 +86,11 @@ public class AnulacionesRepositorio {
                        UNION ALL
                        SELECT NULL, c.monto, c.moneda, c.tercero_comercial_id
                          FROM erp.cuenta_por_cobrar c
-                        WHERE a.documento_tipo = 'CUENTA_POR_COBRAR' AND c.id = a.documento_id) d ON true
+                        WHERE a.documento_tipo = 'CUENTA_POR_COBRAR' AND c.id = a.documento_id
+                       UNION ALL
+                       SELECT NULL, k.monto, k.moneda, c.tercero_comercial_id
+                         FROM erp.cobro_cuenta_por_cobrar k JOIN erp.cuenta_por_cobrar c ON c.id = k.cuenta_por_cobrar_id
+                        WHERE a.documento_tipo = 'COBRO' AND k.id = a.documento_id) d ON true
                   LEFT JOIN erp.tercero_comercial t ON t.id = d.tercero_id
                  WHERE NOT EXISTS (SELECT 1 FROM erp.resolucion_de_anulacion r
                                     WHERE r.anulacion_de_documento_id = a.id)
@@ -113,25 +118,57 @@ public class AnulacionesRepositorio {
     }
 
     /** Los pagos de una factura, con su anulacion si la tienen. */
-    public List<Pago> pagosDe(DSLContext dsl, UUID facturaId) {
+    public List<MovimientoDeDocumento> pagosDe(DSLContext dsl, UUID facturaId) {
         return dsl.fetch(
                         """
-                SELECT p.id, p.monto, p.moneda, p.forma_pago, p.numero_comprobante, p.fecha_pago,
+                SELECT p.id, p.monto, p.moneda, p.forma_pago AS forma, p.numero_comprobante, p.fecha_pago AS fecha,
                        CASE WHEN erp.fn_ctb_anulado('PAGO', p.id) THEN 'ANULADO'
                             WHEN erp.fn_ctb_anulacion_pendiente('PAGO', p.id) THEN 'ANULACION_PENDIENTE'
-                            ELSE 'VIGENTE' END AS estado
-                  FROM erp.pago_a_proveedor p WHERE p.factura_proveedor_id = ?
+                            ELSE 'VIGENTE' END AS estado,
+                       COALESCE(l.asiento_contable_id, p.asiento_contable_id) AS asiento_contable_id,
+                       erp.fn_ctb_anulacion_sin_asentar(p.id) AS anulacion_sin_asentar
+                  FROM erp.pago_a_proveedor p
+                  LEFT JOIN erp.enlace_asiento_documento l ON l.origen_tipo = 'PAGO_PROVEEDOR' AND l.origen_id = p.id
+                       AND l.hecho = 'PAGO_REGISTRADO'
+                 WHERE p.factura_proveedor_id = ?
                  ORDER BY p.fecha_pago DESC, p.id DESC LIMIT 200
                 """,
                         facturaId)
-                .map(f -> new Pago(
-                        f.get("id", UUID.class),
-                        f.get("monto", BigDecimal.class),
-                        ListadosDeErpRepositorio.moneda(f),
-                        f.get("forma_pago", String.class),
-                        f.get("numero_comprobante", String.class),
-                        f.get("fecha_pago", OffsetDateTime.class),
-                        f.get("estado", String.class)));
+                .map(AnulacionesRepositorio::movimiento);
+    }
+
+    /** Los cobros de una cuenta, con su anulacion si la tienen. Un cobro no guarda numero de comprobante. */
+    public List<MovimientoDeDocumento> cobrosDe(DSLContext dsl, UUID cuentaId) {
+        return dsl.fetch(
+                        """
+                SELECT k.id, k.monto, k.moneda, k.forma_cobro AS forma, NULL::varchar AS numero_comprobante,
+                       k.fecha_cobro AS fecha,
+                       CASE WHEN erp.fn_ctb_anulado('COBRO', k.id) THEN 'ANULADO'
+                            WHEN erp.fn_ctb_anulacion_pendiente('COBRO', k.id) THEN 'ANULACION_PENDIENTE'
+                            ELSE 'VIGENTE' END AS estado,
+                       COALESCE(l.asiento_contable_id, k.asiento_contable_id) AS asiento_contable_id,
+                       erp.fn_ctb_anulacion_sin_asentar(k.id) AS anulacion_sin_asentar
+                  FROM erp.cobro_cuenta_por_cobrar k
+                  LEFT JOIN erp.enlace_asiento_documento l ON l.origen_tipo = 'COBRO_ERP' AND l.origen_id = k.id
+                       AND l.hecho = 'COBRO_REGISTRADO'
+                 WHERE k.cuenta_por_cobrar_id = ?
+                 ORDER BY k.fecha_cobro DESC, k.id DESC LIMIT 200
+                """,
+                        cuentaId)
+                .map(AnulacionesRepositorio::movimiento);
+    }
+
+    private static MovimientoDeDocumento movimiento(Record f) {
+        return new MovimientoDeDocumento(
+                f.get("id", UUID.class),
+                f.get("monto", BigDecimal.class),
+                ListadosDeErpRepositorio.moneda(f),
+                f.get("forma", String.class),
+                f.get("numero_comprobante", String.class),
+                f.get("fecha", OffsetDateTime.class),
+                f.get("estado", String.class),
+                f.get("asiento_contable_id", UUID.class),
+                f.get("anulacion_sin_asentar", Boolean.class));
     }
 
     public record Pedido(String tipo, UUID documentoId, String motivo, String caso, String numeroDevolucion) {}
@@ -149,12 +186,14 @@ public class AnulacionesRepositorio {
             OffsetDateTime solicitadaEn,
             boolean pedidaPorLaSesion) {}
 
-    public record Pago(
+    public record MovimientoDeDocumento(
             UUID id,
             BigDecimal monto,
             String moneda,
-            String formaPago,
+            String forma,
             String numeroComprobante,
             OffsetDateTime fecha,
-            String estado) {}
+            String estado,
+            UUID asientoContableId,
+            boolean anulacionSinAsentar) {}
 }

@@ -8,8 +8,7 @@ import '../../../proveedores/sesion.dart';
 import '../textos.dart';
 import 'cu04_autenticar.dart';
 
-/// CU-04 — autenticar con MFA y registrar dispositivo. Tres pasos: credenciales,
-/// código MFA, y la oferta de confiar en el dispositivo. Habla con el servidor a
+/// CU-04 — autenticar con MFA y registrar dispositivo. Habla con el servidor a
 /// través de [Autenticacion]; nunca arma una petición por su cuenta.
 enum PasoSesion { credenciales, mfa, dispositivo }
 
@@ -19,7 +18,6 @@ class EstadoSesion {
     this.identificador = '',
     this.contrasena = '',
     this.codigoMfa = '',
-    this.confiarEnDispositivo = false,
     this.enviando = false,
     this.error,
     this.trazaId,
@@ -32,7 +30,6 @@ class EstadoSesion {
   final String identificador;
   final String contrasena;
   final String codigoMfa;
-  final bool confiarEnDispositivo;
   final bool enviando;
   final String? error;
   final String? trazaId;
@@ -48,7 +45,6 @@ class EstadoSesion {
     String? identificador,
     String? contrasena,
     String? codigoMfa,
-    bool? confiarEnDispositivo,
     bool? enviando,
     String? error,
     String? trazaId,
@@ -60,7 +56,6 @@ class EstadoSesion {
     identificador: identificador ?? this.identificador,
     contrasena: contrasena ?? this.contrasena,
     codigoMfa: codigoMfa ?? this.codigoMfa,
-    confiarEnDispositivo: confiarEnDispositivo ?? this.confiarEnDispositivo,
     enviando: enviando ?? false,
     error: error,
     trazaId: trazaId,
@@ -165,9 +160,6 @@ class SesionIdentidadNotifier extends Notifier<EstadoSesion> {
       return false;
     }
   }
-
-  void elegirConfianza(bool confiar) =>
-      state = state.copiarCon(confiarEnDispositivo: confiar);
 
   /// Borra los tokens y deja el estado como recién abierto: quien cierra sesión no
   /// puede quedarse con su teléfono escrito en el formulario del siguiente.

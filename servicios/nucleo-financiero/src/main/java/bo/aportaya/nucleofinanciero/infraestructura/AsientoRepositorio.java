@@ -103,6 +103,14 @@ public class AsientoRepositorio {
                 .fetchOptional(r -> r.value1());
     }
 
+    /** Si la base le encontro un mes abierto. Sin mes, ningun balance lo suma. */
+    public boolean tienePeriodo(DSLContext dsl, UUID id) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(ASIENTO_CONTABLE)
+                .where(ASIENTO_CONTABLE.ID.eq(id))
+                .and(ASIENTO_CONTABLE.PERIODO_CONTABLE_ID.isNotNull()));
+    }
+
     /** Un asiento de un origen, con el original al que reversa (si es una reversa de CU-24). */
     public record AsientoDelOrigen(UUID id, long numero, UUID asientoReversaId) {}
 

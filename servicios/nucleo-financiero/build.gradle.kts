@@ -25,6 +25,7 @@ dependencies {
     implementation(project(":plataforma:comun-datos"))
     implementation(project(":plataforma:comun-web"))
     implementation(project(":plataforma:comun-mensajeria"))
+    implementation(project(":plataforma:comun-documentos"))
 
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)
@@ -37,6 +38,8 @@ dependencies {
     // ver el comentario en gradle/libs.versions.toml.
     implementation(libs.spring.boot.aop)
     implementation(libs.micrometer)
+    // El QR con que se comprueba un extracto (ADR-097). Solo `core`: dibuja, no lee camaras ni archivos ajenos.
+    implementation(libs.zxing.core)
     // H2.S2: SegundoFactorStepUp valida el JWT de evidencia step-up con el mismo
     // JwtDecoder (Nimbus) que usa comun-web para el token de acceso (ADR-024). Ya
     // esta en el catalogo (comun-web la trae como `implementation`, no transitiva) —

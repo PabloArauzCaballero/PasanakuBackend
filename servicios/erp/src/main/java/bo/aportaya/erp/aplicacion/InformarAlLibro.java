@@ -34,6 +34,19 @@ final class InformarAlLibro {
                                 "centroCostoId",
                                         hecho.centroCostoId()
                                                 .map(UUID::toString)
+                                                .orElse(""),
+                                // Vacio: la elige el libro segun el origen.
+                                "cuentaGastoId",
+                                        hecho.cuentaGastoId()
+                                                .map(UUID::toString)
+                                                .orElse(""),
+                                "documentoTipo",
+                                        hecho.procedencia()
+                                                .map(HechoContable.Procedencia::tipo)
+                                                .orElse(""),
+                                "documentoId",
+                                        hecho.procedencia()
+                                                .map(d -> d.id().toString())
                                                 .orElse("")),
                         UUID.fromString(ctx.traza().id())));
     }

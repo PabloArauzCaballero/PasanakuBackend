@@ -25,6 +25,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Muestra en qué etapa está cada grupo de pasanaku. Permite saber si un grupo ya completó sus miembros, si el sorteo de números se realizó de forma limpia y transparente, y si los turnos de entrega se están cumpliendo sin atrasos.',
     },
+    '/operacion/pagos-sin-aplicar': {
+      sistemas:
+        'Lista los cobros confirmados que no se pudieron acreditar a una cuota (CU-173) o a un saldo (CU-174). Cada uno tiene su asiento contra «pagos por aplicar»; resolverlo exige una propuesta y la aprobación de otra persona, y deshace ese asiento con un contra-asiento.',
+      negocio:
+        'Plata que entró de verdad y no llegó a su cuota o a su saldo: alguien pagó dos veces, pagó otro importe o superó un tope. Nadie la pierde de vista hasta que dos personas deciden qué hacer.',
+    },
     '/operacion/reclamos': {
       sistemas:
         'Bandeja de atención de reclamos (CU-52) conectada al servicio de atención al cliente. Controla los plazos hábiles obligatorios establecidos por la normativa de protección al consumidor financiero. Si un reclamo no se atiende antes del vencimiento legal, se escala automáticamente.',
@@ -48,6 +54,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
         'Cierre contable de la jornada (CU-51). Ejecuta el cuadre de todos los asientos de partida doble generados en las últimas 24 horas, congela la ventana transaccional y genera el snapshot inmutable de balances para auditoría. Exige rol `CONTABILIDAD`.',
       negocio:
         'El cierre de caja diario. Como en cualquier institución financiera seria, al finalizar el día se cierran los libros contables, se asegura que cada débito tenga su crédito exacto y se congela el registro para que nadie pueda alterar el pasado.',
+    },
+    '/operacion/por-autorizar': {
+      sistemas:
+        'Lo que espera la segunda firma (cuatro ojos): solicitudes de reverso (CU-14), devoluciones de comisión (CU-33) y reembolsos de cuotas (CU-19). Cada clase se lee de su servicio con `REVERSO_AUTORIZAR`; quien pidió algo, o tiene parte, no lo autoriza y el servidor lo comprueba al firmar.',
+      negocio:
+        'Devolver plata lo deciden siempre dos personas: una lo pide y otra lo autoriza. Acá está todo lo pedido, con su importe, su motivo y el asiento que se va a registrar.',
     },
     '/operacion/retiros-pendientes': {
       sistemas:

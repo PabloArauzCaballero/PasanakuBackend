@@ -121,10 +121,24 @@ class RepresentacionPorHttpTest {
     }
 
     @Test
+    @DisplayName("invalido: un 404 que no es la respuesta de publicidad no dice que sea ajeno: no se sabe")
+    void otro404() {
+        for (String cuerpo : new String[] {
+            "", "{}", "<html>Not Found</html>", "{\"status\":404,\"error\":\"Not Found\",\"path\":\"/socios\"}"
+        }) {
+            respuesta.set(new Respuesta(404, cuerpo, 0));
+            assertThatThrownBy(() -> cliente().consultar(SOCIO, PERSONA))
+                    .as(cuerpo)
+                    .isInstanceOf(org.springframework.web.client.RestClientResponseException.class);
+        }
+    }
+
+    @Test
     @DisplayName(
             "limite: 404 es NoRepresenta (404 al cliente); ATENCION es 403 AP-CU148-01; SUSPENDIDO conserva el rol")
     void limite() {
-        respuesta.set(new Respuesta(404, "", 0));
+        respuesta.set(
+                new Respuesta(404, "{\"codigo\":\"AP-VAL-05\",\"mensaje\":\"No encontramos lo que buscas.\"}", 0));
         assertThat(cliente().consultar(SOCIO, PERSONA)).isInstanceOf(NoRepresenta.class);
         assertThat(acceso(cliente())).isEqualTo(HttpStatus.NOT_FOUND + " AP-CU148-03");
 

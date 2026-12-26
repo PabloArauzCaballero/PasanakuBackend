@@ -116,6 +116,12 @@ abstract class BaseDeSimulacionDeOperacion extends BaseConRolReal {
                 .map(f -> f.get("actor_usuario_id") + " " + f.get("respuesta") + " " + f.get("suya"));
     }
 
+    static String estadoDe(UUID retiro) {
+        return dslFixtura
+                .fetchOne("SELECT estado FROM nucleo_financiero.orden_retiro WHERE id = ?", retiro)
+                .get(0, String.class);
+    }
+
     static UUID transaccionDe(String tabla, UUID orden) {
         String sql = "orden_retiro".equals(tabla)
                 ? "SELECT transaccion_id FROM nucleo_financiero.orden_retiro WHERE id = ?"

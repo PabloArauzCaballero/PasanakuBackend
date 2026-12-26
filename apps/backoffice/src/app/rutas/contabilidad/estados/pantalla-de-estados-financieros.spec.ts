@@ -67,6 +67,7 @@ describe('PantallaDeEstadosFinancieros · el hash es el del backend', () => {
     const fixture = montar()
     generar(fixture)
     expect(fixture.nativeElement.textContent).toContain(GENERADO.hashContenido)
+    expect(fixture.nativeElement.textContent).toContain(GENERADO.provisorio ? 'Provisorio' : 'Definitivo')
   })
 
   it('la descarga entrega el archivo al navegador con el hash del backend en el nombre', () => {

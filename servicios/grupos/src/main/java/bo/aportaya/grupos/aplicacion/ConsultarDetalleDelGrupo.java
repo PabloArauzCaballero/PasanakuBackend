@@ -1,5 +1,6 @@
 package bo.aportaya.grupos.aplicacion;
 
+import bo.aportaya.grupos.infraestructura.GrupoEnMarcha;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -58,9 +59,11 @@ public class ConsultarDetalleDelGrupo {
                            (SELECT count(*) FROM grupos.cupo c
                              WHERE c.grupo_id = g.id AND c.estado = 'OCUPADO')::int AS firmados,
                            (SELECT count(*) FROM grupos.cupo c
-                             WHERE c.grupo_id = g.id AND c.estado = 'RESERVADO')::int AS reservados
+                             WHERE c.grupo_id = g.id AND c.estado = 'RESERVADO')::int AS reservados,
+                           %s AS iniciado
                       FROM grupos.grupo g WHERE id = ?
-                    """,
+                    """
+                            .formatted(GrupoEnMarcha.YA_EMPEZO),
                     grupoId);
             Record reglamento = dsl.fetchOne(
                     "SELECT id, version, contenido, hash_contenido FROM grupos.reglamento_grupo WHERE grupo_id = ? ORDER BY version DESC LIMIT 1",
@@ -82,8 +85,7 @@ public class ConsultarDetalleDelGrupo {
                     || ("ACTIVO".equals(yo.get("estado", String.class))
                             && "ABIERTO_A_INSCRIPCION".equals(estado)
                             && sinCupo);
-            // Distinto de debeFirmar (la primera firma, con el cupo RESERVADO): ya es ACTIVO y le falta aceptar la
-            // version vigente.
+            // Distinto de debeFirmar (primera firma, cupo RESERVADO): ya es ACTIVO y le falta la version vigente.
             // Solo con el grupo ya iniciado: la version nueva la publica el inicio (CU69IniciarGrupo).
             boolean pendienteDeAceptar = !debeFirmar
                     && !"ABIERTO_A_INSCRIPCION".equals(estado)
@@ -109,7 +111,8 @@ public class ConsultarDetalleDelGrupo {
                     new Inicio(
                             g.get("reputacion_minima", BigDecimal.class),
                             g.get("firmados", Integer.class),
-                            g.get("reservados", Integer.class)),
+                            g.get("reservados", Integer.class),
+                            g.get("iniciado", Boolean.class)),
                     reglamento == null
                             ? null
                             : reglamento.get("version", Short.class).intValue(),
@@ -290,6 +293,7 @@ public class ConsultarDetalleDelGrupo {
     /**
      * Lo que hace falta para el inicio al 75 % y la etapa minima (2026-10-30): el {@code desde} de la etapa minima, los
      * cupos OCUPADO (firmados) y los RESERVADO (aceptados sin firmar). {@code cuposOcupados} cuenta los dos juntos.
+     * {@code iniciado}: el ciclo ya empezo ({@link GrupoEnMarcha}); el estado solo no lo dice.
      */
-    public record Inicio(BigDecimal reputacionMinima, int firmados, int reservados) {}
+    public record Inicio(BigDecimal reputacionMinima, int firmados, int reservados, boolean iniciado) {}
 }

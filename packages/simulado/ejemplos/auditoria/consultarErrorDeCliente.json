@@ -1,0 +1,105 @@
+{
+  "servicio": "auditoria",
+  "operacion": "consultarErrorDeCliente",
+  "metodo": "get",
+  "ruta": "/plataforma/errores-de-cliente/{errorId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "error": {
+          "id": "bb402588-1581-4a5a-8ec1-9fd2d0c1dfe2",
+          "superficie": "APP_ANDROID",
+          "tipo": "tipo",
+          "codigo": "codigo",
+          "pantalla": "pantalla",
+          "estado": "NUEVO",
+          "veces": 0,
+          "sesiones": 0,
+          "ultimaVersion": "ultimaVersion",
+          "primeraVezEn": "2026-01-15T10:30:00Z",
+          "ultimaVezEn": "2026-01-15T10:30:00Z",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "pasos": [
+          "pasos[0]"
+        ],
+        "versiones": [
+          {
+            "version": "version",
+            "veces": 0,
+            "sesiones": 0,
+            "ultimaVezEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "trazas": [
+          "trazas[0]"
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "error": {
+          "id": "bb402588-1581-4a5a-8ec1-9fd2d0c1dfe2",
+          "superficie": "APP_ANDROID",
+          "tipo": "tipo",
+          "codigo": "codigo",
+          "pantalla": "pantalla",
+          "estado": "NUEVO",
+          "veces": 0,
+          "sesiones": 0,
+          "ultimaVersion": "ultimaVersion",
+          "primeraVezEn": "2026-01-15T10:30:00Z",
+          "ultimaVezEn": "2026-01-15T10:30:00Z",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "pasos": [],
+        "versiones": [],
+        "trazas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "error": {
+          "id": "bb402588-1581-4a5a-8ec1-9fd2d0c1dfe2",
+          "superficie": "APP_ANDROID",
+          "tipo": "tipo",
+          "codigo": "codigo",
+          "pantalla": "pantalla",
+          "estado": "NUEVO",
+          "veces": 0,
+          "sesiones": 0,
+          "ultimaVersion": "ultimaVersion",
+          "primeraVezEn": "2026-01-15T10:30:00Z",
+          "ultimaVezEn": "2026-01-15T10:30:00Z",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "pasos": [
+          "pasos[0]"
+        ],
+        "versiones": [
+          {
+            "version": "version",
+            "veces": 0,
+            "sesiones": 0,
+            "ultimaVezEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "trazas": [
+          "trazas[0]"
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU190-03",
+        "mensaje": "Error inexistente",
+        "detalle": {},
+        "trazaId": "traza-consultarErrorDeCliente-rechazo"
+      }
+    }
+  }
+}

@@ -91,6 +91,12 @@ public class OrdenesPorSimular {
         });
     }
 
+    /** De que negocio es ese retiro: antes de tomarlo hay que preguntarle a {@code publicidad}, fuera de la transaccion. */
+    @Transactional(readOnly = true)
+    public Optional<UUID> negocioDelRetiro(UUID ordenId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> ordenes.negocioDelRetiro(dsl, ordenId)));
+    }
+
     /**
      * La orden que se va a simular, si quien opera no tiene parte en ella. Queda en la bitacora quien contesta, a quien y que,
      * ANTES de que se mueva nada: si no se puede anotar, no se simula.

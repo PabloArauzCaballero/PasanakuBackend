@@ -99,6 +99,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
+    // CU-173 y CU-174 · las dos listas exigen TESORERIA_OPERAR o AUDITORIA_LEER; resolver, TESORERIA_OPERAR y dos personas.
+    path: 'pagos-sin-aplicar',
+    loadComponent: () => import('./pagos-sin-aplicar/pantalla-de-pagos-sin-aplicar').then((m) => m.PantallaDePagosSinAplicar),
+    title: 'Pagos sin aplicar · AportaYa',
+    canMatch: [requiereAlguno('TESORERIA_OPERAR', 'AUDITORIA_LEER')],
+  },
+  {
     // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige CUSTODIA_CONCILIAR y la
     // pantalla lo vuelve a chequear antes de montar el formulario.
     path: 'custodia',
@@ -112,6 +119,13 @@ export const rutasOperacion: Routes = [
     loadComponent: () => import('./cierres/pantalla-de-cierres').then((m) => m.PantallaDeCierres),
     title: 'Cierres diarios · AportaYa',
     canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
+    // CU-14, CU-19 y CU-33 · lo que espera la segunda firma: las tres lecturas y sus firmas exigen REVERSO_AUTORIZAR.
+    path: 'por-autorizar',
+    loadComponent: () => import('./por-autorizar/pantalla-por-autorizar').then((m) => m.PantallaPorAutorizar),
+    title: 'Devoluciones por autorizar · AportaYa',
+    canMatch: [requierePermiso('REVERSO_AUTORIZAR')],
   },
   {
     // CU-14 · `listarReversos` (solo lectura) exige AUDITORIA_LEER.

@@ -27,10 +27,11 @@ export const textosPagosSimulados = {
   rechazos: {
     'AP-CU10-05': 'Esta recarga ya no se puede simular: venció o no tiene un QR de prueba. Pedí una nueva desde la app.',
     'AP-CU10-11': 'Esta recarga es de tu propia billetera: la tiene que simular otra persona del equipo.',
-    'AP-CU11-27': 'Este retiro es tuyo: lo tiene que simular otra persona del equipo.',
+    'AP-CU11-27': 'Este retiro es tuyo o de un negocio donde trabajás: lo tiene que simular otra persona del equipo.',
+    'AP-CU11-28': 'No pudimos comprobar de quién es este retiro. No se hizo nada: reintentá en un momento.',
     'AP-CU11-03': 'La cuenta de destino se agregó hace poco: este retiro todavía no puede salir.',
     'AP-CU11-06': 'Hoy no salen retiros: el encaje no está cumplido.',
-    'AP-CU11-19': 'Este retiro ya terminó con otro resultado. Actualizamos la lista.',
+    'AP-CU11-19': 'Este retiro todavía no está autorizado o ya terminó con otro resultado. Actualizamos la lista.',
     'AP-CU100-12': 'El aviso no pasó la verificación de firma: revisá que el proveedor de prueba esté activo con su webhook.',
     'AP-CU100-13': 'La selección no concuerda. Elegí pagos o simulá todos los pendientes.',
   } as Readonly<Record<string, string>>,

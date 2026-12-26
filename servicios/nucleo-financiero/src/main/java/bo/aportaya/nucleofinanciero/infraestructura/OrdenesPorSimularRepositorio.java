@@ -93,6 +93,19 @@ public class OrdenesPorSimularRepositorio {
                 .map(OrdenesPorSimularRepositorio::orden);
     }
 
+    /** El negocio de la billetera de ese retiro; vacio si es de una persona o si no existe. */
+    public Optional<UUID> negocioDelRetiro(DSLContext dsl, UUID ordenId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT c.socio_comercial_id
+                          FROM nucleo_financiero.orden_retiro o
+                          JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
+                         WHERE o.id = ? AND c.socio_comercial_id IS NOT NULL
+                        """,
+                        ordenId)
+                .map(f -> f.get(0, UUID.class));
+    }
+
     /** Quien respondio por el proveedor de prueba, sobre que orden, de quien era y que pidio contestar. Sin importes. */
     public void anotar(
             DSLContext dsl,

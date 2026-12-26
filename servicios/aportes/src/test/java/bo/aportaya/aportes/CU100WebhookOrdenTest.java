@@ -45,7 +45,6 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
     @AfterEach
     void limpiar() {
         // El aviso es append-only (R-BIL-36): fixtura.limpiar() lo borra con la barrera de prueba abierta.
-        dslFixtura.execute("DELETE FROM aportes.orden_cobro");
         fixtura.limpiar();
     }
 
@@ -95,7 +94,8 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
                 codigo -> Optional.of(SECRETO_DE_PRUEBA),
                 Reloj.fijo(ahora),
                 new InterpreteDeWebhookJson(new ObjectMapper()),
-                acreditacionDeOrden);
+                acreditacionDeOrden,
+                sinAplicar);
         return transaccion.execute(t -> cu.recibir(new Entrada("QR_TEST", cuerpo, firma, String.valueOf(ts))));
     }
 
@@ -142,7 +142,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
-            "límite: el mismo evento dos veces cobra una sola vez; un evento nuevo sobre orden ya pagada se descarta")
+            "límite: el mismo evento dos veces cobra una sola vez; un evento nuevo sobre orden ya pagada queda sin aplicar")
     void duplicadoYOrdenYaPagada() {
         ordenEmitida("ref-w-2", "250.00");
         Instant ahora = T0.plusSeconds(60);
@@ -152,9 +152,8 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         var c = enviar("e-2b", "ref-w-2", "250.00", "BOB", ahora, ts);
         assertThat(a.estado()).isEqualTo(Resultado.Estado.PROCESADO);
         assertThat(b.estado()).isEqualTo(Resultado.Estado.DUPLICADO);
-        assertThat(c.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
-        assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.historial_estado_webhook WHERE estado_nuevo = 'PROCESADO'"))
+        assertThat(c.estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
+        assertThat(contar("SELECT count(*)::int FROM aportes.historial_estado_webhook WHERE pago_id IS NOT NULL"))
                 .isEqualTo(1);
         // duplicado: un solo pago y un solo aviso, aunque el proveedor reintente
         assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacionDeLaOrden))
@@ -166,7 +165,8 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("límite: un evento un instante antes de vencer la orden se acepta; en el instante exacto, no")
+    @DisplayName(
+            "límite: la vigencia no decide si la plata cuenta: un instante antes de vencer y en el instante exacto se acredita igual")
     void bordeDeVencimiento() {
         ordenEmitida("ref-w-3", "100.00");
         ordenEmitida("ref-w-4", "100.00");
@@ -175,12 +175,12 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         var antes = enviar("e-3", "ref-w-3", "100.00", "BOB", vence.minusMillis(1), vence.getEpochSecond());
         var justo = enviar("e-4", "ref-w-4", "100.00", "BOB", vence, vence.getEpochSecond());
         assertThat(antes.estado()).isEqualTo(Resultado.Estado.PROCESADO);
-        assertThat(justo.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
-        assertThat(estadoDeOrden("ref-w-4")).isEqualTo("GENERADA");
+        assertThat(justo.estado()).isEqualTo(Resultado.Estado.PROCESADO);
+        assertThat(estadoDeOrden("ref-w-4")).isEqualTo("PAGADA");
     }
 
     @Test
-    @DisplayName("inválido: firma mala, monto distinto, moneda distinta, orden vencida: sin efecto sobre la orden")
+    @DisplayName("inválido: firma mala, monto distinto, moneda distinta: sin efecto sobre la orden")
     void invalidosNoTienenEfecto() {
         ordenEmitida("ref-w-5", "100.00");
         Instant ahora = T0.plusSeconds(10);
@@ -196,17 +196,15 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
                 codigo -> Optional.of(SECRETO_DE_PRUEBA),
                 Reloj.fijo(ahora),
                 new InterpreteDeWebhookJson(new ObjectMapper()),
-                acreditacionDeOrden);
+                acreditacionDeOrden,
+                sinAplicar);
         var malaFirma = transaccion.execute(t -> cu.recibir(new Entrada("QR_TEST", cuerpo, "00", String.valueOf(ts))));
         assertThat(malaFirma.estado()).isEqualTo(Resultado.Estado.FIRMA_INVALIDA);
 
-        assertThat(enviar("e-6", "ref-w-5", "99.99", "BOB", ahora, ts).estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(enviar("e-6", "ref-w-5", "99.99", "BOB", ahora, ts).estado())
+                .isEqualTo(Resultado.Estado.SIN_APLICAR);
         assertThat(enviar("e-7", "ref-w-5", "100.00", "USD", ahora, ts).estado())
-                .isEqualTo(Resultado.Estado.DESCARTADO);
-        Instant tarde = T0.plus(VIGENCIA).plusSeconds(30);
-        assertThat(enviar("e-8", "ref-w-5", "100.00", "BOB", tarde, tarde.getEpochSecond())
-                        .estado())
-                .isEqualTo(Resultado.Estado.DESCARTADO);
+                .isEqualTo(Resultado.Estado.SIN_APLICAR);
         assertThat(estadoDeOrden("ref-w-5")).isEqualTo("GENERADA");
         assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacionDeLaOrden))
                 .isZero();

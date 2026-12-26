@@ -51,8 +51,17 @@ public class DesembolsoDePrueba {
         return retiro;
     }
 
-    /** Para un operador: quien llama ya comprobo que la orden existe, que no es suya y que quedo el rastro. */
-    void terminarDeOtraPersona(UUID ordenId, boolean pagado, ContextoSesion ctx) {
+    /**
+     * Para un operador: quien llama ya comprobo que la orden existe, que no es suya y que quedo el rastro. Al proveedor solo se
+     * le contesta por una orden abierta: guardaria la respuesta, y saldria con ella cuando otra persona la autorizara.
+     *
+     * @param estado el de la orden al tomarla. Una abierta no vuelve atras.
+     */
+    void terminarDeOtraPersona(UUID ordenId, String estado, boolean pagado, ContextoSesion ctx) {
+        if (!abierto(estado)) {
+            exigirFinal(estado, pagado);
+            return;
+        }
         var desenlace = responder(ordenId, pagado, ctx);
         exigirFinal(
                 switch (desenlace) {
@@ -77,7 +86,8 @@ public class DesembolsoDePrueba {
 
     private static void exigirFinal(String estado, boolean pagado) {
         if (!(pagado ? "PAGADA" : "RECHAZADA").equals(estado)) {
-            throw new ErrorDeNegocio(CodigoError.de(11, 19), "Ese retiro ya esta " + estado + ": no cambia de final.");
+            throw new ErrorDeNegocio(
+                    CodigoError.de(11, 19), "Ese retiro esta " + estado + ": no admite esa respuesta.");
         }
     }
 }

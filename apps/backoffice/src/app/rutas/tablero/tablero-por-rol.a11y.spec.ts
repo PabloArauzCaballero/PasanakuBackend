@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
 import { IndicadorFamiliaEnum, SalidaTableroDimensionEnum } from 'clientes/angular/auditoria'
 import { axe } from 'vitest-axe'
 import { describe, expect, it } from 'vitest'
@@ -16,6 +17,7 @@ describe('TableroPorRol · accesibilidad', () => {
           provideZonelessChangeDetection(),
           provideHttpClient(),
           provideHttpClientTesting(),
+          provideRouter([]),
           { provide: GATEWAY, useValue: 'http://gw/api/v1' },
         ],
       })

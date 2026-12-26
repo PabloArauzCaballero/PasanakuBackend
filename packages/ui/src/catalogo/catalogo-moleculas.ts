@@ -16,6 +16,7 @@ import { RelojDePlazo } from '../reloj-de-plazo/reloj-de-plazo'
 import { ResumenDePeriodo } from '../resumen-de-periodo/resumen-de-periodo'
 import { RielDeTurnos } from '../riel-de-turnos/riel-de-turnos'
 import { Tarjeta } from '../tarjeta/tarjeta'
+import { GraficoDeEvolucion } from '../grafico-de-evolucion/grafico-de-evolucion'
 import { TarjetaKPI } from '../tarjeta-kpi/tarjeta-kpi'
 import { TarjetaSaldo } from '../tarjeta-saldo/tarjeta-saldo'
 import { SeccionDeCatalogo } from './seccion'
@@ -25,12 +26,13 @@ import { ETAPAS, FILTROS, HOY, MOVIMIENTOS, TURNOS } from './muestras'
 @Component({
   selector: 'ap-catalogo-moleculas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Acordeon, Alerta, BarraDePasos, ChipsDeFiltro, DesgloseDeCobro, EscaleraDeEtapas, EstadoVacio, FilaDeCotejo, FilaDeMovimiento, ItemPasanaku, MedidorDeRango, Paginacion, Pestanas, RelojDePlazo, ResumenDePeriodo, RielDeTurnos, Tarjeta, TarjetaKPI, TarjetaSaldo, SeccionDeCatalogo],
+  imports: [Acordeon, Alerta, BarraDePasos, ChipsDeFiltro, DesgloseDeCobro, EscaleraDeEtapas, EstadoVacio, FilaDeCotejo, FilaDeMovimiento, GraficoDeEvolucion, ItemPasanaku, MedidorDeRango, Paginacion, Pestanas, RelojDePlazo, ResumenDePeriodo, RielDeTurnos, Tarjeta, TarjetaKPI, TarjetaSaldo, SeccionDeCatalogo],
   template: `
     <ap-seccion-de-catalogo nombre="Tarjetas" ancla="tarjetas">
       <ap-tarjeta titulo="Con título">Contenido de la tarjeta.</ap-tarjeta>
       <ap-tarjeta-kpi etiqueta="Grupos activos" valor="128" variacion="12 más que la semana pasada" />
       <ap-tarjeta-kpi etiqueta="Recaudado hoy" valor="48200.00" moneda="BOB" />
+      <ap-grafico-de-evolucion etiqueta="Recaudado" [puntos]="evolucion" style="width: 100%; max-width: calc(var(--s7) * 8)" />
       <ap-tarjeta-saldo saldo="1240.00" moneda="BOB" retenido="250.00" style="width: 100%; max-width: calc(var(--s7) * 8)" />
       <ap-tarjeta-saldo etiqueta="Saldo disponible (sin plata)" saldo="0.00" moneda="BOB" style="width: 100%; max-width: calc(var(--s7) * 8)" />
     </ap-seccion-de-catalogo>
@@ -80,6 +82,12 @@ export class CatalogoMoleculas {
   readonly filtros = FILTROS
   readonly turnos = TURNOS
   readonly etapas = ETAPAS
+  readonly evolucion = [
+    { periodo: 'agosto', valor: '31000', texto: 'Bs 31.000,00' },
+    { periodo: 'septiembre', texto: 'Sin datos' },
+    { periodo: 'octubre', valor: '42000', texto: 'Bs 42.000,00' },
+    { periodo: 'noviembre', valor: '48200', texto: 'Bs 48.200,00' },
+  ]
   readonly elegidos = signal(['aporte'])
   readonly pestana = signal('grupos')
 }

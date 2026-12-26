@@ -11,7 +11,7 @@ import type { Page, Route } from '@playwright/test'
 
 const AHORA = '2026-10-17T06:15:00Z'
 
-type Ind = { codigo: string; valor?: string; unidad: string; familia: string; suprimido?: boolean; variacion?: string }
+type Ind = { codigo: string; valor?: string; unidad: string; familia: string; suprimido?: boolean; oculto?: 'TODAVIA_NO' | 'SOLO_LIBRO'; variacion?: string; corregido?: boolean; serie?: [string, string, string?][] }
 
 function indicador(i: Ind) {
   return {
@@ -22,28 +22,50 @@ function indicador(i: Ind) {
     duenoFamilia: 'Responsable sintético',
     definicionVersion: 'v1',
     suprimidoPorPrivacidad: i.suprimido ?? false,
-    ...(i.suprimido ? { minimoCasos: 5 } : { valor: i.valor, casos: 120 }),
+    ...(i.suprimido ? { minimoCasos: 5, motivoOculto: i.oculto ?? 'POCAS_PERSONAS' } : { valor: i.valor, casos: 120 }),
     ...(i.variacion ? { variacionPeriodoAnterior: i.variacion } : {}),
+    corregido: i.corregido ?? false,
+    ...(i.serie ? { serie: i.serie.map(([periodo, valor, version]) => ({ periodo, valor, definicionVersion: version ?? 'v1' })), datosDesde: i.serie[0]![0] } : {}),
     calculadoEn: AHORA,
   }
 }
 
-const salida = (indicadores: Ind[]) => ({ periodo: '2026-09', provisorio: false, dimension: 'GLOBAL', indicadores: indicadores.map(indicador) })
+const salida = (indicadores: Ind[], sinValor: { codigo: string; motivo: string }[] = []) => ({ periodo: '2026-09', provisorio: false, dimension: 'GLOBAL', indicadores: indicadores.map(indicador), sinValor })
 
 export const FINANCIERO = salida([
-  { codigo: 'SALDO_CARGADO', valor: '184500.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '12.50' },
+  { codigo: 'DINERO_DE_CLIENTES', valor: '910000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'DINERO_EN_CUSTODIA', valor: '910000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'DINERO_POR_LIQUIDAR', valor: '15000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'DIAS_EN_CAMINO', valor: '5.0000', unidad: 'DIAS', familia: 'FINANZAS' },
+  { codigo: 'DINERO_DE_NEGOCIOS', valor: '12000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'COMISIONES_RETENIDAS', valor: '2750.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'DEUDA_AL_FONDO', valor: '1000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'NEGATIVO_FONDO', valor: '-120.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'NEGATIVO_GRUPOS', valor: '0.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'COBERTURA_DE_CUSTODIA', valor: '0.9870', unidad: 'VECES', familia: 'FINANZAS' },
+  { codigo: 'DIFERENCIA_DE_CUSTODIA', valor: '-13750.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '50.00', serie: [['2026-08', '-27500.0000']] },
+  { codigo: 'COBERTURA_CON_LO_EN_CAMINO', valor: '1.0033', unidad: 'VECES', familia: 'FINANZAS' },
+  { codigo: 'DIFERENCIA_CON_LO_EN_CAMINO', valor: '1250.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'APORTES_COBRADOS', valor: '240000.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '3.00' },
+  { codigo: 'RETIROS_PENDIENTES', valor: '4', unidad: 'CONTEO', familia: 'FINANZAS' },
+  { codigo: 'DIFERENCIAS_CON_PROVEEDOR', valor: '0', unidad: 'CONTEO', familia: 'FINANZAS' },
+  { codigo: 'SALDO_CARGADO', valor: '184500.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '12.50', serie: [['2025-09', '98000.0000'], ['2025-10', '104500.0000'], ['2025-11', '121300.0000'], ['2025-12', '150250.0000'], ['2026-01', '87400.0000'], ['2026-02', '93100.0000'], ['2026-04', '128700.0000'], ['2026-05', '131000.0000'], ['2026-06', '142900.0000'], ['2026-07', '155600.0000'], ['2026-08', '164000.0000']] },
+  { codigo: 'SALDO_CARGADO', valor: '1200.0000', unidad: 'USD', familia: 'FINANZAS' },
   { codigo: 'PENDIENTES_COBRADOS_PROPIO', valor: '7350.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '-4.00' },
-  { codigo: 'SALDO_RETIRADO', valor: '96200.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'ENTREGADO_A_PARTICIPANTES', valor: '118000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'SALDO_RETIRADO', valor: '96200.0000', unidad: 'BOB', familia: 'FINANZAS', corregido: true },
   { codigo: 'SALDO_INVERTIDO', valor: '15000.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '0.00' },
-  { codigo: 'DINERO_EN_MORA', valor: '4200.0000', unidad: 'BOB', familia: 'RIESGO' },
-  { codigo: 'TASA_MORA', valor: '3.4500', unidad: 'PORCENTAJE', familia: 'RIESGO' },
+  { codigo: 'TASA_MORA', unidad: 'PORCENTAJE', familia: 'RIESGO', suprimido: true, oculto: 'TODAVIA_NO' },
   { codigo: 'IMPAGOS_CUBIERTOS', unidad: 'BOB', familia: 'RIESGO', suprimido: true },
-  { codigo: 'INTERESES_MORA_COBRADOS', valor: '310.5000', unidad: 'BOB', familia: 'FINANZAS' },
-  { codigo: 'COMISIONES_COBRADAS', valor: '2750.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'INTERESES_MORA_COBRADOS', unidad: 'BOB', familia: 'FINANZAS', suprimido: true, oculto: 'TODAVIA_NO' },
+  { codigo: 'COMISIONES_COBRADAS', valor: '2750.0000', unidad: 'BOB', familia: 'FINANZAS', serie: [['2026-06', '3900.0000', 'v0'], ['2026-07', '4100.0000', 'v0'], ['2026-08', '2500.0000']] },
+  { codigo: 'INGRESOS_TOTALES', valor: '3150.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'GASTOS_TOTALES', valor: '4020.5000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'RESULTADO', valor: '-870.5000', unidad: 'BOB', familia: 'FINANZAS' },
   { codigo: 'TURNOS_NORMALES', valor: '48', unidad: 'CONTEO', familia: 'FINANZAS' },
   { codigo: 'TURNOS_CIERRE_CICLO', valor: '6', unidad: 'CONTEO', familia: 'FINANZAS' },
   { codigo: 'TIEMPO_TURNO_DESEMBOLSO', valor: '1.5000', unidad: 'DIAS', familia: 'FINANZAS' },
-])
+], [{ codigo: 'DINERO_EN_MORA', motivo: 'SIN_HISTORIA' }])
 
 export const COMERCIAL = salida([
   { codigo: 'USUARIOS_NUEVOS', valor: '420', unidad: 'CONTEO', familia: 'NEGOCIO', variacion: '8.00' },

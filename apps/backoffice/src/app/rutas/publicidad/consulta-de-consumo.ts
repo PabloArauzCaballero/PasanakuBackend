@@ -75,6 +75,13 @@ export class ConsultaDeConsumo {
     })
   }
 
+  /** Elegida desde afuera (la lista de meses por facturar): el formulario muestra lo mismo que el resultado. */
+  elegir(p: PedidoDeConsumo): void {
+    this.cuenta.set(p.cuenta)
+    this.periodo.set(p.periodo)
+    this.consulta.emit(p)
+  }
+
   consultar(): void {
     this.intento.set(true)
     if (!this.cuenta() || !/^\d{4}-\d{2}$/.test(this.periodo())) return

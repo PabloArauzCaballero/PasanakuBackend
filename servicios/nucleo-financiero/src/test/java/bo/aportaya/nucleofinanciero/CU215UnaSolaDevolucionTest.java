@@ -98,6 +98,7 @@ class CU215UnaSolaDevolucionTest extends BaseDeReparto {
                                     transaccion,
                                     "ERROR_OPERATIVO",
                                     "se cobro por error a quien no correspondia"),
+                            reversoCU.porComprobar(transaccion, operadorDe(fixtura.usuario())),
                             operadorDe(fixtura.usuario()))));
             assertThat(rechazo.codigo().toString()).isEqualTo("AP-CU14-01");
             assertThat(rechazo).hasMessageContaining("ya se repartio al terminar el grupo");

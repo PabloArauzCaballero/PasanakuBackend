@@ -111,6 +111,12 @@ export const textosSistemas = {
     cargando: 'Cargando los accesos',
     vacio: 'No hay accesos registrados.',
   },
+  errores: {
+    proposito: 'Ver qué le falla a la gente en la app, el sitio y el backoffice: cuántas veces, a cuántas sesiones y desde qué versión.',
+    titulo: 'Errores',
+    vacio: 'No hay errores registrados.',
+    explicacionVacio: 'Cuando algo falle en la app o en las webs, aparece acá, agrupado y sin datos de la persona.',
+  },
   incidentes: {
     proposito: 'Ver los incidentes abiertos y cerrados, con su impacto y su causa raíz.',
     titulo: 'Incidentes',

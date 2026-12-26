@@ -35,7 +35,8 @@ ninguna
 ## Seguridad y dinero
 - Amenaza: que en producción se pueda acreditar sin un pago. Control: las operaciones no existen fuera de local/test, y eso lo decide el servidor. Ocultar el menú es comodidad, no una barrera.
 - Doble envío: con una orden en viaje se bloquean todas las acciones, y el reintento después de un 500 lleva la misma clave de idempotencia (probado).
-- Nadie se simula a su favor: ni el titular de la billetera ni quien pidió el retiro (AP-CU10-11, AP-CU11-27).
+- Nadie se simula a su favor: ni el titular de la billetera, ni quien pidió el retiro, ni quien trabaja en el negocio dueño (AP-CU10-11, AP-CU11-27). Si no se puede saber si trabaja ahí, no se contesta (AP-CU11-28).
+- Un retiro que todavía no está autorizado no se contesta, y la respuesta no queda guardada en el banco de prueba para después.
 - Asiento de una recarga de 150,00: debe 150,00 = haber 150,00, dos líneas. Retiro de 100,00: debe 100,00 = haber 100,00.
 - Idempotencia: la misma recarga contestada dos veces, y por dos operadores a la vez, deja el saldo en 1150,00 y no en 1300,00.
 - Cuadre desde el mayor en el recorrido: 870,00 libres y 130,00 retenidos, más 150,00, menos 100,00 = 1050,00 libres.
@@ -45,7 +46,6 @@ ninguna
 
 ## No cubierto
 - El servidor de TEST. En el recorrido la sesión del operador y los otros servicios fueron dobles; `nucleo-financiero`, su base y su rol fueron reales.
-- Que quien representa a un negocio no conteste el retiro de ese negocio si lo pidió otra persona: el servicio no conoce ese vínculo hasta que entre #1174.
 - El guion de TestFlight no se corrió entero: necesita una Mac con Xcode. Se probó su sintaxis y el paso de Gradle.
 
 ## Desvíos del plan

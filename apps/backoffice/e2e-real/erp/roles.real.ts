@@ -101,7 +101,9 @@ for (const rol of ['TESORERIA', 'FINANCE_MANAGER']) {
     await o.page.screenshot({ path: `${CARPETA}/cuenta-anulada-${rol}.png` })
 
     const buena = String((await abrir('60.00'))['cuentaPorCobrarId'])
-    await bien(una, 'POST', `/erp/cuentas-por-cobrar/${buena}/cobros`, { monto: '60.00', formaCobro: 'TRANSFERENCIA' })
+    const propio = await pedir(una, 'POST', `/erp/cuentas-por-cobrar/${buena}/cobros`, { monto: '60.00', formaCobro: 'TRANSFERENCIA' })
+    expect([propio.estado, propio.json['codigo']]).toEqual([422, 'AP-CU104-05'])
+    await bien(otra, 'POST', `/erp/cuentas-por-cobrar/${buena}/cobros`, { monto: '60.00', formaCobro: 'TRANSFERENCIA' })
     const conCobro = await pedir(una, 'POST', `/erp/cuentas-por-cobrar/${buena}/anulacion`, { motivo: 'Tarde' })
     expect([conCobro.estado, conCobro.json['codigo']]).toEqual([422, 'AP-CU210-03'])
     expect([...u.errores, ...o.errores]).toEqual([])

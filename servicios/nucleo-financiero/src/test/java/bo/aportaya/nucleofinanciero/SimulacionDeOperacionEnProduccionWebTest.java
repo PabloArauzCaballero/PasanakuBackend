@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMisRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.DesembolsoDePrueba;
+import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.OrdenesPorSimular;
 import bo.aportaya.nucleofinanciero.aplicacion.PagoDeRecargaDePrueba;
 import bo.aportaya.nucleofinanciero.aplicacion.QrDeLaRecarga;
@@ -63,6 +64,9 @@ class SimulacionDeOperacionEnProduccionWebTest {
 
     @MockitoBean
     private OrdenesPorSimular ordenes;
+
+    @MockitoBean
+    private InteresEnLaBilletera interes;
 
     @MockitoBean
     private QrDeNegocioDePrueba negocio;

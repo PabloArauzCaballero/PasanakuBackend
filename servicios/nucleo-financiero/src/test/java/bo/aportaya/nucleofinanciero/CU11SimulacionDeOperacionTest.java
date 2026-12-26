@@ -90,6 +90,57 @@ class CU11SimulacionDeOperacionTest extends BaseDeSimulacionDeOperacion {
     }
 
     @Test
+    @DisplayName(
+            "rechaza · quien trabaja en el negocio no contesta su retiro, aunque lo pidio otra persona; sin saberlo, tampoco")
+    void elRetiroDelNegocio() {
+        UUID negocio = UUID.randomUUID();
+        UUID retiro = retiroPedido("100.00");
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET tipo = 'SOCIO_COMERCIAL', usuario_id = NULL, socio_comercial_id = ? WHERE id = ?",
+                negocio,
+                billetera);
+        String ruta = "/socios/interno/" + negocio + "/representantes/" + operador;
+        try {
+            otros.contesta(
+                    ruta,
+                    200,
+                    "{\"socioId\":\"%s\",\"usuarioId\":\"%s\",\"rol\":\"ATENCION\",\"estadoSocio\":\"ACTIVO\"}"
+                            .formatted(negocio, operador));
+            assertThat(terminar(operador, retiro, "PAGADO", RETIROS).codigo()).isEqualTo("AP-CU11-27");
+            otros.contesta(ruta, 500, "{}");
+            assertThat(terminar(operador, retiro, "PAGADO", RETIROS).codigo()).isEqualTo("AP-CU11-28");
+            assertThat(bitacora(retiro)).isEmpty();
+            assertThat(estadoDe(retiro)).isEqualTo("AUTORIZADA");
+
+            otros.contesta(ruta, 404, "{\"codigo\":\"AP-VAL-05\"}");
+            var ajeno = terminar(operador, retiro, "RECHAZADO", RETIROS);
+            assertThat(ajeno.estado()).as(ajeno.crudo()).isEqualTo(200);
+            assertThat(estadoDe(retiro)).isEqualTo("RECHAZADA");
+        } finally {
+            dslFixtura.execute(
+                    "UPDATE nucleo_financiero.cuenta_billetera SET tipo = 'USUARIO', usuario_id = ?, socio_comercial_id = NULL WHERE id = ?",
+                    persona,
+                    billetera);
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · un retiro sin autorizar no se contesta, y esa respuesta no queda guardada para cuando se autorice")
+    void sinAutorizar() {
+        UUID retiro = retiroPedido("100.00");
+        dslFixtura.execute("UPDATE nucleo_financiero.orden_retiro SET estado = 'PENDIENTE' WHERE id = ?", retiro);
+        assertThat(terminar(operador, retiro, "PAGADO", RETIROS).codigo()).isEqualTo("AP-CU11-19");
+        assertThat(estadoDe(retiro)).isEqualTo("PENDIENTE");
+
+        dslFixtura.execute("UPDATE nucleo_financiero.orden_retiro SET estado = 'AUTORIZADA' WHERE id = ?", retiro);
+        var r = terminar(operador, retiro, "RECHAZADO", RETIROS);
+        assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
+        assertThat(estadoDe(retiro)).isEqualTo("RECHAZADA");
+        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
+    }
+
+    @Test
     @DisplayName("rechaza · cada permiso abre solo lo suyo; una orden que no existe es 404 y medio cursor no pasa")
     void permisos() {
         UUID recarga = recargaPedida("150.00");

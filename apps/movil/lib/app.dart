@@ -11,6 +11,7 @@ export 'localizacion.dart'
 import 'localizacion.dart';
 
 import 'dominio/cierre_de_sesion.dart';
+import 'dominio/envio_de_errores.dart';
 import 'dominio/vigilante_de_sesion.dart';
 import 'dominio/tope_de_sesion.dart';
 import 'navegacion/rutas.dart';
@@ -25,10 +26,8 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 
 class AppAportaYa extends ConsumerStatefulWidget {
-  /// [inicial] nulo significa «la que diga el enrutador». Antes esta clase repetía su
-  /// propia ruta de arranque, y cuando la del enrutador cambió a la portada, esta
-  /// copia siguió mandando a la billetera: la app abría adentro igual. Un valor por
-  /// defecto en dos lugares es un valor por defecto que va a divergir.
+  /// [inicial] nulo significa «la que diga el enrutador»: repetir acá la ruta de arranque
+  /// hizo que la app siguiera abriendo en la billetera cuando la del enrutador cambió.
   const AppAportaYa({super.key, this.inicial});
 
   final String? inicial;
@@ -55,6 +54,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
   @override
   void initState() {
     super.initState();
+    // En la web, la apertura borra el enlace de entrada: se guarda antes, si se entiende.
+    final entrada = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+    if (entrada != '/') _enlacePendiente = Uri.tryParse(entrada)?.toString();
     _sesion = ref.read(sesionProvider);
     final ahora = ref.read(relojDeSesionProvider);
     final bloqueo = ref.read(bloqueoProvider);
@@ -109,17 +111,11 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
         sesion: _sesion,
       );
     });
+    ref.read(registroDeErroresProvider)?.seguir(() => _enrutador); // CU-189
   }
 
-  /// Un enlace `aportaya://` (o cualquier ruta) que el SO entrega con la app abierta, por
-  /// `flutter/navigation` → `pushRouteInformation`.
-  ///
-  /// Mientras se hidrata la sesión no hay enrutador: lo que se ve es la apertura de marca,
-  /// un `MaterialApp` sin rutas que intentaba abrir el enlace como ruta con nombre, fallaba
-  /// («Could not find a generator for route») y el enlace se perdía. Ahora se guarda y es la
-  /// ubicación inicial del enrutador. Con enrutador, se le entrega con `go`, que es lo mismo
-  /// que hace go_router con un enlace del SO, sin depender de que su `Router` ya esté
-  /// escuchando (docs/trabajo/2026-12-05-deep-link-intermitente).
+  /// Un enlace que el SO entrega con la app abierta. Sin enrutador todavía, se guarda; con
+  /// enrutador va con `go`, sin depender de que su `Router` ya escuche (2026-12-05).
   @override
   Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
     final enrutador = _enrutador;
@@ -168,6 +164,10 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
     super.dispose();
   }
 
+  static Route<void> _apertura() => MaterialPageRoute<void>(
+    builder: (_) => Scaffold(body: AperturaDeMarca(alTerminar: () {})),
+  );
+
   @override
   Widget build(BuildContext context) {
     final enrutador = _enrutador;
@@ -181,7 +181,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
           supportedLocales: idiomasDeLaApp,
           localizationsDelegates: delegadosDeIdioma,
           theme: temaDesde(Tokens.claro, Brightness.light),
-          home: Scaffold(body: AperturaDeMarca(alTerminar: () {})),
+          // Para cualquier ruta: con `home`, un enlace de entrada iría a parar al registro.
+          onGenerateRoute: (_) => _apertura(),
+          onGenerateInitialRoutes: (_) => [_apertura()],
         ),
       );
     }

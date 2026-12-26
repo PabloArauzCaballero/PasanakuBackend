@@ -40,7 +40,7 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
 
     private void aprobar(UUID reembolso) {
         var otro = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> reembolsoCU.aprobar(reembolso, otro));
+        transaccion.execute(t -> aprobacionCU.aprobar(reembolso, otro));
     }
 
     private boolean elLibroNoLoHizo(Caso c, UUID reembolso) {
@@ -280,16 +280,16 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
         Caso c = pagado("500.00", 10);
         UUID reembolso = pedir(c, "200.00");
         var aprueba = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> reembolsoCU.aprobar(reembolso, aprueba));
+        transaccion.execute(t -> aprobacionCU.aprobar(reembolso, aprueba));
         assertThat(transaccion
-                        .execute(t -> reembolsoCU.aprobar(reembolso, aprueba))
+                        .execute(t -> aprobacionCU.aprobar(reembolso, aprueba))
                         .estado())
                 .isEqualTo("EJECUTADO");
         revertir(reversoDelPago(c.pago(), c.obligacion(), "500.00"));
 
         assertThat(catchThrowableOfType(
                                 ErrorDeNegocio.class,
-                                () -> transaccion.execute(t -> reembolsoCU.aprobar(reembolso, aprueba)))
+                                () -> transaccion.execute(t -> aprobacionCU.aprobar(reembolso, aprueba)))
                         .codigo()
                         .toString())
                 .isEqualTo("AP-CU19-01");

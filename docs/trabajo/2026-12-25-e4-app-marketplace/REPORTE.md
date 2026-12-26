@@ -1,4 +1,4 @@
-> **AVANCE: 39 / 39 — 100,0 %.**
+> **AVANCE: 40 / 41 — 97,6 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -39,7 +39,7 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| ninguna | — | — |
+| H7.S1.M2 | TODO | El contrato del reclamo del comercio (E3). El código, H7.S1.M1, está en la rama `…-h3`, sin fusionar |
 
 El #975 ya está en `dev` y compra sin segunda confirmación: esto tiene que entrar antes de abrir TEST a personas.
 

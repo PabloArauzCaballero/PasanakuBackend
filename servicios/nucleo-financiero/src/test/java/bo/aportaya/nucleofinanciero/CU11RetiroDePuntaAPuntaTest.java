@@ -193,9 +193,11 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
                         transaccion,
                         "ERROR_OPERATIVO",
                         "El banco devolvio el pago: la cuenta de destino estaba cerrada."),
+                reversos.porComprobar(transaccion, operadorDe(persona)),
                 operadorDe(pide));
 
-        var reverso = reversos.autorizar(solicitud.solicitudId(), operadorDe(autoriza));
+        var reverso = reversos.autorizar(
+                solicitud.solicitudId(), reversos.porComprobar(transaccion, operadorDe(persona)), operadorDe(autoriza));
 
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(pedir(persona, "/billetera/" + billetera + "/retiros/" + orden)

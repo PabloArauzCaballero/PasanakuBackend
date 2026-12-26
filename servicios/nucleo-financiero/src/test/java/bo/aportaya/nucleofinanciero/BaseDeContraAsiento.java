@@ -67,13 +67,20 @@ abstract class BaseDeContraAsiento extends BaseDeAportes {
     }
 
     protected UUID solicitar(UUID original, String clave, ContextoSesion solicita) {
-        return comoServicio(
-                        () -> reversoCU.solicitar(new EntradaReverso(clave, original, "ANULACION", MOTIVO), solicita))
+        return comoServicio(() -> reversoCU.solicitar(
+                        new EntradaReverso(clave, original, "ANULACION", MOTIVO),
+                        Reversos.ajenos(reversoCU, original, solicita),
+                        solicita))
                 .solicitudId();
     }
 
     protected SalidaReverso autorizar(UUID solicitud, UUID autoriza) {
-        return comoServicio(() -> reversoCU.autorizar(solicitud, operador(autoriza)));
+        var quien = operador(autoriza);
+        return comoServicio(() -> reversoCU.autorizar(
+                solicitud,
+                Reversos.ajenos(
+                        reversoCU, reversoCU.verSolicitud(solicitud, quien).transaccionOriginalId(), quien),
+                quien));
     }
 
     /** Los contra-asientos del asiento original: los que lo nombran en {@code asiento_reversa_id}. */
