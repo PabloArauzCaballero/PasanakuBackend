@@ -27,12 +27,15 @@ public class BandejaRepositorio {
     public static final String AVISO_COMERCIAL = "AVISO_COMERCIAL";
 
     /** El hecho del catalogo con el que se guarda un aviso comercial. */
-    public Optional<UUID> eventoComercial(DSLContext dsl) {
-        return dsl.select(DSL.field("id", UUID.class))
+    public Optional<HechoComercial> eventoComercial(DSLContext dsl) {
+        return dsl.select(DSL.field("id", UUID.class), DSL.field("categoria", String.class))
                 .from(DSL.table(DSL.name("notificaciones", "evento_notificable")))
                 .where(DSL.field("tipo", String.class).eq(AVISO_COMERCIAL))
-                .fetchOptional(0, UUID.class);
+                .fetchOptional(f -> new HechoComercial(f.value1(), f.value2()));
     }
+
+    /** Su categoria es la que mira la base al rechazar un aviso suprimido (R-NOT-03). */
+    public record HechoComercial(UUID id, String categoria) {}
 
     /** {@code comercial} nulo trae los dos grupos. */
     public List<AvisoRecibido> listar(
