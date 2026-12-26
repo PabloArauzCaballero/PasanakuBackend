@@ -197,7 +197,8 @@ y la abre con `git fetch <archivo> <rama>`.
 191 `268f13c7a` · #1195 `5cbccc645` · `9df871d73` (E6) · 288 `da17241bb` (E4).
 A medias, NO unir: 194 `cd479c1cb` · registros sin saldos `b649a8cc3` · movimientos sin identificadores `0c04567dd` (E1).
 `e2a4d11dd` (E14, tope de compras): falta `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` en `infra/seeders/minimos/10-roles-y-permisos.json`.
-#1181 (E1): trae por antecesores #1125 (133 y 188), la 84 y la 221. E1 la dejó unida sobre #1178, núcleo 3.45.0, en rama nueva; faltan R1 en #1125 y R7.
+#1181 (E1): trae por antecesores #1125 (133 y 188), la 84 y la 221. E1 la dejó unida sobre #1178 en
+`ae358b3fe` (rama `claude/e1-dinero-servidor-20261225-h60`, núcleo 3.45.0): NO lista, 4 pruebas en rojo por la unión, y faltan R1 en #1125 y R7.
 Va después de #1178, que funciona sin ella.
 Cada una dice en su REPORTE qué falta.
 268 `7d15828db` (E12, sin revisar) · 200 `ccb5d942a` (E11, sin revisar) · recuperación asistida `f80e5e554` (E17, sin revisar).
