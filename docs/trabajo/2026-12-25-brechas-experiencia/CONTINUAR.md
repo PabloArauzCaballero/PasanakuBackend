@@ -6,7 +6,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 ## Leer en este orden
 
 1. `docs/operacion/fusion/RETOMAR.md`, rama `claude/f1-retomar-20261226`: commits, vistos, orden y controles de fusión.
-2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 303 condiciones numeradas.
+2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 304 condiciones numeradas.
 3. `docs/trabajo/2026-12-25-d1-pases/` (`PLAN-B.md`, `GUIA-DEL-PASE.md`, `PASOS-DE-LA-PERSONA.md`), rama `claude/d1-pases-20261225`.
 4. `INVENTARIO.md`, `PLAN.md` y `SEGUNDA-TANDA.md`, en esta carpeta: qué se pidió.
 5. El `REPORTE.md` de cada carril, en `docs/trabajo/2026-12-25-<carril>/` de su rama `claude/<carril>-20261225` o `-hN`.
@@ -19,7 +19,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `a1cea2507` | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Última tanda, #1196 | `61372503e` | CI corriendo; incluye #1189 y #1200. Conformes R4, R5 y R7. Faltan R1, R2, R3 y R6 |
+| Última tanda, #1196 | `61372503e` | CI corriendo; incluye #1189 y #1200. Conformes R2, R3, R4, R5 y R7. Faltan R1 y R6 |
 | Corrida chica | `759e7cb77` | la arma E5 sobre `61372503e`; sin compilar entera, faltan el extracto y la 303 |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
@@ -30,7 +30,7 @@ en TEST 274 (18,4 %).
 
 ## Qué sigue
 
-1. Fusionar #1196 a `dev` cuando toda su CI esté verde, iPhone incluido, y estén los vistos de R1, R2, R3 y R6. Contiene
+1. Fusionar #1196 a `dev` cuando toda su CI esté verde, iPhone incluido, y estén los vistos de R1 y R6. Contiene
    #1189 y #1200. Unida a `dev` `0f9d66ea4` da su mismo árbol (`26dde56e33a4`); si `dev` se movió, repetir esa comprobación
    con `git merge-tree --write-tree origin/dev 61372503e` y, si difiere, unir `dev` y correr la CI de nuevo.
 2. Esperar `dev` en verde.
@@ -38,9 +38,8 @@ en TEST 274 (18,4 %).
 4. Corrida chica: 285, 296, 262 (partes 2 y 3), 300, 299, 281, guion del operador, extracto de E4, texto de AP-CU11-25,
    303 (semillas de tarifas sin repetidos; obligatoria para el paso 1)
    y, si llega con vistos, 302.
-   Falta escribir, en la app (E4): el texto de AP-CU11-25 (condición 205: «Ya pediste un retiro igual. Esperá a que termine y a
-   que pasen 10 minutos desde que lo pediste, o cambiá el importe», sin botón de reintentar), la versión «3» de la app, y la
-   corrección del extracto (`89e12bcba` no entra así). Detalle en el REPORTE de E4, `71cdf8658`, rama `-h26`.
+   Escritos y en revisión: 303 `4d2f017f0`, AP-CU11-25 `b575dc935` y contrato «3» de la app `6381968a3`. Falta corregir el extracto
+   (`89e12bcba` no entra así; detalle en el REPORTE de E4, rama `-h26`).
 5. Comparación (275), ensayo de datos y ensayo del pase sobre el commit final de `dev`. PR a `test`.
 6. Paso 1 de TEST. Objetivo: domingo 27, 08:00 a 14:00 de Bolivia, si están las personas y el servidor preparado.
 7. Paso 2: visuales de app y webs, cuota con código, 286, 224 (bandeja), anuncios, alta y enlaces.
@@ -55,7 +54,7 @@ El ensayo del pase sobre el commit final no está hecho: pasos en el REPORTE de 
 
 Prueba de punta a punta (T2, rama de T2, `af7e0ee1d`, REPORTE y matriz v8), hecha sobre `50c9180b7`. Antes de abrir TEST falta, sobre
 el commit final: quitar un acceso (276), la invitación con #1200, las devoluciones, y por el guion completo la recarga trabada y la
-entrega del turno. Hallazgo abierto, no mueve plata: la entrega pagada queda sin fecha ni importe entregado; sin dueña todavía.
+entrega del turno. Hallazgo abierto, no mueve plata: la entrega pagada queda sin fecha ni importe entregado; es la 304, paso 2, E1.
 
 ## Trabajo que NO está en GitHub
 
