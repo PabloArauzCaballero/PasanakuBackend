@@ -442,6 +442,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 295 | PRODUCCIÓN | Cambiar el nivel de riesgo de una persona pide dos firmas y nunca sube sus límites | E18, R4, R5 |
 | 296 | TEST | Los audios del chat grabados con Android se aceptan igual que los del iPhone (corrida chica) | E5, R5, R4 |
 | 297 | PRODUCCIÓN | Al decidir una verificación de identidad, la respuesta dice siempre si quedó guardada | E12, R4 |
+| 298 | PRODUCCIÓN | Subir de nivel de verificación pide dos firmas y documentos comprobados | E18, R4, R5 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
