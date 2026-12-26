@@ -37,7 +37,7 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
       ruta: '/cumplimiento/uif/reportes',
       texto: 'Reportes y formularios',
       icono: 'enviar',
-      grupo: [cum('uif/reportes', 'Reportes a la UIF', 'enviar'), cum('uif/operaciones', 'Formularios de operaciones', 'documento')],
+      grupo: [cum('uif/reportes', 'Reportes a la UIF', 'enviar'), cum('uif/operaciones', 'Formularios de operaciones', 'documento'), cum('plazos', 'Plazos de Cumplimiento', 'reloj')],
     },
     cum('uif/requerimientos', 'Requerimientos de autoridad', 'balanza'),
     cum('actas', 'Actas de comité', 'documento'),

@@ -33,4 +33,14 @@ public record PlazoDeCumplimiento(
         POR_VENCER,
         SIN_PLAZO
     }
+
+    /** Desde donde sigue la pagina. Lo que no tiene plazo definido va al final: su lugar es {@link #SIN_FECHA}. */
+    public record Cursor(OffsetDateTime venceEn, UUID id) {
+
+        private static final OffsetDateTime SIN_FECHA = OffsetDateTime.parse("9999-12-31T00:00:00Z");
+
+        public static Cursor despuesDe(PlazoDeCumplimiento ultimo) {
+            return new Cursor(ultimo.venceEn().orElse(SIN_FECHA), ultimo.referenciaId());
+        }
+    }
 }

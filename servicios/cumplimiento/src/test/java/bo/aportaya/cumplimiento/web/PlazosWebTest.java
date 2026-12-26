@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.cumplimiento.aplicacion.ConsultarPlazos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarPlazos.Pagina;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento;
+import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Cursor;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Situacion;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Tipo;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -69,11 +70,11 @@ class PlazosWebTest {
                 Optional.empty(),
                 Optional.empty(),
                 Situacion.SIN_PLAZO);
-        when(consulta.pagina(eq(Optional.of(VENCE)), eq(Optional.of(ID)), eq(2), any()))
+        when(consulta.pagina(eq(Optional.of(new Cursor(VENCE, ID))), eq(2), any()))
                 .thenReturn(new Pagina(
                         List.of(vencido, sinPlazo),
                         Map.of(Situacion.VENCIDO, 7, Situacion.POR_VENCER, 3, Situacion.SIN_PLAZO, 1),
-                        Optional.of(sinPlazo)));
+                        Optional.of(Cursor.despuesDe(sinPlazo))));
         mvc.perform(get(RUTA)
                         .param("limite", "2")
                         .param("despuesDe", VENCE.toString())
@@ -86,7 +87,7 @@ class PlazosWebTest {
                 .andExpect(jsonPath("$.vencidos").value(7))
                 .andExpect(jsonPath("$.porVencer").value(3))
                 .andExpect(jsonPath("$.sinPlazo").value(1))
-                .andExpect(jsonPath("$.proximoDespuesDe").isEmpty())
+                .andExpect(jsonPath("$.proximoDespuesDe").value("9999-12-31T00:00:00Z"))
                 .andExpect(jsonPath("$.proximoDespuesDeId").value(ID.toString()));
     }
 

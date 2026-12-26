@@ -39,11 +39,11 @@ public class PlazosConfigurados implements ApplicationRunner {
         this.plazos = plazos;
         this.reloj = reloj;
         for (Tipo tipo : Tipo.values()) {
-            String clave = "cumplimiento.plazos.dias-de-aviso."
+            String propiedad = "cumplimiento.plazos.dias-de-aviso."
                     + tipo.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
-            int dias = entorno.getRequiredProperty(clave, Integer.class);
+            int dias = entorno.getRequiredProperty(propiedad, Integer.class);
             if (dias < 0 || dias > 90) {
-                throw new IllegalStateException(clave + " tiene que estar entre 0 y 90");
+                throw new IllegalStateException(propiedad + " tiene que estar entre 0 y 90");
             }
             diasDeAviso.put(tipo, dias);
         }

@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento;
+import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Cursor;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Situacion;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Tipo;
 import java.time.LocalDate;
@@ -46,14 +47,14 @@ public class PlazosRepositorio {
                                ((vence_en - interval '1 microsecond') AT TIME ZONE 'America/La_Paz')::date AS vence_el
                           FROM cumplimiento.fn_plazos_de_cumplimiento(?::timestamptz)
                          WHERE ?::uuid IS NULL
-                            OR (COALESCE(vence_en, 'infinity'::timestamptz), referencia_id)
-                               > (COALESCE(?::timestamptz, 'infinity'::timestamptz), ?::uuid)
-                         ORDER BY COALESCE(vence_en, 'infinity'::timestamptz), referencia_id
+                            OR (COALESCE(vence_en, '9999-12-31T00:00:00Z'::timestamptz), referencia_id)
+                               > (?::timestamptz, ?::uuid)
+                         ORDER BY COALESCE(vence_en, '9999-12-31T00:00:00Z'::timestamptz), referencia_id
                          LIMIT ?
                         """,
                         ahora,
                         desde.map(Cursor::id).orElse(null),
-                        desde.flatMap(Cursor::venceEn).orElse(null),
+                        desde.map(Cursor::venceEn).orElse(null),
                         desde.map(Cursor::id).orElse(null),
                         limite)
                 .map(f -> new PlazoDeCumplimiento(
@@ -80,6 +81,4 @@ public class PlazosRepositorio {
                         Situacion.valueOf(f.get("situacion", String.class)), f.get("cuantos", Integer.class)));
         return totales;
     }
-
-    public record Cursor(Optional<OffsetDateTime> venceEn, UUID id) {}
 }

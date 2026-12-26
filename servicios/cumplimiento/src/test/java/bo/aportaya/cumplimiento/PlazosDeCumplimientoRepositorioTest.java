@@ -3,103 +3,20 @@ package bo.aportaya.cumplimiento;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import bo.aportaya.cumplimiento.aplicacion.ConsultarPlazos;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento;
+import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Cursor;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Situacion;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Tipo;
-import bo.aportaya.cumplimiento.infraestructura.PlazosRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.dominio.Traza;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** R-UIF-24 · que vence y cuando. Con el rol del servicio; los numeros de aviso son sinteticos. Hoy es el 2030-06-15, a mediodia. */
-class PlazosDeCumplimientoRepositorioTest extends BaseDeCumplimiento {
-
-    private static final Instant HOY = Instant.parse("2030-06-15T16:00:00Z");
-
-    private final PlazosRepositorio plazos = new PlazosRepositorio();
-    private CasosConPlazo casos;
-
-    @BeforeEach
-    void preparar() {
-        casos = new CasosConPlazo(dslFixtura, fixtura);
-        casos.limpiar();
-        numeros(Optional.of(24));
-    }
-
-    @AfterEach
-    void limpiar() {
-        casos.limpiar();
-    }
-
-    private void numeros(Optional<Integer> horas) {
-        transaccion.executeWithoutResult(t -> {
-            for (Tipo tipo : Tipo.values()) {
-                plazos.configurar(
-                        dsl,
-                        tipo,
-                        5,
-                        tipo == Tipo.ALERTA_SIN_ANALISTA ? horas : Optional.empty(),
-                        LocalDate.of(2030, 6, 15),
-                        OffsetDateTime.parse("2030-06-15T12:00:00-04:00"));
-            }
-        });
-    }
-
-    private ConsultarPlazos.Pagina pagina(Instant ahora, Optional<PlazoDeCumplimiento> desde, int limite) {
-        var ctx = ContextoSesion.de(
-                UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
-        var consulta = new ConsultarPlazos(new Datos(dsl), plazos, Reloj.fijo(ahora));
-        return transaccion.execute(t -> consulta.pagina(
-                desde.flatMap(PlazoDeCumplimiento::venceEn),
-                desde.map(PlazoDeCumplimiento::referenciaId),
-                limite,
-                ctx));
-    }
-
-    private List<PlazoDeCumplimiento> de(Tipo tipo, Instant ahora) {
-        return pagina(ahora, Optional.empty(), 100).items().stream()
-                .filter(p -> p.tipo() == tipo)
-                .toList();
-    }
-
-    @Test
-    @DisplayName(
-            "Dado un plazo de Cumplimiento sin atender · Cuando se acerca su fecha y cuando la pasa · Entonces aparece por vencer y después vencido, y atenderlo lo saca")
-    void losSeis() {
-        casos.unoDeCada("2030-06-17");
-        assertThat(pagina(Instant.parse("2030-06-10T16:00:00Z"), Optional.empty(), 100)
-                        .items())
-                .as("siete dias antes todavia no")
-                .isEmpty();
-
-        var antes = pagina(HOY, Optional.empty(), 100);
-        assertThat(antes.items()).extracting(PlazoDeCumplimiento::tipo).containsExactlyInAnyOrder(Tipo.values());
-        assertThat(antes.items()).allSatisfy(p -> {
-            assertThat(p.situacion()).isEqualTo(Situacion.POR_VENCER);
-            assertThat(p.venceEl()).contains(LocalDate.of(2030, 6, 17));
-        });
-
-        var despues = pagina(Instant.parse("2030-06-18T16:00:00Z"), Optional.empty(), 100);
-        assertThat(despues.totales()).containsEntry(Situacion.VENCIDO, 6).containsEntry(Situacion.POR_VENCER, 0);
-
-        casos.atenderTodo();
-        assertThat(pagina(Instant.parse("2030-06-18T16:00:00Z"), Optional.empty(), 100)
-                        .items())
-                .isEmpty();
-    }
+/** R-UIF-24 · que vence y cuando. */
+class PlazosDeCumplimientoRepositorioTest extends EscenarioDePlazos {
 
     @Test
     @DisplayName("limite: el dia del plazo termina a la medianoche de Bolivia, no a la de Greenwich")
@@ -164,18 +81,6 @@ class PlazosDeCumplimientoRepositorioTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("rechaza por R-UIF-24 horas para tomarla en otro tipo, en cero, o un aviso negativo")
-    void numerosImposibles() {
-        for (String cambio : List.of(
-                "horas_para_tomarla = 5 WHERE tipo = 'RECLAMO'",
-                "horas_para_tomarla = 0 WHERE tipo = 'ALERTA_SIN_ANALISTA'",
-                "dias_de_aviso = -1 WHERE tipo = 'OFICIO'")) {
-            assertThat(rechazaLaBase("UPDATE cumplimiento.plazo_de_cumplimiento SET %s".formatted(cambio)))
-                    .contains("ck_plazocump_numeros");
-        }
-    }
-
-    @Test
     @DisplayName("de a paginas, sin repetir ni saltear, lo mas vencido primero y lo sin plazo al final")
     void paginas() {
         numeros(Optional.empty());
@@ -183,11 +88,11 @@ class PlazosDeCumplimientoRepositorioTest extends BaseDeCumplimiento {
         casos.alerta("2030-06-01T12:00:00Z");
         casos.revision("2030-06-13", 6);
         var vistos = new ArrayList<PlazoDeCumplimiento>();
-        Optional<PlazoDeCumplimiento> desde = Optional.empty();
+        Optional<Cursor> desde = Optional.empty();
         do {
             var p = pagina(HOY, desde, 2);
             vistos.addAll(p.items());
-            desde = p.ultimo();
+            desde = p.proximo();
         } while (desde.isPresent());
         assertThat(vistos).hasSize(8).doesNotHaveDuplicates();
         assertThat(vistos.getFirst().venceEl()).contains(LocalDate.of(2030, 6, 13));
@@ -218,10 +123,5 @@ class PlazosDeCumplimientoRepositorioTest extends BaseDeCumplimiento {
                            AND has_function_privilege(oid, 'aportes.fn_ops_plazos_de_cumplimiento()', 'EXECUTE')
                         """))
                 .isZero();
-    }
-
-    private int alarma(String situacion) {
-        return contar(
-                "SELECT cuantos::int FROM aportes.fn_ops_plazos_de_cumplimiento() WHERE situacion = ?", situacion);
     }
 }

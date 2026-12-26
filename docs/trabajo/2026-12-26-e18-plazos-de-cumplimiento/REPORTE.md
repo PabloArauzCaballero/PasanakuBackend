@@ -1,0 +1,66 @@
+> **AVANCE: 12 / 12 — 100 %.** Las suites pasan. El ensayo general de alarmas da rojo por 5 fallas que ya estaban en la base.
+
+# Reporte — Los plazos de Cumplimiento avisan antes de vencer y al vencer (condición 266, E18)
+
+- Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e18-plazos-de-cumplimiento-20261226`, sobre `dev` más la unión c801b368c
+- Peldaño de evidencia: REGRESSION_VERIFIED en local. No se probó en un servidor. Va a PRODUCCIÓN, después de TEST.
+
+Una persona de Cumplimiento ve en una sola pantalla lo que venció y lo que vence pronto, y recibe un aviso en los dos momentos. Vencer no
+cambia nada solo: ni limita una cuenta ni abre un expediente.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | Los números viven en un solo lugar (`plazo_de_cumplimiento`, R-UIF-24) | `:servicios:cumplimiento:integrationTest --tests '*Plazos*'` | PASS |
+| H1.S1.M2 | Los seis tipos: lejos no salen, cerca salen por vencer, pasados salen vencidos, atendidos no salen | el mismo | PASS |
+| H1.S1.M3 | El día termina a la medianoche de Bolivia | el mismo | PASS |
+| H1.S1.M4 | Un reporte que nadie generó aparece con su fecha; uno de antes de que rija el control no se reclama | el mismo | PASS |
+| H1.S1.M5 | Sin el plazo de las alertas, en producción no arranca y dice qué falta; en desarrollo y TEST sí | el mismo | PASS |
+| H1.S1.M6 | Con los seis vencidos no cambia ninguna fila ni sale ningún evento | el mismo | PASS |
+| H1.S2.M1 | La alarma recibe solo cantidades por tipo; ningún servicio puede llamar a esa función | el mismo | PASS |
+| H1.S2.M2 | ALR-63 y ALR-64, reservadas de Cumplimiento, con su procedimiento | `:plataforma:comun-pruebas:contractTest --tests '*Alarmas*'` | PASS |
+| H1.S2.M3 | ALR-64 dispara con el evaluador real, llega al oficial de Cumplimiento y se resuelve al atenderlo | `bash despliegue/ensayos/alarmas/ensayo_alarmas.sh` | PASS para ALR-64 |
+| H1.S3.M1 | Lectura paginada, lo más vencido primero, sin decir de quién es; 401 y 403 | `:servicios:cumplimiento:webTest --tests '*Plazos*'` | PASS |
+| H1.S3.M2 | Pantalla «Plazos», con el enlace a donde se atiende si la sesión lo puede abrir | `corepack yarn test:front`, `test:a11y` | PASS |
+| H1.S3.M3 | Tres anchos y dos temas, capturas miradas | `playwright test e2e/visual-plazos.e2e.ts` | PASS |
+
+## A medias
+ninguna
+
+## Pendiente
+ninguna dentro de este plan.
+
+## Evidencia
+- [`evidencia/pruebas.txt`](./evidencia/pruebas.txt) y [`evidencia/esquema.txt`](./evidencia/esquema.txt).
+- Capturas: 24, miradas. No están en el repo; van como artifact cuando haya PR.
+
+### Seguridad (regla 90.6)
+- Amenaza: que el aviso o la pantalla digan de quién es una alerta o una revisión.
+- Control: la función devuelve tipo, fecha y una referencia que no es la persona. La alarma ve solo cantidades y es reservada.
+- Prueba: `PlazosDeCumplimientoRepositorioTest`, `PlazosWebTest` y `AlarmasContratoTest`.
+- Riesgo residual: quien tiene `CUMPLIMIENTO_REPORTAR` (oficial y gerente de Cumplimiento) ve que existen alertas sin analista y su severidad.
+
+## No cubierto
+- El aviso por correo y teléfono de punta a punta, en un servidor. Se probó el evaluador, con su destinatario.
+- ALR-63 se probó en la función y en el contrato, no disparando en el ensayo.
+- Reportes con periodicidad diaria o semanal: hoy no hay ninguno, y el que nadie generó no aparecería.
+- Personas dadas de baja: `cumplimiento` no sabe que se fueron, y su revisión de conocimiento seguiría venciendo.
+
+## Desvíos del plan
+- Los números los escribe el servicio desde su configuración, en vez de una semilla: cambiarlos no necesita tocar la base.
+
+## Riesgos residuales
+- **Una revisión de conocimiento vencida no se puede registrar como hecha.** CU-06 no tiene operación ni pantalla; hoy solo la corre una
+  diligencia nueva. La primera vence recién a los meses de la calificación, pero antes de eso hace falta esa operación, o ALR-64 queda encendida.
+- **Al desplegar va a sonar ALR-64:** las semillas traen tres planes de continuidad con su prueba vencida desde el 2026-07-01. Es cierto: no hay
+  ninguna prueba registrada.
+- El ensayo general de alarmas ya fallaba en la base (F1, F4 dos veces, F5 y el cuerpo de los avisos): otras reglas suenan con la base recién sembrada.
+
+## Decisiones y ambigüedades
+| Tema | Supuesto tomado | A quién confirmar |
+|---|---|---|
+| Cuántas horas puede esperar una alerta sin analista | Sin definir; obligatorio en producción | Cumplimiento |
+| Días de aviso: revisión 30, reclamo 2, reporte 5, continuidad 30 | Provisorios, por configuración | Cumplimiento |
+| Abrir un hallazgo de auditoría al vencer | No; solo se avisa | Cumplimiento |
+| Limitar la cuenta por una revisión vencida (texto original de CU-06) | No; ningún trabajo lo pide solo | Cumplimiento |
+| Casos, hallazgos, diligencias, licencias, observaciones y contratos con terceros | Quedan afuera | Orquestadora |

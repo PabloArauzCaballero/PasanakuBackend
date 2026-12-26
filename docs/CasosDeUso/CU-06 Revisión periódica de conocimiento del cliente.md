@@ -46,11 +46,24 @@ normas: [UIF EBR]
 6. Se actualiza [[expediente_cliente]] (`completitud_porcentaje`,
    `ultima_actualizacion`).
 
+### Los plazos a la vista
+
+Lo que Cumplimiento tiene que hacer con fecha se ve en un solo lugar, *Cumplimiento › Plazos*: revisiones de conocimiento, reclamos,
+oficios de autoridad, reportes regulatorios, pruebas de continuidad y alertas sin analista. Primero lo más vencido.
+
+- Avisa **antes** de vencer ([[ALR-63-plazos-por-vencer]]) y **al vencer** ([[ALR-64-plazos-vencidos]]), solo a Cumplimiento y sin decir
+  de quién es. Los oficios tienen su propia alarma ([[ALR-20-requerimiento-por-vencer]]).
+- La pantalla y las alarmas leen los mismos números, de [[plazo_de_cumplimiento]] (`R-UIF-24`). Un plazo en días termina a la medianoche de
+  Bolivia.
+- **Vencer no cambia nada solo:** ni limita una cuenta, ni abre un expediente. Lo decide una persona.
+- Cuánto puede esperar una alerta sin analista lo define Cumplimiento. Sin ese número la pantalla dice «plazo sin definir», y en
+  producción el servicio no arranca.
+
 ## Flujos alternativos
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 1a | La revisión vence sin ejecutarse | Queda `estado='VENCIDA'` y visible en tablero; la cuenta pasa a `LIMITADA` tras el plazo de gracia definido en política |
+| 1a | La revisión vence sin ejecutarse | Queda `estado='VENCIDA'` y visible en *Plazos*, con su aviso. Limitar la cuenta espera la decisión de Cumplimiento: hoy ningún trabajo lo pide solo |
 | 2a | El cliente no responde el pedido de actualización | Se restringe el alza de posición; se documenta el intento de contacto |
 | 5a | El desvío tiene justificación válida | Se registra en `desvio_perfil.justificacion` y se actualiza el perfil declarado |
 | 4a | La matriz de riesgo cambió entre dos revisiones | Se califica con la matriz vigente **a la fecha de la revisión** y se guarda cuál se usó: dos años después hay que poder explicar con qué regla se lo calificó |
@@ -96,7 +109,8 @@ export const ErroresCU06 = {
 | Molécula | `PerfilTransaccionalRepositorio` | Perfil declarado y observado |
 | Molécula | `RevisionKycRepositorio` | Agenda y resultado |
 | Organismo | `CU06RevisarConocimiento` | Trabajo programado, idempotente por usuario y período |
-| Página | — | Sin endpoint: lo dispara el planificador o un evento |
+| Organismo | `ConsultarPlazos` | Lo vencido y lo que vence pronto; solo lee |
+| Página | `GET /uif/plazos` | Traduce y delega. La revisión en sí no tiene endpoint |
 
 ## Eventos, trabajos y permisos
 
@@ -108,11 +122,11 @@ export const ErroresCU06 = {
 ## Interfaz
 
 - **App:** Aviso cuando toca actualizar datos, con lo que falta y por qué se pide.
-- **Backoffice:** Tablero de revisiones vencidas y por vencer, ordenado por riesgo.
+- **Backoffice:** Cumplimiento → *Plazos*: lo vencido y lo que vence pronto, con el enlace a donde se atiende.
 
 ## Restricciones aplicables
 
-`R-UIF-09` · `R-UIF-11` · `R-LIM-01` · `R-AUD-04`
+`R-UIF-09` · `R-UIF-11` · `R-UIF-24` · `R-LIM-01` · `R-AUD-04`
 
 ## Evidencia que deja
 
@@ -130,6 +144,10 @@ Dado un cliente cuyo monto observado supera en 300% al declarado
 Cuando corre la revisión
 Entonces existe un desvio_perfil con severidad alta
 Y se genera una alerta_monitoreo_lft
+
+Dado un plazo de Cumplimiento sin atender
+Cuando se acerca su fecha y cuando la pasa
+Entonces aparece por vencer y después vencido, y atenderlo lo saca
 
 Dado una revisión vencida y no ejecutada
 Cuando pasa el plazo de gracia

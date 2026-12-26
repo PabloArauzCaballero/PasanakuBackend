@@ -117,6 +117,13 @@ export const rutasCumplimiento: Routes = [
     title: 'Ficha del participante · AportaYa',
   },
   {
+    // CU-06 · lo vencido y lo que vence pronto (R-UIF-24).
+    path: 'plazos',
+    canMatch: [guardiaDe('plazos')],
+    loadComponent: () => import('./plazos/bandeja-de-plazos').then((m) => m.BandejaDePlazos),
+    title: 'Plazos de Cumplimiento · AportaYa',
+  },
+  {
     path: 'uif/reportes',
     canMatch: [guardiaDe('uif/reportes')],
     loadComponent: () => import('./uif/bandeja-de-reportes').then((m) => m.BandejaDeReportes),

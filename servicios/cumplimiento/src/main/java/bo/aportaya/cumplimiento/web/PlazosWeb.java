@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.aplicacion.ConsultarPlazos;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento;
+import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Cursor;
 import bo.aportaya.cumplimiento.dominio.PlazoDeCumplimiento.Situacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDePlazos;
 import bo.aportaya.cumplimiento.web.generado.modelo.PlazoPendiente;
@@ -27,17 +28,17 @@ class PlazosWeb {
 
     ResponseEntity<PaginaDePlazos> listar(Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
         Traza.marcarCasoDeUso("CU-06", "plazos");
-        var p = consulta.pagina(
-                Optional.ofNullable(despuesDe), Optional.ofNullable(despuesDeId), limite, sesion.actual());
+        Optional<Cursor> desde = despuesDe == null || despuesDeId == null
+                ? Optional.empty()
+                : Optional.of(new Cursor(despuesDe, despuesDeId));
+        var p = consulta.pagina(desde, limite, sesion.actual());
         var salida = new PaginaDePlazos();
         salida.setItems(p.items().stream().map(PlazosWeb::fila).toList());
         salida.setVencidos(p.totales().get(Situacion.VENCIDO));
         salida.setPorVencer(p.totales().get(Situacion.POR_VENCER));
         salida.setSinPlazo(p.totales().get(Situacion.SIN_PLAZO));
-        salida.setProximoDespuesDe(
-                p.ultimo().flatMap(PlazoDeCumplimiento::venceEn).orElse(null));
-        salida.setProximoDespuesDeId(
-                p.ultimo().map(PlazoDeCumplimiento::referenciaId).orElse(null));
+        salida.setProximoDespuesDe(p.proximo().map(Cursor::venceEn).orElse(null));
+        salida.setProximoDespuesDeId(p.proximo().map(Cursor::id).orElse(null));
         return ResponseEntity.ok(salida);
     }
 

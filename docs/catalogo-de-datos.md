@@ -3180,6 +3180,8 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 
 **Para qué sirve.** Que nadie se entere de un plazo cuando ya venció. La pantalla y la alarma leen los mismos números y no pueden decir cosas distintas.
 
+**Casos de uso que la nombran.** CU-06 Revisión periódica de conocimiento del cliente
+
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_plazocump_numeros`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |

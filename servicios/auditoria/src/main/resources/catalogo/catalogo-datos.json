@@ -25731,7 +25731,13 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": []
+   "operaciones": [
+    {
+     "casoDeUso": "CU-06",
+     "titulo": "Revisión periódica de conocimiento del cliente",
+     "endpoints": []
+    }
+   ]
   },
   {
    "tabla": "politica_interna",

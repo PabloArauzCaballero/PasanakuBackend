@@ -4,6 +4,7 @@ import { BandejaDeAlertas } from '../alertas/bandeja-de-alertas'
 import { BandejaDeCasos } from '../casos/bandeja-de-casos'
 import { PantallaDeContinuidad } from '../colas/pantalla-de-continuidad'
 import { PantallaDeEventos } from '../colas/pantalla-de-eventos'
+import { BandejaDePlazos } from '../plazos/bandeja-de-plazos'
 import { BandejaDeOperaciones } from '../uif/bandeja-de-operaciones'
 import { BandejaDeReportes } from '../uif/bandeja-de-reportes'
 import { ContenedorDeAlerta } from '../alertas/contenedor-de-alerta'
@@ -67,6 +68,14 @@ describe('bandejas de cumplimiento · accesibilidad', () => {
   it('cola de eventos vacía (sin datos), sin violaciones', async () => {
     const { fixture, http } = montar(PantallaDeEventos, ['AUDITORIA_LEER'], 'RESPONSABLE_RIESGOS')
     http.expectOne((r) => r.url === `${GW}/cumplimiento/riesgos/eventos`).flush({ items: [] })
+    await asentar(fixture)
+    expect(await axe(fixture.nativeElement)).toHaveNoViolations()
+  })
+
+  it('plazos: vencidos, por vencer y sin definir, sin violaciones', async () => {
+    const { fixture, http } = montar(BandejaDePlazos, ['CUMPLIMIENTO_REPORTAR', 'CUMPLIMIENTO_ALERTAS'])
+    const plazo = (n: number, tipo: string, venceEl: string | null, situacion: string) => ({ tipo, referenciaId: `p-${n}`, referencia: 'x', venceEl, situacion })
+    http.expectOne((r) => r.url === `${GW}/uif/plazos`).flush({ items: [plazo(1, 'REPORTE', '2020-01-01', 'VENCIDO'), plazo(2, 'REVISION_CONOCIMIENTO', '2999-01-01', 'POR_VENCER'), plazo(3, 'ALERTA_SIN_ANALISTA', null, 'SIN_PLAZO')], vencidos: 1, porVencer: 1, sinPlazo: 1, proximoDespuesDe: null, proximoDespuesDeId: null })
     await asentar(fixture)
     expect(await axe(fixture.nativeElement)).toHaveNoViolations()
   })

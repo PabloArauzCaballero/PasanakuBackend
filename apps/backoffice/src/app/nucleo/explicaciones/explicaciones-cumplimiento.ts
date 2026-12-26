@@ -54,6 +54,12 @@ export const moduloCumplimientoExplicacion: ExplicacionDeModulo = {
       negocio:
         'Envío de informes oficiales a la Unidad de Investigaciones Financieras. Cumple el mandato de la ley de informar mensualmente las operaciones que superan los topes legales, manteniendo a AportaYa como una entidad financiera tecnológica transparente y regulada.',
     },
+    '/cumplimiento/plazos': {
+      sistemas:
+        'Lectura única de lo que vence en `cumplimiento` (CU-06, R-UIF-24). La misma función de la base alimenta las alarmas ALR-63 y ALR-64; los oficios van por ALR-20. Los días de aviso son configuración del servicio. Exige `CUMPLIMIENTO_REPORTAR`.',
+      negocio:
+        'Junta en una sola lista lo que Cumplimiento tiene que hacer con fecha: revisar participantes, responder reclamos y autoridades, enviar reportes, probar los planes de continuidad y tomar alertas. Avisa antes y cuando vence; no castiga a nadie solo.',
+    },
     '/cumplimiento/uif/operaciones': {
       sistemas:
         'Formularios generados por operación (CU-41 y CU-42) y control independiente de los que faltan. Las operaciones llegan del libro de billetera por evento y una puesta al día recupera las que no llegaron. Cada página deja rastro de lectura por persona.',

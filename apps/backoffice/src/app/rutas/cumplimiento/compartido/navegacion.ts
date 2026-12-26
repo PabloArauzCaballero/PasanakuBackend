@@ -15,6 +15,8 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   { ruta: '/cumplimiento/descargos/sin-aviso', texto: 'Expedientes sin aviso', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
   { ruta: '/cumplimiento/bloqueos', texto: 'Bloqueos de autoridad', codigos: ['BLOQUEO_AUTORIDAD_REGISTRAR', 'BLOQUEO_AUTORIDAD_LEVANTAR'] },
   { ruta: '/cumplimiento/participantes', texto: 'Participantes', codigos: ['PARTICIPANTES_LEER'] },
+  // CU-06: lo que vence, de los seis tipos. Solo quien recibe las alarmas de Cumplimiento.
+  { ruta: '/cumplimiento/plazos', texto: 'Plazos', codigos: ['CUMPLIMIENTO_REPORTAR'] },
   { ruta: '/cumplimiento/uif/reportes', texto: 'Reportes UIF', codigos: ['CUMPLIMIENTO_REPORTAR', 'AUDITORIA_LEER'] },
   // CU-41 y CU-42: permiso propio; reportar y auditar no lo abren.
   { ruta: '/cumplimiento/uif/operaciones', texto: 'Formularios de operaciones', codigos: ['OPERACIONES_RELEVANTES_VER'] },

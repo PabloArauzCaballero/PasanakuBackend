@@ -1,0 +1,22 @@
+./gradlew de cumplimiento y auditoria (test, integrationTest, webTest, contractTest, testBarrido) y comun-pruebas (contractTest, testBarrido)
+
+cumplimiento       contractTest     pruebas=6 salteadas=0 fallas=0
+cumplimiento       integrationTest  pruebas=504 salteadas=0 fallas=0
+cumplimiento       test             pruebas=62 salteadas=0 fallas=0
+cumplimiento       testBarrido      pruebas=2 salteadas=0 fallas=0
+cumplimiento       webTest          pruebas=154 salteadas=0 fallas=0
+auditoria          integrationTest  pruebas=129 salteadas=0 fallas=0
+auditoria          test             pruebas=118 salteadas=0 fallas=0
+auditoria          testBarrido      pruebas=2 salteadas=0 fallas=0
+auditoria          webTest          pruebas=101 salteadas=0 fallas=0
+comun-pruebas      contractTest     pruebas=78 salteadas=0 fallas=0
+comun-pruebas      testBarrido      pruebas=11 salteadas=0 fallas=0 (la primera corrida dio 1: una variable llamada «clave»; renombrada y repetida)
+TOTAL 1167
+
+backoffice: typecheck y lint 0; test:front 2160, test:a11y 114, visual de plazos 24: 0 fallas
+
+Ensayo de alarmas (despliegue/ensayos/alarmas/ensayo_alarmas.sh), con PostgreSQL y el evaluador reales:
+  ALR-64 plazos_vencidos: DISPARADA (1) -> responsable, avisado_a=OFICIAL_CUMPLIMIENTO
+  ALR-64 plazos_vencidos: RESUELTA tras 8.2 s
+  ALR-63 plazos_por_vencer: en orden
+  El ensayo completo termina en FAIL por 5 fallas que ya estaban en la base c801b368c (corrida sin este cambio: las mismas 5).

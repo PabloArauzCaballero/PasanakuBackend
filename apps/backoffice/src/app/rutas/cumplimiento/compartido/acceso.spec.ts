@@ -37,6 +37,7 @@ describe('acceso · espejo de GuardiaDePermiso (rol o permiso)', () => {
     const casos: [string, string[], string][] = [
       ['alertas', ['CUMPLIMIENTO_ALERTAS'], 'OPERADOR'],
       ['casos', ['CUMPLIMIENTO_CASOS'], 'OPERADOR'],
+      ['plazos', ['CUMPLIMIENTO_REPORTAR'], 'OPERADOR'],
       ['uif/reportes', ['CUMPLIMIENTO_REPORTAR'], 'OPERADOR'],
       ['uif/reportes', ['AUDITORIA_LEER'], 'AUDITOR_INTERNO'],
       ['uif/operaciones', ['OPERACIONES_RELEVANTES_VER'], 'OFICIAL_CUMPLIMIENTO'],
