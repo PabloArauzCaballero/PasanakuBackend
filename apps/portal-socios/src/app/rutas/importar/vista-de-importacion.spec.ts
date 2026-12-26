@@ -69,7 +69,7 @@ describe('Importar catálogo (CU-144)', () => {
     req.flush(importacion.conErrores)
     await estabilizar()
     expect(el.textContent).toContain('Hay 1 fila con errores')
-    expect(el.textContent).toContain('Escribilo con dos decimales, como 120.50.')
+    expect(el.textContent).toContain('Escribilo con dos decimales y sin separador de miles, como 1240.50.')
     expect(el.textContent).toContain('1 error')
     expect(boton(el.querySelector<HTMLElement>('.acciones')!, 'Crear')).toBeUndefined()
   })
