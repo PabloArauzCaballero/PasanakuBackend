@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 37
 
-Generado el 26/12, 01:38 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 01:40 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Generado el 26/12, 01:38 UTC, mirado contra GitHub ese día, con las correccione
 | 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | CI y los vistos sobre 75a436eb2 (#1194). La consulta ya está probada y en la guía |
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | En `-h25`, sobre 1c25e8e20: fotos y audios, hecho; en curso, la operación adjunta y «te respondieron». «Mis reclamos», si llega |
 | 269 | Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66) |
-| 270 | El asiento de una transferencia entre personas, comprobado en ejecución | E15 | R1 y R7 | última, o la corrida chica; **frena** | Los vistos sobre 9dbc85078 (`-h25`, sobre 88e35be31). Los dos guiones ya están probados y en la guía |
+| 270 | El asiento de una transferencia entre personas, comprobado en ejecución | E15 | R1 y R7 | última, o la corrida chica; **frena** | Los vistos sobre ed885bb6c (`-h25`, sobre 88e35be31). Los dos guiones ya están probados y en la guía |
 | 275 | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase |
 | 276 | Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba |
 | 234 | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023, y T2; #1014 ya aprobado por R1 | última | Los vistos sobre f02c0632d, ya unida con c801b368c |
@@ -53,7 +53,7 @@ Generado el 26/12, 01:38 UTC, mirado contra GitHub ese día, con las correccione
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
 
-**Dos PR de Pablo, abiertos** (26/12, 00:50 UTC): #1191 a `dev` y #1190 a `test`, saldo rápido con muchos grupos y primera invitación tras un reinicio. No tocan base, configuración ni contratos. #1191 choca con la 228 (#1192) en `HechosPorHttp.java`, porque las dos aceleran la misma consulta, y con la última unión en `FixturaDeBilletera.java`. Si #1190 entra, `test` deja de ser 3e2d52360: hay que actualizar el paso 4 de la guía y repetir la comparación y el ensayo.
+**`test` y `dev` se movieron** el 26/12 a la 01:33 UTC: #1190 en `test` (a1cea2507) y #1191 en `dev` (bb206ad7e), con el mismo cambio. No tocan base, configuración ni contratos: el ensayo de datos sigue valiendo. **`dev` choca con la última unión** (88e35be31) en `HechosPorHttp.java`, porque la 228 acelera la misma consulta de otra forma, y en `FixturaDeBilletera.java`. Al resolverlo, no perder el arreglo de la invitación (`PrecalentamientoDelAlta.java`): lo exige «piezas».
 
 **La última unión hoy: 88e35be31** (`claude/e13-ultima-union-sin-cuota-20261226`), todavía sin verde y no definitiva. La cuota no está adentro, como tiene que ser. Faltan entrar #1023 (234), 270, 269, 286, 261 y lo que espera al usuario.
 

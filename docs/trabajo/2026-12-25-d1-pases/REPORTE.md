@@ -87,7 +87,7 @@ La primera ida **falló** por dos errores de mis guiones, no del producto: `iden
 
 ### `test` cambió otra vez a las 23:13 UTC
 
-#1183 llevó `test` a `3e2d52360`. Son 14 archivos: ninguno de base, de compose ni de despliegue, así que el ensayo de datos desde `fc3963287` sigue valiendo. El código del cambio es igual al de #1184, salvo seis archivos generados o de contrato, que en `dev` tienen otra versión, y `BilleteraController.java`. Al armar el pase va lo de `dev`.
+El 26/12 a la 01:32 UTC, #1190 llevó `test` a `a1cea2507`: 5 archivos de `grupos` y `nucleo-financiero`, ninguno de base ni de compose. Antes, #1183 lo había llevado a `3e2d52360`. Son 14 archivos: ninguno de base, de compose ni de despliegue, así que el ensayo de datos desde `fc3963287` sigue valiendo. El código del cambio es igual al de #1184, salvo seis archivos generados o de contrato, que en `dev` tienen otra versión, y `BilleteraController.java`. Al armar el pase va lo de `dev`.
 
 ### Ensayo de datos con `dev` 7dffa87c8, corrido por T1
 

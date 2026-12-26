@@ -114,7 +114,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Reensayo con el `dev` final | H2 repetido sobre ese commit, partiendo de `test` e0e600dbc (o el que haya ese día) | evidencia con el sha | TODO |
-| H4.S1.M2 | Rama y PR a `test` | sin conflictos (en `CredencialDeServicioConfigurada.java` va el de `dev`), `test` sin moverse desde la comparación, CI verde | `gh api .../pulls/N` | TODO |
+| H4.S1.M2 | Rama y PR a `test` | sin conflictos: choca en el contrato de `nucleo-financiero`, los catálogos, Postman, `HechosPorHttp.java` y `FixturaDeBilletera.java` (medido con a1cea2507 y 88e35be31). Va lo de `dev`, y los generados se regeneran, `test` sin moverse desde la comparación, CI verde | `gh api .../pulls/N` | TODO |
 | H4.S1.M3 | Rama y PR a `main` | TEST verificado antes; sin datos de ejemplo publicados | ídem | TODO |
 | H4.S1.M4 | REPORTE.md | tres secciones y avance en la primera línea | `python3 .claude/hooks/report_gate.py` | TODO |
 

@@ -3,7 +3,7 @@
 Para la persona que tiene acceso al servidor y a Coolify. Se sigue de arriba abajo. **Si un paso no da lo que dice «Tiene que
 salir», no seguir**: ir a «Si algo sale mal».
 
-- `test` recibió #1001 y #1132 el 25/12; a las 21:28 UTC, #1167, el tramo 1 (`fc3963287`); y a las 23:13 UTC, #1183 (`3e2d52360`), el pago con saldo de quien está en muchos grupos. **Que esté fusionado no quiere decir que esté desplegado:** el paso «Qué versión corre hoy TEST» lo averigua, y la guía sirve para los dos casos. Hay buen indicio de que ya corre: #1183 describe, visto en TEST, un rechazo que solo existe en esa versión. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
+- `test` recibió #1001 y #1132 el 25/12; a las 21:28 UTC, #1167, el tramo 1 (`fc3963287`); y a las 23:13 UTC, #1183 (`3e2d52360`), el pago con saldo de quien está en muchos grupos. El 26/12 a las 01:32 UTC, #1190 (`a1cea2507`), el saldo rápido y la primera invitación tras un reinicio. **Que esté fusionado no quiere decir que esté desplegado:** el paso «Qué versión corre hoy TEST» lo averigua, y la guía sirve para los dos casos. Hay buen indicio de que ya corre: #1183 describe, visto en TEST, un rechazo que solo existe en esa versión. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
   guía (`docs/trabajo/2026-12-24-pase-test/GUIA-PASE.md`); las diferencias entre las dos están al final.
 - Se ensayó en Docker, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
@@ -28,7 +28,7 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 **Los pedidos sobre datos personales** (acceso, corrección, borrado) no se atienden en TEST desde el sistema: esa función se estrena en producción (E18).
 
-**Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). La versión de TEST 3e2d52360 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. Se arregla con la app de E2 (`-h7`), que llega con el pase. **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
+**Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). La versión de TEST a1cea2507 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. Se arregla con la app de E2 (`-h7`), que llega con el pase. **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
 
 **No encender las inversiones (`INVERSIONES_ORDENES_HABILITADAS`, y con el aliado `INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7. Los retiros de negocios, además, no se encienden en ningún ambiente hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez (orquestadora). El resto de los requisitos está en `RIESGOS-MAIN.md`.
 
@@ -121,17 +121,18 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 | `e74ddb1b6`, y `true` / `false` / `false` | #1001 desplegado, y #1132 todavía no | Seguir. #1132 no cambia la base |
 | `e0e600dbc`, y `true` / `false` / `false` | #1001 y #1132 desplegados | Seguir |
 | `fc3963287`, y `true` / `true` / `false` | El tramo 1 (#1167) desplegado | Seguir. A esa versión se vuelve si algo falla: el respaldo del paso 4 ya la incluye |
-| `3e2d52360`, y `true` / `true` / `false` | #1183 desplegado, encima del tramo 1. No cambia la base ni las variables | Seguir, con la comprobación de abajo |
-| Otra más nueva que `3e2d52360` | Entró otro PR a `test` | **Parar** y avisar: hay que repetir la comparación con el pase y cambiar el commit del paso 4 |
+| `3e2d52360`, y `true` / `true` / `false` | #1183 desplegado, encima del tramo 1. No cambia la base ni las variables | Seguir: falta desplegar #1190, que no cambia la base ni las variables. El pase lo trae |
+| `a1cea2507`, y `true` / `true` / `false` | #1190 desplegado, encima de #1183. No cambia la base ni las variables | Seguir, con la comprobación de abajo |
+| Otra más nueva que `a1cea2507` | Entró otro PR a `test` | **Parar** y avisar: hay que repetir la comparación con el pase y cambiar el commit del paso 4 |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
-**Que los dos servicios de #1183 hayan quedado arriba.** El cambio está en `aportes` y en `nucleo-financiero`. Solo lee:
+**Que los servicios de #1183 y #1190 hayan quedado arriba.** Los cambios están en `aportes`, `nucleo-financiero` y `grupos`. Solo lee:
 
 ```bash
 dos_arriba() {
   local mal=0 s c v
-  v=$(cut -c1-9 ultimo-construido); [ "$v" = 3e2d52360 ] || { echo "todavia no: lo desplegado es $v"; mal=1; }
-  for s in nucleo-financiero aportes; do
+  v=$(cut -c1-9 ultimo-construido); [ "$v" = a1cea2507 ] || { echo "todavia no: lo desplegado es $v"; mal=1; }
+  for s in nucleo-financiero aportes grupos; do
     c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); [ -n "$c" ] || { echo "$s: no esta corriendo"; mal=1; continue; }
     [ "$(docker inspect -f '{{.Image}}' "$c")" = "$(docker image inspect -f '{{.Id}}' "aportaya/$s:test")" ] && echo "$s: corre la imagen construida" || { echo "$s: corre OTRA imagen"; mal=1; }
     [ "$(docker inspect -f '{{.State.Health.Status}}' "$c")" = healthy ] && echo "$s: sano" || { echo "$s: no esta sano"; mal=1; }
@@ -186,6 +187,7 @@ piezas() {
   mira "devoluciones por QR apagadas (#1174)" servicios/nucleo-financiero/src/main/resources/application.yml 'REVERSO_DE_CUOTA_CON_QR_HABILITADO:false'
   mira "pago con saldo sin cadena (#1183, llevado a dev)" servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/SaldoDeQuienPagaPorHttp.java 'soloLibro=true'
   mira "pago con saldo sin cadena, del otro lado (#1184)" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/BilleteraController.java 'saldos\.soloLibro\('
+  mira "primera invitacion tras un reinicio (#1190, llevado a dev con #1191)" servicios/grupos/src/main/java/bo/aportaya/grupos/trabajos/PrecalentamientoDelAlta.java contactoSuprimido
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
@@ -1091,7 +1093,7 @@ Con `PARAR`, dejarlo para mañana. Quedan al menos cuatro horas para esperar la 
 Y que `test` sea todavía el que se comparó con el pase. Si se movió, hay cambios que esta guía no conoce:
 
 ```bash
-git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = 3e2d5236074d70c747ea2ab940d099901398ee36 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
+git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = a1cea25075988b397b1dabcd02fc37776ef0d8b4 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
 ```
 
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
@@ -1880,7 +1882,7 @@ Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las ve
 
 ## Paso 7-I · Regularizar el libro (condición 270)
 
-Con el pase desplegado y **antes de cerrar ningún día** (paso 8-C-bis). Con el administrador de la base, y la entrada cerrada. Solo agrega asientos, con la fecha de hoy; no cambia ni borra ninguno, y es todo o nada.
+Con el pase desplegado y **antes de cerrar ningún día** (paso 8-C-bis). Con el administrador de la base, y la entrada cerrada: mientras corre, las operaciones que usan esas cuentas esperan. Solo agrega asientos, con la fecha de hoy; no cambia ni borra ninguno, y es todo o nada.
 
 1. `libro` otra vez (la función está en el paso 3). `por_agregar` puede dar más que antes del pase, si alguien operó en el medio; las otras tres líneas, lo mismo.
 2. `libro -agregar`. Tiene que terminar en `agregados: N, quedan sin asiento: 0`, con la misma N.
