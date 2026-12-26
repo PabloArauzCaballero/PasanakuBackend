@@ -20,31 +20,6 @@ final correoDeLaCuentaProvider = FutureProvider.autoDispose<String?>((
   }
 });
 
-/// CU-03 — declaración PEP y beneficiario final. Una pregunta binaria y, si es
-/// afirmativa, el detalle del cargo; la debida diligencia reforzada la decide el
-/// servidor (flujo alternativo 6a de CU-01), esta pantalla solo declara.
-class EstadoPep {
-  const EstadoPep({this.esPep = false, this.detalle = ''});
-  final bool esPep;
-  final String detalle;
-
-  EstadoPep copiarCon({bool? esPep, String? detalle}) =>
-      EstadoPep(esPep: esPep ?? this.esPep, detalle: detalle ?? this.detalle);
-}
-
-class PepNotifier extends Notifier<EstadoPep> {
-  @override
-  EstadoPep build() {
-    ref.watch(generacionDeSesionProvider);
-    return const EstadoPep();
-  }
-
-  void declarar({required bool esPep, String detalle = ''}) =>
-      state = EstadoPep(esPep: esPep, detalle: detalle);
-}
-
-final pepProvider = NotifierProvider<PepNotifier, EstadoPep>(PepNotifier.new);
-
 /// CU-07 — perfil. Campos editables mínimos que declara la maqueta (D-1 no agrega
 /// más que nombre de contacto y correo; el resto de la identidad es inmutable tras
 /// el KYC, así que no se ofrece acá).

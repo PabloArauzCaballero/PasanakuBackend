@@ -4,9 +4,11 @@ import 'package:aportaya_movil/pantallas/identidad/pantalla_contrasena.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_de_tramites.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import '../capturas/ayudas_de_captura.dart' show cargarFuentesReales;
 import '../comun.dart';
 
 /// CU-09 · cambiar la clave desde el perfil. Antes el botón guardaba los campos en memoria y no
@@ -105,8 +107,73 @@ void main() {
     expect(pedidos.length, 1);
   });
 
+  testWidgets(
+    'límite: a 360 y después de escribir, el resultado se ve entero',
+    (t) async {
+      await abrir(t);
+      responde(200, {'sesionesCerradas': 1, 'cierraLaSesionActual': false});
+      await conTeclado(t, () => escribir(t, _actual, _nueva));
+      await t.tap(guardar);
+      await asentar(t);
+      expect(
+        find.text(TextosDeTramites.contrasenaLista).hitTestable(),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('límite: si también se cierra esta sesión, lo dice', (t) async {
+    await abrir(t);
+    responde(200, {'sesionesCerradas': 2, 'cierraLaSesionActual': true});
+    await escribir(t, _actual, _nueva);
+    await t.tap(guardar);
+    await asentar(t);
+    expect(
+      find.text(TextosDeTramites.contrasenaListaCierraEsta),
+      findsOneWidget,
+    );
+    expect(find.text(TextosDeTramites.contrasenaListaDetalle), findsNothing);
+  });
+
+  testWidgets('límite: a 320 con letra al doble, el error se lee entero', (
+    t,
+  ) async {
+    await t.runAsync(cargarFuentesReales);
+    await abrir(t);
+    t.view.physicalSize = const Size(320, 1400);
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await asentar(t);
+    responde(422, rechazo('AP-CU09-01'));
+    await escribir(t, _actual, _nueva);
+    await t.ensureVisible(guardar);
+    await t.tap(guardar);
+    await asentar(t);
+    final texto = find.text(TextosDeTramites.contrasenaActualNoCoincide);
+    expect(texto, findsOneWidget);
+    expect(t.renderObject<RenderParagraph>(texto).didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('inválido: servidor ocupado dice que no se guardó', (t) async {
+    await abrir(t);
+    responde(503, rechazo('AP-CU04-16'));
+    await escribir(t, _actual, _nueva);
+    await t.tap(guardar);
+    await asentar(t);
+    expect(
+      find.text(TextosDeTramites.contrasenaServidorOcupado),
+      findsOneWidget,
+    );
+    expect(find.text(TextosDeTramites.contrasenaEnDuda), findsNothing);
+    expect(
+      t.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      _nueva,
+    );
+  });
+
   for (final (codigo, campo) in [
     ('AP-CU09-01', 0),
+    ('AP-CU04-05', 0),
     ('AP-CU09-02', 1),
     ('AP-CU09-03', 1),
   ]) {

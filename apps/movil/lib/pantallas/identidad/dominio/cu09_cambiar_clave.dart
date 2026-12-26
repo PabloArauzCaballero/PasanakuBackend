@@ -23,7 +23,10 @@ sealed class ResultadoDelCambio {
 }
 
 class ClaveCambiada extends ResultadoDelCambio {
-  const ClaveCambiada();
+  const ClaveCambiada({this.cierraEsta = false});
+
+  /// Al personal interno el servidor le cierra también la sesión con la que la cambió.
+  final bool cierraEsta;
 }
 
 class ClaveRechazada extends ResultadoDelCambio {
@@ -48,15 +51,21 @@ typedef CambiarClave =
 final cambiarClaveProvider = Provider<CambiarClave>(
   (ref) => ({required actual, required nueva}) async {
     try {
-      await CuentaApi(ref.read(dioProvider)).cambiarClave(
+      final r = await CuentaApi(ref.read(dioProvider)).cambiarClave(
         entradaCambioDeClave: EntradaCambioDeClave(
           claveActual: actual,
           claveNueva: nueva,
         ),
       );
-      return const ClaveCambiada();
+      return ClaveCambiada(cierraEsta: r.data?.cierraLaSesionActual ?? false);
     } on DioException catch (e) {
       final error = errorDeDominio(e);
+      // Servidor ocupado: ni miró la clave, así que no cambió nada.
+      if (error is ErrorDeApi && error.codigo == 'AP-CU04-16') {
+        return const ClaveRechazada(
+          general: TextosDeTramites.contrasenaServidorOcupado,
+        );
+      }
       if (error is! ErrorDeApi || error.estado >= 500) {
         return const CambioEnDuda();
       }
@@ -64,6 +73,8 @@ final cambiarClaveProvider = Provider<CambiarClave>(
         'AP-CU09-01' => const ClaveRechazada(
           actual: TextosDeTramites.contrasenaActualNoCoincide,
         ),
+        // Se equivocó varias veces con la actual: solo esto espera, la cuenta sigue andando.
+        'AP-CU04-05' => ClaveRechazada(actual: error.mensaje),
         'AP-CU09-02' || 'AP-CU09-03' => ClaveRechazada(nueva: error.mensaje),
         _ => ClaveRechazada(general: error.mensaje),
       };

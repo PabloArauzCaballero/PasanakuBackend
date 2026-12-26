@@ -66,16 +66,18 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
 
   @override
   Widget build(BuildContext context) {
+    final lista = _resultado is ClaveCambiada;
     final valido =
         _actual.text.isNotEmpty && errorClaveNueva(_nueva.text) == null;
     final r = _resultado;
     final rechazo = r is ClaveRechazada ? r : null;
-    final lista = r is ClaveCambiada;
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       // La acción, anclada abajo como en pedir cupo: dentro del cuerpo, para que
       // suba con el teclado mientras se escribe.
       body: PantallaConCabecera(
+        // Otra clave al terminar: «Tu contraseña cambió» se ve entero, desde arriba.
+        key: ValueKey(lista),
         titulo: TextosIdentidad.tituloContrasenaNueva,
         // El pie (`BarraDeAccion`) respeta el área segura de abajo por su cuenta.
         cuerpo: SafeArea(
@@ -85,13 +87,15 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
           child: CuerpoConPie(
             relleno: const EdgeInsets.all(Espacio.s4),
             cuerpo: [
-              if (lista)
+              if (r is ClaveCambiada)
                 Semantics(
                   liveRegion: true,
-                  child: const IntroDePantalla(
+                  child: IntroDePantalla(
                     icono: IconosDeMarca.listo,
                     titulo: TextosDeTramites.contrasenaLista,
-                    explicacion: TextosDeTramites.contrasenaListaDetalle,
+                    explicacion: r.cierraEsta
+                        ? TextosDeTramites.contrasenaListaCierraEsta
+                        : TextosDeTramites.contrasenaListaDetalle,
                   ),
                 )
               else ...[
@@ -111,7 +115,14 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
                   ),
                   const SizedBox(height: Espacio.s3),
                 ],
-                _campos(rechazo),
+                // Mientras se guarda no se corrige: el resultado es de lo que ya se mandó.
+                ExcludeFocus(
+                  excluding: _enviando,
+                  child: AbsorbPointer(
+                    absorbing: _enviando,
+                    child: _campos(rechazo),
+                  ),
+                ),
               ],
             ],
             pie: BarraDeAccion(
