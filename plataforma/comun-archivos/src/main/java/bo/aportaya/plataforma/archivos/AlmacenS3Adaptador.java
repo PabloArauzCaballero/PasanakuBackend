@@ -60,8 +60,11 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
             cliente.putObject(PutObjectArgs.builder().bucket(bucket).object(clave.nombreEnBucket()).stream(
                             flujo, datos.length, -1)
                     .contentType(tipo)
-                    // El nombre original va como metadato, nunca como ruta.
-                    .userMetadata(Map.of("nombre-original", seguro(contenido.nombreOriginal())))
+                    // El nombre original va como metadato, nunca como ruta; el de una foto de perfil no se guarda.
+                    .userMetadata(
+                            ambito == AmbitoArchivo.PERFIL
+                                    ? Map.of()
+                                    : Map.of("nombre-original", seguro(contenido.nombreOriginal())))
                     .build());
         } catch (Exception e) {
             throw new ErrorDeDominio("No pudimos guardar el archivo. Probá de nuevo.", e);

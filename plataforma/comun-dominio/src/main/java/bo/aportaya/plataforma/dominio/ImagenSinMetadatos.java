@@ -10,8 +10,8 @@ import java.util.Set;
 /**
  * Quita los metadatos de una foto antes de guardarla: una foto de telefono lleva la ubicacion GPS, el modelo y la fecha,
  * y la ve otra persona. Copia solo lo necesario para verla (lista de lo que SE QUEDA, no de lo que se saca) y corta lo
- * que venga despues del fin de la imagen. De un JPEG conserva la orientacion, sola, porque sin ella la foto se ve girada.
- * No recomprime. Vacio si la estructura no cierra: un archivo asi no se admite.
+ * que venga despues del fin de la imagen. Conserva la orientacion, sola, porque sin ella la foto se ve girada. No
+ * recomprime. Vacio si la estructura no cierra o si adentro no hay ninguna imagen: un archivo asi no es una foto.
  */
 public final class ImagenSinMetadatos {
 
@@ -19,9 +19,9 @@ public final class ImagenSinMetadatos {
             "IHDR", "PLTE", "IDAT", "IEND", "tRNS", "gAMA", "cHRM", "sRGB", "iCCP", "sBIT", "bKGD", "pHYs", "acTL",
             "fcTL", "fdAT");
     private static final Set<String> WEBP_SE_QUEDA = Set.of("VP8 ", "VP8L", "VP8X", "ALPH", "ANIM", "ANMF", "ICCP");
-    private static final byte[] EXIF = "Exif\0\0".getBytes(StandardCharsets.US_ASCII);
+    private static final Set<String> WEBP_IMAGEN = Set.of("VP8 ", "VP8L", "ANMF");
     private static final byte[] ICC = "ICC_PROFILE\0".getBytes(StandardCharsets.US_ASCII);
-    private static final int ORIENTACION = 0x0112;
+    private static final int BANDERA_EXIF = 0x08;
 
     private ImagenSinMetadatos() {}
 
@@ -42,7 +42,9 @@ public final class ImagenSinMetadatos {
 
     private static Optional<byte[]> jpeg(byte[] d) {
         var cuerpo = new ByteArrayOutputStream(d.length);
-        int orientacion = 1;
+        int orientacion = 0;
+        boolean cuadro = false;
+        boolean barrido = false;
         int i = 2;
         while (true) {
             if ((d[i] & 0xFF) != 0xFF) {
@@ -60,9 +62,10 @@ public final class ImagenSinMetadatos {
             if (largo < 4 || i + largo > d.length) {
                 return Optional.empty();
             }
-            if (marca == 0xE1 && empiezaEn(d, i + 4, EXIF)) {
-                orientacion = orientacion(d, i + 10, i + largo);
+            if (marca == 0xE1 && orientacion == 0) {
+                orientacion = OrientacionExif.deSegmento(d, i + 4, i + largo);
             }
+            cuadro |= esCuadro(marca);
             if (seQueda(d, i, marca)) {
                 cuerpo.write(d, i, largo);
             }
@@ -70,19 +73,28 @@ public final class ImagenSinMetadatos {
             if (marca == 0xDA) {
                 int fin = finDelBarrido(d, i);
                 cuerpo.write(d, i, fin - i);
+                barrido |= fin > i;
                 i = fin;
             }
+        }
+        if (!cuadro || !barrido) {
+            return Optional.empty();
         }
         var salida = new ByteArrayOutputStream(d.length);
         salida.write(0xFF);
         salida.write(0xD8);
         if (orientacion > 1) {
-            salida.writeBytes(soloOrientacion(orientacion));
+            salida.writeBytes(OrientacionExif.segmento(orientacion));
         }
         salida.writeBytes(cuerpo.toByteArray());
         salida.write(0xFF);
         salida.write(0xD9);
         return Optional.of(salida.toByteArray());
+    }
+
+    /** Las medidas de la imagen (SOF0..SOF15); C4, C8 y CC son otra cosa. */
+    private static boolean esCuadro(int marca) {
+        return marca >= 0xC0 && marca <= 0xCF && marca != 0xC4 && marca != 0xC8 && marca != 0xCC;
     }
 
     /** Las tablas y el barrido, JFIF, el perfil de color y la marca de Adobe (sin ella los colores CMYK se invierten). */
@@ -108,48 +120,14 @@ public final class ImagenSinMetadatos {
         }
     }
 
-    private static int orientacion(byte[] d, int tiff, int fin) {
-        try {
-            ByteBuffer b = ByteBuffer.wrap(d, tiff, fin - tiff).slice();
-            b.order(b.get(0) == 'I' ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN);
-            int ifd = b.getInt(4);
-            int entradas = b.getShort(ifd) & 0xFFFF;
-            for (int n = 0; n < entradas; n++) {
-                int e = ifd + 2 + 12 * n;
-                if ((b.getShort(e) & 0xFFFF) == ORIENTACION) {
-                    int valor = b.getShort(e + 8);
-                    return valor >= 1 && valor <= 8 ? valor : 1;
-                }
-            }
-            return 1;
-        } catch (IndexOutOfBoundsException exifRoto) {
-            return 1; // el EXIF se descarta igual; una orientacion ilegible no invalida la foto
-        }
-    }
-
-    /** Un EXIF con una sola entrada: la orientacion. */
-    private static byte[] soloOrientacion(int valor) {
-        return ByteBuffer.allocate(36)
-                .putShort((short) 0xFFE1)
-                .putShort((short) 34)
-                .put(EXIF)
-                .put(new byte[] {'M', 'M', 0, 42})
-                .putInt(8)
-                .putShort((short) 1)
-                .putShort((short) ORIENTACION)
-                .putShort((short) 3)
-                .putInt(1)
-                .putShort((short) valor)
-                .putShort((short) 0)
-                .putInt(0)
-                .array();
-    }
-
     // ------------------------------------------------------------------ PNG y WebP
 
+    /** La orientacion va entre la cabecera y lo demas: el formato no la admite en el medio de la imagen. */
     private static Optional<byte[]> png(byte[] d) {
-        var salida = new ByteArrayOutputStream(d.length);
-        salida.write(d, 0, 8);
+        var cabecera = new ByteArrayOutputStream();
+        var resto = new ByteArrayOutputStream(d.length);
+        int orientacion = 0;
+        boolean imagen = false;
         int i = 8;
         while (true) {
             int largo = ByteBuffer.wrap(d, i, 4).getInt();
@@ -158,15 +136,30 @@ public final class ImagenSinMetadatos {
                 return Optional.empty();
             }
             if (PNG_SE_QUEDA.contains(tipo)) {
-                salida.write(d, i, 12 + largo);
+                ("IHDR".equals(tipo) ? cabecera : resto).write(d, i, 12 + largo);
+            } else if ("eXIf".equals(tipo) && orientacion == 0) {
+                orientacion = OrientacionExif.deTrozo(d, i + 8, i + 8 + largo);
             }
+            imagen |= "IDAT".equals(tipo) && largo > 0;
             if ("IEND".equals(tipo)) {
-                return Optional.of(salida.toByteArray());
+                break;
             }
             i += 12 + largo;
         }
+        if (cabecera.size() == 0 || !imagen) {
+            return Optional.empty();
+        }
+        var salida = new ByteArrayOutputStream(d.length);
+        salida.write(d, 0, 8);
+        salida.writeBytes(cabecera.toByteArray());
+        if (orientacion > 1) {
+            salida.writeBytes(OrientacionExif.trozoPng(orientacion));
+        }
+        salida.writeBytes(resto.toByteArray());
+        return Optional.of(salida.toByteArray());
     }
 
+    /** Solo el WebP extendido (VP8X) puede llevar EXIF: en los otros ningun visor lo mira, asi que no hay que conservar. */
     private static Optional<byte[]> webp(byte[] d) {
         var salida = new ByteArrayOutputStream(d.length);
         salida.write(d, 0, 12);
@@ -175,6 +168,9 @@ public final class ImagenSinMetadatos {
         if (declarado < 20 || declarado > d.length) {
             return Optional.empty();
         }
+        int orientacion = 0;
+        int banderas = -1;
+        boolean imagen = false;
         int i = 12;
         while (i < declarado) {
             String tipo = new String(d, i, 4, StandardCharsets.US_ASCII);
@@ -188,12 +184,29 @@ public final class ImagenSinMetadatos {
                 byte[] trozo = java.util.Arrays.copyOfRange(d, i, i + conRelleno);
                 if ("VP8X".equals(tipo)) {
                     trozo[8] = (byte) (trozo[8] & ~0x0C); // sin EXIF (0x08) ni XMP (0x04)
+                    banderas = salida.size() + 8;
                 }
                 salida.writeBytes(trozo);
+            } else if ("EXIF".equals(tipo) && orientacion == 0) {
+                orientacion = OrientacionExif.deTrozo(d, i + 8, i + 8 + largo);
             }
+            imagen |= WEBP_IMAGEN.contains(tipo) && largo > 0;
             i += conRelleno;
         }
+        if (!imagen) {
+            return Optional.empty();
+        }
+        boolean girada = orientacion > 1 && banderas > 0;
+        if (girada) {
+            if ((salida.size() & 1) == 1) {
+                salida.write(0); // el relleno que le faltaba al ultimo trozo
+            }
+            salida.writeBytes(OrientacionExif.trozoWebp(orientacion));
+        }
         byte[] r = salida.toByteArray();
+        if (girada) {
+            r[banderas] |= BANDERA_EXIF;
+        }
         ByteBuffer.wrap(r, 4, 4).order(ByteOrder.LITTLE_ENDIAN).putInt(r.length - 8);
         return Optional.of(r);
     }
@@ -202,7 +215,7 @@ public final class ImagenSinMetadatos {
         return ((d[i] & 0xFF) << 8) | (d[i + 1] & 0xFF);
     }
 
-    private static boolean empiezaEn(byte[] d, int desde, byte[] firma) {
+    static boolean empiezaEn(byte[] d, int desde, byte[] firma) {
         if (desde + firma.length > d.length) {
             return false;
         }
