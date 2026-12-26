@@ -64,3 +64,17 @@ backoffice          2362 pasan, 1 falla (de la base)
 | A3 · Quién participa en el caso | Quien pidió o autorizó el reverso, y quien tiene una billetera en la operación, propia, de su negocio o de su grupo | Usuario |
 | A4 · Cuánto se tolera un atraso | Se elige en cada acuerdo, de 0 a 30 días | Usuario |
 | Versión del contrato y números CU-245, R-BIL-58 y R-BIL-59 | Sin confirmar; el contrato sigue en 3.32.0 | F1 |
+
+## Cómo seguir (PRODUCCIÓN, en pausa desde el 2026-12-26)
+Todo lo de E11 que espera, en orden. Cada rama está subida; ninguna de estas tiene PR.
+| Qué | Dónde | Qué falta |
+|---|---|---|
+| 150 y, atada, la 260 | `-h16`, b6313e3a0 | Unir a la base definitiva, sumar a `fn_ops_ordenes_sin_respuesta` las devoluciones atascadas tras 12 intentos, con prueba, y correr las de la 250 |
+| 182 y después la 223 | `-h19`, 7b01e63e3 | Unir; prueba de repetir un pago propio; volver a avisar la mora cuando reaparece, sin duplicar expedientes |
+| 180 | `-h20`, 43250719c | Unir con versiones nucleo-financiero 3.43.0 y aportes 4.11.0 |
+| 200 | esta rama | Visto de R1 y de E6 (ALR-19); versión del contrato; cuentas de Contabilidad |
+| Retiro del grupo | servidor de grupos y app | Que al confirmar viaje también el momento que la persona vio (AP-CU65-08 si cambió), y 0.00 con moneda si no había nada; que la pantalla final diga que ya no está en el grupo |
+| 288 | servidor de grupos | «Bs 100,00» y «día» en el reglamento, solo en los nuevos: la firma va atada al texto. `miSolicitud` opcional en `DetalleEnlaceDelGrupo` |
+| 254, freno por reclamo | `RetencionesVencidasRepositorio` | La misma condición en `siguientes`, `tomar` y `contar` |
+| 225 | después de la última unión | `RetiroRepositorio.cicloDe` tiene que usar `GrupoEnMarcha.YA_EMPEZO` |
+| Libro | después de la última unión | Filtro por período contable, con la misma condición que `LibroDelPeriodoRepositorio.delPeriodo` |
