@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core'
+import { ChangeDetectionStrategy, Component, PendingTasks, computed, effect, inject, input, signal, untracked } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { Icono } from '@aportaya/ui/icono/icono'
-import { RUTA_DE_LA_GUIA, anclaDeProcedimiento } from '../rutas/ayuda/procedimientos/guia'
+import { RUTA_DE_LA_GUIA } from '../rutas/ayuda/procedimientos/ruta-de-la-guia'
 import { UrlActual } from './url-actual'
 
 /**
@@ -52,9 +52,17 @@ export class NotaDeLaVista {
   readonly abierta = signal(false)
   private readonly url = inject(UrlActual).url
   protected readonly guia = RUTA_DE_LA_GUIA
-  protected readonly ancla = computed(() => anclaDeProcedimiento(this.url()))
+  /** La guía trae los textos de todos los módulos: se pide después de la primera carga. Hasta que llega, o si falla, no hay enlace. */
+  private readonly anclaDe = signal<((url: string) => string | null) | null>(null)
+  protected readonly ancla = computed(() => this.anclaDe()?.(this.url()) ?? null)
 
   constructor() {
+    void inject(PendingTasks).run(() =>
+      import('../rutas/ayuda/procedimientos/guia').then(
+        (m) => this.anclaDe.set(m.anclaDeProcedimiento),
+        () => undefined,
+      ),
+    )
     effect(() => {
       this.url()
       untracked(() => this.abierta.set(false))
