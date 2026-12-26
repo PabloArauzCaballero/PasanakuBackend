@@ -7771,6 +7771,34 @@ CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
   BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
 
+-- R-PUB-22 · la version de un vinculo (CU-145): el que consume el aviso se queda con la mayor, asi que solo puede subir.
+-- La pone la base para que ningun camino de escritura se la olvide. `version_difundida` es la ultima que se aviso.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_version_de_miembro() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.version := 1;
+    NEW.version_difundida := NULL;
+  ELSIF NEW.rol IS DISTINCT FROM OLD.rol OR NEW.estado IS DISTINCT FROM OLD.estado
+        OR NEW.alcance_sucursales IS DISTINCT FROM OLD.alcance_sucursales
+        OR coalesce(NEW.version, 0) = coalesce(OLD.version, 0) + 1 THEN
+    -- Cambiar solo los permisos o las sucursales tambien la sube; lo pide quien edita, y siempre es de a uno.
+    NEW.version := coalesce(OLD.version, 0) + 1;
+  ELSIF NEW.version IS DISTINCT FROM OLD.version THEN
+    RAISE EXCEPTION 'R-PUB-22: la version del vinculo % solo sube', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_representante_socio_version ON publicidad.representante_socio_comercial;
+DROP TRIGGER IF EXISTS tg_representante_socio_version ON publicidad.representante_socio_comercial;
+CREATE TRIGGER tg_representante_socio_version
+  BEFORE INSERT OR UPDATE ON publicidad.representante_socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_version_de_miembro();
+
+CREATE INDEX IF NOT EXISTS ix_representante_socio_sin_difundir
+  ON publicidad.representante_socio_comercial (id)
+  WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0));
+
 -- R-PUB-44 · un solo toque cobrado por vista servida
 -- La base pone la vista en `vista_cobrada` cuando el toque cuesta, y el índice no deja otra. Los toques de antes quedan en
 -- NULL: podía haber varios cobrados sobre la misma vista, y `clic_anuncio` es de solo agregar.

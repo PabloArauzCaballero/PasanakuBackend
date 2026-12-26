@@ -7,9 +7,8 @@ import java.util.UUID;
 
 /**
  * Quien atiende los chats de un socio (D14). La fuente de verdad es publicidad (Ola 2); este servicio la lee de su
- * replica {@code miembro_socio_chat}, alimentada por el evento de miembros que la Ola 2 tiene que publicar
- * (ADR-070 §2). Hasta que exista, el lote L1 lo cubre con un doble declarado en tres niveles (regla 65):
- * correcto (ADMIN/ATENCION atienden), limite (VENTAS no atiende; miembro inactivo) e invalido (no es miembro).
+ * replica {@code miembro_socio_chat}, alimentada por {@code publicidad.miembro_de_socio_actualizado}
+ * (ADR-070 §2). Los tres niveles que se prueban: correcto (ADMIN/ATENCION atienden), limite (VENTAS no atiende; miembro inactivo) e invalido (no es miembro).
  */
 public interface MiembrosDelSocio {
 

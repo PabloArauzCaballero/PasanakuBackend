@@ -333,6 +333,8 @@ COLUMNAS_AGREGADAS = {
     ("representante_socio_comercial", "version"),
     # 2026-12-25 · E3 (condicion 188): cuando se le quito el acceso. NULL en las bajas de antes: no se guardaba.
     ("representante_socio_comercial", "revocado_en"),
+    # 2026-12-26 · CU-145 (R-PUB-22): hasta que version se aviso. NULL en las de antes: el primer barrido las avisa a todas.
+    ("representante_socio_comercial", "version_difundida"),
     ("expediente_kyb_socio", "version"),
     ("cuenta_billetera", "socio_comercial_id"),
     ("retencion_saldo", "socio_comercial_id"),
