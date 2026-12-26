@@ -85,6 +85,22 @@ public final class EmisorDeEvidenciaDePrueba implements AutoCloseable {
 
     // ---- nivel correcto -----------------------------------------------------------
 
+    /** El token de ACCESO de una sesion, con los reclamos que lee {@code SesionDeLaPeticion}: para entrar por HTTP de verdad. */
+    public String deAcceso(UUID usuarioId, String rol, String... permisos) {
+        Instant ahora = Instant.now();
+        return firmar(
+                new JWTClaimsSet.Builder()
+                        .issuer(ISS)
+                        .audience(AUD)
+                        .subject(usuarioId.toString())
+                        .issueTime(Date.from(ahora))
+                        .expirationTime(Date.from(ahora.plus(5, ChronoUnit.MINUTES)))
+                        .claim("sesion_id", UUID.randomUUID().toString())
+                        .claim("rol", rol)
+                        .claim("permisos", List.of(permisos)),
+                clave);
+    }
+
     /** Todos los claims del contrato, vigente, {@code jti} nuevo. */
     public String correcto(UUID usuarioId) {
         return firmar(constructorBase(usuarioId, UUID.randomUUID()), clave);

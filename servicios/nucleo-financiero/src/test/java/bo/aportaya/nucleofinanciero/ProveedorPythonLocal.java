@@ -64,6 +64,11 @@ final class ProveedorPythonLocal implements AutoCloseable {
 
     /** Arranca (o rearranca sobre el mismo archivo) el servidor y espera a que responda. */
     void arrancar() throws Exception {
+        arrancar(firma);
+    }
+
+    /** Con otro secreto, sus recibos salen firmados por quien el servicio no conoce. */
+    void arrancar(String conQueFirma) throws Exception {
         var comando = List.of(
                 interprete(),
                 "-m",
@@ -79,7 +84,7 @@ final class ProveedorPythonLocal implements AutoCloseable {
         proceso.environment().put("PASANAKU_AMBIENTE", "simulado");
         proceso.environment().put("PROVEEDOR_API_KEY", apiKey);
         proceso.environment().put("PROVEEDOR_CONTROL_KEY", controlKey);
-        proceso.environment().put("PROVEEDOR_FIRMA_SECRETO", firma);
+        proceso.environment().put("PROVEEDOR_FIRMA_SECRETO", conQueFirma);
         this.proceso = proceso.start();
         var limite = Instant.now().plus(Duration.ofSeconds(20));
         while (Instant.now().isBefore(limite)) {

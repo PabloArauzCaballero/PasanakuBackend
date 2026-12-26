@@ -1347,9 +1347,9 @@ jobs:
   # verificar (regla 00 §1.4). KAFKA_ADVERTISED_LISTENERS usa `localhost`, no
   # `kafka`: a diferencia de compose (red docker con ese hostname), un `services:`
   # de GitHub Actions se alcanza desde los pasos del job por `localhost:<puerto>`.
-  # Los tests de nucleo-financiero y comun-mensajeria puede que todavia no existan
-  # (los escriben Justin y Leo): los corredores tienen failOnNoDiscoveredTests=false,
-  # asi que el job queda cableado y corre lo que haya, sin frenarse por eso.
+  # Los corredores tienen failOnNoDiscoveredTests=false (la mayoria de los modulos no
+  # tiene pruebas de punta a punta): sin `e2e_ejecutadas.py`, un modulo sin ninguna
+  # clase *E2ETest daba NO-SOURCE y este job salia verde sin haber probado nada.
   e2e-financiero:
     name: Punta a punta financiero — nucleo-financiero y outbox
     runs-on: ubuntu-latest
@@ -1401,7 +1401,10 @@ jobs:
         run: cd sql && psql -v ON_ERROR_STOP=1 -h localhost -U pasanaku -d pasanaku -q -f aplicar.sql
 
       - name: 18b · e2eTest — nucleo-financiero y comun-mensajeria
-        run: ./gradlew :servicios:nucleo-financiero:e2eTest :plataforma:comun-mensajeria:e2eTest
+        run: |
+          python3 -I scripts/ci/e2e_ejecutadas.py --self-test
+          ./gradlew :servicios:nucleo-financiero:e2eTest :plataforma:comun-mensajeria:e2eTest
+          python3 -I scripts/ci/e2e_ejecutadas.py :servicios:nucleo-financiero :plataforma:comun-mensajeria
 
   # --------------------------------------------------------------------- e2e --
   e2e:
