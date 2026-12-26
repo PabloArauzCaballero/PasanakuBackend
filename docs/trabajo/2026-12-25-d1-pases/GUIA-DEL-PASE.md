@@ -749,7 +749,6 @@ Q
 
 <!-- pase: preparar | info -->
 ```bash
-git -C repo fetch -q origin dev
 ( umask 077; texto pase despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql | sql -X > respaldos/grupos-antes-del-pase.txt ); grep -c . respaldos/grupos-antes-del-pase.txt; tail -3 respaldos/grupos-antes-del-pase.txt
 ```
 
@@ -913,7 +912,6 @@ y no se corrige a mano en la base.
 
 <!-- pase: preparar | info -->
 ```bash
-git -C repo fetch -q origin dev
 ( umask 077; texto pase despliegue/diagnosticos/altas_con_datos_invalidos.sql | sql -X > respaldos/altas-invalidas.txt ); sed '/identificadores internos/,$d' respaldos/altas-invalidas.txt; tail -1 respaldos/altas-invalidas.txt
 ```
 
@@ -991,7 +989,7 @@ SELECT t.id AS transferencia_id, t.transaccion_id, d.grupo_id, d.tipo AS billete
   FROM nucleo_financiero.transferencia_p2p t JOIN nucleo_financiero.cuenta_billetera d ON d.id = t.cuenta_billetera_destino_id
  WHERE d.grupo_id IS NOT NULL ORDER BY t.ejecutada_en, t.id;
 Q
-); tail -1 respaldos/transferencias-a-grupos.txt
+); tail -2 respaldos/transferencias-a-grupos.txt
 ```
 
 Muestra solo cuántas hay. Avisar la cantidad a Tesorería.
@@ -2362,10 +2360,11 @@ Con un `ERROR`, no agregó nada. Si algo no da así, **PARAR**: no cerrar días 
 
 <!-- pase: abrir | dice=autodespliegue -->
 ```bash
+prender() { systemctl enable --now "aportaya-$1.timer" 2>/dev/null || systemctl start "aportaya-$1.timer"; }
 rm -f vigia/mantenimiento respaldos/servicios-detenidos.txt respaldos/bin-antes.txt
 [ ! -e respaldos/pase-en-curso.txt ] || mv respaldos/pase-en-curso.txt respaldos/pase-terminado.txt # «volver» ya no borra lo que se cargue desde aca
-systemctl enable --now aportaya-autodespliegue.timer
-systemctl enable --now aportaya-vigia.timer 2>/dev/null; systemctl list-timers 'aportaya*' --no-pager
+prender autodespliegue
+prender vigia; systemctl list-timers 'aportaya*' --no-pager
 ```
 
 Guardar el respaldo hasta que la orquestadora diga que se puede borrar.
@@ -2520,7 +2519,7 @@ vuelve() { # primero se restaura aparte, sin tocar nada: solo si salio entero se
   local D libre hace; read -r D _ < respaldos/pase-en-curso.txt; echo "$D"
   systemctl disable --now aportaya-autodespliegue.timer
   systemctl disable --now aportaya-vigia.timer 2>/dev/null; mkdir -p vigia; touch vigia/mantenimiento # el vigia volveria a levantar lo que se detiene
-  no_se_toco() { docker exec $PG dropdb -U "$ADMIN" --if-exists pasanaku_vuelta; echo "PARAR: $1. No se toco la base en uso"; [ -z "$(docker ps -q --filter name='^gateway-')" ] || { rm -f vigia/mantenimiento; systemctl enable --now aportaya-vigia.timer 2>/dev/null; }; }
+  no_se_toco() { docker exec $PG dropdb -U "$ADMIN" --if-exists pasanaku_vuelta; echo "PARAR: $1. No se toco la base en uso"; [ -z "$(docker ps -q --filter name='^gateway-')" ] || { rm -f vigia/mantenimiento; prender vigia; }; }
   docker exec $PG dropdb -U "$ADMIN" --if-exists pasanaku_vuelta
   docker exec -i $PG pg_restore -l < "$D" > /dev/null || { no_se_toco "el respaldo no se puede leer"; return; }
   libre=$(docker exec $PG df -Pk /var/lib/postgresql/data | awk 'NR==2 {print $4}'); hace=$(sql -tAc 'SELECT pg_database_size(current_database()) / 1024 * 3 / 2')

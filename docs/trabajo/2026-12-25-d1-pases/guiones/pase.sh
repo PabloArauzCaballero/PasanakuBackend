@@ -126,7 +126,7 @@ case $_ETAPA in
     docker ps -aq --filter name='^gateway-' | head -1 | xargs -r docker start > /dev/null
     rm -f vigia/mantenimiento respaldos/servicios-detenidos.txt "$_P/estado/cerrar"
     [ ! -e respaldos/pase-en-curso.txt ] || mv respaldos/pase-en-curso.txt respaldos/pase-no-hecho.txt # desde aca se cargan datos nuevos: ese respaldo ya no sirve para «volver»
-    systemctl enable --now aportaya-vigia.timer 2> /dev/null
+    prender vigia
     [ -n "$(docker ps -q --filter name='^gateway-')" ] && echo "SEGUIR: TEST esta abierto con la version de antes. El despliegue automatico sigue en pausa: si la orquestadora ya fusiono, tiene que deshacerlo. Si el pase no se hace: bash pase/pase.sh abandonar" || { echo "PARAR: la entrada no abrio"; exit 1; } ;;
   volver)
     [ -s respaldos/pase-en-curso.txt ] || { echo "PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora"; exit 1; }
@@ -139,11 +139,11 @@ echo "Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este
     fi
     echo "Avisar a la orquestadora: tiene que deshacer la fusion en test. Se espera hasta 60 minutos."
     correr volver2 para; [ "$_FALTAN" = 0 ] || terminar
-    rm -f "$_P"/estado/* vigia/mantenimiento; mv respaldos/pase-en-curso.txt respaldos/pase-vuelto.txt; systemctl enable --now aportaya-vigia.timer 2> /dev/null
+    rm -f "$_P"/estado/* vigia/mantenimiento; mv respaldos/pase-en-curso.txt respaldos/pase-vuelto.txt; prender vigia
     anotar SEGUIR; echo "SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar" ;;
   abandonar)
     tocada && { echo "PARAR: la base ya cambio. Usar «volver»"; exit 1; }
     [ ! -e respaldos/pase-en-curso.txt ] || { echo "PARAR: TEST esta cerrado. Antes, «reabrir»"; exit 1; }
     git -C repo fetch -q origin test && git -C repo diff --quiet "$(cat ultimo-construido)" FETCH_HEAD -- . ':!docs' || { echo "PARAR: test no tiene lo que esta desplegado. La orquestadora tiene que deshacer la fusion antes de prender lo automatico"; exit 1; }
-    systemctl enable --now aportaya-autodespliegue.timer && rm -f "$_P"/estado/* && echo "SEGUIR: el despliegue automatico quedo prendido, y el pase abandonado" ;;
+    prender autodespliegue && rm -f "$_P"/estado/* && echo "SEGUIR: el despliegue automatico quedo prendido, y el pase abandonado" ;;
 esac
