@@ -15,6 +15,10 @@
   "nucleo_financiero.limite_rechazo": "La persona recibe el rechazo en la misma respuesta."
  },
  "falta_oyente": {
+  "identidad.salidas_actualizadas": {
+   "duena": "E18 · nucleo-financiero y entregas",
+   "que_falta": "DINERO. Sin él, una medida sobre la cuenta no detiene las salidas de dinero ya habilitadas. El pacto está acordado y los oyentes, escritos en la rama de la condición 125: salen en la misma unión."
+  },
   "grupos.retiro_liquidado": {
    "duena": "E11 · grupos",
    "que_falta": "DINERO. La devolución a quien se retira de un grupo. E11 la hace antes del pase a TEST."

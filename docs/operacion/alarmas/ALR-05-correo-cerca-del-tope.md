@@ -30,6 +30,11 @@ La evidencia lista los cinco avisos que más correos usaron.
 - **`identidad ALTA desde una misma red`:** muchas altas desde una misma conexión. En Bolivia el celular, una feria o una oficina
   comparten la misma dirección: antes de pensar en un abuso, mirar si es eso. Si lo es, subir `IDENTIDAD_CORREO_ALTA_POR_RED`.
   Se guarda una huella de la red; no se puede volver a la IP.
+- **`identidad INGRESO` o `RECUPERACION desde una misma red`:** cada red puede pedir 8 códigos de ingreso y 6 de recuperación por
+  día. Con el celular muchas personas salen por la misma dirección: alguien que nunca pidió un código puede no recibirlo por
+  los que pidieron otros. Quien ya entró desde su teléfono no lo necesita. Si las cuentas son distintas y cada una pidió uno o
+  dos, es uso normal: subir `IDENTIDAD_CORREO_INGRESO_POR_RED` o `IDENTIDAD_CORREO_RECUPERACION_POR_RED`, sin pasar del total de
+  su parte (20 y 15). Si son muchos pedidos sobre pocas cuentas, tratarlo como incidente y no subirlo.
 - **`identidad DINERO` arriba:** al llenarse, quien no tiene autenticador no puede confirmar pagos ni retiros por un rato; se le
   avisa y su operación queda sin hacer. Pedir a las personas que activen el autenticador, que no gasta correo. Si unas pocas
   cuentas gastan casi todo, tratarlo como incidente.

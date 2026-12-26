@@ -6204,7 +6204,7 @@
             }
           ]
         },
-        "description": "## Lo que paso con un aviso de la medida (CU-134)\n\nLa invoca solo el servicio de notificaciones, una vez por mensaje y hecho; repetirla no cambia nada. Identidad decide cuando queda avisada la persona y calcula el plazo de descargo, en dias habiles: vale lo primero entre el aviso mostrado en su bandeja y, si la configuracion lo permite, el dia habil siguiente al correo aceptado. Si ese correo despues se rechaza, el plazo se detiene. La respuesta no trae las notas internas. `entregadaEn` es cuando ocurrio el hecho; `hecho` y `mensajeId` son obligatorios desde 2.31.0 (sin ellos, AP-CU134-13).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarNotificacionDeMedida` |\n| **Ruta** | `POST /api/v1/identidad/medidas-cuenta/{expedienteId}/notificacion` |\n| **Permiso** | `SERVICIO_NOTIFICACIONES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-10` | Expediente prescrito |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Lo que paso con un aviso de la medida (CU-134)\n\nLa invoca solo el servicio de notificaciones, una vez por mensaje y hecho; repetirla no cambia nada. Identidad decide cuando queda avisada la persona y calcula el plazo de descargo, en dias habiles: vale lo primero entre el aviso mostrado en su bandeja y, si la configuracion lo permite, el dia habil siguiente al correo aceptado. Si ese correo despues se rechaza, el plazo se detiene. La respuesta no trae las notas internas. `entregadaEn` es cuando ocurrio el hecho; `hecho` y `mensajeId` son obligatorios desde 2.36.0 (sin ellos, AP-CU134-13).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarNotificacionDeMedida` |\n| **Ruta** | `POST /api/v1/identidad/medidas-cuenta/{expedienteId}/notificacion` |\n| **Permiso** | `SERVICIO_NOTIFICACIONES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-10` | Expediente prescrito |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"entregadaEn\": \"{{momento_ahora}}\",\n  \"mensajeId\": \"{{mensajeId}}\",\n  \"hecho\": \"VISTO_EN_BANDEJA\",\n  \"fuente\": \"AL_ENVIAR\"\n}",
@@ -7256,7 +7256,7 @@
             {
               "key": "socioComercialId",
               "value": "{{socioComercialId}}",
-              "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.32.0)",
+              "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.37.0)",
               "disabled": true
             }
           ]

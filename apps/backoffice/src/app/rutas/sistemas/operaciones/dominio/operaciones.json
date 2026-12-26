@@ -44719,7 +44719,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Lo que paso con un aviso de la medida (CU-134)",
-    "explicacionNegocio": "La invoca solo el servicio de notificaciones, una vez por mensaje y hecho; repetirla no cambia nada. Identidad decide cuando queda avisada la persona y calcula el plazo de descargo, en dias habiles: vale lo primero entre el aviso mostrado en su bandeja y, si la configuracion lo permite, el dia habil siguiente al correo aceptado. Si ese correo despues se rechaza, el plazo se detiene. La respuesta no trae las notas internas. `entregadaEn` es cuando ocurrio el hecho; `hecho` y `mensajeId` son obligatorios desde 2.31.0 (sin ellos, AP-CU134-13).",
+    "explicacionNegocio": "La invoca solo el servicio de notificaciones, una vez por mensaje y hecho; repetirla no cambia nada. Identidad decide cuando queda avisada la persona y calcula el plazo de descargo, en dias habiles: vale lo primero entre el aviso mostrado en su bandeja y, si la configuracion lo permite, el dia habil siguiente al correo aceptado. Si ese correo despues se rechaza, el plazo se detiene. La respuesta no trae las notas internas. `entregadaEn` es cuando ocurrio el hecho; `hecho` y `mensajeId` son obligatorios desde 2.36.0 (sin ellos, AP-CU134-13).",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `registrarNotificacionDeMedida`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -48158,7 +48158,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.32.0)"
+          "descripcion": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.37.0)"
         }
       ]
     },

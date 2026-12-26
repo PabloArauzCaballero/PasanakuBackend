@@ -18,7 +18,10 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -39,6 +42,7 @@ class CU134AvisosDeLaMedidaTest extends EscenarioDeCU134 {
 
     private static CU134AvisarMedida soloBandeja;
     private static CU134AvisarMedida conCorreo;
+    private static CU134AvisarMedida diezDiasDespues;
     private static TransactionTemplate servicio;
 
     @BeforeAll
@@ -48,16 +52,21 @@ class CU134AvisosDeLaMedidaTest extends EscenarioDeCU134 {
         var datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
         soloBandeja = avisar(datos, false);
         conCorreo = avisar(datos, true);
+        diezDiasDespues = avisar(datos, true, () -> Instant.now().plus(Duration.ofDays(10)));
     }
 
     private static CU134AvisarMedida avisar(Datos datos, boolean correoAlcanza) {
+        return avisar(datos, correoAlcanza, Reloj.delSistema());
+    }
+
+    private static CU134AvisarMedida avisar(Datos datos, boolean correoAlcanza, Reloj reloj) {
         return new CU134AvisarMedida(
                 datos,
                 new MedidasDeCuentaRepositorio(),
                 new AccesosRepositorio(),
                 (actor, evidencia, acto, recurso) -> false,
                 new Outbox("identidad"),
-                Reloj.delSistema(),
+                reloj,
                 correoAlcanza);
     }
 
@@ -70,9 +79,14 @@ class CU134AvisosDeLaMedidaTest extends EscenarioDeCU134 {
     }
 
     private static CU134GestionarMedida.Vista pasa(CU134AvisarMedida como, UUID id, UUID mensaje, Hecho hecho) {
+        return pasa(como, id, mensaje, hecho, OffsetDateTime.now());
+    }
+
+    private static CU134GestionarMedida.Vista pasa(
+            CU134AvisarMedida como, UUID id, UUID mensaje, Hecho hecho, OffsetDateTime cuando) {
         var fuente = hecho == Hecho.CORREO_RECHAZADO ? Optional.of("REBOTE") : Optional.<String>empty();
-        return servicio.execute(e ->
-                como.registrar(id, new AvisoDeMedida(mensaje, hecho, fuente, OffsetDateTime.now()), notificaciones()));
+        return servicio.execute(
+                e -> como.registrar(id, new AvisoDeMedida(mensaje, hecho, fuente, cuando), notificaciones()));
     }
 
     private static String valio(UUID id) {
@@ -153,6 +167,36 @@ class CU134AvisosDeLaMedidaTest extends EscenarioDeCU134 {
         transaccion.execute(e -> medidas.descargo(contestado, "Presento mis pagos.", List.of(), como(eva)));
         pasa(conCorreo, contestado, otro, Hecho.CORREO_RECHAZADO);
         assertThat(valio(contestado)).isEqualTo("CORREO");
+    }
+
+    @Test
+    @DisplayName("compensa · si el correo vuelve cuando ya lo vio en la bandeja, el plazo corre desde que lo vio")
+    void quedaLaBandeja() {
+        UUID id = lista(persona(), persona());
+        UUID mensaje = UUID.randomUUID();
+        var hoy = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
+        pasa(diezDiasDespues, id, mensaje, Hecho.CORREO_ACEPTADO, hoy);
+        pasa(diezDiasDespues, id, UUID.randomUUID(), Hecho.VISTO_EN_BANDEJA, hoy.plusDays(8));
+        assertThat(valio(id)).isEqualTo("CORREO");
+
+        var vista = pasa(diezDiasDespues, id, mensaje, Hecho.CORREO_RECHAZADO, hoy.plusDays(9));
+        assertThat(valio(id)).isEqualTo("BANDEJA");
+        assertThat(vista.expediente().notificadaEn()).isAtSameInstantAs(hoy.plusDays(8));
+        assertThat(vista.expediente().estado()).isEqualTo("EN_DESCARGO");
+        assertThat(enLaLista(id)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("fuera de orden · el rechazo que llega antes que la aceptacion: ese correo nunca hace correr el plazo")
+    void rechazadoAntes() {
+        UUID id = lista(persona(), persona());
+        UUID mensaje = UUID.randomUUID();
+        pasa(conCorreo, id, mensaje, Hecho.CORREO_RECHAZADO);
+        var vista = pasa(conCorreo, id, mensaje, Hecho.CORREO_ACEPTADO);
+        assertThat(vista.expediente().fechaLimiteDescargo()).isNull();
+        assertThat(valio(id)).isNull();
+        pasa(conCorreo, id, UUID.randomUUID(), Hecho.CORREO_ACEPTADO);
+        assertThat(valio(id)).as("otro correo si").isEqualTo("CORREO");
     }
 
     @Test

@@ -34,8 +34,10 @@ class CU134PlazoHabilTest extends EscenarioDeCU134 {
         UUID analista = persona();
         UUID id = expedienteDecidido(analista, persona(), persona());
         var fila = dsl.fetchSingle(
-                "SELECT notificada_en, fecha_limite_descargo, decidida_en, fecha_limite_apelacion"
-                        + " FROM identidad.expediente_medida_cuenta WHERE id = ?",
+                """
+                SELECT notificada_en, fecha_limite_descargo, decidida_en, fecha_limite_apelacion
+                  FROM identidad.expediente_medida_cuenta WHERE id = ?
+                """,
                 id);
         entero(fila.get(0, OffsetDateTime.class), fila.get(1, OffsetDateTime.class));
         entero(fila.get(2, OffsetDateTime.class), fila.get(3, OffsetDateTime.class));
