@@ -70,7 +70,7 @@ FUSIONADA = {'227': '#1184, y en `test` con #1183',
             '42': '#1159',
             '52': '#1159',
             '159': '#1153; elegir de una lista (#1138) queda para después de TEST'}
-APROBADA = {'250': 'E1 en 59e8c56a6: R1 y R7, por mensaje de F1; T2 sigue probando sus casos; última unión',
+APROBADA = {'250': 'E1 en 59e8c56a6: R1 y R7, por mensaje de F1; T2 lleva 3 de 12 casos, los 3 bien; última unión',
             '1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mismo PR',
             '18': '#995 en 1a78aa9d5, R4',
             '36': 'dentro de la 8',
@@ -146,7 +146,7 @@ ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor complet
             '234': '#1014 en a0e97c1e3, aprobado por R1; #1023, E5 lo une con c801b368c; revisan R1, R3 y R4',
             '277': 'E7, con E3; revisa R2 y prueba T2',
             '279': 'E14; revisan R6 y R1',
-            '280': 'E11; revisan R4 y R5',
+            '280': 'E11, solo la lectura del libro de asientos; revisan R4 y R5',
             '282': 'E12; revisa R5; corrida chica'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`',

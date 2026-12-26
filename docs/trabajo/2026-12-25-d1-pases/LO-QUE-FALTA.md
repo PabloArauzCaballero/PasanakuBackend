@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 36
 
-Generado el 26/12, 00:15 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:16 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -25,7 +25,7 @@ Generado el 26/12, 00:15 UTC, mirado contra GitHub ese día, con las correccione
 | 234 | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023; #1014 ya aprobado por R1 | última | Los tres vistos (F1) sobre la punta nueva de E5, unida con c801b368c. El visto que había era de una anterior, 7466e00e1 |
 | 277 | El negocio ve y contesta los mensajes de sus clientes en su bandeja | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 737e695df (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar |
 | 279 | Tesorería abre la pantalla de pagos a proveedores y paga | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit |
-| 280 | SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida | E11 | R4 y R5 | por confirmar | No tengo el commit |
+| 280 | SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida | E11 | R4 y R5 | última, en un commit aparte sobre c6bdf535b | Todavía sin commit. Es solo la lectura del libro de asientos. Las fotos del documento quedan fuera de SUPER_ADMIN a propósito (116), y eso entra con #1189 (F1) |
 | 282 | El plazo para apelar se cuenta completo, en horario de La Paz (corrida chica) | E12 | R5 | la corrida chica | No tengo el commit |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |

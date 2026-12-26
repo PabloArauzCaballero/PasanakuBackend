@@ -23,7 +23,7 @@ FILAS = '''
 234 | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023; #1014 ya aprobado por R1 | última | Los tres vistos (F1) sobre la punta nueva de E5, unida con c801b368c. El visto que había era de una anterior, 7466e00e1
 277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 737e695df (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar
 279 | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit
-280 | E11 | R4 y R5 | por confirmar | No tengo el commit
+280 | E11 | R4 y R5 | última, en un commit aparte sobre c6bdf535b | Todavía sin commit. Es solo la lectura del libro de asientos. Las fotos del documento quedan fuera de SUPER_ADMIN a propósito (116), y eso entra con #1189 (F1)
 282 | E12 | R5 | la corrida chica | No tengo el commit
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63

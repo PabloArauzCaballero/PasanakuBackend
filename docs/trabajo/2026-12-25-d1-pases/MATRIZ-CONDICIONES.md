@@ -290,7 +290,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 276 | Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida | Abierta | De E13, desde la `-h32` | E13, R5, R4 | TEST |
 | 277 | El negocio ve y contesta los mensajes de sus clientes en su bandeja | Abierta | No lo reproduje | E7, E3, R2, T2 | TEST |
 | 279 | Tesorería abre la pantalla de pagos a proveedores y paga; Contabilidad registra; nadie paga lo que registró | Abierta | No lo reproduje | E14, R6, R1 | TEST |
-| 280 | SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida | Abierta | No lo reproduje | E11, R4, R5 | TEST |
+| 280 | SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida | Abierta | No lo reproduje. Es solo la lectura del libro de asientos; las fotos del documento quedan afuera a propósito, por la 116 (F1) | E11, R4, R5 | TEST |
 | 281 | El día de negocio es siempre el de La Paz en todos los servicios, probado de noche | Abierta | No lo reproduje | E13, R7, R1 | Producción |
 | 282 | El plazo para apelar se cuenta completo, en horario de La Paz (corrida chica) | Abierta | No lo reproduje | E12, R5 | TEST |
 
