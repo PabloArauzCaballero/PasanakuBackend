@@ -27,6 +27,7 @@ class AccesoAlAporte extends ConsumerWidget {
     super.key,
     required this.participanteId,
     this.conReintentoPropio = true,
+    this.sinEmpezar = false,
   });
   final String participanteId;
 
@@ -35,9 +36,18 @@ class AccesoAlAporte extends ConsumerWidget {
   /// iguales para lo mismo confunden. El botón apagado sigue mostrando el motivo.
   final bool conReintentoPropio;
 
+  /// El grupo todavía no empezó: no hay cuotas que buscar, y se dice por qué.
+  final bool sinEmpezar;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (participanteId.isEmpty) return const SizedBox.shrink();
+    if (sinEmpezar) {
+      return const Padding(
+        padding: EdgeInsets.only(bottom: Espacio.s3),
+        child: _Apagado(TextosDelAporte.sinEmpezar),
+      );
+    }
     final abiertas = ref.watch(obligacionesAbiertasProvider(participanteId));
     // `isLoading` primero: al reintentar, Riverpod conserva el error anterior con
     // `isLoading` en verdadero, y mostrar el error viejo diría que no pasó nada.

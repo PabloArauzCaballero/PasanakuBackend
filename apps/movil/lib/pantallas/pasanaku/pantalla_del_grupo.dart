@@ -33,12 +33,16 @@ class PantallaDelGrupo extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // UX-M-19: el nombre del servidor manda; el de la ruta sirve mientras carga.
-    final delServidor = ref
-        .watch(detalleDelGrupoProvider(grupoId))
-        .value
-        ?.nombre;
+    final detalle = ref.watch(detalleDelGrupoProvider(grupoId)).value;
+    final aporte = AccesoAlAporte(
+      participanteId: participanteId ?? '',
+      sinEmpezar: const {
+        'BORRADOR',
+        'ABIERTO_A_INSCRIPCION',
+      }.contains(detalle?.estado),
+    );
     final titulo = [
-      delServidor,
+      detalle?.nombre,
       nombre,
     ].firstWhere((n) => n != null && n.trim().isNotEmpty, orElse: () => null);
     return Scaffold(
@@ -63,11 +67,9 @@ class PantallaDelGrupo extends ConsumerWidget {
               // UX-M-01: desde el grupo, pagar la cuota es la acción principal.
               // H7: en escritorio, el botón de pagar no cruza las dos columnas.
               if (esEscritorio(context))
-                SoloColumnaPrincipal(
-                  hijo: AccesoAlAporte(participanteId: participanteId ?? ''),
-                )
+                SoloColumnaPrincipal(hijo: aporte)
               else
-                AccesoAlAporte(participanteId: participanteId ?? ''),
+                aporte,
               SeccionDelGrupo(grupoId: grupoId),
             ],
           ),

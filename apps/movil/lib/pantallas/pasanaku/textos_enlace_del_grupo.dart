@@ -53,7 +53,16 @@ class TextosEnlaceDelGrupo {
   // Solicitudes
   static const tituloSolicitudes = 'Quién pidió unirse';
   static const tituloSinSolicitudes = 'Nadie pidió unirse todavía';
-  static String conPuntaje(String p) => 'Puntaje $p';
+
+  /// El servidor manda la compatibilidad con el grupo, de 0 a 1: no es la reputación de la
+  /// persona. Fuera de ese rango no se sabe qué es y no se muestra.
+  static String? compatibilidad(String? p) {
+    final v = double.tryParse(p ?? '');
+    return v == null || v < 0 || v > 1
+        ? null
+        : 'Coincide con el grupo en un ${(v * 100).round()} %';
+  }
+
   static String cuposPedidos(int n) => n == 1 ? '1 cupo' : '$n cupos';
   static const sinSolicitudes =
       'Cuando alguien abra el enlace o el QR del grupo y pida unirse, aparece acá para que decidas.';
@@ -62,6 +71,10 @@ class TextosEnlaceDelGrupo {
   static String pidioEl(String cuando) => 'Pidió el $cuando';
   static const aceptar = 'Aceptar';
   static const rechazar = 'Rechazar';
+
+  /// Con varios pedidos en la lista, el lector de pantalla dice a quién.
+  static String aceptarA(String nombre) => 'Aceptar a $nombre';
+  static String rechazarA(String nombre) => 'Rechazar a $nombre';
   static const aceptada = 'Aceptada: ya tiene su cupo en el grupo.';
   static const rechazada = 'Solicitud rechazada.';
 

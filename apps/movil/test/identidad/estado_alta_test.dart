@@ -342,6 +342,42 @@ void main() {
     expect(c.read(altaProvider).error, contains('vencido'));
     expect(c.read(altaProvider).trazaId, 'traza-vencimiento');
   });
+  test('el borrador se guarda recién con el correo confirmado', () async {
+    final (:dio, :adaptador) = dioSimulado();
+    final guardados = <String>[];
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (o, h) {
+          if (o.path.endsWith('/borrador')) guardados.add(o.path);
+          h.next(o);
+        },
+      ),
+    );
+    adaptador.onPost(
+      '/usuarios/verificaciones/correo',
+      (s) => s.reply(202, {
+        'verificacionId': 'v-1',
+        'destinoEnmascarado': 'r***@example.com',
+        'expiraEn': '2030-01-01T00:00:00Z',
+      }),
+      data: Matchers.any,
+    );
+    final c = ProviderContainer(
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+      ],
+    );
+    addTearDown(c.dispose);
+    final alta = c.read(altaProvider.notifier);
+    alta.actualizarDatos(const DatosPersonales(correo: 'rosa@example.com'));
+    expect(await alta.solicitarCodigoCorreo(), isTrue);
+    await alta.guardarBorrador();
+    expect(guardados, isEmpty, reason: 'el servidor lo rechazaría siempre');
+    alta.confirmarCelular();
+    await alta.guardarBorrador();
+    expect(guardados, hasLength(1));
+  });
   test('el rechazo por la edad devuelve el alta a los datos', () async {
     final (:dio, :adaptador) = dioSimulado();
     adaptador.onPost(

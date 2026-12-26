@@ -128,7 +128,8 @@ class AltaNotifier extends Notifier<EstadoAlta> {
 
   Future<void> guardarBorrador() async {
     final id = state.verificacionCorreoId;
-    if (id == null) return;
+    // Antes de confirmar el correo el servidor siempre lo rechaza (AP-CU01-09).
+    if (id == null || !state.codigoConfirmado) return;
     await ref
         .read(verificacionCorreoProvider)
         .guardarBorrador(id: id, borrador: aBorradorOnboarding(state));

@@ -14,6 +14,7 @@ abstract final class TextosDelAporte {
   static const sinLectura = 'Todavía no podemos leer tu cuota';
   static const noSeLeyo = 'No pudimos leer tu cuota';
   static const noEncontrada = 'No encontramos esa cuota';
+  static const sinEmpezar = 'Las cuotas se abren cuando el grupo empieza';
 
   /// R3-27: vuelve a pedir la cuota cuando la lectura cayó.
   static const reintentar = 'Volver a intentar';

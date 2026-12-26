@@ -102,6 +102,25 @@ void main() {
       },
     );
 
+    testWidgets(
+      'límite: antes de empezar dice cuándo se abren y no las busca',
+      (tester) async {
+        // Sin ruta simulada: pedir la cuota daría un error y otro motivo.
+        final (:dio, adaptador: _) = dioSimulado();
+        await _montar(
+          tester,
+          const AccesoAlAporte(participanteId: _participante, sinEmpezar: true),
+          dio,
+        );
+        final b = tester.widget<Boton>(find.byType(Boton));
+        expect(b.onPressed, isNull);
+        expect(
+          b.motivoDeBloqueo,
+          'Las cuotas se abren cuando el grupo empieza',
+        );
+      },
+    );
+
     testWidgets('límite: sin cuotas abiertas no se dibuja ningún botón', (
       tester,
     ) async {
