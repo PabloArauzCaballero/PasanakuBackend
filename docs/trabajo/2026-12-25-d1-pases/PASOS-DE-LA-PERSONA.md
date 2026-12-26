@@ -20,7 +20,7 @@ Se corta el servicio del paso 8 al 14. El corte más largo que se midió en ensa
 | 10 | Instalar los guiones del pase | Paso 4-C | Seis `igual`, un `1` y `SEGUIR` |
 | 11 | Avisar que se puede fusionar, y esperar la app nueva | Paso 5 | `SEGUIR`, con la dirección de la app |
 | 12 | Crear los canales de mensajes | Paso 5-B | `rc=0`, y `SEGUIR` |
-| 13 | Construir y desplegar. **Abre la entrada solo** | Paso 6, **antes de las 18:00 de Bolivia** | `listo en <código>` |
+| 13 | Detener los servicios viejos (`17`), construir y desplegar. **Abre la entrada solo** | Paso 6, **antes de las 18:00 de Bolivia** | `listo en <código>` |
 | 14 | Esperar a que el gateway encuentre a todos, y crear un grupo de prueba | Paso 7, `gateway_ve` | `SEGUIR`, y el grupo creado |
 | 15 | Los seis frenos | Paso 7 | `SEGUIR` en todos. Con un `PARAR`, cerrar la entrada |
 | 16 | Las cuatro confirmaciones con código, con la app nueva | Paso 7 | Sin código se rechaza, con código sale |

@@ -1,0 +1,9 @@
+Informe de T1, 2026-12-26 01:50 UTC. No lo reprodujo D1. Banco de 4 nucleos, datos sinteticos. Practica: 3e2d52360 -> 1ce683ec4 -> 3e2d52360.
+Corte 146 s, sin construir imagenes (respaldo 567 ms; servicios viejos detenidos en 5 s; 18 de 18 sanos en 100 s). Vuelta atras 167 s. Esquema 19 a 24 s.
+Ejercicio nuevo y vuelta: 0 operaciones mal; mayor 0.00; 0 descuadradas.
+CHOQUE: "deadlock detected" entre el cambio de la base y un trabajo de nucleo-financiero viejo. 1 vez en 11. La base quedo como estaba. La guia ahora detiene los servicios antes.
+171: 11, 24 y 40 ingresos a la vez, todos los servicios con token, el mas lento 4,8 s. Con 100, un 503 en un servicio y dos en personas; sin reinicios.
+204: canales, tokens (13), clave equivocada, eventos y alarmas (ALR-43 y ALR-44): bien. Falta completar la resincronizacion (exige ficha de personal) y el rojo de una cola trabada.
+206: retiros de negocios apagados: 409 AP-CU149-01, sin mover nada. No miro el portal.
+Mezcla de versiones de #1183: un solo debito en los dos sentidos.
+No cubierto: construir en el servidor, y el orden manual grupos, aportes, nucleo-financiero.
