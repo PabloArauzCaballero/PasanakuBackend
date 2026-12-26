@@ -1,18 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { leerCatalogoDeRoles } from '../src/app/nucleo/catalogo-de-roles.pruebas'
+import { permisosDeCargo } from './apoyo/cargos'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
 /**
  * CU-215 · «Pagos al terminar un grupo» con los permisos del cargo real de Tesorería, tomados del catálogo versionado. Las
  * respuestas son un DOBLE con la forma del contrato y datos sintéticos: prueba la pantalla, no el servicio.
  */
-const SEMILLA = readFileSync(path.resolve(__dirname, '../../../sql/60_semillas/10-roles-y-permisos.sql'), 'utf8')
-const CONCEDIDOS = new Map<string, string[]>()
-for (const m of SEMILLA.matchAll(/FROM rol WHERE codigo = '([A-Z_]+)'\)\s*,\s*\(SELECT id FROM permiso WHERE codigo = '([A-Z_]+)'\)/g)) {
-  CONCEDIDOS.set(m[1]!, [...(CONCEDIDOS.get(m[1]!) ?? []), m[2]!])
-}
-const entrarComo = (page: Page, rol: string) => iniciarSesionDePrueba(page, [rol, ...(CONCEDIDOS.get(rol) ?? [])], rol)
+const CARGOS = [...leerCatalogoDeRoles(readFileSync(path.resolve(__dirname, '../../../sql/60_semillas/10-roles-y-permisos.sql'), 'utf8')).roles]
+const entrarComo = (page: Page, cargo: string) => iniciarSesionDePrueba(page, permisosDeCargo(cargo), cargo)
 
 const VIEWPORTS = [
   { nombre: 'movil', width: 360, height: 780 },
@@ -74,7 +72,7 @@ for (const vista of VISTAS) {
 }
 
 test('solo Tesorería y la gerencia de finanzas tienen el permiso', () => {
-  const quienes = [...CONCEDIDOS].filter(([, permisos]) => permisos.includes('TESORERIA_OPERAR')).map(([rol]) => rol)
+  const quienes = CARGOS.filter((cargo) => permisosDeCargo(cargo).includes('TESORERIA_OPERAR'))
   expect(quienes.sort()).toEqual(['FINANCE_MANAGER', 'TESORERIA'])
 })
 
