@@ -6,7 +6,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 ## Leer en este orden
 
 1. `docs/operacion/fusion/RETOMAR.md`, rama `claude/f1-retomar-20261226`: commits, vistos, orden y controles de fusión.
-2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 304 condiciones numeradas.
+2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 305 condiciones numeradas.
 3. `docs/trabajo/2026-12-25-d1-pases/` (`PLAN-B.md`, `GUIA-DEL-PASE.md`, `PASOS-DE-LA-PERSONA.md`), rama `claude/d1-pases-20261225`.
 4. `INVENTARIO.md`, `PLAN.md` y `SEGUNDA-TANDA.md`, en esta carpeta: qué se pidió.
 5. El `REPORTE.md` de cada carril, en `docs/trabajo/2026-12-25-<carril>/` de su rama `claude/<carril>-20261225` o `-hN`.
@@ -33,8 +33,9 @@ en TEST 274 (18,4 %).
 1. Fusionar #1196 a `dev` cuando toda su CI esté verde, iPhone incluido, y esté el visto de R6. Contiene
    #1189 y #1200. Unida a `dev` `0f9d66ea4` da su mismo árbol (`26dde56e33a4`); si `dev` se movió, repetir esa comprobación
    con `git merge-tree --write-tree origin/dev 61372503e` y, si difiere, unir `dev` y correr la CI de nuevo.
-2. Esperar `dev` en verde, incluido «Punta a punta financiero», que no corre en los PR. Mirar cuántas pruebas ejecutó: pasa
-   aunque no encuentre ninguna, y en ese caso no cuenta.
+2. Esperar `dev` en verde, incluido «Punta a punta financiero», que no corre en los PR. Su verde solo
+   prueba el envío de eventos: en nucleo-financiero ejecuta cero pruebas (305). El recorrido del dinero lo cubre T2 con servicios
+   reales sobre el commit final, obligatorio antes de TEST.
 3. #1017 (documentos).
 4. Corrida chica: 285, 296, 262 (partes 2 y 3), 300, 299, 281, guion del operador, extracto de E4, texto de AP-CU11-25,
    303 (semillas de tarifas sin repetidos; obligatoria para el paso 1)
