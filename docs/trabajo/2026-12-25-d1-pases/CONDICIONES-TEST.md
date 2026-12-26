@@ -140,7 +140,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
 - **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan (servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir)
 - **228** · La pantalla de saldo no hace una llamada por grupo (E1 en #1192 (08e2a4599); revisa R1)
-- **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, aprobado por R1; #1023, E5 lo une con c801b368c; revisan R1, R3 y R4)
+- **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, aprobado por R1; #1023 en f02c0632d, unido con c801b368c; revisan R1, R3 y R4)
 - **238** · El cierre diario se completa cada día y hay extractos (E15 en b09415008; revisan R7 y R1, y E4 repite)
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4, con un ajuste de pantalla en curso; revisan R2 y R6)
 - **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)

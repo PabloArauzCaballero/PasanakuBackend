@@ -143,7 +143,7 @@ ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor complet
             '270': 'E15; frena TEST. Faltan el arreglo, los vistos y sus dos piezas para la guía',
             '275': 'D1; falta sobre la última unión armada',
             '276': 'E13, desde la -h32; revisan R5 y R4',
-            '234': '#1014 en a0e97c1e3, aprobado por R1; #1023, E5 lo une con c801b368c; revisan R1, R3 y R4',
+            '234': '#1014 en a0e97c1e3, aprobado por R1; #1023 en f02c0632d, unido con c801b368c; revisan R1, R3 y R4',
             '277': 'E7, con E3; revisa R2 y prueba T2',
             '279': 'E14; revisan R6 y R1',
             '280': 'E11, solo la lectura del libro de asientos; revisan R4 y R5',

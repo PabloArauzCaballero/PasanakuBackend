@@ -14,16 +14,16 @@ FILAS = '''
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | Dentro de 297befa68, sin subir: espera el permiso del usuario
 284 | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario
-285 | E5, con E3 | R4 | última, o la corrida chica | No tengo el commit
+285 | E5, con E3 | R4 | última, o la corrida chica | No tengo el commit. Alcanza a las fotos de chat, soporte y perfil; lo ya guardado se limpia al entregarlo, sin tocar el original
 286 | E1 y E2 | R1 y R7 | la corrida chica | No tengo el commit. La parte de E2 va a necesitar el permiso del usuario
 258 | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos
 261 | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Los vistos sobre 903dd75ce (`-h31`). La consulta ya está probada y en la guía
-262 | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta
+262 | E5 | R3 y R4; T2 la prueba | última | En `-h25`, sobre 1c25e8e20: fotos y audios, hecho; en curso, la operación adjunta y «te respondieron». «Mis reclamos», si llega
 269 | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66)
 270 | E15 | por definir | última, o la corrida chica; **frena** | El arreglo, los vistos, y las dos piezas de E15 para la guía (pasos 3 y 7-I)
 275 | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase
 276 | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba
-234 | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023; #1014 ya aprobado por R1 | última | Los tres vistos (F1) sobre la punta nueva de E5, unida con c801b368c. El visto que había era de una anterior, 7466e00e1
+234 | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023, y T2; #1014 ya aprobado por R1 | última | Los vistos sobre f02c0632d, ya unida con c801b368c
 277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 737e695df (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar
 279 | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit
 280 | E11 | R4 y R5 | última, en un commit aparte sobre c6bdf535b | Todavía sin commit. Es solo la lectura del libro de asientos. Las fotos del documento quedan fuera de SUPER_ADMIN a propósito (116), y eso entra con #1189 (F1)
@@ -59,4 +59,5 @@ o += ['', '**El orden** (F1): la cuota con la app de E2, la última unión, la c
 o += ['', '**Para la tanda después de TEST, todavía sin número de condición:** cuando un cargo entra a una pantalla que no le corresponde, vuelve al Tablero sin explicación. Tiene que decir «Tu cargo no tiene acceso a esta pantalla». Cambia la guardia de todas las rutas del backoffice: no es chico (lo midió E14). Dueña: E14, o E12, que ya lo había visto (F1).']
 o += ['', 'También después de TEST, en la primera tanda: la 281 (E13, con R7 y R1), el día de negocio siempre en hora de La Paz, con el CI probando el dinero con el reloj fijo de noche. R7 no encontró errores graves de dinero por la hora en TEST (F1): cuotas, mora, cierre, topes y extracto ya usan La Paz. T2 todavía lo mide en vivo.']
 o += ['', 'Otras dos para después de TEST, sin número (F1): que la misma persona no pueda revisar documentos de un negocio y administrar anunciantes, con su consulta previa, `consultas/revisa-documentos-y-administra-anunciantes.sql`, probada en ensayo: tiene que salir sin personas antes de sembrarlo (E7, e9886f021, local); y las 56 pruebas de pantalla que llevan los permisos escritos a mano (E14).']
+o += ['', 'De E3 y E15, también para después (F1): el archivo original del catálogo de un negocio se guarda sin limpiar, aunque ninguna ruta lo sirve; y en el extracto, un pago por QR a un negocio figura como «Compra en la tienda». De E5, para la tanda siguiente: el reclamo de una entrega (CU-162), el ticket de seguridad con ruta fija, y la 271.']
 (D / 'LO-QUE-FALTA.md').write_text('\n'.join(o) + '\n'); print(len(F))
