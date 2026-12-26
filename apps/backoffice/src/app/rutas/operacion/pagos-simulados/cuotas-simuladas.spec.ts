@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { Sesion } from '../../../nucleo/sesion'
 import { boton, configurar, filasDe, GW, texto } from '../comun/bandeja.apoyo'
 import type { PagoSimulado } from './dominio/pagos-simulados'
-import { PantallaDePagosSimulados } from './pantalla-de-pagos-simulados'
+import { CuotasSimuladas } from './cuotas-simuladas'
 
 /**
  * **UI contra HTTP simulado** (regla 65) de `listarPagosSimuladosDelGrupo` y `emitirAvisosSimuladosDelGrupo` (EJEC-18).
@@ -22,10 +22,10 @@ const pago = (pagoId: string, periodoId: string, estadoAviso: string): PagoSimul
 const PAGOS = { items: [pago(A, P1, 'SIN_AVISO'), pago(B, P1, 'SIN_AVISO'), pago(C, P2, 'PROCESADO')] }
 const GRUPOS = [{ grupoId: GRUPO, codigo: 'GRP-PRUEBA', nombre: 'Grupo sintético', estado: 'EN_CURSO', montoAporte: '300.00', moneda: 'BOB', periodicidad: 'MENSUAL', cuposTotales: 3, cuposOcupados: 3 }]
 
-describe('PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18', () => {
+describe('CuotasSimuladas · [UI contra HTTP simulado] EJEC-18', () => {
   let http: HttpTestingController
   beforeEach(() => (http = configurar()))
-  type F = ComponentFixture<PantallaDePagosSimulados>
+  type F = ComponentFixture<CuotasSimuladas>
   const grupos = () => http.expectOne((r) => r.method === 'GET' && r.url === `${GW}/grupos/backoffice`)
   const listado = () => http.expectOne((r) => r.method === 'GET' && r.url === `${GW}/qr/simulador/grupos/${GRUPO}/pagos`)
   const lote = () => http.expectOne((r) => r.method === 'POST' && r.url === `${GW}/qr/simulador/grupos/${GRUPO}/avisos-de-pago`)
@@ -42,7 +42,7 @@ describe('PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18', () => 
   }
   async function abrir(permisos = ['ver:operacion', 'PAGO_SIMULAR']): Promise<F> {
     TestBed.inject(Sesion).abrir('t', permisos, 'r')
-    const f = TestBed.createComponent(PantallaDePagosSimulados)
+    const f = TestBed.createComponent(CuotasSimuladas)
     f.detectChanges()
     await contestar(f, grupos(), GRUPOS)
     await quieta(f)
@@ -55,9 +55,8 @@ describe('PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18', () => 
     await quieta(f)
   }
 
-  it('correcto: rótulo de prueba siempre; elegir grupo lista el primer periodo; «todos» manda alcance TODOS y muestra el resultado', async () => {
+  it('correcto: elegir grupo lista el primer periodo; «todos» manda alcance TODOS y muestra el resultado', async () => {
     const f = await abrir()
-    expect(texto(f)).toContain('Entorno de prueba: pagos simulados')
     expect(texto(f)).toContain('Elegí un grupo para ver sus pagos')
     await conPagos(f, PAGOS)
     expect(filasDe<PagoSimulado>(f)?.map((p) => p.pagoId)).toEqual([A, B])
@@ -130,7 +129,7 @@ describe('PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18', () => 
 
   it('correcto: con ?grupo= (enlace desde el detalle del grupo) llega preelegido y pide sus pagos sin tocar nada', async () => {
     TestBed.inject(Sesion).abrir('t', ['ver:operacion', 'PAGO_SIMULAR'], 'r')
-    const f = TestBed.createComponent(PantallaDePagosSimulados)
+    const f = TestBed.createComponent(CuotasSimuladas)
     f.componentRef.setInput('grupo', GRUPO)
     f.detectChanges()
     await contestar(f, grupos(), GRUPOS)

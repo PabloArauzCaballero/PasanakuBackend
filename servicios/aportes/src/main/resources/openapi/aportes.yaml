@@ -85,6 +85,10 @@ info:
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    4.8.0 (2026-12-25) · EJEC-18, backoffice. ADITIVO: `verSimuladorDePagos` dice con un 200 si este entorno tiene la
+    pasarela simulada, para no averiguarlo con un 404.
+
+
     4.7.0 (2026-12-25, compatible, condicion 228) · `consultarMisCompromisos` (nueva): lo que la persona de la sesion debe y le falta
     aportar en todos sus grupos juntos, por moneda. `nucleo-financiero` la usa para el saldo gastable en lugar de preguntar
     `consultarEstadoDelParticipante` una vez por grupo, que sigue igual. ORDEN DE DESPLIEGUE: aportes antes que nucleo-financiero.
@@ -825,6 +829,24 @@ paths:
               schema: { $ref: '#/components/schemas/RecaudoDelPeriodo' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /aportes/simulador-de-pagos:
+    get:
+      operationId: verSimuladorDePagos   # CU-100 · EJEC-18, menu del backoffice
+      summary: Si este entorno tiene la pasarela SIMULADA
+      description: >-
+        Existe y responde 200 en TODOS los entornos: solo informa. `disponible` es falso salvo en `local`/`test` con la
+        pasarela simulada, que es donde existen las rutas `/qr/simulador/**`. No habilita ninguna operacion.
+      responses:
+        '200':
+          description: Si se puede simular o no
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SimuladorDePagos' }
+        '403':
+          description: Sin el permiso RECARGA_VER
+        '401':
+          description: Sin sesion
+
   /aportes/recaudo-diario:
     get:
       operationId: consultarRecaudoDiario       # CU-51 (backoffice carril A · H8)
@@ -1191,6 +1213,12 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    SimuladorDePagos:
+      type: object
+      additionalProperties: false
+      required: [disponible]
+      properties:
+        disponible: { type: boolean }
     EntradaAvisoSimulado:
       type: object
       additionalProperties: false

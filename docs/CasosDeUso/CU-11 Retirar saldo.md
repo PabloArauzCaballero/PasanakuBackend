@@ -140,6 +140,8 @@ export const ErroresCU11 = {
 | `DESTINO_NO_VERIFICABLE` | `entregas` no contesta o contesta incompleto: no se retiene nada |
 | `DESEMBOLSO_DE_PRUEBA_NO_APLICA` | Simulación de prueba: el retiro ya terminó de otra forma |
 | `CURSOR_NO_VALIDO` | El cursor de «mis retiros» no es legible |
+| `RETIRO_PROPIO` | (AP-CU11-27) Solo ambientes de prueba: un operador quiso simular la respuesta del banco a un retiro que pidió, o que es de su billetera o de un negocio donde trabaja |
+| `NEGOCIO_SIN_COMPROBAR` | (AP-CU11-28) Solo ambientes de prueba: no se pudo saber si el operador trabaja en el negocio de ese retiro; no se contesta |
 
 **Sin segunda aprobación (F2.L4.M01).** Se retiraron `GET /billetera/retiros` (bandeja), `POST /billetera/retiros/{ordenId}/aprobacion`, el estado `EN_REVISION` y el permiso de aprobación; contrato 2.0.0. Los códigos AP-CU11-10, AP-CU11-11, AP-CU11-14 y AP-CU11-17 quedan reservados, sin emitirse.
 

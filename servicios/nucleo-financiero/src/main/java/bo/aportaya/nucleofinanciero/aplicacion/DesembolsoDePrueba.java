@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
  * «Simular desembolso»: el proveedor de prueba pasa a decir que pago o que rechazo, y el retiro termina por el camino de
  * siempre ({@link RetirosConProveedor}). Lo unico simulado es la respuesta del proveedor.
  *
- * <p>Solo el titular y solo su retiro. Despues de comprobarlo se sigue como sistema, igual que el despacho programado: el
+ * <p>El titular, solo su retiro; un operador, solo el de otra persona ({@link SimulacionDeOperacion}). Despues de comprobarlo se sigue como sistema, igual que el despacho programado: el
  * pago lo registra el proveedor, no la persona.
  */
 @Service
@@ -42,20 +42,52 @@ public class DesembolsoDePrueba {
     }
 
     public MiRetiro terminar(UUID ordenId, boolean pagado, ContextoSesion ctx) {
-        var proveedor = simulador.orElseThrow(() -> new IllegalStateException("Sin proveedor de prueba."));
         var retiro = consulta.verPropio(ordenId, ctx);
-        String pedido = pagado ? "PAGADA" : "RECHAZADA";
-        if ("AUTORIZADA".equals(retiro.estado()) || "EN_PROCESO".equals(retiro.estado())) {
-            ContextoSesion sistema = ContextoSesion.deSistema(PROCESO, ctx.traza());
-            retiros.despachar(ordenId, sistema);
-            proveedor.terminar(ordenId, pagado);
-            retiros.resolver(ordenId, sistema);
+        if (abierto(retiro.estado())) {
+            responder(ordenId, pagado, ctx);
             retiro = consulta.verPropio(ordenId, ctx);
         }
-        if (!pedido.equals(retiro.estado())) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(11, 19), "Ese retiro ya esta " + retiro.estado() + ": no cambia de final.");
-        }
+        exigirFinal(retiro.estado(), pagado);
         return retiro;
+    }
+
+    /**
+     * Para un operador: quien llama ya comprobo que la orden existe, que no es suya y que quedo el rastro. Al proveedor solo se
+     * le contesta por una orden abierta: guardaria la respuesta, y saldria con ella cuando otra persona la autorizara.
+     *
+     * @param estado el de la orden al tomarla. Una abierta no vuelve atras.
+     */
+    void terminarDeOtraPersona(UUID ordenId, String estado, boolean pagado, ContextoSesion ctx) {
+        if (!abierto(estado)) {
+            exigirFinal(estado, pagado);
+            return;
+        }
+        var desenlace = responder(ordenId, pagado, ctx);
+        exigirFinal(
+                switch (desenlace) {
+                    case PAGADO -> "PAGADA";
+                    case RECHAZADO -> "RECHAZADA";
+                    case EN_PROCESO -> "EN_PROCESO";
+                },
+                pagado);
+    }
+
+    private RetirosConProveedor.Desenlace responder(UUID ordenId, boolean pagado, ContextoSesion ctx) {
+        var proveedor = simulador.orElseThrow(() -> new IllegalStateException("Sin proveedor de prueba."));
+        ContextoSesion sistema = ContextoSesion.deSistema(PROCESO, ctx.traza());
+        retiros.despachar(ordenId, sistema);
+        proveedor.terminar(ordenId, pagado);
+        return retiros.resolver(ordenId, sistema).desenlace();
+    }
+
+    private static boolean abierto(String estado) {
+        return "AUTORIZADA".equals(estado) || "EN_PROCESO".equals(estado);
+    }
+
+    private static void exigirFinal(String estado, boolean pagado) {
+        if (!(pagado ? "PAGADA" : "RECHAZADA").equals(estado)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(11, 19), "Ese retiro esta " + estado + ": no admite esa respuesta.");
+        }
     }
 }

@@ -17,7 +17,9 @@ import java.util.UUID;
  */
 enum SinInteres {
     EN_EL_REVERSO(CodigoError.de(14, 8), CodigoError.de(14, 9)),
-    EN_EL_BLOQUEO(CodigoError.de(17, 7), CodigoError.de(17, 8));
+    EN_EL_BLOQUEO(CodigoError.de(17, 7), CodigoError.de(17, 8)),
+    /** Solo ambientes de prueba: contestar por el banco el retiro de un negocio. */
+    AL_SIMULAR_UN_RETIRO(CodigoError.de(11, 27), CodigoError.de(11, 28));
 
     private final CodigoError tieneInteres;
     private final CodigoError noVerificable;

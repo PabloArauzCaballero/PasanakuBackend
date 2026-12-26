@@ -147,6 +147,7 @@ class PagosSimuladosWebTest {
                 Sesiones.como("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR"),
                 Sesiones.como("TESORERIA", "BILLETERA_OPERAR"),
                 Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER"),
+                Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA", "RECARGA_VER"),
                 Sesiones.sinPermisos())) {
             mvc.perform(post(LOTE)
                             .contentType(MediaType.APPLICATION_JSON)

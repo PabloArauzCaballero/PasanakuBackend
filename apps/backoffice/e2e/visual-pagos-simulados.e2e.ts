@@ -3,12 +3,13 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 import { permisosDeCargo } from './apoyo/cargos'
 
 /**
- * EJEC-18 · prueba visual de «Cargar pagos simulados» (Operación → Pagos simulados) en 3 viewports × 2 temas,
+ * EJEC-18 · prueba visual de «Pagos simulados» (Operación → Pagos simulados) en 3 viewports × 2 temas,
  * animaciones off: con pagos (y el resultado de un envío), vacío que orienta, producción (404 ⇒ «no encontrada»,
  * R18-01) y el detalle del grupo con y sin simulador (el enlace solo aparece si la sonda responde 200).
  * **Backend simulado, declarado**: las respuestas se sirven con `page.route` y datos SINTÉTICOS con la forma de
- * aportes.yaml / grupos.yaml. Prueba diseño, estados y consola; no el comportamiento del servicio (eso lo prueban
- * `PagosSimuladosWebTest` y `CU100SimularPagosDePasarelaTest`).
+ * aportes.yaml / grupos.yaml y, para recargas y retiros, la de
+ * nucleo-financiero.yaml. Prueba diseño, estados y consola; no el comportamiento del servicio (eso lo prueban
+ * `PagosSimuladosWebTest`, `CU100SimularPagosDePasarelaTest` y `CU11SimulacionDeOperacionTest`).
  */
 const VIEWPORTS = [
   { nombre: 'movil', width: 360, height: 800 },
@@ -64,6 +65,25 @@ async function abrirDetalle(page: Page, v: (typeof VIEWPORTS)[number], tema: (ty
   return errores
 }
 
+const orden = (n: number, monto: string) => ({ ordenId: `0e18000${n}-0000-4000-8000-0000000000e1`, monto: { monto, moneda: 'BOB' }, solicitadaEn: '2026-12-25T13:00:00Z' })
+const ORDENES = { items: [orden(1, '1250.00'), orden(2, '80.50')], proximoFecha: null, proximoId: null }
+
+async function abrirComoTesoreria(page: Page, v: (typeof VIEWPORTS)[number], tema: (typeof TEMAS)[number], simula: boolean): Promise<string[]> {
+  const errores: string[] = []
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/40[0-9]|50[0-9]|Failed to load resource/.test(m.text())) errores.push(m.text())
+  })
+  await page.setViewportSize({ width: v.width, height: v.height })
+  await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
+  await json(page, /\/pagos-de-prueba\/operacion\/(recargas|retiros)(\?|$)/, simula ? ORDENES : { codigo: 'AP-VAL-05' }, simula ? 200 : 404)
+  await json(page, /\/billetera\/simulaciones$/, { recargas: simula, retiros: simula })
+  await json(page, /\/aportes\/simulador-de-pagos$/, { disponible: simula })
+  await json(page, /\/pagos-de-prueba\/operacion\/retiros\/[^/]+\/desembolso$/, { ordenId: ORDENES.items[0].ordenId, estado: 'RECHAZADA' })
+  await iniciarSesionDePrueba(page, permisosDeCargo('TESORERIA'))
+  await navegarSinRecargar(page, '/operacion/pagos-simulados')
+  return errores
+}
+
 for (const v of VIEWPORTS) {
   for (const tema of TEMAS) {
     test(`con pagos y resultado del envío — ${v.nombre} × ${tema}`, async ({ page }) => {
@@ -114,6 +134,30 @@ for (const v of VIEWPORTS) {
         expect(errores, 'consola sin errores inesperados').toEqual([])
       })
     }
+
+    test(`recargas y retiros: menú, acción y vacío — ${v.nombre} × ${tema}`, async ({ page }) => {
+      const errores = await abrirComoTesoreria(page, v, tema, true)
+      await expect(page.getByText('Recargas esperando el pago').first()).toBeVisible()
+      await page.screenshot({ path: `${DIR}/recargas.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+      await page.getByRole('radio', { name: 'Retiros' }).click()
+      await page.getByRole('button', { name: /^Rechazar/ }).first().click()
+      await expect(page.getByText('volvió al saldo de la persona', { exact: false })).toBeVisible()
+      await page.screenshot({ path: `${DIR}/retiros.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+      if (v.nombre !== 'escritorio') await page.getByRole('button', { name: 'Abrir el menú' }).click()
+      await expect(page.getByRole('link', { name: 'Pagos simulados' }).first()).toBeVisible()
+      await page.screenshot({ path: `${DIR}/menu.${v.nombre}.${tema}.png`, animations: 'disabled' })
+      expect(errores, 'consola sin errores inesperados').toEqual([])
+    })
+
+    test(`producción: el menú de Tesorería no ofrece el simulador — ${v.nombre} × ${tema}`, async ({ page }) => {
+      const errores = await abrirComoTesoreria(page, v, tema, false)
+      await expect(page.getByRole('heading', { name: 'No encontramos esta página' })).toBeVisible()
+      if (v.nombre !== 'escritorio') await page.getByRole('button', { name: 'Abrir el menú' }).click()
+      await expect(page.getByRole('link', { name: 'Recargas de saldo' }).first()).toBeVisible()
+      await expect(page.getByText('Pagos simulados')).toHaveCount(0) // ni en el menú ni en las migas
+      await page.screenshot({ path: `${DIR}/menu-produccion.${v.nombre}.${tema}.png`, animations: 'disabled' })
+      expect(errores, 'consola sin errores inesperados').toEqual([])
+    })
   }
 }
 

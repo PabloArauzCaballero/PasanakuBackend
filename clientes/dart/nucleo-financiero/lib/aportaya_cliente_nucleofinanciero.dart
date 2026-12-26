@@ -91,6 +91,8 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/operacion_contable.d
 export 'package:aportaya_cliente_nucleofinanciero/src/model/operacion_cruzada.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/operacion_del_asiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/operaciones_cruzadas.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/orden_por_simular.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/orden_simulada.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/origen_de_asiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_asientos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_bloqueos.dart';
@@ -101,6 +103,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_mis_retiro
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_por_revisar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_operaciones_confirmadas.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_ordenes_por_simular.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_repartos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_pendientes.dart';
@@ -144,6 +147,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_solicitud_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_transferencia.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/simulaciones_disponibles.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/situacion_contable.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/situacion_de_asiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/tipo_de_movimiento.dart';

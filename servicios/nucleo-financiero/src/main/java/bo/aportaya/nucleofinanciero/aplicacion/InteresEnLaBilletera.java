@@ -98,6 +98,11 @@ public class InteresEnLaBilletera {
         return comprobar(cu17.porComprobar(bloqueoId, ctx), Set.of(levanta), SinInteres.EN_EL_BLOQUEO);
     }
 
+    /** Antes de contestar por el banco de prueba el retiro de un negocio: que quien contesta no sea de ese negocio. */
+    public void exigirNegocioAjenoAlSimular(UUID negocio, UUID operador) {
+        exigirNegocioAjeno(negocio, operador, SinInteres.AL_SIMULAR_UN_RETIRO);
+    }
+
     private Ajenos comprobar(Ajenos de, Set<UUID> personas, SinInteres regla) {
         for (UUID persona : personas) {
             de.negocios().forEach(negocio -> exigirNegocioAjeno(negocio, persona, regla));
