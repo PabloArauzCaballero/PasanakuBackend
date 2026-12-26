@@ -31,6 +31,11 @@ volumes:
   # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
   datos_prometheus:
     name: aportaya-datos-prometheus
+  # E6: usuarios y preferencias de Grafana (los tableros NO: salen del repositorio) y que alarmas ya se avisaron.
+  datos_grafana:
+    name: aportaya-datos-grafana
+  datos_alarmas:
+    name: aportaya-datos-alarmas
 
 services:
   # El esquema viaja con el despliegue. Termina antes de que arranque un solo
@@ -56,6 +61,8 @@ services:
       # los servicios se conectan con ${BD_CLAVE}, asi que es la misma clave. Un servicio nuevo
       # trae su rol NOLOGIN y no arranca sin esto.
       ROLES_CLAVE: ${BD_CLAVE}
+      # E6: clave de rol_alarmas (solo lectura). Vacia: el rol no puede entrar y las alarmas quedan apagadas.
+      ALARMAS_BD_CLAVE: ${ALARMAS_BD_CLAVE:-}
     networks: [interna]
 
   # El gateway: la unica entrada a la API (ADR-025). ADR-060: Kong Gateway OSS 3.9.1 DB-less,
@@ -125,6 +132,9 @@ services:
     restart: unless-stopped
     command: ["--config=/etc/otelcol/config.yml"]
     read_only: true
+    # E6: medido en 216 MiB de 256 con cinco servicios. Con esto Go libera antes de llegar al tope del contenedor.
+    environment:
+      GOMEMLIMIT: 160MiB
     volumes:
       - ./despliegue/observabilidad/otel-collector.coolify.yml:/etc/otelcol/config.yml:ro
     deploy:
@@ -144,6 +154,8 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
+      # E6: tope de disco ademas del de dias; manda el que se cumpla primero.
+      - --storage.tsdb.retention.size=2GB
     volumes:
       - ./despliegue/observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - datos_prometheus:/prometheus
@@ -160,6 +172,118 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+    networks: [interna]
+
+  # E6 (2026-12-25) · Grafana: los tableros de despliegue/observabilidad/grafana, de solo lectura, sobre el Prometheus de
+  # arriba. Entra solo quien tiene usuario: sin acceso anonimo y sin registro. El puerto se publica UNICAMENTE en la propia
+  # maquina (tunel SSH); publicarlo con dominio es una decision pendiente (despliegue/TEST.md). Sin una clave de al menos 16
+  # caracteres no arranca: con la variable vacia Grafana usaria admin/admin.
+  grafana:
+    image: grafana/grafana:13.3.1
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ "$${#GF_SECURITY_ADMIN_PASSWORD}" -lt 16 ]; then
+          echo "GRAFANA_ADMIN_PASSWORD falta o tiene menos de 16 caracteres: Grafana no arranca" >&2; sleep 30; exit 1
+        fi
+        exec /run.sh
+    ports:
+      - "127.0.0.1:${GRAFANA_PUERTO_LOCAL:-3310}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_SERVER_ROOT_URL: ${TABLEROS_URL:-http://localhost:3310}
+      # `true` cuando se publique por https; por el tunel (http en la propia maquina) impediria entrar.
+      GF_SECURITY_COOKIE_SECURE: ${GRAFANA_COOKIE_SEGURA:-false}
+      GF_SECURITY_COOKIE_SAMESITE: strict
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_LANGUAGE: es-ES
+      GF_PUBLIC_DASHBOARDS_ENABLED: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      # Grafana levanta un proceso por cada fuente de datos de fabrica (~25 MB cada uno) aunque no se use. Aca solo hay Prometheus.
+      GF_PLUGINS_DISABLE_PLUGINS: >-
+        cloudwatch,elasticsearch,grafana-postgresql-datasource,grafana-pyroscope-datasource,influxdb,jaeger,loki,mssql,mysql,opentsdb,stackdriver,tempo,zipkin
+      # Las alarmas son del servicio `alarmas` (despliegue/alertas): un solo lugar donde se definen.
+      GF_UNIFIED_ALERTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/tableros/servicios.json
+      GF_LOG_LEVEL: warn
+      GOMEMLIMIT: 320MiB
+    volumes:
+      - ./despliegue/observabilidad/grafana/desplegado/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./despliegue/observabilidad/grafana/aprovisionamiento/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./despliegue/observabilidad/grafana/tableros:/etc/grafana/tableros:ro
+      - datos_grafana:/var/lib/grafana
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    networks: [interna]
+
+  # E6 · el evaluador de alarmas (despliegue/alertas): cada minuto revisa las reglas y deja un aviso en la campana del
+  # backoffice. Reusa la imagen del esquema (trae psql y python3). Entra a la base como rol_alarmas, que solo lee las columnas
+  # que usan las reglas. Sin sus variables no tumba el despliegue: queda NO SANO y el log dice cual falta.
+  alarmas:
+    image: aportaya/esquema:test
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: ["python3", "-B", "/alertas/evaluar_alarmas.py", "--psql", "psql", "--continuo", "60", "--estado", "/estado"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./despliegue/alertas:/alertas:ro
+      - datos_alarmas:/estado
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: pasanaku
+      PGUSER: rol_alarmas
+      PGPASSWORD: ${ALARMAS_BD_CLAVE:-}
+      PGCONNECT_TIMEOUT: "10"
+      PROMETHEUS_URL: http://prometheus:9090
+      IDENTIDAD_URL: http://identidad:8080
+      NOTIFICACIONES_URL: http://notificaciones:8080
+      ALARMAS_SERVICIO_TELEFONO: ${ALARMAS_SERVICIO_TELEFONO:-}
+      ALARMAS_SERVICIO_CLAVE: ${ALARMAS_SERVICIO_CLAVE:-}
+      ALARMAS_SERVICIO_TOTP_SEMILLA: ${ALARMAS_SERVICIO_TOTP_SEMILLA:-}
+      # Correo de las CRITICA a los superusuarios. Apagado hasta que identidad tenga la operacion (E13).
+      ALARMAS_CORREO_HABILITADO: ${ALARMAS_CORREO_HABILITADO:-false}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 96m
+    cpus: "0.1"
+    mem_limit: 96m
+    healthcheck:
+      # Sano = la ultima vuelta evaluo todo y entrego todo, hace menos de cinco minutos.
+      test: ["CMD-SHELL", "find /estado/latido -mmin -5 2>/dev/null | grep -q ."]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
     networks: [interna]
 
   aportes:
@@ -199,6 +323,7 @@ services:
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO: "${PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO:-true}"
+      REEMBOLSO_DE_OTROS_CANALES_HABILITADO: "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}"
       URL_GRUPOS: "http://grupos:8080"
       URL_IDENTIDAD: "http://identidad:8080"
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
@@ -243,6 +368,9 @@ services:
       KAFKA_URL: "kafka:9092"
       PROMETHEUS_URL: "${PROMETHEUS_URL:-http://prometheus:9090}"
       SALUD_OBJETIVO_SLO: "${SALUD_OBJETIVO_SLO:-99.5}"
+      TABLEROS_CARGOS_QUE_VEN_EL_LIBRO: "${TABLEROS_CARGOS_QUE_VEN_EL_LIBRO:-TESORERIA,CONTABILIDAD,AUDITOR_INTERNO,AUDITOR_READONLY}"
+      TABLEROS_MARGEN_MINIMO: "${TABLEROS_MARGEN_MINIMO:-25}"
+      TABLEROS_POR_PERSONA: "${TABLEROS_POR_PERSONA:-30}"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
       METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
@@ -282,8 +410,11 @@ services:
       ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      CUENTA_SUSPENDIDA_PIDE_SOPORTE: "${CUENTA_SUSPENDIDA_PIDE_SOPORTE:-false}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
+      URL_GRUPOS: "http://grupos:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
       URL_PUBLICIDAD: "http://publicidad:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
@@ -629,6 +760,7 @@ services:
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       CODIGO_CORREO_FIJO: "${CODIGO_CORREO_FIJO:-}"
+      CONTACTO_EN_GRUPO_HABILITADO: "${CONTACTO_EN_GRUPO_HABILITADO:-false}"
       CONTACTO_LLAVES: "${CONTACTO_LLAVES:-}"
       CONTACTO_LLAVE_VIGENTE: "${CONTACTO_LLAVE_VIGENTE:-}"
       GMAIL_CLIENT_ID: "${GMAIL_CLIENT_ID}"
@@ -726,6 +858,7 @@ services:
       INVERSIONES_ALIADO_URL: "http://127.0.0.1:4030"
       INVERSIONES_LIBRO_CREDENCIAL_SERVICIO: "${INVERSIONES_LIBRO_CREDENCIAL_SERVICIO:-}"
       INVERSIONES_ORDENES_HABILITADAS: "${INVERSIONES_ORDENES_HABILITADAS:-false}"
+      INVERSIONES_RESCATES_HABILITADOS: "${INVERSIONES_RESCATES_HABILITADOS:-true}"
       INVERSIONES_SERVICIO_CLAVE: "${INVERSIONES_SERVICIO_CLAVE:-}"
       INVERSIONES_SERVICIO_TELEFONO: "${INVERSIONES_SERVICIO_TELEFONO:-}"
       INVERSIONES_SERVICIO_TOTP_SEMILLA: "${INVERSIONES_SERVICIO_TOTP_SEMILLA:-}"
@@ -781,6 +914,8 @@ services:
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
+      INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
+      INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       KYC_CREDENCIAL_SERVICIO: "${KYC_CREDENCIAL_SERVICIO:-}"
@@ -830,6 +965,7 @@ services:
       garantia:
         condition: service_healthy
     environment:
+      ALARMAS_VIGIA_HABILITADO: "${ALARMAS_VIGIA_HABILITADO:-true}"
       APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA: "${APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA:-}"
       APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA: "${APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA:-}"
       APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO: "${APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO:-}"
@@ -855,6 +991,8 @@ services:
       NOTIFICACIONES_SERVICIO_CLAVE: "${NOTIFICACIONES_SERVICIO_CLAVE:-}"
       NOTIFICACIONES_SERVICIO_TELEFONO: "${NOTIFICACIONES_SERVICIO_TELEFONO:-}"
       NOTIFICACIONES_SERVICIO_TOTP_SEMILLA: "${NOTIFICACIONES_SERVICIO_TOTP_SEMILLA:-}"
+      PROMETHEUS_URL: "${PROMETHEUS_URL:-http://prometheus:9090}"
+      TABLEROS_URL: "${TABLEROS_URL:-}"
       URL_APORTES: "http://aportes:8080"
       URL_ENTREGAS: "http://entregas:8080"
       URL_GRUPOS: "http://grupos:8080"
@@ -905,20 +1043,26 @@ services:
       APERTURA_GRUPOS_HABILITADO: "${APERTURA_GRUPOS_HABILITADO:-true}"
       APERTURA_USUARIOS_HABILITADO: "${APERTURA_USUARIOS_HABILITADO:-true}"
       APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
+      APORTAYA_RETENCION_VENCIMIENTO_CRON: "${APORTAYA_RETENCION_VENCIMIENTO_CRON:-40 * * * * *}"
+      APORTAYA_RETENCION_VENCIMIENTO_MARGEN: "${APORTAYA_RETENCION_VENCIMIENTO_MARGEN:-PT24H}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       COMPLETAR_BILLETERAS_HABILITADO: "${COMPLETAR_BILLETERAS_HABILITADO:-false}"
       COMPRA_EXIGIR_SEGUNDO_FACTOR: "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}"
       CONSUMO_DE_APORTES_HABILITADO: "${CONSUMO_DE_APORTES_HABILITADO:-true}"
       CONSUMO_DE_ASIENTOS_HABILITADO: "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}"
-      CONSUMO_DE_SOCIOS_HABILITADO: "${CONSUMO_DE_SOCIOS_HABILITADO:-false}"
-      CUENTAS_LOGICAS_APTO_PRODUCCION: "false"
+      CONSUMO_DE_SOCIOS_HABILITADO: "${CONSUMO_DE_SOCIOS_HABILITADO:-true}"
+      CUENTAS_LOGICAS_APTO_PRODUCCION: "${CUENTAS_LOGICAS_APTO_PRODUCCION:-false}"
+      CUENTA_LOGICA_BANCO_PROPIO_BOB: "${CUENTA_LOGICA_BANCO_PROPIO_BOB:-}"
+      CUENTA_LOGICA_BANCO_PROPIO_USD: "${CUENTA_LOGICA_BANCO_PROPIO_USD:-}"
       CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB: "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:-1.1.02}"
       CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD: "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD:-}"
       CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB: "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB:-1.2.01}"
       CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD: "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD:-}"
       CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB: "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:-1.2.02}"
       CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD: "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD:-}"
+      CUENTA_LOGICA_CUSTODIA_DE_PAGOS_BOB: "${CUENTA_LOGICA_CUSTODIA_DE_PAGOS_BOB:-1.1.01}"
+      CUENTA_LOGICA_CUSTODIA_DE_PAGOS_USD: "${CUENTA_LOGICA_CUSTODIA_DE_PAGOS_USD:-}"
       CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB: "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB:-}"
       CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD: "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD:-}"
       CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB: "${CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB:-}"
@@ -941,19 +1085,38 @@ services:
       CUENTA_LOGICA_FONDO_DEL_GRUPO_USD: "${CUENTA_LOGICA_FONDO_DEL_GRUPO_USD:-}"
       CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB: "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-2.1.03}"
       CUENTA_LOGICA_FONDO_DE_GARANTIA_USD: "${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:-}"
+      CUENTA_LOGICA_GASTO_DE_COMPRAS_BOB: "${CUENTA_LOGICA_GASTO_DE_COMPRAS_BOB:-5.3.02}"
+      CUENTA_LOGICA_GASTO_DE_COMPRAS_USD: "${CUENTA_LOGICA_GASTO_DE_COMPRAS_USD:-}"
       CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB: "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:-2.2.01}"
       CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD: "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD:-}"
       CUENTA_LOGICA_INGRESO_COMISIONES_BOB: "${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:-4.1.01}"
       CUENTA_LOGICA_INGRESO_COMISIONES_USD: "${CUENTA_LOGICA_INGRESO_COMISIONES_USD:-}"
+      CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_BOB: "${CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_BOB:-4.2.01}"
+      CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_USD: "${CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_USD:-}"
+      CUENTA_LOGICA_INGRESO_OTRO_BOB: "${CUENTA_LOGICA_INGRESO_OTRO_BOB:-}"
+      CUENTA_LOGICA_INGRESO_OTRO_USD: "${CUENTA_LOGICA_INGRESO_OTRO_USD:-}"
+      CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_BOB: "${CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_BOB:-}"
+      CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_USD: "${CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_USD:-}"
+      CUENTA_LOGICA_PAGOS_POR_APLICAR_BOB: "${CUENTA_LOGICA_PAGOS_POR_APLICAR_BOB:-2.1.04}"
+      CUENTA_LOGICA_PAGOS_POR_APLICAR_USD: "${CUENTA_LOGICA_PAGOS_POR_APLICAR_USD:-}"
+      CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_BOB: "${CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_BOB:-1.2.03}"
+      CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_USD: "${CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_USD:-}"
+      CUENTA_LOGICA_POR_COBRAR_OTRO_BOB: "${CUENTA_LOGICA_POR_COBRAR_OTRO_BOB:-}"
+      CUENTA_LOGICA_POR_COBRAR_OTRO_USD: "${CUENTA_LOGICA_POR_COBRAR_OTRO_USD:-}"
+      CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_BOB: "${CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_BOB:-}"
+      CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_USD: "${CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_USD:-}"
       CUENTA_LOGICA_POZO_DEL_GRUPO_BOB: "${CUENTA_LOGICA_POZO_DEL_GRUPO_BOB:-2.1.02}"
       CUENTA_LOGICA_POZO_DEL_GRUPO_USD: "${CUENTA_LOGICA_POZO_DEL_GRUPO_USD:-}"
       CUENTA_LOGICA_POZO_GRUPO_BOB: "${CUENTA_LOGICA_POZO_GRUPO_BOB:-2.1.02}"
       CUENTA_LOGICA_POZO_GRUPO_USD: "${CUENTA_LOGICA_POZO_GRUPO_USD:-}"
+      CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_BOB: "${CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_BOB:-2.3.01}"
+      CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_USD: "${CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_USD:-}"
       CUENTA_LOGICA_SALDO_GRUPOS_BOB: "${CUENTA_LOGICA_SALDO_GRUPOS_BOB:-2.1.02}"
       CUENTA_LOGICA_SALDO_GRUPOS_USD: "${CUENTA_LOGICA_SALDO_GRUPOS_USD:-}"
       CUENTA_LOGICA_SALDO_USUARIOS_BOB: "${CUENTA_LOGICA_SALDO_USUARIOS_BOB:-2.1.01}"
       CUENTA_LOGICA_SALDO_USUARIOS_USD: "${CUENTA_LOGICA_SALDO_USUARIOS_USD:-}"
       CUENTA_PUENTE_CUSTODIA: "${CUENTA_PUENTE_CUSTODIA}"
+      CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO: "${CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO:-false}"
       EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
       INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
       INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
@@ -964,8 +1127,12 @@ services:
       NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA: "${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:-}"
       QR_INTERNO_CLAVE: "${QR_INTERNO_CLAVE}"
       QR_NEGOCIO_DE_PRUEBA_SOCIO: "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}"
+      RECARGA_VENCIDAS_CADA: "${RECARGA_VENCIDAS_CADA:-PT15M}"
+      RECARGA_VENCIDAS_PLAZO: "${RECARGA_VENCIDAS_PLAZO:-PT72H}"
       RETIROS_CUPO_PONER_AL_DIA: "${RETIROS_CUPO_PONER_AL_DIA:-false}"
       RETIRO_DESEMBOLSO_MODO: "${RETIRO_DESEMBOLSO_MODO:-proveedor}"
+      REVERSO_DE_CUOTA_CON_QR_HABILITADO: "${REVERSO_DE_CUOTA_CON_QR_HABILITADO:-false}"
+      REVERSO_DE_PAGO_CON_QR_HABILITADO: "${REVERSO_DE_PAGO_CON_QR_HABILITADO:-false}"
       SALDO_MAXIMO_BILLETERA_BOB: "${SALDO_MAXIMO_BILLETERA_BOB}"
       SALDO_MAXIMO_BILLETERA_USD: "${SALDO_MAXIMO_BILLETERA_USD}"
       SOCIOS_CUENTAS_PIMIENTA: "${SOCIOS_CUENTAS_PIMIENTA:-}"
@@ -975,6 +1142,7 @@ services:
       SOCIOS_RETIRO_EXIGIR_LIGADO: "${SOCIOS_RETIRO_EXIGIR_LIGADO:-false}"
       TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR: "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-false}"
       URL_APORTES: "http://aportes:8080"
+      URL_COMPROBAR_EXTRACTO: "${URL_COMPROBAR_EXTRACTO:-}"
       URL_ENTREGAS: "http://entregas:8080"
       URL_GRUPOS: "http://grupos:8080"
       URL_IDENTIDAD: "http://identidad:8080"

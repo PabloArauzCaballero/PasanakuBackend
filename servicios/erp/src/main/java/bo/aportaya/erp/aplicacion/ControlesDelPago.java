@@ -1,0 +1,92 @@
+package bo.aportaya.erp.aplicacion;
+
+import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
+import bo.aportaya.erp.dominio.ImporteDeCompra;
+import bo.aportaya.erp.infraestructura.ComprasRepositorio;
+import bo.aportaya.erp.infraestructura.FacturaBloqueada;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.math.BigDecimal;
+import java.util.UUID;
+import org.jooq.DSLContext;
+
+/** CU-103 · Lo que un pago tiene que cumplir contra su factura, ya bloqueada. La base los repite: aca se explican, alla se cumplen. */
+final class ControlesDelPago {
+
+    private ControlesDelPago() {}
+
+    /** AP-CU103-11 · R-CTB-05 y 15: sin saber quien cargo, pidio o dio de alta, no se aprueba ni se paga. */
+    static void exigirQueConsten(FacturaBloqueada.Personas personas) {
+        if (!personas.constan()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 11),
+                    "No consta quien cargo la factura, pidio la compra o dio de alta al proveedor: antes lo tiene que"
+                            + " reconfirmar otra persona.");
+        }
+    }
+
+    static void comprobar(
+            ComprasRepositorio compras,
+            DSLContext dsl,
+            FacturaBloqueada factura,
+            EntradaPago entrada,
+            UUID autorizadoPor) {
+        if (factura.conAnulacion()) {
+            throw RechazoDeAnulacion.ANULADO.error();
+        }
+        // AP-CU103-02 · R-CTB-05. Se comprueba aca para poder explicarlo; la base lo
+        // frena igual con fn_ctb_segregacion_pago.
+        if (factura.personas().aprobo() == null) {
+            throw new ErrorDeNegocio(CodigoError.de(103, 2), "La factura no esta aprobada: no se puede pagar.");
+        }
+        if (factura.personas().aprobo().equals(autorizadoPor)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 2), "Quien aprobo la factura no puede ademas autorizar su pago (R-CTB-05).");
+        }
+
+        exigirQueConsten(factura.personas());
+        if (autorizadoPor.equals(factura.personas().cargo())
+                || autorizadoPor.equals(factura.personas().dioDeAltaAlProveedor())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 2),
+                    "Quien cargo la factura o dio de alta al proveedor no puede ademas autorizar su pago (R-CTB-05).");
+        }
+
+        // AP-CU103-07 · R-CTB-12: el saldo solo tiene sentido en la moneda de la factura.
+        if (!factura.moneda().equals(entrada.moneda())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 7),
+                    "La factura es en %s: no se paga en %s.".formatted(factura.moneda(), entrada.moneda()));
+        }
+
+        // AP-CU103-10: un pago de cero no paga nada, y uno con tres decimales no existe.
+        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
+            throw new ErrorDeNegocio(CodigoError.de(103, 10), motivo);
+        });
+
+        BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());
+        // AP-CU103-08 · R-CTB-04: el saldo nunca queda negativo.
+        if (pagadoNuevo.compareTo(factura.monto()) > 0) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 4),
+                    "El pago (%s) excede el saldo pendiente (%s)."
+                            .formatted(
+                                    entrada.monto().toPlainString(),
+                                    factura.monto()
+                                            .subtract(factura.montoPagado())
+                                            .toPlainString()));
+        }
+
+        // AP-CU103-09 · R-CTB-16.
+        if ("EFECTIVO".equals(entrada.formaPago())) {
+            throw new ErrorDeNegocio(CodigoError.de(103, 9), "A un proveedor no se le paga en efectivo.");
+        }
+        String comprobante = entrada.numeroComprobante();
+        if (comprobante == null || comprobante.chars().noneMatch(Character::isLetterOrDigit)) {
+            throw new ErrorDeNegocio(CodigoError.de(103, 9), "Falta el numero de la transferencia o del cheque.");
+        }
+        if (compras.comprobanteUsado(dsl, entrada.formaPago(), comprobante)) {
+            throw new ErrorDeNegocio(CodigoError.de(103, 9), "Ese comprobante ya respalda otro pago.");
+        }
+    }
+}

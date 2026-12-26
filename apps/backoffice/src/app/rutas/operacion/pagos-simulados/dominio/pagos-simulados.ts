@@ -12,7 +12,7 @@ export type { PagoSimulado, ResultadoDeAvisoSimulado, SalidaAvisosSimuladosDelGr
 
 /**
  * EJEC-18 · «Cargar pagos simulados» (`aportes.yaml`, solo local/test con la pasarela SIMULADA):
- * - `listarPagosSimuladosDelGrupo` `GET /qr/simulador/grupos/{grupoId}/pagos` (ADMIN_PLATAFORMA): los pagos del grupo
+ * - `listarPagosSimuladosDelGrupo` `GET /qr/simulador/grupos/{grupoId}/pagos` (PAGO_SIMULAR): los pagos del grupo
  *   cuya orden está en el doble, con el estado de su aviso. Fuera de local/test la ruta no existe: 404.
  * - `emitirAvisosSimuladosDelGrupo` `POST /qr/simulador/grupos/{grupoId}/avisos-de-pago`: cada pago por el camino
  *   CU-100 (aviso firmado → verificación → conciliación) con la clave de idempotencia de SU orden: repetir devuelve

@@ -60,11 +60,12 @@ class RecaudoDiarioWebTest {
     }
 
     @Test
-    @DisplayName("200: CONTABILIDAD recibe los totales por moneda como cadena al centavo y la zona del corte")
+    @DisplayName(
+            "200: quien tiene AUDITORIA_LEER recibe los totales por moneda como cadena al centavo y la zona del corte")
     void contabilidadLee() throws Exception {
         when(recaudosDiarios.ejecutar(eq(DIA), any())).thenReturn(unDia());
 
-        mvc.perform(get("/aportes/recaudo-diario").param("fecha", "2026-03-10").with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(get("/aportes/recaudo-diario").param("fecha", "2026-03-10").with(Sesiones.como("AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.zonaHoraria").value("America/La_Paz"))
                 .andExpect(jsonPath("$.excepcionesAbiertas").value(1))
@@ -73,6 +74,36 @@ class RecaudoDiarioWebTest {
                 .andExpect(jsonPath("$.porMoneda[0].totalConciliado").value("500.00"))
                 .andExpect(jsonPath("$.porMoneda[0].totalExcepciones").value("20.00"))
                 .andExpect(jsonPath("$.porMoneda[0].cantidadPagos").value(2));
+    }
+
+    @Test
+    @DisplayName(
+            "pacto con nucleo-financiero · el controlador real responde exactamente los ejemplos, sin campos de mas ni de menos")
+    void pactoConNucleo() throws Exception {
+        String archivo = "contratos/pactos/aportes-nucleo-financiero-recaudo-del-dia.json";
+        var raiz = java.nio.file.Path.of("").toAbsolutePath();
+        while (!java.nio.file.Files.isRegularFile(raiz.resolve(archivo))) {
+            raiz = raiz.getParent();
+        }
+        var interacciones = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(java.nio.file.Files.readString(raiz.resolve(archivo)))
+                .path("interacciones");
+        org.assertj.core.api.Assertions.assertThat(interacciones).hasSize(2);
+        for (var i : interacciones) {
+            when(recaudosDiarios.ejecutar(eq(DIA), any()))
+                    .thenReturn(
+                            i.at("/respuesta/ejemplo/porMoneda").isEmpty()
+                                    ? new ConsultarRecaudoDiario.Salida(DIA, "America/La_Paz", List.of(), 0)
+                                    : unDia());
+            mvc.perform(get(i.at("/peticion/ruta").asText())
+                            .param("fecha", i.at("/peticion/consulta/fecha").asText())
+                            .with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                    .andExpect(status().isOk())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                            .json(
+                                    i.at("/respuesta/ejemplo").toString(),
+                                    org.springframework.test.json.JsonCompareMode.STRICT));
+        }
     }
 
     @Test
@@ -106,9 +137,9 @@ class RecaudoDiarioWebTest {
     @Test
     @DisplayName("400: sin fecha, o con una fecha mal formada, lo corta el contrato")
     void sinFecha() throws Exception {
-        mvc.perform(get("/aportes/recaudo-diario").with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(get("/aportes/recaudo-diario").with(Sesiones.como("AUDITORIA_LEER")))
                 .andExpect(status().isBadRequest());
-        mvc.perform(get("/aportes/recaudo-diario").param("fecha", "10/03/2026").with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(get("/aportes/recaudo-diario").param("fecha", "10/03/2026").with(Sesiones.como("AUDITORIA_LEER")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(recaudosDiarios);
     }

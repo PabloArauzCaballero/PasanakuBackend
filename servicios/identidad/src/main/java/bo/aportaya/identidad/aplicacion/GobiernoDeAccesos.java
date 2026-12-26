@@ -16,7 +16,6 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
@@ -49,6 +48,7 @@ public class GobiernoDeAccesos {
     private final ReglasDeGobierno reglas;
     private final BitacoraDeAccesos bitacora;
     private final Reloj reloj;
+    private final AsignacionesPedidas pedidas;
 
     public GobiernoDeAccesos(
             Datos datos,
@@ -58,7 +58,7 @@ public class GobiernoDeAccesos {
             CU08AsignarRol asignar,
             CU08RevocarRol revocar,
             ReglasDeGobierno reglas,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             Reloj reloj) {
         this.datos = datos;
         this.accesos = accesos;
@@ -67,8 +67,9 @@ public class GobiernoDeAccesos {
         this.asignar = asignar;
         this.revocar = revocar;
         this.reglas = reglas;
-        this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
+        this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
+        this.pedidas = new AsignacionesPedidas(datos, accesos, aviso, reloj);
     }
 
     /** Lo que pide quien asigna. {@code operador} es el usuarioId o el id de su perfil interno. */
@@ -90,7 +91,33 @@ public class GobiernoDeAccesos {
             Optional<OffsetDateTime> vigenteHasta,
             Set<String> permisosEfectivos,
             boolean requiereMfa,
-            boolean yaExistia) {}
+            boolean yaExistia,
+            Optional<UUID> solicitudId) {
+
+        /** Asignado en el acto, o ya vigente. */
+        public ResultadoDeAsignacion(
+                UUID asignacionId,
+                UUID usuarioId,
+                String rolCodigo,
+                String ambito,
+                Optional<UUID> ambitoId,
+                Optional<OffsetDateTime> vigenteHasta,
+                Set<String> permisosEfectivos,
+                boolean requiereMfa,
+                boolean yaExistia) {
+            this(
+                    asignacionId,
+                    usuarioId,
+                    rolCodigo,
+                    ambito,
+                    ambitoId,
+                    vigenteHasta,
+                    permisosEfectivos,
+                    requiereMfa,
+                    yaExistia,
+                    Optional.empty());
+        }
+    }
 
     public record ResultadoDeRevocacion(
             UUID asignacionId, UUID usuarioId, OffsetDateTime revocadaEn, int sesionesCerradas, boolean yaEstaba) {}
@@ -126,6 +153,25 @@ public class GobiernoDeAccesos {
             if (igual.isPresent() && igual.get().vigenteEn(ahora)) {
                 return existente(dsl, igual.get(), ahora);
             }
+            Optional<UUID> solicitud = pedidas.pedirSiHaceFalta(
+                    dsl,
+                    pedido.rolId(),
+                    new AsignacionPedida(usuario, pedido.ambito(), pedido.vigenteHasta(), pedido.justificacion()),
+                    ctx,
+                    ahora);
+            if (solicitud.isPresent()) {
+                return new ResultadoDeAsignacion(
+                        null,
+                        usuario,
+                        codigoDelRol,
+                        pedido.ambito(),
+                        pedido.ambitoId(),
+                        pedido.vigenteHasta(),
+                        Set.of(),
+                        false,
+                        false,
+                        solicitud);
+            }
             // Vencida pero sin revocar todavia (el trabajo diario no paso): se la cierra como
             // vencida para que uq_asignacion_vigente deje escribir la nueva.
             igual.ifPresent(vencida -> vencerAntesDeReasignar(dsl, vencida, ctx, ahora));
@@ -139,6 +185,7 @@ public class GobiernoDeAccesos {
                             pedido.vigenteHasta(),
                             pedido.justificacion()),
                     ctx);
+            pedidas.exigirQueSigaSinHacerFalta(dsl, pedido.rolId());
             String codigo = gobierno.asignacion(dsl, salida.asignacionId())
                     .map(Asignacion::rolCodigo)
                     .orElse("");
@@ -156,8 +203,7 @@ public class GobiernoDeAccesos {
     }
 
     @Transactional
-    public ResultadoDeRevocacion revocar(
-            UUID asignacionId, String motivo, boolean cerrarSesiones, String evidenciaMfa, ContextoSesion ctx) {
+    public ResultadoDeRevocacion revocar(UUID asignacionId, String motivo, String evidenciaMfa, ContextoSesion ctx) {
         reglas.exigirStepUp(ctx, evidenciaMfa, ActoDeGobierno.REVOCAR_ASIGNACION, asignacionId);
 
         return datos.conContexto(ctx, dsl -> {
@@ -172,7 +218,7 @@ public class GobiernoDeAccesos {
                         0,
                         true);
             }
-            int sesiones = revocar.ejecutar(asignacionId, motivo, cerrarSesiones, ctx);
+            int sesiones = revocar.ejecutar(asignacionId, motivo, ctx);
             OffsetDateTime revocadaEn = gobierno.asignacion(dsl, asignacionId)
                     .flatMap(Asignacion::revocadaEn)
                     .orElseThrow();

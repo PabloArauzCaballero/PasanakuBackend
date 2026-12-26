@@ -169,6 +169,11 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
         assertThatThrownBy(() -> documentos.descargar(otroSocio, doc.id(), "10.0.0.7", sesionDe(revisor)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+        almacen.objetos.clear();
+        assertThatThrownBy(() -> documentos.descargar(socio, doc.id(), "10.0.0.7", sesionDe(revisor)))
+                .as("el archivo no esta: no es una caida")
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
     }
 
     @Test

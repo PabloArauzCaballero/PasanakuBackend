@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
@@ -65,23 +66,33 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
     @Override
     public ContenidoAlmacenado leer(ClaveObjeto clave) {
         try {
+            if (quitaElRastro(clave)) {
+                // El original no se toca: puede ser prueba de un caso.
+                byte[] original = original(clave);
+                String tipo = TipoPorContenido.detectar(original);
+                byte[] limpio = sinRastro(original, tipo);
+                return new ContenidoAlmacenado(new ByteArrayInputStream(limpio), limpio.length, tipo);
+            }
             var info = cliente.statObject(StatObjectArgs.builder()
                     .bucket(bucket)
                     .object(clave.nombreEnBucket())
                     .build());
-            InputStream datos = cliente.getObject(GetObjectArgs.builder()
-                    .bucket(bucket)
-                    .object(clave.nombreEnBucket())
-                    .build());
-            return new ContenidoAlmacenado(datos, info.size(), info.contentType());
+            return new ContenidoAlmacenado(abrir(clave), info.size(), info.contentType());
         } catch (Exception e) {
             throw new ErrorDeDominio("No encontramos ese archivo", e);
         }
     }
 
+    /** El enlace entrega el objeto tal como esta: si es de los que ve otra persona, solo se da cuando ya esta limpio. */
     @Override
     public String urlTemporal(ClaveObjeto clave, Duration vigencia) {
         try {
+            if (quitaElRastro(clave)) {
+                byte[] original = original(clave);
+                if (!Arrays.equals(original, sinRastro(original, TipoPorContenido.detectar(original)))) {
+                    throw new IllegalStateException("lleva datos del telefono: se entrega por el servicio, limpio");
+                }
+            }
             return cliente.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                     .method(Method.GET)
                     .bucket(bucket)
@@ -158,6 +169,32 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         } catch (IOException e) {
             throw new ErrorDeDominio("Se corto la subida del archivo", e);
         }
+    }
+
+    private InputStream abrir(ClaveObjeto clave) throws Exception {
+        return cliente.getObject(GetObjectArgs.builder()
+                .bucket(bucket)
+                .object(clave.nombreEnBucket())
+                .build());
+    }
+
+    private byte[] original(ClaveObjeto clave) throws Exception {
+        try (InputStream datos = abrir(clave)) {
+            return datos.readAllBytes();
+        }
+    }
+
+    private static boolean quitaElRastro(ClaveObjeto clave) {
+        return Arrays.stream(AmbitoArchivo.values())
+                .filter(AmbitoArchivo::quitaElRastro)
+                .anyMatch(a -> clave.ruta().startsWith(a.prefijo() + "/"));
+    }
+
+    /** AAC y Ogg salen iguales: la app graba M4A. */
+    private static byte[] sinRastro(byte[] datos, String tipo) {
+        return FotoSinRastro.esFoto(tipo)
+                ? FotoSinRastro.limpiar(datos, tipo)
+                : "audio/mp4".equals(tipo) ? AudioSinRastro.limpiar(datos) : datos;
     }
 
     private static String sha256(byte[] datos) {

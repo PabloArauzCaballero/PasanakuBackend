@@ -363,6 +363,49 @@ void main() {
 
   group('inválido', () {
     testWidgets(
+      'retiro igual reciente (AP-CU11-25): lo explica sin ofrecer reintentar, conserva el monto y al cambiarlo se va',
+      (tester) async {
+        await montar(
+          tester,
+          retiro: (a) => a.onPost(
+            '/billetera/retiros',
+            (s) => s.reply(422, {
+              'codigo': 'AP-CU11-25',
+              'mensaje': 'texto del servidor',
+              'trazaId': 'traza-25',
+            }),
+          ),
+        );
+        await pedirElCodigo(tester);
+        await escribirElCodigo(tester, '123456');
+
+        expect(find.text('No pedimos otro retiro'), findsOneWidget);
+        expect(
+          find.textContaining('Ya pediste un retiro igual. Esperá a que'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('texto del servidor'), findsNothing);
+        expect(find.textContaining('Algo salió mal'), findsNothing);
+        expect(find.text('Reintentar el retiro'), findsNothing);
+        expect(find.text('Volver a intentar'), findsNothing);
+        expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
+        // El monto sigue cargado: se puede volver a cotizar sin escribirlo.
+        final ver = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Ver cuánto recibís'),
+        );
+        expect(ver.onPressed, isNotNull);
+        expect(
+          pedidos.where((p) => p.ruta == '/billetera/retiros'),
+          hasLength(1),
+        );
+
+        await teclearMonto(tester, '1');
+        await tester.pump();
+        expect(find.text('No pedimos otro retiro'), findsNothing);
+      },
+    );
+
+    testWidgets(
       'código equivocado: lo dice, no pide el retiro y ofrece otro código',
       (tester) async {
         await montar(

@@ -1,5 +1,6 @@
 package bo.aportaya.grupos.aplicacion;
 
+import bo.aportaya.grupos.infraestructura.GrupoEnMarcha;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -58,9 +59,11 @@ public class ConsultarDetalleDelGrupo {
                            (SELECT count(*) FROM grupos.cupo c
                              WHERE c.grupo_id = g.id AND c.estado = 'OCUPADO')::int AS firmados,
                            (SELECT count(*) FROM grupos.cupo c
-                             WHERE c.grupo_id = g.id AND c.estado = 'RESERVADO')::int AS reservados
+                             WHERE c.grupo_id = g.id AND c.estado = 'RESERVADO')::int AS reservados,
+                           %s AS iniciado
                       FROM grupos.grupo g WHERE id = ?
-                    """,
+                    """
+                            .formatted(GrupoEnMarcha.YA_EMPEZO),
                     grupoId);
             Record reglamento = dsl.fetchOne(
                     "SELECT id, version, contenido, hash_contenido FROM grupos.reglamento_grupo WHERE grupo_id = ? ORDER BY version DESC LIMIT 1",
@@ -82,8 +85,7 @@ public class ConsultarDetalleDelGrupo {
                     || ("ACTIVO".equals(yo.get("estado", String.class))
                             && "ABIERTO_A_INSCRIPCION".equals(estado)
                             && sinCupo);
-            // Distinto de debeFirmar (la primera firma, con el cupo RESERVADO): ya es ACTIVO y le falta aceptar la
-            // version vigente.
+            // Distinto de debeFirmar (primera firma, cupo RESERVADO): ya es ACTIVO y le falta la version vigente.
             // Solo con el grupo ya iniciado: la version nueva la publica el inicio (CU69IniciarGrupo).
             boolean pendienteDeAceptar = !debeFirmar
                     && !"ABIERTO_A_INSCRIPCION".equals(estado)
@@ -109,7 +111,8 @@ public class ConsultarDetalleDelGrupo {
                     new Inicio(
                             g.get("reputacion_minima", BigDecimal.class),
                             g.get("firmados", Integer.class),
-                            g.get("reservados", Integer.class)),
+                            g.get("reservados", Integer.class),
+                            g.get("iniciado", Boolean.class)),
                     reglamento == null
                             ? null
                             : reglamento.get("version", Short.class).intValue(),
@@ -120,7 +123,15 @@ public class ConsultarDetalleDelGrupo {
         });
     }
 
-    /** Integrante de un grupo: esta y no se fue. El mismo criterio para el detalle y para {@link #comparten}. */
+    /** Integrante que ya firmo el reglamento: el unico que ve datos de otro y cuyos datos ve otro. */
+    private static final String FIRMO_Y_ESTA =
+            """
+            SELECT EXISTS (SELECT 1 FROM grupos.participante
+                            WHERE grupo_id = ? AND usuario_id = ?
+                              AND estado IN ('ACTIVO', 'EN_MORA', 'SUSPENDIDO')) AS si
+            """;
+
+    /** Esta y no se fue, haya firmado o no: el criterio del detalle, y el de cada uno sobre si mismo. */
     private static final String ES_INTEGRANTE =
             """
             SELECT EXISTS (SELECT 1 FROM grupos.participante
@@ -132,6 +143,9 @@ public class ConsultarDetalleDelGrupo {
      * Perfil del integrante (2026-10-21): si quien pregunta (el token, nunca la peticion) y otra persona son
      * integrantes del mismo grupo. Lo consultan identidad y transparencia antes de mostrar telefono o reputacion.
      * Responde solo si o no: ni el estado ni el cupo del otro.
+     *
+     * <p>Entre dos personas, las DOS tienen que haber firmado: quien fue aceptado y no firmo todavia no ve ni muestra
+     * nada. Sobre uno mismo alcanza con estar: asi pregunta identidad si quien invita es del grupo.
      */
     @Transactional(readOnly = true)
     public boolean comparten(UUID grupoId, UUID otroUsuarioId, ContextoSesion ctx) {
@@ -139,12 +153,14 @@ public class ConsultarDetalleDelGrupo {
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
         return datos.conContexto(
                 interno,
-                dsl -> esIntegrante(dsl, grupoId, ctx.usuarioId()) && esIntegrante(dsl, grupoId, otroUsuarioId));
+                dsl -> otroUsuarioId.equals(ctx.usuarioId())
+                        ? cumple(dsl, ES_INTEGRANTE, grupoId, otroUsuarioId)
+                        : cumple(dsl, FIRMO_Y_ESTA, grupoId, ctx.usuarioId())
+                                && cumple(dsl, FIRMO_Y_ESTA, grupoId, otroUsuarioId));
     }
 
-    private static boolean esIntegrante(org.jooq.DSLContext dsl, UUID grupoId, UUID usuarioId) {
-        return Boolean.TRUE.equals(
-                dsl.fetchOne(ES_INTEGRANTE, grupoId, usuarioId).get("si", Boolean.class));
+    private static boolean cumple(org.jooq.DSLContext dsl, String criterio, UUID grupoId, UUID usuarioId) {
+        return Boolean.TRUE.equals(dsl.fetchOne(criterio, grupoId, usuarioId).get("si", Boolean.class));
     }
 
     /** LIBRE si nadie lo ocupa; FIRMADO si quien lo ocupa ya firmo (cupo OCUPADO); si no, PENDIENTE_FIRMA. */
@@ -277,6 +293,7 @@ public class ConsultarDetalleDelGrupo {
     /**
      * Lo que hace falta para el inicio al 75 % y la etapa minima (2026-10-30): el {@code desde} de la etapa minima, los
      * cupos OCUPADO (firmados) y los RESERVADO (aceptados sin firmar). {@code cuposOcupados} cuenta los dos juntos.
+     * {@code iniciado}: el ciclo ya empezo ({@link GrupoEnMarcha}); el estado solo no lo dice.
      */
-    public record Inicio(BigDecimal reputacionMinima, int firmados, int reservados) {}
+    public record Inicio(BigDecimal reputacionMinima, int firmados, int reservados, boolean iniciado) {}
 }

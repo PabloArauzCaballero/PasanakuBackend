@@ -1,0 +1,36 @@
+{
+ "productor": "garantia",
+ "consumidor": "aportes",
+ "version": 1,
+ "descripcion": "CU-25: se acepto el descargo o la apelacion de un expediente por atraso. aportes deja de cobrar el recargo por mora de esa cuota. Productor: ResueltoAFavor y AvisarAtrasosDesestimados (los que se resolvieron antes de existir el aviso).",
+ "topico": "aportaya.garantia.atraso_desestimado",
+ "tipo": "garantia.atraso_desestimado",
+ "agregado": "registro_incumplimiento",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "expedienteId": "uuid",
+  "obligacionId": "uuid de la cuota atrasada, no del recargo",
+  "usuarioId": "uuid de la persona a la que le dieron la razon",
+  "origen": "DESCARGO | APELACION"
+ },
+ "consumidorExige": [
+  "obligacionId",
+  "usuarioId"
+ ],
+ "ejemplo": {
+  "expedienteId": "e6000000-0000-4000-8000-000000000261",
+  "obligacionId": "e6000000-0000-4000-8000-000000000262",
+  "usuarioId": "e6000000-0000-4000-8000-000000000263",
+  "origen": "DESCARGO"
+ },
+ "garantias": [
+  "uno por expediente, en la misma transaccion que lo resuelve (outbox)",
+  "solo por atrasos: APORTE_ATRASADO, APORTE_IMPAGO o APORTE_PARCIAL",
+  "un descargo o una apelacion rechazados no lo publican",
+  "puede llegar mas de una vez, y antes de que exista el recargo"
+ ]
+}

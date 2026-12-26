@@ -1,0 +1,4 @@
+# Imagen de esta rama ANTES de mirar el tipo de aviso: un aviso firmado que dice que el pago fue RECHAZADO
+evento=pago.rechazado, orden vigente de 500.00, cuota pendiente -> 200 {"estado":"PROCESADO","motivo":null}
+  cuota PAGADO, pagada 500.00: se acredito dinero que no entro
+# Con el arreglo -> 200 DESCARTADO «el aviso no confirma un pago» (recorrido.txt, paso 5b)

@@ -27,7 +27,7 @@ La evidencia lista los cinco avisos que más correos usaron.
 - **Muchos de seguridad:** puede ser un ataque a las cuentas. Tratarlo como incidente.
 - **`identidad ALTA` arriba:** puede haber más personas registrándose, o alguien pidiendo códigos de más. Los ingresos y las
   invitaciones siguen saliendo.
-- **`identidad ALTA desde la red …`:** muchas altas desde una misma conexión. En Bolivia el celular, una feria o una oficina
+- **`identidad ALTA desde una misma red`:** muchas altas desde una misma conexión. En Bolivia el celular, una feria o una oficina
   comparten la misma dirección: antes de pensar en un abuso, mirar si es eso. Si lo es, subir `IDENTIDAD_CORREO_ALTA_POR_RED`.
   Se guarda una huella de la red; no se puede volver a la IP.
 - **`identidad DINERO` arriba:** al llenarse, quien no tiene autenticador no puede confirmar pagos ni retiros por un rato; se le

@@ -66,7 +66,13 @@ export const AUDIENCIA_SIN_MONTO = {
 const ACTOS_DE_DINERO_SIN_MONTO = {
   VERIFICAR_CUENTA_DESTINO: 'aportaya-entregas',
 } as const satisfies Partial<Record<`${Acto}`, `${Audiencia}`>>
-const AUDIENCIA_DEL_ACTO_SIN_MONTO = { ...AUDIENCIA_SIN_MONTO, ...ACTOS_DE_DINERO_SIN_MONTO }
+/**
+ * E6 (2026-12-25) · Cambiar un proveedor de mensajería (recurso = el proveedor al proponer, el cambio al aprobar). ESPEJO del
+ * contrato pendiente: `identidad.yaml` todavía no lista este acto ni la audiencia de notificaciones, así que identidad lo
+ * rechaza (400 AP-VAL-02) y no se puede confirmar. Cuando los sume, se agrega el mismo `satisfies` de arriba.
+ */
+const ACTOS_DE_MENSAJERIA = { CAMBIAR_PROVEEDOR_DE_MENSAJERIA: 'aportaya-notificaciones' } as const
+const AUDIENCIA_DEL_ACTO_SIN_MONTO = { ...AUDIENCIA_SIN_MONTO, ...ACTOS_DE_DINERO_SIN_MONTO, ...ACTOS_DE_MENSAJERIA }
 export type ActoSinMonto = keyof typeof AUDIENCIA_DEL_ACTO_SIN_MONTO
 /** Las altas: no hay recurso previo y la evidencia no lo lleva (identidad rechaza uno de más con 422 AP-CU04-12). */
 const ALTAS: readonly ActoSinMonto[] = ['CREAR_ROL', 'CREAR_USUARIO_INTERNO', 'REGISTRAR_CUENTA_DE_SERVICIO']
@@ -114,7 +120,7 @@ function problemaSinMonto(a: AtaduraSinMonto): AtaduraInvalida['motivo'] | null 
  */
 export function cuerpoDelDesafio(a: Atadura): EntradaDesafioV2 {
   if (!esDeDinero(a)) {
-    const base = { proposito: EntradaDesafioDeStepUpPropositoEnum.Admin, audiencia: AUDIENCIA_DEL_ACTO_SIN_MONTO[a.acto] as Audiencia, acto: a.acto as Acto }
+    const base = { proposito: EntradaDesafioDeStepUpPropositoEnum.Admin, audiencia: AUDIENCIA_DEL_ACTO_SIN_MONTO[a.acto] as string as Audiencia, acto: a.acto as string as Acto }
     return a.recurso === undefined ? base : { ...base, recurso: a.recurso.toLowerCase() }
   }
   return {

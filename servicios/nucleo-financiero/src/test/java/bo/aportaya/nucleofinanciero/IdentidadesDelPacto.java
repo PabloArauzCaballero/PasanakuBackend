@@ -20,18 +20,13 @@ import java.util.UUID;
 
 /**
  * Lo que rodea al servidor real en los pactos: una identidad que firma tokens con la forma que emite identidad
- * (ADR-024) y publica su JWKS por HTTP, y dobles de {@code aportes} y de {@code grupos} (carril Q: el estado de pagos se
- * pregunta por PARTICIPACION, asi que antes de {@code aportes} se le pregunta a {@code grupos} cuales son). No es
- * identidad: es la forma de su token.
+ * (ADR-024) y publica su JWKS por HTTP, y dobles de {@code aportes} (lo comprometido, condicion 228) y de {@code grupos}, a quien
+ * por el saldo ya no se le pregunta nada. No es identidad: es la forma de su token.
  */
 final class IdentidadesDelPacto implements AutoCloseable {
 
-    static final String ESTADO_DE_APORTES =
-            "{\"alDia\":true,\"totalAportado\":\"0.00\",\"deudaVigente\":\"0.00\",\"porAportar\":\"0.00\","
-                    + "\"obligacionesAbiertas\":0,\"moneda\":\"BOB\"}";
-
-    /** Una participacion del titular: lo unico que nucleo lee de {@code GET /grupos/participaciones}. */
-    static final String PARTICIPACIONES = "[{\"participanteId\":\"00000000-0000-4000-8000-0000000000a1\"}]";
+    /** El ejemplo «sin-grupos» de {@code nucleo-financiero-aportes-mis-compromisos.json}. */
+    static final String SIN_COMPROMISOS = "{\"obligacionesAbiertas\":0,\"porMoneda\":[]}";
 
     private final RSAKey claveDeIdentidad;
     private final RSAKey claveAjena;
@@ -45,8 +40,8 @@ final class IdentidadesDelPacto implements AutoCloseable {
         // Mismo kid, otra clave: la firma no verifica aunque el kid coincida.
         claveAjena = new RSAKeyGenerator(2048).keyID("identidad-del-pacto").generate();
         jwks = servir("/jwks.json", new JWKSet(claveDeIdentidad.toPublicJWK()).toString());
-        aportes = servir("/aportes/participantes/", ESTADO_DE_APORTES);
-        grupos = servir("/grupos/participaciones", PARTICIPACIONES);
+        aportes = servir("/aportes/mis-compromisos", SIN_COMPROMISOS);
+        grupos = servir("/grupos/", "{}");
     }
 
     String urlDelJwks() {

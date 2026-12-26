@@ -37,10 +37,12 @@ public class IndicadoresDeEntregas implements CalculadorDeIndicadores {
                                 null),
                         "Entregas pendientes"),
                 new Calculado(
-                        Indicador.publicar(
-                                new Definicion("TIEMPO_TURNO_DESEMBOLSO", Unidad.DIAS, 0, false),
-                                new Medicion(tiempo.dias(), null, null, tiempo.casos()),
-                                null),
-                        "Días del turno al desembolso"));
+                                Indicador.publicar(
+                                        new Definicion("TIEMPO_TURNO_DESEMBOLSO", Unidad.DIAS, 0, false),
+                                        new Medicion(tiempo.dias(), null, null, tiempo.casos()),
+                                        null),
+                                "Días del turno al desembolso")
+                        .con(repositorio.personas(
+                                dsl, periodo.rango().inicio(), periodo.rango().fin())));
     }
 }

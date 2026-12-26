@@ -112,6 +112,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.identidad.aplicacion.ConsultarTitulares consultarTitulares;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarNombreDelTitular nombreDelTitular;
+
+    @MockitoBean
     private OperadorQueOrigina operadorQueOrigina;
 
     @MockitoBean
@@ -155,4 +158,8 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU09ConfirmarClaveOlvidada confirmarClaveOlvidada;
+
+    // CU-194: el operador que confirma el correo de su cuenta.
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConfirmarMiCorreo confirmarMiCorreo;
 }

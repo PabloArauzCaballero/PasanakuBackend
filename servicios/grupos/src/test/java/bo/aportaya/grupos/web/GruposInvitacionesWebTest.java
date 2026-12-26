@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,6 +36,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
  * CU-69 · emisión y revocación de invitaciones a nivel HTTP: la matriz negativa de la ruta de
@@ -112,15 +115,18 @@ class GruposInvitacionesWebTest {
                 "ENVIADA", (short) 1, grupo, OffsetDateTime.now().plusDays(1), TOKEN, emisor);
     }
 
-    private org.springframework.test.web.servlet.ResultActions revocar(
-            org.springframework.test.web.servlet.request.RequestPostProcessor sesion) throws Exception {
+    private ResultActions revocar(RequestPostProcessor sesion) throws Exception {
         return mvc.perform(post("/grupos/{g}/invitaciones/{i}/revocacion", GRUPO, INVITACION)
                 .with(sesion));
     }
 
-    private org.springframework.test.web.servlet.ResultActions invitar() throws Exception {
+    private ResultActions invitar() throws Exception {
+        return invitarComo(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"));
+    }
+
+    private ResultActions invitarComo(RequestPostProcessor sesion) throws Exception {
         return mvc.perform(post("/grupos/{g}/invitaciones", GRUPO)
-                .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                .with(sesion)
                 .header("Idempotency-Key", CLAVE)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(ENTRADA));
@@ -130,11 +136,11 @@ class GruposInvitacionesWebTest {
     @DisplayName("204: el emisor revoca primero el enlace y despues la invitacion")
     void emisorRevoca() throws Exception {
         when(cu69.consultar(any(), any())).thenReturn(invitacion(Sesiones.USUARIO, GRUPO));
-        when(afuera.revocarTokenDeInvitacion(TOKEN)).thenReturn(true);
+        when(afuera.revocarTokenDeInvitacion(eq(TOKEN), any())).thenReturn(true);
 
         revocar(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")).andExpect(status().isNoContent());
 
-        verify(afuera).revocarTokenDeInvitacion(TOKEN);
+        verify(afuera).revocarTokenDeInvitacion(eq(TOKEN), any());
         verify(cu69).revocar(any(), any());
     }
 
@@ -147,7 +153,7 @@ class GruposInvitacionesWebTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU69-05"));
 
-        verify(afuera, never()).revocarTokenDeInvitacion(any());
+        verify(afuera, never()).revocarTokenDeInvitacion(any(), any());
         verify(cu69, never()).revocar(any(), any());
     }
 
@@ -158,7 +164,7 @@ class GruposInvitacionesWebTest {
 
         revocar(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")).andExpect(status().isUnprocessableEntity());
 
-        verify(afuera, never()).revocarTokenDeInvitacion(any());
+        verify(afuera, never()).revocarTokenDeInvitacion(any(), any());
         verify(cu69, never()).revocar(any(), any());
     }
 
@@ -166,7 +172,7 @@ class GruposInvitacionesWebTest {
     @DisplayName("422: si identidad no confirma la revocacion del enlace, la invitacion NO se da por revocada")
     void sinConfirmacionDelEnlaceNoSeRevoca() throws Exception {
         when(cu69.consultar(any(), any())).thenReturn(invitacion(Sesiones.USUARIO, GRUPO));
-        when(afuera.revocarTokenDeInvitacion(TOKEN)).thenReturn(false);
+        when(afuera.revocarTokenDeInvitacion(eq(TOKEN), any())).thenReturn(false);
 
         revocar(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")).andExpect(status().isUnprocessableEntity());
 
@@ -201,9 +207,9 @@ class GruposInvitacionesWebTest {
     @Test
     @DisplayName("201: la invitacion devuelve el enlace una vez, sin cache")
     void invitacionDevuelveElEnlaceSinCache() throws Exception {
-        when(afuera.contactoSuprimidoSiResponde(any(), any())).thenReturn(Optional.of(false));
+        when(afuera.contactoSuprimidoSiResponde(any(), any(), any())).thenReturn(Optional.of(false));
         when(afuera.usuarioDelTelefono(any())).thenReturn(Optional.empty());
-        when(afuera.tokenDeInvitacion(any(), any(), any(), any()))
+        when(afuera.tokenDeInvitacion(any(), any(), any(), any(), any()))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(
                         TOKEN, SECRETO, OffsetDateTime.now().plusDays(1)));
         when(cu69.invitar(any(), any()))
@@ -220,22 +226,22 @@ class GruposInvitacionesWebTest {
     @DisplayName(
             "503 AP-CU69-20 si notificaciones no contesta: no crea la invitacion, no emite el enlace y no dice que salio")
     void sinRespuestaDeNotificacionesLoDice() throws Exception {
-        when(afuera.contactoSuprimidoSiResponde(any(), any())).thenReturn(Optional.empty());
+        when(afuera.contactoSuprimidoSiResponde(any(), any(), any())).thenReturn(Optional.empty());
 
         invitar()
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(header().string("Retry-After", "30"))
                 .andExpect(jsonPath("$.codigo").value("AP-CU69-20"));
         verify(cu69, never()).invitar(any(), any());
-        verify(afuera, never()).tokenDeInvitacion(any(), any(), any(), any());
+        verify(afuera, never()).tokenDeInvitacion(any(), any(), any(), any(), any());
     }
 
     @Test
     @DisplayName("Si la invitacion no llega a existir (ya hay una vigente), el enlace recien emitido se revoca")
     void enlaceHuerfanoSeRevoca() throws Exception {
-        when(afuera.contactoSuprimidoSiResponde(any(), any())).thenReturn(Optional.of(false));
+        when(afuera.contactoSuprimidoSiResponde(any(), any(), any())).thenReturn(Optional.of(false));
         when(afuera.usuarioDelTelefono(any())).thenReturn(Optional.empty());
-        when(afuera.tokenDeInvitacion(any(), any(), any(), any()))
+        when(afuera.tokenDeInvitacion(any(), any(), any(), any(), any()))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(
                         TOKEN, SECRETO, OffsetDateTime.now().plusDays(1)));
         when(cu69.invitar(any(), any()))
@@ -245,15 +251,15 @@ class GruposInvitacionesWebTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU69-09"));
 
-        verify(afuera).revocarTokenDeInvitacion(TOKEN);
+        verify(afuera).revocarTokenDeInvitacion(eq(TOKEN), any());
     }
 
     @Test
     @DisplayName("Una clave que corresponde a OTRA invitacion (69-06) NO revoca el enlace: ese enlace tiene dueno")
     void claveDeOtraInvitacionNoRevocaElEnlaceAjeno() throws Exception {
-        when(afuera.contactoSuprimidoSiResponde(any(), any())).thenReturn(Optional.of(false));
+        when(afuera.contactoSuprimidoSiResponde(any(), any(), any())).thenReturn(Optional.of(false));
         when(afuera.usuarioDelTelefono(any())).thenReturn(Optional.empty());
-        when(afuera.tokenDeInvitacion(any(), any(), any(), any()))
+        when(afuera.tokenDeInvitacion(any(), any(), any(), any(), any()))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(
                         TOKEN, SECRETO, OffsetDateTime.now().plusDays(1)));
         when(cu69.invitar(any(), any()))
@@ -261,6 +267,6 @@ class GruposInvitacionesWebTest {
 
         invitar().andExpect(status().isUnprocessableEntity());
 
-        verify(afuera, never()).revocarTokenDeInvitacion(any());
+        verify(afuera, never()).revocarTokenDeInvitacion(any(), any());
     }
 }

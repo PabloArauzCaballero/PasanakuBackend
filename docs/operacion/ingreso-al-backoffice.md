@@ -79,6 +79,7 @@ Conviene empezar por el rol `SUPER_ADMIN`.
 | `CORREO_NO_SALIO=n` | Gmail rechazó el envío: credencial vencida o tope diario. Corregir y reiniciar identidad **pasados cinco minutos**: reintenta solo esas |
 | La cuenta ya tenía contraseña y nunca activó un autenticador | Ingresar con correo y contraseña: llega un código al correo y de ahí se activa |
 | Perdió el teléfono | «Usar un código de respaldo» en el ingreso. Después, pedir el cambio en «No puedo entrar»: lo aprueba otra persona y tarda 24 horas. Mientras tanto se entra con los códigos |
+| El ingreso dice que requiere un correo verificado | Es un `SUPER_ADMIN` que nunca lo confirmó. Ver más abajo «Si ningún SUPER_ADMIN confirmó su correo» |
 | No llegan los avisos de seguridad | Falta `CONTACTO_LLAVES` o el tema de Kafka. Al corregirlo se registran también los correos confirmados antes; los avisos ya descartados no se reenvían |
 | Perdió el teléfono y los códigos | «No puedo entrar». Lo aprueba otra persona y el enlace sale a las 24 horas |
 
@@ -96,6 +97,39 @@ hay salida desde el sistema**, y no se toca la base a mano.
 
 Por eso, antes de operar, tiene que haber **por lo menos dos personas activas** con `SEGURIDAD_ACCESO_RESTABLECER`, cada una con
 su teléfono y sus códigos guardados. Lo tienen `SUPER_ADMIN`, `ADMIN_PLATAFORMA` y `RESPONSABLE_SEGURIDAD`.
+
+### Si ningún SUPER_ADMIN confirmó su correo y además Gmail no manda nada
+
+`SUPER_ADMIN` entra con tres cosas: contraseña, código al correo y autenticador. Sin correo que salga no entra, y **no hay forma
+de saltear ninguna de las tres**. No se escribe en la base ni se cambia `IDENTIDAD_FACTOR_CORREO_OPERADOR`: no lo resuelve y baja la
+seguridad de los demás. Se recupera el correo, y con él el ingreso.
+
+**Mientras tanto, la operación sigue.** Cualquier otro cargo con su autenticador activo entra con contraseña y autenticador, sin
+correo. Si el backoffice le pide confirmar el suyo, pide el código y después elige «Seguir y confirmarlo la próxima vez».
+
+1. **Que vuelva a salir correo.** En Coolify → `aportaya-api`, corregir la credencial de Gmail. Si esa casilla está cortada o perdida,
+   cargar **otra**: las cuatro variables `GMAIL_*` de la fila 4 del paso 1, las cuatro de la misma casilla. Solo cambia quién envía; a
+   quién le llega no cambia. `NOTIFICATION_EMAIL_PROVIDER` queda en `gmail_api`: con `local` no sale nada.
+2. **Redesplegar** para que identidad y notificaciones tomen las variables.
+3. **Comprobar que sale:** alguien pide «Enviarme otro código» o una invitación, y le llega. Si no llega, volver al 1.
+4. **Que entre un SUPER_ADMIN.** Según su cuenta:
+
+| Cuenta | Qué hacer | Cuánto tarda |
+| --- | --- | --- |
+| Tiene contraseña y nunca activó el autenticador | Ingresar: llega un código a su correo y activa el autenticador. Eso también confirma el correo | Minutos |
+| Tiene autenticador y nunca confirmó el correo (el ingreso dice que requiere un correo verificado) | «No puedo entrar» → recuperar la contraseña. Lo aprueba otra persona con `SEGURIDAD_ACCESO_RESTABLECER`. Usar el enlace confirma el correo; conserva su autenticador | 24 horas desde que se aprueba |
+| No hay otra persona que apruebe, o no se puede esperar. **Solo en TEST** | Agregar a `IDENTIDAD_SIEMBRA_OPERADORES` la entrada `SUPER_ADMIN=<un correo que no tenga cuenta>` y redesplegar. Le llega una invitación: define su contraseña y su autenticador (paso 4) y entra con las tres cosas | Minutos |
+
+5. **Al terminar,** sacar esa entrada de la lista y redesplegar. Con la persona nueva adentro, aprobar el «No puedo entrar» de la cuenta
+   vieja y dar de baja la que sobre desde *Usuarios internos*.
+
+Si la siembra corrió con el correo caído, el registro dice `CORREO_NO_SALIO=1`. Una vez que el correo vuelve, y **pasados cinco
+minutos** de ese intento, reiniciar identidad: reintenta esa invitación.
+
+**En producción la siembra no corre.** Ahí la única salida es el correo más otra persona que apruebe: por eso tiene que haber por lo
+menos dos, y conviene que una no sea `SUPER_ADMIN`, porque entra aunque el correo esté caído.
+
+Probado con PostgreSQL real y un correo simulado en `RescateSinCorreoRepositorioTest`. No se probó con Gmail real ni en TEST.
 
 ## 6. Apagar la siembra
 

@@ -42,6 +42,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     LIBRO_CONTABLE,
                     ESQUEMA_COMUN, COMPARTIDAS_ESCRITURA, COMPARTIDAS_LECTURA,
                     LECTURA_DE_REPORTES, LECTOR_DE_REPORTES,
+                    LECTURA_DE_ALARMAS, LECTURA_DEL_OUTBOX_PARA_ALARMAS, LECTOR_DE_ALARMAS,
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
@@ -81,6 +82,11 @@ OPCIONALES = {}
 # SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
 # PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
 COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-25 · ADR-098: las veces que se corrigio un indicador. 0 en las filas de antes: nunca se corrigieron.
+    ("indicador_kpi", "cantidad_correcciones"),
+    # 2026-12-25 · ADR-098: FALSE en las filas de antes; ninguna se publica a las areas, porque no contaban personas.
+    ("indicador_kpi", "es_saldo"),
+    ("indicador_kpi", "solo_libro"),
     # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
     ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
@@ -91,11 +97,29 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     # 2026-12-10 · H3.S8.M3 (D21): la linea de comision de Pasanaku dentro del mismo QR. 0 en las ordenes de antes: ninguna
     # llevaba comision, y su cuota al pozo es todo `monto_exacto`.
     ("orden_cobro", "monto_comision"),
+    # 2026-12-25 · CU-160: la persona paso por su caso con la cuenta suspendida. FALSE en los de antes: no se podia.
+    ("ticket_atencion", "cuenta_suspendida"),
 }
 
 COLUMNAS_AGREGADAS = {
-    # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
+    # 2026-12-25 · ADR-098: de quien es la cuota, para contar personas sin esperar una orden de cobro. NULL en las de antes.
+    # No se llama usuario_id a proposito: ese nombre enciende la seguridad por fila de R-SEG y aportes dejaria de ver las cuotas.
+    ("obligacion_aporte", "titular_usuario_id"),
+    # 2026-12-25 · ADR-098: personas distintas detras de un indicador. NULL en las filas de antes: no se contaban.
+    ("indicador_kpi", "personas"),
+    # 2026-12-25 · ADR-098, regla del p %. NULL en las filas de antes y en lo que no es un importe: no se midio.
+    ("indicador_kpi", "margen"),
+    # 2026-12-25 · CU-189 (P2 de R3): las versiones que ya mandaron el error, para no marcarlo «reaparecido» de mas. NULL en
+    # las filas de antes: ahi cuenta la ultima version conocida.
+    ("grupo_error_cliente", "versiones_vistas"),
+    # 2026-12-25 · CU-19 y CU-33 (R-BIL-56, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
+    ("devolucion_comision", "rechazada_por"),
+    ("devolucion_comision", "motivo_rechazo"),
+    ("devolucion_comision", "rechazada_en"),
+    # 2026-12-25 · CU-14 (R-BIL-27): quien rechazo una solicitud de reverso y por que. NULL en las que no se rechazaron.
+    ("solicitud_reverso", "rechazada_por"),
+    ("solicitud_reverso", "motivo_rechazo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
     ("solicitud_retiro", "deuda_al_irse"),
     # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
@@ -104,14 +128,46 @@ COLUMNAS_AGREGADAS = {
     # cobrados antes.
     ("turno", "entrega_id"),
     ("turno", "cobrado_por"),
-    # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
-    ("periodo_contable", "cierre_en_curso"),
     # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
     ("consentimiento", "canal"),
+    # 2026-12-25 · E14 (condicion 104): de que mes es lo que cobra la linea. NULL en las de antes: el de su factura.
+    ("linea_factura_publicidad", "periodo_consumo"),
     # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
     ("cuenta_publicitaria", "mes_consumido"),
     # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.
     ("clic_anuncio", "vista_cobrada"),
+    # 2026-12-25 · E14 (R-CTB-14): quien pide la compra, para que no sea quien la aprueba. NULL en las ordenes de antes: una
+    # vieja en BORRADOR no se puede aprobar (no se sabe quien la pidio), se carga de nuevo.
+    ("orden_compra", "creada_por"),
+    # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
+    ("cuenta_por_cobrar", "abierta_por"),
+    ("factura_proveedor", "cuenta_gasto_id"),
+    ("cobro_cuenta_por_cobrar", "registrado_por"),
+    # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
+    ("cobro_cuenta_por_cobrar", "clave_idempotencia"),
+    ("presupuesto", "creado_por"),
+    ("partida_presupuestaria", "agregada_por"),
+    # 2026-12-25 · E14 (R-CTB-15 y 16): quien dio de alta al proveedor, quien cargo la factura y el comprobante del pago.
+    # NULL en las filas de antes: esas facturas, si no estaban aprobadas, no se aprueban; se cargan de nuevo.
+    ("tercero_comercial", "creado_por"),
+    ("factura_proveedor", "registrada_por"),
+    # 2026-12-25 · E14 (R-CTB-18): la factura anulada a la que esta corrige. NULL si no corrige ninguna.
+    ("factura_proveedor", "correccion_de"),
+    ("pago_a_proveedor", "numero_comprobante"),
+    # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
+    # solo traian el origen.
+    ("declaracion_origen_fondos", "destino"),
+    # 2026-12-25 · de que hecho nacio el incidente (alarmas de E6): el mismo hecho no abre dos. NULL en los de antes y en los
+    # que abre una persona.
+    ("incidente_operativo", "origen_evento"),
+    ("incidente_operativo", "origen_id"),
+    # 2026-12-25 · condicion 173: quien vio el aviso de la campana. NULL en los de antes y en los que nadie marco.
+    ("aviso_interno", "leido_por"),
+    # 2026-12-25 · ADR-075 (motor de soporte): para que canal vale el boleto del WebSocket. NULL en los de antes y en
+    # los del chat del marketplace, que siguen valiendo solo para el chat.
+    ("boleto_tiempo_real", "ambito"),
+    # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
+    ("periodo_contable", "cierre_en_curso"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
@@ -122,19 +178,44 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "cancelacion_pedida_en"),
     ("compra_a_aliado", "intentos_de_cierre"),
     ("compra_a_aliado", "proximo_intento_en"),
+    # 2026-12-25 · ADR-097 (CU-15): quien pidio cada extracto, en que formato, la huella de su codigo de comprobacion y,
+    # si lo bajo un operador, el motivo. NULL en las filas de antes (sembradas); R-CTB-21
+    # los exige todos juntos.
+    ("estado_cuenta_billetera", "solicitado_por"),
+    ("estado_cuenta_billetera", "moneda"),
+    ("estado_cuenta_billetera", "formato"),
+    ("estado_cuenta_billetera", "huella_codigo"),
+    ("estado_cuenta_billetera", "motivo_tercero"),
+    # 2026-12-25 · E3 (CU-14, CU-139): cuando se reverso el pago. NULL en las de antes: no se registraba.
+    ("compra_a_aliado", "pago_revertido_en"),
+    # 2026-12-25 · E3 (CU-139): con que codigo fallo el ultimo intento de terminarla. NULL en las de antes: no se guardaba.
+    ("compra_a_aliado", "ultimo_error"),
     # 2026-12-25 · condicion 106: cuando decidio cumplimiento el nivel vigente de la billetera. Ordena dos decisiones que llegan
     # cruzadas. NULL en las de antes: siguen en el nivel con que se abrieron.
     ("cuenta_billetera", "nivel_desde"),
+    # 2026-12-25 · condicion 126: el titulo y la imagen que tenia el producto al comprarlo. NULL en las compras de antes: se
+    # fija con la pieza vigente cuando el socio corrige el producto (CU-147).
+    ("compra_a_aliado", "pieza_creativa_id"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),
+    # 2026-12-25 · R-UIF-15 (E13): quien registro un oficio y quien preparo su respuesta. NULL en los de antes: nadie lo sabe.
+    ("requerimiento_autoridad", "registrado_por"),
+    ("requerimiento_autoridad", "preparada_por"),
+    ("requerimiento_autoridad", "preparada_en"),
     # 2026-12-25 · CU-215: con que participacion se puso ese aporte. Quien se va y vuelve al mismo grupo tiene dos. NULL en todo lo
     # que no es un aporte y en los de antes.
     ("transaccion_billetera", "participante_id"),
+    # 2026-12-25 · cuando se le pregunto al banco por ultima vez por una recarga vencida. NULL: nunca.
+    ("orden_recarga", "ultima_consulta_en"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
     ("cotizacion_comision", "huella_pedido"),
+    # Si el dueno de la operacion confirmo que es de quien abrio el ticket. NULL sin operacion y en los de antes.
+    ("ticket_atencion", "referencia_verificada"),
+    # El vencimiento que ya se le aviso al equipo; NULL si ninguno. Los vencidos de antes se avisan una vez.
+    ("ticket_atencion", "vencimiento_avisado"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
@@ -343,6 +424,13 @@ FRECUENCIA = ["CONTINUA", "DIARIA", "SEMANAL", "QUINCENAL", "MENSUAL",
 ESTADO_FISCAL = ["PENDIENTE", "VALIDADA", "RECHAZADA", "ANULADA", "EMITIDA_OFFLINE"]
 
 VALORES = {
+    # --- extracto de la billetera (CU-15, ADR-097) ---
+    ("estado_cuenta_billetera", "formato"): ["PDF", "CSV"],
+    ("estado_cuenta_billetera", "motivo_tercero"):
+        ["RECLAMO", "REQUERIMIENTO_AUTORIDAD", "PEDIDO_DEL_TITULAR", "CONTROL_INTERNO"],
+
+    # R-GAR-20 · por donde volvio la plata: es la referencia_tipo del movimiento_fondo que lo resuelve.
+    ("devolucion_sin_saldo", "camino"): ["REEMBOLSO", "REVERSO_TRANSACCION"],
     # --- severidades, niveles y prioridades ---
     ("activo_informacion", "criticidad"): SEVERIDAD,
     ("alerta_cumplimiento", "severidad"): SEVERIDAD,
@@ -370,6 +458,7 @@ VALORES = {
     ("umbral_reporte_uif", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "concepto_operacion"): CONCEPTOS_UIF,
+    ("operacion_evaluada_uif", "concepto_operacion"): CONCEPTOS_UIF,
     ("regla_monitoreo_lft", "accion_automatica"):
         ["SOLO_ALERTAR", "RETENER_OPERACION", "BLOQUEAR_CUENTA"],
     ("caso_investigacion_lft", "estado"):
@@ -989,6 +1078,8 @@ def generar():
     escribir_correccion_gu17()
     escribir_correccion_r1014()
     escribir_correccion_topes_de_publicidad()
+    escribir_correccion_compra_pieza()
+    escribir_correccion_semillas_repetidas()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -1051,6 +1142,9 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_migracion') THEN
     CREATE ROLE rol_migracion NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    CREATE ROLE rol_alarmas NOLOGIN;
   END IF;
 END $$;
 """, encoding="utf-8")
@@ -1206,9 +1300,34 @@ BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
     "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
+    "sesion_error_cliente": ("auditoria", "ErroresDeClienteRepositorio.olvidarSesiones (CU-189)",
+                             "detalle técnico con plazo de conservación; el total queda en grupo_error_cliente"),
+    "tablero": ("auditoria", "TableroRepositorio.borrar (CU-240)",
+                "preferencia de pantalla: sin valores ni permisos; lo compartido queda en bitacora_evento"),
+    "tarjeta_de_tablero": ("auditoria", "TableroRepositorio.cambiar/borrar (CU-240)",
+                           "que indicadores muestra un tablero: se reemplazan enteros al guardarlo"),
+    "area_de_tablero": ("auditoria", "TableroRepositorio.compartir/borrar (CU-241)",
+                        "cada cambio de areas queda en bitacora_evento"),
     "reaccion_chat": ("conversaciones", "ReaccionRepositorio.quitar (CU-154)",
                       "quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion"),
 }
+
+
+# Catálogos que el servicio lee y solo cambia la siembra: quien tiene que cumplir la regla no puede apagarla.
+SOLO_LECTURA = {
+    "par_incompatible": "ADR-095: el servicio no puede apagar la segregación de funciones que lo controla (R-SEG-21)",
+}
+
+
+def _revocaciones_de_escritura():
+    """REVOKE INSERT, UPDATE de SOLO_LECTURA. Aborta si la tabla no está en el modelo."""
+    L = ["-- ADR-095 · SOLO_LECTURA: el servicio los lee; los cambia la siembra."]
+    for tabla, motivo in sorted(SOLO_LECTURA.items()):
+        if tabla not in TABLA_ESQUEMA:
+            raise SystemExit(f"SOLO_LECTURA: {tabla} no existe en el modelo")
+        e = TABLA_ESQUEMA[tabla]
+        L.append(f"REVOKE INSERT, UPDATE ON {e}.{tabla} FROM {rol_de(e)};  -- {motivo}")
+    return L
 
 
 def _grants_de_borrado():
@@ -1265,6 +1384,7 @@ def escribir_permisos_finales():
         L.append(f"GRANT SELECT ON {ESQUEMA_COMUN}.{tabla} TO {rol_de(duenio)};")
     L.append("")
     L += _grants_de_reportes()
+    L += _grants_de_alarmas()
     for e in esquemas:
         L.append(f"GRANT SELECT ON ALL TABLES IN SCHEMA {e} TO rol_auditor;")
     L.append("")
@@ -1281,7 +1401,13 @@ def escribir_permisos_finales():
         else:
             L.append(f"REVOKE UPDATE, DELETE ON {e}.{tabla} FROM {rol_de(e)};")
     L.append("")
+    L += ["-- R-CTB-22 · ningun servicio escribe el plan de cuentas: el saldo lo suma el trigger, con el dueño. Queda UPDATE sobre",
+          "--   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.",
+          "REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;",
+          "GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;",
+          ""]
     L += _grants_de_borrado()
+    L += _revocaciones_de_escritura()
     L.append("-- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero")
     L.append("--   la escritura en caliente la tiene solo el servicio dueño del ciclo")
     L.append("--   administrativo. El resto de svc_* no puede cambiar un parametro.")
@@ -1375,6 +1501,20 @@ def _grants_de_reportes():
         L.append(f"GRANT USAGE ON SCHEMA {e} TO {r};")
     for clave, columnas in sorted(LECTURA_DE_REPORTES.items()):
         L.append(f"GRANT SELECT ({', '.join(columnas)}) ON {clave} TO {r};")
+    L.append("")
+    return L
+
+
+def _grants_de_alarmas():
+    """E6 · SELECT por columna para el evaluador de alarmas (modelo.py -> LECTURA_DE_ALARMAS y el outbox)."""
+    L = ["-- E6 · Lectura del evaluador de alarmas: SELECT por columna, enumerado en",
+         "--   modelo.py -> LECTURA_DE_ALARMAS, y el estado del outbox de cada servicio. No escribe nada."]
+    columnas = {**LECTURA_DE_ALARMAS,
+                **{f"{e}.evento_dominio": LECTURA_DEL_OUTBOX_PARA_ALARMAS for e in esquemas_de_servicio()}}
+    for e in sorted({clave.split(".")[0] for clave in columnas}):
+        L.append(f"GRANT USAGE ON SCHEMA {e} TO {LECTOR_DE_ALARMAS};")
+    for clave, cols in sorted(columnas.items()):
+        L.append(f"GRANT SELECT ({', '.join(cols)}) ON {clave} TO {LECTOR_DE_ALARMAS};")
     L.append("")
     return L
 
@@ -1695,6 +1835,77 @@ BEGIN
 END $topes$;
 """
     (OUT / "15_infra" / "correccion_topes_de_publicidad.sql").write_text(sql, encoding="utf-8")
+
+
+def escribir_correccion_compra_pieza():
+    """Condicion 126: las compras de antes de que se guardara la pieza se quedan con la que hoy tiene su producto.
+
+    Se hace una vez al aplicar el esquema y no cuando el negocio corrige el producto: ahi bloqueaba el producto y despues
+    sus compras, al reves que una cancelacion, y las dos se trababan.
+    """
+    L = ["-- Condicion 126 · que se compro: las compras sin pieza toman la que tiene hoy su producto.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "--",
+         "-- No hay migraciones versionadas (docs/operacion/schema-changes.md): correccion con nombre explicito e",
+         "-- idempotente. Solo completa lo que falta; las compras nuevas ya guardan su pieza. Segunda corrida: 0 filas.",
+         "-- Lo que se corrigio ANTES de este cambio no quedo guardado en ningun lado: esa compra muestra lo corregido.",
+         "-- REVERSA: no hace falta. Sin la pieza, las consultas usan la del producto, como antes.",
+         "",
+         "SET CONSTRAINTS ALL IMMEDIATE;",
+         "UPDATE publicidad.compra_a_aliado c",
+         "   SET pieza_creativa_id = p.pieza_creativa_id",
+         "  FROM publicidad.publicacion_comercial p",
+         " WHERE p.id = c.publicacion_comercial_id AND c.pieza_creativa_id IS NULL;",
+         "SET CONSTRAINTS ALL DEFERRED;",
+         ""]
+    d = OUT / "15_infra"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "correccion_126_pieza_de_la_compra.sql").write_text("\n".join(L), encoding="utf-8")
+
+
+def escribir_correccion_semillas_repetidas():
+    """Condicion 303: la siembra corrida en dias distintos dejaba dos filas vigentes de un catalogo.
+
+    Va antes de `ex_impuesto_vigencia` (R-TAR-32), que con repetidos no se puede crear.
+    """
+    L = ["-- 303, semillas de tarifas sin repetidos: cada fila repetida termina el dia anterior a la siguiente.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "--",
+         "-- No hay migraciones versionadas (docs/operacion/schema-changes.md): correccion con nombre explicito e",
+         "-- idempotente. No borra filas ni toca calculos ni asientos: solo pone `vigente_hasta`. Segunda corrida: 0 filas.",
+         "-- Si las repetidas no dicen lo mismo, no elige: se detiene y nombra el codigo, para que lo decida una persona.",
+         "-- REVERSA: volver a NULL el `vigente_hasta` de las filas que cerro.",
+         "",
+         "DO $correccion_303$",
+         "DECLARE",
+         "  v_distintos TEXT;",
+         "BEGIN",
+         "  SELECT string_agg(DISTINCT a.codigo, ', ') INTO v_distintos",
+         "    FROM catalogo.impuesto a",
+         "    JOIN catalogo.impuesto b ON b.codigo = a.codigo AND b.vigente_desde > a.vigente_desde",
+         "     AND (a.vigente_hasta IS NULL OR a.vigente_hasta >= b.vigente_desde)",
+         "   WHERE a.alicuota <> b.alicuota OR a.tipo_calculo <> b.tipo_calculo",
+         "      OR (b.vigente_hasta IS NOT NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > b.vigente_hasta));",
+         "  IF v_distintos IS NOT NULL THEN",
+         "    RAISE EXCEPTION 'R-TAR-32: hay filas vigentes a la vez y distintas en catalogo.impuesto (%). Cerrar a mano la que ya no rige y volver a aplicar', v_distintos;",
+         "  END IF;",
+         "",
+         "  UPDATE catalogo.impuesto i SET vigente_hasta = s.desde - 1",
+         "    FROM (SELECT id, lead(vigente_desde) OVER (PARTITION BY codigo ORDER BY vigente_desde) AS desde",
+         "            FROM catalogo.impuesto) s",
+         "   WHERE s.id = i.id AND s.desde IS NOT NULL AND (i.vigente_hasta IS NULL OR i.vigente_hasta >= s.desde);",
+         "",
+         "  -- Los umbrales inactivos no los mira ex_umbral_vigencia. Solo se cierran los que dicen lo mismo.",
+         "  UPDATE catalogo.umbral_reporte_uif i SET vigente_hasta = s.desde - 1",
+         "    FROM (SELECT id, lead(vigente_desde) OVER (PARTITION BY formulario, concepto_operacion, es_acumulado,",
+         "                   umbral_usd, ventana_dias_calendario ORDER BY vigente_desde) AS desde",
+         "            FROM catalogo.umbral_reporte_uif WHERE NOT activo) s",
+         "   WHERE s.id = i.id AND s.desde IS NOT NULL AND (i.vigente_hasta IS NULL OR i.vigente_hasta >= s.desde);",
+         "END $correccion_303$;",
+         ""]
+    d = OUT / "15_infra"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "correccion_303_semillas_sin_repetidos.sql").write_text("\n".join(L), encoding="utf-8")
 
 
 def escribir_correccion_r1014():
@@ -2728,6 +2939,10 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql"]
     L += ["", "-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).",
           "\\ir 15_infra/correccion_topes_de_publicidad.sql"]
+    L += ["", "-- 2c\'\') condicion 126: las compras de antes toman la pieza de su producto (solo donde falta).",
+          "\\ir 15_infra/correccion_126_pieza_de_la_compra.sql"]
+    L += ["", "-- 2c\'\') 303: las filas repetidas por sembrar en dias distintos se cierran (antes de R-TAR-32).",
+          "\\ir 15_infra/correccion_303_semillas_sin_repetidos.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:

@@ -15,7 +15,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { mensajeDeError } from '../compartido/carga'
 import { CifrasDeSistemas, contar, type Cifra } from '../compartido/cifras'
-import { PERMISO_DE_EXPORTAR_PERSONAL, accionesDeAccesos, cursorDespuesDe, TAMANO_DE_PAGINA_DE_USUARIOS, type CursorDeUsuarios, type UsuarioInternoDeLista } from '../dominio/gobierno-de-accesos'
+import { PERMISO_DE_EXPORTAR_PERSONAL, accionesDeAccesos, avisoDeAsignacion, cursorDespuesDe, quedoPendiente, TAMANO_DE_PAGINA_DE_USUARIOS, type CursorDeUsuarios, type RespuestaDeAsignacion, type UsuarioInternoDeLista } from '../dominio/gobierno-de-accesos'
 import { PERMISOS_DE_GESTION_DE_PERSONAL } from '../personal-y-accesos'
 import { textosSistemas } from '../textos'
 import { ESTADO, TONO, estaBloqueado, estaDeBaja, estadoDe, segundoFactor } from './estado-del-usuario'
@@ -67,7 +67,7 @@ export class PantallaUsuariosInternos {
   protected readonly identidad = (u: Usuario) => u.id
   protected readonly listado = crearListado<Usuario>({
     filas: this.cargadas,
-    camposDeBusqueda: ['nombres', 'apellidos', 'correo', 'codigoPublico', 'departamento', 'cargo', (u) => u.roles.join(' ')],
+    camposDeBusqueda: ['nombres', 'apellidos', 'codigoPublico', 'departamento', 'cargo', (u) => u.roles.join(' ')],
     filtros: [
       { nombre: 'estado', etiqueta: 'Estado', valor: (u) => u.estado, texto: (v) => ESTADO[v] ?? v },
       { nombre: 'departamento', etiqueta: 'Departamento', valor: (u) => u.departamento },
@@ -186,15 +186,15 @@ export class PantallaUsuariosInternos {
     })
   }
 
-  protected onUsuarioCreado(): void {
+  protected onUsuarioCreado(roles: readonly string[]): void {
     this.mostrarAlta.set(false)
-    this.aviso.set('Usuario creado. Tiene una contraseña provisional y debe configurar su segundo factor al ingresar.')
+    this.aviso.set(`Usuario creado. Le mandamos la invitación a su correo para que defina su clave y su segundo factor.${roles.length ? '' : ' Todavía no tiene rol: el que pediste es de riesgo alto o crítico y otra persona lo tiene que aprobar en «Roles internos».'}`)
     this.recargar()
   }
 
-  protected onRolAsignado(r: { yaExistia: boolean; requiereMfa: boolean; rolCodigo: string }): void {
+  protected onRolAsignado(r: RespuestaDeAsignacion): void {
     this.rolDe.set(null)
-    this.aviso.set(r.yaExistia ? `Esa persona ya tenía el rol ${r.rolCodigo} con ese ámbito: no se cambió nada.` : `Rol ${r.rolCodigo} asignado.${r.requiereMfa ? ' Todavía no tiene segundo factor confirmado: no podrá entrar hasta configurarlo.' : ''}`)
-    this.recargar()
+    this.aviso.set(avisoDeAsignacion(r))
+    if (!quedoPendiente(r)) this.recargar()
   }
 }

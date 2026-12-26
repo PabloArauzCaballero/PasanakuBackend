@@ -1,0 +1,18 @@
+Union con dev 09133123a, 2026-12-25
+$ ./gradlew :servicios:cumplimiento:{test,integrationTest,webTest,contractTest,testBarrido,e2eTest} :servicios:nucleo-financiero:{…} :servicios:auditoria:{test,integrationTest,webTest} :servicios:{notificaciones,aportes,garantia}:contractTest :plataforma:comun-pruebas:{contractTest,testBarrido}
+BUILD SUCCESSFUL in 13m 30s
+cumplimiento:test pruebas=61 fallas=0
+cumplimiento:integrationTest pruebas=479 fallas=0
+cumplimiento:webTest pruebas=146 fallas=0
+cumplimiento:contractTest pruebas=6 fallas=0
+nucleo-financiero:test pruebas=172 fallas=0
+nucleo-financiero:integrationTest pruebas=995 fallas=0
+nucleo-financiero:webTest pruebas=195 fallas=0
+nucleo-financiero:contractTest pruebas=19 fallas=0
+auditoria:test pruebas=93 fallas=0
+auditoria:integrationTest pruebas=122 fallas=0
+auditoria:webTest pruebas=101 fallas=0
+$ ensayo_alarmas.sh -> fallas: 0 · ENSAYO DE ALARMAS: PASS
+$ prueba_humo.sql sobre base nueva -> 161 OK, 0 FALLA
+$ backoffice: test:front 1888 passed · test:a11y rc=0 · visual-operaciones-uif 30 passed
+$ 9 verificadores -> 0

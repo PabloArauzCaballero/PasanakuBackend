@@ -144,7 +144,7 @@ abstract class BaseDeAutorizacionNegativa {
 
     /** Un operador del portal de riesgo: identidad le emite {@code rol=BACKOFFICE} y el permiso en la lista. */
     static RequestPostProcessor operadorDe(UUID persona) {
-        return Sesiones.de(persona, "BACKOFFICE", "VERIFICACION_RESOLVER");
+        return Sesiones.de(persona, "BACKOFFICE", "VERIFICACION_RESOLVER", "DOCUMENTO_IDENTIDAD_VER");
     }
 
     /** La cuenta de servicio de entregas: su rol de ambito GLOBAL la hace operador, el permiso viaja en la lista. */

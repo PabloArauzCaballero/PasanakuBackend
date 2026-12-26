@@ -1,9 +1,11 @@
 package bo.aportaya.conversaciones.chat;
 
 import bo.aportaya.plataforma.archivos.AlmacenS3Adaptador;
+import java.util.Base64;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
+import org.testcontainers.images.builder.Transferable;
 
 /**
  * El MinIO REAL de las pruebas de adjuntos (ADR-034), un contenedor por JVM como {@code BaseDePrueba.contenedor()}.
@@ -42,6 +44,38 @@ final class MinioDePrueba {
             contenedor = nuevo;
         }
         return "http://" + contenedor.getHost() + ":" + contenedor.getMappedPort(9000);
+    }
+
+    /** Los bytes del objeto tal como estan guardados, sin pasar por el adaptador. */
+    static byte[] crudo(String objeto) {
+        return Base64.getDecoder().decode(enElContenedor("mc cat ensayo/" + BUCKET + "/" + objeto + " | base64 -w0"));
+    }
+
+    /** Deja un objeto como lo dejaba una version anterior del servicio. */
+    static void ponerCrudo(String objeto, byte[] datos) {
+        url();
+        contenedor.copyFileToContainer(Transferable.of(datos), "/tmp/crudo");
+        enElContenedor("mc cp --quiet /tmp/crudo ensayo/" + BUCKET + "/" + objeto + " >/dev/null");
+    }
+
+    private static String enElContenedor(String orden) {
+        url();
+        try {
+            var r = contenedor.execInContainer(
+                    "bash",
+                    "-c",
+                    "export MC_CONFIG_DIR=/tmp/mc; mc alias set ensayo http://127.0.0.1:9000 " + USUARIO + " " + CLAVE
+                            + " >/dev/null && " + orden);
+            if (r.getExitCode() != 0) {
+                throw new IllegalStateException(r.getStderr());
+            }
+            return r.getStdout().strip();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
     }
 
     /**

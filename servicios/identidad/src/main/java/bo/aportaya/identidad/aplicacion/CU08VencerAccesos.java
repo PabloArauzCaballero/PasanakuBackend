@@ -2,20 +2,21 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.CandadoDePersona;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio.Asignacion;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,13 +47,13 @@ public class CU08VencerAccesos {
             Datos datos,
             AccesosRepositorio accesos,
             GobiernoDeAccesosRepositorio gobierno,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             Reloj reloj,
             @Value("${identidad.accesos.lote-de-vencimiento:500}") int lote) {
         this.datos = datos;
         this.accesos = accesos;
         this.gobierno = gobierno;
-        this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
+        this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
         this.lote = lote;
     }
@@ -63,9 +64,11 @@ public class CU08VencerAccesos {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             List<Asignacion> vencidas = gobierno.vencer(dsl, MOTIVO, ahora, lote);
-            Set<UUID> titulares = new LinkedHashSet<>();
+            // En orden: dos tandas a la vez toman los candados igual y no se traban.
+            Set<UUID> titulares =
+                    vencidas.stream().map(Asignacion::usuarioId).collect(Collectors.toCollection(TreeSet::new));
+            titulares.forEach(titular -> CandadoDePersona.tomar(dsl, titular));
             for (Asignacion vencida : vencidas) {
-                titulares.add(vencida.usuarioId());
                 bitacora.registrar(
                         dsl,
                         new HechoDeAcceso(

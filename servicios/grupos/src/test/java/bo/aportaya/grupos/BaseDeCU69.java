@@ -76,6 +76,13 @@ abstract class BaseDeCU69 {
                 """,
                 grupo);
         dslFixtura.execute("UPDATE grupos.grupo SET cupos_ocupados = cupos_ocupados - 1 WHERE id = ?", grupo);
+        dslFixtura.execute(
+                """
+                UPDATE grupos.participante SET es_organizador = true
+                 WHERE id = (SELECT id FROM grupos.participante WHERE grupo_id = ? AND estado = 'ACTIVO'
+                              ORDER BY id LIMIT 1)
+                """,
+                grupo);
         UUID redactor = participanteActivo(grupo);
         dslFixtura.execute(
                 """
@@ -97,11 +104,11 @@ abstract class BaseDeCU69 {
                 .get("token_id", UUID.class);
     }
 
-    /** El usuario de un participante activo del grupo: quien puede invitar. */
+    /** Quien administra el grupo (o, si nadie lo administra, un participante activo): quien puede invitar. */
     protected UUID participanteActivo(UUID grupo) {
         return (UUID) dslFixtura
                 .fetchOne(
-                        "SELECT usuario_id FROM grupos.participante WHERE grupo_id = ? AND estado = 'ACTIVO' LIMIT 1",
+                        "SELECT usuario_id FROM grupos.participante WHERE grupo_id = ? AND estado = 'ACTIVO' ORDER BY es_organizador DESC, id LIMIT 1",
                         grupo)
                 .get(0);
     }

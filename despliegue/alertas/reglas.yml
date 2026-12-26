@@ -16,9 +16,14 @@ parametros:
   atraso_dias: 3            # dias despues del fin de gracia para alertar        (sintetico)
   cola_minutos: 15          # minutos que un evento puede estar sin publicar     (sintetico)
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
+  uif_dias: 35              # dias hacia atras que revisa el control de operaciones (sintetico)
+  uif_pendiente_horas: 4    # horas que una operacion puede seguir sin medir: se mira el mismo dia (sintetico)
+  uif_sin_recibir_minutos: 5 # minutos que una operacion confirmada puede tardar en llegar (orquestadora, 2026-12-25)
+  requerimiento_horas: 48   # horas antes de vencer el plazo de una autoridad     (sintetico)
+  activacion_minutos: 15    # minutos entre la verificacion aprobada y la cuenta activa   (sintetico)
+  hecho_minutos: 30         # minutos que una compra, pago, venta o cobro de la empresa puede tardar en asentarse; el libro reintenta cada 10 (provisorio)
   correo_tope: 180          # correos en 24 h de notificaciones: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
   correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
-  activacion_minutos: 15    # minutos entre la verificacion aprobada y la cuenta activa   (sintetico)
   correo_identidad_alta: 35          # correos en 24 h de identidad, por parte: los mismos valores que IDENTIDAD_CORREO_*
   correo_identidad_recuperacion: 15
   correo_identidad_ingreso: 20
@@ -27,15 +32,54 @@ parametros:
   correo_identidad_interno: 30
   correo_identidad_alta_por_red: 20  # altas en 24 h desde una misma red: el mismo valor que IDENTIDAD_CORREO_ALTA_POR_RED
   correo_identidad_aviso: 80         # por ciento de cada parte con que se avisa (orquestadora, 2026-12-25)
+  # E6 (2026-12-25) · reglas por metricas. PROVISORIOS como los de arriba: se fijan con trafico real.
+  errores_porcentaje: 5     # % de respuestas 5xx de un servicio en 10 min       (provisorio)
+  errores_minimo: 20        # pedidos en 10 min para que el % signifique algo    (provisorio)
+  proveedor_porcentaje: 20  # % de llamadas fallidas a un proveedor en 30 min    (provisorio)
+  proveedor_minimo: 5       # llamadas en 30 min para que el % signifique algo   (provisorio)
+  compras_trabadas_maximo: 0  # compras con dinero apartado que hay que revisar (provisorio)
+  dinero_minutos: 15        # minutos que un pedido de dinero puede esperar a nucleo (provisorio)
+  sin_acreditar_minutos: 5  # minutos que puede esperar una plata cobrada y no sumada antes de avisar (provisorio)
+  pendiente_horas: 24       # horas que un pendiente de Tesoreria puede seguir abierto antes de avisar (orquestadora, 2026-12-25)
+  compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
+  aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
+  cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
+  cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
+
+# E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
+# lectura suelta no despierta a nadie y una condicion que va y viene si. Se da por resuelta con `vueltas_en_calma` seguidas; si
+# vuelve dentro de `reapertura_minutos`, se avisa que volvio y se exige `calma_tras_reapertura`.
+avisos:
+  vueltas_positivas: 2
+  de_las_ultimas: 5
+  vueltas_en_calma: 10
+  reapertura_minutos: 60
+  calma_tras_reapertura: 60
+  recordatorio_horas: 4       # si sigue disparada, se recuerda; hasta `recordatorios_maximo` veces
+  recordatorios_maximo: 6
+  casos_nuevos_minutos: 60    # con la alarma encendida, los casos que se sumen se avisan juntos, como mucho uno cada tanto
+# Una regla puede traer su propio bloque `avisos` con lo que cambia para ella. Con `apagada: <motivo>` no se evalua ni avisa, y el log
+# lo dice al arrancar.
+
+# `cuenta_casos: true` en una regla: su detector cuenta cosas que alguien tiene que resolver una por una, y cada caso nuevo se avisa
+# aunque haya otros abiertos. No la llevan las que miden algo que sube y baja solo (errores, cola): alli mas no es otro caso.
+
+# `reservada` es obligatoria en toda regla. `true` en las de Cumplimiento: el codigo, el detalle y la cantidad solo los reciben sus roles;
+# a ADMIN_PLATAFORMA y al correo de superusuarios les llega «hay una alarma reservada de Cumplimiento sin atender». Si falta, el
+# evaluador la trata como reservada. Que Cumplimiento sea solo quien recibe el escalamiento (ALR-01, ALR-04) no la hace reservada.
 
 reglas:
   - id: ALR-01
     nombre: brecha_de_caja
+    aviso: "Hay menos dinero en custodia que saldo emitido a las personas. Es urgente: avisale a Tesorería y seguí el procedimiento."
+    enlace: /sistemas/incidentes
     descripcion: >-
       La ultima conciliacion de una cuenta de custodia muestra menos plata en custodia que
       dinero electronico emitido. Es el unico caso en que el sistema debe a los participantes
       mas de lo que tiene.
+    cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: OFICIAL_CUMPLIMIENTO
     evento_notificable: OPERACION_BRECHA_DE_CAJA
@@ -48,16 +92,21 @@ reglas:
        WHERE u.saldo_custodia < u.saldo_dinero_electronico
     evidencia: |
       SELECT left(cuenta_custodia_id::text, 8) AS cuenta, fecha, saldo_custodia, saldo_dinero_electronico, diferencia
-        FROM (SELECT DISTINCT ON (cuenta_custodia_id) * FROM nucleo_financiero.conciliacion_custodia
+        FROM (SELECT DISTINCT ON (cuenta_custodia_id) cuenta_custodia_id, fecha, saldo_custodia, saldo_dinero_electronico, diferencia
+                FROM nucleo_financiero.conciliacion_custodia
                ORDER BY cuenta_custodia_id, fecha DESC, ejecutada_en DESC) u
        WHERE u.saldo_custodia < u.saldo_dinero_electronico LIMIT 5
 
   - id: ALR-02
     nombre: atraso_de_aportes
+    aviso: "Hay cuotas vencidas, fuera del plazo de gracia, que nadie está cobrando."
+    enlace: /tablero
     descripcion: >-
       Hay obligaciones de aporte con saldo pendiente cuyo fin de gracia paso hace mas de
       :atraso_dias dias y siguen abiertas: nadie las esta cobrando ni encaminando a debido proceso.
+    cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: SOPORTE
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_ATRASO_DE_APORTES
@@ -77,11 +126,14 @@ reglas:
 
   - id: ALR-03
     nombre: cola_detenida
+    aviso: "Hay operaciones registradas cuyo efecto no está llegando al resto del sistema (avisos, reportes, contabilidad)."
+    enlace: /sistemas/outbox
     descripcion: >-
       Un outbox tiene eventos PENDIENTE o TOMADO por un relevo muerto desde hace mas de
       :cola_minutos minutos, o eventos FALLIDO. La operacion quedo registrada y el efecto
       derivado (notificaciones, proyecciones, contabilidad) no esta llegando.
     severidad: ALTA
+    reservada: false
     responsable_rol: ADMIN_PLATAFORMA
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_COLA_DETENIDA
@@ -91,10 +143,14 @@ reglas:
 
   - id: ALR-04
     nombre: conciliacion_vencida
+    aviso: "Hay una cuenta de custodia sin conciliar dentro del plazo. Sin conciliar no se sabe si falta dinero."
+    enlace: /sistemas/incidentes
     descripcion: >-
       Una cuenta de custodia ACTIVA no tiene conciliacion ejecutada en las ultimas
       :conciliacion_horas horas. Sin conciliacion no se sabe si hay brecha de caja.
+    cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: TESORERIA
     escalamiento_rol: OFICIAL_CUMPLIMIENTO
     evento_notificable: OPERACION_CONCILIACION_VENCIDA
@@ -114,78 +170,696 @@ reglas:
                           WHERE k.cuenta_custodia_id = c.id
                             AND k.ejecutada_en > now() - make_interval(hours => :conciliacion_horas)) LIMIT 5
 
+  - id: ALR-07
+    nombre: control_de_operaciones
+    aviso: Hay operaciones que no se evaluaron para los informes a la UIF, o que no coinciden con lo informado. Revisalas hoy.
+    enlace: /cumplimiento/uif/operaciones
+    descripcion: >-
+      El control de operaciones de cumplimiento esta incompleto: falta un registro que correspondia, hay operaciones sin
+      medir desde hace mas de :uif_pendiente_horas horas, u operaciones confirmadas que no llegaron en
+      :uif_sin_recibir_minutos minutos. Sin medir cuenta solo desde que rigen los umbrales (`umbrales_desde`); lo anterior va
+      aparte, como dato. La evidencia son conteos por motivo y nunca nombra una persona ni una operacion: el
+      detalle solo se ve en cumplimiento, con su permiso.
+    severidad: CRITICA
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_CONTROL_INCOMPLETO
+    runbook: docs/operacion/alarmas/ALR-07-control-de-operaciones.md
+    detector: |
+      SELECT sin_registro + sin_medir + sin_recibir
+        FROM aportes.fn_ops_control_de_operaciones(:uif_dias, :uif_pendiente_horas, :uif_sin_recibir_minutos)
+    evidencia: |
+      SELECT sin_registro, sin_medir, sin_recibir, anteriores AS anteriores_informativo, umbrales_desde
+        FROM aportes.fn_ops_control_de_operaciones(:uif_dias, :uif_pendiente_horas, :uif_sin_recibir_minutos)
+
   - id: ALR-05
     nombre: correo_cerca_del_tope
+    aviso: "Los correos del día están por llegar al tope: cuando se llene, los avisos esperan y pueden no salir los códigos de ingreso."
+    enlace: /sistemas/proveedores
     descripcion: >-
       En las ultimas 24 horas salieron mas del :correo_aviso por ciento de los :correo_tope correos de
       los avisos, o mas del :correo_identidad_aviso por ciento de una de las partes de identidad (alta,
       recuperar la clave, ingreso, confirmar dinero, negocios, personal) o del tope de altas de una sola red. Las dos cosas salen de la misma casilla. Al llenarse, los
       avisos obligatorios esperan y esa parte se frena; si Google corta, tampoco salen los codigos de ingreso.
     severidad: ALTA
+    reservada: false
     responsable_rol: ADMIN_PLATAFORMA
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_CORREO_CERCA_DEL_TOPE
     runbook: docs/operacion/alarmas/ALR-05-correo-cerca-del-tope.md
     detector: |
-      SELECT (SELECT CASE WHEN count(*) * 100 >= :correo_tope * :correo_aviso THEN count(*) ELSE 0 END
-                FROM notificaciones.envio_notificacion
-               WHERE canal = 'CORREO' AND enviado_en > now() - interval '24 hours')
-           + (SELECT coalesce(sum(u.correos), 0)
-                FROM (SELECT parte, count(*) AS correos FROM identidad.envio_de_correo
-                       WHERE devuelto_en IS NULL AND reservado_en > now() - interval '24 hours'
-                       GROUP BY parte) u
-                JOIN (VALUES ('ALTA', :correo_identidad_alta), ('RECUPERACION', :correo_identidad_recuperacion),
-                             ('INGRESO', :correo_identidad_ingreso), ('DINERO', :correo_identidad_dinero),
-                             ('SOCIO', :correo_identidad_socio), ('INTERNO', :correo_identidad_interno)) t (parte, tope)
-                  ON t.parte = u.parte
-               WHERE u.correos * 100 >= t.tope * :correo_identidad_aviso)
-           + (SELECT count(*)
-                FROM (SELECT huella_de_red FROM identidad.envio_de_correo
-                       WHERE devuelto_en IS NULL AND reservado_en > now() - interval '24 hours'
-                         AND huella_de_red IS NOT NULL
-                       GROUP BY huella_de_red
-                      HAVING count(*) * 100 >= :correo_identidad_alta_por_red * :correo_identidad_aviso) r)
+      SELECT (SELECT CASE WHEN sum(correos) * 100 >= :correo_tope * :correo_aviso THEN sum(correos) ELSE 0 END
+                FROM aportes.fn_ops_correos_del_dia())
+           -- Los de una red ya estan entre los de alta: de los dos se toma el mayor, para no contar dos veces el mismo correo.
+           + (SELECT coalesce(sum(a.correos), 0) FROM (
+                SELECT max(p.correos) AS correos FROM (
+                  SELECT t.uso, c.parte, sum(c.correos) AS correos
+                    FROM aportes.fn_ops_correos_de_identidad() c
+                    JOIN (VALUES ('ALTA', 'ALTA', :correo_identidad_alta),
+                                 ('ALTA', 'ALTA_DE_UNA_RED', :correo_identidad_alta_por_red),
+                                 ('RECUPERACION', 'RECUPERACION', :correo_identidad_recuperacion),
+                                 ('INGRESO', 'INGRESO', :correo_identidad_ingreso),
+                                 ('DINERO', 'DINERO', :correo_identidad_dinero),
+                                 ('SOCIO', 'SOCIO', :correo_identidad_socio),
+                                 ('INTERNO', 'INTERNO', :correo_identidad_interno)) t (uso, parte, tope) ON t.parte = c.parte
+                   WHERE c.correos * 100 >= t.tope * :correo_identidad_aviso
+                   GROUP BY t.uso, c.parte) p
+                 GROUP BY p.uso) a)
     evidencia: |
       SELECT aviso, correos FROM (
-        SELECT v.tipo AS aviso, count(*) AS correos
-          FROM notificaciones.envio_notificacion e
-          JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
-          JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
-         WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
-         GROUP BY v.tipo
+        SELECT aviso, correos FROM aportes.fn_ops_correos_del_dia()
         UNION ALL
-        SELECT 'identidad ' || parte, count(*) FROM identidad.envio_de_correo
-         WHERE devuelto_en IS NULL AND reservado_en > now() - interval '24 hours'
-         GROUP BY parte
-        UNION ALL
-        SELECT 'identidad ALTA desde la red ' || left(huella_de_red, 8), count(*) FROM identidad.envio_de_correo
-         WHERE devuelto_en IS NULL AND reservado_en > now() - interval '24 hours' AND huella_de_red IS NOT NULL
-         GROUP BY huella_de_red
-        HAVING count(*) * 100 >= :correo_identidad_alta_por_red * :correo_identidad_aviso) t
+        SELECT 'identidad ' || replace(parte, 'ALTA_DE_UNA_RED', 'ALTA desde una misma red'), correos
+          FROM aportes.fn_ops_correos_de_identidad()) t
        ORDER BY correos DESC LIMIT 5
 
+  # ── E6 · por metricas (Prometheus). `detector` es PromQL y devuelve cuantos casos hay; sin resultado es cero.
+  - id: ALR-36
+    nombre: servicio_con_errores
+    aviso: "Uno o más servicios están respondiendo con errores a una parte de los pedidos. Hay personas a las que algo les falla ahora."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Mas de :errores_porcentaje % de las respuestas de un servicio fueron 5xx en los ultimos 10 minutos, con al menos
+      :errores_minimo pedidos.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_SERVICIO_CON_ERRORES
+    runbook: docs/operacion/alarmas/ALR-36-servicio-con-errores.md
+    fuente: prometheus
+    # `increase` no ve la primera tanda de errores: la serie status=500 nace con el primer error, ya en 1. Por eso la resta con
+    # `offset`, y `or` para las series que nacieron en la ventana o se reiniciaron (ver generar_tableros.py, `nuevos`).
+    detector: |
+      count(
+        (100 * sum by (service_name) ((http_server_requests_milliseconds_count{uri!~"/actuator.*",status=~"5.."} - http_server_requests_milliseconds_count{uri!~"/actuator.*",status=~"5.."} offset 10m) >= 0 or http_server_requests_milliseconds_count{uri!~"/actuator.*",status=~"5.."})
+             / sum by (service_name) ((http_server_requests_milliseconds_count{uri!~"/actuator.*"} - http_server_requests_milliseconds_count{uri!~"/actuator.*"} offset 10m) >= 0 or http_server_requests_milliseconds_count{uri!~"/actuator.*"}) > :errores_porcentaje)
+        and (sum by (service_name) ((http_server_requests_milliseconds_count{uri!~"/actuator.*"} - http_server_requests_milliseconds_count{uri!~"/actuator.*"} offset 10m) >= 0 or http_server_requests_milliseconds_count{uri!~"/actuator.*"}) >= :errores_minimo))
+
+  - id: ALR-37
+    nombre: proveedor_fallando
+    aviso: "Un proveedor de mensajes está fallando: puede haber personas que no reciben sus avisos."
+    enlace: /sistemas/proveedores
+    descripcion: >-
+      Mas de :proveedor_porcentaje % de las llamadas a un proveedor de mensajeria no fueron aceptadas en 30 minutos, con al
+      menos :proveedor_minimo llamadas.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_PROVEEDOR_FALLANDO
+    runbook: docs/operacion/alarmas/ALR-37-proveedor-fallando.md
+    fuente: prometheus
+    detector: |
+      count(
+        (100 * sum by (proveedor) (increase(aportaya_mensajeria_llamadas_milliseconds_count{resultado!="ACEPTADO"}[30m]))
+             / sum by (proveedor) (increase(aportaya_mensajeria_llamadas_milliseconds_count[30m])) > :proveedor_porcentaje)
+        and (sum by (proveedor) (increase(aportaya_mensajeria_llamadas_milliseconds_count[30m])) >= :proveedor_minimo))
+
+  - id: ALR-38
+    nombre: servicio_sin_senal
+    aviso: "Hay un servicio que no da señales: puede estar caído."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Un servicio de los que tienen que estar corriendo dejo de mandar metricas hace unos 15 minutos (o nunca mando), o Prometheus
+      no responde. Son 15 y no 10 porque el colector repite 5 minutos el ultimo dato. La lista sale de `outbox.esquemas`: no depende de haberlo visto antes, asi que una caida larga no se «resuelve» sola.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_SERVICIO_SIN_SENAL
+    runbook: docs/operacion/alarmas/ALR-38-servicio-sin-senal.md
+    fuente: prometheus
+    sin_fuente_dispara: true      # si Prometheus no contesta, no se sabe nada de nadie: eso tambien es una alarma
+    detector: |
+      count((@servicios_esperados) unless on (service_name) group by (service_name) (max_over_time(process_uptime_milliseconds[10m])))
+
+  - id: ALR-39
+    nombre: mensajes_en_cola_muerta
+    aviso: "Hay mensajes que se intentaron enviar varias veces y no salieron. Esas personas no recibieron su aviso."
+    enlace: /sistemas/proveedores
+    descripcion: >-
+      Hay mas de :cola_muerta_maximo envios que agotaron sus intentos y nadie reproceso.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COLA_MUERTA
+    runbook: docs/operacion/alarmas/ALR-39-mensajes-en-cola-muerta.md
+    fuente: prometheus
+    # `last_over_time`: mientras notificaciones se reinicia no hay medida, y sin medida la alarma no se da por resuelta.
+    requiere: count(last_over_time(aportaya_notificaciones_cola_muerta[15m]))
+    detector: |
+      max(last_over_time(aportaya_notificaciones_cola_muerta[15m]) > :cola_muerta_maximo)
+
+  - id: ALR-09
+    nombre: compras_trabadas
+    aviso: "Hay compras con dinero apartado que todavía no se le pagó al negocio. Alguien tiene que revisar la causa."
+    enlace: /tablero
+    descripcion: >-
+      Hay mas de :compras_trabadas_maximo compras del marketplace en PAGO_FALLIDO, o que agotaron los reintentos que avisan (8).
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COMPRAS_TRABADAS
+    runbook: docs/operacion/alarmas/ALR-09-compras-trabadas.md
+    fuente: prometheus
+    # Maximo entre replicas y de 15 minutos, por los reinicios. Con publicidad caida mas tiempo no hay medida: `requiere` deja la
+    # alarma como estaba en vez de darla por resuelta (de la caida avisa ALR-38).
+    requiere: count(last_over_time(aportaya_publicidad_compras_trabadas[15m]))
+    detector: |
+      max(max_over_time(aportaya_publicidad_compras_trabadas[15m]) > :compras_trabadas_maximo)
+
+  - id: ALR-10
+    nombre: errores_de_la_app_sin_registrar
+    aviso: "Las apps o las webs están mandando tantos errores distintos que algunos no se registran."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      En los ultimos 15 minutos auditoria descarto errores de los clientes: por el tope de errores distintos por hora
+      (`grupos_nuevos`) o porque llego a su tope total (`total`). La lista de errores esta incompleta. Un solo cliente en bucle
+      (`sesion`) no cuenta: no le quita lugar a nadie.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_ERRORES_DESCARTADOS
+    runbook: docs/operacion/alarmas/ALR-10-errores-de-la-app-sin-registrar.md
+    fuente: prometheus
+    # Con `offset` y no con `increase`: el contador nace con el primer descarte (ver ALR-36).
+    detector: |
+      ceil(sum((aportaya_errores_cliente_descartados_total{motivo=~"total|grupos_nuevos"} - aportaya_errores_cliente_descartados_total{motivo=~"total|grupos_nuevos"} offset 15m) >= 0 or aportaya_errores_cliente_descartados_total{motivo=~"total|grupos_nuevos"}) > 0)
+
+  # ── E6 · dinero, sello y consumo. Las dos de SQL leen por funcion: rol_alarmas ve cuantos hay, nunca el contenido.
+  - id: ALR-11
+    nombre: dinero_sin_asentar
+    aviso: "Hay operaciones de dinero hechas que el libro contable todavía no registró. Es urgente: seguí el procedimiento."
+    enlace: /sistemas/outbox
+    descripcion: >-
+      Un servicio ya cobro, devolvio o desembolso y le pidio a nucleo-financiero que lo aplique o lo asiente, y paso mas de
+      :dinero_minutos minutos sin que nucleo lo procese. El libro y las billeteras no reflejan esa plata.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_DINERO_SIN_ASENTAR
+    runbook: docs/operacion/alarmas/ALR-11-dinero-sin-asentar.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_pedidos_de_dinero_sin_aplicar(:dinero_minutos)
+    evidencia: |
+      SELECT tipo, consumidor, cuantos, desde FROM aportes.fn_ops_pedidos_de_dinero_sin_aplicar(:dinero_minutos) ORDER BY desde LIMIT 5
+
+  # ALR-12 no vigila hasta que entre #1032 (PRODUCCION), que publica la medida: sin ella `requiere` la deja muda. La entrega sin asiento la ve ALR-11.
+  - id: ALR-12
+    nombre: libro_contable_apagado
+    aviso: "El registro contable automático está apagado: la plata se mueve y el libro no se entera. Es urgente."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      nucleo-financiero informa que uno de sus consumos de dinero esta apagado por configuracion. En un entorno desplegado
+      ninguno puede estarlo.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_LIBRO_APAGADO
+    runbook: docs/operacion/alarmas/ALR-12-libro-contable-apagado.md
+    fuente: prometheus
+    requiere: count(last_over_time(aportaya_mayor_consumo_encendido[15m]))
+    # El minimo entre replicas: alcanza con que una lo tenga apagado.
+    detector: |
+      count(min by (consumo) (last_over_time(aportaya_mayor_consumo_encendido[15m])) == 0)
+
+  - id: ALR-13
+    nombre: devoluciones_sin_resolver
+    aviso: "Hay fondos de garantía que no pudieron descontar una devolución. Tesorería tiene que resolverlo."
+    enlace: /tablero
+    descripcion: >-
+      Hace mas de :pendiente_horas horas que una devolucion quedo pendiente porque el fondo ya habia gastado esa plata
+      (R-GAR-20). Mientras siga asi, el fondo de ese grupo no se reparte.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_DEVOLUCION_PENDIENTE
+    runbook: docs/operacion/alarmas/ALR-13-devoluciones-sin-resolver.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_devoluciones_sin_resolver(:pendiente_horas)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_devoluciones_sin_resolver(:pendiente_horas)
+
+  - id: ALR-55
+    nombre: plata_sin_acreditar
+    aviso: "El banco cobró pagos que no se pudieron sumar a la recarga o a la cuota de la persona. Tesorería tiene que resolverlos."
+    enlace: /operacion/pagos-sin-aplicar
+    descripcion: >-
+      Hace mas de :sin_acreditar_minutos minutos que entro plata de una persona y no se pudo acreditar (tope superado, otro importe,
+      cuenta u orden cerrada, segundo pago). Esta registrada y con su asiento; espera que dos personas decidan (CU-173, CU-174).
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_PLATA_SIN_ACREDITAR
+    runbook: docs/operacion/alarmas/ALR-55-plata-sin-acreditar.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_plata_sin_acreditar(:sin_acreditar_minutos)
+    evidencia: |
+      SELECT origen, cuantos, desde FROM aportes.fn_ops_plata_sin_acreditar(:sin_acreditar_minutos)
+
+  - id: ALR-14
+    nombre: asientos_sin_sellar
+    aviso: "Hay asientos contables que quedaron fuera del sello de transparencia. No falta plata: falta sellarlos."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      El control diario del sello encontro asientos del libro que ningun sello cubre.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_ASIENTOS_SIN_SELLAR
+    runbook: docs/operacion/alarmas/ALR-14-asientos-sin-sellar.md
+    fuente: prometheus
+    # El control corre una vez por dia y tras un reinicio informa NaN hasta la proxima corrida. `>= 0` deja afuera los NaN: vale la
+    # ultima medida buena de las ultimas 26 horas.
+    requiere: count(last_over_time((aportaya_transparencia_control_del_sello_asientos_sin_sellar >= 0)[26h:5m]))
+    detector: |
+      max(last_over_time((aportaya_transparencia_control_del_sello_asientos_sin_sellar >= 0)[26h:5m]) > 0)
+
+  - id: ALR-15
+    nombre: control_del_sello_detenido
+    aviso: "El control diario del sello de transparencia dejó de correr: no se sabe si hay asientos sin sellar."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Pasaron mas de 26 horas sin una corrida buena del control del sello, que corre una vez por dia. La alarma existe desde que
+      transparencia informa esa medida: antes no hay nada que esperar.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CONTROL_DEL_SELLO_DETENIDO
+    runbook: docs/operacion/alarmas/ALR-15-control-del-sello-detenido.md
+    fuente: prometheus
+    # Existia hace 26 horas (aunque fuera NaN) y desde entonces nadie informo un exito.
+    detector: |
+      count(
+        group(present_over_time(aportaya_transparencia_control_del_sello_ultimo_exito_epoch_segundos[6d] offset 26h))
+        unless (max(max_over_time(aportaya_transparencia_control_del_sello_ultimo_exito_epoch_segundos[26h])) > time() - 26 * 3600))
+
+  - id: ALR-16
+    nombre: aviso_de_seguridad_sin_salir
+    aviso: "Un correo de seguridad obligatorio no salió: los superusuarios pueden no saber de un cambio de accesos."
+    enlace: /sistemas/proveedores
+    descripcion: >-
+      En las ultimas 24 horas, un aviso obligatorio de cambio de acceso de un operador fallo, se suprimio o lleva mas de
+      :aviso_minutos minutos sin salir.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_AVISO_DE_SEGURIDAD
+    runbook: docs/operacion/alarmas/ALR-16-aviso-de-seguridad-sin-salir.md
+    # Un aviso fallido deja de contar a las 24 horas: decir «volvió a la normalidad» seria falso.
+    al_resolver: "Ya no hay avisos sin salir de las últimas 24 horas. Uno fallido no se vuelve a mandar: si nadie confirmó ese cambio de acceso, revisalo igual."
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_avisos_de_seguridad_sin_salir(:aviso_minutos)
+    evidencia: |
+      SELECT estado, cuantos, desde FROM aportes.fn_ops_avisos_de_seguridad_sin_salir(:aviso_minutos) ORDER BY desde LIMIT 5
+
+  - id: ALR-17
+    nombre: sin_superusuario
+    aviso: "No queda ningún superusuario a quien mandarle los correos de seguridad. Hay que designar uno ahora."
+    enlace: /sistemas/accesos
+    descripcion: >-
+      En las ultimas 24 horas identidad tuvo que mandar un aviso obligatorio a los superusuarios de Sistemas y no encontro a
+      ninguno.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_SIN_SUPERUSUARIO
+    runbook: docs/operacion/alarmas/ALR-17-sin-superusuario.md
+    fuente: prometheus
+    # El contador no existe hasta el primer caso y vuelve a cero al reiniciar: por eso la resta con `offset` y no el valor.
+    detector: |
+      ceil(sum((identidad_avisos_sin_superusuario_total - identidad_avisos_sin_superusuario_total offset 24h) >= 0 or identidad_avisos_sin_superusuario_total) > 0)
+
+  - id: ALR-18
+    nombre: compras_a_medio_pedir
+    aviso: "Hay compras que quedaron a medio pedir: puede haber dinero apartado de una persona sin que la compra exista."
+    enlace: /tablero
+    descripcion: >-
+      Hace mas de :compra_minutos minutos que una compra del marketplace esta en PENDIENTE_RETENCION: publicidad se cayo entre
+      apartar el dinero y anotarlo. No tiene intentos, asi que ALR-09 no la cuenta.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COMPRA_A_MEDIO_PEDIR
+    runbook: docs/operacion/alarmas/ALR-18-compras-a-medio-pedir.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_compras_a_medio_pedir(:compra_minutos)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_compras_a_medio_pedir(:compra_minutos)
+
+  - id: ALR-19
+    nombre: restituciones_pendientes
+    aviso: "Hay reversos que no se pudieron hacer porque la persona ya había gastado la plata. Tesorería tiene que verlos."
+    enlace: /operacion/reversos
+    descripcion: >-
+      Hace mas de :pendiente_horas horas que un reverso autorizado quedo como restitucion pendiente: no se movio nada (AP-CU14-03).
+      No se cobra solo ni afecta a la persona.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_RESTITUCION_PENDIENTE
+    runbook: docs/operacion/alarmas/ALR-19-restituciones-pendientes.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_restituciones_pendientes(:pendiente_horas)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_restituciones_pendientes(:pendiente_horas)
+
+  - id: ALR-21
+    nombre: historia_alterada
+    aviso: "La historia de un grupo o de un sorteo no coincide con lo que se selló. Es urgente: no toques nada y seguí el procedimiento."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Un control recalculo una cadena de transparencia o un sorteo y no dio lo publicado. Hay un incidente abierto sin resolver.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_HISTORIA_ALTERADA
+    runbook: docs/operacion/alarmas/ALR-21-historia-alterada.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('transparencia.cadena_rota', 'transparencia.sorteo_verificacion_fallida')
+    evidencia: |
+      SELECT origen, cuantos, desde FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('transparencia.cadena_rota', 'transparencia.sorteo_verificacion_fallida')
+
+  - id: ALR-22
+    nombre: cuentas_que_no_cuadran
+    aviso: "Hay cuentas que no cuadran: el saldo de una persona o los ingresos del mes no dan lo mismo que el libro."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Un extracto no dio el saldo guardado, o la liquidacion de un mes no dio el saldo del mayor. Hay un incidente abierto sin resolver.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_CUENTAS_NO_CUADRAN
+    runbook: docs/operacion/alarmas/ALR-22-cuentas-que-no-cuadran.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('nucleo_financiero.extracto_descuadrado', 'tarifas.liquidacion_descuadrada')
+    evidencia: |
+      SELECT origen, cuantos, desde FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('nucleo_financiero.extracto_descuadrado', 'tarifas.liquidacion_descuadrada')
+
+  - id: ALR-23
+    nombre: proveedor_contradice
+    aviso: "El proveedor de pagos informó algo distinto a lo que pedimos: hay cargas o retiros frenados."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Una respuesta del proveedor no coincide con la carga o el retiro. No se movio dinero. Hay un incidente abierto sin resolver.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_PROVEEDOR_CONTRADICE
+    runbook: docs/operacion/alarmas/ALR-23-proveedor-contradice.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('nucleo_financiero.discrepancia_detectada')
+    evidencia: |
+      SELECT origen, cuantos, desde FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('nucleo_financiero.discrepancia_detectada')
+
+  - id: ALR-24
+    nombre: cuenta_de_negocio_sin_avisar
+    aviso: "Se cargó o cambió la cuenta donde cobra un negocio y no se le pudo avisar a nadie. Revisalo antes de que cobre."
+    enlace: /tablero
+    descripcion: >-
+      En las ultimas 24 horas publicidad cargo o cambio la cuenta de cobro de un negocio y no encontro a quien avisarle. Si el cambio no lo pidio el negocio, sus
+      ventas se le pagan a otro.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_NEGOCIO_SIN_AVISAR
+    runbook: docs/operacion/alarmas/ALR-24-cuenta-de-negocio-sin-avisar.md
+    fuente: prometheus
+    # Contador (E3): suena 24 horas desde cada aumento. La resta con `offset`, como en ALR-17.
+    detector: |
+      ceil(sum((aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total - aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total offset 24h) >= 0 or aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total) > 0)
+
+  - id: ALR-25
+    nombre: cotizacion_por_vencer
+    aviso: "La cotización del Banco Central está por vencer: cuando venza no se van a poder cobrar comisiones en otra moneda."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      La ultima cotizacion oficial cargada tiene mas de :cotizacion_dias dias, o nunca se cargo ninguna. Tarifas la acepta hasta 5
+      dias (`TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS`) y despues rechaza la conversion.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_COTIZACION_POR_VENCER
+    runbook: docs/operacion/alarmas/ALR-25-cotizacion-por-vencer.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_cotizacion_vieja(:cotizacion_dias)
+    evidencia: |
+      SELECT ultima FROM aportes.fn_ops_cotizacion_vieja(:cotizacion_dias)
+
+  - id: ALR-26
+    nombre: control_de_cadenas_detenido
+    aviso: "El control diario de la historia de los grupos no terminó bien: si alguien la alteró, no nos enteramos."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Pasaron mas de 26 horas sin una corrida completa del control que recalcula las cadenas, que corre una vez por dia. Una corrida
+      en la que algun grupo no se pudo revisar no cuenta.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CONTROL_DE_CADENAS
+    runbook: docs/operacion/alarmas/ALR-26-control-de-cadenas-detenido.md
+    fuente: prometheus
+    # Igual que ALR-15.
+    detector: |
+      count(
+        group(present_over_time(aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos[6d] offset 26h))
+        unless (max(max_over_time(aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos[26h])) > time() - 26 * 3600))
+
+  - id: ALR-27
+    nombre: saldos_contables_distintos
+    aviso: "El saldo guardado de alguna cuenta contable no da lo mismo que sus movimientos. Es urgente: no cierres el mes."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      El control diario sumo los movimientos de cada cuenta del plan y en alguna no dio el saldo guardado. Los balances que salgan de
+      ese saldo estan mal.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_SALDOS_DISTINTOS
+    runbook: docs/operacion/alarmas/ALR-27-saldos-contables-distintos.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_control_de_saldos_contables()
+    evidencia: |
+      SELECT cuantos, ultima_corrida FROM aportes.fn_ops_control_de_saldos_contables()
+
+  - id: ALR-28
+    nombre: control_de_saldos_detenido
+    aviso: "El control diario de los saldos contables dejó de correr: si un saldo está mal, no nos enteramos."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Pasaron mas de 26 horas desde el ultimo control de saldos, que corre una vez por dia a las 04:10 de La Paz, o nunca corrio.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_CONTROL_DE_SALDOS
+    runbook: docs/operacion/alarmas/ALR-28-control-de-saldos-detenido.md
+    # Sin filas nunca corrio: max() da NULL y tambien suena.
+    detector: |
+      SELECT CASE WHEN max(ultima_corrida) >= now() - make_interval(hours => 26) THEN 0 ELSE 1 END
+        FROM aportes.fn_ops_control_de_saldos_contables()
+    evidencia: |
+      SELECT ultima_corrida FROM aportes.fn_ops_control_de_saldos_contables()
+
+  - id: ALR-29
+    nombre: cuentas_de_cobro_sin_comprobar
+    aviso: "Hay personas que no pueden registrar la cuenta donde cobran: no se está pudiendo comprobar que sea suya."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      entregas le pregunta a kyc si la cuenta es de la persona y no recibe respuesta. Avisa enseguida si es por la credencial entre
+      servicios, que no se arregla sola; por cualquier otra causa, si sigue pasando en dos tramos seguidos de 5 minutos.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CUENTAS_SIN_COMPROBAR
+    runbook: docs/operacion/alarmas/ALR-29-cuentas-de-cobro-sin-comprobar.md
+    fuente: prometheus
+    # Restas con `offset`, como en ALR-17: el contador nace con el primer caso y vuelve a cero al reiniciar.
+    detector: |
+      count(
+        (sum((entregas_titularidad_sin_comprobar_total{causa=~"http_401|http_403|sin_credencial"} - entregas_titularidad_sin_comprobar_total{causa=~"http_401|http_403|sin_credencial"} offset 15m) >= 0 or entregas_titularidad_sin_comprobar_total{causa=~"http_401|http_403|sin_credencial"}) > 0)
+        or
+        (sum((entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} - entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 5m) >= 0 or entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"}) > 0
+          and sum((entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 5m - entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 10m) >= 0 or entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 5m) > 0))
+
+  # ALR-33 y ALR-34 (E6): la cuenta la hace la base (E16). Un cobro y su asiento no se ven en el mismo instante, asi que se avisa
+  # recien si la diferencia aguanta 15 vueltas seguidas. PROVISORIO. Se mira contando lo cobrado que va en camino (1.1.02): hoy ningun
+  # asiento lo pasa a custodia. En el aviso va cuantas monedas, nunca cuanto.
+  - id: ALR-33
+    nombre: falta_dinero_en_custodia
+    apagada: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+    aviso: "En custodia hay menos dinero del que debería haber. Es urgente: no apruebes salidas de dinero y seguí el procedimiento."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Lo que hay en la cuenta de custodia es menos que lo que se debe a personas, grupos, negocios y fondo de garantia mas las
+      comisiones e impuestos ya cobrados, desde hace 15 minutos. Sale del libro contable, no del extracto del banco (eso es ALR-01).
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: CONTABILIDAD
+    evento_notificable: OPERACION_FALTA_EN_CUSTODIA
+    runbook: docs/operacion/alarmas/ALR-33-falta-dinero-en-custodia.md
+    avisos: {vueltas_positivas: 15, de_las_ultimas: 15}
+    detector: |
+      SELECT faltan_con_en_camino FROM aportes.fn_ops_diferencia_de_custodia()
+    evidencia: |
+      SELECT faltan_con_en_camino, en_negativo, cuentas_en_negativo, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
+
+  - id: ALR-34
+    nombre: sobra_dinero_en_custodia
+    apagada: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+    aviso: "En custodia hay más dinero del que se puede explicar: entró plata que no está a nombre de nadie."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Lo que hay en la cuenta de custodia supera lo que se debe mas lo cobrado por comisiones e impuestos, desde hace 15 minutos.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: CONTABILIDAD
+    evento_notificable: OPERACION_SOBRA_EN_CUSTODIA
+    runbook: docs/operacion/alarmas/ALR-34-sobra-dinero-en-custodia.md
+    avisos: {vueltas_positivas: 15, de_las_ultimas: 15}
+    detector: |
+      SELECT sobran_con_en_camino FROM aportes.fn_ops_diferencia_de_custodia()
+    evidencia: |
+      SELECT sobran_con_en_camino, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
+
+  # Condicion 173 · la unica que suena a pedido: recorre el mismo camino que las demas y comprueba que le llega a una persona.
+  - id: ALR-43
+    nombre: prueba_de_alarmas
+    aviso: "Esto es una prueba: no pasó nada. Marcá este aviso como leído para dejar constancia de que te llegó."
+    al_resolver: "Terminó la prueba de las alarmas."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Alguien la pidio para comprobar que las alarmas llegan. Se apaga sola a los 5 minutos.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_PRUEBA_DE_ALARMAS
+    runbook: docs/operacion/alarmas/ALR-43-prueba-de-alarmas.md
+    fuente: prueba
+    avisos: {vueltas_positivas: 1, de_las_ultimas: 1, vueltas_en_calma: 1, reapertura_minutos: 0, calma_tras_reapertura: 1}
+    detector: prueba
+
+  - id: ALR-20
+    nombre: requerimiento_por_vencer
+    aviso: Un pedido de una autoridad está por vencer, o ya venció, y su respuesta no salió. Hace falta quien la prepare y otra persona que la apruebe.
+    enlace: /cumplimiento/uif/requerimientos
+    descripcion: >-
+      Un requerimiento de autoridad sin responder vence en menos de :requerimiento_horas horas, o ya vencio. La respuesta la
+      prepara una persona y la aprueba otra: si falta una firma, el plazo legal se pierde.
+    severidad: CRITICA
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_REQUERIMIENTO_POR_VENCER
+    runbook: docs/operacion/alarmas/ALR-20-requerimiento-por-vencer.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_requerimientos_por_vencer(:requerimiento_horas)
+    evidencia: |
+      SELECT cuantos, falta_preparar, falta_aprobar, vence FROM aportes.fn_ops_requerimientos_por_vencer(:requerimiento_horas)
   - id: ALR-41
     nombre: aprobada_sin_activar
+    aviso: "Hay personas con la identidad aprobada que todavía no pueden usar su cuenta. Hay que activarlas."
+    enlace: /sistemas/outbox
     descripcion: >-
       Hay personas con la identidad aprobada hace mas de :activacion_minutos minutos y la cuenta todavia en
       revision: no pueden operar y nadie les dice por que. El aviso de la aprobacion no se aplico.
+    cuenta_casos: true
     severidad: ALTA
+    reservada: false
     responsable_rol: ADMIN_PLATAFORMA
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_COLA_DETENIDA
     runbook: docs/operacion/alarmas/ALR-41-aprobada-sin-activar.md
     detector: |
-      SELECT count(*) FROM identidad.usuario u
-       WHERE u.estado IN ('INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION')
-         AND EXISTS (SELECT 1 FROM kyc.verificacion_kyc v
-                      WHERE v.usuario_id = u.id AND v.estado = 'APROBADA'
-                        AND v.resuelta_en < now() - make_interval(mins => :activacion_minutos))
+      SELECT cuantas FROM aportes.fn_ops_aprobadas_sin_activar(:activacion_minutos)
     evidencia: |
-      SELECT left(v.id::text, 8) AS verificacion, u.estado, v.resuelta_en
-        FROM identidad.usuario u JOIN kyc.verificacion_kyc v ON v.usuario_id = u.id
-       WHERE u.estado IN ('INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION') AND v.estado = 'APROBADA'
-         AND v.resuelta_en < now() - make_interval(mins => :activacion_minutos)
-       ORDER BY v.resuelta_en LIMIT 5
+      SELECT cuantas, desde FROM aportes.fn_ops_aprobadas_sin_activar(:activacion_minutos)
+  - id: ALR-06
+    nombre: administrador_sin_correo
+    aviso: Hay personal con un cargo de administración o seguridad que no recibe los avisos de seguridad. Tiene que confirmar su correo.
+    enlace: /sistemas/usuarios-internos
+    descripcion: >-
+      Hay personal activo con cargo de administracion o seguridad que no recibe ningun aviso de seguridad por correo:
+      nunca confirmo el suyo, o falta la llave de contacto. Si alguien toca su cuenta, no se entera.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: RESPONSABLE_SEGURIDAD
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_ADMINISTRADOR_SIN_CORREO
+    runbook: docs/operacion/alarmas/ALR-06-administrador-sin-correo.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_administradores_sin_correo() WHERE rol = 'TODOS'
+    evidencia: |
+      SELECT rol, cuantos FROM aportes.fn_ops_administradores_sin_correo() WHERE rol <> 'TODOS' ORDER BY rol
+
+  # Condicion 217 (E14): sin esta, una cuenta sin definir deja los pagos y los cobros esperando en silencio.
+  - id: ALR-59
+    nombre: hechos_de_la_empresa_sin_asentar
+    aviso: "Hay compras, pagos o cobros de la empresa que todavía no entraron al libro contable. Seguí el procedimiento."
+    enlace: /contabilidad/compras
+    descripcion: >-
+      El ERP ya registro una compra, un pago, una venta o un cobro de la empresa, o su anulacion, y paso mas de :hecho_minutos minutos
+      sin su asiento. O el aviso no llego al libro, o llego y espera una cuenta sin definir o un mes abierto.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: CONTABILIDAD
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_HECHOS_SIN_ASENTAR
+    runbook: docs/operacion/alarmas/ALR-59-hechos-de-la-empresa-sin-asentar.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_hechos_sin_asentar(:hecho_minutos)
+    evidencia: |
+      SELECT motivo, hecho, cuantos, desde FROM aportes.fn_ops_hechos_sin_asentar(:hecho_minutos) ORDER BY desde
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

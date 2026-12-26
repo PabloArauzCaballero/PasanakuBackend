@@ -1,5 +1,13 @@
-import { Routes } from '@angular/router'
+import { inject } from '@angular/core'
+import { Router, type CanMatchFn, type Routes } from '@angular/router'
 import { requierePermiso } from '../../nucleo/permisos'
+import { Sesion } from '../../nucleo/sesion'
+
+/** CU-192 · el libro lo lee `CONTABILIDAD_LIBRO_LEER`, como lo exige el servidor en cada ruta del libro. */
+const leeElLibro: CanMatchFn = () => {
+  const sesion = inject(Sesion)
+  return sesion.puede('CONTABILIDAD_LIBRO_LEER') || inject(Router).parseUrl('/tablero')
+}
 
 /**
  * Las rutas del dominio contabilidad (ERP, CU-100 a CU-106). **Este archivo lo posee el
@@ -40,6 +48,32 @@ export const rutasContabilidad: Routes = [
     title: 'Períodos contables · AportaYa',
   },
   {
+    path: 'asientos',
+    pathMatch: 'full',
+    loadComponent: () => import('./asientos/pantalla-libro-de-asientos').then((m) => m.PantallaLibroDeAsientos),
+    title: 'Libro de asientos · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
+    path: 'asientos/:asientoId',
+    loadComponent: () => import('./asientos/pantalla-de-asiento').then((m) => m.PantallaDeAsiento),
+    title: 'Asiento · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
+    // De cualquier operación a su asiento, con el identificador que la operación ya tiene (`ClaseDeOperacion` del contrato).
+    path: 'operaciones/:clase/:operacionId',
+    loadComponent: () => import('./operaciones/pantalla-de-operacion-contable').then((m) => m.PantallaDeOperacionContable),
+    title: 'Operación en el libro · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
+    path: 'control',
+    loadComponent: () => import('./control/pantalla-de-control-contable').then((m) => m.PantallaDeControlContable),
+    title: 'Control de asientos · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
     path: 'presupuesto',
     loadComponent: () => import('./presupuesto/pantalla-de-presupuesto').then((m) => m.PantallaDePresupuesto),
     title: 'Presupuesto por centro de costo · AportaYa',
@@ -49,7 +83,7 @@ export const rutasContabilidad: Routes = [
     path: 'compras',
     loadComponent: () => import('./compras/pantalla-de-compras').then((m) => m.PantallaDeCompras),
     title: 'Compras y cuentas por pagar · AportaYa',
-    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS')],
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR')],
   },
   {
     path: 'cobros',
@@ -64,9 +98,16 @@ export const rutasContabilidad: Routes = [
     canMatch: [requierePermiso('CONTABILIDAD_ERP_ACTIVOS_FIJOS')],
   },
   {
+    path: 'estados',
+    pathMatch: 'full',
+    loadComponent: () => import('./estados/pantalla-de-estados-generados').then((m) => m.PantallaDeEstadosGenerados),
+    title: 'Estados financieros generados · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
     path: 'estados/:periodoId',
     loadComponent: () => import('./estados/pantalla-de-estados-financieros').then((m) => m.PantallaDeEstadosFinancieros),
     title: 'Estados financieros · AportaYa',
-    canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_ESTADOS_GENERAR')],
   },
 ]

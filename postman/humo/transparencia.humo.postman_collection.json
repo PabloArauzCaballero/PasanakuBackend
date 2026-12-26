@@ -864,7 +864,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"mediciones\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"valorCrudo-de-prueba\",\n      \"valorNormalizado\": \"valorNormalizado-de-prueba\"\n    }\n  ],\n  \"medicionesAnteriores\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"valorCrudo-de-prueba\",\n      \"valorNormalizado\": \"valorNormalizado-de-prueba\"\n    }\n  ],\n  \"indicadores\": {\n    \"puntualidad\": \"puntualidad-de-prueba\",\n    \"incumplimiento\": \"incumplimiento-de-prueba\",\n    \"montoAportado\": \"-1.11\",\n    \"gruposCompletados\": 0,\n    \"gruposAbandonados\": 0,\n    \"incumplimientosAbiertos\": 0,\n    \"antiguedadMeses\": 0\n  }\n}",
+              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"mediciones\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"-1.1\",\n      \"valorNormalizado\": \"-1.1\"\n    }\n  ],\n  \"medicionesAnteriores\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"-1.1\",\n      \"valorNormalizado\": \"-1.1\"\n    }\n  ],\n  \"indicadores\": {\n    \"puntualidad\": \"-1.1\",\n    \"incumplimiento\": \"-1.1\",\n    \"montoAportado\": \"-1.11\",\n    \"gruposCompletados\": 0,\n    \"gruposAbandonados\": 0,\n    \"incumplimientosAbiertos\": 0,\n    \"antiguedadMeses\": 0\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -961,7 +961,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuarioId\": \"{{id}}\",\n  \"mediciones\": [\n    {\n      \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"valorCrudo\": \"x\",\n      \"valorNormalizado\": \"x\"\n    }\n  ],\n  \"medicionesAnteriores\": [\n    {\n      \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"valorCrudo\": \"x\",\n      \"valorNormalizado\": \"x\"\n    }\n  ],\n  \"indicadores\": {\n    \"puntualidad\": \"x\",\n    \"incumplimiento\": \"x\",\n    \"montoAportado\": \"-1.11\",\n    \"gruposCompletados\": 0,\n    \"gruposAbandonados\": 0,\n    \"incumplimientosAbiertos\": 0,\n    \"antiguedadMeses\": 0\n  }\n}",
+              "raw": "{\n  \"usuarioId\": \"{{id}}\",\n  \"mediciones\": [\n    {\n      \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"valorCrudo\": \"-1.1\",\n      \"valorNormalizado\": \"-1.1\"\n    }\n  ],\n  \"medicionesAnteriores\": [\n    {\n      \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"valorCrudo\": \"-1.1\",\n      \"valorNormalizado\": \"-1.1\"\n    }\n  ],\n  \"indicadores\": {\n    \"puntualidad\": \"-1.1\",\n    \"incumplimiento\": \"-1.1\",\n    \"montoAportado\": \"-1.11\",\n    \"gruposCompletados\": 0,\n    \"gruposAbandonados\": 0,\n    \"incumplimientosAbiertos\": 0,\n    \"antiguedadMeses\": 0\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1024,7 +1024,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"mediciones\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"valorCrudo-de-prueba\",\n      \"valorNormalizado\": \"valorNormalizado-de-prueba\"\n    }\n  ],\n  \"medicionesAnteriores\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"valorCrudo-de-prueba\",\n      \"valorNormalizado\": \"valorNormalizado-de-prueba\"\n    }\n  ],\n  \"indicadores\": {\n    \"puntualidad\": \"puntualidad-de-prueba\",\n    \"incumplimiento\": \"incumplimiento-de-prueba\",\n    \"montoAportado\": \"-1.11\",\n    \"gruposCompletados\": 0,\n    \"gruposAbandonados\": 0,\n    \"incumplimientosAbiertos\": 0,\n    \"antiguedadMeses\": 0\n  }\n}",
+              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"mediciones\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"-1.1\",\n      \"valorNormalizado\": \"-1.1\"\n    }\n  ],\n  \"medicionesAnteriores\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"-1.1\",\n      \"valorNormalizado\": \"-1.1\"\n    }\n  ],\n  \"indicadores\": {\n    \"puntualidad\": \"-1.1\",\n    \"incumplimiento\": \"-1.1\",\n    \"montoAportado\": \"-1.11\",\n    \"gruposCompletados\": 0,\n    \"gruposAbandonados\": 0,\n    \"incumplimientosAbiertos\": 0,\n    \"antiguedadMeses\": 0\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1091,7 +1091,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"mediciones\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"valorCrudo-de-prueba\",\n      \"valorNormalizado\": \"valorNormalizado-de-prueba\"\n    }\n  ],\n  \"medicionesAnteriores\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"valorCrudo-de-prueba\",\n      \"valorNormalizado\": \"valorNormalizado-de-prueba\"\n    }\n  ],\n  \"indicadores\": {\n    \"puntualidad\": \"puntualidad-de-prueba\",\n    \"incumplimiento\": \"incumplimiento-de-prueba\",\n    \"montoAportado\": \"-1.11\",\n    \"gruposCompletados\": 0,\n    \"gruposAbandonados\": 0,\n    \"incumplimientosAbiertos\": 0,\n    \"antiguedadMeses\": 0\n  },\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"mediciones\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"-1.1\",\n      \"valorNormalizado\": \"-1.1\"\n    }\n  ],\n  \"medicionesAnteriores\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valorCrudo\": \"-1.1\",\n      \"valorNormalizado\": \"-1.1\"\n    }\n  ],\n  \"indicadores\": {\n    \"puntualidad\": \"-1.1\",\n    \"incumplimiento\": \"-1.1\",\n    \"montoAportado\": \"-1.11\",\n    \"gruposCompletados\": 0,\n    \"gruposAbandonados\": 0,\n    \"incumplimientosAbiertos\": 0,\n    \"antiguedadMeses\": 0\n  },\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2262,7 +2262,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"tipoDeEvento\": \"tipoDeEvento-de-prueba\",\n  \"codigosAEvaluar\": [\n    \"codigosAEvaluar-de-prueba\"\n  ],\n  \"hechos\": {\n    \"ciclosCompletados\": 0,\n    \"ciclosCompletadosSinCobertura\": 0,\n    \"aportesPuntualesConsecutivos\": 0,\n    \"diasCorridosSinMora\": 0,\n    \"regularizacionesCumplidasEnPlazo\": 0,\n    \"gruposCerradosComoOrganizador\": 0,\n    \"sancionesFirmesComoOrganizador\": 0,\n    \"entregasFueraDePlazoComoOrganizador\": 0,\n    \"desempenoComoOrganizador\": \"desempenoComoOrganizador-de-prueba\",\n    \"invitadosQueCompletaronUnCiclo\": 0,\n    \"mesesDeAntiguedad\": 0,\n    \"identidadVigente\": true,\n    \"tieneDeudaCastigada\": true\n  }\n}",
+              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"tipoDeEvento\": \"tipoDeEvento-de-prueba\",\n  \"codigosAEvaluar\": [\n    \"codigosAEvaluar-de-prueba\"\n  ],\n  \"hechos\": {\n    \"ciclosCompletados\": 0,\n    \"ciclosCompletadosSinCobertura\": 0,\n    \"aportesPuntualesConsecutivos\": 0,\n    \"diasCorridosSinMora\": 0,\n    \"regularizacionesCumplidasEnPlazo\": 0,\n    \"gruposCerradosComoOrganizador\": 0,\n    \"sancionesFirmesComoOrganizador\": 0,\n    \"entregasFueraDePlazoComoOrganizador\": 0,\n    \"desempenoComoOrganizador\": \"-1.1\",\n    \"invitadosQueCompletaronUnCiclo\": 0,\n    \"mesesDeAntiguedad\": 0,\n    \"identidadVigente\": true,\n    \"tieneDeudaCastigada\": true\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2360,7 +2360,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuarioId\": \"{{id}}\",\n  \"tipoDeEvento\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"codigosAEvaluar\": [\n    \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n  ],\n  \"hechos\": {\n    \"ciclosCompletados\": 0,\n    \"ciclosCompletadosSinCobertura\": 0,\n    \"aportesPuntualesConsecutivos\": 0,\n    \"diasCorridosSinMora\": 0,\n    \"regularizacionesCumplidasEnPlazo\": 0,\n    \"gruposCerradosComoOrganizador\": 0,\n    \"sancionesFirmesComoOrganizador\": 0,\n    \"entregasFueraDePlazoComoOrganizador\": 0,\n    \"desempenoComoOrganizador\": \"x\",\n    \"invitadosQueCompletaronUnCiclo\": 0,\n    \"mesesDeAntiguedad\": 0,\n    \"identidadVigente\": false,\n    \"tieneDeudaCastigada\": false\n  }\n}",
+              "raw": "{\n  \"usuarioId\": \"{{id}}\",\n  \"tipoDeEvento\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"codigosAEvaluar\": [\n    \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n  ],\n  \"hechos\": {\n    \"ciclosCompletados\": 0,\n    \"ciclosCompletadosSinCobertura\": 0,\n    \"aportesPuntualesConsecutivos\": 0,\n    \"diasCorridosSinMora\": 0,\n    \"regularizacionesCumplidasEnPlazo\": 0,\n    \"gruposCerradosComoOrganizador\": 0,\n    \"sancionesFirmesComoOrganizador\": 0,\n    \"entregasFueraDePlazoComoOrganizador\": 0,\n    \"desempenoComoOrganizador\": \"-1.1\",\n    \"invitadosQueCompletaronUnCiclo\": 0,\n    \"mesesDeAntiguedad\": 0,\n    \"identidadVigente\": false,\n    \"tieneDeudaCastigada\": false\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2424,7 +2424,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"tipoDeEvento\": \"tipoDeEvento-de-prueba\",\n  \"codigosAEvaluar\": [\n    \"codigosAEvaluar-de-prueba\"\n  ],\n  \"hechos\": {\n    \"ciclosCompletados\": 0,\n    \"ciclosCompletadosSinCobertura\": 0,\n    \"aportesPuntualesConsecutivos\": 0,\n    \"diasCorridosSinMora\": 0,\n    \"regularizacionesCumplidasEnPlazo\": 0,\n    \"gruposCerradosComoOrganizador\": 0,\n    \"sancionesFirmesComoOrganizador\": 0,\n    \"entregasFueraDePlazoComoOrganizador\": 0,\n    \"desempenoComoOrganizador\": \"desempenoComoOrganizador-de-prueba\",\n    \"invitadosQueCompletaronUnCiclo\": 0,\n    \"mesesDeAntiguedad\": 0,\n    \"identidadVigente\": true,\n    \"tieneDeudaCastigada\": true\n  }\n}",
+              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"tipoDeEvento\": \"tipoDeEvento-de-prueba\",\n  \"codigosAEvaluar\": [\n    \"codigosAEvaluar-de-prueba\"\n  ],\n  \"hechos\": {\n    \"ciclosCompletados\": 0,\n    \"ciclosCompletadosSinCobertura\": 0,\n    \"aportesPuntualesConsecutivos\": 0,\n    \"diasCorridosSinMora\": 0,\n    \"regularizacionesCumplidasEnPlazo\": 0,\n    \"gruposCerradosComoOrganizador\": 0,\n    \"sancionesFirmesComoOrganizador\": 0,\n    \"entregasFueraDePlazoComoOrganizador\": 0,\n    \"desempenoComoOrganizador\": \"-1.1\",\n    \"invitadosQueCompletaronUnCiclo\": 0,\n    \"mesesDeAntiguedad\": 0,\n    \"identidadVigente\": true,\n    \"tieneDeudaCastigada\": true\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2492,7 +2492,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipoDeEvento\": \"tipoDeEvento-de-prueba\",\n  \"codigosAEvaluar\": [\n    \"codigosAEvaluar-de-prueba\"\n  ],\n  \"hechos\": {\n    \"ciclosCompletados\": 0,\n    \"ciclosCompletadosSinCobertura\": 0,\n    \"aportesPuntualesConsecutivos\": 0,\n    \"diasCorridosSinMora\": 0,\n    \"regularizacionesCumplidasEnPlazo\": 0,\n    \"gruposCerradosComoOrganizador\": 0,\n    \"sancionesFirmesComoOrganizador\": 0,\n    \"entregasFueraDePlazoComoOrganizador\": 0,\n    \"desempenoComoOrganizador\": \"desempenoComoOrganizador-de-prueba\",\n    \"invitadosQueCompletaronUnCiclo\": 0,\n    \"mesesDeAntiguedad\": 0,\n    \"identidadVigente\": true,\n    \"tieneDeudaCastigada\": true\n  },\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"tipoDeEvento\": \"tipoDeEvento-de-prueba\",\n  \"codigosAEvaluar\": [\n    \"codigosAEvaluar-de-prueba\"\n  ],\n  \"hechos\": {\n    \"ciclosCompletados\": 0,\n    \"ciclosCompletadosSinCobertura\": 0,\n    \"aportesPuntualesConsecutivos\": 0,\n    \"diasCorridosSinMora\": 0,\n    \"regularizacionesCumplidasEnPlazo\": 0,\n    \"gruposCerradosComoOrganizador\": 0,\n    \"sancionesFirmesComoOrganizador\": 0,\n    \"entregasFueraDePlazoComoOrganizador\": 0,\n    \"desempenoComoOrganizador\": \"-1.1\",\n    \"invitadosQueCompletaronUnCiclo\": 0,\n    \"mesesDeAntiguedad\": 0,\n    \"identidadVigente\": true,\n    \"tieneDeudaCastigada\": true\n  },\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4232,7 +4232,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ambito\": \"GRUPO\",\n  \"ambitoId\": \"{{ambitoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"periodoCerrado\": true,\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"valor-de-prueba\",\n      \"unidad\": \"unidad-de-prueba\",\n      \"umbral\": \"umbral-de-prueba\",\n      \"mayorEsPeor\": true\n    }\n  ],\n  \"codigoDeAlerta\": {},\n  \"observaciones\": 0,\n  \"puntajeDeRiesgo\": \"puntajeDeRiesgo-de-prueba\"\n}",
+              "raw": "{\n  \"ambito\": \"GRUPO\",\n  \"ambitoId\": \"{{ambitoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"periodoCerrado\": true,\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"unidad\": \"unidad-de-prueba\",\n      \"umbral\": \"-1.1\",\n      \"mayorEsPeor\": true\n    }\n  ],\n  \"codigoDeAlerta\": {},\n  \"observaciones\": 0,\n  \"puntajeDeRiesgo\": \"-1.1\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4330,7 +4330,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ambito\": \"USUARIO\",\n  \"ambitoId\": \"{{id}}\",\n  \"periodoId\": \"{{id}}\",\n  \"periodoCerrado\": false,\n  \"metricas\": [\n    {\n      \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"valor\": \"x\",\n      \"unidad\": \"LLLLLLLLLLLLLLL\",\n      \"umbral\": \"x\",\n      \"mayorEsPeor\": false\n    }\n  ],\n  \"codigoDeAlerta\": {},\n  \"observaciones\": 0,\n  \"puntajeDeRiesgo\": \"x\"\n}",
+              "raw": "{\n  \"ambito\": \"USUARIO\",\n  \"ambitoId\": \"{{id}}\",\n  \"periodoId\": \"{{id}}\",\n  \"periodoCerrado\": false,\n  \"metricas\": [\n    {\n      \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"valor\": \"-1.1\",\n      \"unidad\": \"LLLLLLLLLLLLLLL\",\n      \"umbral\": \"-1.1\",\n      \"mayorEsPeor\": false\n    }\n  ],\n  \"codigoDeAlerta\": {},\n  \"observaciones\": 0,\n  \"puntajeDeRiesgo\": \"-1.1\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4394,7 +4394,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ambito\": \"GRUPO\",\n  \"ambitoId\": \"{{ambitoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"periodoCerrado\": true,\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"valor-de-prueba\",\n      \"unidad\": \"unidad-de-prueba\",\n      \"umbral\": \"umbral-de-prueba\",\n      \"mayorEsPeor\": true\n    }\n  ],\n  \"codigoDeAlerta\": {},\n  \"observaciones\": 0,\n  \"puntajeDeRiesgo\": \"puntajeDeRiesgo-de-prueba\"\n}",
+              "raw": "{\n  \"ambito\": \"GRUPO\",\n  \"ambitoId\": \"{{ambitoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"periodoCerrado\": true,\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"unidad\": \"unidad-de-prueba\",\n      \"umbral\": \"-1.1\",\n      \"mayorEsPeor\": true\n    }\n  ],\n  \"codigoDeAlerta\": {},\n  \"observaciones\": 0,\n  \"puntajeDeRiesgo\": \"-1.1\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4462,7 +4462,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ambitoId\": \"{{ambitoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"periodoCerrado\": true,\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"valor-de-prueba\",\n      \"unidad\": \"unidad-de-prueba\",\n      \"umbral\": \"umbral-de-prueba\",\n      \"mayorEsPeor\": true\n    }\n  ],\n  \"codigoDeAlerta\": {},\n  \"observaciones\": 0,\n  \"puntajeDeRiesgo\": \"puntajeDeRiesgo-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"ambitoId\": \"{{ambitoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"periodoCerrado\": true,\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"unidad\": \"unidad-de-prueba\",\n      \"umbral\": \"-1.1\",\n      \"mayorEsPeor\": true\n    }\n  ],\n  \"codigoDeAlerta\": {},\n  \"observaciones\": 0,\n  \"puntajeDeRiesgo\": \"-1.1\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

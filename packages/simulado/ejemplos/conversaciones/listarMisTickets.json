@@ -1,0 +1,74 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarMisTickets",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/tickets",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "ticketId": "adb6fdef-4e1f-4c7d-83a9-0192fbd6fa6c",
+            "codigo": "codigo",
+            "categoria": "ACCESO",
+            "asunto": "asunto",
+            "estado": "ABIERTO",
+            "referencia": {
+              "tipo": "MOVIMIENTO",
+              "id": "b55571a9-50bd-4039-85e8-f1900612f1e2"
+            },
+            "ultimaSecuencia": 0,
+            "noLeidos": 0,
+            "abiertoEn": "2026-01-15T10:30:00Z",
+            "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+            "resueltoEn": "2026-01-15T10:30:00Z",
+            "cerradoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "ticketId": "adb6fdef-4e1f-4c7d-83a9-0192fbd6fa6c",
+            "codigo": "codigo",
+            "categoria": "ACCESO",
+            "asunto": "asunto",
+            "estado": "ABIERTO",
+            "referencia": {
+              "tipo": "MOVIMIENTO",
+              "id": "b55571a9-50bd-4039-85e8-f1900612f1e2"
+            },
+            "ultimaSecuencia": 0,
+            "noLeidos": 0,
+            "abiertoEn": "2026-01-15T10:30:00Z",
+            "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+            "resueltoEn": "2026-01-15T10:30:00Z",
+            "cerradoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU160-01",
+        "mensaje": "Demasiados tickets abiertos",
+        "detalle": {},
+        "trazaId": "traza-listarMisTickets-rechazo"
+      }
+    }
+  }
+}

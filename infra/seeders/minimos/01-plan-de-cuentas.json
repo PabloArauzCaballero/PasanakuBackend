@@ -8,7 +8,7 @@
       "conflicto": [
         "codigo"
       ],
-      "comentario": "PROCEDENCIA de 2.3.02 «Cuentas por pagar — socios comerciales» (PASIVO, ACREEDORA, hija de 2.3): decisión de negocio de Pablo (contabilidad), 2026-12-06, MKT Ola 2 · L2. Es la cuenta del plan de la obligación con aliados que hereda SOCIO_COMERCIAL (billetera de sistema OBLIGACION_ALIADOS, 22-cuentas-de-sistema.json). No es dato oficial externo: es catálogo interno por decisión del responsable de negocio.",
+      "comentario": "PROCEDENCIA de 2.3.02 «Cuentas por pagar — socios comerciales» (PASIVO, ACREEDORA, hija de 2.3): decisión de negocio de Pablo (contabilidad), 2026-12-06, MKT Ola 2 · L2. Es la cuenta del plan de la obligación con aliados que hereda SOCIO_COMERCIAL (billetera de sistema OBLIGACION_ALIADOS, 22-cuentas-de-sistema.json). No es dato oficial externo: es catálogo interno por decisión del responsable de negocio. PROCEDENCIA de 1.1.04 «Bancos — recursos propios» (ACTIVO, DEUDORA, hija de 1.1): PROVISORIA, a confirmar por Contabilidad (código y banco), 2026-12-25, R-CTB-24. Ningún hecho la usa mientras CUENTA_LOGICA_BANCO_PROPIO_BOB esté vacía.",
       "filas": [
         {
           "codigo": "1",
@@ -258,6 +258,19 @@
         {
           "codigo": "1.1.03",
           "nombre": "Efectivo en puntos de atención",
+          "tipo": "ACTIVO",
+          "naturaleza": "DEUDORA",
+          "saldo": 0,
+          "cuenta_padre_id": {
+            "$ref": "cuenta_contable",
+            "codigo": "1.1"
+          },
+          "nivel": 3,
+          "es_cuenta_de_movimiento": true
+        },
+        {
+          "codigo": "1.1.04",
+          "nombre": "Bancos — recursos propios",
           "tipo": "ACTIVO",
           "naturaleza": "DEUDORA",
           "saldo": 0,

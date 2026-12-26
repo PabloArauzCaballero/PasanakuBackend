@@ -36,7 +36,7 @@ from pathlib import Path
 
 import yaml
 
-from modelo import PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
+from modelo import LIMITES_POR_IP, PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
 
 RAIZ = Path(__file__).resolve().parent.parent
 SERVICIOS = RAIZ / "servicios"
@@ -142,12 +142,13 @@ SALUD = {
     },
     # Pasivo: UN fallo de TCP (connect rechazado o vencido) saca a la replica, para que el
     # reintento no vuelva a elegirla tras un `docker stop` real (evidencia H3.S3.M3). El activo
-    # la devuelve cuando /actuator/health/readiness vuelve a dar 200.
+    # la devuelve cuando /actuator/health/readiness vuelve a dar 200. Un 5xx que CONTESTA el servicio no cuenta
+    # (`http_failures: 0`): suele ser una dependencia suya.
     "passive": {
         "type": "http",
         "healthy": {"successes": 5},
         "unhealthy": {
-            "http_failures": 3,
+            "http_failures": 0,
             "tcp_failures": 1,
             "timeouts": 3,
             "http_statuses": [500, 502, 503, 504],
@@ -224,7 +225,7 @@ CORS_CABECERAS = ["Authorization", "Content-Type", "X-Request-Id"]
 CABECERA = """# GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-060).
 #
 # Kong Gateway OSS 3.9.1, DB-less. Un service + upstream por servicio de
-# scripts/modelo.py -> PREFIJOS, una route por prefijo real, una route por cada
+# scripts/modelo.py -> PREFIJOS (el upstream, solo con mas de una replica), una route por prefijo real, una route por cada
 # operacion `@Publico` del codigo (sin `jwt`), y `rate-limiting` en las rutas de
 # RUTAS_SENSIBLES. La clave publica de identidad y los origenes de CORS del entorno
 # desplegado los inyecta la imagen al arrancar (despliegue/kong/inyectar.lua).
@@ -352,11 +353,12 @@ def _bajo_sensible(servicio: str, camino: str) -> bool:
     return any(camino == s or camino.startswith(s + "/") for s in RUTAS_SENSIBLES.get(servicio, []))
 
 
-def _limite_sensible() -> dict:
+def _limite_sensible(propio: dict | None = None) -> dict:
     return {
         "name": "rate-limiting",
         "config": {
             "second": LIMITE_SENSIBLE_POR_SEGUNDO,
+            **(propio or {}),
             "policy": "redis",
             "limit_by": "ip",
             "fault_tolerant": False,
@@ -447,8 +449,8 @@ def _termina_404() -> list[dict]:
 
 # La app compara este valor con el que trae compilado (`versionDeContratoCompilada`, apps/movil). Si no coinciden, le dice a la
 # persona que hay una version nueva y que la actualice. Se sube, en los dos lados a la vez, cuando una app vieja deja de poder
-# operar. 2: transferir y comprar exigen el codigo de confirmacion.
-CONTRATO_DE_LA_APP = "2"
+# operar. 2: transferir y comprar exigen el codigo de confirmacion. 3: hay apps instaladas que dicen 2 y no piden ese codigo al comprar.
+CONTRATO_DE_LA_APP = "3"
 
 
 def _bloqueo_de_separadores() -> dict:
@@ -459,6 +461,16 @@ def _bloqueo_de_separadores() -> dict:
         "regex_priority": PRIORIDAD_SEPARADORES,
         "plugins": _termina_404(),
     }
+
+
+def _bloqueos_solo_test() -> list[dict]:
+    """Una route de corte por ruta de la lista. Dos rutas del mismo servicio y largo (`/erp/x/{id}/y`) dan la MISMA regex
+    de doble codificacion: queda solo en la primera, asi cada camino tiene una unica route ganadora."""
+    vistos: set[str] = set()
+    bloqueos = [_bloqueo_solo_test(r) for r in RUTAS_SOLO_TEST]
+    for b in bloqueos:
+        b["paths"] = [p for p in b["paths"] if not (p in vistos or vistos.add(p))]
+    return bloqueos
 
 
 def _bloqueo_solo_test(ruta: dict) -> dict:
@@ -484,15 +496,20 @@ def configuracion(entorno: str) -> dict:
     for servicio in sorted(PREFIJOS):
         host = anfitrion(servicio)
         replicas = REPLICAS_GATEWAY.get(servicio, 1) if entorno == "local" else 1
-        upstreams.append({
-            "name": f"{host}.upstream",
-            "algorithm": ALGORITMO,
-            "healthchecks": SALUD,
-            "targets": [
-                {"target": f"{host if i == 1 else f'{host}-{i}'}:{PUERTO}", "weight": 100}
-                for i in range(1, replicas + 1)
-            ],
-        })
+        # Con UNA replica no hay balanceador: Kong va directo al contenedor. Sacarla no ayuda a nadie, no hay otra; y al
+        # volver de un reinicio el balanceador tarda hasta un minuto en verla (REQUERY_INTERVAL = 30, fijo en Kong),
+        # mientras que el nombre directo se vuelve a resolver en KONG_DNS_VALID_TTL. despliegue/kong/probar_caida.sh.
+        balanceado = replicas > 1
+        if balanceado:
+            upstreams.append({
+                "name": f"{host}.upstream",
+                "algorithm": ALGORITMO,
+                "healthchecks": SALUD,
+                "targets": [
+                    {"target": f"{host if i == 1 else f'{host}-{i}'}:{PUERTO}", "weight": 100}
+                    for i in range(1, replicas + 1)
+                ],
+            })
 
         routes = []
         sensibles = RUTAS_SENSIBLES.get(servicio, [])
@@ -517,7 +534,7 @@ def configuracion(entorno: str) -> dict:
                 "strip_path": False,
                 "preserve_host": False,
                 "regex_priority": PRIORIDAD_PUBLICA,
-                "plugins": [_limite_sensible()] if _bajo_sensible(servicio, camino) else [],
+                "plugins": [_limite_sensible(LIMITES_POR_IP.get(operacion))] if _bajo_sensible(servicio, camino) else [],
             })
         for camino in RUTAS_EN_VIVO.get(servicio, []):
             routes.append({
@@ -543,12 +560,13 @@ def configuracion(entorno: str) -> dict:
         services.append({
             "name": host,
             "protocol": "http",
-            "host": f"{host}.upstream",
+            "host": f"{host}.upstream" if balanceado else host,
             "port": PUERTO,
             "connect_timeout": 3000,
             "read_timeout": TIMEOUT_EN_VIVO_MS if servicio in RUTAS_EN_VIVO else 15000,
             "write_timeout": TIMEOUT_EN_VIVO_MS if servicio in RUTAS_EN_VIVO else 15000,
-            "retries": 2,
+            # Sin otra replica, reintentar es esperar tres veces a la misma: un servicio colgado cortaba a los 45 s, no a los 15.
+            "retries": 2 if balanceado else 0,
             "routes": routes,
         })
 
@@ -563,7 +581,7 @@ def configuracion(entorno: str) -> dict:
         "services": services,
         "upstreams": upstreams,
         "routes": [*([] if entorno in ENTORNOS_CON_SIMULADOR
-                      else [_bloqueo_de_separadores(), *(_bloqueo_solo_test(r) for r in RUTAS_SOLO_TEST)]), {
+                      else [_bloqueo_de_separadores(), *_bloqueos_solo_test()]), {
             # ADR-060 §10: la sonda de conectividad de las apps. No toca ningun servicio.
             "name": "gateway--version",
             # Con `camino` como toda route: el request-transformer global corre antes que

@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,28 @@ public class ConsultarHechosDelGrupo {
         }
         return datos.conContexto(ctx, dsl -> hechos.deLosAsientos(dsl, grupoId, desde, hasta));
     }
+
+    /**
+     * Desde cuando hay algo que sellar en el grupo. Sin esto, quien sella el primer bloque no tiene de donde arrancar: el
+     * periodo de {@link #de} es acotado y «desde siempre» se rechaza.
+     */
+    @Transactional(readOnly = true)
+    public Optional<OffsetDateTime> primero(UUID grupoId, ContextoSesion ctx) {
+        ReglasDeEjecucion.exigirServicio(ctx, SERVICIO_TRANSPARENCIA, CodigoError.de(72, 7));
+        return datos.conContexto(ctx, dsl -> hechos.primero(dsl, grupoId));
+    }
+
+    /**
+     * Cuantos hechos sellables tiene cada grupo, para que transparencia encuentre los que quedaron sin sello. De a paginas
+     * por grupo: {@code despuesDe} es el ultimo de la anterior.
+     */
+    @Transactional(readOnly = true)
+    public List<Conteo> porGrupo(OffsetDateTime antesDe, Optional<UUID> despuesDe, int limite, ContextoSesion ctx) {
+        ReglasDeEjecucion.exigirServicio(ctx, SERVICIO_TRANSPARENCIA, CodigoError.de(72, 7));
+        return datos.conContexto(ctx, dsl -> hechos.porGrupo(dsl, antesDe, despuesDe, limite));
+    }
+
+    public record Conteo(UUID grupoId, int hechos) {}
 
     /** Un asiento del grupo con sus importes por moneda; el repositorio lo arma y la web lo publica. */
     public record Asiento(

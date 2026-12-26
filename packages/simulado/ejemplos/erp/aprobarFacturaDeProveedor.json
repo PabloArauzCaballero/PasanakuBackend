@@ -1,0 +1,70 @@
+{
+  "servicio": "erp",
+  "operacion": "aprobarFacturaDeProveedor",
+  "metodo": "post",
+  "ruta": "/erp/facturas-de-proveedor/{facturaId}/aprobacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "facturaProveedorId": "d7e66f78-9aa1-46d8-8d47-89a072885650",
+        "estado": "REGISTRADA",
+        "monto": "4.44",
+        "montoPagado": "4.44",
+        "saldoPendiente": "4.44",
+        "asientoContableId": "c5c181b1-f219-4529-87d8-d498b7dad6da"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "facturaProveedorId": "d7e66f78-9aa1-46d8-8d47-89a072885650",
+        "estado": "REGISTRADA",
+        "monto": "0.00",
+        "montoPagado": "0.00",
+        "saldoPendiente": "0.00",
+        "asientoContableId": "c5c181b1-f219-4529-87d8-d498b7dad6da"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "facturaProveedorId": "d7e66f78-9aa1-46d8-8d47-89a072885650",
+        "estado": "REGISTRADA",
+        "monto": "4.44",
+        "montoPagado": "4.44",
+        "saldoPendiente": "4.44",
+        "asientoContableId": "c5c181b1-f219-4529-87d8-d498b7dad6da"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "facturaProveedorId": "d7e66f78-9aa1-46d8-8d47-89a072885650",
+        "estado": "REGISTRADA",
+        "monto": "4.44",
+        "montoPagado": "4.44",
+        "saldoPendiente": "4.44",
+        "asientoContableId": "c5c181b1-f219-4529-87d8-d498b7dad6da"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU103-08",
+        "mensaje": "Aprobacion no admitida",
+        "detalle": {},
+        "trazaId": "traza-aprobarFacturaDeProveedor-rechazo"
+      }
+    }
+  }
+}

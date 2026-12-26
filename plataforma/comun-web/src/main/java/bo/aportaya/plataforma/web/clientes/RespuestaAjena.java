@@ -3,8 +3,10 @@ package bo.aportaya.plataforma.web.clientes;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.traza.Traza;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClientResponseException;
@@ -32,6 +34,8 @@ final class RespuestaAjena {
     private static final Pattern CODIGO_PROPIO =
             Pattern.compile("\"codigo\"\\s*:\\s*\"(AP-[A-Z]{2,4}[0-9]{0,3}-[0-9]{2})\"");
 
+    private static final Pattern NOMBRE_DE_CAMPO = Pattern.compile("[a-zA-Z]{1,40}|\\[]");
+
     private RespuestaAjena() {}
 
     /** El dependido fallo: queda registrado y sale el error para quien pregunto. */
@@ -42,11 +46,32 @@ final class RespuestaAjena {
 
     /**
      * Contesto bien pero con algo que no se entiende (HTML, JSON roto, otro tipo). El mensaje del lector copia un trozo de lo
-     * recibido, y sin traducirlo viajaria a la cola muerta en las cabeceras de un consumidor.
+     * recibido, y sin traducirlo viajaria a la cola muerta en las cabeceras de un consumidor. Se anota que clase de fallo fue
+     * y en que campo, nunca el mensaje ni el valor.
      */
-    static ServicioNoDisponible ilegible(String destino) {
-        BITACORA.warn("el servicio {} contesto algo ilegible trazaId={}", destino, Traza.actual());
+    static ServicioNoDisponible ilegible(String destino, Throwable falla) {
+        Throwable causa = falla;
+        while (causa.getCause() != null && !(causa instanceof JsonMappingException)) {
+            causa = causa.getCause();
+        }
+        BITACORA.warn(
+                "el servicio {} contesto algo ilegible causa={} campo={} trazaId={}",
+                destino,
+                causa.getClass().getSimpleName(),
+                campoDe(causa),
+                Traza.actual());
         return new ServicioNoDisponible(CODIGO, MENSAJE, REINTENTAR_EN_SEGUNDOS);
+    }
+
+    private static String campoDe(Throwable causa) {
+        if (!(causa instanceof JsonMappingException json) || json.getPath().isEmpty()) {
+            return "ninguno";
+        }
+        return json.getPath().stream()
+                .map(paso -> paso.getFieldName() == null ? "[]" : paso.getFieldName())
+                // Un mapa puede traer un dato como nombre de campo.
+                .map(nombre -> NOMBRE_DE_CAMPO.matcher(nombre).matches() ? nombre : "?")
+                .collect(Collectors.joining("."));
     }
 
     static void registrar(String destino, RestClientResponseException respondio) {

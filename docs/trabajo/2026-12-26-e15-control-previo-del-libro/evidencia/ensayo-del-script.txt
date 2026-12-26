@@ -1,0 +1,9 @@
+PostgreSQL 16, copia de la base de ensayo con tres movimientos sintéticos viejos: una transferencia y otra con su reverso.
+
+ANTES                          por_agregar|3
+control-previo-del-libro-agregar.sql   NOTICE: agregados: 3, quedan sin asiento: 0
+DESPUÉS                        por_agregar|0
+segunda corrida                NOTICE: agregados: 0, quedan sin asiento: 0
+asientos agregados             CONFIRMADO cuadra 2 líneas · CONFIRMADO cuadra 2 líneas · REVERSADO cuadra 2 líneas
+saldos de 2.1.01 y 2.1.02      iguales antes y después (misma huella)
+con un usuario que no ve todo  ERROR: query would be affected by row-level security policy

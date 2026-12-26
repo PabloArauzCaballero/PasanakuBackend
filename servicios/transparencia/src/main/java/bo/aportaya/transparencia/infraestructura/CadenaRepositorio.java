@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
@@ -22,24 +23,55 @@ import org.springframework.stereotype.Component;
 @Component
 public class CadenaRepositorio {
 
-    /** El ultimo bloque del grupo. Vacio si es el primero. */
+    /**
+     * El ultimo bloque del grupo. Vacio si es el primero. {@code hasta} es lo mas lejos que llego CUALQUIER bloque: un
+     * sello a mano puede cubrir un periodo viejo, y arrancar en su final volveria a sellar lo que ya esta.
+     */
     public Optional<Ultimo> ultimoBloque(DSLContext dsl, UUID grupoId) {
-        return dsl.select(DSL.field("numero_bloque", Long.class), DSL.field("hash_bloque", String.class))
-                .from(DSL.table(DSL.name("transparencia", "bloque_transparencia")))
-                .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
-                .orderBy(DSL.field("numero_bloque").desc())
-                .limit(1)
-                .fetchOptional(f -> new Ultimo(f.get("numero_bloque", Long.class), f.get("hash_bloque", String.class)));
+        return dsl.fetchOptional(
+                        """
+                        select numero_bloque, hash_bloque, max(periodo_cubierto_hasta) over () as hasta
+                          from transparencia.bloque_transparencia
+                         where grupo_id = ? order by numero_bloque desc limit 1
+                        """,
+                        grupoId)
+                .map(f -> new Ultimo(
+                        f.get("numero_bloque", Long.class),
+                        f.get("hash_bloque", String.class),
+                        f.get("hasta", OffsetDateTime.class)));
     }
 
-    /** Hasta donde llega lo ya sellado del grupo (limite superior excluyente del ultimo bloque), si hay bloques. */
+    /** Hasta donde llega lo ya sellado del grupo (limite superior excluyente), si hay bloques. */
     public Optional<OffsetDateTime> hastaDelUltimoBloque(DSLContext dsl, UUID grupoId) {
-        return dsl.select(DSL.field("periodo_cubierto_hasta", OffsetDateTime.class))
-                .from(DSL.table(DSL.name("transparencia", "bloque_transparencia")))
-                .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
-                .orderBy(DSL.field("numero_bloque").desc())
-                .limit(1)
-                .fetchOptional(f -> f.get("periodo_cubierto_hasta", OffsetDateTime.class));
+        return ultimoBloque(dsl, grupoId).map(Ultimo::hasta);
+    }
+
+    /** Los asientos del mayor que ya estan en algun bloque del grupo. */
+    public Set<String> asientosSellados(DSLContext dsl, UUID grupoId) {
+        return dsl.fetch(
+                        """
+                        select r.resumen_publico ->> 'asientoId' as asiento
+                          from transparencia.registro_sellado r
+                          join transparencia.bloque_transparencia b on b.id = r.bloque_id
+                         where b.grupo_id = ? and r.resumen_publico ->> 'asientoId' is not null
+                        """,
+                        grupoId)
+                .intoSet("asiento", String.class);
+    }
+
+    /** Cuantos asientos distintos del mayor, anteriores a {@code antesDe}, estan sellados en cada grupo pedido. */
+    public Map<UUID, Integer> cuantosAsientosSellados(DSLContext dsl, Set<UUID> grupos, OffsetDateTime antesDe) {
+        return dsl.fetch(
+                        """
+                        select b.grupo_id, count(distinct r.resumen_publico ->> 'asientoId')::int as n
+                          from transparencia.bloque_transparencia b
+                          join transparencia.registro_sellado r on r.bloque_id = b.id
+                         where b.grupo_id = any(?::uuid[]) and r.ocurrido_en < ?::timestamptz
+                         group by b.grupo_id
+                        """,
+                        (Object) grupos.toArray(new UUID[0]),
+                        antesDe)
+                .intoMap(f -> f.get("grupo_id", UUID.class), f -> f.get("n", Integer.class));
     }
 
     public UUID sellarBloque(
@@ -70,8 +102,10 @@ public class CadenaRepositorio {
         return id;
     }
 
-    public UUID sellarRegistro(
+    /** El {@code id} lo elige quien sella: junto con {@code ocurrido_en} fija el orden en que se verifica. */
+    public void sellarRegistro(
             DSLContext dsl,
+            UUID id,
             UUID bloqueId,
             String tipoEntidad,
             UUID entidadId,
@@ -79,7 +113,6 @@ public class CadenaRepositorio {
             String resumenJson,
             OffsetDateTime ocurridoEn) {
 
-        UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("transparencia", "registro_sellado")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("bloque_id", UUID.class), bloqueId)
@@ -89,7 +122,12 @@ public class CadenaRepositorio {
                 .set(DSL.field("resumen_publico", JSONB.class), JSONB.valueOf(resumenJson))
                 .set(DSL.field("ocurrido_en", OffsetDateTime.class), ocurridoEn)
                 .execute();
-        return id;
+    }
+
+    /** Todos los grupos que sellaron algo, para el control diario. */
+    public List<UUID> gruposConHistoria(DSLContext dsl) {
+        return dsl.fetch("select distinct grupo_id from transparencia.bloque_transparencia order by grupo_id")
+                .getValues(0, UUID.class);
     }
 
     /** La cadena entera de un grupo, en orden. Es lo que se verifica. */
@@ -213,7 +251,7 @@ public class CadenaRepositorio {
             OffsetDateTime hasta,
             OffsetDateTime selladoEn) {}
 
-    public record Ultimo(long numero, String hash) {}
+    public record Ultimo(long numero, String hash, OffsetDateTime hasta) {}
 
     public record Verificacion(String codigo, String resultado, int consultas) {}
 }

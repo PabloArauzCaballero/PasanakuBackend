@@ -3,11 +3,13 @@ package bo.aportaya.publicidad.aplicacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.publicidad.aplicacion.AvisosDeCompra.Hecho;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Respuesta;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
+import bo.aportaya.publicidad.infraestructura.ComprasAMediasRepositorio;
 import bo.aportaya.publicidad.socios.aplicacion.AutorizacionDeEntrega;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +36,7 @@ final class EntregaDeCompra {
     private final CU139ComprarAAliado cu;
     private final CompraAAliadoRepositorio compras;
     private final BilleteraDeCompras billetera;
+    private final AvisosDeCompra avisos;
     private final CU167EntregarConCodigo codigos;
     private final AutorizacionDeEntrega autorizacion;
     private final OperacionesDeCompra operaciones;
@@ -43,7 +46,9 @@ final class EntregaDeCompra {
             CompraAAliadoRepositorio compras,
             BilleteraDeCompras billetera,
             CU167EntregarConCodigo codigos,
-            AutorizacionDeEntrega autorizacion) {
+            AutorizacionDeEntrega autorizacion,
+            AvisosDeCompra avisos) {
+        this.avisos = avisos;
         this.cu = cu;
         this.codigos = codigos;
         this.compras = compras;
@@ -90,6 +95,7 @@ final class EntregaDeCompra {
                 if (!compras.confirmarEntrega(dsl, c.id(), ctx.usuarioId(), cu.ahora())) {
                     throw new IllegalStateException("la compra cambio estando bloqueada");
                 }
+                avisos.decir(dsl, c, Hecho.ENTREGADA, ctx);
             }
             operaciones.registrar(dsl, c, ENTREGA, clave, cu.ahora());
             return compras.ver(dsl, c.id()).orElseThrow();
@@ -119,46 +125,64 @@ final class EntregaDeCompra {
         Respuesta marca =
                 billetera.marcarEjecucionPendiente(retencion, CU139ComprarAAliado.derivada("marcar", compra.id()));
         if (marca.resultado() == Resultado.NO_DISPONIBLE) {
-            throw CU139ComprarAAliado.noDisponible();
+            throw CU139ComprarAAliado.noDisponible(marca);
+        }
+        if (marca.resultado() != Resultado.HECHO && marca.resultado() != Resultado.YA_CERRADA) {
+            throw pagoRechazado(compra, marca, ctx);
         }
         // Con la marca puesta, o con la retencion ya cerrada: si la cerro un pago anterior, pagar devuelve la misma
         Respuesta pago = billetera.pagar(retencion, CU139ComprarAAliado.derivada("pagar", compra.id()));
         return switch (pago.resultado()) {
             case HECHO ->
                 cu.enTransaccion(ctx, dsl -> {
-                    compras.pagada(dsl, compra.id(), pago.referenciaId().orElseThrow(), cu.ahora());
+                    if (compras.pagada(dsl, compra.id(), pago.referenciaId().orElseThrow(), cu.ahora())
+                            && !new ComprasAMediasRepositorio().estaRevertida(dsl, compra.id())) {
+                        avisos.decir(dsl, compra, Hecho.PAGO_ACREDITADO, ctx);
+                    }
                     return compras.ver(dsl, compra.id()).orElseThrow();
                 });
             case YA_CERRADA -> {
-                cu.enTransaccion(
-                        ctx,
-                        dsl -> compras.cerrar(
-                                dsl,
-                                compra.id(),
-                                List.of("ENTREGA_CONFIRMADA", "PAGO_FALLIDO"),
-                                "LIBERADA",
-                                Optional.of("VENCIDA"),
-                                true,
-                                cu.ahora()));
+                cu.enTransaccion(ctx, dsl -> {
+                    boolean cerro = compras.cerrar(
+                            dsl,
+                            compra.id(),
+                            List.of("ENTREGA_CONFIRMADA", "PAGO_FALLIDO"),
+                            "LIBERADA",
+                            Optional.of("VENCIDA"),
+                            true,
+                            cu.ahora());
+                    if (cerro) {
+                        avisos.decir(dsl, compra, Hecho.VENCIDA, ctx);
+                    }
+                    return cerro;
+                });
                 throw CU139ComprarAAliado.vencida();
             }
-            case NO_DISPONIBLE -> throw CU139ComprarAAliado.noDisponible();
-            default -> {
-                // Rechazo definitivo (p. ej. sin cuenta de obligacion): la retencion SIGUE retenida porque el producto
-                // ya se entrego; se resuelve por expediente, nunca automatico (diseño §3, paso 5).
-                cu.enTransaccion(
-                        ctx,
-                        dsl -> compras.cerrar(
-                                dsl,
-                                compra.id(),
-                                List.of("ENTREGA_CONFIRMADA", "PAGO_FALLIDO"),
-                                "PAGO_FALLIDO",
-                                Optional.of(PAGO_RECHAZADO),
-                                false,
-                                cu.ahora()));
-                BITACORA.error("compra {} PAGO_FALLIDO: {} — requiere Operaciones", compra.id(), pago.resultado());
-                throw new ErrorDeNegocio(CodigoError.de(139, 10), "No se pudo completar el pago al aliado.");
-            }
+            case NO_DISPONIBLE -> throw CU139ComprarAAliado.noDisponible(pago);
+            default -> throw pagoRechazado(compra, pago, ctx);
         };
+    }
+
+    /**
+     * Rechazo definitivo de nucleo (p. ej. sin cuenta de obligacion): la retencion SIGUE retenida porque el producto ya se
+     * entrego; se resuelve por expediente, nunca automatico (diseño §3, paso 5).
+     */
+    private ErrorDeNegocio pagoRechazado(Compra compra, Respuesta r, ContextoSesion ctx) {
+        cu.enTransaccion(ctx, dsl -> {
+            compras.cerrar(
+                    dsl,
+                    compra.id(),
+                    List.of("ENTREGA_CONFIRMADA", "PAGO_FALLIDO"),
+                    "PAGO_FALLIDO",
+                    Optional.of(PAGO_RECHAZADO),
+                    false,
+                    cu.ahora());
+            if (!"PAGO_FALLIDO".equals(compra.estado())) {
+                avisos.decir(dsl, compra, Hecho.PAGO_RECHAZADO, ctx);
+            }
+            return new ComprasAMediasRepositorio().anotarError(dsl, compra.id(), r.codigo());
+        });
+        BITACORA.error("compra {} PAGO_FALLIDO: {} — requiere Operaciones", compra.id(), r.resultado());
+        return new ErrorDeNegocio(CodigoError.de(139, 10), "No se pudo completar el pago al aliado.");
     }
 }

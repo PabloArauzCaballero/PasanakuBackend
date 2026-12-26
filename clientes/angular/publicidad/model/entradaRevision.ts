@@ -10,6 +10,10 @@
 
 
 export interface EntradaRevision { 
+    /**
+     * La `version` de la pieza que se tuvo en pantalla (listarPiezasCreativas).
+     */
+    versionLeida: string;
     decision: EntradaRevisionDecisionEnum;
     /**
      * Obligatorio cuando la decision es RECHAZADA.

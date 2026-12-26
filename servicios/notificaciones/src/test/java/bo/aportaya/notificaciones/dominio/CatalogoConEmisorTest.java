@@ -48,7 +48,6 @@ class CatalogoConEmisorTest {
             Map.entry("SORTEO_REALIZADO", "retirado: nadie publica el sorteo y el turno se avisa con TURNO_ASIGNADO"),
             Map.entry("TARIFARIO_MODIFICADO", EVENTO + " (tarifas.tarifario_en_preaviso)"),
             Map.entry("TELEFONO_CAMBIADO", EVENTO),
-            Map.entry("TICKET_ACTUALIZADO", EVENTO),
             Map.entry("TURNO_PROXIMO", EVENTO)));
 
     /** Tipos que el codigo arma por partes («RETIRO_» + el paso) y no aparecen escritos enteros. */

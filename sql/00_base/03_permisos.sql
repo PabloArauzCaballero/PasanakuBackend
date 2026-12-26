@@ -122,6 +122,46 @@ GRANT SELECT (transaccion_id, cuenta_billetera_id, orden, sentido, monto, glosa,
 GRANT SELECT (id, tipo) ON nucleo_financiero.transaccion_billetera TO svc_auditoria;
 GRANT SELECT (id, usuario_id, estado) ON organizador.organizador TO svc_auditoria;
 
+-- E6 · Lectura del evaluador de alarmas: SELECT por columna, enumerado en
+--   modelo.py -> LECTURA_DE_ALARMAS, y el estado del outbox de cada servicio. No escribe nada.
+GRANT USAGE ON SCHEMA aportes TO rol_alarmas;
+GRANT USAGE ON SCHEMA auditoria TO rol_alarmas;
+GRANT USAGE ON SCHEMA conversaciones TO rol_alarmas;
+GRANT USAGE ON SCHEMA cumplimiento TO rol_alarmas;
+GRANT USAGE ON SCHEMA entregas TO rol_alarmas;
+GRANT USAGE ON SCHEMA erp TO rol_alarmas;
+GRANT USAGE ON SCHEMA garantia TO rol_alarmas;
+GRANT USAGE ON SCHEMA grupos TO rol_alarmas;
+GRANT USAGE ON SCHEMA identidad TO rol_alarmas;
+GRANT USAGE ON SCHEMA inversiones TO rol_alarmas;
+GRANT USAGE ON SCHEMA kyc TO rol_alarmas;
+GRANT USAGE ON SCHEMA notificaciones TO rol_alarmas;
+GRANT USAGE ON SCHEMA nucleo_financiero TO rol_alarmas;
+GRANT USAGE ON SCHEMA organizador TO rol_alarmas;
+GRANT USAGE ON SCHEMA publicidad TO rol_alarmas;
+GRANT USAGE ON SCHEMA tarifas TO rol_alarmas;
+GRANT USAGE ON SCHEMA transparencia TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON aportes.evento_dominio TO rol_alarmas;
+GRANT SELECT (saldo_pendiente, estado, fecha_fin_gracia, grupo_id, moneda) ON aportes.obligacion_aporte TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON auditoria.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON conversaciones.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON cumplimiento.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON entregas.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON erp.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON garantia.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON grupos.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON identidad.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON inversiones.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON kyc.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON notificaciones.evento_dominio TO rol_alarmas;
+GRANT SELECT (cuenta_custodia_id, fecha, ejecutada_en, saldo_custodia, saldo_dinero_electronico, diferencia) ON nucleo_financiero.conciliacion_custodia TO rol_alarmas;
+GRANT SELECT (id, estado, tipo, moneda) ON nucleo_financiero.cuenta_custodia TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON nucleo_financiero.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON organizador.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON publicidad.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON tarifas.evento_dominio TO rol_alarmas;
+GRANT SELECT (estado, ocurrido_en, tomado_en) ON transparencia.evento_dominio TO rol_alarmas;
+
 GRANT SELECT ON ALL TABLES IN SCHEMA aportes TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA auditoria TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA conversaciones TO rol_auditor;
@@ -150,6 +190,8 @@ REVOKE UPDATE, DELETE ON cumplimiento.aceptacion_contrato FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON cumplimiento.acta_comite FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON publicidad.actuacion_expediente_kyb FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;
+REVOKE UPDATE, DELETE ON erp.anulacion_de_documento FROM svc_erp;
+REVOKE UPDATE, DELETE ON erp.aprobacion_factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON nucleo_financiero.asiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_auditoria;
@@ -178,6 +220,7 @@ REVOKE UPDATE, DELETE ON inversiones.comprobante_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON garantia.constancia_aviso_expediente FROM svc_garantia;
+REVOKE UPDATE, DELETE ON nucleo_financiero.control_saldo_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON grupos.decision_ingreso FROM svc_grupos;
@@ -186,20 +229,27 @@ REVOKE UPDATE, DELETE ON auditoria.despliegue_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON tarifas.devengo_comision FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON inversiones.devengo_dpf FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON nucleo_financiero.devolucion_de_movimiento FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON garantia.devolucion_sin_saldo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.discrepancia_proveedor FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.distribucion_interes FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON erp.ejecucion_presupuestaria FROM svc_erp;
+REVOKE UPDATE, DELETE ON erp.enlace_asiento_documento FROM svc_erp;
 REVOKE UPDATE, DELETE ON cumplimiento.envio_regulatorio FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON nucleo_financiero.estado_cuenta_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON erp.estado_financiero_generado FROM svc_erp;
 REVOKE UPDATE, DELETE ON conversaciones.evento_conversacion FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON transparencia.evento_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON cumplimiento.evento_riesgo_operativo FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON conversaciones.evento_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON identidad.evidencia_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON nucleo_financiero.evidencia_mfa_consumida FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON identidad.evidencia_step_up_consumida FROM svc_identidad;
 REVOKE UPDATE, DELETE ON entregas.evidencia_step_up_entrega FROM svc_entregas;
+REVOKE UPDATE, DELETE ON notificaciones.evidencia_step_up_mensajeria FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON kyc.foto_expediente FROM svc_kyc;
+REVOKE UPDATE, DELETE ON nucleo_financiero.hecho_contable_recibido FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON identidad.historial_estado_medida_cuenta FROM svc_identidad;
@@ -208,18 +258,22 @@ REVOKE UPDATE, DELETE ON aportes.historial_estado_reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON aportes.historial_estado_webhook FROM svc_aportes;
 REVOKE UPDATE, DELETE ON publicidad.impresion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON auditoria.indicador_kpi FROM svc_auditoria;
+REVOKE UPDATE, DELETE ON auditoria.indicador_publicado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON identidad.intento_validacion_token FROM svc_identidad;
 REVOKE UPDATE, DELETE ON publicidad.linea_factura_publicidad FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON transparencia.logro_de_grupo FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON conversaciones.mensaje_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_custodia FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON garantia.movimiento_fondo FROM svc_garantia;
+REVOKE UPDATE, DELETE ON conversaciones.nota_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
 REVOKE UPDATE, DELETE ON notificaciones.politica_marketing FROM svc_notificaciones;
+REVOKE UPDATE, DELETE ON erp.reconfirmacion_de_autor FROM svc_erp;
 REVOKE UPDATE, DELETE ON aportes.reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_auditoria;
@@ -241,6 +295,7 @@ REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON garantia.registro_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON erp.resolucion_de_anulacion FROM svc_erp;
 REVOKE UPDATE, DELETE ON auditoria.respaldo_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON garantia.reverso_sin_recargo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
@@ -253,6 +308,11 @@ REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
 REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON aportes.webhook_pasarela FROM svc_aportes;
 
+-- R-CTB-22 · ningun servicio escribe el plan de cuentas: el saldo lo suma el trigger, con el dueño. Queda UPDATE sobre
+--   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.
+REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;
+GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;
+
 -- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:
 --   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.
 -- NO_BORRABLES: el DELETE se revoca de forma explícita (converge una base que lo tuvo).
@@ -261,11 +321,21 @@ REVOKE DELETE ON cumplimiento.declaracion_pep FROM svc_cumplimiento;  -- declara
 REVOKE DELETE ON identidad.factor_mfa FROM svc_identidad;  -- factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)
 REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro
 REVOKE DELETE ON identidad.rol_permiso FROM svc_identidad;  -- D3 (Pablo, 2026-12-08): revocar un permiso cierra su vigencia (`vigente_hasta`), nunca se borra la fila
+-- TableroRepositorio.compartir/borrar (CU-241): cada cambio de areas queda en bitacora_evento.
+GRANT DELETE ON auditoria.area_de_tablero TO svc_auditoria;
 -- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
 GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
 -- ReaccionRepositorio.quitar (CU-154): quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion.
 GRANT DELETE ON conversaciones.reaccion_chat TO svc_conversaciones;
+-- ErroresDeClienteRepositorio.olvidarSesiones (CU-189): detalle técnico con plazo de conservación; el total queda en grupo_error_cliente.
+GRANT DELETE ON auditoria.sesion_error_cliente TO svc_auditoria;
+-- TableroRepositorio.borrar (CU-240): preferencia de pantalla: sin valores ni permisos; lo compartido queda en bitacora_evento.
+GRANT DELETE ON auditoria.tablero TO svc_auditoria;
+-- TableroRepositorio.cambiar/borrar (CU-240): que indicadores muestra un tablero: se reemplazan enteros al guardarlo.
+GRANT DELETE ON auditoria.tarjeta_de_tablero TO svc_auditoria;
 
+-- ADR-095 · SOLO_LECTURA: el servicio los lee; los cambia la siembra.
+REVOKE INSERT, UPDATE ON identidad.par_incompatible FROM svc_identidad;  -- ADR-095: el servicio no puede apagar la segregación de funciones que lo controla (R-SEG-21)
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo
 --   administrativo. El resto de svc_* no puede cambiar un parametro.

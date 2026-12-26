@@ -23,7 +23,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,7 +65,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
         var llaves = new LlavesDeFactor("1:" + LLAVE, "1");
         var verificador =
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
-        var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
+        var bitacora = new BitacoraDeCuenta(Avisos.deIdentidad());
         correo = new CorreoDeCuentaEnMemoria();
         invitaciones = new InvitacionesDeCuenta(
                 datos,
@@ -108,7 +107,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 100,
                 50);
         cambioDeClave = new CambiarClaveDeCuenta(
-                cambiarCredencial, datos, new UsuarioRepositorio(), bitacora, Reloj.delSistema(), 10, 5);
+                cambiarCredencial, datos, transaccion, new UsuarioRepositorio(), bitacora, Reloj.delSistema(), 10, 5);
         for (String proposito : List.of(
                 "INVITACION_OPERADOR", "RECUPERACION_OPERADOR_CLAVE", "REINSCRIPCION_FACTOR", "ENROLAMIENTO_FACTOR")) {
             dsl.execute(

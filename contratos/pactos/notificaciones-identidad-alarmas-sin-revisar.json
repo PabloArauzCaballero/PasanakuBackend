@@ -1,0 +1,32 @@
+{
+ "productor": "notificaciones",
+ "consumidor": "identidad",
+ "version": 1,
+ "descripcion": "Condicion 173. El evaluador de alarmas dejo de dar senal (ALR-44) o volvio: identidad les manda un correo a los superusuarios, que solo ella sabe quienes son. Productor: VigilarAlarmas por su outbox, en la misma transaccion que el aviso de la campana (CU80VigiaDeAlarmasTest). Consumidor: ConsumidorDeAlarmasSinRevisarKafka (identidad, E13).",
+ "topico": "aportaya.notificaciones.alarmas_sin_revisar",
+ "tipo": "notificaciones.alarmas_sin_revisar",
+ "agregado": "senal_de_vida",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "codigo": "ALR-44",
+  "situacion": "DISPARADA al callarse, SIGUE a las 24 horas, RESUELTA al volver",
+  "ultimaSenalEn": "fecha ISO-8601 de la ultima senal: identifica el episodio"
+ },
+ "consumidorExige": [
+  "codigo",
+  "situacion"
+ ],
+ "ejemplo": {
+  "codigo": "ALR-44",
+  "situacion": "DISPARADA",
+  "ultimaSenalEn": "2026-12-25T15:50:49.747338Z"
+ },
+ "garantias": [
+  "un evento por episodio y situacion, aunque haya varias replicas",
+  "sin importes ni datos de personas",
+  "identidad manda un correo por event_id"
+ ]
+}

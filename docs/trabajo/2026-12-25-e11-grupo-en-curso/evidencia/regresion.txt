@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:grupos:{integrationTest,webTest,contractTest,testBarrido,check} :servicios:auditoria:{test,integrationTest}
+BUILD SUCCESSFUL in 2m 42s
+grupos contractTest 10 fallos 0 salteadas 0 2026-12-25T22:34:32.472Z
+grupos integrationTest 454 fallos 0 salteadas 0 2026-12-25T22:34:08.633Z
+grupos test 157 fallos 0 salteadas 0 2026-12-25T22:34:52.593Z
+grupos testBarrido 2 fallos 0 salteadas 0 2026-12-25T22:34:38.058Z
+grupos webTest 245 fallos 0 salteadas 0 2026-12-25T22:34:26.227Z
+auditoria integrationTest 122 fallos 0 salteadas 0 2026-12-25T22:33:23.626Z
+auditoria test 93 fallos 0 salteadas 0 2026-12-25T22:32:31.861Z

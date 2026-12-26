@@ -6,7 +6,7 @@ tags:
 tabla: linea_factura_publicidad
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 6
+columnas: 7
 fk_salientes: 2
 fk_entrantes: 0
 append_only: true
@@ -21,8 +21,9 @@ append_only: true
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `factura_publicidad_id` | UUID | FK UQ | no | FK, UQ+campana_publicitaria_id |
+| `factura_publicidad_id` | UUID | FK UQ | no | FK, UQ+campana_publicitaria_id+periodo_consumo |
 | `campana_publicitaria_id` | UUID | FK IDX | no | FK, IDX |
+| `periodo_consumo` | VARCHAR(7) | — | sí | NULL |
 | `consumo` | DECIMAL(14,4) | — | no | CK: >= 0 |
 | `monto` | DECIMAL(14,2) | — | no | CK: >= 0 |
 | `moneda` | CHAR(3) | — | no | — |

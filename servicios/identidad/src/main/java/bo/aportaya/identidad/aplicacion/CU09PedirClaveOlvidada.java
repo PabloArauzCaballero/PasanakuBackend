@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.RepartoDeCorreos.Parte;
+import bo.aportaya.identidad.dominio.TurnosDeCalculo;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio.Politica;
@@ -11,13 +12,17 @@ import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +48,11 @@ public class CU09PedirClaveOlvidada {
     /** El proceso del sistema que actua: todavia no hay sesion de nadie. */
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000906");
 
+    /** Cada uno usa UNA conexion: con los turnos del ingreso (dos cada uno) queda lejos del total. */
+    private static final int PEDIDOS_A_LA_VEZ = 3;
+
+    private static final Duration ESPERA_POR_LUGAR = Duration.ofSeconds(5);
+
     private final Datos datos;
     private final TransactionTemplate transaccion;
     private final UsuarioRepositorio usuarios;
@@ -53,6 +63,7 @@ public class CU09PedirClaveOlvidada {
     private final ClaveOlvidadaRepositorio codigos;
     private final EnvioDeClaveOlvidada envio;
     private final CupoDeCorreosEnBase cupo;
+    private final Semaphore aLaVez = new Semaphore(PEDIDOS_A_LA_VEZ, true);
     private final Reloj reloj;
     private final int erroresPorDia;
     private final PisoDeRespuesta piso;
@@ -106,22 +117,66 @@ public class CU09PedirClaveOlvidada {
         try {
             ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, origen.traza());
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-            Politica politica = enTransaccion(ctx, dsl -> codigos.politica(dsl, ahora));
-            try {
-                enTransaccion(ctx, dsl -> emitirSiCorresponde(dsl, pedido, politica, origen, ctx, ahora))
-                        .ifPresent(envio::mandar);
-            } catch (RuntimeException fallo) {
-                // Solo se llega hasta aca con una cuenta que existe: contestar distinto lo diria. Sin el mensaje, que
-                // puede
-                // traer datos del pedido.
-                LOG.error(
-                        "clave-olvidada: no se pudo emitir el codigo ({})",
-                        fallo.getClass().getSimpleName());
-            }
-            return new Recibido(politica.vigenciaSegundos(), politica.esperaEntrePedidosSegundos());
+            Preparado listo = deAPocos(() -> preparar(pedido, origen, ctx, ahora));
+            listo.correo().ifPresent(this::mandar);
+            return new Recibido(
+                    listo.politica().vigenciaSegundos(), listo.politica().esperaEntrePedidosSegundos());
         } finally {
             piso.completar(inicio);
         }
+    }
+
+    /**
+     * De a pocos: adentro se espera el candado de la persona con una conexion tomada, y sin tope los que esperan se quedarian con
+     * todas. Es un cupo aparte de los turnos del ingreso, para no ocuparlos. Se pide antes de mirar la cuenta: quedarse sin lugar
+     * contesta lo mismo para cualquiera. No incluye el envio ni la espera del piso.
+     */
+    private Preparado deAPocos(Supplier<Preparado> trabajo) {
+        boolean entro = false;
+        try {
+            entro = aLaVez.tryAcquire(ESPERA_POR_LUGAR.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (InterruptedException interrumpido) {
+            Thread.currentThread().interrupt();
+        }
+        if (!entro) {
+            throw new ServicioNoDisponible(
+                    TurnosDeCalculo.SIN_TURNO, "Hay muchos pedidos a la vez. Proba de nuevo en unos segundos.", 5);
+        }
+        try {
+            return trabajo.get();
+        } finally {
+            aLaVez.release();
+        }
+    }
+
+    private record Preparado(Politica politica, Optional<PorEnviar> correo) {}
+
+    private Preparado preparar(
+            Pedido pedido, InvitacionesDeCuenta.Origen origen, ContextoSesion ctx, OffsetDateTime ahora) {
+        Politica politica = enTransaccion(ctx, dsl -> codigos.politica(dsl, ahora));
+        try {
+            return new Preparado(
+                    politica,
+                    enTransaccion(ctx, dsl -> emitirSiCorresponde(dsl, pedido, politica, origen, ctx, ahora)));
+        } catch (RuntimeException fallo) {
+            noSePudo(fallo);
+            return new Preparado(politica, Optional.empty());
+        }
+    }
+
+    private void mandar(PorEnviar correo) {
+        try {
+            envio.mandar(correo);
+        } catch (RuntimeException fallo) {
+            noSePudo(fallo);
+        }
+    }
+
+    /** Solo se llega con una cuenta que existe: contestar distinto lo diria. Sin el mensaje, que puede traer datos del pedido. */
+    private static void noSePudo(RuntimeException fallo) {
+        LOG.error(
+                "clave-olvidada: no se pudo emitir el codigo ({})",
+                fallo.getClass().getSimpleName());
     }
 
     /** Todo acceso a la base de este caso de uso pasa por aca: la transaccion y, adentro, el contexto de la sesion. */

@@ -54,7 +54,7 @@
 #
 # CU-29 · Devolver los aportes del fondo
 #   AP-CU29-01  COBERTURA_EN_CURSO    · el grupo no termino, o carrera perdida
-#   AP-CU29-02  OBLIGACIONES_VIVAS    · quedan deudas sin resolver
+#   AP-CU29-02  OBLIGACIONES_VIVAS    · quedan deudas sin resolver, o devoluciones que el fondo no pudo descontar (R-GAR-20)
 #   AP-CU29-03  FONDO_NO_CUADRA       · sin aportantes o total aportado en cero
 #   AP-CU29-04  FONDO_YA_CERRADO      · reservado (el reparto repetido devuelve cero)
 #   AP-CU29-05  SUBROGACION_ABIERTA   · reservado
@@ -100,7 +100,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.2.0
+  version: 5.3.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -139,6 +139,11 @@ info:
     llama (busqueda en apps/, packages/ y clientes/: solo el ejemplo del simulador, retirado en este cambio). La
     cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
     `devolverFondo` siguen `deprecated` con 410 (1.1.0).
+
+    5.3.0 (2026-12-25) · Cumplimiento resuelve la apelacion desde el portal: `listarApelacionesPendientes` es nueva y
+    `VistaDeExpediente` suma `apelacion` (null si no hay). `EntradaResolucionApelacion.resolucion` deja de admitir un texto
+    vacio o de solo espacios (400): una decision sin motivo no se puede apelar ni revisar (regla 91.4). Ningun cliente del
+    monorepo llamaba a `resolverApelacion` (busqueda en apps/ y packages/: solo el ejemplo del simulador, con motivo).
 
     5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; decision de Pablo de que cada cifra la afirma su dueno, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDeclaracion` pierde `montoInvolucrado` y `diasMora`. `garantia` los lee de
@@ -317,6 +322,33 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PaginaDeExpedientesSinAviso' }
+        '400': { description: pagina o limite fuera de su dominio }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+
+  /incumplimientos/apelaciones:
+    get:
+      operationId: listarApelacionesPendientes  # CU-25 (H3.S6.M2)
+      summary: Las apelaciones que esperan resolucion, de la mas antigua a la mas reciente
+      description: >-
+        La cola de quien resuelve apelaciones. `impedimento` dice si quien pregunta NO puede resolver esa apelacion
+        (cuatro ojos): la regla la hace cumplir `resolverApelacion`, no este campo. No trae a la persona ni a quien
+        resolvio el descargo. Exige `INCUMPLIMIENTO_RESOLVER`.
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 1 }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: Una pagina de apelaciones pendientes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeApelacionesPendientes' }
         '400': { description: pagina o limite fuera de su dominio }
         '401': { description: Sin sesion }
         '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
@@ -1034,6 +1066,34 @@ components:
         pagina: { type: integer }
         limite: { type: integer }
         total:  { type: integer, format: int64 }
+    ResumenDeApelacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, codigoExpediente, tipo, severidad, montoInvolucrado, presentadaEn, resolverAntesDe, impedimento]
+      properties:
+        expedienteId:     { type: string, format: uuid }
+        codigoExpediente: { type: string }
+        tipo:             { type: string }
+        severidad:        { type: string }
+        montoInvolucrado: { $ref: '#/components/schemas/Dinero' }
+        presentadaEn:     { type: string, format: date-time }
+        resolverAntesDe:  { type: string, format: date-time }
+        impedimento:
+          type: [string, 'null']
+          enum: [ES_EL_IMPUTADO, RESOLVIO_EL_DESCARGO, null]
+          description: Por que QUIEN PREGUNTA no puede resolver esta apelacion; null si puede. Nunca dice quien resolvio el descargo.
+    PaginaDeApelacionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ResumenDeApelacionPendiente' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total:  { type: integer, format: int64 }
     PaginaDeExpedientesSinAviso:
       type: object
       additionalProperties: false
@@ -1190,6 +1250,24 @@ components:
         resolucion: { type: [string, 'null'] }
         resueltaEn: { type: [string, 'null'], format: date-time }
 
+    VistaDeApelacion:
+      type: object
+      additionalProperties: false
+      required: [estado, argumento, presentadaEn, resolverAntesDe, resolucion, resueltaEn, impedimento]
+      properties:
+        estado:
+          type: string
+          enum: [PRESENTADA, ADMITIDA, EN_REVISION, ACEPTADA, RECHAZADA, DESISTIDA]
+        argumento: { type: string }
+        presentadaEn: { type: string, format: date-time }
+        resolverAntesDe: { type: string, format: date-time }
+        resolucion: { type: [string, 'null'] }
+        resueltaEn: { type: [string, 'null'], format: date-time }
+        impedimento:
+          type: [string, 'null']
+          enum: [ES_EL_IMPUTADO, RESOLVIO_EL_DESCARGO, null]
+          description: Por que QUIEN PREGUNTA no puede resolver esta apelacion; null si puede. Nunca dice quien resolvio el descargo.
+
     VistaDeExpediente:
       type: object
       additionalProperties: false
@@ -1205,6 +1283,7 @@ components:
         - notificadoEn
         - fechaLimiteSubsanacion
         - descargo
+        - apelacion
         - evidencias
       properties:
         expedienteId:           { type: string, format: uuid }
@@ -1220,6 +1299,10 @@ components:
         descargo:
           oneOf:
             - { $ref: '#/components/schemas/VistaDeDescargo' }
+            - { type: 'null' }
+        apelacion:
+          oneOf:
+            - { $ref: '#/components/schemas/VistaDeApelacion' }
             - { type: 'null' }
         evidencias:
           type: array
@@ -1260,7 +1343,12 @@ components:
       required: [aceptada, resolucion]
       properties:
         aceptada:   { type: boolean }
-        resolucion: { type: string, maxLength: 400 }
+        resolucion:
+          type: string
+          minLength: 1
+          maxLength: 400
+          pattern: '^[\s\S]*\S[\s\S]*$'
+          description: El motivo. Obligatorio; solo espacios no es un motivo (400).
     SalidaResolucionApelacion:
       type: object
       additionalProperties: false

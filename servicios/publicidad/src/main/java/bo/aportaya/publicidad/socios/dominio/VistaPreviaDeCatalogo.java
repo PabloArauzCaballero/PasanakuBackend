@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.dominio;
 
+import bo.aportaya.plataforma.dominio.ImagenSinMetadatos;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Fila;
 import java.time.LocalDate;
 import java.util.ArrayList;

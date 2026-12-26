@@ -84,7 +84,7 @@ public class ClienteDeServicio {
         } catch (org.springframework.web.client.RestClientException falla) {
             // El cuerpo no llego (timeout a mitad de la respuesta): la misma caida que arriba.
             if (!ClienteConCircuito.esDeRed(falla)) {
-                throw RespuestaAjena.ilegible(destino);
+                throw RespuestaAjena.ilegible(destino, falla);
             }
             RespuestaAjena.registrarSinRespuesta(destino, falla);
             return Optional.empty();
@@ -120,7 +120,7 @@ public class ClienteDeServicio {
         propagarTraza(cabeceras);
     }
 
-    static void propagarTraza(HttpHeaders cabeceras) {
+    public static void propagarTraza(HttpHeaders cabeceras) {
         String traza = bo.aportaya.plataforma.web.traza.Traza.actual();
         if (traza == null || traza.isBlank() || "sin-traza".equals(traza)) {
             traza = java.util.UUID.randomUUID().toString();

@@ -134,12 +134,15 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         _confirmada = null;
         await enDuda.borrar(publicacionId);
       }
+      final fallo = salio
+          ? falloAlComprar(e)
+          : falloAntesDeComprar(
+              e,
+              quedoOtraEnDuda: await enDuda.leer(publicacionId) != null,
+            );
       if (!ref.mounted) return;
       if (salio) ref.invalidate(misComprasProvider);
-      state = AsyncError(
-        salio ? falloAlComprar(e) : errorDeLaTienda(e),
-        StackTrace.current,
-      );
+      state = AsyncError(fallo, StackTrace.current);
     }
   }
 

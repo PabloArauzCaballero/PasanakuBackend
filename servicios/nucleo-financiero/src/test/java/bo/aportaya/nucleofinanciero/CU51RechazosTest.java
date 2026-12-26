@@ -7,6 +7,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU51EjecutarCierreDiario.EntradaC
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -97,10 +98,10 @@ class CU51RechazosTest extends BaseDeBilletera {
                 """
                 INSERT INTO nucleo_financiero.asiento_contable
                     (id, fecha, glosa, origen_tipo, origen_id, estado)
-                VALUES (?, ?, 'a medio escribir', 'AJUSTE', gen_random_uuid(), 'BORRADOR')
+                VALUES (?, CAST(? AS timestamptz), 'a medio escribir', 'AJUSTE', gen_random_uuid(), 'BORRADOR')
                 """,
                 asiento,
-                fecha);
+                fecha.atStartOfDay(Reloj.ZONA).toOffsetDateTime());
         dsl.execute(
                 """
                 INSERT INTO nucleo_financiero.movimiento_contable
@@ -123,6 +124,7 @@ class CU51RechazosTest extends BaseDeBilletera {
         LocalDate fecha = diaDe(122);
         UUID usuario = fixtura.usuario();
         UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
+        fixtura.abiertaDesde(cuenta, fecha.atStartOfDay(Reloj.ZONA).toOffsetDateTime());
         ContextoSesion ctx = contextoDe(usuario);
         transaccion.execute(t -> cierreDiarioCU.ejecutar(entrada(fecha, 0, true), ctx));
 

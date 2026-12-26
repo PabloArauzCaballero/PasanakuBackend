@@ -71,8 +71,7 @@ public class NotificacionRepositorio {
      * La bandeja recibe SIEMPRE, aunque el push no llegue, y por cualquier canal (D-15, Pablo 2026-12-03: la bandeja es
      * el historial completo, salga el aviso por correo, push o ambos).
      *
-     * <p>Es la regla del shell movil y tambien la del backend: un aviso que solo
-     * existio como push es un aviso que se perdio si el telefono estaba apagado.
+     * <p>Un aviso que solo existio como push se perdio si el telefono estaba apagado: vale en la app y en el backend.
      */
     public UUID guardarEnBandeja(
             DSLContext dsl, UUID usuarioId, UUID notificacionId, String titulo, String resumen, String urlAccion) {
@@ -178,6 +177,11 @@ public class NotificacionRepositorio {
                 .from(DSL.table(DSL.name("notificaciones", "evento_consumido")))
                 .where(DSL.field("id_evento", UUID.class).eq(pagoId))
                 .and(DSL.field("consumidor", String.class).eq(marca)));
+    }
+
+    /** Un hecho de ese pago a la vez, hasta el fin de la transaccion: lo que se lea despues ya ve lo que el otro confirmo. */
+    public void turnoDelPago(DSLContext dsl, UUID pagoId) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "aviso-del-pago:" + pagoId);
     }
 
     /** El evento notificable activo de ese tipo del catalogo (por ejemplo {@code APORTE_ACREDITADO}). */

@@ -57,7 +57,7 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
                   <ap-boton tamano="sm" variante="secundario" icono="editar" [deshabilitado]="!!ocupado() || !!traba(u)" (pulsado)="abrirAcceso(u)">Cambiar acceso<span class="oculto"> de {{ u.nombre }}</span></ap-boton>
                   <ap-boton tamano="sm" variante="fantasma" icono="prohibido" [deshabilitado]="!!ocupado() || !!traba(u)" (pulsado)="elegir(u); revocando.set(true)">Revocar<span class="oculto"> a {{ u.nombre }}</span></ap-boton>
                 </span>
-                @if (traba(u); as t) { <span class="sub">{{ t }}</span> }
+                @if (traba(u); as t) { <span class="sub traba">{{ t }}</span> }
               }
             }
           }
@@ -81,6 +81,9 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
     .sub { display: block; font: var(--t-ayuda); color: var(--text-3); }
     .pila { display: grid; gap: var(--s1); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }
+    .traba { max-width: calc(var(--s7) * 5); white-space: normal; }
+    /* La columna de acciones queda fija a la derecha: con los botones en fila tapaba el acceso. */
+    @media (min-width: 40em) and (max-width: 64em) { .acciones { flex-direction: column; align-items: flex-start; } .traba { max-width: calc(var(--s7) * 3.5); } }
     .oculto { position: absolute; width: var(--borde-fino); height: var(--borde-fino); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   `,
 })
@@ -153,19 +156,19 @@ export class VistaDeUsuarios {
     this.intento.set(true)
     if (!u || this.ocupado() || this.sinCambios() || faltaDe(this.acceso())) return
     this.errorDeAcceso.set(null)
-    this.ocupar('acceso', this.api.cambiarAcceso(u.representanteId, u.version ?? 0, this.acceso(), this.clave.valor()), `Guardamos el acceso de ${u.nombre}. Vale desde su próximo clic.`)
+    this.ocupar('acceso', this.api.cambiarAcceso(u.representanteId, u.version ?? 0, this.acceso(), this.clave.valor(`acceso ${u.representanteId}`)), `Guardamos el acceso de ${u.nombre}. Vale desde su próximo clic.`)
   }
 
   protected reenviar(u: Usuario): void {
     if (this.ocupado()) return
     this.elegir(u)
-    this.ocupar('reenvio', this.api.reenviar(u.representanteId, this.clave.valor()), `Le mandamos otra invitación a ${u.nombre}. El enlace anterior ya no sirve.`)
+    this.ocupar('reenvio', this.api.reenviar(u.representanteId, this.clave.valor(`reenvio ${u.representanteId}`)), `Le mandamos otra invitación a ${u.nombre}. El enlace anterior ya no sirve.`)
   }
 
   protected revocar(): void {
     const u = this.elegido()
     if (!u || this.ocupado()) return
-    this.ocupar('revocacion', this.api.revocar(u.representanteId, this.clave.valor()), `${u.nombre} ya no tiene acceso al portal.`)
+    this.ocupar('revocacion', this.api.revocar(u.representanteId, this.clave.valor(`baja ${u.representanteId}`)), `${u.nombre} ya no tiene acceso al portal.`)
   }
 
   private ocupar(que: 'acceso' | 'revocacion' | 'reenvio', op: ReturnType<ReturnType<typeof crearApiDeUsuarios>['revocar']>, exito: string): void {

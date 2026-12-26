@@ -22,6 +22,7 @@ void main() {
     '/pasanaku/sorteos/demo/turno',
     '/pasanaku/grupos/demo/transparencia',
     '/pasanaku/mi-estado',
+    '/pasanaku/repartos',
     '/pasanaku/mi-puntaje',
     '/pasanaku/obligaciones/demo/aportar',
     '/pasanaku/reclamos/nuevo',
@@ -33,6 +34,9 @@ void main() {
     '/identidad/avisos',
     '/identidad/baja',
     '/soporte/ayuda',
+    '/soporte/tickets',
+    '/soporte/tickets/nuevo',
+    '/soporte/tickets/demo',
     '/sesion/verificacion',
   ];
   const soloSinSesion = [
@@ -59,7 +63,7 @@ void main() {
   test(
     'todas las rutas inventariadas tienen acceso predeterminado explícito',
     () {
-      expect(rutas, hasLength(45));
+      expect(rutas, hasLength(49));
       for (final ruta in privadas) {
         expect(accesoDe(ruta), AccesoDeRuta.privada, reason: ruta);
       }

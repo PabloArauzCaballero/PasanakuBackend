@@ -7,6 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
+import { Sesion } from '../../../nucleo/sesion'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { idempotenciaInterceptor } from '../../../nucleo/idempotencia.interceptor'
 import { trazaInterceptor } from '../../../nucleo/traza.interceptor'
@@ -46,6 +47,7 @@ describe('FichaDeExpediente', () => {
       ],
     })
     http = TestBed.inject(HttpTestingController)
+    TestBed.inject(Sesion).abrir('t', ['DOCUMENTO_IDENTIDAD_VER'], 'r')
   })
   afterEach(() => http.verify())
 
@@ -86,6 +88,19 @@ describe('FichaDeExpediente', () => {
     const { el } = await abrir('/cumplimiento/verificaciones/v-7?vista=decision', [expediente({ fechaNacimiento: '2009-12-26', edad: 16 })])
     expect(el.textContent).toContain('La persona es menor de edad')
     expect(el.textContent).toContain('abrí un caso para Cumplimiento')
+  })
+
+  it('límite: sin permiso del documento dice que no se puede ver la edad, no que falta, y avisa al decidir', async () => {
+    TestBed.inject(Sesion).abrir('t', [], 'r')
+    const resumen = await abrir('/cumplimiento/verificaciones/v-7', [expediente()])
+    const persona = filas(resumen.el, 'La persona')
+    for (const dato of ['Fecha de nacimiento', 'Edad hoy']) expect(persona[dato]).toBe('No tenés permiso para verla. La ve alguien de Cumplimiento.')
+  })
+
+  it('límite: sin permiso del documento, la decisión avisa que no se sabe si es menor', async () => {
+    TestBed.inject(Sesion).abrir('t', [], 'r')
+    const { el } = await abrir('/cumplimiento/verificaciones/v-7?vista=decision', [expediente()])
+    expect(el.textContent).toContain('no vas a saber si es menor')
   })
 
   it('inválido: sin fecha lo explica, y una fecha futura no se muestra como edad', async () => {

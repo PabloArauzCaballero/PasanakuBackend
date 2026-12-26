@@ -2,21 +2,22 @@ import { inject } from '@angular/core'
 import { CanMatchFn, Router, Routes } from '@angular/router'
 import { aterrizaje, requierePermiso } from '../../nucleo/permisos'
 import { Sesion } from '../../nucleo/sesion'
-import { crearSondaDelSimulador } from './pagos-simulados/dominio/pagos-simulados'
+import { PERMISO_DE_PARTE } from './pagos-simulados/dominio/partes'
+import { SimuladorDePagos } from './pagos-simulados/dominio/simulador-de-pagos'
+
+/**
+ * R18-01 · la pantalla del simulador monta SOLO si el servidor lo tiene (perfil local/test, la única fuente de verdad):
+ * `SimuladorDePagos` sondea las listas que el permiso alcanza, con el `?grupo=` de la navegación. Si ninguna contesta 200
+ * devuelve `false` y el router sigue con la ruta hermana «no encontrada». Ninguna bandera paralela en el front.
+ */
+const simuladorDisponible: CanMatchFn = (_ruta, segmentos) =>
+  // El router suscribe todas las guardas a la vez: sin permiso no se sondea (gana el redirect de `requiereAlguno`).
+  // Sin segmentos no hay navegación: es la precarga (`PrecargaSegunSesion`) probando la guarda. No se pregunta por eso.
+  segmentos.length === 0
+    ? inject(Sesion).haySimulador()
+    : inject(SimuladorDePagos).consultar(inject(Router).currentNavigation()?.extractedUrl.queryParamMap.get('grupo') ?? undefined)
 
 /** Como `requierePermiso`, pero basta con UNO de los permisos (el contrato de `listarDesembolsos` acepta dos). */
-/**
- * R18-01 · EJEC-18c · la pantalla del simulador monta SOLO si el servidor lo tiene (perfil local/test de aportes, la
- * única fuente de verdad): sondea `listarPagosSimuladosDelGrupo` con el `?grupo=` de la navegación. Si no (404, 5xx, sin
- * red) devuelve `false` y el router sigue con la ruta hermana «no encontrada». Ninguna bandera paralela en el front.
- */
-const simuladorDisponible: CanMatchFn = () => {
-  // El router suscribe todas las guardas a la vez: sin el permiso no se sondea (gana el redirect de `requierePermiso`).
-  if (!inject(Sesion).puede('ADMIN_PLATAFORMA')) return false
-  const grupo = inject(Router).currentNavigation()?.extractedUrl.queryParamMap.get('grupo') ?? undefined
-  return crearSondaDelSimulador()(grupo)
-}
-
 const requiereAlguno =
   (...permisos: string[]): CanMatchFn =>
   () =>
@@ -51,12 +52,12 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('BILLETERA_VER_TERCEROS')],
   },
   {
-    // EJEC-18 · solo donde aportes tiene la pasarela SIMULADA (local/test). R18-01: primero el permiso (sin él, al
+    // EJEC-18 · solo donde el servidor tiene el proveedor SIMULADO (local/test). R18-01: primero el permiso (sin él, al
     // tablero), después la sonda al servidor; si el simulador no existe, la ruta hermana de abajo dice «no encontrada».
     path: 'pagos-simulados',
     loadComponent: () => import('./pagos-simulados/pantalla-de-pagos-simulados').then((m) => m.PantallaDePagosSimulados),
     title: 'Pagos simulados · AportaYa',
-    canMatch: [requierePermiso('ADMIN_PLATAFORMA'), simuladorDisponible],
+    canMatch: [requiereAlguno(...Object.values(PERMISO_DE_PARTE)), simuladorDisponible],
   },
   {
     path: 'pagos-simulados',
@@ -98,7 +99,14 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
-    // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la
+    // CU-173 y CU-174 · las dos listas exigen TESORERIA_OPERAR o AUDITORIA_LEER; resolver, TESORERIA_OPERAR y dos personas.
+    path: 'pagos-sin-aplicar',
+    loadComponent: () => import('./pagos-sin-aplicar/pantalla-de-pagos-sin-aplicar').then((m) => m.PantallaDePagosSinAplicar),
+    title: 'Pagos sin aplicar · AportaYa',
+    canMatch: [requiereAlguno('TESORERIA_OPERAR', 'AUDITORIA_LEER')],
+  },
+  {
+    // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige CUSTODIA_CONCILIAR y la
     // pantalla lo vuelve a chequear antes de montar el formulario.
     path: 'custodia',
     loadComponent: () => import('./custodia/pantalla-de-conciliaciones').then((m) => m.PantallaDeConciliaciones),
@@ -111,6 +119,20 @@ export const rutasOperacion: Routes = [
     loadComponent: () => import('./cierres/pantalla-de-cierres').then((m) => m.PantallaDeCierres),
     title: 'Cierres diarios · AportaYa',
     canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
+    // CU-14, CU-19 y CU-33 · lo que espera la segunda firma: las tres lecturas y sus firmas exigen REVERSO_AUTORIZAR.
+    path: 'por-autorizar',
+    loadComponent: () => import('./por-autorizar/pantalla-por-autorizar').then((m) => m.PantallaPorAutorizar),
+    title: 'Devoluciones por autorizar · AportaYa',
+    canMatch: [requierePermiso('REVERSO_AUTORIZAR')],
+  },
+  {
+    // CU-215 · `listarRepartosPorRevisar` (solo lectura) exige TESORERIA_OPERAR.
+    path: 'repartos',
+    loadComponent: () => import('./repartos/repartos-por-revisar').then((m) => m.RepartosPorRevisar),
+    title: 'Pagos al terminar un grupo · AportaYa',
+    canMatch: [requierePermiso('TESORERIA_OPERAR')],
   },
   {
     // CU-14 · `listarReversos` (solo lectura) exige AUDITORIA_LEER.
@@ -145,7 +167,9 @@ export const rutasOperacion: Routes = [
   // aunque viva dentro del dominio `operacion` que B1 posee. Es la única entrada de esta
   // lista que F6 agrega; el resto de `operacion.routes.ts` lo llena B1.
   {
+    // `consultarSaludDeServicios` pide uno de estos dos: antes se le abría a toda la sección y le respondía 403.
     path: 'estado',
+    canMatch: [requiereAlguno('TABLERO_SISTEMAS_VER', 'AUDITORIA_LEER')],
     loadComponent: () => import('./estado/pantalla-de-estado').then((m) => m.PantallaDeEstado),
     title: 'Arquitectura y estado · AportaYa',
   },

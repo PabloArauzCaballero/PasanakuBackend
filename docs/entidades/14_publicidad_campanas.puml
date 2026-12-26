@@ -830,6 +830,7 @@ entity "compra_a_aliado" as compali {
   expira_en : TIMESTAMPTZ <<NULL>>
   transaccion_pago_id : UUID <<NULL>>
   motivo_cierre : VARCHAR(40) <<NULL>>
+  # pieza_creativa_id : UUID <<FK, NULL, IDX>>
   creada_en : TIMESTAMPTZ
   actualizada_en : TIMESTAMPTZ
   # sucursal_socio_id : UUID <<FK, IDX, NULL>>
@@ -838,6 +839,8 @@ entity "compra_a_aliado" as compali {
   cancelacion_pedida_en : TIMESTAMPTZ <<NULL>>
   intentos_de_cierre : INTEGER <<NULL>>
   proximo_intento_en : TIMESTAMPTZ <<NULL>>
+  pago_revertido_en : TIMESTAMPTZ <<NULL>>
+  ultimo_error : VARCHAR(20) <<NULL>>
 }
 
 entity "sucursal_socio" as sucsoc {
@@ -1201,8 +1204,9 @@ entity "factura_publicidad" as facpub {
 entity "linea_factura_publicidad" as linfacpub {
   * id : UUID <<PK>>
   --
-  # factura_publicidad_id : UUID <<FK, UQ+campana_publicitaria_id>>
+  # factura_publicidad_id : UUID <<FK, UQ+campana_publicitaria_id+periodo_consumo>>
   # campana_publicitaria_id : UUID <<FK, IDX>>
+  periodo_consumo : VARCHAR(7) <<NULL>>
   consumo : DECIMAL(14,4) <<CK: >= 0>>
   monto : DECIMAL(14,2) <<CK: >= 0>>
   moneda : CHAR(3)
@@ -1227,6 +1231,7 @@ campub ||--o{ linfacpub : "se cobra en"
 sociocom ||--o{ pubcom : "ofrece"
 piezacre ||--o{ pubcom : "la presenta"
 pubcom ||--o{ compali : "se compra en"
+piezacre |o--o{ compali : "se ve en"
 sociocom ||--o{ compali : "cobra"
 compali ||--o{ compaliop : "se opera con"
 sociocom ||--o{ repsoc : "lo representa"

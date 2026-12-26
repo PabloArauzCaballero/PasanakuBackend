@@ -40,6 +40,15 @@ class PlataformaDeMensajeriaWebTest {
     private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores operacionDeProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GobernarProveedores gobernarProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.VigilarAlarmas vigilarAlarmas;
+
+    @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
 
     @MockitoBean
@@ -96,5 +105,78 @@ class PlataformaDeMensajeriaWebTest {
         mvc.perform(get("/notificaciones/proveedores").with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(mensajeria);
+    }
+
+    private static final String CAMBIO = "/notificaciones/proveedores/" + ID + "/cambios";
+    private static final String CUERPO =
+            "{\"accion\":\"APAGAR\",\"motivo\":\"Mantenimiento programado\",\"evidenciaMfa\":\"x.y.z\"}";
+
+    private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder con(
+            String ruta, String cuerpo) {
+        return org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(ruta)
+                .header("Idempotency-Key", UUID.randomUUID().toString())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(cuerpo);
+    }
+
+    @Test
+    @DisplayName("operacion · lo que no se midio no viene en la respuesta: ni cero ni null")
+    void operacionSinMedicion() throws Exception {
+        when(operacionDeProveedores.consultar(any()))
+                .thenReturn(new bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores.Operacion(
+                        false,
+                        OffsetDateTime.parse("2026-12-01T00:00:00Z"),
+                        Optional.empty(),
+                        List.of(new bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores.Fila(
+                                ID,
+                                bo.aportaya.notificaciones.dominio.AdaptadorEnUso.SIMULADO,
+                                true,
+                                bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.EncendidoPor.OPERADORES,
+                                true,
+                                bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.Medicion.NINGUNA,
+                                bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.Consumo.NADA))));
+        mvc.perform(get("/notificaciones/proveedores/operacion")
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.metricasDisponibles").value(false))
+                .andExpect(jsonPath("$.proveedores[0].adaptadorReal").value(false))
+                .andExpect(jsonPath("$.proveedores[0].latenciaP95Ms").doesNotExist())
+                .andExpect(jsonPath("$.proveedores[0].errorPorcentaje").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("rechaza: sin sesion es 401; quien solo mira tableros no propone, aprueba ni rechaza (403)")
+    void soloAdminCambiaProveedores() throws Exception {
+        String uno = "/notificaciones/proveedores/cambios/" + ID;
+        for (var ruta : List.of(
+                List.of(CAMBIO, CUERPO),
+                List.of(uno + "/aprobacion", "{\"evidenciaMfa\":\"x.y.z\"}"),
+                List.of(uno + "/rechazo", "{\"motivo\":\"no va\"}"))) {
+            mvc.perform(con(ruta.get(0), ruta.get(1))).andExpect(status().isUnauthorized());
+            mvc.perform(con(ruta.get(0), ruta.get(1))
+                            .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER", "TABLERO_SISTEMAS_VER")))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/notificaciones/proveedores/operacion")
+                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/notificaciones/proveedores/cambios").with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(gobernarProveedores, operacionDeProveedores);
+    }
+
+    @Test
+    @DisplayName("rechaza: motivo vacio o corto, prioridad fuera de rango, accion ajena o un campo de mas es 400")
+    void cuerposInvalidos() throws Exception {
+        for (String malo : List.of(
+                CUERPO.replace("Mantenimiento programado", "          "),
+                CUERPO.replace("Mantenimiento programado", "corto"),
+                CUERPO.replace("APAGAR", "BORRAR"),
+                CUERPO.replace("\"motivo\"", "\"prioridad\":101,\"motivo\""),
+                CUERPO.replace("\"motivo\"", "\"aprobadoPor\":\"" + ID + "\",\"motivo\""))) {
+            mvc.perform(con(CAMBIO, malo).with(Sesiones.como("ADMIN_PLATAFORMA")))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(gobernarProveedores);
     }
 }

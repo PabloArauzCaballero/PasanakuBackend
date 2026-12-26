@@ -19,13 +19,21 @@ class CU14ReversoDeUnReversoTest extends BaseDeReparto {
                                 transaccion,
                                 "ERROR_OPERATIVO",
                                 "se reverso por error la cuota"),
+                        reversoCU.porComprobar(transaccion, operadorDe(fixtura.usuario())),
                         operadorDe(fixtura.usuario())))
                 .solicitudId();
     }
 
     private UUID reversar(UUID transaccion) {
         UUID pedida = pedir(transaccion);
-        return conRolReal(() -> reversoCU.autorizar(pedida, operadorDe(fixtura.usuario())))
+        return autorizar(pedida, transaccion);
+    }
+
+    private UUID autorizar(UUID solicitud, UUID transaccion) {
+        return conRolReal(() -> reversoCU.autorizar(
+                        solicitud,
+                        reversoCU.porComprobar(transaccion, operadorDe(fixtura.usuario())),
+                        operadorDe(fixtura.usuario())))
                 .transaccionReversoId();
     }
 
@@ -60,14 +68,11 @@ class CU14ReversoDeUnReversoTest extends BaseDeReparto {
                 reverso,
                 fixtura.usuario(),
                 "vieja-" + vieja);
-        assertThat(catchThrowableOfType(
-                        ErrorDeNegocio.class,
-                        () -> conRolReal(() -> reversoCU.autorizar(vieja, operadorDe(fixtura.usuario())))))
+        assertThat(catchThrowableOfType(ErrorDeNegocio.class, () -> autorizar(vieja, reverso)))
                 .hasMessageContaining(queHacer);
         // Dos autorizaciones a la vez: ninguna entra.
         var hilos = java.util.stream.Stream.generate(() -> java.util.concurrent.CompletableFuture.supplyAsync(
-                        () -> org.assertj.core.api.Assertions.catchThrowable(
-                                () -> conRolReal(() -> reversoCU.autorizar(vieja, operadorDe(fixtura.usuario()))))))
+                        () -> org.assertj.core.api.Assertions.catchThrowable(() -> autorizar(vieja, reverso))))
                 .limit(2)
                 .toList();
         assertThat(hilos).allSatisfy(h -> assertThat(h.join()).hasMessageContaining(queHacer));
@@ -143,23 +148,27 @@ class CU14ReversoDeUnReversoTest extends BaseDeReparto {
     private void conCadena(String tipo, int reversos, java.util.function.Consumer<UUID> con) {
         var ids = new java.util.ArrayList<UUID>();
         try {
-            dslFixtura.transaction(x -> {
-                var t = org.jooq.impl.DSL.using(x);
-                t.execute("SET LOCAL session_replication_role = replica");
-                for (int i = 0; i <= reversos; i++) {
-                    UUID id = UUID.randomUUID();
-                    t.execute(
-                            """
+            // Una transferencia sin asiento solo existe de antes de R-CTB-19.
+            AntesDeLaRegla.hacer(dslFixtura, () -> {
+                dslFixtura.transaction(x -> {
+                    var t = org.jooq.impl.DSL.using(x);
+                    t.execute("SET LOCAL session_replication_role = replica");
+                    for (int i = 0; i <= reversos; i++) {
+                        UUID id = UUID.randomUUID();
+                        t.execute(
+                                """
                             INSERT INTO nucleo_financiero.transaccion_billetera
                                 (id, tipo, origen_tipo, origen_id, canal, monto_total, moneda, estado, clave_idempotencia, hash_registro)
                             VALUES (?, ?, 'AJUSTE', ?, 'API', 100, 'BOB', 'APLICADA', ?, 'sintetico')
                             """,
-                            id,
-                            i == 0 ? tipo : "REVERSO",
-                            i == 0 ? UUID.randomUUID() : ids.get(i - 1),
-                            "cadena-" + id);
-                    ids.add(id);
-                }
+                                id,
+                                i == 0 ? tipo : "REVERSO",
+                                i == 0 ? UUID.randomUUID() : ids.get(i - 1),
+                                "cadena-" + id);
+                        ids.add(id);
+                    }
+                });
+                return null;
             });
             con.accept(ids.get(reversos));
         } finally {

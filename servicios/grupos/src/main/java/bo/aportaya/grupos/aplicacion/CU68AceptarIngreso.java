@@ -127,6 +127,7 @@ public class CU68AceptarIngreso {
             if (solicitud.usuarioId().equals(ctx.usuarioId())) {
                 throw error("Nadie puede decidir su propia admisión.");
             }
+            if (definitiva) OrganizadorDecideIngreso.exigirAjenoAlGrupo(dsl, solicitud.grupoId(), ctx.usuarioId());
             var repetida = admision.porClave(dsl, entrada.clave());
             if (repetida.isPresent()) {
                 var previa = repetida.get();

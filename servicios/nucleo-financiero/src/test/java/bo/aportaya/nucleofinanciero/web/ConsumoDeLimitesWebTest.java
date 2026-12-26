@@ -49,6 +49,8 @@ import org.springframework.test.web.servlet.MockMvc;
             bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.class,
             bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.class,
             bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto.class,
+            bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso.class,
             bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad.class,
             MovimientosDeLaBilletera.class,
             bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision.class,

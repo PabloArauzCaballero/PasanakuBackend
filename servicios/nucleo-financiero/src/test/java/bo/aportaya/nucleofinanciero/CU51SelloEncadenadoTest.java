@@ -37,7 +37,7 @@ class CU51SelloEncadenadoTest extends EscenarioDeCierreDiario {
     void dosCierresEncadenados() {
         UUID usuario = fixtura.usuario();
         UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
-        fixtura.acreditar(cuenta, new BigDecimal("250.00"));
+        fixtura.acreditar(cuenta, new BigDecimal("250.00"), inicioDe(diaDe(742)));
         ContextoSesion ctx = contextoDe(usuario);
         LocalDate ayer = diaDe(742);
         LocalDate hoy = diaDe(741);
@@ -58,7 +58,7 @@ class CU51SelloEncadenadoTest extends EscenarioDeCierreDiario {
     void rechazaUnEslabonAdulterado() {
         UUID usuario = fixtura.usuario();
         UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
-        fixtura.acreditar(cuenta, new BigDecimal("80.00"));
+        fixtura.acreditar(cuenta, new BigDecimal("80.00"), inicioDe(diaDe(752)));
         ContextoSesion ctx = contextoDe(usuario);
         LocalDate primerDia = diaDe(752);
         LocalDate falso = diaDe(751);

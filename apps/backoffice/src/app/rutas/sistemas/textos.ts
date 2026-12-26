@@ -86,7 +86,7 @@ export const textosSistemas = {
     restauracionVencida: 'Restauración vencida: hace más de 30 días que no se prueba.',
   },
   proveedores: {
-    proposito: 'Ver los proveedores externos activos, con su costo real del último período.',
+    proposito: 'Quiénes llevan nuestros mensajes y nuestros cobros, cómo están respondiendo y cuánto cuestan.',
     titulo: 'Proveedores',
     cargando: 'Cargando los proveedores',
     vacio: 'No hay proveedores registrados.',
@@ -110,6 +110,12 @@ export const textosSistemas = {
     titulo: 'Revisión de accesos',
     cargando: 'Cargando los accesos',
     vacio: 'No hay accesos registrados.',
+  },
+  errores: {
+    proposito: 'Ver qué le falla a la gente en la app, el sitio y el backoffice: cuántas veces, a cuántas sesiones y desde qué versión.',
+    titulo: 'Errores',
+    vacio: 'No hay errores registrados.',
+    explicacionVacio: 'Cuando algo falle en la app o en las webs, aparece acá, agrupado y sin datos de la persona.',
   },
   incidentes: {
     proposito: 'Ver los incidentes abiertos y cerrados, con su impacto y su causa raíz.',

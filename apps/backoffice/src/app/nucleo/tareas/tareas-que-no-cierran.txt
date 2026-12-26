@@ -1,0 +1,88 @@
+# Tareas del personal que hoy no se terminan desde el backoffice. La lee `tareas-por-rol.spec.ts`; solo se achica:
+# al resolver una se borra su línea, y una nueva hace fallar la prueba. No es una autorización: es deuda con nombre.
+
+# Nadie puede terminarla: quien tiene el permiso no abre la pantalla, o ningún rol tiene el permiso.
+
+# El rol tiene el permiso y la pantalla que hace la tarea no se le abre. Las que quedan son de SUPER_ADMIN: esperan que se decida qué conserva.
+rol SUPER_ADMIN PATCH /auditoria/catalogos/{codigo}/elementos/{id}
+rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos
+rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos/{id}/baja
+rol SUPER_ADMIN POST /plataforma/errores-de-cliente/{errorId}/estado
+rol SUPER_ADMIN POST /plataforma/incidentes
+rol SUPER_ADMIN POST /plataforma/incidentes/{incidenteId}/etapa
+rol SUPER_ADMIN PUT /auditoria/catalogos/{codigo}/elementos/{id}
+
+# La semilla le da compartir tableros (TABLERO_COMPARTIR) y ningún permiso para verlos: se lo niega también el servidor. Espera que E16 decida cuál sobra.
+rol OPERATIONS_MANAGER PUT /indicadores/tableros/{tableroId}/areas
+rol OPERATIONS_MANAGER PUT /indicadores/tableros/{tableroId}/dueno
+
+# La pantalla se le abre y el servidor le niega algo que ella pide (a veces, solo al tocar un botón).
+
+# Un rol del personal tiene el permiso y ninguna pantalla lo ofrece. `/identidad/tutoriales` lo pide el centro de ayuda (packages/tutoriales).
+sin-pantalla DELETE /identidad/tutoriales/progreso/{tutorialId}
+sin-pantalla DELETE /socios/{socioId}/productos/{publicacionId}/fotos/{fotoId}
+sin-pantalla PATCH /socios/{socioId}/productos/{publicacionId}
+sin-pantalla PATCH /socios/{socioId}/usuarios/{representanteId}
+sin-pantalla POST /aportes/periodos/{periodoId}/obligaciones
+sin-pantalla POST /auditoria/derechos
+sin-pantalla POST /automatizacion/reglas
+sin-pantalla POST /automatizacion/reglas/{reglaId}/activacion
+sin-pantalla POST /billetera/bloqueos
+sin-pantalla POST /billetera/recargas/{ordenId}/acreditacion
+sin-pantalla POST /billetera/reversos
+sin-pantalla POST /cobranza/restricciones/{restriccionId}/levantamiento
+sin-pantalla POST /comisiones/{devengoId}/devoluciones
+sin-pantalla POST /conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos
+sin-pantalla POST /cribados/{cribadoId}/resolucion
+sin-pantalla POST /cumplimiento/comites/sesiones
+sin-pantalla POST /cumplimiento/diligencias/{diligenciaId}/segunda-revision
+sin-pantalla POST /cumplimiento/riesgos/eventos
+sin-pantalla POST /cumplimiento/seguridad/incidentes
+sin-pantalla POST /cumplimiento/seguridad/incidentes/{incidenteId}/notificaciones
+sin-pantalla POST /cumplimiento/seguridad/incidentes/{incidenteId}/reportes
+sin-pantalla POST /cumplimiento/usuarios/{usuarioId}/diligencia
+sin-pantalla POST /desembolsos/{ordenId}/anulacion
+sin-pantalla POST /erp/cuentas-por-cobrar
+sin-pantalla POST /erp/ejercicios
+sin-pantalla POST /erp/periodos/{periodoId}/depreciaciones
+sin-pantalla POST /erp/presupuestos
+sin-pantalla POST /erp/presupuestos/{presupuestoId}/aprobacion
+sin-pantalla POST /facturas
+sin-pantalla POST /grupos/{grupoId}/administrador/sustitucion
+sin-pantalla POST /identidad/medidas-cuenta/{expedienteId}/notificacion
+sin-pantalla POST /inversiones/devengos
+sin-pantalla POST /inversiones/instrucciones/reintento
+sin-pantalla POST /inversiones/productos/sincronizacion
+sin-pantalla POST /inversiones/valores-cuota/sincronizacion
+sin-pantalla POST /notificaciones
+sin-pantalla POST /notificaciones/avisos-internos
+sin-pantalla POST /organizadores/sanciones/{sancionId}/resolucion
+sin-pantalla POST /organizadores/{organizadorId}/sanciones
+sin-pantalla POST /pagos/proveedores
+sin-pantalla POST /pagos/{pagoId}/disputas
+sin-pantalla POST /publicidad/piezas-creativas
+sin-pantalla POST /publicidad/socios-comerciales
+sin-pantalla POST /publicidad/socios-comerciales/{socioId}/verificacion
+sin-pantalla POST /qr/simulador/avisos-de-pago
+sin-pantalla POST /reportes/exportaciones/{exportacionId}/descargas
+sin-pantalla POST /reputacion/bloques
+sin-pantalla POST /reputacion/bloques/desde-el-mayor
+sin-pantalla POST /reputacion/eventos
+sin-pantalla POST /reputacion/eventos/{eventoId}/compensacion
+sin-pantalla POST /reputacion/insignias/evaluacion
+sin-pantalla POST /reputacion/insignias/{otorgadaId}/revocacion
+sin-pantalla POST /reputacion/puntajes
+sin-pantalla POST /reputacion/resenas/{resenaId}/moderacion
+sin-pantalla POST /reputacion/riesgo/alertas/{alertaId}/cierre
+sin-pantalla POST /reputacion/riesgo/evaluacion
+sin-pantalla POST /reputacion/snapshots
+sin-pantalla POST /socios/{socioId}/productos
+sin-pantalla POST /socios/{socioId}/productos/{publicacionId}/estado
+sin-pantalla POST /socios/{socioId}/productos/{publicacionId}/fotos
+sin-pantalla POST /socios/{socioId}/productos/{publicacionId}/imagen
+sin-pantalla POST /tarifas/liquidaciones/{periodo}/cierre
+sin-pantalla POST /tarifas/segmentos
+sin-pantalla POST /usuarios/{usuarioId}/titularidad/verificacion
+sin-pantalla PUT /identidad/tutoriales/progreso/{tutorialId}
+sin-pantalla PUT /socios/{socioId}/productos/{publicacionId}/fotos/orden
+sin-pantalla PUT /usuarios-internos/{id}/roles

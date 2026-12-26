@@ -112,6 +112,7 @@ public class GestionarAvisosInternos {
                 .tipo(tipo)
                 .enlace(r.getEnlace())
                 .leidoEn(r.getLeidoEn())
+                .leidoPor(r.getLeidoPor())
                 .creadoEn(r.getCreadoEn());
     }
 }

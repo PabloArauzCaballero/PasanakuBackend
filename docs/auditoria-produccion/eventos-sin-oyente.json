@@ -14,7 +14,8 @@
   "plan.vencido": "El mismo control deja abierto un hallazgo de auditoría.",
   "seguridad.plazo_reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
   "cumplimiento.reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
-  "nucleo_financiero.limite_rechazo": "La persona recibe el rechazo en la misma respuesta."
+  "nucleo_financiero.limite_rechazo": "La persona recibe el rechazo en la misma respuesta.",
+  "cumplimiento.requerimiento_respuesta_preparada": "Rastro de quién dejó lista la respuesta a una autoridad (CU-45). Quien aprueba la ve en su pantalla, y si falta una firma avisa la alarma ALR-20; nadie tiene que actuar por el evento."
  },
  "falta_oyente": {
   "grupos.retiro_liquidado": {
@@ -153,26 +154,6 @@
    "duena": "E12 · avisos obligatorios",
    "que_falta": "El pedido de aviso por la API se acepta y nadie lo despacha."
   },
-  "nucleo_financiero.extracto_descuadrado": {
-   "duena": "E6 · alarmas",
-   "que_falta": "DINERO. Falta la alarma."
-  },
-  "nucleo_financiero.discrepancia_detectada": {
-   "duena": "E6 · alarmas",
-   "que_falta": "DINERO. Falta la alarma."
-  },
-  "tarifas.liquidacion_descuadrada": {
-   "duena": "E6 · alarmas",
-   "que_falta": "DINERO. Falta la alarma."
-  },
-  "transparencia.cadena_rota": {
-   "duena": "E6 · alarmas",
-   "que_falta": "Falta abrir el incidente."
-  },
-  "transparencia.sorteo_verificacion_fallida": {
-   "duena": "E6 · alarmas",
-   "que_falta": "Falta abrir el incidente."
-  },
   "publicidad.campana_rechazada": {
    "duena": "E8 · publicidad",
    "que_falta": "El anunciante no recibe el motivo, que solo viaja en el evento."
@@ -213,35 +194,19 @@
    "duena": "E12 · notificaciones",
    "que_falta": "Avisarle a quien pago que su reembolso se cerro porque el pago ya se devolvio. Pacto propuesto por E11 (aportes-notificaciones-reembolso-atendido-por-reversa)."
   },
-  "nucleo_financiero.cuenta_de_negocio_registrada": {
-   "duena": "E3 · publicidad",
-   "que_falta": "SEGURIDAD. Lo escucha publicidad y avisa por publicidad.cuenta_de_negocio_cambiada; entra con la rama de E3. Avisarle al negocio que cambio la cuenta donde cobra, para que lo note si no fue el. Hasta entonces lo frena la espera de 72 horas y la verificacion."
+  "erp.hecho_contable": {
+   "duena": "E14 · erp",
+   "que_falta": "DINERO. El oyente que lo asienta viene en #1177. Al unirlo, sacar de acá."
+  },
+  "erp.hecho_contable_anulado": {
+   "duena": "E14 · erp",
+   "que_falta": "DINERO. El oyente que lo asienta viene en #1177. Al unirlo, sacar de acá."
   }
  },
  "oyentes_sin_emisor": {
-  "notificaciones.alarmas_sin_revisar": {
-   "duena": "E6 · notificaciones",
-   "que_falta": "Lo emite una rama de E6 que todavía no entró. El oyente (identidad, condición 173) espera: avisa por correo a los superusuarios de sistemas."
-  },
-  "aportes.pago_sin_aplicar": {
-   "duena": "E1 · aportes",
-   "que_falta": "Lo emite una rama de E1 que todavía no entró. El oyente espera: avisa que un pago entró y no se pudo aplicar."
-  },
-  "aportes.pago_sin_aplicar_resuelto": {
-   "duena": "E1 · aportes",
-   "que_falta": "Lo emite la misma rama de E1. El oyente espera: avisa cómo se resolvió ese pago."
-  },
   "organizador.habilitacion_revocada": {
    "duena": "E11 · grupos",
    "que_falta": "grupos sustituiría al administrador; ADR-072 redujo organizador y ya no lo emite."
-  },
-  "publicidad.compra_actualizada": {
-   "duena": "E3 · publicidad",
-   "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el aviso de la compra no sale."
-  },
-  "publicidad.cuenta_de_negocio_cambiada": {
-   "duena": "E3 · publicidad",
-   "que_falta": "E3 lo tiene escrito en local; falta subirlo, en su PR siguiente a #977. Hasta entonces ese aviso no sale."
   },
   "publicidad.reclamo_de_entrega_abierto": {
    "duena": "E3 · publicidad",
@@ -256,7 +221,7 @@
    "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
   }
  },
- "tope_sin_revisar": 141,
+ "tope_sin_revisar": 130,
  "sin_revisar": [
   "aportes.conciliacion_ejecutada",
   "aportes.obligaciones_generadas",
@@ -267,19 +232,12 @@
   "auditoria.reporte_ejecutado",
   "conversaciones.conversacion_iniciada",
   "cumplimiento.acta_comite_cerrada",
-  "cumplimiento.alerta_triada",
   "cumplimiento.caso_abierto",
-  "cumplimiento.caso_decidido",
-  "cumplimiento.caso_lft_abierto",
   "cumplimiento.contrato_aceptado",
   "cumplimiento.evaluacion_producto_aprobada",
   "cumplimiento.evaluacion_producto_creada",
-  "cumplimiento.kyc_revisado",
-  "cumplimiento.limites_evaluados",
   "cumplimiento.oficial_designado",
   "cumplimiento.oficial_relevado",
-  "cumplimiento.pep_declarado",
-  "cumplimiento.perfil_desviado",
   "cumplimiento.prueba_continuidad_registrada",
   "cumplimiento.reclamo_elevado",
   "cumplimiento.reclamo_ingresado",
@@ -290,9 +248,6 @@
   "cumplimiento.requerimiento_recibido",
   "cumplimiento.requerimiento_respondido",
   "cumplimiento.servicio_rechazado_por_alcance",
-  "cumplimiento.uif_declaracion_recibida",
-  "cumplimiento.uif_operacion_general",
-  "cumplimiento.uif_umbral_alcanzado",
   "entregas.cuenta_destino_revision_pedida",
   "entregas.cuenta_destino_verificada",
   "entregas.entrega_autorizada",
@@ -340,7 +295,6 @@
   "notificaciones.notificacion_suprimida",
   "notificaciones.remitente_desconocido",
   "notificaciones.respuesta_procesada",
-  "nucleo_financiero.asiento_registrado",
   "nucleo_financiero.asiento_reversado",
   "nucleo_financiero.billetera_abierta",
   "nucleo_financiero.billetera_cerrada",

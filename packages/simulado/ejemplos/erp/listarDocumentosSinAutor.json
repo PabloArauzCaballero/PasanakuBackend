@@ -1,0 +1,52 @@
+{
+  "servicio": "erp",
+  "operacion": "listarDocumentosSinAutor",
+  "metodo": "get",
+  "ruta": "/erp/documentos-sin-autor",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "documentoTipo": "PROVEEDOR",
+            "documentoId": "1d3e70b9-02ad-4ebf-8f93-1e061febdf78",
+            "referencia": "referencia",
+            "terceroRazonSocial": "terceroRazonSocial"
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "hayMas": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "documentoTipo": "PROVEEDOR",
+            "documentoId": "1d3e70b9-02ad-4ebf-8f93-1e061febdf78",
+            "referencia": "referencia",
+            "terceroRazonSocial": "terceroRazonSocial"
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU100-01",
+        "mensaje": "Periodo ya cerrado",
+        "detalle": {},
+        "trazaId": "traza-listarDocumentosSinAutor-rechazo"
+      }
+    }
+  }
+}

@@ -18,6 +18,7 @@ class FixturaDePublicidad {
 
     UUID usuario() {
         UUID id = UUID.randomUUID();
+        long numero = SECUENCIA.incrementAndGet();
         dsl.execute(
                 """
                 INSERT INTO identidad.usuario
@@ -27,8 +28,8 @@ class FixturaDePublicidad {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "PUB-" + id.toString().substring(0, 8),
-                "+591" + SECUENCIA.incrementAndGet());
+                "PUB-" + numero, // de la secuencia: 8 caracteres de un UUID chocaban de vez en cuando
+                "+591" + numero);
         return id;
     }
 
@@ -152,9 +153,9 @@ class FixturaDePublicidad {
                 """
                 INSERT INTO erp.cuenta_por_cobrar
                     (id, origen_tipo, origen_id, tercero_comercial_id, monto, moneda,
-                     monto_cobrado, fecha_vencimiento, estado)
-                VALUES (?, 'FACTURA_PUBLICIDAD', gen_random_uuid(), ?, ?::numeric, 'BOB', 0,
-                        current_date + 30, 'PENDIENTE')
+                     monto_cobrado, fecha_vencimiento, estado, abierta_por)
+                VALUES (?, 'OTRO', gen_random_uuid(), ?, ?::numeric, 'BOB', 0,
+                        current_date + 30, 'PENDIENTE', gen_random_uuid())
                 """,
                 id,
                 terceroId,

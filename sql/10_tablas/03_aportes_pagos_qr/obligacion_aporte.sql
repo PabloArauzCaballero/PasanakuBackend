@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS aportes.obligacion_aporte (
   fecha_fin_gracia                   DATE NOT NULL,
   fecha_pago_efectivo                TIMESTAMPTZ,
   dias_mora                          SMALLINT NOT NULL,
+  titular_usuario_id                 UUID,
   version                            INTEGER DEFAULT 0 NOT NULL,
   CONSTRAINT pk_obligacion_aporte PRIMARY KEY (id),
   CONSTRAINT ck_obligacion_aporte_tipo CHECK (tipo IN ('AJUSTE_MANUAL', 'APORTE_FONDO_GARANTIA', 'APORTE_PERIODICO', 'COMISION_PLATAFORMA', 'RECARGO_MORA', 'REPOSICION_COBERTURA')),

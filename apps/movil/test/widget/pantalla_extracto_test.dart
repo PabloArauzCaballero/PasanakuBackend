@@ -48,12 +48,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('sin período pide elegirlo, con una acción primaria', (
+  testWidgets('sin período ofrece este mes, el pasado o elegir fechas', (
     tester,
   ) async {
     await montar(tester);
     expect(find.text('Elegí un período'), findsOneWidget);
-    expect(find.text('Generar extracto'), findsOneWidget);
+    expect(find.text('Este mes'), findsOneWidget);
+    expect(find.text('Mes pasado'), findsOneWidget);
+    expect(find.text('Elegir fechas'), findsOneWidget);
   });
 
   testWidgets('con período: saldo al cierre, certificado y detalle por día', (
@@ -97,6 +99,46 @@ void main() {
     expect(find.text('12 sep 2026'), findsOneWidget);
     expect(find.text('Recarga de prueba'), findsOneWidget);
     expect(find.text('Elegir otro período'), findsOneWidget);
+  });
+
+  Future<void> conExtracto(WidgetTester tester, {required bool emitido}) =>
+      montar(
+        tester,
+        inicial: rango,
+        overrides: [
+          extractoProvider(parametros).overrideWith(
+            (ref) async => SalidaExtracto(
+              cuentaBilleteraId: 'c1',
+              desde: rango.start,
+              hasta: rango.end,
+              saldoFinal: _bob('80.00'),
+              cantidadMovimientos: 0,
+              emitido: emitido,
+            ),
+          ),
+          movimientosBilleteraProvider('c1').overrideWith(
+            (ref) async =>
+                ListaMovimientosBilletera(cuentaId: 'c1', movimientos: []),
+          ),
+        ],
+      );
+
+  testWidgets('un mes sin movimientos muestra su saldo y se puede descargar', (
+    tester,
+  ) async {
+    await conExtracto(tester, emitido: true);
+    expect(find.text('Saldo al cierre del período'), findsWidgets);
+    expect(find.text('Descargar en PDF'), findsOneWidget);
+    expect(find.text('Descargar en planilla'), findsOneWidget);
+  });
+
+  testWidgets('si los saldos no coinciden no muestra una cifra ni deja bajar', (
+    tester,
+  ) async {
+    await conExtracto(tester, emitido: false);
+    expect(find.textContaining('no coinciden'), findsOneWidget);
+    expect(find.text('Descargar en PDF'), findsNothing);
+    expect(find.text('Saldo al cierre del período'), findsNothing);
   });
 
   testWidgets('si el servidor falla, el error se puede reintentar', (

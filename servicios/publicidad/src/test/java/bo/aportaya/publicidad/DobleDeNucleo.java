@@ -15,7 +15,18 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     volatile Resultado alRetener = Resultado.HECHO;
     volatile Resultado alMarcar = Resultado.HECHO;
     volatile Resultado alPagar = Resultado.HECHO;
+    volatile String codigoAlPagar = "SIN_RESPUESTA";
     volatile Resultado alLiberar = Resultado.HECHO;
+    /** Aparta el saldo y la respuesta no llega (corte, o un 429 o 401 del camino). */
+    volatile boolean apartaYSePierdeLaRespuesta;
+    /** No contesta y no hace nada, aunque la clave ya sea conocida. */
+    volatile boolean retenerSinContestar;
+
+    volatile boolean consultaCaida;
+    /** La consulta falla de un modo que nadie previo. */
+    volatile boolean consultaInesperada;
+
+    final java.util.Set<UUID> devueltas = ConcurrentHashMap.newKeySet();
     volatile boolean exigeConfirmacion;
     volatile boolean pagaYSePierdeLaRespuesta;
     /** Lo que corre mientras nucleo aparta o libera: para meter otra operacion justo en el medio. */
@@ -40,6 +51,9 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     public Respuesta retener(Apartado a, String clave) {
         clavesDeRetencion.add(clave);
         apartados.add(a);
+        if (retenerSinContestar) {
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        }
         if (retenciones.containsKey(clave)) {
             return Respuesta.hecho(
                     retenciones.get(clave), a.expiraEn()); // la misma clave: la original, sin otra evidencia
@@ -61,7 +75,41 @@ final class DobleDeNucleo implements BilleteraDeCompras {
         enElMedio.run();
         UUID retencion = retenciones.computeIfAbsent(clave, k -> UUID.randomUUID());
         yaApartado.run();
+        if (apartaYSePierdeLaRespuesta) {
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        }
         return Respuesta.hecho(retencion, a.expiraEn());
+    }
+
+    /** Un pedido viejo que nucleo termina tarde, y cuya respuesta no recibe nadie. */
+    UUID apartaTarde(UUID compraId) {
+        UUID retencion = UUID.randomUUID();
+        retenciones.put(claveDeRetener(compraId), retencion);
+        return retencion;
+    }
+
+    private static String claveDeRetener(UUID compraId) {
+        return UUID.nameUUIDFromBytes(("retener:" + compraId).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .toString();
+    }
+
+    @Override
+    public Consulta consultar(UUID compraId) {
+        if (consultaInesperada) {
+            throw new IllegalStateException("fallo sintetico");
+        }
+        if (consultaCaida || alRetener == Resultado.NO_DISPONIBLE) {
+            return Consulta.de(Consulta.Hallazgo.NO_DISPONIBLE, "HTTP_404");
+        }
+        UUID retencion = retenciones.get(claveDeRetener(compraId));
+        if (retencion == null) {
+            return Consulta.de(Consulta.Hallazgo.NINGUNA, "");
+        }
+        return new Consulta(
+                devueltas.contains(retencion) ? Consulta.Hallazgo.DEVUELTA : Consulta.Hallazgo.APARTADA,
+                java.util.Optional.of(retencion),
+                java.util.Optional.of(java.time.OffsetDateTime.now().plusDays(7)),
+                "");
     }
 
     @Override
@@ -81,7 +129,7 @@ final class DobleDeNucleo implements BilleteraDeCompras {
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
         if (alPagar != Resultado.HECHO) {
-            return Respuesta.de(alPagar);
+            return Respuesta.de(alPagar, codigoAlPagar);
         }
         orden.add("pagar");
         return Respuesta.hecho(pagos.computeIfAbsent(retencionId, k -> UUID.randomUUID()), null);

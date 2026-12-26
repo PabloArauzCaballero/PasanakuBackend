@@ -45,18 +45,16 @@ La partición se destraba sola al existir la DLT: el mensaje fallido entra en el
      --topic aportaya.<esquema>.<hecho>.DLT --from-beginning --timeout-ms 10000 \
      --property print.headers=true --property print.value=false
    ```
-3. Correr el reproceso como proceso de una vez, con la imagen y la configuración del servicio que consume ese tópico
-   (sin listeners, sin relevo del outbox; `run` no publica puertos). **No** agregar
-   `SPRING_MAIN_WEB_APPLICATION_TYPE=none`: `identidad` no arranca sin web (comprobado el 2026-12-25):
+3. Correr el reproceso en el host, con el nombre de **un servicio que consume ese tópico** y que esté corriendo:
    ```bash
-   docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml run --rm --no-deps \
-     -e APORTAYA_KAFKA_REPROCESO_TOPICO=aportaya.<esquema>.<hecho> \
-     -e SPRING_KAFKA_LISTENER_AUTO_STARTUP=false \
-     -e APORTAYA_OUTBOX_HABILITADO=false \
-     <servicio>
+   bash despliegue/host/reprocesar-cola-muerta.sh <servicio> aportaya.<esquema>.<hecho>
    ```
-   Termina solo. Código de salida `0`: todo republicado; `3`: hubo mensajes estacionados por el tope. El log dice
-   `reproceso de cola muerta terminado: N republicado(s), M estacionado(s)`.
+   Levanta aparte la misma imagen con la misma configuración, sin abrir puertos y sin consumir ni publicar nada más, y termina
+   solo. Sirve igual en TEST y en local. Salida `0`: todo republicado; `3`: hubo mensajes estacionados por el tope; otra: no se
+   reprocesó, y dice por qué. Usa hasta 512 MB mientras corre (menos de medio minuto).
+   Si dice `0 republicado(s)` y la cola tenía mensajes, ya se habían reprocesado antes: mirar si volvieron a caer (paso 2).
+   Si dos servicios siguen rechazando el mismo mensaje, cada uno deja su copia y la cola crece en cada vuelta: por eso primero se
+   corrige la causa.
 4. Verificar que el efecto ocurrió (la consulta de negocio que corresponda al tópico) y que la métrica `cola_muerta` no
    volvió a subir para ese tópico.
 5. Registrar en el ticket del incidente: tópico, cantidad republicada/estacionada, causa corregida y quién lo corrió.
@@ -67,3 +65,38 @@ La partición se destraba sola al existir la DLT: el mensaje fallido entra en el
 - No reprocesar en bucle: cada corrida se detiene en el offset final que encontró al empezar, y cada mensaje tiene tope
   de 3 reprocesos; un estacionado se mira a mano.
 - No copiar cuerpos de mensajes a chats o tickets (pueden llevar importes y personas).
+
+## Caso: grupos sin sellar (CU-72, 2026-12-25)
+
+Hasta el arreglo, el primer sello de **todo** grupo fallaba y su aviso quedaba en la cola muerta. Recuperarlos:
+
+1. Desplegar primero `nucleo-financiero` (trae `GET /contabilidad/grupos/{id}/hechos/primero`) y después `transparencia`.
+   Al revés no se pierde nada: los avisos esperan en la cola muerta.
+2. Reprocesar, en este orden, con la imagen de `transparencia` (comando de la sección anterior):
+   `aportaya.aportes.periodo_recaudado`, `aportaya.entregas.desembolso_acreditado`, `aportaya.garantia.disolucion_cerrada`.
+3. **Esos tópicos los escuchan también otros servicios.** Reprocesar les vuelve a entregar el aviso y lo descartan por
+   `event_id`. No hace falta pararlos.
+4. Buscar asientos que no estén en ningún bloque:
+   ```sql
+   select a.grupo_id, count(*) as sin_sellar, min(a.fecha) as desde, max(a.fecha) as hasta
+     from nucleo_financiero.asiento_contable a
+    where a.grupo_id is not null and a.estado <> 'BORRADOR' and a.origen_tipo in ('PAGO', 'ENTREGA', 'COBERTURA')
+      and not exists (select 1 from transparencia.registro_sellado r
+                        join transparencia.bloque_transparencia b on b.id = r.bloque_id
+                       where b.grupo_id = a.grupo_id and r.resumen_publico ->> 'asientoId' = a.id::text)
+    group by a.grupo_id;
+   ```
+   Es normal que aparezcan los del período en curso. Los de un grupo **cerrado** no se sellan solos, porque no llega otro
+   aviso: sellarlos a mano con `POST /reputacion/bloques/desde-el-mayor`. El control diario hace esta cuenta solo (04:25 de
+   La Paz), deja un WARN con los grupos y publica `aportaya_transparencia_control_del_sello_asientos_sin_sellar` y
+   `..._ultimo_exito_epoch_segundos`. Mira lo que tiene más de 7 días si al grupo no le queda ninguna
+   cuota por cobrar, y más de 75 si le queda alguna. Las dos medidas faltan desde un reinicio hasta la primera corrida buena. Se corre con un usuario de solo lectura; ningún servicio lee el esquema de otro.
+5. Verificar la cadena de un grupo con `GET /publico/grupos/{grupoId}/verificacion`.
+
+Reprocesar más de una vez no repite bloques: la marca se toma por período, entrega o disolución, y una ventana ya sellada se
+rechaza. Los avisos de un grupo pueden sellarse fuera de orden: el más nuevo cubre todo lo anterior y los viejos quedan
+como «ya cubierto».
+
+**Un aviso que vuelve a la cola muerta con `HechosRechazados`** no se arregla reprocesando: el código dice qué rechazó el
+núcleo o aportes. **Con «bloque vacío»** el mayor todavía no tiene asientos en esa ventana: revisar primero que el núcleo
+haya consumido los avisos de ese grupo.

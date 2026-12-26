@@ -1,6 +1,7 @@
 import { MENU, type Pantalla } from '../../../nucleo/menu'
 import { hojas } from '../../../nucleo/navegacion'
 import { modulosExplicaciones, resolverExplicacion, type ExplicacionDeModulo } from '../../../nucleo/explicaciones'
+import { RUTA_DE_LA_GUIA } from './ruta-de-la-guia'
 import type { TutorialDefinicion } from '@aportaya/tutoriales/tipos'
 
 /** One procedure of a view: what it is for (business) and how it works (systems), written once. */
@@ -30,8 +31,7 @@ export type ProcedimientoDeModulo = {
   readonly vistas: readonly ProcedimientoDeVista[]
 }
 
-/** Path of the single procedures guide. Every screen links here with a fragment. */
-export const RUTA_DE_LA_GUIA = '/ayuda/procedimientos'
+export { RUTA_DE_LA_GUIA }
 
 const slug = (texto: string): string =>
   'proc-' +
@@ -121,7 +121,7 @@ export function anclaDeProcedimiento(url: string, guia: readonly ProcedimientoDe
 }
 
 /**
- * Built once, without tutorials: enough for anchors. The shell imports this file, so it must not pull the tutorials
- * catalog (lazy by design); the guide screen builds its own copy with it.
+ * Built once, without tutorials: enough for anchors. The shell loads this file after the first paint, with `import()`: it
+ * carries the text of every module. It must not pull the tutorials catalog; the guide screen builds its own copy with it.
  */
 export const GUIA: readonly ProcedimientoDeModulo[] = guiaDeProcedimientos()

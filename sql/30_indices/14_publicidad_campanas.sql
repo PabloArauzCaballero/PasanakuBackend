@@ -101,6 +101,9 @@ CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_estado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_compra_a_aliado_clave_idempotencia
   ON publicidad.compra_a_aliado (clave_idempotencia);
 
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_pieza_creativa_id
+  ON publicidad.compra_a_aliado (pieza_creativa_id);
+
 CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_sucursal_socio_id
   ON publicidad.compra_a_aliado (sucursal_socio_id);
 
@@ -296,8 +299,16 @@ CREATE INDEX IF NOT EXISTS ix_factura_publicidad_cuenta_publicitaria_id
 CREATE INDEX IF NOT EXISTS ix_factura_publicidad_estado
   ON publicidad.factura_publicidad (estado);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_factura_publicidad_campana_publicitaria_id_fa_2fbd9f
-  ON publicidad.linea_factura_publicidad (campana_publicitaria_id, factura_publicidad_id);
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'publicidad' AND c.relname = 'uq_linea_factura_publicidad_campana_publicitaria_id_pe_20bf98'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX publicidad.uq_linea_factura_publicidad_campana_publicitaria_id_pe_20bf98;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_factura_publicidad_campana_publicitaria_id_pe_20bf98
+  ON publicidad.linea_factura_publicidad (campana_publicitaria_id, periodo_consumo, factura_publicidad_id) NULLS NOT DISTINCT;
 
 CREATE INDEX IF NOT EXISTS ix_linea_factura_publicidad_campana_publicitaria_id
   ON publicidad.linea_factura_publicidad (campana_publicitaria_id);

@@ -131,7 +131,7 @@ class CU19CarreraConReversaTest extends BaseDeReversaDeAporte {
         assertThat(estadoDelPago(c.pago())).isEqualTo("REVERSADO");
 
         assertThatThrownBy(() -> transaccion.execute(
-                        t -> reembolsoCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario()))))
+                        t -> aprobacionCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("REVERSADO");
 

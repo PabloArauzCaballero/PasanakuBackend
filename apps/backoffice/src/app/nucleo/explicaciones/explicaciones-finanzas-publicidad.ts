@@ -8,7 +8,7 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
   modulo: 'Contabilidad ERP',
   prefijos: ['/contabilidad'],
   sistemas:
-    'Sistema de contabilidad de partida doble integrado (CU-100 a CU-106). Cada movimiento financiero de la plataforma genera automáticamente asientos contables balanceados (débitos = créditos) con cuentas del plan contable oficial. Gestiona ejercicios fiscales, centros de costo, devengamiento de comisiones, impuestos de ley y generación de estados financieros auditables.',
+    'Sistema de contabilidad de partida doble integrado (CU-100 a CU-106). Las operaciones con dinero generan asientos contables balanceados (débitos = créditos) con cuentas del plan contable; las que todavía no lo hacen se ven en «Control de asientos». Gestiona ejercicios fiscales, centros de costo, devengamiento de comisiones, impuestos de ley y generación de estados financieros auditables.',
   negocio:
     'La gestión financiera transparente de la empresa. Garantiza que los números de AportaYa sean exactos, auditables y claros como el agua: qué dinero ingresa por comisiones de servicio, qué gastos operativos se pagan y que los impuestos se liquiden con puntualidad y honestidad ante el Servicio de Impuestos Nacionales.',
   vistas: {
@@ -23,6 +23,30 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
         'Detalle de un ejercicio fiscal histórico o futuro: lista los períodos mensuales, su estado (ABIERTO, BLOQUEADO, CERRADO) y el balance de comprobación preliminar.',
       negocio:
         'Revisión histórica de un año fiscal concreto. Permite consultar cómo cerró la contabilidad en años anteriores para preparar auditorías externas o declaraciones tributarias oficiales.',
+    },
+    '/contabilidad/asientos': {
+      sistemas:
+        'Libro de asientos (CU-192): `GET /contabilidad/asientos` de nucleo-financiero, dueño del mayor. Paginado por número de asiento, con los filtros en la dirección. Exige `CONTABILIDAD_LIBRO_LEER`; exportar (CU-193) exige `CONTABILIDAD_ERP_REPORTES`. Cada lectura queda en el registro de acceso a datos.',
+      negocio:
+        'Todos los asientos de la empresa, del más nuevo al más antiguo, con su debe, su haber y la operación que los originó. Se busca por fecha, cuenta, tipo de operación, moneda o situación, y se puede bajar a una planilla.',
+    },
+    '/contabilidad/asientos/[asientoId]': {
+      sistemas:
+        'Un asiento con sus líneas (`GET /contabilidad/asientos/{asientoId}`). Los totales y el cuadre los calcula el servidor desde las líneas. El original y su contra-asiento se enlazan en los dos sentidos.',
+      negocio:
+        'El detalle de un asiento: qué cuentas tocó, cuánto fue al debe y cuánto al haber, y de qué operación nació. Si fue corregido, muestra con cuál.',
+    },
+    '/contabilidad/operaciones/[clase]/[operacionId]': {
+      sistemas:
+        'De una operación a su asiento (`GET /contabilidad/operaciones/{clase}/{operacionId}`), por cualquiera de los caminos con que se enlazan. Distingue «falta» de «ese tipo todavía no genera asiento».',
+      negocio:
+        'Lo que el libro sabe de una recarga, un retiro, un pago o una entrega. Si no tiene asiento, explica por qué.',
+    },
+    '/contabilidad/control': {
+      sistemas:
+        'Control de asientos (CU-192): parte de los movimientos de billetera y no de los asientos, porque un asiento que falta no aparece en ningún listado de asientos. Las entregas se comparan con los desembolsos acreditados del servicio de entregas.',
+      negocio:
+        'La lista de lo que hay que resolver antes de cerrar el mes: plata que se movió sin asiento, asientos que no cuadran y entregas pagadas que no llegaron al libro.',
     },
     '/contabilidad/presupuesto': {
       sistemas:
@@ -47,6 +71,12 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
         'Inventario y depreciación de activos fijos (CU-105): equipos de computación, servidores, mobiliario y licencias de software. Calcula la depreciación mensual según la tabla de vida útil oficial y genera los asientos contables respectivos.',
       negocio:
         'El registro del patrimonio material de la empresa. Cuida los equipos y herramientas que el equipo utiliza a diario, registrando su desgaste en el tiempo conforme a las normas contables.',
+    },
+    '/contabilidad/estados': {
+      sistemas:
+        'Los estados financieros ya generados (CU-106), por cursor. Solo lectura: cada uno mostrado y cada descarga dejan una fila en la bitácora de auditoría. El documento se entrega si su contenido todavía da el hash sellado.',
+      negocio:
+        'Los balances y resultados de cada mes, tal como quedaron sellados. Sirven para auditar sin volver a generarlos.',
     },
     '/contabilidad/estados/[periodoId]': {
       sistemas:

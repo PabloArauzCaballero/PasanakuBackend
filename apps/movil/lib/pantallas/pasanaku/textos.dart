@@ -51,11 +51,8 @@ class TextosPasanaku {
   // Retiro (CU-65)
   static const tituloRetiro = 'Retirarme del grupo';
   static const motivoRetiro = 'Contanos por qué (obligatorio)';
-  static const aceptoPlanDePago = 'Acepto un plan de pago si quedo debiendo';
   static const pedirRetiro = 'Solicitar el retiro';
   static const enviandoRetiro = 'Calculando tu posición…';
-  static const posicionAcreedora =
-      'Estás a favor: se te liquida recién al cierre del ciclo, no antes.';
   static const posicionDeudora = 'Tenés saldo pendiente con el grupo.';
   static const posicionNeutra = 'No debés ni te deben.';
 
@@ -162,17 +159,6 @@ class TextosPasanaku {
   static const cadenaRota =
       'La cadena no verifica desde el bloque señalado. Es un hallazgo, se escaló.';
   static const verificarCadena = 'Verificar la cadena';
-
-  // Reclamo (CU-52/53)
-  static const tituloReclamo = 'Hacer un reclamo';
-  static const numeroDeReclamo = 'Reclamo número';
-  static const fechaLimiteReclamo = 'Fecha límite de respuesta';
-  static const segundaInstanciaDisponible =
-      'Si no estás conforme con la respuesta, podés pedir una segunda instancia, y después acudir a la ASFI.';
-  static const enviarReclamo = 'Enviar reclamo';
-  static const motivoDelReclamo = 'Contanos qué pasó';
-  static const contratoPendienteHueco =
-      'Todavía no podemos enviar tu reclamo: el contrato de esta operación no está publicado. Contactá a soporte.';
 
   // Mercado / D-20
   static const topeDelMercado =

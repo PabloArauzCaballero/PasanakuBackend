@@ -71,11 +71,65 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
                 reversoCU,
                 new EntradaReverso(
                         "rev-ind-" + tx, tx, "ERROR_OPERATIVO", "Aporte cobrado dos veces por error del canal"),
-                contextoDe(a.usuario()),
+                contextoDe(fixtura.usuario()),
                 fixtura.usuario());
 
         var despues = aportesDeHoy();
         assertThat(antes.total().monto().subtract(despues.total().monto())).isEqualByComparingTo("300.00");
+    }
+
+    @Test
+    @DisplayName("compensa: un reverso que no movió plata (quedó como restitución pendiente) no le resta al total")
+    void laRestitucionPendienteSigueContando() {
+        var a = aporte("1000.00");
+        UUID tx = procesar(cobrado(a, "300.00")).transaccionId().orElseThrow();
+        gastaElGrupo(a, "300.00");
+        var antes = aportesDeHoy();
+
+        var salida = Reversos.pedirYAutorizar(
+                transaccion,
+                reversoCU,
+                new EntradaReverso(
+                        "rev-ind-" + tx, tx, "ERROR_OPERATIVO", "Aporte cobrado dos veces por error del canal"),
+                contextoDe(fixtura.usuario()), // la titular no puede pedir el reverso de su propio movimiento
+                fixtura.usuario());
+
+        assertThat(salida.generaObligacionDeRestitucion()).isTrue();
+        assertThat(aportesDeHoy()).isEqualTo(antes);
+    }
+
+    /** FIXTURA: el pozo sale entero hacia una persona, asi el reverso lo dejaria en negativo. */
+    private void gastaElGrupo(Aporte a, String monto) {
+        dslFixtura.transaction(c -> {
+            UUID salida = UUID.randomUUID();
+            c.dsl()
+                    .execute(
+                            """
+                            INSERT INTO nucleo_financiero.transaccion_billetera
+                                (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id, canal,
+                                 clave_idempotencia, hash_registro, ocurrida_en, registrada_en)
+                            VALUES (?, 'RECARGA', 'APLICADA', 'BOB', ?::numeric, 'ORDEN_RECARGA', gen_random_uuid(), 'API',
+                                    ?, repeat('a', 64), now(), now())
+                            """,
+                            salida,
+                            monto,
+                            "salida-" + salida);
+            c.dsl()
+                    .execute(
+                            """
+                            INSERT INTO nucleo_financiero.movimiento_billetera
+                                (transaccion_id, cuenta_billetera_id, orden, sentido, monto,
+                                 saldo_disponible_posterior, saldo_retenido_posterior, glosa, registrado_en)
+                            VALUES (?, ?, 1, 'DEBITO', ?::numeric, 0, 0, 'Salida de prueba', now()),
+                                   (?, ?, 2, 'CREDITO', ?::numeric, 0, 0, 'Salida de prueba', now())
+                            """,
+                            salida,
+                            a.billeteraDelGrupo(),
+                            monto,
+                            salida,
+                            a.billetera(),
+                            monto);
+        });
     }
 
     @Test
@@ -87,7 +141,23 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
 
         assertThat(calculados)
                 .extracting(c -> c.indicador().codigo())
-                .containsExactly("SALDO_CARGADO", "SALDO_RETIRADO", "INTERESES_MORA_COBRADOS", "COMISIONES_COBRADAS");
+                .containsOnly(
+                        "SALDO_CARGADO",
+                        "SALDO_RETIRADO",
+                        "APORTES_COBRADOS",
+                        "INTERESES_MORA_COBRADOS",
+                        "COMISIONES_COBRADAS")
+                .hasSize(10);
+        assertThat(calculados)
+                .as("contiene a lo pagado tarde, que las areas ven: la resta no se puede dejar hacer")
+                .filteredOn(c -> c.soloLibro())
+                .extracting(c -> c.indicador().codigo())
+                .containsOnly("APORTES_COBRADOS")
+                .hasSize(2);
+        assertThat(calculados)
+                .as("cada hueco dice de que moneda es")
+                .extracting(c -> c.indicador().moneda())
+                .containsOnly(Moneda.BOB, Moneda.USD);
         assertThat(calculados).allSatisfy(c -> assertThat(c.indicador().valor()).isNull());
     }
 
@@ -157,5 +227,38 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
                         """,
                         hoy().codigo()))
                 .isGreaterThanOrEqualTo(1);
+    }
+
+    private long personasDeHoy() {
+        return transaccion
+                .execute(t -> new Datos(dsl)
+                        .conContexto(
+                                sistema(), d -> mayor.personasPorTipo(d, "APORTE_A_GRUPO", hoy().rango(), Moneda.BOB)))
+                .total();
+    }
+
+    @Test
+    @DisplayName("privacidad: dos aportes de la misma persona son dos casos y una sola persona")
+    void personasYNoOperaciones() {
+        var casosAntes = aportesDeHoy().casos();
+        var personasAntes = personasDeHoy();
+        var a = aporte("1000.00");
+
+        procesar(cobrado(a, "100.00"));
+        procesar(cobrado(a, "50.00"));
+
+        assertThat(aportesDeHoy().casos() - casosAntes).isEqualTo(2);
+        assertThat(personasDeHoy() - personasAntes).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("privacidad: todos los indicadores dicen cuántas personas hay detrás, también en un mes")
+    void todosCuentanPersonas() {
+        var mes = PeriodoDeTablero.de(hoy().codigo().substring(0, 7));
+
+        var calculados = transaccion.execute(
+                t -> new Datos(dsl).conContexto(sistema(), d -> new IndicadoresFinancieros(mayor).calcular(d, mes)));
+
+        assertThat(calculados).allSatisfy(c -> assertThat(c.personas()).isNotNull());
     }
 }

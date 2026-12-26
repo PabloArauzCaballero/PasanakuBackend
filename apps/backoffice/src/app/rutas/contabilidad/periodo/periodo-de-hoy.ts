@@ -90,7 +90,7 @@ export class PeriodoDeHoy {
       { ruta: '/contabilidad/compras', texto: e.compras, permiso: 'CONTABILIDAD_ERP_COMPRAS', icono: 'recibo' },
       { ruta: '/contabilidad/cobros', texto: e.cobros, permiso: 'CONTABILIDAD_ERP_COBRAR', icono: 'moneda' },
       { ruta: `/contabilidad/activos/${hoy}`, texto: e.activos, permiso: 'CONTABILIDAD_ERP_ACTIVOS_FIJOS', icono: 'paquete', necesitaHoy: true },
-      { ruta: `/contabilidad/estados/${hoy}`, texto: e.estados, permiso: 'CONTABILIDAD_ERP_REPORTES', icono: 'balanza', necesitaHoy: true },
+      { ruta: `/contabilidad/estados/${hoy}`, texto: e.estados, permiso: 'CONTABILIDAD_ERP_ESTADOS_GENERAR', icono: 'balanza', necesitaHoy: true },
     ]
     return candidatos.filter((c) => this.sesion.puede(c.permiso) && (!c.necesitaHoy || hoy !== null))
   })

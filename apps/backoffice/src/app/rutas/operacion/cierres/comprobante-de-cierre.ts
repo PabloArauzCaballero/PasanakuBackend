@@ -44,6 +44,7 @@ export interface ComprobanteCierreVm {
           <dd>{{ comprobante().motivoDelDescuadre }}</dd>
         }
       </dl>
+      <p>{{ t.sinCompararConElBanco }}</p>
     </ap-alerta>
     @if (permitirOtro()) {
       <div class="acciones">

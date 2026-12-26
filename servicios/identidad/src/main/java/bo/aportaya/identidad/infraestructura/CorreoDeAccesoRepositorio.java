@@ -50,6 +50,11 @@ public class CorreoDeAccesoRepositorio {
                                 .where("usuario_id = ?", usuarioId)));
     }
 
+    /** El de la cuenta, confirmado o no: solo para mandarle a su titular el codigo que lo confirma. */
+    public Optional<String> correoRegistradoDe(DSLContext dsl, UUID usuarioId) {
+        return correoDe(dsl, usuarioId);
+    }
+
     private static Optional<String> correoDe(DSLContext dsl, UUID usuarioId) {
         return dsl.fetchOptional("SELECT correo FROM identidad.usuario WHERE id = ?", usuarioId)
                 .map(fila -> fila.get(0, String.class))

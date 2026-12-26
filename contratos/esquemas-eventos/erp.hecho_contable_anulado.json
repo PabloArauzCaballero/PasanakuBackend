@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "erp.hecho_contable_anulado",
+  "description": "Carga de aportaya.erp.hecho_contable_anulado. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU210AnularDocumento.java",
+  "type": "object",
+  "properties": {
+    "anulacionId": {
+      "type": "string"
+    },
+    "fecha": {
+      "type": "string"
+    },
+    "hecho": {},
+    "origenId": {
+      "type": "string"
+    },
+    "origenTipo": {}
+  },
+  "required": [
+    "anulacionId",
+    "fecha",
+    "hecho",
+    "origenId",
+    "origenTipo"
+  ],
+  "additionalProperties": false
+}

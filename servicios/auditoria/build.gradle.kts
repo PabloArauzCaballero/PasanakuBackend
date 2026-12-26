@@ -34,6 +34,8 @@ dependencies {
     implementation(libs.resilience4j)
     implementation(libs.micrometer)
 
+    // El broker real de las pruebas (Testcontainers) usa org.apache.commons.codec.Charsets y no lo trae; igual que notificaciones.
+    testRuntimeOnly("commons-codec:commons-codec")
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
     // KafkaContainer copia un archivo con commons-compress 1.26.0, que usa commons-codec sin traerlo (EJEC-12, ver
@@ -42,6 +44,9 @@ dependencies {
     // Las pruebas de integracion arman el DataSource y la transaccion a mano, sin
     // levantar Spring: es lo que las hace correr en segundos en vez de en minutos.
     testImplementation(libs.spring.boot.jdbc)
+    // Kafka real en las pruebas: commons-compress 1.26.0 (fijado en buildSrc) usa commons-codec sin traerlo. Igual que en
+    // notificaciones.
+    testRuntimeOnly("commons-codec:commons-codec")
 }
 
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y

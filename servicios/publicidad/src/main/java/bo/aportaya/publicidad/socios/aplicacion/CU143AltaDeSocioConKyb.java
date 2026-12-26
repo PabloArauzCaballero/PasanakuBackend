@@ -190,7 +190,14 @@ public class CU143AltaDeSocioConKyb {
 
     static ErrorDeSocio dependenciaCaida() {
         return ErrorDeSocio.noDisponible(
-                "AP-CU143-08", "Un servicio que necesitamos para verificar al socio no respondio. Proba de nuevo.");
+                "AP-CU143-08",
+                "Un servicio que necesitamos no respondio y no se guardo nada. Proba de nuevo en un momento.");
+    }
+
+    /** El almacen no recibio la foto: no se guardo, y quien la sube tiene que saberlo. */
+    static ErrorDeSocio fotoNoGuardada() {
+        return ErrorDeSocio.noDisponible(
+                "AP-CU147-09", "No pudimos guardar la foto. Lo demas sigue como estaba: proba de nuevo en un momento.");
     }
 
     private OffsetDateTime ahora() {
