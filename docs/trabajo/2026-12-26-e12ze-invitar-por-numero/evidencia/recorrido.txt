@@ -1,5 +1,5 @@
 Entorno propio: grupos 3.11.2, identidad 2.35.1 y notificaciones 1.5.1 compilados de esta rama, Postgres 16 y Kafka 3.8.
-Dobles declarados: tarifas, cumplimiento y transparencia, y el emisor de los tokens. El grupo nació por POST /grupos; su apertura (la hace tarifas) se puso a mano. Datos sintéticos.
+Dobles declarados: tarifas, cumplimiento y transparencia, y el emisor de los tokens (el de servicio con rol BACKOFFICE y SERVICIO_GRUPOS en permisos, como el real). El grupo nació por POST /grupos; su apertura (la hace tarifas) se puso a mano. Datos sintéticos.
 
 crear el grupo (PARTICIPANTE)                              202   · administra=true
 == quien creó el grupo, con token de PARTICIPANTE
