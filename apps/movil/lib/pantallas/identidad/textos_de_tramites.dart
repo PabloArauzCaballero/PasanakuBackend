@@ -19,7 +19,8 @@ abstract final class TextosDeTramites {
       '${desde == null ? 'más tarde' : 'desde el $desde'}.';
   static const contrasenaEsperaDetalle =
       'Si no recordás la actual, cerrá la sesión desde tu perfil y tocá «¿Olvidaste tu contraseña?». '
-      'Por ahí no hay que esperar.';
+      'Por ahí no hay que esperar para entrar, pero por seguridad las salidas de dinero quedan '
+      'en pausa unas 24 horas.';
   static const contrasenaLista = 'Tu contraseña cambió';
   static const contrasenaListaDetalle =
       'Desde ahora entrás con la nueva. En tus otros dispositivos se cerró la sesión.';

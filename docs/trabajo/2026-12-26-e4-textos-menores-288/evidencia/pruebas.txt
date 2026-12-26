@@ -1,0 +1,3 @@
+flutter analyze                                         -> No issues found!
+flutter test --dart-define=PAGOS_DE_PRUEBA=true         -> 08:43 +2938 ~2: All tests passed!
+yarn workspace @aportaya/movil test:goldens             -> +510: All tests passed!
