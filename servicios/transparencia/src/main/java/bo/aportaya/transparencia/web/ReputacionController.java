@@ -101,7 +101,7 @@ public class ReputacionController extends RutasDeEtapas {
     }
 
     @Override
-    @Permiso("SOPORTE")
+    @Permiso("REPUTACION_CORREGIR")
     public ResponseEntity<SalidaEventoReputacion> compensarEventoReputacion(UUID eventoId, EntradaCompensacion cuerpo) {
         Traza.marcarCasoDeUso("CU-70", eventoId.toString());
 
@@ -200,7 +200,7 @@ public class ReputacionController extends RutasDeEtapas {
     }
 
     @Override
-    @Permiso("SOPORTE")
+    @Permiso("REPUTACION_CORREGIR")
     public ResponseEntity<SalidaInsignia> revocarInsignia(UUID otorgadaId, EntradaRevocacionInsignia cuerpo) {
         Traza.marcarCasoDeUso("CU-74", otorgadaId.toString());
 
@@ -261,7 +261,7 @@ public class ReputacionController extends RutasDeEtapas {
     }
 
     @Override
-    @Permiso("ANALISTA_CUMPLIMIENTO")
+    @Permiso("RIESGO_ALERTA_RESOLVER")
     public ResponseEntity<SalidaEvaluacionRiesgo> evaluarRiesgo(UUID idempotencyKey, EntradaEvaluacionRiesgo cuerpo) {
         Traza.marcarCasoDeUso("CU-97", cuerpo.getAmbito().getValue());
 
@@ -279,7 +279,7 @@ public class ReputacionController extends RutasDeEtapas {
     }
 
     @Override
-    @Permiso("ANALISTA_CUMPLIMIENTO")
+    @Permiso("RIESGO_ALERTA_RESOLVER")
     public ResponseEntity<Void> cerrarAlertaRiesgo(UUID alertaId, EntradaCierreAlerta cuerpo) {
         Traza.marcarCasoDeUso("CU-97", alertaId.toString());
 

@@ -6,6 +6,7 @@ const TRAZOS = {
   // Secciones principales y utilidades
   tablero: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   operacion: 'M3 12h4l3-8 4 16 3-8h4',
+  soporte: 'M4 13v-1a8 8 0 0116 0v1M4 13h3v6H5a1 1 0 01-1-1zM20 13h-3v6h2a1 1 0 001-1zM20 18c0 2-2 3-5 3h-2',
   cumplimiento: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
   admisiones: 'M15 19c0-3-2.7-5-6-5s-6 2-6 5M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M16 11h6',
   sistemas: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',

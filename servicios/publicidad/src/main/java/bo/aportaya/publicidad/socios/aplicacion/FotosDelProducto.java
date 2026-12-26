@@ -101,7 +101,7 @@ public class FotosDelProducto {
         try {
             objeto = almacen.guardar("socios/" + socioId + "/productos", archivo.datos(), archivo.tipo());
         } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
-            throw CU143AltaDeSocioConKyb.dependenciaCaida();
+            throw CU143AltaDeSocioConKyb.fotoNoGuardada();
         }
         return tx.en(ctx, dsl -> {
             exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_EDITAR);

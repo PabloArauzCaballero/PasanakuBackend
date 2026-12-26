@@ -149,6 +149,10 @@ public class ProductosDelSocioRepositorio {
      */
     public int editarContenido(
             DSLContext dsl, UUID socioId, UUID publicacionId, String titulo, String texto, String claveImagen) {
+        // Primero el producto y despues su pieza: si otra correccion a la vez lo deja apuntando a otra pieza, la
+        // consulta de
+        // abajo ya la ve. En una sola sentencia no encontraba ninguna y la segunda correccion se rechazaba.
+        dsl.execute("SELECT 1 FROM publicidad.publicacion_comercial WHERE id = ?::uuid FOR UPDATE", publicacionId);
         var pieza = dsl.fetchOptional(
                 """
                 SELECT c.id, c.estado_moderacion <> 'PENDIENTE'
@@ -201,7 +205,6 @@ public class ProductosDelSocioRepositorio {
                 publicacionId);
     }
 
-    /** La transicion con la precondicion en la escritura; {@code exigeAprobada} agrega la pieza APROBADA. */
     /** El estado del socio (para explicar por que una escritura condicionada no aplico). */
     public Optional<String> estadoDelSocio(DSLContext dsl, UUID socioId) {
         return dsl.fetchOptional("SELECT estado FROM publicidad.socio_comercial WHERE id = ?::uuid", socioId)

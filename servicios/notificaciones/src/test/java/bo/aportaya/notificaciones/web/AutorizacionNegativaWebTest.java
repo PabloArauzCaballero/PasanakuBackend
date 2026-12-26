@@ -53,6 +53,15 @@ class AutorizacionNegativaWebTest {
     private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores operacionDeProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GobernarProveedores gobernarProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.VigilarAlarmas vigilarAlarmas;
+
+    @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
 
     @MockitoBean
@@ -164,7 +173,8 @@ class AutorizacionNegativaWebTest {
     }
 
     @Test
-    @DisplayName("rechaza: emitir un aviso exige SOPORTE; ni un participante ni un token de servicio lo emiten")
+    @DisplayName(
+            "rechaza: emitir un aviso exige NOTIFICACION_EMITIR; ni un participante ni un token de servicio lo emiten")
     void emitirExigeSoporte() throws Exception {
         String cuerpo =
                 "{\"destinatarioId\":\"" + UUID.randomUUID() + "\",\"evento\":\"grupo.invitacion\",\"datos\":{}}";

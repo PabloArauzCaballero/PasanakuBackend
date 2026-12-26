@@ -69,6 +69,35 @@ class CU35RechazosTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName("rechaza el cierre que no cuadra y el hallazgo queda publicado: el rechazo no lo borra")
+    void elHallazgoSobreviveAlRechazo() {
+        String periodo = periodoDe(9);
+        BigDecimal cobrado = cobrados(periodo, 2);
+        ContextoSesion ctx = contextoDe(fixtura.usuario());
+        // La transaccion la abre la anotacion de verdad, no la plantilla de las pruebas: es la que decide que se
+        // deshace.
+        var fabrica = new org.springframework.aop.framework.ProxyFactory(liquidacionCU);
+        fabrica.setProxyTargetClass(true);
+        fabrica.addAdvice(new org.springframework.transaction.interceptor.TransactionInterceptor(
+                (org.springframework.transaction.TransactionManager) transaccion.getTransactionManager(),
+                new org.springframework.transaction.annotation.AnnotationTransactionAttributeSource()));
+        var cierre = (bo.aportaya.tarifas.aplicacion.CU35CerrarLiquidacion) fabrica.getProxy();
+
+        assertThatThrownBy(() ->
+                        cierre.cerrar(new EntradaLiquidacion(periodo, 0, 0, cobrado.subtract(BigDecimal.ONE)), ctx))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU35-03"));
+
+        assertThat(contar(
+                        "SELECT count(*)::int FROM tarifas.evento_dominio WHERE tipo = 'tarifas.liquidacion_descuadrada' AND payload->>'periodo' = ?",
+                        periodo))
+                .isEqualTo(1);
+        assertThat(contar("SELECT count(*)::int FROM tarifas.liquidacion_ingresos WHERE periodo = ?", periodo))
+                .isZero();
+    }
+
+    @Test
     @DisplayName("rechaza por R-AUD-06")
     void rechazaRAUD06() {
         // Un periodo cerrado no se reescribe: se reabre con autorizacion registrada.

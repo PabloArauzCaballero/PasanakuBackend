@@ -89,7 +89,8 @@ public class CU83DespacharLote {
             @Value("${aportaya.envios.tiempo-maximo-del-proveedor}") java.time.Duration tiempoMaximoDelProveedor,
             AdaptadorMensajeria adaptador,
             PlatformTransactionManager gestor,
-            RespaldoAlResolver respaldo) {
+            RespaldoAlResolver respaldo,
+            MedicionDeProveedores medicion) {
         this.datos = datos;
         this.envios = envios;
         this.proveedores = proveedores;
@@ -103,7 +104,7 @@ public class CU83DespacharLote {
                     + " aportaya.envios.tiempo-maximo-del-proveedor (" + tiempoMaximoDelProveedor + "), que debe ser"
                     + " positivo: si no, la reserva de un envio vence mientras el proveedor todavia lo procesa");
         }
-        this.llamada = new LlamadaAlProveedor(adaptador, tiempoMaximoDelProveedor);
+        this.llamada = new LlamadaAlProveedor(adaptador, tiempoMaximoDelProveedor, medicion);
         this.marcado = new MarcadoDelEnvio(envios, proveedores, outbox, techoDeEspera, respaldo);
         this.transaccion = new TransactionTemplate(gestor);
         this.respaldo = respaldo;

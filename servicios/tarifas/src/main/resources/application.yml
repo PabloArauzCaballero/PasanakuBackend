@@ -25,6 +25,10 @@ aportaya:
   # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
   idempotencia:
     persistida: true
+    # ADR-046: cotizar no mueve plata y la misma clave da la misma cotizacion. Si el proceso muere a mitad, el reintento la
+    # retoma pasado este plazo en vez de recibir 409 por 24 horas, que dejaba al negocio sin cobrar.
+    operaciones-retomables: POST /comisiones/cotizaciones
+    en-proceso: PT30S
   esquema: tarifas
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

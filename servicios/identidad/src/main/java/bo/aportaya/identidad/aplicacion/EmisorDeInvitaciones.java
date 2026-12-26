@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
+import bo.aportaya.identidad.dominio.puertos.CupoDeCorreos;
 import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -25,6 +26,7 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
     private final TokensDeCuentaRepositorio tokens;
     private final CorreoDeCuenta correo;
     private final BitacoraDeCuenta bitacora;
+    private final CupoDeCorreos cupo;
     private final Reloj reloj;
     private final RegistroDeEnvios envios;
     private final String urlDelBackoffice;
@@ -40,6 +42,7 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
             TokensDeCuentaRepositorio tokens,
             CorreoDeCuenta correo,
             BitacoraDeCuenta bitacora,
+            CupoDeCorreos cupo,
             Reloj reloj,
             RegistroDeEnvios envios,
             @Value("${aportaya.entorno.descartable:false}") boolean entornoDescartable,
@@ -47,6 +50,7 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
         this.tokens = tokens;
         this.correo = correo;
         this.bitacora = bitacora;
+        this.cupo = cupo;
         this.reloj = reloj;
         this.envios = envios;
         String limpia = validarUrlDelBackoffice(entornoDescartable, urlDelBackoffice);
@@ -136,7 +140,7 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
         String enlace = enlace(urlDelBackoffice, emitido.token());
         Duration vigencia = Duration.between(ahora, emitido.expiraEn());
         DespuesDelCommit.ejecutar("invitacion " + alcance, () -> {
-            correo.enviarInvitacion(destino, enlace, alcance, vigencia);
+            conLugar(cupo.paraInvitar(usuarioId), () -> correo.enviarInvitacion(destino, enlace, alcance, vigencia));
             envios.enviado(emitido.tokenId());
         });
         return emitido.tokenId();
@@ -158,10 +162,35 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
      * la invitacion del socio, que emite su propio token ({@code INVITACION_SOCIO}) con la URL del portal, y sale con
      * el texto del portal de socios, no con el del backoffice (R0-H4).
      */
-    public void enviarDespuesDelCommit(String destino, String urlBase, String token, Duration vigencia) {
+    public void enviarDespuesDelCommit(
+            Invitado invitado, String destino, String urlBase, String token, Duration vigencia) {
         String enlace = enlaceDeSocio(urlBase, token);
         DespuesDelCommit.ejecutar(
-                "invitacion de socio", () -> correo.enviarInvitacionDeSocio(destino, enlace, vigencia));
+                "invitacion de socio",
+                () -> conLugar(
+                        cupo.paraInvitarDeSocio(invitado.usuarioId(), invitado.negocioId()),
+                        () -> correo.enviarInvitacionDeSocio(destino, enlace, vigencia)));
+    }
+
+    /** A quien se le escribe y que negocio lo pidio; en un reenvio el negocio no viene. */
+    public record Invitado(UUID usuarioId, UUID negocioId) {}
+
+    /** Sin lugar en el cupo no se manda y la invitacion queda «sin confirmar»: se reenvia desde la pantalla. */
+    private void conLugar(CupoDeCorreos.Lugar lugar, Runnable envio) {
+        if (!lugar.hay()) {
+            throw new SinLugarParaElCorreo();
+        }
+        try {
+            envio.run();
+        } catch (RuntimeException fallo) {
+            cupo.devolver(lugar.reserva(), fallo);
+            throw fallo;
+        }
+    }
+
+    /** Su nombre es lo que queda en el registro ({@link DespuesDelCommit}). */
+    static final class SinLugarParaElCorreo extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 
     /**
@@ -174,8 +203,12 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
     }
 
     /** E7 (C8) · a quien ya entra con su clave y su segundo factor: un aviso sin credencial, despues del commit. */
-    public void avisarAccesoDeSocio(String destino, String urlBase) {
-        DespuesDelCommit.ejecutar("aviso de acceso de socio", () -> correo.enviarAvisoDeSocio(destino, urlBase));
+    public void avisarAccesoDeSocio(Invitado invitado, String destino, String urlBase) {
+        DespuesDelCommit.ejecutar(
+                "aviso de acceso de socio",
+                () -> conLugar(
+                        cupo.paraInvitarDeSocio(invitado.usuarioId(), invitado.negocioId()),
+                        () -> correo.enviarAvisoDeSocio(destino, urlBase)));
     }
 
     @Override

@@ -195,9 +195,13 @@ DE_DESARROLLO = {
     "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
     # Completar entregas y coberturas viejas en la billetera: lo enciende una persona, despues de mirar el diagnostico.
     "COMPLETAR_BILLETERAS_HABILITADO": "false",
+    # conversaciones · con la cuenta suspendida se pide ayuda a soporte. Apagado: CU-134 A-4 (Pablo, 2026-11-26) no lo permite.
+    "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "false",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2, decision B): asienta en el mayor el pago al socio, su retiro y la
     # reversa. ENCENDIDO en desarrollo (igual que application-local.yml); sin el, esos eventos no llegan al mayor.
     "CONSUMO_DE_SOCIOS_HABILITADO": "true",
+    # identidad · el telefono de un integrante para su grupo: APAGADO hasta la decision del dueño (condicion 210).
+    "CONTACTO_EN_GRUPO_HABILITADO": "false",
     # MKT Ola 2 (CU-149, D4): el retiro del socio, APAGADO en desarrollo (se prende a mano para probar). Portal del socio
     # (CU-145): a donde apunta el enlace de la invitacion; en desarrollo, el `ng serve` de apps/portal-socios.
     "SOCIOS_RETIROS_HABILITADOS": "false",
@@ -284,6 +288,20 @@ DE_DESARROLLO = {
     "GMAIL_FROM_EMAIL": "",
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
+    # identidad · cuantos correos manda en 24 horas (condicion 158). Con NOTIFICACIONES_CORREO_TOPE_DIARIO, menos de 500.
+    "IDENTIDAD_CORREO_ALTA": "35",
+    "IDENTIDAD_CORREO_RECUPERACION": "15",
+    "IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA": "3",
+    "IDENTIDAD_CORREO_INGRESO": "20",
+    "IDENTIDAD_CORREO_INGRESO_POR_PERSONA": "4",
+    "IDENTIDAD_CORREO_DINERO": "200",
+    "IDENTIDAD_CORREO_DINERO_POR_PERSONA": "10",
+    "IDENTIDAD_CORREO_SOCIO": "10",
+    "IDENTIDAD_CORREO_SOCIO_POR_PERSONA": "2",
+    "IDENTIDAD_CORREO_SOCIO_POR_NEGOCIO": "4",
+    "IDENTIDAD_CORREO_INTERNO": "30",
+    "IDENTIDAD_CORREO_INTERNO_POR_PERSONA": "10",
+    "IDENTIDAD_CORREO_ALTA_POR_RED": "20",
     # identidad · ingresos a la vez: menos que sus conexiones, y 64 MiB cada uno fuera de Java.
     "IDENTIDAD_INGRESOS_A_LA_VEZ": "4",
     "IDENTIDAD_INGRESOS_DE_SERVICIOS": "1",
@@ -291,14 +309,17 @@ DE_DESARROLLO = {
     "URL_BACKOFFICE": "http://localhost:4200",
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
     "NOTIFICACIONES_CORREO_PROVEEDOR": "simulado",
-    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "500",
-    "NOTIFICACIONES_CORREO_RESERVADO": "200",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "180",
+    "NOTIFICACIONES_CORREO_RESERVADO": "80",
+    "NOTIFICACIONES_CORREO_ALARMAS": "40",
     "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
     "NOTIFICACIONES_CAMPANAS_HABILITADO": "false",
     "NOTIFICACIONES_CONSULTAS_HABILITADO": "false",
     "NOTIFICACIONES_SERVICIO_TELEFONO": "",
     "NOTIFICACIONES_SERVICIO_CLAVE": "",
     "NOTIFICACIONES_SERVICIO_TOTP_SEMILLA": "",
+    # notificaciones · condicion 173: en desarrollo no corre el evaluador de alarmas, asi que nadie espera su senal.
+    "ALARMAS_VIGIA_HABILITADO": "false",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
@@ -312,6 +333,10 @@ DE_DESARROLLO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
     # sin sus parametros financieros, que no tienen valor por defecto (ParametrosDelModeloA, F3.L2.M14).
     "MODELO_A_HABILITADO": "false",
+    # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
+    "REEMPLAZO_Y_DISOLUCION_HABILITADO": "false",
+    # grupos · CU-64: APAGADO hasta recorrer el traspaso con los servicios que le pagan al nuevo titular.
+    "TRASPASO_DE_CUPO_HABILITADO": "false",
     # garantia · expediente automatico de CU-25 por aportes.cuota_en_mora (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d,
     # cuando grupos expuso el titular del participante (consultarTitularDelParticipante, TitularDelParticipantePorHttp).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "true",
@@ -325,7 +350,10 @@ DE_DESARROLLO = {
     "IDENTIDAD_SIEMBRA_OPERADORES": "",
     "IDENTIDAD_SIEMBRA_ARCHIVO": "",
     "IDENTIDAD_PISO_RESPUESTA_MS": "800",
+    # CU-01: la edad para abrir una cuenta. Por debajo de 18 identidad no arranca.
+    "IDENTIDAD_EDAD_MINIMA": "18",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "3",
+    "IDENTIDAD_CORREOS_DE_ALARMAS": "40",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
     # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
     "CONSUMO_DE_APORTES_HABILITADO": "true",
@@ -375,6 +403,8 @@ DE_DESARROLLO = {
     # FCM solo se exigen con el interruptor encendido y proveedor fcm; vacias en el repo, la clave privada se carga en
     # Coolify (o en el entorno del operador), nunca aqui.
     "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO": "false",
+    # notificaciones · E6: a donde lleva «Abrir tableros»; en desarrollo, el Grafana de observabilidad/compose.yml.
+    "TABLEROS_URL": "http://localhost:3000",
     "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR": "simulado",
     "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO": "",
     "APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA": "",
@@ -390,6 +420,7 @@ VARIABLES_SIN_PLACEHOLDER = {
     "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE", "SOCIOS_CUENTAS_PIMIENTA"],
     # notificaciones · push (ConfiguracionDePush, PR #642): interruptor + proveedor + credenciales de FCM HTTP v1.
     "notificaciones": [
+        "ALARMAS_VIGIA_HABILITADO",
         "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO",
         "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR",
         "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO",
@@ -466,8 +497,25 @@ DE_ENTORNO = {
     "GMAIL_CLIENT_SECRET": "${GMAIL_CLIENT_SECRET}",
     "GMAIL_REFRESH_TOKEN": "${GMAIL_REFRESH_TOKEN}",
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
+    # notificaciones · E6: direccion de Grafana que ve la persona. Vacia: la pantalla explica como pedir acceso.
+    "TABLEROS_URL": "${TABLEROS_URL:-}",
     # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
+    # identidad · cuantos correos manda en 24 horas (condicion 158). Las cinco partes mas NOTIFICACIONES_CORREO_TOPE_DIARIO
+    # tienen que quedar por debajo del limite de la casilla que comparten.
+    "IDENTIDAD_CORREO_ALTA": "${IDENTIDAD_CORREO_ALTA:-35}",
+    "IDENTIDAD_CORREO_RECUPERACION": "${IDENTIDAD_CORREO_RECUPERACION:-15}",
+    "IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA": "${IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA:-3}",
+    "IDENTIDAD_CORREO_INGRESO": "${IDENTIDAD_CORREO_INGRESO:-20}",
+    "IDENTIDAD_CORREO_INGRESO_POR_PERSONA": "${IDENTIDAD_CORREO_INGRESO_POR_PERSONA:-4}",
+    "IDENTIDAD_CORREO_DINERO": "${IDENTIDAD_CORREO_DINERO:-200}",
+    "IDENTIDAD_CORREO_DINERO_POR_PERSONA": "${IDENTIDAD_CORREO_DINERO_POR_PERSONA:-10}",
+    "IDENTIDAD_CORREO_SOCIO": "${IDENTIDAD_CORREO_SOCIO:-10}",
+    "IDENTIDAD_CORREO_SOCIO_POR_PERSONA": "${IDENTIDAD_CORREO_SOCIO_POR_PERSONA:-2}",
+    "IDENTIDAD_CORREO_SOCIO_POR_NEGOCIO": "${IDENTIDAD_CORREO_SOCIO_POR_NEGOCIO:-4}",
+    "IDENTIDAD_CORREO_INTERNO": "${IDENTIDAD_CORREO_INTERNO:-30}",
+    "IDENTIDAD_CORREO_INTERNO_POR_PERSONA": "${IDENTIDAD_CORREO_INTERNO_POR_PERSONA:-10}",
+    "IDENTIDAD_CORREO_ALTA_POR_RED": "${IDENTIDAD_CORREO_ALTA_POR_RED:-20}",
     # identidad · ingresos a la vez: menos que sus conexiones (SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE) y 64 MiB cada uno
     # fuera de Java. Si no entran, identidad no arranca y lo dice.
     "IDENTIDAD_INGRESOS_A_LA_VEZ": "${IDENTIDAD_INGRESOS_A_LA_VEZ:-4}",
@@ -478,8 +526,9 @@ DE_ENTORNO = {
     # notificaciones · L4: proveedor de CORREO. `simulado` por omision (no sale nada); `gmail_api` manda por la API de
     # Gmail con las mismas GMAIL_* de identidad, y sin ellas notificaciones no arranca.
     "NOTIFICACIONES_CORREO_PROVEEDOR": "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}",
-    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-500}",
-    "NOTIFICACIONES_CORREO_RESERVADO": "${NOTIFICACIONES_CORREO_RESERVADO:-200}",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-180}",
+    "NOTIFICACIONES_CORREO_RESERVADO": "${NOTIFICACIONES_CORREO_RESERVADO:-80}",
+    "NOTIFICACIONES_CORREO_ALARMAS": "${NOTIFICACIONES_CORREO_ALARMAS:-40}",
     # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
     # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
     "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",
@@ -490,6 +539,8 @@ DE_ENTORNO = {
     "NOTIFICACIONES_SERVICIO_TELEFONO": "${NOTIFICACIONES_SERVICIO_TELEFONO:-}",
     "NOTIFICACIONES_SERVICIO_CLAVE": "${NOTIFICACIONES_SERVICIO_CLAVE:-}",
     "NOTIFICACIONES_SERVICIO_TOTP_SEMILLA": "${NOTIFICACIONES_SERVICIO_TOTP_SEMILLA:-}",
+    # notificaciones · condicion 173: avisa por la campana si el servicio `alarmas` pasa 10 minutos sin completar una vuelta.
+    "ALARMAS_VIGIA_HABILITADO": "${ALARMAS_VIGIA_HABILITADO:-true}",
     # Con una sola replica la clave generada en memoria alcanza, pero aca se deja
     # inyectable: el dia que haya dos, cada una firmaria distinto y los tokens de
     # una los rechazaria la otra (ADR-037).
@@ -582,11 +633,16 @@ DE_ENTORNO = {
     # nucleo-financiero · completar en la billetera las entregas y coberturas viejas. Apagado hasta que Contabilidad revise la
     # consulta despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
     "COMPLETAR_BILLETERAS_HABILITADO": "${COMPLETAR_BILLETERAS_HABILITADO:-false}",
+    # conversaciones · con la cuenta suspendida se pide ayuda a soporte . Apagado en TEST y en produccion: CU-134 A-4
+    # (Pablo, 2026-11-26) deja bloqueado reclamar. Encenderlo lo decide el usuario.
+    "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "${CUENTA_SUSPENDIDA_PIDE_SOPORTE:-false}",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2): APAGADO por omision en todo entorno del compose de Coolify (TEST y
     # produccion lo comparten; igual que SOCIOS_RETIROS_HABILITADOS, un `:-true` pisaria el false del application.yml en
     # produccion). TEST lo enciende cargando CONSUMO_DE_SOCIOS_HABILITADO=true; en produccion solo cuando el mapeo
     # SALDO_USUARIOS (cuentas-logicas) sea real. Apagado, cada evento se rechaza sin marcarse y se reprocesa.
     "CONSUMO_DE_SOCIOS_HABILITADO": "${CONSUMO_DE_SOCIOS_HABILITADO:-false}",
+    # identidad · el telefono de un integrante para su grupo: APAGADO por omision en TEST y produccion (condicion 210).
+    "CONTACTO_EN_GRUPO_HABILITADO": "${CONTACTO_EN_GRUPO_HABILITADO:-false}",
     # MKT Ola 2 (CU-149, D4, ADR-065 §2): retiros del socio APAGADOS por omision en todo entorno del compose de Coolify
     # (TEST y produccion comparten este archivo; solo cambia PERFIL_SPRING). TEST los enciende cargando
     # SOCIOS_RETIROS_HABILITADOS=true en sus variables de Coolify. Con el perfil `production` y la bandera en true, el
@@ -629,6 +685,10 @@ DE_ENTORNO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
+    # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
+    "REEMPLAZO_Y_DISOLUCION_HABILITADO": "${REEMPLAZO_Y_DISOLUCION_HABILITADO:-false}",
+    # grupos · CU-64: APAGADO hasta recorrer el traspaso con los servicios que le pagan al nuevo titular.
+    "TRASPASO_DE_CUPO_HABILITADO": "${TRASPASO_DE_CUPO_HABILITADO:-false}",
     # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d (grupos expone el titular).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
     "EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO": "${EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO:-true}",
@@ -640,7 +700,9 @@ DE_ENTORNO = {
     "IDENTIDAD_SIEMBRA_OPERADORES": "${IDENTIDAD_SIEMBRA_OPERADORES:-}",
     "IDENTIDAD_SIEMBRA_ARCHIVO": "${IDENTIDAD_SIEMBRA_ARCHIVO:-}",
     "IDENTIDAD_PISO_RESPUESTA_MS": "${IDENTIDAD_PISO_RESPUESTA_MS:-800}",
+    "IDENTIDAD_EDAD_MINIMA": "${IDENTIDAD_EDAD_MINIMA:-18}",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
+    "IDENTIDAD_CORREOS_DE_ALARMAS": "${IDENTIDAD_CORREOS_DE_ALARMAS:-40}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     # H4.S1.M1: sin arbol 9; las tres cuentas logicas mapean al plan MINIMO real (supuesto a confirmar con Contabilidad, A5).
     "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-2.1.03}",
@@ -833,6 +895,11 @@ volumes:
   # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
   datos_prometheus:
     name: aportaya-datos-prometheus
+  # E6: usuarios y preferencias de Grafana (los tableros NO: salen del repositorio) y que alarmas ya se avisaron.
+  datos_grafana:
+    name: aportaya-datos-grafana
+  datos_alarmas:
+    name: aportaya-datos-alarmas
 
 services:
   # El esquema viaja con el despliegue. Termina antes de que arranque un solo
@@ -858,6 +925,8 @@ services:
       # los servicios se conectan con ${BD_CLAVE}, asi que es la misma clave. Un servicio nuevo
       # trae su rol NOLOGIN y no arranca sin esto.
       ROLES_CLAVE: ${BD_CLAVE}
+      # E6: clave de rol_alarmas (solo lectura). Vacia: el rol no puede entrar y las alarmas quedan apagadas.
+      ALARMAS_BD_CLAVE: ${ALARMAS_BD_CLAVE:-}
     networks: [interna]
 
   # El gateway: la unica entrada a la API (ADR-025). ADR-060: Kong Gateway OSS 3.9.1 DB-less,
@@ -927,6 +996,9 @@ services:
     restart: unless-stopped
     command: ["--config=/etc/otelcol/config.yml"]
     read_only: true
+    # E6: medido en 216 MiB de 256 con cinco servicios. Con esto Go libera antes de llegar al tope del contenedor.
+    environment:
+      GOMEMLIMIT: 160MiB
     volumes:
       - ./despliegue/observabilidad/otel-collector.coolify.yml:/etc/otelcol/config.yml:ro
     deploy:
@@ -946,6 +1018,8 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
+      # E6: tope de disco ademas del de dias; manda el que se cumpla primero.
+      - --storage.tsdb.retention.size=2GB
     volumes:
       - ./despliegue/observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - datos_prometheus:/prometheus
@@ -962,6 +1036,118 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+    networks: [interna]
+
+  # E6 (2026-12-25) · Grafana: los tableros de despliegue/observabilidad/grafana, de solo lectura, sobre el Prometheus de
+  # arriba. Entra solo quien tiene usuario: sin acceso anonimo y sin registro. El puerto se publica UNICAMENTE en la propia
+  # maquina (tunel SSH); publicarlo con dominio es una decision pendiente (despliegue/TEST.md). Sin una clave de al menos 16
+  # caracteres no arranca: con la variable vacia Grafana usaria admin/admin.
+  grafana:
+    image: grafana/grafana:13.3.1
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ "$${#GF_SECURITY_ADMIN_PASSWORD}" -lt 16 ]; then
+          echo "GRAFANA_ADMIN_PASSWORD falta o tiene menos de 16 caracteres: Grafana no arranca" >&2; sleep 30; exit 1
+        fi
+        exec /run.sh
+    ports:
+      - "127.0.0.1:${GRAFANA_PUERTO_LOCAL:-3310}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_SERVER_ROOT_URL: ${TABLEROS_URL:-http://localhost:3310}
+      # `true` cuando se publique por https; por el tunel (http en la propia maquina) impediria entrar.
+      GF_SECURITY_COOKIE_SECURE: ${GRAFANA_COOKIE_SEGURA:-false}
+      GF_SECURITY_COOKIE_SAMESITE: strict
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_LANGUAGE: es-ES
+      GF_PUBLIC_DASHBOARDS_ENABLED: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      # Grafana levanta un proceso por cada fuente de datos de fabrica (~25 MB cada uno) aunque no se use. Aca solo hay Prometheus.
+      GF_PLUGINS_DISABLE_PLUGINS: >-
+        cloudwatch,elasticsearch,grafana-postgresql-datasource,grafana-pyroscope-datasource,influxdb,jaeger,loki,mssql,mysql,opentsdb,stackdriver,tempo,zipkin
+      # Las alarmas son del servicio `alarmas` (despliegue/alertas): un solo lugar donde se definen.
+      GF_UNIFIED_ALERTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/tableros/servicios.json
+      GF_LOG_LEVEL: warn
+      GOMEMLIMIT: 320MiB
+    volumes:
+      - ./despliegue/observabilidad/grafana/desplegado/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./despliegue/observabilidad/grafana/aprovisionamiento/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./despliegue/observabilidad/grafana/tableros:/etc/grafana/tableros:ro
+      - datos_grafana:/var/lib/grafana
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    networks: [interna]
+
+  # E6 · el evaluador de alarmas (despliegue/alertas): cada minuto revisa las reglas y deja un aviso en la campana del
+  # backoffice. Reusa la imagen del esquema (trae psql y python3). Entra a la base como rol_alarmas, que solo lee las columnas
+  # que usan las reglas. Sin sus variables no tumba el despliegue: queda NO SANO y el log dice cual falta.
+  alarmas:
+    image: aportaya/esquema:test
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: ["python3", "-B", "/alertas/evaluar_alarmas.py", "--psql", "psql", "--continuo", "60", "--estado", "/estado"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./despliegue/alertas:/alertas:ro
+      - datos_alarmas:/estado
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: pasanaku
+      PGUSER: rol_alarmas
+      PGPASSWORD: ${ALARMAS_BD_CLAVE:-}
+      PGCONNECT_TIMEOUT: "10"
+      PROMETHEUS_URL: http://prometheus:9090
+      IDENTIDAD_URL: http://identidad:8080
+      NOTIFICACIONES_URL: http://notificaciones:8080
+      ALARMAS_SERVICIO_TELEFONO: ${ALARMAS_SERVICIO_TELEFONO:-}
+      ALARMAS_SERVICIO_CLAVE: ${ALARMAS_SERVICIO_CLAVE:-}
+      ALARMAS_SERVICIO_TOTP_SEMILLA: ${ALARMAS_SERVICIO_TOTP_SEMILLA:-}
+      # Correo de las CRITICA a los superusuarios. Apagado hasta que identidad tenga la operacion (E13).
+      ALARMAS_CORREO_HABILITADO: ${ALARMAS_CORREO_HABILITADO:-false}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 96m
+    cpus: "0.1"
+    mem_limit: 96m
+    healthcheck:
+      # Sano = la ultima vuelta evaluo todo y entrego todo, hace menos de cinco minutos.
+      test: ["CMD-SHELL", "find /estado/latido -mmin -5 2>/dev/null | grep -q ."]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
     networks: [interna]
 
 """

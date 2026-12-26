@@ -11,6 +11,7 @@ spring:
     username: svc_nucleo_financiero
     password: ${BD_CLAVE}
     hikari:
+      connection-timeout: 10000 # esperar una conexion cuenta dentro del plazo del pedido
       maximum-pool-size: 20     # la SUMA de los catorce no supera max_connections
       data-source-properties:
         prepareThreshold: 0         # PgBouncer en modo transaccion
@@ -26,6 +27,9 @@ spring:
       fail-on-unknown-properties: true
 
 aportaya:
+  # Un pedido con Idempotency-Key no confirma nada pasados 20 s desde que el servidor lo toma. La app y el portal cuentan
+  # con eso: a los 60 s del ultimo envio, «no figura» es que no se hizo. Subirlo exige cambiar los dos.
+  plazo-del-pedido: PT20S
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
   # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
   indicadores:
@@ -148,6 +152,9 @@ aportaya:
       # respaldo ni cobertura empresarial desde F2.L1.M01). Se enciende por entorno;
       # sin mapeo de cuentas logicas cada evento se rechaza (no se inventa un plan de cuentas).
       habilitado: ${CONSUMO_DE_ASIENTOS_HABILITADO:false}
+    control-de-saldos:
+      # R-CTB-22: compara el saldo guardado de cada cuenta contable con el mayor. Solo lee, salvo su constancia.
+      cron: "0 10 4 * * *"
     completar-billeteras:
       # Entregas y coberturas asentadas antes del 2026-12-25 que no movieron la billetera del grupo. APAGADO: mueve saldos que
       # ya existen. Contabilidad revisa primero despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.

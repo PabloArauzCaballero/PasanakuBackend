@@ -93,7 +93,7 @@ public class OrdenesPorSimularRepositorio {
                 .map(OrdenesPorSimularRepositorio::orden);
     }
 
-    /** Quien respondio por el proveedor de prueba, sobre que orden, de quien era y que contesto. Sin importes. */
+    /** Quien respondio por el proveedor de prueba, sobre que orden, de quien era y que pidio contestar. Sin importes. */
     public void anotar(
             DSLContext dsl,
             String entidad,
@@ -110,7 +110,7 @@ public class OrdenesPorSimularRepositorio {
                        correlation_id, valor_anterior, valor_nuevo, motivo, fecha_hora)
                 VALUES (?, ?, 'CAMBIO_ESTADO', ?, ?, 'PANEL_ADMIN', ?::inet, ?, jsonb_build_object('estado', ?::text),
                         jsonb_build_object('respuesta', ?::text, 'interesados', to_jsonb(?::uuid[])),
-                        'Respuesta del proveedor de PRUEBA dada por un operador', ?::timestamptz)
+                        'Respuesta pedida al proveedor de PRUEBA por un operador', ?::timestamptz)
                 """,
                 entidad,
                 orden.ordenId(),

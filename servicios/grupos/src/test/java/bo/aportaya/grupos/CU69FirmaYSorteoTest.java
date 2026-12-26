@@ -7,6 +7,7 @@ import bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion;
 import bo.aportaya.grupos.aplicacion.CU69FirmarReglamento;
 import bo.aportaya.grupos.aplicacion.CU69IniciarGrupo;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -39,7 +40,7 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
     @BeforeEach
     void preparar() {
         firma = new CU69FirmarReglamento(new Datos(dsl), Reloj.delSistema());
-        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
+        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"));
         grupo = fixtura.grupoConformado(3);
         dslFixtura.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", grupo);
         dslFixtura.execute(

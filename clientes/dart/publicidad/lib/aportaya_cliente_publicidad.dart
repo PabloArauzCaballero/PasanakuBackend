@@ -26,6 +26,7 @@ export 'package:aportaya_cliente_publicidad/src/model/categoria_de_la_tienda.dar
 export 'package:aportaya_cliente_publicidad/src/model/categoria_resumida.dart';
 export 'package:aportaya_cliente_publicidad/src/model/cercania_de_la_oferta.dart';
 export 'package:aportaya_cliente_publicidad/src/model/codigo_de_entrega.dart';
+export 'package:aportaya_cliente_publicidad/src/model/compra_trabada.dart';
 export 'package:aportaya_cliente_publicidad/src/model/conjunto.dart';
 export 'package:aportaya_cliente_publicidad/src/model/criterio_de_beneficiario.dart';
 export 'package:aportaya_cliente_publicidad/src/model/dinero.dart';
@@ -91,6 +92,7 @@ export 'package:aportaya_cliente_publicidad/src/model/mi_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_anunciantes.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_campanas.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_catalogo.dart';
+export 'package:aportaya_cliente_publicidad/src/model/pagina_de_compras_trabadas.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_expedientes.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_expedientes_items_inner.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_guardados.dart';

@@ -59,6 +59,7 @@ export const ESPERADOS_SISTEMAS: readonly Esperado[] = [
   { codigo: 'LATENCIA_P95', nombre: 'Latencia p95', grupo: 'Latencia' },
   { codigo: 'LATENCIA_P99', nombre: 'Latencia p99', grupo: 'Latencia' },
   { codigo: 'USUARIOS_ACTIVOS_HOY', nombre: 'Usuarios activos', grupo: 'Personas' },
+  { codigo: 'ADMINISTRADORES_SIN_CORREO', nombre: 'Administradores sin correo confirmado', grupo: 'Personas' },
 ]
 
 /** Los pasos del embudo comercial, en orden. Cada servicio cuenta sus hechos del período: no es una cohorte. */

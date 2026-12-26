@@ -1,0 +1,103 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "listarFormulariosDeOperacion",
+  "metodo": "get",
+  "ruta": "/uif/operaciones/formularios",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "registroId": "c49dc974-8649-47cc-82d4-9eb84ae72140",
+            "titularEnmascarado": "titularEnmascarado",
+            "transaccionId": "007070c6-ab8f-4348-8bff-738eabff740e",
+            "formulario": "formulario",
+            "inciso": "inciso",
+            "concepto": "concepto",
+            "baseNormativa": "baseNormativa",
+            "acumulada": true,
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "montoUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "acumuladoUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "umbralUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "periodo": "periodo",
+            "fechaOperacion": "2026-01-15T10:30:00Z",
+            "registradaEn": "2026-01-15T10:30:00Z",
+            "declaracion": "PENDIENTE"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "8e274057-5d65-48d7-8342-f880eb8cf92e"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "8e274057-5d65-48d7-8342-f880eb8cf92e"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "registroId": "c49dc974-8649-47cc-82d4-9eb84ae72140",
+            "titularEnmascarado": "titularEnmascarado",
+            "transaccionId": "007070c6-ab8f-4348-8bff-738eabff740e",
+            "formulario": "formulario",
+            "inciso": "inciso",
+            "concepto": "concepto",
+            "baseNormativa": "baseNormativa",
+            "acumulada": true,
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "montoUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "acumuladoUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "umbralUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "periodo": "periodo",
+            "fechaOperacion": "2026-01-15T10:30:00Z",
+            "registradaEn": "2026-01-15T10:30:00Z",
+            "declaracion": "PENDIENTE"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "8e274057-5d65-48d7-8342-f880eb8cf92e"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU41-05",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-listarFormulariosDeOperacion-rechazo"
+      }
+    }
+  }
+}

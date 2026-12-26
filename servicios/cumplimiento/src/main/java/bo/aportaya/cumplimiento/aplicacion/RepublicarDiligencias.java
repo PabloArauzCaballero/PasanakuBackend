@@ -50,7 +50,6 @@ public class RepublicarDiligencias {
                                 d.id(),
                                 d.usuarioId(),
                                 d.nivel(),
-                                d.riesgo(),
                                 d.completadaEn(),
                                 UUID.fromString(ctx.traza().id())));
             }

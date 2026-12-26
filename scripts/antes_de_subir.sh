@@ -35,6 +35,17 @@ case $? in
     fi ;;
 esac
 
+# Un ejemplo que ya no encaja con su contrato tumba el frontend entero en CI. Usa los contratos que dejo regenerar.sh.
+if [[ " $* " != *" --rapido "* ]]; then
+  if salida=$(corepack yarn workspace @aportaya/simulado vitest run pruebas/ejemplos-contra-esquema.spec.ts 2>&1); then
+    echo "✓ ejemplos contra su contrato"
+  else
+    motivo=$(grep -m1 -E '×|FAIL|Error' <<< "$salida" || tail -1 <<< "$salida")
+    falla "un ejemplo de packages/simulado no encaja con su contrato: ${motivo:0:300}" \
+      "corregi el ejemplo o el contrato y repeti: yarn workspace @aportaya/simulado vitest run pruebas/ejemplos-contra-esquema.spec.ts"
+  fi
+fi
+
 echo "2/4 · formato"
 if ./gradlew -q spotlessCheck > /dev/null 2>&1; then
   echo "✓ formato"
@@ -82,14 +93,45 @@ fi
 
 echo "4/4 · controles de CI"
 antes=$fallas
-for control in verificar_boveda verificar_seguridad verificar_matriz_negativa verificar_rol_real verificar_carriles \
-  verificar_criterios verificar_narrativas verificar_pruebas_web validar_flujos test_listar_topicos \
-  verificar_eventos_sin_oyente verificar_identidad_local; do
-  if ! salida=$(python3 "scripts/$control.py" 2>&1); then
-    motivo=$(grep -m1 -iE 'FALLA|ERROR|::error|^ *- ' <<< "$salida" || tail -1 <<< "$salida")
-    falla "$control: ${motivo:0:400}" "el detalle completo: python3 scripts/$control.py"
+while read -r control; do
+  if ! salida=$($control 2>&1); then
+    # Primero la linea que empieza con FALLA y dice cual; si es solo un encabezado («1 FALLAS:»), la que le sigue.
+    motivo=$(awk '
+      /^[[:space:]]*(::error|FALLA|FAIL|ERROR|✗)([^A-Za-z]|$)/ && !/FALLAS?:?[[:space:]]*$/ { print; hay = 1; exit }
+      /FALLAS?:?[[:space:]]*$/ { while ((getline) > 0) if ($0 ~ /[^[:space:]]/) { print; hay = 1; exit } }
+      /[^[:space:]]/ { ultima = $0 }
+      END { if (!hay) print ultima }' <<< "$salida")
+    falla "${control#python3 }: $(sed 's/^ *//' <<< "${motivo:0:400}")" "el detalle completo: $control"
   fi
-done
+done << 'CONTROLES'
+python3 scripts/verificar_boveda.py
+python3 scripts/verificar_seguridad.py
+python3 scripts/verificar_matriz_negativa.py
+python3 scripts/verificar_rol_real.py
+python3 scripts/verificar_carriles.py
+python3 scripts/verificar_maqueta.py
+python3 scripts/verificar_criterios.py
+python3 scripts/verificar_narrativas.py
+python3 scripts/verificar_pruebas_web.py
+python3 scripts/verificar_contratos_limites.py
+python3 scripts/verificar_rutas_frontend.py
+python3 scripts/validar_flujos.py
+python3 scripts/verificar_eventos_sin_oyente.py
+python3 scripts/verificar_identidad_local.py
+python3 scripts/verificar_porcentajes.py
+python3 scripts/auditoria/verificar_limites_compose.py
+python3 scripts/inventario_endpoints.py --check
+python3 scripts/generar_k8s.py
+python3 scripts/inventario_endpoints.py --self-test
+python3 -I scripts/test_listar_topicos.py
+python3 -I scripts/test_generar_compose.py
+python3 -I scripts/test_generar_gateway.py
+python3 -I scripts/test_verificar_criterios.py
+python3 -I scripts/test_verificar_estados_frontend.py
+python3 -I scripts/test_catalogo_de_datos.py
+python3 -I scripts/test_catalogo_de_servicios.py
+bash scripts/ci/sin_capturas.sh
+CONTROLES
 [ "$fallas" != "$antes" ] || echo "✓ controles"
 
 # Las reglas propias de cada servicio (tamano de archivos, umbrales) corren en su `check`, que si necesita la base.

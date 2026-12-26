@@ -3,12 +3,10 @@ import { Router } from '@angular/router'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { IndiceDeBusqueda, type Resultado } from '../nucleo/indice-de-busqueda'
 
-const CLAVE = 'ap-buscador:recientes'
-
 /**
  * El buscador global de la cabecera: un combobox sobre pantallas y tablas (`IndiceDeBusqueda`).
  * Flechas para moverse, Enter abre, Escape cierra; `⌘K` / `Ctrl+K` lo enfoca desde cualquier
- * lado. Sin consulta muestra las búsquedas recientes de la sesión.
+ * lado. Sin consulta muestra las búsquedas recientes, que viven en memoria y se van con la cabecera al salir.
  */
 @Component({
   selector: 'ap-buscador-global',
@@ -21,6 +19,7 @@ const CLAVE = 'ap-buscador:recientes'
       <input
         #entrada
         type="search"
+        autocomplete="off"
         role="combobox"
         aria-label="Buscar en el backoffice"
         placeholder="Buscar…"
@@ -75,7 +74,7 @@ export class BuscadorGlobal {
   readonly consulta = signal('')
   readonly abierto = signal(false)
   readonly activo = signal(-1)
-  readonly recientes = signal<string[]>(leer())
+  readonly recientes = signal<string[]>([])
   readonly resultados = computed(() => this.indice.buscar(this.consulta()))
   private temporizador: ReturnType<typeof setTimeout> | undefined
 
@@ -125,20 +124,6 @@ export class BuscadorGlobal {
     this.temporizador = setTimeout(() => this.abierto.set(false), 120)
   }
   private recordar(q: string): void {
-    const lista = [q, ...this.recientes().filter((x) => x !== q)].slice(0, 5)
-    this.recientes.set(lista)
-    try {
-      sessionStorage.setItem(CLAVE, JSON.stringify(lista))
-    } catch {
-      // sin almacenamiento, sin recientes
-    }
-  }
-}
-
-function leer(): string[] {
-  try {
-    return JSON.parse(sessionStorage.getItem(CLAVE) ?? '[]') as string[]
-  } catch {
-    return []
+    this.recientes.update((antes) => [q, ...antes.filter((x) => x !== q)].slice(0, 5))
   }
 }

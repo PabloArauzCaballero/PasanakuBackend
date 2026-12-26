@@ -15,6 +15,7 @@
             "texto": "texto",
             "urlRecurso": "urlRecurso",
             "tipoRecurso": "IMAGEN",
+            "version": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "estadoModeracion": "PENDIENTE",
             "creadaEn": "2026-01-15T10:30:00Z"
           }
@@ -42,6 +43,7 @@
             "texto": "texto",
             "urlRecurso": "urlRecurso",
             "tipoRecurso": "IMAGEN",
+            "version": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "estadoModeracion": "PENDIENTE",
             "creadaEn": "2026-01-15T10:30:00Z"
           }

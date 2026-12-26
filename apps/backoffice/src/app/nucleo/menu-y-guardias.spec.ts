@@ -7,6 +7,7 @@ import { of } from 'rxjs'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { routes } from '../app.routes'
 import { EstadoDelAutenticador } from '../rutas/ingreso/autenticador/dominio/factor-totp'
+import { EstadoDeMiCorreo } from '../rutas/ingreso/correo/dominio/mi-correo'
 import { SimuladorDePagos } from '../rutas/operacion/pagos-simulados/dominio/simulador-de-pagos'
 import { GATEWAY } from './gateway'
 import { MENU } from './menu'
@@ -83,6 +84,7 @@ describe('menú ⇔ guardias de las rutas', () => {
         { provide: EstadoDelAutenticador, useValue: { consultar: () => of(true), marcarConfirmado: () => undefined } },
         // TEST DOUBLE del simulador de pagos: «existe». Acá se prueban permisos; la sonda, en `ruta-del-simulador.spec.ts`.
         { provide: SimuladorDePagos, useValue: { consultar: () => of(true), vigilar: () => undefined } },
+        { provide: EstadoDeMiCorreo, useValue: { consultar: () => of(true), resolver: () => undefined } },
       ],
     })
     router = TestBed.inject(Router)

@@ -1,7 +1,6 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarConsumoDeLimites;
-import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ConsumoDeLimite;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ConsumoDeLimites;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
@@ -22,7 +21,7 @@ import org.springframework.http.ResponseEntity;
  * <p>Por setter y con {@link ObjectProvider}: el constructor de {@link BilleteraController} no cambia, y las pruebas de
  * la capa web que cargan ese controlador por otras rutas no tienen que declarar este caso de uso.
  */
-abstract class RutasDeConsumoDeLimitesDeLaBilletera implements BilleteraApi {
+abstract class RutasDeConsumoDeLimitesDeLaBilletera extends RutasDeOperacionesConfirmadas {
 
     private static final String SERVICIO = "SERVICIO_CUMPLIMIENTO";
 

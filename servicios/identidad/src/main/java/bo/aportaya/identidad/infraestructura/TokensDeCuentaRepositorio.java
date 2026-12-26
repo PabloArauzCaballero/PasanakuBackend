@@ -182,7 +182,8 @@ public class TokensDeCuentaRepositorio {
 
     /**
      * Quien uso un enlace que solo llego a ESE correo demostro que lo controla, y vale mientras la cuenta siga con el
-     * mismo correo. No cuenta {@code ENROLAMIENTO_FACTOR}: ese permiso no viaja por correo.
+     * mismo correo. {@code ENROLAMIENTO_FACTOR} no viaja por correo, pero solo se emite despues de comprobar un codigo que si
+     * llego a ese correo (CU-194): sin contarlo, un SUPER_ADMIN activaba su autenticador y quedaba afuera (AP-CU04-07).
      */
     public boolean pruebaElCorreo(DSLContext dsl, UUID usuarioId, String correo) {
         return dsl.fetchExists(dsl.selectOne()
@@ -190,7 +191,8 @@ public class TokensDeCuentaRepositorio {
                 .where(
                         """
                         usuario_id = ? AND estado = 'CONSUMIDO' AND firma_hmac = ?
-                        AND proposito IN ('INVITACION_OPERADOR','RECUPERACION_OPERADOR_CLAVE','REINSCRIPCION_FACTOR')
+                        AND proposito IN ('INVITACION_OPERADOR','RECUPERACION_OPERADOR_CLAVE','REINSCRIPCION_FACTOR',
+                                          'ENROLAMIENTO_FACTOR')
                         """,
                         usuarioId,
                         huellaDelDestino(correo)));

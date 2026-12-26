@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.InetSocketAddress;
@@ -74,7 +75,12 @@ class BilleteraPorHttpPactoContratoTest {
     }
 
     static Stream<JsonNode> interacciones() throws IOException {
-        String archivo = "contratos/pactos/publicidad-nucleo-financiero.json";
+        return Stream.concat(
+                de("contratos/pactos/publicidad-nucleo-financiero.json"),
+                de("contratos/pactos/publicidad-nucleo-financiero-retencion-de-compra.json"));
+    }
+
+    private static Stream<JsonNode> de(String archivo) throws IOException {
         Path p = Path.of("").toAbsolutePath();
         while (p != null && !Files.isRegularFile(p.resolve(archivo))) {
             p = p.getParent();
@@ -155,8 +161,15 @@ class BilleteraPorHttpPactoContratoTest {
                     new CuentaDelNegocioPorHttp(constructor, url, circuito, SERVICIO).deSocio(UUID.fromString(destino));
             return c.equals(Cuenta.sinCuenta()) ? "SIN_CUENTA" : c.equals(leida()) ? "LEIDA" : c.toString();
         }
-        var billetera = new BilleteraPorHttp(constructor, url, circuito, SERVICIO, compra -> Optional.of(id("socio")));
+        var billetera = new BilleteraPorHttp(
+                constructor, url, circuito, SERVICIO, compra -> Optional.of(id("socio")), new SimpleMeterRegistry());
         String conClave = pedido.path("clave").asText();
+        if ("consultar".equals(interaccion.path("puerto").asText())) {
+            var c = billetera.consultar(retencion(pedido));
+            assertThat(c.retencionId().isPresent())
+                    .isEqualTo(respuesta.path("ejemplo").path("retencion").isObject());
+            return c.hallazgo().name();
+        }
         Respuesta r =
                 switch (interaccion.path("puerto").asText()) {
                     case "retener" -> billetera.retener(apartado(pedido.path("cuerpo")), conClave);

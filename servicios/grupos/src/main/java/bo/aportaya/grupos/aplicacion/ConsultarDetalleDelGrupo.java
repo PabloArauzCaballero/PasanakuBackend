@@ -22,9 +22,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConsultarDetalleDelGrupo {
 
     private final Datos datos;
+    private final InterruptoresDeGrupos interruptores;
 
-    public ConsultarDetalleDelGrupo(Datos datos) {
+    public ConsultarDetalleDelGrupo(Datos datos, InterruptoresDeGrupos interruptores) {
         this.datos = datos;
+        this.interruptores = interruptores;
+    }
+
+    /** Si hoy se puede traspasar un cupo: la app no lo ofrece cuando es que no. */
+    public boolean traspasoDisponible() {
+        return interruptores.traspasoHabilitado();
     }
 
     @Transactional(readOnly = true)
@@ -113,7 +120,15 @@ public class ConsultarDetalleDelGrupo {
         });
     }
 
-    /** Integrante de un grupo: esta y no se fue. El mismo criterio para el detalle y para {@link #comparten}. */
+    /** Integrante que ya firmo el reglamento: el unico que ve datos de otro y cuyos datos ve otro. */
+    private static final String FIRMO_Y_ESTA =
+            """
+            SELECT EXISTS (SELECT 1 FROM grupos.participante
+                            WHERE grupo_id = ? AND usuario_id = ?
+                              AND estado IN ('ACTIVO', 'EN_MORA', 'SUSPENDIDO')) AS si
+            """;
+
+    /** Esta y no se fue, haya firmado o no: el criterio del detalle, y el de cada uno sobre si mismo. */
     private static final String ES_INTEGRANTE =
             """
             SELECT EXISTS (SELECT 1 FROM grupos.participante
@@ -125,6 +140,9 @@ public class ConsultarDetalleDelGrupo {
      * Perfil del integrante (2026-10-21): si quien pregunta (el token, nunca la peticion) y otra persona son
      * integrantes del mismo grupo. Lo consultan identidad y transparencia antes de mostrar telefono o reputacion.
      * Responde solo si o no: ni el estado ni el cupo del otro.
+     *
+     * <p>Entre dos personas, las DOS tienen que haber firmado: quien fue aceptado y no firmo todavia no ve ni muestra
+     * nada. Sobre uno mismo alcanza con estar: asi pregunta identidad si quien invita es del grupo.
      */
     @Transactional(readOnly = true)
     public boolean comparten(UUID grupoId, UUID otroUsuarioId, ContextoSesion ctx) {
@@ -132,12 +150,14 @@ public class ConsultarDetalleDelGrupo {
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
         return datos.conContexto(
                 interno,
-                dsl -> esIntegrante(dsl, grupoId, ctx.usuarioId()) && esIntegrante(dsl, grupoId, otroUsuarioId));
+                dsl -> otroUsuarioId.equals(ctx.usuarioId())
+                        ? cumple(dsl, ES_INTEGRANTE, grupoId, otroUsuarioId)
+                        : cumple(dsl, FIRMO_Y_ESTA, grupoId, ctx.usuarioId())
+                                && cumple(dsl, FIRMO_Y_ESTA, grupoId, otroUsuarioId));
     }
 
-    private static boolean esIntegrante(org.jooq.DSLContext dsl, UUID grupoId, UUID usuarioId) {
-        return Boolean.TRUE.equals(
-                dsl.fetchOne(ES_INTEGRANTE, grupoId, usuarioId).get("si", Boolean.class));
+    private static boolean cumple(org.jooq.DSLContext dsl, String criterio, UUID grupoId, UUID usuarioId) {
+        return Boolean.TRUE.equals(dsl.fetchOne(criterio, grupoId, usuarioId).get("si", Boolean.class));
     }
 
     /** LIBRE si nadie lo ocupa; FIRMADO si quien lo ocupa ya firmo (cupo OCUPADO); si no, PENDIENTE_FIRMA. */

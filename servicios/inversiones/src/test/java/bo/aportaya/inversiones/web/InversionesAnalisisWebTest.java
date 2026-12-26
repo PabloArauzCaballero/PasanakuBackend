@@ -49,13 +49,14 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
     private static final String SIMULACION = "{" + MONTO + ",\"horizonteDias\":365}";
 
     @Test
-    @DisplayName("CU-123 · el devengo exige ADMIN_PLATAFORMA y una fecha del contrato, y la clave llega a la corrida")
+    @DisplayName(
+            "CU-123 · el devengo exige INVERSIONES_PROCESAR y una fecha del contrato, y la clave llega a la corrida")
     void devengo() throws Exception {
         when(operaciones.devengar(any(), any(), any(), any()))
                 .thenReturn(Map.of("fecha", "2026-10-12", "devengadas", "3", "yaDevengadas", "1", "total", "12.34"));
 
         mvc.perform(post("/inversiones/devengos")
-                        .with(Sesiones.como("OPERACIONES", "ADMIN_PLATAFORMA"))
+                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"fecha\":\"2026-10-12\"}"))
@@ -65,7 +66,7 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
         // La clave que el contrato exige llega a la reserva de la corrida, y la operacion se pide como API.
         verify(operaciones).devengar(eq(LocalDate.of(2026, 10, 12)), eq(CLAVE), eq("API"), any());
         mvc.perform(post("/inversiones/devengos")
-                        .with(Sesiones.como("OPERACIONES", "ADMIN_PLATAFORMA"))
+                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"fecha\":\"hoy\"}"))
@@ -73,7 +74,7 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
     }
 
     @Test
-    @DisplayName("CU-122 · reintentar las instrucciones exige ADMIN_PLATAFORMA, la clave y un limite del contrato")
+    @DisplayName("CU-122 · reintentar las instrucciones exige INVERSIONES_PROCESAR, la clave y un limite del contrato")
     void reintento() throws Exception {
         when(operaciones.reintentarInstrucciones(eq(50), eq(true), any(), any(), any()))
                 .thenReturn(Map.of(
@@ -91,7 +92,7 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
                         "false"));
 
         mvc.perform(post("/inversiones/instrucciones/reintento")
-                        .with(Sesiones.como("OPERACIONES", "ADMIN_PLATAFORMA"))
+                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"limite\":50}"))
@@ -108,13 +109,13 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
                         .content("{}"))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/inversiones/instrucciones/reintento")
-                        .with(Sesiones.como("OPERACIONES", "ADMIN_PLATAFORMA"))
+                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"limite\":0}"))
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/inversiones/instrucciones/reintento")
-                        .with(Sesiones.como("OPERACIONES", "ADMIN_PLATAFORMA"))
+                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
@@ -127,7 +128,7 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(123, 3), "clave usada con otro contenido"));
 
         mvc.perform(post("/inversiones/devengos")
-                        .with(Sesiones.como("OPERACIONES", "ADMIN_PLATAFORMA"))
+                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"fecha\":\"2026-10-12\"}"))
@@ -154,7 +155,7 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
         mvc.perform(get("/inversiones/corridas")
                         .param("operacion", "DEVENGAR")
                         .param("limite", "10")
-                        .with(Sesiones.como("OPERACIONES", "ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("OPERACIONES", "INVERSIONES_PROCESAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.corridas[0].estado").value("OK"))
                 .andExpect(jsonPath("$.corridas[0].origen").value("PROGRAMADO"))

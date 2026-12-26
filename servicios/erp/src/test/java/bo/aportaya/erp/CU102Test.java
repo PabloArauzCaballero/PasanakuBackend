@@ -21,6 +21,7 @@ class CU102Test extends BaseDeErp {
     private String nit;
     private UUID centroId;
     private ContextoSesion ctx;
+    private ContextoSesion aprobador;
 
     @BeforeEach
     void escenario() {
@@ -28,6 +29,7 @@ class CU102Test extends BaseDeErp {
                 + UUID.randomUUID().toString().substring(0, 6);
         centroId = fixtura.centroDeCosto("CC102-" + UUID.randomUUID().toString().substring(0, 6), "AREA");
         ctx = contextoDe(fixtura.usuario());
+        aprobador = contextoDe(fixtura.usuario()); // R-CTB-14: otra persona
     }
 
     private EntradaTercero alta(String tipo) {
@@ -63,13 +65,13 @@ class CU102Test extends BaseDeErp {
 
     @Test
     @DisplayName(
-            "Dada una orden_compra en estado BORRADOR · Cuando Contabilidad la aprueba · Entonces pasa a estado APROBADA con aprobada_por registrado")
+            "Dada una orden_compra en estado BORRADOR · Cuando la aprueba otra persona que quien la creó · Entonces pasa a estado APROBADA con aprobada_por registrado")
     void criterio2() {
         UUID tercero = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
         var creada = transaccion.execute(t -> terceroCU.crearOrden(orden(tercero), ctx));
         assertThat(creada.estado()).isEqualTo("BORRADOR");
 
-        var aprobada = transaccion.execute(t -> terceroCU.aprobarOrden(creada.ordenId(), ctx));
+        var aprobada = transaccion.execute(t -> terceroCU.aprobarOrden(creada.ordenId(), aprobador));
 
         assertThat(aprobada.estado()).isEqualTo("APROBADA");
         assertThat(contar(
@@ -116,7 +118,7 @@ class CU102Test extends BaseDeErp {
         Runnable intento = () -> {
             try {
                 barrera.await();
-                transaccion.execute(t -> terceroCU.aprobarOrden(creada.ordenId(), ctx));
+                transaccion.execute(t -> terceroCU.aprobarOrden(creada.ordenId(), aprobador));
             } catch (Exception e) {
                 errores.add(e);
             }
@@ -140,7 +142,7 @@ class CU102Test extends BaseDeErp {
     void cuadre() {
         UUID tercero = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
         var creada = transaccion.execute(t -> terceroCU.crearOrden(orden(tercero), ctx));
-        var aprobada = transaccion.execute(t -> terceroCU.aprobarOrden(creada.ordenId(), ctx));
+        var aprobada = transaccion.execute(t -> terceroCU.aprobarOrden(creada.ordenId(), aprobador));
 
         // El monto no cambia al aprobar: aprobar es firmar lo que dice la orden, no
         // renegociarla.

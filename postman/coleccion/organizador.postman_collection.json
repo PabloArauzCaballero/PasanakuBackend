@@ -37,7 +37,7 @@
             }
           ]
         },
-        "description": "## Aplicar una sancion\n\nSin motivo escrito no hay sancion: «bajo desempeno» a secas no se puede apelar porque no dice contra que defenderse. El plazo para apelar se calcula al sancionar y no se recalcula despues.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `sancionarOrganizador` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/sanciones` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aplicar una sancion\n\nSin motivo escrito no hay sancion: «bajo desempeno» a secas no se puede apelar porque no dice contra que defenderse. El plazo para apelar se calcula al sancionar y no se recalcula despues.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `sancionarOrganizador` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/sanciones` |\n| **Permiso** | `ORGANIZADOR_SANCION_APLICAR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"evaluacionId\": \"{{evaluacionId}}\",\n  \"tipo\": \"ADVERTENCIA\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"duracionDias\": 1\n}",
@@ -211,7 +211,7 @@
             }
           ]
         },
-        "description": "## Resolver la apelacion\n\nLa resuelve quien NO aplico la sancion (R-ORG-05). Sin eso, apelar es pedirle a la misma persona que se desdiga.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `resolverApelacion` |\n| **Ruta** | `POST /api/v1/organizadores/sanciones/{sancionId}/resolucion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Resolver la apelacion\n\nLa resuelve quien NO aplico la sancion (R-ORG-05). Sin eso, apelar es pedirle a la misma persona que se desdiga.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `resolverApelacion` |\n| **Ruta** | `POST /api/v1/organizadores/sanciones/{sancionId}/resolucion` |\n| **Permiso** | `ORGANIZADOR_APELACION_RESOLVER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"aceptada\": true,\n  \"argumento\": \"argumento-de-prueba\",\n  \"evidenciasJson\": \"evidenciasJson-de-prueba\",\n  \"resolucion\": \"resolucion-de-prueba\"\n}",
@@ -290,7 +290,7 @@
           ],
           "variable": []
         },
-        "description": "## Definir una regla de automatizacion\n\nLas acciones que mueven plata ajena exigen confirmacion humana (R-ORG-06). La regla nace INACTIVA: publicarla y encenderla en el mismo acto no deja momento para revisar que la condicion diga lo que se cree que dice.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `definirRegla` |\n| **Ruta** | `POST /api/v1/automatizacion/reglas` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Definir una regla de automatizacion\n\nLas acciones que mueven plata ajena exigen confirmacion humana (R-ORG-06). La regla nace INACTIVA: publicarla y encenderla en el mismo acto no deja momento para revisar que la condicion diga lo que se cree que dice.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `definirRegla` |\n| **Ruta** | `POST /api/v1/automatizacion/reglas` |\n| **Permiso** | `AUTOMATIZACION_REGLA_DEFINIR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"codigo\": \"codigo-de-prueba\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"disparador\": \"CRON\",\n  \"expresionDisparo\": \"expresionDisparo-de-prueba\",\n  \"condicion\": \"condicion-de-prueba\",\n  \"accion\": \"APLICAR_MORA\",\n  \"requiereConfirmacionHumana\": true,\n  \"prioridad\": 1\n}",
@@ -373,7 +373,7 @@
             }
           ]
         },
-        "description": "## Encender la regla\n\nSe revuelve a comprobar la coherencia y la prioridad: dos reglas activas con el mismo disparador y prioridad hacen que el orden de ejecucion dependa de como la base devuelva las filas.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `activarRegla` |\n| **Ruta** | `POST /api/v1/automatizacion/reglas/{reglaId}/activacion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Encender la regla\n\nSe revuelve a comprobar la coherencia y la prioridad: dos reglas activas con el mismo disparador y prioridad hacen que el orden de ejecucion dependa de como la base devuelva las filas.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `activarRegla` |\n| **Ruta** | `POST /api/v1/automatizacion/reglas/{reglaId}/activacion` |\n| **Permiso** | `AUTOMATIZACION_REGLA_ACTIVAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

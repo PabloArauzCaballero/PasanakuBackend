@@ -40,6 +40,7 @@ declare module 'clientes/angular/nucleo-financiero' {
 }
 
 declare module 'clientes/angular/erp' {
+  export type EstadoFinancieroEnLista = { estadoFinancieroId: string; tipo: 'BALANCE_GENERAL' | 'ESTADO_RESULTADOS'; anio: number; mes: number; generadoEn: string; hashContenido: string; provisorio: boolean }
   export type SalidaCierre = any
   export type SalidaEstadoFinanciero = any
 }

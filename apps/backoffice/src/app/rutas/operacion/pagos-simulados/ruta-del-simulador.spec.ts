@@ -50,7 +50,7 @@ describe('R18-01 · ruta directa al simulador · [UI contra HTTP simulado]', () 
   }
 
   it('producción (404): la ruta lleva a «no encontrado», sin rótulo de prueba', async () => {
-    TestBed.inject(Sesion).abrir('t', ['ADMIN_PLATAFORMA'], 'r')
+    TestBed.inject(Sesion).abrir('t', ['PAGO_SIMULAR'], 'r')
     const texto = await navegar(`/operacion/pagos-simulados?grupo=${ID}`, { estado: 404, cuerpo: {}, url: `${GW}/qr/simulador/grupos/${ID}/pagos` })
     expect(texto).toContain('No encontramos esta página')
     expect(texto).not.toContain('Entorno de prueba')
@@ -58,21 +58,21 @@ describe('R18-01 · ruta directa al simulador · [UI contra HTTP simulado]', () 
   })
 
   it('producción sin grupo en la URL: sondea con el UUID nulo y también lleva a «no encontrado»', async () => {
-    TestBed.inject(Sesion).abrir('t', ['ADMIN_PLATAFORMA'], 'r')
+    TestBed.inject(Sesion).abrir('t', ['PAGO_SIMULAR'], 'r')
     const nulo = '00000000-0000-0000-0000-000000000000'
     const texto = await navegar('/operacion/pagos-simulados', { estado: 404, cuerpo: {}, url: `${GW}/qr/simulador/grupos/${nulo}/pagos` })
     expect(texto).toContain('No encontramos esta página')
   })
 
   it('TEST (200): la ruta monta la pantalla del simulador', async () => {
-    TestBed.inject(Sesion).abrir('t', ['ADMIN_PLATAFORMA'], 'r')
+    TestBed.inject(Sesion).abrir('t', ['PAGO_SIMULAR'], 'r')
     const texto = await navegar(`/operacion/pagos-simulados?grupo=${ID}`, { estado: 200, cuerpo: { items: [] }, url: `${GW}/qr/simulador/grupos/${ID}/pagos` })
     expect(texto).toContain('Entorno de prueba')
     expect(texto).not.toContain('No encontramos esta página')
   })
 
-  it('sin ADMIN_PLATAFORMA: al tablero, sin preguntar al simulador', async () => {
-    TestBed.inject(Sesion).abrir('t', ['RECLAMO_VER'], 'r')
+  it('ADMIN_PLATAFORMA sin PAGO_SIMULAR: al tablero, sin preguntar al simulador', async () => {
+    TestBed.inject(Sesion).abrir('t', ['ADMIN_PLATAFORMA', 'RECARGA_VER', 'RECLAMO_VER'], 'r')
     await navegar(`/operacion/pagos-simulados?grupo=${ID}`)
     expect(TestBed.inject(Router).url).toBe('/tablero')
     http.expectNone((r) => r.url.includes('/qr/simulador/'))
@@ -104,14 +104,14 @@ describe('R18-01 · ruta directa al simulador · [UI contra HTTP simulado]', () 
   })
 
   it('las tres partes: aparecen las que el servidor tiene; la que no tiene no se ofrece', async () => {
-    const { texto } = await conSondas(['ADMIN_PLATAFORMA', 'RECARGA_ACREDITAR', 'ENTREGA_EJECUTAR'], 200, { recargas: false, retiros: true })
+    const { texto } = await conSondas(['PAGO_SIMULAR', 'RECARGA_ACREDITAR', 'ENTREGA_EJECUTAR'], 200, { recargas: false, retiros: true })
     expect(texto).toContain('Cuotas')
     expect(texto).toContain('Retiros')
     expect(texto).not.toContain('Recargas')
   })
 
   it.each([404, 403, 500, { recargas: false, retiros: false }])('producción: el servidor contesta %o ⇒ «no encontrado» y el menú sigue sin simulador', async (estado) => {
-    const { texto } = await conSondas(['ADMIN_PLATAFORMA', 'RECARGA_ACREDITAR', 'ENTREGA_EJECUTAR'], 404, estado)
+    const { texto } = await conSondas(['PAGO_SIMULAR', 'RECARGA_ACREDITAR', 'ENTREGA_EJECUTAR'], 404, estado)
     expect(texto).toContain('No encontramos esta página')
     expect(TestBed.inject(Sesion).haySimulador()).toBe(false)
   })
@@ -142,7 +142,7 @@ describe('R18-01 · ruta directa al simulador · [UI contra HTTP simulado]', () 
     sesion.abrir('t2', ['RECARGA_ACREDITAR', 'ENTREGA_EJECUTAR'], 'r', 'tesoreria')
     TestBed.tick()
     http.expectNone(() => true)
-    sesion.abrir('t', ['ADMIN_PLATAFORMA', 'RECARGA_VER'], 'r', 'plataforma')
+    sesion.abrir('t', ['PAGO_SIMULAR', 'RECARGA_VER'], 'r', 'plataforma')
     TestBed.tick()
     http.expectOne(`${GW}/aportes/simulador-de-pagos`).flush({ disponible: true })
     expect(sesion.simulables()).toEqual(['cuotas'])
@@ -152,7 +152,7 @@ describe('R18-01 · ruta directa al simulador · [UI contra HTTP simulado]', () 
   it('producción: el menú pregunta, los dos contestan que no y no aparece nada', () => {
     const sesion = TestBed.inject(Sesion)
     TestBed.runInInjectionContext(() => TestBed.inject(SimuladorDePagos).vigilar())
-    sesion.abrir('t', ['ADMIN_PLATAFORMA', 'RECARGA_VER', 'RECARGA_ACREDITAR', 'ENTREGA_EJECUTAR'], 'r', 'plataforma')
+    sesion.abrir('t', ['PAGO_SIMULAR', 'RECARGA_VER', 'RECARGA_ACREDITAR', 'ENTREGA_EJECUTAR'], 'r', 'plataforma')
     TestBed.tick()
     http.expectOne(`${GW}/aportes/simulador-de-pagos`).flush({ disponible: false })
     http.expectOne(`${GW}/billetera/simulaciones`).flush({ recargas: false, retiros: false })

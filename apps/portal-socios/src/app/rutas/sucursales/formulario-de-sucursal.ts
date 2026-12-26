@@ -133,7 +133,7 @@ export class FormularioDeSucursal {
     this.error.set(null)
     const actual = this.sucursal()
     const entrada = entradaDe(this.borrador())
-    const envio = actual ? this.api.editarSucursal(actual.sucursalId, { ...entrada, estado: this.activa() ? 'ACTIVA' : 'INACTIVA' }, this.clave.valor()) : this.api.crearSucursal(entrada, this.clave.valor())
+    const envio = actual ? this.api.editarSucursal(actual.sucursalId, { ...entrada, estado: this.activa() ? 'ACTIVA' : 'INACTIVA' }, this.clave.valor(actual.sucursalId)) : this.api.crearSucursal(entrada, this.clave.valor())
     envio.subscribe({
       next: (sucursal) => {
         this.clave.cerrar()

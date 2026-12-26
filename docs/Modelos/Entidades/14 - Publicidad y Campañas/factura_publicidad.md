@@ -27,7 +27,7 @@ append_only: true
 | `periodo` | VARCHAR(7) | — | no | — |
 | `monto_total` | DECIMAL(14,2) | — | no | CK: > 0 |
 | `moneda` | CHAR(3) | — | no | — |
-| `factura_electronica_id` | UUID | FK | sí | FK, NULL, M11 |
+| `factura_electronica_id` | UUID | FK UQ | sí | FK, NULL, M11 |
 | `cuenta_por_cobrar_id` | UUID | FK | sí | FK, NULL, M13 |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `generada_en` | TIMESTAMPTZ | — | no | — |
@@ -38,6 +38,7 @@ append_only: true
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `uq_factura_publicidad_comprobante` | UNIQUE | `factura_electronica_id` |
 | `uq_factura_publicidad_cuenta_periodo` | UNIQUE | `cuenta_publicitaria_id`, `periodo` |
 
 ## Claves foráneas salientes

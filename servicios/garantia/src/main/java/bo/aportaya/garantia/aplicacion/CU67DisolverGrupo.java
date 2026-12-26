@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.CuadreDeDisolucion;
+import bo.aportaya.garantia.dominio.GestionYaIniciada;
 import bo.aportaya.garantia.infraestructura.DisolucionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -14,6 +15,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,16 +39,24 @@ public class CU67DisolverGrupo {
     private final DisolucionRepositorio disoluciones;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final InterruptorDeReemplazoYDisolucion interruptor;
 
-    public CU67DisolverGrupo(Datos datos, DisolucionRepositorio disoluciones, Outbox outbox, Reloj reloj) {
+    public CU67DisolverGrupo(
+            Datos datos,
+            DisolucionRepositorio disoluciones,
+            Outbox outbox,
+            Reloj reloj,
+            InterruptorDeReemplazoYDisolucion interruptor) {
         this.datos = datos;
         this.disoluciones = disoluciones;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.interruptor = interruptor;
     }
 
     @Transactional
     public SalidaDisolucion iniciar(EntradaDisolucion entrada, ContextoSesion ctx) {
+        exigirHabilitada();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -120,6 +130,7 @@ public class CU67DisolverGrupo {
      */
     @Transactional
     public SalidaCierre cerrar(UUID disolucionId, ContextoSesion ctx) {
+        exigirHabilitada();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -147,6 +158,51 @@ public class CU67DisolverGrupo {
                             UUID.fromString(ctx.traza().id())));
             return new SalidaCierre(disolucionId, "CERRADA", ahora);
         });
+    }
+
+    /**
+     * Cancela una disolucion calculada que no se cerro; anda tambien con el interruptor apagado. No hay plata que
+     * devolver: calcular no movio nada. Repetirlo devuelve lo mismo sin volver a emitir.
+     */
+    @Transactional
+    public String cancelar(UUID disolucionId, ContextoSesion ctx) {
+        return datos.conContexto(ctx.comoSistema(), dsl -> {
+            if (disoluciones.cancelarDisolucion(dsl, disolucionId)) {
+                outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "garantia.disolucion_cancelada",
+                                "disolucion_anticipada",
+                                disolucionId,
+                                Map.of(
+                                        "canceladaPor",
+                                        ctx.usuarioId().toString(),
+                                        "momento",
+                                        reloj.ahora().toString()),
+                                UUID.fromString(ctx.traza().id())));
+                return DisolucionRepositorio.CANCELADA;
+            }
+            return disoluciones
+                    .estadoDeLaDisolucion(dsl, disolucionId)
+                    .filter(DisolucionRepositorio.CANCELADA::equals)
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(67, 9), "Esa disolución ya se ejecutó: no se puede cancelar."));
+        });
+    }
+
+    /** La disolucion de un grupo, si se inicio alguna. Quien llama ya fue validado como su administrador. */
+    @Transactional(readOnly = true)
+    public Optional<GestionYaIniciada> delGrupo(UUID grupoId, ContextoSesion ctx) {
+        return datos.conContexto(ctx.comoSistema(), dsl -> disoluciones.iniciadaDe(dsl, grupoId));
+    }
+
+    public boolean habilitada() {
+        return interruptor.habilitado();
+    }
+
+    /** Se pregunta antes de pedirles las cifras a sus duenos: apagado, no se consulta a nadie. */
+    void exigirHabilitada() {
+        interruptor.exigirDisolucion();
     }
 
     public record EntradaDisolucion(

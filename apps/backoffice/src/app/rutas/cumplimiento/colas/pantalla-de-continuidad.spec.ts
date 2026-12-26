@@ -9,8 +9,8 @@ const QUIEN = '2d4f6a80-0000-4000-8000-0000000000e1'
 const PRUEBA = { pruebaId: 'p-1', planContinuidadId: PLAN, ejecutadaPor: QUIEN, tipo: 'PARCIAL', fecha: '2026-09-20', rtoMinutos: 45, rpoMinutos: 5, resultado: 'EXITOSA' }
 
 describe('PantallaDeContinuidad · CU-56 listarPruebasDeContinuidad', () => {
-  it('correcto: lista sin estados; registrar solo para el rol RESPONSABLE_RIESGOS', async () => {
-    const { fixture, http } = montar(PantallaDeContinuidad, ['AUDITORIA_LEER'], 'RESPONSABLE_RIESGOS')
+  it('correcto: lista sin estados; registrar solo con RIESGO_OPERATIVO_REGISTRAR', async () => {
+    const { fixture, http } = montar(PantallaDeContinuidad, ['AUDITORIA_LEER', 'RIESGO_OPERATIVO_REGISTRAR'], 'BACKOFFICE')
     const pedido = http.expectOne((r) => r.url === URL)
     expect(pedido.request.params.has('estados')).toBe(false)
     pedido.flush({ items: [PRUEBA] })
@@ -41,7 +41,7 @@ describe('PantallaDeContinuidad · CU-56 listarPruebasDeContinuidad', () => {
 
 describe('RegistrarPrueba · CU-56 registrarPruebaDeContinuidad', () => {
   function registrar() {
-    const m = montar(RegistrarPrueba, ['AUDITORIA_LEER'], 'RESPONSABLE_RIESGOS')
+    const m = montar(RegistrarPrueba, ['AUDITORIA_LEER', 'RIESGO_OPERATIVO_REGISTRAR'], 'BACKOFFICE')
     const c = m.fixture.componentInstance
     c.abierto.set(true)
     m.fixture.detectChanges()

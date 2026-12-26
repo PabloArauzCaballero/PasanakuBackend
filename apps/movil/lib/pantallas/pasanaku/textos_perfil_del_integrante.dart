@@ -11,6 +11,8 @@ class TextosPerfilDelIntegrante {
   // Contacto
   static const contacto = 'Contacto';
   static const telefono = 'Teléfono';
+  static const telefonoNoSeComparte =
+      'El teléfono de esta persona no se comparte.';
 
   // Confianza
   static const confianza = 'Confianza';

@@ -55,6 +55,7 @@ normas: [Política comercial interna, protección de datos]
 ```ts
 export const EntradaCU112 = z.object({
   piezaCreativaId: z.string().uuid(),
+  versionLeida: z.string().regex(/^[0-9a-f]{64}$/), // la que vino con la pieza en la cola
   decision: z.enum(['APROBADA', 'RECHAZADA']),
   motivo: z.string().max(300).optional(),
 }).strict()
@@ -69,6 +70,8 @@ export const ErroresCU112 = {
   MOTIVO_OBLIGATORIO_EN_RECHAZO: 'AP-CU112-02',
   MODERADOR_ES_EL_ANUNCIANTE: 'AP-CU112-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU112-04',
+  DUENO_NO_VERIFICABLE: 'AP-CU112-05', // ya no se emite (D25): el código no se reutiliza
+  PIEZA_CAMBIO_AL_REVISARLA: 'AP-CU112-06', // 409
 } as const
 ```
 
@@ -78,8 +81,10 @@ export const ErroresCU112 = {
 | `MOTIVO_OBLIGATORIO_EN_RECHAZO` | `decision = 'RECHAZADA'` sin `motivo` |
 | `MODERADOR_ES_EL_ANUNCIANTE` | Quien revisa es el mismo anunciante dueño de la pieza |
 | `FILTRO_DE_LISTADO_INVALIDO` | La cola recibió un estado de moderación que no existe o un cursor a medias |
+| `DUENO_NO_VERIFICABLE` | Ya no se devuelve: el dueño se lee de este servicio (D25) |
+| `PIEZA_CAMBIO_AL_REVISARLA` | El título, el texto o el recurso cambiaron después de que el moderador leyó la pieza. No se guarda nada: la cola trae lo nuevo y decide de nuevo |
 
-**Cola de moderación (backoffice carril A).** `GET /publicidad/piezas-creativas` (`listarPiezasCreativas`, `PUBLICIDAD_MODERAR`): sin filtro devuelve `PENDIENTE`, la más antigua primero. Quien subió la pieza no la modera (R-PUB-05): lo exige `moderarPiezaCreativa`.
+**Cola de moderación (backoffice carril A).** `GET /publicidad/piezas-creativas` (`listarPiezasCreativas`, `PUBLICIDAD_MODERAR`): sin filtro devuelve `PENDIENTE`, la más antigua primero. Quien subió la pieza no la modera (R-PUB-05): lo exige `moderarPiezaCreativa`. Una pieza pendiente que ya tiene revisión no aparece: no se puede volver a decidir.
 
 ## Descomposición atómica
 

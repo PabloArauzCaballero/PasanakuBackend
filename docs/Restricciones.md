@@ -50,7 +50,7 @@ fn_<dominio>_<accion>  función
 | `R-BIL` | Billetera, saldo y custodia | 18 |
 | `R-LIM` | Límites operativos | 3 |
 | `R-TAR` | Tarifas, comisiones y facturación | 13 |
-| `R-UIF` | Prevención de LGI/FT y reportes | 14 |
+| `R-UIF` | Prevención de LGI/FT y reportes | 16 |
 | `R-CON` | Consumidor financiero | 8 |
 | `R-SEG` | Seguridad y datos personales | 8 |
 | `R-LIC` | Licencia y gobierno | 4 |
@@ -61,10 +61,11 @@ fn_<dominio>_<accion>  función
 | `R-GAR` | Garantía, incumplimiento y cobranza | 13 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
-| `R-CTB` | Contabilidad financiera y ERP | 12 |
+| `R-CTB` | Contabilidad financiera y ERP | 20 |
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
+| `R-TKT` | Tickets de soporte | 4 |
 
 ---
 
@@ -88,6 +89,7 @@ fn_<dominio>_<accion>  función
 | R-AUD-14 | Un asiento en firme no recibe líneas nuevas: las líneas entran en la misma transacción que lo crea, y el cuadre se revalida desde cada línea | Contabilidad · 91.1.3 (se corrige con contra-asiento) | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-AUD-15 | Un asiento se reversa una sola vez: a lo sumo un contra-asiento por original | Contabilidad · 91.1.3 · idempotencia de dinero (91.1.4, 91.2.4) | [[CU-14 Reversar una transacción]] |
 | R-AUD-16 | Los estados terminales de identidad y cumplimiento quedan sellados: un consentimiento revocado, un reporte regulatorio enviado y un caso LFT cerrado no se vuelven a escribir ni se borran; los intentos de validación, las aceptaciones de contrato y los envíos regulatorios son append-only | Ley 393 · ASFI (prueba ante el regulador) · regla 91.1.3 (F1.L4.M24) | [[CU-05 Aceptar contrato de adhesión y tarifario]] |
+| R-AUD-17 | Un hecho grave que detecta el sistema tiene a lo sumo un incidente sin resolver | Regla 96.3 · que un aviso repetido no tape a los demás | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] |
 
 ```sql
 -- R-AUD-01 · append-only por privilegios, no por convención
@@ -130,6 +132,10 @@ CREATE OR REPLACE FUNCTION fn_aud_encadenar_transaccion() RETURNS trigger AS $$
 DECLARE v_anterior VARCHAR(64);
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtext('cadena_transaccion_billetera'));
+  -- El número se toma con el candado ya tomado: así la secuencia es el orden en que las transacciones se confirman, que es
+  -- el que usan la cadena y la medición de operaciones en `cumplimiento`. El que trae la fila salió del DEFAULT, antes de
+  -- esperar.
+  NEW.secuencia := nextval('nucleo_financiero.transaccion_billetera_secuencia_seq');
   SELECT hash_registro INTO v_anterior
     FROM transaccion_billetera ORDER BY secuencia DESC LIMIT 1;
   NEW.hash_anterior := v_anterior;
@@ -445,6 +451,14 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_beneficiario_sustituido_inmutable
   BEFORE UPDATE ON beneficiario_final
   FOR EACH ROW EXECUTE FUNCTION fn_aud_beneficiario_sustituido_inmutable();
+
+-- R-AUD-17 · un solo incidente sin resolver por hecho detectado
+CREATE UNIQUE INDEX IF NOT EXISTS uq_incidente_operativo_origen_abierto
+  ON incidente_operativo (origen_evento, origen_id)
+  WHERE origen_evento IS NOT NULL AND estado <> 'RESUELTO';
+
+ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_completo
+  CHECK ((origen_evento IS NULL) = (origen_id IS NULL));
 ```
 
 ---
@@ -1827,6 +1841,9 @@ ALTER TABLE tipo_cambio
 | R-UIF-11 | Una sola calificación de riesgo vigente por cliente | UIF | [[CU-02 Elevar nivel de debida diligencia]] |
 | R-UIF-12 | Un solo oficial de cumplimiento titular activo | UIF designación | [[CU-49 Designar al oficial de cumplimiento y capacitar]] |
 | R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-UIF-15 | La respuesta a un requerimiento de autoridad la prepara una persona y la aprueba otra; lo aprobado es lo que se preparó y ya no cambia. Sin responder no se archiva, y su plazo no se corre | Reserva de la información del cliente · segregación de funciones | [[CU-45 Atender un requerimiento de autoridad]] |
+| R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
+| R-UIF-21 | Lo que debía generar formulario se compara con lo generado, sin usar el código del motor | Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -1892,116 +1909,101 @@ BEGIN
   END;
 END $$ LANGUAGE plpgsql IMMUTABLE;
 
--- Titular de la operación: dueño de la cuenta debitada
-CREATE OR REPLACE FUNCTION fn_uif_titular(p_transaccion UUID) RETURNS UUID AS $$
-DECLARE v_usuario UUID;
-BEGIN
-  SELECT c.usuario_id INTO v_usuario
-    FROM movimiento_billetera m
-    JOIN cuenta_billetera c ON c.id = m.cuenta_billetera_id
-   WHERE m.transaccion_id = p_transaccion AND c.usuario_id IS NOT NULL
-   ORDER BY (m.sentido = 'DEBITO') DESC, m.orden
-   LIMIT 1;
-  RETURN v_usuario;
-END $$ LANGUAGE plpgsql STABLE;
-
--- R-UIF-03 · acumulado desde el reinicio de la ventana
-CREATE OR REPLACE FUNCTION fn_uif_acumulado(
-    p_usuario UUID, p_umbral UUID, p_fecha DATE,
-    OUT monto NUMERIC, OUT desde DATE, OUT inicio_id UUID) AS $$
-DECLARE v_u RECORD; v_ultimo TIMESTAMPTZ;
-BEGIN
-  SELECT * INTO v_u FROM umbral_reporte_uif WHERE id = p_umbral;
-  -- la ventana arranca después de la última operación que superó el umbral
-  SELECT max(r.fecha_operacion) INTO v_ultimo
-    FROM registro_operacion_relevante r
-   WHERE r.usuario_id = p_usuario AND r.umbral_reporte_id = p_umbral;
-  desde := greatest(COALESCE(v_ultimo::date + 1, p_fecha - (v_u.ventana_dias_calendario - 1)),
-                    p_fecha - (v_u.ventana_dias_calendario - 1));
-  -- `inicio_id` es la PRIMERA operación de la ventana en el tiempo, que es lo
-  -- que el formulario tiene que citar. No se puede resolver con un agregado
-  -- sobre el UUID: PostgreSQL no define min() para uuid —el error delató el
-  -- problema— y aunque lo definiera, el UUID menor no es el más antiguo.
-  SELECT COALESCE(sum(x.usd), 0),
-         (array_agg(x.id ORDER BY x.ocurrida_en, x.secuencia))[1]
-    INTO monto, inicio_id
-    FROM (SELECT t.id, t.ocurrida_en, t.secuencia,
-                 (fn_fx_a_usd(t.monto_total, t.moneda, t.ocurrida_en::date)).monto_usd AS usd
-            FROM transaccion_billetera t
-           WHERE t.estado = 'APLICADA'
-             AND fn_uif_concepto(t.tipo) = v_u.concepto_operacion
-             AND fn_uif_titular(t.id) = p_usuario
-             AND t.ocurrida_en::date BETWEEN desde AND p_fecha) x;
-END $$ LANGUAGE plpgsql STABLE;
-
--- R-UIF-02 · registra la operación relevante en la misma transacción del hecho
-CREATE OR REPLACE FUNCTION fn_uif_registrar_operacion(p_transaccion UUID)
-RETURNS INTEGER AS $$
-DECLARE
-  v_tx RECORD; v_u RECORD; v_usuario UUID;
-  v_usd NUMERIC; v_tc NUMERIC; v_acum NUMERIC; v_desde DATE; v_inicio UUID;
-  v_creados INTEGER := 0;
-BEGIN
-  SELECT * INTO v_tx FROM transaccion_billetera WHERE id = p_transaccion;
-  IF v_tx.estado <> 'APLICADA' THEN RETURN 0; END IF;
-
-  v_usuario := fn_uif_titular(p_transaccion);
-  IF v_usuario IS NULL THEN RETURN 0; END IF;   -- operativa propia: exenta
-
-  SELECT monto_usd, tipo_cambio INTO v_usd, v_tc
-    FROM fn_fx_a_usd(v_tx.monto_total, v_tx.moneda, v_tx.ocurrida_en::date);
-
-  FOR v_u IN
-      SELECT * FROM umbral_reporte_uif
-       WHERE activo
-         AND concepto_operacion = fn_uif_concepto(v_tx.tipo)
-         AND vigente_desde <= v_tx.ocurrida_en::date
-         AND (vigente_hasta IS NULL OR vigente_hasta >= v_tx.ocurrida_en::date)
-  LOOP
-    IF v_u.es_acumulado THEN
-      SELECT monto, desde, inicio_id INTO v_acum, v_desde, v_inicio
-        FROM fn_uif_acumulado(v_usuario, v_u.id, v_tx.ocurrida_en::date);
-    ELSE
-      v_acum := v_usd; v_desde := NULL; v_inicio := NULL;
-    END IF;
-
-    CONTINUE WHEN v_acum < v_u.umbral_usd;
-
-    INSERT INTO registro_operacion_relevante (
-        usuario_id, transaccion_id, umbral_reporte_id, operacion_inicio_ventana_id,
-        formulario, concepto_operacion, es_acumulada, ventana_desde, ventana_hasta,
-        monto, moneda, monto_acumulado_ventana, tipo_cambio_aplicado,
-        monto_equivalente_usd, umbral_aplicado_usd, exento,
-        periodo_remision, fecha_operacion, registrada_en)
-    VALUES (
-        v_usuario, p_transaccion, v_u.id, v_inicio,
-        v_u.formulario, v_u.concepto_operacion, v_u.es_acumulado,
-        v_desde, CASE WHEN v_u.es_acumulado THEN v_tx.ocurrida_en::date END,
-        v_tx.monto_total, v_tx.moneda, v_acum, v_tc,
-        v_usd, v_u.umbral_usd, FALSE,
-        to_char(v_tx.ocurrida_en, 'YYYY-MM'), v_tx.ocurrida_en, now())
-    ON CONFLICT (transaccion_id, umbral_reporte_id) DO NOTHING;
-
-    v_creados := v_creados + 1;
-  END LOOP;
-  RETURN v_creados;
-END $$ LANGUAGE plpgsql;
-
 -- R-UIF-13 · un registro por transacción y umbral (hace idempotente el motor)
 ALTER TABLE registro_operacion_relevante
   ADD CONSTRAINT uq_operelev_tx_umbral UNIQUE (transaccion_id, umbral_reporte_id);
 
--- El motor se invoca al aplicar la transacción, cuando ya existen sus movimientos
-CREATE OR REPLACE FUNCTION fn_uif_disparar_registro() RETURNS trigger AS $$
-BEGIN
-  PERFORM fn_uif_registrar_operacion(NEW.transaccion_id);
-  RETURN NULL;
-END $$ LANGUAGE plpgsql;
+-- R-UIF-02 · R-UIF-03: el motor de umbrales vive en el servicio `cumplimiento` (CU-41, CU-42), que evalúa cada
+-- transacción confirmada a partir del evento del libro (regla 98.1: un servicio no escribe en el esquema de otro).
+-- Una operación de dinero nunca depende de esa evaluación. Se retiran las piezas que lo hacían desde la base.
+DROP TRIGGER IF EXISTS tg_movimiento_umbrales_uif ON movimiento_billetera;
+DROP FUNCTION IF EXISTS fn_uif_disparar_registro();
+DROP FUNCTION IF EXISTS fn_uif_registrar_operacion(UUID);
+DROP FUNCTION IF EXISTS fn_uif_reevaluar_pendientes();
+DROP FUNCTION IF EXISTS fn_uif_pendientes();
+DROP FUNCTION IF EXISTS fn_uif_anotar_pendiente(UUID, TEXT, TEXT);
+DROP FUNCTION IF EXISTS fn_uif_acumulado(UUID, UUID, DATE);
+DROP FUNCTION IF EXISTS fn_uif_acumulado(UUID, UUID, DATE, BIGINT);
+DROP FUNCTION IF EXISTS fn_uif_titular(UUID);
 
-CREATE CONSTRAINT TRIGGER tg_movimiento_umbrales_uif
-  AFTER INSERT ON movimiento_billetera
-  DEFERRABLE INITIALLY DEFERRED
-  FOR EACH ROW EXECUTE FUNCTION fn_uif_disparar_registro();
+-- R-UIF-20 · una operación evaluada tiene con qué se midió, y cada estado dice lo que falta
+ALTER TABLE operacion_evaluada_uif
+  ADD CONSTRAINT ck_opevaluif_estado_coherente CHECK (
+      CASE estado
+        WHEN 'EVALUADA' THEN usuario_id IS NOT NULL AND evaluada_en IS NOT NULL
+             AND COALESCE(tipo_cambio_aplicado, 0) > 0 AND monto_equivalente_usd IS NOT NULL
+        ELSE evaluada_en IS NULL AND tipo_cambio_aplicado IS NULL AND monto_equivalente_usd IS NULL
+             AND (usuario_id IS NULL) = (estado = 'SIN_TITULAR')
+      END);
+
+-- R-UIF-21 · lo que debía generar formulario y no lo tiene. Es la comparación independiente del motor: no usa su código,
+-- mide de nuevo cada operación evaluada contra el umbral que regía ese día (art. 52 y 53: ventana en días calendario que
+-- empieza en la operación posterior a la última registrada; suman juntos los conceptos del mismo inciso; en los ROG no
+-- acumula la que alcanza sola el umbral individual). Vacía = no falta ninguno. La usan la pantalla de cumplimiento y la
+-- alarma ALR-07. Corre con los permisos de quien pregunta, así que la política de fila rige igual.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_formularios_faltantes(p_desde DATE, p_hasta DATE)
+RETURNS TABLE (transaccion_id UUID, usuario_id UUID, formulario VARCHAR, umbral_reporte_id UUID, es_acumulado BOOLEAN,
+               fecha_operacion DATE, monto_medido_usd NUMERIC) AS $$
+  -- Se recorre una vez y se junta por persona: el costo crece con las operaciones, no con su cuadrado.
+  WITH medibles AS (
+    SELECT o.transaccion_id, o.usuario_id, o.concepto_operacion, o.fecha_operacion, o.ocurrida_en, o.secuencia,
+           o.monto_equivalente_usd AS usd,
+           EXISTS (SELECT 1 FROM catalogo.umbral_reporte_uif i
+                    WHERE i.activo AND NOT i.es_acumulado AND i.formulario LIKE 'ROG-%'
+                      AND i.concepto_operacion = o.concepto_operacion
+                      AND i.vigente_desde <= o.fecha_operacion
+                      AND (i.vigente_hasta IS NULL OR i.vigente_hasta >= o.fecha_operacion)
+                      AND o.monto_equivalente_usd >= i.umbral_usd) AS alcanza_sola
+      FROM cumplimiento.operacion_evaluada_uif o
+     WHERE o.estado = 'EVALUADA' AND o.fecha_operacion <= p_hasta
+       AND o.fecha_operacion > p_desde - (SELECT COALESCE(max(v.ventana_dias_calendario), 1)::int
+                                            FROM catalogo.umbral_reporte_uif v WHERE v.activo)
+  ), incisos AS (
+    SELECT DISTINCT g.formulario, g.inciso, g.concepto_operacion
+      FROM catalogo.umbral_reporte_uif g WHERE g.activo AND g.es_acumulado
+  ), marcadas AS (
+    SELECT m.*, g.formulario, g.inciso,
+           EXISTS (SELECT 1 FROM cumplimiento.registro_operacion_relevante r
+                     JOIN catalogo.umbral_reporte_uif k ON k.id = r.umbral_reporte_id
+                    WHERE r.transaccion_id = m.transaccion_id AND k.es_acumulado
+                      AND k.formulario = g.formulario AND k.inciso = g.inciso) AS registrada
+      FROM medibles m JOIN incisos g ON g.concepto_operacion = m.concepto_operacion
+     WHERE NOT (g.formulario LIKE 'ROG-%' AND m.alcanza_sola)
+  ), tramos AS (
+    -- Cada registro cierra un tramo: la acumulación empieza de nuevo en la operación siguiente.
+    SELECT q.*, count(*) FILTER (WHERE q.registrada) OVER (
+             PARTITION BY q.usuario_id, q.formulario, q.inciso ORDER BY q.ocurrida_en, q.secuencia
+             ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS tramo
+      FROM marcadas q
+  ), acumuladas AS (
+    SELECT m.transaccion_id, m.usuario_id, m.fecha_operacion, u.id AS umbral_id, u.formulario, u.umbral_usd,
+           sum(x.usd) AS medido
+      FROM tramos m
+      JOIN catalogo.umbral_reporte_uif u
+        ON u.activo AND u.es_acumulado AND u.formulario = m.formulario AND u.inciso = m.inciso
+       AND u.concepto_operacion = m.concepto_operacion AND u.vigente_desde <= m.fecha_operacion
+       AND (u.vigente_hasta IS NULL OR u.vigente_hasta >= m.fecha_operacion)
+      JOIN tramos x
+        ON x.usuario_id = m.usuario_id AND x.formulario = m.formulario AND x.inciso = m.inciso AND x.tramo = m.tramo
+       AND x.fecha_operacion > m.fecha_operacion - u.ventana_dias_calendario
+       AND (x.ocurrida_en, x.secuencia) <= (m.ocurrida_en, m.secuencia)
+     WHERE m.fecha_operacion >= p_desde AND NOT m.registrada
+     GROUP BY m.transaccion_id, m.usuario_id, m.fecha_operacion, u.id, u.formulario, u.umbral_usd
+    HAVING sum(x.usd) >= u.umbral_usd
+  )
+  SELECT a.transaccion_id, a.usuario_id, a.formulario, a.umbral_id, true, a.fecha_operacion, a.medido
+    FROM acumuladas a
+  UNION ALL
+  SELECT m.transaccion_id, m.usuario_id, u.formulario, u.id, false, m.fecha_operacion, m.usd
+    FROM medibles m
+    JOIN catalogo.umbral_reporte_uif u
+      ON u.activo AND NOT u.es_acumulado AND u.concepto_operacion = m.concepto_operacion
+     AND u.vigente_desde <= m.fecha_operacion AND (u.vigente_hasta IS NULL OR u.vigente_hasta >= m.fecha_operacion)
+   WHERE m.fecha_operacion >= p_desde AND m.usd >= u.umbral_usd
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.registro_operacion_relevante r
+                      WHERE r.transaccion_id = m.transaccion_id AND r.umbral_reporte_id = u.id)
+-- enable_nestloop: sin estadísticas de las partes intermedias, el planificador puede elegir comparar todas contra todas.
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp SET enable_nestloop = off;
 
 -- R-UIF-06 · reporte en cero coherente
 ALTER TABLE reporte_regulatorio
@@ -2064,6 +2066,90 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_ddd_pep
   BEFORE INSERT OR UPDATE ON debida_diligencia
   FOR EACH ROW EXECUTE FUNCTION fn_uif_validar_pep();
+
+-- R-UIF-15 · la respuesta a una autoridad lleva informacion reservada de un cliente: una persona la prepara y OTRA la aprueba, en dos
+-- escrituras. Cada una firma con la identidad de su sesion. Un oficio anterior a la regla, sin quien lo registro, tambien pasa por las dos.
+CREATE OR REPLACE FUNCTION fn_uif_respuesta_con_dos_personas() RETURNS trigger AS $$
+DECLARE
+  v_actor UUID := fn_seg_usuario_actual();
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.registrado_por IS NULL OR (v_actor IS NOT NULL AND NEW.registrado_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-UIF-15: un requerimiento guarda quien lo registro';
+    END IF;
+    IF NEW.estado IN ('RESPONDIDO', 'ARCHIVADO') OR NEW.preparada_por IS NOT NULL OR NEW.respondido_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: un requerimiento no nace respondido ni archivado';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.registrado_por IS DISTINCT FROM OLD.registrado_por THEN
+    RAISE EXCEPTION 'R-UIF-15: quien registro el requerimiento no cambia';
+  END IF;
+  -- Correr el plazo o archivar sin responder apagaria la alarma ALR-20 y nadie veria el oficio vencido.
+  IF NEW.plazo_respuesta IS DISTINCT FROM OLD.plazo_respuesta THEN
+    RAISE EXCEPTION 'R-UIF-15: el plazo que fijo la autoridad no cambia';
+  END IF;
+  IF NEW.estado = 'ARCHIVADO' AND OLD.estado NOT IN ('RESPONDIDO', 'ARCHIVADO') THEN
+    RAISE EXCEPTION 'R-UIF-15: un requerimiento sin responder no se archiva';
+  END IF;
+  IF OLD.estado = 'RESPONDIDO' THEN
+    IF (NEW.estado, NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por, NEW.respondido_en)
+       IS DISTINCT FROM
+       (OLD.estado, OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por, OLD.respondido_en) THEN
+      RAISE EXCEPTION 'R-UIF-15: una respuesta aprobada no cambia';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.estado = 'RESPONDIDO' THEN
+    IF OLD.preparada_por IS NULL OR OLD.respuesta_url IS NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: no hay una respuesta preparada que aprobar';
+    END IF;
+    IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
+       IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en) THEN
+      RAISE EXCEPTION 'R-UIF-15: se aprueba la respuesta que se preparo, no otra';
+    END IF;
+    IF NEW.respondido_por IS NULL OR NEW.respondido_en IS NULL
+       OR NEW.respondido_por = OLD.preparada_por
+       OR (v_actor IS NOT NULL AND NEW.respondido_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-UIF-15: la respuesta la aprueba una persona distinta de quien la preparo';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.respondido_por IS NOT NULL OR NEW.respondido_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-UIF-15: solo una respuesta aprobada tiene quien respondio';
+  END IF;
+  IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
+     IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en)
+     AND (NEW.respuesta_url IS NULL OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
+          OR (v_actor IS NOT NULL AND NEW.preparada_por <> v_actor)) THEN
+    RAISE EXCEPTION 'R-UIF-15: una respuesta preparada dice quien la preparo y cuando';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_requerimiento_dos_personas
+  BEFORE INSERT OR UPDATE ON requerimiento_autoridad
+  FOR EACH ROW EXECUTE FUNCTION fn_uif_respuesta_con_dos_personas();
+
+-- ALR-20 · cuantos requerimientos sin responder vencen pronto o ya vencieron, y que firma falta. Las alarmas ven el conteo; el
+-- contenido es reservado y no sale de aca.
+CREATE OR REPLACE FUNCTION fn_ops_requerimientos_por_vencer(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, falta_preparar BIGINT, falta_aprobar BIGINT, vence TIMESTAMPTZ) AS $$
+  SELECT count(*), count(*) FILTER (WHERE r.preparada_por IS NULL), count(*) FILTER (WHERE r.preparada_por IS NOT NULL),
+         min(r.plazo_respuesta)
+    FROM cumplimiento.requerimiento_autoridad r
+   WHERE r.estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
+     AND r.plazo_respuesta < now() + make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
 
 -- R-UIF-10 (cuatro ojos reales, dec6): quien da la segunda revision es OTRA persona que quien
 -- aprobo primero, para cualquier diligencia (no solo la de un PEP), y una diligencia que espera la
@@ -2242,6 +2328,8 @@ ALTER TABLE estado_cuenta_billetera
 | R-SEG-15 | Una medida no queda firme sin decisión confirmada, ni se decide sin fundamento | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-21 | Nadie reúne dos permisos incompatibles: ni sumándole un rol, ni sumándole un permiso a un rol que ya tiene, ni con dos asignaciones a la vez | Segregación de funciones · NIST SP 800-53 AC-5 · ADR-095 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -2776,8 +2864,13 @@ ALTER TABLE solicitud_cambio_rol
   ADD CONSTRAINT ck_solicitud_cambio_rol_cuatro_ojos CHECK (resuelta_por IS NULL OR resuelta_por <> propuesta_por),
   ADD CONSTRAINT ck_solicitud_cambio_rol_resolucion CHECK (
         (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL)
-     OR (estado <> 'PENDIENTE' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)),
+     OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)
+     OR (estado = 'VENCIDA' AND resuelta_por IS NULL AND resuelta_en IS NOT NULL)),
   ADD CONSTRAINT ck_solicitud_cambio_rol_rol_requerido CHECK (tipo = 'CREAR' OR rol_id IS NOT NULL);
+-- ADR-095 · un solo pedido en espera por persona y rol: dos iguales a la vez no quedan los dos
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_asignacion_pendiente
+  ON solicitud_cambio_rol (rol_id, (propuesta ->> 'usuarioId'))
+  WHERE (tipo = 'ASIGNAR' AND estado = 'PENDIENTE');
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio
   ADD CONSTRAINT ck_cuenta_servicio_revocacion CHECK (
@@ -3029,6 +3122,34 @@ CREATE CONSTRAINT TRIGGER tg_fecha_nacimiento_obligatoria
   FOR EACH ROW WHEN (NEW.fecha_nacimiento IS NULL)
   EXECUTE FUNCTION fn_seg_fecha_nacimiento_obligatoria();
 
+-- R-SEG-31 · nadie entra con un nombre vacio, una fecha imposible o sin la mayoria de edad
+--
+-- El alta ya lo valida (CU-01 y CU-08); esto cubre lo que no pase por la aplicacion. Mira solo lo que se
+-- escribe: una cuenta anterior mal cargada se puede seguir usando y corrigiendo, y no rompe ninguna otra
+-- escritura. Los anos se restan a la fecha de hoy en La Paz: con age(), a quien le falta un dia parece mayor.
+CREATE OR REPLACE FUNCTION fn_seg_datos_de_la_persona() RETURNS trigger AS $$
+DECLARE
+  v_hoy DATE := (now() AT TIME ZONE 'America/La_Paz')::date;
+  -- Un signo que no sea espacio, cifra ni puntuacion. No se usa [[:alpha:]]: la base desplegada se crea con --locale=C y ahi
+  -- solo reconoce letras ASCII, asi que rechazaria «Ññ» o «Юрий».
+  v_letra CONSTANT TEXT := '[^\x01-\x40\x5B-\x60\x7B-\xBF\xD7\xF7\u2000-\u206F\u3000]';
+BEGIN
+  IF (TG_OP = 'INSERT' OR NEW.nombres IS DISTINCT FROM OLD.nombres) AND NEW.nombres !~ v_letra
+     OR (TG_OP = 'INSERT' OR NEW.apellidos IS DISTINCT FROM OLD.apellidos) AND NEW.apellidos !~ v_letra THEN
+    RAISE EXCEPTION 'R-SEG-31: el usuario % necesita nombre y apellido', NEW.id;
+  END IF;
+  IF (TG_OP = 'INSERT' OR NEW.fecha_nacimiento IS DISTINCT FROM OLD.fecha_nacimiento)
+     AND (NEW.fecha_nacimiento > v_hoy - interval '18 years' OR NEW.fecha_nacimiento < v_hoy - interval '120 years') THEN
+    RAISE EXCEPTION 'R-SEG-31: la fecha de nacimiento del usuario % no es de una persona adulta', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_datos_de_la_persona ON usuario;
+CREATE TRIGGER tg_datos_de_la_persona
+  BEFORE INSERT OR UPDATE OF nombres, apellidos, fecha_nacimiento ON usuario
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_datos_de_la_persona();
+
 -- R-SEG-19 · un par de permisos incompatibles se declara una sola vez y nunca contra sí mismo
 --
 -- F1.L4.M11: los pares que la segregación de funciones (R-SEG-04) hace cumplir viven en el catálogo
@@ -3037,6 +3158,154 @@ CREATE CONSTRAINT TRIGGER tg_fecha_nacimiento_obligatoria
 ALTER TABLE par_incompatible DROP CONSTRAINT IF EXISTS ck_par_incompatible_orden;
 ALTER TABLE par_incompatible
   ADD CONSTRAINT ck_par_incompatible_orden CHECK (permiso_a_id < permiso_b_id);
+
+-- R-SEG-21 · nadie reúne dos permisos incompatibles, por ningún camino ni a la vez
+--
+-- El servicio lo mira antes de asignar y da el mensaje claro; esto lo garantiza. Se llega al conflicto por dos caminos:
+-- sumarle un rol a la persona (`asignacion_rol`) o sumarle un permiso a un rol que ya tiene (`rol_permiso`). Los dos
+-- pasan por acá. Cuentan todos los roles sin revocar y sin vencer, aunque empiecen a regir más adelante.
+--
+-- Simultaneidad: cada asignación toma un candado propio de la persona y uno compartido del catálogo; cambiar los permisos
+-- de un rol toma el del catálogo en exclusiva. Recién con el candado se lee, y cada lectura ve lo ya confirmado.
+--
+-- AFTER y no BEFORE: la siembra repite sus filas con ON CONFLICT DO NOTHING, y un BEFORE corre igual aunque no escriba nada.
+-- Sobre una base que ya tuviera un conflicto, volver a sembrar fallaría y frenaría el despliegue.
+--
+-- Revocar, vencer o acortar nunca se rechaza: a quien ya está en conflicto siempre se le puede quitar el acceso.
+--
+-- El control tiene que ver TODAS las asignaciones, y `asignacion_rol` tiene RLS forzada. Por eso corre con SECURITY DEFINER,
+-- y si a su dueño también lo alcanza la RLS se niega a decidir: un control que no ve las filas aprobaría. El dueño del
+-- esquema necesita entonces BYPASSRLS. Tampoco decide fuera de READ COMMITTED: leería lo anterior al candado.
+CREATE OR REPLACE FUNCTION identidad.fn_seg_puede_ver_los_accesos() RETURNS void AS $$
+BEGIN
+  IF row_security_active('identidad.asignacion_rol') THEN
+    RAISE EXCEPTION 'R-SEG-21: % no ve todas las asignaciones; el dueño del control necesita BYPASSRLS', current_user
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF current_setting('transaction_isolation') <> 'read committed' THEN
+    RAISE EXCEPTION 'R-SEG-21: los accesos se cambian en READ COMMITTED, no en %', current_setting('transaction_isolation')
+      USING ERRCODE = 'invalid_transaction_state';
+  END IF;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION identidad.fn_seg_asignacion_sin_conflicto() RETURNS trigger AS $$
+DECLARE
+  v_uno TEXT;
+  v_otro TEXT;
+BEGIN
+  IF NEW.revocada_en IS NOT NULL OR (NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= now()) THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE'
+     AND OLD.usuario_id = NEW.usuario_id
+     AND OLD.rol_id = NEW.rol_id
+     AND OLD.revocada_en IS NULL
+     AND (OLD.vigente_hasta IS NULL OR OLD.vigente_hasta > now())
+     AND (OLD.vigente_hasta IS NULL OR NEW.vigente_hasta <= OLD.vigente_hasta) THEN
+    RETURN NEW;
+  END IF;
+
+  PERFORM identidad.fn_seg_puede_ver_los_accesos();
+  PERFORM pg_advisory_xact_lock_shared(hashtextextended('identidad:segregacion:catalogo', 0));
+  PERFORM pg_advisory_xact_lock(hashtextextended('identidad:segregacion:' || NEW.usuario_id::text, 0));
+
+  WITH del_rol AS (
+    SELECT rp.permiso_id
+      FROM identidad.rol_permiso rp
+     WHERE rp.rol_id = NEW.rol_id
+       AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > now())
+  ), de_la_persona AS (
+    SELECT rp.permiso_id
+      FROM identidad.asignacion_rol ar
+      JOIN identidad.rol_permiso rp ON rp.rol_id = ar.rol_id
+     WHERE ar.usuario_id = NEW.usuario_id
+       AND ar.id <> NEW.id
+       AND ar.revocada_en IS NULL
+       AND (ar.vigente_hasta IS NULL OR ar.vigente_hasta > now())
+       AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > now())
+    UNION
+    SELECT permiso_id FROM del_rol
+  )
+  SELECT pa.codigo, pb.codigo INTO v_uno, v_otro
+    FROM identidad.par_incompatible pi
+    JOIN identidad.permiso pa ON pa.id = pi.permiso_a_id
+    JOIN identidad.permiso pb ON pb.id = pi.permiso_b_id
+   WHERE (pi.permiso_a_id IN (SELECT permiso_id FROM del_rol)
+          AND pi.permiso_b_id IN (SELECT permiso_id FROM de_la_persona))
+      OR (pi.permiso_b_id IN (SELECT permiso_id FROM del_rol)
+          AND pi.permiso_a_id IN (SELECT permiso_id FROM de_la_persona))
+   ORDER BY pa.codigo, pb.codigo
+   LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'R-SEG-21: conflicto; el usuario % reuniría % con %, funciones de personas distintas',
+      NEW.usuario_id, v_uno, v_otro
+      USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_asignacion_rol_sin_conflicto';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+REVOKE ALL ON FUNCTION identidad.fn_seg_asignacion_sin_conflicto() FROM PUBLIC;
+DROP TRIGGER IF EXISTS tg_asignacion_rol_sin_conflicto ON asignacion_rol;
+CREATE TRIGGER tg_asignacion_rol_sin_conflicto
+  AFTER INSERT OR UPDATE ON asignacion_rol
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_asignacion_sin_conflicto();
+
+CREATE OR REPLACE FUNCTION identidad.fn_seg_permiso_de_rol_sin_conflicto() RETURNS trigger AS $$
+DECLARE
+  v_uno TEXT;
+  v_otro TEXT;
+BEGIN
+  IF NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= now() THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE'
+     AND OLD.rol_id = NEW.rol_id
+     AND OLD.permiso_id = NEW.permiso_id
+     AND (OLD.vigente_hasta IS NULL OR OLD.vigente_hasta > now())
+     AND (OLD.vigente_hasta IS NULL OR NEW.vigente_hasta <= OLD.vigente_hasta) THEN
+    RETURN NEW;
+  END IF;
+
+  PERFORM identidad.fn_seg_puede_ver_los_accesos();
+  PERFORM pg_advisory_xact_lock(hashtextextended('identidad:segregacion:catalogo', 0));
+
+  WITH contrarios AS (
+    SELECT CASE WHEN pi.permiso_a_id = NEW.permiso_id THEN pi.permiso_b_id ELSE pi.permiso_a_id END AS permiso_id
+      FROM identidad.par_incompatible pi
+     WHERE NEW.permiso_id IN (pi.permiso_a_id, pi.permiso_b_id)
+  ), roles_que_conviven AS (
+    SELECT NEW.rol_id AS rol_id
+    UNION
+    SELECT otra.rol_id
+      FROM identidad.asignacion_rol suya
+      JOIN identidad.asignacion_rol otra ON otra.usuario_id = suya.usuario_id
+     WHERE suya.rol_id = NEW.rol_id
+       AND suya.revocada_en IS NULL
+       AND (suya.vigente_hasta IS NULL OR suya.vigente_hasta > now())
+       AND otra.revocada_en IS NULL
+       AND (otra.vigente_hasta IS NULL OR otra.vigente_hasta > now())
+  )
+  SELECT p.codigo, r.codigo INTO v_uno, v_otro
+    FROM roles_que_conviven c
+    JOIN identidad.rol r ON r.id = c.rol_id
+    JOIN identidad.rol_permiso rp ON rp.rol_id = c.rol_id
+    JOIN contrarios x ON x.permiso_id = rp.permiso_id
+    JOIN identidad.permiso p ON p.id = rp.permiso_id
+   WHERE rp.vigente_hasta IS NULL OR rp.vigente_hasta > now()
+   ORDER BY p.codigo, r.codigo
+   LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'R-SEG-21: conflicto; ese permiso es incompatible con %, que llega por el rol %', v_uno, v_otro
+      USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_rol_permiso_sin_conflicto';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+REVOKE ALL ON FUNCTION identidad.fn_seg_permiso_de_rol_sin_conflicto() FROM PUBLIC;
+DROP TRIGGER IF EXISTS tg_rol_permiso_sin_conflicto ON rol_permiso;
+CREATE TRIGGER tg_rol_permiso_sin_conflicto
+  AFTER INSERT OR UPDATE ON rol_permiso
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_permiso_de_rol_sin_conflicto();
 ```
 
 ---
@@ -3618,6 +3887,7 @@ ALTER TABLE etapa
 | R-NOT-03 | Una supresión vigente corta los envíos comerciales | Consumidor financiero | [[CU-82 Procesar una respuesta entrante]] |
 | R-NOT-04 | Un aviso interno por clave de idempotencia: reintentar la emisión no crea otro aviso | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-80 Despachar una notificación]] |
 | R-NOT-10 | El horario de descanso y el tope de avisos comerciales se cambian entre dos personas: quien propone no aprueba, y rige exactamente lo aprobado | Control interno · cuatro ojos | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] |
+| R-NOT-05 | Un cambio de proveedor lo propone una persona y lo resuelve otra, de a uno por proveedor | Doble autorización (NIST SP 800-53 r5, AC-3(2)) · E6 | [[CU-83 Enrutar el envío por proveedor de mensajería]] |
 
 ```sql
 -- R-NOT-01 · idempotencia del envío, amparada en la notificación (R-BIL-06)
@@ -3631,6 +3901,42 @@ CREATE UNIQUE INDEX uq_evento_entrega_idempotencia
 CREATE UNIQUE INDEX uq_aviso_interno_clave
   ON aviso_interno (clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
+
+-- R-NOT-05 · cuatro ojos sobre los proveedores de mensajería: quien propone no resuelve; resolver deja quién y cuándo.
+ALTER TABLE cambio_proveedor
+  ADD CONSTRAINT ck_cambio_proveedor_cuatro_ojos CHECK (revisado_por IS NULL OR revisado_por <> propuesto_por),
+  ADD CONSTRAINT ck_cambio_proveedor_resolucion CHECK (
+        (estado = 'PENDIENTE' AND revisado_por IS NULL AND revisado_en IS NULL)
+     OR (estado <> 'PENDIENTE' AND revisado_por IS NOT NULL AND revisado_en IS NOT NULL)),
+  ADD CONSTRAINT ck_cambio_proveedor_rechazo_motivado CHECK (estado <> 'RECHAZADO' OR motivo_rechazo IS NOT NULL),
+  ADD CONSTRAINT ck_cambio_proveedor_prioridad CHECK (
+        (accion = 'PRIORIDAD' AND prioridad_nueva BETWEEN 1 AND 100 AND prioridad_anterior IS NOT NULL)
+     OR (accion <> 'PRIORIDAD' AND prioridad_nueva IS NULL));
+CREATE UNIQUE INDEX uq_cambio_proveedor_pendiente
+  ON cambio_proveedor (proveedor_id)
+  WHERE estado = 'PENDIENTE';
+-- El registro es la prueba de quién pidió qué: nace pendiente, de él solo se escribe la resolución, una vez, y no se borra.
+-- Sin esto, cambiar propuesto_por esquivaría el CHECK de cuatro ojos.
+CREATE OR REPLACE FUNCTION fn_not_sellar_cambio_proveedor() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor resuelto esta sellado';
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo'] THEN
+    RAISE EXCEPTION 'R-NOT-05: de un cambio de proveedor solo se escribe su resolucion';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS tg_cambio_proveedor_sellado ON notificaciones.cambio_proveedor;
+CREATE TRIGGER tg_cambio_proveedor_sellado
+  BEFORE INSERT OR UPDATE OR DELETE ON notificaciones.cambio_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_not_sellar_cambio_proveedor();
 
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(
@@ -3763,6 +4069,7 @@ CREATE TRIGGER tg_politica_marketing_aprobada
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente, tipo y origen (aviso guardado o caso abierto en la app), si constan los dos vale el límite más tardío, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-22 | Mientras la persona no puede entrar a su cuenta, sus expedientes no quedan firmes ni la restringen: la constancia cuyo plazo corría deja de valer y el plazo empieza entero con una posterior al regreso. Lo mismo, provisoriamente, con la cuenta suspendida, que no puede pagar: si la cuota venció estando suspendida el plazo empieza entero al volver; si venció antes, sigue con los días hábiles que le quedaban. Una apelación rechazada durante el freno rige recién cuando consta que la persona se enteró, ya de vuelta. Lo que ya estaba firme antes del freno no cambia. Los cambios de acceso los escribe solo el sistema y no se editan ni se borran | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-20 | Una devolución que el fondo no puede descontar queda registrada una sola vez, con su importe, y solo la escribe el sistema | Exactitud del dinero (regla 91.1.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -4251,6 +4558,19 @@ CREATE TRIGGER tg_restriccion_exige_firmeza
   AFTER INSERT ON lista_restriccion_interna
   FOR EACH ROW EXECUTE FUNCTION fn_gar_restriccion_exige_firmeza();
 
+-- R-GAR-20 · la devolución que el fondo no pudo descontar porque ya había gastado esa plata. La escribe el sistema; la leen
+-- el sistema y los roles privilegiados (Tesorería decide quién cubre la diferencia). Append-only: ver scripts/modelo.py.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_sin_saldo_hecho
+  ON devolucion_sin_saldo (camino, transaccion_devolucion_id);
+ALTER TABLE devolucion_sin_saldo
+  ADD CONSTRAINT ck_devolucion_sin_saldo_falta CHECK (monto > 0 AND saldo_del_fondo < monto);
+ALTER TABLE devolucion_sin_saldo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE devolucion_sin_saldo FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_devolucion_sin_saldo_lectura ON devolucion_sin_saldo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR fn_seg_rol_privilegiado());
+CREATE POLICY pol_devolucion_sin_saldo_alta ON devolucion_sin_saldo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
 -- auto-absolvía) y leer los descargos de todos los expedientes. Que «no se resuelve a sí mismo» viviera en un `if` del
@@ -4721,16 +5041,24 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-02 | Solo las cuentas de movimiento reciben asientos; una sumarizadora no | NIIF · plan de cuentas | [[CU-106 Generar el estado financiero del período]] |
 | R-CTB-03 | Un presupuesto por centro de costo y ejercicio | Control interno | [[CU-101 Presupuestar por centro de costo]] |
 | R-CTB-04 | Una factura por proveedor y número; el saldo nunca queda negativo | Código de Comercio | [[CU-103 Registrar y pagar una factura de proveedor]] |
-| R-CTB-05 | Quien aprueba una factura de proveedor no autoriza su pago | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-05 | Quien carga o aprueba una factura de proveedor, o dio de alta al proveedor, no autoriza su pago; si no consta quién fue, no se paga | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-06 | Una cuenta por cobrar no se cobra por encima de su saldo | NIIF | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-07 | Una depreciación por activo y período | NIIF | [[CU-105 Depreciar un activo fijo]] |
 | R-CTB-08 | Un estado financiero por período y tipo | NIIF · Ley 393 | [[CU-106 Generar el estado financiero del período]] |
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-12 | Un pago a proveedor va en la moneda de su factura, y una factura, en la de su orden; hasta tener tipo de cambio, las compras nuevas van en bolivianos | Regla 91.1.2 (importe con moneda) · NIIF | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-13 | Las facturas de una orden de compra son de su proveedor y juntas no superan lo aprobado | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-14 | Quien crea una orden de compra no la aprueba, su autor no se cambia y, una vez aprobada, tampoco su monto, su moneda ni su proveedor | Control interno · segregación | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
+| R-CTB-15 | Una factura de proveedor la aprueba otra persona que quien la cargó, pidió su orden o dio de alta al proveedor; una sola vez. Si no consta quién fue, espera a que otra persona lo reconfirme | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-16 | Todo pago a proveedor lleva el número de su comprobante, que no se repite, y no se hace en efectivo | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-18 | Una factura, un pago o una cuenta por cobrar se anula entera, con motivo y entre dos personas; nunca se borra | Código de Comercio · control interno | [[CU-210 Anular un documento de compra o de cobro]] |
+| R-CTB-50 | Un presupuesto lo aprueba otra persona que quien lo creó o le agregó partidas; aprobado, no cambia más que lo ejecutado | Control interno · segregación | [[CU-101 Presupuestar por centro de costo]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-CTB-22 | El saldo contable avanza con cada movimiento y nadie más lo escribe; todos los días se compara con el mayor, y una diferencia frena el cierre | NIIF · integridad del cierre | [[CU-24 Registrar el asiento contable de una operación]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4873,14 +5201,18 @@ ALTER TABLE partida_presupuestaria
 
 -- R-CTB-04 · una factura por proveedor y número, con saldo coherente
 ALTER TABLE factura_proveedor
-  ADD CONSTRAINT uq_factura_proveedor_numero
-    UNIQUE (tercero_comercial_id, numero_factura),
   ADD CONSTRAINT ck_factura_proveedor_pagado CHECK (
         monto_pagado >= 0 AND monto_pagado <= monto),
   ADD CONSTRAINT ck_factura_proveedor_vencimiento CHECK (
         fecha_vencimiento >= fecha_emision),
   ADD CONSTRAINT ck_factura_proveedor_aprobacion CHECK (
         estado = 'REGISTRADA' OR estado = 'ANULADA' OR aprobada_por IS NOT NULL);
+
+-- La correccion de una anulada (R-CTB-18) repite su numero: es unica por la que corrige. Antes era una restriccion.
+ALTER TABLE factura_proveedor DROP CONSTRAINT IF EXISTS uq_factura_proveedor_numero;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_proveedor_numero
+  ON factura_proveedor (tercero_comercial_id, numero_factura,
+                        coalesce(correccion_de, '00000000-0000-0000-0000-000000000000'::uuid));
 
 ALTER TABLE orden_compra
   ADD CONSTRAINT ck_orden_compra_aprobacion CHECK (
@@ -4889,10 +5221,15 @@ ALTER TABLE orden_compra
 -- R-CTB-05 · cuatro ojos sobre el egreso: quien aprueba no paga
 CREATE OR REPLACE FUNCTION fn_ctb_segregacion_pago() RETURNS trigger AS $$
 DECLARE
+  v_factura factura_proveedor%ROWTYPE;
   v_aprobador UUID;
+  v_cargador UUID;
+  v_alta UUID;
 BEGIN
-  SELECT aprobada_por INTO v_aprobador
-    FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  SELECT * INTO v_factura FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  -- La aprobacion es una fila aparte; `factura_proveedor.aprobada_por` es la de las facturas anteriores a esa tabla.
+  SELECT aprobada_por INTO v_aprobador FROM aprobacion_factura_proveedor WHERE factura_proveedor_id = v_factura.id;
+  v_aprobador := coalesce(v_aprobador, v_factura.aprobada_por);
   IF v_aprobador IS NULL THEN
     RAISE EXCEPTION
       'R-CTB-05: la factura % no está aprobada; no se puede pagar',
@@ -4901,6 +5238,19 @@ BEGIN
   IF v_aprobador = NEW.autorizado_por THEN
     RAISE EXCEPTION
       'R-CTB-05: % aprobó la factura %; no puede además autorizar su pago',
+      NEW.autorizado_por, NEW.factura_proveedor_id;
+  END IF;
+  -- Un autor que no consta no se compara con nadie: en SQL, un nulo no rechaza. Por eso se pregunta antes.
+  v_cargador := erp.fn_ctb_autor('FACTURA', v_factura.id);
+  v_alta := erp.fn_ctb_autor('PROVEEDOR', v_factura.tercero_comercial_id);
+  IF v_cargador IS NULL OR v_alta IS NULL
+     OR (v_factura.orden_compra_id IS NOT NULL AND erp.fn_ctb_autor('ORDEN', v_factura.orden_compra_id) IS NULL) THEN
+    RAISE EXCEPTION 'R-CTB-05: no consta quién cargó la factura %, pidió su orden o dio de alta al proveedor; no se paga',
+      NEW.factura_proveedor_id;
+  END IF;
+  IF NEW.autorizado_por IN (v_cargador, v_alta) THEN
+    RAISE EXCEPTION
+      'R-CTB-05: % cargó la factura % o dio de alta al proveedor; no puede además autorizar su pago',
       NEW.autorizado_por, NEW.factura_proveedor_id;
   END IF;
   RETURN NEW;
@@ -4967,6 +5317,25 @@ ALTER TABLE linea_plantilla_asiento
 -- procesos insertando el movimiento de la MISMA cuenta, los dos dentro de este
 -- `FOR UPDATE`. Con `FOR NO KEY UPDATE` el `UPDATE` no tiene que subir de nivel, se
 -- bloquea una sola vez, y la segunda transacción simplemente espera su turno.
+--
+-- Cada movimiento suma lo suyo (R-CTB-22) en vez de volver a sumar la cuenta entera: con un millón de líneas eran 400 ms
+-- por asiento, con la cuenta bloqueada, y ahora menos de 2. Lo que se pierde es que un saldo mal puesto se corregía solo en
+-- el movimiento siguiente; por eso nadie más lo escribe, y todos los días se lo compara con el mayor.
+CREATE OR REPLACE FUNCTION fn_ctb_saldos_distintos()
+RETURNS TABLE (cuenta_id UUID, guardado NUMERIC, segun_el_mayor NUMERIC) AS $$
+  -- Una sola sentencia, una sola foto: un asiento en curso no se ve ni en el saldo ni en sus líneas.
+  SELECT c.id, c.saldo, CASE WHEN c.naturaleza = 'DEUDORA' THEN COALESCE(m.neto, 0) ELSE -COALESCE(m.neto, 0) END
+    FROM cuenta_contable c
+    LEFT JOIN (SELECT x.cuenta_id, SUM(x.debe - x.haber) AS neto FROM movimiento_contable x GROUP BY x.cuenta_id) m
+      ON m.cuenta_id = c.id
+   WHERE c.saldo <> CASE WHEN c.naturaleza = 'DEUDORA' THEN COALESCE(m.neto, 0) ELSE -COALESCE(m.neto, 0) END
+$$ LANGUAGE sql STABLE;
+
+-- Dice saldos: solo la corre el servicio que lleva el libro, para su control diario.
+REVOKE ALL ON FUNCTION fn_ctb_saldos_distintos() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ctb_saldos_distintos() TO svc_nucleo_financiero;
+
+-- La reparación, cuenta por cuenta y con el dueño de la base. La usa el ensayo de restauración; ningún servicio puede.
 CREATE OR REPLACE FUNCTION fn_ctb_recalcular_saldo(p_cuenta UUID) RETURNS VOID AS $$
 DECLARE v_saldo NUMERIC(16,2); v_naturaleza TEXT;
 BEGIN
@@ -4981,16 +5350,111 @@ BEGIN
 
   UPDATE cuenta_contable SET saldo = v_saldo WHERE id = p_cuenta;
 END $$ LANGUAGE plpgsql;
+REVOKE ALL ON FUNCTION fn_ctb_recalcular_saldo(UUID) FROM PUBLIC;
 
+-- Antes de encender la suma por movimiento, una sola vez: con el mayor quieto, todo saldo tiene que ser el del mayor. Si uno
+-- no lo es, el esquema no se aplica: la suma arrastraría esa diferencia para siempre. Contabilidad mira por qué
+-- (SELECT * FROM fn_ctb_saldos_distintos()) y recién entonces se recalcula esa cuenta.
+DO $$
+DECLARE v_distintos BIGINT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'fn_ctb_sincronizar_saldo' AND prosrc LIKE '%fn_ctb_recalcular_saldo%') THEN
+    LOCK TABLE movimiento_contable IN SHARE ROW EXCLUSIVE MODE;
+    SELECT count(*) INTO v_distintos FROM fn_ctb_saldos_distintos();
+    IF v_distintos > 0 THEN
+      RAISE EXCEPTION 'R-CTB-22: % cuenta(s) contable(s) con un saldo distinto del mayor; se revisan antes de aplicar', v_distintos;
+    END IF;
+  END IF;
+END $$;
+
+-- El UPDATE bloquea la fila y suma sobre lo último confirmado: dos asientos a la vez no se pisan. El orden entre cuentas lo
+-- pone CU-24, que las bloquea todas por id antes de escribir.
 CREATE OR REPLACE FUNCTION fn_ctb_sincronizar_saldo() RETURNS trigger AS $$
 BEGIN
-  PERFORM fn_ctb_recalcular_saldo(NEW.cuenta_id);
+  UPDATE cuenta_contable
+     SET saldo = saldo + CASE WHEN naturaleza = 'DEUDORA' THEN NEW.debe - NEW.haber ELSE NEW.haber - NEW.debe END
+   WHERE id = NEW.cuenta_id;
   RETURN NULL;
 END $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER tg_movimiento_contable_sincroniza_saldo
   AFTER INSERT ON movimiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_sincronizar_saldo();
+
+-- Un mes no se cierra con un saldo distinto del mayor. Se mira en el momento, no la constancia de la noche anterior.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_con_saldos_del_mayor() RETURNS trigger AS $$
+DECLARE v_distintos BIGINT;
+BEGIN
+  SELECT count(*) INTO v_distintos FROM fn_ctb_saldos_distintos();
+  IF v_distintos > 0 THEN
+    RAISE EXCEPTION 'R-CTB-22: % cuenta(s) contable(s) con un saldo distinto del mayor; se revisan antes de cerrar', v_distintos;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_periodo_cierre_saldos_del_mayor
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_con_saldos_del_mayor();
+
+-- Lo que lee la alarma: cuántas cuentas difieren y cuándo corrió el control por última vez. Sin filas, nunca corrió. No dice
+-- qué cuentas ni cuánto.
+CREATE OR REPLACE FUNCTION fn_ops_control_de_saldos_contables()
+RETURNS TABLE (cuantos INTEGER, ultima_corrida TIMESTAMPTZ) AS $$
+  SELECT c.cuentas_distintas, c.corrido_en
+    FROM nucleo_financiero.control_saldo_contable c ORDER BY c.corrido_en DESC, c.id DESC LIMIT 1
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_control_de_saldos_contables() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_control_de_saldos_contables() TO rol_alarmas;
+
+-- ¿Lo que hay en custodia es lo que tiene que haber? Lo lee la alarma cada minuto: sale del saldo guardado de cada cuenta
+-- (R-CTB-22), no de recorrer el mayor. Dice en cuántas monedas falta o sobra sin explicación, nunca cuánto.
+-- Tiene que haber lo AJENO (personas, grupos, fondo de garantía, sin identificar y negocios) más lo RETENIDO: comisiones e
+-- impuestos ya cobrados, que siguen en custodia. Sin lo retenido, una comisión acumulada taparía un faltante del mismo tamaño.
+-- Lo que todavía no entró no se espera: las comisiones devengadas sin cobrar (1.2.01) se restan de lo retenido, y lo que el moroso
+-- le debe al fondo de garantía (1.2.02) se resta SOLO del fondo. Garantía la anota contra 2.1.03 en cada recargo y en cada cobertura,
+-- así que explica plata que le falta al fondo y a nadie más. Cualquier otra cuenta queda sin explicar, a propósito.
+-- Cada cuenta ajena cuenta como mínimo cero: un fondo de garantía sobregirado no paga lo que se les debe a las personas, y restarlo
+-- taparía un faltante. Lo retenido tampoco baja de cero. Es por cuenta, y cada cuenta es de una moneda (R-CTB-10). La custodia no lleva mínimo: en negativo, falta más.
+-- `en_negativo` dice cuántas quedaron así y `cuentas_en_negativo` cuáles; por cuánto se ve en el tablero de Tesorería.
+-- Provisorio hasta Contabilidad. Cuando exista el traspaso de lo retenido a la empresa, su cuenta de destino se resta acá: el
+-- ingreso no baja con el traspaso, y mientras no se la sume la alarma lo va a decir.
+-- Las columnas `en_camino` suman 1.1.02, lo cobrado que todavía no llegó a la custodia. La alarma mira esas: ningún asiento pasa
+-- hoy 1.1.02 a 1.1.01, así que sin sumarlo faltaría siempre lo que pagó un moroso.
+DROP FUNCTION IF EXISTS fn_ops_diferencia_de_custodia();
+CREATE FUNCTION fn_ops_diferencia_de_custodia()
+RETURNS TABLE (faltan INTEGER, sobran INTEGER, faltan_con_en_camino INTEGER, sobran_con_en_camino INTEGER,
+               en_negativo INTEGER, cuentas_en_negativo TEXT, calculada_en TIMESTAMPTZ) AS $$
+  WITH ajena AS (
+    SELECT c.codigo, c.moneda, c.saldo FROM nucleo_financiero.cuenta_contable c
+     WHERE c.codigo IN ('2.1.01', '2.1.02', '2.1.04', '2.3.02')
+    UNION ALL
+    SELECT '2.1.03', c.moneda, SUM(CASE c.codigo WHEN '2.1.03' THEN c.saldo ELSE -c.saldo END)
+      FROM nucleo_financiero.cuenta_contable c
+     WHERE c.codigo IN ('2.1.03', '1.2.02')
+     GROUP BY c.moneda
+  ), por_moneda AS (
+    SELECT COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.01'), 0) AS custodia,
+           COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.02'), 0) AS en_camino,
+           COALESCE((SELECT SUM(GREATEST(a.saldo, 0)) FROM ajena a WHERE a.moneda = c.moneda), 0)
+             + GREATEST(COALESCE(SUM(CASE c.codigo WHEN '1.2.01' THEN -c.saldo ELSE c.saldo END) FILTER (
+                 WHERE c.codigo IN ('4.1.01', '4.1.02', '2.2.01', '2.2.02', '1.2.01')), 0), 0) AS esperada
+      FROM nucleo_financiero.cuenta_contable c
+     WHERE c.codigo IN ('1.1.01', '1.1.02', '2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02',
+                        '4.1.01', '4.1.02', '2.2.01', '2.2.02', '1.2.01', '1.2.02')
+     GROUP BY c.moneda
+  )
+  SELECT (count(*) FILTER (WHERE custodia < esperada))::integer,
+         (count(*) FILTER (WHERE custodia > esperada))::integer,
+         (count(*) FILTER (WHERE custodia + en_camino < esperada))::integer,
+         (count(*) FILTER (WHERE custodia + en_camino > esperada))::integer,
+         (SELECT count(*) FROM ajena WHERE saldo < 0)::integer,
+         (SELECT string_agg(codigo || ' ' || moneda, ', ' ORDER BY codigo, moneda) FROM ajena WHERE saldo < 0),
+         clock_timestamp()
+    FROM por_moneda
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_diferencia_de_custodia() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_diferencia_de_custodia() TO rol_alarmas;
 
 -- R-CTB-10 · el movimiento y su cuenta hablan la misma moneda
 --
@@ -5044,11 +5508,239 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
 
+-- R-CTB-12 · el pago va en la moneda de su factura
+-- El saldo es una resta de importes, y solo tiene sentido dentro de una misma moneda (regla 91.1.2).
+CREATE OR REPLACE FUNCTION fn_ctb_moneda_del_pago() RETURNS trigger AS $$
+DECLARE
+  v_moneda CHAR(3);
+BEGIN
+  SELECT moneda INTO v_moneda FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  IF v_moneda IS DISTINCT FROM NEW.moneda THEN
+    RAISE EXCEPTION 'R-CTB-12: la factura % es en % y el pago en %',
+      NEW.factura_proveedor_id, v_moneda, NEW.moneda;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_pago_proveedor_moneda
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_moneda_del_pago();
+
+-- Hasta tener tipo de cambio registrado, una compra nueva va en bolivianos. Por disparador: las viejas quedan como están.
+-- El nombre lo deja último: una orden aprobada se rechaza primero por estar congelada (R-CTB-14).
+CREATE OR REPLACE FUNCTION fn_ctb_compra_en_bolivianos() RETURNS trigger AS $$
+BEGIN
+  IF NEW.moneda IS DISTINCT FROM 'BOB' THEN
+    RAISE EXCEPTION 'R-CTB-12: por ahora las compras van en BOB; llegó %', NEW.moneda;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_orden_compra_solo_bolivianos
+  BEFORE INSERT OR UPDATE OF moneda ON orden_compra
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_compra_en_bolivianos();
+
+CREATE TRIGGER tg_factura_proveedor_solo_bolivianos
+  BEFORE INSERT OR UPDATE OF moneda ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_compra_en_bolivianos();
+
+-- R-CTB-13 · las facturas de una orden no superan juntas lo aprobado
+-- La orden se bloquea ANTES de sumar, para que dos facturas a la vez se evaluen una detras de otra.
+CREATE OR REPLACE FUNCTION fn_ctb_tope_de_la_orden() RETURNS trigger AS $$
+DECLARE
+  v_orden orden_compra%ROWTYPE;
+  v_facturado NUMERIC;
+BEGIN
+  IF NEW.orden_compra_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO v_orden FROM orden_compra WHERE id = NEW.orden_compra_id FOR UPDATE;
+  IF v_orden.tercero_comercial_id IS DISTINCT FROM NEW.tercero_comercial_id THEN
+    RAISE EXCEPTION 'R-CTB-13: la orden % es de otro proveedor', NEW.orden_compra_id;
+  END IF;
+  IF v_orden.estado IN ('BORRADOR', 'CANCELADA') THEN
+    RAISE EXCEPTION 'R-CTB-13: la orden % está %; no admite facturas', NEW.orden_compra_id, v_orden.estado;
+  END IF;
+  IF v_orden.moneda <> NEW.moneda THEN
+    RAISE EXCEPTION 'R-CTB-12: la orden % es en % y la factura en %',
+      NEW.orden_compra_id, v_orden.moneda, NEW.moneda;
+  END IF;
+  SELECT coalesce(sum(monto), 0) INTO v_facturado
+    FROM factura_proveedor WHERE orden_compra_id = NEW.orden_compra_id AND estado <> 'ANULADA'
+     AND NOT erp.fn_ctb_anulado('FACTURA', id);
+  IF v_facturado + NEW.monto > v_orden.monto_total THEN
+    RAISE EXCEPTION 'R-CTB-13: la orden % aprobó %, ya se facturó % y la factura es de %',
+      NEW.orden_compra_id, v_orden.monto_total, v_facturado, NEW.monto;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_factura_proveedor_tope_orden
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_tope_de_la_orden();
+
+-- R-CTB-14 · quien crea una orden de compra no la aprueba
+-- `creada_por` es opcional por las ordenes de antes. Una orden sin autor no se aprueba hasta que alguien
+-- la reconfirme (R-CTB-15): no hay como probar que son dos.
+CREATE OR REPLACE FUNCTION fn_ctb_segregacion_orden() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.creada_por IS DISTINCT FROM OLD.creada_por THEN
+    RAISE EXCEPTION 'R-CTB-14: el autor de la orden % no se cambia', OLD.id;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.aprobada_por IS NOT NULL
+     AND (NEW.monto_total, NEW.moneda, NEW.tercero_comercial_id, NEW.aprobada_por)
+         IS DISTINCT FROM (OLD.monto_total, OLD.moneda, OLD.tercero_comercial_id, OLD.aprobada_por) THEN
+    RAISE EXCEPTION 'R-CTB-14: la orden % ya está aprobada; no cambia de monto, moneda, proveedor ni aprobador', OLD.id;
+  END IF;
+  IF NEW.aprobada_por IS NOT NULL
+     AND (TG_OP = 'INSERT' OR NEW.aprobada_por IS DISTINCT FROM OLD.aprobada_por)
+     AND coalesce(NEW.creada_por, erp.fn_ctb_autor('ORDEN', NEW.id), NEW.aprobada_por) = NEW.aprobada_por THEN
+    RAISE EXCEPTION 'R-CTB-14: la orden % la aprueba otra persona que quien la creó', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_orden_compra_segregacion
+  BEFORE INSERT OR UPDATE ON orden_compra
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_orden();
+
+-- R-CTB-15 · quien carga una factura no la aprueba
+-- La factura nace sin aprobar y dice quien la cargo. La aprobacion es otra fila, unica por factura.
+CREATE OR REPLACE FUNCTION fn_ctb_factura_nace_sin_aprobar() RETURNS trigger AS $$
+BEGIN
+  IF NEW.registrada_por IS NULL THEN
+    RAISE EXCEPTION 'R-CTB-15: la factura dice quién la cargó';
+  END IF;
+  IF NEW.aprobada_por IS NOT NULL OR NEW.estado <> 'REGISTRADA' THEN
+    RAISE EXCEPTION 'R-CTB-15: una factura nace REGISTRADA; la aprueba después otra persona';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_factura_proveedor_nace_sin_aprobar
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_factura_nace_sin_aprobar();
+
+-- El autor de un documento: el que consta o, en los de antes, quien lo reconfirmo. En el esquema de su dueno porque
+-- tambien la llama el servicio, que no ve los demas.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_autor(p_tipo TEXT, p_id UUID) RETURNS UUID AS $$
+  SELECT coalesce(
+    CASE p_tipo
+      WHEN 'PROVEEDOR' THEN (SELECT creado_por FROM erp.tercero_comercial WHERE id = p_id)
+      WHEN 'ORDEN' THEN (SELECT creada_por FROM erp.orden_compra WHERE id = p_id)
+      WHEN 'FACTURA' THEN (SELECT registrada_por FROM erp.factura_proveedor WHERE id = p_id)
+      WHEN 'PRESUPUESTO' THEN (SELECT creado_por FROM erp.presupuesto WHERE id = p_id)
+    END,
+    (SELECT reconfirmada_por FROM erp.reconfirmacion_de_autor WHERE documento_tipo = p_tipo AND documento_id = p_id))
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION fn_ctb_segregacion_aprobacion() RETURNS trigger AS $$
+DECLARE
+  v_factura factura_proveedor%ROWTYPE;
+  v_cargador UUID;
+  v_solicitante UUID;
+  v_alta UUID;
+BEGIN
+  SELECT * INTO v_factura FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  IF v_factura.estado <> 'REGISTRADA' THEN
+    RAISE EXCEPTION 'R-CTB-15: la factura % está %; no se aprueba', v_factura.id, v_factura.estado;
+  END IF;
+  v_cargador := erp.fn_ctb_autor('FACTURA', v_factura.id);
+  v_solicitante := erp.fn_ctb_autor('ORDEN', v_factura.orden_compra_id);
+  v_alta := erp.fn_ctb_autor('PROVEEDOR', v_factura.tercero_comercial_id);
+  IF v_cargador IS NULL OR v_alta IS NULL OR (v_factura.orden_compra_id IS NOT NULL AND v_solicitante IS NULL) THEN
+    RAISE EXCEPTION 'R-CTB-15: no consta quién cargó la factura %, pidió su orden o dio de alta al proveedor; no se aprueba',
+      v_factura.id;
+  END IF;
+  IF NEW.aprobada_por IN (v_cargador, v_solicitante, v_alta) THEN
+    RAISE EXCEPTION 'R-CTB-15: % cargó la factura %, pidió su orden o dio de alta al proveedor; no la aprueba',
+      NEW.aprobada_por, v_factura.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_aprobacion_factura_segregacion
+  BEFORE INSERT ON aprobacion_factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_aprobacion();
+
+-- Un documento de antes, sin autor, lo reconfirma una sola persona, que pasa a responder por el. No puede ser quien ya
+-- lo aprobo o lo pago: volveria a ser la misma persona en los dos lados.
+CREATE OR REPLACE FUNCTION fn_ctb_reconfirmar_autor() RETURNS trigger AS $$
+DECLARE
+  v_existe BOOLEAN;
+BEGIN
+  v_existe := CASE NEW.documento_tipo
+    WHEN 'PROVEEDOR' THEN EXISTS (SELECT 1 FROM tercero_comercial WHERE id = NEW.documento_id)
+    WHEN 'ORDEN' THEN EXISTS (SELECT 1 FROM orden_compra WHERE id = NEW.documento_id)
+    WHEN 'PRESUPUESTO' THEN EXISTS (SELECT 1 FROM presupuesto WHERE id = NEW.documento_id AND estado = 'BORRADOR')
+    ELSE EXISTS (SELECT 1 FROM factura_proveedor WHERE id = NEW.documento_id) END;
+  IF NOT v_existe THEN
+    RAISE EXCEPTION 'R-CTB-15: el documento % % no existe', NEW.documento_tipo, NEW.documento_id;
+  END IF;
+  IF erp.fn_ctb_autor(NEW.documento_tipo, NEW.documento_id) IS NOT NULL THEN
+    RAISE EXCEPTION 'R-CTB-15: el documento % % ya tiene autor', NEW.documento_tipo, NEW.documento_id;
+  END IF;
+  IF (NEW.documento_tipo = 'ORDEN' AND EXISTS (
+        SELECT 1 FROM orden_compra WHERE id = NEW.documento_id AND aprobada_por = NEW.reconfirmada_por))
+     OR EXISTS (
+        SELECT 1 FROM factura_proveedor f
+          LEFT JOIN aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
+          LEFT JOIN pago_a_proveedor p ON p.factura_proveedor_id = f.id
+         WHERE NEW.documento_id = CASE NEW.documento_tipo
+                 WHEN 'PROVEEDOR' THEN f.tercero_comercial_id WHEN 'ORDEN' THEN f.orden_compra_id ELSE f.id END
+           AND NEW.reconfirmada_por IN (a.aprobada_por, f.aprobada_por, p.autorizado_por)) THEN
+    RAISE EXCEPTION 'R-CTB-15: % ya aprobó o pagó con el documento % %; lo reconfirma otra persona',
+      NEW.reconfirmada_por, NEW.documento_tipo, NEW.documento_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_reconfirmacion_de_autor
+  BEFORE INSERT ON reconfirmacion_de_autor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_reconfirmar_autor();
+
+CREATE OR REPLACE FUNCTION fn_ctb_autor_del_proveedor_fijo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.creado_por IS DISTINCT FROM OLD.creado_por THEN
+    RAISE EXCEPTION 'R-CTB-15: quién dio de alta al proveedor % no se cambia', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_tercero_comercial_autor_fijo
+  BEFORE UPDATE ON tercero_comercial
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_autor_del_proveedor_fijo();
+
+-- R-CTB-16 · el comprobante del pago, obligatorio y sin repetir
+-- Se compara sin espacios ni signos y en mayusculas; sin ceros a la izquierda solo si es todo numerico.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_normalizar(p_texto TEXT) RETURNS TEXT AS $$
+  SELECT CASE WHEN v ~ '^[0-9]+$' THEN coalesce(nullif(ltrim(v, '0'), ''), '0') ELSE v END
+    FROM (SELECT upper(regexp_replace(p_texto, '[^[:alnum:]]', '', 'g')) AS v) x
+$$ LANGUAGE sql IMMUTABLE;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_comprobante
+  ON pago_a_proveedor (forma_pago, erp.fn_ctb_normalizar(numero_comprobante))
+  WHERE numero_comprobante IS NOT NULL;
+
+-- Por disparador y no por CHECK: los pagos de antes no lo tienen, y alguno puede ser en efectivo.
+CREATE OR REPLACE FUNCTION fn_ctb_comprobante_del_pago() RETURNS trigger AS $$
+BEGIN
+  IF coalesce(erp.fn_ctb_normalizar(NEW.numero_comprobante), '') = '' THEN
+    RAISE EXCEPTION 'R-CTB-16: el pago lleva el número de su comprobante';
+  END IF;
+  IF NEW.forma_pago = 'EFECTIVO' THEN
+    RAISE EXCEPTION 'R-CTB-16: a un proveedor no se le paga en efectivo';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_pago_proveedor_comprobante
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_comprobante_del_pago();
+
 -- R-CTB-17 · el mes deja de recibir asientos antes de leer sus totales
 -- EN_CIERRE no es ABIERTO: tg_asiento_periodo_abierto ya rechaza el asiento, así que lo que se suma es lo que se sella.
 CREATE OR REPLACE FUNCTION fn_ctb_cierre_del_periodo() RETURNS trigger AS $$
-DECLARE
-  v_cerrado_en TIMESTAMPTZ;
 BEGIN
   IF OLD.estado = 'CERRADO' THEN
     RAISE EXCEPTION 'R-CTB-17: el período contable % está CERRADO; no cambia más', OLD.id;
@@ -5060,11 +5752,11 @@ BEGIN
     IF OLD.estado <> 'EN_CIERRE' THEN
       RAISE EXCEPTION 'R-CTB-17: el período contable % pasa por EN_CIERRE antes de cerrarse', OLD.id;
     END IF;
-    SELECT cerrado_en INTO v_cerrado_en FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id;
-    IF v_cerrado_en IS NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id) THEN
       RAISE EXCEPTION 'R-CTB-17: el período contable % no tiene la constancia de su cierre', OLD.id;
     END IF;
-    IF (v_cerrado_en AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
+    -- El reloj es el de la base: la fecha de la constancia la escribe el servicio.
+    IF (now() AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
       RAISE EXCEPTION 'R-CTB-17: el período contable % todavía no terminó', OLD.id;
     END IF;
   END IF;
@@ -5081,9 +5773,453 @@ CREATE TRIGGER tg_periodo_contable_cierre
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
   ON cuenta_por_cobrar (origen_id)
   WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
+-- La razon social se busca sin acentos ni mayusculas.
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
+CREATE OR REPLACE FUNCTION erp.fn_ctb_buscable(p_texto TEXT) RETURNS TEXT AS $$
+  SELECT lower(public.unaccent('public.unaccent'::regdictionary, coalesce(p_texto, '')))
+$$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;
+CREATE INDEX IF NOT EXISTS ix_tercero_comercial_busqueda
+  ON erp.tercero_comercial USING gin (erp.fn_ctb_buscable(razon_social) public.gin_trgm_ops);
+
+-- R-CTB-50 · quien crea un presupuesto o le agrega partidas no lo aprueba
+-- Nace en borrador y dice quién lo creó; cada partida, quién la agregó. Uno de antes, sin autor, lo reconfirma una persona
+-- (R-CTB-15) y lo aprueba otra. Aprobado, ya no cambia: solo se mueve lo ejecutado.
+-- «PRESUPUESTO» no entraba en los diez caracteres con que nació la columna.
+ALTER TABLE reconfirmacion_de_autor ALTER COLUMN documento_tipo TYPE VARCHAR(20);
+
+CREATE OR REPLACE FUNCTION fn_ctb_segregacion_presupuesto() RETURNS trigger AS $$
+DECLARE
+  v_autor UUID;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.creado_por IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-50: el presupuesto dice quién lo creó';
+    END IF;
+    IF NEW.aprobado_por IS NOT NULL OR NEW.estado <> 'BORRADOR' THEN
+      RAISE EXCEPTION 'R-CTB-50: un presupuesto nace en BORRADOR; lo aprueba después otra persona';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF (NEW.creado_por, NEW.centro_costo_id, NEW.ejercicio_fiscal_id, NEW.nombre)
+     IS DISTINCT FROM (OLD.creado_por, OLD.centro_costo_id, OLD.ejercicio_fiscal_id, OLD.nombre) THEN
+    RAISE EXCEPTION 'R-CTB-50: el presupuesto % no cambia de autor, centro, ejercicio ni nombre', OLD.id;
+  END IF;
+  IF OLD.estado <> 'BORRADOR' AND (NEW.estado = 'BORRADOR'
+     OR (NEW.aprobado_por, NEW.aprobado_en) IS DISTINCT FROM (OLD.aprobado_por, OLD.aprobado_en)) THEN
+    RAISE EXCEPTION 'R-CTB-50: el presupuesto % ya se aprobó; no vuelve atrás ni cambia de aprobador', OLD.id;
+  END IF;
+  IF OLD.estado = 'BORRADOR' AND NEW.estado <> 'BORRADOR' THEN
+    v_autor := erp.fn_ctb_autor('PRESUPUESTO', OLD.id);
+    IF v_autor IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-50: no consta quién creó el presupuesto %; antes lo reconfirma otra persona', OLD.id;
+    END IF;
+    -- Aprobar sin firma lo frena ck_presupuesto_aprobacion; cerrar sin haber aprobado, esto.
+    IF (NEW.aprobado_por IS NULL AND NEW.estado <> 'APROBADO') OR NEW.aprobado_por = v_autor OR EXISTS (
+         SELECT 1 FROM partida_presupuestaria WHERE presupuesto_id = OLD.id AND agregada_por = NEW.aprobado_por) THEN
+      RAISE EXCEPTION 'R-CTB-50: el presupuesto % lo aprueba otra persona que quien lo creó o le agregó partidas', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_presupuesto_segregacion
+  BEFORE INSERT OR UPDATE ON presupuesto
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_presupuesto();
+
+CREATE OR REPLACE FUNCTION fn_ctb_partida_con_autor() RETURNS trigger AS $$
+DECLARE
+  v_estado TEXT;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF to_jsonb(NEW) - 'monto_ejecutado' IS DISTINCT FROM to_jsonb(OLD) - 'monto_ejecutado' THEN
+      RAISE EXCEPTION 'R-CTB-50: de la partida % solo cambia lo ejecutado', OLD.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  -- La fila del presupuesto queda tomada: aprobarlo a la vez espera y ve esta partida.
+  SELECT estado INTO v_estado FROM presupuesto WHERE id = coalesce(NEW.presupuesto_id, OLD.presupuesto_id) FOR SHARE;
+  IF v_estado <> 'BORRADOR' THEN
+    RAISE EXCEPTION 'R-CTB-50: el presupuesto está %; sus partidas ya no cambian', v_estado;
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-CTB-50: una partida no se borra: no quedaría quién la sacó';
+  END IF;
+  IF NEW.agregada_por IS NULL THEN
+    RAISE EXCEPTION 'R-CTB-50: la partida dice quién la agregó';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_partida_presupuestaria_autor
+  BEFORE INSERT OR UPDATE OR DELETE ON partida_presupuestaria
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_partida_con_autor();
+
+-- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
+-- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_anulado(p_tipo TEXT, p_id UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.anulacion_de_documento a
+                   JOIN erp.resolucion_de_anulacion r ON r.anulacion_de_documento_id = a.id
+                  WHERE a.documento_tipo = p_tipo AND a.documento_id = p_id AND r.resultado = 'CONFIRMADA')
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION erp.fn_ctb_anulacion_pendiente(p_tipo TEXT, p_id UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.anulacion_de_documento a
+                  WHERE a.documento_tipo = p_tipo AND a.documento_id = p_id
+                    AND NOT EXISTS (SELECT 1 FROM erp.resolucion_de_anulacion r
+                                     WHERE r.anulacion_de_documento_id = a.id))
+$$ LANGUAGE sql STABLE;
+
+-- El mismo candado que toman pagar, aprobar y cobrar: uno por factura o por cuenta (ADR-093).
+CREATE OR REPLACE FUNCTION fn_ctb_candado_del_documento(p_tipo TEXT, p_id UUID) RETURNS VOID AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    CASE p_tipo
+      WHEN 'FACTURA' THEN 'factura_proveedor|' || p_id
+      WHEN 'PAGO' THEN 'factura_proveedor|' || (SELECT factura_proveedor_id FROM pago_a_proveedor WHERE id = p_id)
+      ELSE 'cuenta_por_cobrar|' || p_id END, 0::bigint));
+END $$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_ctb_pedir_anulacion() RETURNS trigger AS $$
+BEGIN
+  PERFORM fn_ctb_candado_del_documento(NEW.documento_tipo, NEW.documento_id);
+  IF NOT (CASE NEW.documento_tipo
+      WHEN 'FACTURA' THEN EXISTS (SELECT 1 FROM factura_proveedor WHERE id = NEW.documento_id AND estado <> 'ANULADA')
+      WHEN 'PAGO' THEN EXISTS (SELECT 1 FROM pago_a_proveedor WHERE id = NEW.documento_id)
+      ELSE EXISTS (SELECT 1 FROM cuenta_por_cobrar WHERE id = NEW.documento_id) END) THEN
+    RAISE EXCEPTION 'R-CTB-18/NO_EXISTE: no hay un documento % %', NEW.documento_tipo, NEW.documento_id;
+  END IF;
+  IF erp.fn_ctb_anulado(NEW.documento_tipo, NEW.documento_id)
+     OR erp.fn_ctb_anulacion_pendiente(NEW.documento_tipo, NEW.documento_id) THEN
+    RAISE EXCEPTION 'R-CTB-18/YA_PEDIDA: % % ya tiene una anulación', NEW.documento_tipo, NEW.documento_id;
+  END IF;
+  IF (NEW.documento_tipo = 'PAGO') <> (NEW.caso IS NOT NULL)
+     OR (NEW.caso IS NOT DISTINCT FROM 'DINERO_VOLVIO') <> (coalesce(trim(NEW.numero_devolucion), '') <> '')
+     OR trim(NEW.motivo) = '' THEN
+    RAISE EXCEPTION 'R-CTB-18/FALTAN_DATOS: el motivo va siempre; en un pago, el caso y, si el dinero volvió, su número';
+  END IF;
+  IF NEW.documento_tipo = 'FACTURA' AND EXISTS (
+       SELECT 1 FROM pago_a_proveedor p
+        WHERE p.factura_proveedor_id = NEW.documento_id AND NOT erp.fn_ctb_anulado('PAGO', p.id)
+       UNION ALL
+       -- De antes: el importe quedó en la factura, sin la fila de su pago.
+       SELECT 1 FROM factura_proveedor f WHERE f.id = NEW.documento_id AND f.monto_pagado > 0) THEN
+    RAISE EXCEPTION 'R-CTB-18/CON_MOVIMIENTOS: la factura % tiene pagos sin anular', NEW.documento_id;
+  END IF;
+  IF NEW.documento_tipo = 'CUENTA_POR_COBRAR' AND EXISTS (
+       SELECT 1 FROM cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = NEW.documento_id
+       UNION ALL
+       SELECT 1 FROM cuenta_por_cobrar c WHERE c.id = NEW.documento_id AND c.monto_cobrado > 0) THEN
+    RAISE EXCEPTION 'R-CTB-18/CON_MOVIMIENTOS: la cuenta % ya tiene cobros', NEW.documento_id;
+  END IF;
+  -- Cada devolución del banco respalda un solo pago. El candado va por el número: dos pedidos a la vez se ven.
+  IF NEW.numero_devolucion IS NOT NULL THEN
+    PERFORM pg_advisory_xact_lock(hashtextextended('devolucion|' || erp.fn_ctb_normalizar(NEW.numero_devolucion), 0::bigint));
+    IF EXISTS (SELECT 1 FROM anulacion_de_documento a
+                WHERE erp.fn_ctb_normalizar(a.numero_devolucion) = erp.fn_ctb_normalizar(NEW.numero_devolucion)
+                  AND NOT EXISTS (SELECT 1 FROM resolucion_de_anulacion r
+                                   WHERE r.anulacion_de_documento_id = a.id AND r.resultado = 'DESCARTADA')) THEN
+      RAISE EXCEPTION 'R-CTB-18/DEVOLUCION_REPETIDA: ese número de devolución ya respalda otra anulación';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_anulacion_de_documento_pedir
+  BEFORE INSERT ON anulacion_de_documento
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_pedir_anulacion();
+
+-- Confirma otra persona que quien la pidio. La de un pago, tampoco quien lo hizo ni quien cargo la factura. Descartarla
+-- no mueve nada: la puede retirar cualquiera de las dos.
+CREATE OR REPLACE FUNCTION fn_ctb_resolver_anulacion() RETURNS trigger AS $$
+DECLARE
+  v_pedido anulacion_de_documento%ROWTYPE;
+BEGIN
+  SELECT * INTO v_pedido FROM anulacion_de_documento WHERE id = NEW.anulacion_de_documento_id;
+  PERFORM fn_ctb_candado_del_documento(v_pedido.documento_tipo, v_pedido.documento_id);
+  IF NEW.resultado = 'CONFIRMADA' AND (NEW.resuelta_por = v_pedido.solicitada_por OR EXISTS (
+       SELECT 1 FROM pago_a_proveedor p
+        WHERE v_pedido.documento_tipo = 'PAGO' AND p.id = v_pedido.documento_id
+          AND NEW.resuelta_por IN (p.autorizado_por, erp.fn_ctb_autor('FACTURA', p.factura_proveedor_id)))) THEN
+    RAISE EXCEPTION 'R-CTB-18/MISMA_PERSONA: % pidió la anulación %, hizo el pago o cargó la factura; no la confirma',
+      NEW.resuelta_por, v_pedido.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_resolucion_de_anulacion_segregacion
+  BEFORE INSERT ON resolucion_de_anulacion
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_resolver_anulacion();
+
+-- Con una anulacion pedida o confirmada, el documento no se aprueba, no se paga y no se cobra.
+CREATE OR REPLACE FUNCTION fn_ctb_sin_anulacion() RETURNS trigger AS $$
+DECLARE
+  v_tipo TEXT := CASE TG_TABLE_NAME WHEN 'cobro_cuenta_por_cobrar' THEN 'CUENTA_POR_COBRAR' ELSE 'FACTURA' END;
+  v_id UUID := (to_jsonb(NEW)->>CASE v_tipo WHEN 'FACTURA' THEN 'factura_proveedor_id' ELSE 'cuenta_por_cobrar_id' END)::uuid;
+BEGIN
+  PERFORM fn_ctb_candado_del_documento(v_tipo, v_id);
+  IF erp.fn_ctb_anulado(v_tipo, v_id) OR erp.fn_ctb_anulacion_pendiente(v_tipo, v_id) THEN
+    RAISE EXCEPTION 'R-CTB-18/ANULADO: % % está anulado o tiene una anulación pedida', v_tipo, v_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_aprobacion_factura_sin_anulacion
+  BEFORE INSERT ON aprobacion_factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_sin_anulacion();
+
+CREATE TRIGGER tg_pago_proveedor_sin_anulacion
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_sin_anulacion();
+
+CREATE TRIGGER tg_cobro_sin_anulacion
+  BEFORE INSERT ON cobro_cuenta_por_cobrar
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_sin_anulacion();
+
+CREATE OR REPLACE FUNCTION fn_ctb_correccion_de_factura() RETURNS trigger AS $$
+BEGIN
+  IF NEW.correccion_de IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM factura_proveedor f
+        WHERE f.id = NEW.correccion_de AND f.tercero_comercial_id = NEW.tercero_comercial_id
+          AND f.numero_factura = NEW.numero_factura AND erp.fn_ctb_anulado('FACTURA', f.id)) THEN
+    RAISE EXCEPTION 'R-CTB-18/CORRECCION: solo se corrige una factura anulada, del mismo proveedor y número';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_factura_proveedor_correccion
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_correccion_de_factura();
 ```
 
 ---
+
+### Lo que miran las alarmas (E6)
+
+`rol_alarmas` no puede leer el contenido de los eventos: ahí hay importes de personas. Estas funciones le contestan
+solo **cuántos** y **desde cuándo**. Corren con los privilegios del dueño y nadie más las ejecuta. Llevan `row_security = off`:
+si el dueño no pudiera ver todas las filas, fallan en vez de contestar un cero falso.
+
+```sql
+-- ALR-11 · plata que un servicio ya movio o cobro y nucleo-financiero todavia no aplico o no asento. La marca de consumo es la
+-- prueba: se escribe en la misma transaccion que el asiento (ConsumoDeAsientos y sus hermanos). Se mira cada par evento y
+-- consumidor: la devolucion del fondo tiene dos (el asiento y la billetera de cada persona) y puede fallar uno solo. Un evento sin
+-- partidas (devengo exonerado) no pide nada, y del consumo de socios cuentan solo las transacciones donde interviene un socio. Los
+-- pares los compara con los oyentes de nucleo AlarmasDeDineroContratoTest.
+CREATE OR REPLACE FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(p_minutos INTEGER)
+RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  WITH pedidos AS (
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos' AS consumidor
+      FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.desembolso_acreditado' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devengada' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM garantia.evento_dominio e
+     WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
+                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado')
+       AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devuelta'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.aportes-cobrados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.aporte_cobrado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reembolsos-ejecutados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.reembolso_ejecutado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.fondo-devuelto-billeteras'
+      FROM garantia.evento_dominio e WHERE e.tipo = 'garantia.fondo_devuelto'
+    UNION ALL
+    -- CU-215: al terminar un grupo, lo que le toca a cada uno. Sin aplicar, nadie cobra lo que quedo.
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reparto-del-cierre'
+      FROM grupos.evento_dominio e WHERE e.tipo = 'grupos.reparto_del_cierre'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.mayor-de-socios'
+      FROM nucleo_financiero.evento_dominio e
+     WHERE e.tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado',
+                      'nucleo_financiero.transaccion_reversada')
+       AND EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+                     JOIN nucleo_financiero.cuenta_billetera b ON b.id = m.cuenta_billetera_id
+                    WHERE b.tipo = 'SOCIO_COMERCIAL'
+                      AND m.transaccion_id = COALESCE(e.payload ->> 'transaccionOriginalId', e.payload ->> 'transaccionId')::uuid)
+  )
+  SELECT p.tipo::text, p.consumidor, count(*), min(p.ocurrido_en)
+    FROM pedidos p
+   WHERE p.ocurrido_en < now() - make_interval(mins => p_minutos)
+     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.evento_consumido c
+                      WHERE c.id_evento = p.id AND c.consumidor = p.consumidor)
+   GROUP BY p.tipo, p.consumidor
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-13 · devoluciones que un fondo de garantia no pudo descontar (R-GAR-20) y siguen sin resolver.
+CREATE OR REPLACE FUNCTION fn_ops_devoluciones_sin_resolver(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(d.detectado_en)
+    FROM garantia.devolucion_sin_saldo d
+   WHERE d.detectado_en < now() - make_interval(hours => p_horas)
+     AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo m
+                      WHERE m.fondo_id = d.fondo_id AND m.tipo = 'AJUSTE_CONTABLE'
+                        AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-19 · reversos autorizados que no se pudieron hacer porque la plata ya se habia gastado (AP-CU14-03): quedan sin transaccion de
+-- reverso. No hay todavia una operacion que los cierre: siguen contando hasta que exista (decision de negocio).
+CREATE OR REPLACE FUNCTION fn_ops_restituciones_pendientes(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(r.ejecutada_en)
+    FROM nucleo_financiero.reverso_transaccion r
+   WHERE r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
+     AND r.ejecutada_en < now() - make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-06 · personal con cargo de administracion o seguridad que nunca confirmo su correo, por cargo. Solo cuenta: no dice quien.
+CREATE OR REPLACE FUNCTION fn_ops_administradores_sin_correo()
+RETURNS TABLE (rol TEXT, cuantos BIGINT) AS $$
+  SELECT CASE WHEN grouping(r.codigo) = 1 THEN 'TODOS' ELSE r.codigo::text END, count(DISTINCT u.id)
+    FROM identidad.usuario u
+    JOIN identidad.asignacion_rol a ON a.usuario_id = u.id
+    JOIN identidad.rol r ON r.id = a.rol_id
+   WHERE u.estado = 'ACTIVO' AND u.correo_verificado_en IS NULL AND a.revocada_en IS NULL
+     AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())
+     AND r.codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA', 'SYSTEMS_ADMIN', 'RESPONSABLE_SEGURIDAD')
+   GROUP BY GROUPING SETS ((r.codigo), ())
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-07 · lo que al control de operaciones de Cumplimiento le falta, por motivo (R-UIF-20 y R-UIF-21). Solo conteos: ni quien
+-- ni que operacion. `anteriores` es un dato: lo de antes de que rigieran los umbrales no dispara la alarma.
+CREATE OR REPLACE FUNCTION fn_ops_control_de_operaciones(p_dias INTEGER, p_horas INTEGER, p_minutos INTEGER)
+RETURNS TABLE (sin_registro BIGINT, sin_medir BIGINT, sin_recibir BIGINT, anteriores BIGINT, umbrales_desde DATE) AS $$
+  WITH rige AS (SELECT min(vigente_desde) AS desde FROM catalogo.umbral_reporte_uif WHERE activo)
+  SELECT (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - p_dias, current_date)),
+         (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+           WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
+             AND registrada_en < now() - make_interval(hours => p_horas)
+             AND fecha_operacion >= coalesce(rige.desde, '-infinity')),
+         (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
+           WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - p_dias
+             AND t.registrada_en < now() - make_interval(mins => p_minutos)
+             AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id)),
+         (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+           WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL') AND fecha_operacion < rige.desde),
+         rige.desde
+    FROM rige
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-41 · personas con la identidad aprobada y la cuenta todavia en revision. Solo cuantas y desde cuando: no dice quienes.
+CREATE OR REPLACE FUNCTION fn_ops_aprobadas_sin_activar(p_minutos INTEGER)
+RETURNS TABLE (cuantas BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(DISTINCT u.id), min(v.resuelta_en)
+    FROM identidad.usuario u
+    JOIN kyc.verificacion_kyc v ON v.usuario_id = u.id
+   WHERE u.estado IN ('INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION')
+     AND v.estado = 'APROBADA' AND v.resuelta_en < now() - make_interval(mins => p_minutos)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
+-- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
+CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
+RETURNS TABLE (aviso TEXT, correos BIGINT) AS $$
+  SELECT coalesce(v.tipo::text, 'SIN_TIPO'), count(*)
+    FROM notificaciones.envio_notificacion e
+    LEFT JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+    LEFT JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
+   WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
+   GROUP BY 1
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-05 (sigue) · los correos que mando identidad en las ultimas 24 horas, por parte del cupo, y los de alta que pidio cada red,
+-- sin decir cual. Solo cuenta: ni de quien son ni la huella de la red.
+CREATE OR REPLACE FUNCTION fn_ops_correos_de_identidad()
+RETURNS TABLE (parte TEXT, correos BIGINT) AS $$
+  SELECT c.parte::text, count(*)
+    FROM identidad.envio_de_correo c
+   WHERE c.devuelto_en IS NULL AND c.reservado_en > now() - interval '24 hours'
+   GROUP BY c.parte
+  UNION ALL
+  SELECT 'ALTA_DE_UNA_RED', count(*)
+    FROM identidad.envio_de_correo c
+   WHERE c.devuelto_en IS NULL AND c.reservado_en > now() - interval '24 hours' AND c.huella_de_red IS NOT NULL
+   GROUP BY c.huella_de_red
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
+-- que el proveedor lo acepto, no que llego.
+CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
+RETURNS TABLE (estado TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT n.estado::text, count(*), min(n.creada_en)
+    FROM notificaciones.notificacion n
+    JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+   WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
+     AND n.creada_en > now() - interval '24 hours'
+     AND (n.estado IN ('SUPRIMIDA', 'FALLIDA')
+          OR (n.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND n.programada_para < now() - make_interval(mins => p_minutos)))
+   GROUP BY n.estado
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-18 · compras del marketplace que quedaron a medio pedir: publicidad se cayo entre apartar la plata y anotarlo. No tienen
+-- intentos, asi que la medida de compras trabadas (ALR-09) no las cuenta: aca se cuentan por antiguedad.
+CREATE OR REPLACE FUNCTION fn_ops_compras_a_medio_pedir(p_minutos INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(c.creada_en)
+    FROM publicidad.compra_a_aliado c
+   WHERE c.estado = 'PENDIENTE_RETENCION' AND c.creada_en < now() - make_interval(mins => p_minutos)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_administradores_sin_correo() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_administradores_sin_correo() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_correos_de_identidad() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+-- ALR-21, 22 y 23 · incidentes que abrio el sistema (R-AUD-17) y nadie resolvio todavia, por el hecho que los abrio.
+CREATE OR REPLACE FUNCTION fn_ops_incidentes_detectados()
+RETURNS TABLE (origen TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT i.origen_evento::text, count(*), min(i.detectado_en)
+    FROM auditoria.incidente_operativo i
+   WHERE i.origen_evento IS NOT NULL AND i.estado <> 'RESUELTO'
+   GROUP BY i.origen_evento
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-25 · 1 si la ultima cotizacion del Banco Central es mas vieja que p_dias, o si nunca se cargo ninguna.
+CREATE OR REPLACE FUNCTION fn_ops_cotizacion_vieja(p_dias INTEGER)
+RETURNS TABLE (cuantos BIGINT, ultima DATE) AS $$
+  SELECT (CASE WHEN max(t.fecha) >= (now() AT TIME ZONE 'America/La_Paz')::date - p_dias THEN 0 ELSE 1 END)::bigint, max(t.fecha)
+    FROM catalogo.tipo_cambio t
+   WHERE t.fuente = 'BCB'
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_incidentes_detectados() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_incidentes_detectados() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) TO rol_alarmas;
+
+-- El evaluador pregunta una vez por minuto: sin esto recorreria el outbox entero de cada servicio.
+CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_dinero ON aportes.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('aportes.aporte_cobrado', 'aportes.reembolso_ejecutado');
+CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_dinero ON tarifas.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('tarifas.comision_devengada', 'tarifas.comision_devuelta');
+CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_dinero ON entregas.evento_dominio (ocurrido_en)
+  WHERE tipo = 'entregas.desembolso_acreditado';
+CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado', 'nucleo_financiero.transaccion_reversada');
+```
 
 ## R-PUB — Publicidad y campañas
 
@@ -5753,6 +6889,11 @@ CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_cancelandose
   ON publicidad.compra_a_aliado (cancelacion_pedida_en)
   WHERE estado = 'RETENIDA' AND cancelacion_pedida_en IS NOT NULL;
 
+-- Las cerradas sin cargo que se vuelven a mirar, por si nucleo aparto su saldo tarde (E3, CU-139).
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_por_revisar
+  ON publicidad.compra_a_aliado (proximo_intento_en)
+  WHERE estado = 'RECHAZADA' AND proximo_intento_en IS NOT NULL;
+
 -- R-PUB-18 · fotos adicionales (E3, CU-147). El lugar es unico y se revisa al cerrar la transaccion: reordenar mueve
 -- varias filas y el estado intermedio repite lugares. Quitar es una baja logica (ningun servicio tiene DELETE): la
 -- quitada libera su lugar, y por eso es una exclusion parcial y no un UNIQUE.
@@ -6137,7 +7278,7 @@ BEGIN
   END IF;
   IF NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.sesion_id IS DISTINCT FROM OLD.sesion_id
      OR NEW.hash_boleto IS DISTINCT FROM OLD.hash_boleto OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
-     OR NEW.vence_en IS DISTINCT FROM OLD.vence_en THEN
+     OR NEW.vence_en IS DISTINCT FROM OLD.vence_en OR NEW.ambito IS DISTINCT FROM OLD.ambito THEN
     RAISE EXCEPTION 'R-CHT-07: el boleto % no se re-arma', OLD.id;
   END IF;
   RETURN NEW;
@@ -6167,6 +7308,108 @@ ALTER TABLE conversaciones.boleto_tiempo_real
 ```
 
 ---
+
+## R-TKT — Tickets de soporte
+
+| Código | Regla | Obliga | Se verifica en |
+| --- | --- | --- | --- |
+| R-TKT-01 | Los mensajes, las notas internas y el historial de un ticket son append-only | ADR-075 · evidencia de la atención | [[CU-160 Pedir ayuda y conversar con soporte]] |
+| R-TKT-02 | Un ticket no cambia de persona, código, categoría ni fecha de apertura; sus contadores no retroceden y, cerrado, no se reabre | ADR-075 · Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
+| R-TKT-03 | Un mensaje del lado PERSONA lo escribe la persona del ticket y uno del lado SOPORTE, el operador asignado; un adjunto se ata una sola vez a un mensaje de su ticket y de su autor | Regla 90.1.3 (objeto) | [[CU-160 Pedir ayuda y conversar con soporte]] |
+| R-TKT-04 | El estado de un ticket es coherente con sus fechas y su asignación, y nadie atiende su propio ticket | Segregación de funciones · ADR-075 | [[CU-161 Atender los tickets de soporte]] |
+
+```sql
+-- R-TKT-01 · la garantia es el sellado append-only (sql/35_append_only), emitido desde la lista
+-- APPEND_ONLY del modelo: mensaje_ticket, nota_ticket y evento_ticket.
+
+-- R-TKT-02 · identidad fija, contadores que no retroceden y cierre definitivo.
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_ticket_guardas() RETURNS trigger AS $$
+BEGIN
+  IF NEW.persona_id IS DISTINCT FROM OLD.persona_id OR NEW.codigo IS DISTINCT FROM OLD.codigo
+     OR NEW.id_cliente IS DISTINCT FROM OLD.id_cliente OR NEW.categoria IS DISTINCT FROM OLD.categoria
+     OR NEW.asunto IS DISTINCT FROM OLD.asunto OR NEW.abierto_en IS DISTINCT FROM OLD.abierto_en
+     OR NEW.referencia_tipo IS DISTINCT FROM OLD.referencia_tipo
+     OR NEW.referencia_id IS DISTINCT FROM OLD.referencia_id THEN
+    RAISE EXCEPTION 'R-TKT-02: el ticket % no cambia de persona ni de origen', OLD.id;
+  END IF;
+  IF NEW.ultima_secuencia < OLD.ultima_secuencia OR NEW.ultima_version < OLD.ultima_version
+     OR NEW.leido_persona < OLD.leido_persona OR NEW.leido_soporte < OLD.leido_soporte THEN
+    RAISE EXCEPTION 'R-TKT-02: los contadores del ticket % no retroceden', OLD.id;
+  END IF;
+  IF OLD.estado = 'CERRADO' AND NEW.estado <> 'CERRADO' THEN
+    RAISE EXCEPTION 'R-TKT-02: el ticket % esta cerrado y no se reabre', OLD.id;
+  END IF;
+  IF OLD.primera_respuesta_en IS NOT NULL
+     AND NEW.primera_respuesta_en IS DISTINCT FROM OLD.primera_respuesta_en THEN
+    RAISE EXCEPTION 'R-TKT-02: la primera respuesta del ticket % no se reescribe', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_ticket_atencion_guardas
+  BEFORE UPDATE ON conversaciones.ticket_atencion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_ticket_guardas();
+
+-- R-TKT-03 · quien escribe de cada lado.
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_autor_del_lado() RETURNS trigger AS $$
+DECLARE
+  v_persona UUID;
+  v_operador UUID;
+BEGIN
+  SELECT persona_id, asignado_a INTO v_persona, v_operador
+    FROM conversaciones.ticket_atencion WHERE id = NEW.ticket_atencion_id;
+  IF (NEW.lado = 'PERSONA' AND NEW.autor_id IS DISTINCT FROM v_persona)
+     OR (NEW.lado = 'SOPORTE' AND NEW.autor_id IS DISTINCT FROM v_operador) THEN
+    RAISE EXCEPTION 'R-TKT-03: el autor del mensaje % no es de ese lado del ticket', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_mensaje_ticket_autor
+  BEFORE INSERT ON conversaciones.mensaje_ticket
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_autor_del_lado();
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_adjunto_atado() RETURNS trigger AS $$
+DECLARE
+  v_ticket UUID;
+  v_autor UUID;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.mensaje_ticket_id IS NOT NULL AND NEW.mensaje_ticket_id IS DISTINCT FROM OLD.mensaje_ticket_id THEN
+      RAISE EXCEPTION 'R-TKT-03: el adjunto % ya esta atado a un mensaje', OLD.id;
+    END IF;
+    IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id
+       OR NEW.subido_por IS DISTINCT FROM OLD.subido_por OR NEW.clave_objeto IS DISTINCT FROM OLD.clave_objeto
+       OR NEW.hash_archivo IS DISTINCT FROM OLD.hash_archivo THEN
+      RAISE EXCEPTION 'R-TKT-03: el adjunto % no cambia de dueno ni de objeto', OLD.id;
+    END IF;
+  END IF;
+  IF NEW.mensaje_ticket_id IS NOT NULL THEN
+    SELECT ticket_atencion_id, autor_id INTO v_ticket, v_autor
+      FROM conversaciones.mensaje_ticket WHERE id = NEW.mensaje_ticket_id;
+    IF v_ticket IS DISTINCT FROM NEW.ticket_atencion_id OR v_autor IS DISTINCT FROM NEW.subido_por THEN
+      RAISE EXCEPTION 'R-TKT-03: el adjunto % no es de ese ticket o de ese autor', NEW.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_adjunto_ticket_atado
+  BEFORE INSERT OR UPDATE ON conversaciones.adjunto_ticket
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_adjunto_atado();
+
+-- R-TKT-04 · estado coherente, y nadie atiende su propio ticket.
+ALTER TABLE conversaciones.ticket_atencion
+  ADD CONSTRAINT ck_ticket_atencion_no_a_si_mismo CHECK (asignado_a IS NULL OR asignado_a <> persona_id);
+ALTER TABLE conversaciones.ticket_atencion
+  ADD CONSTRAINT ck_ticket_atencion_coherente CHECK (
+      (estado <> 'ABIERTO' OR asignado_a IS NULL)
+  AND (estado NOT IN ('EN_ATENCION', 'ESPERANDO_PERSONA', 'RESUELTO') OR asignado_a IS NOT NULL)
+  AND ((estado = 'ESPERANDO_PERSONA') = (pausado_desde IS NOT NULL))
+  AND (estado <> 'RESUELTO' OR resuelto_en IS NOT NULL)
+  AND ((estado = 'CERRADO') = (cerrado_en IS NOT NULL))
+  AND ((referencia_tipo IS NULL) = (referencia_id IS NULL)));
+```
 
 ## R-INV — Inversiones voluntarias
 
@@ -6591,7 +7834,7 @@ SELECT n.nspname || '.' || c.relname FROM pg_class c
                   AND NOT a.attisdropped)
    AND NOT c.relrowsecurity;
 
--- 12) R-CTB-09 · saldo contable en caché que no coincide con el mayor
+-- 12) R-CTB-09 · R-CTB-22 · saldo contable en caché que no coincide con el mayor
 --     El equivalente contable de la consulta 2: el saldo es caché, el libro es la
 --     verdad, y si difieren gana el libro y hay que explicar por qué.
 SELECT c.id, c.codigo, c.saldo AS cacheado, COALESCE(l.derivado, 0) AS derivado

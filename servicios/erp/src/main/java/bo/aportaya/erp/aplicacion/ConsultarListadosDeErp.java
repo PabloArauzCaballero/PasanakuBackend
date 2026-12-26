@@ -5,6 +5,7 @@ import bo.aportaya.erp.aplicacion.FilasDeErp.CuentaPorCobrar;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Factura;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Orden;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Partida;
+import bo.aportaya.erp.aplicacion.FilasDeErp.Proveedor;
 import bo.aportaya.erp.dominio.Depreciacion;
 import bo.aportaya.erp.infraestructura.ListadosDeErpRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,24 +38,40 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConsultarListadosDeErp {
 
     static final List<String> ESTADOS_PRESUPUESTO = List.of("BORRADOR", "APROBADO", "CERRADO");
+    static final List<String> ESTADOS_PROVEEDOR = List.of("ACTIVO", "BLOQUEADO", "INACTIVO");
     static final List<String> ESTADOS_ORDEN =
             List.of("BORRADOR", "APROBADA", "RECIBIDA_PARCIAL", "RECIBIDA_TOTAL", "CANCELADA");
     static final List<String> ESTADOS_FACTURA =
             List.of("REGISTRADA", "APROBADA", "PAGADA_PARCIAL", "PAGADA", "ANULADA");
-    static final List<String> ESTADOS_CUENTA = List.of("PENDIENTE", "COBRADA_PARCIAL", "COBRADA", "INCOBRABLE");
+    static final List<String> ESTADOS_CUENTA =
+            List.of("PENDIENTE", "COBRADA_PARCIAL", "COBRADA", "INCOBRABLE", "ANULADA");
     static final List<String> ESTADOS_ACTIVO = List.of("ACTIVO", "DADO_DE_BAJA", "VENDIDO");
 
     private final Datos datos;
     private final ListadosDeErpRepositorio listados;
     private final ListadosDeTercerosRepositorio terceros;
     private final Reloj reloj;
+    private final boolean dineroHabilitado;
 
     public ConsultarListadosDeErp(
-            Datos datos, ListadosDeErpRepositorio listados, ListadosDeTercerosRepositorio terceros, Reloj reloj) {
+            Datos datos,
+            ListadosDeErpRepositorio listados,
+            ListadosDeTercerosRepositorio terceros,
+            Reloj reloj,
+            @Value("${aportaya.erp.dinero.habilitado}") boolean dineroHabilitado) {
         this.datos = datos;
         this.listados = listados;
         this.terceros = terceros;
         this.reloj = reloj;
+        this.dineroHabilitado = dineroHabilitado;
+    }
+
+    /**
+     * Si en este ambiente se registran pagos y cobros. Solo informa a la pantalla: quien los corta es el borde
+     * ({@code despliegue/kong/rutas-solo-test.yml}), y las dos cosas se habilitan juntas.
+     */
+    public boolean dineroHabilitado() {
+        return dineroHabilitado;
     }
 
     /** CU-101 · AP-CU101-04 si el filtro no es valido. */
@@ -83,6 +101,28 @@ public class ConsultarListadosDeErp {
                         dinero(p.ejecutado(), p.moneda())))
                 .toList();
         return pagina(items, filtro.limite(), Partida::fechaInicioPeriodo, Partida::partidaId);
+    }
+
+    /** CU-102 · a quienes se les compra. AP-CU102-04 si el filtro no es valido. */
+    @Transactional(readOnly = true)
+    public Pagina<Proveedor, OffsetDateTime> proveedores(
+            Optional<String> buscar, Filtro<OffsetDateTime> filtro, ContextoSesion ctx) {
+        var estados = exigir(filtro, ESTADOS_PROVEEDOR, CodigoError.de(102, 4));
+        String texto = buscar.map(String::strip).filter(t -> !t.isEmpty()).orElse(null);
+        var items = datos
+                .conContexto(
+                        ctx,
+                        dsl -> terceros.proveedores(dsl, texto, estados, desde(filtro), hasta(filtro), filtro.limite()))
+                .stream()
+                .map(p -> new Proveedor(
+                        p.id(),
+                        p.razonSocial(),
+                        Optional.ofNullable(p.documentoFinal()),
+                        p.estado(),
+                        p.sinAutor(),
+                        p.creadoEn()))
+                .toList();
+        return pagina(items, filtro.limite(), Proveedor::creadoEn, Proveedor::terceroId);
     }
 
     /** CU-102 · AP-CU102-04 si el filtro no es valido. */
@@ -129,6 +169,10 @@ public class ConsultarListadosDeErp {
                         dinero(f.pagado(), f.moneda()),
                         dinero(f.saldo(), f.moneda()),
                         f.aprobadaPorLaSesion(),
+                        f.cargadaPorLaSesion(),
+                        f.pedidaPorLaSesion(),
+                        f.sinAutor(),
+                        f.anulacionPendiente(),
                         Optional.ofNullable(f.asientoContableId())))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);
@@ -153,7 +197,8 @@ public class ConsultarListadosDeErp {
                         c.estado(),
                         dinero(c.monto(), c.moneda()),
                         dinero(c.cobrado(), c.moneda()),
-                        dinero(c.saldo(), c.moneda())))
+                        dinero(c.saldo(), c.moneda()),
+                        c.anulacionPendiente()))
                 .toList();
         return pagina(items, filtro.limite(), CuentaPorCobrar::fechaVencimiento, CuentaPorCobrar::cuentaPorCobrarId);
     }
@@ -202,7 +247,7 @@ public class ConsultarListadosDeErp {
         return filtro.antesDeId().orElse(null);
     }
 
-    private static Dinero dinero(BigDecimal monto, String moneda) {
+    static Dinero dinero(BigDecimal monto, String moneda) {
         return Dinero.de(monto, Moneda.valueOf(moneda));
     }
 

@@ -1,4 +1,5 @@
-import { computed, Injectable, signal } from '@angular/core'
+import { computed, inject, Injectable, signal } from '@angular/core'
+import { RecuerdoDeBusqueda } from '@aportaya/ui/barra-de-filtros/recuerdo-de-busqueda'
 import { olvidarIntentos } from './idempotencia.interceptor'
 import { alcanza } from './secciones'
 
@@ -27,6 +28,7 @@ const TRANSICIONES_DE_ARRANQUE: Readonly<Record<EstadoSesion, ReadonlySet<Estado
  */
 @Injectable({ providedIn: 'root' })
 export class Sesion {
+  private readonly recuerdo = inject(RecuerdoDeBusqueda)
   private readonly acceso = signal<string | null>(null)
   readonly permisos = signal<readonly string[]>([])
   readonly rol = signal<string | null>(null)
@@ -57,11 +59,13 @@ export class Sesion {
     this.rol.set(rol)
     this.sujeto.set(sujeto)
     this.estadoInterno.set('AUTHENTICATED')
+    this.recuerdo.permitir()
   }
 
   /** Logout: vale desde cualquier estado. */
   cerrar(): void {
     olvidarIntentos()
+    this.recuerdo.olvidar()
     this.acceso.set(null)
     this.permisos.set([])
     this.rol.set(null)

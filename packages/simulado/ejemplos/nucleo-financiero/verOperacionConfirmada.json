@@ -1,0 +1,59 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "verOperacionConfirmada",
+  "metodo": "get",
+  "ruta": "/billetera/operaciones-confirmadas/{transaccionId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "transaccionId": "ee6b3560-c56d-4180-8b06-54e0b3d896e0",
+        "secuencia": 1,
+        "tipo": "tipo",
+        "titularId": "69073030-ec8c-4818-858b-48285593a848",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "ocurridaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "transaccionId": "ee6b3560-c56d-4180-8b06-54e0b3d896e0",
+        "secuencia": 1,
+        "tipo": "tipo",
+        "titularId": "69073030-ec8c-4818-858b-48285593a848",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "ocurridaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "transaccionId": "ee6b3560-c56d-4180-8b06-54e0b3d896e0",
+        "secuencia": 1,
+        "tipo": "tipo",
+        "titularId": "69073030-ec8c-4818-858b-48285593a848",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "ocurridaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU41-04",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-verOperacionConfirmada-rechazo"
+      }
+    }
+  }
+}

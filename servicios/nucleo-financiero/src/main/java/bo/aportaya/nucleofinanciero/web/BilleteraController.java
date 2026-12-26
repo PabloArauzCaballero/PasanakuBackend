@@ -103,13 +103,15 @@ public class BilleteraController extends RutasDeRetirosPropios {
     @Permiso("BILLETERA_VER")
     @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
     @PermitidoEnRestriccion // CU-134: como consultarCuentaPropia
-    public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId) {
+    public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId, Boolean soloLibro) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
         // D2: la cuenta ajena exige el permiso. En una sesion restringida no vale: solo la propia, para pagar lo que
         // debe.
         var delegado = !sesion.restringida() && sesion.permisos().contains("BILLETERA_VER_TERCEROS");
-        return ResponseEntity.ok(
-                MapeoDeBilletera.saldo(saldos.ejecutar(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip())));
+        var salida = Boolean.TRUE.equals(soloLibro)
+                ? saldos.soloLibro(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip())
+                : saldos.ejecutar(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip());
+        return ResponseEntity.ok(MapeoDeBilletera.saldo(salida));
     }
 
     @Override
@@ -141,7 +143,7 @@ public class BilleteraController extends RutasDeRetirosPropios {
     // Acreditar es confirmar que la plata llego: no lo hace quien la pide (91.3). Hasta que
     // exista el webhook de la pasarela para recargas, lo confirma tesoreria.
     @Override
-    @Permiso("TESORERIA")
+    @Permiso("RECARGA_ACREDITAR")
     public ResponseEntity<SalidaAcreditacion> acreditarRecarga(UUID ordenId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-10", ordenId.toString());
         return fondeo.acreditarRecarga(ordenId, sesion.actual());

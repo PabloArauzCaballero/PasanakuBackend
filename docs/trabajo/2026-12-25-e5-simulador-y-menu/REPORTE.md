@@ -54,10 +54,12 @@ ninguna
 - La pantalla de cuotas pasó a `cuotas-simuladas.ts`. Su prueba dejó de comprobar el rótulo «Entorno de prueba», que ahora está en la pantalla contenedora y lo comprueban `ruta-del-simulador.spec.ts` y Playwright.
 
 ## Riesgos residuales
-- `RECARGA_ACREDITAR` todavía no está en `dev`: hasta entonces la parte de recargas no se ve y `verificar_pruebas_web.py` queda en rojo por ese permiso. Lo siembra la rama de roles, que tiene que entrar antes o junto.
+- Esta rama ya está unida con las corridas 8 y 9, que siembran `RECARGA_ACREDITAR`: tiene que entrar después de ellas.
 - El doble del banco guarda en memoria: si el servicio se reinicia, un retiro en proceso se le vuelve a mandar y se puede contestar igual.
 
 ## Decisiones y ambigüedades
+- Las cuotas simuladas se rigen por `PAGO_SIMULAR` en el servidor, el menú, la ruta y las pruebas. `ADMIN_PLATAFORMA` sin ese permiso recibe 403 y no ve la entrada.
+- La bitácora dice «respuesta pedida»: se anota antes de contestar, así que puede quedar la de un pedido que después se rechazó.
 - Se usan los interruptores que ya existían, `aportaya.recarga.qr.modo=prueba` y `RETIRO_DESEMBOLSO_MODO=prueba`, y no uno nuevo: con cualquiera de ellos, `production` no arranca (`GuardiaDeRecargaDePruebaTest`, `ArranqueSimulacionesTest`).
 - La lista muestra solo lo que se puede contestar ahora: no trae recargas vencidas ni retiros a una cuenta que todavía está en espera.
 - Operación ya tenía ocho pestañas, el tope. Por eso «Pagos simulados» va agrupado con «Recargas de saldo»; donde no hay simulador, el menú queda como antes.

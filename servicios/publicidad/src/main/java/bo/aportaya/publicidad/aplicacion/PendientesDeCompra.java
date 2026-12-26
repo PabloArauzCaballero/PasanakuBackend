@@ -1,10 +1,14 @@
 package bo.aportaya.publicidad.aplicacion;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.publicidad.aplicacion.AvisosDeCompra.Hecho;
+import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponible;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
 import bo.aportaya.publicidad.infraestructura.ComprasAMediasRepositorio;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +28,7 @@ final class PendientesDeCompra {
     private final EntregaDeCompra entrega;
     private final CierreDeCompra cierre;
     private final EsperaDeReintentos espera;
+    private final AvisosDeCompra avisos;
     private final int diasDeRetencion;
 
     PendientesDeCompra(
@@ -32,17 +37,21 @@ final class PendientesDeCompra {
             EntregaDeCompra entrega,
             CierreDeCompra cierre,
             EsperaDeReintentos espera,
+            AvisosDeCompra avisos,
             int diasDeRetencion) {
         this.cu = cu;
         this.compras = compras;
         this.entrega = entrega;
         this.cierre = cierre;
         this.espera = espera;
+        this.avisos = avisos;
         this.diasDeRetencion = diasDeRetencion;
     }
 
     int trabadas() {
-        return cu.enTransaccion(sistema(), dsl -> compras.trabadas(dsl, espera.avisarDesde()));
+        return cu.enTransaccion(
+                sistema(),
+                dsl -> compras.trabadas(dsl, espera.avisarDesde(), cu.ahora().minus(espera.avisarTras())));
     }
 
     private static ContextoSesion sistema() {
@@ -57,11 +66,7 @@ final class PendientesDeCompra {
         for (Compra c : cu.enTransaccion(
                 sistema,
                 dsl -> compras.aMedias(
-                        dsl,
-                        ahora,
-                        ahora.minus(espera.primera()),
-                        ahora.minusDays((long) diasDeRetencion + DIAS_DE_MARGEN),
-                        tope))) {
+                        dsl, ahora, ahora.minus(espera.primera()), ahora.minus(espera.consultarTras()), tope))) {
             if (termino(c, sistema)) {
                 terminadas++;
             }
@@ -69,18 +74,40 @@ final class PendientesDeCompra {
         return terminadas;
     }
 
+    /** Un rechazo por regla ya dejo anotado el codigo de nucleo: no se pisa con el nuestro. */
+    private static Optional<String> codigoDe(RuntimeException fallo) {
+        if (fallo instanceof BilleteraNoDisponible caida) {
+            return Optional.of(caida.origen());
+        }
+        return fallo instanceof ErrorDeNegocio ? Optional.empty() : Optional.of("INESPERADO");
+    }
+
+    private OffsetDateTime seLiberaSola(Compra c) {
+        return c.creadaEn().plusDays((long) diasDeRetencion + DIAS_DE_MARGEN);
+    }
+
     private boolean termino(Compra c, ContextoSesion sistema) {
         try {
             switch (c.estado()) {
-                case "PENDIENTE_RETENCION" -> cierre.sinRespuesta(c, sistema);
+                case "PENDIENTE_RETENCION" -> cierre.averiguar(c, seLiberaSola(c), sistema);
+                case "RECHAZADA" -> cierre.revisarCerrada(c, seLiberaSola(c), sistema);
                 case "RETENIDA" -> cierre.terminarCancelacion(c, sistema);
                 default -> entrega.pagarSiCorresponde(c, sistema);
             }
             return true;
         } catch (RuntimeException fallo) {
             int fallidos = c.intentosDeCierre() + 1;
-            var proximo = cu.ahora().plus(espera.despuesDe(fallidos));
-            cu.enTransaccion(sistema, dsl -> compras.postergar(dsl, c.id(), fallidos, proximo));
+            Optional<String> codigo = codigoDe(fallo);
+            boolean enConfirmacion = "PENDIENTE_RETENCION".equals(c.estado());
+            // Alguien espera saber si compro: esa consulta no se espacia, asi el aviso y la alarma no tardan horas.
+            var proximo = cu.ahora().plus(enConfirmacion ? espera.primera() : espera.despuesDe(fallidos, fallo));
+            cu.enTransaccion(sistema, dsl -> {
+                compras.postergar(dsl, c.id(), fallidos, proximo);
+                if (enConfirmacion && fallidos == espera.avisarDesde()) {
+                    avisos.decir(dsl, c, Hecho.EN_CONFIRMACION, sistema); // una vez: cuando ya cuenta como trabada
+                }
+                return codigo.map(k -> compras.anotarError(dsl, c.id(), k)).orElse(false);
+            });
             // Solo la clase del fallo: su mensaje puede traer datos de otra capa (regla 90.2.1).
             String causa = fallo.getClass().getSimpleName();
             if (espera.hayQueAvisar(fallidos)) {

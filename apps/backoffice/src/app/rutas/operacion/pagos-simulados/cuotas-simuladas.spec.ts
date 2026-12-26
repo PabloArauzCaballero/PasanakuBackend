@@ -40,7 +40,7 @@ describe('CuotasSimuladas · [UI contra HTTP simulado] EJEC-18', () => {
     await f.whenStable()
     f.detectChanges()
   }
-  async function abrir(permisos = ['ver:operacion', 'ADMIN_PLATAFORMA']): Promise<F> {
+  async function abrir(permisos = ['ver:operacion', 'PAGO_SIMULAR']): Promise<F> {
     TestBed.inject(Sesion).abrir('t', permisos, 'r')
     const f = TestBed.createComponent(CuotasSimuladas)
     f.detectChanges()
@@ -120,7 +120,7 @@ describe('CuotasSimuladas · [UI contra HTTP simulado] EJEC-18', () => {
     expect(texto(f)).not.toContain('crudo del servidor')
   })
 
-  it('sin permiso: sin ADMIN_PLATAFORMA no hay selector ni acciones, solo la explicación (el 403 del servidor es la barrera)', async () => {
+  it('sin permiso: sin PAGO_SIMULAR no hay selector ni acciones, solo la explicación (el 403 del servidor es la barrera)', async () => {
     const f = await abrir(['ver:operacion'])
     expect(texto(f)).toContain('Simular pagos es de quien administra la plataforma.')
     expect(boton(f, 'Simular todos los pendientes')).toBeUndefined()
@@ -128,7 +128,7 @@ describe('CuotasSimuladas · [UI contra HTTP simulado] EJEC-18', () => {
   })
 
   it('correcto: con ?grupo= (enlace desde el detalle del grupo) llega preelegido y pide sus pagos sin tocar nada', async () => {
-    TestBed.inject(Sesion).abrir('t', ['ver:operacion', 'ADMIN_PLATAFORMA'], 'r')
+    TestBed.inject(Sesion).abrir('t', ['ver:operacion', 'PAGO_SIMULAR'], 'r')
     const f = TestBed.createComponent(CuotasSimuladas)
     f.componentRef.setInput('grupo', GRUPO)
     f.detectChanges()

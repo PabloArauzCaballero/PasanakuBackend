@@ -144,7 +144,7 @@ class DiligenciaElevadaPactoContratoTest extends BaseDeCumplimiento {
         assertThat(avisos(dos.usuarioId())).hasSize(3);
         var repetida = avisos(dos.usuarioId()).getLast();
         assertThat(repetida.get("nivel").asText()).isEqualTo("AMPLIADA");
-        assertThat(repetida.get("nivelRiesgo")).isEqualTo(original.get("nivelRiesgo"));
+        assertThat(repetida.has("nivelRiesgo")).as("el riesgo no viaja").isFalse();
         assertThat(OffsetDateTime.parse(repetida.get("elevadaEn").asText()))
                 .isCloseTo(
                         OffsetDateTime.parse(original.get("elevadaEn").asText()),

@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Los grupos vistos desde el backoffice (2026-10-29): el listado y un grupo con sus cupos. Solo lectura.
  *
  * <p>Corre con contexto de sistema, como la bandeja de admisiones: la RLS de {@code grupos} no conoce los roles del
- * backoffice y la puerta es el permiso del controlador ({@code ADMIN_PLATAFORMA} o {@code AUDITORIA_LEER}). Devuelve
+ * backoffice y la puerta es el permiso del controlador ({@code AUDITORIA_LEER}). Devuelve
  * datos del grupo y, por cupo, solo el alias y el estado: nada de contacto ni importes atribuibles a una persona.
  */
 @Service

@@ -78,3 +78,15 @@ decidida así para este turno). Argumentos a favor, para cuando se abra el ADR:
 rollback real, historial auditable de cambios de esquema, y una forma de expresar
 un `DROP COLUMN` con una ventana de "expand/contract" (agregar la columna nueva,
 migrar datos, dejar de leer la vieja, recién ahí borrarla) que hoy no existe.
+
+## Antes de aplicar la suma por movimiento (R-CTB-22)
+
+Este esquema deja de aplicarse si un saldo contable guardado no coincide con el mayor. Para no enterarse en medio del
+despliegue:
+
+1. Quien despliega corre `despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql`, que solo lee.
+2. Cero filas: se sigue. Alguna fila: **no se despliega**, y el resultado va a Contabilidad por un canal privado, porque trae
+   importes.
+3. Contabilidad busca la causa. El mayor manda: nunca se toca un asiento para que coincida con el saldo.
+4. Con la causa escrita, el dueño de la base iguala esa cuenta con `SELECT aportes.fn_ctb_recalcular_saldo('<id>')` y se repite
+   el paso 1.

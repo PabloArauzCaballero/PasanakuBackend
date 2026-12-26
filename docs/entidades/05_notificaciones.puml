@@ -285,6 +285,36 @@ package "Emision y entrega" {
     + estaSaludable(): Boolean
   }
 
+  ' E6 (2026-12-25): encender, apagar o cambiar la prioridad de un proveedor de mensajeria pide dos personas.
+  class CambioProveedor {
+    - id: UUID
+    - proveedorId: UUID
+    - accion: String <<ENCENDER | APAGAR | PRIORIDAD>>
+    - prioridadAnterior: Integer
+    - prioridadNueva: Integer
+    - motivo: String
+    - estado: String <<PENDIENTE | APLICADO | RECHAZADO>>
+    - propuestoPor: UUID
+    - propuestoEn: DateTime
+    - revisadoPor: UUID
+    - revisadoEn: DateTime
+    - motivoRechazo: String
+    - claveIdempotencia: UUID
+    --
+    + aprobar()
+    + rechazar(motivo)
+  }
+
+  class EvidenciaStepUpMensajeria {
+    - id: UUID
+    - jti: UUID
+    - operadorId: UUID
+    - cambioId: UUID
+    - acto: String <<PROPONER | APROBAR>>
+    - consumidaEn: DateTime
+    - venceEn: DateTime
+  }
+
   class ColaEnvio {
     - id: UUID
     - envioId: UUID
@@ -497,6 +527,8 @@ Notificacion "1" *-- "0..1" EnlacePagoNotificado
 Notificacion "1" *-- "0..1" BandejaEntrada
 EnvioNotificacion "*" --> "1" VersionPlantilla
 EnvioNotificacion "*" --> "1" ProveedorMensajeria
+CambioProveedor "*" --> "1" ProveedorMensajeria
+EvidenciaStepUpMensajeria "*" --> "1" CambioProveedor
 EnvioNotificacion "*" --> "1" CanalVinculado : destino >
 EnvioNotificacion "1" *-- "0..*" EventoEntregaMensaje
 EnvioNotificacion "1" *-- "0..1" ColaEnvio
@@ -643,6 +675,35 @@ entity "proveedor_mensajeria" as provmsg {
   prioridad : SMALLINT
   activo : BOOLEAN
   salud_porcentaje : DECIMAL(5,2)
+}
+
+' E6 (2026-12-25): dos personas y dos segundos factores para tocar un proveedor de mensajeria.
+entity "cambio_proveedor" as cambioprov {
+  * id : UUID <<PK>>
+  --
+  # proveedor_id : UUID <<FK, IDX>>
+  accion : VARCHAR(10) <<CK: ENCENDER|APAGAR|PRIORIDAD>>
+  prioridad_anterior : SMALLINT <<NULL>>
+  prioridad_nueva : SMALLINT <<NULL>>
+  motivo : VARCHAR(300)
+  estado : VARCHAR(10) <<CK: PENDIENTE|APLICADO|RECHAZADO, IDX>>
+  propuesto_por : UUID
+  propuesto_en : TIMESTAMPTZ
+  revisado_por : UUID <<NULL>>
+  revisado_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
+  clave_idempotencia : UUID <<UQ>>
+}
+
+entity "evidencia_step_up_mensajeria" as evidsumsj {
+  * id : UUID <<PK>>
+  --
+  jti : UUID <<UQ, la evidencia step-up de un cambio de proveedor se usa una sola vez>>
+  operador_id : UUID <<IDX>>
+  # cambio_id : UUID <<FK, IDX>>
+  acto : VARCHAR(10) <<CK: PROPONER|APROBAR>>
+  consumida_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ
 }
 
 entity "canal_vinculado" as canal {
@@ -808,6 +869,7 @@ entity "aviso_interno" as avint {
   tipo : VARCHAR(20) <<CK: INFO|ALERTA|CASO|REVISION|DESPLIEGUE|SISTEMA>>
   enlace : VARCHAR(300) <<NULL>>
   leido_en : TIMESTAMPTZ <<NULL, IDX>>
+  leido_por : UUID <<NULL>>
   creado_en : TIMESTAMPTZ <<IDX>>
   clave_idempotencia : VARCHAR(100) <<NULL>>
 }
@@ -888,6 +950,14 @@ entity "propuesta_politica_marketing" as proppol {
   clave_idempotencia : UUID <<UQ>>
 }
 
+' E6 (2026-12-25): la ultima vez que un proceso vigilado dijo que termino bien su vuelta.
+entity "senal_de_vida" as senal {
+  * id : UUID <<PK>>
+  --
+  emisor : VARCHAR(40) <<UQ>>
+  ultima_en : TIMESTAMPTZ
+}
+
 evt ||--o{ plant : "se comunica con"
 evt ||--o{ notif : "origina"
 evt ||--o{ prog : "se programa en"
@@ -897,6 +967,8 @@ notif ||--o| enlace : "adjunta"
 notif ||--o| bandeja : "espeja en"
 notif ||--o{ respin : "provoca"
 vplant ||--o{ envio : "formatea"
+provmsg ||--o{ cambioprov : "se cambia con"
+cambioprov ||--o{ evidsumsj : "se firma con"
 provmsg ||--o{ envio : "transporta"
 canal ||--o{ envio : "recibe"
 canal ||--o{ respin : "origina"

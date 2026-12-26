@@ -6,12 +6,12 @@ import 'package:aportaya_diseno/errores.dart';
 
 import 'errores_catalogados.dart';
 import 'contexto_de_error.dart';
-
 export 'contexto_de_error.dart';
-
 export 'error_de_red.dart';
 
-export 'errores_catalogados.dart' show campoDelDetalle;
+export 'errores_catalogados.dart' show campoDelDetalle, desdeDelDetalle;
+
+export 'errores_campo.dart';
 
 const Map<String, String> _catalogo = {
   'AP-CU01-01':
@@ -91,7 +91,13 @@ const Map<String, String> _catalogo = {
 };
 
 /// Campos que el contrato permite deducir sin interpretar el `detalle` opaco.
-enum CampoDeErrorApi { contrasena, fechaExpiracion }
+enum CampoDeErrorApi {
+  contrasena,
+  fechaExpiracion,
+  nombres,
+  apellidos,
+  fechaNacimiento,
+}
 
 /// ¿La app tiene un texto propio para este código? Las pantallas lo usan para no tapar un rechazo
 /// explicable con el genérico por estado.
@@ -103,12 +109,15 @@ String mensajeDe(
   int? estado,
   ContextoErrorApi contexto = ContextoErrorApi.general,
   String? campoDelServidor,
+  DateTime? desde,
 }) {
   if (codigo == 'AP-CU01-03' && campoDelServidor != null) {
     final porCampo = cuentaYaExistePorCampo[campoDelServidor];
     if (porCampo != null) return porCampo;
   }
   if (contexto == ContextoErrorApi.verificacionCorreo) {
+    final tope = topeDeCodigosDelAlta(codigo, desde);
+    if (tope != null) return tope;
     final mensajeCorreo = switch (codigo) {
       'AP-CU01-07' =>
         'No pudimos enviar un código al correo. Verificá la dirección e intentá de nuevo.',
@@ -156,11 +165,13 @@ class ErrorDeApi implements Exception, ErrorPresentable {
     required this.estado,
     this.contexto = ContextoErrorApi.general,
     this.campoDelServidor,
+    DateTime? desde,
   }) : mensaje = mensajeDe(
          codigo,
          estado: estado,
          contexto: contexto,
          campoDelServidor: campoDelServidor,
+         desde: desde,
        );
 
   final String codigo;
@@ -174,14 +185,6 @@ class ErrorDeApi implements Exception, ErrorPresentable {
   final ContextoErrorApi contexto;
   @override
   final String mensaje;
-
-  CampoDeErrorApi? get campo => switch ((contexto, codigo)) {
-    (_, 'AP-CU01-06') => CampoDeErrorApi.contrasena,
-    (ContextoErrorApi.general, 'AP-CU01-07') => CampoDeErrorApi.fechaExpiracion,
-    (ContextoErrorApi.registro, 'AP-CU01-07') =>
-      CampoDeErrorApi.fechaExpiracion,
-    _ => null,
-  };
 
   @override
   bool get sinConexion => false;

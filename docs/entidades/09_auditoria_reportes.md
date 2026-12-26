@@ -572,6 +572,10 @@ dos horas un domingo es una cosa; el mismo servicio caído el día de vencimient
 cuarenta grupos es otra completamente distinta, y hay que poder cuantificarla —
 entre otras cosas para decidir si corresponde condonar la mora de ese día.
 
+`origenEvento` y `origenId` dicen qué detectó el sistema solo (un saldo que no cuadra, una
+historia alterada) y sobre qué registro; vacíos si lo declaró una persona. Mientras ese
+incidente siga sin resolver, el mismo hecho no abre otro (`R-AUD-17`).
+
 `causaRaiz` y `accionesCorrectivas` con post mortem convierten el incidente en
 aprendizaje en vez de en un susto que se repite.
 

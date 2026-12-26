@@ -99,7 +99,7 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
-    // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la
+    // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige CUSTODIA_CONCILIAR y la
     // pantalla lo vuelve a chequear antes de montar el formulario.
     path: 'custodia',
     loadComponent: () => import('./custodia/pantalla-de-conciliaciones').then((m) => m.PantallaDeConciliaciones),
@@ -146,7 +146,9 @@ export const rutasOperacion: Routes = [
   // aunque viva dentro del dominio `operacion` que B1 posee. Es la única entrada de esta
   // lista que F6 agrega; el resto de `operacion.routes.ts` lo llena B1.
   {
+    // `consultarSaludDeServicios` pide uno de estos dos: antes se le abría a toda la sección y le respondía 403.
     path: 'estado',
+    canMatch: [requiereAlguno('TABLERO_SISTEMAS_VER', 'AUDITORIA_LEER')],
     loadComponent: () => import('./estado/pantalla-de-estado').then((m) => m.PantallaDeEstado),
     title: 'Arquitectura y estado · AportaYa',
   },

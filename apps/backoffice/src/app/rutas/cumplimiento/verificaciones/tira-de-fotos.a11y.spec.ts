@@ -6,6 +6,7 @@ import { axe } from 'vitest-axe'
 import { describe, expect, it } from 'vitest'
 import { ExpedienteEnRevisionEstadoEnum, type ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { GATEWAY } from '../../../nucleo/gateway'
+import { Sesion } from '../../../nucleo/sesion'
 import { TiraDeFotos } from './tira-de-fotos'
 
 /** Un expediente al que le falta el reverso: el caso que hay que poder leer sin abrir nada. */
@@ -29,9 +30,15 @@ describe('TiraDeFotos · accesibilidad', () => {
         { provide: GATEWAY, useValue: 'http://gw/api/v1' },
       ],
     })
+    TestBed.inject(Sesion).abrir('t', ['DOCUMENTO_IDENTIDAD_VER'], 'r')
     const fixture = TestBed.createComponent(TiraDeFotos)
     fixture.componentRef.setInput('expediente', EXPEDIENTE)
     fixture.detectChanges()
+    expect(await axe(fixture.nativeElement)).toHaveNoViolations()
+    // Resuelto: aparece la pregunta de para qué se abren.
+    fixture.componentRef.setInput('expediente', { ...EXPEDIENTE, estado: ExpedienteEnRevisionEstadoEnum.Aprobada })
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('ap-grupo-radio')).not.toBeNull()
     expect(await axe(fixture.nativeElement)).toHaveNoViolations()
   })
 })

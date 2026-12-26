@@ -1,6 +1,7 @@
 package bo.aportaya.kyc.aplicacion;
 
 import bo.aportaya.kyc.dominio.ExpedienteDeIdentidad;
+import bo.aportaya.kyc.dominio.MotivoDeLectura;
 import bo.aportaya.kyc.dominio.puertos.TitularesDeIdentidad;
 import bo.aportaya.kyc.dominio.puertos.TitularesDeIdentidad.Titular;
 import bo.aportaya.kyc.infraestructura.ResolucionRepositorio;
@@ -130,7 +131,9 @@ public class CU02RevisarExpediente {
     private static ExpedienteDeIdentidad conTitular(ExpedienteDeIdentidad expediente, Titular titular) {
         return titular == null
                 ? null
-                : expediente.conTitular(titular.nombreCompleto(), titular.telefono(), titular.correo());
+                : expediente
+                        .conTitular(titular.nombreCompleto(), titular.telefono(), titular.correo())
+                        .conNacimiento(titular.fechaNacimiento(), titular.edad());
     }
 
     /**
@@ -142,14 +145,15 @@ public class CU02RevisarExpediente {
      * que cargue una imagen seria exactamente lo que el ADR-034 prohibe.
      */
     @Transactional
-    public ContenidoAlmacenado contenido(UUID verificacionId, String cara, String ip, ContextoSesion ctx) {
-        String clave = claveConRastro(verificacionId, cara, ip, ctx);
+    public ContenidoAlmacenado contenido(
+            UUID verificacionId, String cara, MotivoDeLectura motivo, String ip, ContextoSesion ctx) {
+        String clave = claveConRastro(verificacionId, cara, motivo, ip, ctx);
         return almacen.leer(ClaveObjeto.de(clave));
     }
 
     @Transactional
-    public Enlace foto(UUID verificacionId, String cara, String ip, ContextoSesion ctx) {
-        String clave = claveConRastro(verificacionId, cara, ip, ctx);
+    public Enlace foto(UUID verificacionId, String cara, MotivoDeLectura motivo, String ip, ContextoSesion ctx) {
+        String clave = claveConRastro(verificacionId, cara, motivo, ip, ctx);
         return new Enlace(
                 almacen.urlTemporal(ClaveObjeto.de(clave), VIGENCIA_DEL_ENLACE),
                 reloj.ahora().atOffset(ZoneOffset.UTC).plus(VIGENCIA_DEL_ENLACE));
@@ -160,16 +164,27 @@ public class CU02RevisarExpediente {
      * o la cara de alguien es leer su dato personal mas sensible. Si la clave no existe no hubo lectura y no se
      * registra nada (el {@code ErrorDeDominio} de {@link RevisionRepositorio#claveDeFoto} sale antes).
      */
-    private String claveConRastro(UUID verificacionId, String cara, String ip, ContextoSesion ctx) {
+    private String claveConRastro(
+            UUID verificacionId, String cara, MotivoDeLectura motivo, String ip, ContextoSesion ctx) {
         String[] clave = new String[1];
         UUID titular = datos.conContexto(ctx, dsl -> {
             clave[0] = revisiones.claveDeFoto(dsl, verificacionId, cara);
-            return revisiones
-                    .porId(dsl, verificacionId)
-                    .map(ExpedienteDeIdentidad::usuarioId)
-                    .orElseThrow();
+            ExpedienteDeIdentidad expediente =
+                    revisiones.porId(dsl, verificacionId).orElseThrow();
+            // AP-CU01-14: el motivo tiene que ser cierto, o la bitacora explica algo que no paso.
+            if (!motivo.correspondeA(expediente)) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(1, 14), "Ese expediente ya esta resuelto: elegi para que lo abris.");
+            }
+            return expediente.usuarioId();
         });
-        lecturas.registrarLectura(ctx.usuarioId(), List.of(titular), "LECTURA", JUSTIFICACION_FOTO + cara, ip, ctx);
+        lecturas.registrarLectura(
+                ctx.usuarioId(),
+                List.of(titular),
+                "LECTURA",
+                JUSTIFICACION_FOTO + cara + ". Motivo: " + motivo,
+                ip,
+                ctx);
         return clave[0];
     }
 

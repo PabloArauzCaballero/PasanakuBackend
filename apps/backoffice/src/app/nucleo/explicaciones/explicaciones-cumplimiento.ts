@@ -54,6 +54,12 @@ export const moduloCumplimientoExplicacion: ExplicacionDeModulo = {
       negocio:
         'Envío de informes oficiales a la Unidad de Investigaciones Financieras. Cumple el mandato de la ley de informar mensualmente las operaciones que superan los topes legales, manteniendo a AportaYa como una entidad financiera tecnológica transparente y regulada.',
     },
+    '/cumplimiento/uif/operaciones': {
+      sistemas:
+        'Formularios generados por operación (CU-41 y CU-42) y control independiente de los que faltan. Las operaciones llegan del libro de billetera por evento y una puesta al día recupera las que no llegaron. Cada página deja rastro de lectura por persona.',
+      negocio:
+        'Muestra qué operaciones alcanzaron un umbral de la norma y si falta algún formulario o alguna medición antes de armar el reporte del mes. Es información reservada: nunca se le comenta a la persona.',
+    },
     '/cumplimiento/uif/requerimientos': {
       sistemas:
         'Bandeja de requerimientos de información judicial, fiscal o de supervisión bancaria (CU-45). Controla plazos perentorios de respuesta con cálculo automático de días hábiles, registro de número de oficio fiscal y trazabilidad estricta de la información entregada.',

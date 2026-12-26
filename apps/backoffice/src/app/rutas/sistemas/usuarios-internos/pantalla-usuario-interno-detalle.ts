@@ -10,7 +10,7 @@ import { Migas } from '@aportaya/ui/migas/migas'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
 import { Sesion } from '../../../nucleo/sesion'
 import { EstadoDeInvitacion } from '../../acceso/invitacion/estado-de-invitacion'
-import type { SalidaAsignacionDeRol, UsuarioInternoFicha } from '../dominio/gobierno-de-accesos'
+import { avisoDeAsignacion, quedoPendiente, type RespuestaDeAsignacion, type UsuarioInternoFicha } from '../dominio/gobierno-de-accesos'
 import { usuarioInterno } from '../dominio/usuarios-internos'
 import { PERMISOS_DE_GESTION_DE_PERSONAL } from '../personal-y-accesos'
 import { textosSistemas } from '../textos'
@@ -144,9 +144,10 @@ export class PantallaUsuarioInternoDetalle {
     this.recurso.reload()
   }
 
-  protected onRolAsignado(r: SalidaAsignacionDeRol): void {
+  protected onRolAsignado(r: RespuestaDeAsignacion): void {
     this.mostrarModalRol.set(false)
-    this.aviso.set(r.yaExistia ? `Ya tenía el rol ${r.rolCodigo} con ese ámbito: no se cambió nada.` : `Rol ${r.rolCodigo} asignado.${r.requiereMfa ? ' Todavía no tiene segundo factor confirmado: no podrá entrar hasta configurarlo.' : ''}`)
+    this.aviso.set(avisoDeAsignacion(r))
+    if (quedoPendiente(r)) return
     this.recurso.reload()
   }
 }

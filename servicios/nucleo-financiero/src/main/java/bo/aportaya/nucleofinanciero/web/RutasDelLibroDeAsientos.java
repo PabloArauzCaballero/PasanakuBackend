@@ -9,7 +9,6 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.OrigenDeAsiento;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeAsientos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRepartos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
@@ -40,7 +39,6 @@ abstract class RutasDelLibroDeAsientos extends RutasDelPozoParaAportes {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
     public ResponseEntity<PaginaDeAsientos> listarAsientos(
             OrigenDeAsiento origenTipo,
             UUID origenId,
@@ -71,7 +69,6 @@ abstract class RutasDelLibroDeAsientos extends RutasDelPozoParaAportes {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
     public ResponseEntity<AsientoDelMayor> verAsiento(UUID asientoId) {
         Traza.marcarCasoDeUso("CU-24", asientoId.toString());
         return ResponseEntity.ok(

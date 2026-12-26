@@ -59,6 +59,15 @@ class ErpPeriodosWebTest {
     private CU103FacturaDeProveedor cu103;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104;
 
     @MockitoBean
@@ -69,6 +78,9 @@ class ErpPeriodosWebTest {
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero descarga;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.ConsultarListadosDeErp listados;
@@ -175,7 +187,8 @@ class ErpPeriodosWebTest {
                                         LocalDate.of(2026, 1, 31),
                                         Optional.of(java.time.OffsetDateTime.parse("2026-02-02T15:00:00Z")),
                                         Optional.of(new java.math.BigDecimal("1500.00")),
-                                        Optional.of(new java.math.BigDecimal("1500.00"))),
+                                        Optional.of(new java.math.BigDecimal("1500.00")),
+                                        2),
                                 new CU100AbrirCerrarPeriodo.PeriodoConCierre(
                                         UUID.randomUUID(),
                                         2,
@@ -184,7 +197,8 @@ class ErpPeriodosWebTest {
                                         LocalDate.of(2026, 2, 28),
                                         Optional.empty(),
                                         Optional.empty(),
-                                        Optional.empty()))));
+                                        Optional.empty(),
+                                        0))));
         when(cu100.periodosDelEjercicio(eq(PERIODO), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(100, 5), "Ese ejercicio fiscal no existe."));
 
@@ -192,6 +206,7 @@ class ErpPeriodosWebTest {
                         .with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_COBRAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.periodos[0].totalDebe").value("1500.00"))
+                .andExpect(jsonPath("$.periodos[0].facturasSinAprobar").value(2))
                 .andExpect(jsonPath("$.periodos[1].totalDebe").doesNotExist())
                 .andExpect(jsonPath("$.periodos[1].estado").value("ABIERTO"));
         mvc.perform(get("/erp/ejercicios/{id}/periodos", PERIODO)
@@ -232,5 +247,35 @@ class ErpPeriodosWebTest {
         mvc.perform(get("/erp/estados-financieros/{id}/documento", EJERCICIO)
                         .with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName(
+            "GET /erp/estados-financieros: 200 con CONTABILIDAD_ERP_REPORTES, 403 sin el, 401 sin sesion, 422 con medio cursor")
+    void listaLosGenerados() throws Exception {
+        var momento = java.time.OffsetDateTime.parse("2026-02-02T15:00:00Z");
+        when(generados.listar(eq(java.util.Optional.empty()), any(), eq(25), any()))
+                .thenReturn(new bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros.Pagina(
+                        java.util.List.of(new bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros.EstadoGenerado(
+                                EJERCICIO, "BALANCE_GENERAL", 2026, 1, momento, "a1b2", true)),
+                        java.util.Optional.empty(),
+                        java.util.Optional.empty()));
+        when(generados.listar(eq(java.util.Optional.of(momento)), any(), eq(25), any()))
+                .thenThrow(new ErrorDeNegocio(CodigoError.de(106, 7), "El cursor va entero."));
+        var auditor = Sesiones.como("AUDITOR_INTERNO", "CONTABILIDAD_ERP_REPORTES");
+
+        mvc.perform(get("/erp/estados-financieros").with(auditor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].tipo").value("BALANCE_GENERAL"))
+                .andExpect(jsonPath("$.items[0].mes").value(1))
+                .andExpect(jsonPath("$.items[0].provisorio").value(true));
+        mvc.perform(get("/erp/estados-financieros")
+                        .param("antesDe", momento.toString())
+                        .with(auditor))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU106-07"));
+        mvc.perform(get("/erp/estados-financieros").with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/erp/estados-financieros")).andExpect(status().isUnauthorized());
     }
 }

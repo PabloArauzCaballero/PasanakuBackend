@@ -7,7 +7,6 @@ import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio.Asigna
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.LinkedHashSet;
@@ -46,13 +45,13 @@ public class CU08VencerAccesos {
             Datos datos,
             AccesosRepositorio accesos,
             GobiernoDeAccesosRepositorio gobierno,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             Reloj reloj,
             @Value("${identidad.accesos.lote-de-vencimiento:500}") int lote) {
         this.datos = datos;
         this.accesos = accesos;
         this.gobierno = gobierno;
-        this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
+        this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
         this.lote = lote;
     }

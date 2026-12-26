@@ -1,0 +1,47 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarOperadoresDeSoporte",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/atencion/operadores",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "operadorId": "2b17d7a2-c48a-4d2c-8f9d-ea8eefa214ce",
+            "alias": "alias",
+            "soyYo": true
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "operadorId": "2b17d7a2-c48a-4d2c-8f9d-ea8eefa214ce",
+            "alias": "alias",
+            "soyYo": true
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU161-01",
+        "mensaje": "Ticket ya tomado",
+        "detalle": {},
+        "trazaId": "traza-listarOperadoresDeSoporte-rechazo"
+      }
+    }
+  }
+}

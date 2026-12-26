@@ -1,0 +1,24 @@
+Union de las corridas 8 y 9 de TEST, 2026-12-25
+
+Partes: #1175 6fff11535 · #1173 f95c8e99a (y dev f1bf21630) · corrida 8 99fc9f67f · 6c90ee572 (#1163 + #1164) · la 88 99ea7709f ·
+#1170 c7c480e1c · #1103 168199ce8 · #1178 9acea03e6 · #1179 67534df86 · #1182 ed0b3ca9b · 8020211e5 · Kong: 5362aacbc y 1a78aa9d5
+
+Lo que git unio sin choque y estaba mal (lo encontraron la compilacion y las pruebas):
+  1. El codigo para que un operador confirme su correo gastaba el cupo de las altas. Ahora sale de la parte del personal.
+  2. ALR-06 y ALR-07 leian tablas que rol_alarmas no puede leer: nunca habrian sonado. Ahora van por funcion y solo cuentan.
+  3. ALR-06, ALR-07 y ALR-20 no tenian el aviso, el enlace ni la marca de reservada que el evaluador exige.
+  4. El 406 salia con dos codigos segun quien contestara. Queda AP-VAL-04.
+  5. RutasPorRolContratoTest contaba una clase generada: pasaba solo donde ya se habia compilado. Lo vio R4.
+  6. Un metodo renombrado, una prueba con el permiso viejo de las fotos y dos con el constructor viejo.
+
+Verificado sobre la union:
+  Boveda y esquema: los 31 pasos de los dos trabajos de CI, 0 rojos
+  Esquema: 0 diferencias desde test (fc3963287) y desde dev (9c52b00de). Humo: 0 FALLA
+  probar_con_el_rol.py: 44 consultas con rol_alarmas, 0 fallas
+  Kong: probar_guardia.sh y probar_caida.sh con contenedores reales, bien
+  Servidor: unitarias, contrato, web y barrido de todos los servicios
+Probador de alarmas: ademas hace sonar ALR-06 y ALR-07 con el rol real.
+
+Sin correr en local sobre la punta: integracion completa y cobertura (se corto a los pocos minutos para corregir el punto 5) y el
+frente entero despues del ultimo arreglo. Antes de ese arreglo el backoffice dio 2154 de 2155, y la que fallaba se corrigio y
+corrio sola. Las corre el CI. La app la corre E4: aca no hay Flutter.
