@@ -19,7 +19,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `a1cea2507` | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Última tanda, #1196 | `61372503e` | CI corriendo; incluye #1189 y #1200. Conformes R2, R3, R4, R5 y R7. Faltan R1 y R6 |
+| Última tanda, #1196 | `61372503e` | CI corriendo; incluye #1189 y #1200. Conformes R1, R2, R3, R4, R5 y R7. Falta R6 |
 | Corrida chica | `759e7cb77` | la arma E5 sobre `61372503e`; sin compilar entera, faltan el extracto y la 303 |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
@@ -30,10 +30,11 @@ en TEST 274 (18,4 %).
 
 ## Qué sigue
 
-1. Fusionar #1196 a `dev` cuando toda su CI esté verde, iPhone incluido, y estén los vistos de R1 y R6. Contiene
+1. Fusionar #1196 a `dev` cuando toda su CI esté verde, iPhone incluido, y esté el visto de R6. Contiene
    #1189 y #1200. Unida a `dev` `0f9d66ea4` da su mismo árbol (`26dde56e33a4`); si `dev` se movió, repetir esa comprobación
    con `git merge-tree --write-tree origin/dev 61372503e` y, si difiere, unir `dev` y correr la CI de nuevo.
-2. Esperar `dev` en verde.
+2. Esperar `dev` en verde, incluido «Punta a punta financiero», que no corre en los PR. Mirar cuántas pruebas ejecutó: pasa
+   aunque no encuentre ninguna, y en ese caso no cuenta.
 3. #1017 (documentos).
 4. Corrida chica: 285, 296, 262 (partes 2 y 3), 300, 299, 281, guion del operador, extracto de E4, texto de AP-CU11-25,
    303 (semillas de tarifas sin repetidos; obligatoria para el paso 1)
