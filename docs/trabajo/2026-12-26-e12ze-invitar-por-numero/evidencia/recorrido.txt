@@ -8,7 +8,7 @@ invita de nuevo al mismo número, sin revocar               422 AP-CU69-09
 revoca                                                     204
 revoca otra vez                                            204
 reinvita al mismo número                                   201   enlace: sí
-   invitaciones de grupos: 2, enlaces de identidad: 3 (el tercero es el del pedido rechazado con 69-09, que se revoca)
+   invitaciones de grupos: 2, enlaces de identidad: 3 (uno es el del pedido rechazado con 69-09, y queda revocado)
    emisor guardado en identidad y en grupos: quien creó el grupo
 == quien no administra
 integrante: invitar 422 AP-CU69-07 · revocar 422 AP-CU69-05
