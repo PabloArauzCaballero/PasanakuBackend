@@ -28,7 +28,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * CU-06 · Revision periodica de conocimiento del cliente.
+ * CU-06 · Compara el perfil declarado con lo observado y deja programada la revision periodica de conocimiento. Que se hizo lo registra
+ * una persona, en {@link RegistrarRevisionDeConocimiento}.
  *
  * <p>Trabajo programado, **idempotente por usuario y periodo**: si el planificador
  * dispara dos veces el mismo dia, o si se reintenta tras un fallo, no se abren dos
@@ -141,8 +142,7 @@ public class CU06RevisarConocimiento {
                 }
             }
 
-            revisiones.ejecutar(dsl, revisionId, resultado, ctx.usuarioId(), hoy);
-
+            // La comparacion no da la revision por hecha: la cierra una persona, con su respaldo (R-UIF-25).
             NivelRiesgo riesgo = NivelRiesgo.valueOf(calificacion.nivel());
             LocalDate proxima = periodicidad.proximaDesde(hoy, riesgo);
 

@@ -1,6 +1,6 @@
 import type { PlazoPendiente } from '../dominio/cu06-plazos'
 
-/** Dónde se atiende cada uno y con qué códigos se abre: los mismos de su ruta. Sin `ruta`, todavía no hay pantalla. */
+/** Dónde se atiende cada uno y con qué códigos se abre: los mismos de su ruta. Sin `ruta`, se atiende acá mismo. */
 type Destino = { texto: string; ruta?: string; ir?: string; codigos?: readonly string[] }
 
 export const textosPlazos = {
@@ -11,7 +11,6 @@ export const textosPlazos = {
   explicacionVacio: 'Los plazos aparecen acá unos días antes de su fecha.',
   ayuda: 'Busca por tipo, detalle o situación en la página cargada: el servidor no admite búsqueda.',
   columnas: { tipo: 'Qué hay que hacer', referencia: 'Detalle', venceEl: 'Vence el', situacion: 'Situación' },
-  sinPantalla: 'Se registra fuera de esta pantalla',
   sinDefinir: 'Cumplimiento todavía no definió cuánto puede esperar una alerta sin analista. Hasta que lo haga, se muestran sin fecha.',
   tipos: {
     REVISION_CONOCIMIENTO: { texto: 'Revisar a un participante' },

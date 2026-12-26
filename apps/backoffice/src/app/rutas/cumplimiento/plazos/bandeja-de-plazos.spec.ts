@@ -25,7 +25,7 @@ describe('BandejaDePlazos · CU-06', () => {
     const { fixture, http } = abrir(['CUMPLIMIENTO_REPORTAR', 'CUMPLIMIENTO_ALERTAS'])
     http.expectOne((r) => r.url === URL).flush(pagina([plazo(1, { tipo: 'ALERTA_SIN_ANALISTA', referencia: 'ALTA', venceEl: null, situacion: 'SIN_PLAZO' }), plazo(2, { tipo: 'REVISION_CONOCIMIENTO', referencia: null })], { sinPlazo: 1, vencidos: 1 }))
     await asentar(fixture)
-    for (const t of ['Plazo sin definir', T.sinDefinir, 'Severidad alta', T.sinPantalla]) expect(textoDe(fixture)).toContain(t)
+    for (const t of ['Plazo sin definir', T.sinDefinir, 'Severidad alta', 'Registrar la revisión']) expect(textoDe(fixture)).toContain(t)
     expect(enlaces(fixture)).toEqual(['/cumplimiento/alertas'])
   })
 

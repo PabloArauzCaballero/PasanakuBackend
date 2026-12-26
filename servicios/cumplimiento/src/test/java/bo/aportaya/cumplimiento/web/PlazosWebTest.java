@@ -45,6 +45,9 @@ class PlazosWebTest {
     private ConsultarPlazos consulta;
 
     @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.RegistrarRevisionDeConocimiento revisiones;
+
+    @MockitoBean
     private OperacionesUifWeb operaciones;
 
     @MockitoBean

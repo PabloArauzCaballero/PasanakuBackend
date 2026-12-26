@@ -5,6 +5,7 @@ import { BandejaDeCasos } from '../casos/bandeja-de-casos'
 import { PantallaDeContinuidad } from '../colas/pantalla-de-continuidad'
 import { PantallaDeEventos } from '../colas/pantalla-de-eventos'
 import { BandejaDePlazos } from '../plazos/bandeja-de-plazos'
+import { RegistrarRevision } from '../plazos/registrar-revision'
 import { BandejaDeOperaciones } from '../uif/bandeja-de-operaciones'
 import { BandejaDeReportes } from '../uif/bandeja-de-reportes'
 import { ContenedorDeAlerta } from '../alertas/contenedor-de-alerta'
@@ -76,6 +77,15 @@ describe('bandejas de cumplimiento · accesibilidad', () => {
     const { fixture, http } = montar(BandejaDePlazos, ['CUMPLIMIENTO_REPORTAR', 'CUMPLIMIENTO_ALERTAS'])
     const plazo = (n: number, tipo: string, venceEl: string | null, situacion: string) => ({ tipo, referenciaId: `p-${n}`, referencia: 'x', venceEl, situacion })
     http.expectOne((r) => r.url === `${GW}/uif/plazos`).flush({ items: [plazo(1, 'REPORTE', '2020-01-01', 'VENCIDO'), plazo(2, 'REVISION_CONOCIMIENTO', '2999-01-01', 'POR_VENCER'), plazo(3, 'ALERTA_SIN_ANALISTA', null, 'SIN_PLAZO')], vencidos: 1, porVencer: 1, sinPlazo: 1, proximoDespuesDe: null, proximoDespuesDeId: null })
+    await asentar(fixture)
+    expect(await axe(fixture.nativeElement)).toHaveNoViolations()
+  })
+
+  it('registrar una revisión: con sus errores a la vista, sin violaciones', async () => {
+    const { fixture, http } = montar(RegistrarRevision, ['CUMPLIMIENTO_REPORTAR', 'PARTICIPANTES_LEER'], 'OPERADOR', { calificacionId: 'c-1' })
+    http.expectOne(`${GW}/uif/revisiones-de-conocimiento/c-1`).flush({ calificacionId: 'c-1', usuarioId: 'u-1', nivelDeRiesgo: 'ALTO', cadaCuantosMeses: 6, venceEl: '2026-12-10', anteriorEl: null, anteriorResultado: null })
+    await asentar(fixture)
+    await fixture.componentInstance.enviar()
     await asentar(fixture)
     expect(await axe(fixture.nativeElement)).toHaveNoViolations()
   })

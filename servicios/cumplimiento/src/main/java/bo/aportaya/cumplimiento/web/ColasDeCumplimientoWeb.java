@@ -7,6 +7,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeActas;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeEventosDeRiesgo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeIncidentes;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDePruebasDeContinuidad;
+import bo.aportaya.cumplimiento.web.generado.modelo.PlanDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaActaDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaPruebaDeContinuidad;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -43,6 +44,12 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
     public ResponseEntity<SalidaPruebaDeContinuidad> registrarPruebaDeContinuidad(
             UUID idempotencyKey, EntradaPruebaDeContinuidad cuerpo) {
         return acciones.registrarPrueba(cuerpo);
+    }
+
+    @Override
+    @Permiso("RIESGO_OPERATIVO_REGISTRAR")
+    public ResponseEntity<List<PlanDeContinuidad>> listarPlanesDeContinuidad() {
+        return acciones.planes();
     }
 
     // CU-94: quien levanta el acta es la sesion; el cuerpo no lleva actor.

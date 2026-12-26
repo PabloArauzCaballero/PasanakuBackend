@@ -202,6 +202,9 @@ package "Conocimiento del cliente (debida diligencia)" {
     - fechaEjecutada: Date
     - resultado: String
     - estado: String
+    - fundamento: String
+    - respaldo: String
+    - registradaEn: DateTime
     --
     + estaVencida(): Boolean
   }
@@ -1227,6 +1230,9 @@ entity "revision_periodica_kyc" as revkyc {
   fecha_ejecutada : DATE <<NULL>>
   resultado : VARCHAR(30) <<NULL>>
   estado : VARCHAR(15) <<CK, IDX>>
+  fundamento : VARCHAR(1000) <<NULL>>
+  respaldo : VARCHAR(255) <<NULL>>
+  registrada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "expediente_cliente" as expediente {

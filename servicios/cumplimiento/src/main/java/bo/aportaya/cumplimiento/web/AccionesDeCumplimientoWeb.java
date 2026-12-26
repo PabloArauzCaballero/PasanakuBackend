@@ -14,6 +14,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaPruebaDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRequerimientoDeAutoridad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaRequerimiento;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaSesionDeComite;
+import bo.aportaya.cumplimiento.web.generado.modelo.PlanDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.RespuestaPreparada;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaActaDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaPruebaDeContinuidad;
@@ -115,6 +116,18 @@ class AccionesDeCumplimientoWeb {
                 .preparadaPor(o.preparadaPor())
                 .preparadaEn(o.preparadaEn())
                 .laPreparoQuienConsulta(ctx.usuarioId().equals(o.preparadaPor())));
+    }
+
+    ResponseEntity<List<PlanDeContinuidad>> planes() {
+        Traza.marcarCasoDeUso("CU-56", "planes");
+        return ResponseEntity.ok(acciones.planesDeContinuidad(sesion.actual()).stream()
+                .map(p -> new PlanDeContinuidad()
+                        .planId(p.id())
+                        .proceso(p.proceso())
+                        .rtoMinutos(p.rtoMinutos())
+                        .rpoMinutos(p.rpoMinutos())
+                        .proximaPrueba(p.proximaPrueba()))
+                .toList());
     }
 
     ResponseEntity<SalidaPruebaDeContinuidad> registrarPrueba(EntradaPruebaDeContinuidad cuerpo) {

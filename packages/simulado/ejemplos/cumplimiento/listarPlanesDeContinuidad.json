@@ -1,0 +1,45 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "listarPlanesDeContinuidad",
+  "metodo": "get",
+  "ruta": "/cumplimiento/continuidad/planes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "planId": "2301aa72-6141-4d7a-8240-f708844307ec",
+          "proceso": "proceso",
+          "rtoMinutos": 1,
+          "rpoMinutos": 1,
+          "proximaPrueba": "2026-01-15"
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "planId": "2301aa72-6141-4d7a-8240-f708844307ec",
+          "proceso": "proceso",
+          "rtoMinutos": 1,
+          "rpoMinutos": 1,
+          "proximaPrueba": "2026-01-15"
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU56-01",
+        "mensaje": "Sin acta de comite",
+        "detalle": {},
+        "trazaId": "traza-listarPlanesDeContinuidad-rechazo"
+      }
+    }
+  }
+}

@@ -28,10 +28,10 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO revision_periodica_kyc (usuario_id, calificacion_riesgo_id, ejecutada_por, fecha_programada, fecha_ejecutada, resultado, estado) VALUES
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000001'), NULL, (SELECT id FROM usuario WHERE codigo_publico = 'USR000007'), (current_date + interval '-60 days'), (current_date + interval '-58 days'), 'SIN_CAMBIOS', 'EJECUTADA'),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000005'), NULL, NULL, (current_date + interval '45 days'), NULL, NULL, 'PROGRAMADA'),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000004'), NULL, NULL, (current_date + interval '-10 days'), NULL, NULL, 'VENCIDA')
+    INSERT INTO revision_periodica_kyc (usuario_id, calificacion_riesgo_id, ejecutada_por, fecha_programada, fecha_ejecutada, resultado, estado, fundamento, respaldo, registrada_en) VALUES
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000001'), NULL, (SELECT id FROM usuario WHERE codigo_publico = 'USR000007'), (current_date + interval '-60 days'), (current_date + interval '-58 days'), 'RATIFICADA', 'EJECUTADA', 'Revisión sintética de la semilla: datos, ocupación y movimientos sin cambios.', 'EXP-DEMO-0001', ((current_date - 58) + time '12:00') AT TIME ZONE 'America/La_Paz'),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000005'), NULL, NULL, (current_date + interval '45 days'), NULL, NULL, 'PROGRAMADA', NULL, NULL, NULL),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000004'), NULL, NULL, (current_date + interval '-10 days'), NULL, NULL, 'VENCIDA', NULL, NULL, NULL)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

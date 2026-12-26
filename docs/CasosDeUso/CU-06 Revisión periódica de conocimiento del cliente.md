@@ -37,10 +37,11 @@ normas: [UIF EBR]
 4. Se recalculan los [[factor_riesgo_evaluado]] con la [[matriz_riesgo_lft]]
    vigente.
 5. Según el resultado:
-   - **sin cambios** → se cierra la revisión con `resultado='RATIFICADA'` y se
-     programa la siguiente;
-   - **sube el riesgo** → nueva [[calificacion_riesgo_cliente]] y exigencia de
-     [[debida_diligencia]] superior ([[CU-02 Elevar nivel de debida diligencia]]);
+   - **sin cambios** → una persona cierra la revisión con `resultado='RATIFICADA'`;
+     la siguiente fecha sale de la periodicidad;
+   - **hace falta algo más** → una persona la cierra con `resultado='OBSERVADA'`. Eso
+     solo deja constancia: una medida sobre la cuenta se propone en la ficha de la
+     persona y la decide otra ([[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]]);
    - **desvío severo** → se genera [[alerta_monitoreo_lft]] y puede abrirse
      [[caso_investigacion_lft]].
 6. Se actualiza [[expediente_cliente]] (`completitud_porcentaje`,
@@ -58,6 +59,17 @@ oficios de autoridad, reportes regulatorios, pruebas de continuidad y alertas si
 - **Vencer no cambia nada solo:** ni limita una cuenta, ni abre un expediente. Lo decide una persona.
 - Cuánto puede esperar una alerta sin analista lo define Cumplimiento. Sin ese número la pantalla dice «plazo sin definir», y en
   producción el servicio no arranca.
+
+### Registrar que se hizo
+
+La comparación automática no da una revisión por hecha: la cierra una persona de Cumplimiento, desde *Plazos* (`R-UIF-25`).
+
+- Deja el resultado, **qué miró** y **dónde está el respaldo**. Quién y cuándo los pone el servidor.
+- La próxima fecha es el día en que se hizo más la periodicidad guardada en la calificación. Nadie la escribe a mano.
+- Se registra desde que entra en el aviso. No la registra la propia persona revisada, y si el riesgo cambió en el medio hay que volver
+  a abrirla.
+- Una vez registrada no se cambia ni se borra. Ver el riesgo de alguien para revisarlo queda en la bitácora.
+- **No cambia el riesgo, la cuenta ni un expediente.**
 
 ## Flujos alternativos
 
@@ -92,6 +104,9 @@ export const SalidaCU06 = z.object({
 export const ErroresCU06 = {
   SIN_CALIFICACION_VIGENTE: 'AP-CU06-01',
   PERFIL_NO_DECLARADO: 'AP-CU06-02',
+  REVISION_PROPIA: 'AP-CU06-03',
+  REVISION_NO_PENDIENTE: 'AP-CU06-04',
+  CALIFICACION_CAMBIO: 'AP-CU06-05',
 } as const
 ```
 
@@ -99,6 +114,9 @@ export const ErroresCU06 = {
 | --- | --- |
 | `SIN_CALIFICACION_VIGENTE` | El usuario no tiene calificación de riesgo |
 | `PERFIL_NO_DECLARADO` | Falta el perfil transaccional declarado |
+| `REVISION_PROPIA` | Quien la abre o la registra es la persona revisada |
+| `REVISION_NO_PENDIENTE` | Ya la registró alguien, o todavía no está por vencer |
+| `CALIFICACION_CAMBIO` | El riesgo de la persona cambió desde que se abrió |
 
 ## Descomposición atómica
 
@@ -110,7 +128,8 @@ export const ErroresCU06 = {
 | Molécula | `RevisionKycRepositorio` | Agenda y resultado |
 | Organismo | `CU06RevisarConocimiento` | Trabajo programado, idempotente por usuario y período |
 | Organismo | `ConsultarPlazos` | Lo vencido y lo que vence pronto; solo lee |
-| Página | `GET /uif/plazos` | Traduce y delega. La revisión en sí no tiene endpoint |
+| Organismo | `RegistrarRevisionDeConocimiento` | Una persona deja constancia de que la revisión se hizo |
+| Página | `GET /uif/plazos` · `GET` y `POST /uif/revisiones-de-conocimiento/{calificacionId}` | Traduce y delega |
 
 ## Eventos, trabajos y permisos
 
@@ -122,11 +141,12 @@ export const ErroresCU06 = {
 ## Interfaz
 
 - **App:** Aviso cuando toca actualizar datos, con lo que falta y por qué se pide.
-- **Backoffice:** Cumplimiento → *Plazos*: lo vencido y lo que vence pronto, con el enlace a donde se atiende.
+- **Backoffice:** Cumplimiento → *Plazos*: lo vencido y lo que vence pronto, con el enlace a donde se atiende. La revisión de
+  conocimiento se registra ahí mismo.
 
 ## Restricciones aplicables
 
-`R-UIF-09` · `R-UIF-11` · `R-UIF-24` · `R-LIM-01` · `R-AUD-04`
+`R-UIF-09` · `R-UIF-11` · `R-UIF-24` · `R-UIF-25` · `R-LIM-01` · `R-AUD-04`
 
 ## Evidencia que deja
 
@@ -148,6 +168,10 @@ Y se genera una alerta_monitoreo_lft
 Dado un plazo de Cumplimiento sin atender
 Cuando se acerca su fecha y cuando la pasa
 Entonces aparece por vencer y después vencido, y atenderlo lo saca
+
+Dado una revisión de conocimiento vencida
+Cuando una persona de Cumplimiento registra que la hizo, con su resultado y su respaldo
+Entonces sale de los plazos, la próxima fecha la calcula el sistema y queda quién y cuándo
 
 Dado una revisión vencida y no ejecutada
 Cuando pasa el plazo de gracia

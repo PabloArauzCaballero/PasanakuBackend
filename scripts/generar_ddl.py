@@ -166,6 +166,10 @@ COLUMNAS_AGREGADAS = {
     ("requerimiento_autoridad", "registrado_por"),
     ("requerimiento_autoridad", "preparada_por"),
     ("requerimiento_autoridad", "preparada_en"),
+    # 2026-12-26 · R-UIF-25: que se reviso, donde esta el respaldo y cuando se registro. NULL en las pendientes y en las de antes.
+    ("revision_periodica_kyc", "fundamento"),
+    ("revision_periodica_kyc", "respaldo"),
+    ("revision_periodica_kyc", "registrada_en"),
     # 2026-12-25 · CU-215: con que participacion se puso ese aporte. Quien se va y vuelve al mismo grupo tiene dos. NULL en todo lo
     # que no es un aporte y en los de antes.
     ("transaccion_billetera", "participante_id"),

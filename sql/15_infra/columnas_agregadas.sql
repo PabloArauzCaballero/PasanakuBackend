@@ -58,6 +58,12 @@ ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS prepar
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_por IS 'FK, NULL';
 ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS registrado_por UUID;
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.registrado_por IS 'FK, NULL';
+ALTER TABLE cumplimiento.revision_periodica_kyc ADD COLUMN IF NOT EXISTS fundamento VARCHAR(1000);
+COMMENT ON COLUMN cumplimiento.revision_periodica_kyc.fundamento IS 'NULL';
+ALTER TABLE cumplimiento.revision_periodica_kyc ADD COLUMN IF NOT EXISTS registrada_en TIMESTAMPTZ;
+COMMENT ON COLUMN cumplimiento.revision_periodica_kyc.registrada_en IS 'NULL';
+ALTER TABLE cumplimiento.revision_periodica_kyc ADD COLUMN IF NOT EXISTS respaldo VARCHAR(255);
+COMMENT ON COLUMN cumplimiento.revision_periodica_kyc.respaldo IS 'NULL';
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ADD COLUMN IF NOT EXISTS verificacion_ref VARCHAR(120);
 COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.verificacion_ref IS 'NULL';
 ALTER TABLE entregas.deduccion_entrega ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);

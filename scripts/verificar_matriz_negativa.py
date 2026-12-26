@@ -110,6 +110,9 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     # decide contra la base real y un doble de `grupos` en tres niveles.
     ("organizador", "aprobarTarea"): ("AdministracionDelGrupoWebTest.java", "aprobarAjena"),
     ("organizador", "anotarEjecucion"): ("AdministracionDelGrupoWebTest.java", "anotarAjena"),
+    # R-UIF-25: la cola es de todo Cumplimiento; el actor que no puede es la propia persona revisada.
+    ("cumplimiento", "consultarRevisionDeConocimiento"): ("RevisionDeConocimientoRepositorioTest.java", "laPropia"),
+    ("cumplimiento", "registrarRevisionDeConocimiento"): ("RevisionDeConocimientoRepositorioTest.java", "laPropia"),
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {

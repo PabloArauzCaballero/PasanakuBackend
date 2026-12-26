@@ -42,6 +42,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_requerimiento_de
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_resolucion_de_cribado.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_respuesta_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_respuesta_requerimiento.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/entrada_revision_de_conocimiento.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_riesgo_operativo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_sesion_de_comite.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/error.dart';
@@ -65,12 +66,14 @@ export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_pruebas_de_con
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_reclamos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_reportes_regulatorios.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_requerimientos.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/plan_de_continuidad.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/plazo_pendiente.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/prueba_de_continuidad_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/reclamo_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/reporte_regulatorio_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/requerimiento_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/respuesta_preparada.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/revision_de_conocimiento.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_aceptacion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_acta_de_comite.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_alcance.dart';
@@ -86,6 +89,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/salida_reclamo_propio.da
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_reporte_regulatorio.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_requerimiento_de_autoridad.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_respuesta_reclamo.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/salida_revision_de_conocimiento.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_riesgo_operativo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/voto_de_sesion.dart';
 

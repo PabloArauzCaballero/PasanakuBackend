@@ -1,0 +1,53 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarRevisionDeConocimiento",
+  "metodo": "get",
+  "ruta": "/uif/revisiones-de-conocimiento/{calificacionId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "calificacionId": "ec647645-5a1d-4e29-8679-386c4681c46e",
+        "usuarioId": "444919c8-a064-4446-842d-1d8ee4ad1e0e",
+        "nivelDeRiesgo": "BAJO",
+        "cadaCuantosMeses": 1,
+        "venceEl": "2026-01-15",
+        "anteriorEl": "2026-01-15",
+        "anteriorResultado": "anteriorResultado"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "calificacionId": "ec647645-5a1d-4e29-8679-386c4681c46e",
+        "usuarioId": "444919c8-a064-4446-842d-1d8ee4ad1e0e",
+        "nivelDeRiesgo": "BAJO",
+        "cadaCuantosMeses": 0,
+        "venceEl": "2026-01-15",
+        "anteriorEl": "2026-01-15",
+        "anteriorResultado": "anteriorResultado"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "calificacionId": "ec647645-5a1d-4e29-8679-386c4681c46e",
+        "usuarioId": "444919c8-a064-4446-842d-1d8ee4ad1e0e",
+        "nivelDeRiesgo": "BAJO",
+        "cadaCuantosMeses": 1,
+        "venceEl": "2026-01-15",
+        "anteriorEl": "2026-01-15",
+        "anteriorResultado": "anteriorResultado"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU06-03",
+        "mensaje": "Revision propia",
+        "detalle": {},
+        "trazaId": "traza-consultarRevisionDeConocimiento-rechazo"
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
 /**
  * CU-06 · prueba visual de los plazos de Cumplimiento en 3 viewports × 2 temas y sus estados.
- * **Backend simulado, declarado**: `page.route` responde datos SINTÉTICOS con la forma de cumplimiento.yaml 3.5.0. Prueba
+ * **Backend simulado, declarado**: `page.route` responde datos SINTÉTICOS con la forma de cumplimiento.yaml 3.6.0. Prueba
  * diseño, estados y consola; no el servicio. Capturas en `.playwright/backoffice/visual/plazos/` (gitignored).
  */
 const VIEWPORTS = [
@@ -56,5 +56,73 @@ for (const estado of ESTADOS) {
         expect(errores, 'consola sin errores inesperados').toEqual([])
       })
     }
+  }
+}
+
+const REVISION = { calificacionId: '06000000-0000-4000-8000-000000000001', usuarioId: '06000000-0000-4000-8000-0000000000a1', nivelDeRiesgo: 'ALTO', cadaCuantosMeses: 6, venceEl: dia(-12), anteriorEl: dia(-195), anteriorResultado: 'RATIFICADA' }
+const DIALOGOS = [
+  { nombre: 'revision', revision: [200, REVISION], espera: /Qué miraste/ },
+  { nombre: 'revision-errores', revision: [200, REVISION], espera: /Qué miraste/ },
+  { nombre: 'revision-no-carga', revision: [500, { codigo: 'AP-INT-01', mensaje: 'x', trazaId: 'traza-visual' }], espera: /No se pudo abrir/ },
+  { nombre: 'revision-hecha', revision: [200, REVISION], espera: /Qué miraste/ },
+] as const
+
+for (const caso of DIALOGOS) {
+  for (const viewport of VIEWPORTS) {
+    for (const tema of ['light', 'dark'] as const) {
+      test(`plazos ${caso.nombre} — ${viewport.nombre} × ${tema}`, async ({ page }) => {
+        const errores: string[] = []
+        page.on('console', (m) => {
+          if (m.type() === 'error' && !/500/.test(m.text())) errores.push(m.text())
+        })
+        await page.setViewportSize({ width: viewport.width, height: viewport.height })
+        await page.emulateMedia({ colorScheme: tema })
+        await responder(page, /\/uif\/plazos(\?|$)/, [200, DATOS])
+        await page.route(/\/uif\/revisiones-de-conocimiento\//, async (r) => {
+          const [status, cuerpo] = r.request().method() === 'POST' ? [201, { revisionId: 'r-1', resultado: 'OBSERVADA', registradaEl: dia(0), proximaEl: dia(182) }] : caso.revision
+          await r.fulfill({ status: status as number, contentType: 'application/json', body: JSON.stringify(cuerpo) })
+        })
+        await iniciarSesionDePrueba(page, ['CUMPLIMIENTO_REPORTAR', 'PARTICIPANTES_LEER'])
+        await navegarSinRecargar(page, '/cumplimiento/plazos')
+        await page.getByRole('button', { name: 'Registrar la revisión' }).first().click()
+        const dialogo = page.getByRole('dialog', { name: /Registrar una revisión/ })
+        await expect(dialogo.getByText(caso.espera).first()).toBeVisible()
+        const confirmar = dialogo.getByRole('button', { name: 'Registrar la revisión' })
+        if (caso.nombre === 'revision-errores') {
+          await confirmar.click()
+          await expect(dialogo.getByText(/Elegí cómo terminó/)).toBeVisible()
+        }
+        if (caso.nombre === 'revision-hecha') {
+          await dialogo.getByText('Hace falta algo más').click()
+          await dialogo.getByLabel('Qué miraste').fill('Datos, ocupación y movimientos del período. Cambió la ocupación.')
+          await dialogo.getByLabel('Dónde queda la documentación').fill('EXP-2026-0001')
+          await confirmar.click()
+          await expect(page.getByText(/Revisión registrada/)).toBeVisible()
+          await expect(dialogo).toBeHidden()
+        }
+        await page.screenshot({ path: `../../.playwright/backoffice/visual/plazos/${caso.nombre}.${viewport.nombre}.${tema}.png`, fullPage: caso.nombre === 'revision-hecha' })
+        const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(desborde, 'la página no se desplaza a lo ancho').toBeLessThanOrEqual(0)
+        expect(errores, 'consola sin errores inesperados').toEqual([])
+      })
+    }
+  }
+}
+
+// CU-56 · el plan que se probó se elige por el nombre de su proceso.
+for (const viewport of VIEWPORTS) {
+  for (const tema of ['light', 'dark'] as const) {
+    test(`continuidad, elegir el plan — ${viewport.nombre} × ${tema}`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      await page.emulateMedia({ colorScheme: tema })
+      await responder(page, /\/continuidad\/pruebas(\?|$)/, [200, { items: [], proximoAntesDe: null, proximoAntesDeId: null }])
+      await responder(page, /\/continuidad\/planes$/, [200, [{ planId: '06000000-0000-4000-8000-0000000000c1', proceso: 'Acreditación de cargas', rtoMinutos: 60, rpoMinutos: 15, proximaPrueba: dia(-178) }]])
+      await iniciarSesionDePrueba(page, ['RESPONSABLE_RIESGOS', 'RIESGO_OPERATIVO_REGISTRAR'])
+      await navegarSinRecargar(page, '/cumplimiento/continuidad')
+      await page.getByRole('button', { name: 'Registrar una prueba' }).click()
+      await page.getByLabel('Plan que se probó').selectOption({ index: 1 })
+      await expect(page.getByLabel('Plan que se probó')).toContainText('Acreditación de cargas')
+      await page.screenshot({ path: `../../.playwright/backoffice/visual/plazos/continuidad.${viewport.nombre}.${tema}.png` })
+    })
   }
 }

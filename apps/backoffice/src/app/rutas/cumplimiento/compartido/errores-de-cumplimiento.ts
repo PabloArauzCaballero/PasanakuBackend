@@ -9,6 +9,9 @@ import type { ErrorTraducido } from '../../../nucleo/errores'
 const FILTRO_INVALIDO = 'El filtro de la lista no es válido. Quitá los filtros y volvé a cargar.'
 
 export const MENSAJES_DE_CUMPLIMIENTO: Readonly<Record<string, string>> = {
+  'AP-CU06-03': 'No podés revisar tu propia cuenta. La tiene que revisar otra persona.',
+  'AP-CU06-04': 'Esta revisión ya no está pendiente: la registró otra persona. Actualizá la lista.',
+  'AP-CU06-05': 'El riesgo de esta persona cambió. Cerrá y volvé a abrir la revisión.',
   'AP-CU17-04': 'Quien registró el bloqueo no puede levantarlo. Lo tiene que levantar otra persona.',
   'AP-CU17-05': 'Este bloqueo ya no está vigente: ya se levantó o venció. Actualizá la lista.',
   'AP-CU17-06': FILTRO_INVALIDO,

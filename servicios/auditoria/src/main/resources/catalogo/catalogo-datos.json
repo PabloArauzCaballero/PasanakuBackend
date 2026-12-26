@@ -79,7 +79,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 56,
    "tablasDeNegocio": 53,
-   "columnas": 651,
+   "columnas": 654,
    "relaciones": 114,
    "appendOnly": 5,
    "conDatosPersonales": 12,
@@ -19936,11 +19936,6 @@
      ]
     },
     {
-     "casoDeUso": "CU-06",
-     "titulo": "Revisión periódica de conocimiento del cliente",
-     "endpoints": []
-    },
-    {
      "casoDeUso": "CU-18",
      "titulo": "Registrar y verificar una cuenta bancaria de destino",
      "endpoints": [
@@ -22542,7 +22537,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "La agenda de actualización y el legajo completo.",
-    "negocio": "El conocimiento del cliente se vence. La revisión periódica se programa según el nivel de riesgo (más riesgo, más frecuente) y queda visible cuando está atrasada. El expediente consolida qué documentos hay, qué completitud tiene y hasta cuándo hay que conservarlo. El período de conservación es largo —no menor a diez años para los libros y documentos de las operaciones, contados desde la fecha del último asiento contable, según la Ley de Servicios Financieros— y por eso retencion_hasta se calcula y se guarda por expediente en lugar de aplicarse una regla global que nadie puede auditar. retencion_hasta es también lo que hace compatible el derecho a la eliminación de datos personales con la obligación de conservación: [[proceso_anonimizacion]] (M9) consulta esta fecha antes de borrar."
+    "negocio": "El conocimiento del cliente se vence. La revisión periódica se programa según el nivel de riesgo (más riesgo, más frecuente) y queda visible cuando está atrasada. Quien la hace deja su resultado, qué miró (fundamento) y dónde está el respaldo; una vez registrada no se cambia (R-UIF-25). El expediente consolida qué documentos hay, qué completitud tiene y hasta cuándo hay que conservarlo. El período de conservación es largo —no menor a diez años para los libros y documentos de las operaciones, contados desde la fecha del último asiento contable, según la Ley de Servicios Financieros— y por eso retencion_hasta se calcula y se guarda por expediente en lugar de aplicarse una regla global que nadie puede auditar. retencion_hasta es también lo que hace compatible el derecho a la eliminación de datos personales con la obligación de conservación: [[proceso_anonimizacion]] (M9) consulta esta fecha antes de borrar."
    },
    "reglas": [
     "ck_expediente_retencion_futura"
@@ -28668,9 +28663,10 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "La agenda de actualización y el legajo completo.",
-    "negocio": "El conocimiento del cliente se vence. La revisión periódica se programa según el nivel de riesgo (más riesgo, más frecuente) y queda visible cuando está atrasada. El expediente consolida qué documentos hay, qué completitud tiene y hasta cuándo hay que conservarlo. El período de conservación es largo —no menor a diez años para los libros y documentos de las operaciones, contados desde la fecha del último asiento contable, según la Ley de Servicios Financieros— y por eso retencion_hasta se calcula y se guarda por expediente en lugar de aplicarse una regla global que nadie puede auditar. retencion_hasta es también lo que hace compatible el derecho a la eliminación de datos personales con la obligación de conservación: [[proceso_anonimizacion]] (M9) consulta esta fecha antes de borrar."
+    "negocio": "El conocimiento del cliente se vence. La revisión periódica se programa según el nivel de riesgo (más riesgo, más frecuente) y queda visible cuando está atrasada. Quien la hace deja su resultado, qué miró (fundamento) y dónde está el respaldo; una vez registrada no se cambia (R-UIF-25). El expediente consolida qué documentos hay, qué completitud tiene y hasta cuándo hay que conservarlo. El período de conservación es largo —no menor a diez años para los libros y documentos de las operaciones, contados desde la fecha del último asiento contable, según la Ley de Servicios Financieros— y por eso retencion_hasta se calcula y se guarda por expediente en lugar de aplicarse una regla global que nadie puede auditar. retencion_hasta es también lo que hace compatible el derecho a la eliminación de datos personales con la obligación de conservación: [[proceso_anonimizacion]] (M9) consulta esta fecha antes de borrar."
    },
    "reglas": [
+    "uq_revision_kyc_hecha",
     "ix_revision_kyc_vencidas"
    ],
    "columnas": [
@@ -28759,6 +28755,36 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(15), obligatoria, índice b-tree.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fundamento",
+     "tipo": "VARCHAR(1000)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa fundamento en el modelo de revision_periodica_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(1000), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "respaldo",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa respaldo en el modelo de revision_periodica_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de registrada en revision_periodica_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -28796,7 +28822,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de calificacion_riesgo_cliente, identidad.usuario. Reglas nombradas: ix_revision_kyc_vencidas.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de calificacion_riesgo_cliente, identidad.usuario. Reglas nombradas: uq_revision_kyc_hecha, ix_revision_kyc_vencidas.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

@@ -24,7 +24,7 @@
   - Plazo para tomar una alerta sin analista: **sin definir**. Decidido por la orquestadora (2026-12-26): obligatorio en PRODUCCIÓN, sin
     valor por defecto; en desarrollo y TEST no impide arrancar y la pantalla dice «plazo sin definir». Lo fija Cumplimiento.
   - Con cuántos días avisar antes, por tipo: provisorio y configurable. Lo fija Cumplimiento.
-  - Registrar una revisión de conocimiento como hecha **no tiene operación ni pantalla** (CU-06). Se propone como entrega siguiente.
+  - Registrar una revisión de conocimiento como hecha no tenía operación ni pantalla (CU-06). La orquestadora pidió hacerla como cierre: es el H2.
   - Si al vencer además se abre un hallazgo de auditoría, como en los incidentes: supuesto, no. A confirmar: Cumplimiento.
 
 ## Diseño
@@ -70,6 +70,46 @@
 | H1.S3.M1 | Operación de lectura | Paginada, vencidos primero, sin datos de la persona; 401 y 403 | `:servicios:cumplimiento:webTest --tests '*Plazos*'` → verde | HECHO |
 | H1.S3.M2 | Pantalla «Plazos» | Cargando, vacío, error y lista; «plazo sin definir» cuando falta | `corepack yarn test:front` y `test:a11y` → verde | HECHO |
 | H1.S3.M3 | Prueba visual | Tres anchos y dos temas | `corepack yarn playwright test e2e/visual-plazos.e2e.ts` → verde, miradas | HECHO |
+
+## H2 — Una revisión de conocimiento se registra como hecha
+Pedido por la orquestadora el 2026-12-26, como cierre de esta condición: sin esto, una revisión vencida deja la alarma encendida para siempre.
+
+**CA:** Dada una revisión de conocimiento vencida, cuando una persona de Cumplimiento registra que la hizo, con su resultado y su respaldo, entonces sale de los plazos, la próxima fecha se calcula sola y lo registrado no se cambia más.
+**DoD:** suites de `cumplimiento`, comunes y backoffice en verde; capturas miradas; verificadores en 0.
+**Estado:** HECHO
+
+- La próxima fecha sale de la periodicidad de la calificación, que viene de configuración. No se escribe a mano.
+- Registrar no cambia el riesgo, ni la cuenta, ni abre un expediente. Si hace falta algo más, la pantalla lleva a la ficha de la persona,
+  donde proponer una medida ya exige a otra persona que decida (CU-134).
+- OUT: subir el riesgo con dos firmas. Hoy no existe ese camino: es la condición 295, aparte.
+- La comparación automática del perfil (`CU06RevisarConocimiento`) deja de dar la revisión por hecha: la cierra una persona.
+
+### H2.S1 — El registro
+**CA:** Queda quién, cuándo, resultado y respaldo, y la base no deja cambiarlo. **DoD:** `integrationTest --tests '*RevisionDeConocimiento*'`. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Regla en la base | Una hecha exige persona, día, resultado, fundamento y respaldo; no se edita ni se borra; nadie registra la suya ni firma por otro | `integrationTest --tests '*RevisionDeConocimiento*'` → verde | HECHO |
+| H2.S1.M2 | Registrar | Sale de los plazos y de la alarma; la próxima fecha es la misma que calcula la pantalla | el mismo → verde | HECHO |
+| H2.S1.M3 | Reintento y dos a la vez | La misma repetida devuelve la que hay; dos personas a la vez dejan una sola | el mismo → verde | HECHO |
+| H2.S1.M4 | Nada más cambia | Ni la calificación, ni un evento, ni un pedido de limitar | el mismo → verde | HECHO |
+| H2.S1.M5 | Permisos | 401, 403 y 404; ver el detalle deja rastro | `webTest --tests '*Revision*'` → verde | HECHO |
+
+### H2.S2 — La pantalla
+**CA:** Desde Plazos se registra, sin perder lo escrito si falla. **DoD:** suites y capturas. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | Registrar desde Plazos | Cargando, error y formulario; cada error en su campo; sin doble envío | `corepack yarn test:front` y `test:a11y` → verde | HECHO |
+| H2.S2.M2 | Prueba visual | Tres anchos y dos temas | `corepack yarn playwright test e2e/visual-plazos.e2e.ts` → verde, miradas | HECHO |
+
+### H2.S3 — Elegir el plan de continuidad
+**CA:** Quien registra una prueba de continuidad elige el plan por el nombre de su proceso, sin pegar un identificador. **DoD:** suites y capturas. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S3.M1 | Leer los planes | El que vence antes, primero; 401 y 403 | `integrationTest --tests '*PlanesDeContinuidad*'` y `webTest --tests '*AccionesDeCumplimiento*'` → verde | HECHO |
+| H2.S3.M2 | Elegirlo en el formulario | Se ve el proceso y su fecha; si no cargan, se puede volver a intentar | `corepack yarn test:front` → verde; capturas miradas | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

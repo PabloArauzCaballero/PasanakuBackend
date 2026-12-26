@@ -1,0 +1,62 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "registrarRevisionDeConocimiento",
+  "metodo": "post",
+  "ruta": "/uif/revisiones-de-conocimiento/{calificacionId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "revisionId": "4020829b-f305-4caf-8325-3e3433263f4a",
+        "resultado": "RATIFICADA",
+        "registradaEl": "2026-01-15",
+        "proximaEl": "2026-01-15"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "revisionId": "4020829b-f305-4caf-8325-3e3433263f4a",
+        "resultado": "RATIFICADA",
+        "registradaEl": "2026-01-15",
+        "proximaEl": "2026-01-15"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "revisionId": "4020829b-f305-4caf-8325-3e3433263f4a",
+        "resultado": "RATIFICADA",
+        "registradaEl": "2026-01-15",
+        "proximaEl": "2026-01-15"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "revisionId": "4020829b-f305-4caf-8325-3e3433263f4a",
+        "resultado": "RATIFICADA",
+        "registradaEl": "2026-01-15",
+        "proximaEl": "2026-01-15"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU06-03",
+        "mensaje": "Revision propia",
+        "detalle": {},
+        "trazaId": "traza-registrarRevisionDeConocimiento-rechazo"
+      }
+    }
+  }
+}

@@ -343,6 +343,9 @@ ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN usuario_afectado_i
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN calificacion_riesgo_id DROP NOT NULL;
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN ejecutada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN fecha_ejecutada DROP NOT NULL;
+ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN fundamento DROP NOT NULL;
+ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN registrada_en DROP NOT NULL;
+ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN respaldo DROP NOT NULL;
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN resultado DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN comentario DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN confirmada_en DROP NOT NULL;

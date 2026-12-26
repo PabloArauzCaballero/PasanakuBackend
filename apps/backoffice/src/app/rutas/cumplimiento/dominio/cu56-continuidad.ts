@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http'
-import { inject } from '@angular/core'
+import { inject, resource, type Signal } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
 import {
   EntradaPruebaDeContinuidadTipoEnum,
   type EntradaPruebaDeContinuidad,
+  type PlanDeContinuidad,
   type PruebaDeContinuidadEnLista,
   type SalidaPruebaDeContinuidad,
 } from 'clientes/angular/cumplimiento'
@@ -26,6 +27,13 @@ import { esUuid, type Errores } from './validacion'
 export function cargadorDePruebas(): CargadorDePagina<PruebaDeContinuidadEnLista> {
   const url = `${inject(GATEWAY)}/cumplimiento/continuidad/pruebas`
   return cargadorPorCursor(pedirPagina<PruebaDeContinuidadEnLista>(inject(HttpClient), url, FORMA_H9, []))
+}
+
+/** Los planes, para elegir cuál se probó por el nombre de su proceso (`listarPlanesDeContinuidad`). Se piden al abrir el formulario. */
+export function planesDeContinuidad(abierto: Signal<boolean>) {
+  const http = inject(HttpClient)
+  const url = `${inject(GATEWAY)}/cumplimiento/continuidad/planes`
+  return resource({ params: () => abierto() || undefined, loader: () => firstValueFrom(http.get<PlanDeContinuidad[]>(url)) })
 }
 
 export function registrarPrueba() {
@@ -56,7 +64,7 @@ const entero = (v: string) => /^\d+$/.test(v.trim())
 
 export function validarPrueba(d: DatosDePrueba): Errores<CampoDePrueba> {
   const e: Errores<CampoDePrueba> = {}
-  if (!esUuid(d.planContinuidadId)) e.planContinuidadId = 'Pegá el identificador del plan de continuidad (UUID).'
+  if (!esUuid(d.planContinuidadId)) e.planContinuidadId = 'Elegí el plan que se probó.'
   if (!TIPOS_DE_PRUEBA.includes(d.tipo)) e.tipo = 'Elegí el tipo de prueba.'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha)) e.fecha = 'Indicá la fecha de la prueba.'
   if (!esUuid(d.ejecutadaPor)) e.ejecutadaPor = 'Pegá el identificador de quien la ejecutó (UUID).'

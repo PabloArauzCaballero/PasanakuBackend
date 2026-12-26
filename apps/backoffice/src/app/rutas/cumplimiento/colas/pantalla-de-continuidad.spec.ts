@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { asentar, botonConfirmar, GW, montar, rechazar, textoDe } from '../compartido/pruebas.apoyo'
+import { asentar, boton, botonConfirmar, GW, montar, rechazar, textoDe } from '../compartido/pruebas.apoyo'
 import { PantallaDeContinuidad } from './pantalla-de-continuidad'
 import { RegistrarPrueba } from './registrar-prueba'
 
@@ -45,11 +45,12 @@ describe('RegistrarPrueba · CU-56 registrarPruebaDeContinuidad', () => {
     const c = m.fixture.componentInstance
     c.abierto.set(true)
     m.fixture.detectChanges()
+    const planes = m.http.expectOne(`${GW}/cumplimiento/continuidad/planes`)
     const emitido = vi.fn()
     c.registro.subscribe(emitido)
     const llenar = (extra: Record<string, unknown> = {}) =>
       c['d'].set({ planContinuidadId: PLAN, tipo: 'PARCIAL', fecha: '2026-09-20', ejecutadaPor: QUIEN, actaComiteId: '', rto: '45', rpo: '5', evidenciaUrl: '', impactoEnClientes: false, ...extra })
-    return { ...m, c, emitido, llenar }
+    return { ...m, c, emitido, llenar, planes }
   }
 
   it('correcto: cuerpo exacto (sin pérdida: el contrato no le da moneda), Idempotency-Key y botón bloqueado', async () => {
@@ -65,6 +66,19 @@ describe('RegistrarPrueba · CU-56 registrarPruebaDeContinuidad', () => {
     pedido.flush(salida, { status: 201, statusText: 'Created' })
     await asentar(fixture)
     expect(emitido).toHaveBeenCalledWith({ salida, yaExistia: false })
+  })
+
+  it('el plan se elige por el nombre de su proceso; si no cargan, se puede volver a intentar', async () => {
+    const { fixture, http, planes } = registrar()
+    rechazar(planes, 500, 'AP-INT-01')
+    await asentar(fixture)
+    expect(textoDe(fixture)).toContain('No se pudieron cargar los planes.')
+    boton(fixture, 'Volver a intentar')?.click()
+    await asentar(fixture)
+    http.expectOne(`${GW}/cumplimiento/continuidad/planes`).flush([{ planId: PLAN, proceso: 'Acreditación de cargas', rtoMinutos: 60, rpoMinutos: 15, proximaPrueba: '2026-07-01' }])
+    await asentar(fixture)
+    expect(textoDe(fixture)).toContain('Acreditación de cargas · vence el')
+    expect(textoDe(fixture), 'sin identificadores a la vista').not.toContain(PLAN)
   })
 
   it('límite: RTO 0 es válido; RTO decimal o negativo no sale', async () => {

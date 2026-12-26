@@ -2503,7 +2503,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 **Por qué existe.** Porque la verificación KYC es un acto técnico —validar que el documento es real y la persona es quien dice ser— y la debida diligencia es un proceso de cumplimiento con vigencia, revisión periódica, aprobación y vencimiento. Fusionarlas hace imposible representar "el KYC está bien pero la debida diligencia venció".
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-06 Revisión periódica de conocimiento del cliente · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `calificacion_riesgo_cliente`, `identidad.usuario`. Reglas nombradas: `ck_ddd_cuatro_ojos`, `ck_ddd_pendiente_2da`, `ix_ddd_por_vencer`.
 
@@ -2837,7 +2837,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Qué es.** La agenda de actualización y el legajo completo.
 
-**Para qué sirve.** El conocimiento del cliente **se vence**. La revisión periódica se programa según el nivel de riesgo (más riesgo, más frecuente) y queda visible cuando está atrasada. El expediente consolida qué documentos hay, qué completitud tiene y hasta cuándo hay que conservarlo. El período de conservación es largo —no menor a **diez años** para los libros y documentos de las operaciones, contados desde la fecha del último asiento contable, según la Ley de Servicios Financieros— y por eso `retencion_hasta` se calcula y se guarda por expediente en lugar de aplicarse una regla global que nadie puede auditar.
+**Para qué sirve.** El conocimiento del cliente **se vence**. La revisión periódica se programa según el nivel de riesgo (más riesgo, más frecuente) y queda visible cuando está atrasada. Quien la hace deja su resultado, qué miró (`fundamento`) y dónde está el `respaldo`; una vez registrada no se cambia (`R-UIF-25`). El expediente consolida qué documentos hay, qué completitud tiene y hasta cuándo hay que conservarlo. El período de conservación es largo —no menor a **diez años** para los libros y documentos de las operaciones, contados desde la fecha del último asiento contable, según la Ley de Servicios Financieros— y por eso `retencion_hasta` se calcula y se guarda por expediente en lugar de aplicarse una regla global que nadie puede auditar.
 
 `retencion_hasta` es también lo que hace compatible el derecho a la eliminación de datos personales con la obligación de conservación: [[proceso_anonimizacion]] (M9) consulta esta fecha antes de borrar.
 
@@ -3544,13 +3544,13 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Qué es.** La agenda de actualización y el legajo completo.
 
-**Para qué sirve.** El conocimiento del cliente **se vence**. La revisión periódica se programa según el nivel de riesgo (más riesgo, más frecuente) y queda visible cuando está atrasada. El expediente consolida qué documentos hay, qué completitud tiene y hasta cuándo hay que conservarlo. El período de conservación es largo —no menor a **diez años** para los libros y documentos de las operaciones, contados desde la fecha del último asiento contable, según la Ley de Servicios Financieros— y por eso `retencion_hasta` se calcula y se guarda por expediente en lugar de aplicarse una regla global que nadie puede auditar.
+**Para qué sirve.** El conocimiento del cliente **se vence**. La revisión periódica se programa según el nivel de riesgo (más riesgo, más frecuente) y queda visible cuando está atrasada. Quien la hace deja su resultado, qué miró (`fundamento`) y dónde está el `respaldo`; una vez registrada no se cambia (`R-UIF-25`). El expediente consolida qué documentos hay, qué completitud tiene y hasta cuándo hay que conservarlo. El período de conservación es largo —no menor a **diez años** para los libros y documentos de las operaciones, contados desde la fecha del último asiento contable, según la Ley de Servicios Financieros— y por eso `retencion_hasta` se calcula y se guarda por expediente en lugar de aplicarse una regla global que nadie puede auditar.
 
 `retencion_hasta` es también lo que hace compatible el derecho a la eliminación de datos personales con la obligación de conservación: [[proceso_anonimizacion]] (M9) consulta esta fecha antes de borrar.
 
 **Casos de uso que la nombran.** CU-06 Revisión periódica de conocimiento del cliente
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `calificacion_riesgo_cliente`, `identidad.usuario`. Reglas nombradas: `ix_revision_kyc_vencidas`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `calificacion_riesgo_cliente`, `identidad.usuario`. Reglas nombradas: `uq_revision_kyc_hecha`, `ix_revision_kyc_vencidas`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3562,6 +3562,9 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `fecha_ejecutada` | DATE | Marca temporal o fecha de ejecutada en `revision_periodica_kyc`. | DATE, opcional. | NINGUNA |
 | `resultado` | VARCHAR(30) | Desenlace, dictamen o veredicto de la evaluación o proceso ejecutado. | VARCHAR(30), opcional. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
+| `fundamento` | VARCHAR(1000) | Atributo que representa fundamento en el modelo de `revision_periodica_kyc`. | VARCHAR(1000), opcional. | NINGUNA |
+| `respaldo` | VARCHAR(255) | Atributo que representa respaldo en el modelo de `revision_periodica_kyc`. | VARCHAR(255), opcional. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | Marca temporal o fecha de registrada en `revision_periodica_kyc`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `shedlock`
 

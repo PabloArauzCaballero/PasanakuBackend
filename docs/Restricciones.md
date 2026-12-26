@@ -1845,6 +1845,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 | R-UIF-21 | Lo que debía generar formulario se compara con lo generado, sin usar el código del motor | Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 | R-UIF-24 | Cada plazo de Cumplimiento avisa antes de vencer y al vencer con los mismos números en la pantalla y en la alarma; solo la alerta sin analista lleva horas para tomarla | Control interno | [[CU-06 Revisión periódica de conocimiento del cliente]] |
+| R-UIF-25 | Una revisión de conocimiento hecha dice quién la hizo, cuándo, con qué resultado y con qué respaldo; no la registra la propia persona revisada ni alguien en nombre de otro, hay una sola por vencimiento y no se cambia ni se borra | Control interno | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -2220,6 +2221,43 @@ RETURNS TABLE (tipo VARCHAR, referencia_id UUID, referencia VARCHAR, vence_en TI
     JOIN cumplimiento.plazo_de_cumplimiento z ON z.tipo = p.tipo
    WHERE p.vence_en IS NULL OR p.vence_en <= p_ahora + make_interval(days => z.dias_de_aviso)
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- R-UIF-25 · una revision de conocimiento hecha la firma quien la hizo, con la identidad de su sesion, y despues no cambia. No mira las
+-- de antes: solo lo que se escribe desde ahora.
+CREATE OR REPLACE FUNCTION fn_uif_revision_de_conocimiento() RETURNS trigger AS $$
+DECLARE
+  v_actor UUID := fn_seg_usuario_actual();
+BEGIN
+  IF TG_OP <> 'INSERT' AND OLD.estado = 'EJECUTADA' THEN
+    RAISE EXCEPTION 'R-UIF-25: una revision registrada no se cambia ni se borra';
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  IF NEW.estado <> 'EJECUTADA' THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.ejecutada_por IS NULL OR NEW.registrada_en IS NULL OR NEW.fecha_ejecutada IS NULL
+     OR NEW.resultado IS NULL OR NEW.resultado NOT IN ('RATIFICADA', 'OBSERVADA')
+     OR length(btrim(COALESCE(NEW.fundamento, ''))) < 30 OR length(btrim(COALESCE(NEW.respaldo, ''))) < 3 THEN
+    RAISE EXCEPTION 'R-UIF-25: una revision hecha dice quien, cuando, con que resultado y con que respaldo';
+  END IF;
+  IF NEW.fecha_ejecutada <> (NEW.registrada_en AT TIME ZONE 'America/La_Paz')::date THEN
+    RAISE EXCEPTION 'R-UIF-25: el dia de la revision es el dia en que se registra';
+  END IF;
+  IF NEW.ejecutada_por = NEW.usuario_id OR (v_actor IS NOT NULL AND NEW.ejecutada_por <> v_actor) THEN
+    RAISE EXCEPTION 'R-UIF-25: nadie registra su propia revision ni la de otro en su nombre';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_revision_de_conocimiento
+  BEFORE INSERT OR UPDATE OR DELETE ON revision_periodica_kyc
+  FOR EACH ROW EXECUTE FUNCTION fn_uif_revision_de_conocimiento();
+
+CREATE UNIQUE INDEX uq_revision_kyc_hecha
+  ON revision_periodica_kyc (calificacion_riesgo_id, fecha_programada)
+  WHERE estado = 'EJECUTADA';
 
 -- ALR-63 y ALR-64 · cuantos plazos vencen pronto y cuantos vencieron, por tipo. Las alarmas ven el conteo y nada mas. Los oficios no
 -- entran: ya los avisa ALR-20.

@@ -144,8 +144,13 @@
           "fecha_ejecutada": {
             "$fecha": "-58 days"
           },
-          "resultado": "SIN_CAMBIOS",
-          "estado": "EJECUTADA"
+          "resultado": "RATIFICADA",
+          "estado": "EJECUTADA",
+          "fundamento": "Revisión sintética de la semilla: datos, ocupación y movimientos sin cambios.",
+          "respaldo": "EXP-DEMO-0001",
+          "registrada_en": {
+            "$sql": "((current_date - 58) + time '12:00') AT TIME ZONE 'America/La_Paz'"
+          }
         },
         {
           "usuario_id": {

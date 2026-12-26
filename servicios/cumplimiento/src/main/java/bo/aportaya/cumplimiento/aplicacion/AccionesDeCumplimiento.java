@@ -8,6 +8,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.Entra
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.SalidaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.EntradaSesion;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.SalidaActa;
+import bo.aportaya.cumplimiento.dominio.PlanDeContinuidad;
 import bo.aportaya.cumplimiento.infraestructura.AccionesDeCumplimientoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.AccionesDeCumplimientoRepositorio.OficioGuardado;
 import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
@@ -180,6 +181,12 @@ public class AccionesDeCumplimiento {
 
     private static EntradaRespuesta respuesta(OficioGuardado oficio, String respuestaUrl) {
         return new EntradaRespuesta(oficio.id(), oficio.numeroOficio(), oficio.plazoRespuesta(), respuestaUrl);
+    }
+
+    /** CU-56 · para elegir que plan se probo, por su nombre. */
+    @Transactional(readOnly = true)
+    public List<PlanDeContinuidad> planesDeContinuidad(ContextoSesion ctx) {
+        return datos.conContexto(ctx, guardado::planesDeContinuidad);
     }
 
     /** CU-56 · la misma prueba (plan, fecha, tipo, quien la ejecuto) registrada dos veces es una sola. */

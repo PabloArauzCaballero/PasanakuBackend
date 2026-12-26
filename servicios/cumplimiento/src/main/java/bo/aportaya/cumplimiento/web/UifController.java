@@ -6,13 +6,16 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaEnvioReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaGeneracionReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRequerimientoDeAutoridad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaRequerimiento;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRevisionDeConocimiento;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeFormulariosDeOperacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDePlazos;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReportesRegulatorios;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeRequerimientos;
 import bo.aportaya.cumplimiento.web.generado.modelo.RespuestaPreparada;
+import bo.aportaya.cumplimiento.web.generado.modelo.RevisionDeConocimiento;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReporteRegulatorio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRequerimientoDeAutoridad;
+import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRevisionDeConocimiento;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import java.time.LocalDate;
@@ -69,6 +72,20 @@ public class UifController implements UifApi {
     public ResponseEntity<PaginaDePlazos> listarPlazosDeCumplimiento(
             Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
         return plazos.listar(limite, despuesDe, despuesDeId);
+    }
+
+    @Override
+    @Permiso("CUMPLIMIENTO_REPORTAR")
+    public ResponseEntity<RevisionDeConocimiento> consultarRevisionDeConocimiento(UUID calificacionId) {
+        return plazos.revision(calificacionId);
+    }
+
+    // Quien la hizo es la sesion: el cuerpo no lleva actor ni fecha (R-UIF-25).
+    @Override
+    @Permiso("CUMPLIMIENTO_REPORTAR")
+    public ResponseEntity<SalidaRevisionDeConocimiento> registrarRevisionDeConocimiento(
+            UUID idempotencyKey, UUID calificacionId, EntradaRevisionDeConocimiento cuerpo) {
+        return plazos.registrar(calificacionId, cuerpo);
     }
 
     @Override

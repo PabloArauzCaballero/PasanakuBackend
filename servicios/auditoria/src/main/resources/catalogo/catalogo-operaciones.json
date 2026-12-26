@@ -21487,6 +21487,324 @@
     }
   },
   {
+    "id": "cumplimiento-consultarRevisionDeConocimiento",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/uif/revisiones-de-conocimiento/{calificacionId}",
+    "operationId": "consultarRevisionDeConocimiento",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Lo que hace falta para hacer una revision de conocimiento",
+    "explicacionNegocio": "De quien es, su riesgo, hasta cuando hay plazo y la revision anterior. Sin nombre ni documento. Cada consulta queda en la bitacora. Exige CUMPLIMIENTO_REPORTAR.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarRevisionDeConocimiento`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `umbral_reporte_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `plazo_de_cumplimiento` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "RevisionDeConocimiento",
+      "campos": [
+        {
+          "nombre": "calificacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo calificacionId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para abrir su ficha, que pide justificacion"
+        },
+        {
+          "nombre": "nivelDeRiesgo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJO, MEDIO, ALTO",
+          "descripcion": "Campo nivelDeRiesgo de la operación"
+        },
+        {
+          "nombre": "cadaCuantosMeses",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cadaCuantosMeses de la operación"
+        },
+        {
+          "nombre": "venceEl",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Ultimo dia, en Bolivia"
+        },
+        {
+          "nombre": "anteriorEl",
+          "tipo": "['string', 'null'] (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Nulo si es la primera"
+        },
+        {
+          "nombre": "anteriorResultado",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anteriorResultado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "calificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nivelDeRiesgo": "BAJO",
+      "cadaCuantosMeses": 1,
+      "venceEl": "2026-10-20",
+      "anteriorEl": "2026-10-20",
+      "anteriorResultado": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La revision pendiente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CUMPLIMIENTO_REPORTAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe, o la calificacion ya no esta vigente",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-registrarRevisionDeConocimiento",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/uif/revisiones-de-conocimiento/{calificacionId}",
+    "operationId": "registrarRevisionDeConocimiento",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Registrar que una revision de conocimiento se hizo",
+    "explicacionNegocio": "Queda quien, cuando, con que resultado y con que respaldo, y despues no se cambia (R-UIF-25). La proxima fecha la calcula el servidor. No cambia el riesgo, la cuenta ni ningun expediente: lo que haga falta va por su propio camino, con otra persona. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige CUMPLIMIENTO_REPORTAR.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `registrarRevisionDeConocimiento`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `umbral_reporte_uif` al invocar `registrarRevisionDeConocimiento`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operacion_evaluada_uif` al invocar `registrarRevisionDeConocimiento`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `plazo_de_cumplimiento` al invocar `registrarRevisionDeConocimiento`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRevisionDeConocimiento",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RATIFICADA, OBSERVADA",
+          "descripcion": "RATIFICADA: sin cambios. OBSERVADA: hace falta algo mas."
+        },
+        {
+          "nombre": "fundamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Que se miro. Sin nombres ni documentos."
+        },
+        {
+          "nombre": "respaldo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 255",
+          "descripcion": "Enlace o codigo de donde queda la documentacion"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRevisionDeConocimiento",
+      "campos": [
+        {
+          "nombre": "revisionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo revisionId de la operación"
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RATIFICADA, OBSERVADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "registradaEl",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo registradaEl de la operación"
+        },
+        {
+          "nombre": "proximaEl",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La calcula el servidor"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "resultado": "RATIFICADA",
+      "fundamento": "Ejemplo de texto",
+      "respaldo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "revisionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resultado": "RATIFICADA",
+      "registradaEl": "2026-10-20",
+      "proximaEl": "2026-10-20"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Ya estaba registrada (reintento)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Registrada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CUMPLIMIENTO_REPORTAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-listarRequerimientosDeAutoridad",
     "servicio": "cumplimiento",
     "metodo": "GET",
@@ -21784,6 +22102,92 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-listarPlanesDeContinuidad",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/cumplimiento/continuidad/planes",
+    "operationId": "listarPlanesDeContinuidad",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Los planes de continuidad, el que vence antes primero",
+    "explicacionNegocio": "Proceso, objetivos comprometidos y fecha de la proxima prueba; sin la estrategia. Trae los 100 que vencen antes. Exige RIESGO_OPERATIVO_REGISTRAR.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarPlanesDeContinuidad`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "oficial_cumplimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `oficial_cumplimiento` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "capacitacion_cumplimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `capacitacion_cumplimiento` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "plan_continuidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `plan_continuidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": [
+      {
+        "planId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "proceso": "Ejemplo de texto",
+        "rtoMinutos": 1,
+        "rpoMinutos": 1,
+        "proximaPrueba": "2026-10-20"
+      }
+    ],
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los planes (vacio si no hay ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin RIESGO_OPERATIVO_REGISTRAR",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -9,6 +9,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -263,5 +264,21 @@ class AccionesDeCumplimientoWebTest {
                         .content(ENVIO))
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(acciones);
+    }
+
+    @Test
+    @DisplayName("los planes de continuidad los ve quien registra la prueba; 401 y 403 para los demas")
+    void planesDeContinuidad() throws Exception {
+        String ruta = "/cumplimiento/continuidad/planes";
+        when(acciones.planesDeContinuidad(any()))
+                .thenReturn(java.util.List.of(new bo.aportaya.cumplimiento.dominio.PlanDeContinuidad(
+                        ID, "Acreditacion", 60, 15, java.time.LocalDate.of(2030, 7, 1))));
+        var leer = get(ruta);
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ruta).with(Sesiones.como("BACKOFFICE", "CUMPLIMIENTO_REPORTAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(leer.with(Sesiones.como("BACKOFFICE", "RIESGO_OPERATIVO_REGISTRAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].proceso").value("Acreditacion"));
     }
 }

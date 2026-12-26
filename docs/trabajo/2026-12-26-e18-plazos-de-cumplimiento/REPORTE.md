@@ -1,4 +1,4 @@
-> **AVANCE: 12 / 12 — 100 %.** Las suites pasan. El ensayo general de alarmas da rojo por 5 fallas que ya estaban en la base.
+> **AVANCE: 21 / 21 — 100 %.** Las suites pasan. El ensayo general de alarmas da rojo por 5 fallas que ya estaban en la base.
 
 # Reporte — Los plazos de Cumplimiento avisan antes de vencer y al vencer (condición 266, E18)
 
@@ -23,6 +23,15 @@ cambia nada solo: ni limita una cuenta ni abre un expediente.
 | H1.S3.M1 | Lectura paginada, lo más vencido primero, sin decir de quién es; 401 y 403 | `:servicios:cumplimiento:webTest --tests '*Plazos*'` | PASS |
 | H1.S3.M2 | Pantalla «Plazos», con el enlace a donde se atiende si la sesión lo puede abrir | `corepack yarn test:front`, `test:a11y` | PASS |
 | H1.S3.M3 | Tres anchos y dos temas, capturas miradas | `playwright test e2e/visual-plazos.e2e.ts` | PASS |
+| H2.S1.M1 | Una revisión hecha dice quién, cuándo, resultado y respaldo; no se cambia, y nadie registra la suya ni firma por otro (R-UIF-25) | `integrationTest --tests '*Revision*' --tests '*CU06*'` | PASS |
+| H2.S1.M2 | Registrarla la saca de los plazos; la próxima fecha es la misma que calcula la pantalla | el mismo | PASS |
+| H2.S1.M3 | Repetir el pedido devuelve la que hay; ocho personas a la vez dejan una sola | el mismo | PASS |
+| H2.S1.M4 | No cambia el riesgo, la diligencia, las alertas ni los casos, y no sale ningún evento | el mismo | PASS |
+| H2.S1.M5 | 401, 403, 404, y rastro de quién miró el riesgo de una persona | `webTest --tests '*Revision*'` | PASS |
+| H2.S2.M1 | Registrar desde Plazos, con cada error en su campo y sin perder lo escrito | `corepack yarn test:front`, `test:a11y` | PASS |
+| H2.S2.M2 | Tres anchos y dos temas, capturas miradas | `playwright test e2e/visual-plazos.e2e.ts` | PASS |
+| H2.S3.M1 | Leer los planes de continuidad, con el permiso de registrar pruebas | `integrationTest --tests '*PlanesDeContinuidad*'`, `webTest` | PASS |
+| H2.S3.M2 | Elegir el plan por el nombre de su proceso | `corepack yarn test:front` | PASS |
 
 ## A medias
 ninguna
@@ -32,7 +41,7 @@ ninguna dentro de este plan.
 
 ## Evidencia
 - [`evidencia/pruebas.txt`](./evidencia/pruebas.txt) y [`evidencia/esquema.txt`](./evidencia/esquema.txt).
-- Capturas: 24, miradas. No están en el repo; van como artifact cuando haya PR.
+- Capturas: 54, revisadas por muestra en cada ancho y tema. No están en el repo; van como artifact cuando haya PR.
 
 ### Seguridad (regla 90.6)
 - Amenaza: que el aviso o la pantalla digan de quién es una alerta o una revisión.
@@ -47,11 +56,16 @@ ninguna dentro de este plan.
 - Personas dadas de baja: `cumplimiento` no sabe que se fueron, y su revisión de conocimiento seguiría venciendo.
 
 ## Desvíos del plan
+- El H2 se agregó al cierre, a pedido de la orquestadora.
+- El plan de continuidad se elige en el formulario y no con un enlace desde Plazos: quien ve Plazos no puede registrar pruebas, y quien las
+  registra no ve Plazos.
+- La comparación automática del perfil ya no da una revisión por hecha: la cierra una persona. Ese proceso hoy no lo llama nadie.
 - Los números los escribe el servicio desde su configuración, en vez de una semilla: cambiarlos no necesita tocar la base.
 
 ## Riesgos residuales
-- **Una revisión de conocimiento vencida no se puede registrar como hecha.** CU-06 no tiene operación ni pantalla; hoy solo la corre una
-  diligencia nueva. La primera vence recién a los meses de la calificación, pero antes de eso hace falta esa operación, o ALR-64 queda encendida.
+- «Hace falta algo más» solo deja constancia. La pantalla lleva a la ficha para pedir la medida, pero nada obliga a pedirla.
+- Subir el riesgo de alguien con dos firmas no existe todavía: es la condición 295.
+- Para registrar una prueba de continuidad todavía hay que pegar el identificador de quien la ejecutó y el del acta.
 - **Al desplegar va a sonar ALR-64:** las semillas traen tres planes de continuidad con su prueba vencida desde el 2026-07-01. Es cierto: no hay
   ninguna prueba registrada.
 - El ensayo general de alarmas ya fallaba en la base (F1, F4 dos veces, F5 y el cuerpo de los avisos): otras reglas suenan con la base recién sembrada.

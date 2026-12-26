@@ -57,12 +57,23 @@ final class CasosConPlazo {
     void revisada(UUID persona, String dia) {
         dsl.execute(
                 """
-                INSERT INTO cumplimiento.revision_periodica_kyc (usuario_id, fecha_programada, fecha_ejecutada, resultado, estado)
-                VALUES (?, ?::date, ?::date, 'RATIFICADA', 'EJECUTADA')
+                INSERT INTO cumplimiento.revision_periodica_kyc
+                    (usuario_id, ejecutada_por, fecha_programada, fecha_ejecutada, resultado, estado, fundamento, respaldo, registrada_en)
+                VALUES (?, ?, ?::date, ?::date, 'RATIFICADA', 'EJECUTADA', 'Revision sintetica: datos y movimientos sin cambios',
+                        'EXP-1', (?::date + time '12:00') AT TIME ZONE 'America/La_Paz')
                 """,
                 persona,
+                fixtura.usuario(),
+                dia,
                 dia,
                 dia);
+    }
+
+    UUID calificacionDe(UUID persona) {
+        return dsl.fetchSingle(
+                        "SELECT id FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        persona)
+                .get(0, UUID.class);
     }
 
     private void reclamo(String dia) {

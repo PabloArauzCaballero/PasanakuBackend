@@ -43,17 +43,6 @@ public class RevisionKycRepositorio {
         return id;
     }
 
-    public void ejecutar(
-            DSLContext dsl, UUID revisionId, String resultado, UUID ejecutadaPor, LocalDate fechaEjecutada) {
-        dsl.update(DSL.table(DSL.name("cumplimiento", "revision_periodica_kyc")))
-                .set(DSL.field("estado", String.class), "EJECUTADA")
-                .set(DSL.field("resultado", String.class), resultado)
-                .set(DSL.field("ejecutada_por", UUID.class), ejecutadaPor)
-                .set(DSL.field("fecha_ejecutada", LocalDate.class), fechaEjecutada)
-                .where(DSL.field("id", UUID.class).eq(revisionId))
-                .execute();
-    }
-
     /** Las que ya pasaron su fecha y nadie ejecuto. */
     public int marcarVencidas(DSLContext dsl, LocalDate hoy) {
         return dsl.update(DSL.table(DSL.name("cumplimiento", "revision_periodica_kyc")))

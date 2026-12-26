@@ -156,7 +156,9 @@ pregunta es "¿le preguntaron?". Sin estas tablas la respuesta es "verbalmente".
 
 **Para qué sirven (negocio).** El conocimiento del cliente **se vence**. La
 revisión periódica se programa según el nivel de riesgo (más riesgo, más frecuente)
-y queda visible cuando está atrasada. El expediente consolida qué documentos hay,
+y queda visible cuando está atrasada. Quien la hace deja su resultado, qué miró
+(`fundamento`) y dónde está el `respaldo`; una vez registrada no se cambia
+(`R-UIF-25`). El expediente consolida qué documentos hay,
 qué completitud tiene y hasta cuándo hay que conservarlo. El período de conservación
 es largo —no menor a **diez años** para los libros y documentos de las operaciones,
 contados desde la fecha del último asiento contable, según la Ley de Servicios

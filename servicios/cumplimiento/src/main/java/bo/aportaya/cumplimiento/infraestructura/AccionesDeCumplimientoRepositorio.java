@@ -1,8 +1,10 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
+import bo.aportaya.cumplimiento.dominio.PlanDeContinuidad;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -59,6 +61,21 @@ public class AccionesDeCumplimientoRepositorio {
                         f.get("rto_obtenido_minutos", Integer.class),
                         f.get("rpo_obtenido_minutos", Integer.class),
                         f.get("resultado", String.class)));
+    }
+
+    /** Los 100 que vencen antes. Hay uno por proceso critico: no se llega a ese numero. */
+    public List<PlanDeContinuidad> planesDeContinuidad(DSLContext dsl) {
+        return dsl.fetch(
+                        """
+                SELECT id, proceso_critico, rto_minutos, rpo_minutos, proxima_prueba
+                  FROM cumplimiento.plan_continuidad ORDER BY proxima_prueba, id LIMIT 100
+                """)
+                .map(f -> new PlanDeContinuidad(
+                        f.get("id", UUID.class),
+                        f.get("proceso_critico", String.class),
+                        f.get("rto_minutos", Integer.class),
+                        f.get("rpo_minutos", Integer.class),
+                        f.get("proxima_prueba", LocalDate.class)));
     }
 
     /** Regla 90.2.7: quien abrio la respuesta a una autoridad, sin su contenido. */

@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS cumplimiento.revision_periodica_kyc (
   fecha_ejecutada                    DATE,
   resultado                          VARCHAR(30),
   estado                             VARCHAR(15) NOT NULL,
+  fundamento                         VARCHAR(1000),
+  respaldo                           VARCHAR(255),
+  registrada_en                      TIMESTAMPTZ,
   CONSTRAINT pk_revision_periodica_kyc PRIMARY KEY (id),
   CONSTRAINT ck_revision_periodica_kyc_estado CHECK (estado IN ('EJECUTADA', 'EN_CURSO', 'PROGRAMADA', 'VENCIDA'))
 );

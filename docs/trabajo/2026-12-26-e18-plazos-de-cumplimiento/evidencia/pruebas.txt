@@ -20,3 +20,12 @@ Ensayo de alarmas (despliegue/ensayos/alarmas/ensayo_alarmas.sh), con PostgreSQL
   ALR-64 plazos_vencidos: RESUELTA tras 8.2 s
   ALR-63 plazos_por_vencer: en orden
   El ensayo completo termina en FAIL por 5 fallas que ya estaban en la base c801b368c (corrida sin este cambio: las mismas 5).
+
+== H2 · registrar una revision de conocimiento (2026-12-26) ==
+:servicios:cumplimiento  test 62 · integrationTest 516 · webTest 158 · contractTest 6 · testBarrido 2 → 0 rojas
+:servicios:auditoria     test 118 · integrationTest 129 · webTest 101 → 0 rojas
+:plataforma:comun-pruebas:contractTest y testBarrido → BUILD SUCCESSFUL
+backoffice  test:front 2168 passed · test:a11y 115 passed · lint TODO OK · typecheck 0
+playwright visual-plazos  48 passed; despues, con el enlace corregido y continuidad: 12 passed
+esquema: aplicar x2 = 0, sembrar x2 = 0 (1488 filas las dos veces) · humo OK 182 FALLA 0
+verificar_rutas_frontend.py: rojo por POST /erp/.../anulacion/resolucion, ajeno, ya estaba en la base

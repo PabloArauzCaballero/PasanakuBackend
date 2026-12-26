@@ -9,6 +9,11 @@
 # Codigos de error de la ola 3. Viven aca aunque el caso de uso no tenga ruta HTTP
 # propia: scripts/verificar_criterios.py los busca en este archivo.
 #
+# CU-06 · Revision periodica de conocimiento del cliente
+#   AP-CU06-03  REVISION_PROPIA       · nadie revisa su propia cuenta (R-UIF-25)
+#   AP-CU06-04  REVISION_NO_PENDIENTE · ya la registro alguien, o todavia no esta por vencer
+#   AP-CU06-05  CALIFICACION_CAMBIO   · el riesgo de la persona cambio desde que se abrio
+#
 # CU-40 · Evaluar limites antes de una operacion
 #   AP-CU40-01  SIN_LIMITE_CONFIGURADO · sin limite para ese concepto y nivel se deniega (R-LIM-01)
 #   AP-CU40-02  LIMITE_EXCEDIDO        · el acumulado mas la operacion supera el tope
@@ -121,11 +126,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 3.5.0   # 3.5.0 = plazos de Cumplimiento (CU-06, aditivo; 3.2.0 a 3.4.0 van en otras ramas). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 3.6.0   # 3.6.0 = registrar una revision de conocimiento y elegir el plan de continuidad (aditivo). 3.5.0 = plazos de Cumplimiento (CU-06, aditivo; 3.2.0 a 3.4.0 van en otras ramas). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.6.0 (2026-12-26) · ADITIVO. `consultarRevisionDeConocimiento` y `registrarRevisionDeConocimiento` (CU-06, R-UIF-25), con
+    CUMPLIMIENTO_REPORTAR. `listarPlanesDeContinuidad` (CU-56), con RIESGO_OPERATIVO_REGISTRAR. Ninguna operacion existente cambia.
 
     3.5.0 (2026-12-26) · ADITIVO. Lectura `listarPlazosDeCumplimiento` (CU-06, R-UIF-24): lo vencido y lo que vence pronto, sin
     decir de quien es. Exige CUMPLIMIENTO_REPORTAR. Ninguna operacion existente cambia.
@@ -1023,6 +1031,63 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /uif/revisiones-de-conocimiento/{calificacionId}:
+    parameters:
+      - { name: calificacionId, in: path, required: true, schema: { type: string, format: uuid }, description: 'La `referenciaId` del plazo' }
+    get:
+      operationId: consultarRevisionDeConocimiento   # CU-06
+      summary: Lo que hace falta para hacer una revision de conocimiento
+      description: >-
+        De quien es, su riesgo, hasta cuando hay plazo y la revision anterior. Sin nombre ni documento. Cada consulta queda en la bitacora.
+        Exige CUMPLIMIENTO_REPORTAR.
+      responses:
+        '200':
+          description: La revision pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RevisionDeConocimiento' }
+        '404': { description: 'No existe, o la calificacion ya no esta vigente' }
+        '422':
+          # AP-CU06-03 REVISION_PROPIA
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin CUMPLIMIENTO_REPORTAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      operationId: registrarRevisionDeConocimiento   # CU-06
+      summary: Registrar que una revision de conocimiento se hizo
+      description: >-
+        Queda quien, cuando, con que resultado y con que respaldo, y despues no se cambia (R-UIF-25). La proxima fecha la calcula el
+        servidor. No cambia el riesgo, la cuenta ni ningun expediente: lo que haga falta va por su propio camino, con otra persona.
+        Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige CUMPLIMIENTO_REPORTAR.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRevisionDeConocimiento' }
+      responses:
+        '201':
+          description: Registrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRevisionDeConocimiento' }
+        '200':
+          description: Ya estaba registrada (reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRevisionDeConocimiento' }
+        '404': { description: No existe }
+        '422':
+          # AP-CU06-03 REVISION_PROPIA - AP-CU06-04 REVISION_NO_PENDIENTE - AP-CU06-05 CALIFICACION_CAMBIO
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin CUMPLIMIENTO_REPORTAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /uif/requerimientos:
     get:
       operationId: listarRequerimientosDeAutoridad   # CU-45 (backoffice carril A · H9)
@@ -1084,6 +1149,26 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
           description: Sin REQUERIMIENTO_AUTORIDAD_GESTIONAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+  /cumplimiento/continuidad/planes:
+    get:
+      operationId: listarPlanesDeContinuidad   # CU-56
+      summary: Los planes de continuidad, el que vence antes primero
+      description: >-
+        Proceso, objetivos comprometidos y fecha de la proxima prueba; sin la estrategia. Trae los 100 que vencen antes. Exige
+        RIESGO_OPERATIVO_REGISTRAR.
+      responses:
+        '200':
+          description: Los planes (vacio si no hay ninguno)
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/PlanDeContinuidad' }
+        '403':
+          description: Sin RIESGO_OPERATIVO_REGISTRAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
   /cumplimiento/continuidad/pruebas:
@@ -1358,7 +1443,7 @@ paths:
           # AP-CU46-01 LICENCIA_NO_OTORGADA - AP-CU46-02 FUERA_DE_ALCANCE
           # AP-CU46-03 SANDBOX_AGOTADO      - AP-CU46-04 LICENCIA_SUSPENDIDA
 
-  # CU-06 no tiene endpoint: lo dispara el planificador. Sus codigos quedan
+  # CU-06 · la comparacion con el perfil no tiene endpoint, pero sus codigos quedan
   # declarados igual, porque el catalogo de errores es del contrato y no del
   # transporte:
   #   AP-CU06-01 SIN_CALIFICACION_VIGENTE - AP-CU06-02 PERFIL_NO_DECLARADO
@@ -2091,6 +2176,45 @@ components:
         referencia: { type: [string, 'null'], description: 'Codigo del reclamo o del reporte, autoridad, proceso o severidad. Nunca una persona.' }
         venceEl: { type: [string, 'null'], format: date, description: 'Ultimo dia, en Bolivia. Nulo: plazo sin definir.' }
         situacion: { type: string, enum: [VENCIDO, POR_VENCER, SIN_PLAZO] }
+    RevisionDeConocimiento:
+      type: object
+      additionalProperties: false
+      required: [calificacionId, usuarioId, nivelDeRiesgo, cadaCuantosMeses, venceEl, anteriorEl, anteriorResultado]
+      properties:
+        calificacionId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid, description: 'Para abrir su ficha, que pide justificacion' }
+        nivelDeRiesgo: { type: string, enum: [BAJO, MEDIO, ALTO] }
+        cadaCuantosMeses: { type: integer }
+        venceEl: { type: string, format: date, description: 'Ultimo dia, en Bolivia' }
+        anteriorEl: { type: [string, 'null'], format: date, description: 'Nulo si es la primera' }
+        anteriorResultado: { type: [string, 'null'] }
+    EntradaRevisionDeConocimiento:
+      type: object
+      additionalProperties: false
+      required: [resultado, fundamento, respaldo]
+      properties:
+        resultado: { type: string, enum: [RATIFICADA, OBSERVADA], description: 'RATIFICADA: sin cambios. OBSERVADA: hace falta algo mas.' }
+        fundamento: { type: string, minLength: 30, maxLength: 1000, description: 'Que se miro. Sin nombres ni documentos.' }
+        respaldo: { type: string, minLength: 3, maxLength: 255, description: 'Enlace o codigo de donde queda la documentacion' }
+    SalidaRevisionDeConocimiento:
+      type: object
+      additionalProperties: false
+      required: [revisionId, resultado, registradaEl, proximaEl]
+      properties:
+        revisionId: { type: string, format: uuid }
+        resultado: { type: string, enum: [RATIFICADA, OBSERVADA] }
+        registradaEl: { type: string, format: date }
+        proximaEl: { type: string, format: date, description: 'La calcula el servidor' }
+    PlanDeContinuidad:
+      type: object
+      additionalProperties: false
+      required: [planId, proceso, rtoMinutos, rpoMinutos, proximaPrueba]
+      properties:
+        planId: { type: string, format: uuid }
+        proceso: { type: string }
+        rtoMinutos: { type: integer }
+        rpoMinutos: { type: integer }
+        proximaPrueba: { type: string, format: date }
     ControlDeOperaciones:
       type: object
       additionalProperties: false
