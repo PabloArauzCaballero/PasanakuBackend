@@ -82,6 +82,10 @@ public class PrecalentamientoDelAlta {
         paso("tarifas", () -> afuera.tarifarioVigente(codigoTarifario));
         paso("cumplimiento", () -> afuera.licenciaHabilita(servicioDeLicencia));
         paso("identidad", () -> afuera.nivelDeKyc(NADIE));
+        // La primera invitacion pregunta esto. En frio pasaba del plazo, se tomaba por «no quiere mensajes» y la
+        // invitacion
+        // no se creaba aunque la respuesta fuera 201 (TEST, 2026-12-25).
+        paso("notificaciones", () -> afuera.contactoSuprimido(NADIE.toString(), "INVITACION_GRUPO"));
         try {
             return afuera.etapasDe(List.of(NADIE)).isPresent();
         } catch (RuntimeException fallo) {

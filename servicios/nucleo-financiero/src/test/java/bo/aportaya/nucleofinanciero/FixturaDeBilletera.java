@@ -191,11 +191,13 @@ final class FixturaDeBilletera {
      * puede dar por cumplido— y por eso la fixtura la carga en vez de esquivarla.
      */
     void tipoDeCambioDeHoy() {
+        // Desde el primero del mes de La Paz: con current_date (UTC), de 20:00 a 24:00 «hoy» quedaba sin cotizacion.
         dsl.execute(
                 """
                 INSERT INTO catalogo.tipo_cambio
                     (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), 'BOB', 'USD', current_date, 6.96, 'MANUAL', now())
+                VALUES (gen_random_uuid(), 'BOB', 'USD',
+                        date_trunc('month', now() AT TIME ZONE 'America/La_Paz')::date, 6.96, 'MANUAL', now())
                 ON CONFLICT DO NOTHING
                 """);
     }
