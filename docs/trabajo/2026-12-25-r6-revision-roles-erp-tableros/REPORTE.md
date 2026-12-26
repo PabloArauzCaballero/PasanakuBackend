@@ -1,4 +1,4 @@
-> **AVANCE: 108 / 112 — 96,4 %.**
+> **AVANCE: 110 / 115 — 95,7 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -110,7 +110,9 @@
 | H3.S1.M102 | E13, segregación con la 259, b61a68ece | 3.538 pruebas sin fallas, humo 169 y ataques de permisos con el rol real | Contenido conforme, sin visto: falta rearmarla sobre dev |
 | H3.S1.M103 | E4, app «Cambiar contraseña», a787b1772 | Suite de la app y capturas miradas con letra normal y grande | Visto solo a esa pantalla |
 | H3.S1.M104 | E5, simulador de retiros, f02c0632d | Carreras, límites y cuadre con svc_nucleo; E2E completo sin correr en este commit | Un P2 enviado por mensaje; vuelve a revisión en la unión final |
-| H3.S1.M105 | E17, espera al cambiar la clave, 9c383692c | Ataque dentro de 88e35be31 con la aplicación entera, svc_identidad y 5 y 20 conexiones | Sin hallazgos en el ataque; la base 88e35be31 tiene tres pruebas en rojo, avisadas |
+| H3.S1.M105 | E17, espera al cambiar la clave, 9c383692c | Ataque dentro de 88e35be31 con la aplicación entera, svc_identidad y 5 y 20 conexiones | Dejado SIN EFECTO: faltaba la escena con «clave olvidada», que trababa las conexiones; sigue en M106 |
+| H3.S1.M106 | E17, espera al cambiar la clave y cupo de «clave olvidada», 4e693df23 | Ataque con la escena de clave olvidada en 1731913e3 (mismo código del producto) y 1.337 pruebas de identidad; en 4e693df23, 14 de concurrencia | Visto |
+| H3.S1.M107 | Última unión, 61372503e | 37 cargos por pantalla, 249 pruebas de pantalla y 1.352 de identidad, sin fallas; ataques, alarmas (48 consultas), humo 190 y deriva 0 en 26e19ad9f | Conforme sujeto a CI verde: 279, repartos, accesos, alarmas, #1023, 258 y permisos por cargo |
 
 ## A medias
 ninguna
@@ -120,6 +122,7 @@ ninguna
 |---|---|---|
 | H3.S1.M1 a M3 | BLOQUEADO | Las partes siguientes de E13, E14 y E16 |
 | H3.S1.M101 | DESCARTADO | La orquestación pasó los tableros a otra revisora |
+| H3.S1.M108 | TODO | Pausado por la orquestación hasta nuevo aviso. En e2a4d11dd ya corrieron el ataque y 433 pruebas del ERP sin fallas; quedó en rojo el control de permisos: `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` falta en `infra/seeders/minimos/10-roles-y-permisos.json`. Faltan sus pantallas y todo lo de E1 |
 
 ## Evidencia
 La salida literal no se publica: el repositorio es público y hay correcciones en curso. Capturas de la pantalla de reportes miradas en tres anchos y dos temas, con backend simulado; no se publicaron.
@@ -129,10 +132,12 @@ La rama base de T1 (#989), la suite completa de identidad, servicios completos l
 
 En #1189, las tres partes completas del E2E del backoffice (quedan al CI); en el ERP para TEST, el E2E completo. En la condición 239, un teléfono real.
 
+En la última unión (M107), el E2E completo: mi corrida llegó a 64 de 1.138 pruebas sin fallas y quedó a cargo del CI, que después dio rojo en 8 visuales de 61372503e. El conforme no se cumple hasta revisar la punta que lo corrija. Tampoco miré la app ni los demás servicios.
+
 ## Desvíos del plan
 El visto de 1c25e8e20 (M98) se apoyó en una selección de pruebas de pantalla y no en el E2E entero: el CI encontró 81 rojos. Desde entonces el visto de una unión se condiciona al E2E completo.
 
-Se agregaron H1.S1.M4, y H3.S1.M4 a M105 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M108 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.

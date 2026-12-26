@@ -147,7 +147,10 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M102 | E13, segregación con la 259, b61a68ece | Veredicto enviado: Contenido conforme, sin visto: falta rearmarla sobre dev | 3.538 pruebas sin fallas, humo 169 y ataques de permisos con el rol real | HECHO |
 | H3.S1.M103 | E4, app «Cambiar contraseña», a787b1772 | Veredicto enviado: Visto solo a esa pantalla | Suite de la app y capturas miradas con letra normal y grande | HECHO |
 | H3.S1.M104 | E5, simulador de retiros, f02c0632d | Veredicto enviado: Un P2 enviado por mensaje; vuelve a revisión en la unión final | Carreras, límites y cuadre con svc_nucleo; E2E completo sin correr en este commit | HECHO |
-| H3.S1.M105 | E17, espera al cambiar la clave, 9c383692c | Veredicto enviado: Sin hallazgos en el ataque; la base 88e35be31 tiene tres pruebas en rojo, avisadas | Ataque dentro de 88e35be31 con la aplicación entera, svc_identidad y 5 y 20 conexiones | HECHO |
+| H3.S1.M105 | E17, espera al cambiar la clave, 9c383692c | Veredicto enviado: Dejado SIN EFECTO: faltaba la escena con «clave olvidada», que trababa las conexiones; sigue en M106 | Ataque dentro de 88e35be31 con la aplicación entera, svc_identidad y 5 y 20 conexiones | HECHO |
+| H3.S1.M106 | E17, espera al cambiar la clave y cupo de «clave olvidada», 4e693df23 | Veredicto enviado: Visto | Ataque con la escena de clave olvidada en 1731913e3 (mismo código del producto) y 1.337 pruebas de identidad; en 4e693df23, 14 de concurrencia | HECHO |
+| H3.S1.M107 | Última unión, 61372503e | Veredicto enviado: Conforme sujeto a CI verde: 279, repartos, accesos, alarmas, #1023, 258 y permisos por cargo | 37 cargos por pantalla, 249 pruebas de pantalla y 1.352 de identidad, sin fallas; ataques, alarmas (48 consultas), humo 190 y deriva 0 en 26e19ad9f | HECHO |
+| H3.S1.M108 | E14 y E1, partes de producción, e2a4d11dd y 46b9cfc38 | Veredicto enviado | `punta.sh` y ataques del ERP y del débito automático | TODO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
