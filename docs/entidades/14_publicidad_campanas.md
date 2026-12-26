@@ -272,6 +272,12 @@ recibe 404.
 **Por qué debe existir**: el modelo no tenía cómo decir qué persona actúa por un comercio;
 confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.
 
+- `version`: sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa
+  regla: vale 0.
+- `version_difundida`: la última versión que se avisó a los demás servicios con
+  `publicidad.miembro_de_socio_actualizado`. El chat arma con ese aviso quién atiende a cada negocio
+  ([[ADR-070 Servicio conversaciones]]).
+
 ## Tienda: categorías, reseñas y sugerencias
 
 Marketplace Ola 1 (decisiones de Pablo del 2026-12-05, `docs/trabajo/2026-12-05-marketplace-socios/DECISIONES.md`):
@@ -406,6 +412,7 @@ contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo
 - `estado`: `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`.
 - `cribado_id`: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).
 - `resultado_cribado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `kyc_representante_aprobado`: si identidad informó el KYC del representante legal aprobado.
 - `motivo_decision`: por qué se observó o rechazó; sin datos personales.
 - `abierto_por`: el operador que abrió el expediente.
@@ -547,6 +554,7 @@ cargo gerencial. Una declaración nueva sustituye a la anterior, que se conserva
 - `expuesto_politicamente`: si declaró serlo.
 - `cribado_id`: el cribado de cumplimiento de esa persona, por valor.
 - `resultado_cribado`: su resultado; sin uno limpio no se aprueba (R-PUB-30).
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `declarado_por`: el operador que la cargó.
 - `declarado_en`: cuándo.
 - `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente.

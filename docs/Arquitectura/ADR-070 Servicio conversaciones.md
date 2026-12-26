@@ -90,7 +90,7 @@ reanudación.
   mismo esqueleto generado (`scripts/nuevo_servicio.py`) que los otros quince.
 - Dependencia nueva del catálogo: `spring-boot-starter-websocket` (gestionada por el BOM de Spring Boot 3.5.16, sin
   versión propia; licencia Apache-2.0; resuelve el transporte WebSocket sin librerías de terceros).
-- La Ola 2 tiene que publicar el evento de miembros del socio con rol (`publicidad.miembro_socio_cambiado`, con
+- La Ola 2 tiene que publicar el evento de miembros del socio con rol (`publicidad.miembro_de_socio_actualizado`, con
   `version`). Hasta entonces la bandeja del socio corre contra un doble declarado y **no** se declara verificada.
 - `AmbitoArchivo` de `plataforma/comun-archivos` suma el ámbito `CHAT` y `TipoPorContenido` reconoce WebP, M4A/AAC y
   Ogg/Opus por sus primeros bytes (lo hace el lote L1, con prueba de contrato del puerto).

@@ -1,0 +1,47 @@
+== test, webTest e integrationTest (codigo final) ==
+publicidad test: 183 pruebas, 0 fallas
+publicidad webTest: 234 pruebas, 0 fallas
+publicidad integrationTest: 581 pruebas, 0 fallas
+conversaciones test: 31 pruebas, 0 fallas
+conversaciones webTest: 140 pruebas, 0 fallas
+conversaciones integrationTest: 219 pruebas, 0 fallas
+
+== spotlessCheck, testBarrido y contractTest de todo el repositorio, con lo anterior ==
+BUILD SUCCESSFUL in 16m 30s
+
+== tiempos medidos con Kafka y PostgreSQL reales ==
+MEDIDO la baja cerro los chats en 85 ms
+MEDIDO la base volvio y la baja se aplico en 560 ms
+
+== que falla al quitar cada correccion (restaurado despues) ==
+con el tope comun en lugar del reintento sin fin, el minimo de letras en 0, y CU-175 sin volver a avisar ni sostener el paquete:
+CU155AccesoQueSeQuitaKafkaTest > rechaza perder una baja: con la base caida se reintenta sin tope y en orden, y al volver el acceso se corta solo FAILED
+CU175QuienAtiendeAlCambiarElPaqueteTest > carrera: habilitar un paquete mientras otro le saca el chat espera a que termine, y el aviso sale sin ese acceso FAILED
+CU175QuienAtiendeAlCambiarElPaqueteTest > cuadre al editar el paquete: al sacarle el chat, a quien atendia le sale un aviso sin ese acceso FAILED
+MotivoDeAperturaTest > rechaza con 400 lo vacio, los espacios de cualquier tipo, los signos sueltos y menos de 10 letras > [1] motivo=null FAILED
+MotivoDeAperturaTest > rechaza con 400 lo vacio, los espacios de cualquier tipo, los signos sueltos y menos de 10 letras > [2] motivo= FAILED
+MotivoDeAperturaTest > rechaza con 400 lo vacio, los espacios de cualquier tipo, los signos sueltos y menos de 10 letras > [3] motivo=           FAILED
+MotivoDeAperturaTest > rechaza con 400 lo vacio, los espacios de cualquier tipo, los signos sueltos y menos de 10 letras > [4] motivo=.         . FAILED
+MotivoDeAperturaTest > rechaza con 400 lo vacio, los espacios de cualquier tipo, los signos sueltos y menos de 10 letras > [5] motivo=.......... FAILED
+MotivoDeAperturaTest > rechaza con 400 lo vacio, los espacios de cualquier tipo, los signos sueltos y menos de 10 letras > [6] motivo= FAILED
+MotivoDeAperturaTest > rechaza con 400 lo vacio, los espacios de cualquier tipo, los signos sueltos y menos de 10 letras > [7] motivo= FAILED
+MotivoDeAperturaTest > rechaza con 400 lo vacio, los espacios de cualquier tipo, los signos sueltos y menos de 10 letras > [8] motivo=   nueve123   FAILED
+MotivoDeAperturaTest > rechaza con 400 lo vacio, los espacios de cualquier tipo, los signos sueltos y menos de 10 letras > [9] motivo=a b c d e f g h i FAILED
+QuienAbreLosReservadosWebTest > Cumplimiento lo abre con motivo, como adjunto y sin cache; sin motivo 400; el de otro negocio 404 > [1] cargo=OFICIAL_CUMPLIMIENTO FAILED
+QuienAbreLosReservadosWebTest > Cumplimiento lo abre con motivo, como adjunto y sin cache; sin motivo 400; el de otro negocio 404 > [2] cargo=ANALISTA_CUMPLIMIENTO FAILED
+QuienAbreLosReservadosWebTest > Cumplimiento lo abre con motivo, como adjunto y sin cache; sin motivo 400; el de otro negocio 404 > [3] cargo=COMPLIANCE_MANAGER FAILED
+QuienAbreLosReservadosWebTest > Cumplimiento lo abre con motivo, como adjunto y sin cache; sin motivo 400; el de otro negocio 404 > [4] cargo=COMPLIANCE_ANALYST FAILED
+ReintentoDeMiembrosTest > con la base caida, los avisos de quien atiende se reintentan sin fin FAILED
+
+== frente ==
+backoffice: 2438 + 121 de accesibilidad, 0 fallas
+portal-socios: 184 + 4 de accesibilidad, 0 fallas
+typecheck de los dos: rc 0
+cumplimiento-negocios-visual: 6 passed · capturas del portal (resenas, sugerencias): 2 passed
+
+== generados y verificadores ==
+regenerar.sh: Todo al dia
+verificar_boveda: TODO OK
+verificar_criterios: Sin divergencias
+verificar_matriz_negativa: con=451 huecos=0
+aplicar.sql del cambio, dos veces sobre una base armada con el de la rama base: rc 0 y rc 0

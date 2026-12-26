@@ -37,6 +37,7 @@ export 'package:aportaya_cliente_publicidad/src/model/documento_de_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_anunciante.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_anuncio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_anuncio_completo.dart';
+export 'package:aportaya_cliente_publicidad/src/model/entrada_apertura_de_documento.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_beneficiario_final.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_beneficiarios_finales.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_campana.dart';

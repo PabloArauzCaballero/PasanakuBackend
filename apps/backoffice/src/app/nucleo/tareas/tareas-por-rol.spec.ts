@@ -49,6 +49,7 @@ const CONDICIONALES: Record<string, string> = {
   '/contabilidad/compras GET /erp/opciones-de-gasto': 'se piden al crear una orden o cargar una factura, que exigen esos mismos permisos',
   '/contabilidad/compras GET /erp/documentos-sin-autor': 'la pestaña aparece con uno de los permisos que pide el servidor',
   '/cumplimiento/verificaciones/:verificacionId GET /identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido': 'sin DOCUMENTO_IDENTIDAD_VER la ficha explica que falta el permiso',
+  '/cumplimiento/negocios/:socioId GET /socios/expedientes/{socioId}/documentos/{documentoId}/contenido': 'Cumplimiento abre todos por la apertura con motivo; la descarga directa es la de Publicidad (`seccion-de-documentos.ts`)',
   '/publicidad/campanas GET /publicidad/anunciantes': 'se piden al abrir «Nueva campaña», que exige el permiso',
   '/publicidad/anuncios/:anuncioId GET /anuncios/imagenes': 'la ficha usa el mismo servicio que el editor, pero no pide las opciones: solo ver, pausar y reanudar',
   '/publicidad/anuncios/:anuncioId GET /anuncios/lugares': 'la ficha usa el mismo servicio que el editor, pero no pide las opciones: solo ver, pausar y reanudar',

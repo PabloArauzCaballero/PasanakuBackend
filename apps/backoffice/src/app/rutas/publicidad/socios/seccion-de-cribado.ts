@@ -3,6 +3,7 @@ import { Boton } from '@aportaya/ui/boton/boton'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import type { Tono } from '@aportaya/ui/tono/tono'
+import { AvisoDeListasSimuladas } from './aviso-de-listas-simuladas'
 import { accionesDeExpediente } from './dominio/expedientes'
 import { traducirRechazo, type Rechazo } from './dominio/rechazos'
 import type { ExpedienteDeSocio, ResultadoDeCribado } from './dominio/tipos'
@@ -18,9 +19,10 @@ const TONO: Record<ResultadoDeCribado, Tono> = { SIN_COINCIDENCIA: 'ok', DESCART
 @Component({
   selector: 'ap-seccion-de-cribado',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, ChipEstado, ErrorDeEnvio],
+  imports: [AvisoDeListasSimuladas, Boton, ChipEstado, ErrorDeEnvio],
   template: `
     <h2 class="titulo">{{ t.ficha.cribado }}</h2>
+    <ap-aviso-de-listas-simuladas [expediente]="expediente()" />
     @if (expediente().cribado; as c) { <p class="fila"><ap-chip-estado [tono]="tono[c.resultado]">{{ t.cribados[c.resultado] }}</ap-chip-estado></p> }
     @else { <p class="nota">{{ t.ficha.sinCribado }}</p> }
     @if (expediente().beneficiarios?.length) {

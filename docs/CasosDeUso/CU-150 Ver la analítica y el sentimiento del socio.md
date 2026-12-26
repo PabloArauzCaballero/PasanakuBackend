@@ -33,6 +33,8 @@ normas: [D3 (sentimiento por reglas, sin IA), Regla 90.2.4 (el texto no sale del
    semana (lunes, America/La_Paz), y el sentimiento: normaliza el texto, suma los pesos de los
    términos positivos y negativos con negación simple («no», «nunca» antes del término); sin texto,
    decide por las estrellas (4–5 positiva, 3 neutra, 1–2 negativa).
+   Quien trabaja en algunas sucursales ve los números de las compras de esas: lo decide el servidor con su
+   vínculo, leído en cada pedido. Una compra sin sucursal la cuenta solo quien las tiene todas.
 3. `ATENCION` y `ADMIN` listan reseñas (`listarResenasDelPortal`) y responden una vez
    (`responderResenaDesdeElPortal`, el organismo de [[CU-141 Calificar y reseñar una compra]]).
 4. Listan sugerencias (`listarSugerenciasDelPortal`) y las marcan leídas (`marcarSugerenciaLeida`).
@@ -46,6 +48,7 @@ normas: [D3 (sentimiento por reglas, sin IA), Regla 90.2.4 (el texto no sale del
 | 3a | Responde un `VENTAS` | 403 `AP-CU150-02` |
 | 3b | La reseña ya tiene respuesta | 409 `AP-CU141-04` |
 | 3c | Reseña o sugerencia de otro socio | 404 |
+| 2a | La persona no tiene ninguna sucursal vigente | Ceros: no es lo mismo que tenerlas todas |
 | — | La persona no representa al socio | 404 |
 
 ## Postcondiciones
@@ -95,6 +98,7 @@ export const ErroresCU150 = {
 
 - Tablero con tarjetas (promedio, cantidad, sentimiento), distribución de estrellas, tendencia
   semanal y términos frecuentes; cada gráfico con tabla alternativa y etiquetas (no solo color);
+  a quien trabaja en algunas sucursales se le dice que los números son de esas;
   estados de carga, vacío que orienta y error accionable; claro y oscuro.
 
 ## Restricciones aplicables
@@ -119,6 +123,10 @@ Entonces cuenta como negativa
 Dado un rango de 400 días
 Cuando el ADMIN pide la analítica
 Entonces recibe 400 AP-CU150-01
+
+Dado un usuario de una sola sucursal
+Cuando ve la analítica
+Entonces cuenta solo las reseñas, las sugerencias y las ventas de esa sucursal
 ```
 
 ## Ver también

@@ -70,12 +70,14 @@ class CribadosRepresentanteWebTest {
                         "SIN_COINCIDENCIA",
                         0,
                         "DOBLE",
+                        true,
                         null,
                         OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC)));
         mvc.perform(cribarCon(BASE + ",\"representanteNombre\":\"Maria Sintetica Rojas\","
                                 + "\"representanteDocumento\":\"7654321\"}")
                         .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.listasSimuladas").value(true))
                 .andExpect(jsonPath("$.representanteNombre").doesNotExist());
         ArgumentCaptor<CU143CribarContraparte.Entrada> entrada =
                 ArgumentCaptor.forClass(CU143CribarContraparte.Entrada.class);

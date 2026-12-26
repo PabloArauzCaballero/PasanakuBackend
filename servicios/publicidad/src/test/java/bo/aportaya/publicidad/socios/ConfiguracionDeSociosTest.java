@@ -28,6 +28,6 @@ class ConfiguracionDeSociosTest {
     }
 
     private static ConfiguracionDeSocios con(String nivel) {
-        return new ConfiguracionDeSocios(List.of("NIT"), nivel, new BigDecimal("20"));
+        return new ConfiguracionDeSocios(List.of("NIT"), nivel, new BigDecimal("20"), true);
     }
 }

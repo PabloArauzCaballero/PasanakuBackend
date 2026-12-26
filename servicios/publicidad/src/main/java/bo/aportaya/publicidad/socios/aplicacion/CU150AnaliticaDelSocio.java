@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.CalificacionAgregada;
+import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.Cursor;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.MotorDeSentimiento;
@@ -38,7 +39,7 @@ import org.springframework.stereotype.Service;
  * CU-150 · Ver la analitica y el sentimiento del socio, y atender sus reseñas y sugerencias. Agregados SOLO de reseñas
  * PUBLICADAS del rango (R-PUB-10: la reseña la habilita una compra entregada; R-PUB-11: la sugerencia tambien) con
  * {@link CalificacionAgregada} (CONGELADO); sentimiento por reglas ({@link MotorDeSentimiento}); tendencia por semana
- * (lunes, America/La_Paz); rango ≤ 366 dias (400 AP-CU150-01). Responder: ADMIN y ATENCION; VENTAS → 403 AP-CU150-02;
+ * (lunes, America/La_Paz); rango ≤ 366 dias (400 AP-CU150-01). Quien trabaja en algunas sucursales ve los numeros de esas. Responder: ADMIN y ATENCION; VENTAS → 403 AP-CU150-02;
  * una sola vez (409 AP-CU141-04) por el organismo de respuesta de CU-141 ({@link RespuestaDeResena}).
  */
 @Service
@@ -76,9 +77,11 @@ public class CU150AnaliticaDelSocio {
             throw new ErrorDeSocio(400, "AP-CU150-01", "El rango va de 1 a 366 dias.", Map.of("campo", "desde"));
         }
         return tx.en(ctx, dsl -> {
-            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.ANALITICA_VER, "AP-CU150-02");
+            AccesoDelSocio acceso =
+                    roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.ANALITICA_VER, "AP-CU150-02");
             var motor = new MotorDeSentimiento(opiniones.terminos(dsl));
-            List<Resena> resenas = opiniones.publicadasDelRango(dsl, socioId, inicio, fin);
+            List<Resena> resenas =
+                    Datos.comoSistema(dsl, () -> opiniones.publicadasDelRango(dsl, socioId, acceso, inicio, fin));
             long[] socio = new long[5];
             long[] productos = new long[5];
             int[] polaridades = new int[3];
@@ -111,7 +114,7 @@ public class CU150AnaliticaDelSocio {
                             .thenComparing(TerminoFrecuente::termino))
                     .limit(20)
                     .toList();
-            var sug = opiniones.sugerenciasDelRango(dsl, socioId, inicio, fin);
+            var sug = Datos.comoSistema(dsl, () -> opiniones.sugerenciasDelRango(dsl, socioId, acceso, inicio, fin));
             return new Analitica(
                     inicio,
                     fin,
@@ -131,7 +134,7 @@ public class CU150AnaliticaDelSocio {
                             sug.get("e4", Long.class),
                             sug.get("e5", Long.class)),
                     // Un conteo de compras de otras personas, con el rol ya resuelto arriba: solo devuelve un numero.
-                    Datos.comoSistema(dsl, () -> opiniones.ventasConfirmadas(dsl, socioId, inicio, fin)));
+                    Datos.comoSistema(dsl, () -> opiniones.ventasConfirmadas(dsl, socioId, acceso, inicio, fin)));
         });
     }
 
