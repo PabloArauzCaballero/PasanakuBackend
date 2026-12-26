@@ -117,7 +117,7 @@ export class FotosDeProducto {
     if (!p || this.ocupado()) return
     if (!this.archivo) return this.errorDeArchivo.set('Elegí la foto que querés sumar.')
     if (errorDeImagen(this.archivo)) return
-    this.enviar(this.api.agregarFoto(p.publicacionId, this.archivo, this.texto().trim(), this.clave.valor()), 'Subimos la foto. Se ve en la tienda cuando moderación la apruebe; el producto sigue a la venta.', () => {
+    this.enviar(this.api.agregarFoto(p.publicacionId, this.archivo, this.texto().trim(), this.clave.valor(`foto ${p.publicacionId}`)), 'Subimos la foto. Se ve en la tienda cuando moderación la apruebe; el producto sigue a la venta.', () => {
       this.texto.set('')
       this.archivo = null
       this.vuelta.update((v) => v + 1)
@@ -130,7 +130,7 @@ export class FotosDeProducto {
     const [desde, hasta] = [i - 1, i - 1 + paso]
     if (!p || this.ocupado() || !ids[desde] || !ids[hasta]) return
     ;[ids[desde], ids[hasta]] = [ids[hasta]!, ids[desde]!]
-    this.enviar(this.api.ordenarFotos(p.publicacionId, ids, this.clave.valor()), 'Cambiamos el orden de las fotos.')
+    this.enviar(this.api.ordenarFotos(p.publicacionId, ids, this.clave.valor(`orden ${p.publicacionId}`)), 'Cambiamos el orden de las fotos.')
   }
 
   protected quitar(f: Foto): void {

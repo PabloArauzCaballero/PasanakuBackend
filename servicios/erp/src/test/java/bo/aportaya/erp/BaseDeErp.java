@@ -3,6 +3,7 @@ package bo.aportaya.erp;
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo;
 import bo.aportaya.erp.aplicacion.CU101Presupuestar;
 import bo.aportaya.erp.aplicacion.CU102AltaDeTercero;
+import bo.aportaya.erp.aplicacion.CU103AprobarFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
 import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
@@ -13,6 +14,7 @@ import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeErpRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
+import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -29,6 +31,7 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -49,6 +52,7 @@ abstract class BaseDeErp {
     static CU101Presupuestar presupuestoCU;
     static CU102AltaDeTercero terceroCU;
     static CU103FacturaDeProveedor facturaCU;
+    static CU103AprobarFactura aprobacionCU;
     static CU104CobrarCuenta cobroCU;
     static CU105DepreciarActivo depreciacionCU;
     static CU106GenerarEstadoFinanciero estadoCU;
@@ -57,7 +61,9 @@ abstract class BaseDeErp {
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.conRol("svc_erp");
+        // Con la ruta de esquemas del rol desplegado: una funcion de otro esquema, sin calificar, aca tampoco se ve.
+        var fuente = (DriverManagerDataSource) ComoElServicio.conRol("svc_erp");
+        fuente.setUrl(fuente.getUrl() + "%20-c%20search_path=erp,catalogo,comun");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         DataSource dueno = ComoElServicio.dueno();
         dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
@@ -82,8 +88,10 @@ abstract class BaseDeErp {
         periodoCU = new CU100AbrirCerrarPeriodo(
                 datos, periodos, libro, outbox, DESPUES_DE_TODO, transaccion.getTransactionManager());
         presupuestoCU = new CU101Presupuestar(datos, presupuestos, outbox, Reloj.delSistema());
-        terceroCU = new CU102AltaDeTercero(datos, compras, outbox);
-        facturaCU = new CU103FacturaDeProveedor(datos, compras, periodos, presupuestos, outbox, Reloj.delSistema());
+        terceroCU = new CU102AltaDeTercero(datos, compras, new OrdenesDeCompraRepositorio(), outbox);
+        facturaCU = new CU103FacturaDeProveedor(
+                datos, compras, new OrdenesDeCompraRepositorio(), periodos, presupuestos, outbox, Reloj.delSistema());
+        aprobacionCU = new CU103AprobarFactura(datos, compras, periodos, outbox, Reloj.delSistema());
         cobroCU = new CU104CobrarCuenta(datos, cobranzas, outbox, Reloj.delSistema());
         depreciacionCU = new CU105DepreciarActivo(datos, activos, periodos, outbox, Reloj.delSistema());
         estadoCU = new CU106GenerarEstadoFinanciero(
@@ -94,7 +102,7 @@ abstract class BaseDeErp {
     /** Los listados del backoffice (carril A · A6) con el reloj que la prueba necesite. */
     static ConsultarListadosDeErp listados(Reloj reloj) {
         return new ConsultarListadosDeErp(
-                new Datos(dsl), new ListadosDeErpRepositorio(), new ListadosDeTercerosRepositorio(), reloj);
+                new Datos(dsl), new ListadosDeErpRepositorio(), new ListadosDeTercerosRepositorio(), reloj, true);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

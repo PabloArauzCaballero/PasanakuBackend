@@ -68,7 +68,7 @@
 #
 # Fuera de TEST no sirve ni debe correrse: aborta si identidad no corre con el perfil `local`.
 
-POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia aportes notificaciones)
+POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia aportes notificaciones alarmas)
 # Tiene cuenta, pero su contenedor no la recibe (el compose no declara sus variables): --comprobar no la pide si no se la nombra.
 SIN_VARIABLES=(organizador)
 
@@ -101,6 +101,8 @@ cuenta_de() {
     aportes)     echo "SVCAPORTES +59100009013 APORTES SERVICIO_APORTES" ;;
     # ADR-086: antes de mandar un aviso comercial le pregunta a identidad quien lo permite hoy. Sin ella no sale ninguno.
     notificaciones) echo "SVCNOTIFICA +59100009014 NOTIFICACIONES SERVICIO_NOTIFICACIONES" ;;
+    # E6: el evaluador de alarmas (servicio «alarmas» del compose) avisa en la campana con su cuenta. Solo puede emitir alertas.
+    alarmas)     echo "SVCALARMAS +59100009012 ALARMAS SERVICIO_ALARMAS" ;;
     *) return 1 ;;
   esac
 }
@@ -113,7 +115,7 @@ uso() {
   echo "     ... --resincronizar [SERVICIO ...]   dice que cuentas tienen otra clave o semilla que el archivo; no escribe"
   echo "     ... --resincronizar --confirmar --por CODIGO --motivo 'TEXTO' [SERVICIO ...]   deja en la base las del archivo"
   echo "     ... --comprobar [coolify] [SERVICIO ...]   pide un token por cada cuenta; termina mal si falta uno"
-  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero | erp | cumplimiento | publicidad | transparencia | aportes | notificaciones"
+  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero | erp | cumplimiento | publicidad | transparencia | aportes | notificaciones | alarmas"
 }
 
 # Genera o reusa clave y semilla, y produce el hash y el cifrado. Todo entra por ENTORNO y sale por stdout como

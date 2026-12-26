@@ -100,6 +100,10 @@ aportaya:
       margen: PT2M
   invitaciones:
     clave: ${INVITACIONES_CLAVE:}
+  contacto-en-grupo:
+    # Condicion 210: el telefono de un integrante, para otro del mismo grupo. APAGADO hasta que el dueño decida con que
+    # permiso se muestra (ni el reglamento ni la politica de privacidad lo dicen): responde 403 y no lee nada.
+    habilitado: ${CONTACTO_EN_GRUPO_HABILITADO:false}
   contacto:
     # Con que se cifra el correo confirmado que se le pasa a notificaciones. Las MISMAS en los dos servicios. Vacia: no se
     # publica (lo avisa al arrancar) y los avisos por correo no salen; al cargarla se publican tambien los de antes.

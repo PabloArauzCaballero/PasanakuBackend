@@ -45,9 +45,8 @@ public class ContabilidadController extends RutasDeRetirosPendientes implements 
         this.sesion = sesion;
     }
 
-    // Contabilidad por rol, como conciliar con TESORERIA: el token lleva el codigo de cada rol vigente.
     @Override
-    @Permiso("CONTABILIDAD")
+    @Permiso("CIERRE_DIARIO_EJECUTAR")
     public ResponseEntity<SalidaCierreDiario> ejecutarCierreDiario(UUID idempotencyKey, EntradaCierreDiario cuerpo) {
         Traza.marcarCasoDeUso("CU-51", cuerpo.getFecha().toString());
         var salida = cierres.cerrar(cuerpo.getFecha(), sesion.actual());

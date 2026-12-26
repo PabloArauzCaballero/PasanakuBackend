@@ -147,7 +147,7 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("erp", "validarPlantillaDeAsiento"): "plantilla contable de la empresa; lectura acotada por CONTABILIDAD_ERP_REPORTES",
     ("cumplimiento", "reportarIncidente"): "incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD",
     ("cumplimiento", "notificarTitulares"): "incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD",
-    ("cumplimiento", "responderRequerimientoDeAutoridad"): "requerimiento de la autoridad a la empresa; lo acota OFICIAL_CUMPLIMIENTO",
+    ("cumplimiento", "prepararRespuestaDeRequerimiento"): "requerimiento de la autoridad a la empresa; lo acota OFICIAL_CUMPLIMIENTO",
     ("cumplimiento", "consultarCribado"): "cribado de una contraparte comercial (sin nombres ni NIT); lo acota SERVICIO_PUBLICIDAD u OFICIAL_CUMPLIMIENTO",
     ("cumplimiento", "resolverCribado"): "cribado de una contraparte comercial; lo acota OFICIAL_CUMPLIMIENTO",
     ("auditoria", "actualizarEstadoElementoCatalogo"): "catalogo operativo de la empresa; lo acota CATALOGO_EDITAR",
@@ -172,7 +172,7 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("tarifas", "proponerVersionDeParametro"): "parametro del tarifario de la empresa: lo acota TARIFARIO_ADMINISTRAR; sin titular",
     ("cumplimiento", "reportarIncidente"): "incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD; el incidente no es de una persona",
     ("cumplimiento", "notificarTitulares"): "incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD (el incidente no es de una persona)",
-    ("cumplimiento", "responderRequerimientoDeAutoridad"): "requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO",
+    ("cumplimiento", "prepararRespuestaDeRequerimiento"): "requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO",
     ("cumplimiento", "resolverCribado"): "cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4)",
 }
 

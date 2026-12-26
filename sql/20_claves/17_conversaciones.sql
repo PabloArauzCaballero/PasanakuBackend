@@ -24,6 +24,21 @@ ALTER TABLE conversaciones.adjunto_chat
   ADD CONSTRAINT fk_adjunto_chat_subido_por
   FOREIGN KEY (subido_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE conversaciones.adjunto_ticket DROP CONSTRAINT IF EXISTS fk_adjunto_ticket_mensaje_ticket_id;
+ALTER TABLE conversaciones.adjunto_ticket
+  ADD CONSTRAINT fk_adjunto_ticket_mensaje_ticket_id
+  FOREIGN KEY (mensaje_ticket_id) REFERENCES conversaciones.mensaje_ticket (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.adjunto_ticket DROP CONSTRAINT IF EXISTS fk_adjunto_ticket_subido_por;
+ALTER TABLE conversaciones.adjunto_ticket
+  ADD CONSTRAINT fk_adjunto_ticket_subido_por
+  FOREIGN KEY (subido_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.adjunto_ticket DROP CONSTRAINT IF EXISTS fk_adjunto_ticket_ticket_atencion_id;
+ALTER TABLE conversaciones.adjunto_ticket
+  ADD CONSTRAINT fk_adjunto_ticket_ticket_atencion_id
+  FOREIGN KEY (ticket_atencion_id) REFERENCES conversaciones.ticket_atencion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE conversaciones.boleto_tiempo_real DROP CONSTRAINT IF EXISTS fk_boleto_tiempo_real_usuario_id;
 ALTER TABLE conversaciones.boleto_tiempo_real
   ADD CONSTRAINT fk_boleto_tiempo_real_usuario_id
@@ -69,6 +84,16 @@ ALTER TABLE conversaciones.evento_conversacion
   ADD CONSTRAINT fk_evento_conversacion_mensaje_chat_id
   FOREIGN KEY (mensaje_chat_id) REFERENCES conversaciones.mensaje_chat (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE conversaciones.evento_ticket DROP CONSTRAINT IF EXISTS fk_evento_ticket_actor_id;
+ALTER TABLE conversaciones.evento_ticket
+  ADD CONSTRAINT fk_evento_ticket_actor_id
+  FOREIGN KEY (actor_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.evento_ticket DROP CONSTRAINT IF EXISTS fk_evento_ticket_ticket_atencion_id;
+ALTER TABLE conversaciones.evento_ticket
+  ADD CONSTRAINT fk_evento_ticket_ticket_atencion_id
+  FOREIGN KEY (ticket_atencion_id) REFERENCES conversaciones.ticket_atencion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE conversaciones.mensaje_chat DROP CONSTRAINT IF EXISTS fk_mensaje_chat_autor_id;
 ALTER TABLE conversaciones.mensaje_chat
   ADD CONSTRAINT fk_mensaje_chat_autor_id
@@ -89,10 +114,35 @@ ALTER TABLE conversaciones.mensaje_oculto
   ADD CONSTRAINT fk_mensaje_oculto_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE conversaciones.mensaje_ticket DROP CONSTRAINT IF EXISTS fk_mensaje_ticket_autor_id;
+ALTER TABLE conversaciones.mensaje_ticket
+  ADD CONSTRAINT fk_mensaje_ticket_autor_id
+  FOREIGN KEY (autor_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.mensaje_ticket DROP CONSTRAINT IF EXISTS fk_mensaje_ticket_ticket_atencion_id;
+ALTER TABLE conversaciones.mensaje_ticket
+  ADD CONSTRAINT fk_mensaje_ticket_ticket_atencion_id
+  FOREIGN KEY (ticket_atencion_id) REFERENCES conversaciones.ticket_atencion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE conversaciones.miembro_socio_chat DROP CONSTRAINT IF EXISTS fk_miembro_socio_chat_usuario_id;
 ALTER TABLE conversaciones.miembro_socio_chat
   ADD CONSTRAINT fk_miembro_socio_chat_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.nota_ticket DROP CONSTRAINT IF EXISTS fk_nota_ticket_autor_id;
+ALTER TABLE conversaciones.nota_ticket
+  ADD CONSTRAINT fk_nota_ticket_autor_id
+  FOREIGN KEY (autor_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.nota_ticket DROP CONSTRAINT IF EXISTS fk_nota_ticket_ticket_atencion_id;
+ALTER TABLE conversaciones.nota_ticket
+  ADD CONSTRAINT fk_nota_ticket_ticket_atencion_id
+  FOREIGN KEY (ticket_atencion_id) REFERENCES conversaciones.ticket_atencion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.operador_soporte DROP CONSTRAINT IF EXISTS fk_operador_soporte_operador_id;
+ALTER TABLE conversaciones.operador_soporte
+  ADD CONSTRAINT fk_operador_soporte_operador_id
+  FOREIGN KEY (operador_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE conversaciones.participante_conversacion DROP CONSTRAINT IF EXISTS fk_participante_conversacion_conversacion_id;
 ALTER TABLE conversaciones.participante_conversacion
@@ -118,3 +168,13 @@ ALTER TABLE conversaciones.reaccion_chat DROP CONSTRAINT IF EXISTS fk_reaccion_c
 ALTER TABLE conversaciones.reaccion_chat
   ADD CONSTRAINT fk_reaccion_chat_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.ticket_atencion DROP CONSTRAINT IF EXISTS fk_ticket_atencion_asignado_a;
+ALTER TABLE conversaciones.ticket_atencion
+  ADD CONSTRAINT fk_ticket_atencion_asignado_a
+  FOREIGN KEY (asignado_a) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.ticket_atencion DROP CONSTRAINT IF EXISTS fk_ticket_atencion_persona_id;
+ALTER TABLE conversaciones.ticket_atencion
+  ADD CONSTRAINT fk_ticket_atencion_persona_id
+  FOREIGN KEY (persona_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;

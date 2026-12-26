@@ -34,7 +34,7 @@ describe('PantallaDeCierres · [UI contra HTTP simulado] CU-51', () => {
   })
 
   it('aceptado: Contabilidad abre el formulario desde «Cerrar un día» (con los prerrequisitos) y un cierre vuelve a pedir el historial', async () => {
-    const f = await montar(PantallaDeCierres, ['AUDITORIA_LEER', 'CONTABILIDAD'])
+    const f = await montar(PantallaDeCierres, ['AUDITORIA_LEER', 'CIERRE_DIARIO_EJECUTAR'])
     await responder(f, listado(), OK)
     expect(f.nativeElement.querySelector('ap-formulario-de-cierre')).toBeNull()
     boton(f, 'Cerrar un día')!.click()
@@ -56,7 +56,7 @@ describe('PantallaDeCierres · [UI contra HTTP simulado] CU-51', () => {
     expect(filasDe<CierreDiarioEnLista>(f)).toEqual(FILA.cuadrado ? [OBSERVADO] : [FILA, OBSERVADO])
   })
 
-  it('límite: sin el rol CONTABILIDAD no hay botón ni formulario (lo explica) y la lista vacía se explica', async () => {
+  it('límite: sin CIERRE_DIARIO_EJECUTAR no hay botón ni formulario (lo explica) y la lista vacía se explica', async () => {
     const f = await montar(PantallaDeCierres, ['AUDITORIA_LEER'])
     await responder(f, listado(), PAGINA_VACIA_DESC)
     expect(boton(f, 'Cerrar un día')).toBeUndefined()

@@ -177,6 +177,10 @@ Cuando se ejecuta
 Entonces se genera una obligación de restitución
 Y el saldo_disponible no baja de cero
 
+Dado un reverso que no se pudo hacer porque la plata ya se gasto
+Cuando Tesorería lista los reversos
+Entonces sale como pendiente de restitución, sin fecha de ejecución, y no entre los ejecutados
+
 # Reverso de una recarga con cargo
 Dada una recarga acreditada con un cargo cotizado
 Cuando se reversa
@@ -270,6 +274,7 @@ Dada una cuota ya reembolsada, entera o en parte
 Cuando se pide o se autoriza su reverso
 Entonces se rechaza con AP-CU14-01 y no vuelve más de lo que se movió
 
+# Salvo el de un recargo que salió del fondo de garantía: ese se rechaza (AP-CU14-01)
 Dado un reembolso hecho por error
 Cuando se lo reversa
 Entonces la cuota se puede devolver otra vez, una sola

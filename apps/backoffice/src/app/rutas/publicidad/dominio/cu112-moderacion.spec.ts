@@ -35,7 +35,7 @@ describe('CU-112 · gate: la moderación es previa a la entrega', () => {
       providers: [provideZonelessChangeDetection(), provideHttpClient(withInterceptors([erroresInterceptor])), provideHttpClientTesting()],
     })
     const http = TestBed.inject(HttpTestingController)
-    const intento = moderarPieza(TestBed.inject(HttpClient), 'http://gw/api/v1', 'p-1', { decision: EntradaRevisionDecisionEnum.Aprobada }).catch((e: ErrorTraducido) => e)
+    const intento = moderarPieza(TestBed.inject(HttpClient), 'http://gw/api/v1', 'p-1', { versionLeida: 'a'.repeat(64), decision: EntradaRevisionDecisionEnum.Aprobada }).catch((e: ErrorTraducido) => e)
     const req = http.expectOne('http://gw/api/v1/publicidad/piezas-creativas/p-1/revision')
     req.flush({ codigo: MODERADOR_ES_EL_ANUNCIANTE, mensaje: 'x', trazaId: 'tz' }, { status: 422, statusText: 'x' })
     expect(await intento).toMatchObject({ estado: 422, codigo: 'AP-CU112-03' })

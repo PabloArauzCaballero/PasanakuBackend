@@ -74,6 +74,13 @@ public class ControladorDeEnsayo {
         return Map.of("estado", "abierto");
     }
 
+    /** Una descarga: la ruta solo da una imagen. */
+    @GetMapping(value = "/ensayo/archivo", produces = "image/png")
+    @Publico("prueba del tipo de respuesta: bytes fijos")
+    public byte[] archivo() {
+        return new byte[] {(byte) 0x89, 'P', 'N', 'G'};
+    }
+
     /**
      * R5-12 · lo que hace media docena de casos de uso: guardar la traza como UUID ({@code UUID.fromString}). Con un
      * {@code X-Request-Id} de cliente que no era UUID, esto era un 500 AP-INT-01.
@@ -106,6 +113,13 @@ public class ControladorDeEnsayo {
     @PermitidoEnRestriccion
     public Map<String, String> enRestriccion() {
         return Map.of("estado", "ok");
+    }
+
+    @GetMapping("/ensayo/en-restriccion/con-interruptor")
+    @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion(interruptor = "ensayo.suspendida.puede")
+    public String enRestriccionConInterruptor() {
+        return "ok";
     }
 
     @GetMapping("/ensayo/con-parametro")

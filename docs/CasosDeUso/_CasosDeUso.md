@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 148
+total_casos: 151
 fecha: 2026-08-14
 ---
 
@@ -209,6 +209,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-104 Cobrar una cuenta por cobrar]] | Todo lo que nos deben, por un solo camino | Sistema · Tesorería | Ley 393 · NIIF |
 | [[CU-105 Depreciar un activo fijo]] | El gasto se reconoce a lo largo de la vida útil | Sistema · Contabilidad | NIIF |
 | [[CU-106 Generar el estado financiero del período]] | Un balance reproducible, no recalculado cada vez | Sistema · Contabilidad | NIIF · Ley 393 |
+| [[CU-210 Anular un documento de compra o de cobro]] | Corregir sin borrar: motivo, dos personas y contra-asiento | Contabilidad · Tesorería | Código de Comercio · NIIF |
 
 ### Publicidad y campañas
 
@@ -249,6 +250,8 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-156 Bloquear, silenciar y apagar el visto]] | Cada lado controla su privacidad en la conversación | Participante · Socio comercial | A3 |
 | [[CU-157 Borrar un mensaje]] | Para mí siempre; para todos hasta 1 h; retención 2 años | Participante · Socio comercial · Sistema | D16 |
 | [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
+| [[CU-160 Pedir ayuda y conversar con soporte]] | Abrir un ticket desde Ayuda o desde un movimiento y seguirlo en vivo | Participante | ADR-075 · Regla 90.1.3 |
+| [[CU-161 Atender los tickets de soporte]] | Bandeja con vencimientos, tomar, reasignar, notas internas e historial | Soporte | ADR-075 · Regla 90.2.7 |
 | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
 | [[CU-180 Armar y aprobar un aviso comercial al teléfono]] | Escribir, probar y aprobar entre dos personas | Operador · Aprobador de publicidad | Regla 90.2.8 |
 | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] | Una vez por persona, con permiso, descanso y tope | Sistema | Regla 90.2.8 |

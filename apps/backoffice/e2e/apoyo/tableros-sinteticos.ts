@@ -65,6 +65,7 @@ export const SISTEMAS = salida([
   { codigo: 'LATENCIA_P50', valor: '42.0000', unidad: 'MILISEGUNDOS', familia: 'OPERACION' },
   { codigo: 'LATENCIA_P95', valor: '187.5000', unidad: 'MILISEGUNDOS', familia: 'OPERACION' },
   { codigo: 'USUARIOS_ACTIVOS_HOY', valor: '912', unidad: 'CONTEO', familia: 'OPERACION' },
+  { codigo: 'ADMINISTRADORES_SIN_CORREO', valor: '1', unidad: 'CONTEO', familia: 'OPERACION' },
 ])
 
 export const ENDPOINTS = {

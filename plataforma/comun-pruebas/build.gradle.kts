@@ -17,6 +17,8 @@ dependencies {
     implementation(libs.junit.platform.launcher)
     runtimeOnly(libs.postgresql)
 
+    // La regla de la transaccion se prueba sobre codigo que usa `Datos` de verdad.
+    testImplementation(project(":plataforma:comun-datos"))
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
@@ -47,3 +49,14 @@ tasks.withType<Test>().configureEach {
 // refactor legitimo no tumba el build. Para subirlo: `python3 scripts/cobertura.py`.
 extra["pisoDeCobertura"] = 0.64
 extra["pisoDeRamas"] = 0.64
+
+// Estas pruebas leen las fuentes y contratos de TODOS los servicios y la semilla de roles. Sin declararlos como entrada,
+// Gradle las da por hechas (UP-TO-DATE o cache) aunque cambie una ruta, y el control no controla.
+tasks.named<Test>("contractTest") {
+    inputs.files(fileTree(rootDir.resolve("servicios")) { include("*/src/main/**") })
+        .withPropertyName("fuentesDeLosServicios")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree(rootDir.resolve("infra/seeders")))
+        .withPropertyName("semillas")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

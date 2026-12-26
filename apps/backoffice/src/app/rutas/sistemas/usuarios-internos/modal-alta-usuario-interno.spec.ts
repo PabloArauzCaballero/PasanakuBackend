@@ -11,7 +11,7 @@ import { ModalAltaUsuarioInterno } from './modal-alta-usuario-interno'
 
 const GW = 'http://gw/api/v1'
 const ROLES = [
-  { id: 'r1', codigo: 'SECURITY_ADMIN', nombre: 'Administración de seguridad', ambito: 'INTERNO', departamento: 'TECNOLOGIA', descripcion: null, esSistema: true, permisos: [] },
+  { id: 'r1', codigo: 'SECURITY_ADMIN', nombre: 'Administración de seguridad', ambito: 'INTERNO', departamento: 'TECNOLOGIA', descripcion: null, esSistema: true, permisos: ['ACCESOS_ADMINISTRAR'] },
   { id: 'r2', codigo: 'AUDITOR', nombre: 'Auditor', ambito: 'INTERNO', departamento: 'AUDITORIA', descripcion: null, esSistema: true, permisos: [] },
 ]
 function escribir(raiz: Element, etiqueta: string, valor: string): void {
@@ -65,6 +65,16 @@ describe('ModalAltaUsuarioInterno · POST /usuarios-internos', () => {
     f.componentInstance.guardado.subscribe(() => (guardado = true))
     req.flush({})
     expect(guardado).toBe(true)
+  })
+
+  it('límite: un rol sin permisos se puede elegir, pero lo avisa; uno con permisos no avisa nada', async () => {
+    const { f, el } = await montar()
+    expect(texto(el)).not.toContain('todavía no tiene ningún permiso')
+    const rol = Array.from(el.querySelectorAll('select')).at(-1) as HTMLSelectElement
+    rol.value = 'AUDITOR'
+    rol.dispatchEvent(new Event('change'))
+    await estabilizar(f)
+    expect(texto(el)).toContain('todavía no tiene ningún permiso')
   })
 
   it('límite: sin fecha de nacimiento no deja crear; una futura o de menor de 18 marca el campo (GU-17)', async () => {

@@ -50,6 +50,9 @@ class SesionDeComiteWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private OperacionesUifWeb operacionesUif;
+
+    @MockitoBean
     private AccionesDeCumplimiento acciones;
 
     @MockitoBean

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS erp.partida_presupuestaria (
   monto_presupuestado                NUMERIC(14,2) DEFAULT 0 NOT NULL,
   moneda                             CHAR(3) NOT NULL,
   monto_ejecutado                    NUMERIC(14,2) DEFAULT 0 NOT NULL,
+  agregada_por                       UUID,
   CONSTRAINT pk_partida_presupuestaria PRIMARY KEY (id),
   CONSTRAINT ck_partida_presupuestaria_monto_presupuestado CHECK (monto_presupuestado > 0)
 );

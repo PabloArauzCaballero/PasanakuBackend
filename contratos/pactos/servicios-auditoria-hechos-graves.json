@@ -1,0 +1,53 @@
+{
+ "productor": "transparencia, nucleo-financiero, tarifas",
+ "consumidor": "auditoria",
+ "version": 1,
+ "descripcion": "Hechos graves que abren un incidente (CU-159, R-AUD-17). El consumidor solo lee el sobre y la clave: la carga puede traer importes y no se copia. Consumidor: AbrirIncidentePorHecho via ConsumidorDeHechosGravesKafka. Consumidor: ConsumidorDeHechosGravesKafkaTest. Productores, cada uno con su prueba contra la base: CU73ControlDiarioTest, CU61Test, CU15Test, CU10DiscrepanciaTest y CU35RechazosTest; que emitan exactamente estos tipos lo comprueba HechosGravesContratoTest (comun-pruebas).",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "type"
+ ],
+ "clave": "el id del agregado: el registro que hay que revisar",
+ "hechos": [
+  {
+   "topico": "aportaya.transparencia.cadena_rota",
+   "tipo": "transparencia.cadena_rota",
+   "agregado": "bloque_transparencia",
+   "clave": "grupo",
+   "productor": "CU73VerificarCadena"
+  },
+  {
+   "topico": "aportaya.transparencia.sorteo_verificacion_fallida",
+   "tipo": "transparencia.sorteo_verificacion_fallida",
+   "agregado": "sorteo_turnos",
+   "clave": "sorteo",
+   "productor": "CU61VerificarSorteo"
+  },
+  {
+   "topico": "aportaya.nucleo_financiero.extracto_descuadrado",
+   "tipo": "nucleo_financiero.extracto_descuadrado",
+   "agregado": "saldo_diario_billetera",
+   "clave": "cuenta de billetera",
+   "productor": "CU15EmitirExtracto (ArmarExtracto desde la -h8 de E15)"
+  },
+  {
+   "topico": "aportaya.nucleo_financiero.discrepancia_detectada",
+   "tipo": "nucleo_financiero.discrepancia_detectada",
+   "agregado": "orden_recarga | orden_retiro",
+   "clave": "orden",
+   "productor": "RegistrarDiscrepancia"
+  },
+  {
+   "topico": "aportaya.tarifas.liquidacion_descuadrada",
+   "tipo": "tarifas.liquidacion_descuadrada",
+   "agregado": "liquidacion_ingresos",
+   "clave": "UUID derivado de período y moneda",
+   "productor": "CU35CerrarLiquidacion"
+  }
+ ],
+ "garantias": [
+  "una clave estable por problema: el mismo hecho repetido llega con la misma clave",
+  "auditoria abre un solo incidente mientras el anterior siga sin resolver"
+ ]
+}

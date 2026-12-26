@@ -5,7 +5,7 @@ import { GATEWAY } from '../../../nucleo/gateway'
 
 /**
  * Los grupos vistos desde el backoffice (2026-10-29). Contrato real (`grupos.yaml`): `GET /grupos/backoffice` y
- * `GET /grupos/backoffice/{grupoId}`, solo lectura, con `ADMIN_PLATAFORMA` o `AUDITORIA_LEER`. Datos del grupo y,
+ * `GET /grupos/backoffice/{grupoId}`, solo lectura, con `AUDITORIA_LEER`. Datos del grupo y,
  * por cupo, alias y estado: nada de contacto ni importes de una persona.
  */
 export type { CupoDeBackoffice, DetalleDeGrupoDeBackoffice, GrupoDeBackoffice }

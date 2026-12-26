@@ -49,6 +49,9 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU142-01', 'AP-CU142-03',
   // Soporte: llegó al máximo de tickets sin cerrar.
   'AP-CU160-01',
+  // Vacío, ticket cerrado, foto que no sirve o ya usada, identificador de otro ticket. Quedan AFUERA -04 (muchos
+  // envíos seguidos) y -07 (el almacén no contestó): se repiten tal cual.
+  'AP-CU160-02', 'AP-CU160-03', 'AP-CU160-05', 'AP-CU160-06', 'AP-CU160-08',
 };
 
 /// «No pude verificarlo»: ese intento no hizo nada, pero algunos servicios lo dicen ANTES de mirar

@@ -94,7 +94,7 @@ public class PagosController implements PagosApi {
     }
 
     @Override
-    @Permiso("SOPORTE")
+    @Permiso("DISPUTA_GESTIONAR")
     public ResponseEntity<SalidaDisputa> registrarDisputa(UUID pagoId, EntradaDisputa cuerpo) {
         Traza.marcarCasoDeUso("CU-19", pagoId.toString());
 
@@ -116,7 +116,7 @@ public class PagosController implements PagosApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PROVEEDOR_PAGO_REGISTRAR")
     public ResponseEntity<SalidaProveedor> darDeAltaProveedor(UUID idempotencyKey, EntradaProveedor cuerpo) {
         Traza.marcarCasoDeUso("CU-99", cuerpo.getCodigo());
 

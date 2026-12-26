@@ -19,12 +19,12 @@ import bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia;
 import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep;
 import bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato;
 import bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes;
-import bo.aportaya.cumplimiento.aplicacion.CU43RemitirReportes.SalidaReporte;
 import bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.EntradaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.SalidaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejasLft;
+import bo.aportaya.cumplimiento.aplicacion.SalidaReporte;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -57,6 +57,9 @@ class AccionesDeCumplimientoWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private OperacionesUifWeb operacionesUif;
 
     @MockitoBean
     private AccionesDeCumplimiento acciones;
@@ -156,18 +159,18 @@ class AccionesDeCumplimientoWebTest {
     }
 
     @Test
-    @DisplayName("201: el oficial responde un requerimiento solo con la URL de la respuesta")
+    @DisplayName("201: se prepara la respuesta de un requerimiento solo con su URL")
     void responde() throws Exception {
-        when(acciones.responderRequerimiento(eq(ID), eq("https://oficios.bo/r/1"), any()))
+        when(acciones.prepararRespuesta(eq(ID), eq("https://oficios.bo/r/1"), any()))
                 .thenReturn(new Resultado<>(ID, true));
 
         pedir(
                         "/uif/requerimientos/" + ID + "/respuesta",
                         "{\"respuestaUrl\":\"https://oficios.bo/r/1\"}",
-                        "OFICIAL_CUMPLIMIENTO")
+                        "REQUERIMIENTO_AUTORIDAD_GESTIONAR")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.requerimientoId").value(ID.toString()));
-        verify(acciones).responderRequerimiento(eq(ID), eq("https://oficios.bo/r/1"), any());
+        verify(acciones).prepararRespuesta(eq(ID), eq("https://oficios.bo/r/1"), any());
     }
 
     @Test
@@ -176,7 +179,7 @@ class AccionesDeCumplimientoWebTest {
         pedir(
                         "/uif/requerimientos/" + ID + "/respuesta",
                         "{\"respuestaUrl\":\"https://oficios.bo/r/1\",\"plazoRespuesta\":\"2099-01-01T00:00:00Z\"}",
-                        "OFICIAL_CUMPLIMIENTO")
+                        "REQUERIMIENTO_AUTORIDAD_GESTIONAR")
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(acciones);
     }
@@ -193,7 +196,7 @@ class AccionesDeCumplimientoWebTest {
                         {"planContinuidadId":"%s","tipo":"PARCIAL","fecha":"2026-07-01","ejecutadaPor":"%s",
                          "rtoObtenido":95,"rpoObtenido":10,"impactoEnClientes":false}"""
                                 .formatted(ID, ID),
-                        "RESPONSABLE_RIESGOS")
+                        "RIESGO_OPERATIVO_REGISTRAR")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.resultado").value("PARCIAL"));
     }
@@ -211,9 +214,9 @@ class AccionesDeCumplimientoWebTest {
         pedir(
                         "/cumplimiento/continuidad/pruebas",
                         cuerpo.formatted(ID, ID, ",\"moneda\":\"USD\""),
-                        "RESPONSABLE_RIESGOS")
+                        "RIESGO_OPERATIVO_REGISTRAR")
                 .andExpect(status().isCreated());
-        pedir("/cumplimiento/continuidad/pruebas", cuerpo.formatted(ID, ID, ""), "RESPONSABLE_RIESGOS")
+        pedir("/cumplimiento/continuidad/pruebas", cuerpo.formatted(ID, ID, ""), "RIESGO_OPERATIVO_REGISTRAR")
                 .andExpect(status().isCreated());
 
         var capturada = ArgumentCaptor.forClass(EntradaPrueba.class);
@@ -234,7 +237,7 @@ class AccionesDeCumplimientoWebTest {
                          "rtoObtenido":95,"rpoObtenido":10,"impactoEnClientes":true,"perdidaCuantificada":"1.00",
                          "moneda":"EUR"}"""
                                 .formatted(ID, ID),
-                        "RESPONSABLE_RIESGOS")
+                        "RIESGO_OPERATIVO_REGISTRAR")
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(acciones);
     }

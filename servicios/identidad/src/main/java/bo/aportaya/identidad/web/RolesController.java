@@ -6,12 +6,14 @@ import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.PedidoDeEdicion;
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.Resultado;
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.Solicitud;
 import bo.aportaya.identidad.aplicacion.GestionarUsuariosInternos;
+import bo.aportaya.identidad.aplicacion.SolicitudPendiente;
 import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.web.generado.RolesApi;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDeCreacionDeRol;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDeEdicionDeRol;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDeResolucionDeRol;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDeRetiroDeRol;
+import bo.aportaya.identidad.web.generado.modelo.PersonaDeSolicitudDeRol;
 import bo.aportaya.identidad.web.generado.modelo.RolCatalogo;
 import bo.aportaya.identidad.web.generado.modelo.SalidaDeRol;
 import bo.aportaya.identidad.web.generado.modelo.SolicitudDeRol;
@@ -129,10 +131,15 @@ public class RolesController implements RolesApi {
         return salida;
     }
 
-    private static SolicitudDeRol salida(Solicitud s) {
+    private static SolicitudDeRol salida(SolicitudPendiente p) {
+        Solicitud s = p.solicitud();
         SolicitudDeRol salida = new SolicitudDeRol();
         salida.setId(s.id());
         salida.setTipo(SolicitudDeRol.TipoEnum.fromValue(s.tipo()));
+        s.asignacion().ifPresent(a -> {
+            salida.setUsuarioId(a.usuarioId());
+            salida.setVigenteHasta(a.vigenteHasta().orElse(null));
+        });
         salida.setRolId(s.rolId());
         salida.setCodigo(s.codigo());
         salida.setNombre(s.nombre());
@@ -141,6 +148,12 @@ public class RolesController implements RolesApi {
         salida.setMotivo(s.motivo());
         salida.setPropuestaPor(s.propuestaPor());
         salida.setPropuestaEn(s.propuestaEn());
+        salida.setPropuestaPorNombre(p.pidio().nombre());
+        salida.setVenceEn(p.venceEn());
+        salida.setPermisosDeRiesgo(List.copyOf(p.permisosDeRiesgo()));
+        salida.setRecibirian(p.recibirian().stream()
+                .map(r -> new PersonaDeSolicitudDeRol(r.id()).nombre(r.nombre()))
+                .toList());
         return salida;
     }
 }

@@ -52,8 +52,21 @@ public class VerificacionCorreoRepositorio {
         return datos.conContexto(ctx, dsl -> registros.correoConCuentaActiva(dsl, correo));
     }
 
+    /** El codigo de quien abre una cuenta: gasta el cupo de las altas. */
     public Preparada preparar(
             String correo, UUID claveIdempotencia, String ip, String agente, OffsetDateTime ahora, ContextoSesion ctx) {
+        return preparar(correo, claveIdempotencia, ip, agente, ahora, ctx, null);
+    }
+
+    /** @param operador quien confirma su correo, que gasta el cupo del personal; nulo si es un alta */
+    public Preparada preparar(
+            String correo,
+            UUID claveIdempotencia,
+            String ip,
+            String agente,
+            OffsetDateTime ahora,
+            ContextoSesion ctx,
+            UUID operador) {
         return datos.conContexto(ctx, dsl -> {
             String huella = proteccion.huellaDestino(correo);
             Record existente = dsl.fetchOne(
@@ -86,7 +99,7 @@ public class VerificacionCorreoRepositorio {
                 throw new ErrorDeNegocio(CodigoError.de(1, 7), "No hay una politica vigente para el codigo de correo.");
             }
             limites.verificar(dsl, huella, ahora, pol);
-            UUID reserva = limites.reservar(dsl, ip);
+            UUID reserva = operador == null ? limites.reservar(dsl, ip) : limites.reservarDelPersonal(dsl, operador);
             dsl.execute(
                     "UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz, motivo_invalidacion = 'Reemplazado por un codigo nuevo' WHERE proposito = ? AND firma_hmac = ? AND estado IN ('EMITIDO', 'ENVIADO')",
                     ahora,

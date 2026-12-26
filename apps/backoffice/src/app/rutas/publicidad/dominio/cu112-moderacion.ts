@@ -35,12 +35,17 @@ export type PiezaCreativa = {
   texto?: string | null
   urlRecurso: string
   tipoRecurso: 'IMAGEN' | 'VIDEO'
+  /** Huella de lo que se ve; se devuelve al moderar para que se decida sobre lo leído. */
+  version: string
   estadoModeracion: EstadoModeracion
   creadaEn: string
 }
 
 /** Código con el que el servidor rechaza que quien subió la pieza la modere (R-PUB-05). */
 export const MODERADOR_ES_EL_ANUNCIANTE = 'AP-CU112-03'
+
+/** 409: el contenido cambió después de leerlo. No se guardó nada; hay que leerlo de nuevo. */
+export const PIEZA_CAMBIO_AL_REVISARLA = 'AP-CU112-06'
 
 /** R-PUB-04: una pieza que no está APROBADA no entra a ningún anuncio. */
 export function puedeUsarseEnUnAnuncio(pieza: Pick<PiezaCreativa, 'estadoModeracion'>): boolean {

@@ -13,7 +13,7 @@
 openapi: 3.1.0
 info:
   title: kyc
-  version: 1.2.0   # 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision. 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
+  version: 2.0.0   # 2.0.0 = E13 (incompatible): las dos lecturas de fotos piden `motivo` y el permiso DOCUMENTO_IDENTIDAD_VER; sin el, la cola llega con el titular ofuscado y sin su edad · 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision · 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
   description: >-
     Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el
     borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.
@@ -55,7 +55,8 @@ paths:
       description: >-
         El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene
         cargadas — nunca las fotos en si, que se piden una por una y quedan en la
-        bitacora como cualquier lectura de dato personal.
+        bitacora como cualquier lectura de dato personal. Sin DOCUMENTO_IDENTIDAD_VER el nombre, el
+        telefono y el correo llegan ofuscados.
       parameters:
         - name: estado
           in: query
@@ -87,13 +88,17 @@ paths:
           in: path
           required: true
           schema: { type: string, enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO] }
+        - $ref: '#/components/parameters/MotivoDeLectura'
       responses:
         '200':
           description: El enlace
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EnlaceDeFoto' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403': { description: Sin DOCUMENTO_IDENTIDAD_VER }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU01-14 MOTIVO_NO_CORRESPONDE: «revision del alta» sobre un expediente ya resuelto
 
   /identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido:
     get:
@@ -119,13 +124,17 @@ paths:
           in: path
           required: true
           schema: { type: string, enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO] }
+        - $ref: '#/components/parameters/MotivoDeLectura'
       responses:
         '200':
           description: La foto
           content:
             application/octet-stream:
               schema: { type: string, format: binary }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403': { description: Sin DOCUMENTO_IDENTIDAD_VER }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU01-14 MOTIVO_NO_CORRESPONDE: «revision del alta» sobre un expediente ya resuelto
 
   /identidad/verificaciones/{verificacionId}/decision:
     post:
@@ -540,6 +549,14 @@ paths:
 
 components:
   parameters:
+    MotivoDeLectura:
+      name: motivo
+      in: query
+      required: true
+      description: >-
+        Para que se abre la foto; queda en la bitacora de lectura. REVISION_DEL_ALTA solo vale mientras el expediente
+        espera decision: si ya esta resuelto, 422 AP-CU01-14.
+      schema: { type: string, enum: [REVISION_DEL_ALTA, RECLAMO_DEL_TITULAR, PEDIDO_DE_AUTORIDAD, REVISION_DE_CUMPLIMIENTO] }
     ClaveIdempotencia:
       name: Idempotency-Key
       in: header

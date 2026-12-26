@@ -46,6 +46,19 @@ abstract class BaseDeTiempoReal {
         return transaccion.execute(estado -> trabajo.get());
     }
 
+    /**
+     * Da por publicado lo que dejaron en el outbox las pruebas anteriores. La base es una sola para todo el modulo y
+     * el relevo saca primero lo mas viejo, de a 100: con cientos de eventos ajenos adelante, el de esta prueba salia
+     * despues de la espera segun la carga de la maquina. Los eventos propios los sigue publicando el relevo real.
+     */
+    static void apartarEventosAjenos() {
+        dslFixtura.execute(
+                """
+                UPDATE conversaciones.evento_dominio SET estado = 'PUBLICADO', publicado_en = now()
+                WHERE estado <> 'PUBLICADO'
+                """);
+    }
+
     static long contar(String consulta, Object... parametros) {
         return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).longValue();
     }

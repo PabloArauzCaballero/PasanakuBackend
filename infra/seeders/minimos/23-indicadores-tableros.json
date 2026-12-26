@@ -396,6 +396,17 @@
           "fuente": "identidad.sesion",
           "minimo_casos": 0,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "ADMINISTRADORES_SIN_CORREO",
+          "version": "v1",
+          "familia": "OPERACION",
+          "dueno_familia": "Plataforma",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Personal activo con cargo de administración o seguridad al que no le llegan los avisos por correo, hoy",
+          "fuente": "identidad.usuario + identidad.asignacion_rol",
+          "minimo_casos": 0,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
         }
       ]
     }

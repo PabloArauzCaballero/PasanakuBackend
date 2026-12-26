@@ -180,7 +180,7 @@ export class VistaDeProductos {
     if (this.ocupado()) return
     this.ocupado.set(p.publicacionId + a.accion)
     this.aviso.set(null)
-    this.api.cambiarEstado(p.publicacionId, a.accion, this.clave.valor()).subscribe({
+    this.api.cambiarEstado(p.publicacionId, a.accion, this.clave.valor(`${a.accion} ${p.publicacionId}`)).subscribe({
       next: (nuevo) => {
         this.clave.cerrar()
         this.ocupado.set(null)

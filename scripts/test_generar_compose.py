@@ -118,6 +118,12 @@ class ComposeGeneradoTest(unittest.TestCase):
         local = dict(((s, v), x) for s, v, x in self._entornos("local"))
         self.assertEqual(local[("nucleo-financiero", "SOCIOS_RETIROS_HABILITADOS")], "false")
 
+    def test_el_contacto_en_grupo_nace_apagado(self):
+        for nombre, esperado in (("local", "false"), ("coolify", "${CONTACTO_EN_GRUPO_HABILITADO:-false}")):
+            with self.subTest(compose=nombre):
+                entornos = {(s, v): x for s, v, x in self._entornos(nombre)}
+                self.assertEqual(entornos[("identidad", "CONTACTO_EN_GRUPO_HABILITADO")], esperado)
+
     def test_comprar_exige_la_segunda_confirmacion_por_omision(self):
         for nombre, esperado in (("local", "true"), ("coolify", "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}")):
             valores = {(s, v): x for s, v, x in self._entornos(nombre)}
@@ -157,6 +163,25 @@ class ComposeGeneradoTest(unittest.TestCase):
                 self.assertIn(variable, (RAIZ / "despliegue" / "TEST.md").read_text(encoding="utf-8"))
         publicado = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))
         self.assertEqual(publicado["services"]["grupos"]["environment"]["GRUPOS_SERVICIO_CLAVE"], "${GRUPOS_SERVICIO_CLAVE:-}")
+
+    def test_grafana_y_alarmas_solo_en_lo_desplegado_cerrados_y_sin_secretos_por_omision(self):
+        # E6: Grafana sin anonimo, atado a la propia maquina, y sin clave no arranca; el evaluador entra a la base solo
+        # con su rol de lectura. Ningun secreto con valor por omision, y todos documentados en TEST.md.
+        texto = (RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8")
+        servicios = yaml.safe_load(texto)["services"]
+        grafana, alarmas = servicios["grafana"], servicios["alarmas"]
+        self.assertEqual(grafana["ports"], ["127.0.0.1:${GRAFANA_PUERTO_LOCAL:-3310}:3000"])
+        self.assertEqual(str(grafana["environment"]["GF_AUTH_ANONYMOUS_ENABLED"]).lower(), "false")
+        self.assertEqual(str(grafana["environment"]["GF_USERS_ALLOW_SIGN_UP"]).lower(), "false")
+        self.assertNotIn(":-", grafana["environment"]["GF_SECURITY_ADMIN_PASSWORD"])
+        self.assertNotIn("ports", alarmas)
+        self.assertEqual(alarmas["environment"]["PGUSER"], "rol_alarmas")
+        guia = (RAIZ / "despliegue" / "TEST.md").read_text(encoding="utf-8")
+        for variable in ("GRAFANA_ADMIN_PASSWORD", "ALARMAS_BD_CLAVE", "ALARMAS_SERVICIO_TELEFONO", "ALARMAS_SERVICIO_CLAVE",
+                         "ALARMAS_SERVICIO_TOTP_SEMILLA", "TABLEROS_URL"):
+            with self.subTest(variable=variable):
+                self.assertIn(variable, guia)
+                self.assertNotRegex(texto, r"\$\{" + variable + r":-(?!\}|http://localhost)")
 
 
 class CuentasDeServicioTest(unittest.TestCase):

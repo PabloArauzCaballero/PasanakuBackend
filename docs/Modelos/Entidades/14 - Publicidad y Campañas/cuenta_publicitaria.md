@@ -7,7 +7,7 @@ clase: CuentaPublicitaria
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 7
+columnas: 8
 fk_salientes: 1
 fk_entrantes: 2
 append_only: false
@@ -25,9 +25,10 @@ append_only: false
 | `anunciante_id` | UUID | FK UQ | no | FK |
 | `limite_gasto_mensual` | DECIMAL(14,2) | — | sí | NULL |
 | `moneda` | CHAR(3) | — | no | — |
-| `saldo_consumido_mes` | DECIMAL(14,2) | — | no | — |
+| `saldo_consumido_mes` | DECIMAL(16,4) | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
+| `mes_consumido` | CHAR(7) | — | sí | NULL |
 
 ## Reglas del catálogo
 

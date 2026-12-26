@@ -37,6 +37,9 @@ public class AvisoDeAccesoDeOperador {
     public static final String TIPO_DEL_EVENTO = "identidad.aviso_de_acceso_solicitado";
     static final String EVENTO_NOTIFICABLE = "ACCESO_DE_OPERADOR_CAMBIADO";
     static final String PLANTILLA = "ACCESO_DE_OPERADOR_CAMBIADO_CORREO";
+    /** A cumplimiento: que cambio el acceso de OTRA persona. Con el mismo texto creian que habian tocado el suyo. */
+    static final String PLANTILLA_DE_OTRO = "ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO";
+
     /**
      * F1.L4.M13: el mismo sobre v1 sirve para avisarle a una persona que alguien intento abrir una cuenta con sus datos
      * (sin variables en la plantilla: no se repite ningun dato). Un tipo notificable fuera de los conocidos se RECHAZA.
@@ -157,7 +160,7 @@ public class AvisoDeAccesoDeOperador {
                             evento,
                             destinatario,
                             CANAL,
-                            EVENTO_ALTA_AJENA.equals(aviso.eventoNotificable()) ? PLANTILLA_ALTA_AJENA : PLANTILLA,
+                            plantillaPara(aviso, destinatario),
                             EVENTO_ALTA_AJENA.equals(aviso.eventoNotificable())
                                     ? Map.of()
                                     : Map.of("accion", legible(aviso.accion())),
@@ -166,6 +169,13 @@ public class AvisoDeAccesoDeOperador {
                     ctx);
         }
         return Resultado.DESPACHADO;
+    }
+
+    private static String plantillaPara(Aviso aviso, UUID destinatario) {
+        if (EVENTO_ALTA_AJENA.equals(aviso.eventoNotificable())) {
+            return PLANTILLA_ALTA_AJENA;
+        }
+        return aviso.afectadoId().equals(destinatario) ? PLANTILLA : PLANTILLA_DE_OTRO;
     }
 
     private static boolean porTodosLosCanales(String evento) {

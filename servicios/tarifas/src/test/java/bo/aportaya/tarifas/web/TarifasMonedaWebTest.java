@@ -89,7 +89,7 @@ class TarifasMonedaWebTest {
 
     private ResultActions cerrar(String cuerpo) throws Exception {
         return mvc.perform(post("/tarifas/liquidaciones/{periodo}/cierre", "2026-10")
-                .with(Sesiones.como("CONTADOR", "CONTABILIDAD"))
+                .with(Sesiones.como("CONTADOR", "LIQUIDACION_COMISIONES_CERRAR"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(cuerpo));
     }

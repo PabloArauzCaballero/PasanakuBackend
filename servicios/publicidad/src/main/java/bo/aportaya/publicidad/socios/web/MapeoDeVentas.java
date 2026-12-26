@@ -34,6 +34,7 @@ public final class MapeoDeVentas {
                         v.creadaEn())
                 .venceEn(v.venceEn())
                 .entregadaEn(v.entregadaEn())
-                .sucursal(v.sucursal());
+                .sucursal(v.sucursal())
+                .pagoRevertidoEn(v.pagoRevertidoEn());
     }
 }

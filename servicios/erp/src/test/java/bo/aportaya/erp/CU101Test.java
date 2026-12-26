@@ -26,11 +26,13 @@ class CU101Test extends BaseDeErp {
     private UUID centroId;
     private UUID cuentaGasto;
     private ContextoSesion ctx;
+    private ContextoSesion directorio;
 
     @BeforeEach
     void escenario() {
         anio = ANIO.incrementAndGet();
         ctx = contextoDe(fixtura.usuario());
+        directorio = contextoDe(fixtura.usuario());
         ejercicioId =
                 transaccion.execute(t -> periodoCU.abrirEjercicio(anio, ctx)).ejercicioId();
         centroId = fixtura.centroDeCosto("CC-" + anio, "AREA");
@@ -68,7 +70,7 @@ class CU101Test extends BaseDeErp {
                         salida.presupuestoId()))
                 .isEqualTo(1);
 
-        var aprobado = transaccion.execute(t -> presupuestoCU.aprobar(salida.presupuestoId(), ctx));
+        var aprobado = transaccion.execute(t -> presupuestoCU.aprobar(salida.presupuestoId(), directorio));
         assertThat(aprobado.estado()).isEqualTo("APROBADO");
         // ck_presupuesto_aprobacion: firma y fecha. Un presupuesto aprobado sin saber por
         // quien no compromete a nadie.
@@ -86,7 +88,7 @@ class CU101Test extends BaseDeErp {
             "Dado un presupuesto aprobado con una partida de una cuenta contable · Cuando se registra una factura_proveedor contra esa cuenta y ese centro de costo · Entonces monto_ejecutado de la partida aumenta en el monto de la factura")
     void criterio2() {
         var presupuesto = transaccion.execute(t -> presupuestoCU.crear(entrada("50000.00"), ctx));
-        transaccion.execute(t -> presupuestoCU.aprobar(presupuesto.presupuestoId(), ctx));
+        transaccion.execute(t -> presupuestoCU.aprobar(presupuesto.presupuestoId(), directorio));
         UUID proveedor = fixtura.tercero("PROVEEDOR", "NIT-" + anio);
         LocalDate enEnero = dslFixtura
                 .fetchOne("SELECT fecha_inicio FROM erp.periodo_contable WHERE id = ?", periodo(1))
@@ -103,7 +105,7 @@ class CU101Test extends BaseDeErp {
                         new BigDecimal("12000.00"),
                         "BOB",
                         cuentaGasto,
-                        true),
+                        false),
                 ctx));
 
         var ejecucion = transaccion.execute(t -> presupuestoCU.ejecucion(presupuesto.presupuestoId(), ctx));
@@ -118,6 +120,7 @@ class CU101Test extends BaseDeErp {
             "Dado un presupuesto en estado CERRADO · Cuando se intenta agregar una partida nueva · Entonces el sistema devuelve PARTIDA_SOBRE_PRESUPUESTO_CERRADO")
     void criterio3() {
         var presupuesto = transaccion.execute(t -> presupuestoCU.crear(entrada("50000.00"), ctx));
+        transaccion.execute(t -> presupuestoCU.aprobar(presupuesto.presupuestoId(), directorio));
         dslFixtura.execute("UPDATE erp.presupuesto SET estado = 'CERRADO' WHERE id = ?", presupuesto.presupuestoId());
 
         // Agregar despues del cierre cambiaria la base contra la que ya se midio la
@@ -210,9 +213,9 @@ class CU101Test extends BaseDeErp {
     @DisplayName("evento duplicado y fuera de orden: un solo efecto")
     void eventoDuplicadoYFueraDeOrden() {
         var salida = transaccion.execute(t -> presupuestoCU.crear(entrada("50000.00"), ctx));
-        transaccion.execute(t -> presupuestoCU.aprobar(salida.presupuestoId(), ctx));
+        transaccion.execute(t -> presupuestoCU.aprobar(salida.presupuestoId(), directorio));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> presupuestoCU.aprobar(salida.presupuestoId(), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> presupuestoCU.aprobar(salida.presupuestoId(), directorio)))
                 .hasMessageContaining("ya no esta en borrador");
         assertThat(contar(
                         "SELECT count(*)::int FROM erp.evento_dominio WHERE tipo = 'erp.presupuesto_aprobado' AND agregado_id = ?",

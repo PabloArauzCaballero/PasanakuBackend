@@ -77,7 +77,11 @@ public class CobranzasRepositorio {
                         DSL.field("id", UUID.class),
                         DSL.field("monto", BigDecimal.class),
                         DSL.field("moneda", String.class),
-                        DSL.field("estado", String.class))
+                        DSL.field("estado", String.class),
+                        DSL.field(
+                                        "erp.fn_ctb_anulado('CUENTA_POR_COBRAR', id) OR erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', id)",
+                                        Boolean.class)
+                                .as("con_anulacion"))
                 .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .fetchOne();
@@ -95,7 +99,8 @@ public class CobranzasRepositorio {
                 cuenta.get("monto", BigDecimal.class),
                 cobrado,
                 cuenta.get("moneda", String.class),
-                cuenta.get("estado", String.class)));
+                cuenta.get("estado", String.class),
+                cuenta.get("con_anulacion", Boolean.class)));
     }
 
     public UUID cobrar(
@@ -123,5 +128,6 @@ public class CobranzasRepositorio {
         return id;
     }
 
-    public record Cuenta(UUID id, BigDecimal monto, BigDecimal montoCobrado, String moneda, String estado) {}
+    public record Cuenta(
+            UUID id, BigDecimal monto, BigDecimal montoCobrado, String moneda, String estado, boolean conAnulacion) {}
 }

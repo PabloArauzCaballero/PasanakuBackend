@@ -48,6 +48,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       (indice unico {@code uq_tx_idem}) van en la misma transaccion.
  *   <li><b>Sin dinero inventado</b>: si la cuenta del grupo no tiene saldo para devolver, NO se escribe nada y el evento
  *       NO se marca (AP-CU12-01): el reproceso lo aplica cuando haya fondos; no se deja un grupo en negativo.
+ *   <li><b>Se avisa lo que se devolvio</b> ({@code reembolso_aplicado}, misma transaccion): si lo cobrado fue un recargo por
+ *       mora, el dinero sale de la billetera del FONDO y garantia tiene que descontarlo del suyo.
  *   <li><b>Una devolucion por aporte</b> (R-BIL-51): si la cuota ya volvio al terminar el grupo o por un reverso, se rechaza
  *       para siempre y se avisa por {@code nucleo_financiero.reembolso_rechazado}.
  *   <li><b>Alcance</b>: solo el canal {@code BILLETERA_MOVIL} paso por una billetera. En los demas canales el reembolso
@@ -89,9 +91,9 @@ public class ConsumoDeReembolsos {
     private final CU24RegistrarAsiento cu24;
     private final AsientoRepositorio asientos;
     private final CuentaContableRepositorio plan;
+    private final Outbox outbox;
     private final Reloj reloj;
     private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
-    private final Outbox outbox = new Outbox("nucleo_financiero");
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
     public ConsumoDeReembolsos(
@@ -102,6 +104,7 @@ public class ConsumoDeReembolsos {
             CU24RegistrarAsiento cu24,
             AsientoRepositorio asientos,
             CuentaContableRepositorio plan,
+            Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
         this.cuentas = cuentas;
@@ -110,6 +113,7 @@ public class ConsumoDeReembolsos {
         this.cu24 = cu24;
         this.asientos = asientos;
         this.plan = plan;
+        this.outbox = outbox;
         this.reloj = reloj;
     }
 
@@ -219,6 +223,7 @@ public class ConsumoDeReembolsos {
                             Pata.credito(aporte.cuentaDelPagador(), r.monto(), glosa)),
                     new Vinculos(Optional.of(r.grupoId()), Optional.of(asiento.asientoId())),
                     ahora);
+            outbox.emitir(dsl, AvisoDeReembolsoAplicado.de(r, aporte, delDestino.haber(), transaccionId));
             devoluciones.anotar(dsl, aporte.transaccionId(), Via.REEMBOLSO, r.monto(), transaccionId);
             return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
         });

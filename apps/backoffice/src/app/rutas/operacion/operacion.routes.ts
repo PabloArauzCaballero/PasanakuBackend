@@ -12,7 +12,7 @@ import { crearSondaDelSimulador } from './pagos-simulados/dominio/pagos-simulado
  */
 const simuladorDisponible: CanMatchFn = () => {
   // El router suscribe todas las guardas a la vez: sin el permiso no se sondea (gana el redirect de `requierePermiso`).
-  if (!inject(Sesion).puede('ADMIN_PLATAFORMA')) return false
+  if (!inject(Sesion).puede('PAGO_SIMULAR')) return false
   const grupo = inject(Router).currentNavigation()?.extractedUrl.queryParamMap.get('grupo') ?? undefined
   return crearSondaDelSimulador()(grupo)
 }
@@ -56,7 +56,7 @@ export const rutasOperacion: Routes = [
     path: 'pagos-simulados',
     loadComponent: () => import('./pagos-simulados/pantalla-de-pagos-simulados').then((m) => m.PantallaDePagosSimulados),
     title: 'Pagos simulados · AportaYa',
-    canMatch: [requierePermiso('ADMIN_PLATAFORMA'), simuladorDisponible],
+    canMatch: [requierePermiso('PAGO_SIMULAR'), simuladorDisponible],
   },
   {
     path: 'pagos-simulados',
@@ -98,7 +98,7 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
-    // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la
+    // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige CUSTODIA_CONCILIAR y la
     // pantalla lo vuelve a chequear antes de montar el formulario.
     path: 'custodia',
     loadComponent: () => import('./custodia/pantalla-de-conciliaciones').then((m) => m.PantallaDeConciliaciones),
@@ -145,7 +145,9 @@ export const rutasOperacion: Routes = [
   // aunque viva dentro del dominio `operacion` que B1 posee. Es la única entrada de esta
   // lista que F6 agrega; el resto de `operacion.routes.ts` lo llena B1.
   {
+    // `consultarSaludDeServicios` pide uno de estos dos: antes se le abría a toda la sección y le respondía 403.
     path: 'estado',
+    canMatch: [requiereAlguno('TABLERO_SISTEMAS_VER', 'AUDITORIA_LEER')],
     loadComponent: () => import('./estado/pantalla-de-estado').then((m) => m.PantallaDeEstado),
     title: 'Arquitectura y estado · AportaYa',
   },

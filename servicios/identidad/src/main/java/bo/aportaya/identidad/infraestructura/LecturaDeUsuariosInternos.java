@@ -107,11 +107,12 @@ final class LecturaDeUsuariosInternos {
             condicion = condicion.and(USUARIO.ESTADO.eq(filtro.estado()));
         }
         if (filtro.busqueda() != null && !filtro.busqueda().isBlank()) {
+            // Nunca por el correo: la respuesta lo enmascara, y buscarlo por partes lo reconstruye.
             String patron = "%" + filtro.busqueda().trim().toLowerCase(Locale.ROOT) + "%";
             condicion = condicion.and(DSL.lower(USUARIO.NOMBRES)
                     .like(patron)
                     .or(DSL.lower(USUARIO.APELLIDOS).like(patron))
-                    .or(DSL.lower(USUARIO.CORREO).like(patron)));
+                    .or(DSL.lower(USUARIO.CODIGO_PUBLICO).like(patron)));
         }
         // El filtro de rol va en la consulta y no despues: filtrar en memoria una pagina ya cortada devuelve
         // paginas cortas en el medio y el cliente las toma por la ultima.

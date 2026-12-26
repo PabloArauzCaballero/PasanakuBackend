@@ -1,5 +1,6 @@
 package bo.aportaya.identidad;
 
+import bo.aportaya.identidad.aplicacion.AvisoDeAcceso;
 import bo.aportaya.identidad.aplicacion.CU08AsignarRol;
 import bo.aportaya.identidad.aplicacion.CU08DarDeBaja;
 import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos;
@@ -21,7 +22,6 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.Duration;
 import java.util.Optional;
@@ -79,7 +79,7 @@ abstract class BaseDeGobiernoCU08 {
         accesos = new AccesosRepositorio();
         AccesoRepositorio factores = new AccesoRepositorio();
         GobiernoDeAccesosRepositorio repositorio = new GobiernoDeAccesosRepositorio();
-        Outbox outbox = new Outbox("identidad");
+        AvisoDeAcceso aviso = Avisos.deIdentidad();
         Reloj reloj = Reloj.delSistema();
         ReglasDeGobierno reglas = new ReglasDeGobierno(DOBLE_DE_STEP_UP, datos);
 
@@ -88,13 +88,13 @@ abstract class BaseDeGobiernoCU08 {
                 accesos,
                 factores,
                 repositorio,
-                new CU08AsignarRol(datos, accesos, factores, outbox, reloj),
-                new CU08RevocarRol(datos, accesos, outbox, reloj),
+                new CU08AsignarRol(datos, accesos, factores, aviso, reloj),
+                new CU08RevocarRol(datos, accesos, aviso, reloj),
                 reglas,
-                outbox,
+                aviso,
                 reloj);
-        baja = new CU08DarDeBaja(datos, accesos, repositorio, reglas, outbox, reloj);
-        vencer = new CU08VencerAccesos(datos, accesos, repositorio, outbox, reloj, 500);
+        baja = new CU08DarDeBaja(datos, accesos, repositorio, reglas, aviso, reloj);
+        vencer = new CU08VencerAccesos(datos, accesos, repositorio, aviso, reloj, 500);
         informe = new CU08InformeDeAccesos(datos, new InformeDeAccesosRepositorio(), reloj, Duration.ofDays(7));
         RolesYPermisosRepositorio roles = new RolesYPermisosRepositorio(accesos);
         gestion = new GestionarUsuariosInternos(
@@ -105,7 +105,7 @@ abstract class BaseDeGobiernoCU08 {
                 repositorio,
                 reglas,
                 reloj,
-                outbox,
+                aviso,
                 (dsl, operador, quien, motivo) -> {});
     }
 
@@ -165,7 +165,7 @@ abstract class BaseDeGobiernoCU08 {
         semilla.execute(
                 """
                 INSERT INTO identidad.permiso (id, codigo, descripcion, recurso, accion, nivel_riesgo, requiere_mfa)
-                VALUES (gen_random_uuid(), ?, 'permiso de prueba', 'accesos', 'ADMINISTRAR', 'ALTO', true)
+                VALUES (gen_random_uuid(), ?, 'permiso de prueba', 'accesos', 'ADMINISTRAR', 'MEDIO', true)
                 ON CONFLICT (codigo) DO NOTHING
                 """,
                 codigo);

@@ -6,7 +6,6 @@ import bo.aportaya.identidad.aplicacion.EmitirAcceso;
 import bo.aportaya.identidad.aplicacion.EnrolarTotp;
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
 import bo.aportaya.identidad.aplicacion.RotarTotp;
-import bo.aportaya.identidad.web.generado.SesionApi;
 import bo.aportaya.identidad.web.generado.modelo.EntradaConfirmacionTotp;
 import bo.aportaya.identidad.web.generado.modelo.EntradaRotacionTotp;
 import bo.aportaya.identidad.web.generado.modelo.SalidaCodigosDeRespaldo;
@@ -35,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  * es el codigo HTTP, despues del {@code COMMIT}: un 401 por reuso deja escrita la revocacion.
  */
 @RestController
-public class SesionController implements SesionApi {
+public class SesionController extends RutasDeMiCorreo {
 
     private final RenovarSesion refresco;
     private final EmitirAcceso acceso;

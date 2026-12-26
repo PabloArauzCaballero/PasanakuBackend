@@ -52,6 +52,20 @@ class CU02Test extends BaseDeCumplimiento {
                         "SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL AND nivel_dd_requerido = 'ESTANDAR'",
                         ctx.usuarioId()))
                 .isEqualTo(1);
+        // Lo que sale por la mensajeria dice el nivel nuevo y nada de por que.
+        assertThat(dslFixtura
+                        .fetch(
+                                """
+                                SELECT payload::text FROM cumplimiento.evento_dominio
+                                 WHERE tipo = 'cumplimiento.diligencia_elevada' AND payload->>'usuarioId' = ?::text
+                                """,
+                                ctx.usuarioId())
+                        .getValues(0, String.class))
+                .singleElement()
+                .satisfies(carga -> assertThat(carga)
+                        .contains("ESTANDAR")
+                        .doesNotContainIgnoringCase("riesgo")
+                        .doesNotContainIgnoringCase("pep"));
         // La anterior no se borro: quedo cerrada con su fecha.
         assertThat(contar(
                         "SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NOT NULL",

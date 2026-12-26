@@ -48,8 +48,8 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU100-01",
-        "mensaje": "Periodo ya cerrado",
+        "codigo": "AP-CU101-05",
+        "mensaje": "Mismo creador y aprobador",
         "detalle": {},
         "trazaId": "traza-aprobarPresupuesto-rechazo"
       }

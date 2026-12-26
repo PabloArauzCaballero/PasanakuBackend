@@ -13,6 +13,8 @@ import java.util.UUID;
  *
  * <p>{@code elevadaEn} es cuando se DECIDIO, no cuando se publico: con el se ordenan dos decisiones de la misma persona que llegan
  * cruzadas, y volver a publicar una vieja no pisa una nueva.
+ *
+ * <p>Dice el nivel y no por que: el riesgo de la persona se guarda en cumplimiento y no viaja.
  */
 final class AvisoDeDiligenciaElevada {
 
@@ -21,12 +23,7 @@ final class AvisoDeDiligenciaElevada {
     private AvisoDeDiligenciaElevada() {}
 
     static EventoDominio evento(
-            UUID diligenciaId,
-            UUID usuarioId,
-            String nivel,
-            String riesgo,
-            OffsetDateTime elevadaEn,
-            UUID correlacion) {
+            UUID diligenciaId, UUID usuarioId, String nivel, OffsetDateTime elevadaEn, UUID correlacion) {
         return new EventoDominio(
                 TIPO,
                 "debida_diligencia",
@@ -36,8 +33,6 @@ final class AvisoDeDiligenciaElevada {
                         usuarioId.toString(),
                         "nivel",
                         nivel,
-                        "nivelRiesgo",
-                        riesgo,
                         "elevadaEn",
                         elevadaEn.withOffsetSameInstant(ZoneOffset.UTC).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
                 correlacion);

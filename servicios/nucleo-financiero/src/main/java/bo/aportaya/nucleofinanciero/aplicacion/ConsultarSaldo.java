@@ -62,6 +62,15 @@ public class ConsultarSaldo {
     }
 
     /**
+     * Lo que dice el libro y nada mas: sin comprometido ni gastable, y sin salir a otros servicios. Lo usa {@code aportes}
+     * antes de cobrar una cuota. Con el camino completo la cadena era aportes, nucleo y otra vez aportes, una llamada por
+     * grupo de la persona: con 16 grupos tardaba unos 5 s y el pago se rechazaba con AP-CU21-15 (TEST, 2026-12-25).
+     */
+    public Salida soloLibro(UUID cuentaId, ContextoSesion ctx, boolean tienePermisoDelegado, String ipOrigen) {
+        return lectura.ejecutar(cuentaId, ctx, tienePermisoDelegado, ipOrigen);
+    }
+
+    /**
      * F1.L6.M06 (DINERO-001, regla 91.1.5): lo gastable lo dice el servidor desde el libro. Sin comprometido
      * informado no hay nada que restar ({@code null}); con un comprometido mayor que el disponible el libro es
      * incoherente y NO se recorta a cero: se omite y el cliente muestra el estado de error.

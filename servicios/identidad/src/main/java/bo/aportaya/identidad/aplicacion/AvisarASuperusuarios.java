@@ -105,7 +105,7 @@ public class AvisarASuperusuarios {
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
                     Set<UUID> personas = new LinkedHashSet<>();
-                    ROLES.forEach(rol -> personas.addAll(gobierno.titularesVigentesDelRol(dsl, rol, ahora)));
+                    personas.addAll(gobierno.titularesVigentesDeAlgunRol(dsl, ROLES, ahora));
                     if (personas.isEmpty()) {
                         return 0;
                     }

@@ -35,7 +35,7 @@ describe('ColaDeSolicitudesEscaladas · la cola del servidor (D7)', () => {
   beforeEach(() => (http = configurar()))
 
   it('aceptado: pide la cola y muestra cada solicitud escalada en el orden del servidor', async () => {
-    const f = abrir('SOLICITUD_INGRESO_VER', 'ADMIN_PLATAFORMA')
+    const f = abrir('SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER')
     await responder(f, http.expectOne(URL), [escalada(2), escalada(1)])
     expect(filasDe<SolicitudDeAdmision>(f)?.map((s) => s.postulante)).toEqual(['Persona 2', 'Persona 1'])
     expect(texto(f)).toContain('PSK-0042')
@@ -45,7 +45,7 @@ describe('ColaDeSolicitudesEscaladas · la cola del servidor (D7)', () => {
   })
 
   it('aceptado: con acceso a Admisiones cada fila abre su expediente', async () => {
-    const f = abrir('SOLICITUD_INGRESO_VER', 'ADMIN_PLATAFORMA')
+    const f = abrir('SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER')
     await responder(f, http.expectOne(URL), [escalada(1)])
     expect(enlaces(f)).toBeGreaterThan(0)
     expect(texto(f)).not.toContain('aceptar o rechazar es de quien tiene acceso a Admisiones')

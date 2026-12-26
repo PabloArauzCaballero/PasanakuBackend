@@ -165,8 +165,7 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
      * un organizador o quien no tiene ninguno de los dos codigos recibe la negativa de la guardia.
      */
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @Permiso("AUDITORIA_LEER")
     public ResponseEntity<java.util.List<bo.aportaya.grupos.web.generado.modelo.GrupoDeBackoffice>>
             listarGruposDeBackoffice(String estado, Integer limite) {
         Traza.marcarCasoDeUso("BACKOFFICE-GRUPOS", "listado");
@@ -174,8 +173,7 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @Permiso("AUDITORIA_LEER")
     public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.DetalleDeGrupoDeBackoffice> consultarGrupoDeBackoffice(
             UUID grupoId) {
         Traza.marcarCasoDeUso("BACKOFFICE-GRUPOS", grupoId.toString());

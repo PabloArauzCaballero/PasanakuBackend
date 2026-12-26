@@ -1,12 +1,12 @@
 package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.aplicacion.AccionesDeCumplimiento;
-import bo.aportaya.cumplimiento.aplicacion.CU43RemitirReportes.SalidaReporte;
 import bo.aportaya.cumplimiento.aplicacion.CU45AtenderRequerimiento.EntradaRequerimiento;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.EntradaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.Asunto;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.Compromiso;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.EntradaSesion;
+import bo.aportaya.cumplimiento.aplicacion.SalidaReporte;
 import bo.aportaya.cumplimiento.dominio.QuorumDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaEnvioReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaGeneracionReporte;
@@ -14,6 +14,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaPruebaDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRequerimientoDeAutoridad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaRequerimiento;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaSesionDeComite;
+import bo.aportaya.cumplimiento.web.generado.modelo.RespuestaPreparada;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaActaDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaPruebaDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReporteRegulatorio;
@@ -86,11 +87,34 @@ class AccionesDeCumplimientoWeb {
         return estado(r.esNuevo(), requerimiento(r.salida()));
     }
 
-    ResponseEntity<SalidaRequerimientoDeAutoridad> responder(
+    ResponseEntity<SalidaRequerimientoDeAutoridad> preparar(
             UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
         Traza.marcarCasoDeUso("CU-45", requerimientoId.toString());
-        var r = acciones.responderRequerimiento(requerimientoId, cuerpo.getRespuestaUrl(), sesion.actual());
+        var r = acciones.prepararRespuesta(requerimientoId, cuerpo.getRespuestaUrl(), sesion.actual());
         return estado(r.esNuevo(), requerimiento(r.salida()));
+    }
+
+    ResponseEntity<SalidaRequerimientoDeAutoridad> aprobar(UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
+        Traza.marcarCasoDeUso("CU-45", requerimientoId.toString());
+        var r = acciones.aprobarRespuesta(requerimientoId, cuerpo.getRespuestaUrl(), sesion.actual());
+        return estado(r.esNuevo(), requerimiento(r.salida()));
+    }
+
+    ResponseEntity<RespuestaPreparada> respuestaPreparada(UUID requerimientoId) {
+        Traza.marcarCasoDeUso("CU-45", requerimientoId.toString());
+        var ctx = sesion.actual();
+        var o = acciones.respuestaPreparada(requerimientoId, ctx);
+        return ResponseEntity.ok(new RespuestaPreparada()
+                .requerimientoId(o.id())
+                .autoridad(RespuestaPreparada.AutoridadEnum.fromValue(o.autoridad()))
+                .numeroOficio(o.numeroOficio())
+                .plazoRespuesta(o.plazoRespuesta())
+                .alcance(o.alcance())
+                .documentoUrl(o.documentoUrl())
+                .respuestaUrl(o.respuestaUrl())
+                .preparadaPor(o.preparadaPor())
+                .preparadaEn(o.preparadaEn())
+                .laPreparoQuienConsulta(ctx.usuarioId().equals(o.preparadaPor())));
     }
 
     ResponseEntity<SalidaPruebaDeContinuidad> registrarPrueba(EntradaPruebaDeContinuidad cuerpo) {
@@ -202,6 +226,7 @@ class AccionesDeCumplimientoWeb {
         salida.setReporteEnCero(r.reporteEnCero());
         salida.setHashArchivo(r.hashArchivo());
         salida.setFueraDePlazo(r.fueraDePlazo());
+        salida.setSinDeclaracion(r.sinDeclaracion());
         return salida;
     }
 

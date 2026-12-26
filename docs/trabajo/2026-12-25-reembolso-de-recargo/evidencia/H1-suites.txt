@@ -1,0 +1,4 @@
+./gradlew :servicios:{garantia,nucleo-financiero}:{test,webTest,integrationTest,contractTest,testBarrido} spotlessCheck -> BUILD SUCCESSFUL in 5m 33s
+garantia           test 130 · webTest 89  · integrationTest 230 · contractTest 8  · testBarrido 2 · fallas 0
+nucleo-financiero  test 161 · webTest 166 · integrationTest 749 · contractTest 12 · testBarrido 4 · fallas 0
+Despues cambio solo CUReembolsoDeRecargoTest (permutaciones en vez de azar): vuelta a correr, BUILD SUCCESSFUL.

@@ -165,7 +165,6 @@ abstract class BaseDeCumplimiento {
                 new CalificacionRiesgoRepositorio(),
                 new DiligenciaRepositorio(),
                 new CasoLftRepositorio(),
-                new Outbox("cumplimiento"),
                 Reloj.delSistema(),
                 6,
                 30);

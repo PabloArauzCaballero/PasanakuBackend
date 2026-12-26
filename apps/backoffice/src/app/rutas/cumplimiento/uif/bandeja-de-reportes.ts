@@ -117,7 +117,7 @@ export class BandejaDeReportes {
   }
 
   protected alPreparar({ salida, yaExistia }: Recibo<SalidaReporteRegulatorio>): void {
-    this.recibo.set(textosUif.preparacion.recibo(salida.cantidadRegistros, salida.reporteEnCero, salida.fueraDePlazo, yaExistia))
+    this.recibo.set(textosUif.preparacion.recibo(salida.cantidadRegistros, salida.reporteEnCero, salida.fueraDePlazo, yaExistia, salida.sinDeclaracion))
     void this.bandeja.recargar()
   }
 

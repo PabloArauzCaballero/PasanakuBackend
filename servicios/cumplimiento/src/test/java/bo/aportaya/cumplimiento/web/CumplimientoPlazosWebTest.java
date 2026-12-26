@@ -16,6 +16,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes;
 import bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -89,7 +90,7 @@ class CumplimientoPlazosWebTest {
 
             mvc.perform(
                             post("/cumplimiento/riesgos/eventos")
-                                    .with(Sesiones.como("RESPONSABLE_RIESGOS"))
+                                    .with(SesionDeCargo.de("RISK_MANAGER"))
                                     .header("Idempotency-Key", CLAVE)
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
@@ -113,7 +114,7 @@ class CumplimientoPlazosWebTest {
         void categoriaFueraDelCatalogo() throws Exception {
             mvc.perform(
                             post("/cumplimiento/riesgos/eventos")
-                                    .with(Sesiones.como("RESPONSABLE_RIESGOS"))
+                                    .with(SesionDeCargo.de("RESPONSABLE_RIESGOS"))
                                     .header("Idempotency-Key", CLAVE)
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
@@ -206,7 +207,7 @@ class CumplimientoPlazosWebTest {
             // La norma las quiere separadas: quien mide la perdida no es quien declara
             // que hubo una brecha.
             mvc.perform(post("/cumplimiento/seguridad/incidentes")
-                            .with(Sesiones.como("RESPONSABLE_RIESGOS"))
+                            .with(SesionDeCargo.de("RESPONSABLE_RIESGOS"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}"))

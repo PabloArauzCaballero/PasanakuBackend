@@ -118,7 +118,7 @@
             }
           ]
         },
-        "description": "## La cola de expedientes esperando una decision humana\n\nEl portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `listarVerificaciones` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## La cola de expedientes esperando una decision humana\n\nEl portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal. Sin DOCUMENTO_IDENTIDAD_VER el nombre, el telefono y el correo llegan ofuscados.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `listarVerificaciones` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -198,7 +198,7 @@
             }
           ]
         },
-        "description": "## Un enlace de vigencia corta para mirar una foto del expediente\n\nDevuelve una URL temporal, no el binario: asi el servidor no proxea megabytes y el enlace muere solo. Cada llamada es una lectura de dato personal y queda registrada.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verFotoDelExpediente` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Un enlace de vigencia corta para mirar una foto del expediente\n\nDevuelve una URL temporal, no el binario: asi el servidor no proxea megabytes y el enlace muere solo. Cada llamada es una lectura de dato personal y queda registrada.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verFotoDelExpediente` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}` |\n| **Permiso** | `DOCUMENTO_IDENTIDAD_VER` |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-14` | Motivo no corresponde |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -208,7 +208,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -279,7 +279,7 @@
             }
           ]
         },
-        "description": "## Los bytes de una foto del expediente, servidos por el servicio dueno\n\nEl binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada contra el almacen, y el almacen NO es publico: vive en la red interna, sin puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un navegador, que no resuelve `minio:9000`.\nAca lo entrega el servicio dueno de la tabla, que valida sesion y permiso antes de leer un solo byte, y la lectura queda en la bitacora como cualquier otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de video: proxearlas cuesta menos que abrir el almacen al mundo.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verContenidoDeFoto` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los bytes de una foto del expediente, servidos por el servicio dueno\n\nEl binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada contra el almacen, y el almacen NO es publico: vive en la red interna, sin puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un navegador, que no resuelve `minio:9000`.\nAca lo entrega el servicio dueno de la tabla, que valida sesion y permiso antes de leer un solo byte, y la lectura queda en la bitacora como cualquier otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de video: proxearlas cuesta menos que abrir el almacen al mundo.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verContenidoDeFoto` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido` |\n| **Permiso** | `DOCUMENTO_IDENTIDAD_VER` |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-14` | Motivo no corresponde |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -289,7 +289,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

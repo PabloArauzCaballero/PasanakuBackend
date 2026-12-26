@@ -1,0 +1,29 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "verAdjuntoEnAtencion",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos/{adjuntoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU161-01",
+        "mensaje": "Ticket ya tomado",
+        "detalle": {},
+        "trazaId": "traza-verAdjuntoEnAtencion-rechazo"
+      }
+    }
+  }
+}

@@ -189,12 +189,17 @@ $q$);
 -- 70 → 71 al sellar garantia.constancia_aviso_expediente (R-GAR-21, 2026-12-25).
 -- 71 → 72 al sellar garantia.acceso_de_persona (R-GAR-22, 2026-12-25).
 -- 72 → 73 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
--- 73 → 74 al sellar nucleo_financiero.devolucion_de_movimiento (R-BIL-51, 2026-12-25).
--- 74 → 75 al sellar publicidad.linea_factura_publicidad (CU-114, 2026-12-25).
--- 75 → 76 al sellar notificaciones.politica_marketing (ADR-086, 2026-12-25).
-SELECT CASE WHEN count(*) = 76
-            THEN 'OK    · R-AUD-01 las 76 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 76 tablas selladas' END
+-- 73 → 74 al sellar publicidad.linea_factura_publicidad (CU-114, 2026-12-25).
+-- 74 → 75 al sellar notificaciones.politica_marketing (ADR-086, 2026-12-25).
+-- 75 → 81 al sellar erp.enlace_asiento_documento, erp.aprobacion_factura_proveedor, erp.reconfirmacion_de_autor,
+-- erp.anulacion_de_documento, erp.resolucion_de_anulacion y erp.ejecucion_presupuestaria (ADR-096, 2026-12-25).
+-- 81 → 82 al sellar nucleo_financiero.devolucion_de_movimiento (R-BIL-51, 2026-12-25).
+-- 82 → 88 al sellar notificaciones.evidencia_step_up_mensajeria, garantia.devolucion_sin_saldo (R-GAR-20),
+-- nucleo_financiero.control_saldo_contable (R-CTB-22) y mensaje_ticket, nota_ticket y evento_ticket de conversaciones
+-- (ADR-075) (2026-12-25).
+SELECT CASE WHEN count(*) = 88
+            THEN 'OK    · R-AUD-01 las 88 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 88 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -338,8 +343,8 @@ SELECT CASE WHEN fn_lic_servicio_habilitado('BILLETERA') = FALSE
 
 -- Actores propios de la prueba: los seeders mínimos no siembran usuarios, y
 -- una prueba que dependa de que exista alguno se vuelve vacía sin avisar
--- (INSERT ... SELECT de cero filas no falla). Dos usuarios distintos hacen
--- falta para probar la segregación de funciones de R-CTB-05.
+-- (INSERT ... SELECT de cero filas no falla). Tres usuarios distintos hacen
+-- falta para probar la segregación de funciones de R-CTB-05 y R-CTB-15.
 SELECT pg_temp.debe_pasar('alta de usuarios de prueba', $q$
   INSERT INTO usuario (id, codigo_publico, nombres, apellidos, telefono_e164,
       fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
@@ -348,6 +353,9 @@ SELECT pg_temp.debe_pasar('alta de usuarios de prueba', $q$
           'es', 'America/La_Paz', now()),
          ('cc000000-0000-0000-0000-00000000000b', 'ZZPAGAD01', 'Pagador',
           'Prueba', '+59170000002', '1990-01-01', 'ACTIVO', 'COMPLETO',
+          'es', 'America/La_Paz', now()),
+         ('cc000000-0000-0000-0000-00000000000c', 'ZZCARGA01', 'Cargadora',
+          'Prueba', '+59170000003', '1990-01-01', 'ACTIVO', 'COMPLETO',
           'es', 'America/La_Paz', now())
 $q$);
 
@@ -464,6 +472,37 @@ SELECT pg_temp.debe_pasar('R-CTB-02 movimiento sobre cuenta de movimiento acepta
           'cc000000-0000-0000-0000-00000000000d', 100, 0, 'movimiento valido')
 $q$);
 
+-- R-CTB-22 · el saldo avanza con el movimiento, nadie más lo escribe y una diferencia frena el cierre
+SELECT CASE WHEN (SELECT saldo FROM cuenta_contable WHERE id = 'cc000000-0000-0000-0000-00000000000d') = 100
+             AND NOT EXISTS (SELECT 1 FROM fn_ctb_saldos_distintos())
+            THEN 'OK    · R-CTB-22 el movimiento sumó lo suyo y todo saldo es el del mayor'
+            ELSE 'FALLA · R-CTB-22 hay un saldo distinto del mayor' END;
+SELECT CASE WHEN has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'nombre', 'UPDATE')
+             AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'UPDATE')
+             AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'INSERT')
+             AND NOT has_function_privilege('svc_nucleo_financiero', 'aportes.fn_ctb_recalcular_saldo(uuid)', 'EXECUTE')
+             AND has_function_privilege('svc_nucleo_financiero', 'aportes.fn_ctb_saldos_distintos()', 'EXECUTE')
+             AND NOT has_function_privilege('svc_publicidad', 'aportes.fn_ctb_saldos_distintos()', 'EXECUTE')
+            THEN 'OK    · R-CTB-22 el servicio no puede escribir el saldo contable'
+            ELSE 'FALLA · R-CTB-22 el servicio puede escribir el saldo contable' END;
+SELECT pg_temp.debe_pasar('R-CTB-22 con una diferencia no se cierra el mes', $q$
+  DO $d$
+  DECLARE v_error TEXT := '';
+  BEGIN
+    BEGIN
+      UPDATE cuenta_contable SET saldo = saldo + 1 WHERE id = 'cc000000-0000-0000-0000-00000000000d';
+      UPDATE periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid()
+       WHERE id = 'aa000000-0000-0000-0000-000000000010';
+      UPDATE periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL
+       WHERE id = 'aa000000-0000-0000-0000-000000000010';
+    EXCEPTION WHEN OTHERS THEN v_error := SQLERRM;
+    END;
+    IF v_error NOT LIKE 'R-CTB-22:%' THEN
+      RAISE EXCEPTION 'no lo frenó R-CTB-22 sino: %', v_error;
+    END IF;
+  END $d$
+$q$);
+
 -- R-CTB-02 · una cuenta no es su propio padre
 SELECT pg_temp.debe_fallar('R-CTB-02 cuenta contable padre de sí misma', $q$
   UPDATE cuenta_contable
@@ -481,41 +520,76 @@ $q$);
 
 SELECT pg_temp.debe_fallar('R-CTB-04 factura con pagado mayor al monto', $q$
   INSERT INTO factura_proveedor (tercero_comercial_id, numero_factura,
-      fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado, estado)
+      fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado, estado,
+      registrada_por)
   VALUES ('aa000000-0000-0000-0000-000000000040', 'F-ZZ-1',
-          '2999-01-05', '2999-02-05', 100, 'BOB', 500, 'REGISTRADA')
+          '2999-01-05', '2999-02-05', 100, 'BOB', 500, 'REGISTRADA',
+          'cc000000-0000-0000-0000-00000000000a')
 $q$);
 
 SELECT pg_temp.debe_fallar('R-CTB-04 factura que vence antes de emitirse', $q$
   INSERT INTO factura_proveedor (tercero_comercial_id, numero_factura,
-      fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado, estado)
+      fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado, estado,
+      registrada_por)
   VALUES ('aa000000-0000-0000-0000-000000000040', 'F-ZZ-2',
-          '2999-03-05', '2999-01-05', 100, 'BOB', 0, 'REGISTRADA')
+          '2999-03-05', '2999-01-05', 100, 'BOB', 0, 'REGISTRADA',
+          'cc000000-0000-0000-0000-00000000000a')
 $q$);
 
 -- R-CTB-05 · quien aprueba la factura no autoriza su pago
-SELECT pg_temp.debe_pasar('alta de factura aprobada de prueba', $q$
+SELECT pg_temp.debe_pasar('alta de factura de prueba', $q$
   INSERT INTO factura_proveedor (id, tercero_comercial_id, numero_factura,
       fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado,
-      estado, aprobada_por)
+      estado, registrada_por)
   VALUES ('aa000000-0000-0000-0000-000000000050',
           'aa000000-0000-0000-0000-000000000040', 'F-ZZ-3',
-          '2999-01-05', '2999-02-05', 100, 'BOB', 0, 'APROBADA',
-          'cc000000-0000-0000-0000-00000000000a')
+          '2999-01-05', '2999-02-05', 100, 'BOB', 0, 'REGISTRADA',
+          'cc000000-0000-0000-0000-00000000000c')
+$q$);
+
+SELECT pg_temp.debe_fallar('R-CTB-15 quien carga la factura la aprueba', $q$
+  INSERT INTO aprobacion_factura_proveedor (factura_proveedor_id, aprobada_por, aprobada_en)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 'cc000000-0000-0000-0000-00000000000c', now())
+$q$);
+
+-- El proveedor de prueba nació sin autor, como los de antes: primero alguien responde por él.
+SELECT pg_temp.debe_fallar('R-CTB-15 aprobar sin saber quién dio de alta al proveedor', $q$
+  INSERT INTO aprobacion_factura_proveedor (factura_proveedor_id, aprobada_por, aprobada_en)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 'cc000000-0000-0000-0000-00000000000a', now())
+$q$);
+SELECT pg_temp.debe_pasar('R-CTB-15 una persona reconfirma al proveedor', $q$
+  INSERT INTO reconfirmacion_de_autor (documento_tipo, documento_id, reconfirmada_por, reconfirmada_en, motivo)
+  VALUES ('PROVEEDOR', 'aa000000-0000-0000-0000-000000000040', 'cc000000-0000-0000-0000-00000000000c', now(), 'Prueba')
+$q$);
+SELECT pg_temp.debe_fallar('R-CTB-15 reconfirmar dos veces', $q$
+  INSERT INTO reconfirmacion_de_autor (documento_tipo, documento_id, reconfirmada_por, reconfirmada_en, motivo)
+  VALUES ('PROVEEDOR', 'aa000000-0000-0000-0000-000000000040', 'cc000000-0000-0000-0000-00000000000b', now(), 'Prueba')
+$q$);
+
+SELECT pg_temp.debe_pasar('R-CTB-15 otra persona la aprueba', $q$
+  INSERT INTO aprobacion_factura_proveedor (factura_proveedor_id, aprobada_por, aprobada_en)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 'cc000000-0000-0000-0000-00000000000a', now())
 $q$);
 
 SELECT pg_temp.debe_fallar('R-CTB-05 el aprobador autoriza su propio pago', $q$
   INSERT INTO pago_a_proveedor (factura_proveedor_id, monto, moneda,
-      fecha_pago, forma_pago, autorizado_por)
+      fecha_pago, forma_pago, autorizado_por, numero_comprobante)
   VALUES ('aa000000-0000-0000-0000-000000000050', 50, 'BOB', now(),
-          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000a')
+          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000a', 'ZZ-1')
 $q$);
 
 SELECT pg_temp.debe_pasar('R-CTB-05 un pagador distinto sí puede pagar', $q$
   INSERT INTO pago_a_proveedor (factura_proveedor_id, monto, moneda,
-      fecha_pago, forma_pago, autorizado_por)
+      fecha_pago, forma_pago, autorizado_por, numero_comprobante)
   VALUES ('aa000000-0000-0000-0000-000000000050', 50, 'BOB', now(),
-          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000b')
+          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000b', 'ZZ-1')
+$q$);
+
+SELECT pg_temp.debe_fallar('R-CTB-16 el mismo comprobante escrito distinto', $q$
+  INSERT INTO pago_a_proveedor (factura_proveedor_id, monto, moneda,
+      fecha_pago, forma_pago, autorizado_por, numero_comprobante)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 10, 'BOB', now(),
+          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000b', ' zz1')
 $q$);
 
 -- R-CTB-06 · no se cobra más de lo que se debe

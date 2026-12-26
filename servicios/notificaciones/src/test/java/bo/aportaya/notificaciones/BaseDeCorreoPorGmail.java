@@ -104,7 +104,8 @@ abstract class BaseDeCorreoPorGmail extends BaseDeNotificaciones {
                 Duration.ofSeconds(2),
                 enrutador,
                 gestor,
-                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()));
+                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()),
+                MedicionDePrueba.nueva());
     }
 
     /** The same envio for a notice of another category: the seed is SEGURIDAD. */

@@ -2,6 +2,7 @@ import type { HttpTestingController } from '@angular/common/http/testing'
 import { ejemploDe } from '@aportaya/simulado'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { asentar, boton, configurar, filasDe, GW, montar, PAGINA_VACIA_DESC, responder, texto } from '../comun/bandeja.apoyo'
+import { antiguedad } from './dominio/antiguedad'
 import type { ReversoEnLista } from './dominio/cu14-reversos'
 import { ListadoDeReversos } from './listado-de-reversos'
 
@@ -52,6 +53,26 @@ describe('ListadoDeReversos · [UI contra HTTP simulado] CU-14', () => {
     l(f).buscar('banco emisor')
     await asentar(f)
     expect(filasDe<ReversoEnLista>(f)).toEqual([OTRA])
+  })
+
+  it('aceptado: un pendiente de restitución dice hace cuánto espera y qué pasó, y no una fecha de ejecución', async () => {
+    const hace3dias = new Date(Date.now() - 75 * 3_600_000).toISOString()
+    const pendiente = { ...FILA, estado: 'PENDIENTE_DE_RESTITUCION' as ReversoEnLista['estado'], solicitadaEn: hace3dias, transaccionReversoId: null, ejecutadaEn: null }
+    const f = await montar(ListadoDeReversos, ['AUDITORIA_LEER'])
+    await responder(f, pedido(), { ...OK, items: [pendiente] })
+    expect(texto(f)).toContain('Pendiente de restitución')
+    expect(texto(f)).toContain('Hace 3 días. La plata ya se había gastado: no se devolvió nada.')
+    expect(texto(f)).toContain('Sin ejecutar')
+    l(f).filtrar('estados', 'PENDIENTE_DE_RESTITUCION')
+    const req = pedido()
+    expect(req.request.params.getAll('estados')).toEqual(['PENDIENTE_DE_RESTITUCION'])
+    await responder(f, req, { ...OK, items: [pendiente] })
+  })
+
+  it('límite: la antigüedad cambia de horas a días al cumplir uno, y un reloj adelantado no da negativos', () => {
+    const t0 = Date.parse('2026-12-25T00:00:00Z')
+    const en = (horas: number) => antiguedad('2026-12-25T00:00:00Z', t0 + horas * 3_600_000)
+    expect([-5, 0.9, 1, 23.9, 24, 48].map(en)).toEqual(['Hace menos de una hora', 'Hace menos de una hora', 'Hace 1 hora', 'Hace 23 horas', 'Hace 1 día', 'Hace 2 días'])
   })
 
   it('límite: un estado sin reversos ⇒ vacío por filtro con «Quitar filtros», que vuelve a pedir sin estados', async () => {

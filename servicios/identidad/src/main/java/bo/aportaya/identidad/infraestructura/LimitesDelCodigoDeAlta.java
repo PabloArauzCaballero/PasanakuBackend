@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 /** Cuantos codigos de alta salen: por correo de destino, por red y entre todos (condicion 158). */
 @Component
-class LimitesDelCodigoDeAlta {
+public class LimitesDelCodigoDeAlta {
 
     /** Desde esta red ya se pidieron los del dia. */
     static final CodigoError RED_AL_TOPE = CodigoError.de(1, 15);
@@ -27,7 +27,7 @@ class LimitesDelCodigoDeAlta {
     private final CupoDeCorreosEnBase cupo;
     private final GeneradorDeCodigoDeCorreo codigos;
 
-    LimitesDelCodigoDeAlta(CupoDeCorreosEnBase cupo, GeneradorDeCodigoDeCorreo codigos) {
+    public LimitesDelCodigoDeAlta(CupoDeCorreosEnBase cupo, GeneradorDeCodigoDeCorreo codigos) {
         this.cupo = cupo;
         this.codigos = codigos;
     }
@@ -57,6 +57,24 @@ class LimitesDelCodigoDeAlta {
                 ALTA_AL_TOPE,
                 "Por hoy no podemos mandar mas codigos. Volve a intentar a partir del " + desde + ".",
                 detalle);
+    }
+
+    /**
+     * El lugar para que alguien del personal confirme su correo. Sale de su parte: que las altas hayan llenado la suya no lo
+     * deja afuera. Va por la misma conexion que el codigo: si el codigo no se guarda, el lugar tampoco queda gastado.
+     */
+    UUID reservarDelPersonal(DSLContext dsl, UUID operador) {
+        if (!codigos.seEnviaPorCorreo()) {
+            return null;
+        }
+        var lugar = cupo.pedir(dsl, Parte.INTERNO, operador, null);
+        if (lugar.hay()) {
+            return lugar.reserva();
+        }
+        throw new ErrorDeNegocio(
+                CodigoError.de(1, 7),
+                "Por ahora no podemos mandar mas correos. Intenta mas tarde.",
+                Map.of("desde", lugar.desde().toString()));
     }
 
     void verificar(DSLContext dsl, String huella, OffsetDateTime ahora, Record pol) {
