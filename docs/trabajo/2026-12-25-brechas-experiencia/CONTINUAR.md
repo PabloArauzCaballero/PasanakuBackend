@@ -53,6 +53,10 @@ Decisión pendiente del dueño (producción, 268, E12 `-h32`): al último superu
 suspender de urgencia, con aviso de que no queda ninguno?
 El ensayo del pase sobre el commit final no está hecho: pasos en el REPORTE de T1, rama `claude/t1-permisos-reales-20261225-h28`.
 
+Prueba de punta a punta (T2, rama de T2, `af7e0ee1d`, REPORTE y matriz v8), hecha sobre `50c9180b7`. Antes de abrir TEST falta, sobre
+el commit final: quitar un acceso (276), la invitación con #1200, las devoluciones, y por el guion completo la recarga trabada y la
+entrega del turno. Hallazgo abierto, no mueve plata: la entrega pagada queda sin fecha ni importe entregado; sin dueña todavía.
+
 ## Trabajo que NO está en GitHub
 
 App y visuales (E2), alta y chats (E7), visuales de las webs (E10) y enlaces (E9). Cada sesión dejó un `git bundle` en su
