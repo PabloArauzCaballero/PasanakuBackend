@@ -14,7 +14,7 @@
 | Comparación (275) y ensayo de datos | Bien sobre 26e19ad9f |
 | Diferencia de 26e19ad9f a **61372503e**, la última unión definitiva | Bien: suma #1200, su texto en la app y una línea de prueba. `sql`, `despliegue` y el compose son iguales, así que vale el ensayo de datos |
 | Corrida chica (la arma E5 sobre 61372503e) | **Sin commit todavía.** Lleva ensayo completo: la 262 suma dos columnas y dos direcciones en el compose, y la 299 toca el despliegue |
-| Versión de contrato de la app, de «2» a «3» (E4) | **Falta**, y es condición del paso 1. Sin eso, la app de hoy no avisa que hay una nueva. T1 lo comprueba en vivo |
+| Versión de contrato de la app, de «2» a «3» (E4) | En 6381968a3, **sin aprobar**; es condición del paso 1. Sin eso, la app de hoy no avisa que hay una nueva. T1 lo comprueba en vivo |
 | PR a `test` | **Sin abrir.** Va cuando la corrida chica esté en `dev`. Choca en el contrato de `nucleo-financiero`, catálogos, Postman, `HechosPorHttp` y `FixturaDeBilletera`: va lo de `dev` |
 | Catálogo de impuestos (303, E13 en la corrida chica; revisa R7) | Los controles están en la guía (paso 3) y en `RIESGOS-MAIN.md` (30). Falta el arreglo |
 | Guía del paso 2 | **Sin empezar** |

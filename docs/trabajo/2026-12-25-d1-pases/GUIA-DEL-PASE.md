@@ -1235,6 +1235,14 @@ app_lista() { curl -sf "https://api.github.com/repos/PabloArauzCaballero/Pasanak
 git -C repo fetch -q origin test && app_lista "$(git -C repo rev-parse FETCH_HEAD)"
 ```
 
+**Este es el paso que garantiza que la app nueva se pueda bajar ANTES de abrir TEST.** Al desplegar, la entrada nueva pide la versión «3» de la app y las demás ven «Hay una versión nueva»: tiene que haber qué instalar. Comprobar también que la descarga responda:
+
+```bash
+A=$(app_lista "$(git -C repo rev-parse FETCH_HEAD)" | grep '\.apk$' | head -1); [ -n "$A" ] && curl -fsIL -o /dev/null "$A" && echo SEGUIR || echo "PARAR: la app no se puede bajar"
+```
+
+**Sin los dos `SEGUIR` no se hace el paso 6**, que abre la entrada solo.
+
 Con `PARAR`, repetir a los 5 minutos. Si alguien fusionó otra cosa en `test` después del pase, tampoco va a dar `SEGUIR`: avisar. Si pasó una hora, o la compilación falló, **no construir**: avisar a la orquestadora, con TEST todavía cerrado. Con `SEGUIR`, bajar esa app en el teléfono de prueba.
 
 ## Paso 5-B · Crear los canales de mensajes nuevos

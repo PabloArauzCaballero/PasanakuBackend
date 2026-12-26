@@ -26,7 +26,7 @@ Las filas con ★ necesitan el número del PR del pase. Si no está el sábado, 
 | 07:30 | 9 | Pausar lo automático, y recién después cargar los interruptores: transferir y comprar en `true`, vencimiento de compras en `-` | 2 y 1 | El despliegue automático dice `inactive` |
 | 08:00 | 10 | **Cerrar TEST**, respaldar y **probar** el respaldo | 4 | `RESTAURA BIEN` y dos líneas iguales |
 | | 11 | Proteger la base e instalar los guiones | 4-B y 4-C | `MISMA BASE`, y seis `igual` |
-| 08:30 | 12 | Avisar a la orquestadora: **fusiona ella, nadie más**. Mientras se arma la app, crear los canales | 5 y 5-B | `SEGUIR`, con la dirección de la app |
+| 08:30 | 12 | Avisar a la orquestadora: **fusiona ella, nadie más**. Mientras se arma la app, crear los canales | 5 y 5-B | Dos `SEGUIR`, con la dirección de la app. **Sin la app lista para bajar no se sigue** |
 | 09:00 | 13 | Ver que las imágenes viejas estén guardadas. Detener los servicios viejos, construir y desplegar. **Al terminar, abre la entrada solo** | 6 | `SEGUIR`, `17` y `listo en <código>` |
 | 11:10 | 14 | Comprobar todo, con las otras personas | 7, hasta 7-I | `SEGUIR` en todos los frenos |
 | 12:40 | 15 | Mandar el aviso de que TEST volvió | [AVISO](./AVISO-A-QUIENES-PRUEBAN.md) | — |
