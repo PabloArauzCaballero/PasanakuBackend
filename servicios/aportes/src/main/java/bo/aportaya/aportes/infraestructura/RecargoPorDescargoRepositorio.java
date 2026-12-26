@@ -41,6 +41,15 @@ public class RecargoPorDescargoRepositorio {
         dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended('aportes.recargos-por-mora', 0))");
     }
 
+    /** El expediente puede ser sobre el recargo mismo: la marca va siempre en la cuota de la que salio. */
+    public UUID cuotaDe(DSLContext dsl, UUID obligacionId) {
+        return dsl.fetchOptional(
+                        "SELECT obligacion_origen_id FROM aportes.obligacion_aporte WHERE id = ? AND tipo = 'RECARGO_MORA'",
+                        obligacionId)
+                .map(f -> f.get(0, UUID.class))
+                .orElse(obligacionId);
+    }
+
     public List<UUID> deLaCuota(DSLContext dsl, UUID cuotaId) {
         return dsl.fetch(
                         "SELECT id FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ? AND tipo = 'RECARGO_MORA' ORDER BY id",

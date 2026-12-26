@@ -100,6 +100,21 @@ class CU21RecargoPorDescargoTest extends BaseDeRecargoPorDescargo {
     }
 
     @Test
+    @DisplayName("compensa: si el expediente era sobre el recargo mismo, tambien se anula y no se vuelve a crear")
+    void expedienteSobreElRecargo() {
+        Caso c = vencida();
+        corridaDiaria();
+        UUID recargo = recargoDe(c);
+
+        llega(new bo.aportaya.aportes.aplicacion.QuitarRecargoPorDescargo.AtrasoDesestimado(
+                UUID.randomUUID(), UUID.randomUUID(), recargo, c.usuario()));
+        corridaDiaria();
+
+        assertThat(estado(recargo)).isEqualTo("ANULADO");
+        assertThat(recargos(c)).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("fuera de orden: si el aviso llega antes de que exista el recargo, la corrida diaria no lo crea")
     void antesDelRecargo() {
         Caso c = vencida();

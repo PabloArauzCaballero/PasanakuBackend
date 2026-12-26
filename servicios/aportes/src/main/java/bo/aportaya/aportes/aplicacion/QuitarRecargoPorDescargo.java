@@ -83,8 +83,9 @@ public class QuitarRecargoPorDescargo {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return new Salida(false, 0);
             }
-            consumidos.registrar(dsl, e.obligacionId(), RecargoPorDescargoRepositorio.MARCA);
-            var deLaCuota = recargos.deLaCuota(dsl, e.obligacionId());
+            UUID cuotaId = recargos.cuotaDe(dsl, e.obligacionId());
+            consumidos.registrar(dsl, cuotaId, RecargoPorDescargoRepositorio.MARCA);
+            var deLaCuota = recargos.deLaCuota(dsl, cuotaId);
             return new Salida(true, quitar(dsl, deLaCuota, Optional.of(e.usuarioId()), e.correlationId()));
         });
     }

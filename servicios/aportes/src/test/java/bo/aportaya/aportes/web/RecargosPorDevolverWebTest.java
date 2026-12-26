@@ -53,6 +53,12 @@ class RecargosPorDevolverWebTest {
     private bo.aportaya.aportes.aplicacion.CU19ReembolsarPago cu19;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU19AprobarReembolso aprobar;
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.ReembolsosPendientes pendientes;
+
+    @MockitoBean
     private bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor cu99;
 
     @MockitoBean
@@ -88,7 +94,7 @@ class RecargosPorDevolverWebTest {
                 .thenReturn(new SalidaSolicitud(PEDIDO, "SOLICITADO", Dinero.de("0.00", Moneda.BOB)));
 
         mvc.perform(post(RUTA + "/{id}/devolucion", PAGO)
-                        .with(Sesiones.de(ANA, "TESORERIA", "TESORERIA_OPERAR"))
+                        .with(Sesiones.enSesion(ANA, UUID.randomUUID(), "TESORERIA", "TESORERIA_OPERAR"))
                         .header("Idempotency-Key", clave))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.reembolsoId").value(PEDIDO.toString()));

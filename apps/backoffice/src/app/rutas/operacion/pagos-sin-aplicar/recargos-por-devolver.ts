@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
@@ -7,16 +6,12 @@ import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Monto } from '@aportaya/ui/monto/monto'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { RecargoPorDevolver } from 'clientes/angular/aportes/model/recargoPorDevolver'
-import type { RecargosPorDevolver as Lista } from 'clientes/angular/aportes/model/recargosPorDevolver'
-import { firstValueFrom } from 'rxjs'
 import type { ErrorTraducido } from '../../../nucleo/errores'
-import { GATEWAY } from '../../../nucleo/gateway'
-import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 import { Sesion } from '../../../nucleo/sesion'
 import { fechaComoSeVe, montoComoSeVe } from '../comun/como-se-ve'
 import { crearListadoPorCursor } from '../comun/listado-por-cursor'
 import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
-import { pedirJson } from '../dominio/bandeja-por-cursor'
+import { recargosPorDevolver } from './dominio/cu19-recargos'
 import { textosRecargos as T } from './textos'
 
 const COLUMNAS: Columna<RecargoPorDevolver>[] = [
@@ -63,8 +58,7 @@ const COLUMNAS: Columna<RecargoPorDevolver>[] = [
   `,
 })
 export class RecargosPorDevolver {
-  private readonly http = inject(HttpClient)
-  private readonly ruta = `${inject(GATEWAY)}/pagos/recargos-por-devolver`
+  private readonly recargos = recargosPorDevolver()
   private readonly sesion = inject(Sesion)
   protected readonly t = T
   protected readonly COLUMNAS = COLUMNAS
@@ -74,10 +68,7 @@ export class RecargosPorDevolver {
   protected readonly pidiendo = signal<string | null>(null)
   protected readonly aviso = signal<{ tono: 'ok' | 'error'; texto: string } | null>(null)
   protected readonly l = crearListadoPorCursor<RecargoPorDevolver, string>({
-    pedir: async ({ limite, cursor }) => {
-      const { items } = await pedirJson<Lista>(this.http, this.ruta, { limite, despuesDe: cursor })
-      return { items, siguiente: items.length === limite ? items[items.length - 1]!.pagoId : null }
-    },
+    pedir: this.recargos.pedir,
     camposDeBusqueda: ['pagoId', (r) => montoComoSeVe(r.monto), (r) => fechaComoSeVe(r.pagadoEn)],
   })
 
@@ -91,7 +82,7 @@ export class RecargosPorDevolver {
     this.pidiendo.set(r.pagoId)
     this.aviso.set(null)
     try {
-      await firstValueFrom(this.http.post(`${this.ruta}/${encodeURIComponent(r.pagoId)}/devolucion`, null, { context: contextoIdempotente() }))
+      await this.recargos.pedirDevolucion(r.pagoId)
       this.aviso.set({ tono: 'ok', texto: T.pedidaOk })
       this.l.recargar()
     } catch (e) {

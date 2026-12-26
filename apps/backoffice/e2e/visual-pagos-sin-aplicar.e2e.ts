@@ -57,6 +57,22 @@ const RECARGAS = {
     recarga(3, { motivo: 'SEGUNDO_PAGO' }),
   ],
 }
+const recargo = (n: number, mas: object) => ({
+  pagoId: `dddddddd-0000-4000-8000-00000000000${n}`,
+  recargoId: `dddddddd-0000-4000-8000-0000000000a${n}`,
+  grupoId: 'dddddddd-0000-4000-8000-0000000000b0',
+  monto: { monto: '10.00', moneda: 'BOB' },
+  pagadoEn: '2026-12-24T12:00:00Z',
+  sePuedePedir: true,
+  ...mas,
+})
+const RECARGOS = {
+  items: [
+    recargo(1, {}),
+    recargo(2, { monto: { monto: '37.50', moneda: 'BOB' }, pedida: { reembolsoId: 'dddddddd-0000-4000-8000-0000000000f2', pedidaPor: OTRA, pedidaEn: '2026-12-25T13:00:00Z' } }),
+    recargo(3, { sePuedePedir: false }),
+  ],
+}
 const VISTAS = [
   { nombre: 'datos', status: 200, cuerpo: PAGINA, espera: /Bs\s*350/ },
   { nombre: 'vacio', status: 200, cuerpo: { items: [] }, espera: /No hay cuotas pagadas sin aplicar/ },
@@ -66,11 +82,14 @@ const VISTAS = [
   { nombre: 'recargas', status: 200, cuerpo: PAGINA, espera: /Bs\s*180/, recargas: RECARGAS },
   { nombre: 'recargas-vacio', status: 200, cuerpo: PAGINA, espera: /No hay recargas pagadas sin acreditar/, recargas: { items: [] } },
   { nombre: 'recargas-proponer', status: 200, cuerpo: PAGINA, espera: /Bs\s*180/, recargas: RECARGAS, abrir: 'Proponer' },
+  { nombre: 'recargos', status: 200, cuerpo: PAGINA, espera: /Bs\s*37/, recargos: RECARGOS },
+  { nombre: 'recargos-vacio', status: 200, cuerpo: PAGINA, espera: /No hay recargos por devolver/, recargos: { items: [] } },
 ] as const
 
 async function preparar(page: Page, vista: (typeof VISTAS)[number]): Promise<void> {
   await page.route(/\/pagos\/sin-aplicar(\?|$)/, (ruta) => ruta.fulfill({ status: vista.status, contentType: 'application/json', body: JSON.stringify(vista.cuerpo) }))
   if ('recargas' in vista) await page.route(/\/billetera\/recargas-sin-acreditar(\?|$)/, (ruta) => ruta.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(vista.recargas) }))
+  if ('recargos' in vista) await page.route(/\/pagos\/recargos-por-devolver(\?|$)/, (ruta) => ruta.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(vista.recargos) }))
 }
 
 for (const vista of VISTAS) {
@@ -88,6 +107,7 @@ for (const vista of VISTAS) {
         await navegarSinRecargar(page, '/operacion/pagos-sin-aplicar')
         await expect(page.getByRole('heading', { level: 1, name: /Pagos sin aplicar/ })).toBeVisible()
         if ('recargas' in vista) await page.getByRole('tab', { name: 'Recargas' }).click()
+        if ('recargos' in vista) await page.getByRole('tab', { name: 'Recargos por devolver' }).click()
         await expect(page.getByText(vista.espera).first()).toBeVisible()
         if ('abrir' in vista) {
           await page.getByRole('button', { name: vista.abrir, exact: true }).first().click()
