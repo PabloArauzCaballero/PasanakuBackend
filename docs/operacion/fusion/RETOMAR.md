@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:35 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:37 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Dónde está todo
@@ -15,22 +15,34 @@ El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se
 
 Se fusiona de a uno, con merge commit, y se espera `dev` en verde antes del siguiente.
 
+El dueño del producto eligió **TEST en dos pasos**. Pase del paso 1: domingo 27/12, 08:00 de Bolivia (12:00 UTC). Las
+condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-20261225`.
+
+**Paso 1**
+
 | # | Qué | PR | Commit | Qué falta |
 |---|---|---|---|---|
-| 1 | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | Solo su CI. Aprobado por R4 (en el PR) y R7 para ese commit; R6, R5, R1 y E4 sobre `c801b368c`, su versión anterior |
-| 2 | Documentos del pase | #1017 | `0a852563e` | Entrar después de 1, con `dev` en verde. Aprobado |
-| 3 | Última unión, sin la cuota por pedido | #1196 (borrador) | `ad6d00b34` (ya con #1200) más `b11ca9581` | Vistos y CI. Ver abajo |
-| 4 | Corrida chica | sin PR | piezas abajo | Armarla sobre 3 |
-| 5 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`) |
-| 6 | Mejora visual | sin PR | `77bd73a94` (V1) y piezas sin publicar | Tomarla por cherry-pick, SIN `1e8b4b37d` ni `3e5991fe2`. Las imágenes de referencia se regeneran una vez |
-| 7 | Contratos de eventos | #1147 | `5a5d9f6cb` | Actualizarla sobre 6 |
-| 8 | Pase a TEST | #1198 (borrador) | — | Corrida forzada completa con iPhone y guía del pase. No fusionar antes |
+| 1 | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | Solo su CI. Vistos completos |
+| 2 | Última unión, con #1200 | #1196 | `61372503e` | Vistos sobre ese commit y su CI, que ya corre. Trae #1189 adentro: al entrar 1, unirla a `dev` da el mismo árbol y no hay que repetir la CI |
+| 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
+| 4 | Corrida chica | sin PR | rama `claude/e5-corrida-chica-20261226` | La arma E5 sobre `61372503e`. Su CI, cuando 2 libere la máquina de iPhone |
+| 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
 
-Hay una propuesta de hacer TEST en dos pasos: primero 1 y 3; después 4 a 7. La decide el dueño del producto.
+**Paso 2**
+
+| Qué | PR | Commit | Qué falta |
+|---|---|---|---|
+| Bandeja, anuncios y 224 | #1202 (borrador) | `dcd6582cd` | Vistos; actualizarla |
+| Negocios | #1178 | `f9bfcc68c` | R2, R3 |
+| Texto del cierre | sin PR | `672427062` | revisión |
+| Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`; falta R1) |
+| Mejora visual | sin PR | `77bd73a94` (V1) y piezas sin publicar | Cherry-pick, SIN `1e8b4b37d` ni `3e5991fe2`. Las imágenes de referencia se regeneran una vez |
+| Contratos de eventos | #1147 | `5a5d9f6cb` | Actualizarla |
+| Lo que espera permiso | — | ver más abajo | E2, E7, E9 y E10 |
 
 ## Última unión (#1196): qué lleva y quién lo aprobó
 
-Base `88e35be31`. Los vistos de una pieza no aprueban la unión: hacen falta sobre el commit final.
+Definitiva: `61372503e`. Base `88e35be31`. Los vistos de una pieza no aprueban la unión: hacen falta sobre el commit final.
 
 | Condición | Commit | Vistos | Falta |
 |---|---|---|---|
@@ -38,11 +50,11 @@ Base `88e35be31`. Los vistos de una pieza no aprueban la unión: hacen falta sob
 | 234 (#1023) | `482350fc0` | R6 un punto | R1, R3 y R4 sobre la punta final |
 | 250 | `59e8c56a6` | R1, R7, T2 | — |
 | 258 | `4e693df23` | R4, R5, R6 | — |
-| 261 (#1194) | `75a436eb2` | R1 | R7, T2 |
+| 261 (#1194) | `75a436eb2` | R1, T2 | R7 |
 | 262, parte 1 | `a8bb4bfea` | R3, R4, T2 | — |
 | 269 | `8ea5a0788` | R2; R1 leyó | — |
-| 270 y cierre de la 238 | `ed885bb6c` | R7 | R1 |
-| 276 | `7f9fa697e` | R5 | R4 (suite); ya está adentro |
+| 270 y cierre de la 238 | `ed885bb6c` | R7, T2 | R1 |
+| 276 | `7f9fa697e` | R4, R5 | — |
 | 279 y tareas por rol | `80cb911bc` | R5; R1 y R7 leyeron | R1 (corrida), R6, E2E completo |
 | 280 | `73e5698ae` | R4, R5 | — |
 | 209 (#1193) | `1ce683ec4` | R4 | — |
@@ -51,9 +63,8 @@ Base `88e35be31`. Los vistos de una pieza no aprueban la unión: hacen falta sob
 | App | `57fd5adc1` | R2, R6 | — |
 | Peso del panel | `7b9d5f368` | — | R3 |
 
-Para cerrarla: que contenga `2f73f64ad` y `8c8f86192`; que NO contenga `f4ba6eaa7`, `0c9c8e696` ni `1e8b4b37d`;
-regenerar una vez catálogo, Postman y clientes; controles de abajo en verde; comparación de ramas de D1; último commit
-sin `[skip ci]`.
+Antes de fusionarla: que contenga cada commit de la tabla y NO contenga `f4ba6eaa7`, `0c9c8e696` ni `1e8b4b37d` (comprobado
+sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `61372503e` y toda la CI en verde.
 
 ## Corrida chica: lo que ya está publicado
 
@@ -66,10 +77,9 @@ sin `[skip ci]`.
 | Guion del operador de TEST | `7d475afbf` | revisión |
 | Extracto en la app | `89e12bcba` | R2 |
 | 296 | `0b393c73a` | R4, R5; va después de la 285. Sin teléfono real |
-| 63, 215 y 224 (#1202, borrador) | `dcd6582cd` | Vistos; actualizarla sobre la última unión. La 224 es obligatoria para el TEST completo |
 | 299 (#1201) | `c5b65fb87` | R4 |
-| Punta de E3 (#1178) | `500ad3989` | Correrla completa; R2, R3 |
-| Texto del cierre (E15) | `672427062` | revisión |
+| Guía que no se puede bajar (E16) | `83e57687c` | R3 |
+| Texto de `AP-CU11-25` en la app | en curso (E4) | R2 |
 
 ## Trabajo hecho que NO está en GitHub
 
@@ -85,7 +95,7 @@ Cada una de estas sesiones espera el permiso del usuario en su propio chat para 
 
 ## Solo para PRODUCCIÓN, publicado
 
-236 `4b5e87860` · 230 y 240 `e59ece0c7` (reemplaza a #1188) · 253 `cb34e7f5a` · 266 `8957640a2` · 247 `8d61b2fe5` · 102 `19cf8138e` ·
+236 `4ab9b8286` · 230 y 240 `e59ece0c7` (reemplaza a #1188) · 253 `cb34e7f5a` · 266 `8957640a2` · 247 `8d61b2fe5` · 102 `19cf8138e` ·
 92 `1ace9e0ec` (después de la 286) · 293 con la 282 `83fb8073d`.
 191 `268f13c7a` · #1195 `5cbccc645` · `9df871d73` (E6) · 288 `da17241bb` (E4).
 A medias, NO unir: 194 `cd479c1cb` · registros sin saldos `b649a8cc3` · movimientos sin identificadores `0c04567dd` (E1).
