@@ -1,6 +1,6 @@
 # Diseño — Ejecutar el borrado de datos en cada servicio (condición 248)
 
-- Fecha: 2026-12-26 · Versión 3 · R3 la aprobó el 2026-12-26; falta R4 · Estado: **propuesto, sin código**
+- Fecha: 2026-12-26 · Versión 3 · R3 la aprobó el 2026-12-26; R4, conforme con dos aclaraciones ya escritas · Estado: **propuesto, sin código**
 - Destino: PRODUCCIÓN, después de TEST, junto con la 247 · Revisan: R4 y R3, **antes de escribir código**
 - Parte de CU-07 (247): dos personas ya aprobaron el borrado y la solicitud está en proceso.
 
@@ -62,6 +62,13 @@ Una recarga ya pagada en el banco no se rechaza ni se pierde. `nucleo-financiero
 
 Lo mismo vale para lo que llegue más tarde. Quien ya no tiene cuenta lo reclama por Soporte con el comprobante del pago: Tesorería lo cruza con la
 operación de origen y lo devuelve al medio desde el que se pagó, con dos personas. No hace falta conservar su nombre para eso.
+
+### Algo que abre otro contra la persona
+Una deuda, una sanción o una disputa las inicia alguien más, y no se rechazan. Se tratan igual que esa plata: el servicio las registra y, en la
+misma transacción, retira su `LISTO`. Antes de `DECIDIDO` eso cancela. Después ya no se puede parar: queda como hecho, con el `usuario_id`.
+
+Al ejecutar, cada servicio **vuelve a comprobar** dentro de su transacción. Lo que haya aparecido no frena el borrado de lo que identifica, pero
+sí decide qué se conserva: lo que hace falta para seguir ese caso queda aparte y cifrado, y Cumplimiento lo ve.
 
 ### La decisión es una sola
 Ejecutar, cancelar y «se acabó el plazo» compiten. Los tres son la misma escritura en `auditoria`: pasar de `PREPARANDO` a **un** destino, con la
@@ -197,6 +204,7 @@ tarea diaria arma un proceso nuevo para lo que quedó.
 |---|---|
 | Un servicio está caído al consultar | Nada se congeló ni se borró; se le vuelve a preguntar |
 | Un servicio está caído al preparar | Nada se borró; a las 24 horas `auditoria` cancela, todos descongelan y el proceso pasa a `EN_ESPERA` |
+| Al ejecutar hay una deuda, una sanción o una disputa que no estaba | Se borra lo que identifica, se conserva aparte lo que ese caso necesita y se avisa a Cumplimiento |
 | Un servicio congelado no recibe la decisión | Sigue congelado y vuelve a mandar su respuesta; `auditoria` le repite la orden que corresponde |
 | La lista de afuera no contesta | El proceso queda en `DECIDIDO`, sin borrar, y reintenta; si pasa el plazo, alarma |
 | Un servicio está caído al ejecutar | Los demás terminan; la solicitud sigue en proceso y se le vuelve a emitir |
@@ -224,6 +232,7 @@ Sobre una copia con datos sintéticos, el rol de cada servicio, Kafka, Redis y a
 
 13. Una transferencia de otra persona y un aviso de la pasarela, justo entre `LISTO` y la decisión: o entran antes y no hay `LISTO`, o no se aplican.
     La plata del aviso queda por aplicar y el total cuadra.
+    Lo mismo con una disputa que otra persona abre entre `LISTO` y la decisión, y otra después de la decisión.
 14. `CANCELAR` antes que `PREPARAR`: el servicio no queda congelado.
 15. Ejecutar, cancelar y el vencimiento a la vez, muchas veces: gana uno y sale un solo mensaje.
 16. Un token emitido antes de congelar: no mueve plata en ningún servicio, y sirve para cancelar.
