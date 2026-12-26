@@ -36,3 +36,9 @@ Se manda recién con todas las comprobaciones bien.
 >
 > - **Tesorería** ya no concilia la custodia: ahora lo hace **Contabilidad**.
 > - No cierres días ni suspendas cuentas hasta que te avisemos.
+
+## 4. Solo si hubo que volver a la versión anterior
+
+> **AportaYa de prueba volvió a la versión anterior** por un problema en la instalación. Se perdió lo que se cargó después de las 08:00 de hoy.
+>
+> Si ya instalaste la app nueva, vas a ver el cartel «Hay una versión nueva»: no le hagas caso. Podés seguir usándola, pero no vas a poder comprar hasta la próxima instalación. Te avisamos cuándo es.

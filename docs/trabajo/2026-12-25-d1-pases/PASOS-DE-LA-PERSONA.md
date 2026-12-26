@@ -10,7 +10,7 @@ Las filas con ★ necesitan el número del PR del pase. Si no está el sábado, 
 
 | # | Qué hace | Paso de la guía | Tiene que salir |
 |---|---|---|---|
-| 1 | Abrir la terminal, y mirar versión y memoria | «Antes de empezar» | `1`, versión `a1cea2507` y `SEGUIR` |
+| 1 | Abrir la terminal, mirar versión y memoria, y correr `guardadas` | «Antes de empezar», y `guardadas` en el paso 6 | `1`, versión `a1cea2507` y `SEGUIR` en las dos |
 | 2 | Cargar en Coolify las claves y direcciones nuevas. **Los interruptores no: van el domingo** | 1 | — |
 | 3 ★ | Crear las cuentas de servicio y cargarlas en Coolify | 1 y 1-B | `SEGUIR` |
 | 4 | Mandar el correo de prueba, y ver que nadie del personal quede afuera | 1-C | `MANDADO`, recibido, y ninguna fila `FRENA` |
@@ -27,7 +27,7 @@ Las filas con ★ necesitan el número del PR del pase. Si no está el sábado, 
 | 08:00 | 10 | **Cerrar TEST**, respaldar y **probar** el respaldo | 4 | `RESTAURA BIEN` y dos líneas iguales |
 | | 11 | Proteger la base e instalar los guiones | 4-B y 4-C | `MISMA BASE`, y seis `igual` |
 | 08:30 | 12 | Avisar a la orquestadora: **fusiona ella, nadie más**. Mientras se arma la app, crear los canales | 5 y 5-B | `SEGUIR`, con la dirección de la app |
-| 09:00 | 13 | Detener los servicios viejos, construir y desplegar. **Al terminar, abre la entrada solo** | 6 | `listo en <código>` |
+| 09:00 | 13 | Ver que las imágenes viejas estén guardadas. Detener los servicios viejos, construir y desplegar. **Al terminar, abre la entrada solo** | 6 | `SEGUIR`, `17` y `listo en <código>` |
 | 11:10 | 14 | Comprobar todo, con las otras personas | 7, hasta 7-I | `SEGUIR` en todos los frenos |
 | 12:40 | 15 | Mandar el aviso de que TEST volvió | [AVISO](./AVISO-A-QUIENES-PRUEBAN.md) | — |
 | | 16 | Volver a prender lo automático | 8 | Los dos temporizadores en la lista |

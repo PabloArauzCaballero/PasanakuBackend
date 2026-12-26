@@ -1280,6 +1280,25 @@ for g in $GUIONES; do cmp pase-nuevo/despliegue/host/$g bin/$g && echo "igual $g
 
 Tiene que salir: seis líneas `igual`. Si alguna difiere, repetir el paso 4-C con lo que hay en `test`.
 
+**Que las imágenes viejas queden guardadas**, antes de detener nada (T1). El guion guarda solo lo que está corriendo; sin esto, volver atrás puede obligar a construir todo otra vez. Solo lee:
+
+```bash
+guardadas() {
+  local v mal=0 s c
+  v=$(cut -c1-12 ultimo-construido); [ ${#v} = 12 ] || { echo "PARAR: no se lee ultimo-construido"; return; }
+  for s in $(ls repo/servicios); do
+    c=$(docker ps -a --format '{{.Names}}' | grep "^$s-" | head -1); [ -n "$c" ] || { echo "$s: no encuentro su contenedor"; mal=1; continue; }
+    [ "$(docker image inspect -f '{{.Id}}' "aportaya/$s:sha-$v" 2>/dev/null)" = "$(docker inspect -f '{{.Image}}' "$c")" ] || { echo "$s: falta guardar su imagen"; mal=1; }
+  done
+  docker image inspect "aportaya/kong:sha-$v" >/dev/null 2>&1 || { echo "kong: falta guardar su imagen"; mal=1; }
+  tail -n 2 desplegados 2>/dev/null | cut -c1-12 | grep -qx "$v" || { echo "$v no figura entre los dos ultimos desplegados: se podria borrar al terminar"; mal=1; }
+  [ $mal = 0 ] && echo SEGUIR || echo PARAR
+}
+guardadas
+```
+
+Con `PARAR`, no detener los servicios: avisar a la orquestadora y a T1 con lo que muestra. Escrito leyendo el guion y probado con respuestas simuladas de Docker; no se probó en el servidor.
+
 **Detener los servicios viejos.** Con la entrada cerrada siguen haciendo sus trabajos programados, y uno puede chocar con el cambio de la base (`deadlock detected`, lo vio T1). El despliegue los reemplaza por los nuevos:
 
 ```bash
@@ -2121,6 +2140,8 @@ rm -f ultimo-fallido ultimo-fallido.reintento
 ```
 
 Repetir el paso 7. `pasanaku_pase` queda guardada, por si hay que rescatar algo.
+
+**Avisar a quienes prueban** (T1). Quien ya instaló la app nueva va a ver «Hay una versión nueva» aunque tenga la última, porque la app compara su versión con la del servidor. No le impide operar por sí solo. Pero la app nueva y el servidor viejo no se entienden para comprar: para eso tiene que volver a la app anterior. El texto está en [AVISO-A-QUIENES-PRUEBAN.md](./AVISO-A-QUIENES-PRUEBAN.md).
 
 ---
 
