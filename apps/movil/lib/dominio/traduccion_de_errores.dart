@@ -43,6 +43,7 @@ class _TraduccionDeErrores extends Interceptor {
           campoDelServidor: campoDelDetalle(mapa['detalle']),
           fechaDelServidor: fechaDelDetalle(mapa['detalle']),
           desde: desdeDelDetalle(mapa['detalle']),
+          importe: importeDelDetalle(mapa['detalle']),
         ),
       ),
     );

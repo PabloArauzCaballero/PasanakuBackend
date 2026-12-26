@@ -7,6 +7,7 @@ import 'package:aportaya_cliente_transparencia/aportaya_cliente_transparencia.da
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu65_solicitar_retiro.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/dominio/previa_de_retiro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu73_verificar_transparencia.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/paquete_del_sorteo.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_retiro.dart';
@@ -88,7 +89,15 @@ void main() {
       false,
     ),
     'retiro-hoja': (
-      [solicitarRetiroProvider.overrideWith(() => _Retiro(null))],
+      [
+        solicitarRetiroProvider.overrideWith(() => _Retiro(null)),
+        previaDeRetiroProvider.overrideWith(
+          (ref, id) async => PreviaDeRetiro(
+            posicion: PreviaDeRetiroPosicionEnum.NEUTRA,
+            momento: PreviaDeRetiroMomentoEnum.AL_INSTANTE,
+          ),
+        ),
+      ],
       const PantallaRetiro(grupoId: 'g', participanteId: 'p'),
       true,
     ),
