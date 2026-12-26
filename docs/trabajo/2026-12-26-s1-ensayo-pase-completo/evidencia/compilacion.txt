@@ -1,0 +1,10 @@
+compilado viejo 2cb096d08 20:23:23
+ok kong
+compilado nuevo 2dd060be4 20:27:25
+ok kong
+BUILD SUCCESSFUL in 2m 31s
+128 actionable tasks: 124 executed, 4 from cache
+BUILD SUCCESSFUL in 3m 5s
+126 actionable tasks: 126 executed
+     19 nuevo
+     19 viejo

@@ -1,0 +1,22 @@
+datos.sh 2cb096d08 2dd060be4 (63 s)
+== cambios en datos, primera pasada
+GANA FILAS auditoria.definicion_indicador 35 -> 66
+MISMAS FILAS, CAMBIA CONTENIDO auditoria.definicion_reporte
+GANA FILAS identidad.par_incompatible 8 -> 14
+GANA FILAS identidad.permiso 86 -> 131
+GANA FILAS identidad.rol_permiso 281 -> 370
+GANA FILAS identidad.rol 51 -> 53
+GANA FILAS notificaciones.evento_notificable 69 -> 84
+GANA FILAS notificaciones.plantilla_mensaje 215 -> 257
+GANA FILAS notificaciones.version_plantilla 240 -> 289
+GANA FILAS nucleo_financiero.cuenta_contable 49 -> 50
+GANA FILAS publicidad.segmento_audiencia 0 -> 5
+== columnas perdidas
+== deriva
+== cuadre
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+== segunda pasada: diferencias de huella
+0
+== vuelta: diferencias de huella
+0

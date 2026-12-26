@@ -19,10 +19,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Compilar las dos versiones | 17 imágenes, esquema y Kong de cada una | `compilar.sh` → `ok` | EN CURSO |
-| H1.S1.M2 | Variables nuevas | Lista de las que cambian desde `2cb096d08` y desde el paso 1 | comparar los `${…}` del compose | EN CURSO |
-| H1.S1.M3 | Cambio de base dos veces, con datos | Segunda pasada sin cambios, sin filas perdidas ni deriva | `datos.sh 2cb096d08 2dd060be4` | TODO |
-| H1.S1.M4 | Versión vieja con datos, y cuentas de servicio | 17 sanos y 11 cuentas con token | `ida.sh` | TODO |
+| H1.S1.M1 | Compilar las dos versiones | 17 imágenes, esquema y Kong de cada una | `compilar.sh` → `ok` | HECHO |
+| H1.S1.M2 | Variables nuevas | Lista de las que cambian desde `2cb096d08` y desde el paso 1 | comparar los `${…}` del compose | HECHO |
+| H1.S1.M3 | Cambio de base dos veces, con datos | Segunda pasada sin cambios, sin filas perdidas ni deriva | `datos.sh 2cb096d08 2dd060be4` | HECHO |
+| H1.S1.M4 | Versión vieja con datos, y cuentas de servicio | 17 sanos y 11 cuentas con token | `ida.sh` | EN CURSO |
 | H1.S1.M5 | Frenos y canales antes de arrancar | `guardadas` da SEGUIR y PARAR; no falta ningún canal | `antes.sh` | TODO |
 
 ### H1.S2 — La ida
