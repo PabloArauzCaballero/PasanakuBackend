@@ -355,7 +355,7 @@ fase 17 cierra su E2E **después** de que 3C fusiona, dentro del mismo tramo.
 | **P4** Dell A | **5B** | **19** | **14 publicidad y campañas** · CU-110–114 *(carril nuevo — defecto 5)* |
 | **P5** Dell B | — | — | Segunda medición GEO · verificación de indexación · corrección de contenido |
 
-**Hito:** al cerrar T9, **los 152 casos de uso están implementados.**
+**Hito:** al cerrar T9, **los 153 casos de uso están implementados.**
 
 ### T10 · Cierre — el backoffice de publicidad
 

@@ -66,7 +66,8 @@ class CU245CerrarRestitucionTest extends BaseDeRestituciones {
 
     @Test
     @DisplayName(
-            "límite · el acuerdo que se atrasa mas que su tolerancia vuelve a la alarma, y el pago atrasado lo saca")
+            
+            "Dado un acuerdo cuyo primer pago no llegó · Cuando pasan sus días de tolerancia · Entonces vuelve a la alarma de Tesorería, y registrar el pago atrasado la saca")
     void acuerdoAtrasado() {
         LocalDate hoy = LocalDate.now(java.time.ZoneId.of("America/La_Paz"));
         int alarma = enLaAlarma();

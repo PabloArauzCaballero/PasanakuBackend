@@ -98,7 +98,9 @@ export const MENU: readonly Grupo[] = [
           { ruta: '/contabilidad', texto: 'Períodos contables', icono: 'calendario', requiere: [CONTABILIDAD] },
           { ruta: '/contabilidad/asientos', texto: 'Libro de asientos', icono: 'libro', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
           { ruta: '/contabilidad/control', texto: 'Control de asientos', icono: 'balanza', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
-          { ruta: '/contabilidad/devoluciones', texto: 'Devoluciones', icono: 'deshacer', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
+          { ruta: '/contabilidad/devoluciones', texto: 'Devoluciones', icono: 'deshacer', grupo: [ // Lo que se devolvió, y lo que no se pudo; agrupadas: máx. ocho pestañas.
+              { ruta: '/contabilidad/devoluciones', texto: 'Reversos y reembolsos', icono: 'deshacer', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
+              { ruta: '/contabilidad/restituciones', texto: 'Restituciones', icono: 'balanza', requiere: [CONTABILIDAD, p('TESORERIA_OPERAR', 'CONTABILIDAD_LIBRO_LEER')] }] },
           { ruta: '/contabilidad/presupuesto', texto: 'Presupuesto', icono: 'grafico', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_PRESUPUESTO')] },
           { ruta: '/contabilidad/compras', texto: 'Compras y cuentas por pagar', icono: 'recibo', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR')] },
           { ruta: '/contabilidad/cobros', texto: 'Cuentas por cobrar', icono: 'moneda', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COBRAR')] },

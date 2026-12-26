@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Humo · nucleo-financiero",
-    "description": "# Humo · nucleo-financiero\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**76 operaciones × tres preguntas.**\n\n| Caso | Que pregunta |\n| --- | --- |\n| `1 · valido` | Hace lo que promete cuando todo esta bien, y devuelve los campos obligatorios |\n| `2 · limite` | Que hace en el borde exacto: el umbral, el largo maximo, el minimo del rango |\n| `3 · error · sin sesion` | Deniega por omision: sin token no se pasa, y el 401 no cuenta de mas |\n| `4 · error · cuerpo invalido` | Rechaza lo que no valida, sin filtrar la traza |\n\nSe corre con `newman`:\n\n```\nnewman run postman/humo/nucleo-financiero.humo.postman_collection.json \\\n  -e postman/entornos/ensayo-local.postman_environment.json\n```\n",
+    "description": "# Humo · nucleo-financiero\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**80 operaciones × tres preguntas.**\n\n| Caso | Que pregunta |\n| --- | --- |\n| `1 · valido` | Hace lo que promete cuando todo esta bien, y devuelve los campos obligatorios |\n| `2 · limite` | Que hace en el borde exacto: el umbral, el largo maximo, el minimo del rango |\n| `3 · error · sin sesion` | Deniega por omision: sin token no se pasa, y el 401 no cuenta de mas |\n| `4 · error · cuerpo invalido` | Rechaza lo que no valida, sin filtrar la traza |\n\nSe corre con `newman`:\n\n```\nnewman run postman/humo/nucleo-financiero.humo.postman_collection.json \\\n  -e postman/entornos/ensayo-local.postman_environment.json\n```\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -14849,6 +14849,1113 @@
       "description": "Humo de `listarRetirosPendientes`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
+      "name": "listarRestituciones · Los reversos autorizados que no movieron plata, cuanto falta y sus actos",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "cerradas",
+                  "value": "True",
+                  "description": "true = solo las cerradas, false = solo a las que les falta. Ausente = todas",
+                  "disabled": false
+                },
+                {
+                  "key": "limite",
+                  "value": "1",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "despuesDe",
+                  "value": "{{momento_ahora}}",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "despuesDeId",
+                  "value": "{{despuesDeId}}",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"items\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "cerradas",
+                  "value": "True",
+                  "description": "true = solo las cerradas, false = solo a las que les falta. Ausente = todas",
+                  "disabled": false
+                },
+                {
+                  "key": "limite",
+                  "value": "1",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "despuesDe",
+                  "value": "{{momento_ahora}}",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "despuesDeId",
+                  "value": "{{despuesDeId}}",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "cerradas",
+                  "value": "True",
+                  "description": "true = solo las cerradas, false = solo a las que les falta. Ausente = todas",
+                  "disabled": false
+                },
+                {
+                  "key": "limite",
+                  "value": "1",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "despuesDe",
+                  "value": "{{momento_ahora}}",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "despuesDeId",
+                  "value": "{{despuesDeId}}",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `listarRestituciones`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "pedirActoDeRestitucion · Pedir que se registre un paso para cerrar una restitucion",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/:reversoId/actos",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                ":reversoId",
+                "actos"
+              ],
+              "variable": [
+                {
+                  "key": "reversoId",
+                  "value": "{{reversoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"RECUPERADA\",\n  \"importe\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\",\n  \"comprobante\": \"comprobante-de-prueba\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{corrigeId}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [201] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([201]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"id\", \"tipo\", \"importe\", \"motivo\", \"comprobante\", \"estado\", \"solicitadoPor\", \"solicitadoEn\", \"cuotas\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/:reversoId/actos",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                ":reversoId",
+                "actos"
+              ],
+              "variable": [
+                {
+                  "key": "reversoId",
+                  "value": "{{reversoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"CORRECCION\",\n  \"importe\": {\n    \"monto\": \"5000.00\",\n    \"moneda\": \"USD\"\n  },\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"comprobante\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{id}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/:reversoId/actos",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                ":reversoId",
+                "actos"
+              ],
+              "variable": [
+                {
+                  "key": "reversoId",
+                  "value": "{{reversoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"RECUPERADA\",\n  \"importe\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\",\n  \"comprobante\": \"comprobante-de-prueba\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{corrigeId}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4 · error · cuerpo invalido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/:reversoId/actos",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                ":reversoId",
+                "actos"
+              ],
+              "variable": [
+                {
+                  "key": "reversoId",
+                  "value": "{{reversoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"importe\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\",\n  \"comprobante\": \"comprobante-de-prueba\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{corrigeId}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ],\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — cuerpo invalido: falta un campo obligatorio y sobra uno que el",
+                  "// esquema prohibe (`additionalProperties: false`).",
+                  "pm.test(\"rechaza el cuerpo invalido\", () => {",
+                  "    pm.expect(pm.response.code, \"acepto un cuerpo que no valida contra su esquema\")",
+                  "        .to.be.oneOf([400, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"dice que esta mal sin exponer como esta hecho por dentro\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+                  "    pm.expect(cuerpo).to.not.include(\"org.jooq\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `pedirActoDeRestitucion`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "autorizarActoDeRestitucion · Autorizar un paso pedido por otra persona y escribir su asiento",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/actos/:actoId/autorizacion",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                "actos",
+                ":actoId",
+                "autorizacion"
+              ],
+              "variable": [
+                {
+                  "key": "actoId",
+                  "value": "{{actoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"id\", \"tipo\", \"importe\", \"motivo\", \"comprobante\", \"estado\", \"solicitadoPor\", \"solicitadoEn\", \"cuotas\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/actos/:actoId/autorizacion",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                "actos",
+                ":actoId",
+                "autorizacion"
+              ],
+              "variable": [
+                {
+                  "key": "actoId",
+                  "value": "{{actoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/actos/:actoId/autorizacion",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                "actos",
+                ":actoId",
+                "autorizacion"
+              ],
+              "variable": [
+                {
+                  "key": "actoId",
+                  "value": "{{actoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `autorizarActoDeRestitucion`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "rechazarActoDeRestitucion · Rechazar un paso pendiente, o retirarlo quien lo pidio",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/actos/:actoId/rechazo",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                "actos",
+                ":actoId",
+                "rechazo"
+              ],
+              "variable": [
+                {
+                  "key": "actoId",
+                  "value": "{{actoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"id\", \"tipo\", \"importe\", \"motivo\", \"comprobante\", \"estado\", \"solicitadoPor\", \"solicitadoEn\", \"cuotas\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/actos/:actoId/rechazo",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                "actos",
+                ":actoId",
+                "rechazo"
+              ],
+              "variable": [
+                {
+                  "key": "actoId",
+                  "value": "{{actoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/actos/:actoId/rechazo",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                "actos",
+                ":actoId",
+                "rechazo"
+              ],
+              "variable": [
+                {
+                  "key": "actoId",
+                  "value": "{{actoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4 · error · cuerpo invalido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/contabilidad/restituciones/actos/:actoId/rechazo",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "contabilidad",
+                "restituciones",
+                "actos",
+                ":actoId",
+                "rechazo"
+              ],
+              "variable": [
+                {
+                  "key": "actoId",
+                  "value": "{{actoId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — cuerpo invalido: falta un campo obligatorio y sobra uno que el",
+                  "// esquema prohibe (`additionalProperties: false`).",
+                  "pm.test(\"rechaza el cuerpo invalido\", () => {",
+                  "    pm.expect(pm.response.code, \"acepto un cuerpo que no valida contra su esquema\")",
+                  "        .to.be.oneOf([400, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"dice que esta mal sin exponer como esta hecho por dentro\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+                  "    pm.expect(cuerpo).to.not.include(\"org.jooq\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `rechazarActoDeRestitucion`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
       "name": "listarReversos · Reversos de transacciones, del mas reciente al mas antiguo",
       "item": [
         {
@@ -19291,6 +20398,10 @@
   ],
   "variable": [
     {
+      "key": "actoId",
+      "value": ""
+    },
+    {
       "key": "antesDeId",
       "value": ""
     },
@@ -19316,6 +20427,10 @@
     },
     {
       "key": "compraId",
+      "value": ""
+    },
+    {
+      "key": "corrigeId",
       "value": ""
     },
     {
@@ -19412,6 +20527,10 @@
     },
     {
       "key": "retencionId",
+      "value": ""
+    },
+    {
+      "key": "reversoId",
       "value": ""
     },
     {

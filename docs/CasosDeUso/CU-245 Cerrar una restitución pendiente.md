@@ -107,9 +107,17 @@ Entonces falta exactamente el resto y el acuerdo sigue al día
 Dado un reverso al que le falta una parte
 Cuando dos personas asumen lo que falta
 Entonces esa parte queda como pérdida y la restitución se cierra
+
+Dado un acuerdo cuyo primer pago no llegó
+Cuando pasan sus días de tolerancia
+Entonces vuelve a la alarma de Tesorería, y registrar el pago atrasado la saca
 ```
 
 ## Decisiones pendientes
 
 - Las cuentas de lo recuperado y de la pérdida: Contabilidad.
 - Cómo cobra la persona a la que se le debía el reverso: Tesorería y Contabilidad. Este caso no le acredita nada.
+
+## Ver también
+
+[[CU-14 Reversar una transacción]] · [[CU-24 Registrar el asiento contable de una operación]] · [[Restricciones]]

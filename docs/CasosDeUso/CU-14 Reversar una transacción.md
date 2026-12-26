@@ -351,4 +351,4 @@ Entonces el aviso a aportes dice qué pago se devolvió
 
 ## Ver también
 
-[[CU-13 Retener y liberar saldo]] (reversa lo que ejecuta una retención con destino) · [[CU-19 Reembolsar un pago y atender una disputa]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[Restricciones]]
+[[CU-13 Retener y liberar saldo]] (reversa lo que ejecuta una retención con destino) · [[CU-19 Reembolsar un pago y atender una disputa]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[CU-245 Cerrar una restitución pendiente]] · [[Restricciones]]

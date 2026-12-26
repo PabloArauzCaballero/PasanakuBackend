@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
@@ -145,17 +146,16 @@ public class RestitucionesRepositorio {
     }
 
     public Optional<ActoDeRestitucion> acto(DSLContext dsl, UUID actoId) {
-        return actos(dsl, "a.id = ?", actoId).stream().findFirst();
+        return actos(dsl, actoId, null, List.of()).stream().findFirst();
     }
 
     public Optional<ActoDeRestitucion> porClave(DSLContext dsl, String clave) {
-        return actos(dsl, "a.clave_idempotencia = ?", clave).stream().findFirst();
+        return actos(dsl, null, clave, List.of()).stream().findFirst();
     }
 
     /** Los actos de esos reversos, del mas viejo al mas nuevo. */
     public Map<UUID, List<ActoDeRestitucion>> de(DSLContext dsl, Collection<UUID> reversos) {
-        return actos(dsl, "a.reverso_transaccion_id = ANY (?::uuid[])", (Object) reversos.toArray(UUID[]::new)).stream()
-                .collect(java.util.stream.Collectors.groupingBy(ActoDeRestitucion::reversoId));
+        return actos(dsl, null, null, reversos).stream().collect(Collectors.groupingBy(ActoDeRestitucion::reversoId));
     }
 
     public boolean yaCorregido(DSLContext dsl, UUID actoId) {
@@ -177,11 +177,16 @@ public class RestitucionesRepositorio {
                 comprobante));
     }
 
-    private static List<ActoDeRestitucion> actos(DSLContext dsl, String condicion, Object valor) {
+    /** Por uno de los tres: el acto, su clave o sus reversos. */
+    private static List<ActoDeRestitucion> actos(DSLContext dsl, UUID id, String clave, Collection<UUID> reversos) {
         var filas = dsl.fetch(
-                "SELECT a.* FROM nucleo_financiero.acto_de_restitucion a WHERE " + condicion
-                        + " ORDER BY a.solicitado_en, a.id",
-                valor);
+                """
+                SELECT a.* FROM nucleo_financiero.acto_de_restitucion a
+                 WHERE a.id = ?::uuid OR a.clave_idempotencia = ?::varchar OR a.reverso_transaccion_id = ANY (?::uuid[])
+                 ORDER BY a.solicitado_en, a.id""",
+                id,
+                clave,
+                reversos.toArray(UUID[]::new));
         var cuotas = dsl.fetch(
                         "SELECT acto_id, vence_en, monto FROM nucleo_financiero.cuota_de_restitucion WHERE acto_id = ANY (?::uuid[]) ORDER BY numero",
                         (Object) filas.getValues("id", UUID.class).toArray(UUID[]::new))

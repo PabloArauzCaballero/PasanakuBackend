@@ -54,6 +54,12 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
       negocio:
         'La historia de cada devolución: quién la pidió, por qué, quién la aprobó o la rechazó y con qué asiento quedó.',
     },
+    '/contabilidad/restituciones': {
+      sistemas:
+        'Reversos autorizados que no movieron plata porque ya se había gastado (CU-245, `listarRestituciones`). Registrar un paso y autorizarlo exigen `TESORERIA_OPERAR` y dos personas distintas de las del reverso (R-BIL-58); el asiento se escribe al autorizar. Lo que falta lo calcula la base. Ninguna operación toca una billetera.',
+      negocio:
+        'Plata que había que devolver y ya no estaba. Acá se ve cuánto falta y se cierra de una de tres formas: volvió, se acordó que vuelva en pagos o la empresa asume la pérdida. Siempre entre dos personas y con constancia.',
+    },
     '/contabilidad/presupuesto': {
       sistemas:
         'Control presupuestario por centro de costo (CU-101): compara el presupuesto asignado contra lo devengado y pagado en tiempo real. Exige permiso `CONTABILIDAD_ERP_PRESUPUESTO` y alerta sobre desvíos mayores al 5%.',

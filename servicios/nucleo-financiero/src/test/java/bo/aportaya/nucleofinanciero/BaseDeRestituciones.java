@@ -58,10 +58,15 @@ abstract class BaseDeRestituciones extends BaseDelLibro {
 
     @AfterEach
     void borrar() {
-        String deEstas = "(SELECT id FROM nucleo_financiero.reverso_transaccion WHERE motivo LIKE '%(restitucion)')";
-        sinDisparadores("DELETE FROM nucleo_financiero.cuota_de_restitucion WHERE acto_id IN (SELECT id"
-                + " FROM nucleo_financiero.acto_de_restitucion WHERE reverso_transaccion_id IN " + deEstas + ")");
-        sinDisparadores("DELETE FROM nucleo_financiero.acto_de_restitucion WHERE reverso_transaccion_id IN " + deEstas);
+        sinDisparadores(
+                """
+                DELETE FROM nucleo_financiero.cuota_de_restitucion c
+                 USING nucleo_financiero.acto_de_restitucion a, nucleo_financiero.reverso_transaccion r
+                 WHERE a.id = c.acto_id AND r.id = a.reverso_transaccion_id AND r.motivo LIKE '%(restitucion)'""");
+        sinDisparadores(
+                """
+                DELETE FROM nucleo_financiero.acto_de_restitucion a USING nucleo_financiero.reverso_transaccion r
+                 WHERE r.id = a.reverso_transaccion_id AND r.motivo LIKE '%(restitucion)'""");
         sinDisparadores("DELETE FROM nucleo_financiero.reverso_transaccion WHERE motivo LIKE '%(restitucion)'");
     }
 

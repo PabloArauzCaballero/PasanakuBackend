@@ -1,0 +1,137 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarRestituciones",
+  "metodo": "get",
+  "ruta": "/contabilidad/restituciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reversoId": "9c3771b8-f0d9-44e6-8cee-255e8d10c69e",
+            "transaccionOriginalId": "e9cdcc28-c4f8-49a2-8d35-958aaec625ca",
+            "tipoDeTransaccion": "RECARGA",
+            "motivo": "motivo",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "falta": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "desde": "2026-01-15T10:30:00Z",
+            "cerrada": true,
+            "acuerdoAlDia": true,
+            "sePuedeCobrar": true,
+            "sePuedeAsumir": true,
+            "actos": [
+              {
+                "id": "92b3f15e-e4cd-4cda-867e-8d8477816e38",
+                "tipo": "RECUPERADA",
+                "importe": {
+                  "monto": "4.44",
+                  "moneda": "BOB"
+                },
+                "motivo": "motivo",
+                "comprobante": "comprobante",
+                "recibidoEn": "2026-01-15",
+                "toleranciaDias": 1,
+                "corrigeId": "20d05b11-c2e4-4685-8234-fd94e3b50196",
+                "estado": "SOLICITADO",
+                "solicitadoPor": "cfe0b6dd-faff-4ec3-851f-c81ecae035a0",
+                "solicitadoEn": "2026-01-15T10:30:00Z",
+                "resueltoPor": "fabe0bdf-ff12-42eb-85ac-4934f9d04eca",
+                "resueltoEn": "2026-01-15T10:30:00Z",
+                "motivoRechazo": "motivoRechazo",
+                "asientoId": "18671d4d-453b-42c5-8d5c-8f885da2b012",
+                "cuotas": [
+                  {
+                    "venceEn": "2026-01-15",
+                    "monto": "444444.44"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "181aa8b8-2e26-4dfa-863c-a5424640b6b2"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "181aa8b8-2e26-4dfa-863c-a5424640b6b2"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reversoId": "9c3771b8-f0d9-44e6-8cee-255e8d10c69e",
+            "transaccionOriginalId": "e9cdcc28-c4f8-49a2-8d35-958aaec625ca",
+            "tipoDeTransaccion": "RECARGA",
+            "motivo": "motivo",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "falta": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "desde": "2026-01-15T10:30:00Z",
+            "cerrada": true,
+            "acuerdoAlDia": true,
+            "sePuedeCobrar": true,
+            "sePuedeAsumir": true,
+            "actos": [
+              {
+                "id": "92b3f15e-e4cd-4cda-867e-8d8477816e38",
+                "tipo": "RECUPERADA",
+                "importe": {
+                  "monto": "4.44",
+                  "moneda": "BOB"
+                },
+                "motivo": "motivo",
+                "comprobante": "comprobante",
+                "recibidoEn": "2026-01-15",
+                "toleranciaDias": 1,
+                "corrigeId": "20d05b11-c2e4-4685-8234-fd94e3b50196",
+                "estado": "SOLICITADO",
+                "solicitadoPor": "cfe0b6dd-faff-4ec3-851f-c81ecae035a0",
+                "solicitadoEn": "2026-01-15T10:30:00Z",
+                "resueltoPor": "fabe0bdf-ff12-42eb-85ac-4934f9d04eca",
+                "resueltoEn": "2026-01-15T10:30:00Z",
+                "motivoRechazo": "motivoRechazo",
+                "asientoId": "18671d4d-453b-42c5-8d5c-8f885da2b012",
+                "cuotas": [
+                  {
+                    "venceEn": "2026-01-15",
+                    "monto": "444444.44"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "181aa8b8-2e26-4dfa-863c-a5424640b6b2"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU245-07",
+        "mensaje": "Pedido invalido",
+        "detalle": {},
+        "trazaId": "traza-listarRestituciones-rechazo"
+      }
+    }
+  }
+}
