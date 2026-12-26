@@ -44,3 +44,13 @@ ninguno
 
 ## Decisiones y ambigüedades
 ninguna
+
+## Para retomar (2026-12-26)
+- Aprobado por R2 hasta 5502edc47, que ya está en la última unión (paso 1 de TEST). Lo de encima, hasta f9bfcc68c, está probado sobre
+  26e19ad9f (publicidad 162, 215 y 519; portal 182 y 70 en navegador; 0 fallas) y espera a R2 y R3 (paso 2).
+- Contrato de publicidad: 5.2.0 si entra antes que lo de E7, que lleva 6.0.0.
+- Falta: con la pieza de E7 en la unión, repetir el chat del negocio y el recorrido completo con
+  `docs/trabajo/2026-12-25-e3-reverso-de-compra/recorrido/market.py`; poner `esOtro` encima del cambio de E9 en el retiro; medir
+  el almacén de archivos detenido, congelado y lento contra el corte del gateway.
+- Sin empezar: el código del reclamo (CU-176), con ficha y contrato propuesto ya escritos.
+- Del usuario: correo y teléfono de contacto para el portal; plazos del reclamo.
