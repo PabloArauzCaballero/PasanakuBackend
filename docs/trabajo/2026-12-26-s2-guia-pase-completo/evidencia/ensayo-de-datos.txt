@@ -1,0 +1,53 @@
+## bash ensayo/datos.sh 2cb096d08 2dd060be4
+[20:21:53] 1. base de 2cb096d08: esquema, semillas minimas y de desarrollo
+[20:22:01]    tablas: 537; filas: 2358
+[20:22:01] 2. respaldo y restauracion probada
+[20:22:07]    respaldo 868 ms, restauracion 4587 ms; tablas distintas: 0
+[20:22:07] 3. trabajo de esquema de 2dd060be4, primera pasada
+[20:22:34]    26484 ms; esquema: listo
+[20:22:34]    pierden filas: 0; cambian contenido: 1; ganan filas: 10; columnas borradas: 0
+[20:22:34] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[20:23:03]    tablas que cambian en la segunda: 0
+[20:23:03] 5. deriva contra una base limpia de 2dd060be4
+[20:23:10]    objetos: 13195; lineas de deriva: 0
+[20:23:10] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[20:23:10] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de 2cb096d08 encima
+[20:23:37]    4154 ms; tablas distintas contra el punto de partida: 0
+[20:23:37] fin
+-- tablas que cambian (1-huella-antes contra 3-huella-despues)
+GANA FILAS auditoria.definicion_indicador 35 -> 66
+MISMAS FILAS, CAMBIA CONTENIDO auditoria.definicion_reporte
+GANA FILAS identidad.par_incompatible 8 -> 14
+GANA FILAS identidad.permiso 86 -> 131
+GANA FILAS identidad.rol_permiso 281 -> 370
+GANA FILAS identidad.rol 51 -> 53
+GANA FILAS notificaciones.evento_notificable 69 -> 84
+GANA FILAS notificaciones.plantilla_mensaje 215 -> 257
+GANA FILAS notificaciones.version_plantilla 240 -> 289
+GANA FILAS nucleo_financiero.cuenta_contable 49 -> 50
+GANA FILAS publicidad.segmento_audiencia 0 -> 5
+
+## bash ensayo/datos.sh 2dbb9fbc1 2dd060be4
+[20:21:53] 1. base de 2dbb9fbc1: esquema, semillas minimas y de desarrollo
+[20:22:01]    tablas: 577; filas: 2638
+[20:22:01] 2. respaldo y restauracion probada
+[20:22:08]    respaldo 890 ms, restauracion 5012 ms; tablas distintas: 0
+[20:22:08] 3. trabajo de esquema de 2dd060be4, primera pasada
+[20:22:34]    25441 ms; esquema: listo
+[20:22:34]    pierden filas: 0; cambian contenido: 0; ganan filas: 2; columnas borradas: 0
+[20:22:34] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[20:23:01]    tablas que cambian en la segunda: 0
+[20:23:01] 5. deriva contra una base limpia de 2dd060be4
+[20:23:08]    objetos: 13195; lineas de deriva: 0
+[20:23:08] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[20:23:08] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de 2dbb9fbc1 encima
+[20:23:38]    4161 ms; tablas distintas contra el punto de partida: 0
+[20:23:38] fin
+-- tablas que cambian (1-huella-antes contra 3-huella-despues)
+GANA FILAS notificaciones.evento_notificable 83 -> 84
+GANA FILAS publicidad.segmento_audiencia 0 -> 5
+

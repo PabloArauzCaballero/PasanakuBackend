@@ -1,0 +1,35 @@
+
+
+
+
+
+
+
+
+
+
+
+== consulta previa, antes del pase
+el proveedor pago y la entrega dice otra cosa (AUTORIZADA): avisar | 1
+el proveedor pago y la entrega dice otra cosa (REVERSADA): avisar | 1
+quedan como estan: avisar | 5
+se completan solas | 2
+ya tienen fecha y monto | 2
+== pasada 1
+Condicion 304: 2 entregas pagadas completadas y 5 sin un pago confirmado que copiar
+== pasada 2
+Condicion 304: 0 entregas pagadas completadas y 5 sin un pago confirmado que copiar
+BIEN | correcto: CONFIRMADA, sin datos, orden acreditada | completada
+BIEN | correcto: ENTREGADA, sin datos, orden acreditada | completada
+BIEN | invalido: ENTREGADA sin ninguna orden | igual
+BIEN | invalido: orden en otra moneda | igual
+BIEN | invalido: orden rechazada | igual
+BIEN | limite: AUTORIZADA con orden acreditada | igual
+BIEN | limite: tiene solo el monto | igual
+BIEN | limite: tiene solo la fecha | igual
+BIEN | limite: ya tiene fecha y monto | igual
+BIEN | no pagada: en proceso, orden en proceso | igual
+BIEN | no pagada: REVERSADA con orden acreditada | igual
+BIEN | ninguna orden cambia
+BIEN | la segunda pasada no cambia nada
+BIEN | asientos y movimientos, los mismos (25/53/52)
