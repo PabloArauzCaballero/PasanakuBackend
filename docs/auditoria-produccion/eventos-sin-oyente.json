@@ -17,7 +17,8 @@
   "plan.vencido": "El mismo control deja abierto un hallazgo de auditoría.",
   "publicidad.campana_pausada": "Rastro de quién pausó un anuncio (CU-183). Qué se muestra lo decide publicidad leyendo el estado de su tabla, no este evento.",
   "publicidad.campana_reanudada": "Rastro de quién volvió a mostrar un anuncio (CU-183). Qué se muestra lo decide publicidad leyendo el estado de su tabla, no este evento.",
-  "seguridad.plazo_reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría."
+  "seguridad.plazo_reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
+  "identidad.medida_cuenta_entrega_liberada": "entregas no espera el evento: le pregunta a identidad si hay una medida vigente antes de pagar (CU-134)."
  },
  "falta_oyente": {
   "grupos.retiro_liquidado": {
@@ -195,6 +196,26 @@
   "aportes.reembolso_atendido_por_reversa": {
    "duena": "E12 · notificaciones",
    "que_falta": "Avisarle a quien pago que su reembolso se cerro porque el pago ya se devolvio. Pacto propuesto por E11 (aportes-notificaciones-reembolso-atendido-por-reversa)."
+  },
+  "identidad.medida_cuenta_propuesta": {
+   "duena": "por asignar",
+   "que_falta": "Aviso a la persona con la causal y cómo defenderse (CU-134, paso 10). Hoy la entrega se acredita a mano y sin eso el plazo no corre."
+  },
+  "identidad.medida_cuenta_decidida": {
+   "duena": "por asignar",
+   "que_falta": "Aviso a la persona con el fundamento y el plazo para apelar (CU-134)."
+  },
+  "identidad.medida_cuenta_revocada": {
+   "duena": "por asignar",
+   "que_falta": "Aviso a la persona de que la medida se levantó."
+  },
+  "identidad.medida_cuenta_firme": {
+   "duena": "por asignar",
+   "que_falta": "CU-134 pide un evento de reputación cuando la causal lo prevé: falta confirmar quién lo registra."
+  },
+  "identidad.medida_cuenta_apelada": {
+   "duena": "por asignar",
+   "que_falta": "Falta confirmar cómo se entera quien resuelve: hoy lo ve al abrir el expediente."
   }
  },
  "oyentes_sin_emisor": {

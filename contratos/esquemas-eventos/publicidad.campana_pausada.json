@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.campana_pausada",
+  "description": "Carga de aportaya.publicidad.campana_pausada. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU183GestionarAnuncio.java",
+  "type": "object",
+  "properties": {
+    "por": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "por"
+  ],
+  "additionalProperties": false
+}
