@@ -6,11 +6,19 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import jakarta.annotation.PreDestroy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -43,6 +51,13 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     private final ClienteDeServicio grupos;
     private final ClienteDeServicio aportes;
     private final RestClient resolucion;
+
+    /** Tope de consultas de estado simultaneas de todo el proceso: aportes tiene 20 conexiones a la base. */
+    private static final int CONSULTAS_A_LA_VEZ = 8;
+
+    private final ExecutorService aLaVez = Executors.newFixedThreadPool(
+            CONSULTAS_A_LA_VEZ,
+            Thread.ofPlatform().daemon().name("estado-de-pagos-", 0).factory());
 
     public HechosPorHttp(
             RestClient.Builder constructor,
@@ -141,9 +156,13 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         if (participaciones.isEmpty()) {
             return Optional.empty();
         }
+        // De a varias: una detras de otra, con 14 grupos la pantalla de saldo tardaba de 4 a 6 s (TEST, 2026-12-25).
+        List<CompletableFuture<Optional<Estado>>> consultas = Stream.of(participaciones.get())
+                .map(p -> CompletableFuture.supplyAsync(conLaSesionDeQuienPregunta(() -> estadoDe(p)), aLaVez))
+                .toList();
         List<Estado> estados = new ArrayList<>();
-        for (Participacion p : participaciones.get()) {
-            var estado = aportes.consultar("/aportes/participantes/" + p.participanteId() + "/estado", Estado.class);
+        for (var consulta : consultas) {
+            var estado = consulta.join();
             // Un 200 sin el conteo es un cuerpo ilegible, no «cero obligaciones».
             if (estado.isEmpty() || estado.get().obligacionesAbiertas() == null) {
                 return Optional.empty();
@@ -151,6 +170,34 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
             estados.add(estado.get());
         }
         return Optional.of(estados);
+    }
+
+    private Optional<Estado> estadoDe(Participacion p) {
+        return aportes.consultar("/aportes/participantes/" + p.participanteId() + "/estado", Estado.class);
+    }
+
+    /** El token y la traza viven en el hilo de la peticion: se llevan al del grupo y se quitan al terminar. */
+    private static <T> Supplier<T> conLaSesionDeQuienPregunta(Supplier<T> consulta) {
+        var sesion = SecurityContextHolder.createEmptyContext();
+        sesion.setAuthentication(SecurityContextHolder.getContext().getAuthentication());
+        var registro = MDC.getCopyOfContextMap();
+        return () -> {
+            SecurityContextHolder.setContext(sesion);
+            if (registro != null) {
+                MDC.setContextMap(registro);
+            }
+            try {
+                return consulta.get();
+            } finally {
+                SecurityContextHolder.clearContext();
+                MDC.clear();
+            }
+        };
+    }
+
+    @PreDestroy
+    void cerrar() {
+        aLaVez.shutdownNow();
     }
 
     @Override
