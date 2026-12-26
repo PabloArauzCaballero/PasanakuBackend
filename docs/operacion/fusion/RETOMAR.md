@@ -25,7 +25,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
    por falta de máquina macOS; terminó bien a las 16:47 UTC).
 2. **El PR a `test` está abierto: #1203**, en borrador, rama `claude/d1-pase-test-20261227`, punta `6c73a4266`. Chocaron los 18
    archivos previstos, resueltos con `dev`; fuera de `docs` es idéntico a `dev`. «Piezas»: `SEGUIR`. Corrida completa a mano:
-   51973210685. **No abrir otro.** El ensayo de T1 y el de datos, hechos sobre `7db59ce4c`, valen: desde ahí solo cambian cinco
+   51973210685 (todo verde menos «Release iOS», cancelado por falta de máquina y relanzado una vez a las 17:24 UTC); la del PR, 51973186096, en verde con iOS. **No abrir otro.** El ensayo de T1 y el de datos, hechos sobre `7db59ce4c`, valen: desde ahí solo cambian cinco
    archivos de prueba y una nota de pantalla del backoffice.
 3. Recién ahí, #1178 y el resto del paso 2. Mientras tanto nadie fusiona a `dev` ni a `test`.
 
@@ -59,7 +59,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | Qué | PR | Commit | Qué falta |
 |---|---|---|---|
 | Bandeja, anuncios y 224 | #1202 (borrador) | `45f757317` | R2 y R3 conformes. Va después de #1178: chocan 13 archivos, ninguno de código; unir `dev`, `scripts/regenerar.sh`, repetir publicidad y backoffice, y vistos por la diferencia |
-| Negocios. Va PRIMERO | #1178 | `10923edd6` (`90d2b4a3a` más `dev`, sin conflictos: suma solo tres archivos de prueba) | R2 y R3 conformes en `90d2b4a3a`. Un revisor independiente leyó el dinero desde `9acea03e6` hasta `10923edd6` y comprobó que la unión solo suma esas tres pruebas: sin regresiones; publicidad 158 unitarias, 215 web y 520 de integración, en verde. La 206 sigue abierta y va con #1181: los retiros de negocios siguen apagados. CI lanzada a las 16:48 UTC: corrida 51977806171, la primera desde el 25/12 |
+| Negocios. Va PRIMERO | #1178 | `10923edd6` (`90d2b4a3a` más `dev`, sin conflictos: suma solo tres archivos de prueba) | R2 y R3 conformes en `90d2b4a3a`. Un revisor independiente leyó el dinero desde `9acea03e6` hasta `10923edd6` y comprobó que la unión solo suma esas tres pruebas: sin regresiones; publicidad 158 unitarias, 215 web y 520 de integración, en verde. La 206 sigue abierta y va con #1181: los retiros de negocios siguen apagados. CI del PR en verde (51977806171), pero saltea «Punta a punta financiero»: la completa, a mano, es la 51985426484 (17:51 UTC). Se fusiona solo con esa en verde |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
 | 306: el aviso al equipo por un ticket vencido se dirige por el permiso `TICKET_ATENDER`, no por nombre de rol | sin PR | por escribir (E5) | R4 |
