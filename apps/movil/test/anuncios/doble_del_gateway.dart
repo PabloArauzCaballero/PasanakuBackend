@@ -73,6 +73,10 @@ class GatewayDeAnuncios implements HttpClientAdapter {
         },
       ], 200);
     }
+    // «Lo que te toca»: sin repartos ni retiros.
+    if (o.path == '/billetera/repartos' || o.path == '/grupos/mis-retiros') {
+      return _json({'items': <Object>[]}, 200);
+    }
     return _json({'codigo': 'X', 'mensaje': 'x', 'trazaId': 't'}, 404);
   }
 

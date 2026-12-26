@@ -53,6 +53,7 @@ normas: [Política comercial interna]
 | 1a | Ningún anuncio elegible cabe en el espacio (todos los conjuntos agotados o pausados) | El espacio no muestra publicidad; nunca se fuerza una entrega fuera de presupuesto |
 | 5a | El conjunto se agota a mitad de una ráfaga de impresiones concurrentes | Se acepta un margen de sobregasto controlado del último lote; el conjunto pasa a `AGOTADO` igual, no se revierten las impresiones ya servidas |
 | 1b | El espacio ya tiene su cupo de anuncios turnándose | Se sigue mostrando uno de esos; el nuevo espera un lugar |
+| 1d | A la cuenta de uno que se turna no le alcanza para otra vista en el mes | Deja su lugar a otro; cuando recupera saldo vuelve a esperar uno |
 | 1c | El público guardado no es uno que el sistema sepa comprobar | No se muestra a nadie |
 | 3a | La persona toca dos veces la misma vista | Un solo clic y un solo cobro |
 | — | El usuario no tiene sesión identificada | `impresion_anuncio.usuario_id` queda `NULL`; la entrega y el costo se registran igual |
@@ -168,6 +169,10 @@ Entonces se muestra otra vez sin que nadie lo reactive
 Dado un espacio con su cupo de anuncios completo
 Cuando se lo vuelve a pedir
 Entonces se sigue mostrando uno de los que ya se turnan
+
+Dado un lugar para un solo anuncio y dos socios
+Cuando el que lo ocupa llega a su límite del mes
+Entonces se muestra el del otro, y al recuperar saldo el primero espera su turno
 ```
 
 ## Ver también

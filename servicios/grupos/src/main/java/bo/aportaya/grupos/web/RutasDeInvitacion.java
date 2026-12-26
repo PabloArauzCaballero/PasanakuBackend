@@ -86,9 +86,10 @@ abstract class RutasDeInvitacion extends RutasDeSolicitudes {
         var invitacion = invitaciones.consultar(invitacionId, ctx);
         if (!grupoId.equals(invitacion.grupoId()) || !ctx.usuarioId().equals(invitacion.emisorId()))
             throw new ErrorDeNegocio(CodigoError.de(69, 5), "Esa invitacion ya no es valida.");
+        invitaciones.comprobarAdministrador(grupoId, ctx);
         // Primero el enlace (lo que importa para la seguridad, idempotente y fuera de la transaccion);
         // despues el estado local. Si lo segundo falla, reintentar completa lo que falta.
-        if (!afuera.revocarTokenDeInvitacion(invitacion.tokenId()))
+        if (!afuera.revocarTokenDeInvitacion(invitacion.tokenId(), ctx.usuarioId()))
             throw new ErrorDeNegocio(CodigoError.de(69, 5), "No se pudo revocar esa invitacion.");
         invitaciones.revocar(invitacionId, ctx);
         return ResponseEntity.noContent().build();

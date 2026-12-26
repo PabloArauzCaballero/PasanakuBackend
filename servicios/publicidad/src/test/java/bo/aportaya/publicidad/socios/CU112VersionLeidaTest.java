@@ -31,7 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** CU-112 · quien modera decide sobre lo que leyo: si el negocio lo cambio mientras tanto, no se aprueba ni se rechaza nada. */
 class CU112VersionLeidaTest extends BaseDeSocios {
 
-    private static final byte[] FOTO = ImagenSinMetadatosTest.jpeg(true);
+    private static final byte[] FOTO = FotoConMetadatos.jpeg(true);
 
     private CU112ModerarPieza cu112;
     private UUID socio;

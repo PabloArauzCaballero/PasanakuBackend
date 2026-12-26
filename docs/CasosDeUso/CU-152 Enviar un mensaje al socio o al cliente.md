@@ -37,7 +37,7 @@ normas: [D10, D16 de Pablo, ADR-034 (archivos), ADR-071 (idempotencia), Regla 90
 | :-: | --- | --- |
 | 2a | La conversación está bloqueada por cualquiera de los lados | 409 `AP-CU152-01` |
 | 2b | El contenido no coincide con el tipo (texto vacío, ubicación fuera de rango, adjunto en un TEXTO) | 422 `AP-CU152-02` |
-| 1a | El archivo no es imagen JPEG/PNG/WebP ni audio M4A/AAC/Ogg-Opus por su contenido, o supera tamaño o duración | 422 `AP-CU152-03` |
+| 1a | El archivo no es imagen JPEG/PNG/WebP ni audio M4A (iPhone o Android)/AAC/Ogg-Opus por su contenido, o supera tamaño o duración | 422 `AP-CU152-03` |
 | 3a | El mismo `idCliente` ya identifica un mensaje de la persona en otra conversación | 422 `AP-CU152-04` |
 | 3b | Superó 30 mensajes o 10 adjuntos por minuto | 429 `AP-CU152-05` con `Retry-After` |
 | 2c | El adjunto no existe, ya está atado, es de otra conversación o lo subió otra persona | 409 `AP-CU152-06` |

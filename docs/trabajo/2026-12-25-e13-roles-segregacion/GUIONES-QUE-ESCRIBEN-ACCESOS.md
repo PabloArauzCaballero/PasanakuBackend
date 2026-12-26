@@ -14,7 +14,7 @@ Los cuatro se niegan a correr si identidad no tiene el perfil `local`, que produ
 
 | Guion | Qué escribe | Riesgo alto |
 |---|---|---|
-| `despliegue/ensayos/sembrar_operador_test.sh` | Un operador con `ADMIN_PLATAFORMA` | Sí |
+| `despliegue/ensayos/sembrar_operador_test.sh` | Desde el 2026-12-26, a nadie: solo retira la cuenta `OPER-TEST-01` | No |
 | `despliegue/ensayos/sembrar_test.sh` | Cuentas sintéticas; una es operador con `ADMIN_PLATAFORMA` | Sí |
 | `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` | Una cuenta por servicio, con su rol `SERVICIO_*` | Depende del rol |
 | `despliegue/ensayos/sembrar_socio_test.sh` | Un socio sintético con `ANUNCIANTE` | No |

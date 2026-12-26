@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.dominio;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ImagenSinMetadatos;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import javax.imageio.ImageIO;
@@ -46,6 +47,12 @@ public record ImagenDeAnuncio(String tipoMime, int ancho, int alto) {
             throw noAdmitida("No pudimos abrir la imagen: parece danada.");
         }
         throw noAdmitida("Ese archivo no es una imagen JPG o PNG.");
+    }
+
+    /** La imagen como se guarda: sin ubicacion ni datos del telefono. La ve cualquier persona que use la app. */
+    public byte[] sinRastro(byte[] datos) {
+        return ImagenSinMetadatos.de(datos, tipoMime)
+                .orElseThrow(() -> noAdmitida("No pudimos abrir la imagen: parece danada."));
     }
 
     private static String tipo(String formato) {

@@ -1,9 +1,7 @@
-package bo.aportaya.publicidad.socios;
+package bo.aportaya.plataforma.dominio;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.publicidad.socios.dominio.ImagenSinMetadatos;
-import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -18,13 +16,13 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-147 · los metadatos no llegan al almacen. Imagenes SINTETICAS generadas aca; el «GPS» es un texto marcador. */
+/** CU-147 y condicion 285 · los metadatos no le llegan a nadie. Imagenes SINTETICAS generadas aca; el «GPS» es un texto marcador. */
 class ImagenSinMetadatosTest {
 
     private static final String MARCA = "GPS-16.4955-68.1336";
 
     /** Un JPEG real de 8x6; con {@code conExif}, girado (orientacion 6), con la marca en EXIF y comentario, y con cola. */
-    static byte[] jpeg(boolean conExif) {
+    private static byte[] jpeg(boolean conExif) {
         byte[] limpio = codificar("jpg");
         if (!conExif) {
             return limpio;
@@ -87,7 +85,7 @@ class ImagenSinMetadatosTest {
     void jpegLimpio() throws IOException {
         byte[] sucio = jpeg(true);
         assertThat(tieneMarca(sucio)).isTrue();
-        byte[] limpio = ImagenSinMetadatos.de(sucio, TipoRealDeArchivo.JPEG).orElseThrow();
+        byte[] limpio = ImagenSinMetadatos.de(sucio, "image/jpeg").orElseThrow();
         assertThat(tieneMarca(limpio)).isFalse();
         var antes = ImageIO.read(new ByteArrayInputStream(jpeg(false)));
         var despues = ImageIO.read(new ByteArrayInputStream(limpio));
@@ -98,8 +96,8 @@ class ImagenSinMetadatosTest {
         assertThat(ByteBuffer.wrap(limpio).getShort(12 + 8)).isEqualTo((short) 1);
         assertThat(ByteBuffer.wrap(limpio).getShort(12 + 18)).isEqualTo((short) 6);
         // Volver a limpiar no cambia nada: la orientacion sobrevive.
-        assertThat(ImagenSinMetadatos.de(limpio, TipoRealDeArchivo.JPEG)).contains(limpio);
-        assertThat(ImagenSinMetadatos.de(jpeg(false), TipoRealDeArchivo.JPEG)).contains(jpeg(false));
+        assertThat(ImagenSinMetadatos.de(limpio, "image/jpeg")).contains(limpio);
+        assertThat(ImagenSinMetadatos.de(jpeg(false), "image/jpeg")).contains(jpeg(false));
     }
 
     @Test
@@ -122,8 +120,7 @@ class ImagenSinMetadatosTest {
         }
         b.write(png, 33, png.length - 33);
         b.writeBytes(MARCA.getBytes(StandardCharsets.US_ASCII));
-        byte[] limpio =
-                ImagenSinMetadatos.de(b.toByteArray(), TipoRealDeArchivo.PNG).orElseThrow();
+        byte[] limpio = ImagenSinMetadatos.de(b.toByteArray(), "image/png").orElseThrow();
         assertThat(tieneMarca(limpio)).isFalse();
         assertThat(ImageIO.read(new ByteArrayInputStream(limpio)).getRGB(3, 3) & 0xFFFFFF)
                 .isEqualTo(0xCC3344);
@@ -145,12 +142,12 @@ class ImagenSinMetadatosTest {
                 .put("WEBP".getBytes(StandardCharsets.US_ASCII))
                 .put(cuerpo)
                 .array();
-        byte[] limpio = ImagenSinMetadatos.de(webp, TipoRealDeArchivo.WEBP).orElseThrow();
+        byte[] limpio = ImagenSinMetadatos.de(webp, "image/webp").orElseThrow();
         assertThat(tieneMarca(limpio)).isFalse();
         assertThat(limpio[20]).as("banderas de VP8X").isZero();
         assertThat(ByteBuffer.wrap(limpio).order(ByteOrder.LITTLE_ENDIAN).getInt(4))
                 .isEqualTo(limpio.length - 8);
-        assertThat(TipoRealDeArchivo.de(limpio)).contains(TipoRealDeArchivo.WEBP);
+        assertThat(new String(limpio, 8, 4, StandardCharsets.US_ASCII)).isEqualTo("WEBP");
     }
 
     private static byte[] trozo(String tipo, byte[] datos) {
@@ -166,7 +163,7 @@ class ImagenSinMetadatosTest {
     @DisplayName("invalido: cortado en cualquier byte no revienta; sin fin de imagen no se admite")
     void cortados() {
         for (byte[] entero : new byte[][] {jpeg(true), codificar("png")}) {
-            String tipo = TipoRealDeArchivo.de(entero).orElseThrow();
+            String tipo = entero[0] == (byte) 0xFF ? "image/jpeg" : "image/png";
             byte[] limpio = ImagenSinMetadatos.de(entero, tipo).orElseThrow();
             for (int n = 4; n < limpio.length; n++) {
                 assertThat(ImagenSinMetadatos.de(Arrays.copyOf(limpio, n), tipo))
@@ -174,7 +171,7 @@ class ImagenSinMetadatosTest {
                         .isEmpty();
             }
         }
-        assertThat(ImagenSinMetadatos.de(new byte[] {'%', 'P', 'D', 'F'}, TipoRealDeArchivo.PDF))
+        assertThat(ImagenSinMetadatos.de(new byte[] {'%', 'P', 'D', 'F'}, "application/pdf"))
                 .isEmpty();
     }
 }

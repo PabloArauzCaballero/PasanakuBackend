@@ -25,6 +25,7 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU11-10',
   'AP-CU11-11',
   'AP-CU11-12',
+  'AP-CU11-25',
   'AP-CU24-02',
   // Transferir y pagar por QR.
   'AP-CU12-01', 'AP-CU12-02', 'AP-CU12-03', 'AP-CU12-04', 'AP-CU12-05',

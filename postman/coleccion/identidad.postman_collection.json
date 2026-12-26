@@ -2401,7 +2401,7 @@
         "description": "## El enlace de un solo uso con el que se invita a alguien a un grupo\n\n`token_verificacion` es de identidad y su politica —vigencia, canales, cuantos reenvios— esta sembrada bajo el proposito INVITACION_GRUPO. `grupos` no puede escribir esa tabla (invariante 11): pide el token y guarda su identificador.\nSe guarda el hash, nunca el token: quien tenga la base no puede reconstruir los enlaces vivos sin la clave secreta. Reintentos id?nticos del emisor recuperan el mismo enlace.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `emitirTokenDeInvitacion` |\n| **Ruta** | `POST /api/v1/usuarios/tokens/invitacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"canal\": \"ENLACE\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"telefonoDestino\": \"+59178123456\"\n}",
+          "raw": "{\n  \"canal\": \"ENLACE\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"telefonoDestino\": \"+59178123456\",\n  \"emisorId\": \"{{emisorId}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2653,6 +2653,14 @@
               "key": "tokenId",
               "value": "{{tokenId}}",
               "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ],
+          "query": [
+            {
+              "key": "emisorId",
+              "value": "{{emisorId}}",
+              "description": "Quien invito. Obligatorio para `SERVICIO_GRUPOS`; con la sesion de una persona se rechaza (403)",
+              "disabled": true
             }
           ]
         },
@@ -7477,6 +7485,10 @@
     },
     {
       "key": "desafioId",
+      "value": ""
+    },
+    {
+      "key": "emisorId",
       "value": ""
     },
     {

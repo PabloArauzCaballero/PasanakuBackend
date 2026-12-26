@@ -48,7 +48,7 @@ public class ImagenesDeAnuncio {
             return previa.get();
         }
         var imagen = ImagenDeAnuncio.de(s.archivo());
-        String recurso = guardar(s.archivo(), imagen.tipoMime());
+        String recurso = guardar(imagen.sinRastro(s.archivo()), imagen.tipoMime());
         moderacion.subir(
                 id,
                 new CU112ModerarPieza.EntradaPieza(s.anuncianteId(), s.titulo(), s.texto(), recurso, "IMAGEN"),

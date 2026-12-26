@@ -48,7 +48,7 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
     }
 
     private static byte[] jpeg(long bytes) {
-        return relleno(bytes, new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF});
+        return FotoDeEnsayo.jpegDe((int) bytes);
     }
 
     private static byte[] ogg(long bytes) {

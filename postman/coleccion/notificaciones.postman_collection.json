@@ -1493,10 +1493,10 @@
           ],
           "variable": []
         },
-        "description": "## Si un destino pidio no recibir mas (el contacto viaja en el cuerpo)\n\nSi un contacto pidio no recibir mas, sin el telefono o correo en la URL (regla 90.2.2: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto). El `GET /notificaciones/supresion` con el contacto en la query se RETIRO el 2026-11-21 (F1.L5.M27): `grupos` ya usaba esta consulta y no quedaba otro consumidor.\nEsta pregunta es un oraculo («este contacto pidio no recibir»): contesta SOLO si/no, la puede hacer quien administra grupos, y cada actor tiene un tope de consultas por minuto (429 con `Retry-After`) para que no sirva para recorrer una agenda. Lee, no escribe: por eso no lleva `Idempotency-Key`.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `verificarSupresion` |\n| **Ruta** | `POST /api/v1/notificaciones/supresion/consultas` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `429` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Si un destino pidio no recibir mas (el contacto viaja en el cuerpo)\n\nSi un contacto pidio no recibir mas, sin el telefono o correo en la URL (regla 90.2.2: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto). El `GET /notificaciones/supresion` con el contacto en la query se RETIRO el 2026-11-21 (F1.L5.M27): `grupos` ya usaba esta consulta y no quedaba otro consumidor.\nEsta pregunta es un oraculo («este contacto pidio no recibir»): contesta SOLO si/no, la puede hacer quien administra grupos o el servicio `grupos` a nombre de quien invita, y cada persona tiene un tope de consultas por minuto (429 con `Retry-After`) para que no sirva para recorrer una agenda. Lee, no escribe: por eso no lleva `Idempotency-Key`.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `verificarSupresion` |\n| **Ruta** | `POST /api/v1/notificaciones/supresion/consultas` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `429` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"identificador\": \"identificador-de-prueba\",\n  \"categoria\": \"categoria-de-prueba\"\n}",
+          "raw": "{\n  \"identificador\": \"identificador-de-prueba\",\n  \"categoria\": \"categoria-de-prueba\",\n  \"quienInvitaId\": \"{{quienInvitaId}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -3815,6 +3815,10 @@
     },
     {
       "key": "proveedorId",
+      "value": ""
+    },
+    {
+      "key": "quienInvitaId",
       "value": ""
     },
     {

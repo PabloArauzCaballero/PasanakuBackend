@@ -12541,7 +12541,7 @@
     "modulo": "conversaciones",
     "cu": null,
     "proposito": "Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
-    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna, y la URL de `verAdjunto` no abre en un telefono ni en un navegador. Mismo acceso que `verAdjunto`, comprobado en cada pedido. Content-Type es el tipo detectado al subir (foto o audio), viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que la app y el portal usen esta operacion.",
+    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna, y la URL de `verAdjunto` no abre en un telefono ni en un navegador. Mismo acceso que `verAdjunto`, comprobado en cada pedido. Content-Type es el tipo detectado al subir (foto o audio), sin la ubicacion ni los datos del telefono; viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que la app y el portal usen esta operacion.",
     "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verContenidoDeAdjunto`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -15426,7 +15426,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         }
       ]
     },
@@ -15473,7 +15473,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -15790,7 +15790,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -16640,7 +16640,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -17135,7 +17135,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -17215,6 +17215,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -17262,6 +17269,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -18125,7 +18133,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -18205,6 +18213,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -18252,6 +18267,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -18429,7 +18445,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -18509,6 +18525,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -18557,6 +18580,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -18740,7 +18764,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -18820,6 +18844,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -18868,6 +18899,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -19045,7 +19077,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -19125,6 +19157,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -19173,6 +19212,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -50042,6 +50082,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^\\+591\\d{8}$",
           "descripcion": "Campo telefonoDestino de la operación"
+        },
+        {
+          "nombre": "emisorId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien invita. Obligatorio para `SERVICIO_GRUPOS`, que ya comprobo que administra ese grupo; con la sesion de una persona se rechaza (403)"
         }
       ]
     },
@@ -50074,7 +50121,8 @@
     "payloadEjemplo": {
       "canal": "ENLACE",
       "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "telefonoDestino": "Ejemplo de texto"
+      "telefonoDestino": "Ejemplo de texto",
+      "emisorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "tokenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -50403,12 +50451,20 @@
           "requerido": true,
           "validacion": "Ubicación: path",
           "descripcion": "Parámetro tokenId"
+        },
+        {
+          "nombre": "emisorId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Quien invito. Obligatorio para `SERVICIO_GRUPOS`; con la sesion de una persona se rechaza (403)"
         }
       ]
     },
     "dtoSalida": null,
     "payloadEjemplo": {
-      "tokenId": "ejemplo-uuid"
+      "tokenId": "ejemplo-uuid",
+      "emisorId": "ejemplo-uuid"
     },
     "payloadRespuesta": null,
     "decisiones": [
@@ -67760,7 +67816,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Si un destino pidio no recibir mas (el contacto viaja en el cuerpo)",
-    "explicacionNegocio": "Si un contacto pidio no recibir mas, sin el telefono o correo en la URL (regla 90.2.2: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto). El `GET /notificaciones/supresion` con el contacto en la query se RETIRO el 2026-11-21 (F1.L5.M27): `grupos` ya usaba esta consulta y no quedaba otro consumidor.\nEsta pregunta es un oraculo («este contacto pidio no recibir»): contesta SOLO si/no, la puede hacer quien administra grupos, y cada actor tiene un tope de consultas por minuto (429 con `Retry-After`) para que no sirva para recorrer una agenda. Lee, no escribe: por eso no lleva `Idempotency-Key`.",
+    "explicacionNegocio": "Si un contacto pidio no recibir mas, sin el telefono o correo en la URL (regla 90.2.2: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto). El `GET /notificaciones/supresion` con el contacto en la query se RETIRO el 2026-11-21 (F1.L5.M27): `grupos` ya usaba esta consulta y no quedaba otro consumidor.\nEsta pregunta es un oraculo («este contacto pidio no recibir»): contesta SOLO si/no, la puede hacer quien administra grupos o el servicio `grupos` a nombre de quien invita, y cada persona tiene un tope de consultas por minuto (429 con `Retry-After`) para que no sirva para recorrer una agenda. Lee, no escribe: por eso no lleva `Idempotency-Key`.",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `verificarSupresion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -67809,6 +67865,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 40",
           "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "quienInvitaId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien invita, para que el tope sea de esa persona. Obligatorio para `SERVICIO_GRUPOS`; con la sesion de una persona se rechaza (403)"
         }
       ]
     },
@@ -67826,7 +67889,8 @@
     },
     "payloadEjemplo": {
       "identificador": "Ejemplo de texto",
-      "categoria": "Ejemplo de texto"
+      "categoria": "Ejemplo de texto",
+      "quienInvitaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "suprimido": true

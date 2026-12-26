@@ -83,7 +83,8 @@ public class CU160Conversar {
             }
             exigirQuePuedaEscribir(t, lado, autor);
             limites.exigirMensaje(dsl, autor, ahora);
-            var m = agregar(dsl, t, lado, autor, idCliente, limpio, adjuntoId, ahora);
+            var m = agregar(
+                    dsl, t, lado, autor, idCliente, limpio, adjuntoId, ahora, TransaccionDelChat.correlacion(ctx));
             alEscribir(t, lado, ahora);
             avance.registrar(
                     dsl,
@@ -169,15 +170,19 @@ public class CU160Conversar {
             UUID idCliente,
             String texto,
             UUID adjuntoId,
-            OffsetDateTime ahora) {
+            OffsetDateTime ahora,
+            UUID correlacion) {
         long secuencia = t.getUltimaSecuencia() + 1;
         var m = hilo.agregar(dsl, t.getId(), secuencia, autor, lado.name(), idCliente, texto, ahora);
         if (adjuntoId != null && !hilo.atar(dsl, adjuntoId, t.getId(), autor, m.getId())) {
             throw ErroresDeSoporte.adjuntoNoDisponible();
         }
         t.setUltimaSecuencia(secuencia);
-        if (lado == Lado.SOPORTE && t.getPrimeraRespuestaEn() == null) {
-            t.setPrimeraRespuestaEn(ahora);
+        if (lado == Lado.SOPORTE) {
+            if (t.getPrimeraRespuestaEn() == null) {
+                t.setPrimeraRespuestaEn(ahora);
+            }
+            avance.respondido(dsl, t, correlacion);
         }
         return m;
     }

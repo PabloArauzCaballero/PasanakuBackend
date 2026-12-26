@@ -2,7 +2,7 @@ import { Component, provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { provideRouter, Router } from '@angular/router'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { NotaDeLaVista } from './nota-de-la-vista'
+import { CARGAR_LA_GUIA, NotaDeLaVista } from './nota-de-la-vista'
 
 @Component({ template: '' })
 class Vacia {}
@@ -78,6 +78,37 @@ describe('NotaDeLaVista · «Sobre esta pantalla»', () => {
       const el = await montarEn('/configuracion', null)
       expect(el.querySelector('button')).toBeNull()
       expect(el.querySelector('a.procedimiento')?.getAttribute('href')).toMatch(/^\/ayuda\/procedimientos#proc-/)
+    })
+
+    it('inválido: si la guía no se pudo bajar, el enlace lleva a la guía entera; al navegar se pide de nuevo y vuelve la sección', async () => {
+      let intentos = 0
+      TestBed.resetTestingModule()
+      TestBed.configureTestingModule({
+        providers: [
+          provideZonelessChangeDetection(),
+          provideRouter([{ path: '**', component: Vacia }]),
+          { provide: CARGAR_LA_GUIA, useValue: () => (++intentos === 1 ? Promise.reject(new TypeError('Failed to fetch')) : import('../rutas/ayuda/procedimientos/guia')) },
+        ],
+      })
+      const router = TestBed.inject(Router)
+      await router.navigateByUrl('/operacion/custodia')
+      const fixture = TestBed.createComponent(NotaDeLaVista)
+      fixture.componentRef.setInput('texto', 'Qué muestra.')
+      await fixture.whenStable()
+      const el = fixture.nativeElement as HTMLElement
+      const enlace = () => el.querySelector<HTMLAnchorElement>('a.procedimiento')?.getAttribute('href')
+      expect(enlace()).toBe('/ayuda/procedimientos')
+      el.querySelector<HTMLButtonElement>('button')!.click()
+      await fixture.whenStable()
+      expect(el.querySelector('[role="note"]')?.textContent).toContain('Qué muestra.')
+
+      await router.navigateByUrl('/operacion/reclamos')
+      await fixture.whenStable()
+      expect(intentos).toBe(2)
+      expect(enlace()).toMatch(/^\/ayuda\/procedimientos#proc-/)
+      await router.navigateByUrl('/configuracion')
+      await fixture.whenStable()
+      expect(intentos).toBe(2)
     })
 
     it('inválido: una URL sin explicación ni la propia guía pintan un enlace', async () => {

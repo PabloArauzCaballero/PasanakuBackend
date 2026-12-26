@@ -7382,7 +7382,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"canal\": \"ENLACE\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"telefonoDestino\": \"+59178123456\"\n}",
+              "raw": "{\n  \"canal\": \"ENLACE\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"telefonoDestino\": \"+59178123456\",\n  \"emisorId\": \"{{emisorId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7480,7 +7480,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"canal\": \"CORREO\",\n  \"grupoId\": \"{{id}}\",\n  \"telefonoDestino\": \"+59178123456\"\n}",
+              "raw": "{\n  \"canal\": \"CORREO\",\n  \"grupoId\": \"{{id}}\",\n  \"telefonoDestino\": \"+59178123456\",\n  \"emisorId\": \"{{id}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7544,7 +7544,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"canal\": \"ENLACE\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"telefonoDestino\": \"+59178123456\"\n}",
+              "raw": "{\n  \"canal\": \"ENLACE\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"telefonoDestino\": \"+59178123456\",\n  \"emisorId\": \"{{emisorId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7612,7 +7612,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"telefonoDestino\": \"+59178123456\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"telefonoDestino\": \"+59178123456\",\n  \"emisorId\": \"{{emisorId}}\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8302,6 +8302,14 @@
                   "value": "{{tokenId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
+              ],
+              "query": [
+                {
+                  "key": "emisorId",
+                  "value": "{{emisorId}}",
+                  "description": "Quien invito. Obligatorio para `SERVICIO_GRUPOS`; con la sesion de una persona se rechaza (403)",
+                  "disabled": false
+                }
               ]
             }
           },
@@ -8390,6 +8398,14 @@
                   "value": "{{tokenId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
+              ],
+              "query": [
+                {
+                  "key": "emisorId",
+                  "value": "{{emisorId}}",
+                  "description": "Quien invito. Obligatorio para `SERVICIO_GRUPOS`; con la sesion de una persona se rechaza (403)",
+                  "disabled": false
+                }
               ]
             }
           },
@@ -8442,6 +8458,14 @@
                   "key": "tokenId",
                   "value": "{{tokenId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ],
+              "query": [
+                {
+                  "key": "emisorId",
+                  "value": "{{emisorId}}",
+                  "description": "Quien invito. Obligatorio para `SERVICIO_GRUPOS`; con la sesion de una persona se rechaza (403)",
+                  "disabled": false
                 }
               ]
             }
@@ -23876,6 +23900,10 @@
     },
     {
       "key": "desafioId",
+      "value": ""
+    },
+    {
+      "key": "emisorId",
       "value": ""
     },
     {

@@ -5,8 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeAnuncio.Subida;
+import bo.aportaya.publicidad.dominio.ImagenDeAnuncio;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +35,48 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
         var contenido = comoServicio(() -> imagenes.contenidoDeLaPieza(subida.id(), operadora));
         assertThat(contenido.datos()).isEqualTo(original);
         assertThat(contenido.tipoMime()).isEqualTo("image/png");
+    }
+
+    @Test
+    @DisplayName("rechaza guardar o entregar la ubicacion y los datos del telefono que traia la foto")
+    void sinRastro() {
+        String marca = "GPS-16.4955-68.1336";
+        byte[] conRastro = jpegConRastro(marca);
+        assertThat(texto(conRastro)).contains(marca);
+
+        var subida = comoServicio(() ->
+                imagenes.subir(new Subida(anuncianteId, "Oferta", null, conRastro), UUID.randomUUID(), operadora));
+
+        assertThat(almacen.objetos.values()).singleElement().satisfies(guardada -> assertThat(texto(guardada))
+                .doesNotContain(marca)
+                .doesNotContain("Exif"));
+        var contenido = comoServicio(() -> imagenes.contenidoDeLaPieza(subida.id(), operadora));
+        assertThat(texto(contenido.datos())).doesNotContain(marca);
+        var vista = ImagenDeAnuncio.de(contenido.datos());
+        assertThat(vista.ancho()).isEqualTo(1200);
+        assertThat(vista.alto()).isEqualTo(600);
+    }
+
+    private static String texto(byte[] datos) {
+        return new String(datos, StandardCharsets.ISO_8859_1);
+    }
+
+    /** Un JPEG sintetico con la marca en un bloque Exif y otra vez despues del fin de la imagen. */
+    private static byte[] jpegConRastro(String marca) {
+        try {
+            var limpio = new ByteArrayOutputStream();
+            ImageIO.write(new BufferedImage(1200, 600, BufferedImage.TYPE_INT_RGB), "jpg", limpio);
+            byte[] exif = ("Exif\0\0" + marca).getBytes(StandardCharsets.ISO_8859_1);
+            var salida = new ByteArrayOutputStream();
+            salida.write(limpio.toByteArray(), 0, 2);
+            salida.writeBytes(new byte[] {(byte) 0xFF, (byte) 0xE1, 0, (byte) (exif.length + 2)});
+            salida.writeBytes(exif);
+            salida.write(limpio.toByteArray(), 2, limpio.size() - 2);
+            salida.writeBytes(marca.getBytes(StandardCharsets.ISO_8859_1));
+            return salida.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Test

@@ -28,9 +28,23 @@ public class EntregaRepositorio {
     public void marcarEnEntrega(DSLContext dsl, UUID anuncioId, OffsetDateTime ahora) {
         dsl.update(DSL.table(DSL.name(ESQUEMA, "anuncio")))
                 .set(DSL.field("estado", String.class), "EN_ENTREGA")
-                .set(DSL.field("iniciado_en", OffsetDateTime.class), ahora)
+                .set(
+                        DSL.field("iniciado_en", OffsetDateTime.class),
+                        DSL.coalesce(DSL.field("iniciado_en", OffsetDateTime.class), DSL.val(ahora)))
                 .where(DSL.field("id", UUID.class).eq(anuncioId))
                 .and(DSL.field("estado", String.class).eq("PROGRAMADO"))
+                .execute();
+    }
+
+    /**
+     * Deja su lugar en el espacio y vuelve a la fila. Sin esto, al cambiar el mes volveria junto con quien entro en su
+     * lugar y el espacio mostraria mas anuncios que su cupo.
+     */
+    public void soltarLugar(DSLContext dsl, UUID anuncioId) {
+        dsl.update(DSL.table(DSL.name(ESQUEMA, "anuncio")))
+                .set(DSL.field("estado", String.class), "PROGRAMADO")
+                .where(DSL.field("id", UUID.class).eq(anuncioId))
+                .and(DSL.field("estado", String.class).eq("EN_ENTREGA"))
                 .execute();
     }
 

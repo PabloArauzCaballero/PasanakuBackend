@@ -43,6 +43,9 @@ abstract class BaseDeSoporte extends BaseDelChat {
     static final String IP = "203.0.113.7";
     static final FiltroDeBandeja TODO = new FiltroDeBandeja(List.of(), null, null, "TODOS", false);
 
+    /** Doble de los servicios duenos: las operaciones que confirman. */
+    final java.util.Set<UUID> suyas = new java.util.HashSet<>();
+
     CU160PedirAyuda pedir;
     CU160Conversar conversar;
     CU161Atender atender;
@@ -77,7 +80,17 @@ abstract class BaseDeSoporte extends BaseDelChat {
         var avance = new AvanceDelTicket(historial, fabrica.getBeanProvider(DifusionDeSoporte.class));
         suspendida = false;
         var suspension = new SoporteConCuentaSuspendida(() -> suspendida, tickets, p);
-        pedir = new CU160PedirAyuda(tx, tickets, hilo, limites, plazos, avance, vistas, p, suspension);
+        pedir = new CU160PedirAyuda(
+                tx,
+                tickets,
+                hilo,
+                limites,
+                plazos,
+                avance,
+                vistas,
+                p,
+                suspension,
+                (tipo, id, quien) -> suyas.contains(id));
         conversar = new CU160Conversar(
                 tx, tickets, hilo, limites, plazos, avance, vistas, new RastroDeLecturas(), suspension);
         atender = new CU161Atender(tx, tickets, historial, operadores, conversar, plazos, avance, vistas, p);

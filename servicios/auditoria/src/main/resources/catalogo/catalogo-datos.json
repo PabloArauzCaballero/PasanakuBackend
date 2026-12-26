@@ -68,7 +68,7 @@
    "descripcion": "Conversaciones del marketplace. Que cliente y socio conversen en tiempo real sin perder ni duplicar un mensaje.",
    "tablas": 21,
    "tablasDeNegocio": 18,
-   "columnas": 187,
+   "columnas": 189,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 0,
@@ -10914,7 +10914,9 @@
     "queEs": "Las alícuotas vigentes y su aplicación a cada devengo.",
     "negocio": "Que el impuesto sea una fila con vigente_desde y base_legal, y que su cálculo quede guardado por devengo. Cuando cambia una alícuota, el histórico conserva la que se aplicó, que es lo que exige cualquier revisión tributaria. precio_incluye_impuesto en el concepto decide si el precio publicado es final o si el impuesto se suma encima. Para el consumidor final, el precio publicado tiene que ser el final: la comisión de Bs 18 es Bs 18, impuestos incluidos."
    },
-   "reglas": [],
+   "reglas": [
+    "ex_impuesto_vigencia"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -11035,7 +11037,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de nucleo_financiero.cuenta_contable. La referencian tarifas.calculo_impuesto.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de nucleo_financiero.cuenta_contable. La referencian tarifas.calculo_impuesto. Reglas nombradas: ex_impuesto_vigencia.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -16885,6 +16887,26 @@
      "negocio": "Identificador de referencia para el concepto de referencia en ticket_atencion.",
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "referencia_verificada",
+     "tipo": "BOOLEAN",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa referencia verificada en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vencimiento_avisado",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa vencimiento avisado en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {

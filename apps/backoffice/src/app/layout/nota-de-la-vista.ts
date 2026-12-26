@@ -1,8 +1,13 @@
-import { ChangeDetectionStrategy, Component, PendingTasks, computed, effect, inject, input, signal, untracked } from '@angular/core'
+import { ChangeDetectionStrategy, Component, InjectionToken, PendingTasks, computed, effect, inject, input, signal, untracked } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { RUTA_DE_LA_GUIA } from '../rutas/ayuda/procedimientos/ruta-de-la-guia'
 import { UrlActual } from './url-actual'
+
+/** La guía trae los textos de todos los módulos: se pide aparte, después de la primera carga. */
+export const CARGAR_LA_GUIA = new InjectionToken<() => Promise<{ anclaDeProcedimiento(url: string): string | null }>>('CARGAR_LA_GUIA', {
+  factory: () => () => import('../rutas/ayuda/procedimientos/guia'),
+})
 
 /**
  * «Sobre esta pantalla»: las notas de la vista detrás de un botón ⓘ en la cabecera fija, en un panel que flota.
@@ -27,8 +32,8 @@ import { UrlActual } from './url-actual'
       <div id="nota-de-la-vista" class="nota" role="note"><p>{{ texto() }}</p></div>
     }
     }
-    @if (ancla(); as fragmento) {
-      <a class="procedimiento" data-tutorial-id="ver-procedimiento" [routerLink]="guia" [fragment]="fragmento" aria-label="Ver procedimiento de esta pantalla" title="Ver procedimiento de esta pantalla">
+    @if (hayEnlace()) {
+      <a class="procedimiento" data-tutorial-id="ver-procedimiento" [routerLink]="guia" [fragment]="ancla() ?? undefined" aria-label="Ver procedimiento de esta pantalla" title="Ver procedimiento de esta pantalla">
         <ap-icono nombre="libro" tamano="s4" /><span class="texto">Ver procedimiento</span>
       </a>
     }
@@ -52,20 +57,38 @@ export class NotaDeLaVista {
   readonly abierta = signal(false)
   private readonly url = inject(UrlActual).url
   protected readonly guia = RUTA_DE_LA_GUIA
-  /** La guía trae los textos de todos los módulos: se pide después de la primera carga. Hasta que llega, o si falla, no hay enlace. */
+  private readonly pendientes = inject(PendingTasks)
+  private readonly cargarLaGuia = inject(CARGAR_LA_GUIA)
   private readonly anclaDe = signal<((url: string) => string | null) | null>(null)
+  /** No se pudo bajar (sin red, o se publicó otra versión): el enlace lleva a la guía entera y se vuelve a pedir al navegar. */
+  private readonly fallo = signal(false)
+  private pidiendo = false
   protected readonly ancla = computed(() => this.anclaDe()?.(this.url()) ?? null)
+  protected readonly hayEnlace = computed(() => this.ancla() !== null || (this.fallo() && !this.url().startsWith(RUTA_DE_LA_GUIA)))
 
   constructor() {
-    void inject(PendingTasks).run(() =>
-      import('../rutas/ayuda/procedimientos/guia').then(
-        (m) => this.anclaDe.set(m.anclaDeProcedimiento),
-        () => undefined,
-      ),
-    )
     effect(() => {
       this.url()
-      untracked(() => this.abierta.set(false))
+      untracked(() => {
+        this.abierta.set(false)
+        this.pedirLaGuia()
+      })
+    })
+  }
+
+  private pedirLaGuia(): void {
+    if (this.pidiendo || this.anclaDe()) return
+    this.pidiendo = true
+    void this.pendientes.run(async () => {
+      try {
+        const { anclaDeProcedimiento } = await this.cargarLaGuia()
+        this.anclaDe.set((url) => anclaDeProcedimiento(url))
+        this.fallo.set(false)
+      } catch {
+        this.fallo.set(true)
+      } finally {
+        this.pidiendo = false
+      }
     })
   }
 }

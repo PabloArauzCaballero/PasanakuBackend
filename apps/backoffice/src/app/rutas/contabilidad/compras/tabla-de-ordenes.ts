@@ -57,7 +57,7 @@ const EXPORTABLES = [
     @if (cargado(); as texto) { <ap-alerta tono="ok" titulo="Listo">{{ texto }}</ap-alerta> }
     @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Orden aprobada">La orden {{ numero }} quedó aprobada: ya se puede facturar contra ella.</ap-alerta> }
     <ap-error-de-envio [error]="errorDeEnvio()" />
-    <ap-tabla-por-cursor [titulo]="t.ordenes" explicacionVacio="No hay órdenes de compra. Creá la primera con el botón de nueva orden y queda acá para su seguimiento." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="órdenes" [textoVacio]="t.enCeroOrdenes" ayudaDeBusqueda="Busca por número, proveedor o centro de costo en la página cargada: el servidor no busca por texto.">
+    <ap-tabla-por-cursor densidad="compacta" [titulo]="t.ordenes" explicacionVacio="No hay órdenes de compra. Creá la primera con el botón de nueva orden y queda acá para su seguimiento." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="órdenes" [textoVacio]="t.enCeroOrdenes" ayudaDeBusqueda="Busca por número, proveedor o centro de costo en la página cargada: el servidor no busca por texto.">
       <ng-template #celda let-o let-columna="columna">
         @switch (columna.clave) {
           @case ('terceroRazonSocial') { <span class="texto">{{ o.terceroRazonSocial }}<small>{{ centro(o) }}</small></span> }
@@ -93,6 +93,7 @@ const EXPORTABLES = [
     /* Los textos largos se parten en la celda: así la tabla entra en su marco y la columna fija de acciones no tapa un importe. */
     .texto { display: inline-block; min-width: 3.5rem; white-space: normal; overflow-wrap: anywhere; }
     :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+    :host ap-chip-estado { white-space: normal; } /* Con una letra más ancha, el estado largo se parte: lo tapaban las acciones. */
     small { display: block; color: var(--text-2); font: var(--t-cuerpo-chico); }
     .alta { display: flex; justify-content: flex-end; }
     .accion { display: grid; gap: var(--s1); justify-items: end; }

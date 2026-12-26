@@ -1526,7 +1526,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`)
 
-**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Depende de `nucleo_financiero.cuenta_contable`. La referencian `tarifas.calculo_impuesto`.
+**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Depende de `nucleo_financiero.cuenta_contable`. La referencian `tarifas.calculo_impuesto`. Reglas nombradas: `ex_impuesto_vigencia`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2232,6 +2232,8 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `asignado_a` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `referencia_tipo` | VARCHAR(20) | Atributo que representa referencia tipo en el modelo de `ticket_atencion`. | VARCHAR(20), opcional. | NINGUNA |
 | `referencia_id` | UUID | Identificador de referencia para el concepto de referencia en `ticket_atencion`. | UUID, opcional. | NINGUNA |
+| `referencia_verificada` | BOOLEAN | Atributo que representa referencia verificada en el modelo de `ticket_atencion`. | BOOLEAN, opcional. | NINGUNA |
+| `vencimiento_avisado` | TIMESTAMPTZ | Atributo que representa vencimiento avisado en el modelo de `ticket_atencion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `ultima_secuencia` | BIGINT | Atributo que representa ultima secuencia en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |
 | `ultima_version` | BIGINT | Atributo que representa ultima version en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |
 | `leido_persona` | BIGINT | Atributo que representa leido persona en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |

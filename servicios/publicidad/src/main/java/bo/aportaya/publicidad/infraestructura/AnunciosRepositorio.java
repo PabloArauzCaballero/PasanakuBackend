@@ -25,6 +25,41 @@ import org.springframework.stereotype.Component;
 @Component
 public class AnunciosRepositorio {
 
+    /**
+     * Cuantos anuncios se turnan hoy en el espacio {@code e}, en el instante y el mes de {@code k}: los mismos que cuenta
+     * la entrega ({@link CandidatosRepositorio}). Quien no puede pagar otra vista en el mes no ocupa lugar.
+     */
+    private static final String OCUPADOS =
+            """
+            SELECT count(*)::int FROM publicidad.anuncio o
+              JOIN publicidad.conjunto_anuncios oj ON oj.id = o.conjunto_anuncios_id
+              JOIN publicidad.campana_publicitaria oc ON oc.id = oj.campana_publicitaria_id
+              JOIN publicidad.cuenta_publicitaria ocu ON ocu.id = oc.cuenta_publicitaria_id AND ocu.moneda = oj.moneda
+              JOIN publicidad.pieza_creativa op ON op.id = o.pieza_creativa_id
+             WHERE oj.espacio_publicitario_id = e.id AND o.estado = 'EN_ENTREGA'
+               AND oj.estado IN ('ACTIVO', 'AGOTADO') AND oc.estado = 'ACTIVA' AND ocu.estado = 'ACTIVA'
+               AND op.estado_moderacion = 'APROBADA'
+               AND oc.fecha_inicio <= k.ahora AND (oc.fecha_fin IS NULL OR oc.fecha_fin > k.ahora)
+               AND (ocu.limite_gasto_mensual IS NULL
+                    OR ocu.limite_gasto_mensual
+                         - CASE WHEN ocu.mes_consumido = k.mes THEN ocu.saldo_consumido_mes ELSE 0 END
+                         >= CASE WHEN oj.modelo_puja = 'CPC' THEN oj.puja_maxima ELSE ROUND(oj.puja_maxima / 1000, 4) END)
+            """;
+
+    /** El primer espacio activo de un tipo, con su cupo. */
+    private static final String LUGAR =
+            """
+            SELECT e.id, e.capacidad_maxima_simultanea AS capacidad, (
+            """
+                    + OCUPADOS
+                    + """
+                   ) AS ocupados
+              FROM publicidad.espacio_publicitario e
+              CROSS JOIN (SELECT ?::timestamptz AS ahora, ?::text AS mes) k
+             WHERE e.tipo = ? AND e.activo
+             ORDER BY e.codigo LIMIT 1
+            """;
+
     /** Solo un socio comercial tiene pagina en la tienda, que es a donde lleva el toque: los demas no admiten toques. */
     private static final String VISTA =
             """
@@ -39,15 +74,13 @@ public class AnunciosRepositorio {
                         WHEN c.fecha_inicio > k.ahora THEN 'EMPIEZA_DESPUES'
                         WHEN cu.limite_gasto_mensual
                                - CASE WHEN cu.mes_consumido = k.mes THEN cu.saldo_consumido_mes ELSE 0 END
-                               < CASE WHEN cj.modelo_puja = 'CPC' THEN cj.puja_maxima ELSE cj.puja_maxima / 1000 END
+                               < CASE WHEN cj.modelo_puja = 'CPC' THEN cj.puja_maxima ELSE ROUND(cj.puja_maxima / 1000, 4) END
                              THEN 'LIMITE_DEL_MES'
                         WHEN a.estado = 'PROGRAMADO' AND e.capacidad_maxima_simultanea <= (
-                             SELECT count(*) FROM publicidad.anuncio o
-                               JOIN publicidad.conjunto_anuncios oj ON oj.id = o.conjunto_anuncios_id
-                               JOIN publicidad.campana_publicitaria oc ON oc.id = oj.campana_publicitaria_id
-                              WHERE oj.espacio_publicitario_id = e.id AND o.estado = 'EN_ENTREGA'
-                                AND oj.estado IN ('ACTIVO', 'AGOTADO') AND oc.estado = 'ACTIVA'
-                                AND oc.fecha_inicio <= k.ahora AND (oc.fecha_fin IS NULL OR oc.fecha_fin > k.ahora))
+            """
+                    + OCUPADOS
+                    + """
+                             )
                              THEN 'SIN_LUGAR'
                    END AS no_sale_por
               FROM publicidad.campana_publicitaria c
@@ -132,23 +165,7 @@ public class AnunciosRepositorio {
 
     /** El espacio activo de un lugar y cuantos anuncios vivos se turnan en el. */
     public Optional<LugarConCupo> lugar(DSLContext dsl, LugarDeAnuncio lugar, OffsetDateTime ahora) {
-        return dsl.fetchOptional(
-                        """
-                        SELECT e.id, e.capacidad_maxima_simultanea AS capacidad,
-                               (SELECT count(*)::int FROM publicidad.anuncio a
-                                  JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
-                                  JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
-                                 WHERE cj.espacio_publicitario_id = e.id AND a.estado = 'EN_ENTREGA'
-                                   AND cj.estado IN ('ACTIVO', 'AGOTADO') AND c.estado = 'ACTIVA'
-                                   AND c.fecha_inicio <= ?::timestamptz
-                                   AND (c.fecha_fin IS NULL OR c.fecha_fin > ?::timestamptz)) AS ocupados
-                          FROM publicidad.espacio_publicitario e
-                         WHERE e.tipo = ? AND e.activo
-                         ORDER BY e.codigo LIMIT 1
-                        """,
-                        ahora,
-                        ahora,
-                        lugar.tipoDeEspacio())
+        return dsl.fetchOptional(LUGAR, ahora, mesDe(ahora), lugar.tipoDeEspacio())
                 .map(f -> new LugarConCupo(
                         lugar,
                         f.get("id", UUID.class),

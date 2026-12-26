@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: notificaciones
-  version: 1.6.0
+  version: 1.6.1
   description: >-
     Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -642,7 +642,7 @@ paths:
         (F1.L5.M27): `grupos` ya usaba esta consulta y no quedaba otro consumidor.
 
         Esta pregunta es un oraculo («este contacto pidio no recibir»): contesta SOLO si/no, la
-        puede hacer quien administra grupos, y cada actor tiene un tope de consultas por minuto
+        puede hacer quien administra grupos o el servicio `grupos` a nombre de quien invita, y cada persona tiene un tope de consultas por minuto
         (429 con `Retry-After`) para que no sirva para recorrer una agenda. Lee, no escribe: por eso
         no lleva `Idempotency-Key`.
       requestBody:
@@ -1448,6 +1448,10 @@ components:
       properties:
         identificador: { type: string, minLength: 1, maxLength: 120 }
         categoria: { type: string, minLength: 1, maxLength: 40 }
+        quienInvitaId:
+          type: string
+          format: uuid
+          description: Quien invita, para que el tope sea de esa persona. Obligatorio para `SERVICIO_GRUPOS`; con la sesion de una persona se rechaza (403)
     Supresion:
       type: object
       additionalProperties: false

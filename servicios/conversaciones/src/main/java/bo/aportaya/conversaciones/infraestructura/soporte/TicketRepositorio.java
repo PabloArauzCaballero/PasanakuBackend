@@ -75,6 +75,18 @@ public class TicketRepositorio {
         return uno(dsl, TICKET_ATENCION.ID.eq(id).and(TICKET_ATENCION.PERSONA_ID.ne(operador)), bloquear);
     }
 
+    /** Vencidos cuyo vencimiento todavia no se aviso. SKIP LOCKED: el que alguien atiende ahora queda para la proxima. */
+    public List<TicketAtencionRecord> vencidosSinAvisar(DSLContext dsl, OffsetDateTime ahora, int lote) {
+        return dsl.selectFrom(TICKET_ATENCION)
+                .where(TICKET_ATENCION.PROXIMO_VENCIMIENTO_EN.le(ahora))
+                .and(TICKET_ATENCION.VENCIMIENTO_AVISADO.isDistinctFrom(TICKET_ATENCION.PROXIMO_VENCIMIENTO_EN))
+                .orderBy(TICKET_ATENCION.PROXIMO_VENCIMIENTO_EN, TICKET_ATENCION.ID)
+                .limit(lote)
+                .forUpdate()
+                .skipLocked()
+                .fetch();
+    }
+
     /** Para el trabajo de cierre: solo si sigue RESUELTO desde antes del limite. */
     public Optional<TicketAtencionRecord> resueltoAntesDe(DSLContext dsl, UUID id, OffsetDateTime limite) {
         return uno(

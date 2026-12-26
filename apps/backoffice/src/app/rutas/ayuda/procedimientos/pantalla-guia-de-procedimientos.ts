@@ -57,7 +57,7 @@ import { guiaDeProcedimientos } from './guia'
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s5); padding: var(--s5); max-width: 72rem; min-width: 0; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding: var(--s5); max-width: 72rem; min-width: 0; overflow-wrap: anywhere; }
         .indice ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
     .indice a { display: inline-flex; align-items: center; min-height: var(--area-tactil); padding: 0 var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-pill); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; text-decoration: none; }
     .indice a:hover { background: var(--brand-bg); }

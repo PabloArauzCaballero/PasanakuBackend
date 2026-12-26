@@ -42,6 +42,65 @@ class CU113EnLaAppTest extends EscenarioDeAnuncios {
 
     @Test
     @DisplayName(
+            "Dado un lugar para un solo anuncio y dos socios · Cuando el que lo ocupa llega a su límite del mes · Entonces se muestra el del otro, y al recuperar saldo el primero espera su turno")
+    void sinSaldoDelMesDejaElLugar() {
+        dslFixtura.execute(
+                "UPDATE publicidad.espacio_publicitario SET capacidad_maxima_simultanea = 1 WHERE codigo LIKE 'INI-%' AND activo");
+        UUID primero = enElAire(pedido());
+        UUID cuentaDelPrimero = cuentaId;
+        assertThat(mira(ana, null)).isPresent();
+        cambiarDeSocio();
+        UUID segundo = enElAire(pedido());
+        assertThat(noSale(segundo)).isEqualTo("SIN_LUGAR");
+
+        saldoDelMes(cuentaDelPrimero, "0.0100");
+        assertThat(noSale(primero)).isEqualTo("LIMITE_DEL_MES");
+        assertThat(noSale(segundo)).isEmpty();
+        assertThat(ocupados()).isZero();
+        assertThat(mira(ana, null).orElseThrow().socioId()).contains(socioId);
+
+        saldoDelMes(cuentaDelPrimero, "9.0000");
+        assertThat(ocupados()).as("no vuelven los dos a la vez").isEqualTo(1);
+        assertThat(noSale(primero)).isEqualTo("SIN_LUGAR");
+        assertThat(mira(ana, null).orElseThrow().socioId()).contains(socioId);
+    }
+
+    @Test
+    @DisplayName("cuadre: con lo justo para una vista mas todavia ocupa su lugar")
+    void conLoJustoSigue() {
+        enElAire(pedido());
+        assertThat(mira(ana, null)).isPresent();
+
+        saldoDelMes(cuentaId, "0.0200");
+        assertThat(ocupados()).isEqualTo(1);
+        assertThat(mira(ana, null)).isPresent();
+        assertThat(ocupados()).isZero();
+    }
+
+    private void saldoDelMes(UUID cuenta, String queda) {
+        dslFixtura.execute(
+                """
+                UPDATE publicidad.cuenta_publicitaria SET limite_gasto_mensual = 10.00, saldo_consumido_mes = 10 - ?::numeric,
+                mes_consumido = to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM') WHERE id = ?
+                """,
+                queda,
+                cuenta);
+    }
+
+    private String noSale(UUID campanaId) {
+        return comoServicio(() -> gestion.ver(campanaId, operadora)).noSalePor().orElse("");
+    }
+
+    private int ocupados() {
+        return comoServicio(() -> gestion.lugares(operadora)).stream()
+                .filter(l -> l.lugar() == LugarDeAnuncio.INICIO)
+                .findFirst()
+                .orElseThrow()
+                .ocupados();
+    }
+
+    @Test
+    @DisplayName(
             "reintento: con la misma clave es la misma vista y se cobra una vez; con la clave de otro no se ve la suya")
     void reintento() {
         UUID id = enElAire(pedido());

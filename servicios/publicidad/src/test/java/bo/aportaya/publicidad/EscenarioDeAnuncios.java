@@ -51,19 +51,7 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
         gestion = gestion(false);
         operadora = contextoDe(fixtura.usuario());
         revisora = contextoDe(fixtura.usuario());
-        socioId = fixtura.socio("ACTIVO");
-        var alta = transaccion.execute(t -> anuncianteCU.darDeAlta(
-                new EntradaAnunciante(
-                        "SOCIO_COMERCIAL",
-                        null,
-                        socioId,
-                        fixtura.usuario(),
-                        "Socio que anuncia SRL",
-                        new BigDecimal("9000.00"),
-                        "BOB"),
-                operadora));
-        anuncianteId = alta.anuncianteId();
-        cuentaId = alta.cuentaPublicitariaId();
+        cambiarDeSocio();
         // El lugar toma el primer espacio activo de su tipo: se deja uno solo, el de esta prueba.
         apagados = dslFixtura
                 .fetch(
@@ -83,6 +71,23 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
                     p[0],
                     p[0]);
         }
+    }
+
+    /** De aca en mas, los pedidos son de un socio nuevo, con su propia cuenta. */
+    protected void cambiarDeSocio() {
+        socioId = fixtura.socio("ACTIVO");
+        var alta = transaccion.execute(t -> anuncianteCU.darDeAlta(
+                new EntradaAnunciante(
+                        "SOCIO_COMERCIAL",
+                        null,
+                        socioId,
+                        fixtura.usuario(),
+                        "Socio que anuncia SRL",
+                        new BigDecimal("9000.00"),
+                        "BOB"),
+                operadora));
+        anuncianteId = alta.anuncianteId();
+        cuentaId = alta.cuentaPublicitariaId();
     }
 
     @AfterEach

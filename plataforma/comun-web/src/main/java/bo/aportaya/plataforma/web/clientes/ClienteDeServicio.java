@@ -120,7 +120,7 @@ public class ClienteDeServicio {
         propagarTraza(cabeceras);
     }
 
-    static void propagarTraza(HttpHeaders cabeceras) {
+    public static void propagarTraza(HttpHeaders cabeceras) {
         String traza = bo.aportaya.plataforma.web.traza.Traza.actual();
         if (traza == null || traza.isBlank() || "sin-traza".equals(traza)) {
             traza = java.util.UUID.randomUUID().toString();

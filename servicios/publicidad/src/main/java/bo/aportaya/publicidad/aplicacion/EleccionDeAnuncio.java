@@ -52,7 +52,12 @@ public class EleccionDeAnuncio {
                 .map(EnCarrera::candidato)
                 .toList());
         boolean esperando = lleno && !suyos.isEmpty();
-        return new Eleccion(ganador, vivos.stream().map(EnCarrera::candidato).toList(), ganador.isEmpty() && esperando);
+        var sueltan = vivos.stream()
+                .filter(c -> c.enEntrega() && !c.ocupaLugar())
+                .map(c -> c.candidato().anuncioId())
+                .toList();
+        return new Eleccion(
+                ganador, vivos.stream().map(EnCarrera::candidato).toList(), sueltan, ganador.isEmpty() && esperando);
     }
 
     /** Lo que se le puede cobrar a un toque, con el conjunto, la campana y la cuenta bloqueados. */
@@ -81,6 +86,10 @@ public class EleccionDeAnuncio {
                         .orElse(true);
     }
 
-    /** @param hayUnoEsperando no se muestra nada, pero hay uno que podria si el espacio tuviera lugar */
-    record Eleccion(Optional<Candidato> ganador, List<Candidato> vivos, boolean hayUnoEsperando) {}
+    /**
+     * @param sueltanLugar los que ya no pueden pagar otra vista en el mes y dejan su lugar
+     * @param hayUnoEsperando no se muestra nada, pero hay uno que podria si el espacio tuviera lugar
+     */
+    record Eleccion(
+            Optional<Candidato> ganador, List<Candidato> vivos, List<UUID> sueltanLugar, boolean hayUnoEsperando) {}
 }

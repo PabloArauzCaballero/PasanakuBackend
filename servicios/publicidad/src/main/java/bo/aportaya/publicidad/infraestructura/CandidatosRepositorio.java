@@ -209,8 +209,14 @@ public class CandidatosRepositorio {
      */
     public record EnCarrera(
             Candidato candidato,
-            boolean ocupaLugar,
+            boolean enEntrega,
             Optional<PublicoDeAnuncio> publico,
             Optional<Integer> topePorPersonaDia,
-            String recurso) {}
+            String recurso) {
+
+        /** Quien ya no puede pagar otra vista en todo el mes no le quita el lugar a otro. Agotar el dia si lo conserva. */
+        public boolean ocupaLugar() {
+            return enEntrega && candidato.alcanzaElMes();
+        }
+    }
 }

@@ -68,9 +68,13 @@ public final class SubastaDelEspacio {
         /** Los tres topes: el dia, el total de la campana y el limite mensual de la cuenta. */
         public boolean puedeEntregar() {
             var costo = costoPosible(modeloPuja, pujaMaxima);
-            return alcanzaElDia()
-                    && costo.compareTo(quedaDelTotal) <= 0
-                    && quedaDelMes.map(queda -> costo.compareTo(queda) <= 0).orElse(true);
+            return alcanzaElDia() && costo.compareTo(quedaDelTotal) <= 0 && alcanzaElMes();
+        }
+
+        /** Cierto si a la cuenta le queda, este mes, lo que puede costar mostrarlo una vez mas (R-PUB-02). */
+        public boolean alcanzaElMes() {
+            var costo = costoPosible(modeloPuja, pujaMaxima);
+            return quedaDelMes.map(queda -> costo.compareTo(queda) <= 0).orElse(true);
         }
     }
 

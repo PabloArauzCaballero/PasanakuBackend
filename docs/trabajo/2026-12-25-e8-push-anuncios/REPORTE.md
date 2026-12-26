@@ -73,6 +73,7 @@ ninguna
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
 - Unión con `61372503e`: `evidencia/h5-union-definitiva.txt`
+- Correcciones de la revisión de R2, sobre `16d7ae1b8`: `evidencia/h6-correcciones-r2.txt`
 
 ## No cubierto
 - Sobre la unión definitiva no se repitieron los recorridos contra servicios reales, ni las suites de los demás servicios.

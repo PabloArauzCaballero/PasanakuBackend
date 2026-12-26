@@ -104,6 +104,7 @@ public class CU113EntregarAnuncio {
                 return Salida.sinAnuncio("ESPACIO_INACTIVO");
             }
             var elegida = eleccion.elegir(dsl, espacio, entrada, ahora);
+            elegida.sueltanLugar().forEach(id -> entregas.soltarLugar(dsl, id));
             if (elegida.ganador().isEmpty()) {
                 // AP-CU113-01 · no es un error de cliente: el espacio no muestra nada.
                 agotarLosQueNoLlegan(dsl, elegida.vivos());

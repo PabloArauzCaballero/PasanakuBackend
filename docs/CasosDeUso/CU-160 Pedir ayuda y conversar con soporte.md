@@ -23,7 +23,7 @@ normas: [ADR-075, Regla 90.1.3 (autorización por objeto), Regla 96.3.3 (idempot
 
 ## Flujo principal
 
-1. La persona elige una categoría, escribe un asunto y cuenta qué pasó (`abrirTicket`). Si viene de un movimiento, viaja su referencia.
+1. La persona elige una categoría, escribe un asunto y cuenta qué pasó (`abrirTicket`). Si viene de un movimiento, viaja su referencia, y se le pregunta a su servicio dueño si es de esa persona; si no contesta en un segundo, el ticket se abre igual, sin verificar.
 2. El sistema crea el ticket `ABIERTO` con un código `SOP-XXXXXXXX`, la prioridad que corresponde a la categoría y los vencimientos en horario de atención. El primer mensaje es lo que contó.
 3. La persona ve «Mis tickets» y abre el hilo. Cada novedad llega como aviso y la app pide lo nuevo.
 4. Responde con texto o una foto. Si el ticket esperaba su respuesta, vuelve a `EN_ATENCION`.
@@ -149,6 +149,10 @@ Entonces recibe 429 AP-CU160-09 y puede seguir contestando los que tiene
 Dada una persona que escribe en su caso con la cuenta suspendida
 Cuando un operador abre ese caso
 Entonces ve que la cuenta está suspendida y la persona no recibe esa marca
+
+Dado un ticket abierto desde un movimiento
+Cuando su servicio dueño no confirma que es de la persona
+Entonces se abre igual y el operador lo ve sin verificar
 ```
 
 ## Ver también
