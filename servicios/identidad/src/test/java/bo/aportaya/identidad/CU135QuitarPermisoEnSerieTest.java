@@ -150,6 +150,22 @@ class CU135QuitarPermisoEnSerieTest extends BaseDeGobiernoCU08 {
                 .hasMessageContaining("Revoca primero las asignaciones vigentes");
     }
 
+    @Test
+    @DisplayName("concurrencia: asignar un rol espera a quien lo esta retirando y se niega, sin dejar la asignacion")
+    void asignarMientrasSeRetira() {
+        UUID destinatario = operador();
+
+        assertThatThrownBy(() -> mientras(
+                        () -> casoDeUso.retirar(rol, "Ya no se usa", EVIDENCIA, como(actor)),
+                        () -> transaccion.executeWithoutResult(t -> asignar(operador(), destinatario, rol))))
+                .rootCause()
+                .hasMessageContaining("Ese rol no existe");
+        assertThat(semilla.fetchCount(semilla.selectOne()
+                        .from("identidad.asignacion_rol")
+                        .where("usuario_id = ? AND rol_id = ?", destinatario, rol)))
+                .isZero();
+    }
+
     /** Lo primero queda hecho y sin confirmar; la edicion empieza y espera; recien ahi se confirma. */
     private void mientras(Runnable loPrimero) throws Exception {
         mientras(loPrimero, this::quitar);

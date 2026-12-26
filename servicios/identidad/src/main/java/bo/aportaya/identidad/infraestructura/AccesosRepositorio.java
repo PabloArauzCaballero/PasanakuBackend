@@ -12,6 +12,8 @@ import static bo.aportaya.identidad.generado.Tables.USUARIO;
 import bo.aportaya.identidad.dominio.MotivoDeRevocacion;
 import bo.aportaya.identidad.dominio.PermisosEfectivos.AsignacionVigente;
 import bo.aportaya.identidad.dominio.SegregacionDeFunciones.Par;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -109,6 +111,10 @@ public class AccesosRepositorio {
                 .fetch(ROL.CODIGO));
     }
 
+    /**
+     * Escribir espera el candado del catalogo, y mientras tanto otra persona pudo retirar el rol: por eso se vuelve a mirar
+     * despues. El rechazo deshace la asignacion; si no, quedaria alguien con un rol retirado que sigue dando sus permisos.
+     */
     public UUID asignar(
             DSLContext dsl,
             UUID usuarioId,
@@ -118,7 +124,7 @@ public class AccesosRepositorio {
             UUID otorgadaPor,
             Optional<OffsetDateTime> vigenteHasta,
             OffsetDateTime ahora) {
-        return dsl.insertInto(ASIGNACION_ROL)
+        UUID asignacion = dsl.insertInto(ASIGNACION_ROL)
                 .set(ASIGNACION_ROL.USUARIO_ID, usuarioId)
                 .set(ASIGNACION_ROL.ROL_ID, rolId)
                 .set(ASIGNACION_ROL.AMBITO, ambito)
@@ -128,6 +134,10 @@ public class AccesosRepositorio {
                 .set(ASIGNACION_ROL.VIGENTE_HASTA, vigenteHasta.orElse(null))
                 .returning(ASIGNACION_ROL.ID)
                 .fetchOne(ASIGNACION_ROL.ID);
+        if (ambitoDelRol(dsl, rolId).isEmpty()) {
+            throw new ErrorDeNegocio(CodigoError.de(8, 1), "Ese rol no existe.");
+        }
+        return asignacion;
     }
 
     /** Revocar escribe; **la fila no se borra** ({@code R-AUD-01}). */
