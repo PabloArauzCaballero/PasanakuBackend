@@ -5,6 +5,25 @@
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/v1-visual-app-20261225`, encima de `-h12` de E4 (8c647da7f)
 - Peldaño de evidencia alcanzado: `TESTED`. Las pantallas se miraron con respuestas simuladas; no se recorrió el flujo contra los servicios reales ni en un teléfono. Falta la revisión de R2 y el CI.
 
+## Unión sobre la tanda de esta noche (2026-12-26)
+Rama `claude/f1-tanda-dos-20261226`: los 13 commits visuales sobre la primera tanda, unida hasta `d57bf4287`. Peldaño: `TESTED`; las imágenes se miraron, no se corrió en teléfono ni contra servicios reales.
+
+| Qué | Comando | Resultado |
+|---|---|---|
+| Paquete, sin actualizar imágenes | `flutter test test/unidad test/widget test/a11y test/goldens --timeout 60s --concurrency=2` | `01:55 +578: All tests passed!` |
+| App completa, sin actualizar imágenes | `flutter test --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true --concurrency=2` | `21:01 +3166 ~4: All tests passed!` |
+| Lint, formato, topes y tipos | `yarn workspace … lint` y `typecheck` | 0 en los dos |
+| Sin capturas nuevas | `bash scripts/ci/sin_capturas.sh origin/dev` | `sin_capturas: OK — ninguna captura nueva` |
+| Skill impeccable fuera | `git merge-base --is-ancestor` de 1e8b4b37d y 3e5991fe2; `git ls-files` | 1 y 1; ningún archivo |
+
+- **Imágenes:** antes de regenerar, el paquete dio `+554 -24` y la app `+2776 ~4 -390`: 388 rojos de imagen y 2 de funcionamiento. Las que no cambian pasaron, así que la plataforma sirve (el CI compara en Linux con Flutter 3.44.8). Se regeneraron 24 y 397, solo las que diferían; cada una tiene píxeles distintos.
+- **Las PNG de `docs/trabajo/2026-10-11…/evidencia` no son salida vieja:** `test/goldens/h10_*` y `h8_*` comparan contra ellas (también `motivo_de_salida_en_ingreso_test`), igual que las de `2026-12-01-ejec3-movil-ciclo/evidencia/r8` con `nota_de_custodia_visible_test`. Volverlas atrás pone rojo el CI; van regeneradas.
+- **Rojo 1, por la unión:** la prueba nueva de #1178 esperaba «•••• 4321» con espacio común; el diseño usa espacio duro. Se ajustó como en las otras pruebas.
+- **Rojo 2, de #1202:** `toques_de_campana_test` esperaba 50 ms fijos y falló una vez con la máquina cargada; sola pasó 3 de 3. Ahora espera el pedido por condición. La causa se deduce del código; no se reprodujo a propósito.
+- **Texto cortado:** al 200 % la ayuda del correo terminaba en «…», en el alta y en el perfil. Ya pasaba antes de esta pasada; ahora se lee entera.
+- **Generador de capturas:** usaba la campana anterior y no compilaba con la de #1202. Arreglado, con las rutas que manda el servidor.
+- **No cubierto en la unión:** CI, teléfono, lector de pantalla y servicios reales. Omitidas: 4 pruebas de `test/e2e_local`. De las 421 imágenes se miró una muestra por pantalla, en claro y oscuro donde existen las dos; no una por una.
+
 ## Completado
 
 | ID | Qué se logró | Comando | Resultado |
@@ -69,7 +88,7 @@ ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: e
 - La skill `impeccable` no va a `dev`, por decisión de la orquestadora: sale con un commit nuevo cuando F1 dé la base; sigue legible en `1e8b4b37d`.
 
 ## Riesgos residuales
-- La campana está vacía siempre: nada en `lib` llama a `BandejaNotificaciones.agregar`. El icono por tema se verá cuando alguien la conecte. No es visual; avisado a la orquestadora.
+- Resuelto por #1202: la campana ya lee del servidor, y el icono por tema se ve.
 - El comentario de `Notificacion.tono` promete `exito` y `alerta`; la pantalla entiende `ok` y `aviso`. Quien conecte la campana tiene que elegir uno.
 - En las hojas de confirmación el botón ahora se ve sin desplazar. Si el detalle no entra, se puede tocar sin haber leído todo; ahora el texto se desvanece sobre el botón para avisarlo. Pasa, por ejemplo, con el aviso de compra en duda a 360 de ancho. Lo tiene que mirar R2.
 - `contornoDeControl` usa `text3` porque `fieldBorder` no llega a 3:1 y su valor lo fija la bóveda.

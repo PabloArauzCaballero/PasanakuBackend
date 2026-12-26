@@ -44,9 +44,15 @@ List<Notificacion> _avisos() {
   return [
     a(0, 'Se acreditó tu carga', 'ok', '/billetera/inicio', false),
     a(1, 'Tu aporte vence mañana', 'aviso', '/pasanaku', false),
-    a(2, 'Tu compra está lista', 'info', '/alianzas/mis-compras', true),
+    a(2, 'Tu compra está lista', 'info', '/alianzas/tienda/mis-compras', true),
     a(3, 'Te escribió un negocio', 'info', '/conversaciones', true),
-    a(4, 'Entraste desde otro teléfono', 'error', '/identidad', true),
+    a(
+      4,
+      'Entraste desde otro teléfono',
+      'error',
+      '/identidad/dispositivos',
+      true,
+    ),
     a(5, 'Novedades de AportaYa', 'marca', null, true),
   ];
 }
