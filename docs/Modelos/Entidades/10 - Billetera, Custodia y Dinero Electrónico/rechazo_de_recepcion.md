@@ -6,7 +6,7 @@ tabla: rechazo_de_recepcion
 clase: RechazoDeRecepcion
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 clave_primaria: [id]
-columnas: 4
+columnas: 5
 fk_salientes: 1
 fk_entrantes: 0
 append_only: true
@@ -23,6 +23,7 @@ append_only: true
 | `id` | UUID | PK | no | PK |
 | `usuario_id` | UUID | FK IDX | no | FK, IDX |
 | `cuenta_destino_id` | UUID | IDX | no | IDX |
+| `huella` | CHAR(64) | — | no | — |
 | `ocurrido_en` | TIMESTAMPTZ | — | no | — |
 
 ## Claves foráneas salientes

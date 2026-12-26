@@ -798,6 +798,7 @@ entity "rechazo_de_recepcion" as rechrecep {
   --
   # usuario_id : UUID <<FK, IDX>>
   cuenta_destino_id : UUID <<IDX>>
+  huella : CHAR(64)
   ocurrido_en : TIMESTAMPTZ
 }
 

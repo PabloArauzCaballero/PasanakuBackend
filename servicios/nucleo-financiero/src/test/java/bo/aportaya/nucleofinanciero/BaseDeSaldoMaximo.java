@@ -14,8 +14,13 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -98,17 +103,17 @@ abstract class BaseDeSaldoMaximo extends BaseDeBilletera {
     }
 
     protected void transferir(UUID origen, UUID destino, String monto) {
+        transferir(transferencias, "sm-" + UUID.randomUUID(), origen, destino, monto);
+    }
+
+    protected void transferir(CU12TransferirSaldo caso, String clave, UUID origen, UUID destino, String monto) {
         var ctx = contextoDe(fixtura.titular(origen));
-        comoServicio.executeWithoutResult(t -> transferencias.ejecutar(
-                new EntradaTransferencia(
-                        "sm-" + UUID.randomUUID(),
-                        origen,
-                        destino,
-                        bob(monto),
-                        "aporte",
-                        Optional.empty(),
-                        Optional.empty()),
-                ctx));
+        caso.intento(
+                ctx,
+                () -> caso.ejecutar(
+                        new EntradaTransferencia(
+                                clave, origen, destino, bob(monto), "aporte", Optional.empty(), Optional.empty()),
+                        ctx));
     }
 
     protected ErrorDeNegocio rechazo(org.assertj.core.api.ThrowableAssert.ThrowingCallable accion) {
@@ -133,6 +138,33 @@ abstract class BaseDeSaldoMaximo extends BaseDeBilletera {
                 "SELECT count(*)::int FROM nucleo_financiero.rechazo_de_recepcion WHERE usuario_id = ? AND cuenta_destino_id = ?",
                 fixtura.titular(origen),
                 destino);
+    }
+
+    /** Los codigos de rechazo de las que no entraron. Cualquier otro error rompe la prueba. */
+    protected static List<String> aLaVez(Runnable... acciones) throws Exception {
+        var largada = new CyclicBarrier(acciones.length);
+        try (var hilos = Executors.newFixedThreadPool(acciones.length)) {
+            var tareas = new ArrayList<java.util.concurrent.Future<String>>();
+            for (Runnable accion : acciones) {
+                tareas.add(hilos.submit(() -> {
+                    largada.await(20, TimeUnit.SECONDS);
+                    try {
+                        accion.run();
+                        return "";
+                    } catch (ErrorDeNegocio e) {
+                        return e.codigo().valor();
+                    }
+                }));
+            }
+            var rechazos = new ArrayList<String>();
+            for (var tarea : tareas) {
+                String codigo = tarea.get(60, TimeUnit.SECONDS);
+                if (!codigo.isEmpty()) {
+                    rechazos.add(codigo);
+                }
+            }
+            return rechazos;
+        }
     }
 
     /** El rechazo de quien envia: el mismo siempre, sin decir por que. */

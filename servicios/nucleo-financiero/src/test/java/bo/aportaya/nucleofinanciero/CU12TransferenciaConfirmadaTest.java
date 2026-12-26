@@ -69,6 +69,30 @@ class CU12TransferenciaConfirmadaTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
+    @DisplayName(
+            "rechaza · quien recibe no puede: AP-CU12-03, la confirmacion no se gasta y el rechazo queda contado una vez")
+    void noPuedeRecibir() {
+        UUID clave = UUID.randomUUID();
+        String confirmada = evidencia(destino(), "40.00", clave, UUID.randomUUID());
+        // El maximo de su nivel es 900.000 (sintetico): le entran diez y no cuarenta.
+        fixtura.acreditar(suBilletera, new BigDecimal("899990.00"));
+
+        for (int vez = 0; vez < 2; vez++) {
+            var r = transferir("40.00", clave, confirmada);
+            assertThat(r.estado()).as(r.crudo()).isEqualTo(422);
+            assertThat(r.codigo()).isEqualTo("AP-CU12-03");
+        }
+
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.rechazo_de_recepcion WHERE usuario_id = ? AND cuenta_destino_id = ?",
+                        persona,
+                        suBilletera))
+                .isEqualTo(1);
+        assertThat(consumidas()).isZero();
+        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
+    }
+
+    @Test
     @DisplayName("rechaza · el alias pasa a ser de otra persona despues de confirmar: no se le manda a nadie")
     void aliasQueCambia() {
         UUID clave = UUID.randomUUID();

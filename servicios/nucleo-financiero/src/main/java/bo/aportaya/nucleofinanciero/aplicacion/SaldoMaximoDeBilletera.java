@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
@@ -68,8 +67,8 @@ public class SaldoMaximoDeBilletera {
 
     /** El de su nivel. El nivel sale de la fila tomada: puede haber cambiado recien. */
     protected Optional<Dinero> delNivel(DSLContext dsl, Cuenta cuenta) {
-        LocalDate hoy = reloj.ahora().atOffset(ZoneOffset.UTC).toLocalDate();
-        return limites.vigentes(dsl, CONCEPTO, cuenta.nivelDiligencia(), hoy).stream()
+        // La vigencia del catalogo se cuenta en dias de Bolivia.
+        return limites.vigentes(dsl, CONCEPTO, cuenta.nivelDiligencia(), reloj.hoy()).stream()
                 .flatMap(l -> l.montoMaximo().stream())
                 .filter(maximo -> maximo.moneda() == cuenta.moneda())
                 .reduce((uno, otro) -> uno.esMayorQue(otro) ? otro : uno);

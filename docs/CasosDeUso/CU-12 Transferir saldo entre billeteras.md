@@ -66,7 +66,7 @@ Transferir y pagar por QR se confirman siempre con segundo factor, sin importar 
 | 3b | La transferencia dice qué cuota paga | Rechazo `AP-CU12-23`; no se mueve saldo |
 | 3c | El destino es un grupo | Rechazo `AP-CU12-24`, también al consultar el destino; no se mueve saldo y el mensaje lleva a pagar la cuota |
 | 3d | La otra persona no puede recibir ese importe: su billetera no está operativa o pasaría el saldo máximo de su nivel | Rechazo `AP-CU12-03`; no se mueve saldo. El texto y el código son los mismos en todos los casos y no dicen cuál fue: su saldo, su nivel y su estado son de ella |
-| 3e | Se probó demasiadas veces hacia la misma billetera | Se rechaza todo por un rato, con lo mismo que 3d. Cada rechazo queda en [[rechazo_de_recepcion]], sin importe ni motivo. El tope y la ventana son configurables y provisorios hasta que los fije Cumplimiento |
+| 3e | Se probó demasiadas veces hacia la misma billetera | Se rechaza todo por un rato, con lo mismo que 3d. Cada rechazo queda en [[rechazo_de_recepcion]], sin importe ni motivo; repetir la misma transferencia con la misma clave cuenta una vez y contesta lo mismo. El tope y la ventana son configurables y provisorios hasta que los fije Cumplimiento |
 | 4a | Se supera el umbral acumulado | Se registra la operación relevante; la transferencia **no se bloquea** por ese solo hecho |
 
 ## Postcondiciones
@@ -219,6 +219,10 @@ Entonces se rechaza con AP-CU12-03, igual que a una billetera congelada, y no se
 Dada una persona que prueba importes hacia la misma billetera
 Cuando llega al tope de rechazos
 Entonces se le rechaza cualquier importe por un rato, con el mismo texto
+
+Dada una transferencia rechazada
+Cuando se repite la misma con su clave
+Entonces contesta lo mismo y cuenta una sola vez, y con otro importe cuenta aparte
 
 Dado un usuario que acumula USD 1.000 en transferencias desde billetera en 3 días
 Cuando ejecuta la que alcanza el umbral

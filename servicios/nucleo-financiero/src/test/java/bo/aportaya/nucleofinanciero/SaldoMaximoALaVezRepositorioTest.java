@@ -2,46 +2,13 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 /** Condicion 92 · dos entradas al borde del maximo a la vez, con transacciones reales: entra una sola. */
 class SaldoMaximoALaVezRepositorioTest extends BaseDeSaldoMaximo {
-
-    /** Los codigos de rechazo de las que no entraron. Cualquier otro error rompe la prueba. */
-    private static List<String> aLaVez(Runnable... acciones) throws Exception {
-        var largada = new CyclicBarrier(acciones.length);
-        try (var hilos = Executors.newFixedThreadPool(acciones.length)) {
-            var tareas = new ArrayList<java.util.concurrent.Future<String>>();
-            for (Runnable accion : acciones) {
-                tareas.add(hilos.submit(() -> {
-                    largada.await(20, TimeUnit.SECONDS);
-                    try {
-                        accion.run();
-                        return "";
-                    } catch (ErrorDeNegocio e) {
-                        return e.codigo().valor();
-                    }
-                }));
-            }
-            var rechazos = new ArrayList<String>();
-            for (var tarea : tareas) {
-                String codigo = tarea.get(60, TimeUnit.SECONDS);
-                if (!codigo.isEmpty()) {
-                    rechazos.add(codigo);
-                }
-            }
-            return rechazos;
-        }
-    }
 
     @RepeatedTest(5)
     @DisplayName("dos cargas al borde: queda una sola orden")

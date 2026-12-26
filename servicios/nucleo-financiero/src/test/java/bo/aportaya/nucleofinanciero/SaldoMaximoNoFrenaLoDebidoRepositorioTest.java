@@ -3,8 +3,10 @@ package bo.aportaya.nucleofinanciero;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.QuienPuedeRecibir;
 import bo.aportaya.nucleofinanciero.aplicacion.SaldoMaximoDeBilletera;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import java.math.BigDecimal;
@@ -54,5 +56,24 @@ class SaldoMaximoNoFrenaLoDebidoRepositorioTest extends BaseDeReparto {
                 .dependOnClassesThat()
                 .belongToAnyOf(SaldoMaximoDeBilletera.class, QuienPuedeRecibir.class)
                 .check(clases);
+    }
+
+    @Test
+    @DisplayName("solo hacen transferencias los dos caminos que anotan el rechazo")
+    void nadieSaltaElConteo() {
+        noClasses()
+                .that()
+                .doNotHaveSimpleName("TransferenciaConfirmada")
+                .and()
+                .doNotHaveSimpleName("PagarAPersonaPorQr")
+                .should()
+                .callMethod(
+                        CU12TransferirSaldo.class,
+                        "ejecutar",
+                        CU12TransferirSaldo.EntradaTransferencia.class,
+                        ContextoSesion.class)
+                .check(new ClassFileImporter()
+                        .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                        .importPackages("bo.aportaya.nucleofinanciero"));
     }
 }

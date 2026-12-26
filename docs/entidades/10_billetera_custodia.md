@@ -685,7 +685,7 @@ costo sea un requisito cumplido y no una sorpresa.
 
 **Por qué debe existir.** El rechazo deshace la transferencia entera. Sin una marca aparte no quedaría nada que contar, y con varias réplicas del servicio un contador en memoria no alcanza.
 
-**A nivel de sistema.** Se escribe en su propia transacción, con la billetera de destino todavía tomada; por eso `cuenta_destino_id` no lleva clave foránea (esperaría a la fila que esa misma operación tiene bloqueada). No guarda el importe ni el motivo. Append-only.
+**A nivel de sistema.** La transferencia se deshace hasta su punto de partida y la marca queda en esa misma transacción, sin pedir otra conexión. `huella` es el SHA-256 de esa transferencia: repetirla con la misma clave cuenta una vez. `cuenta_destino_id` no lleva clave foránea: es una marca de un intento, no una relación. No guarda el importe ni el motivo. Append-only.
 
 *Fuente: CU-12; `servicios/nucleo-financiero/.../QuienPuedeRecibir.java`.*
 

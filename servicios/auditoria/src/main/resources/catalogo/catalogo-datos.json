@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 38,
    "tablasDeNegocio": 35,
-   "columnas": 438,
+   "columnas": 439,
    "relaciones": 83,
    "appendOnly": 10,
    "conDatosPersonales": 5,
@@ -79292,7 +79292,7 @@
     "negocio": "Que nadie averigüe cuánto tiene otra persona probando importes: pasado un tope de rechazos, se rechaza todo por un rato con el mismo texto.",
     "porQue": "El rechazo deshace la transferencia entera. Sin una marca aparte no quedaría nada que contar, y con varias réplicas del servicio un contador en memoria no alcanza."
    },
-   "notaDeSistema": "Se escribe en su propia transacción, con la billetera de destino todavía tomada; por eso cuenta_destino_id no lleva clave foránea (esperaría a la fila que esa misma operación tiene bloqueada). No guarda el importe ni el motivo. Append-only.\n\n*Fuente: CU-12; servicios/nucleo-financiero/.../QuienPuedeRecibir.java.*",
+   "notaDeSistema": "La transferencia se deshace hasta su punto de partida y la marca queda en esa misma transacción, sin pedir otra conexión. huella es el SHA-256 de esa transferencia: repetirla con la misma clave cuenta una vez. cuenta_destino_id no lleva clave foránea: es una marca de un intento, no una relación. No guarda el importe ni el motivo. Append-only.\n\n*Fuente: CU-12; servicios/nucleo-financiero/.../QuienPuedeRecibir.java.*",
    "reglas": [],
    "columnas": [
     {
@@ -79325,6 +79325,16 @@
      "negocio": "Identificador de referencia para el concepto de cuenta destino en rechazo_de_recepcion.",
      "origenNegocio": "convencion",
      "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "huella",
+     "tipo": "CHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa huella en el modelo de rechazo_de_recepcion.",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(64), obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {

@@ -43,8 +43,12 @@ final class SaldoMaximoDePrueba {
 
     /** El de produccion: el del nivel sale del catalogo. */
     static SaldoMaximoDeBilletera porNivel() {
+        return porNivel(Reloj.delSistema());
+    }
+
+    private static SaldoMaximoDeBilletera porNivel(Reloj reloj) {
         return new SaldoMaximoDeBilletera(
-                "1000000.00", "150000.00", new LimiteRepositorio(), new OrdenRecargaRepositorio(), Reloj.delSistema());
+                "1000000.00", "150000.00", new LimiteRepositorio(), new OrdenRecargaRepositorio(), reloj);
     }
 
     /** Quien puede recibir con ese saldo maximo: tres rechazos en una hora y se corta. */
@@ -72,7 +76,7 @@ final class SaldoMaximoDePrueba {
                 new TransferenciaRepositorio(),
                 new LibroDeBilletera(),
                 BaseDeBilletera.limitesCU,
-                recepcion(porNivel(), dsl, transaccion, reloj),
+                recepcion(porNivel(reloj), dsl, transaccion, reloj),
                 new Outbox("nucleo_financiero"),
                 reloj);
     }

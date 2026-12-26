@@ -1,37 +1,69 @@
 BD_URL_ADMIN=<base local> ./gradlew :servicios:nucleo-financiero:{test,integrationTest,webTest,contractTest,testBarrido}
   :servicios:cumplimiento:{test,integrationTest,webTest,contractTest,testBarrido} :plataforma:comun-pruebas:{contractTest,testBarrido} spotlessCheck
 
-comun-pruebas      contractTest     pruebas=25 salteadas=0 fallas=0 errores=0
-comun-pruebas      testBarrido      pruebas=10 salteadas=0 fallas=0 errores=0
-cumplimiento       contractTest     pruebas=6 salteadas=0 fallas=0 errores=0
-cumplimiento       integrationTest  pruebas=483 salteadas=0 fallas=0 errores=0
-cumplimiento       test             pruebas=63 salteadas=0 fallas=0 errores=0
-cumplimiento       testBarrido      pruebas=2 salteadas=0 fallas=0 errores=0
-cumplimiento       webTest          pruebas=146 salteadas=0 fallas=0 errores=0
-nucleo-financiero  contractTest     pruebas=19 salteadas=0 fallas=0 errores=0
-nucleo-financiero  integrationTest  pruebas=1100 salteadas=0 fallas=0 errores=0
-nucleo-financiero  test             pruebas=175 salteadas=0 fallas=0 errores=0
-nucleo-financiero  testBarrido      pruebas=4 salteadas=0 fallas=0 errores=0
-nucleo-financiero  webTest          pruebas=202 salteadas=0 fallas=0 errores=0
+nucleo-financiero  contractTest     pruebas=19 salteadas=0 fallas=0
+nucleo-financiero  integrationTest  pruebas=1107 salteadas=0 fallas=0
+nucleo-financiero  test             pruebas=175 salteadas=0 fallas=0
+nucleo-financiero  testBarrido      pruebas=4 salteadas=0 fallas=0
+nucleo-financiero  webTest          pruebas=202 salteadas=0 fallas=0
+cumplimiento       contractTest     pruebas=6 salteadas=0 fallas=0
+cumplimiento       integrationTest  pruebas=483 salteadas=0 fallas=0
+cumplimiento       test             pruebas=63 salteadas=0 fallas=0
+cumplimiento       testBarrido      pruebas=2 salteadas=0 fallas=0
+cumplimiento       webTest          pruebas=146 salteadas=0 fallas=0
+comun-pruebas      contractTest     pruebas=25 salteadas=0 fallas=0
+comun-pruebas      testBarrido      pruebas=10 salteadas=0 fallas=0
+TOTAL 2242
+
+Conexiones: con el rechazo anotado en una segunda conexion (como estaba antes), RechazosConElPoolRealRepositorioTest da 3 fallas de 4: CannotCreateTransactionException. Con la forma nueva, 0.
 
 Pruebas de la condicion 92:
- PASS SaldoMaximoPorKafkaRepositorioTest | el aviso llega por Kafka y deja una sola alerta, aunque el libro lo emita dos veces
- PASS SaldoMaximoSuperadoRepositorioTest | correcto y duplicado: una alerta abierta sin importe; el mismo evento, u otro de la misma carga, no suma
- PASS SaldoMaximoSuperadoRepositorioTest | limite: con la regla apagada por Cumplimiento el aviso se da por recibido y no levanta nada
- PASS SaldoMaximoSuperadoRepositorioTest | reserva: levantar la alerta no emite ningun evento ni aviso a la persona
  PASS CU10SaldoMaximoPorNivelTest | Dada una carga ya pagada · Cuando otra plata entró antes y con ella se pasa el máximo · Entonces se acredita igual, Cumplimiento recibe el aviso sin importes y no se puede cargar más hasta bajar
  PASS CU10SimulacionSaldoMaximoTest | Dada una recarga que dejaría el saldo por encima del máximo · Cuando se solicita · Entonces se rechaza AP-CU10-02 ANTES de cobrar: sin orden, sin pedirle nada al banco y sin acreditación parcial
  PASS CU12SaldoMaximoPorNivelTest | Dada una persona a la que la transferencia le haría pasar el saldo máximo de su nivel · Cuando se la envían · Entonces se rechaza con AP-CU12-03, igual que a una billetera congelada, y no se mueve saldo
  PASS CU12SaldoMaximoPorNivelTest | Dada una persona que prueba importes hacia la misma billetera · Cuando llega al tope de rechazos · Entonces se le rechaza cualquier importe por un rato, con el mismo texto
+ PASS CU12SaldoMaximoPorNivelTest | Dada una transferencia rechazada · Cuando se repite la misma con su clave · Entonces contesta lo mismo y cuenta una sola vez, y con otro importe cuenta aparte
+ PASS CU12TransferenciaConfirmadaTest | Dada una transferencia a otra persona · Cuando quien la envía la confirma con su segundo factor · Entonces se hace una vez y la evidencia queda gastada · Y repetir la misma clave devuelve la misma transferencia sin pedir otra
+ PASS CU12TransferenciaConfirmadaTest | Dada una transferencia cuyo destino es un grupo · Cuando se consulta el destino o se envía · Entonces se rechaza con AP-CU12-24 y no se mueve saldo · Y repetir la clave de una hecha antes devuelve la original
+ PASS CU12TransferenciaConfirmadaTest | compensa · sin saldo no se transfiere ni se gasta la evidencia; con saldo, la misma sirve
+ PASS CU12TransferenciaConfirmadaTest | concurrencia · ocho envios de la misma transferencia confirmada: una sola, y los ocho la ven
+ PASS CU12TransferenciaConfirmadaTest | rechaza · el alias pasa a ser de otra persona despues de confirmar: no se le manda a nadie
+ PASS CU12TransferenciaConfirmadaTest | rechaza · entre ver a quien va y confirmar aparece otra persona con ese nombre: no se manda nada, y una app vieja tampoco elige
+ PASS CU12TransferenciaConfirmadaTest | rechaza · importe cero (AP-CU12-22) y un concepto con caracteres de control (400 en ese campo)
+ PASS CU12TransferenciaConfirmadaTest | rechaza · quien recibe no puede: AP-CU12-03, la confirmacion no se gasta y el rechazo queda contado una vez
+ PASS CU12TransferenciaConfirmadaTest | rechaza · si grupos no contesta, dice que no se pudo comprobar (AP-CU12-19), no que el destino no existe
+ PASS CU12TransferenciaConfirmadaTest | rechaza · sin evidencia AP-CU12-15; vencida, usada, de otro importe, clave o persona AP-CU12-16
+ PASS CU12TransferenciaConfirmadaTest | rechaza · transferirse a una misma (AP-CU12-21): ni se confirma ni queda una transaccion
+ PASS ConsumidorDeSaldoMaximoKafkaTest | invalido: sin identificador, con uno que no es UUID, vacio, que no es JSON o sin cabeceras se rechaza
+ PASS ConsumidorDeSaldoMaximoKafkaTest | pacto con nucleo-financiero · consumidor: lee el ejemplo, y el evento lleva solo identificadores
+ PASS RechazosConElPoolRealRepositorioTest | 1 conexiones, 4 personas a la vez
+ PASS RechazosConElPoolRealRepositorioTest | 20 conexiones, 60 personas a la vez
+ PASS RechazosConElPoolRealRepositorioTest | dentro de otra transaccion no se intenta: el rechazo se perderia con ella
+ PASS RechazosConElPoolRealRepositorioTest | el maximo que empieza maniana rige desde la medianoche de Bolivia, no desde la de Greenwich
  PASS SaldoMaximoALaVezRepositorioTest | la misma persona probando ocho importes a la vez: no se anotan mas rechazos que el tope
  PASS SaldoMaximoALaVezRepositorioTest | repetition 1 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 1 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 1 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 2 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 2 of 5
  PASS SaldoMaximoALaVezRepositorioTest | repetition 2 of 5
  PASS SaldoMaximoALaVezRepositorioTest | repetition 3 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 3 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 3 of 5
  PASS SaldoMaximoALaVezRepositorioTest | repetition 4 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 4 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 4 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 5 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 5 of 5
  PASS SaldoMaximoALaVezRepositorioTest | repetition 5 of 5
  PASS SaldoMaximoNoFrenaLoDebidoRepositorioTest | el maximo lo miran solo la carga y la transferencia: ninguna otra entrada de plata depende de el
  PASS SaldoMaximoNoFrenaLoDebidoRepositorioTest | lo que devuelve el cierre del grupo se acredita por encima del maximo
+ PASS SaldoMaximoNoFrenaLoDebidoRepositorioTest | solo hacen transferencias los dos caminos que anotan el rechazo
+ PASS SaldoMaximoPorKafkaRepositorioTest | el aviso llega por Kafka y deja una sola alerta, aunque el libro lo emita dos veces
  PASS SaldoMaximoPorNivelRepositorioTest | la carga: rige el maximo del nivel, justo en el tope pasa, y el rechazo dice cuanto se puede cargar todavia
  PASS SaldoMaximoPorNivelRepositorioTest | lo que otro manda: justo en el tope entra; de mas no mueve nada, y lo que ya prometio una carga cuenta
  PASS SaldoMaximoPorNivelRepositorioTest | sin maximo configurado para el nivel no entra nada; si cambia el nivel rige el nuevo desde la siguiente
  PASS SaldoMaximoReversoRepositorioTest | el reverso de un aporte acredita por encima del maximo
+ PASS SaldoMaximoSuperadoRepositorioTest | correcto y duplicado: una alerta abierta sin importe; el mismo evento, u otro de la misma carga, no suma
+ PASS SaldoMaximoSuperadoRepositorioTest | limite: con la regla apagada por Cumplimiento el aviso se da por recibido y no levanta nada
+ PASS SaldoMaximoSuperadoRepositorioTest | reserva: levantar la alerta no emite ningun evento ni aviso a la persona

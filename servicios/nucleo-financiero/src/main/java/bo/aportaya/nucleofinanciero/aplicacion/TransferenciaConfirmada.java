@@ -103,13 +103,15 @@ public class TransferenciaConfirmada {
             CU12TransferirSaldo.rechazarSiDicePagarUnaCuota(entrada);
         }
         var permiso = hecha ? null : autorizacion.exigir(acto, evidencia, ctx);
-        return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
-            libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, entrada.claveIdempotencia());
-            if (!yaExiste(dsl, entrada, ctx)) {
-                autorizacion.gastar(dsl, permiso, acto, ctx);
-            }
-            return transferencias.ejecutar(entrada, ctx);
-        }));
+        return transferencias.intento(
+                ctx,
+                () -> datos.conContexto(ctx, dsl -> {
+                    libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, entrada.claveIdempotencia());
+                    if (!yaExiste(dsl, entrada, ctx)) {
+                        autorizacion.gastar(dsl, permiso, acto, ctx);
+                    }
+                    return transferencias.ejecutar(entrada, ctx);
+                }));
     }
 
     private void rechazarGrupo(DSLContext dsl, UUID cuentaDestino) {

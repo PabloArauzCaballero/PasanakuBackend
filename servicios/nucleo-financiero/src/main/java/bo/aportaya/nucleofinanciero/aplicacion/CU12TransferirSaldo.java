@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites.EntradaLimites;
+import bo.aportaya.nucleofinanciero.dominio.HuellaDePeticion;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,6 +72,12 @@ public class CU12TransferirSaldo {
         this.reloj = reloj;
     }
 
+    /** Un intento de transferir con todo lo que lo rodea: {@link QuienPuedeRecibir#anotandoElRechazo}. */
+    public <T> T intento(ContextoSesion ctx, Supplier<T> accion) {
+        return recepcion.anotandoElRechazo(ctx, accion);
+    }
+
+    /** Siempre dentro de un {@link #intento}: si no, un rechazo no quedaria contado. */
     @Transactional
     public SalidaTransferencia ejecutar(EntradaTransferencia entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -132,7 +140,17 @@ public class CU12TransferirSaldo {
 
             // AP-CU12-03: se comprueba el DESTINO tambien. Acreditar en una cuenta cerrada deja plata que nadie puede
             // sacar. Va al final: nadie prueba importes que no tiene para averiguar cuanto le entra al otro.
-            recepcion.exigir(dsl, destino, entrada.monto(), ctx);
+            recepcion.exigir(
+                    dsl,
+                    destino,
+                    entrada.monto(),
+                    HuellaDePeticion.de(
+                            entrada.claveIdempotencia(),
+                            origen.id(),
+                            destino.id(),
+                            entrada.monto(),
+                            entrada.monto().moneda()),
+                    ctx);
 
             UUID transaccionId = libro.registrar(
                     dsl,

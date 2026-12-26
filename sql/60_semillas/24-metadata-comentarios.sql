@@ -3209,6 +3209,7 @@ COMMENT ON TABLE nucleo_financiero.rechazo_de_recepcion IS '[NEGOCIO] La marca d
 COMMENT ON COLUMN nucleo_financiero.rechazo_de_recepcion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN nucleo_financiero.rechazo_de_recepcion.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.rechazo_de_recepcion.cuenta_destino_id IS '[NEGOCIO] Identificador de referencia para el concepto de cuenta destino en `rechazo_de_recepcion`. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN nucleo_financiero.rechazo_de_recepcion.huella IS '[NEGOCIO] Atributo que representa huella en el modelo de `rechazo_de_recepcion`. [SISTEMA] char(64), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.rechazo_de_recepcion.ocurrido_en IS '[NEGOCIO] Marca temporal o fecha de ocurrido en `rechazo_de_recepcion`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE nucleo_financiero.orden_recarga IS '[NEGOCIO] El *cash-in* y el *cash-out*: los dos puntos donde el dinero cruza la frontera entre el mundo bancario y el saldo de la app.. Son las operaciones de mayor riesgo del sistema, y por eso son asimétricas a propósito:
 

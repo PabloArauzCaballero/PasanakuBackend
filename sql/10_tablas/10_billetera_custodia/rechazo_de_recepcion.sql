@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.rechazo_de_recepcion (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
   usuario_id                         UUID NOT NULL,
   cuenta_destino_id                  UUID NOT NULL,
+  huella                             CHAR(64) NOT NULL,
   ocurrido_en                        TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_rechazo_de_recepcion PRIMARY KEY (id)
 );

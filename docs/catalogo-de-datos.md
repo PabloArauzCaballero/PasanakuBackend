@@ -9356,6 +9356,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `cuenta_destino_id` | UUID | Identificador de referencia para el concepto de cuenta destino en `rechazo_de_recepcion`. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `huella` | CHAR(64) | Atributo que representa huella en el modelo de `rechazo_de_recepcion`. | CHAR(64), obligatoria. | NINGUNA |
 | `ocurrido_en` | TIMESTAMPTZ | Marca temporal o fecha de ocurrido en `rechazo_de_recepcion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `regla_antifraude`

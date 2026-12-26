@@ -53,4 +53,28 @@ class CU12SaldoMaximoPorNivelTest extends BaseDeSaldoMaximo {
         assertThatCode(() -> transferir(curioso, tercera, "1.00")).doesNotThrowAnyException();
         assertThat(saldo(curioso)).isEqualByComparingTo("399.00");
     }
+
+    @Test
+    @DisplayName(
+            "Dada una transferencia rechazada · Cuando se repite la misma con su clave · Entonces contesta lo mismo y cuenta una sola vez, y con otro importe cuenta aparte")
+    void laMismaCuentaUnaVez() {
+        maximo(NIVEL, "600.00");
+        UUID envia = billeteraCon("400.00");
+        UUID recibe = billeteraCon("500.00");
+
+        for (int vez = 0; vez < 6; vez++) {
+            esElDeSiempre(rechazo(() -> transferir(transferencias, "la-misma", envia, recibe, "200.00")));
+        }
+        assertThat(rechazosAnotados(envia, recibe)).isEqualTo(1);
+
+        // Que ahora entre no cambia la respuesta de esa transferencia: repetirla no sirve para enterarse.
+        maximo(NIVEL, "900.00");
+        esElDeSiempre(rechazo(() -> transferir(transferencias, "la-misma", envia, recibe, "200.00")));
+        maximo(NIVEL, "600.00");
+        esElDeSiempre(rechazo(() -> transferir(transferencias, "la-misma", envia, recibe, "150.00")));
+        assertThat(rechazosAnotados(envia, recibe)).isEqualTo(2);
+
+        assertThatCode(() -> transferir(envia, recibe, "50.00")).doesNotThrowAnyException();
+        assertThat(saldo(recibe)).isEqualByComparingTo("550.00");
+    }
 }

@@ -88,57 +88,62 @@ public class PagarAPersonaPorQr {
         });
     }
 
-    @Transactional
     public ComprobanteQr pagar(EntradaPagoQr entrada, AutorizacionDePago.Permiso permiso, ContextoSesion ctx) {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         UUID id = internos.identificar(entrada.contenido());
-        return datos.conContexto(ctx, dsl -> {
-            // Los reintentos simultaneos de la misma clave se turnan ANTES de mirar si ya se pago y de gastar la
-            // evidencia.
-            libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), P2P, entrada.claveIdempotencia());
-            var qr = qrs.bloquear(dsl, id).orElseThrow(QrInterno::noValido);
-            var repetido = pagoPrevio(dsl, qr, entrada, ctx);
-            if (repetido.isPresent()) {
-                return repetido.get();
-            }
-            ReglasDeQr.exigirVigente(qr, ahora);
-            if (qrs.negocioDe(dsl, qr.cuentaId()).isPresent()) {
-                // Un negocio cobra por PagarANegocioPorQr (verificado y con asiento), nunca como transferencia entre
-                // personas.
-                throw QrInterno.noValido();
-            }
-            Dinero importe = ReglasDeQr.importeConfirmado(qr, entrada);
-            if (qr.cuentaId().equals(entrada.cuentaOrigenId())) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 2), "No podes pagarte un QR a vos mismo.");
-            }
-            boolean esReintento = libro.porClaveIdempotencia(dsl, ctx.usuarioId(), P2P, entrada.claveIdempotencia())
-                    .isPresent();
-            if (esReintento && qr.esDinamico()) {
-                // La clave ya es de otra transaccion (una transferencia, u otro QR): este cobro no se da por pagado con
-                // ella.
-                throw claveDeOtroPago();
-            }
-            if (!esReintento) {
-                autorizacion.gastar(dsl, permiso, QrInterno.confirmado(qr, importe, entrada), ctx);
-            }
-            var comprobante = transferir(dsl, qr, importe, entrada, ctx);
-            if (qr.esDinamico() && !qrs.usar(dsl, qr.id(), comprobante.transaccionId(), ahora)) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 9), "Ese QR ya se uso.");
-            }
-            if (!esReintento) {
-                outbox.emitir(
-                        dsl,
-                        new EventoDominio(
-                                "nucleo_financiero.qr_pagado",
-                                "qr_transferencia",
-                                qr.id(),
-                                Map.of(
-                                        "transaccionId",
-                                        comprobante.transaccionId().toString()),
-                                UUID.fromString(ctx.traza().id())));
-            }
-            return comprobante;
-        });
+        return transferencias.intento(
+                ctx,
+                () -> datos.conContexto(ctx, dsl -> {
+                    // Los reintentos simultaneos de la misma clave se turnan ANTES de mirar si ya se pago y de gastar
+                    // la
+                    // evidencia.
+                    libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), P2P, entrada.claveIdempotencia());
+                    var qr = qrs.bloquear(dsl, id).orElseThrow(QrInterno::noValido);
+                    var repetido = pagoPrevio(dsl, qr, entrada, ctx);
+                    if (repetido.isPresent()) {
+                        return repetido.get();
+                    }
+                    ReglasDeQr.exigirVigente(qr, ahora);
+                    if (qrs.negocioDe(dsl, qr.cuentaId()).isPresent()) {
+                        // Un negocio cobra por PagarANegocioPorQr (verificado y con asiento), nunca como transferencia
+                        // entre
+                        // personas.
+                        throw QrInterno.noValido();
+                    }
+                    Dinero importe = ReglasDeQr.importeConfirmado(qr, entrada);
+                    if (qr.cuentaId().equals(entrada.cuentaOrigenId())) {
+                        throw new ErrorDeNegocio(CodigoError.de(12, 2), "No podes pagarte un QR a vos mismo.");
+                    }
+                    boolean esReintento = libro.porClaveIdempotencia(
+                                    dsl, ctx.usuarioId(), P2P, entrada.claveIdempotencia())
+                            .isPresent();
+                    if (esReintento && qr.esDinamico()) {
+                        // La clave ya es de otra transaccion (una transferencia, u otro QR): este cobro no se da por
+                        // pagado con
+                        // ella.
+                        throw claveDeOtroPago();
+                    }
+                    if (!esReintento) {
+                        autorizacion.gastar(dsl, permiso, QrInterno.confirmado(qr, importe, entrada), ctx);
+                    }
+                    var comprobante = transferir(dsl, qr, importe, entrada, ctx);
+                    if (qr.esDinamico() && !qrs.usar(dsl, qr.id(), comprobante.transaccionId(), ahora)) {
+                        throw new ErrorDeNegocio(CodigoError.de(12, 9), "Ese QR ya se uso.");
+                    }
+                    if (!esReintento) {
+                        outbox.emitir(
+                                dsl,
+                                new EventoDominio(
+                                        "nucleo_financiero.qr_pagado",
+                                        "qr_transferencia",
+                                        qr.id(),
+                                        Map.of(
+                                                "transaccionId",
+                                                comprobante.transaccionId().toString()),
+                                        UUID.fromString(ctx.traza().id())));
+                    }
+                    return comprobante;
+                }));
     }
 
     private static ErrorDeNegocio claveDeOtroPago() {

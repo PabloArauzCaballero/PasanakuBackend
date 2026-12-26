@@ -22,6 +22,7 @@
   - Una carga ya pagada se acredita aunque en el medio haya entrado otra plata: el dinero ya es de la persona.
   - Agregado por la orquestadora el 2026-12-25: tope de intentos, mismo rechazo que cualquier otro «no puede recibir», aviso a Cumplimiento cuando una carga ya pagada pasa el máximo.
   - El tope de rechazos (5) y su ventana (24 h) son provisorios. A confirmar: Cumplimiento.
+  - M10 a M12 salieron de la revisión de R4 (2026-12-25).
   - El tope de configuración sigue valiendo: rige el menor de los dos.
 
 ## H1 — El máximo del nivel se cumple
@@ -44,6 +45,9 @@
 | H1.S1.M7 | Tope de rechazos | Al llegar al tope se rechaza todo por un rato, solo a esa persona y hacia esa billetera; ocho a la vez no lo pasan | `integrationTest --tests '*SaldoMaximo*'` → verde | HECHO |
 | H1.S1.M8 | La carga ya pagada se acredita y avisa | Pasa el máximo, sale un aviso sin importes, no puede cargar más hasta bajar | `integrationTest --tests '*CU10SaldoMaximo*'` → verde | HECHO |
 | H1.S1.M9 | Cumplimiento recibe el aviso | Una sola alerta por carga, por Kafka real; apagable por regla; a la persona no se le avisa | `:servicios:cumplimiento:integrationTest --tests '*SaldoMaximo*'` → verde | HECHO |
+| H1.S1.M10 | Un rechazo usa una sola conexión | 60 personas rechazadas a la vez con las 20 conexiones del servicio: todas reciben su rechazo y quedan anotadas; la confirmación no se gasta | `integrationTest --tests '*PoolReal*' --tests 'CU12TransferenciaConfirmada*'` → verde | HECHO |
+| H1.S1.M11 | Repetir la misma cuenta una vez | Misma clave: misma respuesta y un solo rechazo anotado; otro importe cuenta aparte | `integrationTest --tests '*CU12SaldoMaximo*'` → verde | HECHO |
+| H1.S1.M12 | La vigencia del máximo es en días de Bolivia | A las 23:59 del día anterior no rige; a las 00:00 sí | `integrationTest --tests '*PoolReal*'` → verde | HECHO |
 | H1.S1.M5 | Lo que se debe entra igual | Reverso y devolución del cierre acreditan por encima del máximo, y ninguna otra entrada de plata lo consulta | `integrationTest --tests '*SaldoMaximoPorNivel*'` → verde | HECHO |
 
 ### H1.S2 — Contrato y app
