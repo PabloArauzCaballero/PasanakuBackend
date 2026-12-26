@@ -8,6 +8,7 @@ import bo.aportaya.identidad.aplicacion.CU09CambiarCredencial;
 import bo.aportaya.identidad.aplicacion.CambiarClaveDeCuenta;
 import bo.aportaya.identidad.dominio.TurnosDeCalculo;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -22,7 +23,9 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
+import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,19 +44,22 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
     private final TurnosDeCalculo turnos = new TurnosDeCalculo(4, 1, 1_000, Duration.ofMinutes(1));
     private CambiarClaveDeCuenta cambio;
     private TransactionTemplate real;
+    private DSLContext enElServicio;
 
     @BeforeEach
     void armarElCambio() {
         var fuente = ComoElServicio.conRol("svc_identidad");
         var gestor = new DataSourceTransactionManager(fuente);
-        var datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
+        enElServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        var datos = new Datos(enElServicio);
         real = new TransactionTemplate(gestor);
         cambio = new CambiarClaveDeCuenta(
                 new CU09CambiarCredencial(
                         datos,
                         new UsuarioRepositorio(),
                         new CredencialRepositorio(),
-                        hasheador,
+                        // Los mismos turnos del pedido, como desplegado: el calculo no vuelve a pedir uno.
+                        new Argon2Hasheador("pimienta-de-prueba", turnos),
                         new AccesoRepositorio(),
                         frenoDelCambio(),
                         new Outbox("identidad"),
@@ -164,6 +170,46 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
         assertThat(respuestas).filteredOn("AP-CU09-01"::equals).hasSize(5);
         assertThat(respuestas).filteredOn("AP-CU04-05"::equals).hasSize(55);
         assertThat(anotados(ana.id())).isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("concurrencia: si quien prueba se va mientras espera su turno, el fallo queda contado igual")
+    void siSeVaTambienCuenta() throws Exception {
+        Persona ana = conClaveDeAntes();
+        var tomado = new CountDownLatch(1);
+        var soltar = new CountDownLatch(1);
+        try (var hilos = Executors.newFixedThreadPool(6)) {
+            hilos.submit(() -> real.executeWithoutResult(t -> {
+                new AccesoRepositorio().serializarPorUsuario(enElServicio, ana.id());
+                tomado.countDown();
+                esperar(soltar);
+            }));
+            assertThat(tomado.await(30, TimeUnit.SECONDS)).isTrue();
+            var pedidos = IntStream.range(0, 3)
+                    .mapToObj(i -> hilos.submit(() -> cambiar(ana.id(), MALA + i, CLAVE_NUEVA)))
+                    .toList();
+            long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+            while (enEspera() < 3 && System.nanoTime() < limite) {
+                Thread.onSpinWait();
+            }
+            pedidos.forEach(p -> p.cancel(true));
+            soltar.countDown();
+        }
+        assertThat(anotados(ana.id())).isEqualTo(3);
+        IntStream.range(0, 2).forEach(i -> cambiar(ana.id(), MALA, CLAVE_NUEVA));
+        assertThat(cambiar(ana.id(), CLAVE_VIEJA, CLAVE_NUEVA)).isEqualTo("AP-CU04-05");
+    }
+
+    private int enEspera() {
+        return cuantos("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted");
+    }
+
+    private static void esperar(CountDownLatch senal) {
+        try {
+            senal.await(30, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @Test
