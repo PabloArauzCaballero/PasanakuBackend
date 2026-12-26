@@ -1155,7 +1155,7 @@ canales refs/pull/NUMERO/head -crear
 docker inspect -f 'oom={{.State.OOMKilled}} reinicios={{.RestartCount}}' aportaya-kafka
 ```
 
-La primera dice cuántos faltan y termina en `PARAR`: es lo esperado. La segunda tiene que terminar en `SEGUIR`. Lo probé con un Kafka real y los canales de la versión vieja: faltaban 92, y tardó un minuto y medio. En el servidor puede tardar más. Si se corta, o si Kafka se reinicia, esperar a que vuelva y repetir: sigue desde donde quedó.
+La primera dice cuántos faltan y termina en `PARAR`: es lo esperado. La segunda tiene que terminar en `SEGUIR`. Lo probé con un Kafka real y los canales de la versión vieja: faltaban 92, y tardó un minuto y medio. T1 lo repitió con los 17 servicios viejos andando: 99 segundos, Kafka llegó a 642 MB de 1.536, ningún servicio se reinició ni anotó errores, y los nuevos arrancaron bien después. En el servidor puede tardar más. Si se corta, o si Kafka se reinicia, esperar a que vuelva y repetir: sigue desde donde quedó.
 
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
 
@@ -1351,7 +1351,7 @@ guardadas() {
 guardadas
 ```
 
-Con `PARAR`, no detener los servicios: avisar a la orquestadora y a T1 con lo que muestra. Escrito leyendo el guion y probado con respuestas simuladas de Docker; no se probó en el servidor.
+Con `PARAR`, no detener los servicios: avisar a la orquestadora y a T1 con lo que muestra. Lo probó T1 en su ensayo: `SEGUIR` con todo guardado, y `PARAR` al quitar una imagen. No se probó en el servidor.
 
 **Detener los servicios viejos.** Con la entrada cerrada siguen haciendo sus trabajos programados, y uno puede chocar con el cambio de la base (`deadlock detected`, lo vio T1). El despliegue los reemplaza por los nuevos:
 
@@ -2230,6 +2230,7 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
 | Esperar la app nueva (paso 5), también con TEST cerrado | Entre 16 y 23 minutos en las tres últimas que salieron bien |
 | Ida y vuelta de T1, 26/12, a 1ce683ec4: corte sin construir, y vuelta atrás | 146 y 167 segundos. Canales de a tres, 229 segundos; de a uno, 536. Con el paso 3-C, eso queda fuera del corte |
+| Ensayo definitivo de T1, 26/12, con la versión del paso 1 | Corte de 144 segundos y vuelta atrás de 169, sin construir. Cambio de la base: 17 segundos, a la primera, con los 17 detenidos |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
 Las consultas del paso 3 están completas. Se vuelven a bajar el día del pase, por si cambiaron.

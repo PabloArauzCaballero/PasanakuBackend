@@ -13,7 +13,8 @@
 | [Hoja de la persona del servidor](./PASOS-DE-LA-PERSONA.md), con cargos, y [avisos](./AVISO-A-QUIENES-PRUEBAN.md) | Hecho. Falta que los vea el usuario |
 | **Commit que se prueba y se fusiona: 5abea7ed5** (#1196; F1, 04:32 UTC) | Contra 7db59ce4c no cambian `sql`, `infra`, `despliegue`, `servicios`, `plataforma`, el compose ni la app: valen la comparación y el ensayo de datos. Solo sale una pieza de pantalla del backoffice |
 | Comparación (275) y ensayo de datos | **Bien** sobre 7db59ce4c, desde `test` 2cb096d08 y desde `dev` 0f9d66ea4 ([evidencia](./evidencia/paso-1-7db59ce4c.txt)). `piezas`: `SEGUIR` |
-| CI y vistos sobre 7db59ce4c, y ensayo de T1 | Los lleva F1 |
+| Ensayo de T1 | **Bien** (04:52 UTC): 18 servicios nuevos arriba, canales creados antes del corte, cuentas de servicio (13), frenos de cola y de interruptores, `guardadas` y vuelta atrás. No informó la 302 ni sobre qué commit exacto: preguntado |
+| CI y vistos sobre 5abea7ed5 | Los lleva F1 |
 | Versión de contrato de la app, de «2» a «3» (E4) | Adentro del commit final. T1 lo comprueba en vivo; es condición del paso 1 |
 | PR a `test` | **Sin abrir.** Va cuando el commit final esté en `dev`, en verde. La unión ya está ensayada en local: chocan 18 archivos y se resuelven **todos con la versión del pase**. Así el código queda idéntico al que prueba la CI, y de `test` se suman solo 22 documentos. Lo de #1190 y #1199 no se pierde: está por #1191, #1200, la 228 y la 302 (leído archivo por archivo) |
 | Quedan para el paso 2, a propósito (F1) | bfa6ea46b, 7eaded9d1, 46a6a3f38 y a440deb6b |

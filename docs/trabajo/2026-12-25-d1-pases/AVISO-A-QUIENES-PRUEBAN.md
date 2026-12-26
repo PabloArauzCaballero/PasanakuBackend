@@ -46,4 +46,4 @@ Se manda recién con todas las comprobaciones bien.
 
 > **AportaYa de prueba volvió a la versión anterior** por un problema en la instalación. Se perdió lo que se cargó después de las 08:00 de hoy.
 >
-> Si ya instalaste la app nueva, vas a ver el cartel «Hay una versión nueva»: no le hagas caso. Podés seguir usándola, pero no vas a poder comprar hasta la próxima instalación. Te avisamos cuándo es.
+> Si ya instalaste la app nueva, vas a ver el cartel «Hay una versión nueva»: no hagas nada, ya tenés la última. Podés seguir usándola, pero no vas a poder comprar hasta la próxima instalación. Te avisamos cuándo es.
