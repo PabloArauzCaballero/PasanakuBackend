@@ -63,7 +63,7 @@ public class CU135GobernarRoles {
         this.evidencias = evidencias;
         this.eventos = new EventosDeRoles(aviso, reloj);
         this.reglas = new ReglasDeGobiernoDeRoles(roles, accesos, evidencias, datos);
-        this.cambios = new CambiosDeRoles(roles);
+        this.cambios = new CambiosDeRoles(roles, accesos);
         this.segunda = new ReglasDeSegundaPersona(roles);
         this.bandeja = new BandejaDeSolicitudes(roles, accesos);
         this.asignaciones = new AsignacionesPedidas(datos, accesos, aviso, reloj);
@@ -170,7 +170,7 @@ public class CU135GobernarRoles {
                         Map.of("tipo", "EDITAR", "rolCodigo", rol.codigo(), "solicitudId", solicitud.toString()));
                 return new Resultado("PENDIENTE_DE_APROBACION", rolId, solicitud);
             }
-            cambios.aplicarEdicion(dsl, rolId, p.nombre(), p.descripcion(), agregados, quitados);
+            cambios.aplicarEdicion(dsl, rolId, p.nombre(), p.descripcion(), agregados, quitados, this::ahora);
             eventos.emitir(
                     dsl,
                     "identidad.rol_editado",
@@ -193,7 +193,9 @@ public class CU135GobernarRoles {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeRol rol = reglas.editable(dsl, rolId);
-            if (!roles.titularesVigentes(dsl, rolId, ahora).isEmpty()) {
+            roles.esperarAsignacionesEnCurso(
+                    dsl); // una sin confirmar no se ve, y dejaria a alguien con un rol retirado
+            if (!roles.titularesVigentes(dsl, rolId, ahora()).isEmpty()) {
                 throw new ErrorDeNegocio(
                         CON_ASIGNACIONES_VIGENTES, "Revoca primero las asignaciones vigentes de este rol.");
             }
@@ -252,7 +254,7 @@ public class CU135GobernarRoles {
             Set<String> quitados = ReglasDeGobiernoDeRoles.diferencia(actuales, s.permisos());
             segunda.exigirQueNoSeaTitular(dsl, s.rolId(), agregados, ctx, ahora);
             reglas.exigirQueNadieQuedeEnConflicto(dsl, s.rolId(), s.permisos(), ahora);
-            cambios.aplicarEdicion(dsl, s.rolId(), s.nombre(), s.descripcion(), agregados, quitados);
+            cambios.aplicarEdicion(dsl, s.rolId(), s.nombre(), s.descripcion(), agregados, quitados, this::ahora);
             segunda.exigirLosMismosTitulares(dsl, s, agregados, ahora);
             eventos.emitir(
                     dsl,

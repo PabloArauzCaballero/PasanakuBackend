@@ -30,7 +30,8 @@ final class ReglasDeSegundaPersona {
         if (vencido || sinQuienLoSostenga) {
             throw new ErrorDeNegocio(
                     ReglasDeRolPersonalizado.SOLICITUD_DESACTUALIZADA,
-                    "El pedido vencio o quien lo hizo ya no esta activo. Rechazalo y que se pida de nuevo.");
+                    "El pedido vencio, o quien lo hizo no esta activo o no tiene su ficha de personal. Rechazalo y que lo pida"
+                            + " otra persona, dada de alta en Usuarios internos.");
         }
         if (gobierno.debeSuAccesoSoloA(dsl, ctx.usuarioId(), pedido.propuestaPor(), ahora)) {
             throw new ErrorDeNegocio(

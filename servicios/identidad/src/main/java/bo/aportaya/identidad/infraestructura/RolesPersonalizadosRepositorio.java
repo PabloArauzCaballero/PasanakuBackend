@@ -172,6 +172,14 @@ public class RolesPersonalizadosRepositorio {
                 .execute();
     }
 
+    /**
+     * Espera a que terminen las asignaciones de rol en curso y frena las nuevas hasta el commit. Es el candado que ya toman, de a
+     * muchas, las asignaciones ({@code fn_seg_asignacion_sin_conflicto}, R-SEG-21); aca se toma solo.
+     */
+    public void esperarAsignacionesEnCurso(DSLContext dsl) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "identidad:segregacion:catalogo");
+    }
+
     /** Quienes tienen hoy una asignacion vigente de este rol. */
     public List<UUID> titularesVigentes(DSLContext dsl, UUID rolId, OffsetDateTime ahora) {
         return dsl.selectDistinct(ASIGNACION_ROL.USUARIO_ID)

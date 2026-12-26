@@ -4062,7 +4062,7 @@
       ]
     },
     {
-      "name": "revocarAsignacionDeRol · Revocar UNA asignacion con motivo, cerrando o no las sesiones del titular",
+      "name": "revocarAsignacionDeRol · Revocar UNA asignacion con motivo y cerrar las sesiones del titular",
       "request": {
         "method": "POST",
         "header": [
@@ -4099,7 +4099,7 @@
             }
           ]
         },
-        "description": "## Revocar UNA asignacion con motivo, cerrando o no las sesiones del titular\n\nEscribe revocada_en y motivo_revocacion; la fila no se borra (R-AUD-01). cerrarSesiones (true por omision) invalida las sesiones del titular en la misma transaccion. Exige step-up; nadie revoca sus propias asignaciones; nunca deja la plataforma sin un titular vigente y ACTIVO de ACCESOS_ADMINISTRAR (AP-CU08-06). Idempotente: revocar una asignacion ya revocada responde 200 con yaEstabaRevocada=true y no escribe ni emite nada. Es POST y no DELETE porque lleva cuerpo (motivo).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `revocarAsignacionDeRol` |\n| **Ruta** | `POST /api/v1/usuarios-internos/asignaciones/{asignacionId}/revocacion` |\n| **Permiso** | `ACCESOS_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU08-06` | Ultimo administrador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Revocar UNA asignacion con motivo y cerrar las sesiones del titular\n\nEscribe revocada_en y motivo_revocacion; la fila no se borra (R-AUD-01). Cierra siempre las sesiones del titular, en la misma transaccion; `cerrarSesiones` se acepta por compatibilidad y no cambia nada. Exige step-up; nadie revoca sus propias asignaciones; nunca deja la plataforma sin un titular vigente y ACTIVO de ACCESOS_ADMINISTRAR (AP-CU08-06). Idempotente: revocar una asignacion ya revocada responde 200 con yaEstabaRevocada=true y no escribe ni emite nada. Es POST y no DELETE porque lleva cuerpo (motivo).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `revocarAsignacionDeRol` |\n| **Ruta** | `POST /api/v1/usuarios-internos/asignaciones/{asignacionId}/revocacion` |\n| **Permiso** | `ACCESOS_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU08-06` | Ultimo administrador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivoRevocacion\": \"motivoRevocacion-de-prueba\",\n  \"cerrarSesiones\": true,\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
