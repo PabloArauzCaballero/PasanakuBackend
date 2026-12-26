@@ -61,7 +61,7 @@ sin `[skip ci]`.
 |---|---|---|
 | 285 | `453031e1c` | R4, R5 |
 | 262, partes 2 y 3 | `9ac9f3ba0` | R3 conforme en `b327a4b0f`; falta R4 |
-| Adjuntos del chat en el portal | `4f0ff5e6f` | R3; va después de la anterior |
+| Adjuntos del chat en el portal | `c3f3ca864` | 300: R3, R4; va después de la anterior |
 | 281 | `2a329924c` | revisión |
 | Guion del operador de TEST | `7d475afbf` | revisión |
 | Extracto en la app | `89e12bcba` | R2 |
@@ -81,14 +81,14 @@ Cada una de estas sesiones espera el permiso del usuario en su propio chat para 
 | E2 | App de la cuota, 205, 284 y 286 | `151e59329` |
 | E10 | 249 (`7bce0114d`), visual (`1b30a9b55`), 283 (`a4801bff6`) | ver celda anterior |
 | E7 | Unión de negocios | `2feae1760` |
-| E9 | 111 y 127, ya unidas con la 285 | `1c2b89a4b` |
+| E9 | 111 y 127, ya unidas con la 285 y la 296 | `f475dd0f2` |
 
 ## Solo para PRODUCCIÓN, publicado
 
 236 `4b5e87860` · 230 y 240 `e59ece0c7` (reemplaza a #1188) · 253 `cb34e7f5a` · 266 `8957640a2` · 247 `8d61b2fe5` · 102 `19cf8138e` ·
 92 `1ace9e0ec` (después de la 286) · 293 con la 282 `83fb8073d`.
 191 `268f13c7a` · #1195 `5cbccc645` · `9df871d73` (E6) · 288 `da17241bb` (E4).
-Sin commit todavía: 268, 292, 294 y 297. Todo lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
+Sin commit todavía: 268, 292, 294, 297 y 301. Todo lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
 Al unir 230/240 con la 261 chocan en `CU25DeclararIncumplimiento.java`: queda la llamada de la 261 (`aFavor.aplicar`), y
 `CU25AtrasoDesestimadoTest` tiene que pasar. E6 agrega un control al unirlas.
 
@@ -137,4 +137,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 299.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 301.
