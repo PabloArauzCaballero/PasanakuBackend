@@ -33,6 +33,13 @@ void main() {
     adaptador
       ..onGet('/grupos/participaciones', (s) => s.reply(200, <Object>[]))
       ..onGet(
+        '/billetera/repartos',
+        (s) => habilitada
+            ? s.reply(200, {'items': <Object>[]})
+            : s.reply(403, {'codigo': 'AP-SEG-01', 'trazaId': 't'}),
+      )
+      ..onGet('/grupos/mis-retiros', (s) => s.reply(200, {'items': <Object>[]}))
+      ..onGet(
         '/usuarios/yo/perfil',
         (s) => s.reply(200, {
           'usuarioId': 'b8000000-0000-4000-8000-000000000088',

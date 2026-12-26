@@ -163,6 +163,8 @@ class IntegrantesDelGrupo {
      */
     private void inicioYEtapa(DetalleDelGrupo salida, ConsultarDetalleDelGrupo.Detalle d) {
         var i = d.inicio();
+        salida.setTraspasoDisponible(detalle.traspasoDisponible());
+        salida.setIniciado(i.iniciado());
         salida.setMinimoParaIniciar(
                 Math.max(1, InicioDelGrupo.minimoParaIniciar(d.cuposTotales(), porcentajeParaIniciar)));
         salida.setPuedoIniciar(d.soyOrganizador()

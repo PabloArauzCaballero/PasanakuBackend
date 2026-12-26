@@ -75,7 +75,7 @@ public class InvitacionesWeb {
         // Sin respuesta no se sabe si pidio no recibir mensajes: no se envia nada y se dice, en vez de un 201 que no
         // creo
         // nada (TEST, 2026-12-25). No revela nada de esa persona: depende de notificaciones, no de quien se invita.
-        boolean suprimido = afuera.contactoSuprimidoSiResponde(telefono, "INVITACION_GRUPO")
+        boolean suprimido = afuera.contactoSuprimidoSiResponde(telefono, "INVITACION_GRUPO", ctx.usuarioId())
                 .orElseThrow(() -> new ServicioNoDisponible(
                         CodigoError.de(69, 20), "No pudimos crear la invitación ahora, probá en un minuto.", 30));
         boolean yaEsta = afuera.usuarioDelTelefono(telefono)
@@ -83,7 +83,7 @@ public class InvitacionesWeb {
                 .orElse(false);
         var token = suprimido || yaEsta
                 ? null
-                : afuera.tokenDeInvitacion(clave, grupoId, cuerpo.getCanal().getValue(), telefono);
+                : afuera.tokenDeInvitacion(clave, grupoId, cuerpo.getCanal().getValue(), telefono, ctx.usuarioId());
         CU69Invitar.Resultado salida;
         try {
             salida = cu69.invitar(
@@ -102,7 +102,7 @@ public class InvitacionesWeb {
             // Un enlace emitido que no llego a ser invitacion no debe quedar vivo sin dueno.
             // El 69-06 es otra invitacion con esa clave: ese enlace SI tiene dueno.
             if (token != null && !"AP-CU69-06".equals(rechazada.codigo().valor())) {
-                afuera.revocarTokenDeInvitacion(token.tokenId());
+                afuera.revocarTokenDeInvitacion(token.tokenId(), ctx.usuarioId());
             }
             throw rechazada;
         }

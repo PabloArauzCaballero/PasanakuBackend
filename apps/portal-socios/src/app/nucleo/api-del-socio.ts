@@ -36,6 +36,7 @@ export function crearApiDelSocio() {
       return http.post<P<ProductoDelSocio>>(s(`/productos/${id(pub)}/imagen`), datos, conClave(clave))
     },
 
+    plantillaDeCatalogo: (formato: 'XLSX' | 'CSV'): Observable<Blob> => http.get(`${gw}/socios/plantilla-de-catalogo`, { params: { formato }, responseType: 'blob' }),
     agregarFoto: (pub: string, archivo: File, textoAlternativo: string, clave: string): Observable<P<ListaDeFotos>> => {
       const datos = new FormData()
       datos.append('archivo', archivo)

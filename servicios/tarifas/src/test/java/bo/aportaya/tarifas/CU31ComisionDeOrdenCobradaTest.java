@@ -86,7 +86,7 @@ class CU31ComisionDeOrdenCobradaTest extends BaseDeComisionDeOrdenCobrada {
                 + cot.montoTotal());
         assertThat(debe).isEqualByComparingTo(cot.montoTotal().monto()).isEqualByComparingTo(haber);
         assertThat(partidas.stream().map(r -> r.get("codigo", String.class)).toList())
-                .containsExactlyInAnyOrder("1.2.01", "4.1", "2.2.01");
+                .containsExactlyInAnyOrder("1.2.01", "4.1.01", "2.2.01");
         // Una sola vez cada aviso.
         assertThat(contar(
                         "SELECT count(*)::int FROM tarifas.evento_dominio WHERE agregado_id = ? AND tipo = 'tarifas.comision_devengada'",

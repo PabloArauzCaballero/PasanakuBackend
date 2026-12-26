@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza.EntradaPieza;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza.EntradaRevision;
+import bo.aportaya.publicidad.dominio.VersionDePieza;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -13,6 +14,9 @@ import org.junit.jupiter.api.Test;
 
 /** CU-112 · Lo que la base y el caso de uso rechazan. */
 class CU112RechazosTest extends EscenarioDeCampana {
+
+    private static final String VERSION =
+            VersionDePieza.de("Promo", "Sumate", "https://cdn.aportaya.bo/promo.png", "IMAGEN");
 
     private ContextoSesion moderador;
 
@@ -45,8 +49,8 @@ class CU112RechazosTest extends EscenarioDeCampana {
 
         // Ni una rechazada.
         UUID rechazada = pieza();
-        transaccion.execute(
-                t -> moderacionCU.moderar(new EntradaRevision(rechazada, "RECHAZADA", "Texto enganoso"), moderador));
+        transaccion.execute(t -> moderacionCU.moderar(
+                new EntradaRevision(rechazada, VERSION, "RECHAZADA", "Texto enganoso"), moderador));
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO publicidad.anuncio (conjunto_anuncios_id, pieza_creativa_id, estado)
@@ -73,7 +77,7 @@ class CU112RechazosTest extends EscenarioDeCampana {
         // Quien sube no se autoaprueba. El caso de uso lo dice con nombre propio...
         var dueno = contextoDe(duenoDelAnuncianteId);
         assertThatThrownBy(() -> transaccion.execute(
-                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), dueno)))
+                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "APROBADA", null), dueno)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("R-PUB-05"));
 
         // ...y el trigger lo sostiene aunque alguien escriba la revision por fuera.

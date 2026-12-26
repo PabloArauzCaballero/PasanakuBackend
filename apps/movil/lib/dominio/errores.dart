@@ -3,15 +3,14 @@
 library;
 
 import 'package:aportaya_diseno/errores.dart';
-
 import 'errores_catalogados.dart';
 import 'contexto_de_error.dart';
-
 export 'contexto_de_error.dart';
-
 export 'error_de_red.dart';
-
-export 'errores_catalogados.dart' show campoDelDetalle;
+export 'errores_catalogados.dart'
+    show campoDelDetalle, desdeDelDetalle, fechaDelDetalle;
+export 'errores_campo.dart';
+export 'errores_del_retiro_del_grupo.dart' show importeDelDetalle;
 
 const Map<String, String> _catalogo = {
   'AP-CU01-01':
@@ -51,6 +50,8 @@ const Map<String, String> _catalogo = {
   'AP-CU04-08': 'No pudimos mantener tu sesión. Volvé a entrar.',
   'AP-CU04-09':
       'No pudimos enviar el código al correo verificado. Esperá un minuto y volvé a pedirlo.',
+  'AP-CU04-16':
+      'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
   // CU-20 · crear grupo: rechazos de negocio explicables, no «algo salió mal» (carril H3, TEST real).
   'AP-CU20-01':
       'Todavía no hay una tarifa vigente para crear grupos. Probá más adelante.',
@@ -89,7 +90,13 @@ const Map<String, String> _catalogo = {
 };
 
 /// Campos que el contrato permite deducir sin interpretar el `detalle` opaco.
-enum CampoDeErrorApi { contrasena, fechaExpiracion }
+enum CampoDeErrorApi {
+  contrasena,
+  fechaExpiracion,
+  nombres,
+  apellidos,
+  fechaNacimiento,
+}
 
 /// ¿La app tiene un texto propio para este código? Las pantallas lo usan para no tapar un rechazo
 /// explicable con el genérico por estado.
@@ -101,12 +108,17 @@ String mensajeDe(
   int? estado,
   ContextoErrorApi contexto = ContextoErrorApi.general,
   String? campoDelServidor,
+  DateTime? fechaDelServidor,
+  DateTime? desde,
 }) {
+  if (codigo == 'AP-CU15-10') return todaviaSinCuenta(fechaDelServidor);
   if (codigo == 'AP-CU01-03' && campoDelServidor != null) {
     final porCampo = cuentaYaExistePorCampo[campoDelServidor];
     if (porCampo != null) return porCampo;
   }
   if (contexto == ContextoErrorApi.verificacionCorreo) {
+    final tope = topeDeCodigosDelAlta(codigo, desde);
+    if (tope != null) return tope;
     final mensajeCorreo = switch (codigo) {
       'AP-CU01-07' =>
         'No pudimos enviar un código al correo. Verificá la dirección e intentá de nuevo.',
@@ -154,32 +166,31 @@ class ErrorDeApi implements Exception, ErrorPresentable {
     required this.estado,
     this.contexto = ContextoErrorApi.general,
     this.campoDelServidor,
+    DateTime? fechaDelServidor,
+    DateTime? desde,
+    this.importe,
   }) : mensaje = mensajeDe(
          codigo,
          estado: estado,
          contexto: contexto,
          campoDelServidor: campoDelServidor,
+         fechaDelServidor: fechaDelServidor,
+         desde: desde,
        );
 
   final String codigo;
 
-  /// El dato que el backend señala en `detalle.campo` (`telefono`, `documento`,
-  /// `correo`), si señala uno.
+  /// El dato de `detalle.campo` (`telefono`, `documento`, `correo`), si señala uno.
   final String? campoDelServidor;
+
+  /// El importe que explica el rechazo (`detalle.monto` y `detalle.moneda`), si vino bien.
+  final ({String monto, String moneda})? importe;
   @override
   final String trazaId;
   final int estado;
   final ContextoErrorApi contexto;
   @override
   final String mensaje;
-
-  CampoDeErrorApi? get campo => switch ((contexto, codigo)) {
-    (_, 'AP-CU01-06') => CampoDeErrorApi.contrasena,
-    (ContextoErrorApi.general, 'AP-CU01-07') => CampoDeErrorApi.fechaExpiracion,
-    (ContextoErrorApi.registro, 'AP-CU01-07') =>
-      CampoDeErrorApi.fechaExpiracion,
-    _ => null,
-  };
 
   @override
   bool get sinConexion => false;

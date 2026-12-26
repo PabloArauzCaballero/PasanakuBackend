@@ -6,7 +6,7 @@ tabla: declaracion_origen_fondos
 clase: DeclaracionOrigenFondos
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 clave_primaria: [id]
-columnas: 12
+columnas: 13
 fk_salientes: 3
 fk_entrantes: 1
 append_only: false
@@ -28,6 +28,7 @@ append_only: false
 | `moneda` | CHAR(3) | — | no | — |
 | `origen` | VARCHAR(20) | — | no | CK |
 | `descripcion` | VARCHAR(300) | — | no | — |
+| `destino` | VARCHAR(300) | — | sí | NULL |
 | `documento_respaldo_url` | VARCHAR(255) | — | sí | NULL |
 | `hash_documento` | VARCHAR(64) | — | sí | NULL |
 | `estado` | VARCHAR(15) | — | no | CK |

@@ -69,6 +69,20 @@ export const rutasCumplimiento: Routes = [
     title: 'Descargo del expediente · AportaYa',
   },
   {
+    // CU-25 · la apelación de un descargo rechazado la resuelve otra persona (garantia 5.3.0).
+    path: 'apelaciones',
+    pathMatch: 'full',
+    canMatch: [guardiaDe('apelaciones')],
+    loadComponent: () => import('./apelaciones/bandeja-de-apelaciones').then((m) => m.BandejaDeApelaciones),
+    title: 'Apelaciones por resolver · AportaYa',
+  },
+  {
+    path: 'apelaciones/:expedienteId',
+    canMatch: [guardiaDe('apelaciones')],
+    loadComponent: () => import('./apelaciones/pantalla-de-apelacion').then((m) => m.PantallaDeApelacion),
+    title: 'Apelación del expediente · AportaYa',
+  },
+  {
     path: 'alertas',
     // `full`: si no, su `canMatch` corre por prefijo sobre `alertas/:id` y redirige antes de probar la ruta del detalle.
     pathMatch: 'full',
@@ -91,6 +105,7 @@ export const rutasCumplimiento: Routes = [
   },
   {
     path: 'casos/:casoId',
+    canMatch: [guardiaDe('casos')],
     loadComponent: () => import('./casos/pantalla-de-caso').then((m) => m.PantallaDeCaso),
     title: 'Caso de cumplimiento · AportaYa',
   },
@@ -120,6 +135,12 @@ export const rutasCumplimiento: Routes = [
     canMatch: [guardiaDe('uif/reportes')],
     loadComponent: () => import('./uif/bandeja-de-reportes').then((m) => m.BandejaDeReportes),
     title: 'Reportes a la UIF · AportaYa',
+  },
+  {
+    path: 'uif/operaciones',
+    canMatch: [guardiaDe('uif/operaciones')],
+    loadComponent: () => import('./uif/bandeja-de-operaciones').then((m) => m.BandejaDeOperaciones),
+    title: 'Formularios de operaciones · AportaYa',
   },
   {
     path: 'uif/requerimientos',

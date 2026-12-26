@@ -69,13 +69,7 @@ abstract class BaseDePagoAlAliado extends BaseDeInversiones {
      * RestClient.builder()} a secas es permisivo y tapaba que la respuesta de tarifas no se podia leer.
      */
     static org.springframework.web.client.RestClient.Builder clienteEstricto() {
-        var json = new com.fasterxml.jackson.databind.ObjectMapper()
-                .findAndRegisterModules()
-                .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-        return org.springframework.web.client.RestClient.builder().messageConverters(convertidores -> {
-            convertidores.clear();
-            convertidores.add(new org.springframework.http.converter.json.MappingJackson2HttpMessageConverter(json));
-        });
+        return JsonDeProduccion.cliente();
     }
 
     /** Lo que en produccion hace el respaldo de {@code @Retry} (los aspectos de Spring no estan aca): sin precio, vacio. */
@@ -101,6 +95,7 @@ abstract class BaseDePagoAlAliado extends BaseDeInversiones {
                 new CuentasDeSistemaRepositorio(),
                 retencionCU,
                 new LibroDeBilletera(),
+                FixturaDeEspejo.actual().salida(),
                 new bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio(),
                 tarifas,
                 new Outbox("nucleo_financiero"),

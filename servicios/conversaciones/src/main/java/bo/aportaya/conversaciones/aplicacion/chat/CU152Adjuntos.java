@@ -1,7 +1,9 @@
 package bo.aportaya.conversaciones.aplicacion.chat;
 
+import bo.aportaya.conversaciones.aplicacion.chat.Vistas.Contenido;
 import bo.aportaya.conversaciones.aplicacion.chat.Vistas.UrlDeAdjunto;
 import bo.aportaya.conversaciones.aplicacion.chat.Vistas.VistaAdjunto;
+import bo.aportaya.conversaciones.dominio.chat.AdjuntoDelChat;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import bo.aportaya.conversaciones.infraestructura.chat.AdjuntoRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.MensajeRepositorio;
@@ -17,7 +19,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import java.io.ByteArrayInputStream;
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -134,8 +135,29 @@ public class CU152Adjuntos {
 
     /** URL de 5 minutos solo para participantes; la lectura deja rastro (regla 90.2.7). */
     public UrlDeAdjunto ver(UUID conversacionId, UUID adjuntoId, String ip, ContextoSesion ctx) {
+        var a = leible(conversacionId, adjuntoId, ip, ctx);
+        try {
+            String url = almacenDisponible().urlTemporal(ClaveObjeto.de(a.claveObjeto()), vigenciaDeUrl);
+            return new UrlDeAdjunto(url, tx.ahora().plus(vigenciaDeUrl));
+        } catch (RuntimeException caida) {
+            throw ErroresDelChat.almacenNoDisponible();
+        }
+    }
+
+    /** Los bytes, con el mismo acceso y rastro (ADR-034): el almacen no es publico y su URL no abre en un telefono. */
+    public Contenido contenido(UUID conversacionId, UUID adjuntoId, String ip, ContextoSesion ctx) {
+        var a = leible(conversacionId, adjuntoId, ip, ctx);
+        try {
+            var c = almacenDisponible().leer(ClaveObjeto.de(a.claveObjeto()));
+            return new Contenido(c.datos(), c.bytes(), a.tipoDetectado());
+        } catch (RuntimeException caida) {
+            throw ErroresDelChat.almacenNoDisponible();
+        }
+    }
+
+    private AdjuntoDelChat leible(UUID conversacionId, UUID adjuntoId, String ip, ContextoSesion ctx) {
         UUID actor = ctx.usuarioId();
-        var a = tx.ejecutar(ctx, dsl -> {
+        return tx.ejecutar(ctx, dsl -> {
             acceso.exigir(dsl, actor, conversacionId);
             var adjunto = adjuntos.ver(dsl, conversacionId, adjuntoId)
                     .filter(x -> !"DE_BAJA".equals(x.estado()))
@@ -148,12 +170,6 @@ public class CU152Adjuntos {
             rastro.registrar(dsl, actor, adjunto.subidoPor(), "verAdjunto " + adjunto.id(), 1, ip, tx.ahora());
             return adjunto;
         });
-        try {
-            String url = almacenDisponible().urlTemporal(ClaveObjeto.de(a.claveObjeto()), vigenciaDeUrl);
-            return new UrlDeAdjunto(url, tx.ahora().plus(vigenciaDeUrl));
-        } catch (RuntimeException caida) {
-            throw ErroresDelChat.almacenNoDisponible();
-        }
     }
 
     private String admitido(ArchivoSubido archivo, Integer duracionMs) {
@@ -165,8 +181,7 @@ public class CU152Adjuntos {
         }
         String tipo;
         try {
-            tipo = TipoPorContenido.detectar(Arrays.copyOf(
-                    archivo.contenido(), Math.min(archivo.contenido().length, TipoPorContenido.BYTES_A_MIRAR)));
+            tipo = TipoPorContenido.detectar(archivo.contenido());
             AmbitoArchivo.CHAT.exigirTipoAdmitido(tipo);
         } catch (ErrorDeDominio e) {
             throw ErroresDelChat.adjuntoNoAdmitido("solo fotos JPEG, PNG o WebP y audios M4A, AAC u Ogg");

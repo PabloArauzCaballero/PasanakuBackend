@@ -51,6 +51,12 @@ package "Ejercicio y periodos" {
     CERRADO
   }
 
+  enum EstadoPeriodoContable {
+    ABIERTO
+    EN_CIERRE
+    CERRADO
+  }
+
   class EjercicioFiscal <<AR>> {
     - id: UUID
     - anio: Integer
@@ -70,7 +76,8 @@ package "Ejercicio y periodos" {
     - mes: Integer
     - fechaInicio: Date
     - fechaFin: Date
-    - estado: EstadoPeriodo
+    - estado: EstadoPeriodoContable
+    - cierreEnCurso: UUID
     --
     + cerrar(usuarioId): CierrePeriodoContable
     + estaAbierto(): Boolean
@@ -120,6 +127,7 @@ package "Centros de costo y presupuesto" {
     - ejercicioFiscalId: UUID
     - nombre: String
     - estado: EstadoPresupuesto
+    - creadoPor: UUID
     - aprobadoPor: UUID
     - aprobadoEn: DateTime
     --
@@ -135,6 +143,7 @@ package "Centros de costo y presupuesto" {
     - montoPresupuestado: Decimal
     - moneda: String
     - montoEjecutado: Decimal
+    - agregadaPor: UUID
     --
     + desviacion(): Decimal
   }
@@ -164,6 +173,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - telefono: String
     - cuentaContableId: UUID
     - estado: EstadoTercero
+    - creadoPor: UUID
     - creadoEn: DateTime
     --
     + bloquear(motivo)
@@ -178,6 +188,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - montoTotal: Decimal
     - moneda: String
     - estado: String <<BORRADOR | APROBADA | RECIBIDA_PARCIAL | RECIBIDA_TOTAL | CANCELADA>>
+    - creadaPor: UUID
     - aprobadaPor: UUID
     - creadaEn: DateTime
     --
@@ -198,8 +209,11 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - montoPagado: Decimal
     - saldoPendiente: Decimal
     - estado: String <<REGISTRADA | APROBADA | PAGADA_PARCIAL | PAGADA | ANULADA>>
+    - registradaPor: UUID
     - aprobadaPor: UUID
     - asientoContableId: UUID
+    - correccionDe: UUID
+    - cuentaGastoId: UUID
     --
     + aprobar(usuarioId)
     + registrarPago(monto): PagoAProveedor
@@ -212,9 +226,64 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - moneda: String
     - fechaPago: DateTime
     - formaPago: String <<TRANSFERENCIA | CHEQUE | EFECTIVO>>
+    - numeroComprobante: String
     - autorizadoPor: UUID
     - claveIdempotencia: UUID
     - asientoContableId: UUID
+  }
+
+  class AprobacionDeFactura {
+    - id: UUID
+    - facturaProveedorId: UUID
+    - aprobadaPor: UUID
+    - aprobadaEn: DateTime
+  }
+
+  class ReconfirmacionDeAutor {
+    - id: UUID
+    - documentoTipo: String <<PROVEEDOR | ORDEN | FACTURA | PRESUPUESTO | CUENTA_POR_COBRAR>>
+    - documentoId: UUID
+    - reconfirmadaPor: UUID
+    - reconfirmadaEn: DateTime
+    - motivo: String
+  }
+
+  class AnulacionDeDocumento {
+    - id: UUID
+    - documentoTipo: String <<FACTURA | PAGO | CUENTA_POR_COBRAR | COBRO>>
+    - documentoId: UUID
+    - motivo: String
+    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO | NUNCA_ENTRO>>
+    - numeroDevolucion: String
+    - solicitadaPor: UUID
+    - solicitadaEn: DateTime
+  }
+
+  class ResolucionDeAnulacion {
+    - id: UUID
+    - anulacionDeDocumentoId: UUID
+    - resultado: String <<CONFIRMADA | DESCARTADA>>
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
+  }
+
+  class EjecucionPresupuestaria {
+    - id: UUID
+    - facturaProveedorId: UUID
+    - partidaPresupuestariaId: UUID
+    - movimiento: String <<IMPUTACION | DEVOLUCION>>
+    - monto: Decimal
+    - moneda: String
+    - registradaEn: DateTime
+  }
+
+  class EnlaceDeAsiento {
+    - id: UUID
+    - origenTipo: String
+    - origenId: UUID
+    - hecho: String
+    - asientoContableId: UUID
+    - enlazadoEn: DateTime
   }
 }
 
@@ -245,6 +314,8 @@ package "Cuentas por cobrar" {
     - fechaCobro: DateTime
     - formaCobro: String <<TRANSFERENCIA | QR | TARJETA | EFECTIVO>>
     - asientoContableId: UUID
+    - registradoPor: UUID
+    - claveIdempotencia: UUID
   }
 }
 
@@ -356,7 +427,7 @@ TerceroComercial --> TipoTercero
 TerceroComercial --> EstadoTercero
 CentroCosto --> TipoCentroCosto
 EjercicioFiscal --> EstadoPeriodo
-PeriodoContable --> EstadoPeriodo
+PeriodoContable --> EstadoPeriodoContable
 
 note right of PeriodoContable
   <b>Regla dura: nada se asienta en un periodo
@@ -448,6 +519,7 @@ entity "periodo_contable" as perctb {
   fecha_inicio : DATE
   fecha_fin : DATE
   estado : VARCHAR(10) <<CK, IDX>>
+  cierre_en_curso : UUID <<NULL>>
 }
 
 entity "cierre_periodo_contable" as cierreper {
@@ -478,6 +550,7 @@ entity "presupuesto" as presup {
   # ejercicio_fiscal_id : UUID <<FK, IDX>>
   nombre : VARCHAR(100)
   estado : VARCHAR(15) <<CK, IDX>>
+  # creado_por : UUID <<FK, NULL>>
   # aprobado_por : UUID <<FK, NULL>>
   aprobado_en : TIMESTAMPTZ <<NULL>>
 }
@@ -491,6 +564,7 @@ entity "partida_presupuestaria" as partpre {
   monto_presupuestado : DECIMAL(14,2) <<CK: > 0>>
   moneda : CHAR(3)
   monto_ejecutado : DECIMAL(14,2)
+  # agregada_por : UUID <<FK, NULL>>
 }
 
 entity "tercero_comercial" as tercom {
@@ -503,6 +577,7 @@ entity "tercero_comercial" as tercom {
   telefono : VARCHAR(20) <<NULL>>
   # cuenta_contable_id : UUID <<FK, NULL, IDX, M3>>
   estado : VARCHAR(15) <<CK, IDX>>
+  # creado_por : UUID <<FK, NULL>>
   creado_en : TIMESTAMPTZ
 }
 
@@ -516,6 +591,7 @@ entity "orden_compra" as ordcom {
   monto_total : DECIMAL(14,2) <<CK: > 0>>
   moneda : CHAR(3)
   estado : VARCHAR(15) <<CK, IDX>>
+  # creada_por : UUID <<FK, NULL>>
   # aprobada_por : UUID <<FK, NULL>>
   creada_en : TIMESTAMPTZ
 }
@@ -534,8 +610,11 @@ entity "factura_proveedor" as facprov {
   monto_pagado : DECIMAL(14,2)
   saldo_pendiente : DECIMAL(14,2) <<GENERATED>>
   estado : VARCHAR(15) <<CK, IDX>>
+  # registrada_por : UUID <<FK, NULL>>
   # aprobada_por : UUID <<FK, NULL>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
+  correccion_de : UUID <<NULL>>
+  # cuenta_gasto_id : UUID <<FK, NULL, M3>>
 }
 
 entity "pago_a_proveedor" as pagprov {
@@ -546,6 +625,7 @@ entity "pago_a_proveedor" as pagprov {
   moneda : CHAR(3)
   fecha_pago : TIMESTAMPTZ
   forma_pago : VARCHAR(20) <<CK>>
+  numero_comprobante : VARCHAR(40) <<NULL>>
   # autorizado_por : UUID <<FK>>
   clave_idempotencia : UUID <<NULL>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
@@ -563,6 +643,7 @@ entity "cuenta_por_cobrar" as cxc {
   saldo_pendiente : DECIMAL(14,2) <<GENERATED>>
   fecha_vencimiento : DATE
   estado : VARCHAR(15) <<CK, IDX>>
+  abierta_por : UUID <<NULL>>
 }
 
 entity "cobro_cuenta_por_cobrar" as cobrocxc {
@@ -574,6 +655,8 @@ entity "cobro_cuenta_por_cobrar" as cobrocxc {
   fecha_cobro : TIMESTAMPTZ
   forma_cobro : VARCHAR(20) <<CK>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
+  # registrado_por : UUID <<FK, NULL>>
+  clave_idempotencia : UUID <<NULL>>
 }
 
 entity "categoria_activo_fijo" as catact {
@@ -648,6 +731,66 @@ entity "estado_financiero_generado" as estfin {
   hash_contenido : VARCHAR(64)
 }
 
+entity "aprobacion_factura_proveedor" as aprfac {
+  * id : UUID <<PK>>
+  --
+  # factura_proveedor_id : UUID <<FK, UQ>>
+  # aprobada_por : UUID <<FK, IDX>>
+  aprobada_en : TIMESTAMPTZ
+}
+
+entity "reconfirmacion_de_autor" as reconf {
+  * id : UUID <<PK>>
+  --
+  documento_tipo : VARCHAR(20) <<CK, UQ+documento_id>>
+  documento_id : UUID
+  # reconfirmada_por : UUID <<FK, IDX>>
+  reconfirmada_en : TIMESTAMPTZ
+  motivo : VARCHAR(300)
+}
+
+entity "anulacion_de_documento" as anudoc {
+  * id : UUID <<PK>>
+  --
+  documento_tipo : VARCHAR(20) <<CK>>
+  documento_id : UUID <<IDX>>
+  motivo : VARCHAR(300)
+  caso : VARCHAR(15) <<CK, NULL>>
+  numero_devolucion : VARCHAR(40) <<NULL>>
+  # solicitada_por : UUID <<FK, IDX>>
+  solicitada_en : TIMESTAMPTZ
+}
+
+entity "resolucion_de_anulacion" as resanu {
+  * id : UUID <<PK>>
+  --
+  # anulacion_de_documento_id : UUID <<FK, UQ>>
+  resultado : VARCHAR(12) <<CK>>
+  # resuelta_por : UUID <<FK, IDX>>
+  resuelta_en : TIMESTAMPTZ
+}
+
+entity "ejecucion_presupuestaria" as ejepre {
+  * id : UUID <<PK>>
+  --
+  # factura_proveedor_id : UUID <<FK, IDX>>
+  # partida_presupuestaria_id : UUID <<FK, IDX>>
+  movimiento : VARCHAR(12) <<CK, UQ+factura_proveedor_id+partida_presupuestaria_id>>
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  registrada_en : TIMESTAMPTZ
+}
+
+entity "enlace_asiento_documento" as enlasi {
+  * id : UUID <<PK>>
+  --
+  origen_tipo : VARCHAR(20) <<UQ+origen_id+hecho>>
+  origen_id : UUID
+  hecho : VARCHAR(30)
+  # asiento_contable_id : UUID <<FK, UQ, M3>>
+  enlazado_en : TIMESTAMPTZ
+}
+
 ejfis ||--|{ perctb : "contiene"
 perctb ||--o| cierreper : "se cierra con"
 perctb ||--o{ partpre : "acota"
@@ -658,6 +801,7 @@ tercom ||--o{ ordcom : "recibe"
 tercom ||--o{ facprov : "emite"
 ordcom ||--o{ facprov : "genera"
 facprov ||--o{ pagprov : "se paga con"
+facprov ||--o| aprfac : "se aprueba con"
 tercom ||--o{ cxc : "debe"
 cxc ||--o{ cobrocxc : "se cobra con"
 catact ||--o{ actfij : "clasifica"

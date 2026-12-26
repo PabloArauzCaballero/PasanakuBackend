@@ -44,6 +44,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * histórico: quién pidió la baja de qué canal es un dato de la persona.
  */
 @PruebaWeb(NotificacionesController.class)
+@MockitoBean(types = bo.aportaya.notificaciones.aplicacion.VigilarAlarmas.class)
 class NotificacionesControllerWebTest {
 
     private static final UUID DESTINATARIO = UUID.fromString("d0000000-0000-4000-8000-000000000001");
@@ -61,6 +62,12 @@ class NotificacionesControllerWebTest {
 
     @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores operacionDeProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GobernarProveedores gobernarProveedores;
 
     @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
@@ -86,7 +93,7 @@ class NotificacionesControllerWebTest {
 
         private org.springframework.test.web.servlet.ResultActions emitir(String cuerpo) throws Exception {
             return mvc.perform(post("/notificaciones")
-                    .with(Sesiones.como("SOPORTE"))
+                    .with(bo.aportaya.plataforma.pruebas.web.SesionDeCargo.de("SOPORTE"))
                     .header("Idempotency-Key", CLAVE)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(cuerpo));

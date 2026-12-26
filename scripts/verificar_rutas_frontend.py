@@ -26,6 +26,10 @@ METODOS = ("get", "post", "put", "patch", "delete")
 
 # ruta usada -> por qué no tiene contrato todavía (a quién se le pide). Clave: "MÉTODO /ruta/{x}".
 CONOCIDAS_SIN_CONTRATO: dict[str, str] = {
+    # Tienen contrato, pero la pantalla arma la ruta con una variable y este control no la puede leer. Cada una dice cual es.
+    "POST /{x}/copias": "tableros propios (auditoria, CU-240)",
+    "PUT /{x}/areas": "tableros propios (auditoria, CU-241)",
+    "PUT /{x}/dueno": "tableros propios (auditoria, CU-240)",
 }
 
 BASE_LOCAL = re.compile(r"const base = `\$\{[^}]+\}(/[^`]*)`")
@@ -160,6 +164,9 @@ def principal() -> int:
         etiqueta = "conocida" if k in CONOCIDAS_SIN_CONTRATO else "NUEVA"
         print(f"  [{etiqueta}] {k}  ({CONOCIDAS_SIN_CONTRATO.get(k, ', '.join(sorted(set(sin[k])))[:100])})")
     fallo = False
+    if not reescritas or not contrato:
+        fallo = True
+        print(f"FALLA · {len(reescritas)} rutas del frontend y {len(contrato)} del contrato: este control no miró nada")
     if nuevas:
         fallo = True
         print("FALLA · rutas que el frontend llama y ningún contrato declara (y no están en CONOCIDAS_SIN_CONTRATO):")

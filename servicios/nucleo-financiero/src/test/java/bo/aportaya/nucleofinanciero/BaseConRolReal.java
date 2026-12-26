@@ -45,6 +45,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 abstract class BaseConRolReal extends BaseDeBilletera {
 
     static final UUID NEGOCIO_DE_PRUEBA = UUID.fromString("5a5d0000-0000-4000-8000-0000000000a1");
+    /** Sin broker, como siempre: los casos no lo necesitan. La clase que prueba Kafka de verdad pone el suyo. */
+    static String broker = "localhost:9092";
+
     static final OtrosServicios otros = new OtrosServicios();
     static final EmisorDeEvidenciaDePrueba identidad = new EmisorDeEvidenciaDePrueba();
     static final ObjectMapper JSON = new ObjectMapper();
@@ -61,7 +64,7 @@ abstract class BaseConRolReal extends BaseDeBilletera {
         registro.add("spring.datasource.url", contenedor::getJdbcUrl);
         registro.add("spring.datasource.username", contenedor::getUsername);
         registro.add("spring.datasource.password", contenedor::getPassword);
-        registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
+        registro.add("spring.kafka.bootstrap-servers", () -> broker);
         registro.add("aportaya.jwt.jwks-uri", () -> identidad.jwksUri().toString());
         registro.add("CUENTA_PUENTE_CUSTODIA", () -> puente.toString());
         registro.add("SALDO_MAXIMO_BILLETERA_BOB", () -> "1000000.00");
@@ -74,6 +77,7 @@ abstract class BaseConRolReal extends BaseDeBilletera {
         registro.add("URL_PUBLICIDAD", otros::url);
         registro.add("URL_TARIFAS", otros::url);
         registro.add("URL_GRUPOS", otros::url);
+        registro.add("URL_APORTES", otros::url);
     }
 
     @Autowired

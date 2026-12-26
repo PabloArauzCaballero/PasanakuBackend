@@ -39,6 +39,7 @@ describe('acceso · espejo de GuardiaDePermiso (rol o permiso)', () => {
       ['casos', ['CUMPLIMIENTO_CASOS'], 'OPERADOR'],
       ['uif/reportes', ['CUMPLIMIENTO_REPORTAR'], 'OPERADOR'],
       ['uif/reportes', ['AUDITORIA_LEER'], 'AUDITOR_INTERNO'],
+      ['uif/operaciones', ['OPERACIONES_RELEVANTES_VER'], 'OFICIAL_CUMPLIMIENTO'],
       ['uif/requerimientos', [], 'OFICIAL_CUMPLIMIENTO'],
       ['continuidad', [], 'RESPONSABLE_RIESGOS'],
       ['actas', ['AUDITORIA_LEER'], 'AUDITOR_INTERNO'],

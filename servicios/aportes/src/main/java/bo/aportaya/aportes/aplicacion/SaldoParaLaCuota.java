@@ -61,16 +61,21 @@ public class SaldoParaLaCuota {
         // El saldo que informa nucleo todavia incluye lo que esta persona ya mando a pagar y no se debito.
         Dinero comprometido = lectura.execute(t ->
                 datos.conContexto(ctx, dsl -> enProceso.comprometidoPor(dsl, ctx.usuarioId(), pendiente.moneda())));
-        if (disponible.esMenorQue(pendiente.mas(comprometido)) && !disponible.esMenorQue(pendiente)) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(21, 19),
-                    "Tenes otro pago en proceso y tu saldo no alcanza para los dos. No se te cobro esta cuota: espera a que el"
-                            + " otro se confirme.");
+        if (!disponible.esMenorQue(pendiente.mas(comprometido))
+                || pendienteSinPagar(clave, obligacionId, ctx).isEmpty()) {
+            // O alcanza, o mientras se preguntaba el saldo otro toque pago ESTA cuota: lo que falta es la plata de ese
+            // mismo pago.
+            // El cobro devuelve el original, o dice que ya esta en proceso si era con otra clave.
+            return;
         }
         if (disponible.esMenorQue(pendiente)) {
             throw new ErrorDeNegocio(
                     CodigoError.de(21, 3), "Tu saldo no alcanza para pagar esta cuota. No se te cobro nada.");
         }
+        throw new ErrorDeNegocio(
+                CodigoError.de(21, 19),
+                "Tenes otro pago en proceso y tu saldo no alcanza para los dos. No se te cobro esta cuota: espera a que el"
+                        + " otro se confirme.");
     }
 
     /** Vacio si esa clave ya la pago (se devuelve el original), o si no hay nada que cobrar o ya hay un pago en proceso. */

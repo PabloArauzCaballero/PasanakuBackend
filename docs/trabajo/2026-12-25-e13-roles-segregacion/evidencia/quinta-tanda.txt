@@ -1,0 +1,18 @@
+Quinta tanda, 2026-12-25. Orden: pruebas, fallas.
+-h15 480046f9a  tarifas: integration 227 0 · test 83 0 · web 114 0 · testBarrido 2 0 · organizador: 64 0 · 20 0 · 68 0 · 2 0
+                aplicar-esquema.sh dos veces sobre -h13 y sobre dev: 0 y 0 diferencias
+-h15 954bd59af  grupos: integration 424 0 · web 226 0 · identidad: 542 0 · test 269 0 · web 237 0 · testBarrido 4 0
+                cumplimiento: integration 432 0 · web 143 0 · CU-49 18 0 · comun-pruebas: 65 0 · 11 0
+-h15 1b10c18fd  organizador: integration 64 0 y despues CU-95 18 0 · tarifas CU-34 32 0 · CU-49 18 0 · desde test: 0 diferencias
+-h16 41c120afc  kyc: integration 76 0 · web 106 0 · contract 13 0 · test 25 0 · comun-pruebas 26 0 · 11 0
+                identidad dirigidas a roles 82 0 · backoffice de Cumplimiento 282 0 · navegador con servidor simulado 10 0
+                desde test: 0 diferencias · desde dev: 11, todas de cambios que dev ya tiene y la rama no
+-h18 ca8a60863  auditoria: integration 121 0 · test 92 0 · web 101 0 · cumplimiento 423 0 · comun-dominio 124 0
+                entregas 49 0 y aportes 52 0 dirigidas · backoffice de Cumplimiento 284 0
+-h19 18b1c09a4  kyc: web 106 0 · integration 76 0 · backoffice de Cumplimiento 284 0
+
+Corrida real de la bitacora: auditoria, entregas, cumplimiento, aportes e identidad contra UNA sola base (sin semillas).
+  18 tipos de fila. Campos guardados: estados, identificadores y nombres de catalogo; texto libre en motivo y fundamento.
+  Fallaron 21 pruebas (auditoria 9, cumplimiento 1, identidad 11). La de cumplimiento era un error propio: tapaba parte
+  de un identificador pegado a un texto; corregido. Las otras: la base compartida y sin semillas. Con su base propia pasan
+  auditoria, cumplimiento, entregas y aportes; identidad completa se repitio en -h18 con su base: integration 536 0, testBarrido 4 0.

@@ -14,9 +14,11 @@ import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
+import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CreativaRepositorio;
 import bo.aportaya.publicidad.infraestructura.EntregaRepositorio;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio;
+import java.time.YearMonth;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -30,6 +32,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** El armado del carril de publicidad, con las piezas construidas a mano. */
 abstract class BaseDePublicidad {
 
+    /** Se liquida un mes terminado, y la base lo comprueba con su propio reloj (R-PUB-50): se consume en un mes pasado. */
+    static final YearMonth MES_TERMINADO = YearMonth.now(Reloj.ZONA).minusMonths(2);
+
     static DSLContext dsl;
     static DSLContext dslFixtura;
     static TransactionTemplate transaccion;
@@ -41,13 +46,16 @@ abstract class BaseDePublicidad {
     static CU111CrearCampana campanaCU;
     static CU112ModerarPieza moderacionCU;
     static CU113EntregarAnuncio entregaCU;
+    /** La entrega con el reloj en {@link #MES_TERMINADO}. */
+    static CU113EntregarAnuncio entregaDelMesCU;
+
     static CU114LiquidarPublicidad liquidacionCU;
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_publicidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDePublicidad(dslFixtura);
         consumidos = new Consumidos("publicidad");
@@ -57,7 +65,6 @@ abstract class BaseDePublicidad {
         var anunciantes = new AnuncianteRepositorio();
         var campanas = new CampanaRepositorio();
         var creativas = new CreativaRepositorio();
-        var entregas = new EntregaRepositorio();
         var facturacion = new FacturacionRepositorio();
 
         // D25 (2026-12-10): publicidad ya no consulta a `organizador`; el duenio del anunciante es su `usuario_id`.
@@ -72,11 +79,24 @@ abstract class BaseDePublicidad {
                 transaccion.getTransactionManager(),
                 creadores,
                 creadores);
-        campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox);
+        campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox, Reloj.delSistema());
         moderacionCU = new CU112ModerarPieza(
                 datos, creativas, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
-        entregaCU = new CU113EntregarAnuncio(datos, entregas, campanas, outbox, Reloj.delSistema());
+        entregaCU = entregaCon(Reloj.delSistema());
+        entregaDelMesCU = entregaCon(
+                Reloj.fijo(MES_TERMINADO.atDay(15).atStartOfDay(Reloj.ZONA).toInstant()));
         liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.delSistema());
+    }
+
+    /** La entrega con otro reloj, para los bordes del dia. */
+    static CU113EntregarAnuncio entregaCon(Reloj reloj) {
+        var datos = new Datos(dsl);
+        var entregas = new EntregaRepositorio();
+        var campanas = new CampanaRepositorio();
+        var anunciantes = new AnuncianteRepositorio();
+        var outbox = new Outbox("publicidad");
+        return new CU113EntregarAnuncio(
+                datos, entregas, new CandidatosRepositorio(), campanas, anunciantes, outbox, reloj);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

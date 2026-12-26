@@ -19,10 +19,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @Retention(RetentionPolicy.RUNTIME)
 @MockitoBean(
         types = {
+            bo.aportaya.identidad.aplicacion.AvisarASuperusuarios.class,
             ConsultarContactoEnGrupo.class,
             CU134ConsultarParticipante.class,
             CU134GestionarMedida.class,
             CU134LiberarEntrega.class,
-            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class
+            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
         })
 @interface ConDoblesDeIdentidadApi {}

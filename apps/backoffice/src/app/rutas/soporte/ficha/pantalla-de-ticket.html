@@ -1,0 +1,64 @@
+<section class="pantalla">
+  <a class="volver" routerLink="/soporte/tickets" queryParamsHandling="preserve"><ap-icono nombre="flechaIzquierda" tamano="s4" />{{ t.volver }}</a>
+  @if (ficha.error(); as e) {
+    <ap-estado-de-error titulo="No pudimos abrir el ticket." [mensaje]="e.mensaje" [trazaId]="e.trazaId" (reintentar)="ficha.cargar()" />
+  } @else if (ficha.cargando() || !ficha.ticket()) {
+    <ap-esqueleto forma="filas" [lineas]="6" etiqueta="Cargando el ticket" />
+  } @else {
+    @let k = ficha.ticket()!;
+    <ap-cabecera-de-pagina [eyebrow]="eyebrow" [titulo]="k.asunto">
+      <div acciones class="acciones">
+        @if (k.estado === 'ABIERTO') { <ap-boton variante="primario" icono="personaMas" [cargando]="ocupado() === 'tomar'" (pulsado)="hacer('tomar', ficha.tomar)">{{ a.tomar }}</ap-boton> }
+        @if (k.asignadoAMi) {
+          @if (k.estado === 'EN_ATENCION' || k.estado === 'ESPERANDO_PERSONA') { <ap-boton variante="primario" icono="aprobar" (pulsado)="abrir('resolver')">{{ a.resolver }}</ap-boton> }
+          @if (k.estado === 'EN_ATENCION') { <ap-boton icono="pausa" (pulsado)="abrir('esperar')">{{ a.esperar }}</ap-boton> }
+          @if (k.estado === 'ESPERANDO_PERSONA' || k.estado === 'RESUELTO') { <ap-boton icono="reproducir" [cargando]="ocupado() === 'retomar'" (pulsado)="hacer('retomar', retomar)">{{ a.retomar }}</ap-boton> }
+          @if (k.estado === 'RESUELTO') { <ap-boton variante="peligro" icono="candado" (pulsado)="abrir('cerrar')">{{ a.cerrar }}</ap-boton> }
+        }
+        @if (k.estado !== 'CERRADO') { <ap-boton variante="fantasma" icono="grupo" (pulsado)="abrir('reasignar')">{{ a.reasignar }}</ap-boton> }
+        @if (k.estado === 'ABIERTO' || k.estado === 'EN_ATENCION') { <ap-boton variante="fantasma" icono="bandera" (pulsado)="abrir('prioridad')">{{ a.prioridad }}</ap-boton> }
+      </div>
+    </ap-cabecera-de-pagina>
+
+    <div class="chips">
+      <ap-chip-estado [tono]="estado().tono">{{ estado().texto }}</ap-chip-estado>
+      <ap-chip-estado [tono]="prioridad().tono" icono="bandera">Prioridad {{ prioridad().texto.toLowerCase() }}</ap-chip-estado>
+      <ap-vencimiento [ticket]="k" [ahora]="ahora()" />
+    </div>
+
+    @if (k.cuentaSuspendida) { <ap-aviso-de-suspension [puedeResponder]="!impedimento()" (usar)="usarTexto($event)" /> }
+    @if (fallo(); as f) { <ap-alerta tono="error" role="alert">{{ f }}</ap-alerta> }
+    @if (avisos.estado() === 'reintentando') {
+      <ap-alerta tono="aviso">{{ t.sinConexion }} <ap-boton accion tamano="sm" (pulsado)="ficha.refrescar()">{{ t.reconectar }}</ap-boton></ap-alerta>
+    }
+
+    <h2 class="solo-lector">Detalle del ticket</h2>
+    <div class="columnas">
+      <div class="columna">
+        <ap-tarjeta [titulo]="t.conversacion">
+          <ap-hilo-del-ticket [mensajes]="ficha.mensajes()" [hayAnteriores]="ficha.hayAnteriores()" [cargandoAnteriores]="ocupado() === 'anteriores'" (anteriores)="hacer('anteriores', ficha.anteriores)" (verFoto)="verFoto($event)" />
+          <div class="responder">
+            @if (impedimento()) { <p class="suave">{{ impedimento() }}</p> }
+            @else { <ap-redactor-de-soporte [etiqueta]="t.responder" [ayuda]="t.ayudaResponder" [textoDelBoton]="t.enviar" falta="Escribí tu respuesta." [maximo]="maximo" [enviar]="responder" [(texto)]="respuesta" /> }
+          </div>
+        </ap-tarjeta>
+      </div>
+      <div class="columna">
+        <ap-tarjeta titulo="Datos del ticket">
+          <dl>
+            <div><dt>Código</dt><dd><ap-codigo-copiable [valor]="k.codigo" nombre="código del ticket" /></dd></div>
+            <div><dt>Tema</dt><dd>{{ categoria() }}</dd></div>
+            <div><dt>Lo atiende</dt><dd>{{ k.operador ? k.operador.alias + (k.asignadoAMi ? ' (vos)' : '') : 'Nadie todavía' }}</dd></div>
+            <div><dt>Abierto</dt><dd><ap-fecha [iso]="k.abiertoEn" /></dd></div>
+            <div><dt>Primera respuesta</dt><dd>@if (k.primeraRespuestaEn; as p) { <ap-fecha [iso]="p" /> } @else { Vence <ap-fecha [iso]="k.vencePrimeraRespuestaEn" /> }</dd></div>
+            @if (k.proximoVencimientoEn) { <div><dt>Resolver antes de</dt><dd><ap-fecha [iso]="k.venceResolucionEn" /></dd></div> }
+            @if (k.referencia; as r) { <div><dt>{{ referencia() }} que indicó</dt><dd><ap-codigo-copiable [valor]="r.id" nombre="identificador de la operación" /><p class="suave">{{ k.referenciaVerificada ? t.operacionSuya : t.operacionSinVerificar }}</p></dd></div> }
+          </dl>
+          @if (puedeVerPersona()) { <a [routerLink]="['/cumplimiento/participantes', k.personaId]">Abrir la ficha de la persona</a> }
+        </ap-tarjeta>
+        <ap-panel-interno [notas]="ficha.notas()" [historial]="ficha.historial()" [hayMas]="ficha.hayMasHistorial()" [anotar]="anotar" (mas)="hacer('historial', ficha.masHistorial)" />
+      </div>
+    </div>
+    <ap-dialogo-de-acto [operadores]="equipo.operadores()" [asignadoA]="k.operador?.operadorId" [prioridadActual]="k.prioridad" [debeRespuesta]="debeRespuesta()" [traerEquipo]="equipo.cargar" [ejecutar]="ejecutar" />
+  }
+</section>

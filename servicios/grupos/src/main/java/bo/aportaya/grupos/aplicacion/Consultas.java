@@ -5,7 +5,9 @@ import bo.aportaya.grupos.dominio.CondicionesDeIngreso;
 import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
+import bo.aportaya.grupos.infraestructura.CompaneroRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
+import bo.aportaya.grupos.infraestructura.PertenenciaAlGrupoRepositorio;
 import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -30,6 +32,7 @@ public class Consultas {
     private final ConsultasRepositorio consultas;
     private final TurnoRepositorio turnos = new TurnoRepositorio();
     private final CalendarioDeAportesRepositorio calendarios;
+    private final CompaneroRepositorio companeros = new CompaneroRepositorio();
 
     public Consultas(Datos datos, ConsultasRepositorio consultas, CalendarioDeAportesRepositorio calendarios) {
         this.datos = datos;
@@ -44,14 +47,13 @@ public class Consultas {
      */
     @Transactional(readOnly = true)
     public Optional<CalendarioDeAportes> calendarioDeAportes(UUID periodoId, ContextoSesion ctx) {
-        ContextoSesion interno =
-                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> calendarios.deLosCupos(dsl, periodoId));
+        return datos.conContexto(sistema(ctx), dsl -> calendarios.deLosCupos(dsl, periodoId));
     }
 
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelAlias(String alias, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> consultas.usuarioDelAlias(dsl, alias));
+        var usuarios = porNombre(alias, true, ctx);
+        return usuarios.size() == 1 ? Optional.of(usuarios.getFirst().usuarioId()) : Optional.empty();
     }
 
     /**
@@ -60,13 +62,30 @@ public class Consultas {
      */
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelAliasOError(String alias, ContextoSesion ctx) {
-        var usuarios = datos.conContexto(ctx, dsl -> consultas.usuariosDelAlias(dsl, alias));
+        var usuarios = porNombre(alias, true, ctx);
         if (usuarios.size() > 1) {
             throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                     bo.aportaya.plataforma.dominio.CodigoError.de(12, 20),
                     "Hay mas de una persona con ese alias: no se puede elegir el destino.");
         }
-        return usuarios.stream().findFirst();
+        return usuarios.stream().findFirst().map(bo.aportaya.grupos.dominio.Companero::usuarioId);
+    }
+
+    private java.util.List<bo.aportaya.grupos.dominio.Companero> porNombre(
+            String nombre, boolean conmigo, ContextoSesion ctx) {
+        UUID[] queVe = datos.conContexto(ctx, companeros::participacionesQueVe);
+        var encontrados = datos.conContexto(
+                sistema(ctx), dsl -> companeros.conEseNombre(dsl, queVe, nombre, ctx.usuarioId(), conmigo));
+        // Una sola persona, pero que hoy no puede recibir: no hay destino.
+        return encontrados.size() == 1 && !encontrados.getFirst().recibe()
+                ? java.util.List.of()
+                : encontrados.stream()
+                        .map(CompaneroRepositorio.Encontrado::companero)
+                        .toList();
+    }
+
+    private static ContextoSesion sistema(ContextoSesion ctx) {
+        return ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
     }
 
     @Transactional(readOnly = true)
@@ -86,17 +105,22 @@ public class Consultas {
      */
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelParticipante(UUID participanteId, ContextoSesion ctx) {
-        ContextoSesion interno =
-                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> consultas.usuarioDelParticipante(dsl, participanteId));
+        return datos.conContexto(sistema(ctx), dsl -> consultas.usuarioDelParticipante(dsl, participanteId));
+    }
+
+    /**
+     * Si la persona es o fue de un grupo (condicion 105): lo pregunta {@code nucleo-financiero} con su identidad de servicio.
+     * Con rol de sistema: una fila que la sesion no ve no puede leerse como «no pertenece». Vacio solo si el grupo no existe.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Boolean> pertenece(UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
+        return datos.conContexto(sistema(ctx), dsl -> PertenenciaAlGrupoRepositorio.pertenece(dsl, grupoId, usuarioId));
     }
 
     /** Quien es hoy el dueño de un turno; lo pregunta {@code entregas} antes de pagar. Con rol de sistema, como el anterior. */
     @Transactional(readOnly = true)
     public Optional<Optional<UUID>> titularDelTurno(UUID turnoId, ContextoSesion ctx) {
-        ContextoSesion interno =
-                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> turnos.titularDelTurno(dsl, turnoId));
+        return datos.conContexto(sistema(ctx), dsl -> turnos.titularDelTurno(dsl, turnoId));
     }
 
     @Transactional(readOnly = true)
@@ -112,18 +136,14 @@ public class Consultas {
      */
     @Transactional(readOnly = true)
     public Optional<CondicionesDeIngreso> condicionesDeIngreso(UUID grupoId, ContextoSesion ctx) {
-        ContextoSesion interno =
-                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> Optional.ofNullable(dsl.fetchOne(CONDICIONES, grupoId))
+        return datos.conContexto(sistema(ctx), dsl -> Optional.ofNullable(dsl.fetchOne(CONDICIONES, grupoId))
                 .map(Consultas::condiciones));
     }
 
     /** Quien pidio entrar y las condiciones de ese grupo, para decidir una solicitud con su etapa a la vista. */
     @Transactional(readOnly = true)
     public Optional<Solicitante> solicitanteConCondiciones(UUID solicitudId, ContextoSesion ctx) {
-        ContextoSesion interno =
-                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> Optional.ofNullable(dsl.fetchOne(
+        return datos.conContexto(sistema(ctx), dsl -> Optional.ofNullable(dsl.fetchOne(
                         "SELECT usuario_id, grupo_id, estado FROM grupos.solicitud_ingreso WHERE id = ?", solicitudId))
                 .flatMap(s -> Optional.ofNullable(dsl.fetchOne(CONDICIONES, s.get("grupo_id", UUID.class)))
                         .map(g -> new Solicitante(
@@ -161,9 +181,7 @@ public class Consultas {
     public boolean yaEsParticipante(UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
         // El organizador no ve las filas ajenas de participante por RLS.
         // Esta consulta sólo devuelve un booleano a la emisión de invitaciones.
-        ContextoSesion interno =
-                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> consultas.yaEsParticipante(dsl, grupoId, usuarioId));
+        return datos.conContexto(sistema(ctx), dsl -> consultas.yaEsParticipante(dsl, grupoId, usuarioId));
     }
 
     @Transactional(readOnly = true)
@@ -179,9 +197,7 @@ public class Consultas {
      */
     @Transactional(readOnly = true)
     public Optional<UUID> participanteDeOtro(UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
-        ContextoSesion interno =
-                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> consultas.participanteDe(dsl, grupoId, usuarioId));
+        return datos.conContexto(sistema(ctx), dsl -> consultas.participanteDe(dsl, grupoId, usuarioId));
     }
 
     /** Los grupos en los que participa quien pregunta: lo suyo, por su propia politica de fila. */
@@ -205,13 +221,11 @@ public class Consultas {
         boolean esMio =
                 datos.conContexto(ctx, dsl -> consultas.esElParticipanteDe(dsl, participanteId, ctx.usuarioId()));
         // El estado del periodo no es dato de nadie: se lee con rol de sistema y solo sale un booleano.
-        ContextoSesion interno =
-                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        boolean abierto = datos.conContexto(interno, dsl -> consultas.periodoAdmitePago(dsl, periodoId));
+        boolean abierto = datos.conContexto(sistema(ctx), dsl -> consultas.periodoAdmitePago(dsl, periodoId));
         // B-58: el rotulo (nombre del grupo, numero del periodo) viaja al aviso del cobro; solo al titular y solo si el
         // periodo es de SU grupo. A quien no es el titular no se le dice nada mas que el «no es tuyo».
         Optional<Rotulo> rotulo = esMio
-                ? datos.conContexto(interno, dsl -> consultas.rotuloDelPeriodo(dsl, periodoId, participanteId))
+                ? datos.conContexto(sistema(ctx), dsl -> consultas.rotuloDelPeriodo(dsl, periodoId, participanteId))
                         .map(r -> new Rotulo(r.grupoNombre(), r.periodoNumero()))
                 : Optional.empty();
         return new Admisibilidad(esMio, abierto, rotulo);

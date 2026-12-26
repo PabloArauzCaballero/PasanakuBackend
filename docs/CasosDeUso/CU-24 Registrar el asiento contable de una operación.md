@@ -32,9 +32,10 @@ normas: [Ley 393 (libros y conservación), plan de cuentas, NIIF]
    [[asiento_contable]] con `origen_tipo` / `origen_id` apuntando al hecho, y sus
    [[movimiento_contable]].
 3. Un trigger valida `SUM(debe) = SUM(haber)` al confirmar el asiento (`R-AUD-05`), **en una sola moneda**: cada cuenta y cada movimiento llevan su moneda, un movimiento es de la moneda de su cuenta (`R-CTB-10`) y un asiento no mezcla monedas (`R-AUD-12`). Sin un tipo de cambio registrado con su fecha no se suman BOB con USD: una operación en dos monedas son dos asientos. Cada movimiento va al debe o al haber, nunca a los dos, y nunca es negativo (`R-AUD-13`); las líneas entran en la misma transacción que crea el asiento, y un asiento en firme no recibe líneas nuevas ni queda con menos de dos (`R-AUD-14`, `R-AUD-05`).
-4. El saldo de cada [[cuenta_contable]] tocada se sincroniza **desde el libro, por
-   trigger** (`R-CTB-09`): la aplicación no lo escribe, igual que no escribe el de
-   billetera. Se emite `evento_dominio` en la misma transacción.
+4. El saldo de cada [[cuenta_contable]] tocada avanza con cada línea, **por trigger**
+   (`R-CTB-09`, `R-CTB-22`): la aplicación no lo escribe ni tiene permiso para hacerlo. Es
+   una copia para mirar: **ningún caso de uso decide con él**, todos suman el mayor. Se
+   emite `evento_dominio` en la misma transacción.
 5. El asiento entra al [[cierre_diario]] de su fecha ([[CU-51 Ejecutar el cierre diario]]).
 
 ## Flujos alternativos
@@ -50,6 +51,11 @@ normas: [Ley 393 (libros y conservación), plan de cuentas, NIIF]
 
 - El mayor refleja exactamente la posición de dinero del sistema.
 - La suma de saldos de billetera reconcilia contra las cuentas del mayor.
+
+**El saldo guardado contra el mayor (`R-CTB-22`).** Todos los días se comparan todas las
+cuentas en una sola lectura y queda una fila en [[control_saldo_contable]], aunque no haya
+diferencias. El control no corrige: una diferencia la mira Contabilidad, y mientras exista
+la base no deja cerrar el mes ([[CU-100 Abrir y cerrar el período contable]]).
 
 ## Contrato · `openapi/nucleo-financiero.yaml`
 
@@ -78,6 +84,7 @@ export const ErroresCU24 = {
   EVENTO_ILEGIBLE: 'AP-CU24-07',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU24-08',
   ASIENTO_NO_ENCONTRADO: 'AP-CU24-09',
+  HECHO_EN_ESPERA: 'AP-CU24-10',
 } as const
 ```
 
@@ -92,6 +99,7 @@ export const ErroresCU24 = {
 | `EVENTO_ILEGIBLE` | El asiento propuesto por el evento no se puede leer (origen, importe o moneda inválidos) |
 | `FILTRO_DE_LISTADO_INVALIDO` | Libro de asientos: `hasta` es anterior a `desde` |
 | `ASIENTO_NO_ENCONTRADO` | Libro de asientos: no hay asiento con ese identificador |
+| `HECHO_EN_ESPERA` | Interno: el hecho del ERP está guardado y todavía no se puede asentar; se reintenta solo |
 
 ## Descomposición atómica
 
@@ -108,18 +116,34 @@ export const ErroresCU24 = {
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `asiento.registrado` | Actualiza saldos de cuenta y alimenta el cierre diario | Interno |
-| `asiento.reversado` | Asiento inverso enlazado al original | `CONTABILIDAD` |
+| `asiento.reversado` | Asiento inverso enlazado al original; dice de qué documento es | `CONTABILIDAD` |
 
 **Consume** los eventos de `garantia` que traen un `asiento` propuesto (`respaldo_reservado`, `respaldo_ampliado`, `respaldo_liberado`, `respaldo_recuperado`, `cobertura_empresarial_aplicada`, `cobertura_empresarial_reversada`) con cuentas **lógicas** que contabilidad mapea al plan por moneda (`aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>`; sin mapeo el evento se rechaza y no se asienta). La marca de evento consumido y el asiento van en la misma transacción: un evento repetido produce un solo asiento, y una reversa produce el contra-asiento enlazado, nunca un `UPDATE`.
+
+**Consume** también lo que avisa el ERP (`erp.hecho_contable` y `erp.hecho_contable_anulado`), que no trae cuentas. Cada aviso
+queda en [[hecho_contable_recibido]] y se asienta una sola vez (`R-CTB-23`), con la fecha del documento; si ese mes ya cerró, cae
+en el primero abierto. Una anulación es el contra-asiento del original. Si el ERP repite un aviso ya asentado, el libro no cambia y
+vuelve a avisarle con el mismo asiento, por si el primer aviso se perdió.
+
+| Hecho | Debe | Haber |
+| --- | --- | --- |
+| `FACTURA_APROBADA` | La cuenta de gasto elegida, o 5.3.02 | 2.3.01 Proveedores |
+| `PAGO_REGISTRADO` | 2.3.01 Proveedores | Banco propio |
+| `CUENTA_ABIERTA` de publicidad | 1.2.03 Por cobrar, publicidad | 4.2.01 Ingresos por publicidad |
+| `COBRO_REGISTRADO` de publicidad | Banco propio | 1.2.03 Por cobrar, publicidad |
+
+Las cuentas son **provisorias, a confirmar por Contabilidad**. El banco propio (1.1.04) no se usa hasta que alguien lo ponga en
+`CUENTA_LOGICA_BANCO_PROPIO_BOB`: mientras tanto los pagos y los cobros esperan, se reintentan solos cada diez minutos, y a los treinta avisa la alarma `ALR-59`. Lo mismo
+las ventas de otro tipo, que no tienen cuenta definida. La plata de la empresa no se mezcla con la de la gente (`R-CTB-24`).
 
 ## Interfaz
 
 - **App:** No tiene pantalla: sostiene lo que el usuario ve en el panel de transparencia.
-- **Backoffice:** Libro mayor con filtro por cuenta, período y origen: `GET /contabilidad/asientos` (2.2.0), con `AUDITORIA_LEER` o `CONTABILIDAD`; cada lectura deja rastro en `registro_acceso_datos`.
+- **Backoffice:** Libro mayor con filtro por cuenta, período y origen: `GET /contabilidad/asientos` (2.2.0), con `CONTABILIDAD_LIBRO_LEER`; cada lectura deja rastro en `registro_acceso_datos`.
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-AUD-11` · `R-AUD-12` · `R-AUD-13` · `R-AUD-14` · `R-CTB-02` · `R-CTB-09` · `R-CTB-10`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-AUD-11` · `R-AUD-12` · `R-AUD-13` · `R-AUD-14` · `R-CTB-02` · `R-CTB-09` · `R-CTB-10` · `R-CTB-22` · `R-CTB-23` · `R-CTB-24`
 
 ## Evidencia que deja
 
@@ -153,6 +177,10 @@ Dado un evento de reversa de una cobertura ya asentada
 Cuando se consume
 Entonces nace un contra-asiento enlazado al original y el original queda intacto
 
+Dado un pago confirmado que no se pudo acreditar
+Cuando el libro lo consume
+Entonces queda como plata que se le debe a alguien, y al resolverlo un contra-asiento lo deja en cero
+
 Dado un evento de devolución del fondo de garantía con su asiento propuesto
 Cuando se consume dos veces
 Entonces existe un solo asiento que saca la reserva del fondo y cuadra
@@ -183,4 +211,4 @@ Y un rango al revés se rechaza con AP-CU24-08
 
 ## Ver también
 
-[[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]]
+[[CU-173 Resolver un pago por QR sin aplicar]] · [[CU-174 Resolver una recarga sin acreditar]] · [[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-192 Controlar que toda operación con plata tenga su asiento]] · [[CU-193 Exportar el libro de asientos]] · [[CU-210 Anular un documento de compra o de cobro]]

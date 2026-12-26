@@ -1,12 +1,19 @@
 package bo.aportaya.erp.web;
 
+import bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto;
+import bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros;
 import bo.aportaya.erp.aplicacion.FilasDeErp;
 import bo.aportaya.erp.web.generado.modelo.ActivoEnLista;
 import bo.aportaya.erp.web.generado.modelo.CuentaPorCobrarEnLista;
 import bo.aportaya.erp.web.generado.modelo.Dinero;
+import bo.aportaya.erp.web.generado.modelo.EstadoFinancieroEnLista;
 import bo.aportaya.erp.web.generado.modelo.FacturaEnLista;
+import bo.aportaya.erp.web.generado.modelo.OpcionDeGasto;
+import bo.aportaya.erp.web.generado.modelo.OpcionesDeGasto;
 import bo.aportaya.erp.web.generado.modelo.OrdenEnLista;
+import bo.aportaya.erp.web.generado.modelo.PaginaDeEstadosFinancieros;
 import bo.aportaya.erp.web.generado.modelo.PartidaEnLista;
+import bo.aportaya.erp.web.generado.modelo.ProveedorEnLista;
 
 /**
  * Filas de listado (carril A · A6) a los tipos del contrato. Los importes salen como CADENA de dos
@@ -33,6 +40,16 @@ final class MapeoDeListados {
                 .montoEjecutado(dinero(p.ejecutado()));
     }
 
+    static ProveedorEnLista proveedor(FilasDeErp.Proveedor p) {
+        return new ProveedorEnLista()
+                .terceroId(p.terceroId())
+                .razonSocial(p.razonSocial())
+                .documentoFinal(p.documentoFinal().orElse(null))
+                .estado(ProveedorEnLista.EstadoEnum.fromValue(p.estado()))
+                .sinAutor(p.sinAutor())
+                .creadoEn(p.creadoEn());
+    }
+
     static OrdenEnLista orden(FilasDeErp.Orden o) {
         return new OrdenEnLista()
                 .ordenCompraId(o.ordenCompraId())
@@ -43,7 +60,9 @@ final class MapeoDeListados {
                 .centroCostoNombre(o.centroCostoNombre().orElse(null))
                 .estado(OrdenEnLista.EstadoEnum.fromValue(o.estado()))
                 .monto(dinero(o.monto()))
-                .creadaEn(o.creadaEn());
+                .creadaEn(o.creadaEn())
+                .porFacturar(dinero(o.porFacturar()))
+                .creadaPorLaSesion(o.creadaPorLaSesion());
     }
 
     static FacturaEnLista factura(FilasDeErp.Factura f) {
@@ -60,6 +79,12 @@ final class MapeoDeListados {
                 .montoPagado(dinero(f.pagado()))
                 .saldoPendiente(dinero(f.saldoPendiente()))
                 .aprobadaPorLaSesion(f.aprobadaPorLaSesion())
+                .cargadaPorLaSesion(f.cargadaPorLaSesion())
+                .pedidaPorLaSesion(f.pedidaPorLaSesion())
+                .sinAutor(f.sinAutor())
+                .anulacionPendiente(f.anulacionPendiente())
+                .sinAsignar(f.sinAsignar())
+                .anulacionSinAsentar(f.anulacionSinAsentar())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }
 
@@ -74,7 +99,39 @@ final class MapeoDeListados {
                 .estado(CuentaPorCobrarEnLista.EstadoEnum.fromValue(c.estado()))
                 .monto(dinero(c.monto()))
                 .cobrado(dinero(c.cobrado()))
+                .anulacionPendiente(c.anulacionPendiente())
+                .abiertaPorLaSesion(c.abiertaPorLaSesion())
+                .sinAutor(c.sinAutor())
+                .sinAsentar(c.sinAsentar())
+                .anulacionSinAsentar(c.anulacionSinAsentar())
                 .saldoPendiente(dinero(c.saldoPendiente()));
+    }
+
+    static OpcionesDeGasto opciones(CU103OpcionesDeGasto.Opciones o) {
+        return new OpcionesDeGasto()
+                .centros(o.centros().stream().map(MapeoDeListados::opcion).toList())
+                .cuentas(o.cuentas().stream().map(MapeoDeListados::opcion).toList())
+                .cuentasDisponibles(o.cuentasDisponibles());
+    }
+
+    private static OpcionDeGasto opcion(CU103OpcionesDeGasto.Opcion o) {
+        return new OpcionDeGasto().id(o.id()).codigo(o.codigo()).nombre(o.nombre());
+    }
+
+    static PaginaDeEstadosFinancieros estados(CU106ListarEstadosFinancieros.Pagina pagina) {
+        return new PaginaDeEstadosFinancieros()
+                .items(pagina.items().stream()
+                        .map(e -> new EstadoFinancieroEnLista()
+                                .estadoFinancieroId(e.id())
+                                .tipo(EstadoFinancieroEnLista.TipoEnum.fromValue(e.tipo()))
+                                .anio(e.anio())
+                                .mes(e.mes())
+                                .generadoEn(e.generadoEn())
+                                .hashContenido(e.hashContenido())
+                                .provisorio(e.provisorio()))
+                        .toList())
+                .proximoAntesDe(pagina.proximoAntesDe().orElse(null))
+                .proximoAntesDeId(pagina.proximoAntesDeId().orElse(null));
     }
 
     static ActivoEnLista activo(FilasDeErp.Activo a) {
@@ -93,7 +150,7 @@ final class MapeoDeListados {
                 .depreciadoEnElPeriodoVigente(a.depreciadoEnElPeriodoVigente());
     }
 
-    private static Dinero dinero(bo.aportaya.plataforma.dominio.Dinero d) {
+    static Dinero dinero(bo.aportaya.plataforma.dominio.Dinero d) {
         return new Dinero()
                 .monto(d.toString())
                 .moneda(Dinero.MonedaEnum.fromValue(d.moneda().name()));

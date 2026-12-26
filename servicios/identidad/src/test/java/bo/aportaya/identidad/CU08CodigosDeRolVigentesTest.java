@@ -31,8 +31,7 @@ class CU08CodigosDeRolVigentesTest extends BaseDeCU08 {
         asignarComo(administrador, operador, rolVigente);
         SalidaAsignacion revocada = asignarComo(administrador, operador, rolRevocado);
         fixtura.sesionAbierta(operador);
-        transaccion.execute(
-                e -> revocar.ejecutar(revocada.asignacionId(), "prueba", true, comoAdministrador(administrador)));
+        transaccion.execute(e -> revocar.ejecutar(revocada.asignacionId(), "prueba", comoAdministrador(administrador)));
 
         var codigos = transaccion.execute(e -> accesos.codigosDeRolesVigentes(dsl, operador, OffsetDateTime.now()));
 

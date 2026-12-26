@@ -26,7 +26,7 @@ import org.springframework.stereotype.Service;
  * <ul>
  *   <li>La persona: solo su pago ({@link PertenenciaDelParticipante#pagoEsDelUsuario}, la pertenencia la afirma
  *       {@code grupos} y falla cerrado). Lo ajeno o inexistente sale vacio y la web lo contesta 404.
- *   <li>El operador ({@code ADMIN_PLATAFORMA}, lo exige la web): los pagos del grupo y periodo pedidos. Un id que no
+ *   <li>El operador ({@code PAGO_SIMULAR}, lo exige la web): los pagos del grupo y periodo pedidos. Un id que no
  *       es de ese grupo y periodo se informa {@code NO_ES_DEL_PERIODO} y no se avisa (chequeo a nivel de objeto).
  * </ul>
  *
@@ -128,6 +128,7 @@ public class CU100SimularPagosDePasarela {
         PROCESADO,
         DUPLICADO,
         DESCARTADO,
+        SIN_APLICAR,
         NO_ES_DEL_PERIODO
     }
 

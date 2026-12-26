@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS notificaciones.aviso_interno (
   tipo                               VARCHAR(20) NOT NULL,
   enlace                             VARCHAR(300),
   leido_en                           TIMESTAMPTZ,
+  leido_por                          UUID,
   creado_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   clave_idempotencia                 VARCHAR(100),
   CONSTRAINT pk_aviso_interno PRIMARY KEY (id),

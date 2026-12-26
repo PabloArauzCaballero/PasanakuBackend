@@ -72,9 +72,10 @@ asiento inverso enlazado por `asiento_reversa_id` (R-AUD-06).
 
 `consumo/ConsumidorDeMayorDeSociosKafka` → `socios/aplicacion/AsentarEnElMayorLoDelSocio`. La cuenta `SOCIO_COMERCIAL` hereda la cuenta
 **2.3.02** «Cuentas por pagar — socios comerciales» (PASIVO, ACREEDORA; decision de Pablo, 2026-12-06), sembrada en el plan MINIMO y declarada por la
-billetera de sistema `OBLIGACION_ALIADOS` BOB (`SYS-OBLIGALIADOS-BOB`). `CONSUMO_DE_SOCIOS_HABILITADO`: **true** en los perfiles `local` y `test`;
-**false** por omision (produccion/staging) hasta que el mapeo `SALDO_USUARIOS` (cuentas-logicas) sea real; si se enciende sin el, cada evento se
-rechaza sin marcarse y nada se asienta mal.
+billetera de sistema `OBLIGACION_ALIADOS` BOB (`SYS-OBLIGALIADOS-BOB`). `CONSUMO_DE_SOCIOS_HABILITADO`: **true** en los perfiles
+`local` y `test` y en el compose de Coolify; **false** en el `application.yml`. Con el consumo de asientos encendido y este apagado el servicio
+**no arranca** (`GuardiaDeAsientosDeSocios`): las compras y los retiros de negocios quedarian sin asiento. En produccion ademas hace falta el mapeo
+confirmado (`CUENTAS_LOGICAS_APTO_PRODUCCION`).
 
 ### Aporte cobrado (carril I)
 
@@ -129,8 +130,9 @@ El consumidor (`consumo/ConsumidorDeAsientosKafka`) esta **apagado por omision**
 cuentas de cada una, por moneda, lo confirma contabilidad (`CUENTA_LOGICA_<LOGICA>_<BOB|USD>` → `aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>`).
 Sin mapeo cada evento se rechaza sin asentar nada. **Desde H4.S1.M1 no hay arbol 9 sintetico**: el mapeo va al plan MINIMO real
 (`FONDO_DE_GARANTIA` → 2.1.03, `POZO_GRUPO` → 2.1.02, `DESEMBOLSO_CONFIRMADO` → 1.1.01; solo BOB), SUPUESTO a confirmar
-con Contabilidad (A5, `apto_produccion=false`): con el perfil `production` y el consumo
-encendido el proceso NO arranca mientras `CUENTAS_LOGICAS_APTO_PRODUCCION` no sea `true` (`GuardiaDeCuentasLogicas`).
+con Contabilidad (A5, `apto_produccion=false`): con el perfil `production` el proceso NO arranca mientras
+`CUENTAS_LOGICAS_APTO_PRODUCCION` no sea `true`, ni con `CONSUMO_DE_ASIENTOS_HABILITADO` o `CONSUMO_DE_APORTES_HABILITADO` apagados:
+la plata se moveria sin asentarse. Fuera de produccion se puede apagar y se advierte al arrancar (`GuardiaDeCuentasLogicas`).
 Verificado con el nucleo y Postgres reales (`CU24EventosTest`, `CU24SemillasTest`); NO verificado contra un broker real.
 
 ## Operaciones de servicio a servicio

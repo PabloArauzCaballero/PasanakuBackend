@@ -32,6 +32,15 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores operacionDeProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GobernarProveedores gobernarProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.VigilarAlarmas vigilarAlarmas;
+
+    @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
 
     @MockitoBean
@@ -48,4 +57,13 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarAvisosInternos gestionarAvisosInternos;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.CU180GestionarCampanaPush cu180GestionarCampanaPush;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush cu182MedirCampanaPush;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.CambiarPoliticaDeAvisos cambiarPoliticaDeAvisos;
 }

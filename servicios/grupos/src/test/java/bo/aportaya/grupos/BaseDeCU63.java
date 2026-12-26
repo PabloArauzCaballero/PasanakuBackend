@@ -2,6 +2,7 @@ package bo.aportaya.grupos;
 
 import bo.aportaya.grupos.aplicacion.CU63Acordar;
 import bo.aportaya.grupos.aplicacion.CU63Acordar.EntradaPropuesta;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.grupos.dominio.ComputoDeVotacion.Sentido;
 import bo.aportaya.grupos.infraestructura.AcuerdoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -44,7 +45,12 @@ abstract class BaseDeCU63 {
         dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
         transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
-        acordar = new CU63Acordar(new Datos(dsl), new AcuerdoRepositorio(), new Outbox("grupos"), Reloj.delSistema());
+        acordar = new CU63Acordar(
+                new Datos(dsl),
+                new AcuerdoRepositorio(),
+                new Outbox("grupos"),
+                Reloj.delSistema(),
+                new InterruptoresDeGrupos("true", "true"));
         fixtura = new FixturaDeGrupos(dslFixtura);
         consumidos = new Consumidos("grupos");
         proponente = fixtura.usuario();

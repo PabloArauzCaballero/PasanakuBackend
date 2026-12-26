@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
 import bo.aportaya.grupos.aplicacion.ConsultarMisLimites;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
 import bo.aportaya.grupos.infraestructura.EmparejamientoRepositorio;
@@ -104,7 +105,7 @@ class CU69LecturasDeLaPersonaRolRealTest extends BaseDeCU60 {
     @Test
     @DisplayName("rls · compartir grupo: si entre dos integrantes; quien no es del grupo no se entera")
     void compartirGrupo() {
-        var detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
+        var detalle = new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"));
 
         assertThat(en(() -> detalle.comparten(grupo, companero, sesion(yo)))).isTrue();
         assertThat(en(() -> detalle.comparten(grupo, yo, sesion(ajena)))).isFalse();

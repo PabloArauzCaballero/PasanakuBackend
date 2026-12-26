@@ -1,0 +1,41 @@
+# Reporte — La primera carga del backoffice entra en su tope
+
+> **AVANCE: 2 / 2 — 100 %.** La primera carga baja de 569,97 a 465,30 kB. Queda una unitaria roja que ya fallaba en la base.
+
+- Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e16-peso-del-arranque-20261226`
+- Peldaño de evidencia alcanzado: `TESTED`
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | Los textos de las explicaciones salen de la primera carga; el enlace «Ver procedimiento» sigue | `ng build`, recorrido de la guía | PASS |
+| H1.S1.M2 | El cliente de auditoría sale de la primera carga; el buscador sigue | `ng build`, recorrido de la cabecera | PASS |
+
+## A medias
+ninguna
+
+## Pendiente
+ninguna
+
+## Evidencia
+```text
+antes:   Initial total 569.97 kB (150.78 kB comprimido) · ERROR bundle initial exceeded maximum budget
+después: Initial total 465.30 kB (128.53 kB comprimido) · build completo, sin aviso de tope
+typecheck 0 · lint 0 · accesibilidad 121/0 · recorridos 18/0
+unitarias: 2373 pasan, 1 falla: tareas-por-rol.spec.ts «no aparece ninguna tarea nueva sin terminar»
+           la misma falla está en la base sin este cambio
+```
+- Artifact de capturas: ninguno, sin cambio visual.
+
+## No cubierto
+- El tiempo de carga real en un servidor. Se midió el peso, no los segundos.
+
+## Desvíos del plan
+ninguno
+
+## Riesgos residuales
+- «Ver procedimiento» aparece un instante después de la cabecera.
+- Volver a importar desde `nucleo/` o `layout/` un archivo que use el cliente generado mete ese cliente en la primera carga. Lo frena el tope del build.
+
+## Decisiones y ambigüedades
+- El tope de `angular.json` no cambió. Para medir el estado previo se levantó solo en la copia local.

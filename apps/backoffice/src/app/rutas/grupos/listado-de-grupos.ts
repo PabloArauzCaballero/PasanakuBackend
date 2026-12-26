@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { BarraDeFiltros, type Selector } from '@aportaya/ui/barra-de-filtros/barra-de-filtros'
@@ -40,7 +40,7 @@ export function tonoDeGrupo(estado: string): Tono {
         [busqueda]="q()"
         [selectores]="selectores()"
         [textoLimpiar]="t.limpiar"
-        (busquedaChange)="filtrar('q', $event)"
+        (busquedaChange)="q.set($event)"
         (selectorChange)="filtrar($event.nombre, $event.valor)"
         (limpiar)="limpiar()"
       />
@@ -97,7 +97,8 @@ export class ListadoDeGrupos {
     inject(ExplicadorDeVista).fijar(textosGrupos.proposito)
   }
 
-  protected readonly q = computed(() => this.consulta()?.get('q') ?? '')
+  /** El nombre de un grupo puede llevar el de una persona: vive en memoria, nunca en la dirección (regla 90.2.2). */
+  protected readonly q = signal('')
   /** Un estado que el esquema no conoce no se manda al servidor. */
   protected readonly estado = computed(() => {
     const e = this.consulta()?.get('estado') ?? ''
@@ -139,6 +140,7 @@ export class ListadoDeGrupos {
   }
 
   protected limpiar(): void {
+    this.q.set('')
     void this.router.navigate([], { relativeTo: this.ruta, queryParams: {} })
   }
 

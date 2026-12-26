@@ -9,6 +9,7 @@
       "cuerpo": {
         "estadoFinancieroId": "521f530d-3977-4c59-8b68-ef548b970f66",
         "tipo": "BALANCE_GENERAL",
+        "provisorio": true,
         "cuadra": true,
         "hashContenido": "hashContenido",
         "generadoEn": "2026-01-15T10:30:00Z"
@@ -19,6 +20,7 @@
       "cuerpo": {
         "estadoFinancieroId": "521f530d-3977-4c59-8b68-ef548b970f66",
         "tipo": "BALANCE_GENERAL",
+        "provisorio": false,
         "cuadra": false,
         "hashContenido": "hashContenido",
         "generadoEn": "2026-01-15T10:30:00Z"
@@ -29,6 +31,7 @@
       "cuerpo": {
         "estadoFinancieroId": "521f530d-3977-4c59-8b68-ef548b970f66",
         "tipo": "BALANCE_GENERAL",
+        "provisorio": true,
         "cuadra": true,
         "hashContenido": "hashContenido",
         "generadoEn": "2026-01-15T10:30:00Z"
@@ -39,6 +42,7 @@
       "cuerpo": {
         "estadoFinancieroId": "521f530d-3977-4c59-8b68-ef548b970f66",
         "tipo": "BALANCE_GENERAL",
+        "provisorio": true,
         "cuadra": true,
         "hashContenido": "hashContenido",
         "generadoEn": "2026-01-15T10:30:00Z"

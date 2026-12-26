@@ -20,7 +20,7 @@ const EFECTO = 'La cuenta queda bajo gobierno con su nombre y vencimiento: desde
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Alerta, Boton, Campo, DialogoDeActo, ListaDeOpciones],
   template: `
-    <ap-dialogo-de-acto [atadura]="{ acto: 'REGISTRAR_CUENTA_DE_SERVICIO' }" titulo="Registrar cuenta de servicio" textoDeConfirmar="Registrar" [valido]="valido()" [maximoDeMotivo]="160" [efecto]="efecto" [accion]="registrar" [(error)]="error" [abierto]="true" (abiertoChange)="!$event && cerrado.emit()" (completado)="registrada.emit()">
+    <ap-dialogo-de-acto [camposPropios]="['rol', 'ambito', 'vigencia']" [atadura]="{ acto: 'REGISTRAR_CUENTA_DE_SERVICIO' }" titulo="Registrar cuenta de servicio" textoDeConfirmar="Registrar" [valido]="valido()" [maximoDeMotivo]="160" [efecto]="efecto" [accion]="registrar" [(error)]="error" [abierto]="true" (abiertoChange)="!$event && cerrado.emit()" (completado)="registrada.emit()">
       <div class="campos">
         @if (candidatas.isLoading() && !candidatas.hasValue()) {
           <ap-lista-de-opciones etiqueta="Cuenta a registrar" [opciones]="[]" textoVacio="Cargando cuentas aprovisionadas…" [deshabilitado]="true" ayuda="Buscando los usuarios con un rol SERVICIO_* que todavía no están registrados." />

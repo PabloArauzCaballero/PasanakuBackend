@@ -30,6 +30,8 @@ import org.springframework.web.client.RestClient;
  */
 class HechosCaidaTest {
 
+    private static final UUID QUIEN = UUID.randomUUID();
+
     private static final UUID USUARIO = UUID.fromString("c8200000-0000-4000-8000-000000000001");
     private static final UUID GRUPO = UUID.fromString("c8200000-0000-4000-8000-000000000002");
     private static final UUID TOKEN = UUID.fromString("c8200000-0000-4000-8000-000000000003");
@@ -68,7 +70,7 @@ class HechosCaidaTest {
         hechos.morososDelGrupo(GRUPO);
         hechos.reputacion(USUARIO);
         hechos.restriccion(USUARIO);
-        hechos.contactoSuprimido("+59171234567", "INVITACION");
+        hechos.contactoSuprimido("+59171234567", "INVITACION", QUIEN);
         hechos.nivelDeKyc(USUARIO);
     }
 
@@ -105,10 +107,14 @@ class HechosCaidaTest {
             assertThat(hechos.tarifarioVigente("GENERAL")).isEmpty();
             assertThat(hechos.licenciaHabilita("GRUPO_PASANAKU")).isFalse();
             assertThat(hechos.estadoDePagos(USUARIO).alDia()).isFalse();
+            assertThat(hechos.estadoDePagosSiResponde(USUARIO))
+                    .as("no se sabe no es no debe")
+                    .isEmpty();
             assertThat(hechos.morososDelGrupo(GRUPO)).isEqualTo(HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS);
             assertThat(hechos.reputacion(USUARIO).tieneHistorial()).isFalse();
             assertThat(hechos.restriccion(USUARIO).vigente()).isTrue();
-            assertThat(hechos.contactoSuprimido("+59171234567", "INVITACION")).isTrue();
+            assertThat(hechos.contactoSuprimido("+59171234567", "INVITACION", QUIEN))
+                    .isTrue();
             assertThat(hechos.nivelDeKyc(USUARIO)).isEqualTo("NINGUNO");
             assertThat(todos.peticionesRecibidas()).isZero();
         }
@@ -116,27 +122,37 @@ class HechosCaidaTest {
 
     @Test
     @DisplayName(
-            "las operaciones de identidad que emiten o consumen un enlace FALLAN con la excepcion de red, sin crear nada")
+            "las operaciones de identidad que emiten o consumen un enlace FALLAN sin crear nada: emitir contesta 503 AP-CU69-20")
     void identidadCaidaNoEmiteNiConsume() {
         try (var identidad = new DependidoDeEnsayo().responder(200, "{}")) {
-            var hechos = contra(identidad.urlBase(), VENTANA);
+            var hechos = contra(
+                    identidad.urlBase(),
+                    VENTANA,
+                    bo.aportaya.plataforma.web.clientes.CredencialDeServicio.fija("token-de-servicio"));
             identidad.caer();
             for (int i = 0; i < VENTANA; i++) {
-                assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO))
-                        .isInstanceOf(ResourceAccessException.class);
+                assertThatThrownBy(
+                                () -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO, QUIEN))
+                        .isInstanceOfSatisfying(
+                                bo.aportaya.plataforma.dominio.ServicioNoDisponible.class,
+                                e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             }
             identidad.levantar();
 
-            // Circuito abierto: la misma falla de red, y la peticion no sale.
-            assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO))
-                    .isInstanceOf(ResourceAccessException.class)
-                    .hasMessageContaining("circuito abierto");
+            // Circuito abierto: la misma respuesta, y la peticion no sale (peticionesRecibidas en cero, abajo).
+            assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO, QUIEN))
+                    .isInstanceOfSatisfying(
+                            bo.aportaya.plataforma.dominio.ServicioNoDisponible.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             assertThatThrownBy(() -> hechos.consumirInvitacion(TOKEN, GRUPO, UUID.randomUUID(), "secreto"))
                     .isInstanceOf(ResourceAccessException.class);
             assertThat(hechos.enlaceDeInvitacionValido(TOKEN, "secreto", TELEFONO, "BASICO"))
                     .isFalse();
-            assertThat(hechos.revocarTokenDeInvitacion(TOKEN)).isFalse();
-            assertThatThrownBy(() -> hechos.usuarioDelTelefono(TELEFONO)).isInstanceOf(IllegalStateException.class);
+            assertThat(hechos.revocarTokenDeInvitacion(TOKEN, QUIEN)).isFalse();
+            assertThatThrownBy(() -> hechos.usuarioDelTelefono(TELEFONO))
+                    .isInstanceOfSatisfying(
+                            bo.aportaya.plataforma.dominio.ServicioNoDisponible.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             assertThat(identidad.peticionesRecibidas()).isZero();
         }
     }

@@ -3,8 +3,10 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.dominio.InterpreteDeWebhook;
 import bo.aportaya.aportes.dominio.InterpreteDeWebhook.EventoDePago;
 import bo.aportaya.aportes.dominio.InterpreteDeWebhook.PayloadIlegible;
+import bo.aportaya.aportes.dominio.MotivoSinAplicar;
 import bo.aportaya.aportes.dominio.ProveedorDeSecretoWebhook;
 import bo.aportaya.aportes.dominio.VerificadorDeFirmaWebhook;
+import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ProveedorPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.WebhookRepositorio;
@@ -34,9 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
  *       ({@code uq_webhook_idem}, invariante 7): el mismo evento entregado dos veces
  *       (la pasarela reintenta) no se reprocesa ni duplica el efecto financiero.
  *   <li>La regla de negocio: el monto y la moneda del evento tienen que coincidir con
- *       el {@code pago} ya registrado por su referencia de proveedor. Si no hay pago
- *       o el monto no cuadra, el webhook se archiva DESCARTADO — nunca se acredita
- *       "lo que vino" (regla 91.3.2 / `payments-qr-integration` §4.3).
+ *       la orden o el {@code pago} de su referencia. Si no cuadran no se acredita
+ *       "lo que vino" (regla 91.3.2 / `payments-qr-integration` §4.3), pero la plata
+ *       entro: queda en {@link PagosSinAplicar}, con su asiento, hasta que se resuelva (CU-173).
  * </ol>
  *
  * <p>El formato del cuerpo es del proveedor: lo traduce {@link InterpreteDeWebhook} (puerto), de modo que este caso
@@ -65,6 +67,7 @@ public class CU100RecibirWebhookPasarela {
     private final Reloj reloj;
     private final InterpreteDeWebhook interprete;
     private final AcreditacionDeOrdenDeCobro ordenes;
+    private final PagosSinAplicar sinAplicar;
 
     public CU100RecibirWebhookPasarela(
             Datos datos,
@@ -74,7 +77,8 @@ public class CU100RecibirWebhookPasarela {
             ProveedorDeSecretoWebhook secretos,
             Reloj reloj,
             InterpreteDeWebhook interprete,
-            AcreditacionDeOrdenDeCobro ordenes) {
+            AcreditacionDeOrdenDeCobro ordenes,
+            PagosSinAplicar sinAplicar) {
         this.datos = datos;
         this.proveedores = proveedores;
         this.webhooks = webhooks;
@@ -83,6 +87,7 @@ public class CU100RecibirWebhookPasarela {
         this.reloj = reloj;
         this.interprete = interprete;
         this.ordenes = ordenes;
+        this.sinAplicar = sinAplicar;
     }
 
     @Transactional
@@ -158,6 +163,14 @@ public class CU100RecibirWebhookPasarela {
                         .orElseGet(() -> Resultado.duplicado(null, null));
             }
             UUID webhookId = registrado.get();
+            UUID traza = UUID.fromString(ctx.traza().id());
+
+            // Solo un aviso que CONFIRMA el pago mueve dinero: el de rechazo tambien trae firma, orden e importe.
+            if (!evento.confirmaPago()) {
+                BITACORA.warn("webhook que no confirma un pago: queda guardado y no acredita nada, id={}", webhookId);
+                webhooks.marcarProcesado(dsl, webhookId, "DESCARTADO", NO_CONFIRMA, null, ahora);
+                return Resultado.descartado(webhookId, NO_CONFIRMA);
+            }
 
             // Solo un aviso que CONFIRMA el pago mueve dinero: el de rechazo tambien trae firma, orden e importe.
             if (!evento.confirmaPago()) {
@@ -171,47 +184,72 @@ public class CU100RecibirWebhookPasarela {
             if (referencia != null) {
                 var orden = ordenes.orden(dsl, referencia);
                 if (orden.isPresent()) {
-                    return procesarOrden(dsl, webhookId, orden.get(), evento, ahora);
+                    return procesarOrden(dsl, webhookId, orden.get(), evento, ahora, traza);
                 }
             }
             var pagoOpt = referencia == null
                     ? java.util.Optional.<PagoRepositorio.PagoParaConciliar>empty()
                     : pagos.porReferenciaProveedor(dsl, referencia);
-            if (pagoOpt.isEmpty()) {
-                webhooks.marcarProcesado(
-                        dsl, webhookId, "DESCARTADO", "no existe pago con esa referencia", null, ahora);
-                return Resultado.descartado(webhookId, "no existe pago con esa referencia de proveedor");
+            // Un aviso de un pago ya registrado: solo lo confirma. Con otro importe, lo que vino no es ese pago.
+            if (pagoOpt.isEmpty()
+                    || evento.monto().isEmpty()
+                    || !evento.monto().get().equals(pagoOpt.get().monto())) {
+                return dejarSinAplicar(
+                        dsl,
+                        webhookId,
+                        proveedor.get().id(),
+                        java.util.Optional.empty(),
+                        evento,
+                        pagoOpt.isEmpty() ? MotivoSinAplicar.ORDEN_INEXISTENTE : MotivoSinAplicar.IMPORTE_DISTINTO,
+                        ahora,
+                        traza);
             }
             var pago = pagoOpt.get();
-            if (evento.monto().isEmpty() || !evento.monto().get().equals(pago.monto())) {
-                webhooks.marcarProcesado(
-                        dsl, webhookId, "DESCARTADO", "el monto del webhook no coincide con el pago", pago.id(), ahora);
-                return Resultado.descartado(webhookId, "el monto no coincide con el pago");
-            }
-
             webhooks.marcarProcesado(dsl, webhookId, "PROCESADO", null, pago.id(), ahora);
             return Resultado.procesado(webhookId, pago.id());
         });
     }
 
     /**
-     * H3.S1.M2 / M3 · el pago contra una orden de cobro: monto y moneda EXACTOS y orden vigente (la precondicion va en
-     * el {@code UPDATE}). Dos eventos distintos sobre la misma orden cobran una sola vez; el segundo queda DESCARTADO.
-     * El cobro y el aviso por outbox los hace {@link AcreditacionDeOrdenDeCobro}.
+     * H3.S1.M2 / M3 · el pago contra una orden de cobro: monto y moneda EXACTOS. Dos eventos distintos sobre la misma orden
+     * cobran una sola vez; el segundo queda sin aplicar. El cobro y el aviso por outbox los hace {@link AcreditacionDeOrdenDeCobro}.
      */
     private Resultado procesarOrden(
             org.jooq.DSLContext dsl,
             UUID webhookId,
-            bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden orden,
+            Orden orden,
             EventoDePago evento,
-            OffsetDateTime ahora) {
+            OffsetDateTime ahora,
+            UUID traza) {
         var r = ordenes.aplicar(dsl, orden, evento.monto(), ahora);
         if (!r.aplicada()) {
-            webhooks.marcarProcesado(dsl, webhookId, "DESCARTADO", r.motivo(), null, ahora);
-            return Resultado.descartado(webhookId, r.motivo());
+            return dejarSinAplicar(
+                    dsl,
+                    webhookId,
+                    orden.proveedorId(),
+                    java.util.Optional.of(orden),
+                    evento,
+                    r.motivo(),
+                    ahora,
+                    traza);
         }
         webhooks.marcarProcesado(dsl, webhookId, "PROCESADO", null, r.pagoId(), ahora);
         return Resultado.procesado(webhookId, r.pagoId());
+    }
+
+    private Resultado dejarSinAplicar(
+            org.jooq.DSLContext dsl,
+            UUID webhookId,
+            UUID proveedorId,
+            java.util.Optional<Orden> orden,
+            EventoDePago evento,
+            MotivoSinAplicar motivo,
+            OffsetDateTime ahora,
+            UUID traza) {
+        sinAplicar.registrar(
+                dsl, webhookId, proveedorId, orden, evento.referenciaProveedor(), evento.monto(), motivo, ahora, traza);
+        webhooks.marcarProcesado(dsl, webhookId, "PROCESADO", "sin aplicar: " + motivo.texto(), null, ahora);
+        return Resultado.sinAplicar(webhookId, motivo.texto());
     }
 
     public record Entrada(String proveedorCodigo, String cuerpoCrudo, String firma, String timestamp) {}
@@ -223,7 +261,9 @@ public class CU100RecibirWebhookPasarela {
             FIRMA_INVALIDA,
             PROCESADO,
             DUPLICADO,
-            DESCARTADO
+            DESCARTADO,
+            /** La plata entro y quedo registrada, pero no se pudo acreditar a una cuota (CU-173). */
+            SIN_APLICAR
         }
 
         static Resultado firmaInvalida() {
@@ -236,6 +276,10 @@ public class CU100RecibirWebhookPasarela {
 
         static Resultado duplicado(UUID webhookId, UUID pagoId) {
             return new Resultado(Estado.DUPLICADO, webhookId, pagoId, null);
+        }
+
+        static Resultado sinAplicar(UUID webhookId, String motivo) {
+            return new Resultado(Estado.SIN_APLICAR, webhookId, null, motivo);
         }
 
         static Resultado descartado(UUID webhookId, String motivo) {

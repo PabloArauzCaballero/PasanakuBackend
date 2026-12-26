@@ -207,4 +207,36 @@ class TurnosDePdfTest {
                             memoria());
         }
     }
+
+    @Test
+    @DisplayName(
+            "límite: con tres descargas vivas la cuarta se rechaza aunque todas hayan vencido; al terminar una hay lugar")
+    void topeDeDescargasVivas() {
+        var persona = UUID.randomUUID();
+        bajandoOtra(persona, TurnosDePdf.VIVAS_POR_PERSONA, () -> {
+            assertThatThrownBy(() -> de(persona).escribir(DOCUMENTO, UNA, memoria()))
+                    .isInstanceOf(DemasiadosDocumentosALaVez.class);
+            assertThatCode(() -> deOtro().escribir(DOCUMENTO, UNA, memoria()))
+                    .as("a otra persona no le afecta")
+                    .doesNotThrowAnyException();
+        });
+        bajandoOtra(persona, TurnosDePdf.VIVAS_POR_PERSONA - 1, () -> assertThatCode(
+                        () -> de(persona).escribir(DOCUMENTO, UNA, memoria()))
+                .as("terminaron todas y se abrieron dos")
+                .doesNotThrowAnyException());
+    }
+
+    /** Deja {@code cuantas} descargas de esa persona vivas y vencidas mientras corre {@code conTodas}. */
+    private void bajandoOtra(UUID persona, int cuantas, Runnable conTodas) {
+        if (cuantas == 0) {
+            conTodas.run();
+            return;
+        }
+        turnos.unoPorPersona(persona, empiezaABajar -> {
+            empiezaABajar.run();
+            ahora.addAndGet(TurnosDePdf.MAXIMO_BAJANDO.toNanos() + 1);
+            bajandoOtra(persona, cuantas - 1, conTodas);
+            return null;
+        });
+    }
 }

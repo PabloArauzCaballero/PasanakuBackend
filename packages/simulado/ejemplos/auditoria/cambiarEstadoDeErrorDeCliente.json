@@ -1,0 +1,147 @@
+{
+  "servicio": "auditoria",
+  "operacion": "cambiarEstadoDeErrorDeCliente",
+  "metodo": "post",
+  "ruta": "/plataforma/errores-de-cliente/{errorId}/estado",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "error": {
+          "id": "bae2b1c1-605a-45cb-8ab8-340a1b3d378c",
+          "superficie": "APP_ANDROID",
+          "tipo": "tipo",
+          "codigo": "codigo",
+          "pantalla": "pantalla",
+          "estado": "NUEVO",
+          "veces": 0,
+          "sesiones": 0,
+          "ultimaVersion": "ultimaVersion",
+          "primeraVezEn": "2026-01-15T10:30:00Z",
+          "ultimaVezEn": "2026-01-15T10:30:00Z",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "pasos": [
+          "pasos[0]"
+        ],
+        "versiones": [
+          {
+            "version": "version",
+            "veces": 0,
+            "sesiones": 0,
+            "ultimaVezEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "trazas": [
+          "trazas[0]"
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "error": {
+          "id": "bae2b1c1-605a-45cb-8ab8-340a1b3d378c",
+          "superficie": "APP_ANDROID",
+          "tipo": "tipo",
+          "codigo": "codigo",
+          "pantalla": "pantalla",
+          "estado": "NUEVO",
+          "veces": 0,
+          "sesiones": 0,
+          "ultimaVersion": "ultimaVersion",
+          "primeraVezEn": "2026-01-15T10:30:00Z",
+          "ultimaVezEn": "2026-01-15T10:30:00Z",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "pasos": [],
+        "versiones": [],
+        "trazas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "error": {
+          "id": "bae2b1c1-605a-45cb-8ab8-340a1b3d378c",
+          "superficie": "APP_ANDROID",
+          "tipo": "tipo",
+          "codigo": "codigo",
+          "pantalla": "pantalla",
+          "estado": "NUEVO",
+          "veces": 0,
+          "sesiones": 0,
+          "ultimaVersion": "ultimaVersion",
+          "primeraVezEn": "2026-01-15T10:30:00Z",
+          "ultimaVezEn": "2026-01-15T10:30:00Z",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "pasos": [
+          "pasos[0]"
+        ],
+        "versiones": [
+          {
+            "version": "version",
+            "veces": 0,
+            "sesiones": 0,
+            "ultimaVezEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "trazas": [
+          "trazas[0]"
+        ]
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "error": {
+          "id": "bae2b1c1-605a-45cb-8ab8-340a1b3d378c",
+          "superficie": "APP_ANDROID",
+          "tipo": "tipo",
+          "codigo": "codigo",
+          "pantalla": "pantalla",
+          "estado": "NUEVO",
+          "veces": 0,
+          "sesiones": 0,
+          "ultimaVersion": "ultimaVersion",
+          "primeraVezEn": "2026-01-15T10:30:00Z",
+          "ultimaVezEn": "2026-01-15T10:30:00Z",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "pasos": [
+          "pasos[0]"
+        ],
+        "versiones": [
+          {
+            "version": "version",
+            "veces": 0,
+            "sesiones": 0,
+            "ultimaVezEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "trazas": [
+          "trazas[0]"
+        ]
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU190-03",
+        "mensaje": "Error inexistente",
+        "detalle": {},
+        "trazaId": "traza-cambiarEstadoDeErrorDeCliente-rechazo"
+      }
+    }
+  }
+}

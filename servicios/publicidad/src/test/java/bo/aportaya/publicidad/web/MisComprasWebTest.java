@@ -81,6 +81,9 @@ class MisComprasWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
+
+    @MockitoBean
     private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
 
     @MockitoBean
@@ -144,7 +147,8 @@ class MisComprasWebTest {
                 Optional.empty(),
                 Optional.empty(),
                 false,
-                Optional.empty());
+                Optional.empty(),
+                Optional.of(OffsetDateTime.of(2026, 12, 20, 10, 0, 0, 0, ZoneOffset.UTC)));
     }
 
     @Test

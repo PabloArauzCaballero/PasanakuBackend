@@ -2,6 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { prepararArranque } from './apoyo/arranque-e2e'
+import { permisosDeCargo } from './apoyo/cargos'
 
 /**
  * H12.S1.M1/M3/M5 · admisión humana en el backoffice.
@@ -23,6 +24,9 @@ const EJEMPLO = JSON.parse(readFileSync(path.resolve(__dirname, '../../../packag
   escenarios: { ok: { cuerpo: Decision[] } }
 }
 const [PROPUESTA, RESOLUCION] = EJEMPLO.escenarios.ok.cuerpo as [Decision, Decision]
+
+/** `resolverAdmision` pide SOLICITUD_INGRESO_RESOLVER: en la semilla lo tiene el gerente de operaciones. */
+const RESUELVE = permisosDeCargo('OPERATIONS_MANAGER')
 
 const VIEWPORTS = {
   movil: { width: 360, height: 740 },
@@ -111,7 +115,7 @@ test.describe('[UI con red simulada] admisión humana en backoffice', () => {
 
   test('BO con permiso: ve la propuesta y la evidencia, resuelve, y la resolución persiste tras recargar', async ({ page }) => {
     const mundo = mundoNuevo([PROPUESTA])
-    await simular(page, mundo, ['ADMIN_PLATAFORMA', 'VERIFICACION_RESOLVER'])
+    await simular(page, mundo, RESUELVE)
     await ingresar(page)
     await irA(page, `/admisiones/${SOLICITUD}`)
 
@@ -167,10 +171,20 @@ test.describe('[UI con red simulada] admisión humana en backoffice', () => {
     await expect(page).toHaveURL(/\/ingreso(\?|$)/)
   })
 
+  for (const [quien, permisos] of [['solo el código ADMIN_PLATAFORMA', ['ADMIN_PLATAFORMA']], ['OPERATIONS_ANALYST, que las ve pero no las resuelve', permisosDeCargo('OPERATIONS_ANALYST')]] as const) {
+    test(`sin permiso de resolver no se entra: ${quien}`, async ({ page }) => {
+      await simular(page, mundoNuevo([PROPUESTA]), [...permisos])
+      await ingresar(page)
+      await irA(page, `/admisiones/${SOLICITUD}`)
+      await expect(page).toHaveURL(/\/tablero$/)
+      await expect(page.getByRole('button', { name: 'Resolver solicitud' })).toHaveCount(0)
+    })
+  }
+
   test('estados: cargando, vacío y error del servidor', async ({ page }) => {
     const mundo = mundoNuevo([])
     mundo.demoraMs = 1500
-    await simular(page, mundo, ['ADMIN_PLATAFORMA'])
+    await simular(page, mundo, RESUELVE)
     await ingresar(page)
     await irA(page, `/admisiones/${SOLICITUD}`)
     await expect(page.getByRole('status', { name: 'Cargando el expediente de la solicitud' })).toBeVisible()
@@ -195,7 +209,7 @@ test.describe('[UI con red simulada] admisión humana en backoffice', () => {
 
   test('respuesta perdida: queda sin confirmar, verifica, reintenta con la MISMA clave y no duplica', async ({ page }) => {
     const mundo = mundoNuevo([PROPUESTA])
-    await simular(page, mundo, ['ADMIN_PLATAFORMA'])
+    await simular(page, mundo, RESUELVE)
     await ingresar(page)
     await irA(page, `/admisiones/${SOLICITUD}`)
     await expect(page.getByRole('heading', { name: 'Tu resolución' })).toBeVisible()
@@ -219,7 +233,7 @@ test.describe('[UI con red simulada] admisión humana en backoffice', () => {
 
   test('envío que nunca llegó: verificar no la encuentra y el reintento reutiliza la misma clave', async ({ page }) => {
     const mundo = mundoNuevo([PROPUESTA])
-    await simular(page, mundo, ['ADMIN_PLATAFORMA'])
+    await simular(page, mundo, RESUELVE)
     await ingresar(page)
     await irA(page, `/admisiones/${SOLICITUD}`)
     await page.getByLabel('Aceptar').check({ force: true })
@@ -242,7 +256,7 @@ test.describe('[UI con red simulada] admisión humana en backoffice', () => {
   })
 
   test('puerta de entrada: pide el identificador y rechaza uno mal formado', async ({ page }) => {
-    await simular(page, mundoNuevo([PROPUESTA]), ['ADMIN_PLATAFORMA'])
+    await simular(page, mundoNuevo([PROPUESTA]), RESUELVE)
     await ingresar(page)
     await page.getByRole('link', { name: /Solicitudes de ingreso/ }).click()
     await expect(page.getByRole('heading', { name: 'Abrir una solicitud' })).toBeVisible()

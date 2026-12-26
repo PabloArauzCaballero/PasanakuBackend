@@ -16,9 +16,9 @@ import org.springframework.context.annotation.Configuration;
  * de las propiedades. Una cuenta de servicio a medias no arranca (regla 90.3.4, lo hace {@code CredencialDeServicioConfigurada}).
  */
 @Configuration
-class ConfiguracionDeSocios {
+public class ConfiguracionDeSocios {
 
-    static final String CREDENCIAL = "credencialHaciaPublicidad";
+    public static final String CREDENCIAL = "credencialHaciaPublicidad";
 
     @Bean(CREDENCIAL)
     @Qualifier(CREDENCIAL)

@@ -12,6 +12,7 @@ import { ExplicadorDeVista } from '../nucleo/explicador-de-vista'
 import { VigilanteDeInactividad } from '../nucleo/inactividad'
 import { migasDe } from '../nucleo/navegacion'
 import { Sesion } from '../nucleo/sesion'
+import { SimuladorDePagos } from '../rutas/operacion/pagos-simulados/dominio/simulador-de-pagos'
 import { BuscadorGlobal } from './buscador-global'
 import { CampanaDeNotificaciones } from './campana-de-notificaciones'
 import { crearCerrarSesion } from './dominio/cerrar-sesion'
@@ -67,7 +68,8 @@ const ANGOSTO = '(max-width: 64rem)'
         <ap-buscador-global class="buscador" />
         <!-- No guided tour per screen (L14, 2026-12-12): the procedure lives once in /ayuda/procedimientos and the
              «Ver procedimiento» link of the view note leads there; tours start from the Ayuda center. -->
-        <ap-campana-de-notificaciones />
+        <!-- El servidor le contesta 403 a quien no tiene uno de los dos: sin permiso no hay campana, ni un pedido que falla. -->
+        @if (veAvisos()) { <ap-campana-de-notificaciones /> }
         <ap-menu-de-usuario [saliendo]="saliendo()" (salir)="salir()" />
       </header>
       <main id="contenido">
@@ -97,6 +99,7 @@ export class ShellFinanciero {
   protected readonly menuAbierto = signal(false)
   protected readonly angosto = signal(typeof matchMedia === 'function' && matchMedia(ANGOSTO).matches)
   private readonly url = inject(UrlActual).url
+  protected readonly veAvisos = computed(() => this.sesion.puede('AUDITORIA_LEER') || this.sesion.puede('ADMIN_PLATAFORMA'))
   protected readonly migas = computed(() => migasDe(this.url(), this.titulo.getTitle(), this.sesion))
   /**
    * «Sección › Pantalla». «Inicio» ya está en el menú lateral y el grupo intermedio («Personal y accesos») en las
@@ -111,6 +114,7 @@ export class ShellFinanciero {
   constructor() {
     // ADR-038 §1 (P-8): quince minutos sin actividad cierran la sesión, en el servidor y en todos los servicios.
     this.inactividad.iniciar()
+    inject(SimuladorDePagos).vigilar()
     const alVolver = (): void => this.inactividad.revisar()
     document.addEventListener('visibilitychange', alVolver)
     inject(DestroyRef).onDestroy(() => {

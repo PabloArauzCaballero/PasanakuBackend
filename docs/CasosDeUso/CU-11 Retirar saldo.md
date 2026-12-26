@@ -121,6 +121,7 @@ export const ErroresCU11 = {
 | --- | --- |
 | `SALDO_INSUFICIENTE` | El disponible no cubre monto más costo (R-BIL-02) |
 | `MFA_REQUERIDO` | No se envió evidencia de segundo factor (R-BIL-09) |
+| `RETIRO_IGUAL_RECIENTE` | (AP-CU11-25) Hay un retiro de la misma billetera, importe y destino en camino, o ya pagado y pedido hace menos de diez minutos. No lo prohíbe: con `esOtro` sale |
 | `INSTRUMENTO_EN_ENFRIAMIENTO` | El destino se agregó dentro de la ventana de enfriamiento |
 | `TITULAR_NO_COINCIDE` | El instrumento no es del titular |
 | `BLOQUEO_DE_AUTORIDAD` | Hay saldo inmovilizado por oficio |
@@ -139,6 +140,8 @@ export const ErroresCU11 = {
 | `DESTINO_NO_VERIFICABLE` | `entregas` no contesta o contesta incompleto: no se retiene nada |
 | `DESEMBOLSO_DE_PRUEBA_NO_APLICA` | Simulación de prueba: el retiro ya terminó de otra forma |
 | `CURSOR_NO_VALIDO` | El cursor de «mis retiros» no es legible |
+| `RETIRO_PROPIO` | (AP-CU11-27) Solo ambientes de prueba: un operador quiso simular la respuesta del banco a un retiro que pidió, o que es de su billetera o de un negocio donde trabaja |
+| `NEGOCIO_SIN_COMPROBAR` | (AP-CU11-28) Solo ambientes de prueba: no se pudo saber si el operador trabaja en el negocio de ese retiro; no se contesta |
 
 **Sin segunda aprobación (F2.L4.M01).** Se retiraron `GET /billetera/retiros` (bandeja), `POST /billetera/retiros/{ordenId}/aprobacion`, el estado `EN_REVISION` y el permiso de aprobación; contrato 2.0.0. Los códigos AP-CU11-10, AP-CU11-11, AP-CU11-14 y AP-CU11-17 quedan reservados, sin emitirse.
 
@@ -331,6 +334,12 @@ Y las dos cuentas del mayor quedan en cero
 Dado que no hay proveedor de desembolso habilitado
 Cuando corre el planificador
 Entonces no toca nada: la orden sigue AUTORIZADA y nadie recibe un envío
+
+# Retiro igual y reciente (nucleo-financiero 3.22.0)
+Dado un retiro recién pedido
+Cuando se pide otro igual con otra clave
+Entonces AP-CU11-25 con cuál es, y no se aparta nada
+Y si la persona dice que es otro, sale con esa misma clave y el mismo código
 
 Dado un retiro de 100.00 con un costo de 2.00
 Cuando se paga

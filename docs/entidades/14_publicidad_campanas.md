@@ -174,6 +174,8 @@ donde resolverse con la precondición en el `UPDATE`, y el stock se devolvería 
 - `sucursal_socio_id`: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).
 - `entregada_en`: cuándo se confirmó la entrega con el código.
 - `entregada_por`: qué usuario del negocio la confirmó.
+- `pago_revertido_en`: cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.
+- `ultimo_error`: con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, `SIN_RESPUESTA` o `INESPERADO`). Nunca un mensaje.
 
 ### `sucursal_socio`
 
@@ -626,6 +628,7 @@ sin topes, que es lo que ya podía cada negocio.
 | `clic_anuncio` | Un evento de clic, derivado de una impresión. |
 | `conversion_anuncio` | Un resultado atribuido (postulación a un grupo, registro, descarga). |
 | `factura_publicidad` | La liquidación periódica de gasto de una cuenta publicitaria. |
+| `linea_factura_publicidad` | Lo que esa factura cobra por cada campaña. |
 
 **Por qué son de alto volumen y qué se hizo al respecto**: `impresion_anuncio`
 y `clic_anuncio` pueden crecer mucho más rápido que cualquier otra tabla del
@@ -650,6 +653,11 @@ cuenta publicitaria en un período — y dispara dos caminos que ya existen:
 `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer
 sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya
 tiene para cobrarle a alguien que no es un participante del pasanaku.
+
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el
+`consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las
+campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La
+suma de las líneas es siempre el `monto_total`.
 
 ## Qué decisiones de diseño se descartaron
 

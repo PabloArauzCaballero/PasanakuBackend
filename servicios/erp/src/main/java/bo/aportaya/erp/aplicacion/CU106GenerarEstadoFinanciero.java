@@ -2,6 +2,7 @@ package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.CuadreContable;
 import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero;
+import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero.Situacion;
 import bo.aportaya.erp.dominio.LibroContable;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
@@ -14,7 +15,9 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -27,8 +30,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * de otra tabla puede quedar desactualizado sin que nadie lo note, y el dia que alguien
  * lo compare contra el mayor la diferencia no se explica.
  *
- * <p>**Un estado por periodo y tipo** (R-CTB-08). Dos balances del mismo mes se
- * contradicen entre si y no hay forma de decir cual se entrego.
+ * <p>**Un solo definitivo por periodo y tipo** (R-CTB-08), y recien con el mes cerrado. Antes
+ * del cierre hay a lo sumo uno provisorio, que no ocupa su lugar. El documento sellado dice cual es.
  *
  * <p>Y **la ecuacion tiene que cerrar**: activo = pasivo + patrimonio. Publicar un
  * balance que no cierra es publicar un numero que nadie puede usar.
@@ -67,7 +70,11 @@ public class CU106GenerarEstadoFinanciero {
      * moneda tampoco, porque un balance no suma BOB con USD (AP-CU106-06, regla 91.1.2).
      */
     public SalidaEstado generar(UUID periodoId, String tipo, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        // Se mira ANTES de leer el libro: si el mes cierra en el medio, esos saldos pueden no ser los del cierre.
+        boolean cerrado = transaccion
+                .execute(e -> datos.conContexto(ctx, dsl -> periodos.periodoPorId(dsl, periodoId)))
+                .map(p -> "CERRADO".equals(p.estado()))
+                .orElseThrow(CU106GenerarEstadoFinanciero::noExiste);
         var delLibro = libro.saldosDelPeriodo(periodoId)
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(106, 5),
@@ -79,17 +86,29 @@ public class CU106GenerarEstadoFinanciero {
                     "El periodo tiene saldos en mas de una moneda: un estado financiero no suma monedas distintas.");
         }
 
-        return transaccion.execute(estadoDeLaTransaccion -> datos.conContexto(ctx, dsl -> {
-            var periodo = periodos.periodoPorId(dsl, periodoId)
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(106, 2), "Ese periodo no existe."));
+        return guardar(periodoId, tipo, cerrado, delLibro, ctx).orElseGet(() -> generar(periodoId, tipo, ctx));
+    }
 
-            var yaGenerado = presupuestos.estadoDe(dsl, periodoId, tipo);
+    /** Vacio si el mes cerro despues de leer el libro: hay que volver a leerlo. Un mes cerrado no se reabre. */
+    private Optional<SalidaEstado> guardar(
+            UUID periodoId, String tipo, boolean cerrado, LibroContable.SaldosDelPeriodo delLibro, ContextoSesion ctx) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var situacion = Situacion.segun(cerrado);
+        return transaccion.execute(estadoDeLaTransaccion -> datos.conContexto(ctx, dsl -> {
+            if (periodos.tomarYVerSiCerro(dsl, periodoId).orElseThrow(CU106GenerarEstadoFinanciero::noExiste)
+                    != cerrado) {
+                return Optional.<SalidaEstado>empty();
+            }
+            var periodo = periodos.periodoPorId(dsl, periodoId).orElseThrow(CU106GenerarEstadoFinanciero::noExiste);
+
+            var yaGenerado = presupuestos.estadoDe(dsl, periodoId, tipo, situacion);
             if (yaGenerado.isPresent()) {
-                // R-CTB-08: uno por periodo y tipo. Se devuelve el que hay en vez de
+                // R-CTB-08: uno por periodo, tipo y situacion. Se devuelve el que hay en vez de
                 // generar un segundo que lo contradiga.
                 throw new ErrorDeNegocio(
                         CodigoError.de(106, 1),
-                        "Ya existe un " + tipo + " del periodo " + periodo.mes() + ".",
+                        "Ya existe un " + tipo + " " + situacion.name().toLowerCase(Locale.ROOT) + " del periodo "
+                                + periodo.mes() + ".",
                         Map.of("estadoId", yaGenerado.get().toString()));
             }
 
@@ -109,7 +128,7 @@ public class CU106GenerarEstadoFinanciero {
                                 + estado.diferencia().toPlainString() + ".");
             }
 
-            String datosJson = serializar(estado);
+            String datosJson = serializar(estado, situacion);
             String hash = sha256(datosJson);
             UUID id = presupuestos.guardarEstado(dsl, periodoId, tipo, ctx.usuarioId(), datosJson, hash, ahora);
 
@@ -130,8 +149,12 @@ public class CU106GenerarEstadoFinanciero {
                                     Integer.toString(saldos.size())),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaEstado(id, tipo, estado, hash, ahora);
+            return Optional.of(new SalidaEstado(id, tipo, situacion == Situacion.PROVISORIO, estado, hash, ahora));
         }));
+    }
+
+    private static ErrorDeNegocio noExiste() {
+        return new ErrorDeNegocio(CodigoError.de(106, 2), "Ese periodo no existe.");
     }
 
     /**
@@ -194,9 +217,10 @@ public class CU106GenerarEstadoFinanciero {
     public record Plantilla(UUID plantillaId, int lineas, int debes, int haberes) {}
 
     /** El texto canonico vive en {@link DocumentoDeEstadoFinanciero}: la descarga lo reconstruye igual. */
-    private String serializar(CuadreContable.Estado estado) {
+    private String serializar(CuadreContable.Estado estado, Situacion situacion) {
         return DocumentoDeEstadoFinanciero.canonico(
                 estado.tipo(),
+                Optional.of(situacion.name()),
                 estado.renglones().stream()
                         .map(r -> new DocumentoDeEstadoFinanciero.Renglon(r.concepto(), r.monto()))
                         .toList());
@@ -209,6 +233,7 @@ public class CU106GenerarEstadoFinanciero {
     public record SalidaEstado(
             UUID estadoId,
             String tipo,
+            boolean provisorio,
             CuadreContable.Estado estado,
             String hashContenido,
             OffsetDateTime generadoEn) {}

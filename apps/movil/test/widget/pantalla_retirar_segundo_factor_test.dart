@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
+import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_retirar.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -33,6 +34,7 @@ void main() {
     String? tipoDeFactor = 'TOTP',
     int minutosDeVida = 5,
     (int, String)? desafioRechazado,
+    Map<String, String>? detalleDelRechazo,
     Map<String, int> sinRed = const {},
     void Function(DioAdapter)? verificacion,
     void Function(DioAdapter)? retiro,
@@ -93,6 +95,7 @@ void main() {
           'codigo': desafioRechazado.$2,
           'mensaje': 'rechazo del doble',
           'trazaId': 'traza-d',
+          'detalle': ?detalleDelRechazo,
         });
       }
       return s.reply(201, {
@@ -223,7 +226,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Podés pedir otro código en 30 s'), findsOneWidget);
+      expect(find.text('Podés pedir otro código en 60 s'), findsOneWidget);
       // Una app de autenticación no tiene nada que reenviar.
     });
 
@@ -258,11 +261,11 @@ void main() {
     });
 
     testWidgets(
-      'el reenvío se habilita a los 30 s y abre OTRO desafío con otra clave',
+      'el reenvío se habilita al minuto y abre OTRO desafío con otra clave',
       (tester) async {
         await montar(tester, tipoDeFactor: 'CORREO');
         await pedirElCodigo(tester);
-        ahora = ahora.add(const Duration(seconds: 31));
+        ahora = ahora.add(const Duration(seconds: 61));
         await tester.pump(const Duration(seconds: 1));
         await tester.tap(find.text('Reenviar código'));
         await asentar(tester);
@@ -359,6 +362,49 @@ void main() {
   });
 
   group('inválido', () {
+    testWidgets(
+      'retiro igual reciente (AP-CU11-25): lo explica sin ofrecer reintentar, conserva el monto y al cambiarlo se va',
+      (tester) async {
+        await montar(
+          tester,
+          retiro: (a) => a.onPost(
+            '/billetera/retiros',
+            (s) => s.reply(422, {
+              'codigo': 'AP-CU11-25',
+              'mensaje': 'texto del servidor',
+              'trazaId': 'traza-25',
+            }),
+          ),
+        );
+        await pedirElCodigo(tester);
+        await escribirElCodigo(tester, '123456');
+
+        expect(find.text('No pedimos otro retiro'), findsOneWidget);
+        expect(
+          find.textContaining('Ya pediste un retiro igual. Esperá a que'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('texto del servidor'), findsNothing);
+        expect(find.textContaining('Algo salió mal'), findsNothing);
+        expect(find.text('Reintentar el retiro'), findsNothing);
+        expect(find.text('Volver a intentar'), findsNothing);
+        expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
+        // El monto sigue cargado: se puede volver a cotizar sin escribirlo.
+        final ver = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Ver cuánto recibís'),
+        );
+        expect(ver.onPressed, isNotNull);
+        expect(
+          pedidos.where((p) => p.ruta == '/billetera/retiros'),
+          hasLength(1),
+        );
+
+        await teclearMonto(tester, '1');
+        await tester.pump();
+        expect(find.text('No pedimos otro retiro'), findsNothing);
+      },
+    );
+
     testWidgets(
       'código equivocado: lo dice, no pide el retiro y ofrece otro código',
       (tester) async {
@@ -457,6 +503,30 @@ void main() {
           find.widgetWithText(FilledButton, 'Pedir otro código'),
           findsNothing,
         );
+      },
+    );
+
+    testWidgets(
+      'sin código por ahora (AP-CU04-17): dice que no se hizo nada, desde cuándo pedir otro y ofrece el autenticador',
+      (tester) async {
+        await montar(
+          tester,
+          desafioRechazado: (422, 'AP-CU04-17'),
+          detalleDelRechazo: {'desde': '2026-12-11T13:05:00Z'},
+        );
+        await pedirElCodigo(tester);
+        expect(find.text('Todavía no se hizo nada'), findsOneWidget);
+        expect(
+          find.textContaining(
+            Fecha.formatear(
+              DateTime.parse('2026-12-11T13:05:00Z').toIso8601String(),
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Activar mi autenticador'), findsOneWidget);
+        expect(find.byType(CampoOTP), findsNothing);
+        expect(pedidos.where((p) => p.ruta == '/billetera/retiros'), isEmpty);
       },
     );
 

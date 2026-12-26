@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.dominio.puertos;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -42,6 +43,9 @@ public interface HechosDeOtrosServicios {
 
     /** Como viene de pagos un participante. Lo dice {@code aportes}. */
     EstadoDePagos estadoDePagos(UUID participanteId);
+
+    /** Lo mismo, pero vacio si {@code aportes} no contesto: para decidir una salida, «no se sabe» no es «no debe nada». */
+    Optional<EstadoDePagos> estadoDePagosSiResponde(UUID participanteId);
 
     /** Lo que devuelve {@link #morososDelGrupo} cuando {@code aportes} no contesta: no es un conteo, es "sin dato". */
     int SIN_DATO_DE_MOROSOS = Integer.MAX_VALUE;
@@ -90,20 +94,24 @@ public interface HechosDeOtrosServicios {
     /** Si esta en la lista de restriccion, y con cuanto sale. Lo dice {@code garantia}. */
     Restriccion restriccion(UUID usuarioId);
 
-    /** Si el destino pidio no recibir mas. Lo dice {@code notificaciones}. */
-    boolean contactoSuprimido(String identificador, String categoria);
+    /**
+     * Si el destino pidio no recibir mas. Lo dice {@code notificaciones} a la identidad de servicio de grupos; el tope de
+     * preguntas es de {@code quienInvita}. Antes de preguntar hay que haber comprobado que administra el grupo.
+     */
+    boolean contactoSuprimido(String identificador, String categoria, UUID quienInvita);
 
     /**
      * Como {@link #contactoSuprimido} pero sin disfrazar la caida: vacio SOLO si {@code notificaciones} no dio una
      * respuesta entendible. Lo usa la invitacion: sin saberlo no se envia nada, y se dice. Por omision responde como
      * {@link #contactoSuprimido}, para los dobles que no la distinguen.
      */
-    default java.util.Optional<Boolean> contactoSuprimidoSiResponde(String identificador, String categoria) {
-        return java.util.Optional.of(contactoSuprimido(identificador, categoria));
+    default java.util.Optional<Boolean> contactoSuprimidoSiResponde(
+            String identificador, String categoria, UUID quienInvita) {
+        return java.util.Optional.of(contactoSuprimido(identificador, categoria, quienInvita));
     }
 
-    /** El enlace de un solo uso de una invitacion. Lo emite {@code identidad}. */
-    TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono);
+    /** El enlace de un solo uso de una invitacion. Lo emite {@code identidad} a nombre de {@code quienInvita}. */
+    TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono, UUID quienInvita);
 
     /** Identidad coteja el secreto y el telefono con la sesion autenticada, sin consumir el enlace. */
     boolean enlaceDeInvitacionValido(UUID tokenId, String token, String telefonoE164, String kycMinimo);
@@ -115,7 +123,7 @@ public interface HechosDeOtrosServicios {
      * revocar (no es suyo, ya se consumio o {@code identidad} no respondio): quien llama no
      * debe dar la invitacion por revocada.
      */
-    boolean revocarTokenDeInvitacion(UUID tokenId);
+    boolean revocarTokenDeInvitacion(UUID tokenId, UUID quienInvita);
 
     /**
      * Nivel de KYC vigente de una persona (NINGUNO, BASICO, INTERMEDIO, COMPLETO). Lo dice
@@ -157,8 +165,10 @@ public interface HechosDeOtrosServicios {
             boolean alDia,
             BigDecimal totalAportado,
             BigDecimal deudaVigente,
+            BigDecimal vencido,
             BigDecimal porAportar,
             int obligacionesAbiertas,
+            boolean pagoEnProceso,
             String moneda) {}
 
     /** El puntaje, y si hay historial detras. Sin historial NO es puntaje cero. */

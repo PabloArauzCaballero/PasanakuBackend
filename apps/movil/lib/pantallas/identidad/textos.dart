@@ -126,7 +126,6 @@ class TextosIdentidad {
   static const preguntaPep =
       '¿Ocupás o ocupaste un cargo público de alta jerarquía, o sos familiar '
       'directo o cercano de alguien que lo ocupa?';
-  static const detallePep = 'Contanos el cargo y la institución';
 
   // CU-05, contrato de adhesión.
   static const tituloContrato = 'Contrato de adhesión y tarifario';
@@ -145,6 +144,9 @@ class TextosIdentidad {
   static const sesionCorreoAyuda = 'El correo que pusiste al abrir tu cuenta';
   static const sesionUsarCorreo = 'Entrar con mi correo';
   static const sesionUsarCelular = 'Entrar con mi celular';
+  // El servidor no dice si hay que esperar (CU-04 §2a); esto se sugiere desde el tercer rechazo.
+  static const siSigueSinCoincidir =
+      'Si estás seguro de tu contraseña, esperá unos minutos y probá de nuevo, o recuperala.';
   static const sesionOlvide = '¿Olvidaste tu contraseña?';
   static const sesionSinCuenta = '¿Todavía no tenés cuenta?';
   static const sesionCustodia =
@@ -157,7 +159,8 @@ class TextosIdentidad {
       'ese correo, comunicate con soporte de AportaYa.';
   static const explicacionMfa =
       'Para cuidar tu cuenta te pedimos un código de 6 dígitos además de tu '
-      'contraseña. Escribilo para terminar de entrar.';
+      'contraseña. Buscalo en tu app de autenticación o en el correo que '
+      'confirmaste, y escribilo para terminar de entrar.';
   // Solo cuando el servidor confirmó que lo mandó por correo.
   static const explicacionMfaCorreo =
       'Para cuidar tu cuenta te mandamos un código de 6 dígitos al correo de tu '
@@ -172,8 +175,6 @@ class TextosIdentidad {
       'escribinos a soporte.';
   static const ingresarFaltaDato =
       'Escribí tu celular (o correo) y tu contraseña para ingresar.';
-  static const dispositivoDeConfianza =
-      'Confiar en este dispositivo por 30 días';
   static const tusDispositivos = 'Tus dispositivos';
   static const revocar = 'Revocar';
 

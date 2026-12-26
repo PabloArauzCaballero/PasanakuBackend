@@ -15,6 +15,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,21 +60,7 @@ public class CU73VerificarCadena {
                         CodigoError.de(73, 2), "Ese grupo todavia no sello historia; no hay nada que verificar.");
             }
 
-            // La raiz se recomputa desde los hechos sellados: si alguien reescribio un
-            // resumen despues del sellado, la raiz de hoy ya no es la que se guardo.
-            var hojas = cadenas.hojasDelGrupo(dsl, grupoId);
-            List<CadenaDeBloques.Bloque> bloques = persistidos.stream()
-                    .map(b -> new CadenaDeBloques.Bloque(
-                            b.numero(),
-                            b.hashAnterior(),
-                            b.raizMerkle(),
-                            b.hash(),
-                            ContenidoCanonico.instante(b.desde()),
-                            ContenidoCanonico.instante(b.hasta()),
-                            CadenaDeBloques.raizMerkle(hojas.getOrDefault(b.id(), List.of()))))
-                    .toList();
-
-            List<CadenaDeBloques.Rotura> roturas = CadenaDeBloques.verificar(bloques);
+            List<CadenaDeBloques.Rotura> roturas = roturasDe(dsl, grupoId, persistidos);
             boolean integra = roturas.isEmpty();
             var primera = integra ? null : roturas.get(0);
             var ultimo = persistidos.get(persistidos.size() - 1);
@@ -105,36 +92,72 @@ public class CU73VerificarCadena {
                                 "transparencia.cadena_verificada",
                                 "bloque_transparencia",
                                 grupoId,
-                                Map.of("bloquesVerificados", Integer.toString(bloques.size())),
+                                Map.of("bloquesVerificados", Integer.toString(persistidos.size())),
                                 UUID.fromString(ctx.traza().id())));
             } else {
-                // R-RIS-01: una cadena rota es un evento de riesgo operativo, no una
-                // curiosidad. El incidente y el evento de riesgo viven en otros
-                // esquemas; se piden por evento, con su categoria y su factor, que la
-                // taxonomia cerrada exige.
-                outbox.emitir(
-                        dsl,
-                        new EventoDominio(
-                                "transparencia.cadena_rota",
-                                "bloque_transparencia",
-                                grupoId,
-                                Map.of(
-                                        "primerBloqueFallido", Long.toString(primera.numeroBloque()),
-                                        "componenteFallido", primera.componente(),
-                                        "severidad", "ALTA",
-                                        "categoriaEvento", "FALLAS_SISTEMAS",
-                                        "factorRiesgo", "TECNOLOGIA_INFORMACION",
-                                        "congelarSellados", "true"),
-                                UUID.fromString(ctx.traza().id())));
+                avisarRotura(dsl, grupoId, primera, ctx);
             }
 
             return new SalidaCadena(
                     integra,
-                    bloques.size(),
+                    persistidos.size(),
                     integra ? null : primera.numeroBloque(),
                     integra ? null : primera.componente(),
                     ultimo.selladoEn());
         });
+    }
+
+    /**
+     * El control de todos los dias: la misma cuenta, sin que figure como una consulta publica. Si esta rota lo avisa.
+     *
+     * @return si la cadena esta integra
+     */
+    @Transactional
+    public boolean controlar(UUID grupoId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> {
+            var roturas = roturasDe(dsl, grupoId, cadenas.cadenaDe(dsl, grupoId));
+            roturas.stream().findFirst().ifPresent(primera -> avisarRotura(dsl, grupoId, primera, ctx));
+            return roturas.isEmpty();
+        });
+    }
+
+    private List<CadenaDeBloques.Rotura> roturasDe(
+            DSLContext dsl, UUID grupoId, List<CadenaRepositorio.Persistido> persistidos) {
+        // La raiz se recomputa desde los hechos sellados: si alguien reescribio un
+        // resumen despues del sellado, la raiz de hoy ya no es la que se guardo.
+        var hojas = cadenas.hojasDelGrupo(dsl, grupoId);
+        List<CadenaDeBloques.Bloque> bloques = persistidos.stream()
+                .map(b -> new CadenaDeBloques.Bloque(
+                        b.numero(),
+                        b.hashAnterior(),
+                        b.raizMerkle(),
+                        b.hash(),
+                        ContenidoCanonico.instante(b.desde()),
+                        ContenidoCanonico.instante(b.hasta()),
+                        CadenaDeBloques.raizMerkle(hojas.getOrDefault(b.id(), List.of()))))
+                .toList();
+        return CadenaDeBloques.verificar(bloques);
+    }
+
+    private void avisarRotura(DSLContext dsl, UUID grupoId, CadenaDeBloques.Rotura primera, ContextoSesion ctx) {
+        // R-RIS-01: una cadena rota es un evento de riesgo operativo, no una
+        // curiosidad. El incidente y el evento de riesgo viven en otros
+        // esquemas; se piden por evento, con su categoria y su factor, que la
+        // taxonomia cerrada exige.
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "transparencia.cadena_rota",
+                        "bloque_transparencia",
+                        grupoId,
+                        Map.of(
+                                "primerBloqueFallido", Long.toString(primera.numeroBloque()),
+                                "componenteFallido", primera.componente(),
+                                "severidad", "ALTA",
+                                "categoriaEvento", "FALLAS_SISTEMAS",
+                                "factorRiesgo", "TECNOLOGIA_INFORMACION",
+                                "congelarSellados", "true"),
+                        UUID.fromString(ctx.traza().id())));
     }
 
     public record SalidaCadena(

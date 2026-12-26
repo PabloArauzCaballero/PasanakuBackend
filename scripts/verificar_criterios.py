@@ -159,6 +159,8 @@ def main():
                 if not any(c in spec for spec in specs):
                     fallas.append(f"{etiqueta}: {c} no declarado en openapi/{'.yaml ni openapi/'.join(contratos)}.yaml")
     print(f"casos de uso implementados y verificados: {verificados}")
+    if not verificados:
+        fallas.append("no se encontro ningun caso de uso implementado: este control no miro nada")
     if pendientes:
         print(f"pendientes de implementar ({len(pendientes)}): "
               + ", ".join(pendientes[:8]) + (" …" if len(pendientes) > 8 else ""))

@@ -29,7 +29,7 @@ import { SelectorDeReacciones } from './selector-de-reacciones'
             @if (url() && !imagenRota()) {
               <img [src]="url()" [alt]="m.texto ? 'Foto: ' + m.texto : 'Foto enviada por ' + (m.esMio ? 'vos' : autor())" [attr.width]="m.adjunto?.ancho ?? null" [attr.height]="m.adjunto?.alto ?? null" loading="lazy" (error)="imagenRota.set(true)" />
             } @else {
-              <p class="respaldo" role="img" [attr.aria-label]="imagenRota() ? 'La foto no se pudo mostrar' : 'Cargando la foto'">{{ imagenRota() ? 'La foto no se pudo mostrar. Volvé a abrir la conversación para reintentar.' : 'Cargando la foto…' }}</p>
+              <p class="respaldo" role="img" [attr.aria-label]="sinFoto() ? 'La foto no se pudo mostrar' : 'Cargando la foto'">{{ sinFoto() ? 'La foto no se pudo mostrar. Volvé a abrir la conversación para reintentar.' : 'Cargando la foto…' }}</p>
             }
             @if (m.texto) { <p class="texto">{{ m.texto }}</p> }
           }
@@ -40,7 +40,7 @@ import { SelectorDeReacciones } from './selector-de-reacciones'
             @if (url()) {
               <audio controls preload="none" [src]="url()" [attr.aria-label]="'Mensaje de voz de ' + duracionEnPalabras(m.adjunto?.duracionMs)"></audio>
             } @else {
-              <p class="respaldo">Cargando el mensaje de voz…</p>
+              <p class="respaldo">{{ noLlego() ? 'El mensaje de voz no se pudo abrir. Volvé a abrir la conversación para reintentar.' : 'Cargando el mensaje de voz…' }}</p>
             }
             <p class="meta-audio">Mensaje de voz · {{ duracion(m.adjunto?.duracionMs) }}</p>
           }
@@ -114,7 +114,9 @@ export class Burbuja {
 
   readonly mensaje = input.required<Mensaje>()
   readonly autor = input.required<string>()
-  /** URL temporal del adjunto, si ya se resolvió. */
+  /** El servidor no lo entregó. */
+  readonly noLlego = input(false)
+  /** Dirección del adjunto, si ya llegó. */
   readonly url = input<string>()
   /** Conversación bloqueada: se puede borrar, no reaccionar (AP-CU154-02). */
   readonly bloqueada = input(false)
@@ -130,6 +132,7 @@ export class Burbuja {
     if (!this.abiertas()) this.eligiendo.set(false)
   }
   protected readonly imagenRota = signal(false)
+  protected readonly sinFoto = computed(() => this.imagenRota() || this.noLlego())
   protected readonly ausente = computed(() => textoDeAusente(this.mensaje()))
   protected readonly hora = computed(() => cuando(this.mensaje().enviadoEn))
   protected readonly entrega = computed(() => estadoDeEntrega(this.mensaje()))

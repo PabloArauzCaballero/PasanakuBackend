@@ -22,9 +22,9 @@
         "metricasEnAlerta": [
           {
             "codigo": "codigo",
-            "valor": "valor",
+            "valor": "12.5",
             "unidad": "unidad",
-            "umbral": "umbral",
+            "umbral": "10",
             "mayorEsPeor": true
           }
         ]
@@ -57,9 +57,9 @@
         "metricasEnAlerta": [
           {
             "codigo": "codigo",
-            "valor": "valor",
+            "valor": "12.5",
             "unidad": "unidad",
-            "umbral": "umbral",
+            "umbral": "10",
             "mayorEsPeor": true
           }
         ]
@@ -83,9 +83,9 @@
         "metricasEnAlerta": [
           {
             "codigo": "codigo",
-            "valor": "valor",
+            "valor": "12.5",
             "unidad": "unidad",
-            "umbral": "umbral",
+            "umbral": "10",
             "mayorEsPeor": true
           }
         ]

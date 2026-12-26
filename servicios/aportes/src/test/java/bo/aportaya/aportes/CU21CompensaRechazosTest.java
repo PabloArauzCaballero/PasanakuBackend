@@ -37,18 +37,19 @@ class CU21CompensaRechazosTest extends BaseDeCompensacion {
 
     @Test
     @DisplayName(
-            "rechaza compensar lo que ya se toco por otro camino: un pago con reembolso solicitado o en disputa no se"
+            "rechaza compensar lo que ya se toco por otro camino: un pago con reembolso aprobado o en disputa no se"
                     + " reversa solo (queda para una persona) y no se pierde el evento")
     void noCompensaLoReembolsadoNiEnDisputa() {
         Caso conReembolso = pagado("500.00", 10);
-        transaccion.execute(t -> reembolsoCU.solicitar(
+        var pedido = transaccion.execute(t -> reembolsoCU.solicitar(
                 new EntradaReembolso(
                         conReembolso.pago(), bob("100.00"), "DUPLICADO", "reemb-" + java.util.UUID.randomUUID()),
                 contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> aprobacionCU.aprobar(pedido.reembolsoId(), contextoDe(fixtura.usuario())));
         var a1 = aviso(conReembolso);
         assertThat(compensar(a1).resultado()).isEqualTo(Resultado.NO_COMPENSABLE);
         assertThat(estadoDelPago(conReembolso.pago())).isEqualTo("ACREDITADO");
-        assertThat(estadoDe(conReembolso.obligacion())).isEqualTo("PAGADO");
+        assertThat(estadoDe(conReembolso.obligacion())).isEqualTo("PAGADO_PARCIAL");
 
         Caso enDisputa = pagado("400.00", 10);
         dslFixtura.execute(
@@ -60,6 +61,25 @@ class CU21CompensaRechazosTest extends BaseDeCompensacion {
         assertThat(compensar(aviso(enDisputa)).resultado()).isEqualTo(Resultado.NO_COMPENSABLE);
         assertThat(estadoDe(enDisputa.obligacion())).isEqualTo("PAGADO");
         assertThat(eventos("aportes.aporte_compensado", enDisputa.obligacion())).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "compensa un pago que tenia un reembolso solo pedido: el pedido se cierra, porque ese pago nunca se debito")
+    void conReembolsoPedido() {
+        Caso c = pagado("500.00", 10);
+        var pedido = transaccion.execute(t -> reembolsoCU.solicitar(
+                new EntradaReembolso(c.pago(), bob("100.00"), "DUPLICADO", "reemb-" + UUID.randomUUID()),
+                contextoDe(fixtura.usuario())));
+
+        assertThat(compensar(aviso(c)).resultado()).isEqualTo(Resultado.COMPENSADO);
+
+        assertThat(estadoDe(c.obligacion())).isEqualTo("PENDIENTE");
+        assertThat(new bo.aportaya.aportes.infraestructura.PagoRepositorio()
+                        .verReembolso(dsl, pedido.reembolsoId())
+                        .orElseThrow()
+                        .estado())
+                .isEqualTo("RECHAZADO");
     }
 
     @Test

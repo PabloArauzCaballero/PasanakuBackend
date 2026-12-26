@@ -16,6 +16,8 @@ secretos se cargan en el gestor de secretos del despliegue, nunca en este archiv
 | 6 | Límites del piloto vigentes: 10 grupos vivos, 100 personas (`PILOTO_MAX_GRUPOS`, `PILOTO_MAX_PERSONAS`) | Rechazo `AP-CU20-09` y `AP-CU01-14` (ver `docs/trabajo/2026-12-09-dec2-produccion-beta/evidencia/`). |
 | 7 | Backup verificado de la base antes de cualquier migración | `docs/operacion/backup-recovery.md`. |
 | 8 | Usuarios solo por invitación | Admisión humana obligatoria (`ADMISION_HUMANA_OBLIGATORIA=true`). |
+| 9 | Registro contable encendido: `CONSUMO_DE_ASIENTOS_HABILITADO=true` y `CONSUMO_DE_APORTES_HABILITADO=true` (omisión del compose) | Con cualquiera de los dos apagado, `nucleo-financiero` **no arranca**. No se apaga para destrabar un arranque: la plata se movería sin asentarse. |
+| 10 | `CUENTAS_LOGICAS_APTO_PRODUCCION=true`, solo **después** de que Contabilidad confirme por escrito los códigos `CUENTA_LOGICA_*` | Por omisión es `false` y `nucleo-financiero` **no arranca** en producción. Quien lo pone en `true` archiva esa confirmación. |
 
 ### A.1 Variables del carril L4 (2026-12-12): correo, backoffice y métricas
 
@@ -28,6 +30,7 @@ Mismo detalle que `despliegue/TEST.md` («Correo real, URL del backoffice y mét
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | cliente OAuth y refresh token de la cuenta de **producción** (alcance `gmail.send`), del gestor de secretos; **no** los de TEST | **sí** | con `gmail_api`, notificaciones no arranca |
 | `GMAIL_FROM_EMAIL` | la dirección remitente de producción (la dueña del refresh token) | no | con `gmail_api`, notificaciones no arranca |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | `true` (omisión del compose) | no | `false` → no sale ningún mensaje |
+| `NOTIFICACIONES_CAMPANAS_HABILITADO` | `false` (omisión del compose) | no | `true` → salen los avisos comerciales aprobados (ADR-086) |
 | `PROMETHEUS_URL` | `http://prometheus:9090` (omisión del compose) | no | indicadores de operación «fuente no disponible» |
 | `METRICAS_OTLP_HABILITADAS` | `true` (omisión del compose) | no | Prometheus vacío |
 
@@ -35,6 +38,13 @@ Comprobación después del despliegue: `docker compose config | grep -E 'URL_BAC
 muestra los valores esperados; `notificaciones`, `identidad`, `otel-collector` y `prometheus` en ejecución; y un aviso
 por CORREO de prueba a una cuenta del equipo termina `ENVIADO` (ver TEST.md, paso 2). Riesgo declarado: Gmail no
 deduplica (un `TIEMPO_AGOTADO` puede producir un correo repetido) y tiene tope diario de envíos por cuenta.
+
+### A.2 Variables del carril E6 (2026-12-25): tableros y alarmas
+
+Las mismas de `despliegue/TEST.md` («Tableros y alarmas»), con claves propias de producción: `GRAFANA_ADMIN_PASSWORD`,
+`TABLEROS_URL`, `ALARMAS_BD_CLAVE` y las tres `ALARMAS_SERVICIO_*`. El guion de cuentas de servicio es solo de TEST: en
+producción la cuenta con rol `SERVICIO_ALARMAS` se da de alta desde el panel «Cuentas de servicio». Los umbrales de
+`despliegue/alertas/reglas.yml` son provisorios: hasta que Operaciones y Tesorería los fijen, un aviso orienta y no reemplaza la guardia.
 
 ## B. Después de desplegar
 

@@ -87,7 +87,8 @@ class CU100WebhookTest extends BaseDeAportes {
                 codigo -> Optional.of(SECRETO_DE_PRUEBA),
                 Reloj.fijo(AHORA_DE_BORDE),
                 new InterpreteDeWebhookJson(new ObjectMapper()),
-                acreditacionDeOrden);
+                acreditacionDeOrden,
+                sinAplicar);
         return transaccion.execute(t ->
                 casoDeUso.recibir(new Entrada(proveedorCodigo, cuerpo, firma, String.valueOf(timestampEpochSegundos))));
     }
@@ -200,7 +201,7 @@ class CU100WebhookTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("invalido: firma valida pero el monto del webhook no coincide con el pago -> DESCARTADO, no acredita")
+    @DisplayName("invalido: firma valida pero el monto del webhook no coincide con el pago -> SIN_APLICAR, no acredita")
     void montoDistintoSeDescartaSinAcreditar() {
         fixtura.proveedor("QR_TEST", false, 1);
         pagoConReferencia("ref-monto-mal", "500.00");
@@ -212,12 +213,12 @@ class CU100WebhookTest extends BaseDeAportes {
 
         Resultado r = recibir("QR_TEST", cuerpo, firma, ts);
 
-        assertThat(r.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(r.estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
         assertThat(r.motivo()).contains("no coincide");
     }
 
     @Test
-    @DisplayName("invalido: firma valida pero ningun pago tiene esa referencia de proveedor -> DESCARTADO")
+    @DisplayName("invalido: firma valida pero ningun pago tiene esa referencia de proveedor -> SIN_APLICAR")
     void sinPagoParaLaReferenciaSeDescarta() {
         fixtura.proveedor("QR_TEST", false, 1);
         String cuerpo = cuerpo("evt-sin-pago", "ref-que-no-existe", "500.00", "BOB");
@@ -226,7 +227,7 @@ class CU100WebhookTest extends BaseDeAportes {
 
         Resultado r = recibir("QR_TEST", cuerpo, firma, ts);
 
-        assertThat(r.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(r.estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
         assertThat(r.motivo()).contains("referencia");
     }
 

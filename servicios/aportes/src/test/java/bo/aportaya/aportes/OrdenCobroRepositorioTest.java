@@ -34,7 +34,6 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
 
     @AfterEach
     void limpiar() {
-        dslFixtura.execute("DELETE FROM aportes.orden_cobro");
         fixtura.limpiar();
     }
 
@@ -57,8 +56,8 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
                 obligacion, proveedor, Dinero.de(monto, Moneda.BOB), ref, clave, VIGENCIA, UUID.randomUUID());
     }
 
-    private boolean pagar(UUID id, Instant ahora) {
-        return transaccion.execute(t -> ordenes.marcarPagadaSiVigente(dsl, id, ahora.atOffset(ZoneOffset.UTC)));
+    private boolean pagar(UUID id) {
+        return transaccion.execute(t -> ordenes.marcarPagada(dsl, id));
     }
 
     @Test
@@ -96,42 +95,22 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("límite: un instante antes del vencimiento se paga; en el instante exacto ya no")
-    void bordeDelVencimiento() {
-        UUID usuario = fixtura.usuario();
-        var ob = fixtura.obligacion(usuario, "100.00", 10);
-        UUID prov = fixtura.proveedor("QR_TEST", false, 1);
-        var vence = T0.plus(VIGENCIA);
-
-        var o1 = transaccion.execute(
-                t -> emisor(T0).emitir(entrada(ob.id(), prov, "100.00", "ref-oc-3", "k-3"), ctx(usuario)));
-        assertThat(pagar(o1.id(), vence.minusNanos(1_000))).isTrue();
-        assertThat(ordenes.porReferencia(dsl, "ref-oc-3").orElseThrow().estado())
-                .isEqualTo("PAGADA");
-
-        var ob2 = fixtura.obligacion(usuario, "100.00", 11);
-        var o2 = transaccion.execute(
-                t -> emisor(T0).emitir(entrada(ob2.id(), prov, "100.00", "ref-oc-4", "k-4"), ctx(usuario)));
-        assertThat(pagar(o2.id(), vence)).isFalse();
-        assertThat(ordenes.porReferencia(dsl, "ref-oc-4").orElseThrow().estado())
-                .isEqualTo("GENERADA");
-        assertThat(VigenciaDeOrdenDeCobro.aceptaPagos("GENERADA", vence, vence)).isFalse();
-    }
-
-    @Test
-    @DisplayName("inválido: orden vencida no acepta pagos, se marca EXPIRADA y tampoco se paga después")
-    void ordenVencidaNoAceptaPagos() {
+    @DisplayName("límite: una orden vencida se marca EXPIRADA y se paga igual si la plata entró (CU-173), una sola vez")
+    void vencidaSePagaIgual() {
         UUID usuario = fixtura.usuario();
         var ob = fixtura.obligacion(usuario, "100.00", 10);
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
         var o = transaccion.execute(
                 t -> emisor(T0).emitir(entrada(ob.id(), prov, "100.00", "ref-oc-5", "k-5"), ctx(usuario)));
 
-        var tarde = T0.plus(VIGENCIA).plusSeconds(1);
-        assertThat(pagar(o.id(), tarde)).isFalse();
-        int n = transaccion.execute(t -> ordenes.expirarVencidas(dsl, tarde.atOffset(ZoneOffset.UTC)));
+        var vence = T0.plus(VIGENCIA);
+        assertThat(VigenciaDeOrdenDeCobro.aceptaPagos("GENERADA", vence, vence)).isFalse();
+        int n = transaccion.execute(t -> ordenes.expirarVencidas(dsl, vence.atOffset(ZoneOffset.UTC)));
         assertThat(n).isEqualTo(1);
-        assertThat(pagar(o.id(), T0)).isFalse();
+        assertThat(pagar(o.id())).isTrue();
+        assertThat(ordenes.porReferencia(dsl, "ref-oc-5").orElseThrow().estado())
+                .isEqualTo("PAGADA");
+        assertThat(pagar(o.id())).isFalse();
     }
 
     @Test
@@ -143,8 +122,8 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
         UUID prov = fixtura.proveedor("QR_TEST", false, 1);
         var o = transaccion.execute(
                 t -> emisor(T0).emitir(entrada(ob.id(), prov, "100.00", "ref-oc-6", "k-6"), ctx(usuario)));
-        assertThat(pagar(o.id(), T0)).isTrue();
-        assertThat(pagar(o.id(), T0)).isFalse();
+        assertThat(pagar(o.id())).isTrue();
+        assertThat(pagar(o.id())).isFalse();
 
         assertThatThrownBy(() -> transaccion.execute(
                         t -> emisor(T0).emitir(entrada(ob.id(), prov, "999.00", "ref-oc-6", "k-6"), ctx(usuario))))

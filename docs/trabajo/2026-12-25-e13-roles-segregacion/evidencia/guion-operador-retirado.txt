@@ -1,0 +1,19 @@
+$ sin argumentos
+ERROR: este guion ya no crea cuentas: daba ADMIN_PLATAFORMA sin ficha de personal ni autenticador.
+Usa la siembra de identidad (IDENTIDAD_SIEMBRA_OPERADORES): docs/operacion/ingreso-al-backoffice.md
+uso: bash -s -- --estado  < sembrar_operador_test.sh    cuenta, no escribe
+     bash -s -- --retirar < sembrar_operador_test.sh    baja logica
+salida=7
+$ --retirar con el socio sintetico en ese id
+[estado] usuario=0 activo=0 admin_plataforma=0 correo_verificado=0 factores_activos=0 credenciales=0 
+[retirar] no hay ninguna cuenta OPER-TEST-01: no se toca nada. usuario=0 activo=0 admin_plataforma=0 correo_verificado=0 factores_activos=0 credenciales=0 
+[retirar] si admin_plataforma no es 0, ese cargo quedo en la cuenta del socio sintetico: revocalo desde el backoffice
+salida=0
+socio: SINT-E2E-SOC|ACTIVO
+$ --retirar con la cuenta del operador, dos veces
+[retirar] antes:   usuario=1 activo=1 admin_plataforma=0 correo_verificado=0 factores_activos=0 credenciales=1 
+[retirar] despues: usuario=1 activo=0 admin_plataforma=0 correo_verificado=0 factores_activos=0 credenciales=0 
+salida=0
+[retirar] antes:   usuario=1 activo=0 admin_plataforma=0 correo_verificado=0 factores_activos=0 credenciales=0 
+[retirar] despues: usuario=1 activo=0 admin_plataforma=0 correo_verificado=0 factores_activos=0 credenciales=0 
+salida=0

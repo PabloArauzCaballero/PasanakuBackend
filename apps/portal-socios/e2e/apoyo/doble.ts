@@ -86,8 +86,7 @@ export async function prepararPortal(page: Page, opciones: { rol?: Rol; nivel?: 
     if (req.method() === 'GET' && ruta.endsWith('/socios/mios')) return json(route, opciones.dosSocios ? misSocios.dos : conRol(rol))
     if (req.method() === 'POST' && ruta.endsWith('/conversaciones/tiempo-real/boletos')) return json(route, { boleto: 'b'.repeat(43), venceEn: '2030-01-01T00:00:00Z', ruta: '/api/v1/conversaciones/tiempo-real', subprotocolo: 'aportaya.chat.v1' }, 201)
     if (req.method() === 'POST' && ruta.endsWith('/lectura')) return json(route, { hastaSecuencia: 7 })
-    if (req.method() === 'GET' && /\/fotos\/[^/]+\/contenido$/.test(ruta)) return route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
-    if (req.method() === 'GET' && /\/adjuntos\/[^/]+$/.test(ruta)) return json(route, { url: `data:image/png;base64,${PIXEL.toString('base64')}` })
+    if (req.method() === 'GET' && /\/(?:fotos|adjuntos)\/[^/]+\/contenido$/.test(ruta)) return route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
     const lectura = req.method() === 'GET' ? LECTURAS.find((l) => l.ruta.test(ruta)) : undefined
     if (!lectura) return route.fallback()
     // Las cuentas, el perfil y las categorías no tienen «vacío» propio: en ese nivel se sirven con datos.

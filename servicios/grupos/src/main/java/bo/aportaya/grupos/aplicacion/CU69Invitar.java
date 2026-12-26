@@ -235,12 +235,26 @@ public class CU69Invitar {
     @Transactional(readOnly = true)
     public void comprobarEmisor(UUID grupoId, ContextoSesion ctx) {
         datos.conContexto(interno(ctx), dsl -> {
-            if (!invitaciones.emisorHabilitado(dsl, grupoId, ctx.usuarioId()))
-                throw new ErrorDeNegocio(CodigoError.de(69, 7), "No podes invitar a este grupo.");
+            exigirQueAdministre(dsl, grupoId, ctx);
             // Antes de pedirle el enlace a identidad: un grupo iniciado no deja un token emitido sin invitacion.
             GrupoAbierto.exigir(dsl, grupoId);
             return null;
         });
+    }
+
+    /** Para revocar: administra ese grupo, aunque ya se haya iniciado. */
+    @Transactional(readOnly = true)
+    public void comprobarAdministrador(UUID grupoId, ContextoSesion ctx) {
+        datos.conContexto(interno(ctx), dsl -> {
+            exigirQueAdministre(dsl, grupoId, ctx);
+            return null;
+        });
+    }
+
+    private void exigirQueAdministre(org.jooq.DSLContext dsl, UUID grupoId, ContextoSesion ctx) {
+        if (!invitaciones.emisorHabilitado(dsl, grupoId, ctx.usuarioId())) {
+            throw new ErrorDeNegocio(CodigoError.de(69, 7), "No podes invitar a este grupo.");
+        }
     }
 
     /** Proceso interno acotado: la fila de participante está reservada por RLS incluso para su dueño. */

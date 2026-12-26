@@ -637,7 +637,7 @@
       },
       {
         "id": "conciliar-custodia",
-        "actor": "TESORERIA",
+        "actor": "CONTABILIDAD",
         "servicio": "nucleo-financiero",
         "operacion": "conciliarCustodia",
         "operacionId": "nucleo-financiero-conciliarCustodia",
@@ -676,7 +676,7 @@
         "operacionId": "erp-generarEstadoFinanciero",
         "disparador": null,
         "componente": null,
-        "precondicion": "Sin estado previo del mismo período y tipo; nucleo-financiero entrega saldos en una sola moneda.",
+        "precondicion": "Sin estado previo del mismo período, tipo y situación (con el mes abierto es provisorio; cerrado, definitivo); nucleo-financiero entrega saldos en una sola moneda.",
         "hallazgo": null
       },
       {
@@ -850,7 +850,7 @@
         "de": "generar-estado",
         "a": "FIN",
         "tipo": "error",
-        "etiqueta": "AP-CU106-01 · Ya hay un estado de ese período y tipo (R-CTB-08)",
+        "etiqueta": "AP-CU106-01 · Ya hay un estado de ese período",
         "http": 422
       },
       {

@@ -18,6 +18,7 @@ class FixturaDePublicidad {
 
     UUID usuario() {
         UUID id = UUID.randomUUID();
+        long numero = SECUENCIA.incrementAndGet();
         dsl.execute(
                 """
                 INSERT INTO identidad.usuario
@@ -27,8 +28,8 @@ class FixturaDePublicidad {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "PUB-" + id.toString().substring(0, 8),
-                "+591" + SECUENCIA.incrementAndGet());
+                "PUB-" + numero, // de la secuencia: 8 caracteres de un UUID chocaban de vez en cuando
+                "+591" + numero);
         return id;
     }
 
@@ -152,9 +153,9 @@ class FixturaDePublicidad {
                 """
                 INSERT INTO erp.cuenta_por_cobrar
                     (id, origen_tipo, origen_id, tercero_comercial_id, monto, moneda,
-                     monto_cobrado, fecha_vencimiento, estado)
-                VALUES (?, 'FACTURA_PUBLICIDAD', gen_random_uuid(), ?, ?::numeric, 'BOB', 0,
-                        current_date + 30, 'PENDIENTE')
+                     monto_cobrado, fecha_vencimiento, estado, abierta_por)
+                VALUES (?, 'OTRO', gen_random_uuid(), ?, ?::numeric, 'BOB', 0,
+                        current_date + 30, 'PENDIENTE', gen_random_uuid())
                 """,
                 id,
                 terceroId,
@@ -164,6 +165,10 @@ class FixturaDePublicidad {
 
     /** Una factura electronica de modulo 11: el comprobante fiscal del periodo. */
     UUID facturaElectronica(UUID usuarioId, String monto) {
+        return facturaElectronica(usuarioId, monto, "BOB", "VALIDADA");
+    }
+
+    UUID facturaElectronica(UUID usuarioId, String monto, String moneda, String estadoFiscal) {
         UUID datosId = UUID.randomUUID();
         dsl.execute(
                 """
@@ -181,7 +186,7 @@ class FixturaDePublicidad {
                 INSERT INTO tarifas.factura_electronica
                     (id, usuario_id, datos_facturacion_id, nit_emisor, sucursal, punto_venta, numero_factura,
                      cuf, cufd, fecha_emision, monto_total, moneda, estado_fiscal, hash_documento)
-                VALUES (?, ?, ?, '1234567890', 0, 0, ?, ?, ?, now(), ?::numeric, 'BOB', 'VALIDADA', ?)
+                VALUES (?, ?, ?, '1234567890', 0, 0, ?, ?, ?, now(), ?::numeric, ?, ?, ?)
                 """,
                 id,
                 usuarioId,
@@ -190,6 +195,8 @@ class FixturaDePublicidad {
                 "CUF-" + numero,
                 "CUFD-" + numero,
                 monto,
+                moneda,
+                estadoFiscal,
                 "hash-" + numero);
         return id;
     }

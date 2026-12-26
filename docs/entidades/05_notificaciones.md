@@ -291,6 +291,30 @@ del cobro de todos los grupos ese día.
 
 ---
 
+### `CambioProveedor` / `cambio_proveedor`
+
+**Qué es.** La propuesta de encender, apagar o cambiar la prioridad de un proveedor de mensajería, con su motivo y con quién la propuso y quién la resolvió.
+
+**Para qué sirve (negocio).** Apagar por error el proveedor que lleva los avisos de cobro deja a la gente sin enterarse de que le vence el aporte. Pedir dos personas evita que un descuido, o una sola cuenta robada, corte los avisos.
+
+**Por qué debe existir.** Cambiar la fila del proveedor a mano no deja rastro de quién lo hizo, cuándo ni por qué.
+
+**A nivel de sistema.** Una sola propuesta `PENDIENTE` por proveedor (`uq_cambio_proveedor_pendiente`). La base impide que quien propone sea quien revisa (`ck_cambio_proveedor_cuatro_ojos`). `prioridad_anterior` es la que tenía al proponer: si cambió entre medio, no se aplica.
+
+*Fuente: E6 (2026-12-25); NIST SP 800-53 r5, AC-3(2).*
+
+### `EvidenciaStepUpMensajeria` / `evidencia_step_up_mensajeria`
+
+**Qué es.** La marca de que una evidencia de segundo factor (el `jti` del JWT de step-up que emite `identidad`) ya se usó para proponer o para aprobar un cambio de proveedor.
+
+**Para qué sirve (negocio).** Que cada firma la confirme la persona con su segundo factor, una vez por acto: una sesión robada no alcanza para tocar los avisos.
+
+**Por qué debe existir.** La evidencia vale minutos. Sin guardar su consumo, la misma serviría de nuevo en otra réplica o tras un reinicio.
+
+**A nivel de sistema.** `jti` único: el `INSERT ... ON CONFLICT (jti) DO NOTHING` es la barrera. Append-only. Se consume en la transacción del acto: si el acto revierte, la evidencia no se gastó.
+
+*Fuente: E6 (2026-12-25); mismo patrón que `entregas.evidencia_step_up_entrega`.*
+
 ### `ColaEnvio` / `cola_envio`
 
 **Qué es.** La cola de trabajo de los envíos pendientes.
@@ -424,6 +448,74 @@ plataforma.
 **Para qué sirve (negocio).** Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico o a todo un rol (ej. `ADMIN_PLATAFORMA`, `OFICIAL_CUMPLIMIENTO`).
 
 **Por qué debe existir.** Sin este registro, los operadores no tendrían una campana de notificaciones real que les informe de eventos urgentes con enlace directo a la pantalla de resolución.
+
+**A nivel de sistema.** `leido_por` es la primera persona que lo marcó como leído; no se pisa. En un aviso a un rol, es lo que dice que alguien lo vio.
+
+---
+
+### `SenalDeVida` / `senal_de_vida`
+
+**Qué es.** La última vez que un proceso vigilado avisó que terminó bien su trabajo. Hoy hay uno: el evaluador de alarmas.
+
+**Para qué sirve (negocio).** Si las alarmas dejan de revisarse, nadie se entera de un problema de plata. Con esta marca, otro proceso nota el silencio y le avisa a una persona.
+
+**Por qué debe existir.** Un proceso caído no puede avisar que se cayó.
+
+**A nivel de sistema.** Una fila por emisor, que solo avanza. La escribe `notificaciones` cuando el evaluador deja su señal, y la mira cada minuto.
+
+*Fuente: E6 (2026-12-25), condición 173.*
+
+---
+
+### `CampanaPush` / `campana_push`
+
+**Qué es.** Un aviso comercial que una persona de marketing escribe, otra aprueba y el sistema manda a un público.
+
+**Para qué sirve (negocio).** Avisar una novedad sin pedirle nada a sistemas, con vista previa, fecha y resultados.
+
+**Por qué debe existir.** Un aviso comercial no nace de un hecho del negocio, así que no es una `notificacion`: tiene
+autor, aprobación, público y medición propios.
+
+---
+
+### `DestinatarioCampana` / `destinatario_campana`
+
+**Qué es.** Una persona dentro de una campaña y lo que pasó con su envío.
+
+**Para qué sirve (negocio).** Que cada persona reciba la campaña una sola vez, aunque el envío se corte y se retome.
+
+**Por qué debe existir.** La unicidad por campaña y persona es lo que impide el duplicado, y de sus fechas salen los números.
+`contado_en` es la hora del último intento que pudo haber llegado: es lo que cuenta para el tope por persona.
+
+---
+
+### `PermisoMarketing` / `permiso_marketing`
+
+**Qué es.** La copia local del consentimiento de marketing vigente por canal. El dueño es `identidad` (`consentimiento`).
+
+**Para qué sirve (negocio).** Saber, en el momento de mandar, si la persona sigue de acuerdo.
+
+**Por qué debe existir.** Sin constancia vigente no sale nada comercial, y preguntarle a otro servicio por cada persona no escala.
+
+---
+
+### `PoliticaMarketing` / `politica_marketing`
+
+**Qué es.** El horario de descanso y cuántos avisos comerciales puede recibir una persona en un período.
+
+**Para qué sirve (negocio).** Que lo comercial no moleste. Se cambia sin tocar código, y cada cambio queda como fila nueva.
+
+**Por qué debe existir.** El negocio tiene que poder ajustar los valores sin tocar código.
+
+---
+
+### `PropuestaPoliticaMarketing` / `propuesta_politica_marketing`
+
+**Qué es.** Un cambio de horario o de tope que una persona pidió y otra tiene que aprobar.
+
+**Para qué sirve (negocio).** Que nadie pueda, solo, quitarle a la gente el descanso o llenarla de avisos.
+
+**Por qué debe existir.** La política vigente solo agrega filas y rige al instante: lo que todavía no aprobó nadie vive aparte.
 
 ---
 

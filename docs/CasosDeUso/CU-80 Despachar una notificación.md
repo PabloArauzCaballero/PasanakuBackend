@@ -59,7 +59,8 @@ normas: [Consumidor financiero, protección de datos, deber de reserva]
 | 6a | El proveedor falla | Reintento con espera exponencial hasta el máximo; agotado, va a [[cola_muerta]] y se avisa al equipo |
 | 6b | El proveedor responde éxito y después reporta fallo | El estado se actualiza con el acuse: manda el último evento, no el primero |
 | 1a | El evento ya fue notificado | La clave de idempotencia lo corta antes de gastar un envío |
-| — | Identidad pide el aviso de un cambio de acceso de operador (`identidad.aviso_de_acceso_solicitado`, forma v1 de [[CU-08 Asignar y revocar roles de operador]]) | Se despacha `ACCESO_DE_OPERADOR_CAMBIADO` por CORREO a cada destinatario de la carga (el afectado y los oficiales de cumplimiento vigentes), con la plantilla `ACCESO_DE_OPERADOR_CAMBIADO_CORREO`. El `event_id` se registra en `evento_consumido` en la misma transacción: el mismo aviso entregado dos veces no crea una segunda notificación. Una carga que no es la v1 (otra versión, otro canal, sin destinatarios) o sin `event_id` se rechaza sin darla por consumida. Un destinatario sin correo verificado no recibe nada y queda el rastro `notificacion_suprimida` |
+| — | Identidad pide el aviso de un cambio de acceso de operador (`identidad.aviso_de_acceso_solicitado`, forma v1 de [[CU-08 Asignar y revocar roles de operador]]) | Se despacha `ACCESO_DE_OPERADOR_CAMBIADO` por CORREO a cada destinatario de la carga (el afectado y los oficiales de cumplimiento vigentes), con la plantilla `ACCESO_DE_OPERADOR_CAMBIADO_CORREO` para el afectado y `ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO` para los demás. El `event_id` se registra en `evento_consumido` en la misma transacción: el mismo aviso entregado dos veces no crea una segunda notificación. Una carga que no es la v1 (otra versión, otro canal, sin destinatarios) o sin `event_id` se rechaza sin darla por consumida. Un destinatario sin correo verificado no recibe nada y queda el rastro `notificacion_suprimida` |
+| — | El evaluador de alarmas pide avisar a los superusuarios de sistemas (`POST /identidad/avisos/superusuarios` de identidad, que publica `identidad.aviso_a_superusuarios_solicitado`, v1: `version`, `destinatarios`, `alarmas` con `codigo`, `situacion` y `prueba`), o `notificaciones` publica `notificaciones.alarmas_sin_revisar` porque el evaluador dejó de andar, e identidad pide el mismo aviso | Se despacha `ALARMA_CRITICA_DEL_SISTEMA` por CORREO, uno por persona con todas las alarmas del pedido. Solo códigos y situaciones: ningún importe ni dato de personas. Los destinatarios son quienes tienen `SUPER_ADMIN`, `ADMIN_PLATAFORMA` o `SYSTEMS_ADMIN` con la cuenta activa; si no hay ninguno, identidad responde `AP-CU08-19` y no sale nada. Repetir la clave o el evento no manda otro. Tiene su propia parte del cupo de correo, contada en correos: con ella llena, las alarmas esperan y los avisos a las personas siguen saliendo, y al revés. Que es una prueba lo dice el pedido, no el número de la alarma |
 | — | Identidad publica a qué correo confirmado se le puede escribir a una persona (`identidad.correo_de_contacto_actualizado`, v1: `usuarioId`, `correoCifrado`, `versionLlave`, `vigenteDesde`) | Se registra como único canal CORREO activo en [[canal_vinculado]]; la casilla anterior deja de serlo. `correoCifrado` vacío: ya no hay correo confirmado. El correo viaja cifrado y atado a la persona ([[ADR-092 Primer autenticador, códigos de respaldo e invitaciones]]). Quien pidió no recibir correos sigue sin recibirlos |
 | — | Mensaje regulatorio obligatorio (vencimiento de plazo, cambio de tarifario) | **Ignora la preferencia comercial** pero respeta la supresión legal; se marca `es_obligatorio` |
 
@@ -173,6 +174,23 @@ Dado un evento fuera del horario permitido
 Cuando se procesa
 Entonces queda REPROGRAMADA para la primera hora hábil
 
+# Alarmas críticas por correo (condición 173)
+Dadas dos alarmas en un pedido
+Cuando notificaciones lo consume dos veces
+Entonces cada superusuario tiene un solo correo con las dos, sin variables sin resolver
+
+Dado un superusuario sin correo comprobado
+Cuando notificaciones consume el pedido
+Entonces a él no le sale y queda el rastro, y a los demás sí
+
+Dada la alarma de prueba
+Cuando notificaciones consume el pedido
+Entonces el correo dice que es una prueba
+
+Dada una alarma reservada de Cumplimiento junto con otra
+Cuando notificaciones consume el pedido
+Entonces sale en un correo aparte que no dice cuál es
+
 # Aviso de cambio de acceso de operador (CU-08 → CU-80)
 Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado
 Cuando notificaciones lo consume
@@ -234,31 +252,19 @@ Dadas dos versiones de plantilla
 Cuando Auditoría recorre las plantillas de a una
 Entonces ve cada versión una sola vez, de la más reciente a la más antigua, y la última página cierra sin cursor
 
-# Avisos cuyo evento no trae al destinatario (D-16, decisión técnica de la orquestadora confirmada por Pablo el 2026-12-03):
-# notificaciones consulta al servicio dueño (grupos, entregas, nucleo-financiero) por su API con credencial de servicio.
-Dado un grupo iniciado cuyo evento solo trae a los participantes
-Cuando notificaciones lo consume y grupos da los titulares y la fecha del sorteo
-Entonces cada titular tiene un aviso GRUPO_COMPLETO y el mismo evento otra vez no suma ni vuelve a consultar
+# Grupo completo y entrega acreditada (condición 96, 2026-12-25). Reemplaza a D-16: el evento trae a quién avisar y no se le
+# pregunta nada al dueño, porque esas consultas nunca se construyeron. El sorteo ya no se publica: el turno sale con turnos_asignados.
+Dado un grupo que arranca y una persona con dos cupos
+Cuando llega grupos.grupo_iniciado
+Entonces cada persona recibe un solo aviso GRUPO_COMPLETO con el nombre del grupo, los cupos y la fecha en que arranca
 
-Dado un grupo iniciado que grupos no tiene o que todavía no tiene fecha de sorteo
+Dado un desembolso que el proveedor confirmó
+Cuando llega entregas.desembolso_acreditado con quien cobró
+Entonces esa persona recibe ENTREGA_ACREDITADA una sola vez, con el importe solo dentro de la app
+
+Dado un evento anterior que no dice de quién es
 Cuando notificaciones lo consume
 Entonces no sale ningún aviso y el evento queda consumido
-
-Dado un sorteo revelado
-Cuando grupos da los turnos
-Entonces cada titular recibe SORTEO_REALIZADO con su turno, el total y la fecha de su entrega
-
-Dado un desembolso acreditado
-Cuando entregas da el beneficiario y un neto igual al monto del evento y el mayor da el saldo
-Entonces el beneficiario recibe ENTREGA_ACREDITADA una sola vez
-
-Dado un desembolso acreditado sin saldo en el mayor o cuya entrega no existe
-Cuando notificaciones lo consume
-Entonces no sale ningún aviso y el evento queda consumido
-
-Dado un desembolso acreditado de neto cero con saldo cero
-Cuando notificaciones lo consume
-Entonces el aviso sale con los importes en cero y su moneda
 
 # Avisos de movimientos (E12, 2026-12-25): recarga, transferencia recibida, retiro pedido, enviado y fallido, cuenta de retiro
 # nueva (de la persona o del negocio), aporte que no quedó o se revirtió, turno que le tocó y cada paso de una compra. El evento dice de quién es; no los frena el horario ni una baja, y no se pueden apagar.
@@ -340,6 +346,10 @@ Entonces queda en su bandeja
 Dada una persona que cambió su clave con la sesión abierta
 Cuando notificaciones recibe el aviso
 Entonces su bandeja dice que la cambió con la contraseña anterior
+
+Dado un cambio de acceso de un operador
+Cuando se avisa al afectado y a cumplimiento
+Entonces al afectado le dice que cambió su acceso y a cumplimiento que cambió el de otra persona, sin nombrarla
 ```
 
 ## Ver también

@@ -90,7 +90,14 @@ public class CU43RemitirReportes {
             if (yaGenerado.isPresent()) {
                 var r = yaGenerado.get();
                 return new SalidaReporte(
-                        r.id(), r.cantidadRegistros(), r.enCero(), urlDe(r.id()), r.hashArchivo(), null, false);
+                        r.id(),
+                        r.cantidadRegistros(),
+                        r.enCero(),
+                        urlDe(r.id()),
+                        r.hashArchivo(),
+                        null,
+                        false,
+                        operaciones.sinDeclaracion(dsl, entrada.periodo(), entrada.filtroDeFormulario()));
             }
 
             var pendientes = operaciones.pendientesDelPeriodo(dsl, entrada.periodo(), entrada.filtroDeFormulario());
@@ -151,7 +158,9 @@ public class CU43RemitirReportes {
                     urlDeCodigo(catalogo.codigo(), entrada.periodo()),
                     hash,
                     null,
-                    true);
+                    true,
+                    // Van en el reporte igual (art. 52 par. II), pero quien prepara tiene que saber cuantos son.
+                    operaciones.sinDeclaracion(dsl, entrada.periodo(), entrada.filtroDeFormulario()));
         });
     }
 
@@ -279,13 +288,4 @@ public class CU43RemitirReportes {
             String numeroConstancia,
             boolean aceptadoPorElOrganismo,
             int reintentos) {}
-
-    public record SalidaReporte(
-            UUID reporteId,
-            int cantidadRegistros,
-            boolean reporteEnCero,
-            String urlArchivo,
-            String hashArchivo,
-            String numeroConstancia,
-            boolean fueraDePlazo) {}
 }

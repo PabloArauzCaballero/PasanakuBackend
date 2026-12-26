@@ -1,6 +1,5 @@
 package bo.aportaya.plataforma.web.clientes;
 
-import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -28,6 +27,9 @@ import org.springframework.web.client.RestClient;
  * cuelga el hilo que lo llamo. Cuando el destino no responde a tiempo, esta clase
  * devuelve vacio en vez de propagar la excepcion: quien pregunta decide si eso es un
  * rechazo o un valor por omision, y esa decision es de negocio, no del transporte.
+ *
+ * <p>Un 5xx o una respuesta ilegible salen como {@link bo.aportaya.plataforma.dominio.ServicioNoDisponible} (503, se puede reintentar) con un
+ * texto fijo: lo que contesto el otro no llega a la persona ni a la bitacora ({@link RespuestaAjena}).
  */
 public class ClienteDeServicio {
 
@@ -42,7 +44,7 @@ public class ClienteDeServicio {
     /**
      * Una consulta al servicio de destino.
      *
-     * @return el cuerpo, o vacio si el destino no lo tiene, no responde o falla. Lo que
+     * @return el cuerpo, o vacio si el destino no lo tiene, lo rechaza o no responde. Lo que
      *     significa ese vacio lo decide quien pregunta.
      */
     public <T> Optional<T> consultar(String ruta, Class<T> tipo) {
@@ -63,14 +65,11 @@ public class ClienteDeServicio {
                 .body(tipo));
     }
 
-    private static final org.slf4j.Logger BITACORA = org.slf4j.LoggerFactory.getLogger(ClienteDeServicio.class);
-
     private <T> Optional<T> blindar(Supplier<T> llamada) {
         try {
             return Optional.ofNullable(llamada.get());
         } catch (ResourceAccessException seCayo) {
-            // Timeout o red caida: loguear para trazabilidad del fallo
-            BITACORA.warn("Fallo de red o timeout al llamar al servicio {}", destino, seCayo);
+            RespuestaAjena.registrarSinRespuesta(destino, seCayo);
             return Optional.empty();
         } catch (org.springframework.web.client.RestClientResponseException respondioMal) {
             if (respondioMal.getStatusCode().value() == 404) {
@@ -78,21 +77,16 @@ public class ClienteDeServicio {
                 return Optional.empty();
             }
             if (respondioMal.getStatusCode().is4xxClientError()) {
-                BITACORA.warn(
-                        "El servicio {} respondio error de cliente {}: {}",
-                        destino,
-                        respondioMal.getStatusCode(),
-                        respondioMal.getResponseBodyAsString());
+                RespuestaAjena.registrar(destino, respondioMal);
                 return Optional.empty();
             }
-            throw new ErrorDeDominio("El servicio %s respondio %s: %s"
-                    .formatted(destino, respondioMal.getStatusCode(), respondioMal.getResponseBodyAsString()));
+            throw RespuestaAjena.fallo(destino, respondioMal);
         } catch (org.springframework.web.client.RestClientException falla) {
-            // El cuerpo no llego (timeout a mitad de la respuesta): la misma caida que arriba. Ilegible se propaga.
+            // El cuerpo no llego (timeout a mitad de la respuesta): la misma caida que arriba.
             if (!ClienteConCircuito.esDeRed(falla)) {
-                throw falla;
+                throw RespuestaAjena.ilegible(destino, falla);
             }
-            BITACORA.warn("La respuesta del servicio {} no llego completa", destino, falla);
+            RespuestaAjena.registrarSinRespuesta(destino, falla);
             return Optional.empty();
         }
     }
@@ -126,7 +120,7 @@ public class ClienteDeServicio {
         propagarTraza(cabeceras);
     }
 
-    static void propagarTraza(HttpHeaders cabeceras) {
+    public static void propagarTraza(HttpHeaders cabeceras) {
         String traza = bo.aportaya.plataforma.web.traza.Traza.actual();
         if (traza == null || traza.isBlank() || "sin-traza".equals(traza)) {
             traza = java.util.UUID.randomUUID().toString();

@@ -113,7 +113,7 @@ class PagosSimuladosWebTest {
     }
 
     @Test
-    @DisplayName("correcto + limite · ADMIN_PLATAFORMA: lista del grupo y lote; repetir el lote devuelve DUPLICADO")
+    @DisplayName("correcto + limite · PAGO_SIMULAR: lista del grupo y lote; repetir el lote devuelve DUPLICADO")
     void loteDelOperador() throws Exception {
         when(simulacion.delGrupo(eq(GRUPO), eq(Optional.of(PERIODO)), any()))
                 .thenReturn(List.of(pago(EstadoAviso.SIN_AVISO)));
@@ -122,7 +122,7 @@ class PagosSimuladosWebTest {
                 .thenReturn(List.of(new ResultadoDelLote(PAGO, EstadoDelLote.DUPLICADO, null)));
         String cuerpo = "{\"periodoId\":\"" + PERIODO + "\",\"alcance\":\"TODOS\"}";
 
-        mvc.perform(get(LISTADO).param("periodoId", PERIODO.toString()).with(Sesiones.como("ADMIN_PLATAFORMA")))
+        mvc.perform(get(LISTADO).param("periodoId", PERIODO.toString()).with(Sesiones.como("PAGO_SIMULAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].pagoId").value(PAGO.toString()))
                 .andExpect(jsonPath("$.items[0].estadoAviso").value("SIN_AVISO"));
@@ -130,15 +130,14 @@ class PagosSimuladosWebTest {
             mvc.perform(post(LOTE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(cuerpo)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA")))
+                            .with(Sesiones.como("PAGO_SIMULAR")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.resultados[0].estado").value(esperado));
         }
     }
 
     @Test
-    @DisplayName(
-            "invalido · lote y listado: sin sesion 401; roles que no son ADMIN_PLATAFORMA 403 (participante incluido)")
+    @DisplayName("invalido · lote y listado: sin sesion 401; roles que no son PAGO_SIMULAR 403 (participante incluido)")
     void loteAutorizacionNegativa() throws Exception {
         String cuerpo = "{\"periodoId\":\"" + PERIODO + "\",\"alcance\":\"TODOS\"}";
         mvc.perform(post(LOTE).contentType(MediaType.APPLICATION_JSON).content(cuerpo))
@@ -148,6 +147,7 @@ class PagosSimuladosWebTest {
                 Sesiones.como("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR"),
                 Sesiones.como("TESORERIA", "BILLETERA_OPERAR"),
                 Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER"),
+                Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA", "RECARGA_VER"),
                 Sesiones.sinPermisos())) {
             mvc.perform(post(LOTE)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -171,7 +171,7 @@ class PagosSimuladosWebTest {
             mvc.perform(post(LOTE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(cuerpo)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA")))
+                            .with(Sesiones.como("PAGO_SIMULAR")))
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(simulacion);
@@ -187,7 +187,7 @@ class PagosSimuladosWebTest {
             mvc.perform(post(LOTE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(cuerpo)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA")))
+                            .with(Sesiones.como("PAGO_SIMULAR")))
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.codigo").value("AP-CU100-13"));
         }
@@ -203,7 +203,7 @@ class PagosSimuladosWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"periodoId\":\"" + PERIODO + "\",\"alcance\":\"SELECCION\",\"pagoIds\":[\"" + PAGO
                                 + "\"]}")
-                        .with(Sesiones.como("ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("PAGO_SIMULAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultados[0].estado").value("PROCESADO"));
     }

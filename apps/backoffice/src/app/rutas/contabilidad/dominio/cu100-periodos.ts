@@ -20,12 +20,15 @@ import { aCentavos } from './cu101-presupuestos'
  * Las tres lecturas las ve cualquiera que abra Contabilidad (cualquiera de los permisos ERP): `ver:contabilidad` del shell.
  *
  * **La regla del gate de este carril vive acá, no en la pantalla**: un período cerrado NO admite asentar. El modelo lo
- * rechaza (`AP-CU103-01 PERIODO_CERRADO`), y la interfaz tiene que decirlo antes, con el motivo a la vista.
+ * rechaza (`R-CTB-01`), y la interfaz tiene que decirlo antes, con el motivo a la vista.
  *
  * Los tipos se declaran acá como uniones de literales con la forma EXACTA del YAML (el cliente generado los expone como
  * `enum` de TypeScript, que no se comparan contra el literal que viaja en el JSON sin un cast).
  */
 export type EstadoPeriodo = 'ABIERTO' | 'CERRADO'
+
+/** Un mes pasa por `EN_CIERRE` mientras se leen sus totales: no recibe asientos, y si se cortó, se vuelve a cerrar. */
+export type EstadoPeriodoContable = EstadoPeriodo | 'EN_CIERRE'
 
 /** `PeriodoContable` de `erp.yaml`: la forma del período vigente y de los períodos dentro de `EjercicioFiscal`. */
 export type PeriodoVigente = {
@@ -33,7 +36,7 @@ export type PeriodoVigente = {
   ejercicioId: string
   anio: number
   mes: number
-  estado: EstadoPeriodo
+  estado: EstadoPeriodoContable
   fechaInicio: string
   fechaFin: string
 }
@@ -55,12 +58,14 @@ export type PaginaDeEjercicios = { items: EjercicioFiscal[]; proximoAntesDeAnio?
 export type PeriodoConCierre = {
   periodoId: string
   mes: number
-  estado: EstadoPeriodo
+  estado: EstadoPeriodoContable
   fechaInicio: string
   fechaFin: string
   cerradoEn?: string | null
   totalDebe?: string | null
   totalHaber?: string | null
+  /** Facturas de proveedor emitidas en el mes y sin aprobar. No frenan el cierre: se asientan en el mes abierto. */
+  facturasSinAprobar?: number
 }
 
 /** `PeriodosDelEjercicio`. */
@@ -97,6 +102,7 @@ export function puedeAsentarEn(periodo: Pick<PeriodoContable, 'estado'>): boolea
  * muestra un botón deshabilitado sin motivo visible al lado.
  */
 export function motivoParaNoAsentar(periodo: Pick<PeriodoContable, 'estado'>): string | null {
+  if (periodo.estado === 'EN_CIERRE') return 'Se está cerrando este período: no recibe asientos. Si el cierre se cortó, volvé a cerrarlo.'
   return puedeAsentarEn(periodo)
     ? null
     : 'Período cerrado: no se puede asentar en él. La corrección va en el período abierto siguiente, con glosa que lo referencie.'
@@ -104,14 +110,22 @@ export function motivoParaNoAsentar(periodo: Pick<PeriodoContable, 'estado'>): s
 
 /** El más antiguo sin cerrar del ejercicio: el único que el backend acepta cerrar (AP-CU100-02). */
 export function periodoMasAntiguoAbierto(periodos: readonly PeriodoContable[]): PeriodoContable | null {
-  const abiertos = periodos.filter((p) => p.estado === 'ABIERTO')
+  const abiertos = periodos.filter((p) => p.estado !== 'CERRADO')
   if (abiertos.length === 0) return null
   return [...abiertos].sort((a, b) => a.anio - b.anio || a.mes - b.mes)[0] ?? null
 }
 
-/** Solo el más antiguo abierto se puede cerrar; el resto, con su motivo a la vista. */
+/** Solo el más antiguo sin cerrar se puede cerrar; el resto, con su motivo a la vista. */
 export function puedeCerrar(periodo: PeriodoContable, periodos: readonly PeriodoContable[]): boolean {
   return periodoMasAntiguoAbierto(periodos)?.periodoId === periodo.periodoId
+}
+
+/**
+ * Un mes se cierra después de su último día (AP-CU100-11). «Hoy» es el período vigente que dio el servidor, no el reloj del
+ * navegador. Sin período vigente no se afirma nada: decide el servidor.
+ */
+export function yaTermino(periodo: Pick<PeriodoContable, 'fechaFin'>, vigente: Pick<PeriodoVigente, 'fechaInicio'> | null): boolean {
+  return vigente === null || periodo.fechaFin < vigente.fechaInicio
 }
 
 /**

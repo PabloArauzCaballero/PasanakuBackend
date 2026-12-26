@@ -25,6 +25,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Muestra en qué etapa está cada grupo de pasanaku. Permite saber si un grupo ya completó sus miembros, si el sorteo de números se realizó de forma limpia y transparente, y si los turnos de entrega se están cumpliendo sin atrasos.',
     },
+    '/operacion/pagos-sin-aplicar': {
+      sistemas:
+        'Lista los cobros confirmados que no se pudieron acreditar a una cuota (CU-173) o a un saldo (CU-174). Cada uno tiene su asiento contra «pagos por aplicar»; resolverlo exige una propuesta y la aprobación de otra persona, y deshace ese asiento con un contra-asiento. Suma los recargos por mora pagados cuyo descargo se aceptó (CU-25): se pide su reembolso (CU-19), que aprueba otra persona.',
+      negocio:
+        'Plata que entró de verdad y no llegó a su cuota o a su saldo: alguien pagó dos veces, pagó otro importe o superó un tope. Nadie la pierde de vista hasta que dos personas deciden qué hacer.',
+    },
     '/operacion/reclamos': {
       sistemas:
         'Bandeja de atención de reclamos (CU-52) conectada al servicio de atención al cliente. Controla los plazos hábiles obligatorios establecidos por la normativa de protección al consumidor financiero. Si un reclamo no se atiende antes del vencimiento legal, se escala automáticamente.',
@@ -39,7 +45,7 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/custodia': {
       sistemas:
-        'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Requiere rol `TESORERIA` para registrar extractos y bloquea retiros si existe desbalance mayor a cero.',
+        'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Registrar un extracto exige `CUSTODIA_CONCILIAR`, que no puede tener quien acredita recargas o paga, y bloquea retiros si existe desbalance mayor a cero.',
       negocio:
         'La prueba máxima de honestidad de AportaYa. Todos los días a primera hora, se compara el dinero que los usuarios tienen en su app contra el dinero que está en la cuenta protegida del banco. Si falta un solo peso, la plataforma frena desembolsos inmediatamente hasta encontrar el error.',
     },
@@ -49,17 +55,41 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'El cierre de caja diario. Como en cualquier institución financiera seria, al finalizar el día se cierran los libros contables, se asegura que cada débito tenga su crédito exacto y se congela el registro para que nadie pueda alterar el pasado.',
     },
+    '/operacion/por-autorizar': {
+      sistemas:
+        'Lo que espera la segunda firma (cuatro ojos): solicitudes de reverso (CU-14), devoluciones de comisión (CU-33) y reembolsos de cuotas (CU-19). Cada clase se lee de su servicio con `REVERSO_AUTORIZAR`; quien pidió algo, o tiene parte, no lo autoriza y el servidor lo comprueba al firmar.',
+      negocio:
+        'Devolver plata lo deciden siempre dos personas: una lo pide y otra lo autoriza. Acá está todo lo pedido, con su importe, su motivo y el asiento que se va a registrar.',
+    },
+    '/operacion/retiros-pendientes': {
+      sistemas:
+        'Órdenes de retiro de personas y de negocios en AUTORIZADA (sin enviar) o EN_PROCESO (en el banco), de la más antigua a la más nueva (CU-11 y CU-149, `GET /contabilidad/retiros-pendientes`). Exige `AUDITORIA_LEER`. No trae nombres, cuentas ni destino, y la pantalla no escribe.',
+      negocio:
+        'Plata que alguien pidió sacar y que todavía no le llegó. El que más espera aparece primero, y los que pasaron un día quedan marcados para que Tesorería pregunte qué los frena.',
+    },
     '/operacion/reversos': {
       sistemas:
         'Historial de reversos y compensaciones de transferencias (CU-14). Muestra las transacciones que fueron canceladas por la pasarela de pagos, errores de digitación de cuenta destino o contracargos bancarios. Opera exclusivamente en modo solo lectura.',
       negocio:
         'Registro de pagos que tuvieron que devolverse. Si un banco rechazó una transferencia o un usuario pagó dos veces por error, aquí se comprueba que el dinero haya sido devuelto íntegramente a su legítimo dueño sin cobrar comisiones indebidas.',
     },
+    '/operacion/repartos': {
+      sistemas:
+        'Pagos pendientes de grupos que terminaron y grupos que no cerraron en cero (CU-215). Lee `listarRepartosPorRevisar` y `listarCierresPorRevisar`; el pago lo hace un trabajo programado de `nucleo-financiero`, en orden y con su asiento. Solo lectura, con permiso `TESORERIA_OPERAR` y rastro de la consulta.',
+      negocio:
+        'Cuando un grupo termina, primero se completan las bolsas que salieron incompletas y después se devuelve lo que aportó quien se retiró sin cobrar. Acá se ve lo que todavía no salió y por qué: falta plata en el grupo o la persona no tiene billetera activa. Al resolverse el motivo, el pago sale solo. Más abajo están los grupos que esperan el asiento de una entrega y los que terminaron con plata que no es de nadie: esos los revisa una persona.',
+    },
     '/operacion/entregas': {
       sistemas:
         'Entregas (CU-22 y CU-28). Desde D35 la saga `entrega-automatica` mide el pozo, autoriza la entrega y emite la orden de desembolso ACH por sistema; `POST /entregas/pozo-completo`, `POST /entregas/{id}/refondeo` y `POST /entregas/{id}/autorizacion` responden 410. La pantalla no escribe: explica el camino y remite a la bandeja de desembolsos.',
       negocio:
         'El momento en que el pozo del turno se le paga a quien le toca cobrar. Ya no hay pasos manuales: el sistema mide el pozo, autoriza y ordena la transferencia interbancaria a la cuenta verificada del beneficiario, y la entrega queda entregada cuando el banco acredita.',
+    },
+    '/operacion/entregas-detenidas': {
+      sistemas:
+        'Entregas automáticas que no avanzan solas (CU-22, `listarEntregasDetenidas`). Las FALLIDAS terminaron en un rechazo definitivo y las reabren dos personas distintas (`ENTREGA_EJECUTAR` pide, `ENTREGA_AUTORIZAR` confirma); las ATASCADAS llevan varios intentos y la saga las sigue probando. Reabrir no paga dos veces: la clave es una por período.',
+      negocio:
+        'Los pagos de turno que se trabaron. Acá se ve qué pasó con cada uno y, si hace falta, una persona pide volver a intentarlo y otra lo confirma. Quien ya cobró no cobra de nuevo.',
     },
     '/operacion/desembolsos': {
       sistemas:

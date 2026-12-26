@@ -161,6 +161,15 @@ END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_retiro_referencia_proveedor
   ON nucleo_financiero.orden_retiro (referencia_proveedor);
 
+CREATE INDEX IF NOT EXISTS ix_reparto_del_cierre_grupo_id
+  ON nucleo_financiero.reparto_del_cierre (grupo_id);
+
+CREATE INDEX IF NOT EXISTS ix_reparto_del_cierre_usuario_id
+  ON nucleo_financiero.reparto_del_cierre (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_reparto_del_cierre_estado
+  ON nucleo_financiero.reparto_del_cierre (estado);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_transferencia_p2p_transaccion_id
   ON nucleo_financiero.transferencia_p2p (transaccion_id);
 
@@ -256,8 +265,16 @@ CREATE INDEX IF NOT EXISTS ix_bloqueo_saldo_estado
 CREATE INDEX IF NOT EXISTS ix_estado_cuenta_billetera_cuenta_billetera_id
   ON nucleo_financiero.estado_cuenta_billetera (cuenta_billetera_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_estado_cuenta_billetera_cuenta_billetera_id_periodo_33629d
-  ON nucleo_financiero.estado_cuenta_billetera (cuenta_billetera_id, periodo_hasta, periodo_desde);
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_estado_cuenta_billetera_huella_codigo'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_estado_cuenta_billetera_huella_codigo;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_estado_cuenta_billetera_huella_codigo
+  ON nucleo_financiero.estado_cuenta_billetera (huella_codigo);
 
 CREATE INDEX IF NOT EXISTS ix_certificado_saldo_cuenta_billetera_id
   ON nucleo_financiero.certificado_saldo (cuenta_billetera_id);
@@ -276,6 +293,27 @@ CREATE INDEX IF NOT EXISTS ix_discrepancia_proveedor_referencia_id
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_discrepancia_proveedor_referencia_id_tipo_huella
   ON nucleo_financiero.discrepancia_proveedor (referencia_id, tipo, huella);
+
+CREATE INDEX IF NOT EXISTS ix_recarga_sin_acreditar_orden_recarga_id
+  ON nucleo_financiero.recarga_sin_acreditar (orden_recarga_id);
+
+CREATE INDEX IF NOT EXISTS ix_recarga_sin_acreditar_cuenta_billetera_id
+  ON nucleo_financiero.recarga_sin_acreditar (cuenta_billetera_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recarga_sin_acreditar_transaccion_proveedor
+  ON nucleo_financiero.recarga_sin_acreditar (transaccion_proveedor);
+
+CREATE INDEX IF NOT EXISTS ix_recarga_sin_acreditar_estado
+  ON nucleo_financiero.recarga_sin_acreditar (estado);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_recarga_sin_acreditar_recarga_sin_acreditar_id
+  ON nucleo_financiero.resolucion_recarga_sin_acreditar (recarga_sin_acreditar_id);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_recarga_sin_acreditar_estado
+  ON nucleo_financiero.resolucion_recarga_sin_acreditar (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_recarga_sin_acreditar_clave_idempotencia
+  ON nucleo_financiero.resolucion_recarga_sin_acreditar (clave_idempotencia);
 
 CREATE INDEX IF NOT EXISTS ix_qr_transferencia_cuenta_billetera_id
   ON nucleo_financiero.qr_transferencia (cuenta_billetera_id);

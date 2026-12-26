@@ -36,6 +36,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     private final ClienteConCircuito notificaciones;
     private final ClienteConCircuito identidad;
     private final TokensDeInvitacionPorHttp tokens;
+    private final SupresionPorHttp supresion;
     private final EtapasPorHttp etapas;
     private final PersonasPorHttp personas;
     private final CredencialDeServicio servicio;
@@ -61,7 +62,8 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         this.garantia = new ClienteConCircuito(constructor, urlGarantia, "garantia", circuito);
         this.notificaciones = new ClienteConCircuito(constructor, urlNotificaciones, "notificaciones", circuito);
         this.identidad = new ClienteConCircuito(constructor, urlIdentidad, "identidad", circuito);
-        this.tokens = new TokensDeInvitacionPorHttp(identidad);
+        this.tokens = new TokensDeInvitacionPorHttp(identidad, servicio);
+        this.supresion = new SupresionPorHttp(notificaciones, servicio);
         this.etapas = new EtapasPorHttp(this.transparencia, servicio, maximoPorConsulta);
         this.servicio = servicio;
         this.personas = new PersonasPorHttp(this.identidad, servicio);
@@ -134,6 +136,14 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
 
     @Override
     public EstadoDePagos estadoDePagos(UUID participanteId) {
+        // Sin respuesta no se afirma que esta al dia: es lo unico que no se puede suponer.
+        return estadoDePagosSiResponde(participanteId)
+                .orElse(new EstadoDePagos(
+                        false, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, false, "BOB"));
+    }
+
+    @Override
+    public Optional<EstadoDePagos> estadoDePagosSiResponde(UUID participanteId) {
         return aportes.consultar("/aportes/participantes/" + participanteId + "/estado", Estado.class)
                 // Un cuerpo sin los importes (`{}`) no es una respuesta: es «sin dato» (antes, un NPE 500; carril I).
                 .filter(e -> e.totalAportado() != null && e.deudaVigente() != null && e.porAportar() != null)
@@ -141,11 +151,12 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                         e.alDia(),
                         new BigDecimal(e.totalAportado()),
                         new BigDecimal(e.deudaVigente()),
+                        // Un aportes anterior a 3.1.0 no lo manda: vale al menos la mora.
+                        new BigDecimal(e.vencido() == null ? e.deudaVigente() : e.vencido()),
                         new BigDecimal(e.porAportar()),
                         e.obligacionesAbiertas(),
-                        e.moneda()))
-                // Sin respuesta no se afirma que esta al dia: es lo unico que no se puede suponer.
-                .orElse(new EstadoDePagos(false, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
+                        Boolean.TRUE.equals(e.pagoEnProceso()),
+                        e.moneda()));
     }
 
     @Override
@@ -192,24 +203,20 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     }
 
     @Override
-    public boolean contactoSuprimido(String identificador, String categoria) {
-        return contactoSuprimidoSiResponde(identificador, categoria).orElse(true);
+    public boolean contactoSuprimido(String identificador, String categoria, UUID quienInvita) {
+        return contactoSuprimidoSiResponde(identificador, categoria, quienInvita)
+                .orElse(true);
     }
 
     @Override
-    public Optional<Boolean> contactoSuprimidoSiResponde(String identificador, String categoria) {
-        // El contacto viaja en el CUERPO, no en la URL (90.2.2): una URL queda en historiales y logs.
-        return notificaciones
-                .consultarPorCuerpo(
-                        "/notificaciones/supresion/consultas",
-                        Map.of("identificador", identificador, "categoria", categoria),
-                        Suprimido.class)
-                .map(Suprimido::suprimido);
+    public Optional<Boolean> contactoSuprimidoSiResponde(String identificador, String categoria, UUID quienInvita) {
+        return supresion.preguntar(identificador, categoria, quienInvita);
     }
 
     @Override
-    public TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono) {
-        return tokens.emitir(clave, grupoId, canal, telefono);
+    public TokenInvitacion tokenDeInvitacion(
+            UUID clave, UUID grupoId, String canal, String telefono, UUID quienInvita) {
+        return tokens.emitir(clave, grupoId, canal, telefono, quienInvita);
     }
 
     @Override
@@ -223,8 +230,8 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     }
 
     @Override
-    public boolean revocarTokenDeInvitacion(UUID tokenId) {
-        return tokens.revocar(tokenId);
+    public boolean revocarTokenDeInvitacion(UUID tokenId, UUID quienInvita) {
+        return tokens.revocar(tokenId, quienInvita);
     }
 
     @Override
@@ -257,13 +264,13 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
             boolean alDia,
             String totalAportado,
             String deudaVigente,
+            String vencido,
             String porAportar,
             int obligacionesAbiertas,
+            Boolean pagoEnProceso,
             String moneda) {}
 
     private record Morosos(int morosos) {}
 
     private record Puntaje(boolean tieneHistorial, String puntaje) {}
-
-    private record Suprimido(boolean suprimido) {}
 }

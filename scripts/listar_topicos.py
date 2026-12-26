@@ -17,7 +17,7 @@ dia que alguien emite un evento nuevo. El resultado es un SUPERCONJUNTO inofensi
 R12-01 (REV-12): ademas, por cada topico que algun `@KafkaListener` CONSUME (literal, arreglo o `topicPattern`, tambien por
 constante), su cola muerta `<topico>.DLT`. Con `auto.create=false` y sin la DLT, el primer mensaje que falla DETIENE la
 particion (la plataforma lo manda a la DLT al agotar los reintentos). `--sin-dlt` omite las DLT; `--consumidos` lista solo
-los consumidos. `scripts/test_listar_topicos.py` falla si aparece un `@KafkaListener` que este parser no sabe leer.
+los consumidos. Un oyente que no se sabe leer corta con error (salida 2). `scripts/test_listar_topicos.py` falla si aparece un `@KafkaListener` que este parser no sabe leer.
 """
 import argparse
 import pathlib
@@ -26,6 +26,8 @@ import sys
 
 R = pathlib.Path(__file__).resolve().parent.parent
 SERVICIOS = R / "servicios"
+sys.path.insert(0, str(R / "scripts"))
+import registrar_esquemas  # noqa: E402
 
 
 def esquemas() -> list[str]:
@@ -45,16 +47,21 @@ def tipos_de_evento() -> set[str]:
             if "EventoDominio" not in texto and "Outbox" not in texto and "evento" not in texto.lower():
                 continue
             encontrados.update(literal.findall(texto))
-        # Tableros (CU-98): `PublicacionDeIndicadores` publica en `<esquema>.indicador_calculado`, un tipo que se arma en
+        # Tableros (CU-98): `PublicacionDeIndicadores` publica en `<esquema>.indicador_calculado` y en
+        # `<esquema>.indicador_sin_valor`, tipos que se arman en
         # tiempo de ejecucion y NO aparece como literal. Todo servicio que declara un calculador lo publica.
         if any("implements CalculadorDeIndicadores" in a.read_text(encoding="utf-8", errors="replace")
                for a in main.rglob("*.java")):
             encontrados.add(servicio.name.replace("-", "_") + ".indicador_calculado")
+            encontrados.add(servicio.name.replace("-", "_") + ".indicador_sin_valor")
     # Una columna o una tabla tambien es `esquema.nombre` entre comillas (p. ej. "aportes.obligacion_aporte" en SQL):
     # se descartan los que solo aparecen como identificador de tabla del esquema del propio servicio.
     # R12-16 (REV-12): tampoco son eventos los NOMBRES DE CONSUMIDOR y las MARCAS de `evento_consumido`
     # (`Consumidos.registrar(dsl, id, "<nombre>")`); si el mismo literal ademas se emite, se conserva.
-    return encontrados - (nombres_de_consumidor() - emitidos_literal())
+    # Lo que de verdad se emite, resuelto sitio por sitio: hay eventos cuyo prefijo no es un servicio (cumplimiento emite
+    # `seguridad.*`, `riesgo.*` y `plan.*`) y no los encuentra la busqueda por esquema.
+    emitidos = {tipo for sitio in registrar_esquemas.sitios()[0] for tipo, _ in sitio["tipos"]}
+    return (encontrados - (nombres_de_consumidor() - emitidos_literal())) | emitidos
 
 
 _CONSTANTE_CONSUMIDOR = re.compile(r'\b(?:CONSUMIDOR|MARCA)[A-Z0-9_]*\s*=\s*"([a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*)"')
@@ -85,7 +92,6 @@ def emitidos_literal() -> set[str]:
 
 SUFIJO_DLT = ".DLT"
 _OYENTE = re.compile(r"@KafkaListener\s*\((.*?)\)\s*(?:public|void|protected|private|static|\w+\s+\w+\s*\()", re.S)
-_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
 def _java(texto: str) -> str:
@@ -93,39 +99,79 @@ def _java(texto: str) -> str:
     return texto.encode("utf-8").decode("unicode_escape")
 
 
-def _constante(nombre: str, texto: str, archivo: pathlib.Path) -> str | None:
-    """El valor de `CONSTANTE` (del mismo archivo) o `Clase.CONSTANTE` (de esa clase, en el mismo servicio)."""
-    clase, _, simple = nombre.rpartition(".")
-    if clase:
-        main = next(p for p in archivo.parents if p.name == "main")
-        hallada = sorted(main.rglob(clase.split(".")[-1] + ".java"))
-        if len(hallada) != 1:
+_CONSTANTE = re.compile(r"\bString\s+([A-Z_][A-Z0-9_]*)\s*=\s*([^;]+);", re.S)
+_PIEZA = re.compile(r'\s*(?:"((?:[^"\\]|\\.)*)"|(?:([A-Za-z_]\w*)\.)?([A-Z_][A-Z0-9_]*))\s*')
+
+
+def constantes() -> dict[str, dict[str, str]]:
+    """Clase -> nombre -> expresion, de cada `String X = ...;` de src/main."""
+    todas: dict[str, dict[str, str]] = {}
+    for raiz in (SERVICIOS, R / "plataforma"):
+        for archivo in raiz.rglob("*.java"):
+            if "/src/main/" in archivo.as_posix():
+                texto = archivo.read_text(encoding="utf-8", errors="replace")
+                todas.setdefault(archivo.stem, {}).update(_CONSTANTE.findall(texto))
+    return todas
+
+
+def resolver(expresion: str, clase: str, todas: dict[str, dict[str, str]], saltos: int = 0) -> str | None:
+    """El texto de `"literal"`, `CONSTANTE`, `Clase.CONSTANTE` o su suma con `+`. None si no se puede leer entero."""
+    if saltos > 5:
+        return None
+    partes, i = [], 0
+    while True:
+        m = _PIEZA.match(expresion, i)
+        if not m:
             return None
-        archivo, texto = hallada[0], hallada[0].read_text(encoding="utf-8", errors="replace")
-    m = re.search(r"\bString\s+%s\s*=\s*([^;]+);" % re.escape(simple), re.sub(r"//[^\n]*", "", texto))
-    return _expresion(m.group(1), texto, archivo) if m else None
-
-
-def _expresion(expresion: str, texto: str, archivo: pathlib.Path) -> str | None:
-    """Un literal, una constante o una suma de los dos. `None` si algo no se puede leer: no se adivina."""
-    valor = ""
-    for termino in expresion.split("+"):
-        termino = termino.strip()
-        if _LITERAL.fullmatch(termino):
-            valor += _java(termino[1:-1])
-        elif re.fullmatch(r"(?:\w+\.)*[A-Z][A-Z0-9_]*", termino):
-            resuelto = _constante(termino, texto, archivo)
-            if resuelto is None:
-                return None
-            valor += resuelto
+        if m.group(1) is not None:
+            partes.append(_java(m.group(1)))
         else:
+            duena = m.group(2) or clase
+            valor = todas.get(duena, {}).get(m.group(3))
+            texto = resolver(valor, duena, todas, saltos + 1) if valor is not None else None
+            if texto is None:
+                return None
+            partes.append(texto)
+        i = m.end()
+        if i == len(expresion):
+            return "".join(partes)
+        if expresion[i] != "+":
             return None
-    return valor
+        i += 1
+
+
+def leer_atributo(cuerpo: str, nombre: str) -> list[str]:
+    """Las expresiones de `nombre = x` o `nombre = {x, y}` en el cuerpo de la anotacion. Vacio si no esta."""
+    m = re.search(r"\b%s\s*=\s*" % nombre, cuerpo)
+    if not m:
+        return []
+    expresiones, actual, comillas, i = [], "", False, m.end()
+    arreglo = cuerpo[i:i + 1] == "{"
+    i += arreglo
+    while i < len(cuerpo):
+        c = cuerpo[i]
+        if c == "\\" and comillas:
+            actual, i = actual + cuerpo[i:i + 2], i + 2
+            continue
+        if c == '"':
+            comillas = not comillas
+        if not comillas and (c == "," or (arreglo and c == "}")):
+            expresiones.append(actual.strip())
+            actual = ""
+            if c == "}" or not arreglo:
+                break
+        else:
+            actual += c
+        i += 1
+    if actual.strip():
+        expresiones.append(actual.strip())
+    return [e for e in expresiones if e]
 
 
 def oyentes() -> list[dict]:
-    """Cada @KafkaListener de src/main: archivo, topicos y patrones (resueltos si son constantes) y lo que no se pudo leer."""
+    """Cada @KafkaListener de src/main: archivo, topicos, patrones y lo que no se pudo leer (`ilegibles`)."""
     hallados = []
+    todas = constantes()
     for raiz in (SERVICIOS, R / "plataforma"):
         for archivo in raiz.rglob("*.java"):
             if "/src/main/" not in archivo.as_posix():
@@ -135,24 +181,15 @@ def oyentes() -> list[dict]:
                 continue
             sin_comentarios = re.sub(r"//[^\n]*", "", texto)
             for m in _OYENTE.finditer(sin_comentarios):
-                cuerpo = m.group(1)
-                topicos, patrones, sin_leer = [], [], []
-                t = re.search(r"\btopics\s*=\s*(\{.*?\}|[^,]+)", cuerpo, re.S)
-                if t:
-                    for expresion in t.group(1).strip().strip("{}").split(","):
-                        if expresion.strip():
-                            valor = _expresion(expresion, texto, archivo)
-                            topicos.append(valor) if valor else sin_leer.append(expresion.strip())
-                pat = re.search(r'\btopicPattern\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([A-Z_][A-Z0-9_]*))', cuerpo)
-                if pat:
-                    if pat.group(1) is not None:
-                        patrones.append(_java(pat.group(1)))
-                    else:
-                        const = re.search(r"\b%s\s*=\s*\"((?:[^\"\\]|\\.)*)\"" % pat.group(2), texto)
-                        if const:
-                            patrones.append(_java(const.group(1)))
-                hallados.append({"archivo": archivo.relative_to(R).as_posix(), "topicos": topicos, "patrones": patrones,
-                                 "sin_leer": sin_leer, "cuerpo": cuerpo})
+                leido = {"archivo": archivo.relative_to(R).as_posix(), "topicos": [], "patrones": [], "ilegibles": [],
+                         "cuerpo": m.group(1)}
+                for atributo, destino in (("topics", "topicos"), ("topicPattern", "patrones")):
+                    for expresion in leer_atributo(m.group(1), atributo):
+                        valor = resolver(expresion, archivo.stem, todas)
+                        leido["ilegibles" if valor is None else destino].append(expresion if valor is None else valor)
+                if not (leido["topicos"] or leido["patrones"] or leido["ilegibles"]):
+                    leido["ilegibles"].append("sin topics ni topicPattern")
+                hallados.append(leido)
     return hallados
 
 
@@ -211,6 +248,11 @@ def main() -> int:
     if not publicados:
         print("listar_topicos: no encontre ningun tipo de evento", file=sys.stderr)
         return 1
+    # Un oyente que no se sabe leer es una cola muerta que no se crea: se corta aca, no se omite.
+    ilegibles = [f"{o['archivo']}: {x}" for o in oyentes() for x in o["ilegibles"]]
+    if ilegibles:
+        print("listar_topicos: no se que topico escucha:\n  " + "\n  ".join(ilegibles), file=sys.stderr)
+        return 2
     escuchados = consumidos(publicados)
     if args.consumidos:
         topicos = sorted(escuchados)

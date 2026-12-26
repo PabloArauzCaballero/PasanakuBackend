@@ -165,6 +165,11 @@ public class GruposController extends RutasAOtrosServicios {
         var ctx = sesion.actual();
         Traza.marcarCasoDeUso("CU-65", grupoId.toString());
 
+        var previo = cu65.yaPedido(grupoId, idempotencyKey, ctx);
+        if (previo.isPresent()) {
+            return MapeoDeGrupos.retirado(
+                    previo.get().solicitudId(), previo.get().posicion());
+        }
         // Se retira quien llama, del grupo de la ruta (F1.L3.M04). El cuerpo no aporta identidad: el
         // `participanteId` deprecado solo se acepta si es el mismo, para no romper a los clientes viejos.
         UUID participanteId = consultas
@@ -175,16 +180,12 @@ public class GruposController extends RutasAOtrosServicios {
         }
 
         var aportesLeidosEn = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC);
-        var salida = cu65.solicitar(
-                MapeoDeGrupos.entradaDeRetiro(
-                        participanteId, cuerpo, afuera.estadoDePagos(participanteId), aportesLeidosEn),
-                ctx);
+        var pagos = pagosParaIrse(participanteId);
+        var pedido = MapeoDeGrupos.pedidoDeRetiro(participanteId, cuerpo, idempotencyKey, pagos, aportesLeidosEn);
+        var salida = cu65.solicitar(pedido, ctx);
 
-        var respuesta = new SalidaRetiro();
-        respuesta.setSolicitudId(salida.solicitudId());
-        respuesta.setPosicion(
-                SalidaRetiro.PosicionEnum.fromValue(salida.posicion().tipo().name()));
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+        return MapeoDeGrupos.retirado(
+                salida.solicitudId(), salida.posicion().tipo().name());
     }
 
     @Override
@@ -213,6 +214,7 @@ public class GruposController extends RutasAOtrosServicios {
         // exacto (regla 90.2.8). El reintento no pregunta nada: CU-64 devuelve el traspaso original antes de mirarla.
         boolean reintento =
                 cu64.yaTraspasado(cupoId, Optional.ofNullable(cuerpo.getAcuerdoId()), entranteParticipante, ctx);
+        if (!reintento) cu64.exigirHabilitado();
         var entrante = reintento
                 ? EtapaDelIngreso.SIN_CONSULTAR
                 : EtapaDelIngreso.alTraspasar(
@@ -234,7 +236,7 @@ public class GruposController extends RutasAOtrosServicios {
                         cupoId,
                         entranteParticipante,
                         cuerpo.getMotivo(),
-                        saliente.alDia(),
+                        saliente.alDia() && saliente.vencido().signum() == 0,
                         kycDelEntrante,
                         politica.kycMinimo(),
                         entrante.puntaje().intValue(),

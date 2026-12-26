@@ -1,0 +1,46 @@
+2026-12-25 · con dev 48186822b y, desde -h6, #993 en 95a4a1553. Todo con --rerun. Orden: pruebas, fallas.
+
+identidad                 integration  test  web  contract  testBarrido
+-h2 (antes de 5aac5b99c)    487 0     262 0 227 0  22 0       3 0
+-h6 f6a2fe65a               522 0     269 0 235 0  22 0       3 0
+-h5 156c9f8cc               536 0     269 0 235 0  22 0       4 0
+-h9 dd421336a               542 0     269 0 236 0  22 0       4 0
+-h7 7a6298572               rc=0
+-h8 63108ab50               542 0     269 0 236 0  22 0       4 0
+-h10 a63d36000              542 0     269 0 236 0  22 0       4 0
+
+plataforma/comun-pruebas    contractTest 39 0 · testBarrido 11 0 (-h8 y -h10)
+organizador                 integration 59 0 · test 20 0 · web 68 0 (-h8)
+cumplimiento -h8            integration 423 0 · test 48 0 · web 141 0 · testBarrido 2 0
+cumplimiento -h10           integration 431 0 · test 48 0 · web 143 0 · testBarrido 2 0
+
+Esquema de -h10 sobre la base de -h8, dos veces: rc=0. Siembra (roles|permisos|concesiones):
+  -h8   51|107|323
+  -h10  51|108|326
+  -h10  51|108|326   segunda corrida: no inserta nada
+
+backoffice -h11: 266 archivos y 1849 pruebas; accesibilidad 52 y 107; tipos y lint limpios. Prueba visual de requerimientos: 6 passed.
+
+Recorrido por rol (-h11): 96 pantallas, 35 roles, 113 casos
+  nadie GET /publicidad/campanas
+  nadie POST /erp/facturas-de-proveedor/{facturaId}/pagos
+  nadie POST /publicidad/campanas
+  rol 24 · lectura 13 · sin-pantalla 73
+
+Actualizar una base existente con `despliegue/aplicar-esquema.sh`, dos veces, comparada contra una nueva
+(columnas, restricciones, índices, disparadores, funciones y su dueño, políticas, permisos de tabla, concesiones y pares):
+  desde test e74ddb1b6 y desde dev, con su siembra → -h2: 0 y 0 diferencias · -h5: 0 y 0 diferencias
+
+Siembra por estructura (roles | permisos | concesiones | pares):
+  dev 51|84|278|6 · -h2 51|84|278|6 · -h6 y -h5 51|96|307|11. Ninguna concesión ni par de dev se pierde.
+
+Cuarta tanda, 2026-12-25. Con --rerun. Orden: pruebas, fallas.
+-h12 f434c474c  nucleo-financiero: integration 902 0 · web 196 0 · contract, test y testBarrido rc=0
+                identidad: integration 536 0 · test 269 0 · comun-pruebas: contract 26 0 · testBarrido 11 0
+-h13            aportes: integration 358 0 · test 126 0 · web 153 0 · contract 6 0 · testBarrido 4 0
+                inversiones: 157 0 · 36 0 · 38 0 · 23 0 · 2 0 · tarifas: 224 0 · 83 0 · 114 0 · testBarrido 2 0
+                grupos: 423 0 · 151 0 · 226 0 · 10 0 · 2 0 · identidad: integration 542 0 · test 269 0
+                aplicar-esquema.sh dos veces sobre una base de dev: 0 diferencias contra una nueva
+-h14 6fa88d77b  identidad: test 272 0 · integration dirigida 76 0 · comun-pruebas: contract 22 0 · testBarrido 10 0
+
+Recorrido por rol en -h13: de 113 casos a 83 (nadie 3, rol 6, lectura 1, sin pantalla 73).

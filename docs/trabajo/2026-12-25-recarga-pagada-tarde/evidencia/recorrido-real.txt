@@ -1,0 +1,28 @@
+  al empezar: saldo=0.00 · por aplicar en el libro=0
+1. dos recargas vencidas: una hace 2 horas, otra hace 73. Espero a los trabajos programados
+   hace 2 h: EXPIRADA preguntada=true
+   hace 73 h: EXPIRADA preguntada=false
+2. el banco dice que la primera se pago: 200
+  acreditada: saldo=100.00 · por aplicar en el libro=0
+   orden: ACREDITADA preguntada=true
+   otra vez: 200
+  igual: saldo=100.00 · por aplicar en el libro=0
+3. baja el tope y paga 200: 422 Recibimos el pago, pero no se pudo sumar al saldo. Tesoreria lo esta revisando.
+  queda sin acreditar: saldo=100.00 · por aplicar en el libro=200.00
+   otra vez: 422
+  igual: saldo=100.00 · por aplicar en el libro=200.00
+4. la persona mira la bandeja: 403
+   Ana: 200 [('LIMITE_SUPERADO', '200.00')]
+5. Ana propone: 201
+   Ana aprueba lo suyo: (422, 'AP-CU174-03')
+   Beto, con el tope todavia bajo: (422, 'AP-CU174-04')
+  sigue pendiente: saldo=100.00 · por aplicar en el libro=200.00
+   Beto, con el tope normal: (204, '')
+  acreditada: saldo=300.00 · por aplicar en el libro=0.00
+   Beto otra vez: (422, 'AP-CU174-02')
+  igual: saldo=300.00 · por aplicar en el libro=0.00
+   orden: ACREDITADA preguntada=false
+libro cuadra: t
+asientos: PAGO CONFIRMADO 1.1.01 D200.00 H0.00 | 2.1.04 D0.00 H200.00
+PAGO REVERSADO 2.1.04 D200.00 H0.00 | 1.1.01 D0.00 H200.00
+BILLETERA CONFIRMADO 1.1.01 D200.00 H0.00 | 2.1.01 D0.00 H200.00

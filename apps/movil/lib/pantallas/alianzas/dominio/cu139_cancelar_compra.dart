@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
 import '../../../dominio/cu13_consultar_saldo.dart';
+import '../../../dominio/errores.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
 import 'errores_de_la_tienda.dart';
@@ -44,7 +45,8 @@ class CancelarCompra extends AsyncNotifier<SalidaCompra?> {
     } catch (e) {
       claves.trasElFallo(_formulario, e);
       state = AsyncError(errorDeLaTienda(e), StackTrace.current);
-      if (esRechazoDefinitivo(e)) ref.invalidate(misComprasProvider);
+      // El servidor contestó: puede que ya se haya entregado. Que se vea cómo está.
+      if (errorDeDominio(e) is ErrorDeApi) ref.invalidate(misComprasProvider);
     }
   }
 }

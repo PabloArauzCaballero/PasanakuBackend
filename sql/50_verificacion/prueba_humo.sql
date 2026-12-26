@@ -28,7 +28,12 @@ BEGIN
   BEGIN
     EXECUTE p_sql;
   EXCEPTION WHEN others THEN
-    RETURN 'OK    · ' || p_caso || ' → rechazado';
+    -- Rechazado por una REGLA: CHECK, UNIQUE, EXCLUDE, trigger, columna generada o permiso. Cualquier otro motivo (una
+    -- columna que no existe, un dato obligatorio que falta) es el caso mal escrito, y la regla quedó sin probar.
+    IF SQLSTATE IN ('23514','23505','23P01','P0001','428C9','42501') THEN
+      RETURN 'OK    · ' || p_caso || ' → rechazado';
+    END IF;
+    RETURN 'FALLA · ' || p_caso || ' → rechazado por otro motivo: ' || left(SQLERRM, 90);
   END;
   RETURN 'FALLA · ' || p_caso || ' → la base lo permitió';
 END $$ LANGUAGE plpgsql;
@@ -184,9 +189,19 @@ $q$);
 -- 70 → 71 al sellar garantia.constancia_aviso_expediente (R-GAR-21, 2026-12-25).
 -- 71 → 72 al sellar garantia.acceso_de_persona (R-GAR-22, 2026-12-25).
 -- 72 → 73 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
-SELECT CASE WHEN count(*) = 73
-            THEN 'OK    · R-AUD-01 las 73 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 73 tablas selladas' END
+-- 73 → 74 al sellar nucleo_financiero.devolucion_de_movimiento (R-BIL-51, 2026-12-25).
+-- 74 → 75 al sellar publicidad.linea_factura_publicidad (CU-114, 2026-12-25).
+-- 75 → 76 al sellar notificaciones.politica_marketing (ADR-086, 2026-12-25).
+-- 77 → 83 al sellar erp.enlace_asiento_documento, erp.aprobacion_factura_proveedor, erp.reconfirmacion_de_autor,
+-- erp.anulacion_de_documento, erp.resolucion_de_anulacion y erp.ejecucion_presupuestaria (ADR-096, 2026-12-25).
+-- 83 → 84 al sellar nucleo_financiero.hecho_contable_recibido (R-CTB-23, 2026-12-25).
+-- 84 → 90 al sellar notificaciones.evidencia_step_up_mensajeria, garantia.devolucion_sin_saldo (R-GAR-20),
+-- nucleo_financiero.control_saldo_contable (R-CTB-22) y mensaje_ticket, nota_ticket y evento_ticket de conversaciones
+-- (ADR-075) (2026-12-25).
+-- 90 → 91 al sellar auditoria.indicador_publicado (ADR-098): lo publicado a las áreas no cambia.
+SELECT CASE WHEN count(*) = 91
+            THEN 'OK    · R-AUD-01 las 91 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 91 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -299,7 +314,7 @@ $q$);
 SELECT pg_temp.debe_fallar('R-UIF-07 alerta descartada sin conclusión', $q$
   INSERT INTO alerta_monitoreo_lft (regla_monitoreo_id, usuario_id,
       monto_involucrado, detalle, severidad, estado, detectada_en)
-  VALUES (NULL, NULL, 0, '{}'::jsonb, 'ALTA', 'DESCARTADA', now())
+  VALUES (gen_random_uuid(), gen_random_uuid(), 0, '{}'::jsonb, 'ALTA', 'DESCARTADA', now())
 $q$);
 
 -- --- R-LIM-01 · denegar por omisión y respeto del techo ---------------
@@ -330,8 +345,8 @@ SELECT CASE WHEN fn_lic_servicio_habilitado('BILLETERA') = FALSE
 
 -- Actores propios de la prueba: los seeders mínimos no siembran usuarios, y
 -- una prueba que dependa de que exista alguno se vuelve vacía sin avisar
--- (INSERT ... SELECT de cero filas no falla). Dos usuarios distintos hacen
--- falta para probar la segregación de funciones de R-CTB-05.
+-- (INSERT ... SELECT de cero filas no falla). Tres usuarios distintos hacen
+-- falta para probar la segregación de funciones de R-CTB-05 y R-CTB-15.
 SELECT pg_temp.debe_pasar('alta de usuarios de prueba', $q$
   INSERT INTO usuario (id, codigo_publico, nombres, apellidos, telefono_e164,
       fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
@@ -340,6 +355,9 @@ SELECT pg_temp.debe_pasar('alta de usuarios de prueba', $q$
           'es', 'America/La_Paz', now()),
          ('cc000000-0000-0000-0000-00000000000b', 'ZZPAGAD01', 'Pagador',
           'Prueba', '+59170000002', '1990-01-01', 'ACTIVO', 'COMPLETO',
+          'es', 'America/La_Paz', now()),
+         ('cc000000-0000-0000-0000-00000000000c', 'ZZCARGA01', 'Cargadora',
+          'Prueba', '+59170000003', '1990-01-01', 'ACTIVO', 'COMPLETO',
           'es', 'America/La_Paz', now())
 $q$);
 
@@ -412,6 +430,44 @@ SELECT pg_temp.debe_pasar('R-CTB-01 asiento contra período abierto aceptado', $
           'aa000000-0000-0000-0000-000000000010', 'BORRADOR')
 $q$);
 
+-- R-CTB-01 · el asiento sin período recibe el de su fecha; con ese cerrado, el siguiente abierto
+SELECT pg_temp.debe_pasar('R-CTB-01 asiento sin período recibe el que le toca', $q$
+  INSERT INTO periodo_contable (id, ejercicio_fiscal_id, mes, fecha_inicio, fecha_fin, estado)
+  VALUES ('aa000000-0000-0000-0000-000000000012',
+          'aa000000-0000-0000-0000-000000000001', 3, '2999-03-01', '2999-03-31', 'ABIERTO');
+  INSERT INTO asiento_contable (id, fecha, glosa, origen_tipo, origen_id, estado) VALUES
+    ('aa000000-0000-0000-0000-000000000021', '2999-01-31 23:59:59-04', 'ultimo segundo de enero', 'AJUSTE',
+     gen_random_uuid(), 'BORRADOR'),
+    ('aa000000-0000-0000-0000-000000000022', '2999-02-10 12:00:00-04', 'febrero ya cerro', 'AJUSTE',
+     gen_random_uuid(), 'BORRADOR');
+  DO $d$ BEGIN
+    IF (SELECT array_agg(right(periodo_contable_id::text, 2) ORDER BY id) FROM asiento_contable
+         WHERE id IN ('aa000000-0000-0000-0000-000000000021', 'aa000000-0000-0000-0000-000000000022'))
+       IS DISTINCT FROM ARRAY['10', '12'] THEN
+      RAISE EXCEPTION 'el período asignado no es el esperado';
+    END IF;
+  END $d$
+$q$);
+-- R-CTB-17 · un período cerrado no cambia más, y ninguno se cierra sin pasar por EN_CIERRE
+SELECT pg_temp.debe_fallar('R-CTB-17 reabrir un período cerrado', $q$
+  UPDATE periodo_contable SET estado = 'ABIERTO' WHERE estado = 'CERRADO' $q$);
+SELECT pg_temp.debe_fallar('R-CTB-17 cerrar un período sin pasar por EN_CIERRE', $q$
+  UPDATE periodo_contable SET estado = 'CERRADO' WHERE estado = 'ABIERTO' $q$);
+
+-- R-CTB-23 · un hecho del ERP entra una vez y completo
+SELECT pg_temp.debe_pasar('R-CTB-23 un hecho completo', $q$
+  INSERT INTO hecho_contable_recibido (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, evento_id, correlacion_id)
+  VALUES ('FACTURA_APROBADA', 'FACTURA_PROVEEDOR', 'aa000000-0000-0000-0000-0000000000f1', '2999-01-05', 'BOB',
+          '{"TOTAL":"1.00"}', gen_random_uuid(), gen_random_uuid()) $q$);
+SELECT pg_temp.debe_fallar('R-CTB-23 el mismo documento otra vez', $q$
+  INSERT INTO hecho_contable_recibido (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, evento_id, correlacion_id)
+  VALUES ('FACTURA_APROBADA', 'FACTURA_PROVEEDOR', 'aa000000-0000-0000-0000-0000000000f1', '2999-01-05', 'BOB',
+          '{"TOTAL":"2.00"}', gen_random_uuid(), gen_random_uuid()) $q$);
+SELECT pg_temp.debe_fallar('R-CTB-23 un hecho sin su total', $q$
+  INSERT INTO hecho_contable_recibido (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, evento_id, correlacion_id)
+  VALUES ('FACTURA_APROBADA', 'FACTURA_PROVEEDOR', 'aa000000-0000-0000-0000-0000000000f2', '2999-01-05', 'BOB',
+          '{}', gen_random_uuid(), gen_random_uuid()) $q$);
+
 -- R-CTB-02 · una cuenta sumarizadora no recibe movimientos
 SELECT pg_temp.debe_pasar('alta de cuenta contable sumarizadora', $q$
   INSERT INTO cuenta_contable (id, codigo, nombre, tipo, naturaleza,
@@ -432,6 +488,37 @@ SELECT pg_temp.debe_pasar('R-CTB-02 movimiento sobre cuenta de movimiento acepta
           'cc000000-0000-0000-0000-00000000000d', 100, 0, 'movimiento valido')
 $q$);
 
+-- R-CTB-22 · el saldo avanza con el movimiento, nadie más lo escribe y una diferencia frena el cierre
+SELECT CASE WHEN (SELECT saldo FROM cuenta_contable WHERE id = 'cc000000-0000-0000-0000-00000000000d') = 100
+             AND NOT EXISTS (SELECT 1 FROM fn_ctb_saldos_distintos())
+            THEN 'OK    · R-CTB-22 el movimiento sumó lo suyo y todo saldo es el del mayor'
+            ELSE 'FALLA · R-CTB-22 hay un saldo distinto del mayor' END;
+SELECT CASE WHEN has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'nombre', 'UPDATE')
+             AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'UPDATE')
+             AND NOT has_column_privilege('svc_nucleo_financiero', 'nucleo_financiero.cuenta_contable', 'saldo', 'INSERT')
+             AND NOT has_function_privilege('svc_nucleo_financiero', 'aportes.fn_ctb_recalcular_saldo(uuid)', 'EXECUTE')
+             AND has_function_privilege('svc_nucleo_financiero', 'aportes.fn_ctb_saldos_distintos()', 'EXECUTE')
+             AND NOT has_function_privilege('svc_publicidad', 'aportes.fn_ctb_saldos_distintos()', 'EXECUTE')
+            THEN 'OK    · R-CTB-22 el servicio no puede escribir el saldo contable'
+            ELSE 'FALLA · R-CTB-22 el servicio puede escribir el saldo contable' END;
+SELECT pg_temp.debe_pasar('R-CTB-22 con una diferencia no se cierra el mes', $q$
+  DO $d$
+  DECLARE v_error TEXT := '';
+  BEGIN
+    BEGIN
+      UPDATE cuenta_contable SET saldo = saldo + 1 WHERE id = 'cc000000-0000-0000-0000-00000000000d';
+      UPDATE periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid()
+       WHERE id = 'aa000000-0000-0000-0000-000000000010';
+      UPDATE periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL
+       WHERE id = 'aa000000-0000-0000-0000-000000000010';
+    EXCEPTION WHEN OTHERS THEN v_error := SQLERRM;
+    END;
+    IF v_error NOT LIKE 'R-CTB-22:%' THEN
+      RAISE EXCEPTION 'no lo frenó R-CTB-22 sino: %', v_error;
+    END IF;
+  END $d$
+$q$);
+
 -- R-CTB-02 · una cuenta no es su propio padre
 SELECT pg_temp.debe_fallar('R-CTB-02 cuenta contable padre de sí misma', $q$
   UPDATE cuenta_contable
@@ -449,48 +536,98 @@ $q$);
 
 SELECT pg_temp.debe_fallar('R-CTB-04 factura con pagado mayor al monto', $q$
   INSERT INTO factura_proveedor (tercero_comercial_id, numero_factura,
-      fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado, estado)
+      fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado, estado,
+      registrada_por)
   VALUES ('aa000000-0000-0000-0000-000000000040', 'F-ZZ-1',
-          '2999-01-05', '2999-02-05', 100, 'BOB', 500, 'REGISTRADA')
+          '2999-01-05', '2999-02-05', 100, 'BOB', 500, 'REGISTRADA',
+          'cc000000-0000-0000-0000-00000000000a')
 $q$);
 
 SELECT pg_temp.debe_fallar('R-CTB-04 factura que vence antes de emitirse', $q$
   INSERT INTO factura_proveedor (tercero_comercial_id, numero_factura,
-      fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado, estado)
+      fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado, estado,
+      registrada_por)
   VALUES ('aa000000-0000-0000-0000-000000000040', 'F-ZZ-2',
-          '2999-03-05', '2999-01-05', 100, 'BOB', 0, 'REGISTRADA')
+          '2999-03-05', '2999-01-05', 100, 'BOB', 0, 'REGISTRADA',
+          'cc000000-0000-0000-0000-00000000000a')
 $q$);
 
 -- R-CTB-05 · quien aprueba la factura no autoriza su pago
-SELECT pg_temp.debe_pasar('alta de factura aprobada de prueba', $q$
+SELECT pg_temp.debe_pasar('alta de factura de prueba', $q$
   INSERT INTO factura_proveedor (id, tercero_comercial_id, numero_factura,
       fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado,
-      estado, aprobada_por)
+      estado, registrada_por)
   VALUES ('aa000000-0000-0000-0000-000000000050',
           'aa000000-0000-0000-0000-000000000040', 'F-ZZ-3',
-          '2999-01-05', '2999-02-05', 100, 'BOB', 0, 'APROBADA',
-          'cc000000-0000-0000-0000-00000000000a')
+          '2999-01-05', '2999-02-05', 100, 'BOB', 0, 'REGISTRADA',
+          'cc000000-0000-0000-0000-00000000000c')
+$q$);
+
+SELECT pg_temp.debe_fallar('R-CTB-15 quien carga la factura la aprueba', $q$
+  INSERT INTO aprobacion_factura_proveedor (factura_proveedor_id, aprobada_por, aprobada_en)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 'cc000000-0000-0000-0000-00000000000c', now())
+$q$);
+
+-- El proveedor de prueba nació sin autor, como los de antes: primero alguien responde por él.
+SELECT pg_temp.debe_fallar('R-CTB-15 aprobar sin saber quién dio de alta al proveedor', $q$
+  INSERT INTO aprobacion_factura_proveedor (factura_proveedor_id, aprobada_por, aprobada_en)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 'cc000000-0000-0000-0000-00000000000a', now())
+$q$);
+SELECT pg_temp.debe_pasar('R-CTB-15 una persona reconfirma al proveedor', $q$
+  INSERT INTO reconfirmacion_de_autor (documento_tipo, documento_id, reconfirmada_por, reconfirmada_en, motivo)
+  VALUES ('PROVEEDOR', 'aa000000-0000-0000-0000-000000000040', 'cc000000-0000-0000-0000-00000000000c', now(), 'Prueba')
+$q$);
+SELECT pg_temp.debe_fallar('R-CTB-15 reconfirmar dos veces', $q$
+  INSERT INTO reconfirmacion_de_autor (documento_tipo, documento_id, reconfirmada_por, reconfirmada_en, motivo)
+  VALUES ('PROVEEDOR', 'aa000000-0000-0000-0000-000000000040', 'cc000000-0000-0000-0000-00000000000b', now(), 'Prueba')
+$q$);
+
+SELECT pg_temp.debe_pasar('R-CTB-15 otra persona la aprueba', $q$
+  INSERT INTO aprobacion_factura_proveedor (factura_proveedor_id, aprobada_por, aprobada_en)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 'cc000000-0000-0000-0000-00000000000a', now())
 $q$);
 
 SELECT pg_temp.debe_fallar('R-CTB-05 el aprobador autoriza su propio pago', $q$
   INSERT INTO pago_a_proveedor (factura_proveedor_id, monto, moneda,
-      fecha_pago, forma_pago, autorizado_por)
+      fecha_pago, forma_pago, autorizado_por, numero_comprobante)
   VALUES ('aa000000-0000-0000-0000-000000000050', 50, 'BOB', now(),
-          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000a')
+          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000a', 'ZZ-1')
 $q$);
 
 SELECT pg_temp.debe_pasar('R-CTB-05 un pagador distinto sí puede pagar', $q$
   INSERT INTO pago_a_proveedor (factura_proveedor_id, monto, moneda,
-      fecha_pago, forma_pago, autorizado_por)
+      fecha_pago, forma_pago, autorizado_por, numero_comprobante)
   VALUES ('aa000000-0000-0000-0000-000000000050', 50, 'BOB', now(),
-          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000b')
+          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000b', 'ZZ-1')
+$q$);
+
+SELECT pg_temp.debe_fallar('R-CTB-16 el mismo comprobante escrito distinto', $q$
+  INSERT INTO pago_a_proveedor (factura_proveedor_id, monto, moneda,
+      fecha_pago, forma_pago, autorizado_por, numero_comprobante)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 10, 'BOB', now(),
+          'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000b', ' zz1')
+$q$);
+
+SELECT pg_temp.debe_fallar('R-CTB-04 pagar un centavo más que el saldo', $q$
+  INSERT INTO pago_a_proveedor (factura_proveedor_id, monto, moneda,
+      fecha_pago, forma_pago, autorizado_por, numero_comprobante)
+  SELECT f.id, f.monto - erp.fn_ctb_saldado('FACTURA', f.id) + 0.01, 'BOB', now(),
+         'TRANSFERENCIA', 'cc000000-0000-0000-0000-00000000000b', 'ZZ-2'
+    FROM factura_proveedor f WHERE f.id = 'aa000000-0000-0000-0000-000000000050'
 $q$);
 
 -- R-CTB-06 · no se cobra más de lo que se debe
 SELECT pg_temp.debe_fallar('R-CTB-06 cuenta por cobrar sobrecobrada', $q$
   INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado, abierta_por)
+  VALUES ('OTRO', gen_random_uuid(), 100, 'BOB', 500, '2999-03-01', 'PENDIENTE', gen_random_uuid())
+$q$);
+
+-- R-CTB-52 · una cuenta por cobrar dice quién la abrió
+SELECT pg_temp.debe_fallar('R-CTB-52 cuenta por cobrar sin autor', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
       monto_cobrado, fecha_vencimiento, estado)
-  VALUES ('OTRO', gen_random_uuid(), 100, 'BOB', 500, '2999-03-01', 'PENDIENTE')
+  VALUES ('OTRO', gen_random_uuid(), 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
 $q$);
 
 -- R-CTB-07 · una depreciación por activo y período
@@ -513,6 +650,19 @@ $q$);
 -- =====================================================================
 --  M14 · Publicidad y campañas (R-PUB)
 -- =====================================================================
+
+-- R-NOT-10 · el descanso y el tope de los avisos comerciales se cambian entre dos personas
+SELECT pg_temp.debe_pasar('alta de la primera política de avisos comerciales', $q$
+  INSERT INTO politica_marketing (descanso_desde, descanso_hasta, maximo_envios, ventana_dias, provisoria, vigente_desde)
+  -- Misma fecha que la semilla 36: esta fila queda, y con otra fecha R-NOT-10 rechazaría sembrar después.
+  SELECT '20:00', '09:00', 2, 7, FALSE, '2026-12-25T00:00:00-04:00'
+   WHERE NOT EXISTS (SELECT 1 FROM politica_marketing)  -- con la semilla puesta ya hay una, y otra se rechaza
+$q$);
+
+SELECT pg_temp.debe_fallar('R-NOT-10 política de avisos sin una propuesta aprobada', $q$
+  INSERT INTO politica_marketing (descanso_desde, descanso_hasta, maximo_envios, ventana_dias, provisoria, vigente_desde)
+  VALUES ('12:00', '12:01', 30, 1, FALSE, now())
+$q$);
 
 -- R-PUB-01 · un anunciante es organizador o socio comercial, nunca ninguno
 SELECT pg_temp.debe_fallar('R-PUB-01 anunciante sin ninguna referencia', $q$
@@ -624,20 +774,75 @@ SELECT pg_temp.debe_fallar('R-PUB-05 revisión que rechaza sin motivo', $q$
           'cc000000-0000-0000-0000-00000000000a', 'RECHAZADA', now())
 $q$);
 
+-- R-PUB-40 · las líneas de una factura suman su total (control diferido: se adelanta para verlo acá)
+SELECT pg_temp.debe_fallar('R-PUB-40 factura de publicidad sin líneas que la expliquen', $q$
+  INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
+      monto_total, moneda, estado, generada_en)
+  VALUES ('bb000000-0000-0000-0000-000000000020', '2019-02', 100, 'BOB',
+          'GENERADA', now());
+  SET CONSTRAINTS tg_factura_publicidad_cuadra IMMEDIATE
+$q$);
+
+-- R-PUB-50 · solo un mes terminado, según el reloj de la base
+SELECT pg_temp.debe_fallar('R-PUB-50 factura de publicidad del mes en curso', $q$
+  INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
+      monto_total, moneda, estado, generada_en)
+  VALUES ('bb000000-0000-0000-0000-000000000020', to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM'), 100, 'BOB',
+          'GENERADA', now())
+$q$);
+
 -- R-PUB-06 · un período de facturación por cuenta publicitaria
 SELECT pg_temp.debe_pasar('alta de factura de publicidad', $q$
   INSERT INTO factura_publicidad (id, cuenta_publicitaria_id, periodo,
       monto_total, moneda, estado, generada_en)
   VALUES ('bb000000-0000-0000-0000-000000000080',
-          'bb000000-0000-0000-0000-000000000020', '2999-01', 100, 'BOB',
-          'GENERADA', now())
+          'bb000000-0000-0000-0000-000000000020', '2019-01', 100, 'BOB',
+          'GENERADA', now());
+  INSERT INTO linea_factura_publicidad (factura_publicidad_id, campana_publicitaria_id, consumo, monto, moneda)
+  VALUES ('bb000000-0000-0000-0000-000000000080', 'bb000000-0000-0000-0000-000000000040', 100, 100, 'BOB')
+$q$);
+
+-- R-PUB-51 · una línea no cobra un mes posterior al de su factura
+SELECT pg_temp.debe_fallar('R-PUB-51 línea de un mes posterior al de su factura', $q$
+  INSERT INTO linea_factura_publicidad (factura_publicidad_id, campana_publicitaria_id, periodo_consumo, consumo, monto, moneda)
+  VALUES ('bb000000-0000-0000-0000-000000000080', 'bb000000-0000-0000-0000-000000000040', '2019-02', 1, 0, 'BOB')
+$q$);
+
+-- R-PUB-52 y R-CTB-30 · una factura de publicidad, una cuenta por cobrar, y por lo mismo
+SELECT pg_temp.debe_fallar('R-PUB-52 cuenta por cobrar por otro importe que la factura', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado, abierta_por)
+  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000080', 99, 'BOB', 0, '2999-03-01', 'PENDIENTE',
+          gen_random_uuid())
+$q$);
+
+SELECT pg_temp.debe_pasar('alta de la cuenta por cobrar de una factura de publicidad', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado, abierta_por)
+  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000080', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE',
+          gen_random_uuid())
+$q$);
+
+SELECT pg_temp.debe_fallar('R-CTB-30 segunda cuenta por cobrar de la misma factura', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado, abierta_por)
+  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000080', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE',
+          gen_random_uuid())
 $q$);
 
 SELECT pg_temp.debe_fallar('R-PUB-06 segunda factura del mismo período', $q$
   INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
       monto_total, moneda, estado, generada_en)
-  VALUES ('bb000000-0000-0000-0000-000000000020', '2999-01', 200, 'BOB',
+  VALUES ('bb000000-0000-0000-0000-000000000020', '2019-01', 200, 'BOB',
           'GENERADA', now())
+$q$);
+
+-- R-PUB-42 · un comprobante que no se puede comparar no respalda una factura
+SELECT pg_temp.debe_fallar('R-PUB-42 factura de publicidad con un comprobante que no corresponde', $q$
+  INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
+      monto_total, moneda, factura_electronica_id, estado, generada_en)
+  VALUES ('bb000000-0000-0000-0000-000000000020', '2019-03', 100, 'BOB',
+          gen_random_uuid(), 'FACTURADA', now())
 $q$);
 
 -- =====================================================================
@@ -827,12 +1032,13 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-CTB-05 tg_pago_proveedor_segregacion', 'tg_pago_proveedor_segregacion'),
       ('R-CTB-06 ck_cxc_cobrado',                'ck_cxc_cobrado'),
       ('R-CTB-07 uq_depreciacion_activo_periodo','uq_depreciacion_activo_periodo'),
-      ('R-CTB-08 uq_estado_financiero_periodo_tipo','uq_estado_financiero_periodo_tipo'),
+      ('R-CTB-08 uq_estado_financiero_periodo_tipo_situacion','uq_estado_financiero_periodo_tipo_situacion'),
       ('R-PUB-01 ck_anunciante_tipo_exclusivo',  'ck_anunciante_tipo_exclusivo'),
       ('R-PUB-02 uq_cuenta_publicitaria_anunciante','uq_cuenta_publicitaria_anunciante'),
       ('R-PUB-03 ck_campana_pub_consumo',        'ck_campana_pub_consumo'),
       ('R-PUB-04 tg_anuncio_creativa_aprobada',  'tg_anuncio_creativa_aprobada'),
       ('R-PUB-05 tg_revision_creativa_moderador','tg_revision_creativa_moderador'),
+      ('R-PUB-44 uq_clic_anuncio_vista_cobrada','uq_clic_anuncio_vista_cobrada'),
       ('R-PUB-06 uq_factura_publicidad_cuenta_periodo','uq_factura_publicidad_cuenta_periodo')
 )
 SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_constraint WHERE conname = objeto)
@@ -841,6 +1047,28 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_constraint WHERE conname = objeto)
             THEN 'OK    · ' || codigo || ' presente'
             ELSE 'FALLA · ' || codigo || ' NO existe en la base' END
   FROM esperadas ORDER BY codigo;
+
+-- ---------------------------------------------------------------------
+-- R-SEG · Funciones con los privilegios del dueño, y roles de servicio
+-- ---------------------------------------------------------------------
+-- Se leen del catálogo y no de una lista: una función nueva entra sola en el control. También las que traen su propio orden
+-- sin ser SECURITY DEFINER: una de aquellas las puede llamar.
+WITH fijas AS (
+  SELECT p.oid::regprocedure::text AS fn, (SELECT substr(c, 13) FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%') AS ruta
+    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE (p.prosecdef OR EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%')) AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+     AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e'))
+SELECT CASE WHEN count(*) > 0 AND count(*) FILTER (WHERE ruta IS NULL OR ruta !~ '(^|, )pg_temp$') = 0
+            THEN 'OK    · orden de búsqueda fijo y completo en todas las funciones que lo necesitan'
+            ELSE 'FALLA · funciones sin el orden de búsqueda fijo y completo: '
+                 || coalesce(string_agg(fn, ', ' ORDER BY fn) FILTER (WHERE ruta IS NULL OR ruta !~ '(^|, )pg_temp$'), 'no hay ninguna') END
+  FROM fijas;
+SELECT CASE WHEN count(*) > 0 AND count(*) FILTER (WHERE puede) = 0
+            THEN 'OK    · ningún rol de servicio crea objetos en la base'
+            ELSE 'FALLA · roles de servicio que crean objetos en la base: ' || coalesce(string_agg(rolname, ', ' ORDER BY rolname) FILTER (WHERE puede), 'no hay roles') END
+  FROM (SELECT rolname, has_database_privilege(rolname, current_database(), 'TEMP') OR has_database_privilege(rolname, current_database(), 'CREATE')
+               OR EXISTS (SELECT 1 FROM pg_namespace n WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema' AND has_schema_privilege(rolname, n.oid, 'CREATE')) AS puede
+          FROM pg_roles WHERE rolname LIKE 'svc\_%') s;
 
 \echo ''
 \echo 'Prueba de humo terminada: toda línea debe empezar con OK.'

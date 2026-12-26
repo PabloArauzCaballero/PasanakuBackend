@@ -31,8 +31,9 @@ void main() {
   test(
     'inválido · un código de aprobación que el servidor no emite no tiene texto propio',
     () {
-      // AP-CU68-15 y AP-CU90-03 no se emiten: no deben aparecer en el mapa del cliente.
-      expect(tieneMensajePropio('AP-CU68-15'), isFalse);
+      // AP-CU90-03 no se emite: no debe aparecer en el mapa del cliente. AP-CU68-15 sí se emite
+      // desde que `decidirSolicitudDeIngreso` se cierra con admisión humana (grupos.yaml).
+      expect(mensajeDe('AP-CU68-15', estado: 422), contains('AportaYa'));
       expect(tieneMensajePropio('AP-CU90-03'), isFalse);
       expect(
         mensajeDe('AP-CU99-99', estado: 422),

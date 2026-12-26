@@ -66,6 +66,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Tu contraseña cambió",
                     "Si no la cambiaste vos, recuperá el acceso ahora.",
                     ACCESO),
+            hecho(
+                    "INTENTOS_DE_INGRESO",
+                    "Probaron entrar a tu cuenta",
+                    "No compartas ningún código. Si no fuiste vos, cambiá tu contraseña.",
+                    ACCESO),
             hecho("TELEFONO_CAMBIADO", "Tu teléfono cambió", "Si no lo cambiaste vos, avisanos ahora.", PERFIL),
             hecho(
                     "DISPOSITIVO_AUTORIZADO",
@@ -103,6 +108,13 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Revisá tu cuenta de cobro",
                     "Un envío no se completó. Mirá qué corregir.",
                     BANDEJA),
+            hecho(
+                    "RECARGA_SIN_ACREDITAR",
+                    "Recibimos tu recarga",
+                    "La estamos revisando: no pagues de nuevo.",
+                    EXTRACTO),
+            hecho("RECARGO_ANULADO", "Quitamos un cargo de tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
+            hecho("RECARGO_POR_DEVOLVER", "Te vamos a devolver un cargo", "Mirá el detalle en la app.", MI_ESTADO),
             hecho("RECARGA_NO_CONFIRMADA", "Tu recarga no se confirmó", "Mirá qué pasó en la app.", EXTRACTO),
             hecho("RETIRO_SOLICITADO", "Pediste un retiro", "¿No fuiste vos? Tocá acá y avisanos ahora.", AYUDA),
             hecho(
@@ -130,7 +142,18 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "El retiro del negocio no se completó",
                     "El dinero volvió al saldo del negocio.",
                     BANDEJA),
-            hecho("ENTREGA_ACREDITADA", "Novedades de tu pasanaku", "Mirá qué pasó en tus movimientos.", EXTRACTO),
+            // La plata va a la cuenta del banco: en los movimientos de la billetera no esta.
+            hecho("ENTREGA_ACREDITADA", "Novedades de tu pasanaku", "Mirá el detalle en la app.", BANDEJA),
+            hecho(
+                    "REPARTO_COMPLETA_BOLSA",
+                    "Terminó tu pasanaku y hay novedades",
+                    "Mirá qué pasó en tus movimientos.",
+                    EXTRACTO),
+            hecho(
+                    "REPARTO_DEVOLUCION",
+                    "Novedades de un pasanaku anterior",
+                    "Mirá qué pasó en tus movimientos.",
+                    EXTRACTO),
             hecho("REVERSO_APLICADO", "Reversamos una operación", "Mirá cuál y por qué en tus movimientos.", EXTRACTO),
             hecho("COMISION_COBRADA", "Se cobró una comisión", "El detalle está en tu extracto.", EXTRACTO),
             hecho("FACTURA_EMITIDA", "Tu factura está lista", "La encontrás en la app.", BANDEJA),
@@ -185,11 +208,26 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             hecho("SANCION_NOTIFICADA", "Tenés una notificación importante", "Leela en la app.", BANDEJA),
             // Grupos
             hecho("INVITACION_A_GRUPO", "Te invitaron a un pasanaku", "Mirá las condiciones en la app.", BANDEJA),
-            hecho("GRUPO_COMPLETO", "Tu grupo se completó", "Mirá cuándo es el sorteo de turnos.", GRUPOS),
+            hecho("GRUPO_COMPLETO", "Tu grupo se completó", "Mirá cuándo arranca y tu turno.", GRUPOS),
             hecho("SORTEO_REALIZADO", "Ya salió el orden de turnos", "Mirá qué turno te tocó.", GRUPOS),
             hecho("TURNO_ASIGNADO", "Ya está el orden de tu pasanaku", "Mirá qué turno te tocó.", GRUPOS),
             hecho("ENTREGA_EN_ESPERA", "Novedades de tu turno", "Mirá cómo va en la app.", GRUPOS),
             hecho("ENTREGA_DESTRABADA", "Tu turno avanzó", "Mirá cómo va en la app.", GRUPOS),
+            hecho("PAGO_SIN_APLICAR", "Recibimos tu pago", "Lo estamos revisando: no pagues de nuevo.", MI_ESTADO),
+            hecho("PAGO_APLICADO_DESPUES", "Tu pago ya figura", "Miralo en la app.", MI_ESTADO),
+            hecho("PAGO_DEVUELTO", "Resolvimos un pago tuyo", "Mirá cómo quedó en la app.", MI_ESTADO),
+            hecho("PASANAKU_TERMINADO", "Tu pasanaku terminó", "Mirá cómo quedó en la app.", GRUPOS),
+            hecho(
+                    "PAGO_AUTOMATICO_APAGADO",
+                    "Revisá cómo pagás tus cuotas",
+                    "Cambió algo. Miralo en la app.",
+                    MI_ESTADO),
+            hecho(
+                    "RECLAMO_DE_ENTREGA_ABIERTO",
+                    "Necesitamos tu respuesta",
+                    "Es por una compra y tiene fecha. Mirala en la app.",
+                    BANDEJA),
+            hecho("RECLAMO_DE_ENTREGA_RESUELTO", "Se resolvió un reclamo", "Mirá cómo terminó en la app.", BANDEJA),
             hecho("TURNO_PROXIMO", "Se acerca tu turno", "Mirá la fecha en la app.", GRUPOS),
             hecho("ACUERDO_EN_VOTACION", "Tu grupo está votando", "Tu voto cuenta: entrá a votar.", GRUPOS),
             hecho("INSIGNIA_OTORGADA", "Ganaste una insignia", "Mirala en tu puntaje.", PUNTAJE),

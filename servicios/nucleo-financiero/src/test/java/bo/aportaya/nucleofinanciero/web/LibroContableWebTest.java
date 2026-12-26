@@ -78,6 +78,24 @@ class LibroContableWebTest {
     }
 
     @Test
+    @DisplayName("200: las cuentas de gasto con su nombre; 401 sin token; 400 con una moneda desconocida")
+    void cuentasDeGasto() throws Exception {
+        when(libro.cuentasDeGasto(eq(bo.aportaya.plataforma.dominio.Moneda.BOB), any()))
+                .thenReturn(List.of(new ConsultarLibroDelPeriodo.CuentaDeGasto(CUENTA, "5.3.02", "Gastos generales")));
+        var pedido = get("/contabilidad/cuentas-de-gasto");
+
+        mvc.perform(pedido.param("moneda", "BOB").with(Sesiones.como("SERVICIO_ERP")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cuentas[0].id").value(CUENTA.toString()))
+                .andExpect(jsonPath("$.cuentas[0].codigo").value("5.3.02"))
+                .andExpect(jsonPath("$.cuentas[0].nombre").value("Gastos generales"));
+        mvc.perform(get("/contabilidad/cuentas-de-gasto").param("moneda", "BOB"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/contabilidad/cuentas-de-gasto").param("moneda", "EUR").with(Sesiones.como("SERVICIO_ERP")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("403: CONTABILIDAD humana, un titular, otro servicio y una sesion sin permisos no leen el libro")
     void otrosNoLeen() throws Exception {
         for (var sesion : List.of(
@@ -90,6 +108,10 @@ class LibroContableWebTest {
                     .andExpect(status().isForbidden());
             mvc.perform(get("/contabilidad/cuentas-contables")
                             .param("ids", CUENTA.toString())
+                            .with(sesion))
+                    .andExpect(status().isForbidden());
+            mvc.perform(get("/contabilidad/cuentas-de-gasto")
+                            .param("moneda", "BOB")
                             .with(sesion))
                     .andExpect(status().isForbidden());
         }

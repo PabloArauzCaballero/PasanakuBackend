@@ -1,0 +1,52 @@
+{
+  "servicio": "erp",
+  "operacion": "listarCobrosDeCuenta",
+  "metodo": "get",
+  "ruta": "/erp/cuentas-por-cobrar/{cuentaId}/cobros",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cobroId": "4c8885b7-f5af-4153-8927-64e44238670a",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "formaCobro": "formaCobro",
+            "fechaCobro": "2026-01-15T10:30:00Z",
+            "estado": "VIGENTE",
+            "asientoContableId": "4c9d4869-2a7c-400b-86e1-686277196874",
+            "anulacionSinAsentar": true
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cobroId": "4c8885b7-f5af-4153-8927-64e44238670a",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "formaCobro": "formaCobro",
+            "fechaCobro": "2026-01-15T10:30:00Z",
+            "estado": "VIGENTE",
+            "asientoContableId": "4c9d4869-2a7c-400b-86e1-686277196874",
+            "anulacionSinAsentar": true
+          }
+        ]
+      }
+    }
+  }
+}

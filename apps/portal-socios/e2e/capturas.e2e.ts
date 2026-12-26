@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import path from 'node:path'
-import { desafio } from '../pruebas/doble/nucleo'
+import { billetera, desafio, evidencia, retiro } from '../pruebas/doble/nucleo'
 import { importacion } from '../pruebas/doble/publicidad'
 import { esperarAnimaciones, esperarVista, json, prepararPortal, type Nivel } from './apoyo/doble'
 
@@ -50,6 +50,17 @@ test.describe('capturas · backend simulado', () => {
     }
   }
 
+  // Quien entró y no representa a ningún negocio, o todavía no tiene un rol: dice a quién pedirle el acceso.
+  test('sin acceso a un negocio', async ({ page }) => {
+    const vigia = await prepararPortal(page)
+    await page.route('**/api/v1/socios/mios', (r) => json(r, { items: [] }))
+    await cadaCombinacion(page, 'sin-negocio', async () => {
+      await page.goto('/ventas')
+      await expect(page.getByText('Todavía no tenés acceso a ningún negocio.')).toBeVisible()
+    })
+    vigia.verificar()
+  })
+
   // Nivel extremo (R0-637 H1–H3): título de 120 caracteres sin espacios, semanas sin reseñas y listas de 50 con cursor.
   for (const [ruta, titulo] of VISTAS.filter(([r]) => ['analitica', 'productos', 'ventas', 'billetera'].includes(r))) {
     test(`${ruta} · extremo`, async ({ page }) => {
@@ -92,6 +103,58 @@ test.describe('capturas · backend simulado', () => {
     vigia.verificar()
   })
 
+  test('un retiro en duda: al salir o recargar no se puede empezar otro', async ({ page }) => {
+    const vigia = await prepararPortal(page)
+    vigia.esperar(503)
+    await page.route('**/api/v1/sesiones/desafios', (r) => json(r, desafio, 201))
+    await page.route('**/api/v1/sesiones/desafios/*/verificacion', (r) => json(r, evidencia))
+    await page.route(/\/billeteras-de-socio\/[^/]+\/retiros$/, (r) => json(r, { codigo: 'AP-CU00-04', mensaje: 'x', trazaId: 't' }, 503))
+    await cadaCombinacion(page, 'retirar-en-duda--datos', async () => {
+      await page.evaluate(() => sessionStorage.clear()).catch(() => undefined)
+      await page.goto('/retirar')
+      await esperarVista(page, 'Retirar')
+      await page.getByLabel('Monto a retirar').fill('500,00')
+      await page.getByRole('button', { name: 'Continuar' }).click()
+      await page.getByLabel(/Código de 6 dígitos/).first().fill('123456')
+      await expect(page.getByText('no se retira dos veces')).toBeVisible()
+      await page.getByRole('link', { name: 'Ver la billetera y los retiros' }).click()
+      await esperarVista(page, 'Billetera')
+      await page.goto('/retirar') // recargar tampoco la pierde
+      await expect(page.getByText('Todavía no sabemos si tu retiro anterior se hizo')).toBeVisible()
+      await expect(page.getByLabel('Monto a retirar')).toHaveCount(0)
+    })
+    vigia.verificar()
+  })
+
+  test('invitación, y retiro confirmado con el saldo vuelto a leer', async ({ page }) => {
+    const vigia = await prepararPortal(page)
+    let retirado = false
+    await page.route('**/api/v1/sesiones/desafios', (r) => json(r, desafio, 201))
+    await page.route('**/api/v1/sesiones/desafios/*/verificacion', (r) => json(r, evidencia))
+    await page.route(/\/billeteras-de-socio\/[^/]+\/retiros$/, (r) => ((retirado = true), json(r, retiro, 201)))
+    await page.route(/\/billeteras-de-socio\/[^/?]+$/, (r) => json(r, retirado ? { ...billetera.ok, disponible: { monto: '1340.50', moneda: 'BOB' } } : billetera.ok))
+    await cadaCombinacion(page, 'retirar-listo--datos', async () => {
+      retirado = false
+      await page.goto('/retirar')
+      await esperarVista(page, 'Retirar')
+      await page.getByLabel('Monto a retirar').fill('500,00')
+      await page.getByRole('button', { name: 'Continuar' }).click()
+      await page.getByLabel(/Código de 6 dígitos/).first().fill('123456')
+      await expect(page.getByText('Pedimos tu retiro')).toBeVisible()
+      await expect(page.getByText(/1\.?340,50/)).toBeVisible()
+      await expect(page.getByText(/1\.?840,50/)).toHaveCount(0)
+    })
+    await page.route('**/api/v1/sesion/refrescar', (r) => json(r, { codigo: 'AP-CU04-00', mensaje: 'sin sesión', trazaId: 't' }, 401))
+    vigia.esperar(401)
+    await page.route('**/api/v1/cuenta/invitacion/consultar', (r) => json(r, { alcance: 'INVITACION_SOCIO', nombres: 'Persona', venceEn: '2026-12-08T00:00:00Z', requiereClaveActual: false, requiereFactor: true }))
+    await cadaCombinacion(page, 'invitacion--datos', async () => {
+      await page.goto('/ingreso')
+      await page.goto('/invitacion#token=tok-ejemplo')
+      await expect(page.getByRole('button', { name: 'Generar mi código QR' })).toBeVisible()
+    })
+    vigia.verificar()
+  })
+
   test('estados internos: cajón de producto, revisión de importación, código de retiro y menú del teléfono', async ({ page }) => {
     const vigia = await prepararPortal(page)
     await page.route(/\/importaciones$/, (r) => json(r, importacion.conErrores, 201))
@@ -106,6 +169,7 @@ test.describe('capturas · backend simulado', () => {
       await page.goto('/importar')
       await esperarVista(page, 'Importar catálogo')
       await page.getByLabel('Planilla de productos').setInputFiles({ name: 'productos.csv', mimeType: 'text/csv', buffer: Buffer.from('titulo,precio\nTaza,35.00\n') })
+      await page.getByLabel('Imágenes en ZIP').setInputFiles({ name: 'fotos.zip', mimeType: 'application/zip', buffer: Buffer.from('PK') })
       await page.getByRole('button', { name: 'Validar planilla' }).click()
       await page.getByText('Hay 1 fila con errores').waitFor()
     })

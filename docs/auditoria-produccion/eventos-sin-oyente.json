@@ -1,0 +1,357 @@
+{
+ "informativos": {
+  "garantia.disolucion_cancelada": "Rastro de quién canceló una disolución que solo estaba calculada (CU-67): no movió plata y nadie tiene que actuar.",
+  "garantia.reemplazo_cancelado": "Rastro de quién canceló un reemplazo sin ejecutar (CU-66): el cupo no cambió y nadie tiene que actuar.",
+  "notificaciones.campana_push_actualizada": "Rastro de quién cambió el estado de una campaña (CU-180). El envío lo hace el trabajo del propio servicio leyendo su tabla (CU-181), no este evento.",
+  "notificaciones.politica_de_avisos_cambiada": "Rastro de quién propuso, aprobó o rechazó la política de avisos (CU-181). La política se lee de la base en cada envío; nadie tiene que actuar.",
+  "grupos.cupo_traspasado": "El efecto en otros servicios viaja por grupos.turnos_asignados, que entregas escucha (CU64TraspasarCupo).",
+  "inversiones.condiciones_publicadas": "CU-120 lo declara: un hecho publicado para quien lo consuma; hoy nadie tiene que actuar.",
+  "conversaciones.mensaje_denunciado": "La denuncia se atiende en la bandeja de moderación del propio servicio (CU-158).",
+  "erp.depreciacion_corrida": "Resume lo que erp.activo_depreciado ya dice activo por activo: contabilizar los dos sería contarlo dos veces (E15).",
+  "nucleo_financiero.encaje_incumplido": "La alarma ALR-01 mira la misma conciliación en la base y no espera el evento.",
+  "notificaciones.recordatorio_debido": "Los recordatorios de cuota los manda RecordatoriosDeAportes, que no usa este evento.",
+  "aportes.reembolso_solicitado": "Espera una aprobación por API; la plata sale con aportes.reembolso_ejecutado, que nucleo escucha.",
+  "plan.vencido": "El mismo control deja abierto un hallazgo de auditoría.",
+  "seguridad.plazo_reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
+  "cumplimiento.reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
+  "nucleo_financiero.limite_rechazo": "La persona recibe el rechazo en la misma respuesta.",
+  "cumplimiento.requerimiento_respuesta_preparada": "Rastro de quién dejó lista la respuesta a una autoridad (CU-45). Quien aprueba la ve en su pantalla, y si falta una firma avisa la alarma ALR-20; nadie tiene que actuar por el evento."
+ },
+ "falta_oyente": {
+  "grupos.retiro_liquidado": {
+   "duena": "E11 · grupos",
+   "que_falta": "DINERO. La devolución a quien se retira de un grupo. E11 la hace antes del pase a TEST."
+  },
+  "nucleo_financiero.cargo_a_revertir": {
+   "duena": "E15 · tarifas",
+   "que_falta": "DINERO. Tarifas tiene que ejecutar la devolución fiscal al recibirlo; no lo escucha. A acordar con E1."
+  },
+  "garantia.devolucion_calculada": {
+   "duena": "E6 · garantia",
+   "que_falta": "DINERO. Nadie desembolsa la devolución. Es del modelo A, que hoy ningún código llama; con #1044 garantia no arranca con ese modelo encendido mientras falte el oyente."
+  },
+  "erp.factura_proveedor_registrada": {
+   "duena": "E15 · tarifas y erp",
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+  },
+  "erp.pago_a_proveedor_registrado": {
+   "duena": "E15 · tarifas y erp",
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+  },
+  "erp.cobro_registrado": {
+   "duena": "E15 · tarifas y erp",
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+  },
+  "erp.activo_depreciado": {
+   "duena": "E15 · tarifas y erp",
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+  },
+  "nucleo_financiero.restitucion_requerida": {
+   "duena": "E6 · bandeja y alarma (#1041, #1042)",
+   "que_falta": "DINERO. Un reverso que no se pudo cobrar deja una deuda. E6 agrega la bandeja y la alarma; falta decidir cómo se cierra."
+  },
+  "garantia.disolucion_calculada": {
+   "duena": "E7 · CU-67",
+   "que_falta": "DINERO. Lo que se devuelve y se cobra al disolver un grupo; no es del modelo A. Lo lleva E7."
+  },
+  "garantia.cobertura_sin_saldo": {
+   "duena": "E6 · garantia",
+   "que_falta": "DINERO. La entrega que espera esa cuota no se entera. Mismo resguardo del modelo A (#1044)."
+  },
+  "tarifas.comision_incobrable": {
+   "duena": "E15 · tarifas y erp",
+   "que_falta": "DINERO. Tiene que llegar al mayor; falta que Contabilidad decida el asiento (D7)."
+  },
+  "inversiones.rescate_confirmado": {
+   "duena": "E11 · inversiones",
+   "que_falta": "DINERO. CU-125 deja pendiente contabilizar la custodia de inversión."
+  },
+  "inversiones.rescate_liquidado": {
+   "duena": "E11 · inversiones",
+   "que_falta": "DINERO. CU-125 deja pendiente contabilizar la custodia de inversión."
+  },
+  "kyc.verificacion_requiere_cumplimiento": {
+   "duena": "E5 · backoffice",
+   "que_falta": "Hoy no puede salir: no hay proveedor de identidad contratado. Es condición para contratar uno."
+  },
+  "grupos.sustitucion_requerida": {
+   "duena": "E5 · backoffice",
+   "que_falta": "Hoy no puede salir: el hecho que lo dispara no tiene emisor. Espera la decisión del dueño."
+  },
+  "identidad.baja_solicitada": {
+   "duena": "E17 · identidad",
+   "que_falta": "El pedido de baja se guarda y nadie lo lee: no hay oyente ni bandeja, y la cuenta nunca pasa a BAJA_VOLUNTARIA. La orquestadora define quién lo construye."
+  },
+  "garantia.fondo_en_alerta": {
+   "duena": "E6 · garantia",
+   "que_falta": "La alerta de solvencia del fondo no la recibe nadie. Mismo resguardo del modelo A (#1044)."
+  },
+  "erp.cuenta_por_cobrar_abierta": {
+   "duena": "E15 · tarifas y erp",
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+  },
+  "tarifas.comision_cobrada": {
+   "duena": "E15 · tarifas y erp",
+   "que_falta": "DINERO. Nadie lo contabiliza: la comisión por cobrar no baja al cobrarse."
+  },
+  "seguridad.titulares_notificados": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso obligatorio a los titulares. No puede constar como hecho hasta que el envío conste."
+  },
+  "garantia.usuario_restringido": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso obligatorio a la persona restringida."
+  },
+  "garantia.restriccion_levantada": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso a la persona de que ya puede volver a operar."
+  },
+  "organizador.sancionado": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso obligatorio: abre el plazo de apelación."
+  },
+  "organizador.apelacion_resuelta": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso obligatorio: la decisión sobre la apelación."
+  },
+  "cumplimiento.reclamo_respondido": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso obligatorio: la respuesta al reclamo tiene que llegar a quien reclamó."
+  },
+  "cumplimiento.reclamo_prorrogado": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso obligatorio: el plazo nuevo del reclamo."
+  },
+  "nucleo_financiero.saldo_bloqueado_por_autoridad": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Espera la decisión de Cumplimiento sobre el aviso."
+  },
+  "tarifas.tarifario_en_preaviso": {
+   "duena": "E15 y E12 · tarifas y avisos",
+   "que_falta": "DINERO. Aviso obligatorio del cambio de precios. No puede constar como hecho hasta que el envío conste."
+  },
+  "aportes.recargo_generado": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "DINERO. A la persona no se le avisa que se le sumó un recargo."
+  },
+  "entregas.cuenta_destino_rechazada": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso al titular: puede pedir la revisión."
+  },
+  "cumplimiento.consentimiento_registrado": {
+   "duena": "E17 · identidad",
+   "que_falta": "Los consentimientos dados al aceptar un contrato no se guardan en identidad."
+  },
+  "cumplimiento.revision_vencida": {
+   "duena": "E17 · identidad",
+   "que_falta": "Espera la decisión de Cumplimiento."
+  },
+  "auditoria.anonimizacion_planificada": {
+   "duena": "E17 · identidad",
+   "que_falta": "Derecho de la persona: el borrado queda planificado y ningún servicio lo ejecuta."
+  },
+  "notificaciones.aviso_solicitado": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "El pedido de aviso por la API se acepta y nadie lo despacha."
+  },
+  "publicidad.campana_rechazada": {
+   "duena": "E8 · publicidad",
+   "que_falta": "El anunciante no recibe el motivo, que solo viaja en el evento."
+  },
+  "grupos.ingreso_aceptado": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "A quien pidió entrar no se le avisa la decisión."
+  },
+  "grupos.ingreso_rechazado": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "A quien pidió entrar no se le avisa la decisión."
+  },
+  "transparencia.evento_reputacion_registrado": {
+   "duena": "por asignar",
+   "que_falta": "Falta el recálculo automático del puntaje."
+  },
+  "tarifas.contingencia_abierta": {
+   "duena": "por asignar",
+   "que_falta": "Tiene un plazo fiscal guardado: falta quién lo vigile."
+  },
+  "aportes.disputa_abierta": {
+   "duena": "por asignar",
+   "que_falta": "DINERO. Tiene un plazo de respuesta guardado: falta quién lo vigile."
+  },
+  "cumplimiento.diligencia_observada": {
+   "duena": "por asignar",
+   "que_falta": "Aviso a la persona de lo que falta completar."
+  },
+  "cumplimiento.instancia_resuelta": {
+   "duena": "por asignar",
+   "que_falta": "Aviso obligatorio: la resolución del reclamo elevado."
+  },
+  "nucleo_financiero.bloqueo_levantado": {
+   "duena": "por asignar",
+   "que_falta": "Espera la decisión de Cumplimiento sobre el aviso."
+  },
+  "aportes.reembolso_atendido_por_reversa": {
+   "duena": "E12 · notificaciones",
+   "que_falta": "Avisarle a quien pago que su reembolso se cerro porque el pago ya se devolvio. Pacto propuesto por E11 (aportes-notificaciones-reembolso-atendido-por-reversa)."
+  },
+  "erp.hecho_contable": {
+   "duena": "E14 · erp",
+   "que_falta": "DINERO. El oyente que lo asienta viene en #1177. Al unirlo, sacar de acá."
+  },
+  "erp.hecho_contable_anulado": {
+   "duena": "E14 · erp",
+   "que_falta": "DINERO. El oyente que lo asienta viene en #1177. Al unirlo, sacar de acá."
+  }
+ },
+ "oyentes_sin_emisor": {
+  "organizador.habilitacion_revocada": {
+   "duena": "E11 · grupos",
+   "que_falta": "grupos sustituiría al administrador; ADR-072 redujo organizador y ya no lo emite."
+  },
+  "publicidad.reclamo_de_entrega_abierto": {
+   "duena": "E3 · publicidad",
+   "que_falta": "Lo emite una rama de E3 que todavía no entró. El oyente espera."
+  },
+  "publicidad.reclamo_de_entrega_terminado": {
+   "duena": "E3 · publicidad",
+   "que_falta": "Lo emite una rama de E3 que todavía no entró. El oyente espera."
+  },
+  "publicidad.venta_en_local": {
+   "duena": "E3 · publicidad",
+   "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
+  }
+ },
+ "tope_sin_revisar": 130,
+ "sin_revisar": [
+  "aportes.conciliacion_ejecutada",
+  "aportes.obligaciones_generadas",
+  "aportes.proveedor_activado",
+  "auditoria.derecho_solicitado",
+  "auditoria.reporte_denegado",
+  "auditoria.reporte_descargado",
+  "auditoria.reporte_ejecutado",
+  "conversaciones.conversacion_iniciada",
+  "cumplimiento.acta_comite_cerrada",
+  "cumplimiento.caso_abierto",
+  "cumplimiento.contrato_aceptado",
+  "cumplimiento.evaluacion_producto_aprobada",
+  "cumplimiento.evaluacion_producto_creada",
+  "cumplimiento.oficial_designado",
+  "cumplimiento.oficial_relevado",
+  "cumplimiento.prueba_continuidad_registrada",
+  "cumplimiento.reclamo_elevado",
+  "cumplimiento.reclamo_ingresado",
+  "cumplimiento.regla_monitoreo_activada",
+  "cumplimiento.regla_monitoreo_creada",
+  "cumplimiento.reporte_enviado",
+  "cumplimiento.reporte_generado",
+  "cumplimiento.requerimiento_recibido",
+  "cumplimiento.requerimiento_respondido",
+  "cumplimiento.servicio_rechazado_por_alcance",
+  "entregas.cuenta_destino_revision_pedida",
+  "entregas.cuenta_destino_verificada",
+  "entregas.entrega_autorizada",
+  "entregas.pozo_con_faltante",
+  "entregas.pozo_fondeado",
+  "entregas.pozo_refondeado",
+  "erp.ejercicio_abierto",
+  "erp.estado_financiero_generado",
+  "erp.orden_compra_aprobada",
+  "erp.orden_compra_creada",
+  "erp.periodo_cerrado",
+  "erp.presupuesto_aprobado",
+  "erp.presupuesto_creado",
+  "erp.tercero_dado_de_alta",
+  "garantia.apelacion_presentada",
+  "garantia.descargo_presentado",
+  "garantia.reemplazo_ejecutado",
+  "garantia.reemplazo_propuesto",
+  "grupos.acuerdo_propuesto",
+  "grupos.administrador_sustituido",
+  "grupos.admision_propuesta",
+  "grupos.admision_resuelta",
+  "grupos.ingreso_solicitado",
+  "grupos.invitacion_aceptada",
+  "grupos.invitacion_enviada",
+  "grupos.invitacion_revocada",
+  "grupos.propuesta_materializada",
+  "identidad.acceso_bloqueado",
+  "identidad.credencial_cambiada",
+  "identidad.factor_enrolado",
+  "identidad.sesion_iniciada",
+  "inversiones.distribucion_con_discrepancia",
+  "inversiones.instruccion_aplicada",
+  "inversiones.interes_distribuido",
+  "inversiones.orden_creada",
+  "inversiones.orden_rechazada",
+  "inversiones.posicion_constituida",
+  "inversiones.rescate_rechazado",
+  "inversiones.rescate_solicitado",
+  "inversiones.saldo_reservado",
+  "notificaciones.notificacion_encolada",
+  "notificaciones.notificacion_enviada",
+  "notificaciones.notificacion_fallida",
+  "notificaciones.notificacion_reprogramada",
+  "notificaciones.notificacion_suprimida",
+  "notificaciones.remitente_desconocido",
+  "notificaciones.respuesta_procesada",
+  "nucleo_financiero.asiento_reversado",
+  "nucleo_financiero.billetera_abierta",
+  "nucleo_financiero.billetera_cerrada",
+  "nucleo_financiero.cierre_solicitado",
+  "nucleo_financiero.custodia_conciliada",
+  "nucleo_financiero.dia_cerrado",
+  "nucleo_financiero.dia_cerrado_con_observaciones",
+  "nucleo_financiero.extracto_emitido",
+  "nucleo_financiero.inversion_debitada",
+  "nucleo_financiero.qr_emitido",
+  "nucleo_financiero.qr_pagado",
+  "nucleo_financiero.recarga_expirada",
+  "nucleo_financiero.recarga_solicitada",
+  "nucleo_financiero.rescate_acreditado",
+  "nucleo_financiero.retencion_ejecutada",
+  "nucleo_financiero.saldo_retenido",
+  "organizador.regla_activada",
+  "organizador.regla_definida",
+  "organizador.sancion_apelada",
+  "organizador.tarea_aprobada",
+  "organizador.tarea_completada",
+  "organizador.tarea_fallida",
+  "organizador.tarea_programada",
+  "publicidad.anunciante_creado",
+  "publicidad.campana_aprobada",
+  "publicidad.campana_en_revision",
+  "publicidad.clic_registrado",
+  "publicidad.conversion_registrada",
+  "publicidad.impresion_registrada",
+  "publicidad.pieza_creativa_aprobada",
+  "publicidad.pieza_creativa_rechazada",
+  "publicidad.pieza_creativa_subida",
+  "publicidad.socio_comercial_activado",
+  "publicidad.socio_comercial_postulado",
+  "publicidad.socio_comercial_verificado",
+  "riesgo.evento_registrado",
+  "seguridad.incidente_detectado",
+  "seguridad.incidente_reportado",
+  "tarifas.comision_cotizada",
+  "tarifas.factura_emitida",
+  "tarifas.liquidacion_cerrada",
+  "tarifas.riesgo_operativo_detectado",
+  "tarifas.segmento_publicado",
+  "tarifas.tarifario_vigente",
+  "transparencia.alerta_temprana_cerrada",
+  "transparencia.alerta_temprana_generada",
+  "transparencia.bloque_sellado",
+  "transparencia.cadena_verificada",
+  "transparencia.certificado_emitido",
+  "transparencia.certificado_revocado",
+  "transparencia.evento_reputacion_compensado",
+  "transparencia.insignia_otorgada",
+  "transparencia.insignia_revocada",
+  "transparencia.puntaje_recalculado",
+  "transparencia.resena_creada",
+  "transparencia.resena_publicada",
+  "transparencia.resena_rechazada",
+  "transparencia.sorteo_verificado"
+ ]
+}

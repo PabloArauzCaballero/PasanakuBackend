@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.cribados.infraestructura;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -48,7 +49,7 @@ public class BitacoraDeCribados {
                 origen(ctx),
                 correlacion(ctx),
                 decision,
-                fundamento,
+                TextoSinDatosPersonales.de(fundamento),
                 ahora);
     }
 

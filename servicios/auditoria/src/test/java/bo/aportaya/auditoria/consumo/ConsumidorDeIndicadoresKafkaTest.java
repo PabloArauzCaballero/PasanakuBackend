@@ -3,12 +3,14 @@ package bo.aportaya.auditoria.consumo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +22,7 @@ class ConsumidorDeIndicadoresKafkaTest {
         var r = new ConsumerRecord<>("aportaya.nucleo_financiero.indicador_calculado", 0, 0L, "clave", cuerpo);
         r.headers().add("event_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
         r.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+        r.headers().add("occurred_at", "2026-12-01T06:15:00Z".getBytes(StandardCharsets.UTF_8));
         return r;
     }
 
@@ -38,6 +41,7 @@ class ConsumidorDeIndicadoresKafkaTest {
         assertThat(e.periodo()).isEqualTo("2026-09");
         assertThat(e.casos()).isEqualTo(6);
         assertThat(e.provisorio()).isFalse();
+        assertThat(e.calculadoEn()).isEqualTo("2026-12-01T06:15:00Z");
     }
 
     @Test
@@ -60,6 +64,25 @@ class ConsumidorDeIndicadoresKafkaTest {
     }
 
     @Test
+    @DisplayName("límite: un servicio que todavía no cuenta personas se lee, y queda dicho que no las contó")
+    void sinPersonas() {
+        assertThat(ConsumidorDeIndicadoresKafka.leer(registro(BUENO)).detras()).isEqualTo(Detras.SIN_CONTAR);
+    }
+
+    @Test
+    @DisplayName("inválido: personas que no son un número, o «solo para el libro» mal escrito, se rechazan")
+    void personasMalFormadas() {
+        for (String mal : List.of(
+                "\"personas\":\"seis\"}",
+                "\"personas\":6,\"soloLibro\":\"si\"}",
+                "\"personas\":6,\"margen\":\"mucho\"}",
+                "\"personas\":6,\"esSaldo\":1}")) {
+            assertThatThrownBy(() -> ConsumidorDeIndicadoresKafka.leer(registro(BUENO.replace("}", "," + mal))))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
     @DisplayName("pacto con los servicios · consumidor: lee el ejemplo del pacto y todo lo que exige viene en él")
     void pactoConLosServicios() throws IOException {
         JsonNode pacto = pacto();
@@ -71,14 +94,41 @@ class ConsumidorDeIndicadoresKafkaTest {
         assertThat(e.valor()).isEqualByComparingTo(ejemplo.path("valor").asText());
         assertThat(e.unidad()).isEqualTo(ejemplo.path("unidad").asText());
         assertThat(e.casos()).isEqualTo(ejemplo.path("casos").asLong());
+        assertThat(e.detras()).isEqualTo(new Detras(6L, false, new java.math.BigDecimal("180.25")));
         for (JsonNode campo : pacto.path("consumidorExige")) {
             assertThat(ejemplo.has(campo.asText())).as(campo.asText()).isTrue();
         }
     }
 
+    @Test
+    @DisplayName("pacto del hueco: lee el ejemplo, y rechaza un motivo desconocido o un período mal formado")
+    void sinValor() throws IOException {
+        String ejemplo = pacto("servicios-auditoria-indicador-sin-valor.json")
+                .path("ejemplo")
+                .toString();
+
+        var e = ConsumidorDeIndicadoresKafka.leerSinValor(registro(ejemplo));
+
+        assertThat(e.hueco().codigo()).isEqualTo("SALDO_CARGADO");
+        assertThat(e.hueco().periodo()).isEqualTo("2026-10-15");
+        assertThat(e.hueco().motivo()).isEqualTo("SIN_DATOS");
+        assertThat(e.hueco().unidad()).isEqualTo("BOB");
+        assertThat(e.hueco().reconstruible()).isTrue();
+        assertThatThrownBy(() ->
+                        ConsumidorDeIndicadoresKafka.leerSinValor(registro(ejemplo.replace("SIN_DATOS", "PORQUE_SI"))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ConsumidorDeIndicadoresKafka.leerSinValor(
+                        registro(ejemplo.replace("2026-10-15", "15/10/2026"))))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static JsonNode pacto() throws IOException {
+        return pacto("servicios-auditoria-indicador-calculado.json");
+    }
+
+    private static JsonNode pacto(String nombre) throws IOException {
         Path raiz = Path.of("").toAbsolutePath();
-        String archivo = "contratos/pactos/servicios-auditoria-indicador-calculado.json";
+        String archivo = "contratos/pactos/" + nombre;
         while (raiz != null && !Files.isRegularFile(raiz.resolve(archivo))) {
             raiz = raiz.getParent();
         }

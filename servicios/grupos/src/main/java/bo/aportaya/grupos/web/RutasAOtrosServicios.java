@@ -113,12 +113,22 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
         return respuestas.consultarSiAdministroElGrupo(grupoId, sesion.actual());
     }
 
-    /** EJEC-19d: de que usuario es un participante; solo la identidad de servicio de garantia (regla 98.6). */
+    /** EJEC-19d y R-BIL-57: de que usuario es un participante; solo garantia y aportes, con su identidad de servicio (98.6). */
     @Override
     @Permiso("SERVICIO_GARANTIA")
+    @PermisoAlternativo("SERVICIO_APORTES")
     public ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId) {
         Traza.marcarCasoDeUso("CU-25", participanteId.toString());
         return respuestas.consultarTitularDelParticipante(participanteId, sesion.actual());
+    }
+
+    /** Condicion 105: solo la identidad de servicio de nucleo-financiero pregunta quien es de un grupo (regla 98.6). */
+    @Override
+    @Permiso("SERVICIO_NUCLEO_FINANCIERO")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.PertenenciaAlGrupo> consultarPertenencia(
+            UUID grupoId, UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-14", grupoId.toString());
+        return respuestas.consultarPertenencia(grupoId, usuarioId, sesion.actual());
     }
 
     /** Quien es hoy el dueño de un turno: solo la identidad de servicio de entregas, antes de pagar (regla 98.6). */

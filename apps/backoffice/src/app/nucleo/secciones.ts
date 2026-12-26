@@ -30,12 +30,15 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'ENTREGA_AUTORIZAR',
     'ENTREGA_EJECUTAR',
     'REVERSO_AUTORIZAR',
-    // Carril B · L1: conciliación de custodia (CU-50) y cierre diario (CU-51) los exige el servidor por código de rol
-    // (`@Permiso("TESORERIA")`, `@Permiso("CONTABILIDAD")`); el token trae esos códigos (EmitirAcceso: permisos + roles vigentes).
+    // Carril B · L1: conciliación de custodia (CU-50) y cierre diario (CU-51) los exige el servidor por permiso,
+    // igual que acreditar una recarga (CU-10).
     // AUDITORIA_LEER NO se agrega: abriría Operación al administrador de plataforma (ver secciones.spec y AMB-B4 del plan).
-    'TESORERIA',
-    'CONTABILIDAD',
+    'RECARGA_ACREDITAR',
+    'CUSTODIA_CONCILIAR',
+    'CIERRE_DIARIO_EJECUTAR',
   ],
+  // CU-161 (ADR-075): los tickets de soporte. Un permiso propio: atenderlos no da reclamos ni billeteras, ni al revés.
+  'ver:soporte': ['TICKET_ATENDER'],
   // Verificación de identidad, alertas, casos, actas, habilitación de organizadores.
   // Carril B · L2: las colas de UIF, requerimientos, actas, continuidad, riesgo e incidentes (CU-43/45/94/56/54/55) las abre el
   // ROL del plan §3 (oficial, riesgos, seguridad, auditor), no AUDITORIA_LEER: ese permiso lo tienen casi todos los roles y le
@@ -52,21 +55,22 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     // CU-134: el directorio y la ficha del participante.
     'PARTICIPANTES_LEER',
     'CUMPLIMIENTO_REPORTAR',
+    'OPERACIONES_RELEVANTES_VER',
     'OFICIAL_CUMPLIMIENTO',
     'RESPONSABLE_RIESGOS',
     'RESPONSABLE_SEGURIDAD',
     'AUDITOR_INTERNO',
   ],
   // Accesos y factores de operadores, catálogos, despliegues e interruptores.
-  // Solicitudes de ingreso a grupos: resolver la admisión es de la plataforma (`@Permiso("ADMIN_PLATAFORMA")` en `grupos`).
-  'ver:admisiones': ['ADMIN_PLATAFORMA'],
-  // Consulta de grupos (solo lectura): `grupos` exige ADMIN_PLATAFORMA o AUDITORIA_LEER en `/grupos/backoffice`.
-  'ver:grupos': ['ADMIN_PLATAFORMA', 'AUDITORIA_LEER'],
+  // Solicitudes de ingreso a grupos: resolver la admisión exige `SOLICITUD_INGRESO_RESOLVER` en `grupos`.
+  'ver:admisiones': ['SOLICITUD_INGRESO_RESOLVER'],
+  // Consulta de grupos (solo lectura): `grupos` exige AUDITORIA_LEER en `/grupos/backoffice`.
+  'ver:grupos': ['AUDITORIA_LEER'],
   // Catálogo de datos con su ficha de gobierno (CU-130): el mismo permiso que exige su ruta.
   'ver:catalogo': ['TABLERO_SISTEMAS_VER'],
   // Las pantallas de «Personal y accesos» cuelgan de `/sistemas/...`: sus permisos propios abren la rama, y cada pantalla
   // vuelve a exigir el suyo (`guardia-rol-sistemas.ts`). Las demás pantallas de Sistemas siguen cerradas a esos permisos.
-  'ver:sistemas': ['ACCESOS_ADMINISTRAR', 'SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'CATALOGO_EDITAR', ...PERMISOS_QUE_ABREN_PERSONAL],
+  'ver:sistemas': ['ACCESOS_ADMINISTRAR', 'SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'CATALOGO_EDITAR', 'INCIDENTE_GESTIONAR', ...PERMISOS_QUE_ABREN_PERSONAL],
   'ver:contabilidad': [
     'CONTABILIDAD_ERP_CERRAR',
     'CONTABILIDAD_ERP_PRESUPUESTO',
@@ -78,11 +82,11 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'CONTABILIDAD_ERP_REPORTES',
   ],
   // `CONVERSACIONES_MODERAR` (CU-158): las denuncias del chat se resuelven desde esta sección; quien solo tiene ese permiso también la abre.
-  'ver:publicidad': ['PUBLICIDAD_ADMINISTRAR', 'PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_LIQUIDAR', 'PUBLICIDAD_MODERAR', 'CONVERSACIONES_MODERAR'],
+  'ver:publicidad': ['PUBLICIDAD_ADMINISTRAR', 'PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_LIQUIDAR', 'PUBLICIDAD_MODERAR', 'CONVERSACIONES_MODERAR', 'PUSH_CAMPANA_GESTIONAR', 'PUSH_CAMPANA_APROBAR'],
   // Tarifario, mensajería y reportes: `listarTarifarios` pide TARIFARIO_PUBLICAR o AUDITORIA_LEER (tarifas.yaml); los listados de
-  // `notificaciones.yaml` y `auditoria.yaml` piden AUDITORIA_LEER. La sección la abren TARIFARIO_PUBLICAR y los roles a los que el
-  // plan §3 da Reportes (oficial, auditor, riesgos); `TARIFARIO_ADMINISTRAR` abre la sección solo para CU-132.
-  'ver:configuracion': ['TARIFARIO_PUBLICAR', 'TARIFARIO_ADMINISTRAR', 'OFICIAL_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'RESPONSABLE_RIESGOS'],
+  // `notificaciones.yaml` y `auditoria.yaml` piden AUDITORIA_LEER. La sección la abren TARIFARIO_PUBLICAR y quien tiene AUDITORIA_LEER, que es lo que
+  // el servidor pide para ver y correr reportes (2026-12-25: once roles podían y no llegaban); `TARIFARIO_ADMINISTRAR` abre la sección solo para CU-132.
+  'ver:configuracion': ['TARIFARIO_PUBLICAR', 'TARIFARIO_ADMINISTRAR', 'OFICIAL_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'],
 }
 
 /**

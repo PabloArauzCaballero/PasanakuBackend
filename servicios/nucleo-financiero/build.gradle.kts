@@ -25,6 +25,7 @@ dependencies {
     implementation(project(":plataforma:comun-datos"))
     implementation(project(":plataforma:comun-web"))
     implementation(project(":plataforma:comun-mensajeria"))
+    implementation(project(":plataforma:comun-documentos"))
 
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)
@@ -37,6 +38,8 @@ dependencies {
     // ver el comentario en gradle/libs.versions.toml.
     implementation(libs.spring.boot.aop)
     implementation(libs.micrometer)
+    // El QR con que se comprueba un extracto (ADR-097). Solo `core`: dibuja, no lee camaras ni archivos ajenos.
+    implementation(libs.zxing.core)
     // H2.S2: SegundoFactorStepUp valida el JWT de evidencia step-up con el mismo
     // JwtDecoder (Nimbus) que usa comun-web para el token de acceso (ADR-024). Ya
     // esta en el catalogo (comun-web la trae como `implementation`, no transitiva) —
@@ -46,6 +49,9 @@ dependencies {
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
     testImplementation(libs.spring.boot.jdbc)  // DriverManagerDataSource, DataSourceTransactionManager
+    // CU02DiligenciasElevadasKafkaTest arranca un KafkaContainer. Mismo motivo y misma linea que en notificaciones (EJEC-12): sin
+    // commons-codec el broker no arranca. Solo en pruebas; la version la administra el BOM de Spring Boot.
+    testRuntimeOnly("commons-codec:commons-codec")
 }
 
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y

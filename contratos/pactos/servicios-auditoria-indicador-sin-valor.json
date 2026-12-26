@@ -1,0 +1,36 @@
+{
+ "productor": "servicios con calculador (PublicadorDeIndicadores de comun-mensajeria)",
+ "consumidor": "auditoria",
+ "version": 1,
+ "descripcion": "Por qué un indicador no tiene valor en un período (ADR-098). Lo comparten PublicadorDeIndicadoresTest y ConsumidorDeIndicadoresKafkaTest.",
+ "topico": "aportaya.<esquema>.indicador_sin_valor",
+ "tipo": "<esquema>.indicador_sin_valor",
+ "agregado": "indicador",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "codigo": "código de la definición",
+  "periodo": "AAAA | AAAA-MM | AAAA-MM-DD",
+  "motivo": "SIN_DATOS | MUESTRA_INSUFICIENTE | NO_IMPLEMENTADO | FUENTE_NO_CONFIGURADA | SIN_HISTORIA",
+  "unidad": "la moneda, o la unidad si no es dinero; ausente si es dinero y no se sabe en qué moneda: vale para todas",
+  "reconstruible": "booleano; ausente = false. true: si ya había un valor publicado de ese período, deja de mostrarse"
+ },
+ "consumidorExige": [
+  "codigo",
+  "periodo",
+  "motivo"
+ ],
+ "ejemplo": {
+  "codigo": "SALDO_CARGADO",
+  "periodo": "2026-10-15",
+  "motivo": "SIN_DATOS",
+  "unidad": "BOB",
+  "reconstruible": true
+ },
+ "garantias": [
+  "manda lo calculado más tarde, según la cabecera del sobre: un hueco nuevo retira el valor viejo solo si es reconstruible, y un valor nuevo tapa el hueco"
+ ]
+}

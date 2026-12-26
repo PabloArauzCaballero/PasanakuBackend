@@ -40,7 +40,7 @@ public class OrganizadoresController extends RutasRetiradasDeOrganizador {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("ORGANIZADOR_SANCION_APLICAR")
     public ResponseEntity<SalidaSancion> sancionarOrganizador(UUID organizadorId, EntradaSancion cuerpo) {
         Traza.marcarCasoDeUso("CU-93", organizadorId.toString());
         reclamos.exigirQueNoFrene(organizadorId, sesion.actual()); // H13.S1.M6: reclamo en curso != sancion firme
@@ -81,7 +81,7 @@ public class OrganizadoresController extends RutasRetiradasDeOrganizador {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("ORGANIZADOR_APELACION_RESOLVER")
     public ResponseEntity<SalidaResolucion> resolverApelacion(UUID sancionId, EntradaResolucion cuerpo) {
         Traza.marcarCasoDeUso("CU-93", sancionId.toString());
 

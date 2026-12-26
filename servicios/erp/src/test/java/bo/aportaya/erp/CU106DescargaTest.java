@@ -6,10 +6,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre;
 import bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero;
 import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos;
 import bo.aportaya.erp.infraestructura.EstadosFinancierosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -26,7 +28,7 @@ import org.junit.jupiter.api.Test;
  */
 class CU106DescargaTest extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(2850);
+    private static final AtomicInteger ANIO = new AtomicInteger(1850);
 
     private ContextoSesion ctx;
     private UUID ejercicioId;
@@ -38,7 +40,8 @@ class CU106DescargaTest extends BaseDeErp {
         ctx = contextoDe(fixtura.usuario());
         ejercicioId =
                 transaccion.execute(t -> periodoCU.abrirEjercicio(anio, ctx)).ejercicioId();
-        descargaCU = new CU106DescargarEstadoFinanciero(new Datos(dsl), new EstadosFinancierosRepositorio());
+        descargaCU = new CU106DescargarEstadoFinanciero(
+                new Datos(dsl), new EstadosFinancierosRepositorio(), new BitacoraDeAccesos(), Reloj.delSistema());
     }
 
     private UUID periodo(int mes) {
@@ -48,6 +51,17 @@ class CU106DescargaTest extends BaseDeErp {
                         ejercicioId,
                         (short) mes)
                 .get(0, UUID.class);
+    }
+
+    private int rastros(UUID estado, String accion) {
+        return contar(
+                """
+                SELECT count(*)::int FROM comun.bitacora_evento
+                 WHERE entidad = 'estado_financiero_generado' AND entidad_id = ? AND accion = ? AND actor_usuario_id = ?
+                """,
+                estado,
+                accion,
+                ctx.usuarioId());
     }
 
     @Test
@@ -62,11 +76,12 @@ class CU106DescargaTest extends BaseDeErp {
         var generado = transaccion.execute(t -> estadoCU.generar(enero, "BALANCE_GENERAL", ctx));
 
         var doc = transaccion.execute(t -> descargaCU.descargar(generado.estadoId(), ctx));
+        assertThat(rastros(generado.estadoId(), "EXPORTACION")).isEqualTo(1);
 
         assertThat(doc.hashContenido()).isEqualTo(generado.hashContenido());
         String texto = new String(doc.contenido(), StandardCharsets.UTF_8);
         assertThat(DocumentoDeEstadoFinanciero.sha256(texto)).isEqualTo(generado.hashContenido());
-        assertThat(texto).startsWith("{\"tipo\":\"BALANCE_GENERAL\",\"renglones\":[");
+        assertThat(texto).startsWith("{\"tipo\":\"BALANCE_GENERAL\",\"situacion\":\"DEFINITIVO\",\"renglones\":[");
     }
 
     @Test
@@ -84,7 +99,7 @@ class CU106DescargaTest extends BaseDeErp {
                 febrero,
                 ctx.usuarioId(),
                 DocumentoDeEstadoFinanciero.sha256("otro contenido"),
-                "{\"tipo\":\"BALANCE_GENERAL\",\"renglones\":[{\"concepto\":\"Caja\",\"monto\":\"10.00\"}]}");
+                "{\"tipo\":\"BALANCE_GENERAL\",\"situacion\":\"PROVISORIO\",\"renglones\":[{\"concepto\":\"Caja\",\"monto\":\"10.00\"}]}");
 
         assertThatThrownBy(() -> transaccion.execute(t -> descargaCU.descargar(id, ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
