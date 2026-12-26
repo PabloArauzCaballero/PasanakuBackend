@@ -266,3 +266,9 @@ psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/personas_con_permisos_inco
 - [ ] La salida trae identificadores de personas: se guarda con los respaldos. En un documento público va enmascarada.
 
 En TEST, quien audita también tiene que ser una persona distinta de las que operan.
+
+## 26. No sembrar una base nueva de noche (condición 281, T1)
+
+- [ ] La primera siembra de una base nueva se hace **antes de las 20:00 o después de las 00:00 de Bolivia**. Entre esas horas la fecha UTC ya es la del día siguiente: lo sembrado rige «desde mañana» y `cumplimiento` no arranca hasta la medianoche. T1 lo comprobó ejecutándolo.
+
+El pase a TEST no cambia: esas filas ya existen. El límite se saca cuando esté la 281, comprobándolo antes con una siembra de noche.
