@@ -2,7 +2,7 @@
 
 Propuesta del 26/12, 02:05 UTC, para que la elija el usuario. El plan principal no cambia mientras tanto. Sale de leer el código de `test` (a1cea2507), #1189 (2f73f64ad) y la última unión (88e35be31, que todavía va a cambiar). No se probó en ejecución.
 
-**Recomendación:** hacerlo, con el paso 1 = **#1189 más la última unión**. #1189 solo, no. El paso 2 lleva la corrida chica, la cuota con código, lo que espera permiso (E2, E7, E8, E9, E10) y la tanda visual.
+**Recomendación:** hacerlo, con el paso 1 = **#1189, la última unión y una corrida mínima con la 285 y la 296**. #1189 solo, no. El paso 2 lleva la corrida chica, la cuota con código, lo que espera permiso (E2, E7, E8, E9, E10) y la tanda visual.
 
 **Lo que cuesta:** dos cierres de TEST de 6 horas en vez de uno, y dos corridas completas de comprobaciones. **Lo que tiene que aceptar el usuario:** TEST recibe antes el paso 1 sin la tanda visual, que él había pedido antes de TEST.
 
@@ -39,8 +39,8 @@ La app del paso 1 sale del mismo commit que el servidor. **La app instalada hoy 
 
 **Dos de estas diez hoy quedan fuera de la última unión**, según F1 (02:06 UTC): la 285 y la 276. Para no frenar el paso 1:
 
-- **285:** sumar 453031e1c a la última unión. Sale de 88e35be31, y se une a esa punta sin choques; faltan sus vistos.
-- **276:** entra solo si R5 la aprueba antes del cierre. Si no, R5 y R4 tienen que decir si TEST ya se comporta así hoy. Si es así, pasa a «solo faltan»; si el paso 1 lo empeora, sigue frenando.
+- **285:** la última unión ya está cerrada y no la suma. Va después, en una corrida mínima junto con la 296, del mismo servicio. F1 la arma cuando las dos tengan los vistos de R4 y R5. El commit de la 285 es 453031e1c; el de la 296 está en curso.
+- **276:** F1 ya le preguntó a R5. Entra solo si R5 la aprueba antes del cierre. Si no, R5 y R4 tienen que decir si TEST ya se comporta así hoy. Si es así, pasa a «solo faltan»; si el paso 1 lo empeora, sigue frenando.
 
 **Decisión aparte, la 205.** El paso 1 trae el rechazo de un segundo retiro igual (mismo importe y misma cuenta) mientras el primero está en camino, o si se pagó hace menos de 10 minutos. No tiene interruptor, y la app no ofrece «es otro retiro». No se pierde plata: la persona espera o cambia el importe. **Propongo aceptarlo en el paso 1**, pero hoy la condición dice que no pasa: lo tienen que levantar la orquestadora y R7.
 
@@ -78,8 +78,8 @@ Hacen falta también dos personas de prueba, alguien de Sistemas, Contabilidad a
 
 ## 5. Primer horario posible
 
-- **Sábado 26, de 08:00 a 14:00 de Bolivia:** solo si antes de las 08:00 están la última unión en `dev` en verde, los vistos del punto 2, mi comparación y el ensayo de datos, y el ensayo de T1 sobre ese mismo commit. Es poco probable: son muchas cosas en 10 horas.
-- **Domingo 27, de 08:00 a 14:00:** el primero que me parece realista.
+- **Sábado 26, de 08:00 a 14:00 de Bolivia:** solo si antes de las 08:00 están la última unión y la corrida mínima en `dev` en verde, los vistos del punto 2, mi comparación y el ensayo de datos, y el ensayo de T1 sobre ese mismo commit. Es poco probable: son muchas cosas en 10 horas.
+- **Domingo 27, de 08:00 a 14:00:** el primero que me parece realista. La corrida mínima suma una CI más: tiene que estar fusionada el sábado, con tiempo para repetir los ensayos sobre el commit final.
 - Con todo listo a media mañana, se puede empezar a cerrar hasta las 12:00: 6 horas terminan a las 18:00, y la vuelta atrás tiene que terminar antes de las 20:00.
 
 ## Si se elige

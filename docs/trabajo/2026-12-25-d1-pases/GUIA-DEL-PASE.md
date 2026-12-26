@@ -12,6 +12,8 @@ salir», no seguir**: ir a «Si algo sale mal».
 > **TEST BLOQUEADO hasta que entre la rama `-h4` de E2** (la app que acompaña a #1052). #1052 y #1040 entran antes a `dev`, así que `dev` va a quedar por delante de lo que TEST
 > puede recibir. Lo decidió la orquestadora. Que `dev` esté en verde no alcanza para empezar.
 
+**Para saber qué falta fusionar en `dev`, en qué orden y con qué vistos:** [RETOMAR.md, de F1](https://github.com/pabloarauzcaballero/pasanakubackend/blob/claude/f1-retomar-20261226/docs/operacion/fusion/RETOMAR.md). Esta guía empieza cuando eso terminó.
+
 **El orden que no se cambia**, porque al revés los servicios sin cuenta quedan caídos:
 
 1. Las once cuentas de servicio cargadas en Coolify (paso 1). El paso 1-B lo comprueba.
