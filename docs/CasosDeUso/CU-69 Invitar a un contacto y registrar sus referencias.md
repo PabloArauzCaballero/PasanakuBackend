@@ -465,6 +465,10 @@ Dado el caso limite de un grupo que pide la etapa MEDIA
 Cuando quiere entrar alguien que esta en BAJA, una etapa por debajo
 Entonces no entra y recibe AP-CU68-03 con detalle.etapaMinima MEDIA
 
+Dado que no se puede comprobar si hay una restricción
+Cuando alguien pide entrar a un grupo
+Entonces no entra, recibe AP-CU68-21 para reintentar y no se le atribuye ninguna restricción
+
 Dado el caso invalido de un grupo que pide la etapa MEDIA con transparencia caido
 Cuando quiere entrar alguien que esta en MEDIA
 Entonces el ingreso se rechaza (falla cerrado) y no se supone ninguna etapa

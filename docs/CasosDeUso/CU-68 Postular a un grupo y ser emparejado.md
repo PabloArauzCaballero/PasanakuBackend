@@ -184,10 +184,6 @@ Dado un usuario con restricción SIN_GRUPOS_NUEVOS vigente
 Cuando postula
 Entonces se rechaza con RESTRICCION_VIGENTE indicando el monto que la levanta
 
-Dado que no se puede comprobar si hay una restricción
-Cuando alguien pide entrar a un grupo
-Entonces no entra, recibe AP-CU68-21 para reintentar y no se le atribuye ninguna restricción
-
 Dada una propuesta de grupo que alcanza las aceptaciones antes de expirar
 Cuando el último postulante acepta
 Entonces se materializa un grupo y se guarda grupo_materializado_id
