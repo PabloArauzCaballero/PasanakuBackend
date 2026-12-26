@@ -97,8 +97,7 @@ class CampanaDeQuienAtiendeWebTest {
         mvc.perform(post(TODOS_LEIDOS).with(atiende)).andExpect(status().isOk());
 
         Set<String> suyos = Set.of("BACKOFFICE", "TICKET_ATENDER");
-        verify(gestionarAvisosInternos)
-                .consultar(eq(Sesiones.USUARIO), eq(suyos), eq(false), eq(20), any());
+        verify(gestionarAvisosInternos).consultar(eq(Sesiones.USUARIO), eq(suyos), eq(false), eq(20), any());
         verify(gestionarAvisosInternos).marcarLeido(eq(AVISO_ID), eq(suyos), any());
         verify(gestionarAvisosInternos).marcarTodosLeidos(eq(Sesiones.USUARIO), eq(suyos), any());
     }

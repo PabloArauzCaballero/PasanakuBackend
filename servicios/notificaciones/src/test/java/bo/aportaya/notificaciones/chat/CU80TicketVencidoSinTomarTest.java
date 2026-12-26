@@ -48,7 +48,12 @@ class CU80TicketVencidoSinTomarTest extends BaseDePushDelChat {
         transaccionDelServicio = new TransactionTemplate(gestor);
         // El vencido no despacha nada por CU-80: solo escribe en la campana.
         soporte = new ConsumidorDeSoporteKafka(
-                datos, mock(NotificacionRepositorio.class), mock(CU80DespacharNotificacion.class), internos, RELOJ, gestor);
+                datos,
+                mock(NotificacionRepositorio.class),
+                mock(CU80DespacharNotificacion.class),
+                internos,
+                RELOJ,
+                gestor);
     }
 
     @Test
@@ -79,7 +84,9 @@ class CU80TicketVencidoSinTomarTest extends BaseDePushDelChat {
     }
 
     @Test
-    @DisplayName("limite: el aviso al equipo es uno; quien lo lee primero lo da por leido para todos y queda quien fue")
+    @DisplayName(
+            "Dado un aviso dirigido a un permiso que una persona ya marcó · Cuando lo mira otra con el mismo permiso"
+                    + " · Entonces figura leído también para ella y conserva quién lo leyó primero")
     void leerloLoDaPorLeidoParaElEquipo() {
         UUID ticket = UUID.randomUUID();
         soporte.alVencer(vencimiento(UUID.randomUUID(), ticket, ""));

@@ -8495,7 +8495,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Qué es.** El registro persistente de avisos dirigidos a operadores internos o a roles funcionales en el backoffice.
 
-**Para qué sirve.** Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico o a todo un rol (ej. `ADMIN_PLATAFORMA`, `OFICIAL_CUMPLIMIENTO`).
+**Para qué sirve.** Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico, a todo un rol (ej. `ADMIN_PLATAFORMA`, `OFICIAL_CUMPLIMIENTO`) o a quienes tienen un permiso (ej. `TICKET_ATENDER`, cuando vence un ticket que nadie tomó).
 
 **Por qué existe.** Sin este registro, los operadores no tendrían una campana de notificaciones real que les informe de eventos urgentes con enlace directo a la pantalla de resolución.
 

@@ -355,6 +355,10 @@ Entonces al afectado le dice que cambió su acceso y a cumplimiento que cambió 
 Dado un ticket vencido que nadie tomó
 Cuando mira la campana quien tiene TICKET_ATENDER y después quien no lo tiene
 Entonces el primero ve un solo aviso y el segundo no lo ve, no lo cuenta ni lo puede marcar
+
+Dado un aviso dirigido a un permiso que una persona ya marcó
+Cuando lo mira otra con el mismo permiso
+Entonces figura leído también para ella y conserva quién lo leyó primero
 ```
 
 ## Ver también
