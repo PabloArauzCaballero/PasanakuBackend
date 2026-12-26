@@ -3763,6 +3763,7 @@ CREATE TRIGGER tg_politica_marketing_aprobada
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente, tipo y origen (aviso guardado o caso abierto en la app), si constan los dos vale el límite más tardío, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-22 | Mientras la persona no puede entrar a su cuenta, sus expedientes no quedan firmes ni la restringen: la constancia cuyo plazo corría deja de valer y el plazo empieza entero con una posterior al regreso. Lo mismo, provisoriamente, con la cuenta suspendida, que no puede pagar: si la cuota venció estando suspendida el plazo empieza entero al volver; si venció antes, sigue con los días hábiles que le quedaban. Una apelación rechazada durante el freno rige recién cuando consta que la persona se enteró, ya de vuelta. Lo que ya estaba firme antes del freno no cambia. Los cambios de acceso los escribe solo el sistema y no se editan ni se borran | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-23 | Una cuota tiene un solo expediente vivo: el primero es único por obligación, y otro solo entra si reemplaza a uno de la misma cuota y persona que quedó anulado por error nuestro, con motivo de lista cerrada, y que nadie reemplazó | Debido proceso (regla 91.4): nadie responde dos veces por lo mismo | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -4213,6 +4214,40 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_constancia_con_fecha_posible
   AFTER INSERT ON constancia_aviso_expediente
   FOR EACH ROW EXECUTE FUNCTION fn_gar_constancia_con_fecha_posible();
+
+-- R-GAR-23 · un solo expediente vivo por cuota. El índice de antes no dejaba abrir otro ni con el primero anulado por error
+-- nuestro. Los reemplazos forman una cadena: cada uno apunta a uno distinto, y ese tiene que estar anulado.
+DROP INDEX IF EXISTS garantia.uq_registro_incumplimiento_obligacion_id;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_registro_incumplimiento_primero
+  ON registro_incumplimiento (obligacion_id) WHERE reemplaza_a_id IS NULL;
+ALTER TABLE historial_estado_incumplimiento DROP CONSTRAINT IF EXISTS ck_historial_incumplimiento_motivo_anulacion;
+ALTER TABLE historial_estado_incumplimiento
+  ADD CONSTRAINT ck_historial_incumplimiento_motivo_anulacion CHECK (
+        motivo_anulacion IS NULL OR estado_nuevo = 'ANULADO_POR_ERROR');
+
+CREATE OR REPLACE FUNCTION fn_gar_reemplaza_a_un_anulado() RETURNS trigger AS $$
+BEGIN
+  IF NEW.reemplaza_a_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || NEW.reemplaza_a_id, 0::bigint));
+  -- Lo último del historial, y no cualquier fila: uno que se anuló y siguió no está anulado.
+  IF NOT EXISTS (
+    SELECT 1 FROM garantia.registro_incumplimiento r
+      JOIN LATERAL (SELECT h.estado_nuevo, h.motivo_anulacion FROM garantia.historial_estado_incumplimiento h
+                     WHERE h.registro_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1) h ON true
+     WHERE r.id = NEW.reemplaza_a_id AND r.obligacion_id = NEW.obligacion_id AND r.usuario_id = NEW.usuario_id
+       AND h.estado_nuevo = 'ANULADO_POR_ERROR' AND h.motivo_anulacion IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-GAR-23: el expediente % no se puede reemplazar', NEW.reemplaza_a_id USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_registro_reemplaza_a_un_anulado ON registro_incumplimiento;
+CREATE TRIGGER tg_registro_reemplaza_a_un_anulado
+  BEFORE INSERT ON registro_incumplimiento
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_reemplaza_a_un_anulado();
 
 -- La precondición de la restricción va en la escritura (reglas 91.4 y 96.3.2). Toma el MISMO candado que presentar el
 -- descargo y apelar (ExpedienteRepositorio.bloquear): el que entró en plazo y todavía no confirmó se espera y se ve.

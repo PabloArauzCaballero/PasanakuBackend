@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS garantia.registro_incumplimiento (
   periodo_id                         UUID,
   cupo_id                            UUID,
   obligacion_id                      UUID,
+  reemplaza_a_id                     UUID,
   entrega_afectada_id                UUID,
   responsable_gestion                UUID,
   tipo                               VARCHAR(40) NOT NULL,
@@ -49,7 +50,7 @@ COMMENT ON COLUMN garantia.registro_incumplimiento.participante_id IS 'FK, IDX';
 COMMENT ON COLUMN garantia.registro_incumplimiento.grupo_id IS 'FK, IDX';
 COMMENT ON COLUMN garantia.registro_incumplimiento.periodo_id IS 'FK, NULL';
 COMMENT ON COLUMN garantia.registro_incumplimiento.cupo_id IS 'FK, NULL';
-COMMENT ON COLUMN garantia.registro_incumplimiento.obligacion_id IS 'FK, NULL, UQ parcial';
+COMMENT ON COLUMN garantia.registro_incumplimiento.obligacion_id IS 'FK, NULL, IDX';
 COMMENT ON COLUMN garantia.registro_incumplimiento.entrega_afectada_id IS 'FK, NULL, M4';
 COMMENT ON COLUMN garantia.registro_incumplimiento.responsable_gestion IS 'FK, NULL';
 COMMENT ON COLUMN garantia.registro_incumplimiento.tipo IS 'CK, IDX';

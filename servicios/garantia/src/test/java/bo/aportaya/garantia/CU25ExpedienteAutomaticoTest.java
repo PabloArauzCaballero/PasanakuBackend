@@ -75,7 +75,7 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             return new ExpedientePorCuotaEnMora(
                             titular,
-                            CU25AvisoViejoTest.seDebe(cuota),
+                            BaseDeAvisoDeMora.seDebe(cuota),
                             apertura,
                             bo.aportaya.plataforma.dominio.Reloj.delSistema())
                     .procesar(cuota);

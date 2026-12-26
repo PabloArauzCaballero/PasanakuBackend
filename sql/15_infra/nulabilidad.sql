@@ -428,6 +428,7 @@ ALTER TABLE garantia.gestion_cobranza ALTER COLUMN ultimo_contacto_en DROP NOT N
 ALTER TABLE garantia.historial_estado_incumplimiento ALTER COLUMN ejecutado_por DROP NOT NULL;
 ALTER TABLE garantia.historial_estado_incumplimiento ALTER COLUMN estado_anterior DROP NOT NULL;
 ALTER TABLE garantia.historial_estado_incumplimiento ALTER COLUMN monto_asociado DROP NOT NULL;
+ALTER TABLE garantia.historial_estado_incumplimiento ALTER COLUMN motivo_anulacion DROP NOT NULL;
 ALTER TABLE garantia.historial_incumplimiento_usuario ALTER COLUMN ultimo_incumplimiento_en DROP NOT NULL;
 ALTER TABLE garantia.lista_restriccion_interna ALTER COLUMN motivo_retiro DROP NOT NULL;
 ALTER TABLE garantia.lista_restriccion_interna ALTER COLUMN registro_origen_id DROP NOT NULL;
@@ -452,6 +453,7 @@ ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN motivo_cierre DROP NOT
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN notificado_en DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN obligacion_id DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN periodo_id DROP NOT NULL;
+ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN reemplaza_a_id DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN reportado_por DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN responsable_gestion DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN resumen_resolucion DROP NOT NULL;

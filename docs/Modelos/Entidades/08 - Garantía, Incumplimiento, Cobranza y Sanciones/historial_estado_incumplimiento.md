@@ -7,7 +7,7 @@ tabla: historial_estado_incumplimiento
 clase: HistorialEstadoIncumplimiento
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
 clave_primaria: [id]
-columnas: 9
+columnas: 10
 fk_salientes: 2
 fk_entrantes: 0
 append_only: true
@@ -26,6 +26,7 @@ append_only: true
 | `estado_anterior` | VARCHAR(30) | — | sí | NULL |
 | `estado_nuevo` | VARCHAR(30) | — | no | — |
 | `motivo` | VARCHAR(300) | — | no | — |
+| `motivo_anulacion` | VARCHAR(25) | CK | sí | CK, NULL |
 | `monto_asociado` | DECIMAL(14,2) | — | sí | NULL |
 | `ejecutado_por` | UUID | FK | sí | FK, NULL |
 | `es_automatico` | BOOLEAN | — | no | — |

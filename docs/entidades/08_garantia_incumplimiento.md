@@ -184,8 +184,12 @@ para arreglar antes de que escale.
 proceso. No se puede gestionar, ni probar, ni apelar, ni cerrar formalmente.
 
 **A nivel de sistema.**
-`UNIQUE` parcial sobre `obligacion_id WHERE estado NOT IN ('ANULADO_POR_ERROR')`:
-un aporte impago no genera dos expedientes.
+Un aporte impago no genera dos expedientes: `UNIQUE` sobre `obligacion_id` para el
+primero, y cada reemplazo apunta a uno solo (`reemplaza_a_id`, `UNIQUE`). Solo se
+reemplaza uno anulado por error nuestro, con motivo de lista cerrada (`R-GAR-23`): el
+que se cerró por descargo aceptado o por resolución no se vuelve a abrir, porque nadie
+responde dos veces por lo mismo. `estado` guarda el de la detección y no se mueve; por
+eso la regla mira el historial y no esa columna.
 Índices operativos: `(estado, dias_mora_actuales DESC)` para la bandeja de
 cobranza; `(usuario_id, detectado_en DESC)` para el historial portable.
 
@@ -225,6 +229,10 @@ sanción firme el 30.
 
 Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaron" o
 "me sancionaron sin darme oportunidad".
+
+`motivoAnulacion` acompaña solo a `ANULADO_POR_ERROR`, con una lista cerrada: es lo que
+permite abrir otro expediente por esa cuota. Los anulados de antes no lo tienen y no se
+reemplazan.
 
 `esAutomatico` distingue lo que hizo el sistema de lo que hizo una persona.
 Importa: una escalada automática por vencimiento de plazo es distinta de una

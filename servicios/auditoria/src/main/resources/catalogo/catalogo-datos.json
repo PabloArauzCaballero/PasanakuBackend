@@ -112,8 +112,8 @@
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
    "tablas": 37,
    "tablasDeNegocio": 32,
-   "columnas": 398,
-   "relaciones": 89,
+   "columnas": 400,
+   "relaciones": 90,
    "appendOnly": 7,
    "conDatosPersonales": 1,
    "servicio": "garantia"
@@ -2889,7 +2889,7 @@
       "columnaDestino": "id",
       "restriccion": "fk_registro_incumplimiento_obligacion_id",
       "alBorrar": "SET NULL",
-      "cardinalidad": "1:1",
+      "cardinalidad": "N:1",
       "obligatoria": false
      },
      {
@@ -39522,10 +39522,12 @@
    "appendOnly": true,
    "negocio": {
     "queEs": "La línea de tiempo del expediente: cada transición, con motivo, monto y autor.",
-    "negocio": "Reconstruye la historia completa: detectado el 5, notificado el 6, gestión abierta el 8, promesa de pago el 12, promesa incumplida el 15, cobertura aplicada el 16, sanción propuesta el 20, descargo presentado el 22, sanción firme el 30.\n\nEsa línea de tiempo es lo que se presenta cuando alguien dice \"nunca me avisaron\" o \"me sancionaron sin darme oportunidad\". esAutomatico distingue lo que hizo el sistema de lo que hizo una persona. Importa: una escalada automática por vencimiento de plazo es distinta de una escalada decidida por un gestor.",
+    "negocio": "Reconstruye la historia completa: detectado el 5, notificado el 6, gestión abierta el 8, promesa de pago el 12, promesa incumplida el 15, cobertura aplicada el 16, sanción propuesta el 20, descargo presentado el 22, sanción firme el 30.\n\nEsa línea de tiempo es lo que se presenta cuando alguien dice \"nunca me avisaron\" o \"me sancionaron sin darme oportunidad\". motivoAnulacion acompaña solo a ANULADO_POR_ERROR, con una lista cerrada: es lo que permite abrir otro expediente por esa cuota. Los anulados de antes no lo tienen y no se reemplazan. esAutomatico distingue lo que hizo el sistema de lo que hizo una persona. Importa: una escalada automática por vencimiento de plazo es distinta de una escalada decidida por un gestor.",
     "porQue": "El campo estado dice dónde está; el historial dice cómo llegó y cuánto tardó cada paso. Es la base del debido proceso."
    },
-   "reglas": [],
+   "reglas": [
+    "ck_historial_incumplimiento_motivo_anulacion"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -39577,6 +39579,16 @@
      "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_anulacion",
+     "tipo": "VARCHAR(25)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo anulacion en el modelo de historial_estado_incumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -39647,7 +39659,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, registro_incumplimiento.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, registro_incumplimiento. Reglas nombradas: ck_historial_incumplimiento_motivo_anulacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -41371,11 +41383,12 @@
     "negocio": "Esta es la entidad más importante del módulo y posiblemente del sistema entero. Su justificación es directa:\n\n> Un booleano es_moroso no responde: cuánto debe, desde cuándo, qué se > hizo para cobrarle, quién autorizó la cobertura, qué dijo él en su > descargo, qué sanción se le aplicó y si la apeló. > El expediente responde todo eso, y es la prueba ante un reclamo o una auditoría. codigoExpediente (INC-2026-000123) es legible a propósito: se cita en notificaciones, en reclamos y en comunicaciones formales. \"Tu expediente INC-2026-000123\" es infinitamente más manejable que un UUID.\n\nLos doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pena notar los que un modelo ingenuo omitiría:\n- PAGO_RECHAZADO_O_REVERSADO: pagó y después el pago se cayó. Técnicamente pagó, económicamente no.\n- COMPROBANTE_FALSO: subió una imagen adulterada. Es fraude, no atraso.\n- BENEFICIARIO_NO_CONTINUA_APORTANDO: el peor caso del pasanaku. Cobró su turno y dejó de aportar. Ya se llevó la bolsa entera y ahora le debe a todos los que todavía no cobraron. Es cualitativamente distinto de atrasarse antes de cobrar, y tratarlos igual sería absurdo.\n- INCUMPLIMIENTO_AVAL: el que respondía por otro tampoco responde.\n\nseveridad × esReincidencia × numeroReincidencia son las tres variables que alimentan la matriz de sanciones. La cuarta vez no es como la primera, y el modelo lo sabe. origenDeteccion importa para la calidad del proceso: no es lo mismo un incumplimiento detectado automáticamente por vencimiento que uno reportado por un participante (que puede tener conflicto con el señalado). El segundo exige más verificación. fechaLimiteSubsanacion es el reloj del debido proceso: la persona tiene un plazo para arreglar antes de que escale.",
     "porQue": "Sin expediente, la morosidad es un estado y no un proceso. No se puede gestionar, ni probar, ni apelar, ni cerrar formalmente."
    },
-   "notaDeSistema": "UNIQUE parcial sobre obligacion_id WHERE estado NOT IN ('ANULADO_POR_ERROR'): un aporte impago no genera dos expedientes. Índices operativos: (estado, dias_mora_actuales DESC) para la bandeja de cobranza; (usuario_id, detectado_en DESC) para el historial portable.",
+   "notaDeSistema": "Un aporte impago no genera dos expedientes: UNIQUE sobre obligacion_id para el primero, y cada reemplazo apunta a uno solo (reemplaza_a_id, UNIQUE). Solo se reemplaza uno anulado por error nuestro, con motivo de lista cerrada (R-GAR-23): el que se cerró por descargo aceptado o por resolución no se vuelve a abrir, porque nadie responde dos veces por lo mismo. estado guarda el de la detección y no se mueve; por eso la regla mira el historial y no esa columna. Índices operativos: (estado, dias_mora_actuales DESC) para la bandeja de cobranza; (usuario_id, detectado_en DESC) para el historial portable.",
    "reglas": [
     "ck_incumplimiento_plazo_guardado",
     "ck_incumplimiento_plazo_posterior",
-    "ck_incumplimiento_cierre_motivado"
+    "ck_incumplimiento_cierre_motivado",
+    "uq_registro_incumplimiento_primero"
    ],
    "columnas": [
     {
@@ -41467,10 +41480,22 @@
      "referencia": "obligacion_aporte",
      "negocio": "Referencia por clave foránea a la entidad obligacion_aporte.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a obligacion_aporte, restricción única.",
+     "sistema": "UUID, opcional, referencia a obligacion_aporte, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "reemplaza_a_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "registro_incumplimiento",
+     "negocio": "Referencia por clave foránea a la entidad registro_incumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a registro_incumplimiento, restricción única.",
      "sensibilidad": "NINGUNA",
      "unica": true,
-     "esquemaReferencia": "aportes"
+     "esquemaReferencia": "garantia"
     },
     {
      "nombre": "entrega_afectada_id",
@@ -41758,6 +41783,16 @@
       "columnaDestino": "id",
       "restriccion": "fk_registro_incumplimiento_obligacion_id",
       "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "reemplaza_a_id",
+      "tabla": "registro_incumplimiento",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_registro_incumplimiento_reemplaza_a_id",
+      "alBorrar": "SET NULL",
       "cardinalidad": "1:1",
       "obligatoria": false
      },
@@ -41793,6 +41828,16 @@
      }
     ],
     "entrantes": [
+     {
+      "columna": "reemplaza_a_id",
+      "tabla": "registro_incumplimiento",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_registro_incumplimiento_reemplaza_a_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "1:1",
+      "obligatoria": false
+     },
      {
       "columna": "registro_id",
       "tabla": "evidencia_incumplimiento",
@@ -41905,7 +41950,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.obligacion_aporte, entregas.entrega_fondo, grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, identidad.usuario. La referencian acuerdo_quita, cobertura_incumplimiento, constancia_aviso_expediente, descargo_participante, deuda_participante, evidencia_incumplimiento, gestion_cobranza, historial_estado_incumplimiento, lista_restriccion_interna, reemplazo_participante, sancion. Reglas nombradas: ck_incumplimiento_plazo_guardado, ck_incumplimiento_plazo_posterior, ck_incumplimiento_cierre_motivado.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.obligacion_aporte, entregas.entrega_fondo, grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, identidad.usuario, registro_incumplimiento. La referencian acuerdo_quita, cobertura_incumplimiento, constancia_aviso_expediente, descargo_participante, deuda_participante, evidencia_incumplimiento, gestion_cobranza, historial_estado_incumplimiento, lista_restriccion_interna, reemplazo_participante, registro_incumplimiento, sancion. Reglas nombradas: ck_incumplimiento_plazo_guardado, ck_incumplimiento_plazo_posterior, ck_incumplimiento_cierre_motivado, uq_registro_incumplimiento_primero.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,

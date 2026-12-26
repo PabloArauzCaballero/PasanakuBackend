@@ -5,6 +5,7 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.SalidaDeclarac
 import bo.aportaya.garantia.dominio.EstadoDelExpediente;
 import bo.aportaya.garantia.dominio.PlazoDelExpediente;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.garantia.infraestructura.ReemplazoDeExpedientes;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -17,6 +18,7 @@ import org.jooq.DSLContext;
 final class AperturaDelExpediente {
 
     private final ExpedienteRepositorio expedientes;
+    private final ReemplazoDeExpedientes reemplazos = new ReemplazoDeExpedientes();
     private final CalendarioHabil calendario;
     private final int diasDeDescargo;
 
@@ -28,9 +30,11 @@ final class AperturaDelExpediente {
 
     SalidaDeclaracion abrir(DSLContext dsl, EntradaDeclaracion entrada, ContextoSesion ctx, OffsetDateTime ahora) {
         // Un expediente por obligacion: dos por el mismo impago le cobran dos veces
-        // la misma falta a la misma persona.
+        // la misma falta a la misma persona. Salvo que el anterior se haya anulado por error nuestro (R-GAR-23).
         var previo = expedientes.porObligacion(dsl, entrada.obligacionId());
-        if (previo.isPresent()) {
+        boolean reemplaza = previo.isPresent()
+                && reemplazos.sePuedeReemplazar(dsl, previo.get().id());
+        if (previo.isPresent() && !reemplaza) {
             var expediente = previo.get();
             return new SalidaDeclaracion(
                     expediente.id(),
@@ -48,7 +52,7 @@ final class AperturaDelExpediente {
                     CodigoError.de(25, 1), "No se declara un incumplimiento sin evidencia que lo respalde.");
         }
 
-        int reincidencia = expedientes.expedientesPreviosDe(dsl, entrada.usuarioId()) + 1;
+        int reincidencia = reemplazos.expedientesPreviosDe(dsl, entrada.usuarioId()) + 1;
         // R19-02: la deteccion automatica (P-16) la declara el sistema, que no es una fila de identidad.usuario: el
         // actor queda vacio (las tres columnas lo admiten) y el historial la marca es_automatico (CU-25, paso 6).
         UUID actor = ctx.esSistema() ? null : ctx.usuarioId();
@@ -64,6 +68,7 @@ final class AperturaDelExpediente {
                 entrada.periodoId(),
                 entrada.cupoId(),
                 entrada.obligacionId(),
+                previo.map(ExpedienteRepositorio.Expediente::id).orElse(null),
                 entrada.tipo(),
                 entrada.severidad(),
                 entrada.origenDeteccion(),

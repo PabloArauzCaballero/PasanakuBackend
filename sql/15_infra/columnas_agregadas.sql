@@ -71,8 +71,14 @@ ALTER TABLE garantia.constancia_aviso_expediente ADD COLUMN IF NOT EXISTS origen
 ALTER TABLE garantia.constancia_aviso_expediente DROP CONSTRAINT IF EXISTS ck_constancia_aviso_expediente_origen;
 ALTER TABLE garantia.constancia_aviso_expediente ADD CONSTRAINT ck_constancia_aviso_expediente_origen CHECK (origen IN ('APP', 'AVISO'));
 COMMENT ON COLUMN garantia.constancia_aviso_expediente.origen IS 'CK';
+ALTER TABLE garantia.historial_estado_incumplimiento ADD COLUMN IF NOT EXISTS motivo_anulacion VARCHAR(25);
+ALTER TABLE garantia.historial_estado_incumplimiento DROP CONSTRAINT IF EXISTS ck_historial_estado_incumplimiento_motivo_anulacion;
+ALTER TABLE garantia.historial_estado_incumplimiento ADD CONSTRAINT ck_historial_estado_incumplimiento_motivo_anulacion CHECK (motivo_anulacion IN ('REPROGRAMADA', 'YA_NO_SE_DEBIA'));
+COMMENT ON COLUMN garantia.historial_estado_incumplimiento.motivo_anulacion IS 'CK, NULL';
 ALTER TABLE garantia.movimiento_fondo ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN garantia.movimiento_fondo.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE garantia.registro_incumplimiento ADD COLUMN IF NOT EXISTS reemplaza_a_id UUID;
+COMMENT ON COLUMN garantia.registro_incumplimiento.reemplaza_a_id IS 'FK, NULL, UQ';
 ALTER TABLE grupos.acuerdo ADD COLUMN IF NOT EXISTS entrante_participante_id UUID;
 COMMENT ON COLUMN grupos.acuerdo.entrante_participante_id IS 'NULL';
 ALTER TABLE grupos.periodo ADD COLUMN IF NOT EXISTS cuotas_confirmadas SMALLINT;

@@ -97,6 +97,8 @@ class LecturaDeExpedienteWebTest {
         return mvc.perform(sesion == null ? peticion : peticion.with(sesion));
     }
 
+    private static final UUID ANULADO = UUID.fromString("c3000000-0000-4000-8000-0000000000aa");
+
     private static Vista vista(String estado, Optional<Descargo> descargo, List<Evidencia> evidencias) {
         return new Vista(
                 EXPEDIENTE,
@@ -110,7 +112,8 @@ class LecturaDeExpedienteWebTest {
                 T,
                 T.plusDays(5),
                 descargo,
-                evidencias);
+                evidencias,
+                Optional.of(ANULADO));
     }
 
     private ResultActions avisar(RequestPostProcessor sesion) throws Exception {
@@ -196,6 +199,7 @@ class LecturaDeExpedienteWebTest {
                 .andExpect(jsonPath("$.descargo.argumento").value("Ya pague"))
                 .andExpect(jsonPath("$.descargo.estado").value("PRESENTADO"))
                 .andExpect(jsonPath("$.descargo.resolucion").doesNotExist())
+                .andExpect(jsonPath("$.reemplazaA").value(ANULADO.toString()))
                 .andExpect(jsonPath("$.evidencias[0].tipo").value("LOG_SISTEMA"))
                 .andExpect(jsonPath("$.usuarioId").doesNotExist())
                 .andExpect(jsonPath("$.participanteId").doesNotExist());

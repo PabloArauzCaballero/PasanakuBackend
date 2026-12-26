@@ -8,9 +8,9 @@ clase: RegistroIncumplimiento
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 30
-fk_salientes: 9
-fk_entrantes: 11
+columnas: 31
+fk_salientes: 10
+fk_entrantes: 12
 append_only: true
 ---
 
@@ -29,7 +29,8 @@ append_only: true
 | `grupo_id` | UUID | FK IDX | no | FK, IDX |
 | `periodo_id` | UUID | FK | sí | FK, NULL |
 | `cupo_id` | UUID | FK | sí | FK, NULL |
-| `obligacion_id` | UUID | FK UQ | sí | FK, NULL, UQ parcial |
+| `obligacion_id` | UUID | FK IDX | sí | FK, NULL, IDX |
+| `reemplaza_a_id` | UUID | FK UQ | sí | FK, NULL, UQ |
 | `entrega_afectada_id` | UUID | FK | sí | FK, NULL, M4 |
 | `responsable_gestion` | UUID | FK | sí | FK, NULL |
 | `tipo` | VARCHAR(40) | IDX | no | CK, IDX |
@@ -73,6 +74,7 @@ append_only: true
 | `obligacion_id` | [[obligacion_aporte]] | ↗ 03 | sí | [[registro_incumplimiento.obligacion_id → obligacion_aporte]] |
 | `participante_id` | [[participante]] | ↗ 02 | no | [[registro_incumplimiento.participante_id → participante]] |
 | `periodo_id` | [[periodo]] | ↗ 02 | sí | [[registro_incumplimiento.periodo_id → periodo]] |
+| `reemplaza_a_id` | [[registro_incumplimiento]] | 08 | sí | [[registro_incumplimiento.reemplaza_a_id → registro_incumplimiento]] |
 | `reportado_por` | [[usuario]] | ↗ 01 | sí | [[registro_incumplimiento.reportado_por → usuario]] |
 | `responsable_gestion` | [[usuario]] | ↗ 01 | sí | [[registro_incumplimiento.responsable_gestion → usuario]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | no | [[registro_incumplimiento.usuario_id → usuario]] |
@@ -90,6 +92,7 @@ append_only: true
 | [[historial_estado_incumplimiento]] | `registro_id` | 08 | [[historial_estado_incumplimiento.registro_id → registro_incumplimiento]] |
 | [[lista_restriccion_interna]] | `registro_origen_id` | 08 | [[lista_restriccion_interna.registro_origen_id → registro_incumplimiento]] |
 | [[reemplazo_participante]] | `registro_id` | 08 | [[reemplazo_participante.registro_id → registro_incumplimiento]] |
+| [[registro_incumplimiento]] | `reemplaza_a_id` | 08 | [[registro_incumplimiento.reemplaza_a_id → registro_incumplimiento]] |
 | [[sancion]] | `registro_id` | 08 | [[sancion.registro_id → registro_incumplimiento]] |
 
 ## Entidades vecinas

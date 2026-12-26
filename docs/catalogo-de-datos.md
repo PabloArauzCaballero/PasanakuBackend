@@ -5011,13 +5011,15 @@ La separación `saldoDisponible` / `saldoComprometido` es contabilidad prudente:
 
 Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaron" o "me sancionaron sin darme oportunidad".
 
+`motivoAnulacion` acompaña solo a `ANULADO_POR_ERROR`, con una lista cerrada: es lo que permite abrir otro expediente por esa cuota. Los anulados de antes no lo tienen y no se reemplazan.
+
 `esAutomatico` distingue lo que hizo el sistema de lo que hizo una persona. Importa: una escalada automática por vencimiento de plazo es distinta de una escalada decidida por un gestor.
 
 **Por qué existe.** El campo `estado` dice dónde está; el historial dice cómo llegó y cuánto tardó cada paso. Es la base del debido proceso.
 
 **Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `registro_incumplimiento`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `registro_incumplimiento`. Reglas nombradas: `ck_historial_incumplimiento_motivo_anulacion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5026,6 +5028,7 @@ Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaro
 | `estado_anterior` | VARCHAR(30) | Atributo que representa estado anterior en el modelo de `historial_estado_incumplimiento`. | VARCHAR(30), opcional. | NINGUNA |
 | `estado_nuevo` | VARCHAR(30) | Atributo que representa estado nuevo en el modelo de `historial_estado_incumplimiento`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
+| `motivo_anulacion` | VARCHAR(25) | Atributo que representa motivo anulacion en el modelo de `historial_estado_incumplimiento`. | VARCHAR(25), opcional. | NINGUNA |
 | `monto_asociado` | DECIMAL(14,2) | Importe monetario correspondiente a asociado en `historial_estado_incumplimiento`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `ejecutado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `es_automatico` | BOOLEAN | Indicador booleano que señala si automatico en `historial_estado_incumplimiento`. | BOOLEAN, obligatoria. | NINGUNA |
@@ -5297,7 +5300,7 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 
 **Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `apelarDescargo`, `restringirDeudor`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `identidad.usuario`. La referencian `acuerdo_quita`, `cobertura_incumplimiento`, `constancia_aviso_expediente`, `descargo_participante`, `deuda_participante`, `evidencia_incumplimiento`, `gestion_cobranza`, `historial_estado_incumplimiento`, `lista_restriccion_interna`, `reemplazo_participante`, `sancion`. Reglas nombradas: `ck_incumplimiento_plazo_guardado`, `ck_incumplimiento_plazo_posterior`, `ck_incumplimiento_cierre_motivado`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `identidad.usuario`, `registro_incumplimiento`. La referencian `acuerdo_quita`, `cobertura_incumplimiento`, `constancia_aviso_expediente`, `descargo_participante`, `deuda_participante`, `evidencia_incumplimiento`, `gestion_cobranza`, `historial_estado_incumplimiento`, `lista_restriccion_interna`, `reemplazo_participante`, `registro_incumplimiento`, `sancion`. Reglas nombradas: `ck_incumplimiento_plazo_guardado`, `ck_incumplimiento_plazo_posterior`, `ck_incumplimiento_cierre_motivado`, `uq_registro_incumplimiento_primero`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5308,7 +5311,8 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 | `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, índice b-tree. | NINGUNA |
 | `periodo_id` | UUID | Referencia por clave foránea a la entidad `periodo`. | UUID, opcional, referencia a `periodo`. | NINGUNA |
 | `cupo_id` | UUID | Referencia por clave foránea a la entidad `cupo`. | UUID, opcional, referencia a `cupo`. | NINGUNA |
-| `obligacion_id` | UUID | Referencia por clave foránea a la entidad `obligacion_aporte`. | UUID, opcional, referencia a `obligacion_aporte`, restricción única. | NINGUNA |
+| `obligacion_id` | UUID | Referencia por clave foránea a la entidad `obligacion_aporte`. | UUID, opcional, referencia a `obligacion_aporte`, índice b-tree. | NINGUNA |
+| `reemplaza_a_id` | UUID | Referencia por clave foránea a la entidad `registro_incumplimiento`. | UUID, opcional, referencia a `registro_incumplimiento`, restricción única. | NINGUNA |
 | `entrega_afectada_id` | UUID | Referencia por clave foránea a la entidad `entrega_fondo`. | UUID, opcional, referencia a `entrega_fondo`. | NINGUNA |
 | `responsable_gestion` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `tipo` | VARCHAR(40) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(40), obligatoria, índice b-tree. | NINGUNA |

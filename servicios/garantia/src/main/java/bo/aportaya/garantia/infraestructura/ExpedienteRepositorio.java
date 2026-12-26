@@ -48,11 +48,12 @@ public class ExpedienteRepositorio {
         return ver(dsl, id);
     }
 
-    /** El expediente de una obligacion, si ya se abrio (uq_registro_..._obligacion_id). */
+    /** El expediente de una obligacion, si ya se abrio. Con reemplazos (R-GAR-23), el ultimo: al que nadie reemplazo. */
     public Optional<Expediente> porObligacion(DSLContext dsl, UUID obligacionId) {
         return dsl.select(campos())
                 .from(DSL.table(DSL.name("garantia", "registro_incumplimiento")))
                 .where(DSL.field("obligacion_id", UUID.class).eq(obligacionId))
+                .and(ReemplazoDeExpedientes.SIN_REEMPLAZO)
                 .fetchOptional(this::aExpediente);
     }
 
@@ -65,6 +66,7 @@ public class ExpedienteRepositorio {
             UUID periodoId,
             UUID cupoId,
             UUID obligacionId,
+            UUID reemplazaA,
             String tipo,
             String severidad,
             String origenDeteccion,
@@ -87,6 +89,7 @@ public class ExpedienteRepositorio {
                 .set(DSL.field("periodo_id", UUID.class), periodoId)
                 .set(DSL.field("cupo_id", UUID.class), cupoId)
                 .set(DSL.field("obligacion_id", UUID.class), obligacionId)
+                .set(DSL.field("reemplaza_a_id", UUID.class), reemplazaA)
                 .set(DSL.field("tipo", String.class), tipo)
                 .set(DSL.field("severidad", String.class), severidad)
                 // El estado AL DETECTAR. El corriente vive en el historial: esta
@@ -227,15 +230,6 @@ public class ExpedienteRepositorio {
                                 .and(DSL.field("estado", String.class).in("PRESENTADO", "EN_ANALISIS")))
                         .execute()
                 == 1;
-    }
-
-    /** Cuantos expedientes previos tiene el usuario, sin los anulados por error nuestro: define la reincidencia. */
-    public int expedientesPreviosDe(DSLContext dsl, UUID usuarioId) {
-        String propios =
-                "usuario_id = ? AND id NOT IN (SELECT registro_id FROM garantia.historial_estado_incumplimiento"
-                        + " WHERE estado_nuevo = 'ANULADO_POR_ERROR')";
-        return dsl.fetchCount(
-                DSL.table(DSL.name("garantia", "registro_incumplimiento")), DSL.condition(propios, usuarioId));
     }
 
     List<org.jooq.Field<?>> campos() {

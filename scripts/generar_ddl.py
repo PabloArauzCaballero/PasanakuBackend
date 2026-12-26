@@ -94,6 +94,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-26 · R-GAR-23: a que expediente anulado reemplaza, y por que se anulo. NULL en todos los de antes.
+    ("registro_incumplimiento", "reemplaza_a_id"),
+    ("historial_estado_incumplimiento", "motivo_anulacion"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.

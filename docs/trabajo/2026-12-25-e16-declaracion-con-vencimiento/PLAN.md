@@ -14,7 +14,7 @@
 ## H1 — Garantía comprueba la fecha por sí misma
 **CA:** Dada una cuota cuya gracia no terminó, o sin saldo, cuando se la declara por cualquiera de los dos caminos, entonces no se abre ningún expediente.
 **DoD:** suites de `aportes` y `garantia` completas en verde.
-**Estado:** HECHO
+**Estado:** EN CURSO
 
 ### H1.S1 — Dato, regla y papeles
 **CA:** la fecha viaja, se exige y está documentada.
@@ -35,6 +35,11 @@
 | H1.S1.M10 | Solo se informa saldo de lo que se debe, por lista de estados exigibles (revisión) | anulada, exonerada y las demás dan 0.00 | `CU67ObligacionParaDeclaracionTest` → verde | HECHO |
 | H1.S1.M11 | Repetir una declaración ya hecha devuelve ese expediente aunque se haya pagado (revisión) | mismo expediente, sin 422 | `CU25DeclararConLaObligacionDeSuDuenoTest` → verde | HECHO |
 | H1.S1.M12 | `garantia` con `aportes` real al lado | debe → expediente; pagó, se retiró, exonerada, reprogramada, en gracia → no; caído → reintento | `CU25MoraContraAportesRealTest` → verde | HECHO |
+| H1.S1.M13 | A la persona se le avisa cuando se confirmó otra vez que debe (revisión) | el anulado no emite aviso; confirmado, uno solo | `CU25AbrirYConfirmarTest` → verde | HECHO |
+| H1.S1.M14 | Con un pago confirmándose no se señala a nadie (revisión) | 409 AP-CU25-17 por la ruta; el aviso se reintenta | `CU25DeclararCuotaExigibleTest`, `CU25MoraContraAportesRealTest` → verde | HECHO |
+| H1.S1.M15 | Un expediente nuevo reemplaza al anulado por error nuestro, y solo a ese (R-GAR-23) | la base rechaza dos vivos | `CU25ReemplazoDeExpedienteTest` → verde | HECHO |
+| H1.S1.M16 | El esquema se aplica sobre una base que ya existe | dos veces, sin perder filas, igual que una nueva | `scripts/ci/esquema_sobre_base_existente.sh 9c52b00de` → OK | HECHO |
+| H1.S1.M17 | El portal muestra a cuál reemplaza, con enlace | Cumplimiento abre el anterior desde el nuevo | prueba de portal | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

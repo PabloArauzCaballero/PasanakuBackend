@@ -4239,6 +4239,42 @@ CREATE TRIGGER tg_constancia_con_fecha_posible
   AFTER INSERT ON constancia_aviso_expediente
   FOR EACH ROW EXECUTE FUNCTION fn_gar_constancia_con_fecha_posible();
 
+-- R-GAR-23 · un solo expediente vivo por cuota. El índice de antes no dejaba abrir otro ni con el primero anulado por error
+-- nuestro. Los reemplazos forman una cadena: cada uno apunta a uno distinto, y ese tiene que estar anulado.
+DROP INDEX IF EXISTS garantia.uq_registro_incumplimiento_obligacion_id;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_registro_incumplimiento_primero
+  ON registro_incumplimiento (obligacion_id) WHERE reemplaza_a_id IS NULL;
+ALTER TABLE historial_estado_incumplimiento DROP CONSTRAINT IF EXISTS ck_historial_incumplimiento_motivo_anulacion;
+ALTER TABLE historial_estado_incumplimiento DROP CONSTRAINT IF EXISTS ck_historial_incumplimiento_motivo_anulacion;
+ALTER TABLE historial_estado_incumplimiento
+  ADD CONSTRAINT ck_historial_incumplimiento_motivo_anulacion CHECK (
+        motivo_anulacion IS NULL OR estado_nuevo = 'ANULADO_POR_ERROR');
+
+CREATE OR REPLACE FUNCTION fn_gar_reemplaza_a_un_anulado() RETURNS trigger AS $$
+BEGIN
+  IF NEW.reemplaza_a_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || NEW.reemplaza_a_id, 0::bigint));
+  -- Lo último del historial, y no cualquier fila: uno que se anuló y siguió no está anulado.
+  IF NOT EXISTS (
+    SELECT 1 FROM garantia.registro_incumplimiento r
+      JOIN LATERAL (SELECT h.estado_nuevo, h.motivo_anulacion FROM garantia.historial_estado_incumplimiento h
+                     WHERE h.registro_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1) h ON true
+     WHERE r.id = NEW.reemplaza_a_id AND r.obligacion_id = NEW.obligacion_id AND r.usuario_id = NEW.usuario_id
+       AND h.estado_nuevo = 'ANULADO_POR_ERROR' AND h.motivo_anulacion IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-GAR-23: el expediente % no se puede reemplazar', NEW.reemplaza_a_id USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_registro_reemplaza_a_un_anulado ON registro_incumplimiento;
+DROP TRIGGER IF EXISTS tg_registro_reemplaza_a_un_anulado ON registro_incumplimiento;
+CREATE TRIGGER tg_registro_reemplaza_a_un_anulado
+  BEFORE INSERT ON registro_incumplimiento
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_reemplaza_a_un_anulado();
+
 -- La precondición de la restricción va en la escritura (reglas 91.4 y 96.3.2). Toma el MISMO candado que presentar el
 -- descargo y apelar (ExpedienteRepositorio.bloquear): el que entró en plazo y todavía no confirmó se espera y se ve.
 CREATE OR REPLACE FUNCTION fn_gar_restriccion_exige_firmeza() RETURNS trigger AS $$

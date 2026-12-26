@@ -19,26 +19,27 @@ final class MapeoDeExpediente {
 
     static VistaDeExpediente vista(Vista v) {
         return new VistaDeExpediente(
-                v.expedienteId(),
-                v.codigoExpediente(),
-                v.tipo(),
-                v.severidad(),
-                v.estado(),
-                MapeoDeGarantia.dinero(v.montoInvolucrado()),
-                v.diasMoraAlDetectar(),
-                v.numeroReincidencia(),
-                v.notificadoEn(),
-                v.fechaLimiteSubsanacion(),
-                v.descargo().map(MapeoDeExpediente::descargo).orElse(null),
-                v.evidencias().stream()
-                        .map(x -> new VistaDeEvidencia(
-                                x.id(),
-                                VistaDeEvidencia.TipoEnum.fromValue(x.tipo()),
-                                x.descripcion(),
-                                x.urlArchivo(),
-                                x.hashArchivo(),
-                                x.fechaHora()))
-                        .toList());
+                        v.expedienteId(),
+                        v.codigoExpediente(),
+                        v.tipo(),
+                        v.severidad(),
+                        v.estado(),
+                        MapeoDeGarantia.dinero(v.montoInvolucrado()),
+                        v.diasMoraAlDetectar(),
+                        v.numeroReincidencia(),
+                        v.notificadoEn(),
+                        v.fechaLimiteSubsanacion(),
+                        v.descargo().map(MapeoDeExpediente::descargo).orElse(null),
+                        v.evidencias().stream()
+                                .map(x -> new VistaDeEvidencia(
+                                        x.id(),
+                                        VistaDeEvidencia.TipoEnum.fromValue(x.tipo()),
+                                        x.descripcion(),
+                                        x.urlArchivo(),
+                                        x.hashArchivo(),
+                                        x.fechaHora()))
+                                .toList())
+                .reemplazaA(v.reemplazaA().orElse(null));
     }
 
     static PaginaDeDescargosPendientes pendientes(Pagina p, int pagina, int limite) {

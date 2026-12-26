@@ -2,7 +2,9 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.dominio.EstadoDelExpediente;
+import bo.aportaya.garantia.dominio.MotivoDeAnulacion;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.garantia.infraestructura.ReemplazoDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -96,6 +98,7 @@ public class AperturaAutomaticaDelExpediente {
     private final Datos datos;
     private final CU25DeclararIncumplimiento cu25;
     private final ExpedienteRepositorio expedientes;
+    private final ReemplazoDeExpedientes reemplazos = new ReemplazoDeExpedientes();
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("garantia");
 
@@ -125,10 +128,12 @@ public class AperturaAutomaticaDelExpediente {
         });
     }
 
-    /** El codigo del expediente automatico: determinista por obligacion (20 caracteres, {@code uq_..._codigo}). */
-    static String codigoDe(UUID obligacionId) {
-        return "MORA-"
-                + obligacionId.toString().replace("-", "").substring(0, 15).toUpperCase();
+    /** El codigo del expediente automatico: determinista por obligacion y por cuantos hubo antes (20 caracteres, {@code uq_..._codigo}). */
+    static String codigoDe(UUID obligacionId, int cuantosHubo) {
+        String cuota = obligacionId.toString().replace("-", "").toUpperCase();
+        return cuantosHubo == 0
+                ? "MORA-" + cuota.substring(0, 15)
+                : "MORA-" + cuota.substring(0, 12) + "-R" + cuantosHubo;
     }
 
     @Transactional
@@ -138,9 +143,10 @@ public class AperturaAutomaticaDelExpediente {
         if (!nuevo) {
             return Resultado.DUPLICADO;
         }
+        int cuantosHubo = datos.conContexto(ctx, dsl -> reemplazos.cuantosDe(dsl, e.obligacionId()));
         var salida = cu25.abrir(
                 new EntradaDeclaracion(
-                        codigoDe(e.obligacionId()),
+                        codigoDe(e.obligacionId(), cuantosHubo),
                         usuarioId,
                         e.participanteId(),
                         e.grupoId(),
@@ -188,7 +194,7 @@ public class AperturaAutomaticaDelExpediente {
 
     /** La cuota dejo de deberse (o de estar vencida) mientras se abria. Se cierra como error nuestro: no cuenta como atraso ni como reincidencia, y a la persona no se le aviso. */
     @Transactional
-    public Resultado anular(CuotaEnMora e) {
+    public Resultado anular(CuotaEnMora e, MotivoDeAnulacion motivo) {
         return datos.conContexto(contexto(e), dsl -> {
             if (!consumidos.registrar(dsl, e.eventoId(), REVISADO)) {
                 return Resultado.DUPLICADO;
@@ -201,16 +207,7 @@ public class AperturaAutomaticaDelExpediente {
             if (EstadoDelExpediente.esTerminal(actual)) {
                 return Resultado.DUPLICADO;
             }
-            expedientes.registrarTransicion(
-                    dsl,
-                    expediente.id(),
-                    actual,
-                    EstadoDelExpediente.ANULADO_POR_ERROR,
-                    "Improcedente: la cuota dejo de estar en mora mientras se abria el expediente",
-                    expediente.montoInvolucrado(),
-                    null,
-                    true,
-                    reloj.ahora().atOffset(ZoneOffset.UTC));
+            reemplazos.anular(dsl, expediente, actual, motivo, reloj.ahora().atOffset(ZoneOffset.UTC));
             return Resultado.ANULADO;
         });
     }

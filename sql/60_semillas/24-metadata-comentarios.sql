@@ -2269,7 +2269,8 @@ COMMENT ON COLUMN garantia.registro_incumplimiento.participante_id IS '[NEGOCIO]
 COMMENT ON COLUMN garantia.registro_incumplimiento.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `grupo`, con índice B-tree.';
 COMMENT ON COLUMN garantia.registro_incumplimiento.periodo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `periodo`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `periodo`.';
 COMMENT ON COLUMN garantia.registro_incumplimiento.cupo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `cupo`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `cupo`.';
-COMMENT ON COLUMN garantia.registro_incumplimiento.obligacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `obligacion_aporte`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `obligacion_aporte`, restricción UNIQUE.';
+COMMENT ON COLUMN garantia.registro_incumplimiento.obligacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `obligacion_aporte`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `obligacion_aporte`, con índice B-tree.';
+COMMENT ON COLUMN garantia.registro_incumplimiento.reemplaza_a_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `registro_incumplimiento`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `registro_incumplimiento`, restricción UNIQUE.';
 COMMENT ON COLUMN garantia.registro_incumplimiento.entrega_afectada_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `entrega_fondo`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `entrega_fondo`.';
 COMMENT ON COLUMN garantia.registro_incumplimiento.responsable_gestion IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN garantia.registro_incumplimiento.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(40), obligatoria (NOT NULL), con índice B-tree.';
@@ -2311,12 +2312,15 @@ COMMENT ON TABLE garantia.historial_estado_incumplimiento IS '[NEGOCIO] La líne
 
 Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaron" o "me sancionaron sin darme oportunidad".
 
+`motivoAnulacion` acompaña solo a `ANULADO_POR_ERROR`, con una lista cerrada: es lo que permite abrir otro expediente por esa cuota. Los anulados de antes no lo tienen y no se reemplazan.
+
 `esAutomatico` distingue lo que hizo el sistema de lo que hizo una persona. Importa: una escalada automática por vencimiento de plazo es distinta de una escalada decidida por un gestor. [SISTEMA] Esquema `garantia`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `garantia`.';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.registro_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `registro_incumplimiento`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `registro_incumplimiento`, con índice B-tree.';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.estado_anterior IS '[NEGOCIO] Atributo que representa estado anterior en el modelo de `historial_estado_incumplimiento`. [SISTEMA] varchar(30), opcional.';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.estado_nuevo IS '[NEGOCIO] Atributo que representa estado nuevo en el modelo de `historial_estado_incumplimiento`. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(300), obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.historial_estado_incumplimiento.motivo_anulacion IS '[NEGOCIO] Atributo que representa motivo anulacion en el modelo de `historial_estado_incumplimiento`. [SISTEMA] varchar(25), opcional.';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.monto_asociado IS '[NEGOCIO] Importe monetario correspondiente a asociado en `historial_estado_incumplimiento`. [SISTEMA] decimal(14,2), opcional, sensibilidad FINANCIERO.';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.ejecutado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.es_automatico IS '[NEGOCIO] Indicador booleano que señala si automatico en `historial_estado_incumplimiento`. [SISTEMA] boolean, obligatoria (NOT NULL).';

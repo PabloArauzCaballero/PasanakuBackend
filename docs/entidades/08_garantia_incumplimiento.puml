@@ -183,6 +183,7 @@ package "Expediente de Incumplimiento" {
     - periodoId: UUID
     - cupoId: UUID
     - obligacionId: UUID <<null en incumplimientos no dinerarios>>
+    - reemplazaAId: UUID <<el anulado por error nuestro al que reemplaza>>
     - tipo: TipoIncumplimiento
     - severidad: SeveridadIncumplimiento
     - estado: EstadoIncumplimiento
@@ -241,6 +242,7 @@ package "Expediente de Incumplimiento" {
     - estadoAnterior: EstadoIncumplimiento
     - estadoNuevo: EstadoIncumplimiento
     - motivo: String
+    - motivoAnulacion: String <<YA_NO_SE_DEBIA | REPROGRAMADA>>
     - montoAsociado: Decimal
     - ejecutadoPor: UUID
     - esAutomatico: Boolean
@@ -939,7 +941,8 @@ entity "registro_incumplimiento" as reginc {
   # grupo_id : UUID <<FK, IDX>>
   # periodo_id : UUID <<FK, NULL>>
   # cupo_id : UUID <<FK, NULL>>
-  # obligacion_id : UUID <<FK, NULL, UQ parcial>>
+  # obligacion_id : UUID <<FK, NULL, IDX>>
+  # reemplaza_a_id : UUID <<FK, NULL, UQ>>
   # entrega_afectada_id : UUID <<FK, NULL, M4>>
   # responsable_gestion : UUID <<FK, NULL>>
   tipo : VARCHAR(40) <<CK, IDX>>
@@ -985,6 +988,7 @@ entity "historial_estado_incumplimiento" as histinc {
   estado_anterior : VARCHAR(30) <<NULL>>
   estado_nuevo : VARCHAR(30)
   motivo : VARCHAR(300)
+  motivo_anulacion : VARCHAR(25) <<CK, NULL>>
   monto_asociado : DECIMAL(14,2) <<NULL>>
   # ejecutado_por : UUID <<FK, NULL>>
   es_automatico : BOOLEAN

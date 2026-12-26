@@ -9,3 +9,10 @@
 # Con la 240 unida y las correcciones de la revisión
 # :servicios:aportes:check + integrationTest → 724 pruebas, 0 fallas
 # :servicios:garantia:check + integrationTest → 567 pruebas, 0 fallas (incluye CU25MoraContraAportesRealTest, 7 de 7)
+
+# Con el aviso confirmado, el pago en curso y el reemplazo
+# garantia 574, aportes 724, 0 fallas (una sola falla en la corrida completa: una prueba de mas de 300 lineas; se partio en dos y
+# se repitio con las que comparten su base, en verde)
+# prueba_humo.sql en una base limpia → 175 OK, 0 FALLA
+# scripts/ci/esquema_sobre_base_existente.sh 9c52b00de
+OK · una base de 9c52b00de se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.

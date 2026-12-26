@@ -389,6 +389,11 @@ ALTER TABLE garantia.registro_incumplimiento
   ADD CONSTRAINT fk_registro_incumplimiento_periodo_id
   FOREIGN KEY (periodo_id) REFERENCES grupos.periodo (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE garantia.registro_incumplimiento DROP CONSTRAINT IF EXISTS fk_registro_incumplimiento_reemplaza_a_id;
+ALTER TABLE garantia.registro_incumplimiento
+  ADD CONSTRAINT fk_registro_incumplimiento_reemplaza_a_id
+  FOREIGN KEY (reemplaza_a_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE garantia.registro_incumplimiento DROP CONSTRAINT IF EXISTS fk_registro_incumplimiento_reportado_por;
 ALTER TABLE garantia.registro_incumplimiento
   ADD CONSTRAINT fk_registro_incumplimiento_reportado_por

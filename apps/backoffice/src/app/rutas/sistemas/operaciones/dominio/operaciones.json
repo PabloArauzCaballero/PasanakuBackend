@@ -2977,6 +2977,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Ultimo dia en que la cuota se puede pagar sin mora, hora de Bolivia."
+        },
+        {
+          "nombre": "pagoEnProceso",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La persona ya pago y falta confirmar el debito. No baja el saldo: si el pago falla, la cuota se sigue debiendo."
         }
       ]
     },
@@ -2993,7 +3000,8 @@
       "moneda": "BOB",
       "diasMora": 0,
       "estado": "Ejemplo de texto",
-      "finDeGracia": "2026-10-20"
+      "finDeGracia": "2026-10-20",
+      "pagoEnProceso": true
     },
     "decisiones": [
       {
@@ -25820,6 +25828,12 @@
         "siguiente": "FIN"
       },
       {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Hay un pago de esa cuota confirmandose (AP-CU25-17); probar mas tarde",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
@@ -26627,6 +26641,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo evidencias de la operación"
+        },
+        {
+          "nombre": "reemplazaA",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El expediente anulado por error nuestro al que este reemplaza (R-GAR-23); se lee por la misma ruta, con sus pruebas."
         }
       ]
     },
@@ -26650,7 +26671,8 @@
       "descargo": "Ejemplo de texto",
       "evidencias": [
         {}
-      ]
+      ],
+      "reemplazaA": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
       {

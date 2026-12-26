@@ -146,6 +146,7 @@ info:
     que quede saldo: si no, 422 AP-CU25-16 (CU-25, precondicion 1). La fecha la da `aportes` (`finDeGracia`) en la respuesta
     que ya se leia. Ningun campo cambia. `aportes` se publica antes que `garantia`: sin la fecha, 503 AP-CU25-12.
     Con un pago de esa cuota confirmandose, 409 AP-CU25-17: es temporal, y si el pago falla se puede declarar.
+    Si el expediente anterior de esa cuota se anulo por error nuestro, se abre otro que lo reemplaza (`reemplazaA`).
 
     4.0.0 (2026-12-10) · H1.S1.M3 (dec9 lote5; D23 y D24 + decision de Pablo de CU-67 del 2026-12-10, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDisolucion` pierde `totalAportado`, `totalEntregado`, `masaDisponible` y
@@ -1127,6 +1128,10 @@ components:
           type: array
           maxItems: 200
           items: { $ref: '#/components/schemas/VistaDeEvidencia' }
+        reemplazaA:
+          type: [string, 'null']
+          format: uuid
+          description: 'El expediente anulado por error nuestro al que este reemplaza (R-GAR-23); se lee por la misma ruta, con sus pruebas.'
     EntradaResolucionDescargo:
       type: object
       additionalProperties: false

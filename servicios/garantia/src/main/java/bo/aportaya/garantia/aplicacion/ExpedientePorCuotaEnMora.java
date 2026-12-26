@@ -3,6 +3,7 @@ package bo.aportaya.garantia.aplicacion;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Avance;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
+import bo.aportaya.garantia.dominio.MotivoDeAnulacion;
 import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora;
 import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora.Lectura;
 import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
@@ -69,8 +70,12 @@ public class ExpedientePorCuotaEnMora {
                 return resultado;
             }
         }
-        boolean sigueEnMora = leer(e).filter(d -> d.estaEnMora(reloj.hoy())).isPresent();
-        return sigueEnMora ? apertura.confirmar(e) : apertura.anular(e);
+        var despues = leer(e);
+        if (despues.filter(d -> d.estaEnMora(reloj.hoy())).isPresent()) {
+            return apertura.confirmar(e);
+        }
+        boolean seDebe = despues.filter(d -> !d.saldoPendiente().esCero()).isPresent();
+        return apertura.anular(e, seDebe ? MotivoDeAnulacion.REPROGRAMADA : MotivoDeAnulacion.YA_NO_SE_DEBIA);
     }
 
     /** Lo que aportes dice hoy de la cuota; vacio si no existe. */
