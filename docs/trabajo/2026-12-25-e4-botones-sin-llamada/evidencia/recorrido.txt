@@ -17,3 +17,7 @@ Tus dispositivos
   «Cambiar mi contraseña»                                      -> /identidad/contrasena
   «Fui yo, ir al inicio»                                       -> /billetera/inicio
 Consola: solo los cortes provocados.
+
+Correcciones de la revision (H1.S1.M5)
+  declarar_cargo_publico + cambiar_clave + dispositivos -> +23: All tests passed!
+  sin `key: ValueKey(lista)` en la cabecera             -> «a 360 y después de escribir, el resultado se ve entero» [E] en las dos pantallas

@@ -105,6 +105,38 @@ void main() {
     expect(pedidos.length, 1);
   });
 
+  testWidgets(
+    'límite: a 360 y después de escribir, el resultado se ve entero',
+    (t) async {
+      await abrir(t);
+      responde(200, {'sesionesCerradas': 1, 'cierraLaSesionActual': false});
+      await conTeclado(t, () => escribir(t, _actual, _nueva));
+      await t.tap(guardar);
+      await asentar(t);
+      expect(
+        find.text(TextosDeTramites.contrasenaLista).hitTestable(),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('inválido: servidor ocupado dice que no se guardó', (t) async {
+    await abrir(t);
+    responde(503, rechazo('AP-CU04-16'));
+    await escribir(t, _actual, _nueva);
+    await t.tap(guardar);
+    await asentar(t);
+    expect(
+      find.text(TextosDeTramites.contrasenaServidorOcupado),
+      findsOneWidget,
+    );
+    expect(find.text(TextosDeTramites.contrasenaEnDuda), findsNothing);
+    expect(
+      t.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      _nueva,
+    );
+  });
+
   for (final (codigo, campo) in [
     ('AP-CU09-01', 0),
     ('AP-CU09-02', 1),

@@ -76,6 +76,8 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
       // La acción, anclada abajo como en pedir cupo: dentro del cuerpo, para que
       // suba con el teclado mientras se escribe.
       body: PantallaConCabecera(
+        // Otra clave al terminar: «Tu contraseña cambió» se ve entero, desde arriba.
+        key: ValueKey(lista),
         titulo: TextosIdentidad.tituloContrasenaNueva,
         // El pie (`BarraDeAccion`) respeta el área segura de abajo por su cuenta.
         cuerpo: SafeArea(
@@ -111,7 +113,14 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
                   ),
                   const SizedBox(height: Espacio.s3),
                 ],
-                _campos(rechazo),
+                // Mientras se guarda no se corrige: el resultado es de lo que ya se mandó.
+                ExcludeFocus(
+                  excluding: _enviando,
+                  child: AbsorbPointer(
+                    absorbing: _enviando,
+                    child: _campos(rechazo),
+                  ),
+                ),
               ],
             ],
             pie: BarraDeAccion(

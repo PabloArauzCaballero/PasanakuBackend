@@ -46,14 +46,18 @@ final declararCargoPublicoProvider = Provider<DeclararCargoPublico>(
       return const DeclaracionRechazada(TextosDeTramites.pepSinSesion);
     }
     try {
-      await DefaultApi(ref.read(dioProvider)).declararPep(
-        usuarioId: usuarioId,
-        entradaPep: EntradaPep(
-          esPep: esPep,
-          cargo: esPep ? cargo.trim() : null,
-          institucion: esPep ? institucion.trim() : null,
-        ),
-      );
+      // Sin leer la respuesta: que haya quedado lo dice el estado, y el servidor va dejando de
+      // contar lo que dedujo. Con el modelo generado, un campo menos parecería un corte.
+      await ref
+          .read(dioProvider)
+          .post<Object?>(
+            '/cumplimiento/usuarios/$usuarioId/pep',
+            data: EntradaPep(
+              esPep: esPep,
+              cargo: esPep ? cargo.trim() : null,
+              institucion: esPep ? institucion.trim() : null,
+            ).toJson(),
+          );
       ref.read(declaracionRegistradaProvider.notifier).registrar();
       return const DeclaracionRegistrada();
     } on DioException catch (e) {

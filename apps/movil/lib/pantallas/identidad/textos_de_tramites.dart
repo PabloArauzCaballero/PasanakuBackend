@@ -11,7 +11,9 @@ abstract final class TextosDeTramites {
   static const contrasenaGuardar = 'Guardar contraseña nueva';
   static const contrasenaCorta = 'Diez caracteres como mínimo.';
   static const contrasenaActualNoCoincide =
-      'No es tu contraseña actual. Si la cambiaste recién, probá con la nueva.';
+      'No es la actual. Si la cambiaste recién, probá con la nueva.';
+  static const contrasenaServidorOcupado =
+      'No se guardó: hay mucha gente a la vez. Probá de nuevo en unos segundos.';
   static const contrasenaLista = 'Tu contraseña cambió';
   static const contrasenaListaDetalle =
       'Desde ahora entrás con la nueva. En tus otros dispositivos se cerró la sesión.';
@@ -62,9 +64,7 @@ abstract final class TextosDeTramites {
 
   static const pepCabecera = 'Verificación adicional';
   static const pepTitulo = 'Una pregunta de cumplimiento';
-  static const pepExplicacion =
-      'Respondé lo que corresponda a tu caso. El equipo de Cumplimiento revisa '
-      'tu respuesta.';
+  static const pepExplicacion = 'Respondé lo que corresponda a tu caso.';
   static const pepNo = 'No';
   static const pepSi = 'Sí';
   static const pepBloqueo = 'Elegí «Sí» o «No» para seguir.';
@@ -72,11 +72,10 @@ abstract final class TextosDeTramites {
   static const pepConfirmar = 'Confirmar respuesta';
   static const pepCargo = 'Cargo';
   static const pepInstitucion = 'Institución';
-  static const pepDeQuien = 'El tuyo o el de tu familiar o allegado.';
+  static const pepDeQuien = 'Tuyo o de tu familiar o allegado.';
   static const pepLista = 'Registramos tu respuesta';
   static const pepListaDetalle =
-      'El equipo de Cumplimiento la revisa. Registrarla no sube tu nivel de '
-      'verificación.';
+      'Registrarla no sube tu nivel de verificación.';
   static const pepOtraVez = 'Mi situación cambió';
   static const pepVolver = 'Listo';
   static const pepEnDuda = 'No sabemos si tu respuesta quedó registrada';

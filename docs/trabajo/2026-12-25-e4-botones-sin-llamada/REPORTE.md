@@ -1,6 +1,6 @@
 # Reporte — Dos pantallas cuyo botón no llamaba al servidor (condiciones 243 y 244)
 
-> **AVANCE: 4 / 4 — 100 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h18`
 - Peldaño de evidencia alcanzado: `REGRESSION_VERIFIED` en la app. CI no corrió: los commits llevan `[skip ci]`.
@@ -12,6 +12,7 @@
 | H1.S1.M2 | «Verificación adicional» registra la declaración en el servidor y dice si quedó, si fue rechazada o si no se sabe | `flutter test test/identidad/declarar_cargo_publico_test.dart` | PASS, `evidencia/recorrido.txt` |
 | H1.S1.M3 | Correcto, servicio caído y respuesta perdida con los servicios reales | navegador contra el armado local | PASS, `evidencia/recorrido.txt` |
 | H1.S1.M4 | Regresión de la app | suite, goldens, accesibilidad | PASS: 2.918, 510 y 32 |
+| H1.S1.M5 | Revisión de R2 (P2) y R5 (P3): el resultado se ve entero a 360 px también después de escribir, en esta pantalla y en «Cambiar contraseña»; no se promete que alguien revisa la respuesta; servidor ocupado dice que no se guardó; mientras se guarda no se corrige; la respuesta del servidor no se interpreta | las dos suites dirigidas | PASS; las pruebas de 360 px fallan sin el arreglo |
 
 ## A medias
 ninguna

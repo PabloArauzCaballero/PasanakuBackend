@@ -57,6 +57,12 @@ final cambiarClaveProvider = Provider<CambiarClave>(
       return const ClaveCambiada();
     } on DioException catch (e) {
       final error = errorDeDominio(e);
+      // Servidor ocupado: ni miró la clave, así que no cambió nada.
+      if (error is ErrorDeApi && error.codigo == 'AP-CU04-16') {
+        return const ClaveRechazada(
+          general: TextosDeTramites.contrasenaServidorOcupado,
+        );
+      }
       if (error is! ErrorDeApi || error.estado >= 500) {
         return const CambioEnDuda();
       }

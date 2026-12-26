@@ -21,6 +21,7 @@
 | H1.S1.M2 | «Verificación adicional» registra la declaración | Se manda solo lo exigido, una vez, y se dice cómo terminó | `flutter test test/identidad/declarar_cargo_publico_test.dart` → 9 en verde | HECHO |
 | H1.S1.M3 | Recorrido con servicios reales | Correcto, servicio caído y respuesta perdida | navegador contra el armado local → `evidencia/recorrido.txt` | HECHO |
 | H1.S1.M4 | Regresión de la app | Todo verde | suite, goldens y accesibilidad → `evidencia/recorrido.txt` | HECHO |
+| H1.S1.M5 | Correcciones de la revisión: el resultado se ve entero a 360 px después de escribir, sin prometer una revisión, y servidor ocupado aparte | El título del resultado se puede tocar; el 503 `AP-CU04-16` dice que no se guardó | `flutter test test/identidad/declarar_cargo_publico_test.dart test/identidad/cambiar_clave_test.dart` → en verde, y en rojo sin el arreglo | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

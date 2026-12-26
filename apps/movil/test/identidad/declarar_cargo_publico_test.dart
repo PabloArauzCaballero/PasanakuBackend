@@ -90,7 +90,7 @@ void main() {
     await elegir(t, TextosDeTramites.pepNo);
     await t.tap(confirmar);
     await asentar(t);
-    expect(jsonDecode(pedidos.single! as String), {'esPep': false});
+    expect(pedidos.single, {'esPep': false});
     expect(find.text(TextosDeTramites.pepLista), findsOneWidget);
     expect(find.text(TextosDeTramites.pepListaDetalle), findsOneWidget);
   });
@@ -104,7 +104,7 @@ void main() {
       await llenarQueSi(t);
       await t.tap(confirmar);
       await asentar(t);
-      expect(jsonDecode(pedidos.single! as String), {
+      expect(pedidos.single, {
         'esPep': true,
         'cargo': 'Cargo sintético',
         'institucion': 'Institución sintética',
@@ -149,6 +149,38 @@ void main() {
     await t.pump(const Duration(seconds: 2));
     await asentar(t);
     expect(pedidos.length, 1);
+    expect(find.text(TextosDeTramites.pepLista), findsOneWidget);
+  });
+
+  testWidgets(
+    'límite: a 360 y después de escribir, el resultado se ve entero',
+    (t) async {
+      await abrir(t);
+      responde(201, registrada);
+      await elegir(t, TextosDeTramites.pepSi);
+      await conTeclado(t, () async {
+        await t.enterText(find.byType(TextField).at(0), 'Cargo sintético');
+        await t.enterText(
+          find.byType(TextField).at(1),
+          'Institución sintética',
+        );
+      });
+      await t.tap(confirmar);
+      await asentar(t);
+      expect(
+        find.text(TextosDeTramites.pepLista).hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Cumplimiento'), findsNothing);
+    },
+  );
+
+  testWidgets('límite: alcanza con que el servidor diga cuál quedó', (t) async {
+    await abrir(t);
+    responde(201, {'declaracionId': registrada['declaracionId']});
+    await elegir(t, TextosDeTramites.pepNo);
+    await t.tap(confirmar);
+    await asentar(t);
     expect(find.text(TextosDeTramites.pepLista), findsOneWidget);
   });
 

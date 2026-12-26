@@ -80,6 +80,9 @@ class _PantallaDeVerificacionProfundaState
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
+        // Otra clave al terminar: el resultado se ve entero, desde arriba y con la cabecera
+        // desplegada, aunque se haya bajado para escribir.
+        key: ValueKey(lista),
         titulo: TextosDeTramites.pepCabecera,
         // El pie (`BarraDeAccion`) respeta el área segura de abajo por su cuenta.
         cuerpo: SafeArea(
@@ -87,8 +90,6 @@ class _PantallaDeVerificacionProfundaState
           bottom: false,
           // UX-M-14: con texto > 1,3× el pie entra al desplazamiento.
           child: CuerpoConPie(
-            // Otra clave al terminar: el resultado se ve desde arriba.
-            key: ValueKey(lista),
             relleno: const EdgeInsets.all(Espacio.s4),
             cuerpo: lista ? _registrada() : _pregunta(),
             pie: BarraDeAccion(
