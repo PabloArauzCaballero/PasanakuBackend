@@ -15,7 +15,7 @@ fecha: 2026-12-03
 > Los eventos que el relevo del outbox publica en `aportaya.<tipo>` tienen su esquema **versionado** en un registro,
 > con compatibilidad **BACKWARD por subject**. El registro es `confluentinc/cp-schema-registry:7.7.1`, la misma
 > línea de plataforma que el broker (`cp-kafka:7.7.1`). Los esquemas son **JSON Schema** extraídos del código
-> (`contratos/esquemas-eventos/`), nunca escritos a mano.
+> (`contratos/esquemas-eventos/`), salvo los que el código no dice enteros, que se escriben a mano (decisión 5).
 
 > **Constancia (veraz).** Redactado por el ejecutor del lote G (H5.S1 del trabajo
 > [`2026-12-02-kong-capturas-microservicios`](../trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/G.md)).
@@ -61,6 +61,10 @@ fecha: 2026-12-03
    **Desde el 2026-12-26:** también lee un aviso que se **vuelve a publicar** (`e.tipo()` y la carga original más lo que se le
    agrega): lo sigue hasta cada aviso original, y si uno solo no se lee es `DESCARTE`. Un método del mismo nombre de otra
    clase del servicio ya no se toma por una llamada al propio. Hoy son 274 esquemas y 292 sitios, con 0 descartes.
+   **Qué no comprueba:** que haya esquema no quiere decir que cada evento cumpla el suyo. De 6 esquemas escritos a mano el
+   código no dice ni las claves, y de 9 datos no dice el tipo: ahí vale lo escrito y nadie lo confirma. De los otros
+   esquemas a mano se comparan las claves, no los tipos. Están uno por uno en
+   `docs/auditoria-produccion/esquemas-sin-confirmar.json`, con un tope que solo baja; uno nuevo es falla.
 6. **Fuera del registro**: `aportaya.identidad.revocacion` (no pasa por el outbox, GU-15) y las `.DLT` (copian el
    mensaje original con cabeceras de error).
 

@@ -47,6 +47,33 @@ class CompletarTipos(unittest.TestCase):
         self.assertEqual(re_.completar_tipos(esquema({"a": {}}, ["a"]), None)["properties"], {"a": {}})
 
 
+class SinConfirmar(unittest.TestCase):
+    ahora = {"tipos_sin_confirmar": ["x.y.a"], "a_mano_sin_comparar": ["x.z"]}
+    declarado = {**ahora, "tope_tipos_sin_confirmar": 1, "tope_a_mano_sin_comparar": 1}
+
+    def test_ve_el_tipo_que_el_codigo_dejo_de_decir(self):
+        previo = esquema({"a": TEXTO, "b": TEXTO, "c": {}}, [])
+        self.assertEqual(re_.sin_confirmar("x.y", {"a": {}, "b": TEXTO, "c": {}, "nuevo": {}}, previo), ["x.y.a"])
+
+    def test_lo_declarado_no_es_falla(self):
+        self.assertEqual(re_.comparar_sin_confirmar(self.ahora, self.declarado), [])
+
+    def test_uno_nuevo_es_falla_aunque_se_lo_declare(self):
+        dos = {**self.ahora, "tipos_sin_confirmar": ["x.y.a", "x.y.b"]}
+        self.assertEqual(len(re_.comparar_sin_confirmar(dos, self.declarado)), 1)
+        self.assertIn("solo baja", re_.comparar_sin_confirmar(dos, {**self.declarado, **dos})[0])
+
+    def test_un_esquema_a_mano_sin_comparar_nuevo_es_falla(self):
+        dos = {**self.ahora, "a_mano_sin_comparar": ["x.z", "x.w"]}
+        self.assertEqual(len(re_.comparar_sin_confirmar(dos, self.declarado)), 1)
+
+    def test_bajar_saca_y_baja_el_tope_pero_nunca_agrega(self):
+        otro = {"tipos_sin_confirmar": ["x.y.b"], "a_mano_sin_comparar": ["x.z"]}
+        nuevo = re_.bajar_sin_confirmar(otro, self.declarado)
+        self.assertEqual((nuevo["tipos_sin_confirmar"], nuevo["tope_tipos_sin_confirmar"]), ([], 0))
+        self.assertEqual(nuevo["a_mano_sin_comparar"], ["x.z"])
+
+
 REEMITE = """final class Avisos {
     static EventoDominio original(Caso c) {
         return new EventoDominio("garantia.aviso", "caso", c.id(), Map.of("id", c.id().toString()), traza());

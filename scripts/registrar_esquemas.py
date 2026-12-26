@@ -39,7 +39,10 @@ esquema ya esta en disco, esta escrito a mano y se CONSERVA mientras alguien emi
 dejaria sin contrato un evento vivo. Lo que el codigo si dice se comprueba igual: cada sitio con claves literales tiene que
 traer todas las obligatorias y ninguna que no este declarada; si no, es deriva. Se borra cuando nadie lo emite.
 
-Lo mismo con el tipo de un dato: donde el codigo no lo dice (`{}`), vale el que este escrito a mano en el esquema.
+Lo mismo con el tipo de un dato: donde el codigo no lo dice (`{}`), vale el que esta escrito a mano en el esquema.
+Ese tipo no lo comprueba nadie: sale listado en `docs/auditoria-produccion/esquemas-sin-confirmar.json`, igual que los
+esquemas `A MANO` de los que el codigo no dice ni las claves. Las dos listas tienen un tope que solo baja: si el codigo
+deja de decir un tipo, o nace otro esquema sin comparar, es FALLA.
 
 `--verificar` no escribe: compara lo extraido con lo que hay en disco y sale 1 si difieren (deriva codigo <-> esquemas)
 o si hay algun DESCARTE.
@@ -62,6 +65,8 @@ import urllib.request
 R = pathlib.Path(__file__).resolve().parent.parent
 SERVICIOS = R / "servicios"
 DESTINO = R / "contratos" / "esquemas-eventos"
+SIN_CONFIRMAR = R / "docs/auditoria-produccion/esquemas-sin-confirmar.json"
+LISTAS_SIN_CONFIRMAR = ("tipos_sin_confirmar", "a_mano_sin_comparar")
 TIPO = re.compile(r"^[a-z_]+\.[a-z_]+$")
 CT = "application/vnd.schemaregistry.v1+json"
 
@@ -584,6 +589,33 @@ def a_mano(tipo: str, claves_por_sitio: list[set[str]], actual: dict | None) -> 
     return actual if all(obligatorias <= claves <= declaradas for claves in claves_por_sitio) else None
 
 
+def sin_confirmar(tipo: str, props: dict, actual: dict | None) -> list[str]:
+    """Los datos cuyo tipo dice el archivo y el codigo no: nada comprueba que sigan siendo eso."""
+    previas = (actual or {}).get("properties", {})
+    return [f"{tipo}.{k}" for k, v in props.items() if not v and previas.get(k)]
+
+
+def comparar_sin_confirmar(ahora: dict[str, list[str]], declarado: dict) -> list[str]:
+    """Lo que nadie confirma esta declarado uno por uno y con un tope que solo baja (como `sin_revisar`)."""
+    mal = []
+    for lista, vistos in ahora.items():
+        previos, tope = declarado[lista], declarado[f"tope_{lista}"]
+        mal += [f"{lista}: {x} no estaba declarado; que el codigo lo diga" for x in sorted(set(vistos) - set(previos))]
+        mal += [f"{lista}: {x} ya no hace falta; `extraer` lo saca" for x in sorted(set(previos) - set(vistos))]
+        if len(previos) != tope:
+            mal.append(f"{lista}: tiene {len(previos)} y su tope es {tope}; el tope solo baja, y lo baja `extraer`")
+    return mal
+
+
+def bajar_sin_confirmar(ahora: dict[str, list[str]], declarado: dict) -> dict:
+    """Saca lo que el codigo ya dice y baja el tope. Nunca agrega."""
+    nuevo = dict(declarado)
+    for lista, vistos in ahora.items():
+        nuevo[lista] = [x for x in declarado[lista] if x in vistos]
+        nuevo[f"tope_{lista}"] = min(declarado[f"tope_{lista}"], len(nuevo[lista]))
+    return nuevo
+
+
 def completar_tipos(esquema: dict, actual: dict | None) -> dict:
     """Donde el codigo no dice el tipo (`{}`), vale el que esta escrito en el esquema."""
     previas = (actual or {}).get("properties", {})
@@ -595,8 +627,13 @@ def en_disco() -> dict[str, dict]:
     return {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in DESTINO.glob("*.json")} if DESTINO.is_dir() else {}
 
 
-def extraer(actuales: dict[str, dict] | None = None) -> tuple[dict[str, dict], dict[str, str], list[dict], int]:
-    """-> (esquemas, sin_payload_estable {tipo: motivo}, descartes [{cita, motivo}], sitios leidos)."""
+def extraer(actuales: dict[str, dict] | None = None, dudas: dict[str, list[str]] | None = None
+            ) -> tuple[dict[str, dict], dict[str, str], list[dict], int]:
+    """-> (esquemas, sin_payload_estable {tipo: motivo}, descartes [{cita, motivo}], sitios leidos).
+
+    En `dudas` deja lo que el codigo no confirma (`LISTAS_SIN_CONFIRMAR`)."""
+    dudas = {} if dudas is None else dudas
+    dudas.update({lista: [] for lista in LISTAS_SIN_CONFIRMAR})
     actuales = en_disco() if actuales is None else actuales
     resueltos, descartes, _ = sitios()
     por_tipo: dict[str, list[tuple[str, dict | None, str]]] = {}
@@ -615,6 +652,8 @@ def extraer(actuales: dict[str, dict] | None = None) -> tuple[dict[str, dict], d
             conservado = a_mano(tipo, [set(p) for _, p, _ in lista if p is not None], actuales.get(tipo))
             if conservado:
                 esquemas[tipo] = conservado
+                if all(p is None for _, p, _ in lista):
+                    dudas["a_mano_sin_comparar"].append(tipo)
             continue
         props: dict[str, dict] = {}
         for _, p, _ in lista:
@@ -623,6 +662,7 @@ def extraer(actuales: dict[str, dict] | None = None) -> tuple[dict[str, dict], d
                     props[k] = {}  # dos sitios no coinciden en el tipo: no se restringe
                 else:
                     props.setdefault(k, v)
+        dudas["tipos_sin_confirmar"] += sin_confirmar(tipo, props, actuales.get(tipo))
         esquemas[tipo] = completar_tipos({
             "$schema": "http://json-schema.org/draft-07/schema#",
             "title": tipo,
@@ -642,7 +682,8 @@ def _texto(esquema: dict) -> str:
 
 
 def cmd_extraer(verificar: bool) -> int:
-    esquemas, hallazgos, descartes, leidos = extraer()
+    dudas: dict[str, list[str]] = {}
+    esquemas, hallazgos, descartes, leidos = extraer(dudas=dudas)
     if not leidos:
         print("FALLA no se encontro ningun `new EventoDominio(` en servicios/: este control no miro nada.")
         return 1
@@ -660,10 +701,15 @@ def cmd_extraer(verificar: bool) -> int:
                       "esta escrito a mano y el codigo ya no cumple sus claves" if t not in nuevos else
                       "falta el esquema" if t not in actuales else "el codigo cambio")
             print(f"FALLA DERIVA {t}: {porque}")
+        declarado = json.loads(SIN_CONFIRMAR.read_text(encoding="utf-8"))
+        sin_declarar = comparar_sin_confirmar(dudas, declarado)
+        for m in sin_declarar:
+            print(f"FALLA SIN CONFIRMAR {m}")
         print(resumen)
+        print(" · ".join(f"{lista}={len(v)} (tope {declarado['tope_' + lista]})" for lista, v in dudas.items()))
         print(f"extraer --verificar: {len(nuevos)} esquemas en el codigo, {len(actuales)} en disco, {len(difieren)} con deriva")
         # Un descarte es un evento que el registro no ve: tan grave como la deriva.
-        return 1 if difieren or descartes else 0
+        return 1 if difieren or descartes or sin_declarar else 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     contradichos = sorted((set(actuales) - set(nuevos)) & set(hallazgos))
     for viejo in set(actuales) - set(nuevos) - set(hallazgos):
@@ -672,11 +718,17 @@ def cmd_extraer(verificar: bool) -> int:
         print(f"FALLA {t}: esta escrito a mano y el codigo ya no cumple sus claves; corregilo en {DESTINO.relative_to(R)}/{t}.json")
     for t, txt in nuevos.items():
         (DESTINO / f"{t}.json").write_text(txt, encoding="utf-8")
+    # Solo baja: lo nuevo no se declara solo, lo tiene que decir el codigo.
+    declarado = bajar_sin_confirmar(dudas, json.loads(SIN_CONFIRMAR.read_text(encoding="utf-8")))
+    SIN_CONFIRMAR.write_text(json.dumps(declarado, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    sin_declarar = comparar_sin_confirmar(dudas, declarado)
+    for m in sin_declarar:
+        print(f"FALLA SIN CONFIRMAR {m}")
     for clave, motivo in sorted(hallazgos.items()):
         print(f"{'A MANO' if clave in nuevos else 'SIN_PAYLOAD_ESTABLE'} {clave}: {motivo}")
     print(resumen)
     print(f"extraer: {len(nuevos)} esquemas escritos en {DESTINO.relative_to(R)}, {len(hallazgos)} tipos sin payload estable")
-    return 1 if descartes or contradichos else 0
+    return 1 if descartes or contradichos or sin_declarar else 0
 
 
 def cmd_tipos() -> int:

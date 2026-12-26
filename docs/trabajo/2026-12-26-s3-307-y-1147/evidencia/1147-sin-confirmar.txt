@@ -1,0 +1,21 @@
+$ python3 -I scripts/test_registrar_esquemas.py
+Ran 21 tests in 3.361s
+
+OK
+
+$ python3 scripts/registrar_esquemas.py extraer --verificar
+sitios `new EventoDominio(` leidos=292 · resueltos=292 · descartes=0 · tipos sin payload estable=60
+tipos_sin_confirmar=9 (tope 9) · a_mano_sin_comparar=6 (tope 6)
+extraer --verificar: 274 esquemas en el codigo, 274 en disco, 0 con deriva
+
+# con grupoId como entero en CU69Invitar (copia aparte)
+FALLA SIN CONFIRMAR tipos_sin_confirmar: grupos.invitacion_enviada.grupoId no estaba declarado; que el codigo lo diga
+sitios `new EventoDominio(` leidos=292 · resueltos=292 · descartes=0 · tipos sin payload estable=60
+tipos_sin_confirmar=10 (tope 9) · a_mano_sin_comparar=6 (tope 6)
+extraer --verificar: 274 esquemas en el codigo, 274 en disco, 0 con deriva
+salida 1
+
+# lo mismo, con el control anterior
+sitios `new EventoDominio(` leidos=292 · resueltos=292 · descartes=0 · tipos sin payload estable=60
+extraer --verificar: 274 esquemas en el codigo, 274 en disco, 0 con deriva
+salida 0
