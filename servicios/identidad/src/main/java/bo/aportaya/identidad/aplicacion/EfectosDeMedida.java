@@ -7,6 +7,7 @@ import bo.aportaya.identidad.dominio.RegistroDeMedida.Apelacion;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Expediente;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.FeriadosDeMedidas;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.TextosDeMedidaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -19,7 +20,6 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -131,9 +131,8 @@ final class EfectosDeMedida {
 
     /** El plazo de la segunda instancia corre desde la recepcion, en dias habiles de La Paz (A-3). */
     OffsetDateTime limiteResolucionApelacion(DSLContext dsl, Expediente e, OffsetDateTime ahora) {
-        OffsetDateTime recepcionLocal = ahora.atZoneSameInstant(Reloj.ZONA).toOffsetDateTime();
         int dias = diasResolucionApelacion(dsl, e, ahora);
-        return PlazosDeMedida.limiteResolucionApelacion(recepcionLocal, dias, calendario(dsl, recepcionLocal));
+        return PlazosDeMedida.limiteResolucionApelacion(ahora, dias, calendario(dsl, ahora));
     }
 
     private int diasResolucionApelacion(DSLContext dsl, Expediente e, OffsetDateTime ahora) {
@@ -177,9 +176,8 @@ final class EfectosDeMedida {
     }
 
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
-        Set<java.time.LocalDate> no =
-                medidas.noHabiles(dsl, desde.toLocalDate(), desde.toLocalDate().plusDays(90));
-        return PlazosDeMedida.calendario(no);
+        // El dia es el de La Paz, el mismo desde el que cuenta el plazo.
+        return FeriadosDeMedidas.desde(dsl, desde.atZoneSameInstant(Reloj.ZONA).toLocalDate());
     }
 
     CU134GestionarMedida.Vista vista(DSLContext dsl, UUID id) {

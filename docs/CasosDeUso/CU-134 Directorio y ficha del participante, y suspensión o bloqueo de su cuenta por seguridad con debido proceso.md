@@ -154,6 +154,10 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
     de Cumplimiento con su antigüedad (ALR-58). La fecha límite se calcula en días hábiles
     ([[CU-59 Mantener el calendario de días no hábiles]]) al quedar avisada **y se guarda**.
     *PROVISORIO: las dos formas de quedar avisada las confirman Cumplimiento y Legal; el correo solo está apagado.*
+    Todo plazo de defensa, también el de apelación, cuenta solo días hábiles —ni sábados, ni domingos, ni feriados
+    nacionales— y termina a las 23:59:59 de La Paz del último. Si faltan cargar los feriados de un año, no se calcula: falla
+    con aviso. Los que se guardaron con otra cuenta se recalculan una vez, sin acortar ninguno, con
+    `docs/operacion/plazos-de-medida-recalcular.sql`.
 11. **Descargo.** El participante presenta su argumento y evidencias desde la app. Con
     `SUSPENDIDO` la app **no** se le cierra del todo (ver paso 15 y D-6): puede entrar en
     modo restringido para ver la medida y defenderse. Con `BLOQUEADO_SEGURIDAD` por cuenta

@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.dominio;
 
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
+import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.PlazoHabil;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.DayOfWeek;
@@ -20,11 +21,20 @@ public final class PlazosDeMedida {
 
     private PlazosDeMedida() {}
 
-    /** Los dias que no corren: sabado, domingo y los feriados del catalogo. */
-    public static CalendarioHabil calendario(Set<LocalDate> feriados) {
-        return dia -> dia.getDayOfWeek() == DayOfWeek.SATURDAY
-                || dia.getDayOfWeek() == DayOfWeek.SUNDAY
-                || feriados.contains(dia);
+    /**
+     * Los dias que no corren: sabado, domingo y los feriados del catalogo. Un anio sin feriados cargados no tiene «ninguno»: no se
+     * sabe. Ahi no se calcula el plazo, porque saldria mas corto de lo que le corresponde a la persona.
+     */
+    public static CalendarioHabil calendario(Set<LocalDate> feriados, Set<Integer> aniosCargados) {
+        return dia -> {
+            if (!aniosCargados.contains(dia.getYear())) {
+                throw new ErrorDeDominio("Faltan cargar los feriados de " + dia.getYear()
+                        + " en catalogo.dia_no_habil: el plazo de defensa no se calcula sin ellos");
+            }
+            return dia.getDayOfWeek() == DayOfWeek.SATURDAY
+                    || dia.getDayOfWeek() == DayOfWeek.SUNDAY
+                    || feriados.contains(dia);
+        };
     }
 
     /** Los parametros de la politica vigente con la que se abrio el expediente. */

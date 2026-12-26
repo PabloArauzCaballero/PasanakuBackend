@@ -12,12 +12,9 @@ import bo.aportaya.identidad.dominio.RegistroDeMedida.Apelacion;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Expediente;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Hito;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio.PoliticaVigente;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -254,17 +251,6 @@ public abstract class LecturasDeMedidasRepositorio {
                 .from(USUARIO)
                 .where(USUARIO.ID.eq(usuarioId))
                 .fetchOptional(USUARIO.ESTADO);
-    }
-
-    /** Dias no habiles nacionales y de plataforma entre dos fechas ({@code catalogo.dia_no_habil}). */
-    public Set<LocalDate> noHabiles(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        var fecha = DSL.field(DSL.name("fecha"), LocalDate.class);
-        return new HashSet<>(dsl.select(fecha)
-                .from(DSL.table(DSL.name("catalogo", "dia_no_habil")))
-                .where(fecha.between(desde, hasta))
-                .and(DSL.field(DSL.name("alcance"), String.class).in("NACIONAL", "PLATAFORMA"))
-                .and(DSL.field(DSL.name("grupo_id"), UUID.class).isNull())
-                .fetch(fecha));
     }
 
     private static Expediente expediente(Record r) {
