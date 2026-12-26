@@ -13,6 +13,9 @@ abstract final class TextosDeTickets {
   static const reclamar = 'Hacer un reclamo formal';
   static const reclamarDetalle =
       'Queda registrado con un número y un plazo de respuesta que fija la norma.';
+  static const misReclamos = 'Mis reclamos';
+  static const misReclamosDetalle =
+      'En qué está cada uno y qué te respondimos.';
 
   // Lista
   static const cargandoTickets = 'Cargando tus tickets';

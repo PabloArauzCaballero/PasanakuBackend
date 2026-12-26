@@ -3,6 +3,7 @@ package bo.aportaya.cumplimiento.web;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
+import bo.aportaya.cumplimiento.aplicacion.ConsultarMisReclamos;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
@@ -10,6 +11,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FichaDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FrenoDeReclamo;
+import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeMisReclamos;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReclamos;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRespuestaReclamo;
@@ -23,6 +25,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,16 +45,19 @@ public class ReclamosController implements ReclamosApi {
     private final ConsultarEfectoDelReclamo efecto;
     private final ConsultarBandejaDeReclamos bandeja;
     private final CU52AtenderReclamo cu52;
+    private final ObjectProvider<ConsultarMisReclamos> mios;
     private final SesionDeLaPeticion sesion;
 
     public ReclamosController(
             ConsultarEfectoDelReclamo efecto,
             ConsultarBandejaDeReclamos bandeja,
             CU52AtenderReclamo cu52,
+            ObjectProvider<ConsultarMisReclamos> mios,
             SesionDeLaPeticion sesion) {
         this.efecto = efecto;
         this.bandeja = bandeja;
         this.cu52 = cu52;
+        this.mios = mios;
         this.sesion = sesion;
     }
 
@@ -86,6 +92,19 @@ public class ReclamosController implements ReclamosApi {
         salida.setPlazoRespuesta(ingreso.salida().plazoRespuesta());
         salida.setDiasHabilesPlazo(ingreso.salida().diasHabilesPlazo());
         return ResponseEntity.status(ingreso.repetido() ? 200 : 201).body(salida);
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<PaginaDeMisReclamos> listarMisReclamos(
+            Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-52", "mios");
+        return ResponseEntity.ok(MapeoDeReclamos.mios(mios.getObject()
+                .listar(
+                        limite,
+                        Optional.ofNullable(despuesDeFecha),
+                        Optional.ofNullable(despuesDeId),
+                        sesion.actual())));
     }
 
     // La cola del Punto de Reclamo: sin texto ni persona, por eso alcanza RECLAMO_VER.

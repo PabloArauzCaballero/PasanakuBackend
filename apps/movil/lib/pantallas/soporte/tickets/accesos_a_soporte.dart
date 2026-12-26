@@ -12,6 +12,7 @@ import 'textos_de_tickets.dart';
 const rutaMisTickets = '/soporte/tickets';
 const rutaNuevoTicket = '/soporte/tickets/nuevo';
 const rutaNuevoReclamo = '/pasanaku/reclamos/nuevo';
+const rutaMisReclamos = '/pasanaku/reclamos';
 
 /// La puerta a una persona desde Ayuda, en la cabecera: siempre a la vista y sin empujar
 /// los tutoriales (va dentro del `Row` de `CabeceraDeInicio`). La elección con su explicación va en la hoja que abre.
@@ -42,7 +43,7 @@ class AccesosASoporte extends StatelessWidget {
   );
 }
 
-/// Las tres opciones, cada una con lo que la distingue: un ticket se conversa; un
+/// Las cuatro opciones, cada una con lo que la distingue: un ticket se conversa; un
 /// reclamo formal lleva número y plazo.
 class _OpcionesDeSoporte extends StatelessWidget {
   const _OpcionesDeSoporte();
@@ -77,6 +78,12 @@ class _OpcionesDeSoporte extends StatelessWidget {
               TextosDeTickets.reclamar,
               TextosDeTickets.reclamarDetalle,
               rutaNuevoReclamo,
+            ),
+            (
+              IconosDeMarca.lista,
+              TextosDeTickets.misReclamos,
+              TextosDeTickets.misReclamosDetalle,
+              rutaMisReclamos,
             ),
           ])
             AccesoDeAyuda(

@@ -121,10 +121,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 3.4.0   # 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 3.5.0   # 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.5.0 (2026-12-26) · MIS RECLAMOS (CU-52), aditivo: `listarMisReclamos` le da a la persona los suyos, con el limite para
+    responderle y la respuesta. No dice quien lo atiende. Consumidor: app.
 
 
     3.4.0 (2026-12-25) · La respuesta de `declararPep` trae solo `declaracionId`. `exigeDiligenciaReforzada` y `nivelRiesgo` pasan a
@@ -612,6 +616,30 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
   /reclamos/propios:
+    get:
+      operationId: listarMisReclamos           # CU-52 (App: «codigo, plazo y estado siempre a la vista»)
+      summary: Los reclamos de quien pregunta, el mas nuevo primero
+      description: >-
+        La persona sale del token: no hay parametro para preguntar por otra. Cada uno trae lo que ella escribio, el
+        limite GUARDADO para responderle y, si ya la hay, la respuesta. Nunca quien lo atiende. Pagina por cursor
+        (fechaIngreso, id).
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina de reclamos propios (vacia si no hizo ninguno)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMisReclamos' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU52-07 FILTRO_DE_BANDEJA_INVALIDO (cursor a medias)
+        '403':
+          description: Sin sesion de participante
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: ingresarReclamoPropio       # CU-52 (H3.S7.M1: reclamar un error, p.ej. de calificacion)
       summary: Ingresar un reclamo propio
@@ -1995,6 +2023,42 @@ components:
         estado:           { type: string, enum: [INGRESADO] }
         plazoRespuesta:   { type: string, format: date-time }
         diasHabilesPlazo: { type: integer, description: Dias habiles del plazo que fija la norma. }
+    PaginaDeMisReclamos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/MiReclamo' }
+        proximaFecha: { type: [string, 'null'], format: date-time }
+        proximoId:    { type: [string, 'null'], format: uuid }
+    MiReclamo:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, codigo, categoria, producto, descripcion, estado, fechaIngreso, limiteVigente, prorrogado, vencido]
+      properties:
+        reclamoId:     { type: string, format: uuid }
+        codigo:        { type: string }
+        categoria:     { type: string, enum: [COMISION, OPERACION_NO_RECONOCIDA, SALDO, SERVICIO, DATOS_PERSONALES, GRUPO] }
+        producto:      { type: string }
+        descripcion:   { type: string }
+        montoReclamado:
+          type: [string, 'null']
+          pattern: '^\d+\.\d{2}$'
+          description: Cadena decimal, en la moneda de `moneda`.
+        moneda:        { type: [string, 'null'], enum: [BOB, USD, null] }
+        estado:        { type: string, enum: [INGRESADO, EN_ANALISIS, RESPONDIDO, CERRADO, ELEVADO] }
+        fechaIngreso:  { type: string, format: date-time }
+        limiteVigente:
+          type: string
+          format: date-time
+          description: Hasta cuando le tenemos que responder. La prorroga si la hay; guardado, no recalculado.
+        prorrogado:    { type: boolean }
+        vencido:       { type: boolean, description: Sin respuesta y con el limite ya pasado. }
+        resultado:     { type: [string, 'null'], enum: [FAVORABLE, DESFAVORABLE, PARCIAL, DESISTIDO, null] }
+        respuesta:     { type: [string, 'null'] }
+        fechaRespuesta: { type: [string, 'null'], format: date-time }
     EntradaRespuestaReclamo:
       type: object
       additionalProperties: false

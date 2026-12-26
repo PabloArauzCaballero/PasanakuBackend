@@ -17,6 +17,7 @@ import 'pantalla_unirse_al_grupo.dart';
 import 'pantalla_mi_estado_de_la_sesion.dart';
 import 'pantalla_mi_puntaje.dart';
 import 'pantalla_pedir_cupo.dart';
+import 'pantalla_mis_reclamos.dart';
 import 'pantalla_reclamo.dart';
 import 'pantalla_retiro.dart';
 import 'pantalla_transparencia.dart';
