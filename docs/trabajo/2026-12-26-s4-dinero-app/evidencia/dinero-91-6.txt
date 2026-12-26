@@ -1,0 +1,21 @@
+Salida literal de integrationTest con base real. Datos sinteticos.
+
+ASIENTO | aporte QR pago=624fa3b1-2b1d-4fba-a9c1-54edeec8bc08 | DEBE custodia 500.00 | HABER SG.BOB.4f4ceb 500.00 | suma debe = suma haber
+ASIENTO | aporte_cobrado pago=670db694-5645-4ac5-a132-6778ddae0fc9 | DEBE SU.BOB.8763a8 500.00 | HABER SG.BOB.8763a8 500.00 | billetera usuario 1000.00 -> 500.00 | grupo 0.00 -> 500.00
+ASIENTO | entre personas | [RC-2-da65df14 120.50 0.00, RC-2-da65df14 0.00 120.50]
+CUADRE | mayor usuarios -1000.00 | mayor grupos 1000.00 | libro grupo 1000.00 | cache 1000.00
+M23 ASIENTO | USUARIO DEBE 400.00 BOB | PUENTE_CUSTODIA HABER 395.00 BOB | PLATAFORMA_INGRESOS HABER 5.00 BOB | SUMA debe=400.00 haber=400.00
+M23 CONTRA-ASIENTO | USUARIO HABER 400.00 BOB | PUENTE_CUSTODIA DEBE 395.00 BOB | PLATAFORMA_INGRESOS DEBE 5.00 BOB | SUMA debe=400.00 haber=400.00
+P-22 IDEMPOTENCIA | mismo evento x2 -> REVERTIDO, DUPLICADO | monto_pagado=0.00 | filas REVERSADO del pago=1
+P-22 REVERSA | pago=17c9247e-fa81-4d7f-b833-c893fe3b5409 ACREDITADO -> REVERSADO | cuota PAGADO -> PENDIENTE | monto_pagado 500.00 -> 0.00
+REVERSA | contra-asiento 5952c859-671b-483d-beb8-28814a832d24 del asiento a3ed203c-ab33-4331-acbc-731d77551d65 | reverso del libro a8e9d45b-5cee-4c1a-9ea2-dac94026eea8
+
+Idempotencia (pruebas en verde, base real):
+- transferencia: ocho envios a la vez con la misma clave dejan una transferencia y un asiento (CU12AsientoDeTransferenciaTest)
+- cuota: seis envios de la misma cuota confirmada, un solo pago; repetir la clave devuelve el mismo pago (CU21CuotaConfirmadaTest)
+- cuenta destino: seis registros a la vez, una sola cuenta (CU18CuentaConfirmadaTest)
+
+Cuadre: linea CUADRE de arriba (CUConsumoDeAportesTest). El saldo del mayor es SUM(haber) - SUM(debe) de movimiento_contable por
+cuenta; usuarios y grupos suman cero y coinciden con el libro y con el saldo guardado.
+Reversa: contra-asiento en la linea REVERSA; en la transferencia, CU12AsientoDeTransferenciaTest "el reverso escribe el contra-asiento".
+Redondeo: este trabajo no divide importes. Entran y se comparan con dos decimales; no hay residuo.

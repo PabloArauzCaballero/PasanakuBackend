@@ -39,3 +39,20 @@ billetera/misma_clave_tras_cerrar_test.dart: retiro: con otro importe es otro [E
 billetera/misma_clave_tras_cerrar_test.dart: retiro: el banco lo rechazó → pedirlo de nuevo es otro [E]
 billetera/misma_clave_tras_cerrar_test.dart: retiro en duda sin cerrar: no se cambia el importe y reintentar es el mismo, sin otro código [E]
 billetera/misma_clave_tras_cerrar_test.dart: lo guardado no lleva la evidencia ni el código [E]
+
+# cuota con codigo: la prueba nueva con lib/ sin el cambio
+00:01 +0 -1: pide el código mostrando el importe, ligado a esta cuota, y recién ahí paga [E]
+00:01 +0 -2: volver sin pagar no manda nada y deja pagar después [E]
+00:02 +0 -3: se pierde la respuesta: comprobar es el mismo pago, sin otro código y sin cobrar dos veces [E]
+00:02 +0 -4: dos toques seguidos abren un solo código y pagan una vez [E]
+00:02 +0 -5: cambió lo que se debe (AP-CU21-14): lo explica, relee el importe y pide otro código con otra clave [E]
+00:02 +0 -6: AP-CU21-03 dice el motivo y no deja en duda [E]
+00:03 +0 -10: AP-CU21-18 dice el motivo y no deja en duda [E]
+00:03 +0 -7: AP-CU21-13 dice el motivo y no deja en duda [E]
+00:03 +0 -8: AP-CU21-15 dice el motivo y no deja en duda [E]
+00:03 +0 -9: AP-CU21-17 dice el motivo y no deja en duda [E]
+00:04 +0 -11: AP-CU21-19 dice el motivo y no deja en duda [E]
+00:04 +0 -12: sin billetera activa no se pide un código que no sirve [E]
+
+# con el cambio
+00:04 +12: All tests passed!

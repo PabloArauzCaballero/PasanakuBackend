@@ -7,13 +7,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.aportes.aplicacion.CU100EmitirAvisoDePagoSimulado;
 import bo.aportaya.aportes.aplicacion.CU100SimularPagosDePasarela;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
 import bo.aportaya.aportes.aplicacion.ConsultarPrimeraCuota;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDiario;
 import bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import org.junit.jupiter.api.DisplayName;
@@ -35,7 +35,7 @@ class SimuladorDePagosWebTest {
     private CU21CobrarAporte cu21;
 
     @MockitoBean
-    private CU21PagarConSaldo conSaldo;
+    private PagarCuotaConfirmada conSaldo;
 
     @MockitoBean
     private ConsultarEstadoDelParticipante estados;

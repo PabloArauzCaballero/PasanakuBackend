@@ -1,0 +1,32 @@
+Pruebas del servidor sobre la union de la cuota (base real en integrationTest). pruebas / saltadas / fallos / errores
+
+integrationTest nucleo-financiero '*CU12*' '*CU13*'      284 / 0 / 0 / 0
+integrationTest aportes '*CU21*'                         219 / 0 / 0 / 0
+integrationTest identidad '*CU04*' '*CU09*' '*StepUp*'   261 / 0 / 0 / 0
+integrationTest grupos                                          142 / 0 / 0 / 0
+integrationTest tarifas                                         31 / 0 / 0 / 0
+integrationTest nucleo-financiero, aportes al grupo             32 / 0 / 0 / 0
+integrationTest aportes '*CU14*' (reversa)                      27 / 0 / 0 / 0
+test         aportes             147 / 0 / 0 / 0
+webTest      aportes             180 / 0 / 0 / 0
+contractTest aportes             8 / 0 / 0 / 0
+test         grupos              161 / 0 / 0 / 0
+webTest      grupos              262 / 0 / 0 / 0
+contractTest grupos              13 / 0 / 0 / 0
+test         identidad           353 / 0 / 0 / 0
+webTest      identidad           272 / 0 / 0 / 0
+contractTest identidad           26 / 0 / 0 / 0
+test         nucleo-financiero   298 / 0 / 0 / 0
+webTest      nucleo-financiero   246 / 0 / 0 / 0
+contractTest nucleo-financiero   30 / 0 / 0 / 0
+test         tarifas             84 / 0 / 0 / 0
+webTest      tarifas             116 / 0 / 0 / 0
+contractTest tarifas             1 / 0 / 0 / 0
+test         entregas            109 / 0 / 0 / 0
+webTest      entregas            128 / 0 / 0 / 0
+contractTest entregas            9 / 0 / 0 / 0
+
+Sin el control del codigo en PagarCuotaConfirmada (cambio temporal, restaurado):
+CU21CuotaConfirmadaTest > rechaza · sin confirmar AP-CU21-13; vencida, ajena o de otra cosa AP-CU21-14: no se cobra nada FAILED
+CU21CuotaConfirmadaTest > rechaza · con el interruptor apagado se admite que falte, nunca una confirmacion que no vale FAILED
+CU21CuotaConfirmadaTest > rechaza · si lo que se debe cambio despues de confirmar, no se cobra otro importe (AP-CU21-14) FAILED
