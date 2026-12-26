@@ -19,7 +19,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `a1cea2507` | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Paso 1 completo, #1196 | `7db59ce4c` | punta CONGELADA: última tanda y corrida chica juntas, con 303 y 302. Unida a `dev` `0f9d66ea4` da su mismo árbol. Falta el visto de R3 sobre las pantallas de E14, la CI completa y renovar los vistos por la diferencia con `61372503e` |
+| Paso 1 completo, #1196 | `7db59ce4c` | punta CONGELADA (árbol `541c509d829a`; la CI corre sobre un commit posterior con el mismo árbol y sin `[skip ci]`: ver #1196): última tanda y corrida chica juntas, con 303 y 302. Unida a `dev` `0f9d66ea4` da su mismo árbol. Falta el visto de R3 sobre las pantallas de E14, la CI completa y renovar los vistos por la diferencia con `61372503e` |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
 | Todo junto a `test`, #1198 | — | borrador; no fusionar, reemplazarlo por el PR del pase |
