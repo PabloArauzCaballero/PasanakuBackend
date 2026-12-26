@@ -14,7 +14,7 @@
 **1.** Entrar al servidor y bajar los guiones revisados. Tiene que terminar en `SEGUIR` y mostrar el mismo commit:
 
 ```bash
-V=COMMIT_REVISADO; cd /opt/aportaya && git -C repo fetch -q origin $V && git -C repo show $V:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash -s -- $V
+V=65feba8f1c70aa961294aaea3143c82fae74f50d; cd /opt/aportaya && git -C repo fetch -q origin $V && git -C repo show $V:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash -s -- $V
 ```
 
 | # | Qué hacer | ¿Se repite si cambia el código? |

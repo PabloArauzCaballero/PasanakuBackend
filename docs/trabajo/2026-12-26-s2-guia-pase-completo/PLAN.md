@@ -44,6 +44,10 @@
 | H1.S3.M5 | Guía, hoja de la persona, variables, plan y aviso | sin contradicciones con el pase único | `grep` de «paso 2» | HECHO |
 | H1.S3.M6 | Etapas `cuentas`, `cerrar`, `desplegar`, `volver` y `reabrir` en un servidor simulado | terminan en `SEGUIR`, y se niegan fuera de orden | cadena completa contra PostgreSQL real y Docker, Coolify y Kafka simulados | HECHO |
 | H1.S3.M7 | Etapas `preparar`, `comprobar`, `confirmar` y `abrir` con servicios de verdad | terminan en `SEGUIR` | correrlas en el servidor | A MEDIAS: los comandos corren y sus juicios se probaron con salidas de ejemplo; contra servicios reales, no |
+| H1.S3.M8 | Paso 1 fijado a un commit y comprobado | se niega con otra cosa que un commit completo, o si un archivo cambió | `instalar.sh` desde GitHub, y casos inválidos | HECHO |
+| H1.S3.M9 | Cada etapa se puede repetir después de un corte | `kill -9` en cada comando que cambia algo, y al repetir `SEGUIR` | `serie-de-cortes.sh` | HECHO |
+| H1.S3.M10 | Cada freno da `PARAR` | 18 fallas puestas a propósito | `frenos.sh` | HECHO |
+| H1.S3.M11 | Listas simuladas (216), solo si el código las trae | `PARAR` si faltan o el perfil no es local ni test | `cargadas` con y sin `ed6dd4f3d` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

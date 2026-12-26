@@ -1,0 +1,83 @@
+Cortes con kill -9 y frenos, 26/12. Servidor simulado: ../../2026-12-25-d1-pases/ensayo/servidor-simulado (armar.sh, serie-de-cortes.sh, frenos.sh).
+Base PostgreSQL y esquema: reales. Docker, Coolify, Kafka y despliegue: dobles; el despliegue reemplaza los contenedores de a uno, con otro nombre.
+
+== cortes en cerrar
+cerrar · comando 079 a los 0s: cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 081 a los 0.3s: cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 082 a los 2s: cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 083 a los 0.4s: YA HABIA TERMINADO · estado al cortar: SEGUIR · al repetir: SEGUIR
+cerrar · comando 083 a los 1.2s: cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 083 a los 0.8s: cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 605 tablas
+   andando: 18 de 19 · construido: 2cb096d08
+   base con init: true
+cerrar · comando 084 a los 0.1s: cortado · estado al cortar: ninguno · al repetir: SEGUIR
+
+== cortes en desplegar y volver
+== desplegar
+desplegar · comando 089 a los 0.3s: cortado · estado al cortar: ninguno · al repetir: SEGUIR
+desplegar · comando 093 a los 0s: cortado · estado al cortar: ninguno · al repetir: SEGUIR
+desplegar · comando 094 a los 6s: YA HABIA TERMINADO · estado al cortar: SEGUIR · al repetir: SEGUIR
+34 personas, 645 tablas
+   andando: 19 de 19 · construido: 2dd060be4
+== desplegar otra vez, ya desplegado
+SEGUIR
+34 personas, 645 tablas
+   andando: 19 de 19 · construido: 2dd060be4
+== volver
+volver · comando 139 a los 3s: cortado · estado al cortar: ninguno · al repetir: SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 2cb096d08
+(094 a los 6s no llego a cortar nada: ya estaba desplegado. Ese corte es el que sigue)
+== segundo pase, cortado con el cambio de base a medio aplicar
+SEGUIR
+desplegar · comando 094 ([ "$(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "select count(*) from information_schema.tables where table_type=\$\$BASE TABLE\$\$")" -gt 610 ]): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 645 tablas
+   andando: 19 de 19 · construido: 2dd060be4
+== volver
+SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 2cb096d08
+== tercer pase, cortado con los servicios a medio reemplazar
+SEGUIR
+desplegar · comando 094 ([ "$(grep -c " si$" sim/contenedores)" -ge 6 ]): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 645 tablas
+   andando: 19 de 19 · construido: 2dd060be4
+== volver, cortado al volver a desplegar
+volver · comando 141 (a los 4s): cortado · estado al cortar: ninguno · al repetir: SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 2cb096d08
+volver
+FIN
+
+== frenos: se rompe una cosa por vez
+falta una cuenta en Coolify                          PARAR · Paso 1-B · Probar la lectura de Coolify (no cambia nada) · guia, linea 351
+un interruptor mal cargado                           PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 477
+el despliegue automatico sigue activo                PARAR: el despliegue automatico no quedo detenido · Paso 2 · Frenar lo automático · guia, linea 598
+son las 17                                           PARAR · Paso 4 · La hora · guia, linea 1378
+alguien fusiono en test antes de tiempo              PARAR · Paso 4 · La hora · guia, linea 1395
+la base no contesta                                  PARAR · Paso 4 · Dejar que termine lo que quedó en camino · guia, linea 1412
+sin escribir la palabra                              No se hizo nada.
+todo sano: cerrar                                    SEGUIR
+sin fusionar                                         PARAR · Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR · guia, linea 1510
+la app nueva no salio                                PARAR · Paso 5 · Esperar la app nueva antes de construir · guia, linea 1527
+un guion del servidor no es el del pase              PARAR: no son los guiones de test · Paso 6 · Antes de lanzarlo · guia, linea 1579
+el despliegue falla                                  PARAR: no termino en «listo en 2dd060b». No abrir la entrada · Paso 6 · Detener los servicios viejos · guia, linea 1624
+reabrir despues de eso                               PARAR: la base ya pudo cambiar, y el codigo de antes no sirve con ella. Usar «volver»
+hay un despliegue por detras                         PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+todo sano: desplegar                                 SEGUIR
+faltan canales                                       PARAR · Seis frenos, antes de avisar que TEST volvió · 1 · Ningún canal sin crear · guia, linea 1798
+un interruptor que va apagado                        PARAR · Reemplazo, disolución y traspaso, sin cargar   (la primera vez dijo SEGUIR: cerrar no lo miraba. Corregido)
+retiros de negocios encendidos                       PARAR · Los retiros de negocios, apagados
+una pagina no contesta                               PARAR: alguna pagina no contesta bien
+todo sano: comprobar                                 SEGUIR
+
+== instalador
+sin commit, commit corto, nombre de rama, commit inexistente: PARAR
+archivo cambiado, archivo borrado, instalacion sin terminar: la etapa siguiente dice PARAR
+con una etapa corriendo: PARAR · 45 cortes en momentos distintos: la copia quedo entera las 45 veces
+desde GitHub, con el commit 65feba8f1: SEGUIR, y los archivos son iguales a los del commit
+
+== listas simuladas (216), con ed6dd4f3d
+el codigo no la trae: SEGUIR · la trae y no esta cargada, o esta en false: PARAR · cargada con perfil local: SEGUIR · cargada con perfil production: PARAR
+canales: 502 con 2dd060be4 y 504 con ed6dd4f3d; la lista sale del commit

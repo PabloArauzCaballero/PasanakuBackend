@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 12 — 91,7 %.**
+> **AVANCE: 15 / 16 — 93,8 %.**
 
 # Reporte — Guía del pase completo a TEST y ensayo de datos
 
@@ -15,12 +15,16 @@
 | H1.S2.M1 | El esquema entra dos veces sin perder filas y queda igual a una base nueva | `ensayo/datos.sh 2cb096d08 2dd060be4` | PASS · [salida](./evidencia/ensayo-de-datos.txt) |
 | H1.S2.M2 | La corrección 304 toca solo lo que corresponde | guion con 11 casos | PASS · [salida](./evidencia/condicion-304.txt) |
 | H1.S2.M3 | Ningún arreglo perdido (275) | `ensayo/comparar-ramas/` | PASS · [salida](./evidencia/comparacion-275.txt) |
-| H1.S3.M1 | Hoja corta, con pasos y personas | lectura; 601 palabras | PASS |
+| H1.S3.M1 | Hoja corta, con pasos y personas | lectura; 704 palabras | PASS |
 | H1.S3.M2 | El código final está en un solo archivo | `grep` del commit | PASS · `guiones/PASE` |
 | H1.S3.M3 | Guiones que corren los comandos de la guía y se detienen solos | cadena en un servidor simulado | PASS · [salida](./evidencia/guiones-simulados.txt) |
 | H1.S3.M4 | `piezas` acepta el código del pase y rechaza el anterior | `piezas` en los dos | PASS · 37 de 37; con `2dbb9fbc1`, 8 faltantes y `PARAR` |
 | H1.S3.M5 | Guía, hoja de la persona, variables, plan B y aviso, para un solo pase | `grep` de restos de «paso 1» y «paso 2» | PASS |
 | H1.S3.M6 | `cuentas`, `cerrar`, `desplegar`, `volver` y `reabrir` | cadena en un servidor simulado | PASS · misma salida |
+| H1.S3.M8 | Se instala un commit exacto, y cada etapa comprueba que nada cambió | `instalar.sh` desde GitHub | PASS · [salida](./evidencia/cortes-y-frenos.txt) |
+| H1.S3.M9 | Después de un corte, repetir la etapa la termina | `serie-de-cortes.sh` | PASS · misma salida |
+| H1.S3.M10 | Cada freno probado da `PARAR` | `frenos.sh` | PASS · misma salida |
+| H1.S3.M11 | Control de las listas simuladas, solo si el código las trae | `cargadas` con `ed6dd4f3d` | PASS · misma salida |
 
 ## A medias
 ### H1.S3.M7 — `preparar`, `comprobar`, `confirmar` y `abrir` con servicios de verdad
@@ -32,7 +36,7 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Tercera tanda, si entra | `TODO` | La orquestadora da el commit: se cambia `guiones/PASE`, y se repiten `ensayo/datos.sh`, la comparación de ramas y `piezas` |
+| Tercera tanda, si entra | `TODO` | La orquestadora da el commit: se cambia `guiones/PASE` y el commit del paso 1 de la hoja, y se repiten `ensayo/datos.sh`, la comparación de ramas y `piezas` |
 
 ## Evidencia
 ```text
@@ -59,6 +63,8 @@ Comparacion 275: candidatos 1582 · fuera 470 · ramas con algo 154 · sin poder
 - El servidor real, Coolify, Traefik, los certificados y los datos de TEST. Los conteos son sobre datos sintéticos.
 - Cuánto tarda en construir ese servidor. Es la parte más larga; `preparar` lo lee del registro.
 - La app en iPhone.
+- El perfil con que corre TEST: la documentación dice `local`. El control lo lee en el servidor si el código trae la 216.
+- El corte de `cuentas`: se repitió entera, pero no se la cortó a la mitad.
 - `volver` en el simulador devolvió la base; no reconstruyó imágenes ni levantó servicios.
 
 ## Desvíos del plan
@@ -67,6 +73,8 @@ Comparacion 275: candidatos 1582 · fuera 470 · ramas con algo 154 · sin poder
 
 ## Riesgos residuales
 - **Corregido hoy, y pesa:** el guion nuevo del servidor no despliega si en Coolify faltan las variables de `notificaciones` y `alarmas`. La guía anterior las creaba después de desplegar, y el pase se habría frenado con TEST cerrado. Ahora se preparan el sábado.
+- **Corregido hoy, con los cortes:** repetir `desplegar` a medio terminar se trababa; un corte al recrear la base la dejaba sin levantar; un intento fallido no se reintentaba por 10 a 30 minutos; una etapa podía cruzarse con un despliegue que seguía por detrás; y una etapa repetida y cortada quedaba como buena por la vez anterior.
+- **Corregido hoy:** `cerrar` no volvía a mirar que reemplazo, disolución y traspaso siguieran apagados.
 - **Corregido hoy:** la vuelta atrás fallaba si el pase se intentaba dos veces, porque la base guardada ya tenía ese nombre. Ahora lleva la hora, y el cambio es todo o nada.
 - **Corregido hoy:** la comparación de topes aprobaba aunque no pudiera comparar. Ahora, si no compara los 17 servicios, para.
 - Quedó afuera del pase un arreglo del backoffice sin PR, de la rama `claude/e16-guia-sin-red-20261226` (`8ad7081be`). No frena.
