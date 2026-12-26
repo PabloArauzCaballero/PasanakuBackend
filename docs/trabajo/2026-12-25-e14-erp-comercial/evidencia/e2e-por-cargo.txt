@@ -8,3 +8,13 @@ $ yarn ng test --watch=false
       Tests  2501 passed (2501)
 $ playwright: pagos-sin-aplicar-entre-dos, visual-estados-generados, visual-erp-360, visual-libro-de-asientos, visual-pago-sin-importe
   86 passed (3.4m)
+
+E2E completo sobre 80cb911bc:
+parte 2 rc=1   6 failed   577 passed (19.5m)      visual-carril-b, repartos: entraba con TESORERIA_OPERAR suelto
+parte 3 rc=0   543 passed (12.0m)
+parte 1 rc=0   6 passed (12.5m)
+Corregido en 987d6efad:
+$ playwright visual-carril-b visual-pagos-sin-aplicar
+  96 passed (2.9m)
+Sobre la ultima union, 61372503e, ingreso, autenticador, usuarios, roles y cuentas de servicio:
+  254 passed (7.7m)

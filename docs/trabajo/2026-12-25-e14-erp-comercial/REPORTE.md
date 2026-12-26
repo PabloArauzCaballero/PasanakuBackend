@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 77 / 84 — 91,7 %.**
+> **AVANCE: 78 / 85 — 91,8 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -78,6 +78,7 @@
 | H2.S2.M52 | Tesorería y Finance Manager abren los pagos a proveedores, ven sólo lo aprobado y pagan; Contabilidad no paga; Auditoría y Soporte no entran; un pago en cero se rechaza | recorridos contra el ERP real y `CU103RechazosTest`, rama `claude/e14-union-arreglos-20261226` 5c3cbeb4e | PASS, [salida](./evidencia/condicion-279.txt) |
 | H2.S3.M23 | Los 81 casos rojos del backoffice eran tres causas, corregidas; las pruebas entran con cargos de la semilla | E2E, rama `claude/e14-e2e-roles-20261225` 0dc6544e9 | PASS, [salida](./evidencia/e2e-por-cargo.txt) |
 | H2.S3.M24 | Ninguna tarea nueva sin terminar; los pagos y recargas trabados se resuelven en pantalla entre dos personas | `tareas-por-rol.spec.ts`, `pagos-sin-aplicar-entre-dos.e2e.ts` (red simulada), 3ce824ccb y 80cb911bc | PASS, [salida](./evidencia/e2e-por-cargo.txt) |
+| H2.S3.M25 | El E2E completo del backoffice: 1.126 en verde y 6 rojos, de una prueba que entraba con un permiso suelto; corregida, pasa | `correr_e2e_backoffice.sh`, 80cb911bc y 987d6efad; sobre la última unión (61372503e), 254 de accesos y roles | PASS, [salida](./evidencia/e2e-por-cargo.txt) |
 | H2.S3.M17 | El archivo de la factura se sube, se guarda con su huella y se descarga, con la cuenta propia del ERP (CU-212, R-CTB-58) | `CU212ArchivoDeFacturaTest`, `ArchivoDeFacturaWebTest`, `visual-archivos-de-factura.e2e.ts` y un almacén real, rama `claude/e14-archivo-de-factura-20261225` 850a772c6 | PASS, [salida](./evidencia/archivo-de-factura.txt). Falta la revisión de R4 |
 
 ## A medias
@@ -90,9 +91,9 @@ ninguna
 | H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
 | H2.S2.M49 · la alarma falla si le faltan los minutos | TODO | Después de TEST: R5 ya aprobó la punta que va |
 | H2.S2.M50 · ensayo de `ALR-59` | TODO | Después de TEST |
-| H2.S3.M25 · E2E completo sobre la última unión | EN CURSO | Corre sobre 80cb911bc |
 | H2.S2.M53 · cuenta bancaria del proveedor | TODO | Se empieza al cerrar la última unión |
 | H2.S2.M54 · P3 de R4 en el archivo de la factura | TODO | Después de TEST |
+| H2.S2.M55 · P3 de R1 en pagos y cobros | TODO | Después de TEST |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
