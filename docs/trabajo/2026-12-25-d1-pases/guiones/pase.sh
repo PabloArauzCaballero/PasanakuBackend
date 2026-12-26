@@ -45,7 +45,8 @@ tocada() { [ -e "$_P/estado/base-tocada" ]; } # la base ya puede tener el cambio
 juzgar() {
   local f=$1 rc=$2 c n; shift 2
   [ ! -s "$_FALLOS" ] || { echo "PARAR: $(head -1 "$_FALLOS")"; return; }
-  grep -qE '^(psql:|ERROR|FATAL|fatal:|Error response from daemon|OCI runtime)|No such (container|file)|command not found|Permission denied' "$f" && { grep -m1 '^PARAR: ' "$f" || echo "PARAR: un comando dio error"; return; }
+  # el registro del despliegue trae avisos de construcciones, tambien viejas: ahi decide solo su juez
+  [[ " $* " == *" juez=desplegado "* ]] || grep -qE '^(psql:|ERROR|FATAL|fatal:|Error response from daemon|OCI runtime)|No such (container|file)|command not found|Permission denied' "$f" && { grep -m1 '^PARAR: ' "$f" || echo "PARAR: un comando dio error"; return; }
   for c in "$@"; do
     case $c in
       info) [ "$rc" = 0 ] || { echo "PARAR: el comando fallo"; return; }; grep -q '[^[:space:]]' "$f" || { echo "PARAR: no contesto nada"; return; }; grep -qE 'AVISAR|SIN DATO' "$f" && echo AVISAR || echo ANOTADO; return ;;

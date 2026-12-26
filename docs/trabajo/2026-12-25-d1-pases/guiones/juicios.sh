@@ -99,9 +99,10 @@ j_respaldo() {
 }
 j_guiones() { grep -qx inactive "$1" && [ "$(grep -c '^igual ' "$1")" = 6 ] && grep -qx 1 "$1" && grep -qx SEGUIR "$1" && echo SEGUIR || echo "PARAR: los guiones no quedaron como los del pase"; }
 j_seis() { [ "$(grep -c '^igual ' "$1")" = 6 ] && echo SEGUIR || echo "PARAR: no son los guiones de test"; }
-j_desplegado() {
-  local s; s=$(git -C repo ls-remote origin refs/heads/test 2>/dev/null | cut -c1-7); [ -n "$s" ] || s=$(cut -c1-7 ultimo-construido)
-  [ "$(cut -c1-7 ultimo-construido)" = "$s" ] && tail -n 5 "$1" | grep -q "listo en $s" && echo SEGUIR || echo "PARAR: no termino en «listo en $s». No abrir la entrada"
+j_desplegado() { # detras de «listo en» el guion escribe una linea por servicio: vale el ultimo RESULTADO, no la ultima linea
+  local s fin; fin=$(tail -n 400 logs/autodespliegue.log | grep -E '^\[[^]]*\] (listo en|SIN DESPLEGAR|FALLA|ALERTA) ' | tail -1)
+  s=$(git -C repo ls-remote origin refs/heads/test 2>/dev/null | cut -c1-7); [ -n "$s" ] || s=$(cut -c1-7 ultimo-construido)
+  [ "$(cut -c1-7 ultimo-construido)" = "$s" ] && [[ $fin == *"] listo en $s"* ]] && echo SEGUIR || echo "PARAR: no termino en «listo en $s», sino en «${fin:-sin resultado}». No abrir la entrada"
 }
 j_grupos() {
   local a b; a=$(filas_de respaldos/grupos-antes-del-pase.txt | awk '{s+=$1} END {print s+0}'); b=$(filas_de respaldos/grupos-despues-del-pase.txt | awk '{s+=$1; v=1} END {print v ? s : "x"}')

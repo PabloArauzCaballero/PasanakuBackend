@@ -1639,7 +1639,7 @@ Tiene que salir `SEGUIR`. Se puede repetir: si el despliegue quedó a la mitad, 
 <!-- pase: desplegar | juez=desplegado | toca-la-base -->
 ```bash
 rm -f ultimo-fallido ultimo-fallido.reintento # repetir a mano no espera los minutos del reintento automatico
-/opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 40 logs/autodespliegue.log
+/opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 60 logs/autodespliegue.log
 ```
 
 **Se construye en el servidor.** Hoy TEST no puede usar imágenes hechas por el CI: ningún trabajo las publica y el compose las pide con `pull_policy: never`. El guion ya construye de a un servicio por vez.
@@ -2555,7 +2555,7 @@ Los guiones del servidor quedan los nuevos: también construyen la versión de a
 <!-- pase: volver2 | juez=desplegado -->
 ```bash
 rm -f ultimo-fallido ultimo-fallido.reintento respaldos/servicios-detenidos.txt respaldos/bin-antes.txt
-/opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 20 logs/autodespliegue.log
+/opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 60 logs/autodespliegue.log
 ```
 
 Repetir el paso 7. `pasanaku_pase_` con la fecha y la hora queda guardada, por si hay que rescatar algo.

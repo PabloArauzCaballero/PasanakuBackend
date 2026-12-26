@@ -17,7 +17,7 @@ cerrar "todo sano: cerrar"
 listo cerrar; ver "sin fusionar" desplegar; bash sim/fusionar
 cp fake/curl sim/u; sed -i 's/"target_commitish": "%s"/"target_commitish": "x%s"/' fake/curl; listo cerrar; ver "la app nueva no salio" desplegar; cp sim/u fake/curl
 echo "# cambiado" >> bin/imagenes.sh; listo cerrar; ver "un guion del servidor no es el del pase" desplegar; for g in bin-antes; do git -C repo show "$P:despliegue/host/imagenes.sh" > bin/imagenes.sh; done
-cp fake/reconstruir sim/r; printf '#!/bin/bash\necho "SIN DESPLEGAR" >> /opt/aportaya/logs/autodespliegue.log\nexit 1\n' > fake/reconstruir; listo cerrar; ver "el despliegue falla" desplegar; ver "reabrir despues de eso" reabrir; cp sim/r fake/reconstruir
+cp fake/reconstruir sim/r; printf '#!/bin/bash\necho "[2026-12-27T09:00:00] SIN DESPLEGAR - 1 construccion fallo" >> /opt/aportaya/logs/autodespliegue.log\nexit 1\n' > fake/reconstruir; listo cerrar; ver "el despliegue falla" desplegar; ver "reabrir despues de eso" reabrir; cp sim/r fake/reconstruir
 ( exec 9> reconstruir.lock; flock 9; listo cerrar; ver "hay un despliegue por detras" desplegar 9>&- )
 listo cerrar; touch pase/estado/base-tocada; ver "todo sano: desplegar" desplegar
 cp sim/topicos sim/t; sed -i '/entregas.desembolso_acreditado$/d;/campana_pausada$/d' sim/topicos; listo desplegar; ver "faltan canales" comprobar; cp sim/t sim/topicos

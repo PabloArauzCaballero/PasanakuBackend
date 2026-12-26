@@ -5,7 +5,7 @@ num() { grep -lE "$1" pase/bloques/[0-9]*.sh | head -1 | xargs basename | cut -d
 lista() { for e in preparar canales; do echo "SEGUIR $(cat pase/PASE) $(date +%s) x" > pase/estado/$e; done; }
 estado() { docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc 'select (select count(*) from identidad.usuario)||$$ personas, $$||(select count(*) from information_schema.tables where table_type=$$BASE TABLE$$)||$$ tablas$$'; echo "   andando: $(grep -c ' si$' sim/contenedores) de $(wc -l < sim/contenedores) · construido: $(cut -c1-9 ultimo-construido)"; }
 c() { bash "$Y/cortar.sh" "$@"  2>&1 | grep -v 'Killed\|Done'; }
-GW=$(num '^docker ps -q --filter name=.\^gateway-. \| xargs -r docker stop'); RES=$(num '^D=/opt/aportaya/respaldos/antes'); PRU=$(num 'createdb.*prueba_respaldo'); PG4=$(num '^proteger_pg$'); GUI=$(num '^B=bin-antes'); CAN=$(grep -lF -- "-crear" pase/bloques/[0-9]*.sh | tail -1 | xargs basename | cut -d. -f1); DET=$(num '^detener$'); CON=$(num 'tail -n 40 logs'); VUE=$(num '^vuelve$'); REV=$(num 'tail -n 20 logs')
+GW=$(num '^docker ps -q --filter name=.\^gateway-. \| xargs -r docker stop'); RES=$(num '^D=/opt/aportaya/respaldos/antes'); PRU=$(num 'createdb.*prueba_respaldo'); PG4=$(num '^proteger_pg$'); GUI=$(num '^B=bin-antes'); CAN=$(grep -lF -- "-crear" pase/bloques/[0-9]*.sh | tail -1 | xargs basename | cut -d. -f1); DET=$(num '^detener$'); CON=$(num 'espera los minutos del reintento'); VUE=$(num '^vuelve$'); REV=$(num '^rm -f ultimo-fallido ultimo-fallido.reintento respaldos/servicios')
 echo "== punto de partida"; estado
 if [ "${1:-}" != segundo ]; then
 if [ "${1:-}" != desplegar ]; then
