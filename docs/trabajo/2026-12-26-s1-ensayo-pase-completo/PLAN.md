@@ -12,10 +12,10 @@
 
 ## H1 — El pase completo, ida y vuelta
 **CA:** Dada una base de `test` con datos, cuando se pasa a `2dd060be4` y se vuelve, entonces todo arranca las dos veces, las cuentas cuadran y no se pierde lo anterior.
-**DoD:** salidas en `evidencia/` y `REPORTE.md`. **Estado:** EN CURSO
+**DoD:** salidas en `evidencia/` y `REPORTE.md`. **Estado:** HECHO
 
 ### H1.S1 — Antes del pase
-**CA:** se sabe qué hay que preparar. **DoD:** salidas pegadas. **Estado:** EN CURSO
+**CA:** se sabe qué hay que preparar. **DoD:** salidas pegadas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@
 | H1.S1.M5 | Frenos y canales antes de arrancar | `guardadas` da SEGUIR y PARAR; no falta ningún canal | `antes.sh` | HECHO |
 
 ### H1.S2 — La ida
-**CA:** todo arranca y opera. **DoD:** salidas pegadas. **Estado:** TODO
+**CA:** todo arranca y opera. **DoD:** salidas pegadas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -40,12 +40,12 @@
 | H1.S2.M8 | Versión de contrato de la app | La app vieja recibe el aviso; la nueva no | cabecera de versión contra Kong | HECHO |
 
 ### H1.S3 — La vuelta y las medidas
-**CA:** se vuelve sin perder lo anterior al respaldo. **DoD:** salidas pegadas. **Estado:** TODO
+**CA:** se vuelve sin perder lo anterior al respaldo. **DoD:** salidas pegadas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Vuelta atrás | 18 de 18 sanos, 0 operaciones mal, datos iguales a los del respaldo | `stack.sh … vuelta` y huellas | HECHO |
-| H1.S3.M2 | Tiempo de construir las 17 imágenes con el Dockerfile real | Un tiempo medido, en esta máquina | `docker compose build` | EN CURSO |
+| H1.S3.M2 | Tiempo de construir las 17 imágenes con el Dockerfile real | Un tiempo medido, en esta máquina | `docker compose build` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -1,0 +1,20 @@
+Dockerfile real, de a una, en esta maquina (4 nucleos). Las seis primeras con todo el ensayo corriendo a la vez.
+aportes rc=0 213s
+auditoria rc=0 80s
+conversaciones rc=0 82s
+cumplimiento rc=0 77s
+entregas rc=0 70s
+erp rc=0 57s   (por la hora de los registros: el guion se corto despues de esa imagen)
+garantia rc=0 58s
+grupos rc=0 50s
+identidad rc=0 56s
+inversiones rc=0 44s
+kyc rc=0 45s
+notificaciones rc=0 47s
+nucleo-financiero rc=0 59s
+organizador rc=0 42s
+publicidad rc=0 58s
+tarifas rc=0 53s
+transparencia rc=0 49s
+total de estas once 561s
+total de las 17: 1140s

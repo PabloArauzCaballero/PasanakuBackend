@@ -1,4 +1,4 @@
-> **AVANCE: 14 / 15 — 93,3 %.**
+> **AVANCE: 15 / 15 — 100 %.**
 
 # Reporte — Ensayo del pase completo a TEST, ida y vuelta
 
@@ -35,6 +35,7 @@ Nada.
 | H1.S2.M7 | Invitar por número, aceptar y anular; el enlace anulado no sirve | `avisos.py`, `invitar.py` de T1 | 0 mal · misma evidencia y [despues-del-pase.txt](./evidencia/despues-del-pase.txt) |
 | H1.S2.M8 | Versión de contrato: el servidor pasa de `2` a `3`. La app vieja trae `2` y la nueva `3` | `GET /version` y la constante de cada app | PASS, ver «No cubierto» |
 | H1.S3.M1 | La vuelta: 18 de 18 sanos en 179 s, 0 operaciones mal, un pago de 500 Bs después | `volver.sh` | PASS · [la-vuelta.txt](./evidencia/la-vuelta.txt) |
+| H1.S3.M2 | Las 17 imágenes con el Dockerfile real: 19 min en total | `construir-real.sh` | PASS · [imagenes-reales.txt](./evidencia/imagenes-reales.txt) |
 
 ### La corrección de las entregas pagadas (304)
 ```text
@@ -63,17 +64,14 @@ No es el servidor de TEST: sirven para comparar, no para prometer.
 | Tramo | Tiempo |
 |---|---|
 | Compilar los 17 juntos con Gradle, sin Docker | 2 min 31 s |
+| Las 17 imágenes con el Dockerfile real, de a una | 19 min: la primera 3 min 33 s, las demás de 42 a 82 s. Sin las webs ni la app |
 | Canales de Kafka, de a 3 | 6 min 38 s |
 | Respaldo · cambio de base | 0,5 s · 23 s, con una base chica |
 | Arrancar los 17 y que el gateway los vea | 2 min 19 s |
 | Corte de la ida · de la vuelta | 2 min 55 s · 2 min 59 s |
 
 ## A medias
-### H1.S3.M2 — Tiempo de construir las 17 imágenes con el Dockerfile real
-- Qué anda: 10 de 17 construidas; la primera tardó 213 s y las demás entre 44 y 82 s.
-- Qué no anda: nada falló.
-- Qué falta exactamente: las 7 últimas, que se están construyendo.
-- Dónde quedó: `ensayo/construir-real.sh`.
+ninguna
 
 ## Pendiente
 ninguna
