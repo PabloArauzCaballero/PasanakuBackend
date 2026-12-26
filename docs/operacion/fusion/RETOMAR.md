@@ -122,7 +122,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | 296 | `0b393c73a` | R4 y R5 conformes. Sin teléfono real |
 | 299 (#1201) | `c5b65fb87` | R4 conforme |
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 |
-| Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | `b575dc935` (E4, sobre `759e7cb77`) | Obligatorio. R7 conforme en dinero, por lectura; falta R2 |
+| Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | `b575dc935` (E4, sobre `759e7cb77`) | R2 y R7 conformes. Obligatorio. Pendiente sin frenar: quien quiere otro retiro igual todavía no puede confirmarlo; llega con la app de E2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | `6381968a3` (E4, encima del anterior) | R4 conforme por lectura; T1 en vivo. Kong y la app nueva salen juntos. Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
 | 303, semillas de tarifas sin repetidos | `4d2f017f0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | R7 conforme (esquema y semillas; tarifas 445 pruebas, 0 fallas). Faltan R4 y la prueba automática que siembre en otro día. Obligatorio antes de subir a TEST. El control previo está en la guía de D1 |
 | 302: quien crea un grupo puede invitar por número | en curso, rama `claude/e12-autenticador-20261225-h33` | R5, R4. Si no llega, paso 2 |
