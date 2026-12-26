@@ -193,7 +193,9 @@ public class CU135GobernarRoles {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeRol rol = reglas.editable(dsl, rolId);
-            if (!roles.titularesVigentes(dsl, rolId, ahora).isEmpty()) {
+            roles.esperarAsignacionesEnCurso(
+                    dsl); // una sin confirmar no se ve, y dejaria a alguien con un rol retirado
+            if (!roles.titularesVigentes(dsl, rolId, ahora()).isEmpty()) {
                 throw new ErrorDeNegocio(
                         CON_ASIGNACIONES_VIGENTES, "Revoca primero las asignaciones vigentes de este rol.");
             }

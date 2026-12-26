@@ -45,6 +45,9 @@ final class CambiosDeRoles {
      * <p>Primero espera a las asignaciones en curso: una sin confirmar no se veria entre los titulares, y esa persona podria
      * entrar con el permiso viejo. Despues toma el candado de cada titular, en orden, para que un ingreso a medio terminar deje
      * su sesion a la vista. La hora del cierre es la de despues de esperar: los demas servicios leen los cierres por su hora.
+     *
+     * <p>Sumar un permiso tambien espera, y antes de tocar la fila del rol: la base pide ese candado al escribir el permiso, y
+     * tomarlos al reves traba a quien suma con quien quita.
      */
     void aplicarEdicion(
             DSLContext dsl,
@@ -54,7 +57,7 @@ final class CambiosDeRoles {
             Set<String> agregados,
             Set<String> quitados,
             Supplier<OffsetDateTime> reloj) {
-        if (!quitados.isEmpty()) {
+        if (!agregados.isEmpty() || !quitados.isEmpty()) {
             roles.esperarAsignacionesEnCurso(dsl);
         }
         if (!roles.actualizarRol(dsl, rolId, nombre, descripcion)) {
