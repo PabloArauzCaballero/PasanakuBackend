@@ -12,7 +12,7 @@ abstract final class TextosDelExtracto {
   static const extractoMuyLargo =
       'El período no entra en un PDF. Pedilo por mes, o bajalo en planilla.';
   static const extractoRangoInvalido =
-      'El extracto cubre hasta un año. Elegí un período más corto.';
+      'Elegí un período de hasta un año, que termine hoy o antes.';
   static const extractoOcupado =
       'Ya estamos preparando un extracto. Probá de nuevo en unos segundos.';
   static const extractoSinNombre =

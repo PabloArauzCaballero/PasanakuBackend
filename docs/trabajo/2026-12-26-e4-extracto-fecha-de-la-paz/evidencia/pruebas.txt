@@ -1,0 +1,4 @@
+Antes, con los servicios reales y el telefono en UTC a la 01:30: «Este mes» -> 422 AP-CU15-04 -> «Algo salió mal de nuestro lado»
+flutter test test/widget/pantalla_extracto_test.dart test/widget/descarga_del_extracto_test.dart -> 00:02 +16: All tests passed!
+flutter test --dart-define=PAGOS_DE_PRUEBA=true   -> 08:31 +3032 ~2: All tests passed!
+yarn workspace @aportaya/movil test:goldens       -> +510: All tests passed!
