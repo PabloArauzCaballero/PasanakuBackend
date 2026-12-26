@@ -16,7 +16,7 @@
 | H1.S1.M1 | Todo número pasa por el tope y recibe la misma respuesta | `:servicios:grupos:webTest` | PASS, 262 |
 | H1.S1.M2 | Un número suprimido tiene invitación y no se pide ningún envío | `:servicios:grupos:integrationTest` | PASS, 484 (base real) |
 | H1.S1.M3 | El tope aguanta pedidos a la vez | `:servicios:identidad:integrationTest --tests '*CU69*'` | PASS, 29; `CU69EmisionYAuditoriaTest` 4 |
-| H1.S2.M1 | La app explica el límite sin borrar nada | `flutter test test/pasanaku` | PASS, 405 |
+| H1.S2.M1 | La app explica el límite sin borrar nada | `yarn workspace @aportaya/movil test:suite` | PASS, 3198 en toda la app; 4 omitidas que ya estaban |
 | H1.S2.M2 | Se ve bien en 360, 768 y 1280, claro y oscuro, y con letra al doble | 8 capturas miradas | PASS |
 | H2.S1.M1 | Lo propio de #1147 sobre la base, tres choques resueltos | revisión del diff | PASS |
 | H2.S1.M2 | 274 esquemas, 292 avisos leídos, 0 sin leer | `registrar_esquemas.py extraer --verificar` | PASS, 0 con deriva |
@@ -47,7 +47,6 @@ esquemas             Ran 16 tests · FAILED (failures=4, errors=2)
 - Artifact de capturas: ninguno publicado (no hay PR ni corrida de CI). Se regeneran con `yarn workspace @aportaya/movil test:capturas`.
 
 ## No cubierto
-- La suite entera de la app se corrió una vez sin la bandera `PAGOS_DE_PRUEBA`: 29 fallas en 7 archivos de pagos simulados. Con la bandera, esos 7 archivos pasan. No se repitió la suite entera con la bandera.
 - El tope de punta a punta, con grupos e identidad reales a la vez: cada lado se probó por separado.
 - Dispositivo real, lector de pantalla y TEST.
 - Las suites completas de identidad y de los demás servicios.
