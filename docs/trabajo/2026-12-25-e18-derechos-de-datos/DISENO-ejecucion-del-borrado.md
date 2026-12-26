@@ -1,6 +1,6 @@
 # Diseño — Ejecutar el borrado de datos en cada servicio (condición 248)
 
-- Fecha: 2026-12-26 · Versión 2, con las revisiones de R3 y R4 · Estado: **propuesto, sin código**
+- Fecha: 2026-12-26 · Versión 3, con la segunda revisión de R3 · Estado: **propuesto, sin código**
 - Destino: PRODUCCIÓN, después de TEST, junto con la 247 · Revisan: R4 y R3, **antes de escribir código**
 - Parte de CU-07 (247): dos personas ya aprobaron el borrado y la solicitud está en proceso.
 
@@ -24,35 +24,69 @@ Los servicios se refieren a una persona por `usuario_id`, un UUID que no dice qu
 2. **Los hechos** (movimientos, asientos, aportes, sanciones) quedan como están, con el mismo `usuario_id`.
 3. **Lo que la ley obliga a conservar** con nombre y documento queda aparte, cifrado, y solo lo abre Cumplimiento con motivo y rastro.
 
-## Flujo: preparar y, recién después, ejecutar
+## Flujo: consultar, preparar y, recién después, ejecutar
 | # | Fase | Quién | Qué hace |
 |---|---|---|---|
 | 1 | — | `auditoria` | Con la segunda firma, congela el plan y **la lista de servicios que tienen que contestar** |
-| 2 | Preparar | `auditoria` | Emite `borrado_preparar` por outbox |
-| 3 | Preparar | `identidad` | Congela la cuenta: no entra ni sale plata, no hay ingreso ni operación nueva |
-| 4 | Preparar | Cada servicio | Con la cuenta ya congelada, comprueba **sin borrar** y contesta `LISTO`, `TODAVIA_NO` o `NO_SE_PUEDE` |
-| 5 | Decidir | `auditoria` | Con todos `LISTO`, emite `borrado_ejecutar`. Con uno que no, emite `borrado_cancelar`: la cuenta se descongela y nada se borró |
+| 2 | Consultar | Cada servicio | Contesta `PUEDE`, `TODAVIA_NO` o `NO_SE_PUEDE`. **No congela nada**: la persona sigue operando, aunque un servicio tarde días |
+| 3 | Preparar | Cada servicio | Con todos en `PUEDE`: vuelve a comprobar, guarda **su propio congelado** y contesta `LISTO`, en una sola transacción |
+| 4 | Decidir | `auditoria` | Compara la lista con el catálogo. Con todos `LISTO`, una sola escritura condicional pasa a `DECIDIDO`. Desde ahí no hay vuelta |
+| 5 | Decidir | `auditoria` | Anota a la persona en la lista de afuera de los respaldos. Con eso confirmado, pasa a `EJECUTANDO` y emite `EJECUTAR` en la misma transacción |
 | 6 | Ejecutar | Cada servicio | Borra sus filas, anota los archivos que faltan y pone la marca de persona borrada, en una transacción |
 | 7 | Ejecutar | Cada servicio | Borra los archivos, comprueba que no quede ninguna versión, y recién ahí deja la constancia `HECHO` o `SIN_DATOS` |
-| 8 | Ejecutar | `notificaciones` e `identidad` | **Últimos**, en ese orden: antes sale el aviso a la persona de que su pedido se cumplió |
-| 9 | Cerrar | `auditoria` | Vuelve a comparar la lista con el catálogo; si no falta nadie, pasa a `EJECUTADO` |
+| 8 | Ejecutar | `notificaciones` e `identidad` | **Últimos**, en ese orden, y solo después de volver a comparar la lista con el catálogo. Antes sale el último aviso |
+| 9 | Cerrar | `auditoria` | Compara por última vez; si no falta nadie, pasa a `EJECUTADO` |
 | 10 | Cerrar | Cumplimiento | Cierra la solicitud. La base no lo permite sin el paso 9 (R-SEG-23) |
 
-**Hasta cuándo se cancela:** hasta el paso 5. Después no hay vuelta y solo queda terminar.
+**El último aviso no dice que ya se cumplió**, porque todavía falta: «Estamos terminando de borrar tus datos. Es el último mensaje que vas a
+recibir de nosotros.» Es el mismo para toda persona.
 
-**Lo que está en viaje** (un retiro en proceso, un aviso tardío de la pasarela, un reembolso, una compra) es un `TODAVIA_NO` de su servicio.
-El congelado no frena que eso termine: frena que empiece algo nuevo. Si llega plata después de ejecutar, va a la cuenta de Tesorería de
-partidas sin identificar, como hoy la que no tiene dueño.
+### `LISTO` es una promesa
+Congelar solo en `identidad` no alcanza: no frena un token ya emitido, la transferencia de otra persona, un aviso de la pasarela ni una saga en marcha.
+
+- Cada servicio que se puede negar guarda su congelado en **la misma transacción** en que contesta `LISTO`. Vale hasta que le digan ejecutar o
+  cancelar. **Nunca se descongela por su cuenta**, tampoco si pasa el plazo: vuelve a mandar su respuesta y espera.
+- Todas sus entradas, pedidos y consumidores, miran el congelado de **cada persona que participa**, también la que recibe. Antes toman el turno de esa
+  persona: compartido para operar, exclusivo para congelar. Hace falta un turno y no una fila, porque quien no está congelado no tiene fila que
+  bloquear. El turno de la persona va primero, en el orden ya acordado con dinero (persona, clave, iguales, billeteras).
+- A quien le transfiere se le contesta lo mismo que cuando una cuenta no puede recibir por cualquier otra causa.
+
+### Plata que llega con la cuenta congelada
+Una recarga ya pagada en el banco no se rechaza ni se pierde. `nucleo-financiero` la registra **por aplicar**, con su operación de origen, y manda
+`TODAVIA_NO`, que retira su `LISTO`.
+
+| Cuándo llega el retiro del `LISTO` | Qué pasa |
+|---|---|
+| Antes de `DECIDIDO` | Se cancela. Al descongelar se aplica la recarga y queda en el saldo de la persona |
+| Después de `DECIDIDO` | Ya no se puede parar. Va a la cuenta de Tesorería de partidas sin identificar, **con la operación de la que vino** |
+
+Lo mismo vale para lo que llegue más tarde. Quien ya no tiene cuenta lo reclama por Soporte con el comprobante del pago: Tesorería lo cruza con la
+operación de origen y lo devuelve al medio desde el que se pagó, con dos personas. No hace falta conservar su nombre para eso.
+
+### La decisión es una sola
+Ejecutar, cancelar y «se acabó el plazo» compiten. Los tres son la misma escritura en `auditoria`: pasar de `PREPARANDO` a **un** destino, con la
+condición en el propio `UPDATE`, y el mensaje sale en esa transacción. Quien llega segundo no cambia ninguna fila y no emite nada.
+
+Todas las órdenes van por **un solo tema**, con `usuarioId` como clave, para que lleguen en orden. Aun así, un reintento puede adelantarse: cada
+servicio guarda la última orden de cada intento, y si `CANCELAR` llegó primero, un `PREPARAR` posterior del mismo intento no congela.
+
+### Cómo cancela la persona
+Hasta `DECIDIDO`, puede. Con la cuenta congelada el ingreso sigue abierto, solo para ver cómo va su pedido y cancelarlo. Si no puede entrar, Soporte
+comprueba quién es, como en cualquier recuperación de acceso, y lo pide en su nombre. Después de `DECIDIDO` la pantalla dice que ya no se puede.
 
 ## Estados y salida
 | Estado del proceso | Desde | Hacia |
 |---|---|---|
-| `PLANIFICADO` | la segunda firma | `PREPARANDO` |
-| `PREPARANDO` | paso 2 | `EJECUTANDO`, `EN_ESPERA` o `NO_PROCEDE` |
-| `EN_ESPERA` | algún `TODAVIA_NO` | `PREPARANDO`, con otro intento |
-| `NO_PROCEDE` | algún `NO_SE_PUEDE`, o Cumplimiento lo decide | fin, sin haber borrado |
+| `PLANIFICADO` | la segunda firma | `CONSULTANDO` |
+| `CONSULTANDO` | paso 2, nada congelado | `PREPARANDO`, `EN_ESPERA` o `NO_PROCEDE` |
+| `PREPARANDO` | paso 3, congelado, **24 horas como máximo** | `DECIDIDO`, `EN_ESPERA` o `NO_PROCEDE` |
+| `EN_ESPERA` | algún `TODAVIA_NO`, o se acabó el plazo | `CONSULTANDO`, con otro intento, o `NO_PROCEDE` |
+| `NO_PROCEDE` | algún `NO_SE_PUEDE`, la persona cancela o Cumplimiento lo decide | fin, sin haber borrado |
+| `DECIDIDO` | paso 4 | `EJECUTANDO`, cuando la lista de afuera confirmó |
 | `EJECUTANDO` | paso 5 | `EJECUTADO` |
 | `EJECUTADO` | paso 9 | fin |
+
+Al salir de `PREPARANDO` hacia `EN_ESPERA` o `NO_PROCEDE` se emite `CANCELAR`. Las 24 horas las cuenta solo `auditoria`.
 
 Cambios a lo que hoy rige en la base, todos por el generador:
 - `uq_proceso_anonimizacion_usuario_id` pasa a ser único **solo entre los procesos abiertos** de una persona. Así entran el segundo intento y el
@@ -73,11 +107,12 @@ Es el modo por defecto. Ejecutar de verdad se habilita servicio por servicio.
 ## La reserva de Cumplimiento
 Nadie, tampoco quien atiende el pedido, puede deducir que hay un caso, una alerta o un reporte.
 
-1. **Para toda persona se conserva lo mismo**, en `identidad` y `kyc`, por el mismo plazo general. El plan no depende de si hay un caso.
-2. Al vencer ese plazo, `cumplimiento` contesta `LISTO` o `TODAVIA_NO`. Nunca dice por qué, y el texto es el mismo que el de cualquier plazo que
+1. En la consulta y al preparar, `cumplimiento` contesta igual y no congela nada propio.
+2. **Para toda persona se conserva lo mismo**, en `identidad` y `kyc`, por el mismo plazo general. El plan no depende de si hay un caso.
+3. Al vencer ese plazo, `cumplimiento` contesta `LISTO` o `TODAVIA_NO`. Nunca dice por qué, y el texto es el mismo que el de cualquier plazo que
    todavía corre. La pantalla no dice qué servicio contestó: dice «todavía hay datos que la ley obliga a guardar».
-3. En el pedido de la persona, antes de que venza ese plazo, `cumplimiento` contesta siempre `LISTO`: lo suyo se conserva aparte, y un «no» delataría.
-4. Contesta en el mismo tiempo para todos: guarda la respuesta y la manda con una tarea fija, no al terminar.
+4. En el pedido de la persona, antes de que venza ese plazo, `cumplimiento` contesta siempre `LISTO`: lo suyo se conserva aparte, y un «no» delataría.
+5. Contesta en el mismo tiempo para todos: guarda la respuesta y la manda con una tarea fija, no al terminar.
 
 ## La persona borrada no vuelve sola
 Un evento atrasado, uno reprocesado o la reconstrucción de una copia pueden volver a escribir un nombre. Cada servicio guarda una marca
@@ -91,7 +126,8 @@ que borra las filas; una tarea las borra y reintenta. Sin ellas borradas no hay 
 
 ## Respaldos
 - La lista de borrados ejecutados (solo identificadores) se guarda **fuera** de los respaldos de las bases, en un lugar de solo agregado. Si
-  viviera adentro, un respaldo viejo perdería justo lo que hay que repetir.
+  viviera adentro, un respaldo viejo perdería justo lo que hay que repetir. Se escribe en el paso 5, **antes** de ordenar ejecutar: un respaldo
+  tomado a mitad de la ejecución también la encuentra.
 - Un entorno restaurado no atiende a nadie hasta reaplicarla. La reaplicación se puede forzar aunque el servicio crea que ya lo hizo.
 - El dato sigue en los respaldos hasta que vencen. Cuánto viven tiene que estar escrito, y es parte de lo que se le dice a la persona.
 
@@ -100,9 +136,8 @@ Todos llevan `procesoId`, `intento` y `modo`. Ninguno lleva nombre, documento, m
 
 | Evento | Emite | Agrega |
 |---|---|---|
-| `auditoria.borrado_preparar` | `auditoria` | `usuarioId`, `servicios`, `entidades` que ya se pueden borrar |
-| `auditoria.borrado_ejecutar` · `auditoria.borrado_cancelar` | `auditoria` | `usuarioId` |
-| `<servicio>.borrado_preparado` | cada servicio | `resultado` |
+| `auditoria.borrado_ordenado` | `auditoria` | `orden` (`CONSULTAR`, `PREPARAR`, `EJECUTAR`, `CANCELAR`), `usuarioId`, `servicios`, `entidades` que ya se pueden borrar |
+| `<servicio>.borrado_respondido` | cada servicio | `orden` que contesta y `resultado`; también retira un `LISTO` |
 | `<servicio>.borrado_ejecutado` | cada servicio | `resultado`, `ejecutadoEn`, y conteos solo si es `SIMULACION` |
 
 `auditoria.anonimizacion_planificada`, que hoy no escucha nadie, se retira al entrar estos. `auditoria` comprueba que la constancia venga del tema
@@ -144,8 +179,14 @@ Cada una se borra, vence sola en un plazo escrito, o Legal acepta que quede. Nin
 | Glosas y motivos libres en tablas que no se editan | Lo que alguien escribió | Se buscan; decide Legal |
 | Proveedores de avisos y de identidad | Lo que ya recibieron | Se les pide la baja por su canal, con constancia |
 
-La llave por persona resuelve el choque entre «no se edita» y «se borra»: la fila queda igual y deja de poder leerse. Vale solo para lo que se
+### La llave por persona
+La llave resuelve el choque entre «no se edita» y «se borra»: la fila queda igual y deja de poder leerse. Vale solo para lo que se
 escriba después de tenerla; lo anterior necesita la decisión de Legal.
+
+- **No puede volver con un respaldo.** Su destrucción se anota en la lista de afuera y se repite al restaurar.
+- **Perder la de alguien que no se fue deja su bitácora ilegible.** Las llaves tienen copia propia, separada de las bases, con vencimiento corto y
+  escrito. El borrado termina de ser cierto cuando vence esa copia, y ese plazo se le dice a la persona.
+- **El resumen encadenado de la bitácora se calcula sobre lo cifrado**, así la cadena se sigue verificando con la llave destruida.
 
 ## Qué se conserva por ley y por qué
 Lo dice `politica_retencion`, con su base y sus meses; el plan lo copia al aprobarse. Este diseño no agrega ni interpreta plazos. Cuando uno vence, una
@@ -154,12 +195,15 @@ tarea diaria arma un proceso nuevo para lo que quedó.
 ## Fallas
 | Situación | Qué pasa |
 |---|---|
-| Un servicio está caído al preparar | Nada se borró; a los 7 días el proceso pasa a `EN_ESPERA` y la cuenta se descongela |
+| Un servicio está caído al consultar | Nada se congeló ni se borró; se le vuelve a preguntar |
+| Un servicio está caído al preparar | Nada se borró; a las 24 horas `auditoria` cancela, todos descongelan y el proceso pasa a `EN_ESPERA` |
+| Un servicio congelado no recibe la decisión | Sigue congelado y vuelve a mandar su respuesta; `auditoria` le repite la orden que corresponde |
+| La lista de afuera no contesta | El proceso queda en `DECIDIDO`, sin borrar, y reintenta; si pasa el plazo, alarma |
 | Un servicio está caído al ejecutar | Los demás terminan; la solicitud sigue en proceso y se le vuelve a emitir |
 | El servicio muere entre las filas y los archivos | Las claves quedaron anotadas: la tarea sigue |
 | Muere entre los archivos y la constancia | Repite la comprobación y la deja |
 | El mensaje llega dos veces, o de un intento viejo | No hace nada y vuelve a mandar la constancia que ya tiene |
-| Entra un servicio nuevo con un proceso abierto | El paso 9 compara con el catálogo y lo suma a la lista |
+| Entra un servicio nuevo con un proceso abierto | Los pasos 4, 8 y 9 comparan con el catálogo. En el 4 no se decide hasta que conteste; en el 8, `identidad` espera |
 
 ## Cómo se prueba
 Sobre una copia con datos sintéticos, el rol de cada servicio, Kafka, Redis y almacén reales. Antes y después:
@@ -178,19 +222,30 @@ Sobre una copia con datos sintéticos, el rol de cada servicio, Kafka, Redis y a
 11. Se restaura un respaldo de verdad y se reaplica la lista: la persona no vuelve.
 12. **Dos personas, una con un caso reservado y otra sin:** plan, mensajes, constancias, tiempos, simulación, pantalla y respuesta, iguales.
 
+13. Una transferencia de otra persona y un aviso de la pasarela, justo entre `LISTO` y la decisión: o entran antes y no hay `LISTO`, o no se aplican.
+    La plata del aviso queda por aplicar y el total cuadra.
+14. `CANCELAR` antes que `PREPARAR`: el servicio no queda congelado.
+15. Ejecutar, cancelar y el vencimiento a la vez, muchas veces: gana uno y sale un solo mensaje.
+16. Un token emitido antes de congelar: no mueve plata en ningún servicio, y sirve para cancelar.
+17. Se restaura un respaldo tomado en `EJECUTANDO`: la persona no vuelve.
+18. Con la llave destruida, la bitácora no se lee y su cadena se verifica; con la copia, la de otra persona se recupera.
+
 ## Reparto propuesto
 | Lote | Qué | Depende de |
 |---|---|---|
-| 1 | `auditoria`: estados, intentos, lista, constancias, reemisión, alarma y cierre | — |
-| 2 | `plataforma`: consumir una vez, marca de persona borrada, archivos por borrar, borrado con versiones | 1 |
-| 3 | `identidad`: congelar y descongelar | 1 |
+| 1 | `auditoria`: estados, intentos, decisión única, lista, constancias, reemisión, alarma y cierre | — |
+| 2 | `plataforma`: consumir una vez, turno y congelado por persona, última orden de cada intento, marca de persona borrada, archivos por borrar, borrado con versiones | 1 |
+| 3 | `identidad`: congelar y descongelar; ingreso solo para mirar y cancelar | 2 |
 | 4 | Los que se pueden negar: `nucleo-financiero`, `grupos`, `garantia`, `aportes`, `entregas`, `tarifas`, `erp`, `inversiones`, `publicidad` | 2 y 3 |
 | 5 | `kyc`, `cumplimiento`, `transparencia`, `organizador`, `conversaciones` | 2 |
 | 6 | `notificaciones` y el borrado de `identidad`, últimos | 4 y 5 |
-| 7 | Lista fuera de los respaldos, restauración y vencimiento de lo conservado | 1 |
+| 7 | Lista fuera de los respaldos (antes de cualquier ejecución real), restauración y vencimiento de lo conservado | 1 |
+| 7 bis | Llave por persona, si Legal la elige | Decisión de Legal |
 | 8 | Prueba de punta a punta | todos |
 
 ## Decisiones abiertas
+Un lote que depende de una de estas no empieza sin ella.
+
 | Tema | Supuesto | Quién decide |
 |---|---|---|
 | Conservar con nombre, aparte y cifrado, mientras corre el plazo | Sí | Legal |
@@ -199,5 +254,6 @@ Sobre una copia con datos sintéticos, el rol de cada servicio, Kafka, Redis y a
 | Cuánto viven los respaldos, y decírselo a la persona | Sin definir | Legal y sistemas |
 | **Alguien con una sanción firme borra todo y se registra de nuevo** | Se conserva lo mínimo para reconocerlo (documento resumido, sin nombre), igual para toda persona | Cumplimiento y Legal |
 | Qué ven los demás de un grupo cuando alguien se fue | «Participante que se fue» | Producto |
-| Días con la cuenta congelada esperando a un servicio | 7 | Cumplimiento |
+| Horas con la cuenta congelada esperando a un servicio | 24 | Cumplimiento |
+| Cuánto vive la copia de las llaves | Sin definir | Legal y sistemas |
 | Horas sin constancia antes de avisar | 24 | Cumplimiento |

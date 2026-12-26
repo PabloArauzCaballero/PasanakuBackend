@@ -62,7 +62,7 @@ Riesgo residual: la copia de los datos se arma y se entrega a mano, y ahí puede
 - La persona no recibe un aviso cuando se le contesta: lo ve al entrar a «Mis datos».
 
 ## Desvíos del plan
-- H2.S1.M6 y M7 salieron de la revisión de R4 (2026-12-26). El diseño de la 248 va por su segunda versión, con R3 y R4.
+- H2.S1.M6 y M7 salieron de la revisión de R4 (2026-12-26). El diseño de la 248 va por su tercera versión, con R3 y R4.
 - Se sumó H2.S1.M5 (dos firmas y constancia) y H3 (diseño) por decisión de la orquestadora.
 - El plan preveía `DATOS_SENSIBLES_LEER`; se hizo un permiso propio.
 
