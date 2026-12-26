@@ -3,7 +3,9 @@ package bo.aportaya.inversiones;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.inversiones.aplicacion.CU124SolicitarRescate;
 import bo.aportaya.inversiones.aplicacion.VistaOrden;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -62,13 +64,31 @@ class CU121ApagadoTest extends BaseDeRescates {
         assertThatThrownBy(() -> apagado.solicitar(pedir(otra, null), ctx))
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU124-08"));
 
-        assertThat(contar("select count(*)::int from inversiones.rescate_inversion where posicion_inversion_id = ?", otra))
+        assertThat(contar(
+                        "select count(*)::int from inversiones.rescate_inversion where posicion_inversion_id = ?",
+                        otra))
                 .isZero();
         assertThat(contar(
                         "select count(*)::int from inversiones.posicion_inversion where id = ? and estado = 'ABIERTA'",
                         otra))
                 .isEqualTo(1);
         assertThat(apagado.solicitar(hecho, ctx).rescateId()).isEqualTo(rescate);
+    }
+
+    /** Con el interruptor de rescates nuevos en ese estado. */
+    private CU124SolicitarRescate rescatarCon(boolean habilitados) {
+        return new CU124SolicitarRescate(
+                datos,
+                tx,
+                posiciones,
+                catalogo,
+                rescates,
+                cu125,
+                aliado,
+                CALENDARIO,
+                new Outbox("inversiones"),
+                RELOJ,
+                habilitados);
     }
 
     private UUID posicionDe(VistaOrden orden) {

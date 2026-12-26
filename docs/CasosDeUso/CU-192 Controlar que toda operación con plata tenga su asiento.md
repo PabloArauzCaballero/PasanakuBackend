@@ -138,6 +138,11 @@ Cuando se controla el período
 Entonces aparece como asiento que no coincide
 Y el que coincide no aparece
 
+Dada una recarga cuyo asiento entra y sale de la misma cuenta
+Cuando se controla
+Entonces no coincide, porque la plata nunca llegó a la custodia
+Y una transferencia sí puede ser de una sola cuenta
+
 Dada una operación real de cada tipo y su reverso
 Cuando se controla
 Entonces ninguna figura como asiento que no coincide

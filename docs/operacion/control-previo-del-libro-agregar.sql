@@ -8,6 +8,7 @@
 --
 -- Solo agrega: ni UPDATE ni DELETE sobre el libro. Todo o nada. Repetirlo no agrega nada: cada operacion tiene un solo
 -- asiento propio y cada asiento un solo contra-asiento.
+-- Mientras corre, las operaciones que asientan en esas cuentas esperan: en produccion va en un horario sin movimiento.
 -- La fecha es la de hoy, el dia en que se registra; la glosa dice que operacion es y de que dia fue. Ningun dia pasado se
 -- reabre ni cambia.
 -- Las cuentas del plan son las que usa el servicio. Si el despliegue las cambio, se dicen antes, en la misma sesion:
