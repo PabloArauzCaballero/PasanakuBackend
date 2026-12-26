@@ -126,7 +126,7 @@ info:
 
     3.3.0 (2026-12-25) · ADITIVO (condicion 102). Lectura `contarOperacionesSinCotizacion`: cuantas operaciones en bolivianos esperan
     una cotizacion del dolar y de que dias, para Tesoreria. `consultarControlDeOperaciones` suma lo que se volvio a medir porque se
-    corrigio una cotizacion, con las dos medidas (R-UIF-23). Ningun consumidor existente cambia.
+    corrigio una cotizacion o llego la del dia, con las dos medidas (R-UIF-23). Ningun consumidor existente cambia.
 
 
     2.6.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
@@ -2049,12 +2049,12 @@ components:
         porVolverAMedir:
           type: integer
           minimum: 0
-          description: Medidas con una cotizacion que ya se corrigio y todavia no se volvieron a medir. Se resuelven solas.
+          description: Medidas con una cotizacion que ya no es la de su dia y todavia no se volvieron a medir. Se resuelven solas.
         totalCorregidas: { type: integer, minimum: 0 }
         corregidas:
           type: array
           maxItems: 50
-          description: Las que se volvieron a medir porque se corrigio la cotizacion, con las dos medidas. De la mas nueva a la mas vieja.
+          description: Las que se volvieron a medir porque se corrigio la cotizacion o llego la de su dia, con las dos medidas. De la mas nueva a la mas vieja.
           items: { $ref: '#/components/schemas/MedicionCorregida' }
         totalFormulariosMedidosDeNuevo: { type: integer, minimum: 0 }
         formulariosMedidosDeNuevo:

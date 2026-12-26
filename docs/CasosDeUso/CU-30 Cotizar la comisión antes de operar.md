@@ -177,7 +177,7 @@ se deriva.
 **Carga manual (condición 102, R-TAR-28).** Si un día falta la oficial, una persona de Tesorería pide cargar el valor
 ([[cotizacion_manual]]) con su fuente a la vista y otra lo autoriza o lo rechaza con motivo. Autorizado, queda en el catálogo con fuente `MANUAL` y sirve para
 medir operaciones en bolivianos ([[CU-41 Detectar umbral y registrar formulario PCC-01]]). No sirve para cobrar comisiones. Si la
-oficial llega después, conviven y rige la oficial. Rechazos: `AP-CU30-08` (ese día ya tiene la oficial), `AP-CU30-09` (fecha futura o
+oficial llega después, conviven, rige la oficial y se vuelve a medir con ella. Rechazos: `AP-CU30-08` (ese día ya tiene la oficial), `AP-CU30-09` (fecha futura o
 muy vieja), `AP-CU30-10` (la misma persona), `AP-CU30-11` (no existe o ya se resolvió), `AP-CU30-12` (ese día ya tiene un pedido) y `AP-CU30-13` (falta el motivo).
 
 Si el valor se aparta de la última oficial más de lo configurado (`aportaya.tarifas.tipo-cambio.manual.desvio-maximo-porciento`, 10 %,

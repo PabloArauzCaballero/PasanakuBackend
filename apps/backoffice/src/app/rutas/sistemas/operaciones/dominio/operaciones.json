@@ -16591,7 +16591,7 @@
           "tipo": "integer",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 0",
-          "descripcion": "Medidas con una cotizacion que ya se corrigio y todavia no se volvieron a medir. Se resuelven solas."
+          "descripcion": "Medidas con una cotizacion que ya no es la de su dia y todavia no se volvieron a medir. Se resuelven solas."
         },
         {
           "nombre": "totalCorregidas",
@@ -16605,7 +16605,7 @@
           "tipo": "array",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Las que se volvieron a medir porque se corrigio la cotizacion, con las dos medidas. De la mas nueva a la mas vieja."
+          "descripcion": "Las que se volvieron a medir porque se corrigio la cotizacion o llego la de su dia, con las dos medidas. De la mas nueva a la mas vieja."
         },
         {
           "nombre": "totalFormulariosMedidosDeNuevo",

@@ -1694,6 +1694,12 @@ BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'R-TAR-28: una cotización manual no se borra';
   END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PEDIDA' THEN
+      RAISE EXCEPTION 'R-TAR-28: una cotización manual nace pedida; la autoriza otra persona después';
+    END IF;
+    RETURN NEW;
+  END IF;
   IF NOT ((OLD.estado = 'PEDIDA' AND NEW.estado IN ('AUTORIZADA', 'RECHAZADA'))
           OR (OLD.estado = 'AUTORIZADA' AND NEW.estado = 'REEMPLAZADA'
               AND (NEW.resuelta_por, NEW.resuelta_en, NEW.motivo_autorizacion)
@@ -1709,7 +1715,7 @@ BEGIN
 END $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER tg_cotizacion_manual_inmutable
-  BEFORE UPDATE OR DELETE ON cotizacion_manual
+  BEFORE INSERT OR UPDATE OR DELETE ON cotizacion_manual
   FOR EACH ROW EXECUTE FUNCTION fn_tar_cotizacion_manual_inmutable();
 
 -- La oficial y una manual del mismo día conviven, y una manual corregida deja de regir sin borrarse: una sola vigente por par,
@@ -1885,7 +1891,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 | R-UIF-21 | Lo que debía generar formulario se compara con lo generado, sin usar el código del motor | Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 | R-UIF-22 | Una operación medida en otra moneda dice qué cotización usó, de qué día y de dónde salió | Control interno; UIF art. 52 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
-| R-UIF-23 | Corregir una cotización vuelve a medir lo que se midió con ella: quedan las dos medidas, lo ya informado no se pisa y repetir no duplica | Control interno; regla 91.1.3 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
+| R-UIF-23 | Si se corrige una cotización, o la del día llega después de medir, se vuelve a medir lo que se midió con otra: quedan las dos medidas, lo ya informado no se pisa y repetir no duplica | Control interno; regla 91.1.3 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -1974,7 +1980,7 @@ ALTER TABLE operacion_evaluada_uif
            ELSE cotizacion_id IS NULL AND cotizacion_fecha IS NULL AND cotizacion_fuente IS NULL
       END) NOT VALID;
 
--- R-UIF-23 · corregir una cotización vuelve a medir lo medido con ella: se guardan las dos medidas, una vez por operación y
+-- R-UIF-23 · si para el día de una operación hoy rige otra cotización (se corrigió, o llegó después), se vuelve a medir: se guardan las dos medidas, una vez por operación y
 -- cotización, y el formulario ya generado no se toca. En `registro_operacion_relevante`, `cotizacion_id` dice además cómo leer
 -- `tipo_cambio_aplicado`: con ella son bolivianos por dólar; sin ella y en bolivianos, el registro es anterior a esta regla y son
 -- dólares por boliviano; en dólares vale 1.

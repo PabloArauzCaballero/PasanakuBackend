@@ -19,7 +19,7 @@
 - Ambigüedades:
   - Compra, venta u oficial única: se usa la oficial única que publica la portada del BCB. A confirmar: Cumplimiento.
   - Vigencia de 5 días: provisoria. A confirmar: Cumplimiento.
-  - Una operación de la madrugada se mide con la última oficial publicada hasta ese momento, que puede ser la del día anterior. A confirmar: Cumplimiento.
+  - Una operación se mide con la última publicada y se vuelve a medir si llega la de su día. A confirmar: Cumplimiento.
   - Roles: piden y autorizan quienes tienen `TESORERIA_OPERAR` (hoy TESORERIA y FINANCE_MANAGER), siempre dos personas. D1 no tiene nada decidido. A confirmar: orquestadora y E13.
 
 ## H1 — Medir con la oficial vigente
@@ -91,6 +91,7 @@ Agregado el 2026-12-25 por pedido de la orquestadora y de la revisión de dinero
 |---|---|---|---|---|
 | H4.S2.M1 | Volver a medir operaciones y ventanas | Medida de más y de menos; repetir y correr dos a la vez no duplica; no falta ningún formulario | `:servicios:cumplimiento:integrationTest --tests '*CotizacionCorregida*'` → verde | HECHO |
 | H4.S2.M2 | Las dos medidas a la vista | El control las muestra, sin personas, y deja rastro de quien miró | el mismo, `webTest` y capturas miradas | HECHO |
+| H4.S2.M4 | Volver a medir si la cotización del día llega después (pedido de R4) | La medida no depende de la hora en que se cargó; si vale lo mismo no se toca | el mismo → verde | HECHO |
 | H4.S2.M3 | Distinguir los dos sentidos del tipo de cambio guardado | Cada registro dice con qué fila del catálogo se midió | el mismo → verde | HECHO |
 
 ### H4.S3 — Cuántas esperan

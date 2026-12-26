@@ -30,6 +30,10 @@ public class CotizacionDelDolarRepositorio {
         this.vigenciaEnDias = vigenciaEnDias;
     }
 
+    public int vigenciaEnDias() {
+        return vigenciaEnDias;
+    }
+
     public Optional<EnDolares> convertir(DSLContext dsl, BigDecimal monto, String moneda, LocalDate dia) {
         return switch (moneda) {
             case "USD" -> Optional.of(EnDolares.sinConvertir(monto));

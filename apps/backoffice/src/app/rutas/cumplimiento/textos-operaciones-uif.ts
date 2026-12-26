@@ -33,7 +33,7 @@ export const textosOperaciones = {
     actualizar: 'Actualizar el control',
     corregidas: {
       titulo: 'Vuelto a medir',
-      explicacion: 'Se corrigió una cotización del dólar y se volvió a medir lo que se había medido con ella. Los formularios ya generados no se modifican: Cumplimiento decide qué hacer con cada uno.',
+      explicacion: 'Se corrigió una cotización del dólar, o la del día llegó después, y se volvió a medir lo que se había medido con otra. Los formularios ya generados no se modifican: Cumplimiento decide qué hacer con cada uno.',
       esperando: (n: number) => (n === 1 ? '1 operación espera para volver a medirse. Se mide sola en unos minutos.' : `${n} operaciones esperan para volver a medirse. Se miden solas en unos minutos.`),
       formularios: 'Formularios ya generados',
       yaNo: 'Ya no alcanza el umbral',
