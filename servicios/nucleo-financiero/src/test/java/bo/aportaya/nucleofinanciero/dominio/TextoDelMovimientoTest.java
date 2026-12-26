@@ -15,7 +15,8 @@ class TextoDelMovimientoTest {
     @DisplayName("correcto · los textos que el libro guarda con un identificador se leen sin el")
     void sinIdentificador() {
         Map.of(
-                        "Recargo por mora cobrado a quien espero, pago " + ID, "Recargo por mora cobrado a quien espero",
+                        "Recargo por mora cobrado a quien espero, pago " + ID,
+                                "Recargo por mora cobrado a quien espero",
                         "Entrega del pozo " + ID, "Entrega del pozo",
                         "Cobertura del fondo " + ID, "Cobertura del fondo",
                         "Reembolso " + ID + " del pago " + ID, "Reembolso",
@@ -27,9 +28,11 @@ class TextoDelMovimientoTest {
     }
 
     @Test
-    @DisplayName("limite · sin identificador no cambia nada, ni una palabra «pago»; solo un identificador no queda vacio")
+    @DisplayName(
+            "limite · sin identificador no cambia nada, ni una palabra «pago»; solo un identificador no queda vacio")
     void bordes() {
-        for (String igual : new String[] {"Pago en un negocio", "Almuerzo, pago de Ana", "Recarga acreditada", "1234-5678"}) {
+        for (String igual :
+                new String[] {"Pago en un negocio", "Almuerzo, pago de Ana", "Recarga acreditada", "1234-5678"}) {
             assertThat(TextoDelMovimiento.legible(igual)).isEqualTo(igual);
         }
         assertThat(TextoDelMovimiento.legible(ID)).isEqualTo("Movimiento");

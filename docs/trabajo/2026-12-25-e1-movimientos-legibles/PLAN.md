@@ -16,11 +16,11 @@ Se limpia al mostrar, en un solo lugar. El libro queda igual, con su identificad
 - Ambigüedades: ninguna.
 
 ## H1 — Se entiende
-**CA:** Dado un movimiento cuyo texto guarda un identificador, cuando la persona lo mira, entonces lee la frase sin él. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un movimiento cuyo texto guarda un identificador, cuando la persona lo mira, entonces lee la frase sin él. **DoD:** los de abajo. **Estado:** A MEDIAS (en pausa desde el 2026-12-26)
 
 ### H1.S1 — El texto
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** A MEDIAS (en pausa desde el 2026-12-26)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Sin identificador | Todos los textos que hoy se escriben quedan legibles; uno sin identificador no cambia | `*TextoDelMovimiento*`, `*Movimientos*Web*` | TODO |
-| H1.S1.M2 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | TODO |
+| H1.S1.M1 | Sin identificador | Todos los textos que hoy se escriben quedan legibles; uno sin identificador no cambia | `*TextoDelMovimiento*`, `*Movimientos*Web*` | A MEDIAS |
+| H1.S1.M2 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | A MEDIAS |

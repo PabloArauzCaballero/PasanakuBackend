@@ -1,7 +1,7 @@
 package bo.aportaya.nucleofinanciero.web;
 
-import bo.aportaya.nucleofinanciero.dominio.TextoDelMovimiento;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMovimientosBilletera;
+import bo.aportaya.nucleofinanciero.dominio.TextoDelMovimiento;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Importe;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ListaMovimientosBilletera;
