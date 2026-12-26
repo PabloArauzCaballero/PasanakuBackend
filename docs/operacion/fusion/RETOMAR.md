@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:15 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:08 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Dónde está todo
