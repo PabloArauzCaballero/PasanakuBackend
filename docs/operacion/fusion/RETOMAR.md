@@ -21,8 +21,8 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 **Primeros pasos**
 
 1. **#1196 ya está en `dev`** (fusionada a las 07:21 UTC): `2dbb9fbc1152b9a756753619075355f3a44a3049`, con todo el paso 1, #1189 y #1200.
-   CI de `dev` (corrida 51914842242): todo en verde, incluido «Punta a punta financiero», salvo «Release iOS», que GitHub canceló
-   por falta de máquina macOS. Relanzado solo ese trabajo a las 16:08 UTC. El árbol es idéntico al de `a2145cef3`, donde iOS pasó.
+   CI de `dev` (corrida 51914842242): todo en verde, incluidos «Punta a punta financiero» y «Release iOS» (relanzado una vez
+   por falta de máquina macOS; terminó bien a las 16:47 UTC).
 2. **El PR a `test` está abierto: #1203**, en borrador, rama `claude/d1-pase-test-20261227`, punta `6c73a4266`. Chocaron los 18
    archivos previstos, resueltos con `dev`; fuera de `docs` es idéntico a `dev`. «Piezas»: `SEGUIR`. Corrida completa a mano:
    51973210685. **No abrir otro.** El ensayo de T1 y el de datos, hechos sobre `7db59ce4c`, valen: desde ahí solo cambian cinco
@@ -49,7 +49,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | # | Qué | PR | Commit | Qué falta |
 |---|---|---|---|---|
 | — | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | No se fusiona sola: entra dentro de #1196 |
-| 1 | Última unión, con #1189, #1200 y la corrida chica | #1196 | `2dbb9fbc1` | FUSIONADA. En `dev` falta solo «Release iOS», relanzado |
+| 1 | Última unión, con #1189, #1200 y la corrida chica | #1196 | `2dbb9fbc1` | FUSIONADA. `dev` en verde completa |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
 | — | Corrida chica | #1196 | rama `claude/e5-soporte-20261225-h32` | No va aparte: entra dentro de #1196 |
 | 5 | Pase a TEST | #1203 (borrador; reemplaza a #1198) | `6c73a4266` | CI completa, y la guía del pase con las personas |
@@ -59,7 +59,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | Qué | PR | Commit | Qué falta |
 |---|---|---|---|
 | Bandeja, anuncios y 224 | #1202 (borrador) | `45f757317` | R2 y R3 conformes. Va después de #1178: chocan 13 archivos, ninguno de código; unir `dev`, `scripts/regenerar.sh`, repetir publicidad y backoffice, y vistos por la diferencia |
-| Negocios. Va PRIMERO | #1178 | `90d2b4a3a` (ya trae la punta de #1196) | R2 y R3 conformes; su CI cuando #1196 esté en `dev` en verde |
+| Negocios. Va PRIMERO | #1178 | `10923edd6` (`90d2b4a3a` más `dev`, sin conflictos: suma solo tres archivos de prueba) | R2 y R3 conformes en `90d2b4a3a`: que renueven por la diferencia. R1 aprobó `9acea03e6`: que lea lo que cambió después en retiros y planilla. CI lanzada a las 16:50 UTC, la primera de esta rama |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
 | 306: el aviso al equipo por un ticket vencido se dirige por el permiso `TICKET_ATENDER`, no por nombre de rol | sin PR | por escribir (E5) | R4 |
