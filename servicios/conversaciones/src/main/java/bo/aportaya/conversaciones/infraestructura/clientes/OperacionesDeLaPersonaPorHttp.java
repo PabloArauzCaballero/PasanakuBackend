@@ -86,7 +86,7 @@ public final class OperacionesDeLaPersonaPorHttp implements OperacionesDeLaPerso
         }
         var quien = new Quien(bearer, Traza.canonico(MDC.get("trazaId")));
         var lectura = new FutureTask<>(() -> busca(tipo, id, persona, quien));
-        Thread.ofVirtual().name("soporte-operacion").start(lectura);
+        Thread.ofPlatform().daemon(true).name("soporte-operacion").start(lectura);
         try {
             return lectura.get(topeTotal.toMillis(), TimeUnit.MILLISECONDS);
         } catch (TimeoutException tarde) {
