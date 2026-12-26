@@ -1,6 +1,6 @@
 # Plan B: TEST en dos pasos
 
-Propuesta del 26/12, 02:10 UTC, para que la elija el usuario. El plan principal no cambia mientras tanto. Sale de leer el código de `test` (a1cea2507), #1189 (2f73f64ad) y la última unión (88e35be31, que todavía va a cambiar). No se probó en ejecución.
+Propuesta del 26/12, 02:05 UTC, para que la elija el usuario. El plan principal no cambia mientras tanto. Sale de leer el código de `test` (a1cea2507), #1189 (2f73f64ad) y la última unión (88e35be31, que todavía va a cambiar). No se probó en ejecución.
 
 **Recomendación:** hacerlo, con el paso 1 = **#1189 más la última unión**. #1189 solo, no. El paso 2 lleva la corrida chica, la cuota con código, lo que espera permiso (E2, E7, E8, E9, E10) y la tanda visual.
 
@@ -36,6 +36,11 @@ La app del paso 1 sale del mismo commit que el servidor. **La app instalada hoy 
 | 258, con la 239 | Seguridad: el cambio de contraseña. Van juntas | Vistos |
 | 280 | Sin ella, SUPER_ADMIN pierde un permiso | Vistos |
 | 285 | Los adjuntos de soporte son nuevos: el pase los estrenaría sin esto | Vistos |
+
+**Dos de estas diez hoy quedan fuera de la última unión**, según F1 (02:06 UTC): la 285 y la 276. Para no frenar el paso 1:
+
+- **285:** sumar 453031e1c a la última unión. Sale de 88e35be31, y se une a esa punta sin choques; faltan sus vistos.
+- **276:** entra solo si R5 la aprueba antes del cierre. Si no, R5 y R4 tienen que decir si TEST ya se comporta así hoy. Si es así, pasa a «solo faltan»; si el paso 1 lo empeora, sigue frenando.
 
 **Decisión aparte, la 205.** El paso 1 trae el rechazo de un segundo retiro igual (mismo importe y misma cuenta) mientras el primero está en camino, o si se pagó hace menos de 10 minutos. No tiene interruptor, y la app no ofrece «es otro retiro». No se pierde plata: la persona espera o cambia el importe. **Propongo aceptarlo en el paso 1**, pero hoy la condición dice que no pasa: lo tienen que levantar la orquestadora y R7.
 
