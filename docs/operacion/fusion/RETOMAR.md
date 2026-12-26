@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:02 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:04 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -101,9 +101,9 @@ sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `6137
 que la pantalla. Sospecha sin confirmar: el runner no tiene la fuente Inter. Lo arreglan E14 (las tres primeras) y E16 (la guía), sobre
 `61372503e`, sin aflojar las pruebas. Después: unir, vistos solo de esa diferencia y CI completa otra vez. El árbol esperado cambia.
 
-**Vistos sobre el commit final `61372503e`, sujetos a su CI, escritos en #1196:** R1 (6.160 pruebas, 0 fallas), R2, R3, R4, R5 y R7.
-**Falta** R6 (todo bien, 37 cargos contra 51 pantallas; le queda repetir tres rutas de administración, las capturas y la suite de
-identidad). «Punta a punta financiero» no corre en los PR por diseño: corre solo al entrar a `dev`, y tiene que dar verde ahí antes de
+**Vistos sobre `61372503e`, completos y sujetos a CI:** R1 (6.160 pruebas, 0 fallas), R2, R3, R4, R5 y R7, escritos en #1196; R6 (37 cargos,
+249 pruebas de pantalla), por mensaje. La punta nueva los necesita otra vez, solo por la diferencia; R6 mira las cuatro pantallas corregidas.
+«Punta a punta financiero» no corre en los PR por diseño: corre solo al entrar a `dev`, y tiene que dar verde ahí antes de
 seguir. Ese verde solo prueba el envío de eventos (`OutboxE2ETest`): en el núcleo ejecuta cero pruebas. El recorrido del dinero
 con servicios reales sobre la punta final de la corrida chica es obligatorio antes de TEST (T2).
 T2 pasó con servicios reales sobre `50c9180b7`; le quedan 276, #1200 y devoluciones, sobre la punta final de la corrida chica.
@@ -116,7 +116,7 @@ D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
 
 ## Corrida chica (paso 1)
 
-Rama `claude/e5-soporte-20261225-h32`, punta `ae9943bab25558ef3d126dde9b00f70ff97d5c3d`, sobre `61372503e`, con todo en
+Rama `claude/e5-soporte-20261225-h32`, punta `9affefa01b11aacc488bd63918f448fc018a91f9`, sobre `61372503e`, con todo en
 `[skip ci]` y sin PR. Estado y pruebas en `docs/trabajo/2026-12-26-e5-corrida-chica/`. Backoffice completo en verde (2.509 pruebas). Falta: check de Java, integración
 y app completa; sumar el commit de E13 que completa la 303 (prueba y bóveda: sin él `verificar_boveda` y `verificar_seguridad` dan rojo) y, si se aprueba, la 302; los vistos; abrir el PR hacia `dev` con un último commit sin `[skip ci]`.
 Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corrigieron en `b447e2152`).
