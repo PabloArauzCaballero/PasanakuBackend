@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:08 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:12 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Dónde está todo
@@ -19,7 +19,7 @@ Se fusiona de a uno, con merge commit, y se espera `dev` en verde antes del sigu
 |---|---|---|---|---|
 | 1 | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | Solo su CI. Aprobado por R4 (en el PR) y R7 para ese commit; R6, R5, R1 y E4 sobre `c801b368c`, su versión anterior |
 | 2 | Documentos del pase | #1017 | `0a852563e` | Entrar después de 1, con `dev` en verde. Aprobado |
-| 3 | Última unión, sin la cuota por pedido | #1196 (borrador) | se está cerrando | Sumar `8c8f86192`, regenerar, vistos y CI. Ver abajo |
+| 3 | Última unión, sin la cuota por pedido | #1196 (borrador) | `50c9180b7`, y se le suma la 276 | Vistos y CI. Ver abajo |
 | 4 | Corrida chica | sin PR | piezas abajo | Armarla sobre 3 |
 | 5 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`) |
 | 6 | Mejora visual | sin PR | `77bd73a94` (V1) y piezas sin publicar | Tomarla por cherry-pick, SIN `1e8b4b37d` ni `3e5991fe2`. Las imágenes de referencia se regeneran una vez |
@@ -34,15 +34,15 @@ Base `88e35be31`. Los vistos de una pieza no aprueban la unión: hacen falta sob
 
 | Condición | Commit | Vistos | Falta |
 |---|---|---|---|
-| 228 con #1191 | `8c8f86192` | R1 leyó | R1 (corrida), R4, R7 |
+| 228 con #1191 | `8c8f86192` | R4, R7; R1 leyó | R1 (corrida) |
 | 234 (#1023) | `482350fc0` | R6 un punto | R1, R3 y R4 sobre la punta final |
 | 250 | `59e8c56a6` | R1, R7, T2 | — |
-| 258 | `4e693df23` | R4, R5 | R6 |
+| 258 | `4e693df23` | R4, R5, R6 | — |
 | 261 (#1194) | `75a436eb2` | R1 | R7, T2 |
 | 262, parte 1 | `a8bb4bfea` | R3, R4, T2 | — |
-| 269 | `8ea5a0788` | R2 y R1 sobre `cf2d5a8d9` | R2, una prueba repuesta |
+| 269 | `8ea5a0788` | R2; R1 leyó | — |
 | 270 y cierre de la 238 | `ed885bb6c` | R7 | R1 |
-| 276 | `7f9fa697e` | — | R4, R5. Si no llegan, a la corrida chica |
+| 276 | `7f9fa697e` | R5 | R4 (suite) |
 | 279 y tareas por rol | `80cb911bc` | R1 leyó | R1 (corrida), R5, R6, E2E completo |
 | 280 | `73e5698ae` | R4, R5 | — |
 | 209 (#1193) | `1ce683ec4` | R4 | — |
@@ -65,7 +65,7 @@ sin `[skip ci]`.
 | Guion del operador de TEST | `7d475afbf` | revisión |
 | Extracto en la app | `89e12bcba` | R2 |
 | 296 | en curso (E5) | R4, R5 |
-| 224 | sin publicar (E8) | Obligatoria para TEST |
+| 224 | sin publicar (E8) | Obligatoria para el TEST completo; el TEST de hoy ya se comporta así |
 
 ## Trabajo hecho que NO está en GitHub
 
@@ -78,7 +78,7 @@ sesiones se pierden, se pierde el trabajo.
 | E8 | 63, 215 y 224 | `7a247dbb5` |
 | E10 | 249 (`7bce0114d`), visual (`1b30a9b55`), 283 (`a4801bff6`) | ver celda anterior |
 | E7 | Unión de negocios | `2feae1760` |
-| E9 | 111 y 127 | `3d6f758c5` |
+| E9 | 111 y 127, ya unidas con la 285 | `1c2b89a4b` |
 
 ## Solo para PRODUCCIÓN, publicado
 
