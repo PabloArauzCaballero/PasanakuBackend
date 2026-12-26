@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dominio/oferta.dart';
+import 'marco_de_publicacion.dart';
 import 'pie_del_catalogo.dart';
 import 'rutas_de_la_tienda.dart';
 import 'tarjeta_de_publicacion.dart';
@@ -103,15 +104,18 @@ class FilaDeLaGrilla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Espacio.s4),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var c = 0; c < columnas; c++) ...[
-          if (c > 0) const SizedBox(width: Espacio.s3),
-          Expanded(child: celda(c) ?? const SizedBox.shrink()),
+    padding: const EdgeInsets.only(bottom: Espacio.s3),
+    // Todas las de una fila miden lo que la más alta: los bordes cierran parejos.
+    child: IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var c = 0; c < columnas; c++) ...[
+            if (c > 0) const SizedBox(width: Espacio.s3),
+            Expanded(child: celda(c) ?? const SizedBox.shrink()),
+          ],
         ],
-      ],
+      ),
     ),
   );
 }
@@ -149,21 +153,17 @@ class EsqueletoDeGrilla extends StatelessWidget {
             for (var f = 0; f < filas; f++)
               FilaDeLaGrilla(
                 columnas: columnas,
-                celda: (_) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AspectRatio(
-                      aspectRatio: 1,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: BorderRadius.circular(Radios.md),
-                        ),
+                celda: (_) => MarcoDePublicacion(
+                  foto: AspectRatio(
+                    aspectRatio: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(Radios.md),
                       ),
                     ),
-                    barra(0.5),
-                    barra(0.9),
-                  ],
+                  ),
+                  textos: [barra(0.5), barra(0.9)],
                 ),
               ),
           ],

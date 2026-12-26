@@ -323,6 +323,30 @@ void main() {
     },
   );
 
+  for (final escala in [1.0, 1.3]) {
+    testWidgets(
+      'sucursales · límite: en 360×640 con letra ×$escala, el botón fijo no tapa el aviso',
+      (t) async {
+        final contador = await _montar(
+          t,
+          dioSimulado(),
+          sucursales: [for (var n = 1; n <= 3; n++) sucursal(n)],
+        );
+        t.view.physicalSize = const Size(360, 640);
+        t.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        await _abrirHoja(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await t.pumpAndSettle();
+        expect(contador.compras, 0);
+        expect(
+          find.text('Elegí en qué sucursal lo retirás.').hitTestable(),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
   testWidgets(
     'sucursales · inválido: AP-CU139-11 se explica y la hoja sigue abierta',
     (t) async {

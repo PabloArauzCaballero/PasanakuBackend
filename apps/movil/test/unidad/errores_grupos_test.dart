@@ -41,7 +41,7 @@ void main() {
       () {
         final m = mensajeDe('AP-CU69-05', estado: 422);
         expect(m, contains('vencer'));
-        expect(m, contains('revocada'));
+        expect(m, contains('anulada'));
         expect(m.toLowerCase(), isNot(contains('nuestro lado')));
       },
     );

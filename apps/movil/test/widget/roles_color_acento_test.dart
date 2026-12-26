@@ -43,7 +43,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.notifications_outlined)).color,
+        tester.widget<Icon>(find.byIcon(IconosDeMarca.avisos)).color,
         tokens.text2,
       );
       expect(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/estrellas_calificacion.dart';
 import '../tokens/tokens.dart';
 
@@ -53,7 +55,7 @@ class Estrellas extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.star_border, size: Espacio.s4, color: t.text3),
+            Icon(IconosDeMarca.estrellaVacia, size: Espacio.s4, color: t.text3),
             const SizedBox(width: Espacio.s1),
             Flexible(child: Text(textoSinResenas, style: estilo)),
           ],
@@ -68,14 +70,14 @@ class Estrellas extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (compacta)
-            Icon(Icons.star, size: Espacio.s4, color: t.warn)
+            Icon(IconosDeMarca.estrellaLlena, size: Espacio.s4, color: t.warn)
           else
             for (var i = 1; i <= 5; i += 1)
               Icon(
                 switch (decimas - (i - 1) * 10) {
-                  >= 8 => Icons.star,
-                  >= 3 => Icons.star_half,
-                  _ => Icons.star_border,
+                  >= 8 => IconosDeMarca.estrellaLlena,
+                  >= 3 => IconosDeMarca.estrellaMedia,
+                  _ => IconosDeMarca.estrellaVacia,
                 },
                 size: Espacio.s4,
                 color: decimas - (i - 1) * 10 >= 3 ? t.warn : t.text3,
@@ -100,6 +102,7 @@ class ElegirEstrellas extends StatelessWidget {
     required this.valor,
     required this.onChanged,
     this.error,
+    this.icono,
   });
 
   final String etiqueta;
@@ -108,6 +111,9 @@ class ElegirEstrellas extends StatelessWidget {
   final int valor;
   final ValueChanged<int>? onChanged;
   final String? error;
+
+  /// Qué se está calificando, delante de la etiqueta.
+  final IconData? icono;
 
   @override
   Widget build(BuildContext context) {
@@ -121,9 +127,19 @@ class ElegirEstrellas extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ExcludeSemantics(
-            child: Text(
-              etiqueta,
-              style: Tipo.campoEtiqueta.copyWith(color: t.text),
+            child: Row(
+              children: [
+                if (icono != null) ...[
+                  Icon(icono, size: Espacio.s4, color: t.brandTexto),
+                  const SizedBox(width: Espacio.s2),
+                ],
+                Expanded(
+                  child: Text(
+                    etiqueta,
+                    style: Tipo.campoEtiqueta.copyWith(color: t.text),
+                  ),
+                ),
+              ],
             ),
           ),
           EstrellasCalificacion(valor: valor, onChanged: onChanged),
@@ -133,7 +149,7 @@ class ElegirEstrellas extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    Icons.error_outline,
+                    IconosDeMarca.falloDeCarga,
                     size: Espacio.s4,
                     color: t.errTexto,
                   ),

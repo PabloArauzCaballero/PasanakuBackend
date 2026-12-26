@@ -166,6 +166,22 @@ public class DesembolsoRepositorio {
     }
 
     /**
+     * Condicion 304 · la entrega se queda con cuando y cuanto se pago, copiado de su orden ya ACREDITADA (nunca de lo
+     * prometido) y en la misma moneda. No pisa una fecha guardada.
+     */
+    public boolean guardarPagoEnLaEntrega(DSLContext dsl, UUID ordenId) {
+        return dsl.execute(
+                        """
+                        UPDATE entregas.entrega_fondo e
+                           SET fecha_entrega = o.acreditada_en, monto_efectivamente_entregado = o.monto
+                          FROM entregas.orden_desembolso o
+                         WHERE o.id = ? AND o.entrega_id = e.id AND o.estado = 'ACREDITADA' AND o.moneda = e.moneda
+                           AND e.estado = 'ENTREGADA' AND e.fecha_entrega IS NULL""",
+                        ordenId)
+                == 1;
+    }
+
+    /**
      * Cierra el intento que estaba en curso con lo que contesto el proveedor.
      *
      * <p>Un intento es **una fila**: la que se abre al enviar la orden es la misma que

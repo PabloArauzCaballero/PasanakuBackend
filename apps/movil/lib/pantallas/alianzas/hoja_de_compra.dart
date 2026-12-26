@@ -1,6 +1,7 @@
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
+import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moviles/hoja_de_confirmacion.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
@@ -41,6 +42,17 @@ class HojaDeCompra extends ConsumerStatefulWidget {
 class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
   bool _faltaElegir = false;
   bool _yendo = false;
+  final _aviso = GlobalKey();
+  final _falta = GlobalKey();
+
+  /// Lleva la hoja al aviso: el botón fijo no lo tapa, aunque la persona ya hubiera bajado.
+  void _mostrar(GlobalKey aviso) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final contexto = aviso.currentContext;
+        if (!mounted || contexto == null) return;
+        final cuanto = duracion(contexto, Movimiento.entrada);
+        Scrollable.ensureVisible(contexto, duration: cuanto);
+      });
 
   Future<void> _verMisCompras() async {
     setState(() => _yendo = true);
@@ -61,7 +73,8 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
     final sucursales = traidas.value ?? const <SucursalDeRetiro>[];
     // Sin saber qué sucursales hay no se compra: después no se puede cambiar dónde se retira.
     if (traidas.hasError || (sucursales.length > 1 && elegida == null)) {
-      return setState(() => _faltaElegir = true);
+      setState(() => _faltaElegir = true);
+      return _mostrar(_falta);
     }
     ref
         .read(comprarAAliadoProvider.notifier)
@@ -100,6 +113,7 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
     ref.listen(comprarAAliadoProvider, (_, ahora) {
       final hecha = ahora.asData?.value;
       if (hecha != null) _verla(hecha);
+      if (ahora.hasError && !ahora.isLoading) _mostrar(_aviso);
     });
     final t = Tokens.of(context);
     final error = compra.hasError ? compra.error : null;
@@ -112,6 +126,17 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
       detalle: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Arriba del detalle, y a la vista: se lee entero antes de volver a comprar.
+          if (error != null) ...[
+            AvisoDeLaCompra(
+              key: _aviso,
+              error: error,
+              yendo: _yendo,
+              alVerMisCompras: _verMisCompras,
+              alHacerOtra: () => _comprar(traidas, elegida, otra: true),
+            ),
+            const SizedBox(height: Espacio.s3),
+          ],
           Text(o.titulo, style: Tipo.cuerpo.copyWith(color: t.text)),
           Text(
             TextosDeLaTienda.de(o.socioNombre),
@@ -145,16 +170,7 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
                   },
           ),
           if (_faltaElegir && !traidas.isLoading)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                traidas.hasError
-                    ? TextosDeRetiro.faltanSucursales
-                    : TextosDeRetiro.faltaElegir,
-                key: const ValueKey('compra-falta-sucursal'),
-                style: Tipo.cuerpoChico.copyWith(color: t.errTexto),
-              ),
-            ),
+            FaltaLaSucursal(key: _falta, noCargaron: traidas.hasError),
           const SizedBox(height: Espacio.s3),
           RetencionEnBreve(importe: importe),
           if (compra.isLoading && ref.watch(terminandoLaCompraProvider)) ...[
@@ -162,15 +178,6 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
             const Alerta(
               key: ValueKey('compra-terminando'),
               titulo: TextosDeLaTienda.terminando,
-            ),
-          ],
-          if (error != null) ...[
-            const SizedBox(height: Espacio.s3),
-            AvisoDeLaCompra(
-              error: error,
-              yendo: _yendo,
-              alVerMisCompras: _verMisCompras,
-              alHacerOtra: () => _comprar(traidas, elegida, otra: true),
             ),
           ],
         ],

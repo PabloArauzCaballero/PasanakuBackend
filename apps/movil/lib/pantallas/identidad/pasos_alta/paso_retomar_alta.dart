@@ -83,6 +83,8 @@ class _PasoRetomarAltaState extends ConsumerState<PasoRetomarAlta> {
             icono: IconosDeMarca.correo,
             ejemplo: TextosDelAlta.ejemploCorreo,
             ayuda: TextosIdentidad.correoAyuda,
+            // Con letra grande, dos renglones cortan la frase.
+            lineasDeAyuda: 4,
             error: _intentado ? errorCorreo(_correo.text) : null,
             tipoDeTeclado: TextInputType.emailAddress,
           ),

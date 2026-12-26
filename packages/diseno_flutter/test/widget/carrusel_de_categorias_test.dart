@@ -1,4 +1,4 @@
-import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/icono_de_categoria.dart';
 import 'package:aportaya_diseno/moleculas/carrusel_de_categorias.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -134,10 +134,9 @@ void main() {
       });
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      expect(
-        find.byIcon(IconosDeMarca.tienda),
-        findsNWidgets(_categorias.length),
-      );
+      for (final c in _categorias) {
+        expect(find.byIcon(iconoDeCategoria(c.codigo)), findsOneWidget);
+      }
     },
   );
 
@@ -150,7 +149,9 @@ void main() {
       });
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      expect(find.byIcon(IconosDeMarca.tienda), findsNothing);
+      for (final c in _categorias) {
+        expect(find.byIcon(iconoDeCategoria(c.codigo)), findsNothing);
+      }
       final imagenes = t.widgetList<Image>(find.byType(Image)).toList();
       expect(imagenes, hasLength(_categorias.length));
       for (final (i, imagen) in imagenes.indexed) {
@@ -241,4 +242,29 @@ void main() {
       reason: 'ya elegida en el primer cuadro',
     );
   });
+
+  testWidgets(
+    'límite: con la letra al doble cada nombre tiene el doble de lugar',
+    (t) async {
+      pantallaChica(t);
+      await t.pumpWidget(
+        conTema(
+          CarruselDeCategorias(
+            categorias: _categorias,
+            seleccionada: null,
+            onSeleccionar: (_) {},
+          ),
+          escala: 2,
+        ),
+      );
+      await t.pumpAndSettle();
+      // La fuente de prueba es más ancha que la real: se mide el lugar, que crece igual que la
+      // letra. Que el nombre no se parta se mira en la captura al 200 %.
+      expect(
+        t.getSize(find.byKey(const ValueKey('categoria-TECNOLOGIA'))).width,
+        CarruselDeCategorias.anchoDelBoton * 2,
+      );
+      expect(t.takeException(), isNull);
+    },
+  );
 }

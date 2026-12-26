@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/hundido_al_tocar.dart';
+import '../atomos/titulo_entero.dart';
 import '../tokens/tokens.dart';
 
 /// La cabecera de una pantalla de nivel superior: un saludo chico y el título grande,
@@ -44,9 +47,9 @@ class CabeceraDeInicio extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                    Text(
+                    TituloEntero(
                       titulo,
-                      style: Tipo.titulo1.copyWith(
+                      estilo: Tipo.titulo1.copyWith(
                         color: t.text,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.5,
@@ -90,7 +93,7 @@ class CabeceraDeSeccion extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: Espacio.s2),
               child: BotonDeCabecera(
-                icono: Icons.arrow_back,
+                icono: IconosDeMarca.volver,
                 etiqueta: 'Volver',
                 onTap: alVolver ?? () => Navigator.of(context).maybePop(),
               ),
@@ -98,11 +101,10 @@ class CabeceraDeSeccion extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
+              child: TituloEntero(
                 titulo,
-                style: Tipo.titulo2.copyWith(color: t.text),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                estilo: Tipo.titulo2.copyWith(color: t.text),
+                maxLineas: 2,
               ),
             ),
           ),

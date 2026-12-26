@@ -4,9 +4,11 @@ import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
+import '../../navegacion/ruta_del_aviso.dart';
 import '../alianzas/pie_del_catalogo.dart';
 import 'dominio.dart';
 import 'dominio/mis_avisos.dart';
+import 'icono_de_aviso.dart';
 import 'textos.dart';
 
 /// Los avisos agrupados por día, con el pie que trae los más viejos.
@@ -41,6 +43,7 @@ class ListaDeAvisos extends StatelessWidget {
             cuando: _cuandoLegible(a.cuando.toLocal()),
             tono: _tonoDesde(a.tono),
             leida: a.leida,
+            icono: iconoDeAviso(rutaDelAviso(a.ruta)),
             onTap: () => alAbrir(a),
           ),
       ],

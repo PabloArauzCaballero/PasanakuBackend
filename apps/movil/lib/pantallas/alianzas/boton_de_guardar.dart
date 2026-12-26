@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -7,9 +8,10 @@ import 'dominio/guardados.dart';
 import 'dominio/oferta.dart';
 import 'textos_de_la_tienda.dart';
 
-/// Guardar y guardada: contorno y relleno, no solo un cambio de color.
-const iconoDeGuardar = Icons.bookmark_border;
-const _iconoDeGuardada = Icons.bookmark;
+/// Guardar y guardada: disco claro con el marcador, o disco lleno con el marcador y su tilde. No
+/// es solo un cambio de color, y se distingue de un vistazo sobre cualquier foto.
+const iconoDeGuardar = IconosDeMarca.guardar;
+const _iconoDeGuardada = IconosDeMarca.guardado;
 
 /// Guardar una oferta para verla después. Responde al toque y, si el servidor no lo tomó, vuelve
 /// atrás y lo dice. No aparece si el servidor no informa si está guardada.
@@ -45,14 +47,14 @@ class BotonDeGuardar extends ConsumerWidget {
           width: Espacio.s6,
           height: Espacio.s6,
           decoration: BoxDecoration(
-            color: t.surface,
+            color: guardada ? t.verdeSolido : t.surface,
             shape: BoxShape.circle,
             boxShadow: Elevacion.fila(t),
           ),
           child: Icon(
             guardada ? _iconoDeGuardada : iconoDeGuardar,
             size: Espacio.s5 - Espacio.s1,
-            color: guardada ? t.brandTexto : t.text,
+            color: guardada ? t.sobreVerdeSolido : t.text,
           ),
         ),
       ),

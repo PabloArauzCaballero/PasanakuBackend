@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../atomos/iconos_de_marca.dart';
+
 import '../../atomos/boton_icono.dart';
 import '../../tokens/tokens.dart';
 
@@ -28,12 +30,12 @@ class GrabacionEnCurso extends StatelessWidget {
     return Row(
       children: [
         BotonIcono(
-          icono: Icons.delete_outline,
+          icono: IconosDeMarca.eliminar,
           etiqueta: 'Cancelar grabación',
           onPressed: onCancelar,
         ),
         const SizedBox(width: Espacio.s2),
-        Icon(Icons.mic, color: t.errTexto, size: Espacio.s5),
+        Icon(IconosDeMarca.microfono, color: t.errTexto, size: Espacio.s5),
         const SizedBox(width: Espacio.s1),
         Semantics(
           liveRegion: true,

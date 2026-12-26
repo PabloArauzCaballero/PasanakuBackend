@@ -33,6 +33,11 @@ montos que lleva cuentan toda la historia:
   por línea).
 - `montoNetoAEntregar`: lo que efectivamente recibe.
 
+Al confirmarse el pago guarda además dos datos, copiados de la orden acreditada:
+- `montoEfectivamenteEntregado`: lo que el proveedor confirmó haber pagado, en la
+  moneda de la entrega. En 0 mientras no hay un pago confirmado.
+- `fechaEntrega`: cuándo confirmó el proveedor el pago. Vacía mientras no lo hay.
+
 Esa separación existe porque **la queja número uno en el momento de cobrar es "yo
 esperaba Bs 6.000 y me llegaron Bs 5.450"**. Si el sistema solo guarda el neto, no
 hay forma de responderla. Con las tres cifras y el detalle de deducciones, la

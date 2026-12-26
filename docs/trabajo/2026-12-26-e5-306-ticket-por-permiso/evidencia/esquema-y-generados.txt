@@ -1,0 +1,11 @@
+$ sql/aplicar.sql sobre base nueva
+salida 0
+$ scripts/ci/esquema_sobre_base_existente.sh origin/claude/f1-tanda-noche-20261226
+OK · una base de origin/cl se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+$ bash scripts/regenerar.sh   (completo)
+Todo al dia: no cambio ningun archivo generado.
+salida 0
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_boveda.py
+TODO OK

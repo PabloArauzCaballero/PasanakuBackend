@@ -1,0 +1,11 @@
+# La unica fuente de Grafana en Coolify: Loki y Tempo no corren en ese stack. No se edita desde la pantalla.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    url: http://prometheus:9090
+    access: proxy
+    isDefault: true
+    editable: false

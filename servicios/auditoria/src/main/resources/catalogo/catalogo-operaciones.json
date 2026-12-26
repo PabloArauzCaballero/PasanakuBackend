@@ -67926,8 +67926,8 @@
     "operationId": "consultarAvisosInternos",
     "modulo": "notificaciones",
     "cu": null,
-    "proposito": "Consulta los avisos internos dirigidos al operador o a sus roles",
-    "explicacionNegocio": "Devuelve la lista de avisos con el conteo total de no leídos",
+    "proposito": "Consulta los avisos internos dirigidos al operador, a sus roles o a sus permisos",
+    "explicacionNegocio": "Exige AUDITORIA_LEER, ADMIN_PLATAFORMA o TICKET_ATENDER. Devuelve solo los avisos dirigidos a la persona de la sesion o a un codigo de rol o de permiso de su token, con el conteo total de no leidos.",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `consultarAvisosInternos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -68003,6 +68003,12 @@
         "codigo": "HTTP_401",
         "http": 401,
         "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ninguno de los permisos de la campana",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -68118,7 +68124,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo rolDestinatario de la operación"
+          "descripcion": "Codigo del rol o del permiso al que va dirigido"
         },
         {
           "nombre": "titulo",
@@ -68304,7 +68310,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Marca un aviso interno como leído",
-    "explicacionNegocio": "Marca un aviso interno como leído",
+    "explicacionNegocio": "Los mismos permisos que la consulta. Un aviso dirigido a un rol o a un permiso es uno solo: el primero que lo marca lo da por leido para todos y queda en `leidoPor`. Uno ajeno responde 404, igual que uno que no existe.",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `marcarAvisoLeido`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -68363,7 +68369,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo rolDestinatario de la operación"
+          "descripcion": "Codigo del rol o del permiso al que va dirigido"
         },
         {
           "nombre": "titulo",
@@ -68445,6 +68451,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ninguno de los permisos de la campana",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "Aviso no encontrado",
@@ -68522,6 +68534,12 @@
         "codigo": "HTTP_401",
         "http": 401,
         "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ninguno de los permisos de la campana",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

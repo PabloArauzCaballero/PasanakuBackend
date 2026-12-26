@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:aportaya_movil/pantallas/alianzas/compra_protegida.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/compra_en_duda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/confirmacion_de_compra.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
@@ -422,4 +423,38 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
+
+  for (final (letra, alto) in [(1.0, 800.0), (2.0, 640.0)]) {
+    testWidgets(
+      'el aviso de duda va antes del detalle y se ve desde su comienzo (letra $letra)',
+      (t) async {
+        final servidor = _Servidor(cuentaLaEvidencia: true)..cortar = true;
+        await abrir(t, servidor);
+        await comprar(t);
+        await abrir(t, servidor, letra: letra, tamano: Size(360, alto));
+        await comprar(t);
+        final aviso = find.byKey(const ValueKey('compra-error'));
+        final hoja = find.ancestor(
+          of: aviso,
+          matching: find.byType(Scrollable),
+        );
+        expect(
+          t.getTopLeft(aviso).dy,
+          greaterThanOrEqualTo(t.getTopLeft(hoja.first).dy),
+        );
+        expect(
+          t.getBottomLeft(aviso).dy,
+          lessThan(
+            t.getTopLeft(find.byType(RetencionEnBreve, skipOffstage: false)).dy,
+          ),
+        );
+        if (letra == 1) {
+          expect(
+            find.byKey(const ValueKey('compra-ver-mis-compras')).hitTestable(),
+            findsOneWidget,
+          );
+        }
+      },
+    );
+  }
 }

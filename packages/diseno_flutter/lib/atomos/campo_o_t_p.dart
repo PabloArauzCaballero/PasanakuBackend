@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../tokens/tokens.dart';
 import 'borde_con_halo.dart';
+import 'contorno_de_control.dart';
 
 /// Seis celdas para códigos de verificación y PIN (CU-01, CU-04). Se anuncia como un
 /// grupo con el nombre del código y cada celda dice cuál es («Dígito 2 de 6»); el foco avanza
@@ -129,7 +130,7 @@ class _CampoOTPState extends State<CampoOTP> {
                                     ? t.err
                                     : lleno
                                     ? t.brand
-                                    : t.fieldBorder,
+                                    : t.contornoDeControl,
                                 width: lleno ? Borde.fino * 2 : Borde.fino,
                               ),
                             ),

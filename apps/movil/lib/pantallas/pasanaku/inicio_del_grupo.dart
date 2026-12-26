@@ -1,7 +1,9 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/progreso.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
@@ -15,6 +17,7 @@ import 'dominio/iniciar_grupo.dart';
 import 'errores_de_etapa_e_inicio.dart';
 import 'textos_de_etapa_e_inicio.dart';
 import 'detalle_siguiente_paso.dart';
+import 'titulo_con_icono.dart';
 
 /// Cuánto falta para poder iniciar el grupo (75 % de los cupos ocupados) y, para quien
 /// organiza, el botón Iniciar. Si se puede o no lo dice el servidor (`puedoIniciar`);
@@ -110,12 +113,10 @@ class _InicioDelGrupoState extends ConsumerState<InicioDelGrupo> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              TextosDeEtapaEInicio.inicioTitulo,
-              style: Tipo.titulo3.copyWith(color: t.text),
-            ),
+          const TituloConIcono(
+            titulo: TextosDeEtapaEInicio.inicioTitulo,
+            icono: IconosDeMarca.bandera,
+            tinte: Tinte.marca,
           ),
           const SizedBox(height: Espacio.s3),
           Progreso(
@@ -142,6 +143,7 @@ class _InicioDelGrupoState extends ConsumerState<InicioDelGrupo> {
             Boton(
               key: const ValueKey('iniciar-grupo'),
               texto: TextosDeEtapaEInicio.iniciarBoton,
+              icono: IconosDeMarca.bandera,
               // UX-M-11: un solo primario por vista; «Iniciar» lo es solo si es el paso.
               variante: DetalleSiguientePaso.de(
                 d,

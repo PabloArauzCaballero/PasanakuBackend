@@ -1,22 +1,20 @@
-import 'package:aportaya_diseno/atomos/texto_grande.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/tono.dart';
-import 'package:aportaya_diseno/atomos/chip_estado.dart';
+import 'package:aportaya_diseno/atomos/icono_en_disco.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/texto_grande.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/seccion.dart';
-import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../pasanaku/abrir_mi_grupo.dart';
 import '../pasanaku/aporte/dominio/situacion_del_aporte.dart';
 import '../pasanaku/dominio/estado_de_mora.dart';
 import '../pasanaku/dominio/mis_grupos.dart';
-import '../pasanaku/textos.dart';
+import 'aviso_de_un_grupo.dart';
 import 'sin_pasanakus.dart';
 import 'textos.dart';
 
@@ -108,6 +106,12 @@ class _Resumen extends ConsumerWidget {
               )
             : Row(
                 children: [
+                  IconoEnDisco(
+                    icono: sinDato
+                        ? IconosDeMarca.grupos
+                        : IconosDeMarca.tramiteListo,
+                  ),
+                  const SizedBox(width: Espacio.s3),
                   Expanded(child: resumen),
                   verMisGrupos,
                 ],
@@ -119,7 +123,7 @@ class _Resumen extends ConsumerWidget {
     // listar los grupos que no piden nada (no repite la pestaña Grupos).
     if (avisos.length == 1) {
       final a = avisos.single;
-      return _Aviso(grupo: a.grupo, aviso: a.aviso, tono: a.tono);
+      return AvisoDeUnGrupo(grupo: a.grupo, aviso: a.aviso, tono: a.tono);
     }
     final ancho = MediaQuery.sizeOf(context).width * 0.78;
     return SizedBox(
@@ -130,7 +134,7 @@ class _Resumen extends ConsumerWidget {
         separatorBuilder: (_, _) => const SizedBox(width: Espacio.s2),
         itemBuilder: (_, i) => SizedBox(
           width: ancho.clamp(Espacio.s7 * 5, Espacio.s7 * 8),
-          child: _Aviso(
+          child: AvisoDeUnGrupo(
             grupo: avisos[i].grupo,
             aviso: avisos[i].aviso,
             tono: avisos[i].tono,
@@ -144,51 +148,4 @@ class _Resumen extends ConsumerWidget {
   /// Alto de una tarjeta con nombre y chip; crece con el tamaño de letra del sistema.
   double _altoDelCarrusel(BuildContext context) =>
       Espacio.s7 * 2 * MediaQuery.textScalerOf(context).scale(1);
-}
-
-class _Aviso extends ConsumerWidget {
-  const _Aviso({
-    required this.grupo,
-    required this.aviso,
-    required this.tono,
-    this.enCarrusel = false,
-  });
-
-  final GrupoMio grupo;
-  final String aviso;
-  final Tono tono;
-
-  /// En el carrusel la celda tiene alto fijo: el estado va en una línea (el texto completo
-  /// ya viaja en la etiqueta de la tarjeta). A lo ancho envuelve.
-  final bool enCarrusel;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = Tokens.of(context);
-    final nombre = grupo.nombre ?? TextosPasanaku.grupoSinNombre;
-    return Tarjeta(
-      etiqueta: '$nombre, $aviso',
-      onTap: () => abrirMiGrupo(context, ref, grupo, nombre: nombre),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  nombre,
-                  style: Tipo.titulo3.copyWith(color: t.text),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: Espacio.s1),
-                ChipEstado(texto: aviso, tono: tono, unaLinea: enCarrusel),
-              ],
-            ),
-          ),
-          Icon(IconosDeMarca.seguir, color: t.text3),
-        ],
-      ),
-    );
-  }
 }

@@ -1548,7 +1548,7 @@
       ]
     },
     {
-      "name": "consultarAvisosInternos · Consulta los avisos internos dirigidos al operador o a sus roles",
+      "name": "consultarAvisosInternos · Consulta los avisos internos dirigidos al operador, a sus roles o a sus permisos",
       "request": {
         "method": "GET",
         "header": [
@@ -1582,7 +1582,7 @@
             }
           ]
         },
-        "description": "## Consulta los avisos internos dirigidos al operador o a sus roles\n\nDevuelve la lista de avisos con el conteo total de no leídos\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `consultarAvisosInternos` |\n| **Ruta** | `GET /api/v1/notificaciones/avisos-internos` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Consulta los avisos internos dirigidos al operador, a sus roles o a sus permisos\n\nExige AUDITORIA_LEER, ADMIN_PLATAFORMA o TICKET_ATENDER. Devuelve solo los avisos dirigidos a la persona de la sesion o a un codigo de rol o de permiso de su token, con el conteo total de no leidos.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `consultarAvisosInternos` |\n| **Ruta** | `GET /api/v1/notificaciones/avisos-internos` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1592,7 +1592,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401];",
+              "const esperadas = [200, 401, 403];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1807,7 +1807,7 @@
             }
           ]
         },
-        "description": "## Marca un aviso interno como leído\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `marcarAvisoLeido` |\n| **Ruta** | `POST /api/v1/notificaciones/avisos-internos/{id}/leido` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `401`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Marca un aviso interno como leído\n\nLos mismos permisos que la consulta. Un aviso dirigido a un rol o a un permiso es uno solo: el primero que lo marca lo da por leido para todos y queda en `leidoPor`. Uno ajeno responde 404, igual que uno que no existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `marcarAvisoLeido` |\n| **Ruta** | `POST /api/v1/notificaciones/avisos-internos/{id}/leido` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1817,7 +1817,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 404];",
+              "const esperadas = [200, 401, 403, 404];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1874,7 +1874,7 @@
           ],
           "variable": []
         },
-        "description": "## Marca todos los avisos no leídos como leídos para el operador\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `marcarTodosAvisosLeidos` |\n| **Ruta** | `POST /api/v1/notificaciones/avisos-internos/marcar-todos-leidos` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Marca todos los avisos no leídos como leídos para el operador\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `marcarTodosAvisosLeidos` |\n| **Ruta** | `POST /api/v1/notificaciones/avisos-internos/marcar-todos-leidos` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1884,7 +1884,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401];",
+              "const esperadas = [200, 401, 403];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

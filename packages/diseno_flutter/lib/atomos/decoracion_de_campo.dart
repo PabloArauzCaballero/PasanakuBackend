@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'iconos_de_marca.dart';
+
 import 'borde_con_halo.dart';
+import 'contorno_de_control.dart';
 import 'movimiento.dart';
 import '../tokens/tokens.dart';
 
@@ -29,7 +32,7 @@ abstract final class DecoracionDeCampo {
         ? t.err
         : exito
         ? t.ok
-        : t.fieldBorder;
+        : t.contornoDeControl;
     OutlineInputBorder borde(Color color, double ancho) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(Radios.md),
       borderSide: BorderSide(color: color, width: ancho),
@@ -77,7 +80,7 @@ abstract final class DecoracionDeCampo {
                   curve: Movimiento.llega,
                   builder: (context, escala, hijo) =>
                       Transform.scale(scale: escala, child: hijo),
-                  child: Icon(Icons.check_rounded, color: t.ok),
+                  child: Icon(IconosDeMarca.tilde, color: t.ok),
                 )
               : null),
       contentPadding: const EdgeInsets.symmetric(

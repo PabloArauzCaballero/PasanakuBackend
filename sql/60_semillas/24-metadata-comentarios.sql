@@ -1314,6 +1314,10 @@ COMMENT ON TABLE entregas.entrega_fondo IS '[NEGOCIO] El acto de entregar la bol
 - `totalDeducciones`: lo que se le descuenta (y que hay que poder explicar línea por línea).
 - `montoNetoAEntregar`: lo que efectivamente recibe.
 
+Al confirmarse el pago guarda además dos datos, copiados de la orden acreditada:
+- `montoEfectivamenteEntregado`: lo que el proveedor confirmó haber pagado, en la moneda de la entrega. En 0 mientras no hay un pago confirmado.
+- `fechaEntrega`: cuándo confirmó el proveedor el pago. Vacía mientras no lo hay.
+
 Esa separación existe porque **la queja número uno en el momento de cobrar es "yo esperaba Bs 6.000 y me llegaron Bs 5.450"**. Si el sistema solo guarda el neto, no hay forma de responderla. Con las tres cifras y el detalle de deducciones, la respuesta es inmediata y verificable.
 
 La máquina de estados es intencionalmente conservadora. Note los dos estados de bloqueo separados:
@@ -1333,13 +1337,13 @@ COMMENT ON COLUMN entregas.entrega_fondo.cuenta_destino_id IS '[NEGOCIO] Referen
 COMMENT ON COLUMN entregas.entrega_fondo.monto_bolsa_bruto IS '[NEGOCIO] lo que se juntó entre todos. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN entregas.entrega_fondo.total_deducciones IS '[NEGOCIO] lo que se le descuenta (y que hay que poder explicar línea por línea). [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.entrega_fondo.monto_neto_a_entregar IS '[NEGOCIO] lo que efectivamente recibe. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
-COMMENT ON COLUMN entregas.entrega_fondo.monto_efectivamente_entregado IS '[NEGOCIO] Importe monetario correspondiente a efectivamente entregado en `entrega_fondo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN entregas.entrega_fondo.monto_efectivamente_entregado IS '[NEGOCIO] lo que el proveedor confirmó haber pagado, en la moneda de la entrega. En 0 mientras no hay un pago confirmado. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN entregas.entrega_fondo.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.entrega_fondo.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(35), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN entregas.entrega_fondo.metodo_desembolso IS '[NEGOCIO] Atributo que representa metodo desembolso en el modelo de `entrega_fondo`. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.entrega_fondo.fecha_programada IS '[NEGOCIO] Marca temporal o fecha de programada en `entrega_fondo`. [SISTEMA] date, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN entregas.entrega_fondo.fecha_autorizacion IS '[NEGOCIO] Marca temporal o fecha de autorizacion en `entrega_fondo`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON COLUMN entregas.entrega_fondo.fecha_entrega IS '[NEGOCIO] Marca temporal o fecha de entrega en `entrega_fondo`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.entrega_fondo.fecha_entrega IS '[NEGOCIO] cuándo confirmó el proveedor el pago. Vacía mientras no lo hay. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN entregas.entrega_fondo.autorizada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN entregas.entrega_fondo.ejecutada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN entregas.entrega_fondo.comprobante_url IS '[NEGOCIO] Localizador uniforme de recursos (URL/URI) correspondiente a comprobante. [SISTEMA] varchar(255), opcional.';
@@ -1806,7 +1810,7 @@ COMMENT ON COLUMN notificaciones.bandeja_entrada.url_accion IS '[NEGOCIO] Locali
 COMMENT ON COLUMN notificaciones.bandeja_entrada.leida IS '[NEGOCIO] Atributo que representa leida en el modelo de `bandeja_entrada`. [SISTEMA] boolean, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN notificaciones.bandeja_entrada.leida_en IS '[NEGOCIO] Marca temporal o fecha de leida en `bandeja_entrada`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN notificaciones.bandeja_entrada.archivada IS '[NEGOCIO] Atributo que representa archivada en el modelo de `bandeja_entrada`. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON TABLE notificaciones.aviso_interno IS '[NEGOCIO] El registro persistente de avisos dirigidos a operadores internos o a roles funcionales en el backoffice.. Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico o a todo un rol (ej. `ADMIN_PLATAFORMA`, `OFICIAL_CUMPLIMIENTO`). [SISTEMA] Esquema `notificaciones`, servicio dueño `notificaciones`.';
+COMMENT ON TABLE notificaciones.aviso_interno IS '[NEGOCIO] El registro persistente de avisos dirigidos a operadores internos o a roles funcionales en el backoffice.. Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico, a todo un rol (ej. `ADMIN_PLATAFORMA`, `OFICIAL_CUMPLIMIENTO`) o a quienes tienen un permiso (ej. `TICKET_ATENDER`, cuando vence un ticket que nadie tomó). [SISTEMA] Esquema `notificaciones`, servicio dueño `notificaciones`.';
 COMMENT ON COLUMN notificaciones.aviso_interno.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN notificaciones.aviso_interno.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN notificaciones.aviso_interno.rol_destinatario IS '[NEGOCIO] Atributo que representa rol destinatario en el modelo de `aviso_interno`. [SISTEMA] varchar(50), opcional, con índice B-tree.';

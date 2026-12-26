@@ -1,0 +1,23 @@
+$ ./gradlew :servicios:notificaciones:{spotlessCheck,test,webTest,contractTest,integrationTest} --continue   (en c809a0756, con la primera tanda)
+BUILD SUCCESSFUL in 3m 32s
+salida 0
+  webTest AvisosInternosWebTest [10, 0, 0, 0]
+  webTest CampanaDeQuienAtiendeWebTest [2, 0, 0, 0]
+  test ConsumidorDeSoporteTest [3, 0, 0, 0]
+  integrationTest AvisoInternoRepositorioTest [11, 0, 0, 0]
+  integrationTest CU80TicketVencidoSinTomarTest [2, 0, 0, 0]
+  integrationTest AvisosDeSoporteResilienciaTest [4, 0, 0, 0]
+webTest pruebas 109 omitidas 0 fallas 0 errores 0
+test pruebas 217 omitidas 0 fallas 0 errores 0
+integrationTest pruebas 401 omitidas 0 fallas 0 errores 0
+contractTest pruebas 1 omitidas 0 fallas 0 errores 0
+
+$ ./gradlew :plataforma:comun-pruebas:{test,contractTest,testBarrido} --continue
+BUILD SUCCESSFUL in 24s
+salida 0
+  contractTest RutasPorRolContratoTest [5, 0, 0, 0]
+test pruebas 72 omitidas 0 fallas 0 errores 0
+testBarrido pruebas 11 omitidas 0 fallas 0 errores 0
+contractTest pruebas 78 omitidas 0 fallas 0 errores 0
+
+(entre corchetes: pruebas, omitidas, fallas, errores)

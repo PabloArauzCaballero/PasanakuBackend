@@ -38,8 +38,9 @@ class CampoMonto extends StatefulWidget {
   /// o el error de formato asociado al campo (regla 95.3.1). `null` si no hay nada escrito.
   static ({String? ayuda, String? error}) lecturaDe(
     String escrito,
-    String moneda,
-  ) {
+    String moneda, {
+    String accion = 'Vas a enviar',
+  }) {
     if (escrito.trim().isEmpty) {
       return (ayuda: null, error: null);
     }
@@ -48,7 +49,7 @@ class CampoMonto extends StatefulWidget {
       return (ayuda: null, error: 'Escribí un monto como 1.240,50');
     }
     return (
-      ayuda: 'Vas a enviar ${formatearMonto(monto: contrato, moneda: moneda)}',
+      ayuda: '$accion ${formatearMonto(monto: contrato, moneda: moneda)}',
       error: null,
     );
   }

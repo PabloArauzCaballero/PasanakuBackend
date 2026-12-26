@@ -3889,6 +3889,10 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 - `totalDeducciones`: lo que se le descuenta (y que hay que poder explicar línea por línea).
 - `montoNetoAEntregar`: lo que efectivamente recibe.
 
+Al confirmarse el pago guarda además dos datos, copiados de la orden acreditada:
+- `montoEfectivamenteEntregado`: lo que el proveedor confirmó haber pagado, en la moneda de la entrega. En 0 mientras no hay un pago confirmado.
+- `fechaEntrega`: cuándo confirmó el proveedor el pago. Vacía mientras no lo hay.
+
 Esa separación existe porque **la queja número uno en el momento de cobrar es "yo esperaba Bs 6.000 y me llegaron Bs 5.450"**. Si el sistema solo guarda el neto, no hay forma de responderla. Con las tres cifras y el detalle de deducciones, la respuesta es inmediata y verificable.
 
 La máquina de estados es intencionalmente conservadora. Note los dos estados de bloqueo separados:
@@ -3917,13 +3921,13 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `monto_bolsa_bruto` | DECIMAL(14,2) | lo que se juntó entre todos. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `total_deducciones` | DECIMAL(14,2) | lo que se le descuenta (y que hay que poder explicar línea por línea). | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `monto_neto_a_entregar` | DECIMAL(14,2) | lo que efectivamente recibe. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_efectivamente_entregado` | DECIMAL(14,2) | Importe monetario correspondiente a efectivamente entregado en `entrega_fondo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `monto_efectivamente_entregado` | DECIMAL(14,2) | lo que el proveedor confirmó haber pagado, en la moneda de la entrega. En 0 mientras no hay un pago confirmado. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `estado` | VARCHAR(35) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(35), obligatoria, índice b-tree. | NINGUNA |
 | `metodo_desembolso` | VARCHAR(30) | Atributo que representa metodo desembolso en el modelo de `entrega_fondo`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `fecha_programada` | DATE | Marca temporal o fecha de programada en `entrega_fondo`. | DATE, obligatoria, índice b-tree. | NINGUNA |
 | `fecha_autorizacion` | TIMESTAMPTZ | Marca temporal o fecha de autorizacion en `entrega_fondo`. | TIMESTAMPTZ, opcional. | NINGUNA |
-| `fecha_entrega` | TIMESTAMPTZ | Marca temporal o fecha de entrega en `entrega_fondo`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `fecha_entrega` | TIMESTAMPTZ | cuándo confirmó el proveedor el pago. Vacía mientras no lo hay. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `autorizada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `ejecutada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `comprobante_url` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a comprobante. | VARCHAR(255), opcional. | NINGUNA |
@@ -8495,7 +8499,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Qué es.** El registro persistente de avisos dirigidos a operadores internos o a roles funcionales en el backoffice.
 
-**Para qué sirve.** Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico o a todo un rol (ej. `ADMIN_PLATAFORMA`, `OFICIAL_CUMPLIMIENTO`).
+**Para qué sirve.** Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico, a todo un rol (ej. `ADMIN_PLATAFORMA`, `OFICIAL_CUMPLIMIENTO`) o a quienes tienen un permiso (ej. `TICKET_ATENDER`, cuando vence un ticket que nadie tomó).
 
 **Por qué existe.** Sin este registro, los operadores no tendrían una campana de notificaciones real que les informe de eventos urgentes con enlace directo a la pantalla de resolución.
 

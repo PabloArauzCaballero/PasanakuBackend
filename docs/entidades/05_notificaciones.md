@@ -445,11 +445,11 @@ plataforma.
 
 **Qué es.** El registro persistente de avisos dirigidos a operadores internos o a roles funcionales en el backoffice.
 
-**Para qué sirve (negocio).** Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico o a todo un rol (ej. `ADMIN_PLATAFORMA`, `OFICIAL_CUMPLIMIENTO`).
+**Para qué sirve (negocio).** Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico, a todo un rol (ej. `ADMIN_PLATAFORMA`, `OFICIAL_CUMPLIMIENTO`) o a quienes tienen un permiso (ej. `TICKET_ATENDER`, cuando vence un ticket que nadie tomó).
 
 **Por qué debe existir.** Sin este registro, los operadores no tendrían una campana de notificaciones real que les informe de eventos urgentes con enlace directo a la pantalla de resolución.
 
-**A nivel de sistema.** `leido_por` es la primera persona que lo marcó como leído; no se pisa. En un aviso a un rol, es lo que dice que alguien lo vio.
+**A nivel de sistema.** `rol_destinatario` guarda el código de un rol o el de un permiso: se compara con los dos en el token de quien consulta, y el catálogo no repite un código entre ambos. `leido_por` es la primera persona que lo marcó como leído; no se pisa. En un aviso a un rol o a un permiso, es lo que dice que alguien lo vio.
 
 ---
 

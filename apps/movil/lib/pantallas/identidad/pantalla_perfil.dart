@@ -83,6 +83,8 @@ class _PantallaDePerfilState extends ConsumerState<PantallaDePerfil> {
                   controlador: _correo,
                   habilitado: false,
                   ayuda: TextosIdentidad.correoNoEditable,
+                  // Con letra grande, dos renglones cortan la frase.
+                  lineasDeAyuda: 4,
                 ),
                 const SizedBox(height: Espacio.s6),
                 const TituloDeSeccion(titulo: TextosPerfil.seccionSeguridad),
