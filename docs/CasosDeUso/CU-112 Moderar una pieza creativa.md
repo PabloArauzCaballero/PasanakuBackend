@@ -140,6 +140,10 @@ Entonces el sistema rechaza la operación
 Dada una pieza pendiente y otra ya moderada
 Cuando el moderador abre su cola
 Entonces solo ve la pendiente, la mas antigua primero
+
+Dada una imagen que subió alguien del equipo en nombre de un anunciante
+Cuando intenta aprobarla esa misma persona
+Entonces responde 422 y la imagen sigue pendiente
 ```
 
 ## Ver también

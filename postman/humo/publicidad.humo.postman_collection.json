@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Humo · publicidad",
-    "description": "# Humo · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**95 operaciones × tres preguntas.**\n\n| Caso | Que pregunta |\n| --- | --- |\n| `1 · valido` | Hace lo que promete cuando todo esta bien, y devuelve los campos obligatorios |\n| `2 · limite` | Que hace en el borde exacto: el umbral, el largo maximo, el minimo del rango |\n| `3 · error · sin sesion` | Deniega por omision: sin token no se pasa, y el 401 no cuenta de mas |\n| `4 · error · cuerpo invalido` | Rechaza lo que no valida, sin filtrar la traza |\n\nSe corre con `newman`:\n\n```\nnewman run postman/humo/publicidad.humo.postman_collection.json \\\n  -e postman/entornos/ensayo-local.postman_environment.json\n```\n",
+    "description": "# Humo · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**108 operaciones × tres preguntas.**\n\n| Caso | Que pregunta |\n| --- | --- |\n| `1 · valido` | Hace lo que promete cuando todo esta bien, y devuelve los campos obligatorios |\n| `2 · limite` | Que hace en el borde exacto: el umbral, el largo maximo, el minimo del rango |\n| `3 · error · sin sesion` | Deniega por omision: sin token no se pasa, y el 401 no cuenta de mas |\n| `4 · error · cuerpo invalido` | Rechaza lo que no valida, sin filtrar la traza |\n\nSe corre con `newman`:\n\n```\nnewman run postman/humo/publicidad.humo.postman_collection.json \\\n  -e postman/entornos/ensayo-local.postman_environment.json\n```\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -7585,6 +7585,12 @@
                   "disabled": false
                 },
                 {
+                  "key": "sinAutor",
+                  "value": "True",
+                  "description": "Solo las que no guardaron quien las creo. No se aprueban ni se reanudan",
+                  "disabled": false
+                },
+                {
                   "key": "limite",
                   "value": "1",
                   "description": "",
@@ -7690,6 +7696,12 @@
                   "disabled": false
                 },
                 {
+                  "key": "sinAutor",
+                  "value": "True",
+                  "description": "Solo las que no guardaron quien las creo. No se aprueban ni se reanudan",
+                  "disabled": false
+                },
+                {
                   "key": "limite",
                   "value": "1",
                   "description": "",
@@ -7757,6 +7769,12 @@
                   "key": "estados",
                   "value": "['BORRADOR']",
                   "description": "Sin filtro, EN_REVISION.",
+                  "disabled": false
+                },
+                {
+                  "key": "sinAutor",
+                  "value": "True",
+                  "description": "Solo las que no guardaron quien las creo. No se aprueban ni se reanudan",
                   "disabled": false
                 },
                 {
@@ -11461,6 +11479,2812 @@
         }
       ],
       "description": "Humo de `liquidarPeriodo`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "listarLugaresDeAnuncio · CU-183 · Donde puede salir un anuncio, en palabras",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/lugares",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "lugares"
+              ],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"items\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/lugares",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "lugares"
+              ],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/lugares",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "lugares"
+              ],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `listarLugaresDeAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "listarPublicosDeAnuncio · CU-183 · A quien se le puede mostrar, en palabras",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/publicos",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "publicos"
+              ],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"items\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/publicos",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "publicos"
+              ],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/publicos",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "publicos"
+              ],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `listarPublicosDeAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "listarImagenesDeAnuncio · CU-183 · Las imagenes de un anunciante, con su revision",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/imagenes",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "imagenes"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "anuncianteId",
+                  "value": "{{anuncianteId}}",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "limite",
+                  "value": "1",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"items\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/imagenes",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "imagenes"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "anuncianteId",
+                  "value": "{{anuncianteId}}",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "limite",
+                  "value": "1",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/imagenes",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "imagenes"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "anuncianteId",
+                  "value": "{{anuncianteId}}",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "limite",
+                  "value": "1",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `listarImagenesDeAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "subirImagenDeAnuncio · CU-183 · Sube la imagen de un anuncio, que nace pendiente de revision",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/imagenes",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "imagenes"
+              ],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [201] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([201]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"piezaCreativaId\", \"titulo\", \"estadoModeracion\", \"creadaEn\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/imagenes",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "imagenes"
+              ],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 401, 403, 404, 409, 422, 503]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/imagenes",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "imagenes"
+              ],
+              "variable": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `subirImagenDeAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "verImagenDeAnuncio · CU-183 · La imagen, para revisarla o previsualizarla",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/imagenes/:piezaId/contenido",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "imagenes",
+                ":piezaId",
+                "contenido"
+              ],
+              "variable": [
+                {
+                  "key": "piezaId",
+                  "value": "{{piezaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of []) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/imagenes/:piezaId/contenido",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "imagenes",
+                ":piezaId",
+                "contenido"
+              ],
+              "variable": [
+                {
+                  "key": "piezaId",
+                  "value": "{{piezaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422, 503]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/imagenes/:piezaId/contenido",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "imagenes",
+                ":piezaId",
+                "contenido"
+              ],
+              "variable": [
+                {
+                  "key": "piezaId",
+                  "value": "{{piezaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `verImagenDeAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "listarAnuncios · CU-183 · Los anuncios con su desempeno, el que empieza mas tarde primero",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "1",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "antesDe",
+                  "value": "{{momento_ahora}}",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "antesDeId",
+                  "value": "{{antesDeId}}",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"items\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "1",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "antesDe",
+                  "value": "{{momento_ahora}}",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "antesDeId",
+                  "value": "{{antesDeId}}",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "1",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "antesDe",
+                  "value": "{{momento_ahora}}",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "antesDeId",
+                  "value": "{{antesDeId}}",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `listarAnuncios`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "crearAnuncio · CU-183 · Arma el anuncio entero y lo manda a revision",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaPublicitariaId\": \"{{cuentaPublicitariaId}}\",\n  \"piezaCreativaId\": \"{{piezaCreativaId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"lugar\": \"INICIO\",\n  \"publico\": \"TODAS\",\n  \"fechaInicio\": \"{{momento_ahora}}\",\n  \"fechaFin\": \"{{momento_ahora}}\",\n  \"moneda\": \"BOB\",\n  \"presupuestoTotal\": \"1.11\",\n  \"presupuestoDiario\": \"1.11\",\n  \"cobro\": \"POR_MIL_VISTAS\",\n  \"precio\": \"1.11\",\n  \"topePorPersonaDia\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [201] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([201]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"campanaId\", \"cuentaPublicitariaId\", \"sinAutor\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"pausadoPorLaPlataforma\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaPublicitariaId\": \"{{id}}\",\n  \"piezaCreativaId\": \"{{id}}\",\n  \"nombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"lugar\": \"GRUPOS\",\n  \"publico\": \"SIN_COMPRAS\",\n  \"fechaInicio\": \"{{momento_ahora}}\",\n  \"fechaFin\": \"{{momento_ahora}}\",\n  \"moneda\": \"USD\",\n  \"presupuestoTotal\": \"1.11\",\n  \"presupuestoDiario\": \"1.11\",\n  \"cobro\": \"POR_TOQUE\",\n  \"precio\": \"1.11\",\n  \"topePorPersonaDia\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaPublicitariaId\": \"{{cuentaPublicitariaId}}\",\n  \"piezaCreativaId\": \"{{piezaCreativaId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"lugar\": \"INICIO\",\n  \"publico\": \"TODAS\",\n  \"fechaInicio\": \"{{momento_ahora}}\",\n  \"fechaFin\": \"{{momento_ahora}}\",\n  \"moneda\": \"BOB\",\n  \"presupuestoTotal\": \"1.11\",\n  \"presupuestoDiario\": \"1.11\",\n  \"cobro\": \"POR_MIL_VISTAS\",\n  \"precio\": \"1.11\",\n  \"topePorPersonaDia\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4 · error · cuerpo invalido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"piezaCreativaId\": \"{{piezaCreativaId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"lugar\": \"INICIO\",\n  \"publico\": \"TODAS\",\n  \"fechaInicio\": \"{{momento_ahora}}\",\n  \"fechaFin\": \"{{momento_ahora}}\",\n  \"moneda\": \"BOB\",\n  \"presupuestoTotal\": \"1.11\",\n  \"presupuestoDiario\": \"1.11\",\n  \"cobro\": \"POR_MIL_VISTAS\",\n  \"precio\": \"1.11\",\n  \"topePorPersonaDia\": 1,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — cuerpo invalido: falta un campo obligatorio y sobra uno que el",
+                  "// esquema prohibe (`additionalProperties: false`).",
+                  "pm.test(\"rechaza el cuerpo invalido\", () => {",
+                  "    pm.expect(pm.response.code, \"acepto un cuerpo que no valida contra su esquema\")",
+                  "        .to.be.oneOf([400, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"dice que esta mal sin exponer como esta hecho por dentro\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+                  "    pm.expect(cuerpo).to.not.include(\"org.jooq\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `crearAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "verAnuncio · CU-183 · Un anuncio con su desempeno",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas/:campanaId",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas",
+                ":campanaId"
+              ],
+              "variable": [
+                {
+                  "key": "campanaId",
+                  "value": "{{campanaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"campanaId\", \"cuentaPublicitariaId\", \"sinAutor\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"pausadoPorLaPlataforma\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas/:campanaId",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas",
+                ":campanaId"
+              ],
+              "variable": [
+                {
+                  "key": "campanaId",
+                  "value": "{{campanaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas/:campanaId",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas",
+                ":campanaId"
+              ],
+              "variable": [
+                {
+                  "key": "campanaId",
+                  "value": "{{campanaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `verAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "pausarAnuncio · CU-183 · Deja de mostrarlo ya mismo",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas/:campanaId/pausa",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas",
+                ":campanaId",
+                "pausa"
+              ],
+              "variable": [
+                {
+                  "key": "campanaId",
+                  "value": "{{campanaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"campanaId\", \"cuentaPublicitariaId\", \"sinAutor\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"pausadoPorLaPlataforma\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas/:campanaId/pausa",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas",
+                ":campanaId",
+                "pausa"
+              ],
+              "variable": [
+                {
+                  "key": "campanaId",
+                  "value": "{{campanaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas/:campanaId/pausa",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas",
+                ":campanaId",
+                "pausa"
+              ],
+              "variable": [
+                {
+                  "key": "campanaId",
+                  "value": "{{campanaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `pausarAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "reanudarAnuncio · CU-183 · Lo vuelve a mostrar",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas/:campanaId/reanudacion",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas",
+                ":campanaId",
+                "reanudacion"
+              ],
+              "variable": [
+                {
+                  "key": "campanaId",
+                  "value": "{{campanaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"campanaId\", \"cuentaPublicitariaId\", \"sinAutor\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"pausadoPorLaPlataforma\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas/:campanaId/reanudacion",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas",
+                ":campanaId",
+                "reanudacion"
+              ],
+              "variable": [
+                {
+                  "key": "campanaId",
+                  "value": "{{campanaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/campanas/:campanaId/reanudacion",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "campanas",
+                ":campanaId",
+                "reanudacion"
+              ],
+              "variable": [
+                {
+                  "key": "campanaId",
+                  "value": "{{campanaId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `reanudarAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "mostrarAnuncio · CU-113 · El anuncio que le toca a esta persona en este lugar",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/lugares/:lugar/vistas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "lugares",
+                ":lugar",
+                "vistas"
+              ],
+              "variable": [
+                {
+                  "key": "lugar",
+                  "value": "{{lugar}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ],
+              "query": [
+                {
+                  "key": "plataforma",
+                  "value": "ANDROID",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200, 204] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200, 204]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of [\"impresionId\", \"anunciante\", \"titulo\"]) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/lugares/:lugar/vistas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "lugares",
+                ":lugar",
+                "vistas"
+              ],
+              "variable": [
+                {
+                  "key": "lugar",
+                  "value": "{{lugar}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ],
+              "query": [
+                {
+                  "key": "plataforma",
+                  "value": "ANDROID",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 204, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/lugares/:lugar/vistas",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "lugares",
+                ":lugar",
+                "vistas"
+              ],
+              "variable": [
+                {
+                  "key": "lugar",
+                  "value": "{{lugar}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ],
+              "query": [
+                {
+                  "key": "plataforma",
+                  "value": "ANDROID",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `mostrarAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "verImagenDeLaVista · CU-113 · La imagen del anuncio que esta persona esta viendo",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/vistas/:impresionId/imagen",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "vistas",
+                ":impresionId",
+                "imagen"
+              ],
+              "variable": [
+                {
+                  "key": "impresionId",
+                  "value": "{{impresionId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of []) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/vistas/:impresionId/imagen",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "vistas",
+                ":impresionId",
+                "imagen"
+              ],
+              "variable": [
+                {
+                  "key": "impresionId",
+                  "value": "{{impresionId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422, 503]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/vistas/:impresionId/imagen",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "vistas",
+                ":impresionId",
+                "imagen"
+              ],
+              "variable": [
+                {
+                  "key": "impresionId",
+                  "value": "{{impresionId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `verImagenDeLaVista`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+    },
+    {
+      "name": "tocarAnuncio · CU-113 · La persona toco el anuncio",
+      "item": [
+        {
+          "name": "1 · valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/vistas/:impresionId/toque",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "vistas",
+                ":impresionId",
+                "toque"
+              ],
+              "variable": [
+                {
+                  "key": "impresionId",
+                  "value": "{{impresionId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+                  "pm.test(\"acepta el caso valido\", () => {",
+                  "    pm.expect(pm.response.code, \"esperaba \" + [204] + \", vino \" + pm.response.code",
+                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([204]);",
+                  "});",
+                  "",
+                  "pm.test(\"responde JSON\", () => {",
+                  "    if (pm.response.code !== 204) {",
+                  "        pm.response.to.have.header(\"Content-Type\");",
+                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const campo of []) {",
+                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"los importes son cadena, no numero\", () => {",
+                  "    if (pm.response.code >= 300) return;",
+                  "    const revisar = (nodo) => {",
+                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+                  "        }",
+                  "        Object.values(nodo).forEach(revisar);",
+                  "    };",
+                  "    revisar(pm.response.json());",
+                  "});",
+                  "",
+                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+                  "if (pm.response.code < 300) {",
+                  "    const cuerpo = pm.response.json();",
+                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+                  "            pm.collectionVariables.set(clave, valor);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 · limite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/vistas/:impresionId/toque",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "vistas",
+                ":impresionId",
+                "toque"
+              ],
+              "variable": [
+                {
+                  "key": "impresionId",
+                  "value": "{{impresionId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([204, 400, 401, 403, 404, 409, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 · error · sin sesion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/anuncios/vistas/:impresionId/toque",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "anuncios",
+                "vistas",
+                ":impresionId",
+                "toque"
+              ],
+              "variable": [
+                {
+                  "key": "impresionId",
+                  "value": "{{impresionId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — la misma peticion, SIN token.",
+                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+                  "pm.test(\"sin sesion no se pasa\", () => {",
+                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+                  "        .to.be.oneOf([401, 403]);",
+                  "});",
+                  "",
+                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Humo de `tocarAnuncio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
       "name": "descargarPlantillaDeCatalogo · La plantilla de carga del catalogo, en CSV o XLSX, con los encabezados del contrato",
@@ -24842,6 +27666,10 @@
   ],
   "variable": [
     {
+      "key": "antesDeId",
+      "value": ""
+    },
+    {
       "key": "anuncianteId",
       "value": ""
     },
@@ -24931,6 +27759,10 @@
     },
     {
       "key": "impresionId",
+      "value": ""
+    },
+    {
+      "key": "lugar",
       "value": ""
     },
     {

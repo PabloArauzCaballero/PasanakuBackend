@@ -12,7 +12,13 @@ final puntajeProvider = FutureProvider.autoDispose
       ref.watch(generacionDeSesionProvider);
       final dio = ref.watch(dioProvider);
       try {
-        final r = await DefaultApi(dio).consultarPuntaje(usuarioId: usuarioId);
+        // Un aviso lleva a la pantalla sin identificadores: el puntaje es siempre el propio.
+        final propio = usuarioId.isEmpty
+            ? await ref.read(sesionProvider).usuarioId()
+            : usuarioId;
+        final r = await DefaultApi(
+          dio,
+        ).consultarPuntaje(usuarioId: propio ?? usuarioId);
         return r.data!;
       } catch (e) {
         throw errorDeDominio(e);

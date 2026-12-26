@@ -726,6 +726,24 @@ SELECT pg_temp.debe_fallar('R-PUB-03 campaña ACTIVA sin aprobador', $q$
           'TRAFICO', 100, 0, 'BOB', now(), 'ACTIVA')
 $q$);
 
+-- R-PUB-43 · quien crea una campaña no la aprueba
+SELECT pg_temp.debe_fallar('R-PUB-43 campaña aprobada por quien la creó', $q$
+  INSERT INTO campana_publicitaria (cuenta_publicitaria_id, nombre, objetivo,
+      presupuesto_total, presupuesto_consumido, moneda, fecha_inicio, estado, creada_por, aprobada_por)
+  VALUES ('bb000000-0000-0000-0000-000000000020', 'Campana autoaprobada',
+          'TRAFICO', 100, 0, 'BOB', now(), 'ACTIVA',
+          'cc000000-0000-0000-0000-00000000000a', 'cc000000-0000-0000-0000-00000000000a')
+$q$);
+
+SELECT pg_temp.debe_fallar('R-PUB-43 campaña sin autor registrado que entra en entrega', $q$
+  INSERT INTO campana_publicitaria (id, cuenta_publicitaria_id, nombre, objetivo,
+      presupuesto_total, presupuesto_consumido, moneda, fecha_inicio, estado)
+  VALUES ('bb000000-0000-0000-0000-000000000043', 'bb000000-0000-0000-0000-000000000020', 'Campana de antes',
+          'TRAFICO', 100, 0, 'BOB', now(), 'EN_REVISION');
+  UPDATE campana_publicitaria SET estado = 'ACTIVA', aprobada_por = 'cc000000-0000-0000-0000-00000000000a'
+   WHERE id = 'bb000000-0000-0000-0000-000000000043'
+$q$);
+
 -- R-PUB-04 · ninguna pieza sin moderar llega a entregarse
 SELECT pg_temp.debe_pasar('alta de pieza creativa pendiente', $q$
   INSERT INTO pieza_creativa (id, anunciante_id, titulo, url_recurso,
@@ -1036,6 +1054,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-PUB-01 ck_anunciante_tipo_exclusivo',  'ck_anunciante_tipo_exclusivo'),
       ('R-PUB-02 uq_cuenta_publicitaria_anunciante','uq_cuenta_publicitaria_anunciante'),
       ('R-PUB-03 ck_campana_pub_consumo',        'ck_campana_pub_consumo'),
+      ('R-PUB-43 ck_campana_pub_cuatro_ojos',    'ck_campana_pub_cuatro_ojos'),
       ('R-PUB-04 tg_anuncio_creativa_aprobada',  'tg_anuncio_creativa_aprobada'),
       ('R-PUB-05 tg_revision_creativa_moderador','tg_revision_creativa_moderador'),
       ('R-PUB-44 uq_clic_anuncio_vista_cobrada','uq_clic_anuncio_vista_cobrada'),

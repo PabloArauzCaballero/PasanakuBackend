@@ -50,6 +50,9 @@ const CONDICIONALES: Record<string, string> = {
   '/contabilidad/compras GET /erp/documentos-sin-autor': 'la pestaña aparece con uno de los permisos que pide el servidor',
   '/cumplimiento/verificaciones/:verificacionId GET /identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido': 'sin DOCUMENTO_IDENTIDAD_VER la ficha explica que falta el permiso',
   '/publicidad/campanas GET /publicidad/anunciantes': 'se piden al abrir «Nueva campaña», que exige el permiso',
+  '/publicidad/anuncios/:anuncioId GET /anuncios/imagenes': 'la ficha usa el mismo servicio que el editor, pero no pide las opciones: solo ver, pausar y reanudar',
+  '/publicidad/anuncios/:anuncioId GET /anuncios/lugares': 'la ficha usa el mismo servicio que el editor, pero no pide las opciones: solo ver, pausar y reanudar',
+  '/publicidad/anuncios/:anuncioId GET /anuncios/publicos': 'la ficha usa el mismo servicio que el editor, pero no pide las opciones: solo ver, pausar y reanudar',
   '/configuracion/parametros-financieros GET /grupos/backoffice': 'explica que falta el permiso (`grupos-que-afecta.ts`)',
 }
 /** Vive en `packages/tutoriales` y no le pide nada al servidor. */

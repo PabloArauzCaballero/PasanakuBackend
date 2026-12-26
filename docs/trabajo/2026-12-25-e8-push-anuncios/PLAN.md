@@ -106,9 +106,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | ADR-087, CU-183 y catálogo de espacios y públicos en palabras | listables por API | `verificar_boveda.py` + prueba web | TODO |
-| H3.S1.M2 | Subida de imagen validada por contenido | tipo falso y exceso de tamaño rechazados | `--tests '*ImagenDePieza*'` | TODO |
-| H3.S1.M3 | Desempeño con impresiones, clics y porcentaje | cero impresiones da «sin medición» | `--tests '*Desempeno*'` | TODO |
+| H3.S1.M1 | ADR-087, CU-183 y catálogo de espacios y públicos en palabras | listables por API | `verificar_boveda.py` + prueba web | HECHO (`evidencia/h3-anuncios-gestion.txt`, commit local) |
+| H3.S1.M2 | Subida de imagen validada por contenido | tipo falso y exceso de tamaño rechazados | `--tests '*ImagenDePieza*'` | HECHO (`evidencia/h3-anuncios-gestion.txt`, commit local) |
+| H3.S1.M3 | Desempeño con impresiones, clics y porcentaje | cero impresiones da «sin medición» | `--tests '*Desempeno*'` | HECHO (`evidencia/h3-anuncios-gestion.txt`, commit local) |
 | H3.S1.M5 | Entregar, medir y liquidar anuncios con el rol real de la base (P0) | impresión registrada, tope diario y consumo correctos con `svc_publicidad` | `integrationTest --tests '*CU113CU114RolReal*'` | HECHO (`evidencia/h3-anuncios-rol-real.txt`) |
 | H3.S1.M6 | La factura mensual tiene líneas y el residuo se asigna a una, de forma determinista (patrón `ResiduoDeRedondeo` de `garantia`) | la suma de líneas es igual al total, también con residuo | `test --tests '*LineasDeFactura*'` | HECHO (`evidencia/h3-factura-publicidad.txt`) |
 | H3.S1.M7 | Corregir una factura NO cobrada con un documento inverso (patrón `nota_credito_debito`), con dos personas. La nota de crédito resta en `FacturacionRepositorio.facturados()`: si no, la cuenta con un mes facturado de más sigue frenada (AP-CU114-11, de E14) | la original no cambia; repetir no duplica; quien la pide no la aprueba; una ya cobrada se rechaza con motivo claro | `integrationTest --tests '*CorreccionDeFactura*'` | TODO |
@@ -118,7 +118,15 @@
 | H3.S1.M11 | Una cuenta por cobrar por factura, decidida por la base (R5 P1-3 y P1-4) | a mano y por evento a la vez, 20 veces, queda una | `:servicios:erp:integrationTest --tests '*CU114CuentaPorFactura*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
 | H3.S1.M12 | Las líneas suman el total y van en su moneda, controlado en la base (R5 P2) | una línea de más se rechaza al confirmar | `prueba_humo.sql` + `--tests '*CU114CierreYMoneda*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
 | H3.S1.M17 | Los topes de quien anuncia se cumplen: total de la campaña, día y límite mensual de la cuenta (condición 113) | ninguna vista pasa un tope, tampoco con vistas simultáneas, y la factura del mes no pasa el límite | `integrationTest --tests '*TopesDeGasto*'` | HECHO (`evidencia/h3-topes-de-gasto.txt`) |
-| H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | TODO |
+| H3.S1.M13 | El alta de campaña no pide identificadores: lugar y público se eligen de una lista con nombre, ejemplo y tamaño aproximado (pedido de la orquestadora) | ningún campo pide un identificador; con pocos datos dice «Todavía no sabemos cuántas personas son» | `test --tests '*TamanoAproximado*'` + `integrationTest --tests '*CU183TamanoDePublico*'` + specs + `visual-anuncios.e2e.ts` | HECHO (`evidencia/h3-anuncios-gestion.txt`, commit local) |
+| H3.S1.M14 | Listar, subir y ver imágenes abren su transacción: contra el servicio real respondían 422 | la imagen se sube, se lista y la persona la descarga | recorrido por HTTP + `integrationTest --tests '*EnSubidas*'` | HECHO (`evidencia/h3-recorrido-de-roles.txt`, commit local; la subida necesita #977) |
+| H3.S1.M15 | Quien crea una campaña no la aprueba y quien sube una imagen no la modera, aunque tenga los dos roles (R-PUB-43, R-PUB-05) | el servicio responde 422 y la base lo rechaza | `integrationTest --tests '*CU111*' --tests '*CU112*'` + `prueba_humo.sql` | HECHO (`evidencia/h3-recorrido-de-roles.txt`, commit local) |
+| H3.S1.M16 | Repetir el recorrido con los roles MARKETING y MARKETING_MANAGER de E13 | crear → revisar imagen → aprobar → publicada, con sus permisos leídos de la semilla | recorrido por HTTP | HECHO (`evidencia/h3-recorrido-de-roles.txt`, con la semilla de E13 en 6fa88d77b) |
+| H3.S1.M18 | La ficha dice por qué un anuncio aprobado no está saliendo | lleno, sin empezar, sin saldo del mes o terminado no se leen «Saliendo» | `integrationTest --tests '*PorQueNoSale*'` + specs + `visual-anuncios.e2e.ts` | HECHO (`evidencia/h3-topes-de-gasto.txt`, commit local) |
+| H3.S1.M19 | Una campaña sin autor registrado no se aprueba ni se reanuda; se duplica (R-PUB-43) | la que ya salía sigue hasta su fecha; Marketing la ve en una lista | `--tests '*CU111*' '*CU183*'` + `prueba_humo.sql` + E2E | HECHO |
+| H3.S1.M20 | Un negocio cuyo paquete no incluye publicidad lo dice en palabras (R-PUB-32) | 422 AP-CU175-06, sin crear nada | `--tests '*CU183Anuncio*'` | HECHO |
+| H3.S1.M21 | Recorrido por pantalla contra los servicios reales sobre la unión 8+9 | ideal, límite y error | recorrido en `evidencia/h3-recorrido-union.txt` | HECHO |
+| H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | HECHO (`evidencia/h3-anuncios-gestion.txt`, capturas miradas, commit local) |
 
 ## H4 — La app (PR 5)
 **CA:** Dada una persona con sesión, cuando abre Inicio, entonces ve a lo sumo un anuncio marcado «Publicidad», y nunca en pagar, retirar o confirmar; y puede prender o apagar los avisos comerciales.
@@ -130,10 +138,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Anuncio marcado, con impresión y clic | lista cerrada de lugares; falla en silencio sin hueco | `flutter test test/anuncios` | TODO |
+| H4.S1.M1 | Anuncio marcado, con impresión y clic | lista cerrada de lugares; falla en silencio sin hueco | `flutter test test/anuncios` | HECHO contra dobles (`evidencia/h4-anuncio-y-toque.txt`, commit local) |
 | H4.S1.M2 | Consentimiento de avisos comerciales | apagado por omisión; el fallo no lo da por guardado | `flutter test test/notificaciones` | HECHO (`evidencia/h2-permiso.txt`, commit local) |
-| H4.S1.M3 | Registrar la apertura del push | una por envío | `flutter test test/unidad` | TODO |
-| H4.S1.M4 | CU-184: la bandeja muestra los avisos del servidor | cuatro estados | `flutter test test/notificaciones` | TODO |
+| H4.S1.M3 | Registrar la apertura del push | una por envío | `flutter test test/unidad` | HECHO contra dobles (`evidencia/h4-anuncio-y-toque.txt`, commit local) |
+| H4.S1.M4 | CU-184: la bandeja muestra los avisos del servidor | cuatro estados | `flutter test test/notificaciones` | HECHO contra dobles en la app y con PostgreSQL real en el servidor (`evidencia/h4-bandeja.txt`, commit local) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

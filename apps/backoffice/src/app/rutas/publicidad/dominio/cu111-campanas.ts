@@ -6,7 +6,6 @@ import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 import type { CargadorDePagina } from '../../../nucleo/tabla/tipos'
 import { cargadorPublicidadPorCursor, type Dinero } from './contrato-publicidad'
 import { lotesPorCursor } from './lotes-por-cursor'
-import type { EntradaCampana } from 'clientes/angular/publicidad/model/entradaCampana'
 import type { SalidaCampana } from 'clientes/angular/publicidad/model/salidaCampana'
 import type { EntradaRechazo } from 'clientes/angular/publicidad/model/entradaRechazo'
 
@@ -39,6 +38,8 @@ export type Campana = {
   fechaFin?: string | null
   estado: EstadoCampana
   aprobadaPor?: string | null
+  /** No guardó quién la creó: no se aprueba ni se reanuda, se duplica (R-PUB-43). */
+  sinAutor: boolean
 }
 
 export function cargarCampanas(http: HttpClient, gateway: string): CargadorDePagina<Campana> {
@@ -58,14 +59,12 @@ export const ESTADOS_DE_CAMPANA: readonly EstadoCampana[] = ['BORRADOR', 'EN_REV
  * explícitos (es lo que el selector promete), y un estado elegido viaja solo.
  */
 export function lotesDeCampanas() {
-  return lotesPorCursor<Campana>('/publicidad/campanas', (filtros, params) => params.set('estados', filtros['estado'] || ESTADOS_DE_CAMPANA.join(',')))
+  return lotesPorCursor<Campana>('/publicidad/campanas', (filtros, params) => {
+    const p = params.set('estados', filtros['estado'] || ESTADOS_DE_CAMPANA.join(','))
+    return filtros['autor'] === 'SIN_AUTOR' ? p.set('sinAutor', true) : p
+  })
 }
 
-export async function crearCampana(http: HttpClient, gateway: string, entrada: EntradaCampana): Promise<SalidaCampana> {
-  return firstValueFrom(
-    http.post<SalidaCampana>(`${gateway}/publicidad/campanas`, entrada, { context: contextoIdempotente() }),
-  )
-}
 
 export async function aprobarCampana(http: HttpClient, gateway: string, campanaId: string): Promise<SalidaCampana> {
   return firstValueFrom(
@@ -86,7 +85,6 @@ export function accionesDeCampana() {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
   return {
-    crear: (entrada: EntradaCampana) => crearCampana(http, gateway, entrada),
     aprobar: (campanaId: string) => aprobarCampana(http, gateway, campanaId),
     rechazar: (campanaId: string, entrada: EntradaRechazo) => rechazarCampana(http, gateway, campanaId, entrada),
   }

@@ -6912,6 +6912,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.e
 | R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
+| R-PUB-43 | Quien crea una campaña no la aprueba | Segregación de funciones | [[CU-111 Crear y aprobar una campaña publicitaria]] |
 | R-PUB-44 | Se cobra un solo toque por cada vista servida | Regla 91.2 (invariante en la base) · condición 113 | [[CU-113 Entregar un anuncio y medir su desempeño]] |
 | R-PUB-40 | Las líneas de una factura de publicidad suman su total y van en su moneda, al cerrar la transacción que las escribe | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-41 | Un comprobante fiscal respalda una sola factura de publicidad | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
@@ -6953,6 +6954,29 @@ ALTER TABLE campana_publicitaria
   ADD CONSTRAINT ck_campana_pub_vigencia CHECK (
         fecha_fin IS NULL OR fecha_fin > fecha_inicio);
 
+-- R-PUB-43 · quien crea una campaña no la aprueba (las de antes no guardaron quién la creó)
+ALTER TABLE campana_publicitaria
+  ADD CONSTRAINT ck_campana_pub_cuatro_ojos CHECK (
+        creada_por IS NULL OR aprobada_por IS NULL
+     OR aprobada_por <> creada_por);
+
+-- R-PUB-43 · sin autor registrado no entra en entrega: ni se aprueba ni se reanuda. Las que ya estaban ACTIVA siguen hasta su
+-- fecha. El autor no se completa ni se cambia después: la salida es duplicarla, y la copia guarda el suyo.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_campana_con_autor() RETURNS trigger AS $$
+BEGIN
+  IF NEW.creada_por IS DISTINCT FROM OLD.creada_por THEN
+    RAISE EXCEPTION 'R-PUB-43: el autor de la campaña % no se cambia', NEW.id USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.estado = 'ACTIVA' AND OLD.estado <> 'ACTIVA' AND NEW.creada_por IS NULL THEN
+    RAISE EXCEPTION 'R-PUB-43: la campaña % no tiene autor registrado; se duplica', NEW.id USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_campana_publicitaria_con_autor
+  BEFORE UPDATE OF estado, creada_por ON publicidad.campana_publicitaria
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_campana_con_autor();
+
 -- R-PUB-04 · moderación previa: sin pieza aprobada no hay anuncio
 CREATE OR REPLACE FUNCTION fn_pub_creativa_aprobada() RETURNS trigger AS $$
 DECLARE
@@ -6981,8 +7005,9 @@ CREATE OR REPLACE FUNCTION fn_pub_moderador_distinto() RETURNS trigger AS $$
 DECLARE
   v_anunciante UUID;
   v_dueno UUID;
+  v_subida_por UUID;
 BEGIN
-  SELECT p.anunciante_id INTO v_anunciante
+  SELECT p.anunciante_id, p.subida_por INTO v_anunciante, v_subida_por
     FROM pieza_creativa p WHERE p.id = NEW.pieza_creativa_id;
 
   -- D8-B (2026-12-10): el usuario duenio del anunciante (anunciante.usuario_dueno_id, dato de este esquema) no puede
@@ -6995,6 +7020,12 @@ BEGIN
      AND v_dueno = NEW.revisada_por THEN
     RAISE EXCEPTION
       'R-PUB-05: % es el anunciante de la pieza %; no puede moderarla',
+      NEW.revisada_por, NEW.pieza_creativa_id;
+  END IF;
+
+  IF v_subida_por = NEW.revisada_por THEN
+    RAISE EXCEPTION
+      'R-PUB-05: % subio la pieza %; no puede moderarla',
       NEW.revisada_por, NEW.pieza_creativa_id;
   END IF;
   RETURN NEW;

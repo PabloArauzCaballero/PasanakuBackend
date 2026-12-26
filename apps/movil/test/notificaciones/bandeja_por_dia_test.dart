@@ -2,10 +2,11 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/dominio.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/pantalla_de_bandeja.dart';
-import 'package:aportaya_movil/pantallas/notificaciones/proveedor_bandeja.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'bandeja_de_prueba.dart';
 
 Notificacion aviso(String id, DateTime cuando, {bool leida = false}) =>
     Notificacion(
@@ -16,13 +17,6 @@ Notificacion aviso(String id, DateTime cuando, {bool leida = false}) =>
       tono: 'info',
       leida: leida,
     );
-
-class _BandejaDePrueba extends BandejaNotificaciones {
-  _BandejaDePrueba(this.inicial);
-  final List<Notificacion> inicial;
-  @override
-  List<Notificacion> build() => inicial;
-}
 
 /// H6.S4.M4: la bandeja agrupada por día, con las no leídas dichas en palabras.
 void main() {
@@ -70,7 +64,7 @@ void main() {
   });
 
   Widget pantalla(List<Notificacion> avisos) => ProviderScope(
-    overrides: [bandejaProvider.overrideWith(() => _BandejaDePrueba(avisos))],
+    overrides: [bandejaCon(avisos)],
     child: MaterialApp(
       theme: temaDesde(Tokens.claro, Brightness.light),
       home: const PantallaDeBandeja(),

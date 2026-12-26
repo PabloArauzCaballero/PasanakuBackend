@@ -65,6 +65,8 @@ void main() {
         find.byType(CustomScrollView).first,
         const Offset(0, -200),
       );
+      // Al desplazar se pide el anuncio de Inicio: se espera su respuesta.
+      await asentar(tester);
       expect(find.text('Movimientos'), findsOneWidget);
     });
   }

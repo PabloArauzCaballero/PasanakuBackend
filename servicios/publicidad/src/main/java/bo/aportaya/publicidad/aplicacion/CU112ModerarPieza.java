@@ -57,16 +57,24 @@ public class CU112ModerarPieza {
 
     @Transactional
     public UUID subir(EntradaPieza entrada, ContextoSesion ctx) {
+        return subir(UUID.randomUUID(), entrada, ctx);
+    }
+
+    /** Con el identificador elegido por quien llama: asi un reintento reconoce la pieza que ya subio (CU-183). */
+    @Transactional
+    public UUID subir(UUID id, EntradaPieza entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            UUID id = creativas.subirPieza(
+            creativas.subirPieza(
                     dsl,
+                    id,
                     entrada.anuncianteId(),
                     entrada.titulo(),
                     entrada.texto(),
                     entrada.urlRecurso(),
                     entrada.tipoRecurso(),
-                    ahora);
+                    ahora,
+                    ctx.usuarioId());
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -82,7 +90,7 @@ public class CU112ModerarPieza {
     /**
      * <p>R-PUB-05: quien sube no se autoaprueba. El duenio de la pieza es el usuario del anunciante
      * ({@code anunciante.usuario_dueno_id}, D8-B), dato de este esquema: ya no se le pregunta a {@code organizador}
-     * (D25, 2026-12-10). Un anunciante sin duenio asignado no tiene quien pueda autoaprobarse.
+     * (D25, 2026-12-10). Tampoco la modera quien la subio en nombre del anunciante ({@code pieza_creativa.subida_por}).
      */
     public Salida moderar(EntradaRevision entrada, ContextoSesion ctx) {
         var decision = new DecisionDeModeracion(entrada.decision(), entrada.motivo());
@@ -109,12 +117,11 @@ public class CU112ModerarPieza {
                         "Esa pieza ya esta " + pieza.estadoModeracion()
                                 + ": se sube una corregida, no se revisa dos veces.");
             }
-            // AP-CU112-03 · R-PUB-05: quien sube no se autoaprueba. Se compara con el usuario duenio del anunciante.
-            dueno.ifPresent(usuario -> {
-                if (usuario.equals(ctx.usuarioId())) {
-                    throw new ErrorDeNegocio(CodigoError.de(112, 3), "Quien subio la pieza no la modera (R-PUB-05).");
-                }
-            });
+            // AP-CU112-03 · R-PUB-05: quien sube no se autoaprueba. Ni quien la subio ni el duenio del anunciante.
+            if (ctx.usuarioId().equals(pieza.subidaPor())
+                    || dueno.filter(ctx.usuarioId()::equals).isPresent()) {
+                throw new ErrorDeNegocio(CodigoError.de(112, 3), "Quien subio la pieza no la modera (R-PUB-05).");
+            }
 
             // AP-CU112-06 · se decide sobre lo que se leyo. La pieza esta bloqueada: entre esta comparacion y la
             // revision

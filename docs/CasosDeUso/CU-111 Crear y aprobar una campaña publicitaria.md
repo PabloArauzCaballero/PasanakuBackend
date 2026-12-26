@@ -84,6 +84,8 @@ export const ErroresCU111 = {
   CUENTA_PUBLICITARIA_NO_ACTIVA: 'AP-CU111-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU111-04',
   MONEDA_DISTINTA_A_LA_CUENTA: 'AP-CU111-05',
+  APROBADOR_ES_QUIEN_LA_CREO: 'AP-CU111-06',
+  CAMPANA_SIN_AUTOR: 'AP-CU111-07',
 } as const
 ```
 
@@ -93,6 +95,8 @@ export const ErroresCU111 = {
 | `ESPACIO_PUBLICITARIO_INACTIVO` | El `espacio_publicitario_id` referenciado tiene `activo = false` |
 | `CUENTA_PUBLICITARIA_NO_ACTIVA` | La cuenta publicitaria no está `ACTIVA` |
 | `MONEDA_DISTINTA_A_LA_CUENTA` | La campaña está en otra moneda que su cuenta publicitaria; se comprueba al crear y al aprobar |
+| `APROBADOR_ES_QUIEN_LA_CREO` | Quien intenta aprobar la campaña es quien la creó (R-PUB-43) |
+| `CAMPANA_SIN_AUTOR` | La campaña no guardó quién la creó: no se aprueba ni se reanuda; se duplica, y la copia guarda su autor. La que ya salía sigue hasta su fecha (R-PUB-43) |
 | `FILTRO_DE_LISTADO_INVALIDO` | La cola recibió un estado que no existe o un cursor a medias |
 
 **Cola de aprobación (backoffice carril A).** `GET /publicidad/campanas` (`listarCampanas`, `PUBLICIDAD_APROBAR_CAMPANA`): sin filtro devuelve `EN_REVISION`, la que empieza antes primero, con presupuestos como `Dinero`. Es la vista de Operaciones; el anunciante no ve campañas ajenas por esta ruta.
@@ -123,7 +127,7 @@ export const ErroresCU111 = {
 
 ## Restricciones aplicables
 
-`R-PUB-02` · `R-PUB-03`
+`R-PUB-02` · `R-PUB-03` · `R-PUB-43`
 
 `limite_gasto_mensual` es un control comercial, no un tope legal.
 
@@ -147,7 +151,19 @@ Dada una campaña cuyo presupuesto_total excede el límite disponible de la cuen
 Cuando Operaciones intenta aprobarla
 Entonces el sistema devuelve LIMITE_DE_GASTO_EXCEDIDO
 
+Dada una campaña en revisión
+Cuando intenta aprobarla la misma persona que la creó
+Entonces responde 422 APROBADOR_ES_QUIEN_LA_CREO y sigue en revisión
+
+Dada una campaña de antes, sin autor registrado
+Cuando alguien la aprueba
+Entonces responde 422 CAMPANA_SIN_AUTOR, sigue en revisión y se puede rechazar
+
 # Listado del backoffice (carril A)
+Dadas una campana de antes, sin autor, y una nueva
+Cuando se piden solo las que no lo tienen
+Entonces sale la de antes y dice que no tiene autor
+
 Dadas dos campanas en revision
 Cuando Operaciones abre la cola sin filtro
 Entonces ve las dos, la que empieza antes primero, con presupuesto y moneda
@@ -159,4 +175,4 @@ Entonces recibe una pagina vacia y sin cursor, nunca un error
 
 ## Ver también
 
-[[CU-110 Dar de alta un anunciante y su cuenta publicitaria]] · [[CU-112 Moderar una pieza creativa]] · [[CU-113 Entregar un anuncio y medir su desempeño]]
+[[CU-110 Dar de alta un anunciante y su cuenta publicitaria]] · [[CU-112 Moderar una pieza creativa]] · [[CU-113 Entregar un anuncio y medir su desempeño]] · [[CU-183 Armar un anuncio y ver su desempeño]]

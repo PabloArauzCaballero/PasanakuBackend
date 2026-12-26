@@ -1,0 +1,19 @@
+Correcciones de la revision de R3 en #1202, sobre la rama con 5abea7ed5 unida. Sin fallas ni pruebas salteadas.
+
+Imagen sin metadatos: ya estaba (h6-correcciones-r2.txt).
+Pausa: campana_publicitaria.pausada_por guarda quien pauso. Quien anuncia solo reanuda lo que pauso el (422 AP-CU183-08); la condicion va en
+  la escritura. La plataforma puede hacer suya una pausa del anunciante. La ficha dice quien lo pauso.
+Presupuesto tapado en tablet: con la pantalla anterior la prueba nueva falla (la tabla se pasaba 164 y 175 px); con la nueva pasa. Usa
+  DejaVu Sans y mira cada importe de punta a punta. El objetivo de la campana va bajo su nombre.
+Subidas iguales a la vez: 4 a la vez dejan una sola imagen y las 4 reciben la misma.
+Clave repetida: compara tambien cuenta, fechas, publico, tope y cobro; si algo cambia, 409.
+Fechas del editor: siguen el idioma del navegador. En Chromium en español se ven 30/12/2026; no se cambio nada.
+
+$ gradlew :servicios:publicidad:{test,integrationTest,webTest}       172 + 558 + 222
+$ ng test --watch=false (sin la fuente Inter)                        2544 pruebas
+$ playwright test anunci campan moderac (sin la fuente Inter)        46 passed
+$ flutter test (comportamiento / a11y)                               2563 / 36
+$ prueba_humo.sql en una base nueva                                  193 OK de 193
+$ esquema_sobre_base_existente.sh, con la punta de dev y la de test  OK
+
+No corrido: recorridos contra servicios reales ni las suites de los demas servicios de Java.

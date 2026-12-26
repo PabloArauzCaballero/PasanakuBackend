@@ -12,6 +12,7 @@ import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
+import bo.aportaya.publicidad.aplicacion.EleccionDeAnuncio;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
 import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio;
@@ -96,7 +97,13 @@ abstract class BaseDePublicidad {
         var anunciantes = new AnuncianteRepositorio();
         var outbox = new Outbox("publicidad");
         return new CU113EntregarAnuncio(
-                datos, entregas, new CandidatosRepositorio(), campanas, anunciantes, outbox, reloj);
+                datos,
+                entregas,
+                new EleccionDeAnuncio(new CandidatosRepositorio(), reloj),
+                campanas,
+                anunciantes,
+                outbox,
+                reloj);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {
@@ -129,6 +136,19 @@ abstract class BaseDePublicidad {
         } catch (RuntimeException e) {
             return raizDe(e);
         }
+    }
+
+    /** Deja una campana como las de antes de R-PUB-43. Con la regla puesta no se puede: por eso va como dueno y sin ella. */
+    static void borrarElAutor(UUID campanaId) {
+        dslFixtura.transaction(t -> {
+            t.dsl()
+                    .execute(
+                            "ALTER TABLE publicidad.campana_publicitaria DISABLE TRIGGER tg_campana_publicitaria_con_autor");
+            t.dsl().execute("UPDATE publicidad.campana_publicitaria SET creada_por = NULL WHERE id = ?", campanaId);
+            t.dsl()
+                    .execute(
+                            "ALTER TABLE publicidad.campana_publicitaria ENABLE TRIGGER tg_campana_publicitaria_con_autor");
+        });
     }
 
     /** Para deshacer lo que la base si admitio. */
