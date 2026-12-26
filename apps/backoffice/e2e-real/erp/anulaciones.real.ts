@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
-import { abrirComo, bien, pedir, personas, type Persona } from './apoyo'
+import { abrirComo, bien, masFilas, pedir, personas, type Persona } from './apoyo'
 
 /** CU-210 · anular entre dos personas, contra el ERP real: cada una en su navegador, con su token. */
 const CARPETA = '../../.playwright/backoffice/visual/e14/real'
@@ -27,6 +27,7 @@ const fila = (page: Page, numero: string) => page.getByRole('row').filter({ hasT
 
 async function pedirEnPantalla(page: Page, numero: string): Promise<void> {
   await page.getByRole('tab', { name: 'Facturas de proveedor' }).click()
+  await masFilas(page, 'Estado de la factura')
   await page.getByRole('button', { name: `Pedir anulación: Factura ${numero}` }).click()
   const d = page.getByRole('dialog')
   await d.getByLabel('Motivo').fill('Cargada dos veces')
@@ -78,6 +79,7 @@ test('un pago: lo pide Darío, no lo confirma quien pagó, y al confirmarse la f
   await bien(caro, 'POST', `/erp/facturas-de-proveedor/${f.id}/pagos`, { monto: '1250.50', moneda: 'BOB', formaPago: 'TRANSFERENCIA', numeroComprobante: `T-${f.numero}` })
   const d = await abrirComo(browser, dario, '/contabilidad/compras')
   await d.page.getByRole('tab', { name: 'Facturas de proveedor' }).click()
+  await masFilas(d.page, 'Estado de la factura')
   await d.page.getByRole('button', { name: `Pagos Factura ${f.numero}` }).click()
   await d.page.getByRole('button', { name: /Pedir anulación: Pago de/ }).click()
   const dialogo = d.page.getByRole('dialog', { name: /Pedir la anulación/ })

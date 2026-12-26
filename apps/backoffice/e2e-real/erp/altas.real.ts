@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { leerCatalogoDeRoles } from '../../src/app/nucleo/catalogo-de-roles.pruebas'
-import { abrirComo, bien, personas, type Persona } from './apoyo'
+import { abrirComo, bien, masFilas, personas, type Persona } from './apoyo'
 
 /** Todo desde la pantalla y contra el ERP real: proveedor, orden, aprobación, factura, aprobación y pago, con tres personas. */
 const CARPETA = '../../.playwright/backoffice/visual/e14/real'
@@ -75,18 +75,21 @@ test('del proveedor nuevo al pago, sin salir de la pantalla', async ({ browser }
   await expect(fila(p, oc)).toContainText('Ya se facturó todo lo aprobado')
 
   await pestana(b.page, 'Facturas de proveedor')
+  await masFilas(b.page, 'Estado de la factura')
   await b.page.getByRole('button', { name: `Aprobar la factura ${factura}`, exact: true }).click()
   await b.page.getByRole('button', { name: 'Aprobar la factura', exact: true }).click()
   await expect(b.page.getByText('ya se puede pagar')).toBeVisible()
 
   const t = await abrirComo(browser, tito, '/contabilidad/compras')
+  await masFilas(t.page, 'Estado de la factura')
   await t.page.getByRole('button', { name: `Registrar el pago de la factura ${factura}`, exact: true }).click()
   const pago = t.page.getByRole('dialog')
   await pago.getByLabel('Monto a pagar').fill('1.000,00')
   await pago.getByLabel(/Número de la transferencia|[Cc]omprobante/).first().fill(`T-${marca}`)
   await pago.getByRole('button', { name: /Registrar el pago/ }).click()
   await expect(t.page.getByText('Pago registrado')).toBeVisible()
-  const lista = (await bien(tito, 'GET', '/erp/facturas-de-proveedor?limite=100'))['items'] as { numeroFactura: string; estado: string }[]
-  expect(lista.filter((f) => f.numeroFactura.startsWith(factura)).map((f) => [f.numeroFactura, f.estado]).sort()).toEqual([[factura, 'PAGADA'], [`${factura}-B`, 'REGISTRADA']])
+  const queVe = async (quien: Persona) => ((await bien(quien, 'GET', '/erp/facturas-de-proveedor?limite=100'))['items'] as { numeroFactura: string; estado: string }[]).filter((f) => f.numeroFactura.startsWith(factura)).map((f) => [f.numeroFactura, f.estado]).sort()
+  expect(await queVe(ana)).toEqual([[factura, 'PAGADA'], [`${factura}-B`, 'REGISTRADA']])
+  expect(await queVe(tito), 'quien paga no lee la que espera aprobación').toEqual([[factura, 'PAGADA']])
   expect([...a.errores, ...b.errores, ...t.errores]).toEqual([])
 })

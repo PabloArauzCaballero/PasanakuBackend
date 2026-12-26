@@ -191,6 +191,29 @@ class ListadosDeErpWebTest {
     }
 
     @Test
+    @DisplayName("200: quien solo paga no lee las facturas sin aprobar ni las anuladas; quien las carga, si")
+    void quienSoloPagaLeeLoAprobado() throws Exception {
+        when(listados.facturas(any(), any())).thenReturn(new Pagina<>(List.of(), Optional.empty(), Optional.empty()));
+        var tesoreria = Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR");
+        mvc.perform(get("/erp/facturas-de-proveedor").with(tesoreria)).andExpect(status().isOk());
+        mvc.perform(get("/erp/facturas-de-proveedor?estados=REGISTRADA,PAGADA").with(tesoreria))
+                .andExpect(status().isOk());
+        mvc.perform(get("/erp/facturas-de-proveedor?estados=REGISTRADA,ANULADA").with(tesoreria))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
+        mvc.perform(get("/erp/facturas-de-proveedor?estados=REGISTRADA")
+                        .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_CUENTAS_POR_PAGAR")))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<Filtro<LocalDate>> filtro = ArgumentCaptor.captor();
+        verify(listados, org.mockito.Mockito.times(3)).facturas(filtro.capture(), any());
+        org.assertj.core.api.Assertions.assertThat(filtro.getAllValues())
+                .extracting(Filtro::estados)
+                .containsExactly(
+                        List.of("APROBADA", "PAGADA_PARCIAL", "PAGADA"), List.of("PAGADA"), List.of("REGISTRADA"));
+    }
+
+    @Test
     @DisplayName("200: cuentas por cobrar y activos con su permiso de modulo, y CONTABILIDAD_ERP_REPORTES lee todos")
     void cuentasYActivos() throws Exception {
         var cuenta = FilasDeEnsayo.cuenta(ID, OTRO);

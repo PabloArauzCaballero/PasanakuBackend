@@ -131,7 +131,7 @@ export class TablaDeFacturas {
   protected readonly espera = esperaAprobacion
   protected readonly motivoDeAprobacion = motivoParaNoAprobar
   protected readonly importe = (f: FacturaDeProveedor) => formatearMonto(f.monto)
-  protected readonly dia = formatearDia // Un vencimiento es un día, sin zona.
+  protected readonly dia = formatearDia
   protected readonly anulable = admiteAnulacion
   protected readonly sinAsentar = facturaSinAsentar
   protected readonly PAGOS_SIN_HABILITAR = PAGOS_SIN_HABILITAR
@@ -145,10 +145,11 @@ export class TablaDeFacturas {
   protected readonly errorDeEnvio = signal<ErrorTraducido | null>(null)
   private readonly enviarAprobacion = crearAprobacionDeFactura()
   protected readonly motivo = (f: FacturaDeProveedor): string | null => motivoParaNoPagar(f, this.puedePagar())
+  private readonly estados = opcionesDe(t.estadosFactura).filter((o) => this.puedeAprobar() || !['REGISTRADA', 'ANULADA'].includes(o.valor)) // El servidor no se las da a quien solo paga.
   protected readonly listado = crearListadoPorCursor<FacturaDeProveedor>({
     cargador: cargadorDeFacturas(),
     camposDeBusqueda: ['numeroFactura', 'terceroRazonSocial'],
-    servidor: { nombre: 'estado', etiqueta: 'Estado de la factura', opciones: opcionesDe(t.estadosFactura), inicial: filtroInicialDeLaUrl(opcionesDe(t.estadosFactura)) },
+    servidor: { nombre: 'estado', etiqueta: 'Estado de la factura', opciones: this.estados, inicial: filtroInicialDeLaUrl(this.estados) },
     filtros: [
       { nombre: 'proveedor', etiqueta: 'Proveedor', valor: (f) => f.terceroRazonSocial },
       { nombre: 'vencimiento', etiqueta: 'Vencimiento', valor: (f) => (vencida(f, hoy()) ? 'VENCIDA' : 'AL_DIA'), opciones: [{ valor: 'VENCIDA', texto: 'Vencida con saldo' }, { valor: 'AL_DIA', texto: 'Al día' }] },
