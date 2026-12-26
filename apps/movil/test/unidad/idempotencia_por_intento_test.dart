@@ -176,6 +176,10 @@ void main() {
     },
   );
 
+  test('AP-CU11-25 es un rechazo seguro: ese pedido no se hizo', () {
+    expect(codigosDeRechazoDefinitivo, contains('AP-CU11-25'));
+  });
+
   test('ningún código está a la vez entre los que resuelven y los que no', () {
     expect(
       codigosDeRechazoDefinitivo.intersection(codigosQueNoResuelven),

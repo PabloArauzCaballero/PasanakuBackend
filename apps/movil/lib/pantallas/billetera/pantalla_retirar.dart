@@ -16,12 +16,14 @@ import '../../dominio/cu11_cuenta_de_retiro.dart';
 import '../../dominio/cu11_mis_retiros.dart';
 import '../../dominio/cu11_retirar_saldo.dart';
 import '../../dominio/cu11_segundo_factor_de_retiro.dart';
+import '../../dominio/errores.dart';
 import '../../dominio/pago_igual_reciente.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import '../../proveedores/sesion.dart';
 import '../pasanaku/cobro/dominio/proveedores_del_cobro.dart';
 import '../pasanaku/cobro/pantalla_mi_cuenta_de_cobro.dart';
 import 'a_la_vista.dart';
+import 'aviso_de_retiro_igual.dart';
 import 'cuenta_para_retirar.dart';
 import 'desglose_de_cotizacion.dart';
 import 'hoja_de_pago_igual.dart';
@@ -111,6 +113,10 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
           tecladoPropio: true,
           onChanged: (v) {
             setState(() => _monto = v);
+            // Con otro importe, ese aviso ya no habla de lo que está en pantalla.
+            if (AvisoDeRetiroIgual.es(envio.error)) {
+              ref.invalidate(retirarSaldoProvider);
+            }
             _cambioElRetiro();
           },
         ),
@@ -158,7 +164,9 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
           ),
           const SizedBox(height: Espacio.s4),
         ],
-        if (error != null)
+        if (error is ErrorDeApi && AvisoDeRetiroIgual.es(error))
+          AvisoDeRetiroIgual(mensaje: error.mensaje)
+        else if (error != null)
           EstadoError(
             error: error,
             reintentar: () => ref
