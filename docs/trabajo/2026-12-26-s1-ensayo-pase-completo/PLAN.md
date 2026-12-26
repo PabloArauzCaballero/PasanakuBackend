@@ -46,7 +46,7 @@
 |---|---|---|---|---|
 | H1.S3.M1 | Vuelta atrás | 18 de 18 sanos, 0 operaciones mal, datos iguales a los del respaldo | `stack.sh … vuelta` y huellas | HECHO |
 | H1.S3.M2 | Tiempo de construir las 17 imágenes con el Dockerfile real | Un tiempo medido, en esta máquina | `docker compose build` | HECHO |
-| H1.S3.M3 | Un solo guion para repetir ida y vuelta con el SHA final | Corre de punta a punta desde una carpeta vacía, sin líneas `MAL` | `repetir.sh 2cb096d08 33248b721` | TODO |
+| H1.S3.M3 | Un solo guion para repetir ida y vuelta con el SHA final | Corre de punta a punta desde una carpeta vacía, sin líneas `MAL` | `repetir.sh 2cb096d08 33248b721` | HECHO |
 
 ### H1.S4 — Los guiones del servidor contra el montaje real (pedido de la coordinadora, 26/12 21:12 UTC)
 **CA:** Dado el montaje del ensayo con la versión vieja, cuando se corren los guiones de S2 en vez de los propios, entonces la ida, la vuelta y las fallas terminan como dice la hoja, sin perder datos.
@@ -55,9 +55,9 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Montaje con forma de servidor: carpetas, nombres de contenedores, vigía y Coolify simulado | `pase.sh ver` responde | `bash pase/pase.sh ver` | TODO |
+| H1.S4.M1 | Montaje con forma de servidor: carpetas, nombres de contenedores, vigía y Coolify simulado | `pase.sh ver` responde | `bash pase/pase.sh ver` | HECHO |
 | H1.S4.M2 | Cerrar, desplegar, comprobar, confirmar y abrir | Cada etapa termina en SEGUIR | `bash pase/pase.sh <etapa>` | TODO |
-| H1.S4.M3 | Reabrir después de cerrar, con operaciones hechas después de reabrir | No se pierde ninguna operación al volver a cerrar | huella por tabla y mayor | TODO |
+| H1.S4.M3 | Reabrir después de cerrar, con operaciones hechas después de reabrir | No se pierde ninguna operación al volver a cerrar | huella por tabla y mayor | HECHO |
 | H1.S4.M4 | Volver, con el vigía andando | El vigía no interfiere y la base queda igual a la del respaldo | huella por tabla | TODO |
 | H1.S4.M5 | Respaldo cortado | El guion da PARAR y no toca la base | `bash pase/pase.sh <etapa>` con el archivo truncado | TODO |
 | H1.S4.M6 | Respaldo ausente | El guion da PARAR y no toca la base | igual, sin el archivo | TODO |

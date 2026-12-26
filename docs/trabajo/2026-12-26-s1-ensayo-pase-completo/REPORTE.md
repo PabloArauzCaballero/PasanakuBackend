@@ -1,8 +1,8 @@
-> **AVANCE: 15 / 23 — 65,2 %.**
+> **AVANCE: 18 / 23 — 78,3 %.**
 
 # Reporte — Ensayo del pase completo a TEST, ida y vuelta
 
-> **Código: SEGUIR, sin frenos. Guiones del servidor (S2, `ffac38806`): PARAR**, por el defecto de «volver» de abajo. Ensayado de `2cb096d08` a `2dd060be4` (#1205) y vuelta, con los servicios reales en Docker.
+> **Código: SEGUIR, sin frenos. Guiones del servidor (S2, `6a5c1dfa0`): PARAR**, por el defecto de «volver» de abajo. Ensayado de `2cb096d08` a `2dd060be4` (#1205) y vuelta, con los servicios reales en Docker.
 > Vale también para `33248b721`, la fusión de #1205 en `dev`: los archivos son los mismos (`git diff` vacío, mismo árbol `69d426e32`).
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s1-ensayo-pase-completo-20261226`
@@ -10,7 +10,7 @@
 - Todo se levantó junto, no por grupos: 17 servicios, Kong, Kafka, Redis, MinIO y PostgreSQL, en 4 núcleos y 16 GB.
 
 ## Lo que frena el pase
-En el código, nada. **En los guiones del servidor, uno:** `pase.sh volver` (guía de `ffac38806`, línea 2484) no se detiene si el respaldo no se puede restaurar.
+En el código, nada. **En los guiones del servidor, uno:** `pase.sh volver` (guía de `ffac38806`, línea 2484, y sigue igual en `6a5c1dfa0`) no se detiene si el respaldo no se puede restaurar.
 
 | Respaldo | Qué dice | Con qué queda la base en uso |
 |---|---|---|
@@ -19,6 +19,8 @@ En el código, nada. **En los guiones del servidor, uno:** `pase.sh volver` (gu�
 | Ausente | PARAR | Vacía, sin tablas |
 
 La base buena no se borra: queda como `pasanaku_pase_<hora>`. Avisado a S2 con una corrección de una línea, probada. Para reproducirlo: `ensayo/probar-volver.sh`; salida en [volver-con-respaldo-malo.txt](./evidencia/volver-con-respaldo-malo.txt).
+
+**Y falta una corrida completa de la CI.** La de `2dd060be4` (52002916631) quedó cancelada: faltaron los dos trabajos de iOS. `preparar` la exige en verde y da PARAR.
 
 ## Lo que conviene saber antes de empezar
 1. **Crear los canales de Kafka antes de cerrar TEST.** Tardó 398 s de a 3, en esta máquina y con una construcción corriendo a la vez. El guion revisa todos, también los que ya existen. Si se corta, se vuelve a correr y sigue.
@@ -44,6 +46,9 @@ La base buena no se borra: queda como `pasanaku_pase_<hora>`. Avisado a S2 con u
 | H1.S2.M8 | Versión de contrato: el servidor pasa de `2` a `3`. La app vieja trae `2` y la nueva `3` | `GET /version` y la constante de cada app | PASS, ver «No cubierto» |
 | H1.S3.M1 | La vuelta: 18 de 18 sanos en 179 s, 0 operaciones mal, un pago de 500 Bs después | `volver.sh` | PASS · [la-vuelta.txt](./evidencia/la-vuelta.txt) |
 | H1.S3.M2 | Las 17 imágenes con el Dockerfile real: 19 min en total | `construir-real.sh` | PASS · [imagenes-reales.txt](./evidencia/imagenes-reales.txt) |
+| H1.S3.M3 | Un solo guion repite todo, desde una carpeta vacía: 27 min, 0 líneas `MAL` | `repetir.sh 2cb096d08 33248b721` | PASS · [guion-unico.txt](./evidencia/guion-unico.txt) |
+| H1.S4.M1 | Montaje con forma de servidor; `pase.sh` corre tal cual | `servidor/armar.sh`, `pase.sh ver` | PASS |
+| H1.S4.M3 | Reabrir, operar y volver a cerrar: el segundo respaldo trae las 45 personas, no las 43 de antes. `desplegar` sin volver a cerrar da PARAR | `pase.sh reabrir`, `pase.sh cerrar` | PASS · [servidor-reabrir.txt](./evidencia/servidor-reabrir.txt) |
 
 ### La corrección de las entregas pagadas (304)
 ```text
@@ -95,16 +100,12 @@ No es el servidor de TEST: sirven para comparar, no para prometer.
 | Corte de la ida · de la vuelta | 2 min 55 s · 2 min 59 s |
 
 ## A medias
-### H1.S3.M3 — Un solo guion para repetir con el SHA final
-- Qué anda: `repetir.sh` prepara la carpeta y empieza a compilar.
-- Qué no anda: nada falló; todavía no terminó su primera corrida completa.
-- Qué falta exactamente: que termine contra `33248b721` sin líneas `MAL`.
-- Dónde quedó: `ensayo/repetir.sh`.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S4.M1 a M4 | TODO | Armar el montaje con forma de servidor y el SHA corregido de S2 |
+| H1.S4.M2 y M4 | TODO | Se están corriendo; `cerrar` ya terminó en SEGUIR ([salida](./evidencia/servidor-cerrar.txt)) |
 | H1.S4.M5 y M6 | TODO | El defecto ya se reprodujo con el bloque suelto; falta la etapa completa, con la corrección de S2 |
 | H1.S5.M1 | TODO | El SHA final de `dev`, después de las 02:00 del domingo |
 
@@ -132,6 +133,8 @@ Salidas en [`evidencia/`](./evidencia/) y guiones propios en [`ensayo/`](./ensay
 - Corté la creación de canales de a uno, que era lenta, y la retomé de a 3. No hay un tiempo completo de a uno.
 - El guion de T1 que repite la semilla de impuestos necesitó el `search_path`.
 - Para construir con el Dockerfile real se cambió solo la imagen base, por una igual con el certificado y el proxy de esta máquina.
+
+- En el montaje de servidor van simulados Coolify, `systemctl`, la publicación de la app y la construcción de imágenes, y el reloj de Bolivia va 9 horas atrás. `preparar` no puede dar SEGUIR con datos sintéticos: su estado se anotó a mano para seguir con `cerrar`.
 
 ## Riesgos residuales
 - Dos mensajes quedaron en colas de error con la versión **vieja**: `transparencia` corría sin su cuenta de servicio en este ensayo. Con la nueva no cayó ninguno más.

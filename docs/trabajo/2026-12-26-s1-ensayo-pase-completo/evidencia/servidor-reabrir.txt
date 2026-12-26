@@ -1,0 +1,23 @@
+== cerrado:  usuarios 43 · asientos 30 · debe 18100.00 · haber 18100.00
+/opt/aportaya/respaldos/antes-del-pase-20261226T214923Z.dump 2cb096d08bfc0a4e9b85321112a22
+SEGUIR: TEST esta abierto con la version de antes. El despliegue automatico sigue en pausa: si la orquestadora ya fusion
+salida 0 · 0s
+Traceback (most recent call last):
+    raise RuntimeError("psql: " + p.stderr.decode(errors="replace")[:600])
+RuntimeError: psql: Error response from daemon: No such container: aportaya-d3-infra-postgres-1
+== operaciones despues de reabrir: usuarios 43 · asientos 30 · debe 18100.00 · haber 18100.00
+/opt/aportaya/respaldos/antes-del-pase-20261226T214923Z.dump 2cb096d08bfc0a4e9b85321112a22
+== desplegar sin volver a cerrar:
+PARAR: antes hay que terminar bien «cerrar», con este mismo codigo (2dd060be4)
+salida 1 · 0s
+{"servicio":"gateway","estado":"en linea","contrato":"2"}
+transferencia: 0 mal
+== operaciones despues de reabrir: usuarios 45 · asientos 30 · debe 18100.00 · haber 18100.00
+== cerrar otra vez
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-cerrar.txt
+SEGUIR
+Avisar a la orquestadora que puede fusionar. Ya se puede correr: bash pase/pase.sh desplegar
+salida 0 · 20s
+/opt/aportaya/respaldos/antes-del-pase-20261226T215044Z.dump 2cb096d08
+CREATE DATABASE
+== lo que hay en el segundo respaldo: usuarios 45 · asientos 30 · debe 18100.00 · haber 18100.00

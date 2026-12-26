@@ -9,9 +9,13 @@ set -euo pipefail
 AQUI=$(cd "$(dirname "$0")" && pwd); REPO=$(git -C "$AQUI" rev-parse --show-toplevel); R=/opt/aportaya; F=$S/servidor
 [ ! -e $R ] || [ -e $R/.ensayo ] || { echo "PARAR: $R existe y no es de este ensayo"; exit 1; }
 rm -rf $R "$F"; mkdir -p $R/{bin,respaldos,logs,secretos,vigia,pase/estado} "$F/bin" "$F/timers"; touch $R/.ensayo; chmod 700 $R/secretos
-. "$S/funciones.sh"
+. "$S/funciones.sh"; R=/opt/aportaya
 # git: un remoto local con su rama test, que «la orquestadora» mueve con fusionar.sh y deshacer.sh
-git init -q --bare "$F/remoto.git"; git -C "$REPO" push -q "$F/remoto.git" "$VIEJO:refs/heads/test" "$NUEVO:refs/heads/pase" "$GUIA:refs/heads/claude/s2-guia-pase-completo-20261226"
+git init -q --bare "$F/remoto.git"; C=$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)
+# comparte los objetos del clon (solo los lee) y copia su limite de historia: asi sirve tambien con un clon superficial
+echo "$C/objects" > "$F/remoto.git/objects/info/alternates"; [ ! -e "$C/shallow" ] || cp "$C/shallow" "$F/remoto.git/shallow"
+PASE=$(git -C "$REPO" show "$GUIA:docs/trabajo/2026-12-25-d1-pases/guiones/PASE" | tr -d "[:space:]")
+for x in "test $VIEJO" "pase $NUEVO" "codigo-de-la-guia $PASE" "claude/s2-guia-pase-completo-20261226 $GUIA"; do git -C "$F/remoto.git" update-ref "refs/heads/${x% *}" "${x#* }"; done
 git -C "$F/remoto.git" config uploadpack.allowAnySHA1InWant true; git -C "$F/remoto.git" symbolic-ref HEAD refs/heads/test
 git clone -q "$F/remoto.git" $R/repo; echo "$VIEJO" > $R/ultimo-construido; echo "$VIEJO" > $R/desplegados
 git -C "$REPO" archive "$VIEJO" despliegue/host | tar -x -C "$F"; for g in reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh; do install -m 755 "$F/despliegue/host/$g" $R/bin/$g; done
@@ -78,4 +82,4 @@ cat > "$F/ambiente.sh" <<C
 export PATH=$F/bin:\$PATH APORTAYA_REPO_URL=$F/remoto.git S=$S PASE_ESPERA=5
 fusionar() { git -C $F/remoto.git update-ref refs/heads/test $NUEVO; }; deshacer() { git -C $F/remoto.git update-ref refs/heads/test $VIEJO; }
 C
-. "$F/ambiente.sh"; cd $R && git -C repo fetch -q origin claude/s2-guia-pase-completo-20261226 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash
+. "$F/ambiente.sh"; cd $R && git -C repo fetch -q origin "$GUIA" && git -C repo show "$GUIA:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh" | bash -s "$GUIA"
