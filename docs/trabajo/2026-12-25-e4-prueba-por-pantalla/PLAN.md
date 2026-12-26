@@ -10,10 +10,10 @@
 - Base: `3d06cb021` (#1169 con `dev`); soporte, retiro y grupo, sobre la unión 8+9 (`6732add15`, la app de #1189).
 
 ## H1 — Los cuatro flujos, recorridos
-**CA:** Dada una persona con la app, cuando hace cada flujo, entonces termina o entiende qué pasó. **DoD:** guion que lo repite y captura mirada. **Estado:** A MEDIAS
+**CA:** Dada una persona con la app, cuando hace cada flujo, entonces termina o entiende qué pasó. **DoD:** guion que lo repite y captura mirada. **Estado:** HECHO
 
 ### H1.S1 — Recorridos
-**CA:** ídem. **DoD:** ídem. **Estado:** A MEDIAS
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 | H1.S1.M2 | Crear un grupo e invitar | el grupo queda en la base y el enlace sirve; repetir no crea otro | guion | HECHO |
 | H1.S1.M3 | Entrar por el enlace y firmar | la persona queda como integrante una sola vez | guion | HECHO |
 | H1.S1.M4 | Iniciar y ver el sorteo | todos ven el mismo orden | guion | HECHO |
-| H1.S1.M5 | Extracto | los movimientos coinciden con el libro | guion y consulta | A MEDIAS |
+| H1.S1.M5 | Extracto | los movimientos coinciden con el libro | guion y consulta | HECHO |
 | H1.S1.M6 | Cambiar y recuperar la clave | la nueva entra y la vieja no | guion | HECHO |
 | H1.S1.M7 | Soporte | se abre un caso y se ve su estado | guion | HECHO |
 

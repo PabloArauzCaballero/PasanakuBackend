@@ -9,3 +9,7 @@ Recuperar clave   codigo malo -> aviso; identidad caida -> aviso; respuesta perd
 Soporte           ticket con respuesta perdida -> 1 ticket; servicio caido -> el mensaje queda escrito y sale al volver
 Retiro            cotizar, codigo y retiro -> 1 retiro; el segundo igual, ver REPORTE
 Alta              codigo de correo malo y bueno -> documentos. Edad minima, por HTTP: 17 anios y 364 dias no, 18 si, fecha futura no
+Extracto          (sobre la ultima union, 88e35be31) cierres atrasados del 22, 23 y 24 -> 0.00, 250.00 y 150.00; saltear un dia -> AP-CU51-09
+                  extracto por dia y por rango -> coincide; con hoy -> avisa dias sin cerrar; saldo alterado -> no se emite y lo dice;
+                  antes de abrir la cuenta -> dice desde cuando; servicio caido -> aviso
+Cuota con saldo   ideal, respuesta cortada y respuesta daniada -> 1 pago y 1 debito en cada una (250.00 -> 150.00)
