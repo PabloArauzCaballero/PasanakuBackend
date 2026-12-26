@@ -250,7 +250,7 @@ public class CU144CargarCatalogo {
             return VistaPreviaDeCatalogo.preparar(
                     planilla, zip, categorias, reloj.ahora().atZone(LA_PAZ).toLocalDate());
         } catch (PlanillaDeCatalogo.PlanillaInvalida mala) {
-            throw RechazoDeImportacion.ilegible(mala.getMessage());
+            throw RechazoDeImportacion.ilegible(mala);
         }
     }
 

@@ -11,6 +11,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * H2.S2.M1 · la plantilla y el lector de la planilla (CU-144) en sus tres niveles: correcto (el lector lee su PROPIA
@@ -59,6 +61,32 @@ class LectorDePlanillaTest {
                         .containsEntry("texto", "Azul, 300 ml")
                         .containsEntry("precio", "45.00")
                         .containsEntry("imagen", "a.jpg"));
+    }
+
+    @ParameterizedTest(name = "[{0}] {1} → {2}")
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                ",|45.5|45.50",
+                ",|1240|1240.00",
+                ",|45.50|45.50",
+                ",|45.505|45.505",
+                ",|1.240|1.240",
+                ";|45,5|45.50",
+                ";|1240|1240.00",
+                ";|45.5|45.50",
+                ";|1.240,00|1.240,00",
+                ";|1.240|1.240",
+                ";|-5|-5",
+                ";|gratis|gratis"
+            })
+    @DisplayName("cuadre del precio de un CSV: se completan los centavos y nunca se adivina un separador de miles")
+    void precioDeCsv(String separador, String escrito, String leido) {
+        String csv = String.join(separador, PlanillaDeCatalogo.COLUMNAS) + "\n"
+                + String.join(separador, "Taza", "", escrito, "", "3", "HOGAR", "a.jpg", "") + "\n";
+        assertThat(PlanillaDeCatalogo.leer(csv.getBytes(StandardCharsets.UTF_8), "CSV"))
+                .singleElement()
+                .satisfies(f -> assertThat(f).containsEntry("precio", leido));
     }
 
     @Test
