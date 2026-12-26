@@ -1681,6 +1681,15 @@
           "requiere_mfa": false,
           "nivel_riesgo": "BAJO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "BITACORA_RESERVADA_LEER",
+          "descripcion": "Ver en la bitácora los registros reservados de Cumplimiento",
+          "recurso": "bitacora_evento",
+          "accion": "LEER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -5321,6 +5330,36 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "AUDITORIA_INTERNA_EJERCER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BITACORA_RESERVADA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPERVISOR_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BITACORA_RESERVADA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BITACORA_RESERVADA_LEER"
           }
         }
       ]

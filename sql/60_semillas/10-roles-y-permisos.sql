@@ -195,7 +195,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PROVEEDOR_PAGO_ACTIVAR', 'Activar un proveedor de pago que dio de alta otra persona (CU-99, R-TAR-31)', 'proveedor_pago', 'ACTIVAR', TRUE, 'CRITICO', FALSE),
   ('GRUPO_SUSTITUCION_APROBAR', 'Aprobar el cambio de administrador de un grupo que pidió otra persona (CU-68, R-GRP-23)', 'sustitucion_administrador', 'APROBAR', TRUE, 'CRITICO', FALSE),
   ('INVERSIONES_APROBAR', 'Aprobar un devengo o un reintento de inversiones que pidió otra persona (CU-123, R-INV-20)', 'corrida_inversion', 'APROBAR', TRUE, 'CRITICO', FALSE),
-  ('AUDITORIA_INTERNA_EJERCER', 'Marca a quien audita: no abre nada, e impide que esa persona opere, apruebe o administre accesos (R-SEG-32)', 'auditoria_interna', 'EJERCER', FALSE, 'BAJO', FALSE)
+  ('AUDITORIA_INTERNA_EJERCER', 'Marca a quien audita: no abre nada, e impide que esa persona opere, apruebe o administre accesos (R-SEG-32)', 'auditoria_interna', 'EJERCER', FALSE, 'BAJO', FALSE),
+  ('BITACORA_RESERVADA_LEER', 'Ver en la bitácora los registros reservados de Cumplimiento', 'bitacora_evento', 'LEER', TRUE, 'ALTO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -563,7 +564,10 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_SUSTITUCION_APROBAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_APROBAR')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_INTERNA_EJERCER')),
-  ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_INTERNA_EJERCER'))
+  ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_INTERNA_EJERCER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPERVISOR_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).
