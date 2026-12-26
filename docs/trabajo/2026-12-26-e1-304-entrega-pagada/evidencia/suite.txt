@@ -1,0 +1,13 @@
+$ ./gradlew --continue :servicios:entregas:check :servicios:entregas:integrationTest :servicios:entregas:contractTest :servicios:entregas:sagaTest :servicios:entregas:spotlessCheck :plataforma:comun-pruebas:test :plataforma:comun-pruebas:contractTest :plataforma:comun-pruebas:testBarrido :servicios:auditoria:test
+Leido de build/test-results (pruebas, fallas, salteadas):
+servicios/entregas        test 109/0/0 · webTest 128/0/0 · testBarrido 2/0/0 · integrationTest 312/0/0 · contractTest 9/0/0
+plataforma/comun-pruebas  test 72/0/0 · testBarrido 11/0/0 · contractTest 78/1/0
+servicios/auditoria       test 140/0/0
+BUILD FAILED: unica falla, RutasPorRolContratoTest (plataforma). Mira el rol que pide cada ruta; este cambio no toca rutas ni su lista.
+
+$ bash scripts/regenerar.sh --rapido
+Todo al dia: no cambio ningun archivo generado.
+$ python3 scripts/verificar_boveda.py
+TODO OK
+$ python3 scripts/ci/revisar_humo.py humo.txt humo.err     (aplicar.sql sobre base vacia + prueba_humo.sql)
+prueba de humo: 193 OK de 193 declaradas · 0 problemas

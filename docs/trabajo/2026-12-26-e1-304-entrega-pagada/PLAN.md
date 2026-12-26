@@ -20,33 +20,33 @@
 ## H1 — Toda entrega pagada dice cuándo y cuánto
 **CA:** Dada una entrega autorizada, cuando el proveedor confirma el pago, entonces queda con la fecha y el monto confirmados; las anteriores se completan solo si tienen un pago confirmado.
 **DoD:** suite completa de `entregas`, spotless y `verificar_boveda.py` en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Pagos nuevos
-**CA:** la fecha y el monto entran en la misma escritura que el estado. **DoD:** `CU28EntregaPagadaTest`. **Estado:** TODO
+**CA:** la fecha y el monto entran en la misma escritura que el estado. **DoD:** `CU28EntregaPagadaTest`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Prueba que falla sin el cambio | Roja contra el código anterior | `integrationTest --tests '*CU28EntregaPagada*'` → FAILED | TODO |
-| H1.S1.M2 | Guardar fecha y monto al acreditar | Iguales a los de la orden acreditada, en su moneda | el mismo comando → PASS | TODO |
-| H1.S1.M3 | Repetir la confirmación | La fila y los eventos no cambian | el mismo comando → PASS | TODO |
+| H1.S1.M1 | Prueba que falla sin el cambio | Roja contra el código anterior | `integrationTest --tests '*CU28EntregaPagada*'` → FAILED | HECHO |
+| H1.S1.M2 | Guardar fecha y monto al acreditar | Iguales a los de la orden acreditada, en su moneda | el mismo comando → PASS | HECHO |
+| H1.S1.M3 | Repetir la confirmación | La fila y los eventos no cambian | el mismo comando → PASS | HECHO |
 
 ### H1.S2 — Entregas anteriores
-**CA:** se completan desde la orden acreditada, sin pisar ni inventar. **DoD:** `EntregasPagadasSinDatoTest`. **Estado:** TODO
+**CA:** se completan desde la orden acreditada, sin pisar ni inventar. **DoD:** `EntregasPagadasSinDatoTest`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Corrección generada e incluida en `aplicar.sql` | `generar_ddl.py` sin pendientes y sin diferencias en la segunda corrida | `python3 scripts/generar_ddl.py` | TODO |
-| H1.S2.M2 | Completa, no pisa, no inventa y cuenta | Los cuatro casos, dos veces | `integrationTest --tests '*EntregasPagadasSinDato*'` | TODO |
-| H1.S2.M3 | `aplicar.sql` entero sobre una base con datos | Dos corridas sin error; la segunda completa 0 | `psql -f sql/aplicar.sql` | TODO |
+| H1.S2.M1 | Corrección generada e incluida en `aplicar.sql` | `generar_ddl.py` sin pendientes y sin diferencias en la segunda corrida | `python3 scripts/generar_ddl.py` | HECHO |
+| H1.S2.M2 | Completa, no pisa, no inventa y cuenta | Los cuatro casos, dos veces | `integrationTest --tests '*EntregasPagadasSinDato*'` | HECHO |
+| H1.S2.M3 | `aplicar.sql` entero sobre una base con datos | Dos corridas sin error; la segunda completa 0 | `psql -f sql/aplicar.sql` | HECHO |
 
 ### H1.S3 — Cierre
-**CA:** nada más se rompe. **DoD:** los tres comandos. **Estado:** TODO
+**CA:** nada más se rompe. **DoD:** los tres comandos. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Suite completa de `entregas` | 0 fallas | `:servicios:entregas:check` | TODO |
-| H1.S3.M2 | Generados y bóveda al día | Sin diferencias | `bash scripts/regenerar.sh`, `python3 scripts/verificar_boveda.py` | TODO |
+| H1.S3.M1 | Suite completa de `entregas` | 0 fallas | `:servicios:entregas:check` | HECHO |
+| H1.S3.M2 | Generados y bóveda al día | Sin diferencias | `bash scripts/regenerar.sh`, `python3 scripts/verificar_boveda.py` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
