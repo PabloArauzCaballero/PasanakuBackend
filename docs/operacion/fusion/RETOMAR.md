@@ -25,7 +25,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
    por falta de máquina macOS; terminó bien a las 16:47 UTC).
 2. **El PR a `test` está abierto: #1203**, en borrador, rama `claude/d1-pase-test-20261227`, punta `6c73a4266`. Chocaron los 18
    archivos previstos, resueltos con `dev`; fuera de `docs` es idéntico a `dev`. «Piezas»: `SEGUIR`. Corrida completa a mano:
-   51973210685 (todo verde menos «Release iOS», cancelado por falta de máquina y relanzado una vez a las 17:24 UTC); la del PR, 51973186096, en verde con iOS. **No abrir otro.** El ensayo de T1 y el de datos, hechos sobre `7db59ce4c`, valen: desde ahí solo cambian cinco
+   51973210685 (en verde completa, con «Release iOS» relanzado una vez por falta de máquina); la del PR, 51973186096, en verde con iOS. **No abrir otro.** El ensayo de T1 y el de datos, hechos sobre `7db59ce4c`, valen: desde ahí solo cambian cinco
    archivos de prueba y una nota de pantalla del backoffice.
 3. Recién ahí, #1178 y el resto del paso 2. Mientras tanto nadie fusiona a `dev` ni a `test`.
 
