@@ -502,6 +502,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 -- 2c'') condicion 126: las compras de antes toman la pieza de su producto (solo donde falta).
 \ir 15_infra/correccion_126_pieza_de_la_compra.sql
 
+-- 2c'') 303: las filas repetidas por sembrar en dias distintos se cierran (antes de R-TAR-32).
+\ir 15_infra/correccion_303_semillas_sin_repetidos.sql
+
 -- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql
 

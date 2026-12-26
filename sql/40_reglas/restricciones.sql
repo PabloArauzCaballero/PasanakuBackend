@@ -1720,6 +1720,14 @@ ALTER TABLE tarifario
     tstzrange(vigente_desde, vigente_hasta, '[)') WITH &&
   ) WHERE (estado = 'VIGENTE');
 
+-- R-TAR-32 · un impuesto rige una sola vez por código y día. Los repetidos los cierra antes
+-- 15_infra/correccion_303_semillas_sin_repetidos.sql.
+ALTER TABLE impuesto DROP CONSTRAINT IF EXISTS ex_impuesto_vigencia;
+ALTER TABLE impuesto DROP CONSTRAINT IF EXISTS ex_impuesto_vigencia;
+ALTER TABLE impuesto
+  ADD CONSTRAINT ex_impuesto_vigencia
+  EXCLUDE USING gist (codigo WITH =, daterange(vigente_desde, vigente_hasta, '[]') WITH &&);
+
 -- R-TAR-22 · cuatro ojos en la devolucion de una comision (dec7 H1.S1.M3, P-13): quien la solicita no la autoriza, y
 -- una devolucion AUTORIZADA o EJECUTADA siempre dice quien la autorizo. Las filas de antes tienen `solicitada_por`
 -- NULL y no se tocan.
