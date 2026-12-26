@@ -21,14 +21,14 @@ Las **39 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[segmento_audiencia]] | 6 | 1 | 1 |
 | [[espacio_publicitario]] | 6 | 0 | 1 |
 | [[conjunto_anuncios]] | 10 | 3 | 1 |
-| [[pieza_creativa]] | 8 | 1 | 4 |
+| [[pieza_creativa]] | 8 | 1 | 5 |
 | [[publicacion_comercial]] | 13 | 3 | 5 |
-| [[compra_a_aliado]] | 23 | 5 | 4 |
+| [[compra_a_aliado]] | 24 | 6 | 4 |
 | [[sucursal_socio]] | 13 | 1 | 1 |
 | [[publicacion_imagen]] | 7 | 2 | 0 |
 | [[publicacion_guardada]] | 5 | 2 | 0 |
 | [[codigo_de_entrega]] | 8 | 1 | 0 |
-| [[representante_socio_comercial]] | 9 | 3 | 2 |
+| [[representante_socio_comercial]] | 10 | 3 | 2 |
 | [[permiso_usuario_socio]] | 7 | 3 | 0 |
 | [[sucursal_usuario_socio]] | 7 | 3 | 0 |
 | [[beneficiario_final_socio]] | 12 | 2 | 0 |

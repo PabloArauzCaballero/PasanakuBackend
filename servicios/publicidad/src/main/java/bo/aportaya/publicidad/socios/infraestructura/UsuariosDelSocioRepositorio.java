@@ -164,11 +164,13 @@ public class UsuariosDelSocioRepositorio {
             boolean todas,
             String estado,
             Collection<UUID> conAcceso,
-            boolean exigirOtroAdmin) {
+            boolean exigirOtroAdmin,
+            OffsetDateTime ahora) {
         return dsl.execute(
                 """
                 UPDATE publicidad.representante_socio_comercial r
-                   SET rol = ?, alcance_sucursales = ?, estado = ?, version = COALESCE(r.version, 0) + 1
+                   SET rol = ?, alcance_sucursales = ?, estado = ?, version = COALESCE(r.version, 0) + 1,
+                       revocado_en = CASE WHEN ? = 'REVOCADO' THEN ?::timestamptz ELSE r.revocado_en END
                  WHERE r.id = ?::uuid AND r.socio_comercial_id = ?::uuid AND r.estado = 'ACTIVO'
                    AND COALESCE(r.version, 0) = ?
                    AND (NOT ? OR r.rol IS DISTINCT FROM 'ADMIN' OR (? = 'ADMIN' AND ? = 'ACTIVO')
@@ -180,6 +182,8 @@ public class UsuariosDelSocioRepositorio {
                 rol,
                 todas ? "TODAS" : "ELEGIDAS",
                 estado,
+                estado,
+                ahora,
                 v.id(),
                 socioId,
                 v.version(),
@@ -229,6 +233,27 @@ public class UsuariosDelSocioRepositorio {
                         r.get("logo_url", String.class),
                         r.get("estado", String.class),
                         VinculosDelSocioRepositorio.accesoDe(dsl, r).orElseThrow()));
+    }
+
+    /**
+     * Si esa persona es parte del negocio, o dejo de serlo despues de {@code desde}. Cuenta el representante legal, el vinculo
+     * sin rol y la baja sin fecha: ante la duda, es parte.
+     */
+    public boolean vinculadoDesde(DSLContext dsl, UUID socioId, UUID usuarioId, OffsetDateTime desde) {
+        return dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial
+                                        WHERE socio_comercial_id = ?::uuid AND usuario_id = ?::uuid
+                                          AND (estado <> 'REVOCADO' OR revocado_en IS NULL OR revocado_en > ?::timestamptz))
+                            OR EXISTS (SELECT 1 FROM publicidad.socio_comercial
+                                        WHERE id = ?::uuid AND representante_legal_id = ?::uuid)
+                        """,
+                        socioId,
+                        usuarioId,
+                        desde,
+                        socioId,
+                        usuarioId)
+                .get(0, Boolean.class);
     }
 
     public Optional<String> estadoDelSocio(DSLContext dsl, UUID socioId) {

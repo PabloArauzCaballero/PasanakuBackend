@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · publicidad",
-    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**94 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**95 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -5138,7 +5138,7 @@
             }
           ]
         },
-        "description": "## Sube la planilla (y el ZIP de imagenes) y devuelve la vista previa validada por celda\n\nOperador con PUBLICIDAD_ANUNCIANTES, o ADMIN/VENTAS del socio. La validacion es sincronica (hasta 500 filas; mas → 422 AP-CU144-01): precio cadena decimal > 0 con dos cifras, categoria existente y activa, imagen presente en el ZIP con tipo real JPEG/PNG/WebP. NADA se crea hasta confirmar. Planilla <= 2 MB, ZIP <= 50 MB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `cargarImportacionDeCatalogo` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/importaciones` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `413`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Sube la planilla (y el ZIP de imagenes) y devuelve la vista previa validada por celda\n\nOperador con PUBLICIDAD_ANUNCIANTES, o ADMIN/VENTAS del socio. La validacion es sincronica (hasta 500 filas; mas → 422 AP-CU144-01): precio cadena decimal > 0 con dos cifras, categoria existente y activa, imagen presente en el ZIP con tipo real JPEG/PNG/WebP. NADA se crea hasta confirmar. Planilla <= 2 MB, ZIP <= 50 MB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `cargarImportacionDeCatalogo` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/importaciones` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `413`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -5148,7 +5148,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 401, 403, 404, 413, 422];",
+              "const esperadas = [201, 401, 403, 404, 409, 413, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -6165,7 +6165,7 @@
             }
           ]
         },
-        "description": "## Alta uno a uno de un producto (publicacion BORRADOR con su pieza EN_REVISION)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `crearProductoDelSocio` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/productos` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Alta uno a uno de un producto (publicacion BORRADOR con su pieza EN_REVISION)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `crearProductoDelSocio` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/productos` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"titulo\": \"titulo-de-prueba\",\n  \"texto\": \"texto-de-prueba\",\n  \"precio\": \"1.11\",\n  \"stock\": 0,\n  \"entregaEstimadaDias\": 1,\n  \"categoria\": \"A1\",\n  \"vigenteHasta\": \"{{fecha_hoy}}\"\n}",
@@ -6184,7 +6184,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 401, 403, 404, 422];",
+              "const esperadas = [201, 401, 403, 404, 409, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -6262,7 +6262,7 @@
             }
           ]
         },
-        "description": "## Edita titulo, texto, precio, stock, entrega, categoria o vigencia\n\nCambiar titulo, texto o imagen vuelve a mandar la pieza a moderacion; el precio y el stock no. Las compras ya hechas conservan su precio (la compra lo copia, CU-139). Precio cadena decimal > 0 con dos cifras, BOB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `editarProductoDelSocio` |\n| **Ruta** | `PATCH /api/v1/socios/{socioId}/productos/{publicacionId}` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Edita titulo, texto, precio, stock, entrega, categoria o vigencia\n\nCambiar titulo, texto o imagen vuelve a mandar la pieza a moderacion; el precio y el stock no. Las compras ya hechas conservan su precio (la compra lo copia, CU-139). Precio cadena decimal > 0 con dos cifras, BOB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `editarProductoDelSocio` |\n| **Ruta** | `PATCH /api/v1/socios/{socioId}/productos/{publicacionId}` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU175-06` | No incluido |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"titulo\": \"titulo-de-prueba\",\n  \"texto\": \"texto-de-prueba\",\n  \"precio\": \"1.11\",\n  \"stock\": 0,\n  \"entregaEstimadaDias\": 1,\n  \"categoria\": \"A1\",\n  \"vigenteHasta\": \"{{fecha_hoy}}\"\n}",
@@ -7856,7 +7856,7 @@
             }
           ]
         },
-        "description": "## [CONTRATO · SOLO SERVICIO] Si el usuario representa al socio y con que rol\n\nSolo `SERVICIO_NUCLEO_FINANCIERO` (token de servicio; una sesion de persona recibe 403). La usa nucleo-financiero para autorizar la billetera y el retiro del socio en cada pedido (confianza cero, 98.6). Sin vinculo ACTIVO con rol → 404. Respuesta minima: rol y estado.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consultarRepresentacion` |\n| **Ruta** | `GET /api/v1/socios/interno/{socioId}/representantes/{usuarioId}` |\n| **Permiso** | `SERVICIO_NUCLEO_FINANCIERO` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU139-09` | Billetera no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## [CONTRATO · SOLO SERVICIO] Si el usuario representa al socio y con que rol\n\nSolo `SERVICIO_NUCLEO_FINANCIERO` (token de servicio; una sesion de persona recibe 403). La usa nucleo-financiero para autorizar la billetera y el retiro del socio en cada pedido (confianza cero, 98.6). Sin vinculo ACTIVO con rol → 404. Respuesta minima: rol y estado.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consultarRepresentacion` |\n| **Ruta** | `GET /api/v1/socios/interno/{socioId}/representantes/{usuarioId}` |\n| **Permiso** | `SERVICIO_NUCLEO_FINANCIERO` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -7867,6 +7867,94 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 401, 403, 404];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarVinculoConElNegocio · [CONTRATO · SOLO SERVICIO] Si el usuario es o fue parte del negocio",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/socios/interno/:socioId/vinculos/:usuarioId",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "socios",
+            "interno",
+            ":socioId",
+            "vinculos",
+            ":usuarioId"
+          ],
+          "variable": [
+            {
+              "key": "socioId",
+              "value": "{{socioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            },
+            {
+              "key": "usuarioId",
+              "value": "{{usuarioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ],
+          "query": [
+            {
+              "key": "meses",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## [CONTRATO · SOLO SERVICIO] Si el usuario es o fue parte del negocio\n\nSolo `SERVICIO_NUCLEO_FINANCIERO`. Nucleo la usa para que nadie del negocio firme la liberacion de su retiro. Verdadero si hoy tiene un vinculo activo con cualquier rol o es su representante legal, o si dejo de ser parte hace menos de `meses`. Una baja sin fecha conocida cuenta como vinculado. Quien nunca fue parte recibe 200 con `false`; un negocio que no existe, 404. No incluye a los beneficiarios finales, que se conocen por documento. No dice el rol ni las fechas.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consultarVinculoConElNegocio` |\n| **Ruta** | `GET /api/v1/socios/interno/{socioId}/vinculos/{usuarioId}` |\n| **Permiso** | `SERVICIO_NUCLEO_FINANCIERO` |\n| **Respuestas** | `200`, `400`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU139-09` | Billetera no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 400, 401, 403, 404];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
