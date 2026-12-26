@@ -17,7 +17,7 @@ Todo está subido. Cada rama lleva el prefijo `claude/e17-acceso-personas-202612
 | `-h28` | `83fb8073d` | Medidas de cuenta: texto, avisos, plazos y topes por red. Contiene `-h9`, `-h20` y `-h24` | PRODUCCIÓN. Faltan R4 y R5 |
 | `-h22` | `268f13c7a` | Lo que se busca de una persona no viaja en la dirección | PRODUCCIÓN. Faltan R4 y E13. Va última entre las de identidad (3.0.0) |
 | `-h19` | `128b81459` | Lectura de grupos para el cobro automático | PRODUCCIÓN. La une E1 a #1061. Falta la suite de R7 |
-| `-h2` | `883fdeaa9` | Recuperación con ayuda de una persona | PRODUCCIÓN. Hay que pasarla al dev del momento |
+| `-h2` | `f80e5e554` | Recuperación con ayuda de una persona | PRODUCCIÓN. Sin revisión desde `883fdeaa9`: los dos últimos commits unen dev y ajustan retención, tope por cuenta y revisión en vivo. Hay que repetir sus suites y pasarla al dev del momento |
 
 No usar: la punta de `-h26` (trae la cuota) ni las de `-h9`, `-h20`, `-h23` y `-h24` (están dentro de otras).
 
