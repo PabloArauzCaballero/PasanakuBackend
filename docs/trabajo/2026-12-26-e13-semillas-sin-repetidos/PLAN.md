@@ -6,8 +6,8 @@
 
 ## Alcance
 - IN: semillas 05 y 06, corrección de bases ya sembradas, regla R-TAR-32 y su prueba.
-- OUT: cálculos, asientos y devengos ya hechos: no se tocan.
-- Ambigüedades registradas: si dos filas vigentes dicen cosas distintas, no se elige; se detiene y lo decide una persona.
+- OUT: todo lo que no sea el catálogo.
+- Ambigüedades registradas: con valores distintos el esquema no elige: se detiene y lo decide una persona.
 
 ## H1 — Un impuesto rige una sola vez
 **CA:** Dado un catálogo sembrado, cuando se siembra otro día, entonces no aparece otra fila vigente.
@@ -20,7 +20,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Las semillas no agregan si ya hay uno vigente | Segunda siembra en otro día: mismas filas | escenario A | HECHO |
-| H1.S1.M2 | Corrección de bases con repetidos, sin borrar | Queda uno vigente; la segunda aplicación no cambia nada | escenario B | HECHO |
+| H1.S1.M2 | Una vigencia por código también en bases ya sembradas, sin borrar | Queda uno vigente; la segunda aplicación no cambia nada | escenario B | HECHO |
 | H1.S1.M3 | Con valores distintos se detiene | Nombra el código y no cambia nada | escenario C | HECHO |
 | H1.S1.M4 | R-TAR-32 en la base | Rechaza un segundo vigente | escenario D | HECHO |
 | H1.S1.M5 | Prueba automática | Corre en la suite de tarifas | `integrationTest --tests '*SemillasSinRepetidos*'` | HECHO |

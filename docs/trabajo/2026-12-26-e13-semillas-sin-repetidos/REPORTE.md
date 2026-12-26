@@ -9,7 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Sembrar diez días después no agrega filas (60 y 60) | escenario A | PASS |
-| H1.S1.M2 | Una base con repetidos queda con uno vigente por código; no se borra ninguna fila (63 y 63) | escenario B, aplicado dos veces | PASS |
+| H1.S1.M2 | En una base ya sembrada queda uno vigente por código; no se borra ninguna fila | escenario B, aplicado dos veces | PASS |
 | H1.S1.M3 | Con alícuotas distintas el esquema se detiene y nombra el código | escenario C | PASS |
 | H1.S1.M4 | La base rechaza un segundo impuesto vigente | escenario D | PASS |
 | H1.S1.M5 | `CU30SemillasSinRepetidosTest` siembra con los archivos reales en dos fechas; con la semilla anterior falla | `integrationTest --tests '*SemillasSinRepetidos*'` | PASS, 3 |
@@ -33,9 +33,7 @@ ninguno
 
 ## Riesgos residuales
 - `RutasPorRolContratoTest` está en rojo en la base de la que parte esta rama, por un archivo de soporte que este cambio no toca.
-- Si TEST tiene dos filas vigentes con alícuotas distintas, el esquema no se aplica hasta que alguien cierre una. Es a propósito.
-- La corrección no recalcula lo ya cobrado mientras hubo repetidos.
+- El esquema se detiene ante valores distintos para un mismo código. Antes de desplegar se corre la consulta de solo lectura de la guía.
 
 ## Decisiones y ambigüedades
-- De las filas repetidas rige la más nueva; las anteriores terminan el día previo. Así cada día tiene una sola y nada se borra.
-- Lo que haya que hacer con cálculos anteriores lo decide el responsable de tarifas.
+- Rige la fila más nueva; la anterior termina el día previo. Cada día tiene una sola y nada se borra.
