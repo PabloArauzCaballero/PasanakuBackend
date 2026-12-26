@@ -15,7 +15,9 @@ Este bloque manda sobre lo que sigue más abajo.
 | 127 | `claude/s6-archivos-20261226` | `37d93caf2` | Devuelta; si no está a las 23:30 pasa a la siguiente |
 | 245 | `claude/s4-dinero-app-20261226` | `e3de82e7b` | Aprobada |
 | 65, 208, 284, 181 y 286 | la misma | a entregar encima | Devueltas; a las 23:00 se separa lo que no esté |
-| Cuota con código | `claude/s4-cuota-con-codigo-20261226` | sin empezar | En pausa |
+| Cuota con código | `claude/s4-dinero-app-20261226` | `811240c82` | No entra al domingo: falta decisión de la persona dueña |
+
+**Cuidado:** la punta de `claude/s4-dinero-app-20261226` lleva la cuota (`f4ba6eaa7`). De esa rama se une solo el SHA limpio que entregue S4, nacido de `e3de82e7b`, comprobando que `f4ba6eaa7` no sea su antecesor.
 
 - **Ensayo del pase:** `claude/s1-ensayo-pase-completo-20261226` (`bddd3442d`), ida y vuelta: SEGUIR. Se repite con el commit final.
 - **Guiones del servidor:** `claude/s2-guia-pase-completo-20261226`. `ffac38806` NO está aprobado: nadie los corre hasta que otra persona apruebe la versión corregida.
