@@ -20,6 +20,8 @@
 | H1.S1.M1 | Tope y categoría se contestan con su código | 409 `AP-CU175-05` y `06`; retirar uno libera el lugar; repetir la clave no cuenta dos veces | `integrationTest --tests '*TopeDelPaquete*'` → verde | HECHO |
 | H1.S1.M2 | El portal dice los números y lleva el foco al error | aviso enfocado y entero en la vista | `yarn test` y `test:e2e tope-del-paquete` → verde | HECHO |
 | H1.S1.M3 | Un título de 120 letras sin espacios no ensancha la página | sin desplazamiento horizontal en tres anchos y dos temas | `test:e2e tope-del-paquete` → verde | HECHO |
+| H1.S1.M4 | Un alta y un cambio de paquete a la vez no se traban (P2 de R2) | 25 vueltas, 75 operaciones, ningún bloqueo cruzado | `integrationTest --tests '*AltasALaVez*'` → verde | HECHO |
+| H1.S1.M5 | La misma clave dos veces a la vez en el último lugar (P3 de R2) | las dos reciben el mismo producto | la misma prueba → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

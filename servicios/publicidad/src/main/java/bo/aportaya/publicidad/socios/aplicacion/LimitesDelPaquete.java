@@ -65,6 +65,11 @@ public class LimitesDelPaquete {
         });
     }
 
+    /** Antes de mirar si una clave ya se uso: con dos envios iguales a la vez, el segundo espera y encuentra lo del primero. */
+    public void ordenarAltas(DSLContext dsl, UUID socioId) {
+        paquetes.bloquearVigente(dsl, socioId);
+    }
+
     /** 409 AP-CU175-06 si el paquete no incluye esa capacidad. */
     public void exigirIncluido(DSLContext dsl, UUID socioId, Capacidad capacidad) {
         paquetes.vigente(dsl, socioId).map(PaqueteDeSocio.Vigente::paquete).ifPresent(p -> {

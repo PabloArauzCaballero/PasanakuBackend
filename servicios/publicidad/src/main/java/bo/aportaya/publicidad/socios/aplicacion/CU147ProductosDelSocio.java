@@ -111,6 +111,7 @@ public class CU147ProductosDelSocio {
         UUID pieza = UUID.nameUUIDFromBytes(("pieza-socio:" + clave).getBytes(StandardCharsets.UTF_8));
         return tx.en(ctx, dsl -> {
             roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
+            limites.ordenarAltas(dsl, socioId);
             var previo = productos.deSocio(dsl, socioId, publicacion);
             if (previo.isPresent()) {
                 return previo.get(); // la misma clave: el mismo producto
