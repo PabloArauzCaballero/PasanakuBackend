@@ -156,7 +156,8 @@ final class FixturaDeBilletera {
 
     void acreditar(UUID cuentaId, BigDecimal monto, java.time.OffsetDateTime cuando) {
         // R-UIF-04 pide una cotizacion que no sea posterior al movimiento.
-        // Con el dia de Bolivia, que nunca es posterior al UTC: con el UTC, entre las 20:00 y las 24:00 de La Paz quedaba para mañana.
+        // Con el dia de Bolivia, que nunca es posterior al UTC: con el UTC, entre las 20:00 y las 24:00 de La Paz
+        // quedaba para mañana.
         tipoDeCambioDe(cuando.atZoneSameInstant(Reloj.ZONA).toLocalDate());
         UUID puente = puenteDeCustodia();
         dsl.transaction(config -> {
