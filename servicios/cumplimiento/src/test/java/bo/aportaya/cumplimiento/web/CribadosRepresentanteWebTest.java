@@ -70,6 +70,7 @@ class CribadosRepresentanteWebTest {
                         "SIN_COINCIDENCIA",
                         0,
                         "DOBLE",
+                        true,
                         null,
                         OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC)));
         mvc.perform(cribarCon(BASE + ",\"representanteNombre\":\"Maria Sintetica Rojas\","

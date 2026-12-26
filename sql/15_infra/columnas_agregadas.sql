@@ -59,6 +59,8 @@ ALTER TABLE conversaciones.ticket_atencion ADD COLUMN IF NOT EXISTS vencimiento_
 COMMENT ON COLUMN conversaciones.ticket_atencion.vencimiento_avisado IS 'NULL';
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.listas_simuladas IS 'si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente.';
 ALTER TABLE cumplimiento.declaracion_origen_fondos ADD COLUMN IF NOT EXISTS destino VARCHAR(300);
 COMMENT ON COLUMN cumplimiento.declaracion_origen_fondos.destino IS 'NULL';
 ALTER TABLE cumplimiento.entorno_prueba_regulado ADD COLUMN IF NOT EXISTS moneda CHAR(3);
@@ -216,6 +218,8 @@ ALTER TABLE organizador.organizador ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN organizador.organizador.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID;
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
+ALTER TABLE publicidad.beneficiario_final_socio ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.listas_simuladas IS 'si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.';
 ALTER TABLE publicidad.campana_publicitaria ADD COLUMN IF NOT EXISTS creada_por UUID;
 COMMENT ON COLUMN publicidad.campana_publicitaria.creada_por IS 'NULL';
 ALTER TABLE publicidad.campana_publicitaria ADD COLUMN IF NOT EXISTS pausada_por UUID;
@@ -248,6 +252,8 @@ ALTER TABLE publicidad.conjunto_anuncios ADD CONSTRAINT ck_conjunto_anuncios_top
 COMMENT ON COLUMN publicidad.conjunto_anuncios.tope_por_persona_dia IS 'NULL, CK: > 0';
 ALTER TABLE publicidad.cuenta_publicitaria ADD COLUMN IF NOT EXISTS mes_consumido CHAR(7);
 COMMENT ON COLUMN publicidad.cuenta_publicitaria.mes_consumido IS 'NULL';
+ALTER TABLE publicidad.expediente_kyb_socio ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.listas_simuladas IS 'si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.';
 ALTER TABLE publicidad.expediente_kyb_socio ADD COLUMN IF NOT EXISTS version INTEGER;
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.version IS 'sube con cada edición del expediente; NULL es 0 (los anteriores a E7).';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);

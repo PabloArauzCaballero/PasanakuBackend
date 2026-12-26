@@ -115,7 +115,7 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.5.0
+  version: 5.6.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -4585,6 +4585,7 @@ components:
             paqueteId: { type: string, format: uuid }
             nombre: { type: string }
         usuariosActivos: { type: integer, minimum: 0 }
+        listasSimuladas: { type: boolean, description: 'true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa' }
         pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }

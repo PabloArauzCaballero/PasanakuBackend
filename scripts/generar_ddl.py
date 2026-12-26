@@ -102,6 +102,11 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · E7 (CU-143): si el cribado se hizo contra listas inventadas. NULL en los de antes, que se leen como
+    # simulados: hasta hoy nunca hubo una fuente real.
+    ("cribado_contraparte", "listas_simuladas"),
+    ("expediente_kyb_socio", "listas_simuladas"),
+    ("beneficiario_final_socio", "listas_simuladas"),
     # 2026-12-25 · ADR-098: de quien es la cuota, para contar personas sin esperar una orden de cobro. NULL en las de antes.
     # No se llama usuario_id a proposito: ese nombre enciende la seguridad por fila de R-SEG y aportes dejaria de ver las cuotas.
     ("obligacion_aporte", "titular_usuario_id"),

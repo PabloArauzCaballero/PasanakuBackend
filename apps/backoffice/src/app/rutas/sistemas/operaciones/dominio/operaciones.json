@@ -26067,6 +26067,13 @@
           "descripcion": "Campo versionesListas de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -26098,6 +26105,7 @@
       "resultado": "SIN_COINCIDENCIA",
       "coincidencias": 0,
       "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -26267,6 +26275,13 @@
           "descripcion": "Campo versionesListas de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -26291,6 +26306,7 @@
       "resultado": "SIN_COINCIDENCIA",
       "coincidencias": 0,
       "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -26421,6 +26437,13 @@
           "descripcion": "Campo versionesListas de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -26446,6 +26469,7 @@
       "resultado": "SIN_COINCIDENCIA",
       "coincidencias": 0,
       "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -98661,6 +98685,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -98723,6 +98754,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -99124,6 +99156,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -99179,6 +99218,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -99511,6 +99551,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -99573,6 +99620,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -99863,6 +99911,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -99921,6 +99976,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -100210,6 +100266,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -100265,6 +100328,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -100896,6 +100960,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -100952,6 +101023,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -101248,6 +101320,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -101303,6 +101382,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -101609,6 +101689,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -101666,6 +101753,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"

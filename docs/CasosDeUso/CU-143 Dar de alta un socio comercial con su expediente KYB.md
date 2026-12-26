@@ -76,6 +76,7 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 6b | `cribarContraparte` pedido con un token de persona | 403 `AP-CU143-09` |
 | 6c | El oficial resuelve dos veces la misma coincidencia | 409 `AP-CU143-10` |
 | 6d | Se pide resolver un cribado sin coincidencia | 409 `AP-CU143-11` |
+| 6e | El control se hizo contra listas inventadas (TEST) | El resultado queda marcado `listasSimuladas` y la ficha lo avisa, en el alta y en Cumplimiento. Fuera de local y test no sirve: falta el `CRIBADO`. Con `CRIBADO_LISTAS_SIMULADAS` en producción, `cumplimiento` no arranca |
 | 8a | Falta un documento, el KYC, los beneficiarios, un cribado limpio o la cuenta verificada | 409 `AP-CU143-05` con la lista de faltantes |
 | 8b | Resuelve quien abrió el expediente o cargó algo en él | 403 `AP-CU143-06` (R-PUB-12, R-PUB-30) |
 | 8c | El expediente ya está `APROBADO` o `RECHAZADO` | 409 `AP-CU143-07` |
@@ -215,6 +216,10 @@ Entonces recibe 403 AP-CU143-06, y un UPDATE directo lo rechaza la base (R-PUB-3
 Dado un expediente completo y cribado
 Cuando el operador corrige la razón social o el NIT
 Entonces hay que cribar de nuevo a la empresa y a sus beneficiarios; corregir el domicilio no lo pide
+
+Dado un control en listas hecho contra listas simuladas
+Cuando se revisa el expediente en producción
+Entonces falta el CRIBADO y no se puede aprobar; en TEST alcanza, con el aviso a la vista
 
 Dado un representante con cuenta
 Cuando el operador lo designa por su correo

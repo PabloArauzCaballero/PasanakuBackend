@@ -7,7 +7,7 @@ clase: ExpedienteKybSocio
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 14
+columnas: 15
 fk_salientes: 3
 fk_entrantes: 0
 append_only: false
@@ -26,6 +26,7 @@ append_only: false
 | `estado` | VARCHAR(12) | IDX | no | CK, IDX |
 | `cribado_id` | UUID | — | sí | NULL, polimorfica |
 | `resultado_cribado` | VARCHAR(25) | — | sí | CK, NULL |
+| `listas_simuladas` | BOOLEAN | — | sí | NULL |
 | `kyc_representante_aprobado` | BOOLEAN | — | no | — |
 | `motivo_decision` | VARCHAR(500) | — | sí | NULL |
 | `abierto_por` | UUID | FK | no | FK |

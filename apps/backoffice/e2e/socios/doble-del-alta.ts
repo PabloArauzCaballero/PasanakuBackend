@@ -72,7 +72,7 @@ function expediente(e: Estado) {
     estadoSocio: e.estado === 'APROBADO' ? 'ACTIVO' : 'POSTULADO', estado: e.estado, documentos: e.documentos,
     representanteLegal: e.representante, beneficiarios: e.beneficiarios, umbralDeParticipacion: '20', paquete: e.paquete, usuariosActivos: e.usuarios.length, pasoActual: pasoActual(e), version: e.version,
     rubro: 'Alimentos', emailContacto: 'contacto@ejemplo.invalid', telefonoContacto: null, cargadoPorMi: false,
-    cribado: e.cribado, cuentaBancaria: e.cuenta ? { enmascarado: e.cuenta['enmascarado'], estadoVerificacion: e.cuenta['estadoVerificacion'] } : null,
+    cribado: e.cribado, listasSimuladas: !!e.cribado || e.beneficiarios.some((b) => !!b.resultadoCribado), cuentaBancaria: e.cuenta ? { enmascarado: e.cuenta['enmascarado'], estadoVerificacion: e.cuenta['estadoVerificacion'] } : null,
     faltantes: faltantes(e), motivoDecision: null, abiertoPorMi: false, resueltoEn: null, creadoEn: '2026-12-01T12:00:00Z',
   }
 }
