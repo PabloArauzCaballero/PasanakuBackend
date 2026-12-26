@@ -298,11 +298,8 @@ El pase a TEST no cambia: esas filas ya existen. El límite se saca cuando esté
 - [ ] Tienen que nacer **dos**, cada uno con su ficha de personal, y por lo menos uno que no sea `SUPER_ADMIN`.
 - [ ] `consultas/administradores-sin-ficha.sql` da `sin_ficha` 0 antes de abrir.
 
-## 30. Catálogo de impuestos y comisiones calculadas (condición 303, E13; R7)
+## 30. Catálogo de impuestos (condición 303, E13; R7)
 
-- [ ] Antes del pase, y otra vez antes de cerrar el primer día, correr `consultas/impuestos-vigentes.sql`. Solo lee. Se espera `1` en cada `vigentes`, `0` en `codigos distintos a la vez` y `0` en las dos `por revisar`. `sin comprobar` no es un error: se anota la cantidad.
-- [ ] Si `codigos distintos a la vez` no da `0`, el despliegue se detiene solo. Contabilidad decide antes cuál rige, por escrito.
-- [ ] Si alguna línea `vigentes` da más de `1` con valores iguales, se puede seguir **solo si el pase trae 4d2f017f0** (E13; R7 dio su conforme), que los cierra solo. Se anota el número de antes y Contabilidad mira las comisiones ya devengadas: el arreglo no las recalcula. Sin 4d2f017f0, frena.
-- [ ] Después de instalar, cada `vigentes` da `1` exacto. Si no, no se sigue ni se cierra ningún día.
-- [ ] Si `comisiones por revisar` no da `0`, Contabilidad decide si va un contra-asiento. Nadie lo corrige a mano.
-- [ ] Si `cotizaciones en uso por revisar` no da `0`, después de instalar se espera a que venzan y dé `0`.
+- [ ] Antes del pase, y otra vez antes de cerrar el primer día, correr `consultas/impuestos-vigentes.sql`. Solo lee. Se espera `1` en cada `vigentes`, y `0` en `codigos distintos a la vez` y en las dos `por revisar`. `sin comprobar` se anota.
+- [ ] Con otro valor, no se cierra ningún día y se avisa a E13, a R7 y a Contabilidad. Nadie corrige nada a mano.
+- [ ] Antes de empezar, `vigentes` mayor que `1` se admite solo si el pase trae 4d2f017f0; `codigos distintos a la vez`, nunca. Después de instalar, `1` exacto.

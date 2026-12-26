@@ -1,7 +1,4 @@
--- Control del catalogo de impuestos y de las comisiones calculadas (condicion 303). La segunda parte es de R7.
--- Solo lee; sin importes ni personas. Se espera: 1 en cada `vigentes`, y 0 en `codigos distintos a la vez` y en las dos `por revisar`.
--- `codigos distintos a la vez` usa la misma regla con la que el despliegue se detiene (15_infra/correccion_303, 4d2f017f0).
--- `sin comprobar` no es un error: son las que esta consulta no puede mirar.
+-- Condicion 303. Solo lee; sin importes ni personas. Valores esperados y que hacer: en la guia del pase.
 SET row_security = off;
 WITH marcada AS (
   SELECT c.id, c.valida_hasta FROM tarifas.cotizacion_comision c

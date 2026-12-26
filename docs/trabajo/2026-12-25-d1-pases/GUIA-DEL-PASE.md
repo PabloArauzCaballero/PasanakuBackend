@@ -651,7 +651,7 @@ expedientes
 
 Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar ninguno.
 
-**Catálogo de impuestos y comisiones calculadas** (condición 303). Solo lee. **Se corre el sábado**, y se repite el domingo. Cambiar `NUMERO` por el del PR del pase; si todavía no hay PR, dejarlo así, y entonces es más estricto:
+**Catálogo de impuestos** (condición 303). Solo lee. **Se corre el sábado**, y se repite el domingo. Cambiar `NUMERO` por el del PR del pase; si todavía no hay PR, dejarlo así, y entonces es más estricto:
 
 ```bash
 impuestos() { # antes <ref del pase>, o despues
@@ -662,14 +662,11 @@ impuestos() { # antes <ref del pase>, o despues
 impuestos antes refs/pull/NUMERO/head | tee respaldos/impuestos-antes.txt
 ```
 
-Se espera `1` en cada `vigentes`, `0` en `codigos distintos a la vez` y `0` en las dos `por revisar`. `sin comprobar` no es un error: son las que la consulta no puede mirar; se anota la cantidad.
+Se espera `1` en cada `vigentes`, y `0` en `codigos distintos a la vez` y en las dos `por revisar`. `sin comprobar` se anota.
 
-- **`PARAR`: no empezar**, y no cerrar ningún día.
-  - Si `codigos distintos a la vez` no da `0`, el despliegue se va a detener solo. **Contabilidad decide cuál rige, antes del domingo.** Nadie lo cambia sin esa respuesta por escrito.
-  - Si solo es por `vigentes`, el pase no trae el arreglo de la 303 (E13): avisar a F1 y a E13.
-- **`AVISAR`: se puede seguir**, sin cerrar ningún día. Pasarle las cantidades a la orquestadora y a Contabilidad. **Nadie corrige nada a mano.**
-  - Con `vigentes` mayor que 1 y valores iguales, el despliegue lo cierra solo. **Guardar ese número:** el arreglo no recalcula las comisiones ya devengadas, y hay que mirarlas (R7).
-  - Con `por revisar`, Contabilidad decide si va un contra-asiento.
+- **`PARAR`:** no empezar ni cerrar ningún día. Avisar a F1, a E13 y a Contabilidad, con lo que muestra. Si `codigos distintos a la vez` no da `0`, Contabilidad contesta por escrito antes del domingo.
+- **`AVISAR`:** se puede seguir, sin cerrar ningún día. Pasarle las cantidades a la orquestadora y a Contabilidad.
+- **Nadie corrige nada a mano.** Guardar las dos salidas: se comparan después.
 
 En el paso 7-I se repite, antes de cerrar días.
 
@@ -1965,11 +1962,11 @@ En el paso 2 esto cambia: va a pedir el código.
 
 ## Paso 7-I · Regularizar el libro (condición 270)
 
-**Primero, `impuestos despues | tee respaldos/impuestos-despues.txt`** (la función está en el paso 3). Ahora cada código tiene que dar `1` exacto.
+**Primero, `impuestos despues | tee respaldos/impuestos-despues.txt`** (la función está en el paso 3). Cada `vigentes` tiene que dar `1` exacto.
 
 - `PARAR`: no seguir con este paso ni cerrar ningún día, y avisar a F1 y a E13.
-- `AVISAR`: seguir con este paso, sin cerrar días. Si es por `cotizaciones en uso`, repetir hasta que dé `0`: vencen solas. Si es por `comisiones`, espera a Contabilidad.
-- **Si antes del pase algún `vigentes` daba más de 1**, tampoco se cierran días hasta que Contabilidad mire las comisiones ya devengadas, aunque ahora diga `SEGUIR`.
+- `AVISAR`: seguir con este paso, sin cerrar días. Si es por `cotizaciones en uso`, repetir hasta que dé `0`. Si es por `comisiones`, espera a Contabilidad.
+- **Si antes del pase algún `vigentes` daba más de 1**, tampoco se cierran días sin la respuesta de Contabilidad, aunque ahora diga `SEGUIR`.
 
 Con el pase desplegado y **antes de cerrar ningún día** (paso 8-C-bis). Con el administrador de la base, y la entrada cerrada: mientras corre, las operaciones que usan esas cuentas esperan. Solo agrega asientos, con la fecha de hoy; no cambia ni borra ninguno, y es todo o nada.
 
