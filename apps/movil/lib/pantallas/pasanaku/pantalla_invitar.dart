@@ -167,6 +167,7 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
           AnularInvitacion(
             grupoId: widget.grupoId,
             telefono: _pedidoA!,
+            explicacion: TextosInvitacion.anularParaMandarOtra,
             alAnular: () => ref.invalidate(invitarAlGrupoProvider),
           ),
       ],

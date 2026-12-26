@@ -29,6 +29,8 @@
 | H1.S1.M2 | 311 · clave por número y contenido | Dado un cambio de número, entonces otra clave; el mismo pedido repetido, la misma | `flutter test test/pasanaku/invitar_clave_por_numero_test.dart` → verde | HECHO |
 | H1.S1.M3 | 312 · anular con confirmación | Dado que se creó, cuando confirma, entonces sale la revocación; si cancela, no sale nada; quien no administra no ve la opción | `flutter test test/pasanaku/anular_invitacion_test.dart` → verde | HECHO |
 | H1.S1.M4 | Regresión de la app | Nada más cambia | `test:front`, `test:a11y`, `test:goldens`, `flutter analyze` → verde | HECHO |
+| H1.S1.M7 | Los teléfonos invitados no pasan de una sesión a otra | Dado un cambio de sesión, también durante la espera, entonces no queda ninguno en memoria | `flutter test test/pasanaku/invitaciones_y_sesion_test.dart` → verde | HECHO |
+| H1.S1.M8 | Observaciones de la revisión: volver al mismo pedido, «anular» en todos los textos, códigos que sueltan la clave | Cada una con su prueba | las pruebas de invitaciones → verde | HECHO |
 | H1.S1.M5 | 312 · anular una invitación de otra sesión u otro teléfono | Dado que se cerró la app, entonces igual se puede anular | prueba de pantalla con la lista del servidor → verde | BLOQUEADO |
 | H1.S1.M6 | 312 · llegar a «Invitar a un número» desde el grupo | Hay un botón que lleva a la pantalla | prueba de navegación → verde | BLOQUEADO (`DECISION_REQUIRED`) |
 

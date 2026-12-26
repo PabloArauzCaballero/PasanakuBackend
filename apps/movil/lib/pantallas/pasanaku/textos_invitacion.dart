@@ -50,6 +50,8 @@ class TextosInvitacion {
   static const invitarAOtra = 'Invitar a otra persona';
   // Anular la invitación que se hizo a un número (CU-69).
   static const anular = 'Anular la invitación';
+  static const anularParaMandarOtra =
+      'Si no querés esperar, anulala y mandá otra.';
   static const anularSi = 'Sí, anular';
   static String anularConfirmar(String telefono) =>
       'El enlace que le mandaste a $telefono deja de servir. Después podés invitar de nuevo a ese número.';

@@ -57,10 +57,8 @@ void main() {
     expect(find.text(_anular), findsNothing);
 
     await invitarA(t, _tel);
-    expect(
-      find.textContaining('Ya hay una invitación vigente'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Vence sola a los 7 días'), findsOneWidget);
+    expect(find.textContaining('anulala y mandá otra'), findsOneWidget);
     await tocar(t, _anular);
     await tocar(t, 'Sí, anular');
     expect(s.anuladas, [ruta(1)]);
@@ -69,6 +67,17 @@ void main() {
     await tocar(t, 'Crear la invitación');
     expect(find.text('Invitación creada'), findsOneWidget);
     expect(s.claves[2], isNot(s.claves[1]));
+  });
+
+  testWidgets('límite: si la vigente es de otra sesión, dice que vence sola y '
+      'no manda a anularla', (t) async {
+    final s = ServidorDeInvitaciones(alInvitar: [(422, 'AP-CU69-09')]);
+    await montarInvitar(t, s);
+    await invitarA(t, _tel);
+    expect(find.textContaining('Vence sola a los 7 días'), findsOneWidget);
+    expect(find.textContaining('nulala'), findsNothing);
+    expect(find.textContaining('evocala'), findsNothing);
+    expect(find.text(_anular), findsNothing);
   });
 
   testWidgets('inválido: si el servidor no la anula, lo dice y se puede '

@@ -1,19 +1,28 @@
+import 'dart:math';
+
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
-import 'cu69_anular_invitacion.dart';
+import 'memoria_de_la_sesion.dart';
 
 /// CU-69 · invitar a un contacto. El mensaje que se envía lo redacta el backend con
 /// una plantilla aprobada (CU-80): esta pantalla nunca compone el texto de la
 /// invitación ni revela datos de otros integrantes (regla del CU, flujo 3).
 class InvitarAlGrupo extends AsyncNotifier<SalidaInvitacion?> {
-  /// Un pedido por número: cambiarlo es otra invitación y lleva otra clave (311). Repetir el
-  /// mismo, aunque en el medio se haya invitado a otra persona, usa la que ya tenía.
-  static String formularioId(String grupoId, String telefono) =>
-      'cu69-invitar-$grupoId-$telefono';
+  /// Cada pedido (a quién, por dónde, con qué nombre) tiene su clave (311): cambiar algo es otra
+  /// invitación; volver al mismo pedido usa la que ya tenía.
+  String _formularioDe(PedidoDeInvitacion pedido) {
+    final conocido = ref.read(pedidosDeInvitacionProvider)[pedido];
+    if (conocido != null) return conocido;
+    final azar = Random.secure();
+    final nuevo =
+        'cu69-invitar-${azar.nextInt(1 << 31)}-${azar.nextInt(1 << 31)}';
+    ref.read(pedidosDeInvitacionProvider.notifier).recordar(pedido, nuevo);
+    return nuevo;
+  }
 
   @override
   Future<SalidaInvitacion?> build() async {
@@ -31,11 +40,17 @@ class InvitarAlGrupo extends AsyncNotifier<SalidaInvitacion?> {
     state = const AsyncLoading<SalidaInvitacion?>();
     final dio = ref.read(dioProvider);
     final claves = ref.read(idempotenciaProvider.notifier);
-    final formulario = formularioId(grupoId, telefonoInvitado);
-    final clave = claves.claveDe(
-      formulario,
-      contenido: '${canal.name}|${nombreSugerido ?? ''}',
+    final PedidoDeInvitacion pedido = (
+      grupoId: grupoId,
+      telefono: telefonoInvitado,
+      canal: canal.name,
+      nombre: nombreSugerido,
     );
+    final formulario = _formularioDe(pedido);
+    final clave = claves.claveDe(formulario);
+    // La respuesta puede llegar con otra persona en el teléfono: esa no se guarda ni se muestra.
+    final sesion = ref.read(sesionProvider);
+    final generacion = sesion.generacion;
     try {
       final r = await DefaultApi(dio).invitarAlGrupo(
         grupoId: grupoId,
@@ -47,15 +62,19 @@ class InvitarAlGrupo extends AsyncNotifier<SalidaInvitacion?> {
         ),
       );
       claves.cerrar(formulario);
+      if (sesion.generacion != generacion) return;
+      ref.read(pedidosDeInvitacionProvider.notifier).olvidar(pedido);
       final id = r.data?.invitacionId;
       if (id != null) {
-        ref
-            .read(invitacionesHechasProvider.notifier)
-            .recordar(grupoId, telefonoInvitado, id);
+        ref.read(invitacionesHechasProvider.notifier).recordar((
+          grupoId: grupoId,
+          telefono: telefonoInvitado,
+        ), id);
       }
       state = AsyncData(r.data);
     } catch (e) {
       claves.trasElFallo(formulario, e);
+      if (sesion.generacion != generacion) return;
       state = AsyncError(errorDeDominio(e), StackTrace.current);
     }
   }

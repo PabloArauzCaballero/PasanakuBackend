@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:aportaya_diseno/tema.dart';
@@ -26,11 +27,17 @@ class ServidorDeInvitaciones extends Interceptor {
   final claves = <String>[];
   final anuladas = <String>[];
 
+  /// Si está, la respuesta de invitar espera a que se complete.
+  Completer<void>? espera;
+
   static const grupo = '11111111-1111-4111-8111-111111111111';
   static String id(int n) => '22222222-2222-4222-8222-22222222222$n';
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     if (options.path.endsWith('/revocacion')) {
       final r = alAnular[anuladas.length];
       anuladas.add('${options.method} ${options.path}');
@@ -41,8 +48,10 @@ class ServidorDeInvitaciones extends Interceptor {
     final cuerpo = jsonDecode(options.data as String) as Map;
     telefonos.add(cuerpo['telefonoInvitado'] as String);
     claves.add(options.headers['Idempotency-Key'] as String);
+    final numero = telefonos.length;
+    if (espera case final e?) await e.future;
     _contestar(options, handler, r, 201, {
-      'invitacionId': id(telefonos.length),
+      'invitacionId': id(numero),
       'mensaje': 'x',
       'enlace':
           'aportaya://unirse/11111111-1111-4111-8111-111111111111.${'a' * 64}',

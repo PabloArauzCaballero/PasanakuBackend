@@ -67,12 +67,12 @@ const Map<String, String> _catalogo = {
   'AP-CU69-01': 'Ya no hay cupos libres en este grupo.',
   'AP-CU69-03': 'Esa persona ya forma parte del grupo.',
   'AP-CU69-05':
-      'Esta invitación ya no es válida: pudo vencer, usarse o ser revocada por quien te invitó.',
+      'Esta invitación ya no es válida: pudo vencer, usarse o ser anulada por quien te invitó.',
   'AP-CU69-07':
       'No podés invitar a este grupo: solo quien lo organiza puede hacerlo.',
   'AP-CU69-08': 'Llegaste al límite de invitaciones de hoy. Probá mañana.',
   'AP-CU69-09':
-      'Ya hay una invitación vigente para ese celular. Revocala antes de enviar otra.',
+      'Ya hay una invitación vigente para ese celular. Vence sola a los 7 días de creada y ahí vas a poder mandar otra.',
   'AP-CU69-10':
       'Este grupo revisa cada ingreso antes de aceptarlo y por enlace no se puede entrar todavía. Pedile ayuda a quien te invitó.',
   'AP-CU69-11': 'Este enlace del grupo ya no sirve. Pedile uno nuevo.',

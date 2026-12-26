@@ -1,2 +1,11 @@
-$ flutter test test/pasanaku/pantalla_unirse_test.dart test/pasanaku/invitar_clave_por_numero_test.dart test/pasanaku/anular_invitacion_test.dart   # con el arreglo
-00:19 +16: All tests passed!
+$ flutter test test/pasanaku/anular_invitacion_test.dart test/pasanaku/enlace_estados_test.dart test/pasanaku/invitacion_creada_test.dart test/pasanaku/invitacion_sin_secreto_en_la_url_test.dart test/pasanaku/invitaciones_y_sesion_test.dart test/pasanaku/invitar_clave_por_numero_test.dart test/pasanaku/pantalla_unirse_test.dart test/pasanaku/unirse_segundo_enlace_test.dart test/unidad/codigos_de_grupos_y_chat_test.dart test/unidad/errores_con_pista_test.dart test/unidad/errores_de_aprobacion_humana_test.dart test/unidad/errores_de_subida_de_expediente_test.dart test/unidad/errores_del_alta_test.dart test/unidad/errores_del_retiro_test.dart test/unidad/errores_grupos_test.dart test/unidad/errores_identidad_test.dart test/unidad/errores_qr_test.dart test/unidad/idempotencia_por_intento_test.dart test/widget/pantallas_de_h_tema_y_desborde_test.dart 
+00:43 +124: All tests passed!
+$ dart analyze --fatal-infos
+No issues found!
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 1286 files (0 changed) in 3.11 seconds.
+$ python3 scripts/verificar_frontend.py movil
+TODO OK
+salida 0
+$ flutter test test/pasanaku/pantalla_invitar_sin_crear_test.dart
+00:03 +4: All tests passed!

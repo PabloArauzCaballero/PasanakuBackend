@@ -56,8 +56,8 @@ class EnlaceDeInvitacion {
   }
 }
 
-/// `AP-CU69-05` al abrir: el servidor dice que esta persona no puede usar la invitación (venció, se
-/// usó, la anularon o es de otro número). Es una regla: repetir la consulta da lo mismo.
+/// `AP-CU69-05` al abrir: casi siempre la invitación venció, se usó, la anularon o es de otro
+/// número. El servidor contesta igual si no pudo validarla en ese momento, y acá no se distingue.
 bool esInvitacionQueNoCorresponde(Object e) {
   final motivo = errorDeDominio(e);
   return motivo is ErrorDeApi && motivo.codigo == 'AP-CU69-05';

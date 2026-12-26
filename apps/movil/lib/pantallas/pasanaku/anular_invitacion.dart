@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/errores.dart';
 import 'dominio/cu69_anular_invitacion.dart';
+import 'dominio/memoria_de_la_sesion.dart';
 import 'textos_invitacion.dart';
 
 /// «Anular la invitación» hecha a un número (312): pide confirmación, avisa y llama a [alAnular].
@@ -21,11 +22,15 @@ class AnularInvitacion extends ConsumerStatefulWidget {
     required this.grupoId,
     required this.telefono,
     required this.alAnular,
+    this.explicacion,
   });
 
   final String grupoId;
   final String telefono;
   final VoidCallback alAnular;
+
+  /// Por qué conviene anularla, arriba del botón.
+  final String? explicacion;
 
   @override
   ConsumerState<AnularInvitacion> createState() => _AnularInvitacionState();
@@ -88,6 +93,12 @@ class _AnularInvitacionState extends ConsumerState<AnularInvitacion> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: Espacio.s2),
+        if (widget.explicacion case final explicacion?)
+          Text(
+            explicacion,
+            textAlign: TextAlign.center,
+            style: Tipo.cuerpo.copyWith(color: Tokens.of(context).text2),
+          ),
         if (_error case final error?) ...[
           Alerta(titulo: error, tono: Tono.error),
           const SizedBox(height: Espacio.s2),

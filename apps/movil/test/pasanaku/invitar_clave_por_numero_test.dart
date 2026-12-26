@@ -50,13 +50,22 @@ void main() {
     expect(s.claves[3], s.claves[0]);
   });
 
-  testWidgets('límite: cambiar cómo la conocés es otro pedido', (t) async {
-    final s = ServidorDeInvitaciones(alInvitar: [_sinRespuesta, null]);
+  testWidgets('límite: cambiar cómo la conocés es otro pedido, y volver al '
+      'original usa la primera clave', (t) async {
+    final s = ServidorDeInvitaciones(
+      alInvitar: [_sinRespuesta, _sinRespuesta, _sinRespuesta, null],
+    );
     await montarInvitar(t, s);
     await invitarA(t, _a);
     await t.enterText(find.byType(EditableText).at(1), 'Del trabajo');
     await invitarA(t, _a);
-    expect(s.claves[1], isNot(s.claves[0]));
+    await t.enterText(find.byType(EditableText).at(1), '');
+    await tocar(t, 'SMS');
+    await invitarA(t, _a);
+    await tocar(t, 'Enlace');
+    await invitarA(t, _a);
+    expect(s.claves.take(3).toSet(), hasLength(3));
+    expect(s.claves[3], s.claves[0]);
   });
 
   testWidgets('inválido: un rechazo que dice «no se hizo» suelta la clave', (
