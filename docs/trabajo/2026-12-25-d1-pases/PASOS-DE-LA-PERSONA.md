@@ -46,7 +46,7 @@ Una misma persona puede cubrir dos filas, salvo donde dice «distintas».
 |---|---|---|---|
 | Quien opera el servidor, con acceso a Coolify | 1 | 07:00 a 14:00 | Toda esta hoja |
 | Quien decide volver atrás | 1 | 08:00 a 14:00, por teléfono | Si algo falla |
-| Dos personas de prueba, con teléfono y la app nueva | 2 distintas | 11:10 a 12:40 | Transferir, comprar, retirar y pagar una cuota |
+| Dos personas de prueba, con teléfono y la app nueva | 2 distintas | 11:10 a 12:40 | Transferir, comprar, retirar, pagar una cuota e invitarse por número |
 | Superusuario o administrador, con autenticador activo | 2 distintas | 11:10 a 12:40 | Entrar al backoffice, y dar un rol que aprueba la otra |
 | Sistemas | 1 | 11:10 a 12:40 | Ver la alarma de prueba en su campana |
 | Cumplimiento (`OFICIAL_CUMPLIMIENTO`) | 2 distintas | 11:10 a 12:40 | Aprobar un cliente nuevo, y probar una apelación: quien rechazó no la resuelve |

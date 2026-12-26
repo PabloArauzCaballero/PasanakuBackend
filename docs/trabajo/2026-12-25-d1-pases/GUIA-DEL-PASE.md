@@ -1655,6 +1655,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Avisarles también que, en el backoffice, entrar a una pantalla que no es de su cargo los devuelve al Tablero sin explicación. Es lo esperado: el aviso llega después de TEST.
 - [ ] Y que, después de varios intentos con la contraseña actual equivocada, **cambiarla pide esperar**, hasta una hora (condición 258). No es una falla. Quien no pueda cambiarla usa «Olvidé mi contraseña»: no espera, y cierra todas las sesiones, también la de un teléfono que quedó abierto.
 - [ ] Iniciar un grupo.
+- [ ] **Invitar por número, de verdad** (R6; freno, antes de mandar el aviso). Quien creó un grupo de prueba invita al número de la otra cuenta de prueba: tiene que aparecer el enlace en pantalla, y la otra persona tiene que poder abrirlo. Si dice «probá en un minuto», esperar un minuto y repetir. Si vuelve a pasar, revisar la cuenta de servicio de `grupos`: `bash /tmp/cuentas.sh --comprobar`. **No avisar a quienes prueban hasta que salga.**
 - [ ] Activar un autenticador, con el código que llega por correo.
 - [ ] En el backoffice, **con una sesión nueva**: entrar y abrir el libro de asientos.
 - [ ] Pedir y descargar un extracto desde la app. Si responde 503, falta la cuenta de servicio de `nucleo-financiero`.
