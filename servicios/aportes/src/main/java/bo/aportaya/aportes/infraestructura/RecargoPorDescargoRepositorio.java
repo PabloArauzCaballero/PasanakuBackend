@@ -60,7 +60,10 @@ public class RecargoPorDescargoRepositorio {
     /** Marcados, sin un pago esperando el debito, y que siguen vivos o de los que no se aviso. */
     public List<UUID> porTerminar(DSLContext dsl, int limite) {
         return dsl.fetch(
-                        "SELECT o.id FROM aportes.obligacion_aporte o" + MARCADO
+                        """
+                        SELECT o.id FROM aportes.obligacion_aporte o
+                        """
+                                + MARCADO
                                 + """
                                AND (o.estado NOT IN ('PAGADO', 'ANULADO', 'CONDONADO', 'EXONERADO', 'CUBIERTO_POR_GARANTIA')
                                     OR NOT EXISTS (SELECT 1 FROM aportes.evento_consumido a
@@ -75,7 +78,13 @@ public class RecargoPorDescargoRepositorio {
     }
 
     public boolean improcedente(DSLContext dsl, UUID recargoId) {
-        return !dsl.fetch("SELECT 1 FROM aportes.obligacion_aporte o" + MARCADO + " AND o.id = ?", MARCA, recargoId)
+        return !dsl.fetch(
+                        """
+                        SELECT 1 FROM aportes.obligacion_aporte o
+                        """
+                                + MARCADO + " AND o.id = ?",
+                        MARCA,
+                        recargoId)
                 .isEmpty();
     }
 

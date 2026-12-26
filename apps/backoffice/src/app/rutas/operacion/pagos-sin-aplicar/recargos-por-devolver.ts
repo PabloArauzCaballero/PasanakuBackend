@@ -54,7 +54,7 @@ const COLUMNAS: Columna<RecargoPorDevolver>[] = [
   styles: `
     .lista { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
     ap-alerta { display: block; margin-bottom: var(--s5); }
-    .id { overflow-wrap: anywhere; }
+    .id { display: inline-block; max-width: 20ch; white-space: normal; overflow-wrap: anywhere; }
   `,
 })
 export class RecargosPorDevolver {
