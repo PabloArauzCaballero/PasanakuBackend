@@ -1,17 +1,17 @@
-$ ./gradlew {comun-archivos,comun-web,identidad,kyc,conversaciones,publicidad}:{test,webTest,integrationTest,contractTest} :servicios:grupos:integrationTest --tests *CU69CicloRolReal*
-BUILD SUCCESSFUL in 10m 2s
+$ ./gradlew {comun-dominio,comun-archivos,comun-web,identidad,kyc,conversaciones,publicidad}:{test,webTest,integrationTest,contractTest,cobertura} spotlessCheck testBarrido --continue
+Primera corrida: fallaron 8 pruebas de conversaciones, porque su foto de ensayo no declaraba medidas y ahora eso no es una foto, y la cobertura de ramas de comun-dominio (0,94 de 0,96).
+Se corrigio la foto de ensayo y se agregaron casos. Segunda corrida de esos dos modulos: BUILD SUCCESSFUL in 3m 9s. Resultado de cada modulo:
 
 comun-archivos/test                        pruebas=21 omitidas=0 fallas=0 errores=0
-comun-dominio/test                         pruebas=173 omitidas=0 fallas=0 errores=0
+comun-dominio/test                         pruebas=191 omitidas=0 fallas=0 errores=0
 comun-web/contractTest                     pruebas=10 omitidas=0 fallas=0 errores=0
 comun-web/integrationTest                  pruebas=20 omitidas=0 fallas=0 errores=0
 comun-web/test                             pruebas=139 omitidas=0 fallas=0 errores=0
 comun-web/webTest                          pruebas=123 omitidas=0 fallas=0 errores=0
 conversaciones/contractTest                pruebas=1 omitidas=0 fallas=0 errores=0
-conversaciones/integrationTest             pruebas=220 omitidas=0 fallas=0 errores=0
+conversaciones/integrationTest             pruebas=222 omitidas=0 fallas=0 errores=0
 conversaciones/test                        pruebas=29 omitidas=0 fallas=0 errores=0
 conversaciones/webTest                     pruebas=140 omitidas=0 fallas=0 errores=0
-grupos/integrationTest                     pruebas=4 omitidas=0 fallas=0 errores=0
 identidad/contractTest                     pruebas=26 omitidas=0 fallas=0 errores=0
 identidad/integrationTest                  pruebas=708 omitidas=0 fallas=0 errores=0
 identidad/test                             pruebas=353 omitidas=0 fallas=0 errores=0
@@ -24,4 +24,4 @@ publicidad/contractTest                    pruebas=24 omitidas=0 fallas=0 errore
 publicidad/integrationTest                 pruebas=570 omitidas=0 fallas=0 errores=0
 publicidad/test                            pruebas=172 omitidas=0 fallas=0 errores=0
 publicidad/webTest                         pruebas=225 omitidas=0 fallas=0 errores=0
-TOTAL [3462, 0, 0, 0]
+TOTAL pruebas=3478 omitidas=0 fallas=0 errores=0

@@ -56,6 +56,23 @@
 | H3.S1.M1 | Etiqueta del detalle | Iniciado: «En curso»; el que junta gente, no | `flutter test` dirigido | HECHO |
 | H3.S1.M2 | Los indicadores lo cuentan (servidor) | La prueba de la base pasa | `CU69CicloRolRealTest` | HECHO |
 
+## H5 — Ajustes de la revisión
+**CA:** Dada la revisión de la 111 y el pedido de medir la 127, cuando se sube una foto, entonces lo que se guarda conserva su orientación en los tres formatos y lo ocupado está medido.
+**DoD:** las microtareas de abajo, con salida en `evidencia/`.
+**Estado:** HECHO
+
+### H5.S1 — Limpiador, nombre y memoria
+**CA:** los cuatro puntos de la revisión y la medición quedan con prueba.
+**DoD:** ver cada fila.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Orientación con dos EXIF, en PNG y en WebP | Vale la primera que la trae y queda sola | `ImagenSinMetadatosOrientacionTest` → verde | HECHO |
+| H5.S1.M2 | Lo que no trae imagen no es una foto | JPEG, PNG o WebP sin imagen adentro: rechazado | `ImagenSinMetadatosOrientacionTest` → verde | HECHO |
+| H5.S1.M3 | La foto de perfil no guarda el nombre original | El objeto del MinIO real no lo tiene | `CU152FotosSinRastroAlSubirMinioRealTest` → verde | HECHO |
+| H5.S1.M4 | Memoria medida con 40 fotos de 10 MB a la vez | Lo ocupado no pasa del cupo | `CU152MemoriaMinioRealTest` → verde | HECHO |
+
 ## H4 — Regresión y controles
 **CA:** ningún control en rojo por este cambio. **DoD:** los de la tabla. **Estado:** HECHO
 ### H4.S1 — Controles
