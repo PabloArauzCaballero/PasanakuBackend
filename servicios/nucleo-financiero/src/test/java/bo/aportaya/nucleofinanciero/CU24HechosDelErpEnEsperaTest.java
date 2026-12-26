@@ -51,18 +51,22 @@ class CU24HechosDelErpEnEsperaTest extends BaseDeHechosDelErp {
     @DisplayName(
             "cuadre, limite: una factura tardia conserva su fecha y cae en el primer mes abierto; sin ninguno abierto, espera")
     void mesCerrado() {
-        mes(1, "CERRADO");
-        UUID factura = UUID.randomUUID();
-        recibir(hecho(Tipo.FACTURA_APROBADA, factura, enero(31), "5.00", null));
-        quedaEnEspera(Tipo.FACTURA_APROBADA, factura, "mes abierto");
-        assertThat(asientosDe(factura)).isEmpty();
-        saldos("0.00", "0.00", "0.00");
+        UUID deOtraClase = mes(12, "ABIERTO");
+        sinOtroMesAbierto(() -> {
+            mes(1, "CERRADO");
+            UUID factura = UUID.randomUUID();
+            recibir(hecho(Tipo.FACTURA_APROBADA, factura, enero(31), "5.00", null));
+            quedaEnEspera(Tipo.FACTURA_APROBADA, factura, "mes abierto");
+            assertThat(asientosDe(factura)).isEmpty();
+            saldos("0.00", "0.00", "0.00");
 
-        UUID febrero = mes(2, "ABIERTO");
-        asentar(Tipo.FACTURA_APROBADA, factura);
+            UUID febrero = mes(2, "ABIERTO");
+            asentar(Tipo.FACTURA_APROBADA, factura);
 
-        assertThat(asientosDe(factura)).containsExactly("CONFIRMADO " + enero(31));
-        assertThat(mesesDe(factura)).containsExactly(febrero);
+            assertThat(asientosDe(factura)).containsExactly("CONFIRMADO " + enero(31));
+            assertThat(mesesDe(factura)).containsExactly(febrero);
+        });
+        assertThat(estadoDelMes(deOtraClase)).as("queda como estaba").isEqualTo("ABIERTO");
     }
 
     @Test

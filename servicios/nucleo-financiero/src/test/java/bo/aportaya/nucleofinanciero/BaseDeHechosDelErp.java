@@ -104,6 +104,34 @@ abstract class BaseDeHechosDelErp extends BaseDeCU24 {
         return id;
     }
 
+    /**
+     * «Sin ninguno abierto» es de toda la base, y las demas clases dejan meses abiertos: sin esto el resultado dependia de cual
+     * corriera antes. Los cierra mientras dura la prueba, sin disparadores, y los deja como estaban.
+     */
+    protected static void sinOtroMesAbierto(Runnable prueba) {
+        UUID[] abiertos = dsl.fetch("SELECT id FROM erp.periodo_contable WHERE estado = 'ABIERTO'")
+                .getValues(0, UUID.class)
+                .toArray(UUID[]::new);
+        marcar(abiertos, "CERRADO");
+        try {
+            prueba.run();
+        } finally {
+            marcar(abiertos, "ABIERTO");
+        }
+    }
+
+    private static void marcar(UUID[] meses, String estado) {
+        dsl.transaction(x -> {
+            x.dsl().execute("SET LOCAL session_replication_role = replica");
+            x.dsl().execute("UPDATE erp.periodo_contable SET estado = ? WHERE id = ANY (?::uuid[])", estado, meses);
+        });
+    }
+
+    protected static String estadoDelMes(UUID mes) {
+        return dsl.fetchOne("SELECT estado FROM erp.periodo_contable WHERE id = ?", mes)
+                .get(0, String.class);
+    }
+
     protected LocalDate enero(int dia) {
         return LocalDate.of(anio, 1, dia);
     }
