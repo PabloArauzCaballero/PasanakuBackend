@@ -6,6 +6,27 @@
 - Peldaño de evidencia: `VERIFIED` en la recuperación de clave por correo (H1.S1 y H1.S2). La vía asistida (H1.S3) está `VERIFIED` en la rama `-h2`, en revisión de R4: sale en un PR aparte, después de los permisos de E13. Falta la regresión en CI de las dos. Lo agregado en H7 está en `TESTED`; la pasada final (H8), en `VERIFIED`.
 - Decisión registrada: [ADR-099](../../Arquitectura/ADR-099%20Recuperación%20de%20clave%20de%20la%20persona.md)
 
+## Para retomar
+
+Todo está subido. Cada rama lleva el prefijo `claude/e17-acceso-personas-20261225`; este plan vive en la rama sin sufijo.
+
+| Rama | Punta | Qué es | Dónde está |
+|---|---|---|---|
+| `-h27` | `4e693df23` | Cambio de clave propio, de a uno y con tope | En la última unión de TEST. Conforme de R4 y R5; falta R6 en esta punta y el CI |
+| `-h25` | `f4ba6eaa7` | Cuota con segundo factor y cuenta suspendida | Conforme de R4. Espera la app de E2. `CUOTA_EXIGIR_SEGUNDO_FACTOR` nace apagado |
+| `-h28` | `83fb8073d` | Medidas de cuenta: texto, avisos, plazos y topes por red. Contiene `-h9`, `-h20` y `-h24` | PRODUCCIÓN. Faltan R4 y R5 |
+| `-h22` | `268f13c7a` | Lo que se busca de una persona no viaja en la dirección | PRODUCCIÓN. Faltan R4 y E13. Va última entre las de identidad (3.0.0) |
+| `-h19` | `128b81459` | Lectura de grupos para el cobro automático | PRODUCCIÓN. La une E1 a #1061. Falta la suite de R7 |
+| `-h2` | `883fdeaa9` | Recuperación con ayuda de una persona | PRODUCCIÓN. Hay que pasarla al dev del momento |
+
+No usar: la punta de `-h26` (trae la cuota) ni las de `-h9`, `-h20`, `-h23` y `-h24` (están dentro de otras).
+
+Orden sugerido después de TEST: 1) vistos de `-h28` y `-h22`; 2) unir `-h28` con dev y con los oyentes de E18, y tomar ahí el
+turno de la persona antes de escribir la cuenta en medidas y suspensión; 3) condiciones 177, 149, 273, 112, 122 y 107.
+
+Antes de pasar una punta, además de `check`: `integrationTest`, `contractTest` y `testBarrido` (también los de
+`:plataforma:comun-pruebas`), los `verificar_*.py`, `probar_con_el_rol.py` y `yarn workspace @aportaya/simulado build` sin diferencias.
+
 ## Completado
 
 | ID | Qué se logró | Comando de verificación | Resultado |
