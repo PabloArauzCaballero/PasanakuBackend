@@ -1,0 +1,43 @@
+App: cada arreglo quitado, una vez cada uno. [E] es una prueba en rojo.
+== A2 sin reiniciar en initState
+00:24 +22 -1: retiro: el código contestado después de salir y volver no manda nada (importe 50) [E]
+00:33 +22 -2: retiro: el código contestado después de salir y volver no manda nada (importe 80) [E]
+00:34 +25 -2: Some tests failed.
+== A2 sin ignorar la respuesta vieja
+00:15 +22 -1: retiro: el código contestado después de salir y volver no manda nada (importe 50) [E]
+00:16 +22 -2: retiro: el código contestado después de salir y volver no manda nada (importe 80) [E]
+00:17 +22 -3: retiro: cambiar el importe mientras se verifica el código no manda ninguno de los dos [E]
+00:18 +24 -3: Some tests failed.
+== M2 terminar borra sin comparar
+00:00 +1 -1: termina una anterior: la que está en duda ahora queda [E]
+00:00 +1 -2: Some tests failed.
+00:00 +1 -2: entró otra persona: ni se borra la suya ni se le anota la ajena [E]
+== M2 apartar sin comparar
+00:00 +2 -1: Some tests failed.
+00:00 +2 -1: entró otra persona: ni se borra la suya ni se le anota la ajena [E]
+== A1 app muestra lo escrito
+00:04 +5 -1: cambiar a una cuenta ya verificada la designa, con su propio código [E]
+00:04 +5 -2: la que ya era la principal: muestra el banco del servidor [E]
+00:07 +13 -2: Some tests failed.
+== A1 app sin el motivo 19
+00:06 +12 -1: cada rechazo dice su motivo, antes de pedir el código AP-CU18-19 [E]
+00:07 +14 -1: Some tests failed.
+== A1 confirma lo escrito
+00:04 +5 -1: cambiar a una cuenta ya verificada la designa, con su propio código [E]
+00:07 +14 -1: Some tests failed.
+== A3 con el flujo anterior
+00:04 +3 -1: haber visto antes del código que salió ese importe no contesta por esta persona: se pregunta [E]
+00:05 +4 -1: Some tests failed.
+== con todo
+00:16 +50: All tests passed!
+
+Servidor, base real: con los dos arreglos quitados
+2 tests completed, 1 failed
+8 tests completed, 2 failed
+CU12TransferenciaIgualTest > rechaza · decir que es otra sin que se haya avisado no saltea el aviso, y lo avisado para un importe no confirma otro FAILED
+CU12TransferenciaIgualTest > reintento · la clave avisada no se ejecuta sin decir que es otra, tampoco cuando la igual ya no es reciente o se reverso; confirmada, sale una sola vez FAILED
+CU18MismoNumeroOtrosDatosTest > rechaza · el mismo número con otro banco, tipo o moneda no es la misma cuenta: AP-CU18-19 al preparar y al registrar, aunque ya sea la principal, y no cambia nada FAILED
+
+Servidor, base real: con los arreglos
+entregas *CU18*: 60 pruebas, 0 fallos; nucleo-financiero *CU12*: 155 pruebas, 0 fallos (TransferenciaIgual: 8; MismoNumero: 2)
+App, suite completa: +3251 ~4: All tests passed!

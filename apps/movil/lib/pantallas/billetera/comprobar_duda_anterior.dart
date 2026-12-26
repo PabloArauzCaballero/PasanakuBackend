@@ -11,10 +11,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../dominio/cu10_seguimiento_de_recarga.dart' show ahoraProvider;
 import '../../dominio/duda_anterior.dart';
-import '../../dominio/operacion_en_duda.dart';
+import '../../dominio/operacion_en_duda.dart' show OperacionEnDuda;
 import 'textos_de_duda.dart';
 
-/// Va delante de pagar y de transferir: si quedó una operación en duda (se cerró la app, se
+/// Va delante de pagar, de transferir y de retirar: si quedó una operación en duda (se cerró la app, se
 /// cortó la red), primero se sabe cómo terminó y recién después se muestra [hijo].
 class ComprobarDudaAnterior extends ConsumerStatefulWidget {
   const ComprobarDudaAnterior({super.key, required this.hijo});
@@ -30,8 +30,9 @@ class _ComprobarDudaAnteriorState extends ConsumerState<ComprobarDudaAnterior> {
 
   void _comprobar() => ref.invalidate(dudaAnteriorProvider);
 
-  Future<void> _seguirIgual() async {
-    await ref.read(almacenDeOperacionEnDudaProvider).borrar();
+  /// Sin haberlo sabido: si la repite, es la misma, y el servidor no la hace dos veces.
+  Future<void> _seguirIgual(OperacionEnDuda o) async {
+    await ref.read(repeticionProvider).apartar(o);
     if (mounted) setState(() => _seguir = true);
   }
 
@@ -114,7 +115,7 @@ class _ComprobarDudaAnteriorState extends ConsumerState<ComprobarDudaAnterior> {
             texto: TextosDeDuda.yaLosMire,
             variante: BotonVariante.enlace,
             expandido: true,
-            onPressed: _seguirIgual,
+            onPressed: () => _seguirIgual(d.operacion),
           ),
       ],
     );
