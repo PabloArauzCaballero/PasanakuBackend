@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 06:09 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 07:21 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -20,22 +20,18 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 
 **Primeros pasos**
 
-1. Mirar `dev`. Con #1200 ya fusionada está en `0f9d66ea43923cbdc988628914f14dd1a9e1467a`. **Por eso #1189 ya no se fusiona
-   sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
-2. **#1196 lleva todo el paso 1.** Punta: `a2145cef349939a94e8a188d1266908f55bb9e3f` (rama `claude/e13-union-arreglos-20261226`). CI
-   lanzada a las 06:08 UTC, corridas 51907187024 y 51907186809, unos 75 minutos. Las anteriores dieron un rojo cada una, siempre de una
-   prueba y ya corregido: `5abea7ed5`, una de garantía que dependía de la hora (314); `a40bdfc84`, una de tableros que no esperaba el foco
-   (315). Desde `5abea7ed5` cambian solo tres archivos de prueba. Contra `7db59ce4c`, servicios, base, app y despliegue son idénticos: los
-   ensayos valen. Se fusiona a `dev` con merge commit cuando esté toda en verde y R1 a R7, que aprobaron `a40bdfc84`, confirmen esa
-   diferencia. Árbol esperado con `dev` en `0f9d66ea4`: `0982742a3c452cf83b23a5710e8ea019657bb078`
-   (`git merge-tree --write-tree origin/dev <punta>`); si no coincide, unir `dev` y repetir la CI. Nadie suma nada más, salvo un rojo.
-3. Esperar `dev` en verde y seguir la tabla del paso 1. Hasta entonces nadie fusiona otra cosa a `dev`.
+1. **#1196 ya está en `dev`** (fusionada a las 07:21 UTC): `2dbb9fbc1152b9a756753619075355f3a44a3049`, con todo el paso 1, #1189 y #1200.
+   Esperar la CI de `dev` en verde, incluido «Punta a punta financiero».
+2. D1 abre el PR a `test` en borrador («NO FUSIONAR antes del pase»): rama y guion en `claude/d1-pases-20261225`, texto en
+   `PR-A-TEST.md`. Chocan 18 archivos y se resuelven con la versión de `dev`. Después, la corrida completa a mano (`workflow_dispatch`)
+   sobre su punta, y el ensayo de T1 desde `2cb096d08`.
+3. Recién ahí, #1178 y el resto del paso 2. Mientras tanto nadie fusiona a `dev` ni a `test`.
 
 ## Dónde está todo
 
 | Rama | Commit | Qué tiene |
 |---|---|---|
-| `dev` | `0f9d66ea4` | Hasta #1200 |
+| `dev` | `2dbb9fbc1` | Hasta #1196: todo el paso 1 |
 | `test` | `2cb096d08` | Hasta #1199. Se despliega sola: no fusionar sin seguir la guía del pase |
 | `main` | `38e5fe977` | Producción, sin este lote |
 
@@ -51,7 +47,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | # | Qué | PR | Commit | Qué falta |
 |---|---|---|---|---|
 | — | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | No se fusiona sola: entra dentro de #1196 |
-| 1 | Última unión, con #1189 y #1200, más la corrida chica | #1196 | `a2145cef3` | Ver «Primeros pasos», punto 2 |
+| 1 | Última unión, con #1189, #1200 y la corrida chica | #1196 | `2dbb9fbc1` | FUSIONADA. Falta `dev` en verde |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
 | — | Corrida chica | #1196 | rama `claude/e5-soporte-20261225-h32` | No va aparte: entra dentro de #1196 |
 | 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
