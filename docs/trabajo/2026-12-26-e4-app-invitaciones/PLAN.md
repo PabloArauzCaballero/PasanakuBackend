@@ -18,17 +18,21 @@
 ## H1 — Las tres condiciones en la app
 **CA:** Dado cada caso de arriba, cuando la persona usa la app, entonces ve el resultado observable descrito.
 **DoD:** pruebas nuevas en verde y en rojo sin el arreglo; `flutter analyze` limpio; `test:front`, `test:a11y` y `test:goldens` en verde.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (faltan M5 y M6)
 
 ### H1.S1 — Arreglos
-**CA:** el de H1. **DoD:** las cuatro filas. **Estado:** EN CURSO
+**CA:** el de H1. **DoD:** las filas de la tabla. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | 309 · la invitación que no corresponde | Dado un 422 `AP-CU69-05` al abrir, entonces explica, ofrece salida y no hay «Reintentar»; un 5xx lo conserva | `flutter test test/pasanaku/pantalla_unirse_test.dart` → verde | TODO |
-| H1.S1.M2 | 311 · clave por número y contenido | Dado un cambio de número, entonces otra clave; el mismo pedido repetido, la misma | `flutter test test/pasanaku/invitar_clave_por_numero_test.dart` → verde | TODO |
-| H1.S1.M3 | 312 · anular con confirmación | Dado que se creó, cuando confirma, entonces sale la revocación; si cancela, no sale nada; quien no administra no ve la opción | `flutter test test/pasanaku/anular_invitacion_test.dart` → verde | TODO |
-| H1.S1.M4 | Regresión de la app | Nada más cambia | `test:front`, `test:a11y`, `test:goldens`, `flutter analyze` → verde | TODO |
+| H1.S1.M1 | 309 · la invitación que no corresponde | Dado un 422 `AP-CU69-05` al abrir, entonces explica, ofrece salida y no hay «Reintentar»; un 5xx lo conserva | `flutter test test/pasanaku/pantalla_unirse_test.dart` → verde | HECHO |
+| H1.S1.M2 | 311 · clave por número y contenido | Dado un cambio de número, entonces otra clave; el mismo pedido repetido, la misma | `flutter test test/pasanaku/invitar_clave_por_numero_test.dart` → verde | HECHO |
+| H1.S1.M3 | 312 · anular con confirmación | Dado que se creó, cuando confirma, entonces sale la revocación; si cancela, no sale nada; quien no administra no ve la opción | `flutter test test/pasanaku/anular_invitacion_test.dart` → verde | HECHO |
+| H1.S1.M4 | Regresión de la app | Nada más cambia | `test:front`, `test:a11y`, `test:goldens`, `flutter analyze` → verde | HECHO |
+| H1.S1.M5 | 312 · anular una invitación de otra sesión u otro teléfono | Dado que se cerró la app, entonces igual se puede anular | prueba de pantalla con la lista del servidor → verde | BLOQUEADO |
+| H1.S1.M6 | 312 · llegar a «Invitar a un número» desde el grupo | Hay un botón que lleva a la pantalla | prueba de navegación → verde | BLOQUEADO (`DECISION_REQUIRED`) |
+
+M5: el contrato no tiene una ruta que liste las invitaciones; la destraba el servidor de grupos. Con el doble se cerró lo que el contrato sí ofrece (anular con el identificador que llega al crear). M6: decisión del dueño, porque el 2026-10-28 se pidió que «Invitar» quedara solo con QR y enlace.
 
 `SIMULACION-65`: el servidor es un doble declarado del contrato de grupos. Correcto: 200, 201, 204. Límite: sin respuesta y repetición. Inválido: 422 `AP-CU69-05`, `-07` y `-09`.
 
