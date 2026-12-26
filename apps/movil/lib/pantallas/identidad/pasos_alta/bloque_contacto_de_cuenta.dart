@@ -62,6 +62,8 @@ class BloqueContactoDeCuenta extends StatelessWidget {
         icono: IconosDeMarca.correo,
         ejemplo: TextosDelAlta.ejemploCorreo,
         ayuda: TextosIdentidad.correoAyuda,
+        // Con letra grande, dos renglones cortan la frase.
+        lineasDeAyuda: 4,
         error: errorCorreo,
         tipoDeTeclado: TextInputType.emailAddress,
         onChanged: onCambioCorreo,
