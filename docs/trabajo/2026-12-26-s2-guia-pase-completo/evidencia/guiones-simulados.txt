@@ -1,0 +1,159 @@
+Guiones de la guia contra un servidor simulado, 26/12.
+PostgreSQL 16 real, base sintetica de 2cb096d08 y esquema real de 2dd060be4. Docker, systemd, Coolify, Kafka y las respuestas de los servicios: simulados.
+En preparar, 4 PARAR propios del simulador: corrida del CI en marcha, tokens, y datos de demostracion.
+
+[1/73] Antes de empezar · Corrida completa del CI ... PARAR
+[2/73] Antes de empezar · Cómo está TEST de verdad, no solo qué dice la rama ... SEGUIR
+[3/73] Antes de empezar · Qué versión corre hoy TEST ... SEGUIR
+[4/73] Antes de empezar · Que los servicios de #1183 y #1190 hayan quedado arriba ... SEGUIR
+[5/73] Antes de empezar · Que #1001 esté desplegado de verdad ... SEGUIR
+[6/73] Antes de empezar · Piezas del pase ... SEGUIR
+[7/73] Paso 1-B · Probar la lectura de Coolify (no cambia nada) ... SEGUIR
+[8/73] Paso 1-B · Un token por cada cuenta, con lo cargado en Coolify ... PARAR
+[9/73] Paso 1-B · La clave de las entregas de la tienda ... SEGUIR
+[10/73] Paso 1-C · 2. Nadie del personal queda afuera ... AVISAR
+[11/73] Paso 1-D · Anotar con qué valores corre TEST (no cambia nada) ... SEGUIR
+[12/73] Paso 1-D · Que esté cargado todo lo de «Qué cargar» ... SEGUIR
+[13/73] Paso 1-D · Tres interruptores que tienen que seguir apagados ... SEGUIR
+[14/73] Paso 1-D · Topes de correo viejos ... SEGUIR
+[15/73] Paso 1-D · Reemplazo, disolución y traspaso, sin cargar ... SEGUIR
+[16/73] Paso 1-D · Interruptores bien escritos ... SEGUIR
+[17/73] Paso 1-E · Se hace primero, y se puede hacer ya mismo ... AVISAR
+[18/73] Paso 2 · Para que la app web de TEST ofrezca «Simular carga» ... SEGUIR
+[19/73] Paso 2-B · Mirar la base (no cambia nada) ... ANOTADO
+[20/73] Paso 3 · Mirar los datos (no cambia nada) ... AVISAR: entregas sin asiento: 1 · personas de Contabilidad: 0
+[21/73] Paso 3 · El registro en el mayor, en este orden y sin saltear ninguno ... ANOTADO
+[22/73] Paso 3 · Devoluciones del fondo y comisiones devueltas ... SEGUIR
+[23/73] Paso 3 · Devoluciones del fondo y comisiones devueltas ... ANOTADO
+[24/73] Paso 3 · Administradores y altas del personal ... AVISAR: que Sistemas revise esta lista de cargos
+[25/73] Paso 3 · Grupos con plata que ya se entregó ... ANOTADO
+[26/73] Paso 3 · Participantes con la cuenta suspendida ... SEGUIR
+[27/73] Paso 3 · Participantes con la cuenta suspendida ... SEGUIR
+[28/73] Paso 3 · Compras con el plazo cumplido ... SEGUIR
+[29/73] Paso 3 · Descargos ya aceptados ... SEGUIR
+[30/73] Paso 3 · Inversiones vivas ... SEGUIR
+[31/73] Paso 3 · Administradores sin ficha de personal ... PARAR
+[32/73] Paso 3 · Expedientes de medidas sobre cuentas, abiertos ... SEGUIR
+[33/73] Paso 3 · Catálogo de impuestos ... SEGUIR
+[34/73] Paso 3 · Control previo del libro ... SEGUIR
+[35/73] Paso 3 · Días ya cerrados ... SEGUIR
+[36/73] Paso 3 · Reembolsos que figuran pagados y no volvieron a ninguna billetera ... SEGUIR
+[37/73] Paso 3 · Reversos de cuotas que entraron por QR ... SEGUIR
+[38/73] Paso 3 · Personas que pidieron irse de un grupo y siguen activas ... ANOTADO
+[39/73] Paso 3 · Cuentas con datos de registro inválidos ... ANOTADO
+[40/73] Paso 3 · Grupos terminados, retiros y devoluciones ... ANOTADO
+[41/73] Paso 3 · Pago automático ya activado ... ANOTADO
+[42/73] Paso 3 · Entregas ya pagadas sin fecha ni monto ... SEGUIR
+[43/73] Paso 3 · Movimientos repetidos ... SEGUIR
+[44/73] Paso 3 · Transferencias viejas a un grupo ... ANOTADO
+[45/73] Paso 3 · Retiros sin terminar ... AVISAR: hay retiros sin terminar
+[46/73] Paso 3 · Expedientes de mora ... ANOTADO
+[47/73] Paso 3 · Tipo de cambio ... AVISAR
+[48/73] Paso 3 · Ancho de las columnas de avisos ... ANOTADO
+[49/73] Paso 3 · Retiros de grupos y reembolsos, si el pase trae el paquete de E11 ... SEGUIR
+[50/73] Paso 3 · Saldos contables, si el pase trae #1094 ... SEGUIR
+[51/73] Paso 3 · Tamaño de las tablas ... ANOTADO
+[52/73] Paso 3 · Nivel de identidad que se le pide al representante de un negocio, si el pase trae #977 ... SEGUIR
+[53/73] Paso 3 · Control de listas: no se toca nada ... ANOTADO
+[54/73] Paso 3 · Mensajes apartados por error ... SEGUIR
+[55/73] Paso 3 · Cuotas pagadas cuya plata ya volvió ... ANOTADO
+[56/73] Paso 3 · Reversos de cuotas que ya se deshicieron ... ANOTADO
+[57/73] Paso 3 · Reversos deshechos, de cualquier movimiento ... ANOTADO
+[58/73] Paso 3 · Cuotas que figuran pagadas y cuyo cobro el libro rechazó o no tiene ... ANOTADO
+[59/73] Paso 3 · Fondos de garantía ... PARAR
+[60/73] Paso 3 · Eventos que no salieron (espera 5 minutos) ... SEGUIR
+[61/73] Paso 3 · Porcentajes de tarifas e impuestos, si el pase trae #1158 ... SEGUIR
+[62/73] Paso 3 · Medidas sobre cuentas sin aviso registrado ... ANOTADO
+[63/73] Paso 3 · Disoluciones, reemplazos y traspasos ya iniciados ... ANOTADO
+[64/73] Paso 3 · Personas aprobadas con la cuenta trabada ... ANOTADO
+[65/73] Paso 3 · Personas con funciones incompatibles ... SEGUIR
+[66/73] Paso 3 · Cuentas de servicio y fondo de garantía ... SEGUIR
+[67/73] Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando) ... SEGUIR
+[68/73] Paso 3-C · Se hace el sábado ... SEGUIR
+[69/73] Paso 3-C · Se hace el sábado ... SEGUIR
+[70/73] Paso 4 · La hora ... SEGUIR
+[71/73] Paso 4 · La hora ... SEGUIR
+[72/73] Paso 6 · Que las imágenes viejas queden guardadas ... SEGUIR
+[73/73] Entre comprobar y confirmar · Alta de un negocio, con plaza y rubro ... AVISAR: hay 0 personas y hacen falta 2 distintas
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-preparar.txt
+PARAR · Antes de empezar · Corrida completa del CI · guia, linea 111
+PARAR · Paso 1-B · Un token por cada cuenta, con lo cargado en Coolify · guia, linea 372
+PARAR · Paso 3 · Administradores sin ficha de personal · guia, linea 808
+PARAR · Paso 3 · Fondos de garantía · guia, linea 1199
+PARAR: 4 sin resolver
+Esto CIERRA TEST hasta que termine el pase.
+[1/15] Paso 1-B · Probar la lectura de Coolify (no cambia nada) ... SEGUIR
+[2/15] Paso 1-D · Anotar con qué valores corre TEST (no cambia nada) ... SEGUIR
+[3/15] Paso 1-D · Que esté cargado todo lo de «Qué cargar» ... SEGUIR
+[4/15] Paso 1-D · Tres interruptores que tienen que seguir apagados ... SEGUIR
+[5/15] Paso 1-D · Interruptores bien escritos ... SEGUIR
+[6/15] Paso 2 · Frenar lo automático ... SEGUIR
+[7/15] Paso 4 · La hora ... SEGUIR
+[8/15] Paso 4 · La hora ... SEGUIR
+[9/15] Paso 4 · La hora ... SEGUIR
+[10/15] Paso 4 · La hora ... SEGUIR
+[11/15] Paso 4 · Dejar que termine lo que quedó en camino ... SEGUIR
+[12/15] Paso 4 · Dejar que termine lo que quedó en camino ... SEGUIR
+[13/15] Paso 4 · Dejar que termine lo que quedó en camino ... SEGUIR
+[14/15] Paso 4-B · Se edita el archivo que ya está en el servidor. No se reemplaza por el del repositorio ... SEGUIR
+[15/15] Paso 4-C · Instalar los guiones del pase, antes de fusionar ... SEGUIR
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-cerrar.txt
+SEGUIR
+Avisar a la orquestadora que puede fusionar. Ya se puede correr: bash pase/pase.sh desplegar
+[1/13] Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR ... SEGUIR
+[2/13] Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR ... SEGUIR
+[3/13] Paso 5 · Esperar la app nueva antes de construir ... SEGUIR
+[4/13] Paso 5 · Este es el paso que garantiza que la app nueva se pueda bajar ANTES de abrir TEST ... SEGUIR
+[5/13] Paso 5-B · Ya se crearon en el paso 3-C. Acá se confirma, con el código que quedó en test, y se crea lo que falte ... SEGUIR
+[6/13] Paso 6 · Antes de lanzarlo ... SEGUIR
+[7/13] Paso 6 · Antes de lanzarlo ... SEGUIR
+[8/13] Paso 6 · Que las imágenes viejas queden guardadas ... SEGUIR
+[9/13] Paso 6 · Detener los servicios viejos ... SEGUIR
+[10/13] Paso 6 · Detener los servicios viejos ... 
+[11/13] Paso 6 · Se construye en el servidor ... SEGUIR
+[12/13] Paso 6 · Se construye en el servidor ... SEGUIR
+[13/13] Paso 6 · Se construye en el servidor ... SEGUIR
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-desplegar.txt
+SEGUIR
+TEST esta abierto, pero falta comprobar: no avisar todavia.
+[1/14] Paso 7 · Comprobar ... SEGUIR
+[2/14] Paso 7 · Comprobar ... SEGUIR
+[3/14] Paso 7 · La primera alta de un grupo ... SEGUIR
+[4/14] Que el gateway encuentre a todos · Que el gateway encuentre a todos ... SEGUIR
+[5/14] Seis frenos, antes de avisar que TEST volvió · 1 · Ningún canal sin crear ... SEGUIR
+[6/14] Seis frenos, antes de avisar que TEST volvió · 2 · Las cuentas de servicio entran ... SEGUIR
+[7/14] Seis frenos, antes de avisar que TEST volvió · 3 · Los eventos salen (espera 5 minutos) ... SEGUIR
+[8/14] Seis frenos, antes de avisar que TEST volvió · 4 · Los retiros de negocios, apagados ... SEGUIR
+[9/14] Seis frenos, antes de avisar que TEST volvió · 4 · Los retiros de negocios, apagados ... SEGUIR
+[10/14] Seis frenos, antes de avisar que TEST volvió · 4 · Los retiros de negocios, apagados ... SEGUIR
+[11/14] Seis frenos, antes de avisar que TEST volvió · 5 · El teléfono de un integrante no se comparte ... SEGUIR
+[12/14] Seis frenos, antes de avisar que TEST volvió · 6 · Ninguna entrega apartada ... SEGUIR
+[13/14] Las alarmas andan · Las alarmas andan ... SEGUIR
+[14/14] Entre comprobar y confirmar · Compras con el plazo cumplido ... SEGUIR
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-comprobar.txt
+SEGUIR
+Ahora, en Coolify, la lista «Entre comprobar y confirmar» de la guia (paso 7).
+Esto VUELVE A LA VERSION DE ANTES y borra lo cargado en TEST desde este respaldo:
+/opt/aportaya/respaldos/antes-del-pase-20261226T210133Z.dump
+[1/1] Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo ... PARAR: la base no volvio. No abrir nada y avisar
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-volver.txt
+PARAR: la base no volvio. No abrir nada y avisar · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo · guia, linea 2484
+PARAR: 1 sin resolver
+FIN
+
+La vuelta fallo al repetir el pase en la misma base: "pasanaku_pase" ya existia. Corregido: el nombre lleva la hora y los dos cambios van juntos.
+-- con la base en uso
+PARAR: la base no volvio. No abrir nada y avisar          (y no cambio ningun nombre)
+-- segundo intento
+SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa
+personas y tablas: 36|645 antes de volver, 34|605 despues, igual que en el respaldo
+
+Fuera de orden, sin hacer nada: cerrar, desplegar, comprobar, confirmar y abrir dicen "PARAR: antes hay que terminar bien ...".
+Con preparar de hace 13 horas, o de otro codigo: PARAR. Con otra etapa corriendo: PARAR. Reabrir con la base ya cambiada: PARAR.
+Paso 4-B: ya protegida, SEGUIR; normal, MISMA BASE; archivo distinto del que corre, no toca nada y avisa; archivo que no entiende, vuelve al anterior.
+piezas: 2dd060be4, 37 bien y SEGUIR; 2dbb9fbc1, 8 FALTA y PARAR.

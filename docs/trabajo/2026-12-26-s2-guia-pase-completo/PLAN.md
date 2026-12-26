@@ -13,35 +13,37 @@
 ## H1 — La persona del servidor puede hacer un solo pase con todo
 **CA:** Dado el servidor con TEST en `2cb096d08`, cuando la persona sigue la hoja corta, entonces cada paso dice `SEGUIR` o `PARAR` y termina con el código final.
 **DoD:** guiones ejercitados contra una base sintética; ensayo de datos sin pérdida; reporte escrito.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS. Falta el pase en el servidor real; todo lo preparable está hecho
 
 ### H1.S1 — Qué cambia
-**CA:** la diferencia de despliegue está escrita, con el archivo que la respalda. **DoD:** diffs citados. **Estado:** EN CURSO
+**CA:** la diferencia de despliegue está escrita, con el archivo que la respalda. **DoD:** diffs citados. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Diferencia de despliegue | cada rubro pedido tiene respuesta | `git diff 2dbb9fbc1 2dd060be4 -- <rubro>` | EN CURSO |
-| H1.S1.M2 | Canales de Kafka | lista de canales nuevos, o ninguno | `listar_topicos.py` en los tres commits | TODO |
+| H1.S1.M1 | Diferencia de despliegue | cada rubro pedido tiene respuesta | `git diff 2dbb9fbc1 2dd060be4 -- <rubro>` | HECHO |
+| H1.S1.M2 | Canales de Kafka | lista de canales nuevos, o ninguno | `listar_topicos.py` en los tres commits | HECHO |
 
 ### H1.S2 — Datos
-**CA:** el esquema nuevo no pierde filas y es repetible. **DoD:** `ensayo/datos.sh`. **Estado:** TODO
+**CA:** el esquema nuevo no pierde filas y es repetible. **DoD:** `ensayo/datos.sh`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Esquema dos veces desde `test` y contra base nueva | 0 filas perdidas, 0 cambios en la segunda, 0 deriva | `bash ensayo/datos.sh origin/test 2dd060be4 <salida>` | TODO |
-| H1.S2.M2 | Corrección 304 con entregas de todos los casos | toca solo las pagadas con orden acreditada y sin datos | guion con casos correcto, límite e inválido | TODO |
-| H1.S2.M3 | Comparación de ramas (275) | cada commit afuera tiene su motivo | `ensayo/comparar-ramas/` | TODO |
+| H1.S2.M1 | Esquema dos veces desde `test` y contra base nueva | 0 filas perdidas, 0 cambios en la segunda, 0 deriva | `bash ensayo/datos.sh origin/test 2dd060be4 <salida>` | HECHO |
+| H1.S2.M2 | Corrección 304 con entregas de todos los casos | toca solo las pagadas con orden acreditada y sin datos | guion con casos correcto, límite e inválido | HECHO |
+| H1.S2.M3 | Comparación de ramas (275) | cada commit afuera tiene su motivo | `ensayo/comparar-ramas/` | HECHO |
 
 ### H1.S3 — Documentos
-**CA:** guía, hoja y aviso describen un solo pase. **DoD:** ver cada fila. **Estado:** TODO
+**CA:** guía, hoja y aviso describen un solo pase. **DoD:** ver cada fila. **Estado:** A MEDIAS (falta H1.S3.M7)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | `HOJA-CORTA.md` | una página, sin jerga | `wc -w` y lectura | TODO |
-| H1.S3.M2 | Destino en una sola variable | ningún PR ni commit de destino suelto | `grep` | TODO |
-| H1.S3.M3 | Guiones que juntan comandos | mismos frenos y respaldo que la guía | corrida contra base y Docker sintéticos | TODO |
-| H1.S3.M4 | `piezas` para el pase completo | `SEGUIR` con el destino, `PARAR` con `2dbb9fbc1` | `piezas` en los dos | TODO |
-| H1.S3.M5 | Guía, hoja de la persona, variables, plan y aviso | sin contradicciones con el pase único | `grep` de «paso 2» | TODO |
+| H1.S3.M1 | `HOJA-CORTA.md` | una página, sin jerga | `wc -w` y lectura | HECHO |
+| H1.S3.M2 | Destino en una sola variable | ningún PR ni commit de destino suelto | `grep` | HECHO |
+| H1.S3.M3 | Guiones que juntan comandos | mismos frenos y respaldo que la guía | corrida contra base y Docker sintéticos | HECHO |
+| H1.S3.M4 | `piezas` para el pase completo | `SEGUIR` con el destino, `PARAR` con `2dbb9fbc1` | `piezas` en los dos | HECHO |
+| H1.S3.M5 | Guía, hoja de la persona, variables, plan y aviso | sin contradicciones con el pase único | `grep` de «paso 2» | HECHO |
+| H1.S3.M6 | Etapas `cuentas`, `cerrar`, `desplegar`, `volver` y `reabrir` en un servidor simulado | terminan en `SEGUIR`, y se niegan fuera de orden | cadena completa contra PostgreSQL real y Docker, Coolify y Kafka simulados | HECHO |
+| H1.S3.M7 | Etapas `preparar`, `comprobar`, `confirmar` y `abrir` con servicios de verdad | terminan en `SEGUIR` | correrlas en el servidor | A MEDIAS: los comandos corren y sus juicios se probaron con salidas de ejemplo; contra servicios reales, no |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

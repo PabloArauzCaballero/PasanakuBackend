@@ -2488,11 +2488,11 @@ docker ps --format '{{.Names}}' | grep -E "^(gateway|$(ls repo/servicios | paste
 docker stop aportaya-pgbouncer
 docker exec $PG dropdb -U "$ADMIN" --if-exists pasanaku_vuelta; docker exec $PG createdb -U "$ADMIN" -T template0 pasanaku_vuelta
 docker exec -i $PG pg_restore -U "$ADMIN" -d pasanaku_vuelta --exit-on-error < "$D" && echo RESTAURA BIEN
-docker exec $PG psql -U "$ADMIN" -d postgres -v ON_ERROR_STOP=1 -c 'ALTER DATABASE pasanaku RENAME TO pasanaku_pase' -c 'ALTER DATABASE pasanaku_vuelta RENAME TO pasanaku'
+docker exec $PG psql -U "$ADMIN" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE pasanaku RENAME TO pasanaku_pase_$(date -u +%m%d%H%M%S)" -c 'ALTER DATABASE pasanaku_vuelta RENAME TO pasanaku'
 docker start aportaya-pgbouncer
 ```
 
-Tiene que salir: `RESTAURA BIEN` y dos veces `ALTER DATABASE`. Si dice que la base está en uso, repetir solo los dos últimos comandos.
+Tiene que salir: `RESTAURA BIEN` y dos veces `ALTER DATABASE`. Los dos cambios de nombre van juntos: o se hacen los dos, o ninguno. Si dice que la base está en uso, repetir `bash pase/pase.sh volver`.
 
 Una restauración no trae los permisos de la base misma. Los repone el esquema al volver a aplicarse, en el paso que sigue: **no reabrir antes**. Vale para toda base restaurada o copiada, también en otro servidor.
 Si la versión a la que se vuelve ya trae la condición 131, comprobarlo con «Permisos de la base», del paso 7. Con una versión anterior esa comprobación dice `PARAR` siempre, porque todavía no los tenía.
@@ -2512,7 +2512,7 @@ rm -f ultimo-fallido ultimo-fallido.reintento respaldos/servicios-detenidos.txt 
 /opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 20 logs/autodespliegue.log
 ```
 
-Repetir el paso 7. `pasanaku_pase` queda guardada, por si hay que rescatar algo.
+Repetir el paso 7. `pasanaku_pase_` con la fecha y la hora queda guardada, por si hay que rescatar algo.
 
 **Avisar a quienes prueban** (T1). Quien ya instaló la app nueva va a ver «Hay una versión nueva» aunque tenga la última, porque la app compara su versión con la del servidor. No le impide operar por sí solo. Pero la app nueva y el servidor viejo no se entienden para comprar: para eso tiene que volver a la app anterior, y Android no deja instalarla encima: hay que desinstalar la nueva primero. El texto está en [AVISO-A-QUIENES-PRUEBAN.md](./AVISO-A-QUIENES-PRUEBAN.md).
 
@@ -2545,6 +2545,7 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Esperar la app nueva (paso 5), también con TEST cerrado | Entre 16 y 23 minutos en las tres últimas que salieron bien |
 | Ida y vuelta de T1, 26/12, a 1ce683ec4: corte sin construir, y vuelta atrás | 146 y 167 segundos. Canales de a tres, 229 segundos; de a uno, 536. Con el paso 3-C, eso queda fuera del corte |
 | Ensayo de T1, 26/12, con la versión anterior (7db59ce4c) | Corte de 144 segundos y vuelta atrás de 169, sin construir. Cambio de la base: 17 segundos, a la primera, con los 17 detenidos |
+| **Ida de `2cb096d08` a `2dd060be4`, con los 18 servicios (otra sesión, 26/12)** | **Corte de 164 segundos sin construir: 23 de cambio de base y 128 hasta quedar sanos. 0 operaciones mal, libro en 0** ([salidas](https://github.com/pabloarauzcaballero/pasanakubackend/blob/claude/s1-ensayo-pase-completo-20261226/docs/trabajo/2026-12-26-s1-ensayo-pase-completo/evidencia/la-ida.txt)) |
 | Guiones de esta guía, 26/12, contra un servidor simulado con una base sintética | `cerrar`, `desplegar`, `volver` y `reabrir` terminaron en `SEGUIR`, con el cambio de base real. Sin construir ni levantar servicios |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
