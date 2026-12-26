@@ -12292,6 +12292,93 @@
     "flujo": null
   },
   {
+    "id": "conversaciones-verContenidoDeAdjunto",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/{conversacionId}/adjuntos/{adjuntoId}/contenido",
+    "operationId": "verContenidoDeAdjunto",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
+    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna, y la URL de `verAdjunto` no abre en un telefono ni en un navegador. Mismo acceso que `verAdjunto`, comprobado en cada pedido. Content-Type es el tipo detectado al subir (foto o audio), viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que la app y el portal usen esta operacion.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verContenidoDeAdjunto`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verContenidoDeAdjunto",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La foto o el audio",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante ni PORTAL_SOCIO (el lado SOCIO entra con PORTAL_SOCIO; el acceso por objeto sigue en el servicio)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe, no es de esa conversacion, esta de baja o la persona no participa",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio o almacen del que depende no respondio a tiempo; no se escribio nada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
     "id": "conversaciones-reaccionarAMensaje",
     "servicio": "conversaciones",
     "metodo": "PUT",
