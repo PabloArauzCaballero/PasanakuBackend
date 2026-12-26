@@ -254,6 +254,15 @@ public class ControladorDeEnsayo {
                 "SQL [insert into tabla_secreta ...]; " + mensaje, new java.sql.SQLException(mensaje, sqlState));
     }
 
+    /** El RAISE EXCEPTION de un disparador: la regla adelante y, detras, valores de la fila. */
+    @GetMapping("/ensayo/disparador")
+    @Permiso("BILLETERA_VER")
+    public Salida rechazoDeDisparador(@RequestParam String regla) {
+        String mensaje = "ERROR: " + regla + ": la fila de persona@ejemplo.test no se toca";
+        throw new org.jooq.exception.DataAccessException(
+                "SQL [update tabla_secreta]; " + mensaje, new java.sql.SQLException(mensaje, "P0001"));
+    }
+
     @GetMapping("/ensayo/jooq-sin-sqlstate")
     @Permiso("BILLETERA_VER")
     public Salida rechazoDeJooqSinSqlState() {

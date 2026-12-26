@@ -81,7 +81,7 @@ enum FallaDeLaBase {
                     case "23505" -> DUPLICADO; // unique_violation
                     case "23503" -> REFERENCIA_INEXISTENTE; // foreign_key_violation
                     case "23514", "23502", "23000", "23001" -> DATO_INVALIDO; // check, not_null, integrity, restrict
-                    case "P0001" ->
+                    case RechazoDeDisparador.SQLSTATE ->
                         DATO_INVALIDO; // raise_exception: una regla escrita en un disparador de sql/40_reglas
                     case "23P01" -> SUPERPOSICION; // exclusion_violation
                     case "40001", "40P01" -> CONCURRENCIA; // serialization_failure, deadlock_detected
