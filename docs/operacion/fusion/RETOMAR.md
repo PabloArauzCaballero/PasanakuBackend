@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:12 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:23 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Dónde está todo
@@ -19,7 +19,7 @@ Se fusiona de a uno, con merge commit, y se espera `dev` en verde antes del sigu
 |---|---|---|---|---|
 | 1 | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | Solo su CI. Aprobado por R4 (en el PR) y R7 para ese commit; R6, R5, R1 y E4 sobre `c801b368c`, su versión anterior |
 | 2 | Documentos del pase | #1017 | `0a852563e` | Entrar después de 1, con `dev` en verde. Aprobado |
-| 3 | Última unión, sin la cuota por pedido | #1196 (borrador) | `50c9180b7`, y se le suma la 276 | Vistos y CI. Ver abajo |
+| 3 | Última unión, sin la cuota por pedido | #1196 (borrador) | `26e19ad9f`, y se le suma #1200 (`24b4d4ce3`) | Vistos y CI. Ver abajo |
 | 4 | Corrida chica | sin PR | piezas abajo | Armarla sobre 3 |
 | 5 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`) |
 | 6 | Mejora visual | sin PR | `77bd73a94` (V1) y piezas sin publicar | Tomarla por cherry-pick, SIN `1e8b4b37d` ni `3e5991fe2`. Las imágenes de referencia se regeneran una vez |
@@ -42,8 +42,8 @@ Base `88e35be31`. Los vistos de una pieza no aprueban la unión: hacen falta sob
 | 262, parte 1 | `a8bb4bfea` | R3, R4, T2 | — |
 | 269 | `8ea5a0788` | R2; R1 leyó | — |
 | 270 y cierre de la 238 | `ed885bb6c` | R7 | R1 |
-| 276 | `7f9fa697e` | R5 | R4 (suite) |
-| 279 y tareas por rol | `80cb911bc` | R1 leyó | R1 (corrida), R5, R6, E2E completo |
+| 276 | `7f9fa697e` | R5 | R4 (suite); ya está adentro |
+| 279 y tareas por rol | `80cb911bc` | R5; R1 y R7 leyeron | R1 (corrida), R6, E2E completo |
 | 280 | `73e5698ae` | R4, R5 | — |
 | 209 (#1193) | `1ce683ec4` | R4 | — |
 | Tableros | `d6a1fe868`, `045800a57` | R3, R7 | — |
@@ -65,17 +65,19 @@ sin `[skip ci]`.
 | Guion del operador de TEST | `7d475afbf` | revisión |
 | Extracto en la app | `89e12bcba` | R2 |
 | 296 | en curso (E5) | R4, R5 |
-| 224 | sin publicar (E8) | Obligatoria para el TEST completo; el TEST de hoy ya se comporta así |
+| 63, 215 y 224 (#1202, borrador) | `dcd6582cd` | Vistos; actualizarla sobre la última unión. La 224 es obligatoria para el TEST completo |
+| 299 (#1201) | `c5b65fb87` | R4 |
+| Punta de E3 (#1178) | `500ad3989` | Correrla completa; R2, R3 |
+| Texto del cierre (E15) | `672427062` | revisión |
 
 ## Trabajo hecho que NO está en GitHub
 
-Cada una de estas sesiones tiene los commits en su máquina y espera el permiso del usuario en su propio chat. Si esas
-sesiones se pierden, se pierde el trabajo.
+Cada una de estas sesiones espera el permiso del usuario en su propio chat para publicar. Mientras tanto dejó una copia
+(`git bundle`) como archivo adjunto en ese chat: solo la puede bajar el dueño de la cuenta.
 
 | Sesión | Qué tiene | Commit local |
 |---|---|---|
 | E2 | App de la cuota, 205, 284 y 286 | `151e59329` |
-| E8 | 63, 215 y 224 | `7a247dbb5` |
 | E10 | 249 (`7bce0114d`), visual (`1b30a9b55`), 283 (`a4801bff6`) | ver celda anterior |
 | E7 | Unión de negocios | `2feae1760` |
 | E9 | 111 y 127, ya unidas con la 285 | `1c2b89a4b` |
@@ -83,8 +85,9 @@ sesiones se pierden, se pierde el trabajo.
 ## Solo para PRODUCCIÓN, publicado
 
 236 `4b5e87860` · 230 y 240 #1188 · 253 `cb34e7f5a` · 266 `8957640a2` · 247 `8d61b2fe5` · 102 `19cf8138e` ·
-92 `1ace9e0ec` (después de la 286) · 293 con la 282, en curso, rama `claude/e17-acceso-personas-20261225-h24`.
-Sin commit todavía: 268, 292, 294 y 297.
+92 `1ace9e0ec` (después de la 286) · 293 con la 282 `83fb8073d`.
+191 `268f13c7a` · #1195 `5cbccc645` · `9df871d73` (E6) · 288 `da17241bb` (E4).
+Sin commit todavía: 268, 292, 294 y 297. Todo lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
 
 ## PR que se pueden cerrar
 
@@ -97,6 +100,7 @@ Se cierran con un enlace al que los reemplaza, recién cuando ese esté en `dev`
 - **Al entrar #1197**: #1059 #1060.
 - **Sin clasificar**: el resto de los PR `claude/*`. Su punta no es antecesora de ninguna unión, pero el contenido puede
   haber entrado por otro commit. Comparar por contenido antes de cerrar.
+- **#1200**: su commit entra dentro de #1196; se cierra al entrar esa.
 - **No tocar**: los de Pablo (#1003, #1011, #1020), dependabot y #972.
 
 ## Reglas para fusionar
@@ -130,4 +134,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 ·
 cumplimiento 3.7.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-66 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 297.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 299.
