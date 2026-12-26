@@ -24,4 +24,7 @@ cp sim/topicos sim/t; sed -i '/entregas.desembolso_acreditado$/d;/campana_pausad
 cp sim/interruptores sim/n; sed -i s/retiros.habilitados=false/retiros.habilitados=true/ sim/interruptores; listo desplegar; ver "retiros de negocios encendidos" comprobar; cp sim/n sim/interruptores
 cp fake/curl sim/u; sed -i 's/echo "200/echo "503/' fake/curl; listo desplegar; ver "una pagina no contesta" comprobar; cp sim/u fake/curl
 listo desplegar; ver "todo sano: comprobar" comprobar
-listo confirmar; ver "abrir" abrir; ls respaldos | grep -c pase-en-curso; ver "volver despues de abrir" volver "BORRAR LO NUEVO"
+touch sim/esquema-corriendo; listo desplegar; ver "el cambio de base sigue por detras" comprobar; rm sim/esquema-corriendo
+# de «abrir» se deja solo su comando: los otros miran cargos y parametros que la demostracion no tiene
+cp pase/bloques/indice.tsv sim/indice; grep -P '\tabrir\t' sim/indice > pase/bloques/indice.tsv; (cd pase && cut -c67- huella | xargs sha256sum > .h && mv .h huella)
+listo confirmar; touch pase/estado/base-tocada; ver "abrir" abrir; ls respaldos | grep -c pase-en-curso; ver "volver despues de abrir" volver "BORRAR LO NUEVO"

@@ -9,7 +9,7 @@ echo "$S" > ultimo-fallido # si se corta antes del final, el siguiente intento a
 git -C repo fetch -q origin test; V=despues; git -C repo diff --quiet "$SIM_ANTES" "$S" && V=antes; git -C repo checkout -q -f "$S"
 docker exec aportaya-postgres $A "ln -sfn /t/$V/sql /sql && PGUSER=pasanaku PGPASSWORD=ensayo PGHOST=127.0.0.1 PGDATABASE=pasanaku ROLES_CLAVE=ensayo bash /t/$V/despliegue/aplicar-esquema.sh" > "$SIM/esquema-$V.log" 2>&1 \
   || { marca "SIN DESPLEGAR ${S:0:7}"; exit 1; }
-for s in $(ls repo/servicios) gateway; do
+for s in $(ls repo/servicios) alarmas gateway; do
   { grep -v "^$s-" "$SIM/contenedores"; echo "$s-$(tr -dc a-z < /dev/urandom | head -c 24)-$(date +%s%N | cut -c1-12) si"; } > "$SIM/c2"; mv "$SIM/c2" "$SIM/contenedores"; /usr/bin/sleep 0.15
 done
 echo "$S" | tee ultimo-construido >> desplegados; rm -f ultimo-fallido; echo "cp: No such file or directory" >> logs/autodespliegue.log # ruido de una construccion, que no es una falla

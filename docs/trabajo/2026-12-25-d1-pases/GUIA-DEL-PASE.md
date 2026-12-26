@@ -2530,7 +2530,8 @@ vuelve() { # primero se restaura aparte, sin tocar nada: solo si salio entero se
   docker exec $PG createdb -U "$ADMIN" -T template0 pasanaku_vuelta
   docker exec -i $PG pg_restore -U "$ADMIN" -d pasanaku_vuelta --exit-on-error < "$D" || { no_se_toco "el respaldo no se pudo restaurar entero"; return; }
   echo RESTAURA BIEN
-  docker ps --format '{{.Names}}' | grep -E "^(gateway|$(ls repo/servicios | paste -sd'|'))-" | xargs -r docker stop
+  # «alarmas» entra directo a la base, sin PgBouncer: andando, no dejaria cambiar los nombres
+  docker ps --format '{{.Names}}' | grep -E "^(gateway|alarmas|$(ls repo/servicios | paste -sd'|'))-" | xargs -r docker stop
   docker stop aportaya-pgbouncer
   docker exec $PG psql -U "$ADMIN" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE pasanaku RENAME TO pasanaku_pase_$(date -u +%m%d%H%M%S)" -c 'ALTER DATABASE pasanaku_vuelta RENAME TO pasanaku'
   docker start aportaya-pgbouncer

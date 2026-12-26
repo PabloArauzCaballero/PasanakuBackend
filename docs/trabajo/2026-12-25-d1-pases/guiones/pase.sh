@@ -36,8 +36,8 @@ bien() { [ "$(cut -d' ' -f1,2 "$_P/estado/$1" 2> /dev/null)" = "SEGUIR $PASE" ];
 fresca() { bien "$1" && [ $(($(date +%s) - $(cut -d' ' -f3 "$_P/estado/$1"))) -lt $(($2 * 3600)) ]; }
 exige() { "$@" || { echo "PARAR: antes hay que terminar bien «$2»${3:+, hace menos de $3 horas}, con este mismo codigo (${PASE:0:9})"; exit 1; }; }
 palabra() { local r; read -rp "Escribir $1 para seguir: " r; [ "$r" = "$1" ] || { echo "No se hizo nada."; exit 1; }; }
-# Con la etapa cortada, el despliegue puede seguir solo por detras: no se le cruza nada.
-if [ -e reconstruir.lock ] && ! flock -n reconstruir.lock true || [ -n "$(docker ps -q --filter ancestor=aportaya/esquema:test)" ]; then
+# Con la etapa cortada, el despliegue puede seguir solo por detras: no se le cruza nada. «alarmas» usa la misma imagen y esta siempre arriba.
+if [ -e reconstruir.lock ] && ! flock -n reconstruir.lock true || docker ps --filter ancestor=aportaya/esquema:test --format '{{.Names}}' | grep -qv '^alarmas-'; then
   echo "PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine"; exit 1; fi
 tocada() { [ -e "$_P/estado/base-tocada" ]; } # la base ya puede tener el cambio: el codigo viejo no sirve con ella
 
