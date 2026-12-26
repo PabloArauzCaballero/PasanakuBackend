@@ -95,7 +95,8 @@ sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `6137
 
 **Vistos sobre el commit final `61372503e`, sujetos a su CI, escritos en #1196:** R1 (6.160 pruebas, 0 fallas), R2, R3, R4, R5 y R7.
 **Falta** R6 (todo bien, 37 cargos contra 51 pantallas; le queda repetir tres rutas de administración, las capturas y la suite de
-identidad). «Punta a punta financiero» no corre en los PR por diseño: corre solo al entrar a `dev`, y tiene que dar verde ahí antes de TEST.
+identidad). «Punta a punta financiero» no corre en los PR por diseño: corre solo al entrar a `dev`, y tiene que dar verde ahí antes de
+seguir. Mirar cuántas pruebas ejecutó: el trabajo pasa aunque no encuentre ninguna, y si fueron cero no cuenta (lo cubre T2).
 T2 pasó con servicios reales sobre `50c9180b7`; le quedan 276, #1200 y devoluciones, sobre la punta final de la corrida chica.
 D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
 
