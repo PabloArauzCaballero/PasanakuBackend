@@ -105,9 +105,26 @@
 |---|---|---|---|---|
 | H3.S4.M1 | #977: beneficiario distinto, en lista y con pasaporte | los limpios se activan y los de la lista no | `recorridos_t2.py kyb` | HECHO |
 | H3.S4.M2 | #977: compra deshecha y sesión de otro negocio | la plata vuelve una vez y lo ajeno da 403 o 404 | `recorridos_t2.py desh otro` | HECHO |
-| H3.S4.M3 | Retirarse con cuota vencida y reparto al cierre (E11) | cobra una sola vez, también con un reembolso a la vez | `retiro_vencida.py` con `REEMBOLSOS` | A MEDIAS: pasa en 91cee974b; falta la punta final de E11 |
+| H3.S4.M3 | Retirarse con cuota vencida y reparto al cierre (E11) | cobra una sola vez, también con un reembolso a la vez | `retiro_vencida.py` con `REEMBOLSOS` | HECHO |
 | H3.S4.M4 | Cadena del pago de una cuota (#1080, #1052, -h7 de E17) | nunca pagada sin el débito | `cadena_cuota.py` | HECHO |
 | H3.S4.M5 | Seis toques del QR (#1104) y tope de retiros (#1095) | un comprobante para todos; el cuarto retiro frena | `recorridos_t2.py r3` y `dinero_p1.py retirar-limite` | HECHO |
+
+### H3.S5 — Vueltas 8 a 14: la matriz de lo mostrado, sobre la última unión
+**CA:** cada cosa que se muestra tiene su estado (real, simulado o sin probar) con commit, y lo de dinero pasa sobre la última unión. **DoD:** `MATRIZ-DE-LO-MOSTRADO.md` y las salidas nombradas.
+**Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S5.M1 | La compra que nadie entrega | la plata vuelve una vez y nunca antes del margen | `evidencia/compra-que-nadie-entrega.txt` | HECHO |
+| H3.S5.M2 | Pagar la cuota con saldo con muchos grupos (#1184) | un débito y respuesta en menos de 3 s | `evidencia/muchos-grupos.txt` | HECHO |
+| H3.S5.M3 | Misma clave y otro código, en transferir, QR y retirar | nunca se cobra dos veces | guion de dinero, sobre #1162 | HECHO |
+| H3.S5.M4 | Recarga vencida, pagada tarde o dudosa (#1186) | cada pago del banco queda acreditado o en revisión | doce casos sobre `32b835128` | HECHO |
+| H3.S5.M5 | Fotos y audios del chat (condición 262) | los ven las dos partes y nadie más | guion de adjuntos | A MEDIAS: quien los manda, sí; al negocio le falta la condición 120, y el almacén caído espera demasiado (283) |
+| H3.S5.M6 | Ciclo central, cuota y tienda sobre la última unión | todo pasa y cuadra | pasada final | A MEDIAS: corriendo sobre `482350fc0`; se repite en la punta final |
+| H3.S5.M7 | Recargas y retiros simulados desde la pantalla (234) | la operadora contesta y en producción no existe | recorrido por pantalla | A MEDIAS: escrito, en cola |
+| H3.S5.M8 | Recargo cuando se acepta un descargo (261) | impago se anula, pagado se devuelve entre dos | recorrido con `aportes` y `garantia` reales | TODO |
+| H3.S5.M9 | Las webs se construyen como en producción | código 0 | `yarn workspace @aportaya/backoffice build` | A MEDIAS: el portal sí; el backoffice pasa el peso máximo (E16) |
+| H3.S5.M10 | Matriz de lo mostrado sin filas de dinero o identidad en «sin probar» | ninguna | la matriz | A MEDIAS: versión 7, quedan filas |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

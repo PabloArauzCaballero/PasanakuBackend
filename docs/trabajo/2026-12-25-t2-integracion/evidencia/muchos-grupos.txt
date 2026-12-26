@@ -1,0 +1,10 @@
+Pagar la cuota con saldo cuando la persona esta en muchos grupos (#1184). Sobre 482350fc0 (88e35be31 + #1023), servicios reales, datos sinteticos.
+DOBLE DECLARADO: los grupos de mas son copias por SQL del grupo real. El pago, el saldo y los servicios son reales.
+El caso de 60 grupos sale FAIL en mi guion solo porque esperaba ver 60 participaciones y el contrato devuelve 50 como mucho; el pago esta bien. Lo toma E1 con #1191.
+
+==> pagar la cuota en 1 grupos: PASS — participaciones que ve 1; pago 201 EN_PROCESO en 0.4 s -> PAGADO, 1 debito, saldo 300.00 -> 200.00, repetido 200 ACREDITADO; pantalla de saldo 200 [0.19, 0.05, 0.04] s, comprometido {'monto': '300.00', 'moneda': 'BOB'}; solo libro 200 [0.01, 0.01, 0.01] s
+==> pagar la cuota en 20 grupos: PASS — participaciones que ve 20; pago 201 EN_PROCESO en 0.1 s -> PAGADO, 1 debito, saldo 200.00 -> 100.00, repetido 200 ACREDITADO; pantalla de saldo 200 [0.04, 0.06, 0.04] s, comprometido {'monto': '200.00', 'moneda': 'BOB'}; solo libro 200 [0.01, 0.01, 0.01] s
+==> pagar la cuota en 60 grupos: FAIL — participaciones que ve 50; pago 201 EN_PROCESO en 0.1 s -> PAGADO, 1 debito, saldo 100.00 -> 0.00, repetido 200 ACREDITADO; pantalla de saldo 200 [0.05, 0.05, 0.04] s, comprometido {'monto': '100.00', 'moneda': 'BOB'}; solo libro 200 [0.01, 0.01, 0.01] s
+RESULTADO: FALLA
+rc 1
+CUADRE: OK
