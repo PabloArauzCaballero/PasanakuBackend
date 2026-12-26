@@ -1,7 +1,7 @@
 # Plan — Pantallas: por qué no puedo salir del grupo y qué me corresponde al terminar (E11)
 
 - Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: -h14 (el servidor exige la cuota vencida) y -h12 (el reparto)
-- Rama: `claude/e11-libro-asientos-20261225-h15`, con #983 (soporte) unida: el botón de soporte abre su pantalla de tickets.
+- Rama: `claude/e11-libro-asientos-20261225-h24` (condición 269), sobre la base común 88e35be31, que ya trae el servidor y soporte. Nació en `-h15`.
 - Resultado observable: en la app, quien no puede salir ve cuánto debe, la paga o habla con soporte; quien estuvo en un grupo que terminó
   ve qué recibe, por qué y desde cuándo. En el backoffice, Tesorería ve lo que espera y el motivo.
 - Kill-test: hoy la app muestra «esta operación ya se hizo o cambió» ante cualquier rechazo del retiro, y el reparto no tiene pantalla.
@@ -52,16 +52,18 @@ mueva plata.
 | H3.S1.M3 | Capturas y accesibilidad | Miradas | e2e visual | HECHO |
 | H3.S1.M4 | Los grupos que no cerraron en cero o esperan un asiento, con motivo e importe | Donde no se sabe cuánto queda, no figura un cero | `cierres-por-revisar.spec.ts` | HECHO |
 
-## H4 — Cierre
-**CA:** todo en verde y reportado. **DoD:** REPORTE.md. **Estado:** A MEDIAS (falta el PR)
-### H4.S1 — Regresión
-**CA:** 0 fallos. **DoD:** suites. **Estado:** A MEDIAS (falta el PR)
+## H4 — Entrar a la última unión (condición 269)
+**CA:** las cinco pantallas funcionan sobre la base común y ningún otro archivo cambia. **DoD:** REPORTE.md. **Estado:** A MEDIAS (falta el E2E completo)
+### H4.S1 — Traerlas y comprobarlas
+**CA:** 0 fallos por este cambio. **DoD:** suites. **Estado:** A MEDIAS (falta el E2E completo)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Regresión de la app y del backoffice | 0 fallos | suites completas | HECHO |
-| H4.S1.M2 | PR | URL | cuando F1 dé el turno | BLOQUEADO: espera a -h14 y a #983. DECISION_REQUIRED: el turno lo da F1 |
+| H4.S1.M1 | Pasar el cambio, no la rama | El diff contra la base son solo estas pantallas | `git diff --stat 88e35be31` | HECHO |
+| H4.S1.M2 | Tesorería entra con su cargo real y nadie más que Finanzas | Cuatro estados, 360 px, dos temas; otros cuatro cargos no entran | `playwright e2e/visual-repartos.e2e.ts` | HECHO |
+| H4.S1.M3 | La app entera | 0 fallos | `apps/movil/scripts/test_front.sh` | A MEDIAS: sobre a73a719e6, 2453 en verde; falta repetirla sobre la base común |
+| H4.S1.M4 | E2E completo del backoffice | 0 fallos por este cambio | `playwright test` | A MEDIAS: corriendo |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| #983 no entra antes | El botón de soporte no tendría pantalla | El turno de esta rama va detrás de #983 |
+| El servidor cambia el contrato de estas lecturas | La pantalla queda vieja | Se compila contra el cliente generado del contrato de la base común |
