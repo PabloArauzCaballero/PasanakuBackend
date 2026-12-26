@@ -87,7 +87,7 @@ class CU152MemoriaMinioRealTest extends BaseDelChat {
                 for (int i = 0; i < 5; i++) {
                     subidas.add(hilos.submit(() -> {
                         largada.await();
-                        var foto = new ArchivoSubido(10 * MB, () -> foto(10 * MB));
+                        var foto = new ArchivoSubido(10 * MB, () -> FotoDeEnsayo.jpegDe(10 * MB));
                         return chat.subir(conversacion, foto, null, como(persona))
                                 .bytes();
                     }));
@@ -98,41 +98,5 @@ class CU152MemoriaMinioRealTest extends BaseDelChat {
                 assertThat(s.get()).isEqualTo(10L * MB);
             }
         }
-    }
-
-    /** Un JPEG bien armado de ese peso exacto: medidas, un barrido largo y fin. */
-    private static byte[] foto(int bytes) {
-        byte[] f = new byte[bytes];
-        byte[] cabeza = {
-            (byte) 0xFF,
-            (byte) 0xD8,
-            (byte) 0xFF,
-            (byte) 0xC0,
-            0,
-            11,
-            8,
-            0,
-            1,
-            0,
-            1,
-            1,
-            1,
-            0x11,
-            0,
-            (byte) 0xFF,
-            (byte) 0xDA,
-            0,
-            8,
-            1,
-            1,
-            0,
-            0,
-            63,
-            0
-        };
-        System.arraycopy(cabeza, 0, f, 0, cabeza.length);
-        f[bytes - 2] = (byte) 0xFF;
-        f[bytes - 1] = (byte) 0xD9;
-        return f;
     }
 }

@@ -182,16 +182,41 @@ class ImagenSinMetadatosOrientacionTest {
                 .contains(webp(VP8));
     }
 
+    @Test
+    @DisplayName("WebP con dos EXIF antes de una imagen impar sin relleno: vale el primero y el tamano cierra")
+    void webpConDosExif() {
+        byte[] impar = Arrays.copyOf(trozo("VP8 ", new byte[] {1, 2, 3}), 11);
+        byte[] foto = webp(VP8X, trozo("EXIF", tiff(0x0112, 8)), trozo("EXIF", tiff(0x0112, 3)), impar);
+        String r = limpia(foto, "image/webp");
+        assertThat(r).endsWith("01020300" + "455849461a000000" + solo(8));
+    }
+
+    /** Un JPEG con esos segmentos (marca y ocho bytes cada uno) y, si se pide, un barrido. */
+    private static byte[] segmentos(boolean barrido, int... marcas) {
+        byte[] r = {(byte) 0xFF, (byte) 0xD8};
+        for (int m : marcas) {
+            r = junta(r, new byte[] {(byte) 0xFF, (byte) m, 0, 8, 0, 0, 0, 0, 0, 0});
+        }
+        byte[] fin = {(byte) 0xFF, (byte) 0xD9};
+        return barrido ? junta(r, new byte[] {(byte) 0xFF, (byte) 0xDA, 0, 4, 1, 1, 9}, fin) : junta(r, fin);
+    }
+
     static Stream<Arguments> sinImagen() {
-        byte[] jpg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xD9};
-        byte[] soloBarrido = {
-            (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xDA, 0, 4, 1, 1, 9, (byte) 0xFF, (byte) 0xD9
-        };
         byte[] png = codificar("png");
         byte[] exif = tiff(0x0112, 6);
         return Stream.of(
-                Arguments.of("JPEG vacio", "image/jpeg", jpg),
-                Arguments.of("JPEG sin medidas", "image/jpeg", soloBarrido),
+                Arguments.of("JPEG vacio", "image/jpeg", segmentos(false)),
+                Arguments.of("JPEG sin medidas", "image/jpeg", segmentos(true)),
+                Arguments.of("JPEG con medidas y sin barrido", "image/jpeg", segmentos(false, 0xC0)),
+                Arguments.of("JPEG con tablas y sin medidas", "image/jpeg", segmentos(true, 0xC4, 0xC8, 0xCC, 0xDB)),
+                Arguments.of(
+                        "PNG con la imagen vacia",
+                        "image/png",
+                        junta(Arrays.copyOf(png, 33), trozoPng("IDAT", new byte[0]), trozoPng("IEND", new byte[0]))),
+                Arguments.of(
+                        "PNG sin cabecera",
+                        "image/png",
+                        junta(Arrays.copyOf(png, 8), trozoPng("IDAT", new byte[] {1}), trozoPng("IEND", new byte[0]))),
                 Arguments.of(
                         "PNG sin imagen",
                         "image/png",
