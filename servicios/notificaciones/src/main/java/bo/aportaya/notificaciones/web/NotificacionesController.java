@@ -100,15 +100,19 @@ public class NotificacionesController extends AvisosInternosController {
      */
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo("SERVICIO_GRUPOS")
     public ResponseEntity<Supresion> verificarSupresion(EntradaConsultaSupresion cuerpo) {
-        return preguntar(cuerpo.getIdentificador(), cuerpo.getCategoria());
+        return preguntar(
+                cuerpo.getIdentificador(),
+                cuerpo.getCategoria(),
+                QuienPregunta.por(sesion.actual(), cuerpo.getQuienInvitaId()));
     }
 
-    private ResponseEntity<Supresion> preguntar(String identificador, String categoria) {
+    private ResponseEntity<Supresion> preguntar(String identificador, String categoria, UUID quien) {
         Traza.marcarCasoDeUso("CU-80", categoria);
 
         var contexto = sesion.actual();
-        limiteDeConsultas.registrar(contexto.usuarioId());
+        limiteDeConsultas.registrar(quien);
         var respuesta = new Supresion();
         respuesta.setSuprimido(supresiones.estaSuprimido(identificador, categoria, contexto));
         return ResponseEntity.ok(respuesta);

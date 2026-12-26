@@ -25,6 +25,7 @@ import bo.aportaya.identidad.web.generado.modelo.VerificacionCorreoConfirmada;
 import bo.aportaya.identidad.web.generado.modelo.VerificacionCorreoSolicitada;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
@@ -108,12 +109,15 @@ public class UsuariosController extends PerfilController {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo(EmisorDeInvitacion.SERVICIO)
     public ResponseEntity<SalidaTokenDeInvitacion> emitirTokenDeInvitacion(
             UUID idempotencyKey, EntradaTokenDeInvitacion cuerpo) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso(
                 "CU-69", cuerpo.getCanal().getValue());
         // F1.L4.M19: pertenecer al grupo, no solo tener el permiso. Antes de abrir la transaccion de emision.
-        tokens.exigirMiembro(cuerpo.getGrupoId(), sesion.actual());
+        // Si lo pide grupos con su identidad de servicio, ya comprobo que esa persona administra ese grupo.
+        var emisor = EmisorDeInvitacion.de(sesion.actual(), cuerpo.getEmisorId());
+        if (!EmisorDeInvitacion.loPideGrupos(sesion.actual())) tokens.exigirMiembro(cuerpo.getGrupoId(), emisor);
         String agente = agente();
         var emitido = tokens.ejecutar(
                 new EmitirTokenDeInvitacion.Entrada(
@@ -123,7 +127,7 @@ public class UsuariosController extends PerfilController {
                         cuerpo.getCanal().getValue(),
                         ip(),
                         agente.substring(0, Math.min(255, agente.length()))),
-                sesion.actual());
+                emisor);
         var respuesta = new SalidaTokenDeInvitacion();
         respuesta.setTokenId(emitido.tokenId());
         respuesta.setToken(emitido.token());

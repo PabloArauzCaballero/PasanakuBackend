@@ -85,7 +85,7 @@ public class PrecalentamientoDelAlta {
         // La primera invitacion pregunta esto. En frio pasaba del plazo, se tomaba por «no quiere mensajes» y la
         // invitacion
         // no se creaba aunque la respuesta fuera 201 (TEST, 2026-12-25).
-        paso("notificaciones", () -> afuera.contactoSuprimido(NADIE.toString(), "INVITACION_GRUPO"));
+        paso("notificaciones", () -> afuera.contactoSuprimido(NADIE.toString(), "INVITACION_GRUPO", NADIE));
         try {
             return afuera.etapasDe(List.of(NADIE)).isPresent();
         } catch (RuntimeException fallo) {

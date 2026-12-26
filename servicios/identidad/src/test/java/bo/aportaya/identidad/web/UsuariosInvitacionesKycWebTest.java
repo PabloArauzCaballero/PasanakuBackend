@@ -188,4 +188,58 @@ class UsuariosInvitacionesKycWebTest {
         mvc.perform(get("/usuarios/{id}/kyc", Sesiones.USUARIO).with(Sesiones.sinPermisos()))
                 .andExpect(status().isForbidden());
     }
+
+    private static final UUID QUIEN_INVITA = UUID.fromString("eeeeeeee-0000-4000-8000-000000000003");
+
+    private org.springframework.test.web.servlet.ResultActions emitir(
+            org.springframework.test.web.servlet.request.RequestPostProcessor sesion, UUID emisor) throws Exception {
+        return mvc.perform(post("/usuarios/tokens/invitacion")
+                .with(sesion)
+                .header("Idempotency-Key", CLAVE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"canal\":\"ENLACE\",\"grupoId\":\"" + GRUPO + "\",\"telefonoDestino\":\"+59170000001\""
+                        + (emisor == null ? "" : ",\"emisorId\":\"" + emisor + "\"") + "}"));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions revocarPor(
+            org.springframework.test.web.servlet.request.RequestPostProcessor sesion, UUID emisor) throws Exception {
+        var peticion =
+                post("/usuarios/tokens/invitacion/{id}/revocacion", TOKEN_ID).with(sesion);
+        return mvc.perform(emisor == null ? peticion : peticion.queryParam("emisorId", emisor.toString()));
+    }
+
+    @Test
+    @DisplayName("grupos con su identidad de servicio emite y revoca, y queda como emisora la persona que invita")
+    void gruposActuaANombreDeQuienInvita() throws Exception {
+        var grupos = Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS");
+        when(tokens.ejecutar(any(), any()))
+                .thenReturn(new EmitirTokenDeInvitacion.Emitido(TOKEN_ID, SECRETO, OffsetDateTime.now()));
+        when(consumirInvitacion.revocar(any(), any())).thenReturn(true);
+
+        emitir(grupos, QUIEN_INVITA).andExpect(status().isCreated());
+        revocarPor(grupos, QUIEN_INVITA).andExpect(status().isNoContent());
+
+        org.mockito.Mockito.verify(tokens)
+                .ejecutar(any(), org.mockito.ArgumentMatchers.argThat(c -> QUIEN_INVITA.equals(c.usuarioId())));
+        org.mockito.Mockito.verify(consumirInvitacion)
+                .revocar(eq(TOKEN_ID), org.mockito.ArgumentMatchers.argThat(c -> QUIEN_INVITA.equals(c.usuarioId())));
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: con la sesion de una persona no se nombra a nadie (403), y el servicio tiene que decir quien (422)")
+    void nadieMasActuaANombreDeOtraPersona() throws Exception {
+        var persona = Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR");
+        var grupos = Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS");
+        for (UUID nombrada : new UUID[] {QUIEN_INVITA, Sesiones.USUARIO}) {
+            emitir(persona, nombrada).andExpect(status().isForbidden());
+            revocarPor(persona, nombrada).andExpect(status().isForbidden());
+        }
+        emitir(grupos, null).andExpect(status().isUnprocessableEntity());
+        revocarPor(grupos, null).andExpect(status().isUnprocessableEntity());
+        emitir(Sesiones.como("SERVICIO_ENTREGAS", "ENTREGA_EJECUTAR"), QUIEN_INVITA)
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(tokens, consumirInvitacion);
+    }
 }

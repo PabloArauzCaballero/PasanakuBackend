@@ -7,6 +7,7 @@ import bo.aportaya.identidad.web.generado.modelo.ConsumoInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
@@ -44,8 +45,9 @@ public abstract class InvitacionesController implements UsuariosApi {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<Void> revocarInvitacion(UUID tokenId) {
-        if (!consumo.revocar(tokenId, sesion.actual())) throw invalida();
+    @PermisoAlternativo(EmisorDeInvitacion.SERVICIO)
+    public ResponseEntity<Void> revocarInvitacion(UUID tokenId, UUID emisorId) {
+        if (!consumo.revocar(tokenId, EmisorDeInvitacion.de(sesion.actual(), emisorId))) throw invalida();
         return ResponseEntity.noContent().build();
     }
 

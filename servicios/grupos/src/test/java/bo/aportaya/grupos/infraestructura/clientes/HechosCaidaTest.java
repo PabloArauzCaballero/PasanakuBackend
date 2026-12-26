@@ -30,6 +30,8 @@ import org.springframework.web.client.RestClient;
  */
 class HechosCaidaTest {
 
+    private static final UUID QUIEN = UUID.randomUUID();
+
     private static final UUID USUARIO = UUID.fromString("c8200000-0000-4000-8000-000000000001");
     private static final UUID GRUPO = UUID.fromString("c8200000-0000-4000-8000-000000000002");
     private static final UUID TOKEN = UUID.fromString("c8200000-0000-4000-8000-000000000003");
@@ -68,7 +70,7 @@ class HechosCaidaTest {
         hechos.morososDelGrupo(GRUPO);
         hechos.reputacion(USUARIO);
         hechos.restriccion(USUARIO);
-        hechos.contactoSuprimido("+59171234567", "INVITACION");
+        hechos.contactoSuprimido("+59171234567", "INVITACION", QUIEN);
         hechos.nivelDeKyc(USUARIO);
     }
 
@@ -111,7 +113,8 @@ class HechosCaidaTest {
             assertThat(hechos.morososDelGrupo(GRUPO)).isEqualTo(HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS);
             assertThat(hechos.reputacion(USUARIO).tieneHistorial()).isFalse();
             assertThat(hechos.restriccion(USUARIO).vigente()).isTrue();
-            assertThat(hechos.contactoSuprimido("+59171234567", "INVITACION")).isTrue();
+            assertThat(hechos.contactoSuprimido("+59171234567", "INVITACION", QUIEN))
+                    .isTrue();
             assertThat(hechos.nivelDeKyc(USUARIO)).isEqualTo("NINGUNO");
             assertThat(todos.peticionesRecibidas()).isZero();
         }
@@ -125,20 +128,21 @@ class HechosCaidaTest {
             var hechos = contra(identidad.urlBase(), VENTANA);
             identidad.caer();
             for (int i = 0; i < VENTANA; i++) {
-                assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO))
+                assertThatThrownBy(
+                                () -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO, QUIEN))
                         .isInstanceOf(ResourceAccessException.class);
             }
             identidad.levantar();
 
             // Circuito abierto: la misma falla de red, y la peticion no sale.
-            assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO))
+            assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO, QUIEN))
                     .isInstanceOf(ResourceAccessException.class)
                     .hasMessageContaining("circuito abierto");
             assertThatThrownBy(() -> hechos.consumirInvitacion(TOKEN, GRUPO, UUID.randomUUID(), "secreto"))
                     .isInstanceOf(ResourceAccessException.class);
             assertThat(hechos.enlaceDeInvitacionValido(TOKEN, "secreto", TELEFONO, "BASICO"))
                     .isFalse();
-            assertThat(hechos.revocarTokenDeInvitacion(TOKEN)).isFalse();
+            assertThat(hechos.revocarTokenDeInvitacion(TOKEN, QUIEN)).isFalse();
             assertThatThrownBy(() -> hechos.usuarioDelTelefono(TELEFONO)).isInstanceOf(IllegalStateException.class);
             assertThat(identidad.peticionesRecibidas()).isZero();
         }
