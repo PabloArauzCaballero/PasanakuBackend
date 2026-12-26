@@ -171,6 +171,9 @@ recién ahí; visual sin los dos commits excluidos; corrida completa forzada (`w
 
 ## Trabajo hecho que NO está en GitHub
 
+**26/12: el dueño decidió seguir sin estos archivos.** Nadie los espera: lo que haga falta se escribe de nuevo desde su condición.
+Si aparecen después, sirven de referencia. Las ramas `claude/*` igual no se borran.
+
 Cada una de estas sesiones espera el permiso del usuario en su propio chat para publicar. Mientras tanto dejó una copia
 (`git bundle`) como archivo adjunto en ese chat: solo la puede bajar el dueño de la cuenta. Quien siga se la pide
 y la abre con `git fetch <archivo> <rama>`.
