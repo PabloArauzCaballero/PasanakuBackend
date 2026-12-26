@@ -119,3 +119,38 @@ PASADA FINAL: PASA
 ==> 3b a la vez y despues: 200 una sola vez: PASS — termino con el reparto apagado (avisos 0); aprobar con el libro apagado (200, None); al volver el libro: reparto [], reembolsos [['t', 'SOLICITADO', '100.00'], ['f', 'SOLICITADO', '100.00']]; su saldo 50.00 -> 250.00; grupo 0.00; pedir despues (422, 'AP-CU19-07') y (422, 'AP-CU19-07')
 ==> 4 el aviso repetido no paga dos veces: PASS — el mismo y una copia con otro id: [': nuevo=true anotados=0 pagados=0', ': nuevo=false anotados=0 pagados=0', ': nuevo=true anotados=0 pagados=0']; saldos y asientos iguales
 ==> 5 asiento y lo que ve: PASS — asiento []; ve []; lista de Tesoreria 403; asientos descuadrados [['0']]
+
+== vuelta 17, 7db59ce4c: dinero entero
+[d] ANDA (51s) tercera sucursal 409 AP-CU175-05; quien cargo no aprueba (403 AP-CU143-06); negocio activo, 2 sucursales; subusuario {'crear producto': 403, 'ver billetera': 403, 'crear sucursal': 403, 'invitar': 403}
+[e] ANDA (31s) CHAT DEL NEGOCIO: 404 en su bandeja (falta el aviso de miembros) · compra confirmada -> RETENIDA · cajero de la sucursal A sobre compra de la B: la ve=False, confirmar -> 404 AP-VAL-05 · compra PAGADA; ana ('400.00', '0.00') -> ('320.00', '0.00'); negocio disponible 80.00 · asiento: n.º 27 debe 80.00 = haber 80.00
+==> 1 carga: PASS — pedir 201 PENDIENTE, igual 201 PENDIENTE, ordenes +1; el banco avisa 200, igual 200, con otra clave 200; saldo ('320.00', '0.00') -> ('620.00', '0.00'), esperado +300.00
+==> 2 compra con entrega: PASS — comprar 201 RETENIDA, igual 201 RETENIDA, compras +1, apartado ('540.00', '80.00'); entregar 200 PAGADA, igual 200 PAGADA, con otra clave 200 PAGADA; queda PAGADA; saldo ('620.00', '0.00') -> ('540.00', '0.00'), esperado -80.00; el negocio +80.00
+==> 3 retiro: PASS — pedir 201 AUTORIZADA, igual 201 AUTORIZADA, ordenes +1, apartado ('490.04', '49.96'); el banco paga 200 PAGADA, otra vez 200 PAGADA; saldo ('540.00', '0.00') -> ('490.04', '0.00'), esperado -49.96
+==> 4 libro: PASS — CUADRA: billeteras = movimientos, 3 transacciones con un asiento cada una
+RESULTADO: PASA
+==> P2: PASS — [real; la persona viene de P1] creador con KYC aprobado, grupo 50791a9a… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+==> P3: PASS — [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16
+==> P4a: PASS — CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05
+==> P5·apertura: PASS — periodo 1 ABIERTO tras el inicio, sin doble; invalido: periodo 2 PROGRAMADO -> 422 AP-CU21-04
+==> P5: PASS — [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 ABIERTO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 pagos ACREDITADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos, cuadran=True; invalidos: monto/canal dictados por el cliente 400 AP-VAL-02, sin clave 400; avisos QR_INTEROP=['PROCESADO', 'PROCESADO', 'PROCESADO', 'DUPLICADO', 422]
+==> P4b·verificacion publica: PASS — verifica=true, ordenCoincide=true
+==> P4b: PASS — el inicio dejo el sorteo REVELADO en el detalle, paquete 200, 3 turnos; invalidos: sorteo inexistente 422 (AP-CU60-01), ruta manual retirada 404, antes de la 1a cuota 404 AP-VAL-05
+==> P6·cuenta: PASS — registro 201, verificacion 200 PENDIENTE, disponible=False (enfriamiento); invalido cuenta ajena -> 422 AP-CU18-01
+==> P6: PASS — manuales retiradas (410): fondear 410 AP-CU22-24, refondear 410 AP-CU22-25, autorizar 410 AP-CU22-23, ejecutar 410 AP-CU22-11, emitir 410 AP-CU28-25; entrega del turno ENTREGADA con 1 orden(es) [CONTRA el ACH_INTERBANCARIA SIMULADO, no contra un banco]
+==> Cuadre: PASS — descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00
+==> entrega del turno: PASS — queda ENTREGADA; avisos del banco 1; (ordenes, asientos de entrega, su importe, movimientos de billetera) ['1', '2', '3300.00', '76 movimientos']; reenviado el mismo aviso y una copia con otro id: ['1', '2', '3300.00', '76 movimientos'], el núcleo contestó YA_APLICADA 2 veces
+RESULTADO: PASA
+entregas pagadas 1; 2.1.01 7429.54; billeteras de personas 7429.54
+CUADRE: OK
+DINERO ENTERO: PASA
+
+== 302 por HTTP (un caso se informo en privado)
+==> 1 invitar por numero: PASS — rol PARTICIPANTE; 201; la misma clave tres a la vez ['201', '201', '201'], una sola invitacion True; otra clave 422 AP-CU69-09; en la base [['ENVIADA', '1']]
+==> 2 quien no puede: PASS — integrante 422 AP-CU69-07, ajena 422 AP-CU69-07, sin sesion 401; revocar la de otra: integrante 422 AP-CU69-05, ajena 422 AP-CU69-05; preguntar a mano si alguien pidio no recibir 403 AP-SEG-01, a nombre de otra 403 AP-SEG-01; nada nuevo True
+==> 4 revocar: PASS — invitar 201; revocar 204, otra vez 204; el enlace antes 200, revocado: mirar 422 AP-CU69-05, entrar 422 AP-CU69-05; invitar de nuevo 201; en la base [['ENVIADA', '1'], ['REVOCADA', '1']]
+==> 6 con notificaciones apagado: PASS — 503 AP-CU69-20 en 1.0 s, otra vez 503 AP-CU69-20 en 1.0 s; invitaciones y enlaces ('4', '55') -> ('4', '55'); al volver, en 0.2 s, 201 y repetido 201; en la base [['ENVIADA', '1']]
+==> 7 con notificaciones colgado: PASS — 503 AP-CU69-20 en 3.0 s, otra vez 503 AP-CU69-20 en 3.0 s; invitaciones y enlaces ('5', '56') -> ('5', '56'); al volver, en 0.2 s, 201 y repetido 201; en la base [['ENVIADA', '1']]
+==> 8 con identidad colgada: PASS — 503 AP-CU69-20 en 3.0 s, otra vez 503 AP-CU69-20 en 3.0 s; invitaciones y enlaces ('6', '58') -> ('6', '58'); al volver, en 0.1 s, 201 y repetido 201; en la base [['ENVIADA', '1']]
+==> 3 la invitada entra con el enlace: PASS — otra persona con ese enlace: mira 422 AP-CU69-05, entra 422 AP-CU69-05; la invitada mira 200 , entra 201, igual otra vez 201, con otra clave 422 AP-CU69-05; participa [['ACTIVO', '1']], lugares 4/4; ve el grupo 200 ABIERTO_A_INSCRIPCION; invitacion [['ACEPTADA', '1'], ['REVOCADA', '1']]
+
+==> invitar no envia nada: PASS — antes {'avisos': '112', 'envios': '58', 'cola': '7', 'cola muerta': '0', 'bandeja': '36', 'aviso interno': '0', 'eventos de notificaciones': '155'}; a los 10 s igual True; a los 5 min igual True ; rastro del numero sin cuenta {'avisos': '0', 'envios': '0', 'cola': '0', 'cola muerta': '0', 'bandeja': '0', 'aviso interno': '0', 'eventos de notificaciones': '0'}; avisos y envios a la persona con cuenta ('0', '0') -> ('0', '0'); avisos nuevos de cualquier tipo []; eventos publicados [['grupos.invitacion_enviada', 'PUBLICADO', '11'], ['grupos.invitacion_revocada', 'PUBLICADO', '10']]; quien los escucha en Kafka []

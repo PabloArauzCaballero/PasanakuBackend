@@ -1,10 +1,10 @@
 # Reporte — T2 · Integración de todas las ramas
 
-> **AVANCE: 45 / 55 — 81,8 %.** El dinero entero y las devoluciones PASAN en `61372503e`; se repiten en la punta final. Sigue abierta la condición 302 y otras fallas (abajo).
+> **AVANCE: 48 / 57 — 84,2 %.** En la punta del paso 1 de TEST, `7db59ce4c`, el dinero entero PASA y cuadra, y las invitaciones PASAN. Falta la invitación desde la app (E4). Quedan fallas abiertas (abajo).
 
 - Fecha: 2026-12-25 y 26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/t2-integracion-20261225` (descartable: sin PR)
 - Peldaño de evidencia alcanzado: `WRITTEN` como trabajo completo, porque hay fallas abiertas; por recorrido, ver las tablas.
-- Lo último probado: `61372503e` (`identidad`, `grupos`, `auditoria` y el backoffice de ahí; los otros 14 servicios no cambian desde `50c9180b7`), 17 servicios. Qué se mostró de cada pantalla, con su commit: [MATRIZ-DE-LO-MOSTRADO.md](./MATRIZ-DE-LO-MOSTRADO.md).
+- Lo último probado: `7db59ce4c`, los 17 servicios construidos de ahí, desde una base vacía. Qué se mostró de cada pantalla, con su commit: [MATRIZ-DE-LO-MOSTRADO.md](./MATRIZ-DE-LO-MOSTRADO.md).
 - Algunos resultados se informan solo en privado a sus dueñas, hasta que su arreglo esté en `test` y `main`. Acá se dice que existen, no cuáles son sus pasos.
 
 ## Resultados de la vuelta 15 (`50c9180b7`, 17 servicios, el mayor cuadra)
@@ -25,6 +25,17 @@
 Para arrancar con perfil de producción, `nucleo-financiero` exige además `CUENTAS_LOGICAS_APTO_PRODUCCION=true` (con la confirmación escrita de
 Contabilidad), `SOCIOS_RETIROS_HABILITADOS=false` sin dictamen L-11 y `SOCIOS_RETIRO_EXIGIR_LIGADO=true`. Sin eso se niega, y está bien que lo haga.
 
+## Resultados de la vuelta 17 (`7db59ce4c`, punta del paso 1 de TEST)
+| Recorrido | Resultado | Avisada |
+|---|---|---|
+| Base vacía, esquema y semillas nuevos, 17 servicios, backoffice y portal | PASA | F1 |
+| El dinero entero, cada pedido dos veces | PASA y cuadra | F1 |
+| Invitar por número con el rol común (302) | PASA: una sola invitación; la persona entra con el enlace; otra persona no | F1 |
+| Revocar, y quien no puede invitar ni revocar | PASA | F1 |
+| `notificaciones` apagado o colgado, e `identidad` colgada | PASA: 503 en 1 a 3 s sin crear nada; al volver, una sola | F1 |
+| Invitar no envía ningún mensaje | PASA: 12 invitaciones por tres canales, ninguna fila nueva a los 10 s ni a los 5 min | F1 |
+| Un caso límite de las invitaciones | Hallazgo anterior a la 302, informado en privado | F1 |
+
 ## Resultados de la vuelta 16 (`61372503e`)
 | Recorrido | Resultado | Avisada |
 |---|---|---|
@@ -38,7 +49,7 @@ Contabilidad), `SOCIOS_RETIROS_HABILITADOS=false` sin dictamen L-11 y `SOCIOS_RE
 | El dinero entero, cada pedido dos veces | PASA y cuadra: carga, compra con entrega, retiro, aporte y entrega del turno; el aviso del banco reenviado y copiado con otro id no hace nada | F1 |
 
 ## Qué falta, en orden
-1. Sobre la punta final: `recorrido/dinero_entero.sh <TMP>` (unos 8 minutos, un solo comando) y #1200 con el arreglo de la 302.
+1. Invitar desde la app, por número y por enlace del grupo (E4).
 2. Repetir la recarga trabada con la prueba corregida, sobre la punta final.
 3. La 276 por la pantalla del backoffice.
 4. Del paso 2 de TEST, no antes: 224 y 286. Cuando entren: 120 (E7), 215 (E8), 208 (E2), 283 (E10).
@@ -146,12 +157,6 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 - Qué falta exactamente: repetirlo cuando entren las dos.
 - Dónde quedó: guion listo.
 
-### H3.S5.M12 — Invitar con `notificaciones` apagado (#1200)
-- Qué anda: con el servicio apagado o colgado avisa con 503 y no crea nada; al reintentar queda una sola invitación.
-- Qué no anda: invitar a un teléfono con el rol común; el detalle se informó en privado porque sigue abierto en `test`.
-- Qué falta exactamente: el arreglo, de otra dueña, y repetirlo.
-- Dónde quedó: guion listo.
-
 ### H3.S5.M10 — Matriz
 - Qué anda: versión 8, con lo de E8 y E9 por pantalla.
 - Qué no anda: quedan filas de dinero e identidad sin probar.
@@ -167,7 +172,7 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S5.M14 | TODO | el commit de la punta final (F1) |
+| H3.S5.M16 | DESCARTADO para T2 | lo hace E4: en el contenedor de T2 no hay Flutter ni disco |
 | H3.S3.M7 | TODO | nada; es de T2 |
 
 ## Evidencia
@@ -177,6 +182,7 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 - Artifact de capturas: ninguno, sin cambio visual propio. Miré dos de las pantallas del autenticador; las del backoffice solo por errores de red y consola.
 
 ## No cubierto
+- La actualización de una base que ya tiene datos: `7db59ce4c` cambia esquema y semillas, y T2 siempre parte de una base vacía. TEST tiene datos.
 - En el dinero entero, la billetera y la tienda usan una persona y el grupo usa otras: no es una sola persona de punta a punta. El banco es simulado.
 - El enlace del grupo en la app, vencido o con `notificaciones` apagado; invitar siendo ajeno al grupo.
 - El portal en pantalla lo recorrió E9, sin Kong; T2 no lo abrió en esta vuelta.

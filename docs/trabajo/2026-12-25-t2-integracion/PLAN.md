@@ -126,9 +126,11 @@
 | H3.S5.M9 | Las webs se construyen como en producción | código 0 | `yarn workspace @aportaya/backoffice build` | HECHO |
 | H3.S5.M10 | Matriz de lo mostrado sin filas de dinero o identidad en «sin probar» | ninguna | la matriz | A MEDIAS: versión 8, quedan filas |
 | H3.S5.M11 | Quitar un acceso con la sesión abierta (276), sobre `61372503e` | el mismo token deja de servir enseguida | recorrido contra `aportes`, núcleo y `erp` | HECHO |
-| H3.S5.M12 | Invitar con `notificaciones` apagado (#1200), sobre `61372503e` | 503 sin crear nada; al reintentar, una sola invitación | recorrido con el servicio apagado y colgado | A MEDIAS: apagado, colgado y reintento PASAN; queda un hallazgo informado en privado (condición 302, E12) |
+| H3.S5.M12 | Invitar con `notificaciones` apagado (#1200), sobre `61372503e` | 503 sin crear nada; al reintentar, una sola invitación | recorrido con el servicio apagado y colgado | HECHO |
 | H3.S5.M13 | El dinero entero, cada pedido dos veces | un efecto por pedido y el libro cuadra | `recorrido/dinero_entero.sh <TMP>` sobre `61372503e` | HECHO |
-| H3.S5.M14 | El dinero entero y #1200 sobre la punta final de TEST | lo mismo | `recorrido/dinero_entero.sh <TMP>` | TODO: espera el commit de F1 |
+| H3.S5.M14 | El dinero entero y #1200 sobre la punta final de TEST | lo mismo | `recorrido/dinero_entero.sh <TMP>` | HECHO |
+| H3.S5.M15 | Invitar por número con el rol común (302) y sin envíos, sobre `7db59ce4c` | entra una vez, se revoca, y no se manda nada | recorrido contra los servicios y la base | HECHO |
+| H3.S5.M16 | Invitar desde la app | lo mismo, tocando la pantalla | app contra los servicios | DESCARTADO para T2: sin Flutter ni disco en su contenedor; pedido a E4 por F1 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
