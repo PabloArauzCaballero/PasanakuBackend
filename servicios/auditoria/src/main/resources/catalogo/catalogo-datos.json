@@ -30869,7 +30869,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "El acto de entregar la bolsa de un período al beneficiario del turno.",
-    "negocio": "Es el producto que el participante compró. Los tres montos que lleva cuentan toda la historia:\n\n- montoBolsaBruto: lo que se juntó entre todos.\n- totalDeducciones: lo que se le descuenta (y que hay que poder explicar línea por línea).\n- montoNetoAEntregar: lo que efectivamente recibe.\n\nEsa separación existe porque la queja número uno en el momento de cobrar es \"yo esperaba Bs 6.000 y me llegaron Bs 5.450\". Si el sistema solo guarda el neto, no hay forma de responderla. Con las tres cifras y el detalle de deducciones, la respuesta es inmediata y verificable.\n\nLa máquina de estados es intencionalmente conservadora. Note los dos estados de bloqueo separados:\n- BLOQUEADA_POR_FONDO_INCOMPLETO: falta plata en la bolsa. Es un problema del grupo (alguien no aportó) y dispara el módulo 8.\n- BLOQUEADA_POR_VALIDACION: la bolsa está pero algo del beneficiario no cierra (cuenta sin verificar, deuda propia sin plan, KYC vencido). Es un problema individual.\n\nSon dos conversaciones completamente distintas con dos personas distintas. Un solo estado \"bloqueada\" las confundiría. RECHAZADA_POR_BENEFICIARIO cubre un caso real: la persona ve el monto neto, no está de acuerdo con las deducciones y objeta antes de aceptar.",
+    "negocio": "Es el producto que el participante compró. Los tres montos que lleva cuentan toda la historia:\n\n- montoBolsaBruto: lo que se juntó entre todos.\n- totalDeducciones: lo que se le descuenta (y que hay que poder explicar línea por línea).\n- montoNetoAEntregar: lo que efectivamente recibe.\n\nAl confirmarse el pago guarda además dos datos, copiados de la orden acreditada:\n- montoEfectivamenteEntregado: lo que el proveedor confirmó haber pagado, en la moneda de la entrega. En 0 mientras no hay un pago confirmado.\n- fechaEntrega: cuándo confirmó el proveedor el pago. Vacía mientras no lo hay.\n\nEsa separación existe porque la queja número uno en el momento de cobrar es \"yo esperaba Bs 6.000 y me llegaron Bs 5.450\". Si el sistema solo guarda el neto, no hay forma de responderla. Con las tres cifras y el detalle de deducciones, la respuesta es inmediata y verificable.\n\nLa máquina de estados es intencionalmente conservadora. Note los dos estados de bloqueo separados:\n- BLOQUEADA_POR_FONDO_INCOMPLETO: falta plata en la bolsa. Es un problema del grupo (alguien no aportó) y dispara el módulo 8.\n- BLOQUEADA_POR_VALIDACION: la bolsa está pero algo del beneficiario no cierra (cuenta sin verificar, deuda propia sin plan, KYC vencido). Es un problema individual.\n\nSon dos conversaciones completamente distintas con dos personas distintas. Un solo estado \"bloqueada\" las confundiría. RECHAZADA_POR_BENEFICIARIO cubre un caso real: la persona ve el monto neto, no está de acuerdo con las deducciones y objeta antes de aceptar.",
     "porQue": "Sin entrega como entidad, el desembolso sería un pago más y no habría dónde registrar el cálculo, las validaciones previas, la autorización ni la confirmación."
    },
    "notaDeSistema": "Restricciones clave:\n- UNIQUE (turno_id) y UNIQUE (periodo_id): es imposible entregar dos veces el mismo turno. Esta es la protección más importante del módulo.\n- CHECK monto_neto_a_entregar = monto_bolsa_bruto - total_deducciones.\n- Trigger: no se permite pasar a AUTORIZADA si existe una validación previa bloqueante con resultado RECHAZADA.\n- autorizadaPor ≠ ejecutadaPor habilita segregación de funciones: quien autoriza no es quien ejecuta.",
@@ -30998,8 +30998,8 @@
      "tipo": "DECIMAL(14,2)",
      "nulable": false,
      "pk": false,
-     "negocio": "Importe monetario correspondiente a efectivamente entregado en entrega_fondo.",
-     "origenNegocio": "convencion",
+     "negocio": "lo que el proveedor confirmó haber pagado, en la moneda de la entrega. En 0 mientras no hay un pago confirmado.",
+     "origenNegocio": "ficha",
      "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
     },
@@ -31058,8 +31058,8 @@
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
      "pk": false,
-     "negocio": "Marca temporal o fecha de entrega en entrega_fondo.",
-     "origenNegocio": "convencion",
+     "negocio": "cuándo confirmó el proveedor el pago. Vacía mientras no lo hay.",
+     "origenNegocio": "ficha",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     },

@@ -1106,6 +1106,7 @@ def generar():
     escribir_correccion_topes_de_publicidad()
     escribir_correccion_compra_pieza()
     escribir_correccion_semillas_repetidas()
+    escribir_correccion_entrega_pagada()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -1932,6 +1933,40 @@ def escribir_correccion_semillas_repetidas():
     d = OUT / "15_infra"
     d.mkdir(parents=True, exist_ok=True)
     (d / "correccion_303_semillas_sin_repetidos.sql").write_text("\n".join(L), encoding="utf-8")
+
+
+def escribir_correccion_entrega_pagada():
+    """Condicion 304: las entregas pagadas de antes toman la fecha y el monto de su orden acreditada."""
+    sql = """-- Condicion 304 · las entregas pagadas de antes toman la fecha y el monto de su orden ACREDITADA.
+-- Generado por scripts/generar_ddl.py — no editar a mano.
+--
+-- No hay migraciones versionadas (docs/operacion/schema-changes.md): correccion con nombre explicito e idempotente.
+-- Copia lo que el proveedor confirmo, el mismo importe que fue al asiento; no calcula nada. Solo toca la que no tiene
+-- ninguno de los dos datos. La que no tiene un pago confirmado queda como estaba y sale contada. Segunda corrida: 0 filas.
+-- REVERSA: no hace falta; la orden acreditada conserva los dos datos.
+
+DO $correccion_304$
+DECLARE
+  v_completadas INT;
+  v_sin_dato INT;
+BEGIN
+  UPDATE entregas.entrega_fondo e
+     SET fecha_entrega = o.acreditada_en, monto_efectivamente_entregado = o.monto
+    FROM entregas.orden_desembolso o
+   WHERE o.entrega_id = e.id AND o.estado = 'ACREDITADA' AND o.acreditada_en IS NOT NULL AND o.moneda = e.moneda
+     AND e.estado IN ('ENTREGADA', 'CONFIRMADA')
+     AND e.fecha_entrega IS NULL AND e.monto_efectivamente_entregado = 0;
+  GET DIAGNOSTICS v_completadas = ROW_COUNT;
+
+  SELECT count(*) INTO v_sin_dato
+    FROM entregas.entrega_fondo e
+   WHERE e.estado IN ('ENTREGADA', 'CONFIRMADA')
+     AND (e.fecha_entrega IS NULL OR e.monto_efectivamente_entregado = 0);
+
+  RAISE NOTICE 'Condicion 304: % entregas pagadas completadas y % sin un pago confirmado que copiar', v_completadas, v_sin_dato;
+END $correccion_304$;
+"""
+    (OUT / "15_infra" / "correccion_304_entrega_pagada.sql").write_text(sql, encoding="utf-8")
 
 
 def escribir_correccion_r1014():
@@ -2969,6 +3004,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_126_pieza_de_la_compra.sql"]
     L += ["", "-- 2c\'\') 303: las filas repetidas por sembrar en dias distintos se cierran (antes de R-TAR-32).",
           "\\ir 15_infra/correccion_303_semillas_sin_repetidos.sql"]
+    L += ["", "-- 2c\'\') 304: las entregas pagadas de antes toman la fecha y el monto de su orden acreditada (solo donde falta).",
+          "\\ir 15_infra/correccion_304_entrega_pagada.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:
