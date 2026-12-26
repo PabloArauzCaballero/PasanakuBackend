@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:01 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:02 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -22,7 +22,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 
 1. Mirar `dev`. Con #1200 ya fusionada está en `0f9d66ea43923cbdc988628914f14dd1a9e1467a`. **Por eso #1189 ya no se fusiona
    sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
-2. #1196, `61372503e8e27ffd5bebed323e63e96428a335df`, hacia `dev` con merge commit, si tiene toda la CI en verde con iPhone y los
+2. **Hoy no se puede: su CI dio rojo; ver «Última unión».** Con el arreglo adentro y la CI repetida: #1196, `61372503e8e27ffd5bebed323e63e96428a335df`, hacia `dev` con merge commit, si tiene toda la CI en verde con iPhone y los
    vistos que faltan abajo. Unirla a ese `dev` da el mismo árbol que ya probó su CI,
    `26dde56e33a4fe2361e5dcdae4e8ce5b1f1d07b1`: no hace falta repetirla. Comprobar con
    `git merge-tree --write-tree origin/dev 61372503e`; si da otro árbol, unir `dev` a la rama y repetir la CI.
@@ -93,6 +93,11 @@ Definitiva: `61372503e`. Base `88e35be31`. Los vistos de una pieza no aprueban l
 
 Antes de fusionarla: que contenga cada commit de la tabla y NO contenga `f4ba6eaa7`, `0c9c8e696` ni `1e8b4b37d` (comprobado
 sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `61372503e` y toda la CI en verde.
+
+**La CI de `61372503e` dio ROJO: no se fusiona así.** «E2E del backoffice (parte 2)», 8 pruebas, también al repetir: `visual-altas` y
+`visual-gasto-y-cobro` en tablet, `visual-erp-360` (generar un estado) y `visual-guia-procedimientos` en móvil. Contenido más ancho
+que la pantalla. Sospecha sin confirmar: el runner no tiene la fuente Inter. Lo arreglan E14 (las tres primeras) y E16 (la guía), sobre
+`61372503e`, sin aflojar las pruebas. Después: unir, vistos solo de esa diferencia y CI completa otra vez. El árbol esperado cambia.
 
 **Vistos sobre el commit final `61372503e`, sujetos a su CI, escritos en #1196:** R1 (6.160 pruebas, 0 fallas), R2, R3, R4, R5 y R7.
 **Falta** R6 (todo bien, 37 cargos contra 51 pantallas; le queda repetir tres rutas de administración, las capturas y la suite de
