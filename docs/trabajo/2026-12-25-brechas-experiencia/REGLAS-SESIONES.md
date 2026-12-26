@@ -427,6 +427,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 280 | TEST | SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida | E11, R4, R5 |
 | 281 | PRODUCCIÓN | El día de negocio es siempre el de La Paz en todos los servicios, probado de noche | E13, R7, R1 |
 | 282 | TEST | El plazo para apelar se cuenta completo, en horario de La Paz (corrida chica) | dueña del servicio, R5 |
+| 283 | PRODUCCIÓN | Con el almacén de fotos colgado, el pedido corta a los 10 segundos con un mensaje claro | E10, E9, R3 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
