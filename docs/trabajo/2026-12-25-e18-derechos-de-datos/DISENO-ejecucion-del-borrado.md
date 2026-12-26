@@ -1,146 +1,203 @@
 # Diseño — Ejecutar el borrado de datos en cada servicio (condición 248)
 
-- Fecha: 2026-12-26 · Estado: **propuesto, sin código** · Destino: PRODUCCIÓN, después de TEST, junto con la 247 · Revisan: R4 y R3, **antes de escribir código**
-- Parte de CU-07 (condición 247): un borrado ya aprobado por dos personas deja un plan en `proceso_anonimizacion` y la solicitud en proceso.
+- Fecha: 2026-12-26 · Versión 2, con las revisiones de R3 y R4 · Estado: **propuesto, sin código**
+- Destino: PRODUCCIÓN, después de TEST, junto con la 247 · Revisan: R4 y R3, **antes de escribir código**
+- Parte de CU-07 (247): dos personas ya aprobaron el borrado y la solicitud está en proceso.
 
 ## Condiciones para empezar (orquestadora, 2026-12-26)
 1. R4 y R3 aprueban este diseño antes de la primera línea de código.
 2. Se prueba sobre una **copia** con datos sintéticos, nunca sobre un servidor.
-3. La primera corrida **solo cuenta**: qué se borraría y qué se conservaría, por servicio y tabla, sin escribir nada.
+3. La primera corrida **solo cuenta**.
 4. No se toca el libro ni lo que la ley obliga a conservar.
 5. La 247 no se habilita hasta que esto esté adentro y probado.
 
 ## Qué se logra
-Cuando dos personas aprueban un borrado, cada servicio borra o seudonimiza lo suyo y deja una constancia. La solicitud se puede dar
-por cumplida recién cuando están **todas** las constancias. La contabilidad y la bitácora no cambian.
+Aprobado un borrado, cada servicio borra o seudonimiza lo suyo y deja una constancia. La solicitud se puede dar por cumplida recién con
+**todas** las constancias. La contabilidad y la bitácora no cambian.
 
-**Kill-test:** con un servicio apagado, la solicitud sigue en proceso y la persona no lee «eliminado». Al volver, se completa sola.
+**Kill-test:** con un servicio apagado, o que dice «no se puede», nadie borró nada y la persona no lee «eliminado».
 
 ## Principio: se corta la identidad, no se tocan los hechos
-Los servicios se refieren a una persona por `usuario_id`, un UUID que no dice quién es. Quién es lo saben pocos: `identidad` y `kyc`,
-más algunas copias de nombre, documento o cuenta en otros servicios. Entonces:
+Los servicios se refieren a una persona por `usuario_id`, un UUID que no dice quién es.
 
 1. **Lo que identifica** se reemplaza o se borra donde vive.
-2. **Los hechos** (movimientos, asientos, aportes, sanciones) se quedan como están, con el mismo `usuario_id`. Ninguna fila de un mayor
-   ni de una tabla de solo agregado se edita (regla 91.1.3).
-3. **Lo que la ley obliga a conservar** con nombre y documento no se borra: queda guardado aparte, cifrado, y solo lo abre
-   Cumplimiento con motivo y rastro, hasta que venza.
+2. **Los hechos** (movimientos, asientos, aportes, sanciones) quedan como están, con el mismo `usuario_id`.
+3. **Lo que la ley obliga a conservar** con nombre y documento queda aparte, cifrado, y solo lo abre Cumplimiento con motivo y rastro.
 
-## Flujo
-| # | Quién | Qué hace | Si falla |
+## Flujo: preparar y, recién después, ejecutar
+| # | Fase | Quién | Qué hace |
 |---|---|---|---|
-| 1 | `auditoria` | Al confirmar la segunda persona, congela el plan: estrategia, qué se borra, qué se conserva y **qué servicios tienen que contestar** | No se confirma |
-| 2 | `auditoria` | Emite `auditoria.anonimizacion_planificada` por outbox, en la misma transacción | Lo reintenta el outbox |
-| 3 | Cada servicio | Lo consume una vez, vuelve a mirar si puede, ejecuta y guarda su constancia, todo en una transacción | Se deshace entero y se reintenta |
-| 4 | Cada servicio | Emite `<servicio>.borrado_ejecutado` por outbox | Lo reintenta el outbox |
-| 5 | `auditoria` | Guarda la constancia, única por proceso y servicio | Repetida, no hace nada |
-| 6 | `auditoria` | Con todas, pasa el proceso a `EJECUTADO` | Sigue en proceso |
-| 7 | Cumplimiento | Contesta y cierra la solicitud. La base ya no lo permite sin el paso 6 (R-SEG-23) | — |
+| 1 | — | `auditoria` | Con la segunda firma, congela el plan y **la lista de servicios que tienen que contestar** |
+| 2 | Preparar | `auditoria` | Emite `borrado_preparar` por outbox |
+| 3 | Preparar | `identidad` | Congela la cuenta: no entra ni sale plata, no hay ingreso ni operación nueva |
+| 4 | Preparar | Cada servicio | Con la cuenta ya congelada, comprueba **sin borrar** y contesta `LISTO`, `TODAVIA_NO` o `NO_SE_PUEDE` |
+| 5 | Decidir | `auditoria` | Con todos `LISTO`, emite `borrado_ejecutar`. Con uno que no, emite `borrado_cancelar`: la cuenta se descongela y nada se borró |
+| 6 | Ejecutar | Cada servicio | Borra sus filas, anota los archivos que faltan y pone la marca de persona borrada, en una transacción |
+| 7 | Ejecutar | Cada servicio | Borra los archivos, comprueba que no quede ninguna versión, y recién ahí deja la constancia `HECHO` o `SIN_DATOS` |
+| 8 | Ejecutar | `notificaciones` e `identidad` | **Últimos**, en ese orden: antes sale el aviso a la persona de que su pedido se cumplió |
+| 9 | Cerrar | `auditoria` | Vuelve a comparar la lista con el catálogo; si no falta nadie, pasa a `EJECUTADO` |
+| 10 | Cerrar | Cumplimiento | Cierra la solicitud. La base no lo permite sin el paso 9 (R-SEG-23) |
 
-Es una saga sin compensación: borrar no se deshace. Por eso las dos firmas y todas las comprobaciones van **antes** del paso 2.
+**Hasta cuándo se cancela:** hasta el paso 5. Después no hay vuelta y solo queda terminar.
+
+**Lo que está en viaje** (un retiro en proceso, un aviso tardío de la pasarela, un reembolso, una compra) es un `TODAVIA_NO` de su servicio.
+El congelado no frena que eso termine: frena que empiece algo nuevo. Si llega plata después de ejecutar, va a la cuenta de Tesorería de
+partidas sin identificar, como hoy la que no tiene dueño.
+
+## Estados y salida
+| Estado del proceso | Desde | Hacia |
+|---|---|---|
+| `PLANIFICADO` | la segunda firma | `PREPARANDO` |
+| `PREPARANDO` | paso 2 | `EJECUTANDO`, `EN_ESPERA` o `NO_PROCEDE` |
+| `EN_ESPERA` | algún `TODAVIA_NO` | `PREPARANDO`, con otro intento |
+| `NO_PROCEDE` | algún `NO_SE_PUEDE`, o Cumplimiento lo decide | fin, sin haber borrado |
+| `EJECUTANDO` | paso 5 | `EJECUTADO` |
+| `EJECUTADO` | paso 9 | fin |
+
+Cambios a lo que hoy rige en la base, todos por el generador:
+- `uq_proceso_anonimizacion_usuario_id` pasa a ser único **solo entre los procesos abiertos** de una persona. Así entran el segundo intento y el
+  plan que se arma cuando vence lo conservado.
+- R-SEG-23 admite cerrar como rechazada una solicitud confirmada **solo** si su proceso está en `NO_PROCEDE`.
+- La constancia es única por proceso, **intento**, fase, modo y servicio.
+
+## La corrida que solo cuenta
+Es el modo por defecto. Ejecutar de verdad se habilita servicio por servicio.
+
+- El **modo** (`SIMULACION` o `REAL`) va en el proceso, en cada mensaje, en la constancia y en la clave que evita repetir. Una corrida
+  simulada no puede hacer que la real se saltee. La base no acepta `EJECUTADO` con una constancia simulada.
+- Devuelve cuántas filas y archivos tocaría cada servicio, por tabla. **`cumplimiento` no informa ninguna cantidad, para nadie:** si solo
+  callara lo reservado, el hueco lo delataría.
+- La corrida real cuenta y borra en la misma transacción, y compara **eso**. Compararla con una simulación de otro día trabaría el borrado por
+  un aviso de más.
+
+## La reserva de Cumplimiento
+Nadie, tampoco quien atiende el pedido, puede deducir que hay un caso, una alerta o un reporte.
+
+1. **Para toda persona se conserva lo mismo**, en `identidad` y `kyc`, por el mismo plazo general. El plan no depende de si hay un caso.
+2. Al vencer ese plazo, `cumplimiento` contesta `LISTO` o `TODAVIA_NO`. Nunca dice por qué, y el texto es el mismo que el de cualquier plazo que
+   todavía corre. La pantalla no dice qué servicio contestó: dice «todavía hay datos que la ley obliga a guardar».
+3. En el pedido de la persona, antes de que venza ese plazo, `cumplimiento` contesta siempre `LISTO`: lo suyo se conserva aparte, y un «no» delataría.
+4. Contesta en el mismo tiempo para todos: guarda la respuesta y la manda con una tarea fija, no al terminar.
+
+## La persona borrada no vuelve sola
+Un evento atrasado, uno reprocesado o la reconstrucción de una copia pueden volver a escribir un nombre. Cada servicio guarda una marca
+`persona_borrada` (solo `usuario_id`, proceso y fecha) y sus consumidores la miran **en la misma transacción** en que escriben: si está, guardan
+el hecho sin lo que identifica.
+
+## Archivos
+El almacén tiene versiones: borrar un objeto deja la anterior, y hoy dar de baja solo pone una etiqueta. Hace falta una operación nueva que borre
+**todas** las versiones y compruebe que no quede ninguna. Las claves de los archivos se anotan en `archivo_por_borrar`, en la misma transacción
+que borra las filas; una tarea las borra y reintenta. Sin ellas borradas no hay constancia.
+
+## Respaldos
+- La lista de borrados ejecutados (solo identificadores) se guarda **fuera** de los respaldos de las bases, en un lugar de solo agregado. Si
+  viviera adentro, un respaldo viejo perdería justo lo que hay que repetir.
+- Un entorno restaurado no atiende a nadie hasta reaplicarla. La reaplicación se puede forzar aunque el servicio crea que ya lo hizo.
+- El dato sigue en los respaldos hasta que vencen. Cuánto viven tiene que estar escrito, y es parte de lo que se le dice a la persona.
 
 ## Contratos
-**`auditoria.anonimizacion_planificada`** hoy lleva `usuarioId` y `derecho`. Se agregan, sin quitar nada: `procesoId`, `estrategia` y
-`entidades` (los nombres del catálogo de retención que ya se pueden borrar). Nunca nombre, documento ni motivo.
+Todos llevan `procesoId`, `intento` y `modo`. Ninguno lleva nombre, documento, motivo ni lo que se conserva.
 
-**`<servicio>.borrado_ejecutado`** (nuevo, uno por servicio): `procesoId`, `servicio`, `resultado`, `ejecutadoEn`.
-
-| `resultado` | Significa |
-|---|---|
-| `HECHO` | Se borró o seudonimizó lo que correspondía |
-| `SIN_DATOS` | No tenía nada que identifique a esa persona |
-| `NO_SE_PUEDE` | Algo cambió desde la aprobación (volvió a tener saldo, un grupo, una deuda). Vuelve a Cumplimiento |
-
-**La constancia no cuenta de más.** Que una persona tenga un reporte, una alerta o un caso en Cumplimiento es reservado. `cumplimiento`
-contesta siempre `HECHO`, tenga o no algo reservado, y en el mismo tiempo. Lo que conserva se explica igual a todos: «otros registros
-que nos exigen las normas». Hay que probarlo con dos personas, una con y otra sin, y comparar constancia, respuesta y pantalla.
-
-## Datos nuevos
-| Tabla | Dueño | Para qué |
+| Evento | Emite | Agrega |
 |---|---|---|
-| `constancia_de_borrado` (única por proceso y servicio, solo agregado) | `auditoria` | Quién contestó, qué y cuándo |
-| `servicios_esperados` en `proceso_anonimizacion` | `auditoria` | La lista congelada. Un servicio que se agrega después no cambia un proceso viejo |
-| `borrado_ejecutado` (única por proceso, solo agregado) | cada servicio | Que repetir el mensaje no haga nada, y volver a mandar la constancia |
+| `auditoria.borrado_preparar` | `auditoria` | `usuarioId`, `servicios`, `entidades` que ya se pueden borrar |
+| `auditoria.borrado_ejecutar` · `auditoria.borrado_cancelar` | `auditoria` | `usuarioId` |
+| `<servicio>.borrado_preparado` | cada servicio | `resultado` |
+| `<servicio>.borrado_ejecutado` | cada servicio | `resultado`, `ejecutadoEn`, y conteos solo si es `SIMULACION` |
 
-Restricciones nuevas a pedir a F1: no hay `EJECUTADO` si falta una constancia de las esperadas; una constancia no se edita.
+`auditoria.anonimizacion_planificada`, que hoy no escucha nadie, se retira al entrar estos. `auditoria` comprueba que la constancia venga del tema
+del servicio que dice ser, que ese servicio esté en la lista y que el proceso, el intento y el modo existan.
+
+A quien no contestó se le **vuelve a emitir** cada hora: Kafka no guarda para siempre, y un mensaje que falla puede terminar en la cola de descarte.
+A las 24 horas, alarma reservada a Cumplimiento con el servicio que falta, sin la persona.
 
 ## Qué hace cada servicio
-Sale del catálogo de datos (`docs/catalogo-de-datos.md`, columna de sensibilidad). Cada dueño confirma sus tablas antes de empezar.
+Sale del catálogo de datos. Cada dueño confirma sus tablas antes de empezar.
 
-| Servicio | Se borra o reemplaza | Se conserva |
+| Servicio | Puede negarse porque | Se borra o reemplaza | Se conserva |
+|---|---|---|---|
+| `nucleo-financiero` | Hay saldo, retención o algo en viaje | Alias y datos de la cuenta bancaria | Movimientos, asientos y saldos |
+| `grupos` | Está en un grupo que no terminó | El nombre que ven los demás: «Participante que se fue» | Que el cupo existió, turnos y resultado |
+| `garantia` | Hay deuda o un expediente abierto | Copias de nombre | Deudas, expedientes y sanciones |
+| `aportes`, `entregas` | Hay un pago o una entrega en curso | Copias de nombre, documento o cuenta | Pagos, entregas y comprobantes |
+| `tarifas`, `erp`, `inversiones` | Hay un cobro, una factura o una posición abierta | Copias de nombre o documento | Comprobantes, facturas y asientos |
+| `publicidad` | Hay una compra o un reparto en curso | Datos de contacto | Cobros y repartos |
+| `kyc` | — | Imágenes y datos del documento, vencidos | Mientras no vencen, aparte y cifrados |
+| `cumplimiento` | Nunca, en el pedido de la persona | Lo vencido del expediente | Lo demás, por su plazo |
+| `transparencia`, `organizador` | — | El nombre visible | Reputación e historial, por `usuario_id` |
+| `conversaciones` | Hay un reclamo o una disputa abiertos | El texto de sus mensajes privados | Lo que es prueba |
+| `auditoria` | — | Por decidir: ver abajo | Bitácora y registro de accesos |
+| `notificaciones` | — | Dirección, preferencias y contenido | Que se avisó, cuándo y por qué canal |
+| `identidad` | — | Nombre, contactos, credenciales, dispositivos y sesiones | La fila, sin datos que identifiquen |
+
+### Copias que no están a la vista
+Cada una se borra, vence sola en un plazo escrito, o Legal acepta que quede. Ninguna se da por limpia sin buscar.
+
+| Dónde | Qué puede tener | Propuesta |
 |---|---|---|
-| `identidad` | Nombre, contactos, credenciales, dispositivos, sesiones | La fila del usuario, sin datos que lo identifiquen |
-| `kyc` | Imágenes y datos del documento, una vez vencidos | Mientras no vencen: aparte, cifrados |
-| `cumplimiento` | Lo vencido del expediente | Expediente, formularios y reportes, por su plazo |
-| `nucleo-financiero` | Alias y datos de la cuenta bancaria de destino | Movimientos, asientos y saldos, sin tocar |
-| `aportes`, `entregas`, `garantia`, `tarifas`, `erp` | Copias de nombre, documento o cuenta | Pagos, entregas, deudas, comprobantes y asientos |
-| `grupos`, `transparencia`, `organizador` | El nombre que ven los demás pasa a «Participante que se fue» | Que el cupo existió, sus turnos y su resultado |
-| `conversaciones` | El texto de sus mensajes privados | Mensajes que son prueba de un reclamo o una disputa abiertos |
-| `notificaciones` | Dirección de envío, preferencias y contenido | Que se avisó, cuándo y por qué canal, mientras corre un plazo |
-| `publicidad` | Datos de contacto del socio que es persona | Cobros y repartos |
-| `inversiones` | Nada que identifique; contesta `SIN_DATOS` si es así | Posiciones y comprobantes |
-| `auditoria` | Nada: la bitácora guarda identificadores | Bitácora y registro de accesos, completos |
+| `respuesta_idempotente` y caché del gateway | Respuestas completas | Vencen solas; se borran las de la persona |
+| `evento_dominio`, temas de Kafka y cola de descarte | Lo que lleve cada evento | Identificadores; el que lleve otra cosa se corrige antes. La cola de descarte se vacía por persona |
+| Redis | Sesiones y contadores | Vence solo |
+| Registros y trazas de servicios y gateway | IP y rutas | Vencen solos; los plazos, escritos |
+| `bitacora_evento`, `registro_acceso_datos` | IP, navegador, motivo libre, valor anterior y nuevo | **Decisión de Legal.** No se editan. Si algo tiene que irse, se cifra desde el origen con una llave por persona y se destruye la llave |
+| `intento_autenticacion` y otras de solo agregado con contacto | Teléfono o correo intentado | Lo mismo |
+| Glosas y motivos libres en tablas que no se editan | Lo que alguien escribió | Se buscan; decide Legal |
+| Proveedores de avisos y de identidad | Lo que ya recibieron | Se les pide la baja por su canal, con constancia |
 
-Los archivos del almacén se borran **después** de confirmar la transacción, con un trabajo que reintenta. La constancia sale cuando el
-archivo ya no está.
+La llave por persona resuelve el choque entre «no se edita» y «se borra»: la fila queda igual y deja de poder leerse. Vale solo para lo que se
+escriba después de tenerla; lo anterior necesita la decisión de Legal.
 
 ## Qué se conserva por ley y por qué
-Lo dice `politica_retencion`, con su base y sus meses; el plan lo copia al aprobarse. Este diseño no agrega ni interpreta plazos.
-Dos cosas las tiene que confirmar Legal antes de escribir código: los plazos y citas del catálogo, y si conservar con nombre «aparte y
-cifrado» cumple mientras corre el plazo.
-
-Una persona con la retención corriendo recibe seudonimización. Cuando el plazo vence, un trabajo diario emite un plan nuevo para lo que
-quedó. Sin ese trabajo, lo conservado quedaría para siempre.
-
-## Corrida que solo cuenta
-El plan tiene un modo `SIMULACION`. Cada servicio hace el mismo recorrido con las mismas consultas, y en vez de escribir devuelve cuántas
-filas y archivos tocaría por tabla. Es el modo por defecto: ejecutar de verdad se habilita por configuración, servicio por servicio, y
-apagado significa que el mensaje se guarda y no se procesa. Los totales van a Cumplimiento sin nombrar a la persona; `cumplimiento` no
-informa cantidades de lo reservado. La corrida real se compara con la simulada: si no coinciden, se deshace.
+Lo dice `politica_retencion`, con su base y sus meses; el plan lo copia al aprobarse. Este diseño no agrega ni interpreta plazos. Cuando uno vence, una
+tarea diaria arma un proceso nuevo para lo que quedó.
 
 ## Fallas
 | Situación | Qué pasa |
 |---|---|
-| Un servicio está caído | Kafka guarda el mensaje; la solicitud sigue en proceso |
-| El mensaje llega dos veces | La segunda no cambia nada y vuelve a mandar la constancia |
-| Un servicio falla siempre | A las 24 horas sin constancia, aviso a Cumplimiento con el servicio que falta, sin la persona |
-| La persona volvió a operar | `NO_SE_PUEDE`: el proceso se detiene en ese servicio y lo ve Cumplimiento. Por eso `nucleo-financiero`, `grupos` y `garantia` contestan primero, y el resto recién después |
-| Se restaura un respaldo viejo | Vuelve lo borrado. El procedimiento de restauración tiene que repetir los procesos `EJECUTADO` posteriores al respaldo |
-| Datos en mensajes ya publicados | Los eventos llevan identificadores. Se revisa con el catálogo antes de empezar; el que lleve otra cosa se corrige primero |
+| Un servicio está caído al preparar | Nada se borró; a los 7 días el proceso pasa a `EN_ESPERA` y la cuenta se descongela |
+| Un servicio está caído al ejecutar | Los demás terminan; la solicitud sigue en proceso y se le vuelve a emitir |
+| El servicio muere entre las filas y los archivos | Las claves quedaron anotadas: la tarea sigue |
+| Muere entre los archivos y la constancia | Repite la comprobación y la deja |
+| El mensaje llega dos veces, o de un intento viejo | No hace nada y vuelve a mandar la constancia que ya tiene |
+| Entra un servicio nuevo con un proceso abierto | El paso 9 compara con el catálogo y lo suma a la lista |
 
-## Cómo se prueba que la contabilidad y la bitácora siguen íntegras
-Con base real, el rol de cada servicio y Kafka real. Antes y después de ejecutar un borrado:
+## Cómo se prueba
+Sobre una copia con datos sintéticos, el rol de cada servicio, Kafka, Redis y almacén reales. Antes y después:
 
-1. Debe igual a haber en cada asiento, y los totales por cuenta no cambian.
-2. El saldo de cada billetera, calculado desde el libro, no cambia.
-3. La cantidad de filas y el resumen criptográfico de cada tabla de solo agregado no cambian.
-4. La cadena de la bitácora se verifica completa.
-5. La base rechaza, con el rol del servicio, editar o borrar un movimiento.
-6. Se busca en todas las bases el nombre, el documento, el teléfono, el correo y la cuenta de la persona sintética: aparecen solo en lo
-   conservado por ley.
-7. Con un servicio apagado de verdad, la solicitud no se puede cerrar.
-8. El mismo mensaje dos veces: una sola ejecución.
-9. La corrida que solo cuenta no escribe ninguna fila, y sus totales son los de la corrida real.
-10. Las constancias de dos personas, una con un caso reservado y otra sin, son iguales.
+1. Debe igual a haber en cada asiento; totales por cuenta y saldos desde el libro, iguales.
+2. Cantidad de filas y resumen criptográfico de cada tabla de solo agregado, iguales. Cadena de la bitácora, verificada.
+3. La base rechaza, con el rol del servicio, editar o borrar un movimiento.
+4. Se buscan nombre, documento, teléfono, correo y cuenta de la persona sintética en: todas las bases, el almacén **con todas sus versiones**, los temas
+   y la cola de descarte, Redis, los registros y las trazas. Aparecen solo en lo conservado por ley.
+5. Con un servicio que dice `NO_SE_PUEDE` y los demás listos: nadie borró nada, la cuenta vuelve a operar y la solicitud se puede cerrar.
+6. Con la cuenta congelada no entra una recarga, y termina bien un retiro que estaba en viaje.
+7. Se mata el servicio entre cada par de pasos, y al volver termina solo.
+8. Un evento viejo con el nombre, después de borrar: no vuelve a escribirlo.
+9. El mismo mensaje dos veces: una sola ejecución. Una corrida simulada no escribe nada ni saltea la real.
+10. Una constancia de otro servicio, de otro intento o simulada: rechazada.
+11. Se restaura un respaldo de verdad y se reaplica la lista: la persona no vuelve.
+12. **Dos personas, una con un caso reservado y otra sin:** plan, mensajes, constancias, tiempos, simulación, pantalla y respuesta, iguales.
 
 ## Reparto propuesto
 | Lote | Qué | Depende de |
 |---|---|---|
-| 1 | `auditoria`: lista esperada, constancias, cierre por la base, aviso de lo que falta | — |
-| 2 | Pieza común en `plataforma`: consumir una vez, ejecutar, constancia | 1 |
-| 3 | `identidad` y `kyc`, con el almacén de archivos | 2 |
-| 4 | `nucleo-financiero`, `grupos`, `garantia` (contestan primero) | 2 |
-| 5 | El resto, un servicio por lote | 2 |
-| 6 | Vencimiento de lo conservado y respaldo restaurado | 3 a 5 |
-| 7 | Prueba de punta a punta con lo de arriba | todos |
-
-Los lotes 3, 4 y 5 no comparten archivos: pueden ir a la vez.
+| 1 | `auditoria`: estados, intentos, lista, constancias, reemisión, alarma y cierre | — |
+| 2 | `plataforma`: consumir una vez, marca de persona borrada, archivos por borrar, borrado con versiones | 1 |
+| 3 | `identidad`: congelar y descongelar | 1 |
+| 4 | Los que se pueden negar: `nucleo-financiero`, `grupos`, `garantia`, `aportes`, `entregas`, `tarifas`, `erp`, `inversiones`, `publicidad` | 2 y 3 |
+| 5 | `kyc`, `cumplimiento`, `transparencia`, `organizador`, `conversaciones` | 2 |
+| 6 | `notificaciones` y el borrado de `identidad`, últimos | 4 y 5 |
+| 7 | Lista fuera de los respaldos, restauración y vencimiento de lo conservado | 1 |
+| 8 | Prueba de punta a punta | todos |
 
 ## Decisiones abiertas
 | Tema | Supuesto | Quién decide |
 |---|---|---|
 | Conservar con nombre, aparte y cifrado, mientras corre el plazo | Sí | Legal |
 | Plazos y citas del catálogo de retención | Los actuales | Legal |
+| Bitácora, registro de accesos y textos libres que no se editan | Quedan hasta su plazo | Legal |
+| Cuánto viven los respaldos, y decírselo a la persona | Sin definir | Legal y sistemas |
+| **Alguien con una sanción firme borra todo y se registra de nuevo** | Se conserva lo mínimo para reconocerlo (documento resumido, sin nombre), igual para toda persona | Cumplimiento y Legal |
 | Qué ven los demás de un grupo cuando alguien se fue | «Participante que se fue» | Producto |
-| Mensajes que la persona mandó en un grupo | Se borra el texto y queda el lugar | Producto y Legal |
+| Días con la cuenta congelada esperando a un servicio | 7 | Cumplimiento |
 | Horas sin constancia antes de avisar | 24 | Cumplimiento |
