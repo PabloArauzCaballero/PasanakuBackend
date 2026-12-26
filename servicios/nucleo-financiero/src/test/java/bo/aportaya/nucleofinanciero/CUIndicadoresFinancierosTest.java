@@ -91,7 +91,7 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
                 reversoCU,
                 new EntradaReverso(
                         "rev-ind-" + tx, tx, "ERROR_OPERATIVO", "Aporte cobrado dos veces por error del canal"),
-                contextoDe(a.usuario()),
+                contextoDe(fixtura.usuario()), // la titular no puede pedir el reverso de su propio movimiento
                 fixtura.usuario());
 
         assertThat(salida.generaObligacionDeRestitucion()).isTrue();
