@@ -1501,6 +1501,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Transferir entre las dos cuentas y comprar en la tienda: tiene que pedir el código las dos veces.
 - [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
 - [ ] **Antes de avisar que TEST volvió**, avisar a quienes prueban: **«actualizá la app antes de entrar»**, con la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
+- [ ] Avisarles también que, en el backoffice, entrar a una pantalla que no es de su cargo los devuelve al Tablero sin explicación. Es lo esperado: el aviso llega después de TEST.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador, con el código que llega por correo.
@@ -1943,7 +1944,6 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
   apaga con `false`, y dejan de pedirse débitos.
 - **Fondo de garantía:** `MODELO_A_HABILITADO` sigue en `false`, además, hasta que se corrija lo que R3 anotó en #1123.
 - **Las consultas de `notificaciones` a otros servicios:** `NOTIFICACIONES_CONSULTAS_HABILITADO` no se carga. Una de ellas pide a `grupos` una ruta que todavía no existe (condición 274).
-- **Entrar a una pantalla que no es de tu cargo** (después de TEST): vuelve al Tablero sin explicar por qué. No es una falla de permisos: el aviso todavía no está.
 - **Pedir o aprobar un cambio de proveedor de mensajería** (#986, después de TEST): la pantalla de Proveedores es solo para mirar y lo dice. Está apagado en el código de la pantalla: no hay nada que cargar en Coolify.
 - **Devolver un pago o una cuota hechos con QR** (condiciones 132, 38 y 201): `REVERSO_DE_PAGO_CON_QR_HABILITADO`, `REVERSO_DE_CUOTA_CON_QR_HABILITADO` y `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` no se cargan, y valen `false`. Es condición de R7 para #1174. Se comprueba en el paso 7.
 - **Medidas cautelares:** hasta que se cierre la condición 199, en TEST no se aplica ninguna sobre una cuenta que alguien necesite usar. Avisarle a quien trabaje en Cumplimiento antes de abrir.
