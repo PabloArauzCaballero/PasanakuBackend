@@ -1,0 +1,97 @@
+# Reporte — Revisión independiente R4
+
+> **AVANCE: 2 / 6 — 33,3 %.**
+
+- Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/r4-revision-20261225`
+- Peldaño alcanzado: `TESTED` en lo completado, por suites locales. Nada se probó en un servidor.
+- Cada visto vale solo para el commit escrito y está sujeto a su CI completa. Si el código cambia, vuelve a revisión.
+- El detalle reservado no está en este archivo: lo tiene la orquestadora.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | **#1196, última unión para TEST: CONFORME en `61372503e8e27ffd5bebed323e63e96428a335df`** (276, 258, #1023, 209, 228 con #1191, #1200) | tareas `test`, `webTest`, `contractTest` e `integrationTest` | PASS, ver Evidencia |
+| H1.S1.M2 | #1201 (299): conforme en `c5b65fb87e4e59d727f3d507025c0cc4ff04bded` | `despliegue/host/pruebas/probar_choque_del_esquema.sh` | `fallos: 0` |
+
+### Otros vistos vigentes
+| Destino | Qué | Commit |
+|---|---|---|
+| TEST | #1189 | `2f73f64ad97e88223902d9c5d9450baf25d9dc31` |
+| TEST | #1193 (209) | `1ce683ec43f4c1c840942ba9deafcfc726bc7dec` |
+| TEST | 262, parte 1 | `a8bb4bfea78ffa824248edf785ab9cbf21fc25e1` |
+| TEST | 258 | `4e693df23c65d87451e40cb7ce5119cfe7e8d2f4` |
+| TEST | Cuota con segundo factor | `f4ba6eaa720bf6390f1a264380527f35c5918b46` |
+| TEST | 228 con #1191 | `8c8f86192fd2ed261e4a62789f7a7fec36d60c93` |
+| PRODUCCIÓN | 125 | `2db18f79d64423e7f6dd318f37e04b9b68f90e06` |
+| PRODUCCIÓN | 190 y 196 | `921c58cb7dca98935dee547bcca5539e666b13be` |
+| PRODUCCIÓN | 189, solo su último commit | `850a772c6c760a12fa792a7dd398eeeabcc0e863` |
+| PRODUCCIÓN | 173, por lectura | `cb2906999dedb0e0cd37aa946f94943f3c532f47` |
+| PRODUCCIÓN | 214 | `17fee4237cd2ba9a19f87c3d64c6ee9dd1bdb784` |
+| PRODUCCIÓN | 243, por lectura | `58c2b35cc8fd50581d4e39dd81cbfe07faae7fda` |
+| PRODUCCIÓN | 255 | `433d665eef4d662983a5d97a23c53f5a178a776b` |
+| PRODUCCIÓN | 259 | `3351966b304f10c768aab808900dab2cf84be92c` |
+| PRODUCCIÓN | #1138 | `4f47902302427079814377230082141caf5cecaf` |
+| PRODUCCIÓN | #1185 | `9f37d2b44b3059fa10a2da6d7decce79dace739f` |
+
+Quedaron sin efecto, reemplazados por los de arriba: #1023 `f02c0632d`, 258 `9c383692c`, 280 `73e5698ae`.
+
+## A medias
+### H1.S1.M3 — 285 (`453031e1c`) y 296 (`0b393c73a4b4ba3cbfe82fa2cdd0959f6d24607a`)
+- Qué anda: leídas las dos, sin hallazgos que frenen; controles del repositorio en verde sobre la 285.
+- Qué no anda: nada observado.
+- Qué falta exactamente: las suites de conversaciones, publicidad, comun-dominio y comun-archivos sobre `0b393c73a`, y los controles.
+- Dónde quedó: las suites se cortaron al cerrar la sesión. **No hay visto.**
+
+### H1.S1.M4 — 262, partes 2 y 3 (`9ac9f3ba0e8fe19eac8b63083d19b4ebe9af5745`) y 300 (`c3f3ca8645d0114ac8163c4c825661132fa25a08`)
+- Qué anda: leídas, sin hallazgos que frenen; controles en verde sobre `b327a4b0f`. La `c3f3ca864` contiene la 262.
+- Qué no anda: nada observado.
+- Qué falta exactamente: las suites de conversaciones y notificaciones sobre `c3f3ca864`, y comprobar que otro negocio recibe rechazo, también pidiendo los bytes. La prueba `contenidoDeOtroNegocio`, de E5, cubre eso.
+- Dónde quedó: sin ejecutar. **No hay visto.**
+
+### H1.S1.M5 — 116, 120, 216 y 218 contra el `test` de hoy
+- Qué anda: los arreglos de E7 no están en la punta; la parte de E13 de la 116 sí.
+- Qué no anda: nada observado.
+- Qué falta exactamente: comparar `origin/test` (`a1cea2507`) con `61372503e` en los archivos que deciden cada tema.
+- Dónde quedó: comparación empezada, **sin conclusión**.
+
+## Pendiente
+| Qué | Punta | Qué falta |
+|---|---|---|
+| 92 · 102 | `1ace9e0ec` · `19cf8138e` | Suites |
+| 247 · 248 (diseño) · 266 | `7afb5674a` (las dos primeras) · `c603a03ca` | Diferencia y suites |
+| 230/240 · 236 | `e59ece0c7` · `4ab9b8286` con `17062f93b` | Diferencia y suites |
+| 253 | `cb34e7f5a` | Suite de grupos |
+| 191 · 282, 293 y -h24 | `268f13c7a` · `83fb8073d` | Lectura de lo nuevo y suites |
+| #1154 · #1195 | `931477506` · `5cbccc645` | Corrección en curso · lectura y suites |
+| #1168 | `0b4645c8c` | Terminar la lectura |
+| Reclamos (184) | `967d2e099` | Corrección de E5 |
+| Corrida chica | `7d475afbf` · `2a329924c` | Sin empezar |
+
+Todo lo de PRODUCCIÓN está en pausa por indicación de la orquestadora.
+
+## Evidencia
+```text
+ad6d00b34  (61372503e solo suma archivos de la app y sus documentos)
+  nucleo-financiero  test 289 · webTest 246 · integrationTest 1339 · contractTest 30 · 0 fallas
+  transparencia      test 67  · webTest 82  · integrationTest 234  · contractTest 5  · 0 fallas
+  grupos             test 158 · webTest 257 · integrationTest 482  · contractTest 11 · 0 fallas
+  identidad          test 353 · 0 fallas
+26e19ad9f  (mismo árbol que la unión local que se corrió; después identidad solo cambió una línea de una prueba)
+  identidad          webTest 269 · integrationTest 704 · contractTest 26 · 0 fallas
+```
+- Artifact de capturas: ninguno, R4 no cambia pantallas.
+
+## No cubierto
+- La app ejecutada: en este entorno no hay Flutter.
+- Las pruebas del panel de la 276, y `probar_reconstruir.sh` de la 299.
+- Un servidor real, de TEST o de PRODUCCIÓN.
+
+## Desvíos del plan
+- La revisión de PRODUCCIÓN se cortó por pedido de la orquestadora, para cuidar la cuenta.
+
+## Riesgos residuales
+- Los vistos de PRODUCCIÓN son de ramas atrasadas: al unirlas hay que mirar la diferencia y repetir sus suites.
+
+## Decisiones y ambigüedades
+- Usuario: si alguien con la cuenta suspendida puede bajar su propio extracto. Hoy no puede.
+- Usuario: 301, si los chats de un negocio se separan por sucursal.
