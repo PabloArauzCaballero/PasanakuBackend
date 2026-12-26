@@ -1,0 +1,72 @@
+# Plan — Fotos sin metadatos, subidas acotadas y grupo «En curso» (111, 127 y 225)
+
+- Fecha: 2026-12-26 · Repo: PasanakuBackend · Rama: `claude/s6-archivos-20261226`, sobre `2dd060be4`
+- Predecesores: 285 (`453031e1c`) y servidor de la 225 (`7bf800bba`), los dos ya en la base
+- Resultado observable: la foto queda guardada sin ubicación ni datos del teléfono; una subida sin permiso o pasada de peso se
+  rechaza sin cargarla en memoria; el detalle de un grupo que empezó dice «En curso»
+- Kill-test: subir un JPEG con GPS y buscar la marca en el objeto guardado · contar cuántos bytes se leen de una subida sin
+  permiso · abrir el detalle de un grupo CONFORMADO con `iniciado` verdadero
+
+## Descubrimiento (en la base)
+| # | Hecho | Dónde |
+|---|---|---|
+| D1 | El limpiador existe y se usa solo al ENTREGAR perfil, chat y soporte | `AlmacenS3Adaptador.leer` |
+| D2 | Publicidad ya limpia al guardar las fotos de producto y de anuncio | `FotosDelProducto`, `ImagenesDeAnuncio`, `VistaPreviaDeCatalogo` |
+| D3 | El ZIP del catálogo se guarda tal como llegó, con sus fotos | `CU144CargarCatalogo` |
+| D4 | La cédula, los comprobantes y los documentos de negocio no se tocan: son evidencia | `AmbitoArchivo.quitaElRastro` |
+| D5 | Las rutas leen el archivo entero antes de llamar al caso de uso, que es quien mira permiso y peso | `RespuestasDelTicket`, `RutasDeMensajes`, publicidad |
+| D6 | Spring recibe el archivo antes de `@Permiso` (`resolve-lazily` apagado) y nada limita cuántos hay en memoria a la vez | `application.yml` |
+| D7 | `iniciado` está en el contrato de `grupos`; los indicadores ya lo cuentan. La app no lo usa | `grupos.yaml`, `apps/movil` |
+
+## Alcance
+- IN: lo de arriba, con pruebas · OUT: analítica y chats de negocios (otra sesión); limpiar lo ya guardado (la 285 lo cubre al
+  entregar); cambiar el estado del grupo
+- Ambigüedad: «las fotos» de la 111. Supuesto: las mismas que la 285 (las que ve otra persona). Confirmar con la coordinación
+
+## H1 — Las fotos se guardan sin metadatos (111)
+**CA:** Dada una foto con ubicación, cuando se sube, entonces el objeto guardado no la tiene y se ve derecha. **DoD:** MinIO real. **Estado:** TODO
+### H1.S1 — Guardado
+**CA:** peso y huella son los del archivo guardado. **DoD:** suites de abajo. **Estado:** TODO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | El almacén limpia al guardar | Sin marca; con orientación; cédula intacta | `:plataforma:comun-archivos:test` | TODO |
+| H1.S1.M2 | Soporte guarda el peso limpio | Fila = objeto | `conversaciones` integración | TODO |
+| H1.S1.M3 | Chat guarda el peso limpio | Fila = objeto | `conversaciones` integración | TODO |
+| H1.S1.M4 | El ZIP del catálogo se guarda con las fotos limpias | Sin marca en el ZIP | `publicidad` integración | TODO |
+
+## H2 — Permiso y peso antes de leer, con memoria acotada (127)
+**CA:** Dada una subida sin permiso o pasada de peso, entonces no se carga en memoria. **DoD:** HTTP real. **Estado:** TODO
+### H2.S1 — Lectura
+**CA:** varias a la vez no pasan del cupo. **DoD:** suites de abajo. **Estado:** TODO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Pieza única que lee dentro de un cupo de memoria | 40 a la vez no pasan del cupo | `:plataforma:comun-dominio:test` | TODO |
+| H2.S1.M2 | `@Permiso` se decide antes de recibir el archivo | 403 sin partes leídas | `comun-web` y HTTP real | TODO |
+| H2.S1.M3 | Perfil y KYC | Pasado de peso: cero bytes leídos | `identidad`, `kyc` | TODO |
+| H2.S1.M4 | Soporte | Ticket ajeno: cero bytes leídos | `conversaciones` | TODO |
+| H2.S1.M5 | Publicidad | Socio ajeno: cero bytes leídos | `publicidad` | TODO |
+| H2.S1.M6 | Chat | Conversación ajena: cero bytes leídos | `conversaciones` | TODO |
+
+## H3 — El grupo que empezó dice «En curso» (225)
+**CA:** Dado un grupo CONFORMADO e iniciado, su detalle dice «En curso». **DoD:** widget y capturas. **Estado:** TODO
+### H3.S1 — Pantalla
+**CA:** sin iniciar sigue igual. **DoD:** `flutter test`. **Estado:** TODO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Etiqueta del detalle | «En curso» solo si empezó y no terminó | `flutter test` dirigido | TODO |
+| H3.S1.M2 | Los indicadores lo cuentan (servidor) | La prueba de la base pasa | `CU69CicloRolRealTest` | TODO |
+
+## H4 — Regresión y controles
+**CA:** ningún control en rojo por este cambio. **DoD:** los de la tabla. **Estado:** TODO
+### H4.S1 — Controles
+**CA:** en verde. **DoD:** salida pegada. **Estado:** TODO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Regresión de los módulos tocados | 0 fallas | `./gradlew` por módulo | TODO |
+| H4.S1.M2 | Generados y verificadores | En verde | `regenerar.sh`, `verificar_*`, `spotlessCheck`, `testBarrido` | TODO |
+
+## Riesgos
+| Riesgo | Mitigación |
+|---|---|
+| Rechazar antes de recibir corta la conexión y la persona no ve el motivo | `max-swallow-size` igual al máximo del pedido, probado por HTTP real |
+| Pedir cupo dentro de otro cupo se traba | El cupo se pide en un solo lugar por subida |
