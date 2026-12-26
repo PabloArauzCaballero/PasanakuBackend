@@ -10856,7 +10856,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `pago_revertido_en`: cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.
 - `ultimo_error`: con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, `SIN_RESPUESTA` o `INESPERADO`). Nunca un mensaje.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-167 Entregar una compra con un código de un solo uso · CU-168 Administrar las sucursales del socio
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-167 Entregar una compra con un código de un solo uso · CU-168 Administrar las sucursales del socio · CU-176 Reclamar una compra entregada sin confirmar
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `pieza_creativa`, `publicacion_comercial`, `socio_comercial`, `sucursal_socio`. La referencian `codigo_de_entrega`, `compra_a_aliado_operacion`, `resena_compra`, `sugerencia_socio`. Reglas nombradas: `ck_compra_a_aliado_moneda`, `ck_compra_a_aliado_retenida`, `ix_compra_a_aliado_pendientes`, `ck_compra_a_aliado_cancelacion`, `ck_compra_a_aliado_intentos`, `ix_compra_a_aliado_cancelandose`, `ix_compra_a_aliado_por_revisar`.
 
@@ -10895,7 +10895,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** la clave de la compra identifica la compra, no las operaciones posteriores; sin esta tabla la confirmación no sería idempotente por su propia clave.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-167 Entregar una compra con un código de un solo uso
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-167 Entregar una compra con un código de un solo uso · CU-176 Reclamar una compra entregada sin confirmar
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `compra_a_aliado`.
 
@@ -11560,6 +11560,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `registrado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, opcional. | NINGUNA |
+| `revocado_en` | TIMESTAMPTZ | Marca temporal o fecha de revocado en `representante_socio_comercial`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `resena_compra`
 

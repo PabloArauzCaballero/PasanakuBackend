@@ -5386,6 +5386,7 @@ COMMENT ON COLUMN publicidad.representante_socio_comercial.alcance_sucursales IS
 COMMENT ON COLUMN publicidad.representante_socio_comercial.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.representante_socio_comercial.revocado_en IS '[NEGOCIO] Marca temporal o fecha de revocado en `representante_socio_comercial`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.permiso_usuario_socio IS '[NEGOCIO] un permiso dado a un usuario `A_MEDIDA` de un negocio.
 
 **Para qué sirve**: que el negocio decida acción por acción qué puede hacer cada persona suya.. tres roles fijos obligaban a dar de más («que retire plata para que pueda cargar una foto»). Lo que se quita no se borra: queda quién lo dio, quién lo quitó y cuándo.

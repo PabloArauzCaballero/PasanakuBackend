@@ -24,6 +24,7 @@ import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.LimitesDelPaquete;
 import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
+import bo.aportaya.publicidad.socios.aplicacion.VinculosConElNegocio;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.BitacoraDelSocio;
@@ -77,6 +78,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     DocumentosDelExpediente documentos;
     CU144CargarCatalogo cu144;
     CU145UsuariosDelSocio cu145;
+    VinculosConElNegocio vinculos;
     CambiarAccesoDelUsuario cambios;
     CargarExpediente cargar;
     CribarExpediente cribar;
@@ -145,6 +147,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 new BitacoraDelSocio(),
                 Reloj.delSistema());
         SucursalesDelSocio delNegocio = new SucursalesDelSocioRepositorio();
+        vinculos = new VinculosConElNegocio(tx, usuariosRepo, Reloj.delSistema());
         cu145 = new CU145UsuariosDelSocio(tx, roles, usuariosRepo, accesos, delNegocio, apoyo);
         cambios = new CambiarAccesoDelUsuario(tx, usuariosRepo, accesos, delNegocio, apoyo);
         cu146 = new CU146PerfilDelSocio(tx, roles);

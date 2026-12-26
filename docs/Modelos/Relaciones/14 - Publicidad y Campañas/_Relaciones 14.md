@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-relaciones_fk: 81
+relaciones_fk: 82
 ---
 
 # 14 — Publicidad y Campañas · relaciones
 
-Las **81 claves foráneas** que salen de las tablas de este módulo.
+Las **82 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -28,6 +28,7 @@ Las **81 claves foráneas** que salen de las tablas de este módulo.
 | [[codigo_de_entrega.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
 | [[compra_a_aliado.comprada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[compra_a_aliado.entregada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[compra_a_aliado.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | sí |
 | [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
 | [[compra_a_aliado.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[compra_a_aliado.sucursal_socio_id → sucursal_socio]] | [[sucursal_socio]] | — | sí |

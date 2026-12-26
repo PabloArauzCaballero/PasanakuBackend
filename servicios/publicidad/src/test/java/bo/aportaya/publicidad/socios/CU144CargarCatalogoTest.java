@@ -151,8 +151,7 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
             salidas.add(f.get());
         }
         hilos.shutdown();
-        assertThat(salidas).contains("CONFIRMADA");
-        assertThat(salidas).allMatch(s -> s.equals("CONFIRMADA") || s.equals("AP-CU144-03"));
+        assertThat(salidas).as("las dos reciben la misma respuesta").containsExactly("CONFIRMADA", "CONFIRMADA");
         assertThat(contar("SELECT count(*) FROM publicidad.publicacion_comercial WHERE socio_comercial_id = ?", socio))
                 .isEqualTo(3);
         System.out.println("CONCURRENCIA | confirmarImportacionDeCatalogo x2 en paralelo -> " + salidas

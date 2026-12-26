@@ -2,13 +2,14 @@ import { inject, Injectable, signal } from '@angular/core'
 import { ClaveDeOperacion } from '../../../nucleo/clave-de-operacion'
 import { Sesion } from '../../../nucleo/sesion'
 
-type Duda = { clave: string; monto: string }
+/** `esOtro`: la persona ya dijo que no era el retiro igual (AP-CU11-25). Repetir sin eso sería otro pedido con la misma clave. */
+type Duda = { clave: string; monto: string; esOtro?: true }
 const DONDE = 'aportaya.retiros-en-duda'
 
 /**
  * Los retiros que no sabemos si se hicieron, por persona y negocio. Quedan escritos en la pestaña ANTES de enviarse y hasta
  * saber cómo terminaron: ni salir de «Retirar», ni recargar, ni volver a ingresar pueden empezar otro retiro con otra clave.
- * Solo la clave y el monto; nunca el código, la evidencia ni la cuenta. No es un secreto: sin la sesión no sirve (95.6.2).
+ * Solo la clave, el monto y si dijo que es otro; nunca el código, la evidencia ni la cuenta. No es un secreto: sin la sesión no sirve (95.6.2).
  */
 @Injectable({ providedIn: 'root' })
 export class RetirosEnDuda {
@@ -26,8 +27,13 @@ export class RetirosEnDuda {
     return this.dudas()[this.de(socioId)]?.monto ?? null
   }
 
-  anotar(socioId: string, monto: string): void {
-    this.guardar({ ...this.dudas(), [this.de(socioId)]: { clave: this.clave(socioId), monto } })
+  /** Lo que la persona contestó sobre ese retiro sin confirmar: el reintento manda lo mismo. */
+  esOtro(socioId: string): boolean {
+    return this.dudas()[this.de(socioId)]?.esOtro === true
+  }
+
+  anotar(socioId: string, monto: string, esOtro = false): void {
+    this.guardar({ ...this.dudas(), [this.de(socioId)]: { clave: this.clave(socioId), monto, ...(esOtro ? { esOtro } : {}) } })
   }
 
   /** Ese envío no llegó a pedir nada: no hay duda, y la clave sigue siendo la misma. */

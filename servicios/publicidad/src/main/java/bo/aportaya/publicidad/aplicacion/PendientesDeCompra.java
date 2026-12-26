@@ -90,7 +90,7 @@ final class PendientesDeCompra {
         try {
             switch (c.estado()) {
                 case "PENDIENTE_RETENCION" -> cierre.averiguar(c, seLiberaSola(c), sistema);
-                case "RECHAZADA" -> cierre.revisarCerrada(c, seLiberaSola(c), sistema);
+                case "RECHAZADA" -> cierre.revisarCerrada(c, sistema);
                 case "RETENIDA" -> cierre.terminarCancelacion(c, sistema);
                 default -> entrega.pagarSiCorresponde(c, sistema);
             }

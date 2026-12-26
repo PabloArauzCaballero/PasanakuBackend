@@ -323,6 +323,8 @@ COLUMNAS_AGREGADAS = {
     # sucursal del usuario (NULL = TODAS, lo que tenian los de antes).
     ("representante_socio_comercial", "alcance_sucursales"),
     ("representante_socio_comercial", "version"),
+    # 2026-12-25 · E3 (condicion 188): cuando se le quito el acceso. NULL en las bajas de antes: no se guardaba.
+    ("representante_socio_comercial", "revocado_en"),
     ("expediente_kyb_socio", "version"),
     ("cuenta_billetera", "socio_comercial_id"),
     ("retencion_saldo", "socio_comercial_id"),

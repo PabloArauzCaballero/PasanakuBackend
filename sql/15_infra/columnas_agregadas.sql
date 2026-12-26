@@ -255,6 +255,8 @@ ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS al
 ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS ck_representante_socio_comercial_alcance_sucursales;
 ALTER TABLE publicidad.representante_socio_comercial ADD CONSTRAINT ck_representante_socio_comercial_alcance_sucursales CHECK (alcance_sucursales IN ('ELEGIDAS', 'TODAS'));
 COMMENT ON COLUMN publicidad.representante_socio_comercial.alcance_sucursales IS 'CK, NULL';
+ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS revocado_en TIMESTAMPTZ;
+COMMENT ON COLUMN publicidad.representante_socio_comercial.revocado_en IS 'NULL';
 ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS rol VARCHAR(10);
 ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS ck_representante_socio_comercial_rol;
 ALTER TABLE publicidad.representante_socio_comercial ADD CONSTRAINT ck_representante_socio_comercial_rol CHECK (rol IN ('ADMIN', 'ATENCION', 'A_MEDIDA', 'VENTAS'));

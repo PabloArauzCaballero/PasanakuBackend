@@ -139,4 +139,5 @@ export 'package:aportaya_cliente_publicidad/src/model/termino_frecuente.dart';
 export 'package:aportaya_cliente_publicidad/src/model/tramo_horario.dart';
 export 'package:aportaya_cliente_publicidad/src/model/usuario_del_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/venta_del_socio.dart';
+export 'package:aportaya_cliente_publicidad/src/model/vinculo_con_el_negocio.dart';
 

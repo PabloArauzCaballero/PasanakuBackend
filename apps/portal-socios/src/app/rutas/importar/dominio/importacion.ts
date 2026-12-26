@@ -30,7 +30,7 @@ const POR_CODIGO: Readonly<Record<string, string>> = {
   DUPLICADO: 'Repite otra fila de la planilla.',
 }
 const FORMATO_POR_COLUMNA: Partial<Record<Columna, string>> = {
-  precio: 'Escribilo con dos decimales, como 120.50.',
+  precio: 'Escribilo con dos decimales y sin separador de miles, como 1240.50.',
   stock: 'Tiene que ser un número entero.',
   entregaEstimadaDias: 'Tiene que ser un número entero de días.',
   vigenteHasta: 'Usá el formato AAAA-MM-DD.',

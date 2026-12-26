@@ -113,7 +113,7 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.1.0
+  version: 5.2.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -2836,6 +2836,30 @@ paths:
         '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }
 
+  /socios/interno/{socioId}/vinculos/{usuarioId}:
+    get:
+      operationId: consultarVinculoConElNegocio         # CU-145 (4.2.0, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Si el usuario es o fue parte del negocio"
+      description: >-
+        Solo `SERVICIO_NUCLEO_FINANCIERO`. Nucleo la usa para que nadie del negocio firme la liberacion de su retiro. Verdadero si
+        hoy tiene un vinculo activo con cualquier rol o es su representante legal, o si dejo de ser parte hace menos de `meses`.
+        Una baja sin fecha conocida cuenta como vinculado. Quien nunca fue parte recibe 200 con `false`; un negocio que no existe,
+        404. No incluye a los beneficiarios finales, que se conocen por documento. No dice el rol ni las fechas.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: meses, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 60, default: 12 } }
+      responses:
+        '200':
+          description: Si es o fue parte del negocio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VinculoConElNegocio' }
+        '400': { description: '`meses` fuera de 1 a 60' }
+        '404': { description: El negocio no existe }
+        '403': { description: No es el servicio autorizado }
+        '401': { description: Sin token }
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -3712,6 +3736,7 @@ components:
         venceEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · hasta cuando el saldo queda apartado' }
         entregadaEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · cuando se confirmo la entrega' }
         pagoRevertidoEn: { type: [string, 'null'], format: date-time, description: '4.1.0 · cuando se reverso el pago; el estado no cambia. Null si no se reverso' }
+        categoriaCodigo: { type: [string, 'null'], maxLength: 40, description: '5.2.0 · codigo de la categoria del producto (`listarCategoriasDeLaTienda`). Null si no tiene' }
         puedeRetirar: { type: boolean, description: '4.0.0 · si corresponde ofrecer «Mostrar codigo»; el servidor re-verifica' }
         sucursal:
           description: '4.0.0 · donde se retira; null si no se eligio.'
@@ -4410,6 +4435,14 @@ components:
         usuarioId: { type: string, format: uuid }
         rol: { $ref: '#/components/schemas/RolDelSocio' }
         estadoSocio: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
+    VinculoConElNegocio:
+      type: object
+      additionalProperties: false
+      required: [socioId, usuarioId, vinculado]
+      properties:
+        socioId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        vinculado: { type: boolean }
   responses:
     BilleteraNoDisponible:
       description: AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma

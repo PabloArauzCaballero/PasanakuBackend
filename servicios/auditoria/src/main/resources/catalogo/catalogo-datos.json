@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 394,
+   "columnas": 395,
    "relaciones": 82,
    "appendOnly": 6,
    "conDatosPersonales": 3,
@@ -91244,6 +91244,11 @@
      "casoDeUso": "CU-168",
      "titulo": "Administrar las sucursales del socio",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-176",
+     "titulo": "Reclamar una compra entregada sin confirmar",
+     "endpoints": []
     }
    ]
   },
@@ -91365,6 +91370,11 @@
     {
      "casoDeUso": "CU-167",
      "titulo": "Entregar una compra con un código de un solo uso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-176",
+     "titulo": "Reclamar una compra entregada sin confirmar",
      "endpoints": []
     }
    ]
@@ -95431,6 +95441,16 @@
      "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
      "origenNegocio": "convencion",
      "sistema": "INTEGER, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revocado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de revocado en representante_socio_comercial.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
