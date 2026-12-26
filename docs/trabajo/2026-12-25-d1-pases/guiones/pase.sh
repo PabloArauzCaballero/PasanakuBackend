@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Corre, en orden, los comandos de la guia del pase. Uso: bash pase/pase.sh <etapa>
-#   cuentas · correo · preparar · cerrar · desplegar · comprobar · confirmar · abrir   (y reabrir · volver · ver)
+#   cuentas · correo · preparar · canales · cerrar · desplegar · comprobar · confirmar · abrir   (y reabrir · volver · abandonar · ver)
 # Las que cambian TEST paran en el primer PARAR. Las que solo miran siguen, y al final dicen todo lo que hay que resolver.
 # Los nombres de aca llevan «_» para no chocar con los de los comandos de la guia, que corren en esta misma terminal.
 _RAIZ=${APORTAYA_RAIZ:-/opt/aportaya}
 cd "$_RAIZ" || exit 1
-_P=$_RAIZ/pase; _ETAPA=${1:-}; _SALIDAS=$_RAIZ/respaldos/pase; mkdir -p "$_SALIDAS" "$_P/estado"; chmod 700 "$_SALIDAS"
+_P=$_RAIZ/pase; _ETAPA=${1:-}; _SALIDAS=$_RAIZ/respaldos/pase; mkdir -p "$_SALIDAS" "$_P/estado"; chmod 700 "$_RAIZ/respaldos" "$_SALIDAS"; [ ! -d secretos ] || chmod 700 secretos
 if [ "$_ETAPA" = ver ]; then grep -H . "$_P"/estado/* 2> /dev/null | sed 's|.*/||'; tail -n 5 logs/autodespliegue.log; exit 0; fi
-case $_ETAPA in cuentas | correo | preparar | cerrar | desplegar | comprobar | confirmar | abrir | reabrir | volver) ;; *) sed -n '2,3p' "$0"; exit 2 ;; esac
+case $_ETAPA in cuentas | correo | preparar | canales | cerrar | desplegar | comprobar | confirmar | abrir | reabrir | volver | abandonar) ;; *) sed -n '2,3p' "$0"; exit 2 ;; esac
 trap '' HUP # si se corta la conexion, sigue; con «ver» se mira por donde va
 exec 8> "$_P/.corriendo"; flock -n 8 || { echo "PARAR: ya hay una etapa corriendo. Mirar con: bash pase/pase.sh ver"; exit 1; }
 ( cd "$_P" && [ -s huella ] && sha256sum --quiet -c huella ) > /dev/null 2>&1 || { echo "PARAR: los guiones estan incompletos o alguien los cambio. Repetir el paso 1 de la hoja corta"; exit 1; }
@@ -22,9 +22,13 @@ if [ "$(docker inspect -f '{{.State.Running}}' $PG 2> /dev/null)" != true ] && [
   for _ in $(seq 60); do docker exec $PG pg_isready -q 2> /dev/null && break; sleep 1; done; sleep 2
 fi
 ADMIN=$(docker exec $PG printenv POSTGRES_USER)
-sql() { docker exec -i $PG psql -U "$ADMIN" -d pasanaku -v ON_ERROR_STOP=1 "$@"; }
 GUIONES="reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh"
 . "$_P/bloques/funciones.sh"; . "$_P/juicios.sh"
+# Un fallo a la izquierda de un «|» no se ve en el codigo de salida. No se usa «pipefail»: con «| grep -q» o «| head» el que
+# escribe se corta con 141 y daria fallos falsos. En su lugar, cada consulta y cada texto que falla queda anotado, y eso es PARAR.
+_FALLOS=$_P/estado/.fallos
+sql() { docker exec -i $PG psql -U "$ADMIN" -d pasanaku -v ON_ERROR_STOP=1 "$@"; local r=$?; case $r in 0 | 141) ;; *) echo "una consulta fallo ($r)" >> "$_FALLOS" ;; esac; return $r; }
+texto() { if [ -s "$_P/textos/$1/$2" ]; then cat "$_P/textos/$1/$2"; else echo "falta $1/$2" | tee -a "$_FALLOS" >&2; return 1; fi; }
 [ "$(sql -tAc 'select 1' 2> /dev/null < /dev/null)" = 1 ] || { echo "PARAR: no se puede leer la base. Avisar a la orquestadora"; exit 1; }
 
 anotar() { echo "$1 $PASE $(date +%s) $(TZ=America/La_Paz date '+%d/%m %H:%M')" > "$_P/estado/$_ETAPA"; }
@@ -40,9 +44,11 @@ tocada() { [ -e "$_P/estado/base-tocada" ]; } # la base ya puede tener el cambio
 # juzgar <archivo> <codigo de salida> <criterio>...: el primero que no se cumple manda
 juzgar() {
   local f=$1 rc=$2 c n; shift 2
+  [ ! -s "$_FALLOS" ] || { echo "PARAR: $(head -1 "$_FALLOS")"; return; }
+  grep -qE '^(psql:|ERROR|FATAL|fatal:|Error response from daemon|OCI runtime)|No such (container|file)|command not found|Permission denied' "$f" && { echo "PARAR: un comando dio error"; return; }
   for c in "$@"; do
     case $c in
-      info) [ "$rc" = 0 ] || { echo "PARAR: el comando fallo"; return; }; grep -qE 'AVISAR|SIN DATO' "$f" && echo AVISAR || echo ANOTADO; return ;;
+      info) [ "$rc" = 0 ] || { echo "PARAR: el comando fallo"; return; }; grep -q '[^[:space:]]' "$f" || { echo "PARAR: no contesto nada"; return; }; grep -qE 'AVISAR|SIN DATO' "$f" && echo AVISAR || echo ANOTADO; return ;;
       seguir) grep -qw PARAR "$f" && { echo PARAR; return; }; grep -qw SEGUIR "$f" || { echo "PARAR: no dijo SEGUIR"; return; } ;;
       seguir=*) n=$(grep -cw SEGUIR "$f"); { [ "$n" = "${c#*=}" ] && ! grep -qw PARAR "$f"; } || { echo PARAR; return; } ;;
       dice=*) grep -qE -- "${c#*=}" "$f" || { echo "PARAR: no salio lo esperado"; return; } ;;
@@ -71,7 +77,7 @@ correr() { # etapa · «para»: se detiene en el primer PARAR
     case " $_reglas " in *toca-la-base*) printf '\n    tarda cerca de dos horas; se mira desde otra terminal con: bash pase/pase.sh ver\n    ' ;; esac
     while :; do
       cd "$_RAIZ" || exit 1
-      (umask 077; : > "$_f")
+      (umask 077; : > "$_f"); : > "$_FALLOS"
       case " ${_r[*]} " in
         *" pantalla "*) echo; . "$_P/bloques/$_id.sh" 7<&- 8>&-; _rc=$?; _v=SEGUIR; [ $_rc = 0 ] || _v=PARAR ;;
         *) . "$_P/bloques/$_id.sh" > "$_f" 2>&1 < /dev/null 7<&- 8>&-; _rc=$?; cd "$_RAIZ" || exit 1; _v=$(juzgar "$_f" "$_rc" "${_r[@]}") ;;
@@ -87,18 +93,23 @@ correr() { # etapa · «para»: se detiene en el primer PARAR
     case $_v in PARAR*) _FALTAN=$((_FALTAN + 1)); [ "$2" = para ] && break ;; esac
   done 7< "$_P/bloques/indice.tsv"
 }
+solo_ci() { [ "$_ETAPA" = preparar ] && [ "$_FALTAN" = 1 ] && grep '^PARAR' "$_RESUMEN" | grep -q 'Corrida completa del CI'; }
 terminar() {
   echo; echo "Resumen, para mandar a la orquestadora: $_RESUMEN"
-  if [ "$_FALTAN" = 0 ]; then anotar SEGUIR; echo SEGUIR; else anotar PARAR; grep '^PARAR' "$_RESUMEN"; echo "PARAR: $_FALTAN sin resolver"; exit 1; fi
+  if [ "$_FALTAN" = 0 ]; then anotar SEGUIR; echo SEGUIR
+  elif solo_ci; then anotar SOLO-CI; echo "PARAR SOLO POR EL CI: hoy es lo esperado. Se puede seguir con «canales»; para «cerrar» hay que repetir «preparar» y que diga SEGUIR"
+  else anotar PARAR; grep '^PARAR' "$_RESUMEN"; echo "PARAR: $_FALTAN sin resolver"; exit 1; fi
 }
 
 case $_ETAPA in
   cuentas | correo) correr "$_ETAPA" para; terminar ;;
   preparar) tocada && { echo "PARAR: el pase ya empezo a cambiar la base"; exit 1; }
     correr preparar todo; terminar ;;
+  canales) [ "$(cut -d' ' -f1,2 "$_P/estado/preparar" 2> /dev/null)" = "SOLO-CI $PASE" ] || exige bien preparar
+    correr canales para; terminar ;;
   cerrar)
     tocada && { echo "PARAR: el pase ya empezo a cambiar la base. Cerrar otra vez pisaria el respaldo"; exit 1; }
-    exige fresca preparar 12
+    exige fresca preparar 12; exige bien canales
     echo "Esto CIERRA TEST hasta que termine el pase."; palabra CERRAR
     correr cerrar para; [ "$_FALTAN" = 0 ] || echo "Si se decide no seguir: bash pase/pase.sh reabrir"
     terminar; echo "Avisar a la orquestadora que puede fusionar. Ya se puede correr: bash pase/pase.sh desplegar" ;;
@@ -113,15 +124,26 @@ case $_ETAPA in
     [ -s respaldos/servicios-detenidos.txt ] && xargs docker start < respaldos/servicios-detenidos.txt > /dev/null
     [ -s respaldos/bin-antes.txt ] && cp -a "$(cat respaldos/bin-antes.txt)"/. bin/ && rm -f respaldos/bin-antes.txt
     docker ps -aq --filter name='^gateway-' | head -1 | xargs -r docker start > /dev/null
-    rm -f vigia/mantenimiento respaldos/servicios-detenidos.txt "$_P/estado/cerrar"; systemctl start aportaya-vigia.timer 2> /dev/null
-    [ -n "$(docker ps -q --filter name='^gateway-')" ] && echo "SEGUIR: TEST esta abierto con la version de antes. El despliegue automatico sigue en pausa: si la orquestadora ya fusiono, tiene que deshacerlo" || { echo "PARAR: la entrada no abrio"; exit 1; } ;;
+    rm -f vigia/mantenimiento respaldos/servicios-detenidos.txt "$_P/estado/cerrar"
+    [ ! -e respaldos/pase-en-curso.txt ] || mv respaldos/pase-en-curso.txt respaldos/pase-no-hecho.txt # desde aca se cargan datos nuevos: ese respaldo ya no sirve para «volver»
+    systemctl enable --now aportaya-vigia.timer 2> /dev/null
+    [ -n "$(docker ps -q --filter name='^gateway-')" ] && echo "SEGUIR: TEST esta abierto con la version de antes. El despliegue automatico sigue en pausa: si la orquestadora ya fusiono, tiene que deshacerlo. Si el pase no se hace: bash pase/pase.sh abandonar" || { echo "PARAR: la entrada no abrio"; exit 1; } ;;
   volver)
-    [ -s respaldos/pase-en-curso.txt ] || { echo "PARAR: no hay respaldo anotado"; exit 1; }
+    [ -s respaldos/pase-en-curso.txt ] || { echo "PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora"; exit 1; }
     if [ ! -e "$_P/estado/base-devuelta" ]; then
-      echo "Esto VUELVE A LA VERSION DE ANTES y borra lo cargado en TEST desde este respaldo:"; cut -d' ' -f1 respaldos/pase-en-curso.txt; palabra VOLVER
+echo "Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este respaldo:"; _D=$(cut -d' ' -f1 respaldos/pase-en-curso.txt)
+      echo "  respaldo de las $(TZ=America/La_Paz date -r "$_D" '+%H:%M del %d/%m' 2> /dev/null || echo '(no esta el archivo)'), hora de Bolivia"
+      contar > "$_P/estado/.ahora"; awk -F'|' 'NR==FNR {a[$1 FS $2]=$3; next} {printf "  se pierden: %s %s %s\n", $3-a[$1 FS $2], $1, $2}' respaldos/conteo-del-respaldo.txt "$_P/estado/.ahora"
+      if [ -e "$_P/estado/desplegar" ]; then echo "  TEST YA SE ABRIO con la version nueva: hay personas que pudieron cargar datos."; palabra "BORRAR LO NUEVO"; else palabra VOLVER; fi
       correr volver para; [ "$_FALTAN" = 0 ] || terminar; date > "$_P/estado/base-devuelta"
     fi
     echo "Avisar a la orquestadora: tiene que deshacer la fusion en test. Se espera hasta 60 minutos."
     correr volver2 para; [ "$_FALTAN" = 0 ] || terminar
-    rm -f "$_P"/estado/*; anotar SEGUIR; echo "SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa" ;;
+    rm -f "$_P"/estado/* vigia/mantenimiento; mv respaldos/pase-en-curso.txt respaldos/pase-vuelto.txt; systemctl enable --now aportaya-vigia.timer 2> /dev/null
+    anotar SEGUIR; echo "SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar" ;;
+  abandonar)
+    tocada && { echo "PARAR: la base ya cambio. Usar «volver»"; exit 1; }
+    [ ! -e respaldos/pase-en-curso.txt ] || { echo "PARAR: TEST esta cerrado. Antes, «reabrir»"; exit 1; }
+    git -C repo fetch -q origin test && git -C repo diff --quiet "$(cat ultimo-construido)" FETCH_HEAD -- . ':!docs' || { echo "PARAR: test no tiene lo que esta desplegado. La orquestadora tiene que deshacer la fusion antes de prender lo automatico"; exit 1; }
+    systemctl enable --now aportaya-autodespliegue.timer && rm -f "$_P"/estado/* && echo "SEGUIR: el despliegue automatico quedo prendido, y el pase abandonado" ;;
 esac

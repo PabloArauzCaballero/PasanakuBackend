@@ -98,7 +98,7 @@ Abrir una terminal en el servidor y dejarla abierta hasta el final. **Los guione
 
 ```bash
 ssh root@161.97.85.216
-cd /opt/aportaya; PASE=$(cat pase/PASE); GUIA=$(cat pase/version-de-la-guia); . pase/bloques/funciones.sh
+cd /opt/aportaya; PASE=$(cat pase/PASE); GUIA=$(cat pase/version-de-la-guia); . pase/bloques/funciones.sh; texto() { cat "pase/textos/$1/$2"; }
 PG=aportaya-postgres
 ADMIN=$(docker exec $PG printenv POSTGRES_USER)
 sql() { docker exec -i $PG psql -U "$ADMIN" -d pasanaku -v ON_ERROR_STOP=1 "$@"; }
@@ -129,7 +129,7 @@ if j["total_count"]!=len(j["jobs"]) or not j["jobs"]: mal.append("no se leyeron 
 mal+=["%s: %s" % (x["name"],x["conclusion"] or x["status"]) for x in j["jobs"] if x["conclusion"]!="success" and "solo en main" not in x["name"]]
 print("PARAR: "+"\n       ".join(mal) if mal else "SEGUIR, %d controles" % len(j["jobs"]))' "$1"
 }
-git -C repo fetch -q origin "$PASE" && corrida "$(git -C repo rev-parse FETCH_HEAD)" | tee respaldos/corrida-del-pase.txt
+corrida "$PASE" | tee respaldos/corrida-del-pase.txt
 ```
 
 Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que se admite es «Punta a punta — solo en main». Si después entra un commit más al pase, hay que lanzar otra corrida.
@@ -255,7 +255,7 @@ piezas() {
   mira "anular una invitacion en la app (312)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_anular_invitacion.dart revocarInvitacionDelGrupo
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
-git -C repo fetch -q origin "$PASE" && piezas repo FETCH_HEAD
+piezas repo "$PASE"
 ```
 
 Tiene que salir `SEGUIR`. Con los interruptores en `true` y una pieza de menos, nadie podría transferir o comprar. `SOBRA` quiere decir que entró algo que quedaba afuera, sin su app. **No se resuelve apagándolos**: se para
@@ -294,7 +294,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 
 <!-- pase: cuentas | seguir -->
 ```bash
-systemctl stop aportaya-autodespliegue.timer
+systemctl disable --now aportaya-autodespliegue.timer
 [ "$(systemctl is-active aportaya-autodespliegue.timer)" = inactive ] && echo SEGUIR || echo "PARAR: no se detuvo"
 ```
 
@@ -302,8 +302,7 @@ Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya es
 
 <!-- pase: cuentas | juez=cuentas -->
 ```bash
-bajar_cuentas() { mkdir -p pase; git -C repo fetch -q origin "$PASE" && git -C repo show FETCH_HEAD:despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh > pase/cuentas.sh; }
-bajar_cuentas && bash pase/cuentas.sh 2>&1 | grep -v '^\[aviso\]' | tail -40
+bash pase/cuentas.sh 2>&1 | grep -v '^\[aviso\]' | tail -40
 for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] || echo "SIN ARCHIVO $s"; done
 ```
 
@@ -357,7 +356,7 @@ mirar_cuentas() (
   docker exec coolify php artisan tinker --execute='echo "aplicacion 13: ".(\App\Models\Application::find(13)?->name ?? "NO EXISTE");'; echo
   e=$(revisar_cuentas "$T/compose.yml") && [ -z "$e" ] && echo SEGUIR || echo "PARAR: $e"
 )
-git -C repo fetch -q origin "$PASE" && mirar_cuentas repo FETCH_HEAD
+mirar_cuentas repo "$PASE"
 ```
 
 Tiene que decir el nombre de la aplicación de la API (`aportaya-api`) y `SEGUIR`. No muestra ninguna clave. Si dice `PARAR`:
@@ -372,7 +371,7 @@ Tiene que decir el nombre de la aplicación de la API (`aportaya-api`) y `SEGUIR
 
 <!-- pase: preparar | seguir -->
 ```bash
-bajar_cuentas; docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_contains($v->key,"_SERVICIO_")) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | bash pase/cuentas.sh --comprobar coolify grupos entregas inversiones garantia kyc nucleo-financiero erp cumplimiento publicidad transparencia aportes
+docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_contains($v->key,"_SERVICIO_")) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | bash pase/cuentas.sh --comprobar coolify grupos entregas inversiones garantia kyc nucleo-financiero erp cumplimiento publicidad transparencia aportes
 ```
 
 Se nombran las once porque `notificaciones` y `alarmas` nacen recién con el esquema nuevo (T1). Tiene que terminar en `SEGUIR: 11 cuentas con token`. Si no:
@@ -405,8 +404,8 @@ no sale, nadie nuevo entra. Las dos comprobaciones frenan el pase.
 <!-- pase: correo | pantalla -->
 ```bash
 read -rsp 'Correo de destino: ' DESTINO; export DESTINO; echo
-git -C repo fetch -q origin "$GUIA" && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/ensayo/probar-correo.py > /tmp/probar-correo.py
-docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_starts_with($v->key,"GMAIL_") || $v->key==="NOTIFICATION_EMAIL_PROVIDER") echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | python3 /tmp/probar-correo.py; unset DESTINO
+DICE=$(docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_starts_with($v->key,"GMAIL_") || $v->key==="NOTIFICATION_EMAIL_PROVIDER") echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | python3 -I pase/textos/guia/ensayo/probar-correo.py 2>&1); unset DESTINO
+echo "$DICE"; grep -q '^MANDADO' <<< "$DICE" # si no lo mando, PARAR
 ```
 
 Tiene que decir `MANDADO`, **y la persona tiene que confirmar que lo recibió** (mirar también correo no deseado). Si dice `PARAR` o no llega, no empezar el pase. La
@@ -477,10 +476,10 @@ Una variable que no figura toma el valor por omisión del código. Pasarle el ar
 ```bash
 cargadas() {
   local f=respaldos/valores-de-test.txt par v x mal=0; [ -s "$f" ] || { echo "PARAR: no se leyo Coolify"; return; }
-  for par in TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=true COMPRA_EXIGIR_SEGUNDO_FACTOR=true RETIRO_DESEMBOLSO_MODO=prueba SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04 NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api; do
+  for par in TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=true COMPRA_EXIGIR_SEGUNDO_FACTOR=true RETIRO_DESEMBOLSO_MODO=prueba SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04 NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api NOTIFICATION_EMAIL_PROVIDER=gmail_api; do
     grep -qxF "$par" "$f" || { echo "cargar $par"; mal=1; }
   done
-  for v in URL_BACKOFFICE APORTAYA_RETENCION_VENCIMIENTO_CRON CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD GMAIL_CLIENT_ID APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
+  for v in URL_BACKOFFICE APORTAYA_RETENCION_VENCIMIENTO_CRON CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
     grep -qE "^$v=.+" "$f" && ! grep -qxF "$v=(vacia)" "$f" || { echo "cargar $v"; mal=1; }
   done
   for par in IDENTIDAD_FACTOR_CORREO_OPERADOR=true MODELO_A_HABILITADO=true CONSUMO_DE_ASIENTOS_HABILITADO=false CONSUMO_DE_SOCIOS_HABILITADO=false EXIGIR_CUENTA_DE_SERVICIO=false; do
@@ -490,8 +489,8 @@ cargadas() {
     grep -E "^$v=" "$f" | grep -qv '=(vacia)$' && { echo "borrar $v"; mal=1; }
   done
   # Solo si el codigo del pase la trae (condicion 216): sin ella no termina ningun alta de negocio, y con otro perfil cumplimiento no arranca.
-  git -C repo fetch -q origin "$PASE" || { echo "PARAR: no se pudo leer el codigo del pase"; return; }
-  if git -C repo show FETCH_HEAD:docker-compose.coolify.yml | grep -q CRIBADO_LISTAS_SIMULADAS; then
+  [ -s pase/textos/pase/docker-compose.coolify.yml ] || { echo "PARAR: no se pudo leer el codigo del pase"; return; }
+  if texto pase docker-compose.coolify.yml | grep -q CRIBADO_LISTAS_SIMULADAS; then
     grep -qxF CRIBADO_LISTAS_SIMULADAS=true "$f" || { echo "cargar CRIBADO_LISTAS_SIMULADAS=true"; mal=1; }
     x=$(docker exec "$(docker ps --format '{{.Names}}' | grep '^cumplimiento-' | head -1)" printenv SPRING_PROFILES_ACTIVE)
     case $x in local | test) echo "perfil de cumplimiento: $x" ;; *) echo "el perfil de cumplimiento es «$x», y las listas simuladas piden local o test"; mal=1 ;; esac
@@ -539,8 +538,7 @@ Muestra nombres, nunca valores:
 
 <!-- pase: preparar,cerrar | seguir -->
 ```bash
-git -C repo fetch -q origin "$PASE"
-LISTA=$(git -C repo show FETCH_HEAD:docker-compose.coolify.yml | grep -oE '\$\{[A-Z0-9_]+:-(true|false)\}' | sed -E 's/^..([A-Z0-9_]+).*/\1/' | sort -u | tr '\n' ' ')
+LISTA=$(texto pase docker-compose.coolify.yml | grep -oE '\$\{[A-Z0-9_]+:-(true|false)\}' | sed -E 's/^..([A-Z0-9_]+).*/\1/' | sort -u | tr '\n' ' ')
 docker exec -e LISTA="$LISTA" coolify php artisan tinker --execute='$l=array_filter(explode(" ",getenv("LISTA"))); $m=0; $n=0; foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ if(!in_array($v->key,$l,true)) continue; $n++; $x=(string)$v->value; if($x!=="" && $x!=="true" && $x!=="false"){ $m++; echo "corregir ".$v->key."\n"; } } echo "conocidos: ".count($l).", cargados: ".$n."\n".((count($l)>0 && $m===0) ? "SEGUIR" : "PARAR")."\n";' 2>/dev/null
 ```
 
@@ -596,8 +594,8 @@ El despliegue automático ya está en pausa desde `pase.sh cuentas`. Acá se con
 
 <!-- pase: cerrar | juez=frenado -->
 ```bash
-systemctl stop aportaya-autodespliegue.timer
-systemctl stop aportaya-vigia.timer 2>/dev/null; mkdir -p vigia respaldos && touch vigia/mantenimiento
+systemctl disable --now aportaya-autodespliegue.timer
+systemctl disable --now aportaya-vigia.timer 2>/dev/null; mkdir -p vigia respaldos && touch vigia/mantenimiento
 systemctl is-active aportaya-autodespliegue.service aportaya-autodespliegue.timer
 pgrep -af 'GradleDaemon|gradlew'
 df -BG /var/lib/docker
@@ -690,7 +688,7 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
 
 <!-- pase: preparar | info -->
 ```bash
-atrasados() { git -C repo fetch -q origin "$GUIA" && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/asientos-atrasados.sql | sql -X; }
+atrasados() { texto guia consultas/asientos-atrasados.sql | sql -X; }
 atrasados | tee respaldos/asientos-atrasados-antes.txt
 ```
 
@@ -709,7 +707,7 @@ atrasados | tee respaldos/asientos-atrasados-antes.txt
 
   <!-- pase: preparar | juez=devoluciones | reservado -->
   ```bash
-  devoluciones() { git -C repo fetch -q origin "$GUIA" && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/devoluciones-sin-aplicar.sql | sql -X; }
+  devoluciones() { texto guia consultas/devoluciones-sin-aplicar.sql | sql -X; }
   ( umask 077; devoluciones | tee respaldos/devoluciones-antes.txt )
   ```
 
@@ -752,7 +750,7 @@ Q
 <!-- pase: preparar | info -->
 ```bash
 git -C repo fetch -q origin dev
-( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql | sql -X > respaldos/grupos-antes-del-pase.txt ); grep -c . respaldos/grupos-antes-del-pase.txt; tail -3 respaldos/grupos-antes-del-pase.txt
+( umask 077; texto pase despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql | sql -X > respaldos/grupos-antes-del-pase.txt ); grep -c . respaldos/grupos-antes-del-pase.txt; tail -3 respaldos/grupos-antes-del-pase.txt
 ```
 
 Tiene que salir: tres listas, cada una con su cantidad de filas, y `ROLLBACK` al final. Si hay filas, seguir y avisar **cuántas**. No copiar el
@@ -778,7 +776,7 @@ Se espera `0`, o `1` con la persona de prueba de T2. Si hay más, avisar a la or
 
 <!-- pase: preparar | seguir | reservado -->
 ```bash
-de_d1() { git -C repo fetch -q origin "$GUIA" && git -C repo show "FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/$1.sql" | sql -X "${@:2}"; }
+de_d1() { texto guia "consultas/$1.sql" | sql -X "${@:2}"; }
 vencidas() { de_d1 compras-con-plazo-cumplido "$@"; }
 sin_pagar() { de_d1 entregas-sin-pagar "$@"; }
 vencidas | tee respaldos/compras-vencidas-antes.txt; sin_pagar | tee respaldos/entregas-sin-pagar-antes.txt
@@ -796,7 +794,7 @@ if [ "$n" = 'sin leer' ] || [ "$m" = 'sin leer' ]; then echo PARAR; else echo SE
 
 <!-- pase: preparar | seguir -->
 ```bash
-descargos() { git -C repo fetch -q origin "$PASE" && git -C repo show FETCH_HEAD:despliegue/diagnosticos/recargos_de_descargos_aceptados.sql | sql -X "$@"; }
+descargos() { texto pase despliegue/diagnosticos/recargos_de_descargos_aceptados.sql | sql -X "$@"; }
 ( umask 077; descargos > respaldos/descargos-antes-del-pase.txt 2>&1 ); grep -q '^ROLLBACK' respaldos/descargos-antes-del-pase.txt && echo SEGUIR || echo "PARAR: no se pudo leer"
 ```
 
@@ -839,8 +837,8 @@ Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar 
 ```bash
 impuestos() { # antes <ref del pase>, o despues
   local arregla=0
-  [ "$1" = antes ] && git -C repo fetch -q origin "$2" 2>/dev/null && git -C repo cat-file -e FETCH_HEAD:sql/15_infra/correccion_303_semillas_sin_repetidos.sql 2>/dev/null && arregla=1
-  git -C repo fetch -q origin "$GUIA" && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' -v arregla=$arregla '{print} /^vigentes/ {n++; if ($2<1 || ($2>1 && !arregla)) m++; else if ($2>1) a++} /^codigos distintos/ {d++; if ($2!=0) m++} /por revisar/ {c++; if ($2!=0) a++} END {print (!n || d!=1 || c!=2 || m) ? "PARAR" : a ? "AVISAR" : "SEGUIR"}'
+  [ "$1" = antes ] && git -C repo cat-file -e "$2:sql/15_infra/correccion_303_semillas_sin_repetidos.sql" 2>/dev/null && arregla=1
+  texto guia consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' -v arregla=$arregla '{print} /^vigentes/ {n++; if ($2<1 || ($2>1 && !arregla)) m++; else if ($2>1) a++} /^codigos distintos/ {d++; if ($2!=0) m++} /por revisar/ {c++; if ($2!=0) a++} END {print (!n || d!=1 || c!=2 || m) ? "PARAR" : a ? "AVISAR" : "SEGUIR"}'
 }
 impuestos antes "$PASE" | tee respaldos/impuestos-antes.txt
 ```
@@ -857,7 +855,7 @@ En el paso 7-I se repite, antes de cerrar días.
 
 <!-- pase: preparar | juez=libro -->
 ```bash
-libro() { git -C repo fetch -q origin "$PASE" && git -C repo show "FETCH_HEAD:docs/operacion/control-previo-del-libro$1.sql" | sql -X 2>&1; }
+libro() { texto pase "docs/operacion/control-previo-del-libro$1.sql" | sql -X 2>&1; }
 libro | tee respaldos/libro-antes-del-pase.txt
 ```
 
@@ -884,8 +882,7 @@ Con `PARAR`, avisar a la orquestadora y a E15 cuántos son, antes de tocar el es
 
 <!-- pase: preparar | dice=ROLLBACK -->
 ```bash
-git -C repo fetch -q origin ba6b2f68d9aebb55f26d990ebf69ddb9f2d84c78
-( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/reembolsos_ejecutados_sin_devolver.sql | sql -X > respaldos/reembolsos-antes-del-pase.txt ); tail -4 respaldos/reembolsos-antes-del-pase.txt
+( umask 077; texto guia consultas/reembolsos_ejecutados_sin_devolver.sql | sql -X > respaldos/reembolsos-antes-del-pase.txt ); tail -4 respaldos/reembolsos-antes-del-pase.txt
 ```
 
 Tiene que salir: `(0 rows)` y `ROLLBACK`. Si hay filas, el pase sigue, pero **avisar cuántas son, sin importes**: el código nuevo no las arregla solo y E15
@@ -895,7 +892,7 @@ prepara cómo devolverlas. Un reembolso de los últimos minutos puede estar en c
 
 <!-- pase: preparar | dice=ROLLBACK -->
 ```bash
-( umask 077; git -C repo fetch -q origin "$GUIA" && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/reversos-de-cuotas-por-qr.sql | sql -X > respaldos/reversos-qr-antes.txt ); cat respaldos/reversos-qr-antes.txt
+( umask 077; texto guia consultas/reversos-de-cuotas-por-qr.sql | sql -X > respaldos/reversos-qr-antes.txt ); cat respaldos/reversos-qr-antes.txt
 ```
 
 Tiene que terminar en `ROLLBACK`. Si no es `0`, el pase sigue; avisar la cantidad.
@@ -905,7 +902,7 @@ Tiene que terminar en `ROLLBACK`. Si no es `0`, el pase sigue; avisar la cantida
 <!-- pase: preparar | info -->
 ```bash
 git -C repo fetch -q origin "$GUIA"
-git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/retiros-que-siguen-activos.sql | sql -X
+texto guia consultas/retiros-que-siguen-activos.sql | sql -X
 ```
 
 `participantes_visibles` tiene que ser mayor que 0; si da 0, faltan permisos y el resto no sirve. Si `participantes_afectados` da 0, no hay nada que
@@ -917,7 +914,7 @@ y no se corrige a mano en la base.
 <!-- pase: preparar | info -->
 ```bash
 git -C repo fetch -q origin dev
-( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/altas_con_datos_invalidos.sql | sql -X > respaldos/altas-invalidas.txt ); sed '/identificadores internos/,$d' respaldos/altas-invalidas.txt; tail -1 respaldos/altas-invalidas.txt
+( umask 077; texto pase despliegue/diagnosticos/altas_con_datos_invalidos.sql | sql -X > respaldos/altas-invalidas.txt ); sed '/identificadores internos/,$d' respaldos/altas-invalidas.txt; tail -1 respaldos/altas-invalidas.txt
 ```
 
 Tiene que salir: `ROLLBACK` al final. Muestra solo cantidades; la lista queda en el servidor y no se copia. Si hay cantidades, el pase sigue: avisar a Cumplimiento
@@ -927,8 +924,7 @@ Tiene que salir: `ROLLBACK` al final. Muestra solo cantidades; la lista queda en
 
 <!-- pase: preparar | info -->
 ```bash
-git -C repo fetch -q origin 36d15ce6aa5fe630e682661cfb90ba7879f79a20
-( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-ciclo-termina/evidencia/antes-de-desplegar.sql | sql -X > respaldos/grupos-terminados-antes.txt ); grep -cE '^\(0 (rows|filas)\)' respaldos/grupos-terminados-antes.txt; tail -3 respaldos/grupos-terminados-antes.txt
+( umask 077; texto pase docs/trabajo/2026-12-25-e11-ciclo-termina/evidencia/antes-de-desplegar.sql | sql -X > respaldos/grupos-terminados-antes.txt ); grep -cE '^\(0 (rows|filas)\)' respaldos/grupos-terminados-antes.txt; tail -3 respaldos/grupos-terminados-antes.txt
 ```
 
 Son ocho consultas. **El pase sigue en todos los casos**; lo que cambia es qué no se hace después:
@@ -1083,9 +1079,8 @@ las tres tienen que decir `255`.
 
 <!-- pase: preparar | juez=sin_aporte | reservado -->
 ```bash
-git -C repo fetch -q origin 4cc842ae64cabe72eb56118ebe42fab26726ffa6
-git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-retiro-con-cuota-vencida/evidencia/antes-de-desplegar.sql | sql -X | tee respaldos/devoluciones-antes.txt
-git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-reparto-del-cierre/evidencia/antes-de-desplegar.sql | sql -X | tee respaldos/reparto-antes.txt
+texto pase docs/trabajo/2026-12-25-e11-retiro-con-cuota-vencida/evidencia/antes-de-desplegar.sql | sql -X | tee respaldos/devoluciones-antes.txt
+texto pase docs/trabajo/2026-12-25-e11-reparto-del-cierre/evidencia/antes-de-desplegar.sql | sql -X | tee respaldos/reparto-antes.txt
 ```
 
 - `reembolsos_sin_aporte` tiene que dar `0`. Si no, **parar** y avisar a E11.
@@ -1099,7 +1094,7 @@ queda apartado: **no se paga hasta reprocesarlo**, en el paso 7.
 
 <!-- pase: preparar | dice=[(]0 rows[)] -->
 ```bash
-git -C repo fetch -q origin "$PASE" && git -C repo show FETCH_HEAD:despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql | sql -X
+texto pase despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql | sql -X
 ```
 
 **Topes de retiro, si el pase trae #1095.** Desde el pase, **quien ya superó su tope no puede retirar hasta el día o el mes siguiente**. Correr la consulta «Contar antes» de `docs/operacion/cupo-de-retiros.md`
@@ -1152,8 +1147,7 @@ Las dos últimas líneas son los reembolsos y las comisiones apartados que nadie
 
 <!-- pase: preparar | info | reservado -->
 ```bash
-git -C repo fetch -q origin 4cc842ae64cabe72eb56118ebe42fab26726ffa6
-( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-retiro-con-cuota-vencida/evidencia/cuotas-pagadas-con-la-plata-devuelta.sql | sql -X | tee respaldos/cuotas-172-antes.txt )
+( umask 077; texto pase docs/trabajo/2026-12-25-e11-retiro-con-cuota-vencida/evidencia/cuotas-pagadas-con-la-plata-devuelta.sql | sql -X | tee respaldos/cuotas-172-antes.txt )
 ```
 
 Con filas no frena: es plata que le falta a un grupo, y la resuelve Tesorería. Nada se corrige solo.
@@ -1162,8 +1156,7 @@ Con filas no frena: es plata que le falta a un grupo, y la resuelve Tesorería. 
 
 <!-- pase: preparar | info | reservado -->
 ```bash
-git -C repo fetch -q origin 5284449ba1a233fbdb4820d9d4eafcf376ce01e3
-( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-reversar-un-reverso/evidencia/reversos-de-cuotas-deshechos.sql | sql -X | tee respaldos/reversos-178-antes.txt )
+( umask 077; texto pase docs/trabajo/2026-12-25-e11-reversar-un-reverso/evidencia/reversos-de-cuotas-deshechos.sql | sql -X | tee respaldos/reversos-178-antes.txt )
 ```
 
 Sin filas, no hay ninguno. Con filas no frena el despliegue: avisar a Tesorería y a E11, para que una persona mire cada caso.
@@ -1173,7 +1166,7 @@ Sin filas, no hay ninguno. Con filas no frena el despliegue: avisar a Tesorería
 <!-- pase: preparar | info | reservado -->
 ```bash
 git -C repo fetch -q origin "$GUIA"
-( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/reversos-deshechos.sql | sql -X | tee respaldos/reversos-deshechos-antes.txt )
+( umask 077; texto guia consultas/reversos-deshechos.sql | sql -X | tee respaldos/reversos-deshechos-antes.txt )
 ```
 
 Sin filas, nada que hacer. Con filas no frena el pase: van a Contabilidad, y nada se corrige a mano. Si `mayor_no_se_entero` es mayor que `0`, avisarle que hay que comparar esa billetera con el mayor. Si el movimiento es
@@ -1213,7 +1206,7 @@ avisar ya a la orquestadora y a E11, que las resuelven por su camino normal. **N
 
 <!-- pase: preparar | seguir -->
 ```bash
-sin_publicar() { git -C repo fetch -q origin "$GUIA" && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/eventos-sin-publicar.sql | sql -XtA | grep '|'; }
+sin_publicar() { texto guia consultas/eventos-sin-publicar.sql | sql -XtA | grep '|'; }
 bajando() { awk -F'|' 'NR==FNR {a[$1]=$2; next} {n++; if ($2>0 && !($1 in a && $2<a[$1])) {print "no baja: " $1 ", " $2; m=1}} END {print (n>=15 && !m) ? "SEGUIR" : "PARAR"}' "$1" "$2"; }
 sin_publicar | tee respaldos/eventos-antes-1.txt; sleep 300; sin_publicar > respaldos/eventos-antes-2.txt; bajando respaldos/eventos-antes-1.txt respaldos/eventos-antes-2.txt
 ```
@@ -1234,7 +1227,7 @@ Tiene que salir `(0 rows)`. Si hay filas, **parar** y avisar a E1: el valor lo c
 <!-- pase: preparar | info -->
 ```bash
 git -C repo fetch -q origin "$GUIA"
-( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/medidas-de-cuenta-sin-aviso.sql | sql -X | tee respaldos/medidas-sin-aviso-antes.txt )
+( umask 077; texto guia consultas/medidas-de-cuenta-sin-aviso.sql | sql -X | tee respaldos/medidas-sin-aviso-antes.txt )
 ```
 
 Con `(0 rows)`, seguir. Si hay filas, **no frenan el pase**: van a Cumplimiento, que las resuelve por su camino normal, nunca a mano en la base.
@@ -1252,7 +1245,7 @@ Con `(0 rows)`, seguir. Si hay filas, **no frenan el pase**: van a Cumplimiento,
 <!-- pase: preparar | info -->
 ```bash
 git -C repo fetch -q origin "$GUIA"
-git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/salidas-de-grupo-iniciadas.sql | sql -X | tee respaldos/salidas-de-grupo-antes.txt
+texto guia consultas/salidas-de-grupo-iniciadas.sql | sql -X | tee respaldos/salidas-de-grupo-antes.txt
 ```
 
 Si alguna no da `0`, avisar a la orquestadora y a E12. Después del pase esos trámites quedan quietos: ningún trabajo automático los sigue. **Los de la fila 9 los revisa una persona antes de pagar ese turno.** Lo que hay en curso se
@@ -1285,7 +1278,7 @@ Sin filas, no hay nadie trabado. Si hay, después del pase se sigue `docs/operac
 
 <!-- pase: preparar | juez=incompatibles -->
 ```bash
-git -C repo fetch -q origin "$PASE" && git -C repo show FETCH_HEAD:despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | tee respaldos/funciones-incompatibles.txt
+texto pase despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | tee respaldos/funciones-incompatibles.txt
 ```
 
 - `S1`: personas que reúnen dos funciones incompatibles. No frena, pero se corrige **ahora** desde el backoffice, quitando uno de los dos roles con su motivo.
@@ -1316,8 +1309,7 @@ Prueba con los datos reales todas las restricciones que trae el pase, sin tocar 
 
 <!-- pase: preparar | dice=^SEGUIR$ -->
 ```bash
-git -C repo fetch -q origin "$PASE"
-E=/opt/aportaya/ensayo-$(date -u +%Y%m%dT%H%M%SZ); mkdir "$E" && git -C repo archive FETCH_HEAD sql despliegue | tar -x -C "$E"
+E=/opt/aportaya/ensayo-$(date -u +%Y%m%dT%H%M%SZ); mkdir "$E" && git -C repo archive "$PASE" sql despliegue | tar -x -C "$E"
 bash "$E/despliegue/host/ensayar-en-copia.sh" $PG pasanaku "$E" | tee respaldos/ensayo-en-copia.txt
 ```
 
@@ -1344,7 +1336,7 @@ Pegar la función, que se usa también en el paso 5-B:
 ```bash
 canales() { # <ref del pase> [-crear]
   local d falta k=aportaya-kafka
-  d=$(mktemp -d /tmp/canales.XXXXXX); git -C repo fetch -q origin "$1" && git -C repo archive FETCH_HEAD | tar -x -C "$d" || { echo "PARAR: no se pudo leer $1"; return; }
+  d=$(mktemp -d /tmp/canales.XXXXXX); git -C repo archive "$1" | tar -x -C "$d" || { echo "PARAR: no se pudo leer $1"; return; }
   { python3 -B "$d/scripts/listar_topicos.py"; echo aportaya.identidad.revocacion; } | sort -u > respaldos/canales-esperados.txt; rm -rf "$d"
   existen() { docker exec "$k" kafka-topics --bootstrap-server kafka:9092 --list | sort -u > respaldos/canales-existentes.txt; comm -23 respaldos/canales-esperados.txt respaldos/canales-existentes.txt > respaldos/canales-que-faltan.txt; }
   existen; [ "$(wc -l < respaldos/canales-esperados.txt)" -gt 100 ] && [ -s respaldos/canales-existentes.txt ] || { echo "PARAR: no se pudo leer la lista"; return; }
@@ -1359,16 +1351,27 @@ canales() { # <ref del pase> [-crear]
 docker inspect -f '{{.HostConfig.Memory}}' aportaya-kafka   # 1610612736 o más; si dice menos, PARAR
 ```
 
-Primero solo mirar, y después crear.
+Primero solo mirar:
 
-<!-- pase: preparar | seguir -->
+<!-- pase: preparar | info -->
 ```bash
-canales "$PASE" | sed "s/^PARAR$/se crean ahora/"
+canales "$PASE" | sed "s/^PARAR$/se crean con: bash pase\/pase.sh canales/"
+```
+
+Crearlos va en su propia etapa, `bash pase/pase.sh canales`, que solo corre si `preparar` terminó sin ningún `PARAR` (hoy se admite uno, el de la corrida del CI):
+
+<!-- pase: canales | juez=memoria_kafka -->
+```bash
+docker inspect -f '{{.HostConfig.Memory}}' aportaya-kafka
+```
+
+<!-- pase: canales | seguir -->
+```bash
 canales "$PASE" -crear
 docker inspect -f 'oom={{.State.OOMKilled}} reinicios={{.RestartCount}}' aportaya-kafka
 ```
 
-La primera dice cuántos faltan. La segunda tiene que terminar en `SEGUIR`. Lo probé con un Kafka real y los canales de la versión vieja: faltaban 92, y tardó un minuto y medio. T1 lo repitió con los 17 servicios viejos andando: 99 segundos, Kafka llegó a 642 MB de 1.536, ningún servicio se reinició ni anotó errores, y los nuevos arrancaron bien después. En el servidor puede tardar más. Si se corta, o si Kafka se reinicia, esperar a que vuelva y repetir: sigue desde donde quedó.
+Tiene que terminar en `SEGUIR`. Lo probé con un Kafka real y los canales de la versión vieja: faltaban 92, y tardó un minuto y medio. T1 lo repitió con los 17 servicios viejos andando: 99 segundos, Kafka llegó a 642 MB de 1.536, ningún servicio se reinició ni anotó errores, y los nuevos arrancaron bien después. En el servidor puede tardar más. Si se corta, o si Kafka se reinicia, esperar a que vuelva y repetir: sigue desde donde quedó.
 
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
 
@@ -1413,13 +1416,25 @@ docker ps -q --filter name='^gateway-' | xargs -r docker stop
 for i in $(seq 20); do P=$(sin_publicar | awk -F'|' '{s+=$2; n++} END {print (n>=15) ? s+0 : "sin leer"}'); echo "pendientes: $P"; [ "$P" = 0 ] && break; sleep 15; done; [ "$P" = 0 ] && echo SEGUIR || echo PARAR
 ```
 
-Con `PARAR`, no respaldar todavía: ver qué servicio no baja, con `sin_publicar`, y avisar. Reabrir con `docker start` del gateway si se va a demorar. Después, el respaldo:
+Con `PARAR`, no respaldar todavía: ver qué servicio no baja, con `sin_publicar`, y avisar. Reabrir con `docker start` del gateway si se va a demorar. Se vuelven a contar los mensajes apartados, ya con todo quieto: volver atrás restaura la base, no Kafka, y así se sabe cuáles son del pase:
 
-<!-- pase: cerrar | dice=.dump -->
+<!-- pase: cerrar | info -->
+```bash
+colas > respaldos/colas-antes.txt; echo "colas con mensajes apartados: $(awk '$2 > 0' respaldos/colas-antes.txt | wc -l) de $(grep -c . respaldos/colas-antes.txt)"
+```
+
+Después, el respaldo, con el conteo de lo que lleva adentro:
+
+```bash
+contar() { sql -tAc "SELECT 'personas', '', count(*) FROM identidad.usuario UNION ALL SELECT 'movimientos', moneda::text, count(*) FROM nucleo_financiero.transaccion_billetera GROUP BY 2 UNION ALL SELECT 'importe', moneda::text, sum(monto_total) FROM nucleo_financiero.transaccion_billetera GROUP BY 2 ORDER BY 1, 2"; }
+```
+
+
+<!-- pase: cerrar | dice=^RESPALDO HECHO$ -->
 ```bash
 D=/opt/aportaya/respaldos/antes-del-pase-$(date -u +%Y%m%dT%H%M%SZ).dump; mkdir -p respaldos
-VIEJO=$(cat ultimo-construido); echo "$D $VIEJO" | tee respaldos/pase-en-curso.txt
-docker exec $PG pg_dump -U "$ADMIN" -Fc pasanaku > "$D" && chmod 600 "$D" && ls -lh "$D"
+VIEJO=$(cat ultimo-construido); contar > respaldos/conteo-del-respaldo.txt
+( umask 077; docker exec $PG pg_dump -U "$ADMIN" -Fc pasanaku > "$D" ) && ls -lh "$D" && echo "$D $VIEJO" | tee respaldos/pase-en-curso.txt && echo RESPALDO HECHO
 ```
 
 Ahora **probar** el respaldo. Un respaldo que no se restauró no cuenta:
@@ -1487,11 +1502,11 @@ No se instalan solos, a propósito. Lo automático sigue frenado desde el paso 2
 ```bash
 GUIONES="reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh"
 systemctl is-active aportaya-autodespliegue.timer
-git -C repo fetch -q origin "$PASE" && G=$(mktemp -d) && git -C repo archive FETCH_HEAD despliegue/host | tar -x -C "$G"
+G=$(mktemp -d) && git -C repo archive "$PASE" despliegue/host | tar -x -C "$G"
 B=bin-antes-$(date -u +%Y%m%dT%H%M%SZ); cp -a bin "$B"; [ -s respaldos/bin-antes.txt ] || echo "$B" > respaldos/bin-antes.txt
 for g in $GUIONES; do install -m 755 "$G/despliegue/host/$g" bin/$g && cmp "$G/despliegue/host/$g" bin/$g && echo "igual $g"; done
 grep -c '^revisar_cuentas()' bin/reconstruir-si-cambio.sh
-mirar_cuentas repo FETCH_HEAD
+mirar_cuentas repo "$PASE"
 ```
 
 Tiene que salir: `inactive`, seis líneas `igual`, un `1` y `SEGUIR`. **Con cualquier otra cosa no se fusiona.** 
@@ -1508,14 +1523,14 @@ La orquestadora fusiona el PR del pase en `test`. Nadie más. Esperar su confirm
 
 <!-- pase: desplegar | seguir | esperar=60 -->
 ```bash
-git -C repo fetch -q origin "$PASE" && git -C repo fetch -q origin test && git -C repo diff --quiet "$PASE" FETCH_HEAD -- . ':!docs' && echo SEGUIR || echo "PARAR: test todavia no tiene el codigo del pase"
+git -C repo fetch -q origin test && git -C repo diff --quiet "$PASE" FETCH_HEAD -- . ':!docs' && echo SEGUIR || echo "PARAR: test todavia no tiene el codigo del pase"
 ```
 
 Con el código ya en `test` y antes de construir, repetir la consulta de funciones incompatibles (no cambia nada):
 
 <!-- pase: desplegar | dice=^IGUAL$ -->
 ```bash
-git -C repo fetch -q origin test && git -C repo show FETCH_HEAD:despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | diff respaldos/funciones-incompatibles.txt - && echo IGUAL
+texto pase despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | diff respaldos/funciones-incompatibles.txt - && echo IGUAL
 ```
 
 Tiene que salir `IGUAL`, o solo menos personas en `S1`. Con otra diferencia, **parar** y avisar: el backoffice ya está cerrado y no se puede corregir desde ahí.
@@ -1549,7 +1564,7 @@ Con `PARAR`, repetir a los 5 minutos. Si alguien fusionó otra cosa en `test` de
 rm -rf /opt/aportaya/pase-nuevo && mkdir /opt/aportaya/pase-nuevo
 git -C /opt/aportaya/repo fetch -q origin test
 git -C /opt/aportaya/repo archive FETCH_HEAD | tar -x -C /opt/aportaya/pase-nuevo
-canales test -crear
+canales "$PASE" -crear
 ```
 
 Si se cerró la terminal, volver a pegar la función del paso 3-C. **Freno, antes de levantar un solo servicio** (condición 144): tiene que terminar en `SEGUIR`. Compara nombre por nombre, incluidas todas las colas de error. Con todo creado tarda segundos.
@@ -1646,7 +1661,7 @@ Después, otra vez la comparación de grupos contra el libro. Tiene importes: se
 
 <!-- pase: desplegar | juez=grupos -->
 ```bash
-( umask 077; sql -X < /opt/aportaya/repo/despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql > respaldos/grupos-despues-del-pase.txt ); tail -3 respaldos/grupos-despues-del-pase.txt
+( umask 077; texto pase despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql | sql -X > respaldos/grupos-despues-del-pase.txt ); tail -3 respaldos/grupos-despues-del-pase.txt
 ```
 
 Tiene que dar las mismas filas que antes del pase, o menos. Si hay más, avisar a E15.
@@ -1655,7 +1670,7 @@ Y la consulta de fondos de garantía, que no cambia nada:
 
 <!-- pase: desplegar | juez=filas -->
 ```bash
-sql -X < /opt/aportaya/repo/despliegue/diagnosticos/fondos_con_recargo_ya_devuelto.sql
+texto pase despliegue/diagnosticos/fondos_con_recargo_ya_devuelto.sql | sql -X
 ```
 
 Tiene que salir: `(0 rows)`. Si hay filas, seguir y avisar: cada una se corrige con un ajuste aprobado por una persona.
@@ -1843,10 +1858,9 @@ Reembolsos de cuotas (condición 38): el servidor rechaza con `AP-CU19-20` pedir
 
 <!-- pase: comprobar | seguir=2 -->
 ```bash
-git -C repo fetch -q origin ba6b2f68d9aebb55f26d990ebf69ddb9f2d84c78
-( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/reembolsos_ejecutados_sin_devolver.sql | sql -X > respaldos/reembolsos-despues-del-pase.txt )
+( umask 077; texto guia consultas/reembolsos_ejecutados_sin_devolver.sql | sql -X > respaldos/reembolsos-despues-del-pase.txt )
 [ -s respaldos/reembolsos-antes-del-pase.txt ] && grep -q ROLLBACK respaldos/reembolsos-despues-del-pase.txt && cmp -s respaldos/reembolsos-antes-del-pase.txt respaldos/reembolsos-despues-del-pase.txt && echo SEGUIR || echo PARAR
-( umask 077; git -C repo fetch -q origin "$GUIA" && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/reversos-de-cuotas-por-qr.sql | sql -X > respaldos/reversos-qr-despues.txt )
+( umask 077; texto guia consultas/reversos-de-cuotas-por-qr.sql | sql -X > respaldos/reversos-qr-despues.txt )
 grep -q ROLLBACK respaldos/reversos-qr-antes.txt && cmp -s respaldos/reversos-qr-antes.txt respaldos/reversos-qr-despues.txt && echo SEGUIR || echo PARAR
 ```
 
@@ -1876,7 +1890,7 @@ El evaluador es el servicio `alarmas` del compose, y viene con #1164 (E6). Revis
 
 <!-- pase: comprobar | juez=cuentas_nuevas -->
 ```bash
-bajar_cuentas && bash pase/cuentas.sh notificaciones alarmas 2>&1 | grep -v '^\[aviso\]' | tail -20
+bash pase/cuentas.sh notificaciones alarmas 2>&1 | grep -v '^\[aviso\]' | tail -20
 for s in notificaciones alarmas; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] && echo "archivo $s" || echo "SIN ARCHIVO $s"; done
 ```
 
@@ -2053,7 +2067,7 @@ Las dos tienen que decir `SEGUIR`. Con `PARAR` en la primera, **el pase no se da
 <!-- pase: confirmar | seguir -->
 ```bash
 git -C repo fetch -q origin "$GUIA"
-git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/permisos-de-la-base.sql | sql -XtA
+texto guia consultas/permisos-de-la-base.sql | sql -XtA
 ```
 
 Tiene que decir `SEGUIR`. **No correr en su lugar la prueba de humo del esquema (`prueba_humo.sql`) sobre esta base:** siembra operaciones de prueba y las deja guardadas.
@@ -2298,7 +2312,7 @@ Pasarle a Contabilidad cuántas facturas ya guardadas no se aceptarían hoy. Cue
 
 <!-- pase: confirmar | info -->
 ```bash
-git -C repo show origin/test:docs/trabajo/2026-12-25-e14-liquidacion-publicidad/evidencia/contar-datos-viejos.sql | sql -X | tee respaldos/facturas-publicidad-viejas.txt
+texto pase docs/trabajo/2026-12-25-e14-liquidacion-publicidad/evidencia/contar-datos-viejos.sql | sql -X | tee respaldos/facturas-publicidad-viejas.txt
 ```
 
 No frena el pase. Si el archivo no existe, esa parte no entró.
@@ -2349,8 +2363,9 @@ Con un `ERROR`, no agregó nada. Si algo no da así, **PARAR**: no cerrar días 
 <!-- pase: abrir | dice=autodespliegue -->
 ```bash
 rm -f vigia/mantenimiento respaldos/servicios-detenidos.txt respaldos/bin-antes.txt
-systemctl start aportaya-autodespliegue.timer
-systemctl start aportaya-vigia.timer 2>/dev/null; systemctl list-timers 'aportaya*' --no-pager
+[ ! -e respaldos/pase-en-curso.txt ] || mv respaldos/pase-en-curso.txt respaldos/pase-terminado.txt # «volver» ya no borra lo que se cargue desde aca
+systemctl enable --now aportaya-autodespliegue.timer
+systemctl enable --now aportaya-vigia.timer 2>/dev/null; systemctl list-timers 'aportaya*' --no-pager
 ```
 
 Guardar el respaldo hasta que la orquestadora diga que se puede borrar.
@@ -2426,8 +2441,7 @@ no se paga solo: hay que tratarlo aparte.
 **Entregas automáticas detenidas** (condición 181, de E4). Ve también las `FALLIDA`, que la cuenta de arriba no muestra. Solo lee; trae identificadores internos, así que el resultado queda en el servidor:
 
 ```bash
-git -C repo fetch -q origin dcb6d55321295781b6baff7787efbc211519de20
-( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/entregas_automaticas_detenidas.sql | sql -X | tee respaldos/entregas-detenidas-antes.txt )
+( umask 077; texto pase despliegue/diagnosticos/entregas_automaticas_detenidas.sql | sql -X | tee respaldos/entregas-detenidas-antes.txt )
 ```
 
 Correrla también antes del corte, junto con el paso 3. Si falla con `row-level security`, es el permiso del paso 2-B.
@@ -2502,22 +2516,32 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 
 <!-- pase: volver | juez=vuelta -->
 ```bash
-cd /opt/aportaya; read -r D VIEJO < respaldos/pase-en-curso.txt; echo "$D $VIEJO"
-systemctl stop aportaya-autodespliegue.timer
-docker ps --format '{{.Names}}' | grep -E "^(gateway|$(ls repo/servicios | paste -sd'|'))-" | xargs docker stop
-docker stop aportaya-pgbouncer
-docker exec $PG dropdb -U "$ADMIN" --if-exists pasanaku_vuelta; docker exec $PG createdb -U "$ADMIN" -T template0 pasanaku_vuelta
-docker exec -i $PG pg_restore -U "$ADMIN" -d pasanaku_vuelta --exit-on-error < "$D" && echo RESTAURA BIEN
-docker exec $PG psql -U "$ADMIN" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE pasanaku RENAME TO pasanaku_pase_$(date -u +%m%d%H%M%S)" -c 'ALTER DATABASE pasanaku_vuelta RENAME TO pasanaku'
-docker start aportaya-pgbouncer
+vuelve() { # primero se restaura aparte, sin tocar nada: solo si salio entero se detienen los servicios y se cambian los nombres
+  local D libre hace; read -r D _ < respaldos/pase-en-curso.txt; echo "$D"
+  systemctl disable --now aportaya-autodespliegue.timer
+  systemctl disable --now aportaya-vigia.timer 2>/dev/null; mkdir -p vigia; touch vigia/mantenimiento # el vigia volveria a levantar lo que se detiene
+  no_se_toco() { docker exec $PG dropdb -U "$ADMIN" --if-exists pasanaku_vuelta; echo "PARAR: $1. No se toco la base en uso"; [ -z "$(docker ps -q --filter name='^gateway-')" ] || { rm -f vigia/mantenimiento; systemctl enable --now aportaya-vigia.timer 2>/dev/null; }; }
+  docker exec $PG dropdb -U "$ADMIN" --if-exists pasanaku_vuelta
+  docker exec -i $PG pg_restore -l < "$D" > /dev/null || { no_se_toco "el respaldo no se puede leer"; return; }
+  libre=$(docker exec $PG df -Pk /var/lib/postgresql/data | awk 'NR==2 {print $4}'); hace=$(sql -tAc 'SELECT pg_database_size(current_database()) / 1024 * 3 / 2')
+  [ "${libre:-0}" -gt "${hace:-999999999999}" ] || { no_se_toco "no hay lugar en el disco para restaurar: libres ${libre:-?} KB, hacen falta ${hace:-?}"; return; }
+  docker exec $PG createdb -U "$ADMIN" -T template0 pasanaku_vuelta
+  docker exec -i $PG pg_restore -U "$ADMIN" -d pasanaku_vuelta --exit-on-error < "$D" || { no_se_toco "el respaldo no se pudo restaurar entero"; return; }
+  echo RESTAURA BIEN
+  docker ps --format '{{.Names}}' | grep -E "^(gateway|$(ls repo/servicios | paste -sd'|'))-" | xargs -r docker stop
+  docker stop aportaya-pgbouncer
+  docker exec $PG psql -U "$ADMIN" -d postgres -v ON_ERROR_STOP=1 -1 -c "ALTER DATABASE pasanaku RENAME TO pasanaku_pase_$(date -u +%m%d%H%M%S)" -c 'ALTER DATABASE pasanaku_vuelta RENAME TO pasanaku'
+  docker start aportaya-pgbouncer
+}
+vuelve
 ```
 
-Tiene que salir: `RESTAURA BIEN` y dos veces `ALTER DATABASE`. Los dos cambios de nombre van juntos: o se hacen los dos, o ninguno. Si dice que la base está en uso, repetir `bash pase/pase.sh volver`.
+Tiene que salir: `RESTAURA BIEN` y dos veces `ALTER DATABASE`. Si dice que el respaldo no se pudo restaurar, la base en uso queda como estaba: avisar a la orquestadora y no insistir. Los dos cambios de nombre van juntos: o se hacen los dos, o ninguno. Si dice que la base está en uso, repetir `bash pase/pase.sh volver`.
 
 Una restauración no trae los permisos de la base misma. Los repone el esquema al volver a aplicarse, en el paso que sigue: **no reabrir antes**. Vale para toda base restaurada o copiada, también en otro servidor.
 Si la versión a la que se vuelve ya trae la condición 131, comprobarlo con «Permisos de la base», del paso 7. Con una versión anterior esa comprobación dice `PARAR` siempre, porque todavía no los tenía.
 
-Después, avisar a la orquestadora: ella deshace la fusión en `test`. El guion espera hasta una hora a que `test` vuelva a ser el de antes:
+Después, avisar a la orquestadora: ella deshace la fusión en `test`, **con un commit nuevo que la revierte** (`git revert -m 1`), nunca forzando la rama ni borrando historia. El guion espera hasta una hora a que `test` vuelva a ser el de antes:
 
 <!-- pase: volver2 | seguir | esperar=60 -->
 ```bash

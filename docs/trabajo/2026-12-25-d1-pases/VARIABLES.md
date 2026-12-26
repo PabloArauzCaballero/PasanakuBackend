@@ -15,7 +15,8 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*, **despué
 | `RETIRO_DESEMBOLSO_MODO` | `prueba` |
 | `SOCIOS_KYB_NIVEL_KYC_MINIMO` | `BASICO` |
 | `CUENTA_LOGICA_BANCO_PROPIO_BOB` | `1.1.04` |
-| `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api`, con las cuatro `GMAIL_*` 🔒 cargadas |
+| `NOTIFICATION_EMAIL_PROVIDER` y `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api` en las dos |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` 🔒, `GMAIL_REFRESH_TOKEN` 🔒 y `GMAIL_FROM_EMAIL` | Las de la cuenta de correo de la empresa. Si ya están cargadas, no tocarlas. Si falta alguna, se le pide a quien administra esa cuenta; no se inventan. `pase.sh correo` prueba que sirvan |
 | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | `1:` y al azar; `1` |
 | `INVITACIONES_CLAVE` 🔒, `SOCIOS_CUENTAS_PIMIENTA` 🔒 y `PUBLICIDAD_ENTREGA_PEPPER` 🔒 | Al azar, una distinta para cada una |
 | `ALARMAS_BD_CLAVE` 🔒 y `GRAFANA_ADMIN_PASSWORD` 🔒 | Al azar, una distinta para cada una |
