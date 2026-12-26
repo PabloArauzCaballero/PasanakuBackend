@@ -212,7 +212,7 @@ Se cierran con un enlace al que los reemplaza, recién cuando ese esté en `dev`
 
 - **Al entrar #1196** (dentro de #1189) (su punta está adentro; comprobado por ascendencia): #979 #983 #1008 #1012 #1013 #1026 #1041
   #1042 #1066 #1067 #1068 #1074 #1082 #1092 #1094 #1103 #1109 #1123 #1141 #1164 #1170 #1175 #1176 #1179 #1182.
-- **Al entrar #1196**: #995 #1014 #1018 #1023 #1032 #1047 #1076 #1088 #1156 #1168 #1174 #1177 #1178 #1186 #1187 #1192
+- **Al entrar #1196**: #995 #1014 #1018 #1023 #1032 #1047 #1076 #1088 #1156 #1168 #1174 #1177 #1186 #1187 #1192
   #1193 #1194.
 - **Al entrar #1197**: #1059 #1060.
 - **Sin clasificar**: el resto de los PR `claude/*`. Su punta no es antecesora de ninguna unión, pero el contenido puede
