@@ -1219,6 +1219,8 @@ Si después de esto se decide no hacer el pase, volver los guiones de antes: `cp
 
 La orquestadora fusiona el PR del pase en `test`. Nadie más. Esperar su confirmación.
 
+**El mensaje de la fusión no puede decir `[skip ci]`, tampoco si viene del título del PR:** la app no se construiría, y sin ella no se puede seguir. La app tampoco se construye sola si una fusión no toca la app ni los contratos; por eso no hay una para `a1cea2507`, y no es una falla. Si después de fusionar no aparece la construcción «APK de prueba (Android)», la orquestadora la lanza a mano sobre `test`.
+
 Con el código ya en `test` y antes de construir, repetir la consulta de funciones incompatibles (no cambia nada):
 
 ```bash
@@ -1238,7 +1240,7 @@ git -C repo fetch -q origin test && app_lista "$(git -C repo rev-parse FETCH_HEA
 **Este es el paso que garantiza que la app nueva se pueda bajar ANTES de abrir TEST.** Al desplegar, la entrada nueva pide la versión «3» de la app y las demás ven «Hay una versión nueva»: tiene que haber qué instalar. Comprobar también que la descarga responda:
 
 ```bash
-A=$(app_lista "$(git -C repo rev-parse FETCH_HEAD)" | grep '\.apk$' | head -1); [ -n "$A" ] && curl -fsIL -o /dev/null "$A" && echo SEGUIR || echo "PARAR: la app no se puede bajar"
+A=$(app_lista "$(git -C repo rev-parse FETCH_HEAD)" | grep '\.apk$' | head -1); [ -n "$A" ] && [ "$(curl -fsL -r 0-1 "$A")" = PK ] && echo SEGUIR || echo "PARAR: la app no se puede bajar"
 ```
 
 **Sin los dos `SEGUIR` no se hace el paso 6**, que abre la entrada solo.
@@ -2151,7 +2153,7 @@ rm -f ultimo-fallido ultimo-fallido.reintento
 
 Repetir el paso 7. `pasanaku_pase` queda guardada, por si hay que rescatar algo.
 
-**Avisar a quienes prueban** (T1). Quien ya instaló la app nueva va a ver «Hay una versión nueva» aunque tenga la última, porque la app compara su versión con la del servidor. No le impide operar por sí solo. Pero la app nueva y el servidor viejo no se entienden para comprar: para eso tiene que volver a la app anterior. El texto está en [AVISO-A-QUIENES-PRUEBAN.md](./AVISO-A-QUIENES-PRUEBAN.md).
+**Avisar a quienes prueban** (T1). Quien ya instaló la app nueva va a ver «Hay una versión nueva» aunque tenga la última, porque la app compara su versión con la del servidor. No le impide operar por sí solo. Pero la app nueva y el servidor viejo no se entienden para comprar: para eso tiene que volver a la app anterior, y Android no deja instalarla encima: hay que desinstalar la nueva primero. El texto está en [AVISO-A-QUIENES-PRUEBAN.md](./AVISO-A-QUIENES-PRUEBAN.md).
 
 ---
 
