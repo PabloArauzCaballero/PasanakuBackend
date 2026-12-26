@@ -60,7 +60,7 @@ mueva plata.
 |---|---|---|---|---|
 | H4.S1.M1 | Pasar el cambio, no la rama | El diff contra la base son solo estas pantallas | `git diff --stat 88e35be31` | HECHO |
 | H4.S1.M2 | Tesorería entra con su cargo real y nadie más que Finanzas | Cuatro estados, 360 px, dos temas; otros cuatro cargos no entran | `playwright e2e/visual-repartos.e2e.ts` | HECHO |
-| H4.S1.M3 | La app entera | 0 fallos | `apps/movil/scripts/test_front.sh` | A MEDIAS: sobre a73a719e6, 2453 en verde; falta repetirla sobre la base común |
+| H4.S1.M3 | La app entera | 0 fallos | `apps/movil/scripts/test_front.sh` | HECHO |
 | H4.S1.M4 | E2E completo del backoffice | 0 fallos por este cambio | `playwright test` | A MEDIAS: corriendo |
 
 ## Riesgos y bloqueos previstos
