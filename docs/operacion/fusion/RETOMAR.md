@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:56 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 04:04 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -22,13 +22,13 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 
 1. Mirar `dev`. Con #1200 ya fusionada está en `0f9d66ea43923cbdc988628914f14dd1a9e1467a`. **Por eso #1189 ya no se fusiona
    sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
-2. **#1196 lleva todo el paso 1.** Punta congelada: `7db59ce4cc74b78dddaef1c78cbaafaf1fe3eefd` (rama `claude/e5-soporte-20261225-h32`),
-   con las visuales corregidas y la 302. Falta: visto de R3 sobre las pantallas de E14 (`7b8463974`); que la rama del PR,
-   `claude/e13-union-arreglos-20261226`, avance hasta ahí sin forzar, con un último commit de documentos SIN `[skip ci]`; vistos de R1 a
-   R7 por la diferencia desde `61372503e`; CI completa con iPhone (unos 75 minutos); y fusionar a `dev` con merge commit.
-   Con `dev` en `0f9d66ea4`, unirla da su mismo árbol (`git merge-tree --write-tree origin/dev <punta>` comparado con
-   `git rev-parse <punta>^{tree}`); si no coincide, unir `dev` y repetir la CI. Nadie suma nada más, salvo un rojo.
-   Sobre esa punta, obligatorio antes de TEST: ensayo del pase (T1), datos y ramas (D1), recorrido del dinero (T2).
+2. **#1196 lleva todo el paso 1.** Punta: `16d7ae1b80417ea094b3676df2a517573a39411e` (rama `claude/e13-union-arreglos-20261226`). Es
+   `7db59ce4c` más dos archivos de `docs/trabajo/`: los vistos y ensayos sobre `7db59ce4c` valen. CI lanzada a las 04:03 UTC, corridas
+   51894064148 y 51894063787, unos 75 minutos. Se fusiona a `dev` con merge commit cuando esté toda en verde, con iPhone, y estén los
+   vistos por la diferencia desde `61372503e` (R3 y R5 ya; R1, R2, R4, R6 y R7 renovando). Árbol esperado con `dev` en `0f9d66ea4`:
+   `8ac31bd501db84d62d6c50ef78b496f05777155d` (`git merge-tree --write-tree origin/dev <punta>`); si no coincide, unir `dev` y repetir
+   la CI. Nadie suma nada más, salvo un rojo. D1 ya comparó ramas y ensayó datos: bien. Falta, antes de TEST: ensayo del pase desde
+   `2cb096d08` ida y vuelta (T1), recorrido del dinero e invitaciones con servicios reales (T2) y en la app (E4).
 3. Esperar `dev` en verde y seguir la tabla del paso 1. Hasta entonces nadie fusiona otra cosa a `dev`.
 
 ## Dónde está todo
@@ -36,7 +36,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 | Rama | Commit | Qué tiene |
 |---|---|---|
 | `dev` | `0f9d66ea4` | Hasta #1200 |
-| `test` | `a1cea2507` | Hasta #1190. Se despliega sola: no fusionar sin seguir la guía del pase |
+| `test` | `2cb096d08` | Hasta #1199. Se despliega sola: no fusionar sin seguir la guía del pase |
 | `main` | `38e5fe977` | Producción, sin este lote |
 
 ## Orden de lo que falta
@@ -51,7 +51,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | # | Qué | PR | Commit | Qué falta |
 |---|---|---|---|---|
 | — | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | No se fusiona sola: entra dentro de #1196 |
-| 1 | Última unión, con #1189 y #1200, más la corrida chica | #1196 | `7db59ce4c` | Ver «Primeros pasos», punto 2 |
+| 1 | Última unión, con #1189 y #1200, más la corrida chica | #1196 | `16d7ae1b8` | Ver «Primeros pasos», punto 2 |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
 | — | Corrida chica | #1196 | rama `claude/e5-soporte-20261225-h32` | No va aparte: entra dentro de #1196 |
 | 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
@@ -150,11 +150,11 @@ otro grupo, sin sesión. R5 pide además: comprobarlo también al revocar; token
 persona que invita, no al servicio; tope por persona y la misma respuesta para cualquier número. Mientras tanto, **invitar con el enlace del grupo funciona**.
 
 **Frenan el pase del paso 1:** 303, 275 repetida sobre la punta final, 204, 270, 261, 238, 258 con 239, 280, 285, el texto de
-`AP-CU11-25`, la versión de contrato, el ensayo de T1 desde `a1cea2507` ida y vuelta, el ensayo de datos de D1 y la corrida
+`AP-CU11-25`, la versión de contrato, el ensayo de T1 desde `2cb096d08` ida y vuelta, el ensayo de datos de D1 y la corrida
 completa con iPhone. Avisar a quienes prueban: actualizar la app antes de entrar, invitar con el enlace del grupo, y que un
 segundo retiro igual se rechaza hasta que pasen 10 minutos. En TEST no se aplican medidas sobre cuentas hasta la 293.
 
-**El ensayo del pase que vale NO está hecho:** hay que correrlo desde `a1cea2507` hasta la punta final de la corrida chica y volver.
+**El ensayo del pase que vale NO está hecho:** hay que correrlo desde `2cb096d08` hasta la punta final de la corrida chica y volver.
 Solo se hizo uno de práctica. Cómo repetirlo: rama `claude/t1-permisos-reales-20261225-h28`,
 `docs/trabajo/2026-12-26-t1-ensayo-del-pase/REPORTE.md`. Si se vuelve atrás, la app nueva también muestra «Hay una versión nueva»:
 no bloquea operar, pero hay que avisarlo.
