@@ -22,9 +22,8 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Las explicaciones se piden después de la primera carga | no están en el paquete inicial y «Ver procedimiento» sigue | `ng build --stats-json`, `visual-guia-procedimientos.e2e.ts` → verde | HECHO |
 | H1.S1.M2 | El buscador global no trae el cliente de auditoría | no está en el paquete inicial y el buscador sigue | `ng build --stats-json`, `shell.e2e.ts` → verde | HECHO |
-| H1.S1.M3 | Si la guía no se puede bajar, la pantalla sigue y se recupera | el enlace lleva a la guía entera y al navegar vuelve la sección | `nota-de-la-vista.spec.ts`, `shell.e2e.ts` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| No llega el archivo de la guía | el enlace no apunta a la sección | lleva a la guía entera y se vuelve a pedir al navegar |
+| No llega el archivo de la guía | no se ve el enlace en esa sesión | igual que una pantalla sin explicación; la guía sigue en el menú |

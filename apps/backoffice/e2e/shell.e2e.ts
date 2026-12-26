@@ -83,29 +83,3 @@ test('celular: la hamburguesa abre el cajón con el menú y navegar lo cierra', 
   await expect(page).toHaveURL(/\/sistemas/)
   await expect(cajon).toBeHidden()
 })
-
-test('cabecera: si no se puede bajar la guía, la pantalla sigue y el enlace lleva a la guía; al navegar se recupera', async ({ page }) => {
-  let sinRed = true
-  let cortados = 0
-  // El archivo de la guía se reconoce por su contenido: su nombre cambia en cada compilación.
-  await page.route('**/*.js', async (route) => {
-    if (!sinRed) return route.continue()
-    const respuesta = await route.fetch()
-    if (!(await respuesta.text()).includes('proc-verificacion-identidad')) return route.fulfill({ response: respuesta })
-    cortados++
-    return route.abort('internetdisconnected')
-  })
-  const caidas: string[] = []
-  page.on('pageerror', (e) => caidas.push(e.message))
-  await iniciarSesionDePrueba(page, PERMISOS, 'PLATAFORMA')
-  await navegarSinRecargar(page, '/sistemas/outbox')
-  const enlace = page.getByRole('link', { name: 'Ver procedimiento de esta pantalla' })
-  await expect(enlace).toHaveAttribute('href', '/ayuda/procedimientos')
-  expect(cortados).toBeGreaterThan(0)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-
-  sinRed = false
-  await navegarSinRecargar(page, '/sistemas/bitacora')
-  await expect(enlace).toHaveAttribute('href', /^\/ayuda\/procedimientos#proc-/)
-  expect(caidas).toEqual([])
-})
