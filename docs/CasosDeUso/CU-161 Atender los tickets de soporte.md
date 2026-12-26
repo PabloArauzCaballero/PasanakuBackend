@@ -146,6 +146,10 @@ Dado un ticket que pasó su plazo
 Cuando corre el control de vencidos
 Entonces el equipo recibe un solo aviso por ese vencimiento
 
+Dado un ticket que nadie tomó
+Cuando pasa su plazo y ya corrió el control de vencidos
+Entonces la bandeja lo muestra vencido
+
 Dado un ticket atendido
 Cuando soporte escribe y cuando escribe la persona
 Entonces solo lo de soporte le avisa a la persona, sin el texto

@@ -123,7 +123,7 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
     }
 
     @Test
-    @DisplayName("correcto: el vencido va a quien lo tiene; si nadie lo tomo, a los roles de soporte, una vez cada uno")
+    @DisplayName("correcto: el vencido va una vez a quien lo tiene; si nadie lo tomo, se da por atendido sin avisar")
     void vencido() {
         UUID operador = usuario();
         UUID conDueno = UUID.randomUUID();
@@ -133,7 +133,7 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
             soporte.alVencer(vencimiento(UUID.randomUUID(), sinDueno, ""));
         }
         assertThat(destinatarios(conDueno)).containsExactly(operador.toString());
-        assertThat(destinatarios(sinDueno)).containsExactlyInAnyOrder("SOPORTE", "SUPPORT_AGENT");
+        assertThat(destinatarios(sinDueno)).isEmpty();
     }
 
     @Test
@@ -147,8 +147,8 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
             assertThatThrownBy(() -> soporte.alVencer(malo)).isInstanceOf(IllegalArgumentException.class);
         }
         UUID ticket = UUID.randomUUID();
-        soporte.alVencer(vencimiento(evento, ticket, ""));
-        assertThat(destinatarios(ticket)).hasSize(2);
+        soporte.alVencer(vencimiento(evento, ticket, usuario().toString()));
+        assertThat(destinatarios(ticket)).hasSize(1);
     }
 
     private java.util.List<String> destinatarios(UUID ticket) {

@@ -137,6 +137,25 @@ class CU161PlazosTest extends BaseDeSoporte {
     }
 
     @Test
+    @DisplayName("Dado un ticket que nadie tomó · Cuando pasa su plazo y ya corrió el control de vencidos"
+            + " · Entonces la bandeja lo muestra vencido")
+    void elVencidoSinTomarSeVeEnLaBandeja() {
+        UUID op = usuario();
+        UUID t = ticketDe(usuario());
+        var sinTomarVencidos = new FiltroDeBandeja(List.of(), null, null, "SIN_ASIGNAR", true);
+        assertThat(bandeja.listar(sinTomarVencidos, 100, null, como(op)).elementos())
+                .as("todavia en plazo")
+                .noneMatch(v -> v.comun().id().equals(t));
+
+        reloj.avanzar(Duration.ofHours(3));
+        mantenimiento.avisarVencidos();
+        assertThat(bandeja.listar(sinTomarVencidos, 100, null, como(op)).elementos())
+                .filteredOn(v -> v.comun().id().equals(t))
+                .singleElement()
+                .satisfies(v -> assertThat(v.vencido()).isTrue());
+    }
+
+    @Test
     @DisplayName("Dado un ticket atendido · Cuando soporte escribe y cuando escribe la persona"
             + " · Entonces solo lo de soporte le avisa a la persona, sin el texto")
     void respondido() {

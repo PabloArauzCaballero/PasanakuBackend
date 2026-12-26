@@ -31,7 +31,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Los avisos de soporte (ADR-075): a la persona, su bandeja y un push cuando le responden (CU-80, plantilla {@code
- * TICKET_ACTUALIZADO}); al equipo, un aviso en la campana del backoffice cuando un ticket pasa su plazo.
+ * TICKET_ACTUALIZADO}); a quien tiene un ticket, un aviso en la campana del
+ * backoffice cuando pasa su plazo. El que nadie tomo no avisa: se ve vencido en la bandeja de Soporte.
  *
  * <p>Ninguno lleva el texto del ticket: solo su codigo. <b>Idempotente por {@code event_id}</b> y, si el mismo hecho
  * llega con otro, por una clave propia. La marca y el aviso van en una transaccion, como en
@@ -44,8 +45,6 @@ public class ConsumidorDeSoporteKafka {
     static final String VENCIDO = "conversaciones.ticket_vencido";
     static final String EVENTO = "TICKET_ACTUALIZADO";
     static final String CONSUMIDOR = "notificaciones.soporte";
-    /** Los roles con {@code TICKET_ATENDER} (semilla 10): si nadie tomo el ticket, el aviso es para todos ellos. */
-    static final List<String> ROLES = List.of("SOPORTE", "SUPPORT_AGENT");
     /** La bandeja primero: quien no tiene un telefono verificado igual se entera (D-15: una fila por hecho). */
     static final List<Canal> CANALES = List.of(Canal.IN_APP, Canal.PUSH);
     /** El proceso del sistema que avisa lo de soporte. */
@@ -122,26 +121,22 @@ public class ConsumidorDeSoporteKafka {
         String operador = texto(carga, "operadorId");
         String clave = "vencido:" + ticket + ":" + texto(carga, "vencioEn");
         unaVez(mensaje, contexto -> {
-            if (!operador.isEmpty()) {
-                avisar(contexto.dsl(), clave, UUID.fromString(operador), null, ticket, codigo);
+            if (operador.isEmpty()) {
+                BITACORA.info("soporte: ticket {} vencido y sin tomar, sin aviso", ticket);
                 return;
             }
-            for (String rol : ROLES) {
-                avisar(contexto.dsl(), clave + ":" + rol, null, rol, ticket, codigo);
-            }
+            avisar(contexto.dsl(), clave, UUID.fromString(operador), ticket, codigo);
         });
     }
 
-    private void avisar(DSLContext dsl, String clave, UUID usuario, String rol, UUID ticket, String codigo) {
+    private void avisar(DSLContext dsl, String clave, UUID usuario, UUID ticket, String codigo) {
         internos.crearUnaVez(
                 dsl,
                 clave,
                 usuario,
-                rol,
+                null,
                 "Ticket de soporte vencido",
-                usuario == null
-                        ? codigo + " pasó su plazo y nadie lo tomó."
-                        : codigo + " pasó su plazo y está a tu nombre.",
+                codigo + " pasó su plazo y está a tu nombre.",
                 "ALERTA",
                 "/soporte/tickets/" + ticket,
                 reloj.ahora().atOffset(ZoneOffset.UTC));
@@ -158,7 +153,7 @@ public class ConsumidorDeSoporteKafka {
         transaccion.executeWithoutResult(estado -> datos.conContexto(sistema, dsl -> {
             if (consumidos.registrar(dsl, eventoId, CONSUMIDOR)) {
                 trabajo.accept(new Contexto(dsl, sistema));
-                BITACORA.info("soporte: {} avisado", mensaje.topic());
+                BITACORA.info("soporte: {} procesado", mensaje.topic());
             }
             return null;
         }));
