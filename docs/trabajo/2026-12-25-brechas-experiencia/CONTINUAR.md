@@ -6,7 +6,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 ## Leer en este orden
 
 1. `docs/operacion/fusion/RETOMAR.md`, rama `claude/f1-retomar-20261226`: commits, vistos, orden y controles de fusión.
-2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 314 condiciones numeradas.
+2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 315 condiciones numeradas.
 3. `docs/trabajo/2026-12-25-d1-pases/` (`PLAN-B.md`, `GUIA-DEL-PASE.md`, `PASOS-DE-LA-PERSONA.md`), rama `claude/d1-pases-20261225`.
 4. `INVENTARIO.md`, `PLAN.md` y `SEGUNDA-TANDA.md`, en esta carpeta: qué se pidió.
 5. El `REPORTE.md` de cada carril, en `docs/trabajo/2026-12-25-<carril>/` de su rama `claude/<carril>-20261225` o `-hN`.
@@ -19,7 +19,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `2cb096d08` (entró #1199) | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Paso 1 completo, #1196 | `a40bdfc84` | punta CONGELADA; CI desde las 05:31 UTC. Es `5abea7ed5` más la corrección de una sola prueba (314); esa corrida había dado todo lo demás en verde, iPhone incluido. Unida a `dev` `0f9d66ea4` da su mismo árbol. Falta: vistos por esa diferencia, el de R3 y la CI |
+| Paso 1 completo, #1196 | `a40bdfc84` | punta CONGELADA; CI desde las 05:31 UTC. Es `5abea7ed5` más la corrección de una sola prueba (314); esa corrida había dado todo lo demás en verde, iPhone incluido. Unida a `dev` `0f9d66ea4` da su mismo árbol. **Un rojo en «E2E parte 2»** (`tableros-propios.e2e.ts:19`, error de la prueba, 315): E13 lo corrige y sale otro commit, ver #1196. Falta: vistos por esa diferencia y la CI |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
 | Todo junto a `test`, #1198 | — | borrador; no fusionar, reemplazarlo por el PR del pase |
