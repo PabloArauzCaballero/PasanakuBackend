@@ -112,13 +112,13 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 
 | Condición | Commit | Vistos que faltan |
 |---|---|---|
-| 285 | `453031e1c` | R4, R5 |
+| 285 | `453031e1c` | R5 conforme; falta R4 |
 | 262, partes 2 y 3 | `9ac9f3ba0` | R3 conforme en `b327a4b0f`; falta R4 |
 | Adjuntos del chat en el portal | `c3f3ca864` | 300: R3, R4; va después de la anterior |
 | 281 | `2a329924c` | R7 lo ve bien |
 | Guion del operador de TEST | `7d475afbf` | revisión |
 | Extracto en la app | `89e12bcba`, sacado con un revert | Paso 2. R2 pide una versión corregida; para volver a sumarlo, primero revertir `94ab544e1` |
-| 296 | `0b393c73a` | R4, R5; va después de la 285. Sin teléfono real |
+| 296 | `0b393c73a` | R5 conforme; falta R4; va después de la 285. Sin teléfono real |
 | 299 (#1201) | `c5b65fb87` | R4 conforme |
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | por escribir (E4) | Obligatorio. R2 |
@@ -130,7 +130,8 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 invitación (identidad) piden `GRUPO_ADMINISTRAR`, que en la semilla solo tiene ORGANIZADOR, y grupos las llama con el token de
 la persona. Criterio: grupos comprueba que quien invita administra ESE grupo y recién ahí llama con su identidad de servicio;
 no se abre la supresión a PARTICIPANTE ni se suman permisos. Pruebas negativas: miembro que no administra, quien administra
-otro grupo, sin sesión. Mientras tanto, **invitar con el enlace del grupo funciona**.
+otro grupo, sin sesión. R5 pide además: comprobarlo también al revocar; token de servicio con el alcance mínimo; registrar a la
+persona que invita, no al servicio; tope por persona y la misma respuesta para cualquier número. Mientras tanto, **invitar con el enlace del grupo funciona**.
 
 **Frenan el pase del paso 1:** 303, 275 repetida sobre la punta final, 204, 270, 261, 238, 258 con 239, 280, 285, el texto de
 `AP-CU11-25`, la versión de contrato, el ensayo de T1 desde `a1cea2507` ida y vuelta, el ensayo de datos de D1 y la corrida
