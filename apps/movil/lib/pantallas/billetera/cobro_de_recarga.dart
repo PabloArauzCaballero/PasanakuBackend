@@ -17,13 +17,14 @@ import 'acciones_del_cobro.dart';
 import 'disposicion_del_cobro.dart';
 import 'pasos_para_pagar.dart';
 import 'recarga_acreditada.dart';
+import 'recarga_sin_qr.dart';
 import 'reanudar_al_volver.dart';
 import 'resultado_de_recarga.dart';
 import 'saldo_de_la_recarga.dart';
 import 'tarjeta_del_qr.dart';
 import 'textos.dart';
 
-/// La orden de recarga con su QR dinámico. Arriba, la tarjeta protagonista (el estado del pago,
+/// La orden de recarga, con su QR dinámico o sin él (condición 245). Arriba, la tarjeta protagonista (el estado del pago,
 /// cuánto se acredita, el QR y cuánto falta para que venza); al lado o debajo, cómo pagar, el
 /// saldo como dato secundario y la única acción del momento.
 ///
@@ -86,16 +87,21 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
     ref.listen(pagarRecargaDePruebaProvider, (anterior, siguiente) {
       if (anterior?.value == null && siguiente.value != null) _anunciarExito();
     });
-    final vigente =
-        ref.watch(seguimientoDeRecargaProvider(_ordenId)).value ?? widget.orden;
+    final seguimiento = ref.watch(seguimientoDeRecargaProvider(_ordenId));
+    final vigente = seguimiento.value ?? widget.orden;
+    final sinQr = vigente.cobroQr == null;
     final pago = ref.watch(pagarRecargaDePruebaProvider);
     final acreditada = pago.value;
     final estado = vigente.estado;
     final acreditadaPorElBanco = estado == 'ACREDITADA' || acreditada != null;
-    final rechazada = estado == 'RECHAZADA';
     final vencida =
         estado == 'EXPIRADA' || (_vencidaLocal && estado == 'PENDIENTE');
-    final cerrada = rechazada || vencida;
+    final cierre = switch (estado) {
+      'RECHAZADA' => CierreDeRecarga.rechazada,
+      'REVERSADA' => CierreDeRecarga.reversada,
+      _ => vencida ? CierreDeRecarga.vencida : null,
+    };
+    final cerrada = cierre != null;
     final dePrueba =
         pagosDePruebaCompilados &&
         ref.watch(pagosDePruebaProvider) &&
@@ -108,12 +114,16 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
     );
     final principal = acreditadaPorElBanco
         ? RecargaAcreditada(orden: vigente)
-        : cerrada
+        : cierre != null
         ? RecargaSinAcreditar(
-            cierre: rechazada
-                ? CierreDeRecarga.rechazada
-                : CierreDeRecarga.vencida,
+            cierre: cierre,
+            sinQr: sinQr,
             generarOtro: widget.generarOtro,
+          )
+        : sinQr
+        ? RecargaSinQr(
+            orden: vigente,
+            alVencer: () => setState(() => _vencidaLocal = true),
           )
         : TarjetaDelQr(
             orden: vigente,
@@ -126,6 +136,16 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
             relleno: false,
             child: EstadoError(error: pago.error!, reintentar: _pagar),
           )
+        // Sin QR no hay nada más que mirar: si no se pudo preguntar, se dice y se puede repetir.
+        : sinQr && !cerrada && seguimiento.hasError && !seguimiento.hasValue
+        ? Tarjeta(
+            relleno: false,
+            child: EstadoError(
+              error: seguimiento.error!,
+              reintentar: () =>
+                  ref.invalidate(seguimientoDeRecargaProvider(_ordenId)),
+            ),
+          )
         : null;
     return ReanudarAlVolver(
       alVolver: () =>
@@ -134,7 +154,7 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
         principal: principal,
         aviso: aviso,
         secundario: [
-          if (!acreditadaPorElBanco && !cerrada) ...[
+          if (!acreditadaPorElBanco && !cerrada && !sinQr) ...[
             const PasosParaPagar(),
             const SizedBox(height: Espacio.s5),
           ],
@@ -146,6 +166,7 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
             ),
           if (!acreditadaPorElBanco &&
               !cerrada &&
+              !sinQr &&
               !dePrueba &&
               !pago.hasError) ...[
             const SizedBox(height: Espacio.s3),
