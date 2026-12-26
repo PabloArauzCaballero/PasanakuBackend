@@ -646,7 +646,11 @@ libro | tee respaldos/libro-antes-del-pase.txt
 |---|---|
 | `por_agregar` | Anotarla. La completa el paso 7-I |
 | `inversiones_y_rescates` | Si no da `0`, avisar antes del pase y no tocar nada. No es un error: espera la cuenta de Contabilidad |
-| `compras_a_negocios`, `los_demas` | Tienen que dar `0`. Si no, **PARAR** y pasarle el número a E15. Una base con los datos de demostración da `13` en `los_demas`, por esos datos |
+| `compras_a_negocios`, `los_demas` | Tienen que dar `0`. La única excepción es `los_demas` en `13` con los datos de demostración, si abajo también sale `13`. Con cualquier otro número, **PARAR** y pasárselo a E15 |
+
+```bash
+sql -tAc "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia LIKE 'demo-%' AND asiento_contable_id IS NULL AND estado IN ('APLICADA', 'REVERSADA') AND tipo IN ('APORTE_A_GRUPO', 'COBERTURA_GARANTIA', 'ENTREGA_DE_FONDO')"
+```
 
 **Días ya cerrados** (condición 238). Solo lee, y separa los de la semilla de demostración de los que cerró una persona:
 
