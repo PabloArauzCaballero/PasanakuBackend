@@ -98,6 +98,8 @@ class CotizacionManualRepositorioTest extends BaseDeCotizacionManual {
         assertThat(codigoDe(() -> autorizar(sinOficial.id(), null, otra))).isEqualTo("AP-CU30-13");
         cotizacionOficial(hoy.minusDays(3), "10.00");
         var justo = pedir(hoy, "11.00", UUID.randomUUID(), una);
+        // No hacia falta, pero si alguien explica, uno muy corto se le dice: no se descarta callado.
+        assertThat(codigoDe(() -> autorizar(justo.id(), "corto", otra))).isEqualTo("AP-CU30-13");
         assertThat(autorizar(justo.id(), null, otra).motivoAutorizacion()).isEmpty();
         var pasado = pedir(hoy.minusDays(1), "8.99", UUID.randomUUID(), una);
         assertThat(codigoDe(() -> autorizar(pasado.id(), null, otra))).isEqualTo("AP-CU30-13");

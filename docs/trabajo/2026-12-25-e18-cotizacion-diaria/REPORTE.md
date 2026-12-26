@@ -43,7 +43,7 @@ ninguna
 | H3.S1.M1 | DESCARTADO por E18 | La ALR-25 de E6 (condición 100) vigila la misma cotización. Se le pidió que su texto nombre las operaciones sin medir |
 
 ## Evidencia
-- [`evidencia/pruebas.txt`](./evidencia/pruebas.txt): 1.524 pruebas de servicios, 2.064 del backoffice y 90 visuales, 0 fallas.
+- [`evidencia/pruebas.txt`](./evidencia/pruebas.txt): 1.530 pruebas de servicios, 2.064 del backoffice y 90 visuales, 0 fallas.
 - [`evidencia/esquema.txt`](./evidencia/esquema.txt)
 - Capturas: no se versionan. Las genera `e2e/visual-cotizacion-del-dolar.e2e.ts` (9 estados, 3 anchos, 2 temas) y `e2e/visual-operaciones-uif.e2e.ts` con el
   servidor simulado. El artifact se publica con el PR, cuando haya turno.
@@ -72,7 +72,7 @@ la medida anterior quedan guardadas. Redondeo: al par, a 2 decimales, sin residu
 - Lo medido antes de este cambio conserva su importe y no dice con qué cotización se midió, así que una corrección no lo alcanza.
 - Un formulario que ya no alcanza el umbral no se anula solo, y uno nuevo puede caer en un mes ya remitido. El sistema los muestra; qué hacer lo decide Cumplimiento.
 - Entre actualizar la base y desplegar `cumplimiento`, la versión anterior no puede guardar mediciones en bolivianos: la puesta al día las recupera.
-- Volver a medir mira los días que toca una cotización cargada en los últimos 30 días. Si la puesta al día estuviera parada más tiempo, habría que ampliarlo.
+- Volver a medir mira los días que toca una cotización cargada en los últimos 30 días. Si la puesta al día estuviera parada más tiempo, habría que ampliarlo; está en el procedimiento de ALR-07.
 - La unicidad de `catalogo.tipo_cambio` ahora incluye la fuente. Entre actualizar la base y desplegar `tarifas`, la descarga de la versión anterior falla y se reintenta al mediodía. Orden: base, tarifas, cumplimiento.
 - Un ambiente sin salida al Banco Central deja las operaciones en bolivianos pendientes de medir hasta que alguien cargue una a mano. Vale también para TEST.
 - Las semillas de desarrollo con la inversa sintética ya no se usan para medir. No se agregó ningún valor nuevo; retirarlas queda para su dueña.

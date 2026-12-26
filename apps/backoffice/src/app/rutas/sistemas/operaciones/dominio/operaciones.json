@@ -91804,7 +91804,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Autorizar una cotizacion pedida (otra persona, con su propio token)",
-    "explicacionNegocio": "Desde ese momento rige para ese dia mientras no llegue la oficial. Si `exigeMotivo`, el cuerpo tiene que traer el motivo. Si es una correccion, la anterior queda REEMPLAZADA. Repetir la misma autorizacion no la carga dos veces.",
+    "explicacionNegocio": "Desde ese momento rige para ese dia mientras no llegue la oficial. Si `exigeMotivo`, el cuerpo tiene que traer el motivo. Uno de menos de 10 caracteres es 422 AP-CU30-13, tambien cuando no era obligatorio. Si es una correccion, la anterior queda REEMPLAZADA. Repetir la misma autorizacion no la carga dos veces.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `autorizarCotizacionManual`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

@@ -24,72 +24,7 @@ import org.junit.jupiter.params.provider.ValueSource;
  * R-UIF-23 · corregir una cotizacion vuelve a medir lo medido con ella. El umbral de cargas es 1.000 dolares en 3 dias; el dia 0
  * es el 2026-11-10. Valores sinteticos.
  */
-class CotizacionCorregidaRepositorioTest extends EscenarioDeUmbrales {
-
-    /** Lo que hace tarifas al autorizar la correccion: la vieja deja de regir y entra la nueva, juntas. */
-    private static void corregir(String fecha, String bolivianosPorDolar) {
-        dslFixtura.transaction(t -> {
-            t.dsl()
-                    .execute(
-                            """
-                            UPDATE catalogo.tipo_cambio SET reemplazado_en = now()
-                             WHERE fecha = ?::date AND fuente = 'MANUAL' AND reemplazado_en IS NULL
-                            """,
-                            fecha);
-            t.dsl()
-                    .execute(
-                            """
-                            INSERT INTO catalogo.tipo_cambio
-                                (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en)
-                            VALUES (gen_random_uuid(), 'USD', 'BOB', ?::date, ?::numeric, 'MANUAL', 'https://ejemplo.invalid/', now())
-                            """,
-                            fecha,
-                            bolivianosPorDolar);
-        });
-    }
-
-    private UUID cargar(String monto, String moneda, int dia) {
-        UUID id = confirmar("RECARGA", monto, moneda, mediodia(dia));
-        avisar(id);
-        return id;
-    }
-
-    /** Las medidas viejas y nuevas de una operacion, de la primera correccion a la ultima. */
-    private List<String> medidas(UUID id) {
-        return dslFixtura
-                .fetch(
-                        """
-                        SELECT usd_anterior || ' -> ' || usd_nuevo FROM cumplimiento.medicion_corregida_uif
-                         WHERE transaccion_id = ? ORDER BY corregida_en
-                        """,
-                        id)
-                .getValues(0, String.class);
-    }
-
-    /** Lo que da ahora el formulario de esa operacion, de la primera vez que se lo midio de nuevo a la ultima. */
-    private List<String> deNuevo(UUID id) {
-        return dslFixtura
-                .fetch(
-                        """
-                        SELECT v.usd_medido || ' ' || v.alcanza FROM cumplimiento.formulario_medido_de_nuevo_uif v
-                          JOIN cumplimiento.registro_operacion_relevante r ON r.id = v.registro_operacion_id
-                         WHERE r.transaccion_id = ? ORDER BY v.medido_en
-                        """,
-                        id)
-                .getValues(0, String.class);
-    }
-
-    private static String formulario(UUID id) {
-        return dslFixtura
-                .fetch(
-                        """
-                        SELECT concat_ws(' ', id, monto_equivalente_usd, tipo_cambio_aplicado, cotizacion_id, monto_acumulado_ventana)
-                          FROM cumplimiento.registro_operacion_relevante WHERE transaccion_id = ?
-                        """,
-                        id)
-                .getValues(0, String.class)
-                .toString();
-    }
+class CotizacionCorregidaRepositorioTest extends EscenarioDeCorreccion {
 
     @Test
     @DisplayName(
@@ -194,57 +129,6 @@ class CotizacionCorregidaRepositorioTest extends EscenarioDeUmbrales {
         assertThat(deNuevo(grande)).containsExactly("1000.00 true", "875.00 false");
         assertThat(registradas("PCC-01")).hasSize(2);
         assertThat(faltantes()).isZero();
-    }
-
-    @Test
-    @DisplayName("si mientras tanto llego la oficial, se vuelve a medir con la oficial")
-    void conLaOficial() {
-        cotizacion("2026-11-10", "0.70");
-        UUID una = cargar("700.00", "BOB", 0);
-        cotizacion("2026-11-10", "10.00", "BCB");
-        corregir("2026-11-10", "7.00");
-        puestaAlDia().ejecutar();
-        assertThat(medidas(una)).containsExactly("1000.00 -> 70.00");
-    }
-
-    @Test
-    @DisplayName("la oficial del dia llega despues de medir: la medida no depende de la hora en que se cargo")
-    void llegaLaDelDia() {
-        cotizacion("2026-11-09", "10.00", "BCB");
-        UUID temprana = cargar("9000.00", "BOB", 0);
-        assertThat(registradas("PCC-01")).isEmpty();
-        cotizacion("2026-11-10", "9.00", "BCB");
-        UUID tarde = confirmar("RETIRO", "4.50", "BOB", mediodia(0).plusHours(2));
-        avisar(tarde);
-        puestaAlDia().ejecutar();
-        assertThat(medidas(temprana)).containsExactly("900.00 -> 1000.00");
-        assertThat(registradas("PCC-01")).contains(temprana);
-        assertThat(faltantes()).isZero();
-        assertThat(puestaAlDia().ejecutar().corregidas()).isZero();
-    }
-
-    @Test
-    @DisplayName("la oficial llega despues de una manual: rige y se vuelve a medir; si vale lo mismo, no se toca nada")
-    void llegaLaOficial() {
-        cotizacion("2026-11-10", "8.00");
-        cotizacion("2026-11-12", "7.00");
-        UUID una = cargar("700.00", "BOB", 0);
-        UUID otra = cargar("700.00", "BOB", 2);
-        cotizacion("2026-11-10", "7.00", "BCB");
-        cotizacion("2026-11-12", "7.00", "BCB");
-        assertThat(puestaAlDia().ejecutar().corregidas()).isEqualTo(1);
-        assertThat(medidas(una)).containsExactly("87.50 -> 100.00");
-        assertThat(medidas(otra)).isEmpty();
-    }
-
-    @Test
-    @DisplayName("una cotizacion de un dia posterior a la operacion no la vuelve a medir")
-    void laPosteriorNoCuenta() {
-        cotizacion("2026-11-10", "7.00", "BCB");
-        UUID una = cargar("700.00", "BOB", 0);
-        cotizacion("2026-11-11", "14.00", "BCB");
-        assertThat(puestaAlDia().ejecutar().corregidas()).isZero();
-        assertThat(medidas(una)).isEmpty();
     }
 
     @Test

@@ -770,8 +770,8 @@ paths:
       operationId: autorizarCotizacionManual    # CU-30, condicion 102 · segundo acto
       summary: Autorizar una cotizacion pedida (otra persona, con su propio token)
       description: >-
-        Desde ese momento rige para ese dia mientras no llegue la oficial. Si `exigeMotivo`, el cuerpo tiene que traer el motivo. Si es
-        una correccion, la anterior queda REEMPLAZADA. Repetir la misma autorizacion no la carga dos veces.
+        Desde ese momento rige para ese dia mientras no llegue la oficial. Si `exigeMotivo`, el cuerpo tiene que traer el motivo. Uno
+        de menos de 10 caracteres es 422 AP-CU30-13, tambien cuando no era obligatorio. Si es una correccion, la anterior queda REEMPLAZADA. Repetir la misma autorizacion no la carga dos veces.
       parameters:
         - { name: cotizacionId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
