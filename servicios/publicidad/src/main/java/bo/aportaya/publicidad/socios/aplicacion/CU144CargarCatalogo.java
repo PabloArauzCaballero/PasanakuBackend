@@ -186,19 +186,22 @@ public class CU144CargarCatalogo {
     public Vista confirmar(UUID socioId, UUID importacionId, ContextoSesion ctx, boolean operadorAdmitido) {
         tx.en(ctx, dsl -> {
             roles.exigir(dsl, socioId, ctx, operadorAdmitido, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
-            Cabecera c = importaciones.deSocio(dsl, socioId, importacionId).orElseThrow(ErrorDeSocio::noEncontrado);
+            importaciones.deSocio(dsl, socioId, importacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (importaciones.confirmar(dsl, importacionId, ctx.usuarioId(), ahora()) != 1) {
-                if ("CONFIRMADA".equals(c.estado())) {
-                    return null; // repetida: la misma respuesta
+                // Se mira DESPUES de escribir: si otra confirmacion gano mientras esta esperaba, la respuesta es la
+                // misma.
+                String estado = importaciones
+                        .deSocio(dsl, socioId, importacionId)
+                        .orElseThrow()
+                        .estado();
+                if ("CONFIRMADA".equals(estado)) {
+                    return null;
                 }
                 String socio = importaciones.estadoDelSocio(dsl, socioId).orElse("");
-                if ("LISTA".equals(c.estado()) && !"POSTULADO".equals(socio) && !"ACTIVO".equals(socio)) {
+                if ("LISTA".equals(estado) && !"POSTULADO".equals(socio) && !"ACTIVO".equals(socio)) {
                     throw ErrorDeSocio.noOperable(); // la precondicion de la escritura: el socio no es operable
                 }
-                throw RechazoDeImportacion.noConfirmable(importaciones
-                        .deSocio(dsl, socioId, importacionId)
-                        .orElse(c)
-                        .estado());
+                throw RechazoDeImportacion.noConfirmable(estado);
             }
             UUID anunciante = importaciones.anuncianteDe(dsl, socioId).orElseGet(() -> {
                 expedientes.asegurarAnunciante(

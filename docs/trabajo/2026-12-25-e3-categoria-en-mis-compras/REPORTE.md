@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 9 — 100 %.**
+> **AVANCE: 10 / 10 — 100 %.**
 
 > **AVANCE: 5 / 5 — 100 %.**
 
@@ -16,6 +16,7 @@
 | H4.S1.M1 | El tope del paquete se contesta con su código (entregado aparte, en 9ef3ee24e) | `integrationTest --tests '*TopeDelPaquete*'` | PASS |
 | H4.S1.M2 | Buscar con el carácter nulo da 400 `AP-CU140-04`, sin tocar la base | `integrationTest --tests '*CU140*'` | PASS |
 | H4.S1.M3 | Núcleo mudo durante todo el plazo: la compra cerrada se sigue mirando y el saldo se devuelve cuando contesta | `integrationTest --tests '*SaldoDeCompraCerrada*'` | PASS |
+| H4.S1.M4 | Dos confirmaciones a la vez de una planilla reciben la misma respuesta | `integrationTest --tests '*CU144*'` | PASS; sin el arreglo, falla |
 | H4.S2.M1 | El error del formulario recibe el foco (entregado aparte) | `yarn test` del portal | PASS |
 
 ## A medias

@@ -52,6 +52,7 @@
 | H4.S1.M1 | El tope y la categoría del paquete se contestan con su código al cargar un producto | 409 `AP-CU175-05` y `06`; retirar uno libera el lugar | `integrationTest --tests '*TopeDelPaquete*'` → verde | HECHO |
 | H4.S1.M2 | Buscar con el carácter nulo es un filtro inválido | 400 `AP-CU140-04`, sin consultar la base | `integrationTest --tests '*CU140Rechazos*'` → verde | HECHO |
 | H4.S1.M3 | Una compra cerrada sin respuesta de núcleo se sigue vigilando (R1) | núcleo mudo 15 días: al contestar, el saldo se devuelve | `integrationTest --tests '*SaldoDeCompraCerrada*'` → verde | HECHO |
+| H4.S1.M4 | Confirmar la misma planilla dos veces a la vez devuelve lo mismo (P3 de R2) | las dos reciben `CONFIRMADA` y se crea una vez | `integrationTest --tests '*CU144*'` → verde | HECHO |
 
 ### H4.S2 — Portal
 **CA:** ver H4. **DoD:** el comando de la tabla. **Estado:** HECHO
