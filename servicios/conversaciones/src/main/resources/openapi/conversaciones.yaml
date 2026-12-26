@@ -88,10 +88,14 @@
 openapi: 3.1.0
 info:
   title: conversaciones
-  version: 0.4.0
+  version: 0.5.0
   description: >-
     Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace.
     Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.
+
+
+    0.5.0 (2026-12-26) · LA OPERACION ADJUNTA A UN TICKET (CU-160), aditivo: `TicketEnAtencion` suma `referenciaVerificada`, si el
+    dueno de la operacion confirmo que es de quien abrio el ticket. La persona no la recibe.
 
 
     0.4.0 (2026-12-25) · FOTOS Y AUDIOS DEL CHAT POR EL SERVICIO (CU-152), aditivo: `verContenidoDeAdjunto` entrega los bytes a
@@ -1668,8 +1672,8 @@ components:
       additionalProperties: false
       required: [tipo, id]
       description: >-
-        La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio
-        dueno de esa operacion.
+        La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si
+        no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`.
       properties:
         tipo: { type: string, enum: [MOVIMIENTO, GRUPO, COMPRA] }
         id: { type: string, format: uuid }
@@ -1787,6 +1791,11 @@ components:
         proximoVencimientoEn: { type: string, format: date-time, description: Ausente en pausa, resuelto o cerrado }
         vencido: { type: boolean }
         cuentaSuspendida: { type: boolean, description: La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo }
+        referenciaVerificada:
+          type: boolean
+          description: >-
+            Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no
+            «es de otra persona».
         resueltoEn: { type: string, format: date-time }
         cerradoEn: { type: string, format: date-time }
     PaginaDeBandeja:

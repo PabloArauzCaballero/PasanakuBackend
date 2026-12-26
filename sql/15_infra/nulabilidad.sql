@@ -181,7 +181,9 @@ ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN primera_respuesta_en DRO
 ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN proximo_vencimiento_en DROP NOT NULL;
 ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN referencia_id DROP NOT NULL;
 ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN referencia_tipo DROP NOT NULL;
+ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN referencia_verificada DROP NOT NULL;
 ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN resuelto_en DROP NOT NULL;
+ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN vencimiento_avisado DROP NOT NULL;
 ALTER TABLE cumplimiento.aceptacion_contrato ALTER COLUMN dispositivo_id DROP NOT NULL;
 ALTER TABLE cumplimiento.aceptacion_contrato ALTER COLUMN ip DROP NOT NULL;
 ALTER TABLE cumplimiento.aceptacion_contrato ALTER COLUMN token_firma_id DROP NOT NULL;

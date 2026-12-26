@@ -5,7 +5,7 @@
 - Kill-test: con el servicio levantado, abrir un ticket con el token de una persona y pedir sus mensajes con el token de otra: si no da 404, o si una nota interna aparece en cualquier respuesta a la persona, esto NO está hecho.
 
 > **Qué parte de este plan está en cada rama (2026-12-26).** H1 a H5 están en la unión para TEST. H6 llega por partes: fotos y
-> audios del chat (`-h25`); operación adjunta y avisos (`-h27`); «Mis reclamos» sigue en `-h2`. H7 está en `-h3` y H8 en `-h6`:
+> audios del chat (`-h25`, ya en la unión); operación adjunta y avisos (`-h27`); «Mis reclamos» sigue en `-h2`. H7 está en `-h3` y H8 en `-h6`:
 > hechos y probados ahí, para después de TEST. El simulador de pagos (#1023) tiene su plan aparte,
 > `docs/trabajo/2026-12-25-e5-simulador-y-menu/`, con 12 de 12 microtareas hechas.
 

@@ -6,6 +6,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.Pagina;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.Referencia;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaTicket;
 import bo.aportaya.conversaciones.dominio.chat.Cursor;
+import bo.aportaya.conversaciones.dominio.puertos.OperacionesDeLaPersona;
 import bo.aportaya.conversaciones.dominio.soporte.ErroresDeSoporte;
 import bo.aportaya.conversaciones.generado.tables.records.TicketAtencionRecord;
 import bo.aportaya.conversaciones.infraestructura.soporte.HiloDelTicketRepositorio;
@@ -44,6 +45,7 @@ public class CU160PedirAyuda {
     private final ArmadoDeTickets vistas;
     private final ParametrosDeSoporte parametros;
     private final SoporteConCuentaSuspendida suspension;
+    private final OperacionesDeLaPersona operaciones;
 
     public CU160PedirAyuda(
             TransaccionDelChat tx,
@@ -54,7 +56,8 @@ public class CU160PedirAyuda {
             AvanceDelTicket avance,
             ArmadoDeTickets vistas,
             ParametrosDeSoporte parametros,
-            SoporteConCuentaSuspendida suspension) {
+            SoporteConCuentaSuspendida suspension,
+            OperacionesDeLaPersona operaciones) {
         this.tx = tx;
         this.tickets = tickets;
         this.hilo = hilo;
@@ -64,6 +67,7 @@ public class CU160PedirAyuda {
         this.vistas = vistas;
         this.parametros = parametros;
         this.suspension = suspension;
+        this.operaciones = operaciones;
     }
 
     public VistaTicket abrir(Pedido pedido, ContextoSesion ctx) {
@@ -73,6 +77,10 @@ public class CU160PedirAyuda {
         if (asunto.isEmpty() || descripcion.isEmpty()) {
             throw ErroresDeSoporte.mensajeVacio("Contanos que paso para poder ayudarte.");
         }
+        // Fuera de la transaccion (regla 98.2): la respuesta de otro servicio no puede retener una conexion ni el
+        // candado.
+        var ref = pedido.referencia();
+        boolean verificada = ref != null && operaciones.confirma(ref.tipo(), ref.id(), persona);
         return tx.ejecutar(ctx, dsl -> {
             var ahora = tx.ahora();
             tickets.serializarAperturas(dsl, persona);
@@ -99,9 +107,10 @@ public class CU160PedirAyuda {
             t.setAsunto(asunto);
             t.setPrioridad(parametros.prioridadPorCategoria().get(pedido.categoria()));
             t.setEstado("ABIERTO");
-            if (pedido.referencia() != null) {
-                t.setReferenciaTipo(pedido.referencia().tipo());
-                t.setReferenciaId(pedido.referencia().id());
+            if (ref != null) {
+                t.setReferenciaTipo(ref.tipo());
+                t.setReferenciaId(ref.id());
+                t.setReferenciaVerificada(verificada);
             }
             t.setUltimaSecuencia(1L);
             t.setUltimaVersion(0L);

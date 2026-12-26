@@ -15426,7 +15426,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         }
       ]
     },
@@ -15473,7 +15473,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -15790,7 +15790,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -16640,7 +16640,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -17135,7 +17135,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -17215,6 +17215,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -17262,6 +17269,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -18125,7 +18133,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -18205,6 +18213,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -18252,6 +18267,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -18429,7 +18445,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -18509,6 +18525,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -18557,6 +18580,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -18740,7 +18764,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -18820,6 +18844,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -18868,6 +18899,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
@@ -19045,7 +19077,7 @@
           "tipo": "ReferenciaDeTicket",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
         },
         {
           "nombre": "ultimaSecuencia",
@@ -19125,6 +19157,13 @@
           "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
         },
         {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "string (date-time)",
           "requerido": false,
@@ -19173,6 +19212,7 @@
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
       "cuentaSuspendida": true,
+      "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z"
     },
