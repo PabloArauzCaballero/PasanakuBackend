@@ -15,6 +15,6 @@ public final class FotoSinRastro {
     /** @throws ErrorDeDominio si la foto no se puede leer por dentro: no se sabe que lleva, asi que no se entrega. */
     public static byte[] limpiar(byte[] datos, String tipo) {
         return ImagenSinMetadatos.de(datos, tipo)
-                .orElseThrow(() -> new ErrorDeDominio("La foto esta danada: no la podemos abrir."));
+                .orElseThrow(() -> new ErrorDeDominio("Ese archivo no es una foto que podamos abrir."));
     }
 }

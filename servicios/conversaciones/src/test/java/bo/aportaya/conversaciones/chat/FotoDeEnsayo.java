@@ -18,7 +18,33 @@ final class FotoDeEnsayo {
         for (int i = 0; i < bytes; i++) {
             b[i] = (byte) ((i * 2654435761L) >>> 13 & 0x7F); // nunca 0xFF: no aparece una marca en el medio
         }
-        byte[] inicio = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xDA, 0, 8, 1, 1, 0, 0, 63, 0};
+        byte[] inicio = { // SOI, medidas (SOF0) y barrido: sin medidas no es una foto
+            (byte) 0xFF,
+            (byte) 0xD8,
+            (byte) 0xFF,
+            (byte) 0xC0,
+            0,
+            11,
+            8,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0x11,
+            0,
+            (byte) 0xFF,
+            (byte) 0xDA,
+            0,
+            8,
+            1,
+            1,
+            0,
+            0,
+            63,
+            0
+        };
         System.arraycopy(inicio, 0, b, 0, inicio.length);
         b[bytes - 2] = (byte) 0xFF;
         b[bytes - 1] = (byte) 0xD9;

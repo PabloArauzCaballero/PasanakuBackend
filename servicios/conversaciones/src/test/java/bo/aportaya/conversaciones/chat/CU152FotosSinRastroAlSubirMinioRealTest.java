@@ -136,6 +136,18 @@ class CU152FotosSinRastroAlSubirMinioRealTest extends BaseDeSoporte {
     }
 
     @Test
+    @DisplayName("cuadre · la foto de perfil no guarda el nombre que tenia el archivo en el telefono; la cedula, si")
+    void sinElNombreOriginal() {
+        byte[] foto = FotoDeEnsayo.jpegQueSeAbre();
+        var perfil = guardar(foto, AmbitoArchivo.PERFIL).clave().nombreEnBucket();
+        assertThat(MinioDePrueba.metadatos(perfil))
+                .contains("image/jpeg")
+                .doesNotContainIgnoringCase("nombre-original");
+        var cedula = guardar(foto, AmbitoArchivo.IDENTIDAD).clave().nombreEnBucket();
+        assertThat(MinioDePrueba.metadatos(cedula)).containsIgnoringCase("nombre-original");
+    }
+
+    @Test
     @DisplayName("rechaza un archivo que dice ser foto y no lo es, y una foto cortada: no guarda nada")
     void noEsUnaFoto() {
         byte[] foto = FotoDeEnsayo.jpegDeCostado();
