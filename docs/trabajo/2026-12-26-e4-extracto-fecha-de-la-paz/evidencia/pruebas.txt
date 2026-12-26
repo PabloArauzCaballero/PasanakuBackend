@@ -1,0 +1,13 @@
+Antes, con los servicios reales y el telefono en UTC a la 01:30: «Este mes» -> 422 AP-CU15-04 -> «Algo salió mal de nuestro lado»
+flutter test test/widget/pantalla_extracto_test.dart test/widget/descarga_del_extracto_test.dart -> 00:02 +16: All tests passed!
+flutter test --dart-define=PAGOS_DE_PRUEBA=true   -> 08:31 +3032 ~2: All tests passed!
+yarn workspace @aportaya/movil test:goldens       -> +510: All tests passed!
+
+# M3, sobre 6381968a3
+pantalla_extracto_test.dart con TZ=UTC, Asia/Tokyo y America/La_Paz   +11: All tests passed! (las tres)
+  sin currentDate   Expected: 2026-06-15  Actual: 2026-12-26   Some tests failed.
+movil +2511: All tests passed!
+mova11y +32: All tests passed!
+ds_front +466: All tests passed!
+goldens_ds +56: All tests passed!
+goldens_app +510: All tests passed!

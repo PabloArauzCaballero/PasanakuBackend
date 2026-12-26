@@ -3,14 +3,21 @@ import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cu13_consultar_saldo.dart';
+import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/dominio/cu15_emitir_extracto.dart';
+import 'package:aportaya_movil/dominio/errores.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_extracto.dart';
+import 'package:aportaya_movil/pantallas/billetera/textos_del_extracto.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:dio/dio.dart' show InterceptorsWrapper;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 // `Override` solo sale de `riverpod` (dependencia directa de flutter_riverpod).
 // ignore: depend_on_referenced_packages
 import 'package:riverpod/misc.dart' show Override;
+
+import '../comun.dart';
 
 Dinero _bob(String m) => Dinero(monto: m, moneda: DineroMonedaEnum.BOB);
 
@@ -139,6 +146,82 @@ void main() {
     expect(find.textContaining('no coinciden'), findsOneWidget);
     expect(find.text('Descargar en PDF'), findsNothing);
     expect(find.text('Saldo al cierre del período'), findsNothing);
+  });
+
+  for (final (codigo, texto) in [
+    ('AP-CU15-04', TextosDelExtracto.extractoRangoInvalido),
+    ('AP-CU15-10', 'Todavía no tenías cuenta en esas fechas'),
+  ]) {
+    testWidgets('$codigo pide otras fechas y no ofrece reintentar', (t) async {
+      await montar(
+        t,
+        inicial: rango,
+        overrides: [
+          extractoProvider(parametros).overrideWith(
+            (ref) async =>
+                throw ErrorDeApi(codigo: codigo, trazaId: 't', estado: 422),
+          ),
+        ],
+      );
+      expect(find.textContaining(texto), findsOneWidget);
+      expect(find.text('Volver a intentar'), findsNothing);
+      expect(find.text('Elegir otro período'), findsOneWidget);
+    });
+  }
+
+  for (final (cuando, ahora, hasta) in [
+    ('ya es mañana en el teléfono', '2026-12-26T01:30:00Z', '2026-12-25'),
+    ('recién empieza el día en La Paz', '2026-12-26T04:00:00Z', '2026-12-26'),
+    ('cambia el año', '2027-01-01T02:00:00Z', '2026-12-31'),
+  ]) {
+    testWidgets('«Este mes» termina hoy en La Paz: $cuando', (t) async {
+      final pedidos = <Uri>[];
+      final (:dio, adaptador: _) = dioSimulado();
+      dio.interceptors.insert(
+        0,
+        InterceptorsWrapper(
+          onRequest: (o, h) {
+            pedidos.add(o.uri);
+            h.next(o);
+          },
+        ),
+      );
+      await montar(
+        t,
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          relojDeSesionProvider.overrideWithValue(() => DateTime.parse(ahora)),
+        ],
+      );
+      await t.tap(find.text('Este mes'));
+      await t.pumpAndSettle();
+      final q = pedidos.firstWhere((u) => u.path.endsWith('/extracto'));
+      expect(q.queryParameters['hasta'], hasta);
+      expect(q.queryParameters['desde'], '${hasta.substring(0, 7)}-01');
+    });
+  }
+
+  // R2: el teléfono está siempre después de este «hoy», como quien vive al este de Bolivia de noche.
+  // Sin `currentDate` el calendario abría en junio de 2021.
+  testWidgets('el calendario abre en el mes de hoy en La Paz aunque en el '
+      'teléfono ya sea otro día', (t) async {
+    await montar(
+      t,
+      overrides: [
+        relojDeSesionProvider.overrideWithValue(
+          () => DateTime.parse('2026-06-16T02:39:00Z'),
+        ),
+      ],
+    );
+    await t.tap(find.text('Elegir fechas'));
+    await t.pumpAndSettle();
+    final calendario = t.widget<DateRangePickerDialog>(
+      find.byType(DateRangePickerDialog),
+    );
+    expect(calendario.currentDate, DateTime(2026, 6, 15));
+    expect(calendario.lastDate, DateTime(2026, 6, 15));
+    expect(find.textContaining('June 2026'), findsOneWidget);
+    expect(find.textContaining('2021'), findsNothing);
   });
 
   testWidgets('si el servidor falla, el error se puede reintentar', (

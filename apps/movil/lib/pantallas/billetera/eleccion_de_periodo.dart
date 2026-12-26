@@ -9,16 +9,18 @@ import 'textos_del_extracto.dart';
 class EleccionDePeriodo extends StatelessWidget {
   const EleccionDePeriodo({
     super.key,
+    required this.hoy,
     required this.alElegir,
     required this.otrasFechas,
   });
+
+  /// El día de hoy en La Paz (`hoyEnLaPaz`).
+  final DateTime hoy;
   final ValueChanged<DateTimeRange> alElegir;
   final Widget otrasFechas;
 
   @override
   Widget build(BuildContext context) {
-    final ahora = DateTime.now();
-    final hoy = DateTime(ahora.year, ahora.month, ahora.day);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
