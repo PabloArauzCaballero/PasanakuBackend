@@ -10,7 +10,7 @@ import { SelectorSegmentado } from '@aportaya/ui/selector-segmentado/selector-se
 import type { IndicadoresDisponibles } from 'clientes/angular/auditoria'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { agregar, borradorDe, conForma, faltas, mover, nombreDe, quitar, TARJETAS_POR_TABLERO, type Borrador, type Forma } from './armado'
-import { enfocarDisponible, enfocarMovida, enfocarTrasQuitar, siguienteDisponible } from './foco-del-armador'
+import { enfocarDisponible, enfocarMovida, enfocarTrasQuitar, FrenoDeTecla, siguienteDisponible } from './foco-del-armador'
 import { ListaDeElegidos } from './lista-de-elegidos'
 import { ListaDeDisponibles } from './lista-de-disponibles'
 import { errorParaVista, recursoDisponibles, recursoTableroPropio, TablerosPropios } from '../dominio/tableros-propios'
@@ -39,7 +39,7 @@ import { textosPropios } from './textos'
         </ap-estado-de-pantalla>
       }
       <ng-template #formulario>
-        <form (submit)="$event.preventDefault(); guardar()">
+        <form (submit)="$event.preventDefault(); guardar()" (keydown)="freno.frenar($event)" (keyup)="freno.frenar($event)">
           <ap-campo [etiqueta]="t.nombre" [ayuda]="t.ayudaNombre" [valor]="borrador().nombre" (valorChange)="cambiar({ nombre: $event })" [error]="intentado() ? falta().nombre : undefined" />
           <ap-selector-segmentado [etiqueta]="t.granularidad" [segmentos]="segmentos" [elegido]="borrador().granularidad" (elegidoChange)="cambiar({ granularidad: $any($event) })" />
           <div class="columnas">
@@ -76,6 +76,7 @@ export class Armador {
   private readonly intento = crypto.randomUUID()
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef)
   private readonly inyector = inject(Injector)
+  protected readonly freno = new FrenoDeTecla()
 
   protected readonly disponibles = recursoDisponibles()
   protected readonly guardado = recursoTableroPropio(this.id)
@@ -104,21 +105,21 @@ export class Armador {
     const siguiente = siguienteDisponible(this.el.nativeElement, codigo)
     this.borrador.update((b) => agregar(b, codigo))
     this.anuncio.set(this.t.agregado(nombreDe(codigo)))
-    this.alPintar((raiz) => enfocarDisponible(raiz, siguiente))
+    this.pasarElFoco((raiz) => enfocarDisponible(raiz, siguiente))
   }
 
   protected quitar(codigo: string): void {
     const lugar = this.borrador().tarjetas.findIndex((t) => t.codigo === codigo)
     this.borrador.update((b) => quitar(b, codigo))
     this.anuncio.set(this.t.quitado(nombreDe(codigo)))
-    this.alPintar((raiz) => enfocarTrasQuitar(raiz, lugar))
+    this.pasarElFoco((raiz) => enfocarTrasQuitar(raiz, lugar))
   }
 
   protected mover(codigo: string, pasos: -1 | 1): void {
     this.borrador.update((b) => mover(b, codigo, pasos))
     const tarjetas = this.borrador().tarjetas
     this.anuncio.set(this.t.movido(nombreDe(codigo), tarjetas.findIndex((t) => t.codigo === codigo) + 1, tarjetas.length))
-    this.alPintar((raiz) => enfocarMovida(raiz, codigo, pasos < 0 ? 'subir' : 'bajar'))
+    this.pasarElFoco((raiz) => enfocarMovida(raiz, codigo, pasos < 0 ? 'subir' : 'bajar'))
   }
 
   protected forma(codigo: string, forma: Forma): void {
@@ -145,6 +146,15 @@ export class Armador {
   /** En el celular el campo queda arriba, fuera de la vista: el foco lleva hasta él y el lector dice qué falta. */
   private irAlNombre(): void {
     this.alPintar((raiz) => raiz.querySelector<HTMLInputElement>('ap-campo input')?.focus())
+  }
+
+  /** Si el foco termina en otro botón que el que se usó, la tecla que sobra no puede activarlo. */
+  private pasarElFoco(enfocar: (raiz: HTMLElement) => void): void {
+    const usado = document.activeElement
+    this.alPintar((raiz) => {
+      enfocar(raiz)
+      if (document.activeElement !== usado) this.freno.armar()
+    })
   }
 
   private alPintar(hacer: (raiz: HTMLElement) => void): void {
