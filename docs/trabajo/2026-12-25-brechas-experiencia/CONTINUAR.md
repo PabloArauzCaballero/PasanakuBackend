@@ -51,7 +51,8 @@ El ensayo del pase sobre el commit final no está hecho: pasos en el REPORTE de 
 
 Prueba de punta a punta (T2, su rama, vuelta 17, sobre `7db59ce4c`, 17 servicios, base vacía): pasan el dinero completo con cada
 pedido dos veces y el libro cuadrado, invitar por número, revocar, y servicios caídos. E4 vio las invitaciones en la app.
-Por confirmar con D1 y T1, obligatorio antes del PR a `test`: actualizar una base CON datos del `test` actual hasta ese código.
+Base con datos sintéticos, de `test` `2cb096d08` a ese código (D1, `datos.sh`): bien, no se pierde ninguna fila y el libro cuadra. No es
+una copia del TEST real: eso es el paso 3-B de la guía, en el servidor y antes del corte.
 Hallazgo abierto, no mueve plata: la entrega pagada queda sin fecha ni importe entregado; es la 304, paso 2, E1.
 
 ## Trabajo que NO está en GitHub
