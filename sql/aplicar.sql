@@ -505,6 +505,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 -- 2c'') 303: las filas repetidas por sembrar en dias distintos se cierran (antes de R-TAR-32).
 \ir 15_infra/correccion_303_semillas_sin_repetidos.sql
 
+-- 2c'') 304: las entregas pagadas de antes toman la fecha y el monto de su orden acreditada (solo donde falta).
+\ir 15_infra/correccion_304_entrega_pagada.sql
+
 -- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql
 
