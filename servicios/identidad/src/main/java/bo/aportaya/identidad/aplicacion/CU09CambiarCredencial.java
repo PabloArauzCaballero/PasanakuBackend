@@ -88,7 +88,7 @@ public class CU09CambiarCredencial {
             }
             // El historial guarda las anteriores; la vigente entra recien al reemplazarla.
             if (hasheador.coincide(entrada.claveNueva(), hashActual)) {
-                throw new ErrorDeNegocio(CodigoError.de(9, 3), mensajeDe(PoliticaDeClave.MotivoDeRechazo.REUTILIZADA));
+                throw rechazo(PoliticaDeClave.MotivoDeRechazo.REUTILIZADA);
             }
 
             politica.evaluar(
@@ -98,8 +98,7 @@ public class CU09CambiarCredencial {
                             credenciales.telefonoDe(dsl, usuario).orElse(null),
                             entrada.documento().orElse(null))
                     .ifPresent(motivo -> {
-                        int numero = motivo == PoliticaDeClave.MotivoDeRechazo.REUTILIZADA ? 3 : 2;
-                        throw new ErrorDeNegocio(CodigoError.de(9, numero), mensajeDe(motivo));
+                        throw rechazo(motivo);
                     });
 
             PerfilDeAcceso perfil = usuarios.perfilDe(dsl, usuario);
@@ -138,7 +137,12 @@ public class CU09CambiarCredencial {
         });
     }
 
-    private String mensajeDe(PoliticaDeClave.MotivoDeRechazo motivo) {
+    private static ErrorDeNegocio rechazo(PoliticaDeClave.MotivoDeRechazo motivo) {
+        int numero = motivo == PoliticaDeClave.MotivoDeRechazo.REUTILIZADA ? 3 : 2;
+        return new ErrorDeNegocio(CodigoError.de(9, numero), mensajeDe(motivo));
+    }
+
+    private static String mensajeDe(PoliticaDeClave.MotivoDeRechazo motivo) {
         return switch (motivo) {
             case DEMASIADO_CORTA -> "Esa clave es demasiado corta.";
             case DERIVADA_DE_DATOS_PERSONALES -> "No uses tu telefono ni tu documento dentro de la clave.";
