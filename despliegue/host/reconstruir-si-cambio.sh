@@ -252,16 +252,20 @@ NO_PASAJERAS=0
 # Fallos que se arreglan solos: el lock de la cache de Gradle (otra construccion o un daemon colgado)
 # y la red. Se esperan y reintentan aca mismo; un error de compilacion no.
 PASAJERO='Timeout waiting to lock|Could not (GET|HEAD)|Connection (reset|timed out)|Read timed out|TLS handshake timeout|toomanyrequests|429 Too Many Requests|Temporary failure in name resolution|i/o timeout'
+# Solo para el esquema: el cambio de la base puede chocar con un servicio viejo que todavia consulta. PostgreSQL deshace la
+# transaccion entera, asi que la base queda como estaba y se puede repetir.
+CHOQUE_DEL_ESQUEMA='ERROR: +deadlock detected'
 TOPE_CONSTRUCCION=${APORTAYA_TOPE_CONSTRUCCION:-3}
 ESPERA_CONSTRUCCION=${APORTAYA_ESPERA_CONSTRUCCION:-60}
 construir() {
-  local que="$*" n desde
+  local que="$*" n desde pasajero=$PASAJERO
+  [ "$1" != aplicar_esquema ] || pasajero="$PASAJERO|$CHOQUE_DEL_ESQUEMA"
   for ((n = 1; n <= TOPE_CONSTRUCCION; n++)); do
     marca "construyendo $que"
     desde=$(($(stat -c %s "$REG") + 1))
     "$@" >> "$REG" 2>&1 && return 0
     # `< <(...)` y no tuberia: con `pipefail`, `grep -q` rompe la tuberia y da «no» con coincidencia.
-    if ! grep -qE "$PASAJERO" < <(tail -c "+$desde" "$REG"); then
+    if ! grep -qE "$pasajero" < <(tail -c "+$desde" "$REG"); then
       NO_PASAJERAS=$((NO_PASAJERAS + 1))
       break
     fi
