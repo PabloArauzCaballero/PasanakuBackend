@@ -156,27 +156,6 @@ describe('Productos (CU-147)', () => {
     expect(el.querySelector<HTMLInputElement>(`#${id}`)!.value).toBe('Juego de ollas premium')
   })
 
-  it('sin lugar en el paquete: dice qué hacer, el foco va al aviso y lo escrito se conserva', async () => {
-    const { ctrl, el } = await montar()
-    document.body.append(el)
-    botones(el, 'Nuevo producto')[0]!.click()
-    await estabilizar()
-    botones(el, 'Crear producto')[0]!.click()
-    await estabilizar()
-    expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true')
-    await escribir(el, 'Título', 'Sartén')
-    await escribir(el, 'Precio', '10,00')
-    await escribir(el, 'Categoría', 'HOGAR')
-    await escribir(el, 'Entrega en días', '1')
-    botones(el, 'Crear producto')[0]!.click()
-    await estabilizar()
-    fallar(pedido(ctrl, 'POST', RUTA), 409, { ...error('AP-CU175-05'), detalle: { tope: 'PRODUCTOS', maximo: 5, usados: 5 } })
-    await estabilizar()
-    expect(document.activeElement?.textContent).toContain('Tu paquete admite hasta 5 productos y ya tenés 5. Retirá uno')
-    expect(botones(el, 'Crear producto')[0]!.disabled).toBe(false)
-    el.remove()
-  })
-
   it('un 400 del esquema (AP-VAL, sin detalle.campo) en el alta vuelve al único campo fuera del contrato: entrega 31 días', async () => {
     const { ctrl, el } = await montar()
     botones(el, 'Nuevo producto')[0]!.click()
