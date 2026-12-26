@@ -151,6 +151,7 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M106 | E17, espera al cambiar la clave y cupo de «clave olvidada», 4e693df23 | Veredicto enviado: Visto | Ataque con la escena de clave olvidada en 1731913e3 (mismo código del producto) y 1.337 pruebas de identidad; en 4e693df23, 14 de concurrencia | HECHO |
 | H3.S1.M107 | Última unión, 61372503e | Veredicto enviado: Conforme sujeto a CI verde: 279, repartos, accesos, alarmas, #1023, 258 y permisos por cargo | 37 cargos por pantalla, 249 pruebas de pantalla y 1.352 de identidad, sin fallas; ataques, alarmas (48 consultas), humo 190 y deriva 0 en 26e19ad9f | HECHO |
 | H3.S1.M109 | Última unión corregida, 7db59ce4c | Veredicto enviado: Conforme sujeto a CI verde: cuatro pantallas, permisos por cargo y 302 | 104 pruebas de pantalla con la fuente Inter y 104 sin ella; ataque de invitaciones con svc_grupos y 40 cargos; permisos sin cambios; alarmas y humo sin fallas | HECHO |
+| H3.S1.M110 | #1196 hasta a2145cef3, con la 315 | Veredicto enviado: Conforme sujeto a CI verde | Diferencias leídas commit a commit; las pruebas de tableros, 20 de 20 con un núcleo y sin Inter | HECHO |
 | H3.S1.M108 | E14 y E1, partes de producción, e2a4d11dd y 46b9cfc38 | Veredicto enviado | `punta.sh` y ataques del ERP y del débito automático | TODO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
