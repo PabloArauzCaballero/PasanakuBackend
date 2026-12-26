@@ -107,4 +107,31 @@ test.describe('soporte · backoffice', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Tickets' })).toHaveCount(0)
     expect(e.listas).toEqual([])
   })
+
+  test('la campana de quien atiende muestra el vencido que nadie tomó y abre el ticket; sin el permiso no se pide', async ({ page }) => {
+    const v = vigilar(page)
+    await instalarDoble(page)
+    const pedidos: string[] = []
+    const aviso = { id: '00000000-0000-4000-8000-0000000000d1', tipo: 'ALERTA', titulo: 'Ticket de soporte vencido', mensaje: 'SOP-ABCD2341 pasó su plazo y nadie lo tomó.', enlace: `/soporte/tickets/${T1}`, creadoEn: new Date().toISOString() }
+    await page.route('**/api/v1/notificaciones/avisos-internos**', (r) => {
+      pedidos.push(r.request().method())
+      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ totalNoLeidos: 1, elementos: [aviso] }) })
+    })
+    await iniciarSesionDePrueba(page, ['TICKET_ATENDER'], 'SOPORTE')
+    await page.locator('ap-campana-de-notificaciones .disparador').click()
+    const panel = page.getByRole('region', { name: 'Avisos del sistema' })
+    await expect(panel.getByText('pasó su plazo y nadie lo tomó')).toBeVisible()
+    await page.screenshot({ path: '../../.playwright/backoffice/visual/soporte/8-campana.png', animations: 'disabled' })
+    await panel.getByRole('button', { name: 'Ver detalle' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Pagué mi aporte y no aparece' })).toBeVisible()
+    expect(pedidos.length).toBeGreaterThan(0)
+    expect(v.consola).toEqual([])
+    expect(v.red).toEqual([])
+
+    pedidos.length = 0
+    await iniciarSesionDePrueba(page, ['PARTICIPANTES_LEER'], 'SOPORTE')
+    await expect(page.getByRole('navigation').first()).toBeVisible()
+    await expect(page.locator('ap-campana-de-notificaciones')).toHaveCount(0)
+    expect(pedidos).toEqual([])
+  })
 })

@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:notificaciones:{spotlessCheck,test,webTest,contractTest,integrationTest} --continue
+BUILD SUCCESSFUL in 9m 46s
+salida 0
+$ conteo de build/test-results (pruebas, omitidas, fallas, errores)
+  webTest AvisosInternosWebTest [10, 0, 0, 0]
+  webTest CampanaDeQuienAtiendeWebTest [2, 0, 0, 0]
+  test ConsumidorDeSoporteTest [3, 0, 0, 0]
+  integrationTest AvisoInternoRepositorioTest [11, 0, 0, 0]
+  integrationTest CU80TicketVencidoSinTomarTest [2, 0, 0, 0]
+  integrationTest AvisosDeSoporteResilienciaTest [4, 0, 0, 0]
+webTest pruebas 102 omitidas 0 fallas 0 errores 0
+test pruebas 217 omitidas 0 fallas 0 errores 0
+integrationTest pruebas 391 omitidas 0 fallas 0 errores 0
+contractTest pruebas 1 omitidas 0 fallas 0 errores 0
