@@ -1,4 +1,4 @@
-> **AVANCE: 15 / 15 — 100 %.**
+> **AVANCE: 15 / 16 — 93,8 %.**
 
 # Reporte — Ensayo del pase completo a TEST, ida y vuelta
 
@@ -58,6 +58,22 @@ pagada con la nueva:    ENTREGADA | tiene fecha t | monto entregado 300.00 | mis
 ### Seguridad (regla 90.6)
 Probado contra Kong: sin segundo factor no se compra ni se transfiere y no se aparta saldo; una confirmación no sirve para otra operación; otra persona no saca el código de entrega ni marca un aviso ajeno; quien compró no cobra por el negocio; quien no administra el grupo no invita ni anula; el retiro de un negocio sigue apagado (409).
 
+## Qué fue simulado
+| Pieza | En el ensayo |
+|---|---|
+| Banco que paga la entrega | `AchInterbancariaSimulada`, el simulador del propio producto: contesta solo, en unos 30 segundos. Acá siempre aceptó el pago |
+| Correos y avisos al teléfono | Proveedor local: no salió ninguno |
+| Personas, saldos, grupos y turnos | Sintéticos. El saldo inicial, el sorteo, la cuenta de destino verificada y el vencimiento del ticket se cargaron por SQL |
+| Archivos | MinIO de Bitnami, en lugar de la imagen que usa el servidor |
+| Servicios, Kong, Kafka, PgBouncer y PostgreSQL | **Reales**, con los pedidos entrando por Kong |
+
+## En qué no se parece al servidor de TEST
+- **Memoria:** 16 GB en total, con un tope de 512 MB por servicio y 256 MB de Java. Con otros topes, el arranque y los tiempos cambian.
+- **Disco:** la base es chica, el respaldo ocupa 5 MB. Los 0,5 s del respaldo y los 23 s del cambio de base van a ser más con los datos de TEST.
+- **Procesador:** 4 núcleos, sin Coolify ni usuarios al lado.
+- **Despliegue:** acá se levantó con Docker Compose y guiones, no con Coolify. No hay dominio, certificado ni red pública.
+- **Imágenes:** los servicios del ensayo llevan los mismos programas, compilados con Gradle fuera de Docker. Las del Dockerfile real se construyeron para medir el tiempo, no se arrancaron.
+
 ## Tiempos en esta máquina
 No es el servidor de TEST: sirven para comparar, no para prometer.
 
@@ -71,10 +87,20 @@ No es el servidor de TEST: sirven para comparar, no para prometer.
 | Corte de la ida · de la vuelta | 2 min 55 s · 2 min 59 s |
 
 ## A medias
-ninguna
+### H1.S3.M3 — Un solo guion para repetir con el SHA final
+- Qué anda: `repetir.sh` prepara la carpeta y empieza a compilar.
+- Qué no anda: nada falló; todavía no terminó su primera corrida completa.
+- Qué falta exactamente: que termine contra `33248b721` sin líneas `MAL`.
+- Dónde quedó: `ensayo/repetir.sh`.
 
 ## Pendiente
-ninguna
+ninguna. Queda pedido repetir con el SHA final, cuando entre la tercera tanda.
+
+## Cómo repetirlo
+```bash
+S=<carpeta vacía fuera del repo> bash ensayo/repetir.sh <sha-de-test> <sha-de-dev> [VARIABLE=valor ...]
+```
+Hace todo: prepara, compila, base dos veces, ida, recorridos, vuelta y limpieza. Al final lista las líneas `MAL`. No arranca de 20:00 a 24:00 de Bolivia (condición 303). No conoce los recorridos que agregue la tercera tanda.
 
 ## Evidencia
 Salidas en [`evidencia/`](./evidencia/) y guiones propios en [`ensayo/`](./ensayo/). El resto son los guiones de T1 y D1, sin cambios salvo los de «Desvíos».

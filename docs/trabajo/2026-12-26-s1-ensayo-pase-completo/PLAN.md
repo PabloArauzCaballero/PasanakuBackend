@@ -46,6 +46,7 @@
 |---|---|---|---|---|
 | H1.S3.M1 | Vuelta atrás | 18 de 18 sanos, 0 operaciones mal, datos iguales a los del respaldo | `stack.sh … vuelta` y huellas | HECHO |
 | H1.S3.M2 | Tiempo de construir las 17 imágenes con el Dockerfile real | Un tiempo medido, en esta máquina | `docker compose build` | HECHO |
+| H1.S3.M3 | Un solo guion para repetir ida y vuelta con el SHA final | Corre de punta a punta desde una carpeta vacía, sin líneas `MAL` | `repetir.sh 2cb096d08 33248b721` | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
