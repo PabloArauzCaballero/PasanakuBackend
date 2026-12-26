@@ -133,7 +133,7 @@ case $_ETAPA in
     if [ ! -e "$_P/estado/base-devuelta" ]; then
 echo "Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este respaldo:"; _D=$(cut -d' ' -f1 respaldos/pase-en-curso.txt)
       echo "  respaldo de las $(TZ=America/La_Paz date -r "$_D" '+%H:%M del %d/%m' 2> /dev/null || echo '(no esta el archivo)'), hora de Bolivia"
-      contar > "$_P/estado/.ahora"; awk -F'|' 'NR==FNR {a[$1 FS $2]=$3; next} {printf "  se pierden: %s %s %s\n", $3-a[$1 FS $2], $1, $2}' respaldos/conteo-del-respaldo.txt "$_P/estado/.ahora"
+      contar > "$_P/estado/.ahora" < /dev/null; awk -F'|' 'NR==FNR {a[$1 FS $2]=$3; next} {printf "  se pierden: %s %s %s\n", $3-a[$1 FS $2], $1, $2}' respaldos/conteo-del-respaldo.txt "$_P/estado/.ahora"
       if [ -e "$_P/estado/desplegar" ]; then echo "  TEST YA SE ABRIO con la version nueva: hay personas que pudieron cargar datos."; palabra "BORRAR LO NUEVO"; else palabra VOLVER; fi
       correr volver para; [ "$_FALTAN" = 0 ] || terminar; date > "$_P/estado/base-devuelta"
     fi

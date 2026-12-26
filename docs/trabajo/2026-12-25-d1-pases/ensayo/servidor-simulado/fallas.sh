@@ -7,6 +7,7 @@ todos() { cp sim/indice pase/bloques/indice.tsv; huella; }
 puesto() { rm -f pase/estado/*; for e in "$@"; do echo "SEGUIR $P $(/usr/bin/date +%s) x" > pase/estado/$e; done; }
 et() { echo "${3:-}" | bash pase/pase.sh "$2" > sim/f.log 2>&1; printf '%-46s %s\n' "$1" "$(grep -E '^(PARAR|SEGUIR|No se)' sim/f.log | head -1 | cut -c1-170)"; }
 datos() { docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc 'select (select count(*) from identidad.usuario)||$$ personas y $$||(select count(*) from nucleo_financiero.transaccion_billetera)||$$ movimientos$$'; }
+if [ "${1:-}" != volver ]; then # con «volver» empieza desde ahi
 echo "== correo"; cat > sim/gmail.py <<'G'
 import http.server, sys
 class H(http.server.BaseHTTPRequestHandler):
@@ -29,11 +30,12 @@ mv pase/textos/guia/consultas/impuestos-vigentes.sql sim/; et "falta un archivo 
 echo "== canales"; n() { echo "   canales en Kafka: $(sort -u sim/topicos | wc -l)"; }; n
 puesto; echo "PARAR $P 1 x" > pase/estado/preparar; et "preparar dijo PARAR" canales; n; echo 1073741824 > sim/kafka-memoria; puesto preparar; et "Kafka con poca memoria" canales; n; rm sim/kafka-memoria
 solo 'Corrida completa|Kafka|kafka'; puesto; et "a preparar solo le falta el CI" preparar; todos; cat pase/estado/preparar | cut -d' ' -f1; et "canales, con eso" canales; n; et "cerrar, con eso" cerrar CERRAR; puesto preparar; et "cerrar sin canales" cerrar CERRAR
+fi
 echo "== volver"; puesto preparar canales; et "cerrar" cerrar CERRAR; D=$(cut -d' ' -f1 respaldos/pase-en-curso.txt); cp "$D" sim/bueno; datos
 docker exec aportaya-postgres psql -U pasanaku -d pasanaku -qc "insert into identidad.usuario select (jsonb_populate_record(u, jsonb_build_object('id', gen_random_uuid(), 'codigo_publico','SIMU1','telefono_e164','+59179999991','correo',null))).* from identidad.usuario u limit 1" 2>&1 | head -2; echo "con una persona mas, cargada despues del respaldo: $(datos)"
 truncate -s $(($(stat -c %s "$D") * 6 / 10)) "$D"; et "respaldo cortado" volver VOLVER; datos; rm "$D"; et "respaldo ausente" volver VOLVER; datos; cp sim/bueno "$D"
-printf '#!/bin/bash\ncase "$*" in *"df -Pk"*) echo x; echo "/dev/x 100 90 1000 90%% /"; exit;; esac\nexec "%s/fake/docker" "$@"\n' "$R$PWD" > sim/docker; mkdir -p sim/poco; mv sim/docker sim/poco/docker; chmod +x sim/poco/docker; PATH=$PWD/sim/poco:$PATH et "sin lugar en el disco" volver VOLVER; datos; ls vigia
+printf '#!/bin/bash\ncase "$*" in *"df -Pk"*) echo x; echo "/dev/x 100 90 1000 90%% /"; exit;; esac\nexec "%s/fake/docker" "$@"\n' "$PWD" > sim/docker; mkdir -p sim/poco; mv sim/docker sim/poco/docker; chmod +x sim/poco/docker; PATH=$PWD/sim/poco:$PATH et "sin lugar en el disco" volver VOLVER; datos; ls vigia
 echo "SEGUIR $P 1 x" > pase/estado/desplegar; et "ya se abrio, y escribe VOLVER" volver VOLVER; sed 's/Escribir.*//' sim/f.log | head -6; datos
 solo '\tvolver\t|\tvolver2\t'; et "ya se abrio, con la palabra completa" volver "BORRAR LO NUEVO"; todos; datos; et "volver otra vez" volver VOLVER
-echo "== reabrir"; puesto preparar canales; et "cerrar" cerrar CERRAR; et "abandonar con TEST cerrado" abandonar; et "reabrir" reabrir; et "volver despues de reabrir" volver VOLVER
+bash sim/deshacer; echo "== reabrir"; puesto preparar canales; et "cerrar" cerrar CERRAR; et "abandonar con TEST cerrado" abandonar; et "reabrir" reabrir; et "volver despues de reabrir" volver VOLVER
 bash sim/fusionar; et "abandonar con la fusion sin deshacer" abandonar; bash sim/deshacer; et "abandonar" abandonar; ls pase/estado | wc -l
