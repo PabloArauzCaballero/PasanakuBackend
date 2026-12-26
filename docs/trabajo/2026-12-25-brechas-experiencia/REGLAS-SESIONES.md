@@ -435,6 +435,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 288 | PRODUCCIÓN | Siete detalles de textos y accesibilidad vistos por E4 recorriendo la app | E4, E2, E1, E11, R2 |
 | 289 | PRODUCCIÓN | Cargar por pantalla la ficha de personal a una cuenta interna existente, con dos personas | E13, R5 |
 | 290 | PRODUCCIÓN | Cómo nacen los dos primeros administradores en una base nueva (diseño primero) | E13, R5, R4 |
+| 291 | PRODUCCIÓN | Al volver de una caída, una entrega confirmada a tiempo siempre gana | E1, E3, R1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
