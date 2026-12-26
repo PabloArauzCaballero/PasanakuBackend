@@ -32,8 +32,8 @@ describe('PantallaDeConciliaciones · [UI contra HTTP simulado] CU-50', () => {
     await responder(f, segunda, PAGINA_VACIA_DESC)
   })
 
-  it('aceptado: Tesorería abre el formulario con «Registrar conciliación»; registrar vuelve a pedir el historial', async () => {
-    const f = await montar(PantallaDeConciliaciones, ['AUDITORIA_LEER', 'TESORERIA'])
+  it('aceptado: Contabilidad abre el formulario con «Registrar conciliación»; registrar vuelve a pedir el historial', async () => {
+    const f = await montar(PantallaDeConciliaciones, ['AUDITORIA_LEER', 'CUSTODIA_CONCILIAR'])
     await responder(f, listado(), OK)
     boton(f, 'Registrar conciliación')!.click()
     await asentar(f)
@@ -55,11 +55,11 @@ describe('PantallaDeConciliaciones · [UI contra HTTP simulado] CU-50', () => {
     expect(filasDe<ConciliacionEnLista>(f)).toEqual([OTRA])
   })
 
-  it('límite: sin el rol TESORERIA no hay botón ni formulario (lo explica) y la bandeja vacía se explica', async () => {
+  it('límite: sin CUSTODIA_CONCILIAR (Tesorería) no hay botón ni formulario (lo explica) y la bandeja vacía se explica', async () => {
     const f = await montar(PantallaDeConciliaciones, ['AUDITORIA_LEER'])
     await responder(f, listado(), PAGINA_VACIA_DESC)
     expect(boton(f, 'Registrar conciliación')).toBeUndefined()
-    expect(texto(f)).toContain('Registrar una conciliación es de Tesorería')
+    expect(texto(f)).toContain('Registrar una conciliación es de Contabilidad')
     expect(texto(f)).toContain('Todavía no hay conciliaciones registradas.')
   })
 

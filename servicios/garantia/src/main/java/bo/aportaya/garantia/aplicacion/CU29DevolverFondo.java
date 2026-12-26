@@ -3,6 +3,7 @@ package bo.aportaya.garantia.aplicacion;
 import bo.aportaya.garantia.dominio.AsientoDeDevolucionDelFondo;
 import bo.aportaya.garantia.dominio.DevolucionDelFondo;
 import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
+import bo.aportaya.garantia.infraestructura.DevolucionSinSaldoRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -78,6 +79,16 @@ public class CU29DevolverFondo {
                 throw new ErrorDeNegocio(
                         CodigoError.de(29, 2),
                         "Quedan " + entrada.deudasVivas() + " deuda(s) sin resolver: el fondo no se reparte todavia.");
+            }
+
+            // R-GAR-20 · tampoco con una devolucion que el fondo no pudo descontar: repartido, ya no queda de donde
+            // cubrirla.
+            // Bloquea el fondo primero: un aviso que llega a la vez espera, o ya dejo su pendiente.
+            fondos.bloquear(dsl, fondo.id());
+            if (new DevolucionSinSaldoRepositorio().abiertas(dsl, fondo.id()) > 0) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(29, 2),
+                        "Hay devoluciones que el fondo no pudo descontar: Tesoreria tiene que resolverlas antes de repartirlo.");
             }
 
             // Una devolucion por participante y fondo: la BASE lo sostiene

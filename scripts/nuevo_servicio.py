@@ -316,6 +316,7 @@ puerto_publicado: false          # solo el gateway publica puerto
 def arquitectura_test(servicio, pkg):
     return f"""package {pkg};
 
+import bo.aportaya.plataforma.pruebas.arquitectura.TransaccionAbierta;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
@@ -364,6 +365,10 @@ class ArquitecturaTest {{
     static final ArchRule laWebNoTieneReglas =
         noClasses().that().resideInAPackage("..web..")
             .should().dependOnClassesThat().resideInAPackage("..infraestructura..");
+
+    // Quien llega a Datos sin transaccion falla para todos, y una prueba que abre la suya no lo ve.
+    @ArchTest
+    static final ArchRule todoCaminoALosDatosAbreSuTransaccion = TransaccionAbierta.EN_TODO_CAMINO_A_LOS_DATOS;
 }}
 """
 

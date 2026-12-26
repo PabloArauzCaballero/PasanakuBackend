@@ -38,6 +38,8 @@ dependencies {
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.spring.boot.jdbc)
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
+    // El Kafka de OperacionesPorKafkaRepositorioTest: mismo motivo que en notificaciones (commons-compress lo usa y no lo trae).
+    testRuntimeOnly("commons-codec:commons-codec")
 }
 
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y

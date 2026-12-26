@@ -72,6 +72,7 @@ export const textosVerificaciones = {
     },
     ausente: {
       nacimiento: 'No consta. Pedísela a la persona antes de decidir.',
+      sinPermiso: 'No tenés permiso para verla. La ve alguien de Cumplimiento.',
       correo: 'No registrado. Las cuentas abiertas antes de que el alta pidiera correo no lo tienen.',
       documento: 'La persona todavía no cargó su documento.',
       lugar: 'No aplica: el tipo de documento no lleva extensión de departamento.',

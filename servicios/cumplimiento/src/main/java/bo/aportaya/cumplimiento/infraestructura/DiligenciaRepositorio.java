@@ -108,7 +108,7 @@ public class DiligenciaRepositorio {
 
     /**
      * La ultima diligencia completa de cada persona, de a tramos por persona. Solo los niveles que tienen topes: CONTINUA es
-     * seguimiento, no un nivel de billetera. El riesgo sale de la calificacion que abrio ese mismo cierre.
+     * seguimiento, no un nivel de billetera.
      *
      * <p>{@code aMano}: despues de aprobada cambio algo que hoy la frenaria —un caso abierto, otra diligencia sin aprobar o una
      * declaracion PEP—. No se eleva sola: la resuelve Cumplimiento.
@@ -116,7 +116,7 @@ public class DiligenciaRepositorio {
     public List<Completa> ultimasCompletas(DSLContext dsl, Optional<UUID> despuesDe, int cuantas) {
         return dsl.fetch(
                         """
-                        SELECT d.id, d.usuario_id, d.tipo, d.completada_en, c.nivel AS nivel_riesgo,
+                        SELECT d.id, d.usuario_id, d.tipo, d.completada_en,
                                EXISTS (SELECT 1 FROM cumplimiento.caso_investigacion_lft x
                                         WHERE x.usuario_id = d.usuario_id AND x.cerrado_en IS NULL)
                                OR EXISTS (SELECT 1 FROM cumplimiento.debida_diligencia x
@@ -132,10 +132,6 @@ public class DiligenciaRepositorio {
                                    AND (?::uuid IS NULL OR usuario_id > ?::uuid)
                                  ORDER BY usuario_id, completada_en DESC, id
                                  LIMIT ?) d
-                          LEFT JOIN LATERAL (
-                                SELECT nivel FROM cumplimiento.calificacion_riesgo_cliente c
-                                 WHERE c.usuario_id = d.usuario_id AND c.vigente_desde <= d.completada_en
-                                 ORDER BY c.vigente_desde DESC LIMIT 1) c ON true
                          ORDER BY d.usuario_id
                         """,
                         despuesDe.orElse(null),
@@ -145,13 +141,11 @@ public class DiligenciaRepositorio {
                         f.get("id", UUID.class),
                         f.get("usuario_id", UUID.class),
                         f.get("tipo", String.class),
-                        Optional.ofNullable(f.get("nivel_riesgo", String.class)).orElse("MEDIO"),
                         f.get("completada_en", OffsetDateTime.class),
                         f.get("a_mano", Boolean.class)));
     }
 
-    public record Completa(
-            UUID id, UUID usuarioId, String nivel, String riesgo, OffsetDateTime completadaEn, boolean aMano) {}
+    public record Completa(UUID id, UUID usuarioId, String nivel, OffsetDateTime completadaEn, boolean aMano) {}
 
     /** Lee una diligencia para cambiarla (FOR UPDATE): dos segundas revisiones simultaneas no se pisan. */
     public Optional<ParaRevisar> paraRevisar(DSLContext dsl, UUID diligenciaId) {

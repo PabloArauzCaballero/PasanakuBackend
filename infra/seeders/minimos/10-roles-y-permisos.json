@@ -583,15 +583,6 @@
           "exige_motivo": false
         },
         {
-          "codigo": "CONTABILIDAD_ERP_REPORTES",
-          "descripcion": "Generar y consultar estados financieros",
-          "recurso": "estado_financiero_generado",
-          "accion": "LEER",
-          "requiere_mfa": false,
-          "nivel_riesgo": "BAJO",
-          "exige_motivo": false
-        },
-        {
           "codigo": "CUMPLIMIENTO_ALERTAS",
           "descripcion": "Ver y tratar alertas de monitoreo",
           "recurso": "alerta_monitoreo_lft",
@@ -617,6 +608,15 @@
           "requiere_mfa": false,
           "nivel_riesgo": "ALTO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "OPERACIONES_RELEVANTES_VER",
+          "descripcion": "Ver los formularios de operaciones y las que faltan medir",
+          "recurso": "registro_operacion_relevante",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
         },
         {
           "codigo": "CUMPLIMIENTO_REPORTAR",
@@ -770,6 +770,15 @@
           "requiere_mfa": false,
           "nivel_riesgo": "ALTO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "TICKET_ATENDER",
+          "descripcion": "Atender tickets de soporte: ver la bandeja, conversar con la persona y dejar notas internas (CU-161, ADR-075)",
+          "recurso": "ticket_atencion",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
         },
         {
           "codigo": "RECLAMO_ATENDER",
@@ -1247,6 +1256,366 @@
           "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "CONTABILIDAD_ERP_REPORTES",
+          "descripcion": "Ver y descargar estados financieros",
+          "recurso": "estado_financiero_generado",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "DOCUMENTO_IDENTIDAD_VER",
+          "descripcion": "Abrir las fotos del documento y de la cara de una persona, con motivo y registro de la lectura (CU-01)",
+          "recurso": "documento_identidad",
+          "accion": "VER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "CUSTODIA_CONCILIAR",
+          "descripcion": "Conciliar la custodia bancaria (CU-50); quien concilia no paga ni acredita (ADR-095)",
+          "recurso": "conciliacion_custodia",
+          "accion": "CONCILIAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "RECARGA_ACREDITAR",
+          "descripcion": "Acreditar a mano una recarga de saldo (CU-10); quien acredita no concilia (ADR-095)",
+          "recurso": "recarga",
+          "accion": "ACREDITAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "RECUPERACION_PERSONA_VERIFICAR",
+          "descripcion": "Verificar la identidad de quien perdió el acceso a su cuenta; otra persona aprueba",
+          "recurso": "recuperacion_persona",
+          "accion": "VERIFICAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "RECUPERACION_PERSONA_APROBAR",
+          "descripcion": "Aprobar la recuperación de acceso de una persona que otra ya verificó",
+          "recurso": "recuperacion_persona",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "TABLERO_CONTABILIDAD_VER",
+          "descripcion": "Ver el tablero de contabilidad: solo totales agregados (ADR-098)",
+          "recurso": "indicador_kpi",
+          "accion": "VER_CONTABILIDAD",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "TABLERO_RIESGOS_VER",
+          "descripcion": "Ver el tablero de riesgos y mora: solo totales agregados (ADR-098)",
+          "recurso": "indicador_kpi",
+          "accion": "VER_RIESGOS",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "TABLERO_CUMPLIMIENTO_VER",
+          "descripcion": "Ver el tablero de cumplimiento, sin los reportes reservados: solo totales agregados (ADR-098)",
+          "recurso": "indicador_kpi",
+          "accion": "VER_CUMPLIMIENTO",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "TABLERO_OPERACIONES_VER",
+          "descripcion": "Ver el tablero de operaciones: solo totales agregados (ADR-098)",
+          "recurso": "indicador_kpi",
+          "accion": "VER_OPERACIONES",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "TABLERO_SOPORTE_VER",
+          "descripcion": "Ver el tablero de soporte y reclamos: solo totales agregados (ADR-098)",
+          "recurso": "indicador_kpi",
+          "accion": "VER_SOPORTE",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "TABLERO_MARKETING_VER",
+          "descripcion": "Ver el tablero de marketing, sin datos de personas: solo totales agregados (ADR-098)",
+          "recurso": "indicador_kpi",
+          "accion": "VER_MARKETING",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "TABLERO_COMPARTIR",
+          "descripcion": "Compartir un tablero con los cargos que ya pueden ver sus datos (ADR-098)",
+          "recurso": "tablero",
+          "accion": "COMPARTIR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "TABLERO_META_APROBAR",
+          "descripcion": "Aprobar la meta de un indicador; sin asignar hasta que lo decida la dirección (ADR-098)",
+          "recurso": "tablero",
+          "accion": "APROBAR_META",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "CIERRE_DIARIO_EJECUTAR",
+          "descripcion": "Cerrar un día operativo con el recaudo y la custodia conciliada (CU-51)",
+          "recurso": "cierre_diario",
+          "accion": "EJECUTAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "RIESGO_OPERATIVO_REGISTRAR",
+          "descripcion": "Registrar un evento de riesgo operativo y una prueba de continuidad (CU-55, CU-56)",
+          "recurso": "evento_riesgo_operativo",
+          "accion": "REGISTRAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "RIESGO_ALERTA_RESOLVER",
+          "descripcion": "Evaluar el riesgo y cerrar una alerta temprana con su resultado (CU-97)",
+          "recurso": "alerta_riesgo",
+          "accion": "RESOLVER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "REPUTACION_CORREGIR",
+          "descripcion": "Compensar un evento de reputación mal registrado y revocar una insignia",
+          "recurso": "evento_reputacion",
+          "accion": "CORREGIR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "NOTIFICACION_EMITIR",
+          "descripcion": "Emitir una notificación a una persona (CU-80)",
+          "recurso": "notificacion",
+          "accion": "EMITIR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CONTABILIDAD_ERP_ESTADOS_GENERAR",
+          "descripcion": "Generar un estado financiero sellado; leerlos es otro permiso (CU-106)",
+          "recurso": "estado_financiero_generado",
+          "accion": "GENERAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "ORGANIZADOR_SANCION_APLICAR",
+          "descripcion": "Aplicar una sanción a un organizador; quien la recibe puede apelar (CU-93)",
+          "recurso": "sancion_organizador",
+          "accion": "APLICAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "ORGANIZADOR_APELACION_RESOLVER",
+          "descripcion": "Resolver la apelación de una sanción a un organizador (CU-93)",
+          "recurso": "apelacion_sancion_org",
+          "accion": "RESOLVER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "AUTOMATIZACION_REGLA_DEFINIR",
+          "descripcion": "Definir una regla que dispara tareas automáticas; no la pone en marcha (CU-95)",
+          "recurso": "regla_automatizacion",
+          "accion": "DEFINIR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "AUTOMATIZACION_REGLA_ACTIVAR",
+          "descripcion": "Poner en marcha una regla de tareas automáticas ya definida (CU-95)",
+          "recurso": "regla_automatizacion",
+          "accion": "ACTIVAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CRIBADO_VER",
+          "descripcion": "Consultar el cribado de una contraparte contra listas (CU-143)",
+          "recurso": "cribado_contraparte",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CRIBADO_RESOLVER",
+          "descripcion": "Resolver una coincidencia del cribado de una contraparte contra listas (CU-143)",
+          "recurso": "cribado_contraparte",
+          "accion": "RESOLVER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "DILIGENCIA_ELEVAR",
+          "descripcion": "Elevar la debida diligencia de una persona",
+          "recurso": "debida_diligencia",
+          "accion": "ELEVAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "DILIGENCIA_CONFIRMAR",
+          "descripcion": "Confirmar como segunda persona una debida diligencia elevada",
+          "recurso": "debida_diligencia",
+          "accion": "CONFIRMAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "REQUERIMIENTO_AUTORIDAD_VER",
+          "descripcion": "Ver los requerimientos de una autoridad (CU-45)",
+          "recurso": "requerimiento_autoridad",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "REQUERIMIENTO_AUTORIDAD_GESTIONAR",
+          "descripcion": "Registrar un requerimiento de una autoridad y preparar su respuesta; otra persona la aprueba (CU-45, R-UIF-15)",
+          "recurso": "requerimiento_autoridad",
+          "accion": "GESTIONAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "INCIDENTE_TITULARES_NOTIFICAR",
+          "descripcion": "Avisar a las personas afectadas por un incidente de seguridad",
+          "recurso": "incidente_seguridad",
+          "accion": "NOTIFICAR_TITULARES",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR",
+          "descripcion": "Ver y aprobar la respuesta a una autoridad que preparó otra persona (CU-45, R-UIF-15)",
+          "recurso": "requerimiento_autoridad",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "OBLIGACIONES_GENERAR",
+          "descripcion": "Generar las cuotas de un período para todos los titulares (CU-21)",
+          "recurso": "obligacion_aporte",
+          "accion": "GENERAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "PROVEEDOR_PAGO_REGISTRAR",
+          "descripcion": "Dar de alta un proveedor de pagos; quien lo da de alta no mueve la plata que pasa por él",
+          "recurso": "proveedor_pago",
+          "accion": "REGISTRAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "PAGO_SIMULAR",
+          "descripcion": "Emitir pagos simulados; las rutas solo existen fuera de producción",
+          "recurso": "pago_simulado",
+          "accion": "SIMULAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "INVERSIONES_PROCESAR",
+          "descripcion": "Correr el devengo de las inversiones, reintentar sus instrucciones al libro y ver sus corridas",
+          "recurso": "corrida_inversion",
+          "accion": "PROCESAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "INVERSIONES_SINCRONIZAR",
+          "descripcion": "Traer del aliado el catálogo de inversión y los valores de cuota",
+          "recurso": "producto_inversion",
+          "accion": "SINCRONIZAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "FACTURA_EMITIR",
+          "descripcion": "Emitir una factura (CU-38)",
+          "recurso": "factura",
+          "accion": "EMITIR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "LIQUIDACION_COMISIONES_CERRAR",
+          "descripcion": "Cerrar la liquidación de comisiones de un período",
+          "recurso": "liquidacion_comision",
+          "accion": "CERRAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "GRUPO_ADMINISTRADOR_SUSTITUIR",
+          "descripcion": "Sustituir al administrador de un grupo",
+          "recurso": "grupo",
+          "accion": "SUSTITUIR_ADMINISTRADOR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -1357,6 +1726,26 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CUMPLIMIENTO_REPORTAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "OPERACIONES_RELEVANTES_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "OPERACIONES_RELEVANTES_VER"
           }
         },
         {
@@ -1607,6 +1996,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "RECLAMO_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
           }
         },
         {
@@ -4056,6 +4455,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "BILLETERA_VER_TERCEROS"
           }
         },
@@ -4118,8 +4527,752 @@
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_LEER"
           }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DOCUMENTO_IDENTIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DOCUMENTO_IDENTIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DOCUMENTO_IDENTIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DOCUMENTO_IDENTIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUSTODIA_CONCILIAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECARGA_ACREDITAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECARGA_ACREDITAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECUPERACION_PERSONA_VERIFICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECUPERACION_PERSONA_VERIFICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_SEGURIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECUPERACION_PERSONA_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_CONTABILIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_RIESGOS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_RIESGOS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_RIESGOS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_RIESGOS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COLLECTIONS_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_RIESGOS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_CUMPLIMIENTO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_CUMPLIMIENTO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPERVISOR_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_CUMPLIMIENTO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OPERATIONS_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_OPERACIONES_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_SOPORTE_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_SOPORTE_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "PUNTO_RECLAMO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_SOPORTE_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OPERADOR_PUBLICIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_MARKETING_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "EXECUTIVE_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_RIESGOS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OPERATIONS_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMERCIAL"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMPARTIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CIERRE_DIARIO_EJECUTAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_RIESGOS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RIESGO_OPERATIVO_REGISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RIESGO_OPERATIVO_REGISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RIESGO_ALERTA_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RIESGO_ALERTA_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REPUTACION_CORREGIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REPUTACION_CORREGIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "NOTIFICACION_EMITIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "NOTIFICACION_EMITIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_ESTADOS_GENERAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ORGANIZADOR_SANCION_APLICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ORGANIZADOR_APELACION_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUTOMATIZACION_REGLA_DEFINIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUTOMATIZACION_REGLA_ACTIVAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DILIGENCIA_ELEVAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DILIGENCIA_CONFIRMAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_SEGURIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCIDENTE_TITULARES_NOTIFICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DILIGENCIA_ELEVAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DILIGENCIA_CONFIRMAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "OBLIGACIONES_GENERAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PROVEEDOR_PAGO_REGISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PAGO_SIMULAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INVERSIONES_PROCESAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INVERSIONES_SINCRONIZAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "FACTURA_EMITIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "LIQUIDACION_COMISIONES_CERRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "GRUPO_ADMINISTRADOR_SUSTITUIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "PUNTO_RECLAMO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_LEER"
+          }
         }
       ]
+    },
+    {
+      "comentario": "La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).",
+      "sql": "UPDATE permiso p SET descripcion = v.descripcion\n  FROM (VALUES ('CONTABILIDAD_ERP_REPORTES', 'Ver y descargar estados financieros')) AS v(codigo, descripcion)\n WHERE p.codigo = v.codigo\n   AND p.descripcion IS DISTINCT FROM v.descripcion;"
     },
     {
       "comentario": "P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).",
@@ -4130,8 +5283,8 @@
       "sql": "DELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');\nDELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');"
     },
     {
-      "comentario": "F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING.",
-      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
+      "comentario": "F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision.",
+      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).'),\n  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).'),\n  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
     }
   ]
 }

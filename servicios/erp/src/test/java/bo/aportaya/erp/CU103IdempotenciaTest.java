@@ -28,7 +28,7 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
             "SELECT count(*)::int FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?";
 
     private EntradaPago pago(UUID facturaId, String monto, UUID clave) {
-        return new EntradaPago(facturaId, new BigDecimal(monto), "BOB", "TRANSFERENCIA", clave);
+        return new EntradaPago(facturaId, new BigDecimal(monto), "BOB", "TRANSFERENCIA", comprobante(), clave);
     }
 
     private int eventosDePago(UUID facturaId) {
@@ -41,7 +41,7 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
     @DisplayName(
             "Dado un pago parcial ya registrado con una clave de idempotencia · Cuando se repite el mismo pago con la misma clave · Entonces el sistema responde lo mismo que la primera vez y no registra otro pago")
     void criterio4() {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("2500.00", enPeriodo(1)), aprobador));
+        var factura = aprobada(factura("2500.00", enPeriodo(1)));
         var parcial = pago(factura.facturaId(), "1000.00", UUID.randomUUID());
 
         var primera = transaccion.execute(t -> facturaCU.pagar(parcial, tesoreria));
@@ -54,7 +54,7 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
     @Test
     @DisplayName("reintento: el mismo pago parcial con la misma clave devuelve lo mismo y no escribe nada mas")
     void reintentoDelPagoParcial() {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("5000.00", enPeriodo(1)), aprobador));
+        var factura = aprobada(factura("5000.00", enPeriodo(1)));
         var clave = UUID.randomUUID();
         var parcial = pago(factura.facturaId(), "2000.00", clave);
 
@@ -82,7 +82,7 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
     @Test
     @DisplayName("reintento: el pago que cancela la factura, repetido, sigue respondiendo PAGADA y no excede el saldo")
     void reintentoDelPagoTotal() {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("900.00", enPeriodo(1)), aprobador));
+        var factura = aprobada(factura("900.00", enPeriodo(1)));
         var total = pago(factura.facturaId(), "900.00", UUID.randomUUID());
 
         var primero = transaccion.execute(t -> facturaCU.pagar(total, tesoreria));
@@ -98,7 +98,7 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
     @Test
     @DisplayName("reintento: la misma clave con otro pago se rechaza y no se paga nada")
     void reintentoConOtroPago() {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("5000.00", enPeriodo(1)), aprobador));
+        var factura = aprobada(factura("5000.00", enPeriodo(1)));
         var clave = UUID.randomUUID();
         transaccion.execute(t -> facturaCU.pagar(pago(factura.facturaId(), "1000.00", clave), tesoreria));
 
@@ -107,7 +107,8 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
                         t -> facturaCU.pagar(pago(factura.facturaId(), "4000.00", clave), tesoreria)))
                 .hasMessageContaining("otro pago");
         assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.pagar(
-                        new EntradaPago(factura.facturaId(), new BigDecimal("1000.00"), "BOB", "CHEQUE", clave),
+                        new EntradaPago(
+                                factura.facturaId(), new BigDecimal("1000.00"), "BOB", "CHEQUE", comprobante(), clave),
                         tesoreria)))
                 .hasMessageContaining("otro pago");
         // La clave tampoco la reusa otra persona: seria otro autorizante del mismo pago.
@@ -122,8 +123,8 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
     @Test
     @DisplayName("reintento: la clave se ampara en la factura, la misma clave en otra factura es otro pago")
     void laClaveSeAmparaEnLaFactura() {
-        var una = transaccion.execute(t -> facturaCU.registrar(factura("1000.00", enPeriodo(1)), aprobador));
-        var otra = transaccion.execute(t -> facturaCU.registrar(factura("1000.00", enPeriodo(1)), aprobador));
+        var una = aprobada(factura("1000.00", enPeriodo(1)));
+        var otra = aprobada(factura("1000.00", enPeriodo(1)));
         var clave = UUID.randomUUID();
 
         transaccion.execute(t -> facturaCU.pagar(pago(una.facturaId(), "1000.00", clave), tesoreria));
@@ -137,7 +138,7 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
     @DisplayName(
             "concurrencia: el mismo pago reintentado en simultaneo se registra una sola vez y todos reciben lo mismo")
     void concurrenciaDelMismoPago() throws Exception {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("5000.00", enPeriodo(1)), aprobador));
+        var factura = aprobada(factura("5000.00", enPeriodo(1)));
         var parcial = pago(factura.facturaId(), "2000.00", UUID.randomUUID());
         int hilos = 4;
 
@@ -173,7 +174,7 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-CTB-11: la base no admite dos pagos de una factura con la misma clave")
     void rechazaRCTB11() {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("3000.00", enPeriodo(1)), aprobador));
+        var factura = aprobada(factura("3000.00", enPeriodo(1)));
         var clave = UUID.randomUUID();
         transaccion.execute(t -> facturaCU.pagar(pago(factura.facturaId(), "1000.00", clave), tesoreria));
 
@@ -183,8 +184,8 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO erp.pago_a_proveedor
-                            (factura_proveedor_id, monto, moneda, forma_pago, fecha_pago, autorizado_por, clave_idempotencia)
-                        VALUES (?, 1000, 'BOB', 'TRANSFERENCIA', now(), ?, ?)
+                            (factura_proveedor_id, monto, moneda, forma_pago, numero_comprobante, fecha_pago, autorizado_por, clave_idempotencia)
+                        VALUES (?, 1000, 'BOB', 'TRANSFERENCIA', gen_random_uuid()::text, now(), ?, ?)
                         """,
                         factura.facturaId(),
                         tesoreria.usuarioId(),
@@ -198,8 +199,8 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
                 dsl.execute(
                         """
                         INSERT INTO erp.pago_a_proveedor
-                            (factura_proveedor_id, monto, moneda, forma_pago, fecha_pago, autorizado_por)
-                        VALUES (?, 100, 'BOB', 'TRANSFERENCIA', now(), ?)
+                            (factura_proveedor_id, monto, moneda, forma_pago, numero_comprobante, fecha_pago, autorizado_por)
+                        VALUES (?, 100, 'BOB', 'TRANSFERENCIA', gen_random_uuid()::text, now(), ?)
                         """,
                         factura.facturaId(),
                         tesoreria.usuarioId());
@@ -213,10 +214,10 @@ class CU103IdempotenciaTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-CTB-11: un pago sin clave de idempotencia no entra al caso de uso")
     void rechazaPagoSinClave() {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("500.00", enPeriodo(1)), aprobador));
+        var factura = aprobada(factura("500.00", enPeriodo(1)));
 
-        assertThatThrownBy(
-                        () -> new EntradaPago(factura.facturaId(), new BigDecimal("500.00"), "BOB", "EFECTIVO", null))
+        assertThatThrownBy(() ->
+                        new EntradaPago(factura.facturaId(), new BigDecimal("500.00"), "BOB", "CHEQUE", "CH-1", null))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("clave de idempotencia");
         assertThat(contar(SUMA_DE_PAGOS, factura.facturaId())).isZero();

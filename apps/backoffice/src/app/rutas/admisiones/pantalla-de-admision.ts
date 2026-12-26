@@ -20,8 +20,8 @@ import { FormularioDeResolucion } from './formulario-de-resolucion'
 import { HistorialDeAdmision } from './historial-de-admision'
 import { textosAdmisiones } from './textos'
 
-/** Permiso de la plataforma que el servidor exige para resolver (`@Permiso("ADMIN_PLATAFORMA")`). */
-const PERMISO_DE_RESOLUCION = 'ADMIN_PLATAFORMA'
+/** Permiso de la plataforma que el servidor exige para resolver (`@Permiso("SOLICITUD_INGRESO_RESOLVER")`). */
+const PERMISO_DE_RESOLUCION = 'SOLICITUD_INGRESO_RESOLVER'
 
 /**
  * CU-68 · la solicitud de ingreso a un grupo, vista por backoffice.

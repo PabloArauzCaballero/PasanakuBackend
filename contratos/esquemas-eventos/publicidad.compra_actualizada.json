@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.compra_actualizada",
+  "description": "Carga de aportaya.publicidad.compra_actualizada. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/AvisosDeCompra.java",
+  "type": "object",
+  "properties": {
+    "compraId": {
+      "type": "string"
+    },
+    "compradorId": {
+      "type": "string"
+    },
+    "destinatariosDelNegocio": {},
+    "hecho": {
+      "type": "string"
+    },
+    "ocurridoEn": {
+      "type": "string"
+    },
+    "socioId": {
+      "type": "string"
+    },
+    "version": {}
+  },
+  "required": [
+    "compraId",
+    "compradorId",
+    "destinatariosDelNegocio",
+    "hecho",
+    "ocurridoEn",
+    "socioId",
+    "version"
+  ],
+  "additionalProperties": false
+}

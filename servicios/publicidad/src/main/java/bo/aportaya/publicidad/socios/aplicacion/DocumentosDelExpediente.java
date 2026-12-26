@@ -146,6 +146,8 @@ public class DocumentosDelExpediente {
             return new Contenido(
                     almacen.leer(guardado.documento().claveObjeto()),
                     guardado.documento().tipoContenido());
+        } catch (AlmacenDelSocio.ArchivoInexistente falta) {
+            throw ErrorDeSocio.noEncontrado();
         } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
             throw CU143AltaDeSocioConKyb.dependenciaCaida();
         }

@@ -23,7 +23,9 @@ class OyentesDesdeElPrincipioContratoTest {
     /** Solo lo que pierde sentido con el tiempo. No agregues uno porque su efecto no es repetible: eso se arregla. */
     private static final Map<String, String> DESDE_AHORA = Map.of(
             "ConsumidorDeEventosPublicadosKafka",
-            "empuja mensajes de chat a quien esta conectado en este contenedor; releer mandaria mensajes viejos");
+            "empuja mensajes de chat a quien esta conectado en este contenedor; releer mandaria mensajes viejos",
+            "ConsumidorDeTicketsActualizadosKafka",
+            "avisa de un ticket a quien esta conectado en este contenedor; lo anterior lo lee de la base al abrirlo");
 
     private static final Pattern LATEST = Pattern.compile("auto\\.offset\\.reset\\s*=\\s*latest");
 

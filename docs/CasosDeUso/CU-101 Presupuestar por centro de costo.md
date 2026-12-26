@@ -75,6 +75,7 @@ export const ErroresCU101 = {
   PRESUPUESTO_DUPLICADO: 'AP-CU101-02',
   PARTIDA_SOBRE_PRESUPUESTO_CERRADO: 'AP-CU101-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU101-04',
+  MISMO_CREADOR_Y_APROBADOR: 'AP-CU101-05',
 } as const
 ```
 
@@ -82,8 +83,9 @@ export const ErroresCU101 = {
 | --- | --- |
 | `CENTRO_COSTO_INEXISTENTE` | El `centro_costo_id` no existe o está inactivo |
 | `PRESUPUESTO_DUPLICADO` | Ya existe un presupuesto para ese centro de costo y ejercicio (`UQ`) |
-| `PARTIDA_SOBRE_PRESUPUESTO_CERRADO` | Se intenta agregar una partida a un presupuesto `CERRADO` |
+| `PARTIDA_SOBRE_PRESUPUESTO_CERRADO` | Se intenta agregar una partida a un presupuesto que ya no está en `BORRADOR` |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
+| `MISMO_CREADOR_Y_APROBADOR` | Aprueba quien lo creó o le agregó partidas (`R-CTB-50`), o es de antes, no dice quién lo creó y nadie lo reconfirmó |
 
 **Listado del backoffice (carril A).** `GET /erp/partidas-presupuestarias` (`listarPartidasPresupuestarias`) devuelve las partidas con lo presupuestado y lo ejecutado (cadena decimal con su moneda), opcionalmente de un ejercicio y por estado del presupuesto, con cursor `(inicio del período, id)` descendente. La cuenta contable viaja como id: su nombre es de `nucleo-financiero` y `erp` no cruza esquemas. La desviación la calcula quien muestra (CU-101 mide, no bloquea). Exige `CONTABILIDAD_ERP_PRESUPUESTO` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU101-04` y no una lista vacía.
 
@@ -113,14 +115,14 @@ export const ErroresCU101 = {
 
 ## Restricciones aplicables
 
-`R-CTB-03`
+`R-CTB-03` · `R-CTB-50`
 
 El presupuesto es un control administrativo interno, no un tope legal: la base
 garantiza unicidad y coherencia, no impide gastar de más.
 
 ## Evidencia que deja
 
-[[centro_costo]] · [[presupuesto]] · [[partida_presupuestaria]]
+[[centro_costo]] · [[presupuesto]] · [[partida_presupuestaria]] · [[reconfirmacion_de_autor]]
 
 ## Criterios de aceptación
 
@@ -136,6 +138,14 @@ Entonces monto_ejecutado de la partida aumenta en el monto de la factura
 Dado un presupuesto en estado CERRADO
 Cuando se intenta agregar una partida nueva
 Entonces el sistema devuelve PARTIDA_SOBRE_PRESUPUESTO_CERRADO
+
+Dado un presupuesto que creó Ana y al que Beto le agregó una partida
+Cuando lo aprueba Ana o Beto
+Entonces el sistema devuelve MISMO_CREADOR_Y_APROBADOR, y lo aprueba una tercera persona
+
+Dado un presupuesto de antes que no dice quién lo creó
+Cuando se lo quiere aprobar
+Entonces primero lo reconfirma una persona y después lo aprueba otra
 
 # Listado del backoffice (backoffice carril A)
 Dado un presupuesto con partidas en tres meses del ejercicio

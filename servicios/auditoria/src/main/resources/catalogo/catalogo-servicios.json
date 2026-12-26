@@ -100,9 +100,9 @@
       "contrato": {
         "ruta": "servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml",
         "titulo": "conversaciones",
-        "version": "0.1.0",
+        "version": "0.3.0",
         "descripcion": "Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace. Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.",
-        "rutas": 20
+        "rutas": 44
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -139,9 +139,9 @@
       "contrato": {
         "ruta": "servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml",
         "titulo": "cumplimiento",
-        "version": "2.3.0",
+        "version": "3.1.0",
         "descripcion": "Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 30
+        "rutas": 33
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -213,9 +213,9 @@
       "contrato": {
         "ruta": "servicios/erp/src/main/resources/openapi/erp.yaml",
         "titulo": "erp",
-        "version": "1.0.0",
+        "version": "1.1.1",
         "descripcion": "Servicio erp. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 20
+        "rutas": 32
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -328,9 +328,9 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "2.25.0",
+        "version": "2.27.0",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 77
+        "rutas": 80
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -405,7 +405,7 @@
       "contrato": {
         "ruta": "servicios/kyc/src/main/resources/openapi/kyc.yaml",
         "titulo": "kyc",
-        "version": "1.2.0",
+        "version": "2.0.0",
         "descripcion": "Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.",
         "rutas": 15
       },
@@ -440,9 +440,9 @@
       "contrato": {
         "ruta": "servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml",
         "titulo": "notificaciones",
-        "version": "1.3.0",
+        "version": "1.5.0",
         "descripcion": "Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 32
+        "rutas": 38
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -479,9 +479,9 @@
       "contrato": {
         "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
         "titulo": "nucleo-financiero",
-        "version": "3.24.0",
+        "version": "3.28.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 58
+        "rutas": 61
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -554,9 +554,9 @@
       "contrato": {
         "ruta": "servicios/publicidad/src/main/resources/openapi/publicidad.yaml",
         "titulo": "publicidad",
-        "version": "4.1.0",
+        "version": "5.0.0",
         "descripcion": "Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 79
+        "rutas": 80
       },
       "fuentes": {
         "contrato": "openapi info",

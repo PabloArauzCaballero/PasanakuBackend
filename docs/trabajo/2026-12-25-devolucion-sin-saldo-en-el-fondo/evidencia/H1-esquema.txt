@@ -1,0 +1,10 @@
+aplicar.sql en base nueva, pasada 1: RC=0
+aplicar.sql en base nueva, pasada 2: RC=0
+humo RC=0 FALLAS=0
+OK    · R-AUD-01 las 71 tablas append-only están selladas
+   grantee    |   permisos    
+--------------+---------------
+ rol_auditor  | SELECT
+ svc_garantia | INSERT,SELECT
+(2 rows)
+

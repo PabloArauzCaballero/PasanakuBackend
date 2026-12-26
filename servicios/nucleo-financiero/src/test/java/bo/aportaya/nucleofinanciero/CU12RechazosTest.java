@@ -191,7 +191,23 @@ class CU12RechazosTest extends BaseDeBilletera {
     @Test
     @DisplayName("rechaza por R-UIF-02")
     void rechazaRUIF02() {
-        assertThat(contar("SELECT count(*)::int FROM pg_proc WHERE proname = ?", "fn_uif_registrar_operacion"))
-                .isEqualTo(1);
+        // Una transferencia que no se confirma no deja aviso para el motor de umbrales.
+        Par p = par("500.00");
+        int antes = AvisosDelLibro.total(dslFixtura);
+        assertThatThrownBy(() -> transaccion.execute(t -> {
+                    transferenciaCU.ejecutar(
+                            new EntradaTransferencia(
+                                    "tr-uif02",
+                                    p.origen(),
+                                    p.destino(),
+                                    bob("50.00"),
+                                    "x",
+                                    Optional.empty(),
+                                    Optional.empty()),
+                            p.ctx());
+                    throw new IllegalStateException("se cae antes de confirmar");
+                }))
+                .hasMessageContaining("se cae antes de confirmar");
+        assertThat(AvisosDelLibro.total(dslFixtura)).isEqualTo(antes);
     }
 }

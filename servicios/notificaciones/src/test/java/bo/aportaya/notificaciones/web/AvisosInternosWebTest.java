@@ -54,6 +54,15 @@ class AvisosInternosWebTest {
     private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores operacionDeProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GobernarProveedores gobernarProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.VigilarAlarmas vigilarAlarmas;
+
+    @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
 
     @MockitoBean
@@ -235,5 +244,42 @@ class AvisosInternosWebTest {
                         .with(Sesiones.como("ADMIN_PLATAFORMA", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.modificados").value(5));
+    }
+
+    @Test
+    @DisplayName("E6 · ALARMA_EMITIR deja una alerta para un rol; cualquier otra cosa es 403 y no llega al caso de uso")
+    void alarmasSoloAlertasParaUnRol() throws Exception {
+        when(gestionarAvisosInternos.emitir(any(EntradaAvisoInterno.class), any(), any()))
+                .thenReturn(new AvisoInterno()
+                        .id(AVISO_ID)
+                        .titulo("t")
+                        .mensaje("m")
+                        .tipo(AvisoInterno.TipoEnum.ALERTA)
+                        .creadoEn(AHORA));
+        String buena = "{\"titulo\":\"t\",\"mensaje\":\"m\",\"tipo\":\"ALERTA\",\"rolDestinatario\":\"TESORERIA\","
+                + "\"enlace\":\"/sistemas/outbox\"}";
+        var evaluador = Sesiones.como("SERVICIO_ALARMAS", "ALARMA_EMITIR");
+
+        mvc.perform(post("/notificaciones/avisos-internos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(buena)
+                        .with(evaluador))
+                .andExpect(status().isCreated());
+        org.mockito.Mockito.clearInvocations(gestionarAvisosInternos);
+
+        for (String mala : List.of(
+                buena.replace("ALERTA", "INFO"),
+                buena.replace("\"rolDestinatario\":\"TESORERIA\"", "\"usuarioId\":\"" + AVISO_ID + "\""),
+                buena.replace("\"rolDestinatario\":\"TESORERIA\",", ""),
+                buena.replace("/sistemas/outbox", "https://ajeno.invalid"),
+                buena.replace("/sistemas/outbox", "//ajeno.invalid"))) {
+            mvc.perform(post("/notificaciones/avisos-internos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(mala)
+                            .with(evaluador))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/notificaciones/avisos-internos").with(evaluador)).andExpect(status().isForbidden());
+        org.mockito.Mockito.verifyNoInteractions(gestionarAvisosInternos);
     }
 }

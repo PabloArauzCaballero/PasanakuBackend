@@ -56,13 +56,24 @@
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
+#   AP-CU41-04  SOLO_SERVICIO        · las operaciones confirmadas las lee solo la identidad de servicio de cumplimiento (3.1.0)
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.24.0
+  version: 3.28.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.28.0 (2026-12-25) · ADITIVO. Nuevas lecturas de SOLO servicio `listarOperacionesConfirmadas`,
+    `listarOperacionesDeUnaPersona` y `verOperacionConfirmada` para `cumplimiento` (CU-41, CU-42). Evento nuevo `nucleo_financiero.transaccion_aplicada`: solo el identificador de la
+    transaccion. Ningun consumidor existente cambia. ORDEN DE DESPLIEGUE: base, nucleo-financiero y cumplimiento.
+
+    3.25.0 (2026-12-25) · E6 (aditivo): un reverso autorizado que no se pudo hacer porque la plata ya se habia gastado se informa
+    `PENDIENTE_DE_RESTITUCION`, y no como ejecutado; `ejecutadaEn` es nula mientras no se devuelva.
+
+    3.24.0 (2026-12-25) · ADITIVO. `consultarSaldo` acepta `soloLibro`: contesta solo lo que dice el libro, sin preguntar a otros servicios.
 
 
     3.23.0 (2026-12-25) · TRANSFERIR DICE POR QUE NO SE PUDO. Aditivo: no cambia ningun campo. `transferirSaldo` y
@@ -468,7 +479,7 @@ paths:
       operationId: acreditarRecarga           # CU-10
       summary: Fuerza la consulta al banco de una orden de recarga (tesoreria)
       description: >-
-        [CONTRATO] Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la
+        [CONTRATO] Exige RECARGA_ACREDITAR. Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la
         consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe
         exacto. Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra
         encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco
@@ -1486,12 +1497,12 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: conciliarCustodia            # CU-50 (backoffice carril A · H8)
-      summary: Tesoreria concilia la custodia de un dia contra el dinero electronico emitido
+      summary: Contabilidad concilia la custodia de un dia contra el dinero electronico emitido
       description: >-
         El saldo emitido lo CALCULA el servidor (suma de saldo_total de las billeteras USUARIO,
         GRUPO y FONDO_GARANTIA en la moneda de la custodia, CU-50 paso 1): el cliente no lo
-        manda. Tesoreria informa el saldo segun el extracto bancario y el transito. Exige el
-        rol TESORERIA (mismo patron que acreditarRecarga). Reintentar con los mismos saldos
+        manda. Contabilidad informa el saldo segun el extracto bancario y el transito. Exige el
+        permiso CUSTODIA_CONCILIAR, incompatible con acreditar recargas, pagar y desembolsar (R-SEG-21). Reintentar con los mismos saldos
         devuelve la misma conciliacion; otros saldos para el mismo dia es AP-CU50-03.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1510,7 +1521,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU50-01 · AP-CU50-03 · AP-CU50-05 · AP-CU50-06
         '403':
-          description: Sin el rol TESORERIA
+          description: Sin el permiso CUSTODIA_CONCILIAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1544,8 +1555,8 @@ paths:
         Contabilidad pide la fecha; las cifras NO las manda el cliente: el recaudo, lo conciliado y las
         excepciones los informa aportes (GET /aportes/recaudo-diario, con el token de quien cierra, fuera de la
         transaccion) y si la custodia cuadro sale de las conciliaciones del dia (CU-50; sin conciliacion no
-        cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). Exige el rol
-        CONTABILIDAD.
+        cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). Exige el permiso
+        CIERRE_DIARIO_EJECUTAR.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1568,7 +1579,7 @@ paths:
           # AP-CU51-03 · AP-CU51-06 · AP-CU51-07 · AP-CU51-08
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin el rol CONTABILIDAD
+          description: Sin el permiso CIERRE_DIARIO_EJECUTAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
   /contabilidad/asientos:
@@ -1578,7 +1589,7 @@ paths:
       description: >-
         Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el
         cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca.
-        La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER o CONTABILIDAD.
+        La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER.
       parameters:
         - name: origenTipo
           in: query
@@ -1601,7 +1612,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU24-08 FILTRO_DE_LISTADO_INVALIDO
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1665,7 +1676,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
-          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1707,9 +1718,9 @@ paths:
           required: false
           schema:
             type: array
-            items: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO] }
+            items: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION] }
             minItems: 1
-            maxItems: 4
+            maxItems: 5
           style: form
           explode: false
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
@@ -1726,6 +1737,96 @@ paths:
           # AP-CU14-04 FILTRO_DE_LISTADO_INVALIDO
         '403':
           description: Sin AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+
+  /billetera/operaciones-confirmadas:
+    get:
+      operationId: listarOperacionesConfirmadas   # CU-41 y CU-42 · lectura de servicio (3.28.0)
+      summary: Operaciones confirmadas del libro que siguen a una secuencia
+      description: >-
+        Lectura de SOLO servicio para `cumplimiento`: exige la identidad SERVICIO_CUMPLIMIENTO (ADR-024); una persona o un
+        operador reciben 403. En el orden del libro, de menor a mayor `secuencia`: se pide la pagina siguiente con la
+        ultima recibida, y una pagina vacia es el final. Trae solo lo que esa evaluacion necesita.
+      parameters:
+        - { name: despuesDe, in: query, required: true, schema: { type: integer, format: int64, minimum: 0 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500, default: 200 } }
+      responses:
+        '200':
+          description: La pagina, vacia si no hay operaciones despues de esa secuencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeOperacionesConfirmadas' }
+        '400':
+          description: Falta despuesDe o un parametro esta fuera de rango
+        '403':
+          description: Sin la identidad de servicio SERVICIO_CUMPLIMIENTO
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU41-04 SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+
+  /billetera/operaciones-confirmadas/{transaccionId}:
+    get:
+      operationId: verOperacionConfirmada   # CU-41 y CU-42 · lectura de servicio (3.28.0)
+      summary: Una operacion confirmada del libro
+      description: >-
+        Lectura de SOLO servicio para `cumplimiento`, que recibe el identificador por
+        `nucleo_financiero.transaccion_aplicada`. Exige la identidad SERVICIO_CUMPLIMIENTO (ADR-024).
+      parameters:
+        - name: transaccionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La operacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OperacionConfirmada' }
+        '404':
+          description: No hay una operacion confirmada con ese identificador
+        '403':
+          description: Sin la identidad de servicio SERVICIO_CUMPLIMIENTO
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU41-04 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+
+  /billetera/personas/{titularId}/operaciones-confirmadas:
+    get:
+      operationId: listarOperacionesDeUnaPersona   # CU-41 y CU-42 · lectura de servicio (3.28.0)
+      summary: Operaciones confirmadas de las cuentas de una persona desde un instante
+      description: >-
+        Lectura de SOLO servicio para `cumplimiento`: exige la identidad SERVICIO_CUMPLIMIENTO (ADR-024). Trae la ventana
+        completa de la persona para medirla en el orden real. Cada fila dice su titular: puede ser la otra parte. Se
+        pagina por `secuencia`, igual que `listarOperacionesConfirmadas`.
+      parameters:
+        - name: titularId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - { name: desde, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: despuesDe, in: query, required: false, schema: { type: integer, format: int64, minimum: 0, default: 0 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500, default: 200 } }
+      responses:
+        '200':
+          description: La pagina, vacia si no hay mas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeOperacionesConfirmadas' }
+        '400':
+          description: Falta desde o un parametro esta fuera de rango
+        '403':
+          description: Sin la identidad de servicio SERVICIO_CUMPLIMIENTO
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU41-04 SOLO_SERVICIO
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2645,9 +2746,12 @@ components:
           type: string
           enum: [BOB, USD]
           description: 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
-        estado: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO] }
+        estado:
+          type: string
+          enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION]
+          description: PENDIENTE_DE_RESTITUCION = se autorizo, pero la plata ya se habia gastado y no se movio nada (AP-CU14-03).
         solicitadaEn: { type: string, format: date-time }
-        ejecutadaEn: { type: [string, 'null'], format: date-time }
+        ejecutadaEn: { type: [string, 'null'], format: date-time, description: Nula mientras no se haya devuelto la plata. }
     PaginaDeBloqueos:
       type: object
       additionalProperties: false
@@ -3193,6 +3297,29 @@ components:
         saldoRetenidoPosterior: { $ref: '#/components/schemas/Dinero' }
         glosa: { type: string, maxLength: 160 }
         registradoEn: { type: string, format: date-time }
+    PaginaDeOperacionesConfirmadas:
+      type: object
+      additionalProperties: false
+      required: [operaciones]
+      properties:
+        operaciones:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/OperacionConfirmada' }
+    OperacionConfirmada:
+      type: object
+      additionalProperties: false
+      required: [transaccionId, secuencia, tipo, monto, ocurridaEn]
+      properties:
+        transaccionId: { type: string, format: uuid }
+        secuencia: { type: integer, format: int64, minimum: 1 }
+        tipo: { type: string, maxLength: 30 }
+        titularId:
+          type: string
+          format: uuid
+          description: Ausente cuando ninguna de las cuentas es de una persona.
+        monto: { $ref: '#/components/schemas/Dinero' }
+        ocurridaEn: { type: string, format: date-time }
     ConsumoDeLimites:
       type: object
       additionalProperties: false

@@ -69,7 +69,7 @@ class LibroDeAsientosWebTest {
         when(libro.listar(any(), eq(1), any(), any()))
                 .thenReturn(new ConsultarLibroDeAsientos.Pagina(List.of(contraAsiento()), Optional.of(42L)));
 
-        mvc.perform(get("/contabilidad/asientos").param("limite", "1").with(Sesiones.como("CONTADOR", "CONTABILIDAD")))
+        mvc.perform(get("/contabilidad/asientos").param("limite", "1").with(Sesiones.como("AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].totalDebe").value("100.00"))
                 .andExpect(jsonPath("$.items[0].totalHaber").value("100.00"))

@@ -4267,6 +4267,19 @@
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
           "activa": true
+        },
+        {
+          "codigo": "ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ACCESO_DE_OPERADOR_CAMBIADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso a cumplimiento de que cambió el acceso de otra persona del equipo (CU-08, GU-05)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
         }
       ]
     },
@@ -10035,6 +10048,40 @@
             "fecha": "string",
             "monto": "money",
             "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ACCESO_DE_OPERADOR_CAMBIADO_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Cambió tu acceso al backoffice de AportaYa",
+          "cuerpo": "Cambió tu acceso al backoffice de AportaYa: {{accion}}. Si no fuiste vos ni lo pediste, avisale enseguida a quien administra los accesos. AportaYa nunca te va a pedir tu clave ni tu código.",
+          "variables": {
+            "accion": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cambió el acceso de otra persona del equipo",
+          "cuerpo": "Cambió el acceso de otra persona del equipo: {{accion}}. Tu acceso sigue igual. Mirá quién y cuándo en el backoffice, en Sistemas → Bitácora de accesos. AportaYa nunca te va a pedir tu clave ni tu código.",
+          "variables": {
+            "accion": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

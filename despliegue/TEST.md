@@ -132,6 +132,22 @@ Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO
 → redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
 El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
 
+## Antes de aplicar un esquema que trae `R-SEG-21` (ADR-095)
+
+Paso **obligatorio** del pase, en TEST y en producción. La consulta solo lee:
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/personas_con_permisos_incompatibles.sql
+```
+
+1. **S1** lista a quien reúne funciones incompatibles. Se corrige desde el backoffice, revocando uno de los dos roles con su motivo. El
+   esquema se aplica igual: el control mira los cambios nuevos.
+2. **S2** tiene que salir vacía. Si no, un rol reúne las dos funciones y hay que corregirlo antes.
+3. **S3** cuenta quién administra accesos. Con menos de dos, primero se suma a otra persona.
+4. **S4** tiene que decir `t`, corrida con el mismo usuario que aplica el esquema. Con `f` **no se aplica**: la base se negaría a
+   asignar cualquier rol, también el que recibe una persona al terminar su verificación de identidad. `aplicar-esquema.sh` lo
+   frena antes de tocar nada, e identidad lo vuelve a comprobar al arrancar y no levanta.
+
 ## Operador de TEST con código por correo (D39, 2026-12-11)
 
 Pablo entra al backoffice de TEST con **correo y clave** y recibe el segundo factor **por correo**, porque en TEST no hay SMS
@@ -342,14 +358,13 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
 
 ## Tipo de cambio sintético para que «Simular pago» acredite (CORR-A, 2026-12-04)
 
-**Por qué.** Toda transacción de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo)
-dispara al confirmar `tg_movimiento_umbrales_uif`, que convierte a dólares con `fn_fx_a_usd` y **rechaza el COMMIT** si
-no hay tipo de cambio BOB→USD (R-UIF-04). La base de TEST no trae ninguno: el único del repo vive en `infra/seeders/dev/01`.
-Reproducido contra PostgreSQL real en `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-rojo-uif.txt`.
+**Por qué.** El registro de operaciones de Cumplimiento convierte cada operación a dólares. Sin tipo de cambio BOB→USD la
+operación se completa igual, queda pendiente de medir y suena la alarma `ALR-07`. La base de TEST no trae ninguno: el único
+del repo vive en `infra/seeders/dev/01`.
 
 **Qué se hace.** `despliegue/ensayos/tipo_cambio_test.sh` aplica `infra/seeders/dev/20-tipo-cambio-test.json`: **una** fila
 BOB→USD con fecha 2026-01-01, el mismo valor sintético de las semillas de dev (`MANUAL`, **no es del BCB**). Cubre toda
-operación posterior (`fn_fx_a_usd` toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
+operación posterior (se toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
 perfil `local` y la base sin marca de producción. **Nunca en producción**, que necesita la carga real con procedencia.
 
 ```bash
@@ -528,6 +543,10 @@ Traefik sigue apuntando a un extremo que ya no existe. Pasó después de un desp
 fallido —el de la imagen del esquema, acá arriba— que destruyó los contenedores y los
 recreó a mano: quedó un estado intermedio en el que el proxy no alcanzaba la IP del
 contenedor nuevo en la red del compose.
+
+**Después de reiniciar un servicio**, el gateway lo vuelve a usar en menos de 5 s desde que está sano: si a los 15 s sigue en
+503 o 504, el problema es el servicio y no la espera. Mientras está caído, cada pedido a ese servicio da
+504 (AP-BOR-03) a los 3 s, y los demás servicios siguen. Se comprueba con `bash despliegue/kong/probar_caida.sh`.
 
 **El arreglo es un despliegue limpio**, que es lo que lo resolvió de verdad:
 
@@ -952,3 +971,49 @@ for n in almacen tecnologia hogar; do
   mc cp --attr Content-Type=image/png herramientas/iconos-3d/maestros/$n.png <alias>/aportaya-archivos/demo/$n
 done
 ```
+
+## Tableros y alarmas: variables del carril E6 (2026-12-25)
+
+El compose agrega dos servicios: `grafana` (tableros sobre el Prometheus que ya estaba) y `alarmas` (revisa las reglas de
+`despliegue/alertas/reglas.yml` cada minuto y deja un aviso en la campana del backoffice). Plan y evidencia:
+`docs/trabajo/2026-12-25-e6-observabilidad-proveedores/`.
+
+| Variable | La lee | ¿Secreta? | Valor | Sin ella / mal cargada |
+| --- | --- | --- | --- | --- |
+| `GRAFANA_ADMIN_PASSWORD` | `grafana` | **sí** | 16 caracteres o más, generada fuera del repositorio | Grafana no arranca y lo dice en su log. El resto sigue igual. Se aplica solo en el **primer** arranque: después se cambia desde Grafana |
+| `TABLEROS_URL` | `grafana` y `notificaciones` | no | vacía por ahora; `http://localhost:3310` si se entra por túnel; una `https://…` si se publica | vacía: la pantalla Proveedores dice que falta configurar la dirección. Un valor que no sea `https` (o `localhost`) → **notificaciones no arranca** |
+| `GRAFANA_PUERTO_LOCAL` | `grafana` | no | `3310` (por omisión) | si está ocupado en el servidor, Grafana no levanta: poner otro |
+| `GRAFANA_COOKIE_SEGURA` | `grafana` | no | `false` por túnel; `true` si se publica por https | `true` por túnel: no deja entrar |
+| `ALARMAS_BD_CLAVE` | `migrar` (la fija) y `alarmas` (la usa) | **sí** | 24 caracteres o más | las alarmas que leen la base no se evalúan; `alarmas` queda **no sano** |
+| `ALARMAS_SERVICIO_TELEFONO`, `ALARMAS_SERVICIO_CLAVE`, `ALARMAS_SERVICIO_TOTP_SEMILLA` | `alarmas` | **sí** (las dos últimas) | las escribe el guion de cuentas de servicio | se calcula pero no se avisa: el log lo dice y `alarmas` queda **no sano** |
+| `ALARMAS_CORREO_HABILITADO` | `alarmas` | no | `true` o `false` (omisión: `false`) | las alarmas críticas llegan solo a la campana. No encender hasta que `identidad` tenga `POST /identidad/avisos/superusuarios` (E13) |
+| `ALARMAS_VIGIA_HABILITADO` | `notificaciones` | no | `true` o `false` (omisión: `true`) | en `false`, si el servicio `alarmas` se cae no se entera nadie |
+
+**Crear la cuenta de las alarmas.** `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` conoce el servicio `alarmas` (rol
+`SERVICIO_ALARMAS`, que solo puede emitir avisos de alerta). Se corre con el argumento `alarmas`, después de desplegar el
+esquema, y deja las tres variables en `/opt/aportaya/secretos/alarmas-cuenta-servicio-test.env`. Vence a los 90 días, como las demás.
+
+**Entrar a Grafana.** No tiene dirección pública: el puerto queda atado al propio servidor. Desde tu máquina,
+`ssh -L 3310:127.0.0.1:3310 <usuario>@<servidor>`, y abrir `http://localhost:3310` con `admin` y la clave. Los tableros son de solo
+lectura: se cambian en `despliegue/observabilidad/grafana/generar_tableros.py`. Publicarlo con dominio es decisión de Pablo.
+
+**Cuánto ocupa** (30 minutos, 107 muestras, los 17 servicios encendidos con tráfico de prueba y los cuatro tableros abiertos; no es la
+máquina de TEST ni carga de usuarios):
+
+| Servicio | Mediana | Máximo | Tope |
+| --- | --- | --- | --- |
+| `grafana` | 286 MiB | 354 MiB | 512 MiB |
+| `prometheus` | 177 MiB | 243 MiB, y seguía subiendo | 512 MiB |
+| `otel-collector` | 144 MiB | 170 MiB | 256 MiB |
+| `alarmas` | 14 MiB | 17 MiB | 96 MiB |
+
+Conviene mirar «Memoria de Prometheus» (tablero «Java y base de datos») el primer día: en media hora no llegó a su techo. Si se acerca
+al tope, lo primero a recortar en `despliegue/observabilidad/prometheus.yml` son los tramos de `http_server_requests_milliseconds_bucket`
+(14.559 de 21.645 series). También los usan los indicadores de operación del backoffice: con menos tramos, el p95 es menos fino.
+
+Prometheus guarda 15 días o 2 GB, lo que se cumpla primero.
+
+**Alarma de prueba.** Con todo levantado, pedirla y comprobar que una persona la vio: `docs/operacion/alarmas/ALR-43-prueba-de-alarmas.md`.
+
+**Comprobar después del despliegue.** `grafana` y `alarmas` sanos (`alarmas` tarda hasta tres minutos); los cuatro tableros con datos;
+y en el log de `alarmas`, una línea por vuelta sin errores. Los umbrales son **provisorios** (`apto_produccion: false`).

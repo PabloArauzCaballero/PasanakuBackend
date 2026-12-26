@@ -1,0 +1,129 @@
+{
+  "consumidor": "publicidad",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "estado": "Consumidor probado (BilleteraPorHttpPactoContratoTest, publicidad). Productor PENDIENTE: PROPUESTA de E3 a E1 (condicion 181). Mientras nucleo no la tenga contesta 404 y publicidad no cierra nada.",
+  "descripcion": "Una compra cuya respuesta se perdio: publicidad le pregunta a nucleo si su saldo llego a apartarse. Solo lectura. «No hay» es un 200 con retencion null, NUNCA un 404: un 404 del gateway no puede leerse como que no se aparto nada. Se busca por referencia_tipo COMPRA_A_ALIADO y referencia_id = compra; si hay mas de una, la ultima creada.",
+  "identidades": {
+    "SERVICIO": "Authorization: Bearer <credencial de SERVICIO_PUBLICIDAD>; cualquier otra identidad recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "consultar-vigente",
+      "puerto": "consultar",
+      "resultado": "APARTADA",
+      "estadoPrevio": "{retencion1} aparta el saldo de {compra1}",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/retenciones-de-compra/{compra1}",
+        "identidad": "SERVICIO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "compraId": "{compra1}",
+          "retencion": {
+            "retencionId": "{retencion1}",
+            "estado": "VIGENTE",
+            "expiraEn": "{vence}"
+          }
+        }
+      }
+    },
+    {
+      "id": "consultar-liberada",
+      "puerto": "consultar",
+      "resultado": "DEVUELTA",
+      "estadoPrevio": "{retencion1} se libero",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/retenciones-de-compra/{compra1}",
+        "identidad": "SERVICIO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "compraId": "{compra1}",
+          "retencion": {
+            "retencionId": "{retencion1}",
+            "estado": "LIBERADA",
+            "expiraEn": "{vence}"
+          }
+        }
+      }
+    },
+    {
+      "id": "consultar-vencida",
+      "puerto": "consultar",
+      "resultado": "DEVUELTA",
+      "estadoPrevio": "{retencion1} vencio",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/retenciones-de-compra/{compra1}",
+        "identidad": "SERVICIO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "compraId": "{compra1}",
+          "retencion": {
+            "retencionId": "{retencion1}",
+            "estado": "VENCIDA",
+            "expiraEn": "{vence}"
+          }
+        }
+      }
+    },
+    {
+      "id": "consultar-sin-retencion",
+      "puerto": "consultar",
+      "resultado": "NINGUNA",
+      "estadoPrevio": "nada se aparto para {compra1}",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/retenciones-de-compra/{compra1}",
+        "identidad": "SERVICIO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "compraId": "{compra1}",
+          "retencion": null
+        }
+      }
+    },
+    {
+      "id": "consultar-gateway-404",
+      "puerto": "consultar",
+      "resultado": "NO_DISPONIBLE",
+      "estadoPrevio": "la ruta no existe todavia, o contesta el gateway",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/retenciones-de-compra/{compra1}",
+        "identidad": "SERVICIO"
+      },
+      "respuesta": {
+        "estado": 404
+      }
+    },
+    {
+      "id": "consultar-sin-permiso",
+      "puerto": "consultar",
+      "resultado": "NO_DISPONIBLE",
+      "estadoPrevio": "la identidad no es SERVICIO_PUBLICIDAD",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/retenciones-de-compra/{compra1}",
+        "identidad": "SERVICIO"
+      },
+      "respuesta": {
+        "estado": 403,
+        "ejemplo": {
+          "codigo": "AP-SEG-01",
+          "mensaje": "mensaje del productor",
+          "trazaId": "traza-pacto"
+        }
+      }
+    }
+  ]
+}

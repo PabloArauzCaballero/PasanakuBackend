@@ -1,0 +1,13 @@
+limpio exit 0 compila=0
+sin-version exit 1 compila=0
+     20 CU112VersionLeidaTest > concurrencia: se edita y se aprueba a la vez, y nunca queda aprobado algo que no se leyo > rep FAILED
+      1 CU112VersionLeidaTest > rechaza con 409 decidir sobre un titulo que cambio despues de leerlo, y no escribe nada > APROBADA FAILED
+      1 CU112VersionLeidaTest > rechaza con 409 decidir sobre un titulo que cambio despues de leerlo, y no escribe nada > RECHAZADA FAILED
+      1 CU112VersionLeidaTest > rechaza tambien si lo que cambio es la imagen, o si no dice que version leyo FAILED
+sin-bloqueo exit 1 compila=0
+      8 CU112VersionLeidaTest > concurrencia: titulo e imagen de un producto aprobado a la vez, los dos cambios quedan en una sola pieza > rep FAILED
+sin-fijar exit 1 compila=0
+      1 CU139CompraRolRealTest > rls: el negocio corrige dos veces y quien compro sigue viendo lo que compro, tambien en compras de antes FAILED
+      1 VentasDelSocioRepositorioTest > la venta se ve con el titulo que tenia el producto al venderse, aunque despues se corrija FAILED
+pieza-de-ahora exit 1 compila=0
+      1 CU139CompraRolRealTest > rls: el negocio corrige dos veces y quien compro sigue viendo lo que compro, tambien en compras de antes FAILED

@@ -1,6 +1,7 @@
 package bo.aportaya.erp;
 
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaFactura;
+import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.SalidaFactura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -10,24 +11,25 @@ import org.junit.jupiter.api.BeforeEach;
 
 /**
  * El escenario que comparten las pruebas de CU-103: un ejercicio abierto, un proveedor
- * y dos personas distintas — quien aprueba y quien paga.
+ * y tres personas distintas: quien carga, quien aprueba y quien paga.
  *
- * <p>Son dos a proposito: R-CTB-05 exige que no sean la misma, y un escenario con un
- * solo usuario no podria ni siquiera montar el caso feliz.
+ * <p>Son tres a proposito: R-CTB-05 y R-CTB-15 exigen que no sean la misma.
  */
 abstract class EscenarioDeFactura extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(2300);
+    private static final AtomicInteger ANIO = new AtomicInteger(1600);
 
     protected int anio;
     protected UUID ejercicioId;
     protected UUID proveedor;
+    protected ContextoSesion cargador;
     protected ContextoSesion aprobador;
     protected ContextoSesion tesoreria;
 
     @BeforeEach
     void escenario() {
         anio = ANIO.incrementAndGet();
+        cargador = contextoDe(fixtura.usuario());
         aprobador = contextoDe(fixtura.usuario());
         tesoreria = contextoDe(fixtura.usuario());
         ejercicioId = transaccion
@@ -54,22 +56,53 @@ abstract class EscenarioDeFactura extends BaseDeErp {
                 .get(0, UUID.class);
     }
 
-    /**
-     * Una factura ya aprobada.
-     *
-     * <p>La aprobacion va en el alta y no despues: {@code factura_proveedor} es
-     * append-only, asi que {@code aprobada_por} no se puede completar mas tarde. Queda
-     * declarado como hueco del carril.
-     */
     protected EntradaFactura factura(String monto, LocalDate emision) {
-        return factura(monto, emision, true);
+        return factura("F-" + UUID.randomUUID().toString().substring(0, 8), monto, emision);
     }
 
-    protected EntradaFactura factura(String monto, LocalDate emision, boolean aprobar) {
-        return factura("F-" + UUID.randomUUID().toString().substring(0, 8), monto, emision, aprobar);
+    /** La carga una persona y la aprueba otra (R-CTB-15). */
+    protected SalidaFactura aprobada(EntradaFactura entrada) {
+        var cargada = transaccion.execute(t -> facturaCU.registrar(entrada, cargador));
+        return transaccion.execute(t -> aprobacionCU.aprobar(cargada.facturaId(), aprobador));
     }
 
-    protected EntradaFactura factura(String numero, String monto, LocalDate emision, boolean aprobar) {
+    /**
+     * Una factura de 100 cargada ANTES de R-CTB-15, como las que ya hay en una base: la fixtura apaga el disparador de la
+     * alta, que hoy no la dejaria entrar.
+     */
+    protected UUID facturaVieja(String moneda, UUID registradaPor, UUID aprobadaPor) {
+        UUID id = UUID.randomUUID();
+        transaccionDelDueno.executeWithoutResult(t -> {
+            dslFixtura.execute(
+                    "ALTER TABLE erp.factura_proveedor DISABLE TRIGGER tg_factura_proveedor_nace_sin_aprobar");
+            dslFixtura.execute(
+                    "ALTER TABLE erp.factura_proveedor DISABLE TRIGGER tg_factura_proveedor_solo_bolivianos");
+            dslFixtura.execute(
+                    """
+                    INSERT INTO erp.factura_proveedor
+                        (id, tercero_comercial_id, numero_factura, fecha_emision, fecha_vencimiento, monto, moneda,
+                         monto_pagado, estado, registrada_por, aprobada_por)
+                    VALUES (?, ?, ?, current_date, current_date, 100, ?, 0, ?, ?, ?)
+                    """,
+                    id,
+                    proveedor,
+                    "VIEJA-" + id.toString().substring(0, 8),
+                    moneda,
+                    aprobadaPor == null ? "REGISTRADA" : "APROBADA",
+                    registradaPor,
+                    aprobadaPor);
+            dslFixtura.execute(
+                    "ALTER TABLE erp.factura_proveedor ENABLE TRIGGER tg_factura_proveedor_nace_sin_aprobar");
+            dslFixtura.execute("ALTER TABLE erp.factura_proveedor ENABLE TRIGGER tg_factura_proveedor_solo_bolivianos");
+        });
+        return id;
+    }
+
+    protected static String comprobante() {
+        return "TRF-" + UUID.randomUUID();
+    }
+
+    protected EntradaFactura factura(String numero, String monto, LocalDate emision) {
         return new EntradaFactura(
                 proveedor,
                 null,
@@ -80,6 +113,6 @@ abstract class EscenarioDeFactura extends BaseDeErp {
                 new BigDecimal(monto),
                 "BOB",
                 null,
-                aprobar);
+                false);
     }
 }

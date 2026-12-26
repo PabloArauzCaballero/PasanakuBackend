@@ -131,8 +131,8 @@ datos financieros con rastro auditable (regla 90.2.7), que corresponde a la fich
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `caso.abierto` | Asignación a analista con plazo | `CUMPLIMIENTO_CASOS` |
-| `caso.decidido` | Reporte, monitoreo reforzado o cierre de la relación | `OFICIAL_CUMPLIMIENTO` |
+| — (no viaja por la mensajería: queda en su tabla) | Asignación a analista con plazo | `CUMPLIMIENTO_CASOS` |
+| — (no viaja por la mensajería: queda en su tabla) | Reporte, monitoreo reforzado o cierre de la relación | `OFICIAL_CUMPLIMIENTO` |
 | — (bandeja de alertas) | — | `CUMPLIMIENTO_ALERTAS` |
 | — (bandeja de casos) | — | `CUMPLIMIENTO_CASOS` |
 
@@ -194,7 +194,7 @@ Entonces las alertas del otro siguen abiertas: la decision solo cierra las alert
 
 Dado un caso ya decidido por un oficial
 Cuando el mismo oficial repite la misma decision
-Entonces recibe el mismo resultado y no hay un segundo evento
+Entonces recibe el mismo resultado y sigue cerrado una sola vez
 
 Dado un caso recien abierto con dos alertas
 Cuando se reintenta abrirlo con las mismas alertas y el mismo analista

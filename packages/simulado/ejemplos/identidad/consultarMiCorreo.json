@@ -1,0 +1,38 @@
+{
+  "servicio": "identidad",
+  "operacion": "consultarMiCorreo",
+  "metodo": "get",
+  "ruta": "/sesion/correo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "confirmado": true,
+        "destinoEnmascarado": "destinoEnmascarado"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "confirmado": false,
+        "destinoEnmascarado": "destinoEnmascarado"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "confirmado": true,
+        "destinoEnmascarado": "destinoEnmascarado"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU194-01",
+        "mensaje": "Sin correo",
+        "detalle": {},
+        "trazaId": "traza-consultarMiCorreo-rechazo"
+      }
+    }
+  }
+}

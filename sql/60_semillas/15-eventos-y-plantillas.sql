@@ -346,7 +346,8 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('REPARTO_COMPLETA_BOLSA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_COMPLETA_BOLSA'), 'CORREO', 'Te llegó plata que faltaba de tu bolsa', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('REPARTO_DEVOLUCION_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'IN_APP', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('REPARTO_DEVOLUCION_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'PUSH', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('REPARTO_DEVOLUCION_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'CORREO', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('REPARTO_DEVOLUCION_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'CORREO', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'), 'CORREO', 'Aviso a cumplimiento de que cambió el acceso de otra persona del equipo (CU-08, GU-05)', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -824,5 +825,7 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REPARTO_DEVOLUCION_PUSH'), 1, 'es-BO', 'Te devolvimos plata que aportaste', '{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REPARTO_DEVOLUCION_CORREO'), 1, 'es-BO', 'Te devolvimos plata que aportaste', '{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ACCESO_DE_OPERADOR_CAMBIADO_CORREO'), 2, 'es-BO', 'Cambió tu acceso al backoffice de AportaYa', 'Cambió tu acceso al backoffice de AportaYa: {{accion}}. Si no fuiste vos ni lo pediste, avisale enseguida a quien administra los accesos. AportaYa nunca te va a pedir tu clave ni tu código.', '{"accion": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO'), 1, 'es-BO', 'Cambió el acceso de otra persona del equipo', 'Cambió el acceso de otra persona del equipo: {{accion}}. Tu acceso sigue igual. Mirá quién y cuándo en el backoffice, en Sistemas → Bitácora de accesos. AportaYa nunca te va a pedir tu clave ni tu código.', '{"accion": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

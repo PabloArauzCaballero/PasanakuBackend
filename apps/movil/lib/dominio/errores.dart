@@ -6,9 +6,7 @@ import 'package:aportaya_diseno/errores.dart';
 
 import 'errores_catalogados.dart';
 import 'contexto_de_error.dart';
-
 export 'contexto_de_error.dart';
-
 export 'error_de_red.dart';
 
 export 'errores_catalogados.dart' show campoDelDetalle, desdeDelDetalle;

@@ -1,0 +1,6 @@
+Octava tanda, 2026-12-25. Pruebas (total, fallas).
+-h31 243671f1e  grupos 464/155/242/10 · cumplimiento 435/48/143 · aportes 378/126/168/6 · nucleo-financiero 956/172/205/20 · 0 fallas
+-h32 6dba41eb8  identidad 549/300/238/22 (antes de unir a E5, que no toca identidad) · aportes 391/126/169/6 · tarifas 242/83/116 · 0 fallas
+                backoffice 1985, 0 fallas · visual-segunda-persona 12 · visual-revocar-acceso 6 · capturas miradas
+Humo, base recién creada: R-AUD-01 las 76 tablas append-only están selladas; ninguna FALLA
+Esquema desde test: 0 diferencias. Desde dev: 2, el DELETE de conversaciones.reaccion_chat, que hay que conservar al unir

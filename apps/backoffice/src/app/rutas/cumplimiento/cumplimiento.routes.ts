@@ -91,6 +91,7 @@ export const rutasCumplimiento: Routes = [
   },
   {
     path: 'casos/:casoId',
+    canMatch: [guardiaDe('casos')],
     loadComponent: () => import('./casos/pantalla-de-caso').then((m) => m.PantallaDeCaso),
     title: 'Caso de cumplimiento · AportaYa',
   },
@@ -120,6 +121,12 @@ export const rutasCumplimiento: Routes = [
     canMatch: [guardiaDe('uif/reportes')],
     loadComponent: () => import('./uif/bandeja-de-reportes').then((m) => m.BandejaDeReportes),
     title: 'Reportes a la UIF · AportaYa',
+  },
+  {
+    path: 'uif/operaciones',
+    canMatch: [guardiaDe('uif/operaciones')],
+    loadComponent: () => import('./uif/bandeja-de-operaciones').then((m) => m.BandejaDeOperaciones),
+    title: 'Formularios de operaciones · AportaYa',
   },
   {
     path: 'uif/requerimientos',

@@ -31,14 +31,14 @@ abstract class RutasDeAdmision implements GruposApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("SOLICITUD_INGRESO_RESOLVER")
     public ResponseEntity<DecisionIngreso> resolverAdmision(
             UUID solicitudId, UUID idempotencyKey, EntradaDecisionIngreso cuerpo) {
         return ResponseEntity.ok(admision.decidir(solicitudId, idempotencyKey, cuerpo, sesion.actual(), true));
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("GRUPO_ADMINISTRADOR_SUSTITUIR")
     public ResponseEntity<SustitucionAdministrador> sustituirAdministrador(
             UUID grupoId, UUID idempotencyKey, EntradaSustitucionAdministrador cuerpo) {
         return ResponseEntity.ok(admision.sustituir(grupoId, idempotencyKey, cuerpo, sesion.actual()));

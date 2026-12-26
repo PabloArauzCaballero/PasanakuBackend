@@ -27,7 +27,16 @@
 | H1.S1.M8 | La matriz de roles del backoffice conoce la cuenta de alarmas, sin ninguna sección | El rol nuevo no abre pantallas | `yarn turbo run test:front --filter=@aportaya/backoffice` | HECHO |
 | H1.S1.M9 | Alarma reservada de Cumplimiento (`ALR-00`): correo aparte, sin código ni cantidad | El correo no dice cuál es | `CU80AvisoDeAlarmasTest` | HECHO |
 | H1.S1.M3 | Recorrido con los servicios levantados | Pedido por HTTP, evento por Kafka y notificación en la base, una sola vez | pedido real, `evidencia/recorrido.txt` | HECHO |
+| H1.S1.M10 | El contrato con Gmail (`messages.send` y su token), contra un doble y en sus tres niveles | Cada nivel da el resultado que promete el contrato | `CorreoPorGmailTest` (11), `CU83CorreoPorGmailTest` (4), `CU83TopeDeCorreoTest` (2) y `evidencia/recorrido.txt` | HECHO |
 | H1.S1.M4 | Un correo de verdad llega a una casilla | El correo está en la casilla | `ALR-41` en TEST, con #1103 y la rama de E6 | BLOQUEADO (acción sobre TEST: la hace quien lo despliega) |
+
+### Simulación del contrato de Gmail (regla 65)
+Doble: un servidor local que cumple la API de Gmail (`ServidorGmailDePrueba` en las pruebas, otro igual en el recorrido). No es Gmail.
+- **Aceptado:** el correo de alarma sale con su asunto y su texto, uno por superusuario.
+- **Límite:** cupo diario lleno (el que no entra queda pendiente), token que vence, la misma clave dos veces, tildes y emoji.
+- **Inválido:** credencial rechazada, cuota agotada, error 500, respuesta sin id, sin respuesta a tiempo, puerto cerrado y destinatario mal formado.
+
+M4 sigue abierta solo por lo que un doble no prueba: que el correo llegue a una casilla real. Es una acción sobre TEST, que es compartido.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

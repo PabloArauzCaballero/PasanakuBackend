@@ -29,10 +29,10 @@ public class VentasDelSocio {
     private static final String VENTAS =
             """
             SELECT v.id, v.publicacion_comercial_id, c.titulo, v.monto, v.moneda, v.estado, v.motivo_cierre, v.creada_en,
-                   v.expira_en, v.entregada_en, su.nombre AS sucursal
+                   v.expira_en, v.entregada_en, su.nombre AS sucursal, v.pago_revertido_en
               FROM publicidad.compra_a_aliado v
               JOIN publicidad.publicacion_comercial p ON p.id = v.publicacion_comercial_id
-              JOIN publicidad.pieza_creativa c ON c.id = p.pieza_creativa_id
+              JOIN publicidad.pieza_creativa c ON c.id = coalesce(v.pieza_creativa_id, p.pieza_creativa_id)
               LEFT JOIN publicidad.sucursal_socio su ON su.id = v.sucursal_socio_id
              WHERE v.socio_comercial_id = ?::uuid AND v.estado NOT IN ('PENDIENTE_RETENCION', 'RECHAZADA')
             """;
@@ -115,6 +115,7 @@ public class VentasDelSocio {
                 r.get("creada_en", OffsetDateTime.class),
                 r.get("expira_en", OffsetDateTime.class),
                 r.get("entregada_en", OffsetDateTime.class),
-                r.get("sucursal", String.class));
+                r.get("sucursal", String.class),
+                r.get("pago_revertido_en", OffsetDateTime.class));
     }
 }

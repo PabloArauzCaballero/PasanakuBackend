@@ -49,7 +49,7 @@ export const rutasContabilidad: Routes = [
     path: 'compras',
     loadComponent: () => import('./compras/pantalla-de-compras').then((m) => m.PantallaDeCompras),
     title: 'Compras y cuentas por pagar · AportaYa',
-    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS')],
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR')],
   },
   {
     path: 'cobros',
@@ -64,9 +64,16 @@ export const rutasContabilidad: Routes = [
     canMatch: [requierePermiso('CONTABILIDAD_ERP_ACTIVOS_FIJOS')],
   },
   {
+    path: 'estados',
+    pathMatch: 'full',
+    loadComponent: () => import('./estados/pantalla-de-estados-generados').then((m) => m.PantallaDeEstadosGenerados),
+    title: 'Estados financieros generados · AportaYa',
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
+  },
+  {
     path: 'estados/:periodoId',
     loadComponent: () => import('./estados/pantalla-de-estados-financieros').then((m) => m.PantallaDeEstadosFinancieros),
     title: 'Estados financieros · AportaYa',
-    canMatch: [requierePermiso('CONTABILIDAD_ERP_REPORTES')],
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_ESTADOS_GENERAR')],
   },
 ]

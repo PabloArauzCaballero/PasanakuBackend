@@ -37,6 +37,8 @@ normas: [UIF — Instructivo EIF, art. 53 (modificado por R.A. UIF/050/2026)]
    - **ROG-04** — operaciones con activos virtuales, según catálogo.
 2. Se aplica la misma mecánica de ventana y reinicio de
    [[CU-41 Detectar umbral y registrar formulario PCC-01]].
+   En la acumulación del art. 53 par. I inc. d) entran solo las operaciones menores al umbral individual del inc. c)
+   (provisorio hasta el visto de Cumplimiento).
 3. Se crea [[registro_operacion_relevante]] con el `formulario` correspondiente y
    `periodo_remision`.
 4. El registro entra al envío mensual ([[CU-43 Remitir los reportes mensuales a la UIF]]).
@@ -84,14 +86,14 @@ export const ErroresCU42 = {
 | Átomo | `clasificarConceptoRog` | Traduce el tipo de transacción al concepto del artículo 53; puro |
 | Molécula | `UmbralUifRepositorio` | Umbrales ROG vigentes |
 | Molécula | `OperacionRelevanteRepositorio` | Alta del registro |
-| Organismo | `CU42RegistrarRog` | Se ejecuta en la transacción de la operación |
-| Página | — | Sin endpoint: lo dispara el planificador o un evento |
+| Organismo | `CU42RegistrarRog` | Escribe el registro cuando el motor de CU-41 (`EvaluarOperacionUif`) lo decide |
+| Página | `UifController` | La misma lectura de CU-41 |
 
 ## Eventos, trabajos y permisos
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `uif.operacion_general` | Inclusión en el reporte mensual | Interno |
+| — | No emite (deber de reserva); el reporte mensual lee los registros | — |
 
 ## Interfaz
 
@@ -100,11 +102,11 @@ export const ErroresCU42 = {
 
 ## Restricciones aplicables
 
-`R-UIF-01` · `R-UIF-02` · `R-UIF-03` · `R-UIF-04` · `R-UIF-05` · `R-AUD-01`
+`R-UIF-01` · `R-UIF-02` · `R-UIF-03` · `R-UIF-04` · `R-UIF-05` · `R-UIF-20` · `R-UIF-21` · `R-AUD-01`
 
 ## Evidencia que deja
 
-[[registro_operacion_relevante]] · [[umbral_reporte_uif]] ·
+[[registro_operacion_relevante]] · [[operacion_evaluada_uif]] · [[umbral_reporte_uif]] ·
 [[transaccion_billetera]] · [[orden_retiro]]
 
 ## Criterios de aceptación

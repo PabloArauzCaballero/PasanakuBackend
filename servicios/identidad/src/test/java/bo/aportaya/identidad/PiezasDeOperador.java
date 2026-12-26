@@ -22,7 +22,6 @@ import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.TransaccionAparte;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -128,6 +127,19 @@ public final class PiezasDeOperador {
     }
 
     static BitacoraDeCuenta bitacora() {
-        return new BitacoraDeCuenta(new Outbox("identidad"));
+        return new BitacoraDeCuenta(Avisos.deIdentidad());
+    }
+
+    static void politicaDelCodigoDeCorreo(org.jooq.DSLContext dsl) {
+        dsl.execute(
+                """
+                INSERT INTO identidad.politica_token
+                    (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion,
+                     max_reenvios_por_hora, cooldown_reenvio_segundos, max_emisiones_por_dia,
+                     canales_permitidos, exige_dispositivo_conocido, invalida_anteriores, vigente_desde)
+                VALUES ('VERIFICACION_CORREO', 600, 6, 5, 2, 60, 5, 'CORREO', false, true,
+                        '2026-10-07T00:00:00-04:00'::timestamptz)
+                ON CONFLICT (proposito, vigente_desde) DO NOTHING
+                """);
     }
 }

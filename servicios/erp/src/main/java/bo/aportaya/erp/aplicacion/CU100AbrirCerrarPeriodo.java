@@ -117,7 +117,7 @@ public class CU100AbrirCerrarPeriodo {
                     estado -> datos.conContexto(ctx, dsl -> sello.sellar(dsl, entrada, intento, totales, ctx)));
         } catch (RuntimeException causa) {
             soltar(entrada.periodoId(), intento, ctx, causa);
-            throw AsientosSinPeriodo.traducir(causa);
+            throw SaldosDistintosDelMayor.traducir(AsientosSinPeriodo.traducir(causa));
         }
     }
 
@@ -238,7 +238,8 @@ public class CU100AbrirCerrarPeriodo {
                             p.hasta(),
                             Optional.ofNullable(p.cerradoEn()),
                             Optional.ofNullable(p.totalDebe()),
-                            Optional.ofNullable(p.totalHaber())))
+                            Optional.ofNullable(p.totalHaber()),
+                            p.facturasSinAprobar()))
                     .toList();
             return new PeriodosDelEjercicio(ejercicio.id(), ejercicio.anio(), ejercicio.estado(), filas);
         });
@@ -252,7 +253,8 @@ public class CU100AbrirCerrarPeriodo {
             LocalDate hasta,
             Optional<OffsetDateTime> cerradoEn,
             Optional<java.math.BigDecimal> totalDebe,
-            Optional<java.math.BigDecimal> totalHaber) {}
+            Optional<java.math.BigDecimal> totalHaber,
+            int facturasSinAprobar) {}
 
     public record PeriodosDelEjercicio(UUID ejercicioId, int anio, String estado, List<PeriodoConCierre> periodos) {}
 }
