@@ -717,6 +717,15 @@ SELECT pg_temp.debe_fallar('R-PUB-43 campaña aprobada por quien la creó', $q$
           'cc000000-0000-0000-0000-00000000000a', 'cc000000-0000-0000-0000-00000000000a')
 $q$);
 
+SELECT pg_temp.debe_fallar('R-PUB-43 campaña sin autor registrado que entra en entrega', $q$
+  INSERT INTO campana_publicitaria (id, cuenta_publicitaria_id, nombre, objetivo,
+      presupuesto_total, presupuesto_consumido, moneda, fecha_inicio, estado)
+  VALUES ('bb000000-0000-0000-0000-000000000043', 'bb000000-0000-0000-0000-000000000020', 'Campana de antes',
+          'TRAFICO', 100, 0, 'BOB', now(), 'EN_REVISION');
+  UPDATE campana_publicitaria SET estado = 'ACTIVA', aprobada_por = 'cc000000-0000-0000-0000-00000000000a'
+   WHERE id = 'bb000000-0000-0000-0000-000000000043'
+$q$);
+
 -- R-PUB-04 · ninguna pieza sin moderar llega a entregarse
 SELECT pg_temp.debe_pasar('alta de pieza creativa pendiente', $q$
   INSERT INTO pieza_creativa (id, anunciante_id, titulo, url_recurso,

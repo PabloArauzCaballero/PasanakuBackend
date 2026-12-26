@@ -13,6 +13,9 @@ export const textosAnuncios = {
   volver: 'Volver a los anuncios',
   toqueSinCobro: 'Lo máximo por día se cumple siempre. Si alguien toca más tarde un anuncio que ya vio y lo del día se gastó, llega igual y ese toque no se cobra.',
   sinMedicion: 'Sin medición',
+  sinAutor: 'No quedó registrado quién lo creó, así que no se puede aprobar ni volver a mostrar. Si está saliendo, sigue hasta su fecha. Para usarlo de nuevo, duplicalo: la copia guarda quién la arma.',
+  copiado: 'Copiamos lo que tenía el original. Elegí las fechas y revisá todo antes de mandarlo.',
+  copiaSinImagen: 'La imagen del original no se puede volver a usar acá. Elegí otra o subí una.',
   estados: { BORRADOR: 'Borrador', EN_REVISION: 'Espera aprobación', ACTIVA: 'Saliendo', PAUSADA: 'En pausa', RECHAZADA: 'Rechazado', FINALIZADA: 'Terminado' } satisfies Record<Anuncio['estado'], string>,
   tonos: { BORRADOR: 'apagado', EN_REVISION: 'aviso', ACTIVA: 'ok', PAUSADA: 'neutro', RECHAZADA: 'error', FINALIZADA: 'apagado' } satisfies Record<Anuncio['estado'], Tono>,
   queSigue: {

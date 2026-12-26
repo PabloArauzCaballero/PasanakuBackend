@@ -85,6 +85,7 @@ export const ErroresCU111 = {
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU111-04',
   MONEDA_DISTINTA_A_LA_CUENTA: 'AP-CU111-05',
   APROBADOR_ES_QUIEN_LA_CREO: 'AP-CU111-06',
+  CAMPANA_SIN_AUTOR: 'AP-CU111-07',
 } as const
 ```
 
@@ -95,6 +96,7 @@ export const ErroresCU111 = {
 | `CUENTA_PUBLICITARIA_NO_ACTIVA` | La cuenta publicitaria no está `ACTIVA` |
 | `MONEDA_DISTINTA_A_LA_CUENTA` | La campaña está en otra moneda que su cuenta publicitaria; se comprueba al crear y al aprobar |
 | `APROBADOR_ES_QUIEN_LA_CREO` | Quien intenta aprobar la campaña es quien la creó (R-PUB-43) |
+| `CAMPANA_SIN_AUTOR` | La campaña no guardó quién la creó: no se aprueba ni se reanuda; se duplica, y la copia guarda su autor. La que ya salía sigue hasta su fecha (R-PUB-43) |
 | `FILTRO_DE_LISTADO_INVALIDO` | La cola recibió un estado que no existe o un cursor a medias |
 
 **Cola de aprobación (backoffice carril A).** `GET /publicidad/campanas` (`listarCampanas`, `PUBLICIDAD_APROBAR_CAMPANA`): sin filtro devuelve `EN_REVISION`, la que empieza antes primero, con presupuestos como `Dinero`. Es la vista de Operaciones; el anunciante no ve campañas ajenas por esta ruta.

@@ -139,6 +139,19 @@ abstract class BaseDePublicidad {
         }
     }
 
+    /** Deja una campana como las de antes de R-PUB-43. Con la regla puesta no se puede: por eso va como dueno y sin ella. */
+    static void borrarElAutor(UUID campanaId) {
+        dslFixtura.transaction(t -> {
+            t.dsl()
+                    .execute(
+                            "ALTER TABLE publicidad.campana_publicitaria DISABLE TRIGGER tg_campana_publicitaria_con_autor");
+            t.dsl().execute("UPDATE publicidad.campana_publicitaria SET creada_por = NULL WHERE id = ?", campanaId);
+            t.dsl()
+                    .execute(
+                            "ALTER TABLE publicidad.campana_publicitaria ENABLE TRIGGER tg_campana_publicitaria_con_autor");
+        });
+    }
+
     /** Para deshacer lo que la base si admitio. */
     private static final class Deshacer extends RuntimeException {
         private static final long serialVersionUID = 1L;

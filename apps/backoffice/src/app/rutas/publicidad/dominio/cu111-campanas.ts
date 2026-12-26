@@ -38,6 +38,8 @@ export type Campana = {
   fechaFin?: string | null
   estado: EstadoCampana
   aprobadaPor?: string | null
+  /** No guardó quién la creó: no se aprueba ni se reanuda, se duplica (R-PUB-43). */
+  sinAutor: boolean
 }
 
 export function cargarCampanas(http: HttpClient, gateway: string): CargadorDePagina<Campana> {
@@ -57,7 +59,10 @@ export const ESTADOS_DE_CAMPANA: readonly EstadoCampana[] = ['BORRADOR', 'EN_REV
  * explícitos (es lo que el selector promete), y un estado elegido viaja solo.
  */
 export function lotesDeCampanas() {
-  return lotesPorCursor<Campana>('/publicidad/campanas', (filtros, params) => params.set('estados', filtros['estado'] || ESTADOS_DE_CAMPANA.join(',')))
+  return lotesPorCursor<Campana>('/publicidad/campanas', (filtros, params) => {
+    const p = params.set('estados', filtros['estado'] || ESTADOS_DE_CAMPANA.join(','))
+    return filtros['autor'] === 'SIN_AUTOR' ? p.set('sinAutor', true) : p
+  })
 }
 
 

@@ -6314,6 +6314,24 @@ ALTER TABLE campana_publicitaria
         creada_por IS NULL OR aprobada_por IS NULL
      OR aprobada_por <> creada_por);
 
+-- R-PUB-43 · sin autor registrado no entra en entrega: ni se aprueba ni se reanuda. Las que ya estaban ACTIVA siguen hasta su
+-- fecha. El autor no se completa ni se cambia después: la salida es duplicarla, y la copia guarda el suyo.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_campana_con_autor() RETURNS trigger AS $$
+BEGIN
+  IF NEW.creada_por IS DISTINCT FROM OLD.creada_por THEN
+    RAISE EXCEPTION 'R-PUB-43: el autor de la campaña % no se cambia', NEW.id USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.estado = 'ACTIVA' AND OLD.estado <> 'ACTIVA' AND NEW.creada_por IS NULL THEN
+    RAISE EXCEPTION 'R-PUB-43: la campaña % no tiene autor registrado; se duplica', NEW.id USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_campana_publicitaria_con_autor ON publicidad.campana_publicitaria;
+CREATE TRIGGER tg_campana_publicitaria_con_autor
+  BEFORE UPDATE OF estado, creada_por ON publicidad.campana_publicitaria
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_campana_con_autor();
+
 -- R-PUB-04 · moderación previa: sin pieza aprobada no hay anuncio
 CREATE OR REPLACE FUNCTION fn_pub_creativa_aprobada() RETURNS trigger AS $$
 DECLARE

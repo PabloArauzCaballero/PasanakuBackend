@@ -32,6 +32,7 @@ import { textosAnuncios as t } from './textos-de-anuncios'
           </ul>
         }
       }
+      @if (sinPreferida() && !elegida()) { <ap-alerta tono="aviso">{{ t.copiaSinImagen }}</ap-alerta> }
       @if (recien()) { <ap-alerta tono="ok">La imagen se subió. Cuando otra persona la apruebe, va a aparecer para elegir.</ap-alerta> }
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
       <ap-boton icono="subir" (pulsado)="abierto.set(true)">Subir una imagen</ap-boton>
@@ -53,6 +54,9 @@ export class ElegirImagen {
   readonly anuncianteId = input.required<string>()
   readonly error = input<string>()
   readonly elegida = model<string | null>(null)
+  /** La del anuncio que se duplica: se elige sola si todavía se puede usar. */
+  readonly preferida = input('')
+  protected readonly sinPreferida = signal(false)
   /** La imagen elegida entera, para la vista previa. */
   readonly imagen = output<Imagen | null>()
   protected readonly abierto = signal(false)
@@ -69,6 +73,7 @@ export class ElegirImagen {
       untracked(() => {
         this.elegida.set(null)
         this.recien.set(false)
+        this.sinPreferida.set(false)
         void this.cargar(id)
       })
     })
@@ -82,7 +87,13 @@ export class ElegirImagen {
     this.cargando.set(true)
     try {
       const imagenes = await this.acciones.imagenes(id)
-      if (id === this.anuncianteId()) this.imagenes.set(imagenes)
+      if (id === this.anuncianteId()) {
+        this.imagenes.set(imagenes)
+        const p = this.preferida()
+        const sirve = this.listas().some((i) => i.valor === p)
+        if (p && sirve) this.elegida.set(p)
+        this.sinPreferida.set(!!p && !sirve)
+      }
     } catch (e) {
       if (id === this.anuncianteId()) this.falla.set(errorDeAnuncio(e))
     } finally {

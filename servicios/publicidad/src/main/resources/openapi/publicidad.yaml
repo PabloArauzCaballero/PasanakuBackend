@@ -24,6 +24,7 @@
 #   AP-CU111-04  FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias
 #   AP-CU111-05  MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte
 #   AP-CU111-06  APROBADOR_ES_QUIEN_LA_CREO  · R-PUB-43: quien crea la campana no la aprueba
+#   AP-CU111-07  CAMPANA_SIN_AUTOR           · R-PUB-43: no guardo quien la creo; no se aprueba ni se reanuda, se duplica
 #
 # CU-112 · Moderar una pieza creativa
 #   AP-CU112-01  PIEZA_YA_REVISADA           · una pieza se revisa una vez
@@ -120,7 +121,8 @@ info:
 
     5.1.0 (2026-12-26) · E8 · CU-183 y CU-113 (ADR-087), ADITIVO: alta de anuncios en palabras para el backoffice (lugares,
     publicos, imagen propia y tamano aproximado del publico) y el anuncio que ve la app, marcado como publicidad y sin su
-    costo. Ningun campo existente cambia.
+    costo. `aprobarCampana` y `reanudarAnuncio` rechazan una campana sin autor registrado (AP-CU111-07);
+    `listarCampanas` las filtra con `sinAutor`. Ningun campo existente cambia.
 
 
     5.0.0 (2026-12-25) · condicion 126, INCOMPATIBLE (reglas 96.4.1 y 98.1.3): `moderarPiezaCreativa` exige `versionLeida`, la
@@ -1084,6 +1086,7 @@ paths:
             maxItems: 6
           style: form
           explode: false
+        - { name: sinAutor, in: query, required: false, schema: { type: boolean, default: false }, description: Solo las que no guardaron quien las creo. No se aprueban ni se reanudan }
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
         - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
         - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
@@ -3300,9 +3303,11 @@ components:
         proximoAntesDeId: { type: [string, 'null'], format: uuid }
     AnuncioCompleto:
       type: object
-      required: [campanaId, nombre, anunciante, piezaCreativaId, titulo, lugar, nombreDelLugar, nombreDelPublico, estado, fechaInicio, presupuestoTotal, presupuestoDiario, cobro, precio, desempeno]
+      required: [campanaId, cuentaPublicitariaId, sinAutor, nombre, anunciante, piezaCreativaId, titulo, lugar, nombreDelLugar, nombreDelPublico, estado, fechaInicio, presupuestoTotal, presupuestoDiario, cobro, precio, desempeno]
       properties:
         campanaId: { type: string, format: uuid }
+        cuentaPublicitariaId: { type: string, format: uuid }
+        sinAutor: { type: boolean, description: 'No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)' }
         nombre: { type: string }
         anunciante: { type: string, description: Razon social con que se le factura }
         piezaCreativaId: { type: string, format: uuid }
@@ -3311,6 +3316,7 @@ components:
         lugar: { type: string, enum: [INICIO, GRUPOS] }
         nombreDelLugar: { type: string }
         nombreDelPublico: { type: string }
+        publico: { type: string, enum: [TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA, SIN_COMPRAS], description: Ausente si el criterio guardado no es uno de estos }
         estado: { type: string, enum: [BORRADOR, EN_REVISION, ACTIVA, PAUSADA, RECHAZADA, FINALIZADA] }
         noSalePor:
           type: string
@@ -4113,7 +4119,7 @@ components:
     CampanaEnLista:
       type: object
       additionalProperties: false
-      required: [campanaId, cuentaPublicitariaId, anuncianteId, nombre, objetivo, presupuestoTotal, presupuestoConsumido, fechaInicio, estado]
+      required: [campanaId, cuentaPublicitariaId, anuncianteId, nombre, objetivo, presupuestoTotal, presupuestoConsumido, fechaInicio, estado, sinAutor]
       properties:
         campanaId: { type: string, format: uuid }
         cuentaPublicitariaId: { type: string, format: uuid }
@@ -4126,6 +4132,7 @@ components:
         fechaFin: { type: [string, 'null'], format: date-time }
         estado: { type: string, enum: [BORRADOR, EN_REVISION, ACTIVA, PAUSADA, RECHAZADA, FINALIZADA] }
         aprobadaPor: { type: [string, 'null'], format: uuid }
+        sinAutor: { type: boolean, description: No guardo quien la creo }
     PaginaDePiezas:
       type: object
       additionalProperties: false

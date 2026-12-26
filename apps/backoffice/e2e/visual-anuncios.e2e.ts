@@ -13,7 +13,7 @@ const medido = { medicion: 'CON_DATOS', vistas: 12500, personas: 4300, admiteToq
 const nada = { medicion: 'SIN_MEDICION', vistas: 0, personas: 0, admiteToques: true, toques: 0, porcentajeDeToques: null, gastado: '0.0000' }
 const bob = (monto: string) => ({ monto, moneda: 'BOB' })
 const anuncio = (p: object = {}) => ({
-  campanaId: ID, nombre: 'Semana del dos por uno', anunciante: 'Panadería La Espiga SRL', piezaCreativaId: 'p-1', titulo: 'Llevate dos panes por uno', texto: 'Solo esta semana, en la tienda de aliados.', lugar: 'INICIO', nombreDelLugar: 'Pantalla de inicio', nombreDelPublico: 'Todas las personas',
+  campanaId: ID, cuentaPublicitariaId: 'cp-1', sinAutor: false, publico: 'TODAS', nombre: 'Semana del dos por uno', anunciante: 'Panadería La Espiga SRL', piezaCreativaId: 'p-1', titulo: 'Llevate dos panes por uno', texto: 'Solo esta semana, en la tienda de aliados.', lugar: 'INICIO', nombreDelLugar: 'Pantalla de inicio', nombreDelPublico: 'Todas las personas',
   estado: 'ACTIVA', fechaInicio: '2026-12-26T04:00:00Z', fechaFin: '2027-01-10T04:00:00Z', presupuestoTotal: bob('500.00'), presupuestoDiario: bob('50.00'), cobro: 'POR_MIL_VISTAS', precio: bob('20.00'), topePorPersonaDia: 3, desempeno: medido, ...p,
 })
 const imagen = (p: object = {}) => ({ piezaCreativaId: 'p-1', titulo: 'Llevate dos panes por uno', texto: 'Solo esta semana, en la tienda de aliados.', estadoModeracion: 'APROBADA', motivo: null, creadaEn: '2026-12-25T12:00:00Z', ...p })
@@ -109,5 +109,18 @@ test('ficha: aprobado pero sin lugar, no dice que está saliendo', async ({ page
   await expect(page.getByText('Espera lugar')).toBeVisible()
   await expect(page.getByText('Saliendo')).toHaveCount(0)
   await recorrer(page, 'espera-lugar')
+  expect(errores, 'consola sin errores').toEqual([])
+})
+
+test('sin autor registrado: explica por qué no vuelve a salir, y duplicarlo trae lo que tenía', async ({ page }) => {
+  const errores = await abrir(page, ['PUBLICIDAD_ANUNCIANTES'], `/publicidad/anuncios/${ID}`, { uno: anuncio({ estado: 'PAUSADA', sinAutor: true }) })
+  await expect(page.getByText('No quedó registrado quién lo creó')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Volver a mostrarlo' })).toHaveCount(0)
+  await recorrer(page, 'sin-autor')
+  await page.getByRole('button', { name: 'Duplicar' }).click()
+  await expect(page.getByText('Copiamos lo que tenía el original')).toBeVisible()
+  await expect(page.getByLabel('Nombre para encontrarlo')).toHaveValue('Semana del dos por uno')
+  await expect(page.getByRole('img', { name: 'Llevate dos panes por uno' })).toBeVisible()
+  await recorrer(page, 'copia')
   expect(errores, 'consola sin errores').toEqual([])
 })

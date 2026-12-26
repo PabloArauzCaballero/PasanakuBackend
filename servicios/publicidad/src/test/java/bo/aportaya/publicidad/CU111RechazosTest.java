@@ -127,4 +127,28 @@ class CU111RechazosTest extends EscenarioDeCampana {
                         creada.campanaPublicitariaId()))
                 .contains("ck_campana_pub_cuatro_ojos");
     }
+
+    @Test
+    @DisplayName("Dada una campaña de antes, sin autor registrado · Cuando alguien la aprueba"
+            + " · Entonces responde 422 CAMPANA_SIN_AUTOR, sigue en revisión y se puede rechazar")
+    void sinAutorNoSeAprueba() {
+        UUID id = transaccion
+                .execute(t -> campanaCU.crear(campana("500.00", "50.00", "10.00", "CPM"), operaciones))
+                .campanaPublicitariaId();
+        borrarElAutor(id);
+
+        assertThatThrownBy(() -> transaccion.execute(t -> campanaCU.aprobar(id, aprobadora)))
+                .satisfies(e -> assertThat(raizDe(e)).contains("no tiene autor registrado"));
+        assertThat(rechazaLaBase(
+                        "UPDATE publicidad.campana_publicitaria SET estado = 'ACTIVA', aprobada_por = gen_random_uuid() WHERE id = ?",
+                        id))
+                .contains("no tiene autor registrado");
+        assertThat(rechazaLaBase(
+                        "UPDATE publicidad.campana_publicitaria SET creada_por = gen_random_uuid() WHERE id = ?", id))
+                .contains("no se cambia");
+        assertThat(transaccion
+                        .execute(t -> campanaCU.rechazar(id, "Es de antes", aprobadora))
+                        .estado())
+                .isEqualTo("RECHAZADA");
+    }
 }

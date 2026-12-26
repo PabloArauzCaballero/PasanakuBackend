@@ -24,6 +24,7 @@ import bo.aportaya.publicidad.aplicacion.MostrarAnuncioEnLaApp;
 import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
 import bo.aportaya.publicidad.dominio.Desempeno;
 import bo.aportaya.publicidad.dominio.LugarDeAnuncio;
+import bo.aportaya.publicidad.dominio.PublicoDeAnuncio;
 import bo.aportaya.publicidad.dominio.anuncios.Anuncio;
 import bo.aportaya.publicidad.dominio.anuncios.AnuncioMostrado;
 import java.math.BigDecimal;
@@ -210,6 +211,8 @@ class AnunciosWebTest {
         var cien = new BigDecimal("100.00");
         return new Anuncio(
                 ID,
+                ID,
+                false,
                 "Campaña",
                 "Socio SRL",
                 "ACTIVA",
@@ -224,6 +227,7 @@ class AnunciosWebTest {
                 Optional.of(3),
                 LugarDeAnuncio.INICIO,
                 "Todas las personas",
+                Optional.of(PublicoDeAnuncio.TODAS),
                 ID,
                 "Oferta",
                 Optional.empty(),

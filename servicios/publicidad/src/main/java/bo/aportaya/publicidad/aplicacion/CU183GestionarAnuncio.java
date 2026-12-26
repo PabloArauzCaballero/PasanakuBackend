@@ -182,6 +182,9 @@ public class CU183GestionarAnuncio {
             return actual;
         }
         datos.conContexto(ctx, dsl -> {
+            if ("ACTIVA".equals(hacia)) {
+                campanas.bloqueada(dsl, campanaId).ifPresent(CU111CrearCampana::exigirAutor);
+            }
             if (!campanas.cambiarEstado(dsl, campanaId, desde, hacia)) {
                 throw new ConflictoDeEstado(
                         CodigoError.de(183, 5),

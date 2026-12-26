@@ -86217,6 +86217,13 @@
           "descripcion": "Sin filtro, EN_REVISION."
         },
         {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Solo las que no guardaron quien las creo. No se aprueban ni se reanudan"
+        },
+        {
           "nombre": "limite",
           "tipo": "integer",
           "requerido": false,
@@ -86267,6 +86274,7 @@
     },
     "payloadEjemplo": {
       "estados": "1",
+      "sinAutor": "1",
       "limite": "1",
       "despuesDeFecha": "1",
       "despuesDeId": "ejemplo-uuid"
@@ -86513,6 +86521,12 @@
         "http": null,
         "condicion": "APROBADOR_ES_QUIEN_LA_CREO · R-PUB-43: quien crea la campana no la aprueba",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-07",
+        "http": null,
+        "condicion": "CAMPANA_SIN_AUTOR · R-PUB-43: no guardo quien la creo; no se aprueba ni se reanuda, se duplica",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -86667,6 +86681,12 @@
         "http": null,
         "condicion": "APROBADOR_ES_QUIEN_LA_CREO · R-PUB-43: quien crea la campana no la aprueba",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-07",
+        "http": null,
+        "condicion": "CAMPANA_SIN_AUTOR · R-PUB-43: no guardo quien la creo; no se aprueba ni se reanuda, se duplica",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -86813,6 +86833,12 @@
         "codigo": "AP-CU111-06",
         "http": null,
         "condicion": "APROBADOR_ES_QUIEN_LA_CREO · R-PUB-43: quien crea la campana no la aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-07",
+        "http": null,
+        "condicion": "CAMPANA_SIN_AUTOR · R-PUB-43: no guardo quien la creo; no se aprueba ni se reanuda, se duplica",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -89120,6 +89146,20 @@
           "descripcion": "Campo campanaId de la operación"
         },
         {
+          "nombre": "cuentaPublicitariaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaPublicitariaId de la operación"
+        },
+        {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)"
+        },
+        {
           "nombre": "nombre",
           "tipo": "string",
           "requerido": true,
@@ -89177,6 +89217,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo nombreDelPublico de la operación"
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA",
+          "descripcion": "Ausente si el criterio guardado no es uno de estos"
         },
         {
           "nombre": "estado",
@@ -89270,6 +89317,8 @@
     },
     "payloadRespuesta": {
       "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "sinAutor": true,
       "nombre": "Ejemplo de texto",
       "anunciante": "Ejemplo de texto",
       "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -89278,6 +89327,7 @@
       "lugar": "INICIO",
       "nombreDelLugar": "Ejemplo de texto",
       "nombreDelPublico": "Ejemplo de texto",
+      "publico": "TODAS",
       "estado": "BORRADOR",
       "noSalePor": "EMPIEZA_DESPUES",
       "fechaInicio": "2026-10-20T14:30:00Z",
@@ -89410,6 +89460,20 @@
           "descripcion": "Campo campanaId de la operación"
         },
         {
+          "nombre": "cuentaPublicitariaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaPublicitariaId de la operación"
+        },
+        {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)"
+        },
+        {
           "nombre": "nombre",
           "tipo": "string",
           "requerido": true,
@@ -89467,6 +89531,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo nombreDelPublico de la operación"
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA",
+          "descripcion": "Ausente si el criterio guardado no es uno de estos"
         },
         {
           "nombre": "estado",
@@ -89548,6 +89619,8 @@
     },
     "payloadRespuesta": {
       "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "sinAutor": true,
       "nombre": "Ejemplo de texto",
       "anunciante": "Ejemplo de texto",
       "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -89556,6 +89629,7 @@
       "lugar": "INICIO",
       "nombreDelLugar": "Ejemplo de texto",
       "nombreDelPublico": "Ejemplo de texto",
+      "publico": "TODAS",
       "estado": "BORRADOR",
       "noSalePor": "EMPIEZA_DESPUES",
       "fechaInicio": "2026-10-20T14:30:00Z",
@@ -89697,6 +89771,20 @@
           "descripcion": "Campo campanaId de la operación"
         },
         {
+          "nombre": "cuentaPublicitariaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaPublicitariaId de la operación"
+        },
+        {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)"
+        },
+        {
           "nombre": "nombre",
           "tipo": "string",
           "requerido": true,
@@ -89754,6 +89842,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo nombreDelPublico de la operación"
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA",
+          "descripcion": "Ausente si el criterio guardado no es uno de estos"
         },
         {
           "nombre": "estado",
@@ -89835,6 +89930,8 @@
     },
     "payloadRespuesta": {
       "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "sinAutor": true,
       "nombre": "Ejemplo de texto",
       "anunciante": "Ejemplo de texto",
       "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -89843,6 +89940,7 @@
       "lugar": "INICIO",
       "nombreDelLugar": "Ejemplo de texto",
       "nombreDelPublico": "Ejemplo de texto",
+      "publico": "TODAS",
       "estado": "BORRADOR",
       "noSalePor": "EMPIEZA_DESPUES",
       "fechaInicio": "2026-10-20T14:30:00Z",
@@ -89990,6 +90088,20 @@
           "descripcion": "Campo campanaId de la operación"
         },
         {
+          "nombre": "cuentaPublicitariaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaPublicitariaId de la operación"
+        },
+        {
+          "nombre": "sinAutor",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)"
+        },
+        {
           "nombre": "nombre",
           "tipo": "string",
           "requerido": true,
@@ -90047,6 +90159,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo nombreDelPublico de la operación"
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA",
+          "descripcion": "Ausente si el criterio guardado no es uno de estos"
         },
         {
           "nombre": "estado",
@@ -90128,6 +90247,8 @@
     },
     "payloadRespuesta": {
       "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "sinAutor": true,
       "nombre": "Ejemplo de texto",
       "anunciante": "Ejemplo de texto",
       "piezaCreativaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -90136,6 +90257,7 @@
       "lugar": "INICIO",
       "nombreDelLugar": "Ejemplo de texto",
       "nombreDelPublico": "Ejemplo de texto",
+      "publico": "TODAS",
       "estado": "BORRADOR",
       "noSalePor": "EMPIEZA_DESPUES",
       "fechaInicio": "2026-10-20T14:30:00Z",

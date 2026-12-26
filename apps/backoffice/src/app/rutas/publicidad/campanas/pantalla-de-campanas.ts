@@ -57,7 +57,7 @@ const dinero = (d: { monto: string; moneda: string }) => `${d.monto} ${d.moneda}
           <ap-barra-de-lotes accionesDeListado [hayMas]="lotes.hayMas()" [cargando]="lotes.cargandoMas()" [error]="lotes.errorDeMas()" (cargarMas)="lotes.cargarMas()" />
           <ng-template #celda let-c let-columna="columna">
             @switch (columna.clave) {
-              @case ('nombre') { <span class="nombre">{{ c.nombre }}</span> }
+              @case ('nombre') { <span class="nombre">{{ c.nombre }}</span> @if (c.sinAutor) { <ap-chip-estado tono="aviso">{{ t.sinAutor }}</ap-chip-estado> } }
               @case ('estado') { <ap-chip-estado [tono]="tonoDe(c)">{{ textoDeEstado(c) }}</ap-chip-estado> }
               @case ('objetivo') { {{ textoDeObjetivo(c) }} }
               @case ('fechaInicio') { <ap-fecha [iso]="c.fechaInicio" [conHora]="false" /> }
@@ -67,7 +67,11 @@ const dinero = (d: { monto: string; moneda: string }) => `${d.monto} ${d.moneda}
             }
           </ng-template>
           <ng-template #acciones let-c>
-            @if (c.estado === 'EN_REVISION' && puedeAprobar()) {
+            @if (c.sinAutor && puedeGestionar()) {
+              <ap-acciones-de-fila [fila]="c.nombre">
+                <button type="button" apAccionDeFila [attr.aria-label]="t.duplicar + ' ' + c.nombre" (click)="duplicar(c)"><ap-icono nombre="copiar" tamano="s4" /><span>{{ t.duplicar }}</span></button>
+              </ap-acciones-de-fila>
+            } @else if (c.estado === 'EN_REVISION' && puedeAprobar()) {
               <ap-acciones-de-fila [fila]="c.nombre">
                 <button type="button" apAccionDeFila [attr.aria-label]="t.revisar + ' ' + c.nombre" (click)="revisar(c)"><ap-icono nombre="aprobar" tamano="s4" /><span>{{ t.revisar }}</span></button>
               </ap-acciones-de-fila>
@@ -109,6 +113,7 @@ export class PantallaDeCampanas {
     camposDeBusqueda: ['nombre', (c) => t.estados[c.estado], (c) => t.objetivos[c.objetivo], 'campanaId', 'anuncianteId'],
     filtros: [
       { nombre: 'estado', etiqueta: 'Estado', valor: (c) => c.estado, opciones: ESTADOS_DE_CAMPANA.map((v) => ({ valor: v, texto: t.estados[v] })), ayuda: 'Se consulta al servidor. «Todos» trae los seis estados.' },
+      { nombre: 'autor', etiqueta: 'Autor', valor: (c) => (c.sinAutor ? 'SIN_AUTOR' : ''), opciones: [{ valor: 'SIN_AUTOR', texto: 'Sin autor' }], ayuda: t.ayudaSinAutor },
       { nombre: 'objetivo', etiqueta: 'Objetivo', valor: (c) => c.objetivo, texto: (v) => t.objetivos[v as Campana['objetivo']] ?? v },
       { nombre: 'moneda', etiqueta: 'Moneda', valor: (c) => c.presupuestoTotal.moneda },
     ],
@@ -137,12 +142,17 @@ export class PantallaDeCampanas {
     inject(ExplicadorDeVista).fijar(t.propositoGestion)
     // La cola abre en lo que espera a alguien; el efecto de abajo hace la primera consulta con este filtro.
     this.listado.filtrar('estado', 'EN_REVISION')
-    if (this.puedeVerLaCola()) filtroEnElServidor(this.listado, this.lotes)
+    if (this.puedeVerLaCola()) filtroEnElServidor(this.listado, this.lotes, ['estado', 'autor'])
   }
 
   /** La campaña viaja en el estado de la navegación: el contrato no tiene `GET /campanas/{id}` para releerla. */
   protected revisar(c: Campana): void {
     void this.router.navigate(['/publicidad/campanas', c.campanaId, 'aprobacion'], { state: { campana: c } })
+  }
+
+  /** La copia se arma en el editor, con sus fechas nuevas, y guarda como autor a quien la manda. */
+  protected duplicar(c: Campana): void {
+    void this.router.navigate(['/publicidad/anuncios/nuevo'], { queryParams: { copiar: c.campanaId } })
   }
 
   /** Una sola forma de crear: el editor en palabras. El formulario anterior pedía escribir identificadores a mano. */

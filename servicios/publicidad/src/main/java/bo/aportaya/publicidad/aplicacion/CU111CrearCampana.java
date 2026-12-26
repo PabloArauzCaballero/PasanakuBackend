@@ -143,7 +143,8 @@ public class CU111CrearCampana {
                         CodigoError.de(111, 2),
                         "La campana esta " + campana.estado() + ": solo se aprueba lo que esta en revision.");
             }
-            // AP-CU111-06 · R-PUB-43. Las campanas de antes no guardaron quien las creo.
+            exigirAutor(campana);
+            // AP-CU111-06 · R-PUB-43.
             if (ctx.usuarioId().equals(campana.creadaPor())) {
                 throw new ErrorDeNegocio(CodigoError.de(111, 6), "Quien creo la campana no la aprueba (R-PUB-43).");
             }
@@ -208,6 +209,14 @@ public class CU111CrearCampana {
                             UUID.fromString(ctx.traza().id())));
             return new Salida(campanaId, "RECHAZADA", campana.presupuestoTotal());
         });
+    }
+
+    /** AP-CU111-07 · R-PUB-43: sin autor no se sabe si quien la pone a salir es otra persona. Se duplica. */
+    static void exigirAutor(CampanaRepositorio.Campana campana) {
+        if (campana.creadaPor() == null) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(111, 7), "La campana no tiene autor registrado (R-PUB-43): duplicala.");
+        }
     }
 
     /** AP-CU111-05 · el limite, el consumo y la factura van en la moneda de la cuenta: no se convierte ni se suma otra. */

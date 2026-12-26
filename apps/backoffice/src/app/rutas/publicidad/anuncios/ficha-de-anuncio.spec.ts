@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing'
+import { Router } from '@angular/router'
 import { axe } from 'vitest-axe'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
@@ -80,5 +81,18 @@ describe('anuncios · ficha', () => {
     await esperar(f)
     http.expectNone((r) => r.method === 'POST')
     expect(document.body.textContent).toContain('Contá por qué')
+  })
+
+  it('sin autor registrado no ofrece aprobar ni volver a mostrarlo: explica por qué y ofrece duplicar', async () => {
+    const quienAprueba = await ficha([APROBAR], anuncio({ estado: 'EN_REVISION', sinAutor: true }))
+    expect(boton(quienAprueba.f.nativeElement.querySelector('.pantalla'), 'Aprobar')).toBeUndefined()
+    expect(boton(quienAprueba.f.nativeElement, 'No aprobar')).toBeDefined()
+    expect(texto(quienAprueba.f)).toContain('No quedó registrado quién lo creó')
+    TestBed.resetTestingModule()
+    const { f } = await ficha([ARMAR], anuncio({ estado: 'PAUSADA', sinAutor: true }))
+    expect(boton(f.nativeElement.querySelector('.pantalla'), 'Volver a mostrarlo')).toBeUndefined()
+    const ir = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
+    boton(f.nativeElement, 'Duplicar')!.click()
+    expect(ir).toHaveBeenCalledWith(['/publicidad/anuncios/nuevo'], { queryParams: { copiar: ID } })
   })
 })

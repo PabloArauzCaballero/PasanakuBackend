@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
-import { Router, RouterLink } from '@angular/router'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -30,13 +30,15 @@ import { VistaPreviaDeAnuncio } from './vista-previa-de-anuncio'
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Publicidad · anuncios" [titulo]="t.nuevo" descripcion="Al terminar lo revisa otra persona. Hasta entonces no lo ve nadie." />
       <a class="volver" routerLink="/publicidad/anuncios"><ap-icono nombre="flechaIzquierda" tamano="s4" />{{ t.volver }}</a>
+      @if (copiado()) { <ap-alerta tono="info">{{ t.copiado }}</ap-alerta> }
+      @if (fallaDeCopia(); as f) { <ap-alerta tono="error">No pudimos traer el original. {{ f.mensaje }}</ap-alerta><ap-boton icono="recarga" tamano="sm" (pulsado)="copiar()">Volver a intentar</ap-boton> }
       <div class="columnas">
         <form data-tutorial-id="publicidad-formulario-anuncio" (submit)="$event.preventDefault(); mandar()" novalidate>
           <fieldset>
             <legend>1. Qué se ve</legend>
             <ap-lista-de-opciones etiqueta="Quién anuncia" [opciones]="cuentas()" [(valor)]="cuenta" [textoVacio]="anunciantes.carga().tipo === 'cargando' ? 'Trayendo anunciantes…' : 'Elegí un anunciante'" [error]="mal('cuenta')" />
             @if (fallaDeAnunciantes(); as f) { <ap-alerta tono="error">No pudimos traer los anunciantes. {{ f }}</ap-alerta><ap-boton icono="recarga" tamano="sm" (pulsado)="anunciantes.recargar()">Volver a intentar</ap-boton> }
-            <ap-elegir-imagen [anuncianteId]="anunciante()?.anuncianteId ?? ''" [(elegida)]="imagen" [error]="mal('imagen')" (imagen)="vista.set($event)" />
+            <ap-elegir-imagen [anuncianteId]="anunciante()?.anuncianteId ?? ''" [(elegida)]="imagen" [preferida]="imagenCopiada()" [error]="mal('imagen')" (imagen)="vista.set($event)" />
             <ap-campo etiqueta="Nombre para encontrarlo" ayuda="Solo lo ven ustedes." [(valor)]="nombre" [error]="mal('nombre')" />
           </fieldset>
           <fieldset>
@@ -92,6 +94,10 @@ import { VistaPreviaDeAnuncio } from './vista-previa-de-anuncio'
 export class EditorDeAnuncio {
   private readonly acciones = accionesDeAnuncios()
   private readonly router = inject(Router)
+  private readonly original = inject(ActivatedRoute).snapshot.queryParamMap.get('copiar') ?? ''
+  protected readonly copiado = signal(false)
+  protected readonly fallaDeCopia = signal<ErrorTraducido | null>(null)
+  protected readonly imagenCopiada = signal('')
   protected readonly anunciantes = lotesDeAnunciantes()
   protected readonly t = t
   protected readonly cobros = [{ valor: 'POR_MIL_VISTAS', texto: 'Cada mil vistas', detalle: 'Paga porque lo vean, lo toquen o no.' }, { valor: 'POR_TOQUE', texto: 'Cada toque', detalle: 'Paga solo cuando alguien lo toca. Necesita página en la tienda.' }]
@@ -139,6 +145,30 @@ export class EditorDeAnuncio {
     inject(ExplicadorDeVista).fijar(t.proposito)
     this.anunciantes.recargar()
     void this.cargarOpciones()
+    if (this.original) void this.copiar()
+  }
+
+  /** Trae lo que se puede repetir del original. Las fechas no: hay que elegirlas. */
+  protected async copiar(): Promise<void> {
+    this.fallaDeCopia.set(null)
+    try {
+      const a = await this.acciones.ver(this.original)
+      const conComa = (d: { monto: string }) => d.monto.replace('.', ',')
+      this.imagenCopiada.set(a.piezaCreativaId)
+      this.cuenta.set(a.cuentaPublicitariaId)
+      this.nombre.set(a.nombre)
+      this.lugar.set(a.lugar)
+      this.publico.set(a.publico ?? null)
+      this.cobro.set(a.cobro)
+      this.precio.set(conComa(a.precio))
+      this.diario.set(conComa(a.presupuestoDiario))
+      this.total.set(conComa(a.presupuestoTotal))
+      const tope = String(a.topePorPersonaDia ?? '')
+      this.tope.set(this.topes.some((o) => o.valor === tope) ? tope : '3')
+      this.copiado.set(true)
+    } catch (e) {
+      this.fallaDeCopia.set(errorDeAnuncio(e))
+    }
   }
 
   protected async cargarOpciones(): Promise<void> {

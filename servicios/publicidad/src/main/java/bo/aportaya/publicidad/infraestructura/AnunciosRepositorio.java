@@ -28,9 +28,10 @@ public class AnunciosRepositorio {
     /** Solo un socio comercial tiene pagina en la tienda, que es a donde lleva el toque: los demas no admiten toques. */
     private static final String VISTA =
             """
-            SELECT c.id, c.nombre, an.razon_social_facturacion AS anunciante, c.estado, c.fecha_inicio, c.fecha_fin,
+            SELECT c.id, cu.id AS cuenta_id, (c.creada_por IS NULL) AS sin_autor, c.nombre, an.razon_social_facturacion AS anunciante, c.estado, c.fecha_inicio, c.fecha_fin,
                    c.presupuesto_total, c.moneda, cj.presupuesto_diario, cj.modelo_puja, cj.puja_maxima,
                    cj.tope_por_persona_dia, e.tipo AS tipo_de_espacio, s.nombre AS publico,
+                   s.criterios->>'publico' AS codigo_de_publico,
                    p.id AS pieza_id, p.titulo, p.texto, (an.socio_comercial_id IS NOT NULL) AS admite_toques,
                    v.vistas, v.personas, v.gastado_en_vistas, t.toques, t.gastado_en_toques,
                    CASE WHEN c.estado <> 'ACTIVA' THEN NULL
@@ -100,6 +101,8 @@ public class AnunciosRepositorio {
     private static Anuncio anuncio(Record f) {
         return new Anuncio(
                 f.get("id", UUID.class),
+                f.get("cuenta_id", UUID.class),
+                f.get("sin_autor", Boolean.class),
                 f.get("nombre", String.class),
                 f.get("anunciante", String.class),
                 f.get("estado", String.class),
@@ -114,6 +117,7 @@ public class AnunciosRepositorio {
                 Optional.ofNullable(f.get("tope_por_persona_dia", Integer.class)),
                 LugarDeAnuncio.delTipo(f.get("tipo_de_espacio", String.class)).orElseThrow(),
                 f.get("publico", String.class),
+                PublicoDeAnuncio.de(f.get("codigo_de_publico", String.class)),
                 f.get("pieza_id", UUID.class),
                 f.get("titulo", String.class),
                 Optional.ofNullable(f.get("texto", String.class)),

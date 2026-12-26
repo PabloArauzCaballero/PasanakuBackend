@@ -133,6 +133,29 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
     }
 
     @Test
+    @DisplayName(
+            "Dado un anuncio de antes, sin autor, que está saliendo · Cuando se lo mira, se lo pausa y se lo reanuda"
+                    + " · Entonces sigue saliendo hasta que se pausa, no vuelve a salir, y su copia sí se puede aprobar")
+    void sinAutorSigueSaliendoPeroNoVuelve() {
+        var pedido = pedido();
+        UUID id = enElAire(pedido);
+        borrarElAutor(id);
+        var ana = contextoDe(fixtura.usuario());
+
+        assertThat(comoServicio(() -> app.mostrar(LugarDeAnuncio.INICIO, null, UUID.randomUUID(), ana)))
+                .isPresent();
+        assertThat(comoServicio(() -> gestion.ver(id, operadora)).sinAutor()).isTrue();
+        comoServicio(() -> gestion.pausar(id, operadora));
+        assertThatThrownBy(() -> comoServicio(() -> gestion.reanudar(id, operadora)))
+                .hasMessageContaining("no tiene autor registrado");
+        assertThat(comoServicio(() -> gestion.ver(id, operadora)).estado()).isEqualTo("PAUSADA");
+
+        UUID copia = enElAire(pedido);
+        assertThat(copia).isNotEqualTo(id);
+        assertThat(comoServicio(() -> gestion.ver(copia, operadora)).sinAutor()).isFalse();
+    }
+
+    @Test
     @DisplayName("rechaza · R-PUB-04 · R-PUB-05 · un anuncio en revision no se reanuda a escondidas de quien aprueba")
     void reanudarNoAprueba() {
         var pedido = pedido();

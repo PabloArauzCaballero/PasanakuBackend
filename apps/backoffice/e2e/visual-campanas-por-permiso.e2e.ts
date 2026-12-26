@@ -8,7 +8,7 @@ import { abrirSesionDePruebaYNavegar } from './apoyo/sesion-de-prueba'
  * **La respuesta de `publicidad` es un DOBLE DECLARADO** con la forma de `PaginaDeCampanas`; el permiso real lo prueban
  * `PublicidadControllerWebTest` y `PublicidadListadosWebTest`. Datos sintéticos.
  */
-const campana = (n: number, nombre: string, estado: string) => ({
+const campana = (n: number, nombre: string, estado: string, sinAutor = false) => ({
   campanaId: `00000000-0000-4000-8000-00000000000${n}`,
   cuentaPublicitariaId: '00000000-0000-4000-8000-0000000000c1',
   anuncianteId: '00000000-0000-4000-8000-0000000000a1',
@@ -20,14 +20,16 @@ const campana = (n: number, nombre: string, estado: string) => ({
   fechaFin: null,
   estado,
   aprobadaPor: null,
+  sinAutor,
 })
 const PAGINA = { items: [campana(1, 'Útiles escolares sintéticos', 'EN_REVISION'), campana(2, 'Ferretería sintética de fin de año', 'EN_REVISION')], proximoFecha: null, proximoId: null }
+const DE_ANTES = { items: [campana(3, 'Feria de invierno', 'EN_REVISION', true), campana(4, 'Vuelta a clases', 'EN_REVISION', true)], proximoFecha: null, proximoId: null }
 
 async function abrir(page: Page, permiso: string, llega = true): Promise<string[]> {
   const errores: string[] = []
   page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()) })
   page.on('pageerror', (e) => errores.push(e.message))
-  await page.route((u) => u.pathname.endsWith('/api/v1/publicidad/campanas'), (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PAGINA) }))
+  await page.route((u) => u.pathname.endsWith('/api/v1/publicidad/campanas'), (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(new URL(r.request().url()).searchParams.get('sinAutor') === 'true' ? DE_ANTES : PAGINA) }))
   await abrirSesionDePruebaYNavegar(page, ['ver:publicidad', permiso], 'oficial', '/publicidad/campanas')
   if (llega) await expect(page.getByText('Útiles escolares sintéticos')).toBeVisible()
   return errores
@@ -61,4 +63,14 @@ test('quien solo modera no llega a campañas: vuelve al tablero y el menú no se
   await page.waitForURL(/\/tablero/)
   await expect(page.getByRole('link', { name: 'Campañas', exact: true })).toHaveCount(0)
   await recorrer(page, 'sin-permiso')
+})
+
+test('las campañas sin autor registrado quedan en una lista aparte, para duplicarlas', async ({ page }) => {
+  const errores = await abrir(page, 'PUBLICIDAD_ADMINISTRAR')
+  await page.getByRole('combobox', { name: 'Autor' }).selectOption({ label: 'Sin autor' })
+  await expect(page.getByText('Feria de invierno')).toBeVisible()
+  await expect(page.getByText('Útiles escolares sintéticos')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Duplicar Feria de invierno' })).toBeVisible()
+  await recorrer(page, 'sin-autor')
+  expect(errores, 'consola sin errores').toEqual([])
 })

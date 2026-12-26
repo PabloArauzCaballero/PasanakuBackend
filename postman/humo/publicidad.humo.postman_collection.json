@@ -7585,6 +7585,12 @@
                   "disabled": false
                 },
                 {
+                  "key": "sinAutor",
+                  "value": "True",
+                  "description": "Solo las que no guardaron quien las creo. No se aprueban ni se reanudan",
+                  "disabled": false
+                },
+                {
                   "key": "limite",
                   "value": "1",
                   "description": "",
@@ -7690,6 +7696,12 @@
                   "disabled": false
                 },
                 {
+                  "key": "sinAutor",
+                  "value": "True",
+                  "description": "Solo las que no guardaron quien las creo. No se aprueban ni se reanudan",
+                  "disabled": false
+                },
+                {
                   "key": "limite",
                   "value": "1",
                   "description": "",
@@ -7757,6 +7769,12 @@
                   "key": "estados",
                   "value": "['BORRADOR']",
                   "description": "Sin filtro, EN_REVISION.",
+                  "disabled": false
+                },
+                {
+                  "key": "sinAutor",
+                  "value": "True",
+                  "description": "Solo las que no guardaron quien las creo. No se aprueban ni se reanudan",
                   "disabled": false
                 },
                 {
@@ -12500,7 +12518,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"campanaId\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
+                  "    for (const campo of [\"campanaId\", \"cuentaPublicitariaId\", \"sinAutor\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -12788,7 +12806,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"campanaId\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
+                  "    for (const campo of [\"campanaId\", \"cuentaPublicitariaId\", \"sinAutor\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -12993,7 +13011,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"campanaId\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
+                  "    for (const campo of [\"campanaId\", \"cuentaPublicitariaId\", \"sinAutor\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -13211,7 +13229,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"campanaId\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
+                  "    for (const campo of [\"campanaId\", \"cuentaPublicitariaId\", \"sinAutor\", \"nombre\", \"anunciante\", \"piezaCreativaId\", \"titulo\", \"lugar\", \"nombreDelLugar\", \"nombreDelPublico\", \"estado\", \"fechaInicio\", \"presupuestoTotal\", \"presupuestoDiario\", \"cobro\", \"precio\", \"desempeno\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",

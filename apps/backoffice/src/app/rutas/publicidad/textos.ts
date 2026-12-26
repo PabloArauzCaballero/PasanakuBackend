@@ -71,6 +71,9 @@ export const textosPublicidad = {
     columnaConsumido: 'Consumido',
     columnaInicio: 'Inicio',
     revisar: 'Revisar',
+    duplicar: 'Duplicar',
+    sinAutor: 'Sin autor registrado',
+    ayudaSinAutor: 'Campañas de antes, que no guardaron quién las creó. Las que están saliendo siguen hasta su fecha; no se aprueban ni se vuelven a mostrar: se duplican.',
     soloOperaciones: 'No tenés permiso para ver las campañas. Pedíselo a quien administra los accesos.',
     porOmision: 'Las campañas que se crean llegan acá en revisión. Elegí «Todos» en Estado para ver las demás.',
     estados: {

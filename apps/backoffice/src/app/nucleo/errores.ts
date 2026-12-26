@@ -109,6 +109,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU113-04': 'El anunciante llegó a su límite de gasto del mes.',
   'AP-CU111-05': 'La campaña está en una moneda distinta a la de su cuenta publicitaria. Tiene que ir en la misma.',
   'AP-CU111-06': 'Quien creó esta campaña no puede aprobarla. La tiene que aprobar otra persona.',
+  'AP-CU111-07': 'No quedó registrado quién creó esta campaña, así que no se puede aprobar ni volver a mostrar. Duplicala: la copia sí lo guarda.',
   'AP-CU112-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU112-01': 'Esta pieza ya fue revisada por otra persona. Actualizá la cola.',
   'AP-CU112-02': 'El rechazo exige un motivo escrito.',

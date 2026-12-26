@@ -2533,6 +2533,12 @@
               "disabled": true
             },
             {
+              "key": "sinAutor",
+              "value": "True",
+              "description": "Solo las que no guardaron quien las creo. No se aprueban ni se reanudan",
+              "disabled": true
+            },
+            {
               "key": "limite",
               "value": "1",
               "description": "",

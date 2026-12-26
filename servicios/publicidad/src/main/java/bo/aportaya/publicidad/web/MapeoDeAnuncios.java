@@ -74,6 +74,8 @@ final class MapeoDeAnuncios {
     static AnuncioCompleto anuncio(Anuncio a) {
         return new AnuncioCompleto()
                 .campanaId(a.campanaId())
+                .cuentaPublicitariaId(a.cuentaPublicitariaId())
+                .sinAutor(a.sinAutor())
                 .nombre(a.nombre())
                 .anunciante(a.anunciante())
                 .piezaCreativaId(a.piezaId())
@@ -82,6 +84,9 @@ final class MapeoDeAnuncios {
                 .lugar(AnuncioCompleto.LugarEnum.fromValue(a.lugar().name()))
                 .nombreDelLugar(a.lugar().nombre())
                 .nombreDelPublico(a.publico())
+                .publico(a.codigoDePublico()
+                        .map(p -> AnuncioCompleto.PublicoEnum.fromValue(p.name()))
+                        .orElse(null))
                 .estado(AnuncioCompleto.EstadoEnum.fromValue(a.estado()))
                 .noSalePor(a.noSalePor()
                         .map(AnuncioCompleto.NoSalePorEnum::fromValue)
