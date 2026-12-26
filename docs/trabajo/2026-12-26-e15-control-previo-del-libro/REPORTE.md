@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 9 — 100 % de las microtareas. El hito sigue A MEDIAS: falta la suite completa en verde en esta punta.**
+> **AVANCE: 9 / 9 — 100 % de las microtareas. El hito sigue A MEDIAS: la suite completa dio tres rojos ajenos a este trabajo, y falta verla en verde en la unión final.**
 
 # Reporte — Todo movimiento de billetera con su asiento
 
@@ -22,8 +22,8 @@
 ### H1 — Ningún movimiento queda sin asiento sin que se note
 - Qué anda: las nueve microtareas, cada una con sus pruebas.
 - Qué no anda: nada conocido de este trabajo.
-- Qué falta exactamente: la suite completa de los servicios tocados en la punta final, y sus números acá.
-- Dónde quedó: compila; ver la rama.
+- Qué falta exactamente: el conforme de la revisión de dinero (R1) y la suite completa en verde en la unión final.
+- Dónde quedó: `ed885bb6c` en `-h25`, integrada en la última unión. El texto del cierre que no cuadra va aparte, en `-h26` (`672427062`), sin revisar.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -31,6 +31,20 @@
 | Asiento de inversión y rescate | BLOQUEADO (`DECISION_REQUIRED`) | Contabilidad define la cuenta de lo invertido (ADR-094) |
 
 ## Evidencia
+- **Suites completas sobre `ed885bb6c`** (unitarias, contrato, web, integración y barrido):
+
+```text
+nucleo-financiero 1889 fallas 2 salteadas 0
+inversiones        268 fallas 0 salteadas 0
+cumplimiento       713 fallas 0 salteadas 0
+auditoria          484 fallas 2 salteadas 0   (una prueba que corre en dos tareas)
+aportes            807 fallas 0 salteadas 0
+```
+
+  Los rojos, según la coordinación ya resueltos en la última unión (no lo corrí ahí): `CU13CU15CU16RolRealTest.cierrePropio`,
+  `CU24LibroDeAsientosTest.soloOperadores` y `ArranqueYRecorridoDelContratoTest` de auditoría (un período mal escrito daba 500).
+- **Revisión de otras sesiones:** R7 conforme (núcleo 1.903 e inversiones 274, 0 fallas, unida a la 286); E11 conforme sobre el
+  control; T2 la pasó con servicios reales. D1 ensayó el script desde el esquema de `test`: 5 agregados, segunda corrida 0.
 - [Ensayo del script](./evidencia/ensayo-del-script.txt).
 - **Asiento (91.6.1):** transferencia de Bs 120,50 → debe 2.1.01 120,50 · haber 2.1.01 120,50. Suma 120,50 y 120,50.
 - **Idempotencia (91.6.2):** repetir la clave devuelve la misma transacción y no agrega asiento.
