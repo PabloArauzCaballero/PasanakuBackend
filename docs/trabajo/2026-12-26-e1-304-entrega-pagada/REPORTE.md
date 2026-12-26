@@ -4,7 +4,7 @@
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-304-entrega-pagada-20261226`
 - Peldaño de evidencia: `VERIFIED` en `entregas` contra PostgreSQL real. No se aplicó a ningún servidor. Falta la revisión de otra persona.
-- En rojo: `RutasPorRolContratoTest`, de `plataforma`. Ya lo estaba en la rama de la 303 y este cambio no toca rutas.
+- `RutasPorRolContratoTest`, de `plataforma`, fallaba en la base por otro cambio; se corrigió en la primera tanda.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -34,7 +34,7 @@ ninguno
 ## No cubierto
 - Cuántas entregas de TEST se completarían: no se consultó ni se aplicó en ningún servidor.
 - `regenerar.sh` completo (clientes y ejemplos): no se tocó ningún OpenAPI.
-- La pantalla «mi cobro» no se abrió. El campo `fechaEntrega` ya existía en su contrato y ahora llega con valor.
+- La pantalla «mi cobro» no se abrió. El campo `fechaEntrega` ya existía en su contrato y ahora llega con valor, pero ningún componente de la app lo muestra todavía.
 
 ## Desvíos del plan
 - Las pruebas de las entregas anteriores quedaron en `CU28EntregaPagadaTest`, no en una clase aparte.
@@ -48,3 +48,12 @@ ninguno
 - **Fecha.** Es la de la confirmación (`acreditada_en`): el aviso del proveedor no trae la del pago. A confirmar con el dueño.
 - **Monto.** Es el de la orden acreditada. Si el proveedor informa otro, no se acredita. Si no informa ninguno, vale el de la orden, igual que en el asiento.
 - **Sin pago confirmado.** Una entrega marcada como pagada sin orden acreditada queda vacía (fecha nula, monto 0) y sale contada al aplicar el esquema. Qué hacer con ellas lo decide el dueño.
+
+## Pendiente, de la revisión independiente
+
+La revisión aprobó `c530c87f6`. Quedan mejoras que no frenan el cambio:
+
+- Si la entrega está en un estado inesperado, retener la orden y abrir una incidencia, como `RetencionEnVuelo`, con su prueba. Hoy la aplicación no llega a ese caso.
+- Que la corrección de datos cuente también las entregas `AUTORIZADA` con su orden acreditada, y precise el texto del aviso.
+- Que la corrección deje rastro por fila.
+- Mostrar la fecha en «mi cobro» de la app.

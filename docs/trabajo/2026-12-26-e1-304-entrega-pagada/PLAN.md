@@ -1,7 +1,7 @@
 # Plan — 304, la entrega pagada guarda su fecha y su monto
 
 - Fecha: 2026-12-26 · Repos afectados: PasanakuBackend · Predecesor: ninguno (sale de f8fd5e2f6)
-- Resultado observable: al confirmarse el pago de un turno, la entrega dice cuándo y cuánto se pagó. Quien cobró ve la fecha en «mi cobro».
+- Resultado observable: al confirmarse el pago de un turno, la entrega dice cuándo y cuánto se pagó. El servidor ya la devuelve en «mi cobro»; la app todavía no la muestra.
 - Kill-test: acreditar una orden y leer `entrega_fondo.fecha_entrega` y `monto_efectivamente_entregado`; si siguen vacía y en 0, no está hecho.
 
 ## Hallazgos
@@ -13,7 +13,7 @@
 - `uq_orden_desembolso_viva_por_entrega` deja como mucho una orden acreditada por entrega.
 
 ## Alcance
-- IN: `AcreditacionDePago`, `EntregaRepositorio`, corrección de datos generada por `scripts/generar_ddl.py`, ficha de la entidad y pruebas.
+- IN: `AcreditacionDePago`, `DesembolsoRepositorio`, corrección de datos generada por `scripts/generar_ddl.py`, ficha de la entidad y pruebas.
 - OUT: contratos, columnas nuevas, tablas append-only, otros servicios, aplicar la corrección en un entorno compartido.
 - Ambigüedades registradas: la fecha es la de la confirmación del proveedor (`acreditada_en`), porque el contrato no trae la del pago. A confirmar con el dueño.
 
@@ -23,7 +23,7 @@
 **Estado:** HECHO
 
 ### H1.S1 — Pagos nuevos
-**CA:** la fecha y el monto entran en la misma escritura que el estado. **DoD:** `CU28EntregaPagadaTest`. **Estado:** HECHO
+**CA:** la fecha y el monto entran en la misma transacción que el estado. **DoD:** `CU28EntregaPagadaTest`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
