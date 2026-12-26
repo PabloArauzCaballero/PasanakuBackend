@@ -1,0 +1,11 @@
+entregas integrationTest *CU18* [64, 0, 0, 0]
+== sin aceptar la correccion de una rechazada
+CU18CorregirUnaRechazadaTest > concurrencia · dos correcciones distintas a la vez: queda una entera, y la otra recibe AP-CU18-19 FAILED
+CU18CorregirUnaRechazadaTest > Dada mi cuenta RECHAZADA con el banco mal escrito · Cuando la registro de nuevo con los datos corregidos y mi código · Entonces es la misma cuenta, con los datos nuevos y EN_REVISION · Y lo de antes queda en la bitácora FAILED
+4 tests completed, 2 failed
+== sin NFKC
+CU18CorregirUnaRechazadaTest > reintento · el banco con espacio duro o letras de ancho completo es el mismo: se revisa sin reescribirlo FAILED
+4 tests completed, 1 failed
+== con el cambio
+entregas: test 109, webTest 128, contractTest 9, integrationTest 319, 0 fallos; spotlessCheck y testBarrido BUILD SUCCESSFUL
+app, suite completa: NO TERMINO, se detuvo en +1911 ~4 -3 (tres archivos que no llegaron a cargar)

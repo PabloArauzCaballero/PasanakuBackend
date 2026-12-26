@@ -26638,7 +26638,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba RECHAZADA, volver a registrarla es pedir su revision (P-25b, 2.9.0): queda EN_REVISION y la decide otro operador.",
+        "condicion": "La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba RECHAZADA, volver a registrarla, igual o con los datos corregidos (6.4.0), es pedir su revision (P-25b): queda EN_REVISION y la decide otro operador.",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -27379,7 +27379,7 @@
       {
         "codigo": "AP-CU18-19",
         "http": null,
-        "condicion": "CUENTA_CON_OTROS_DATOS · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada (6.3.0)",
+        "condicion": "CUENTA_CON_OTROS_DATOS · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada; una RECHAZADA se corrige (6.4.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
