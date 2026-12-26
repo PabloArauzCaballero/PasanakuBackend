@@ -9,7 +9,7 @@
 - IN: la marca `reservada` en `comun.bitacora_evento`; la lectura de la bitácora; el historial de reportes; el texto fijo en la pantalla.
 - OUT: la semilla de roles y permisos (la mantiene otra rama); la fórmula de la cadena de hashes, que no cambia.
 - Ambigüedades: qué cargos tienen el permiso nuevo. Quedaron los tres de Cumplimiento; auditoría interna, a confirmar con Cumplimiento. Mientras no exista en la semilla, nadie ve lo reservado.
-- Decisión: la fila no se muestra, en vez de mostrarse vacía. Vacía dejaría contar cuántas hay y cuándo. Por lo mismo, sin el permiso no viajan el número de secuencia ni el hash anterior. La pantalla lo explica siempre, haya o no.
+- Decisión: la fila no se muestra, en vez de mostrarse vacía. Vacía dejaría contar cuántas hay y cuándo. Por lo mismo, sin el permiso no viajan el número de secuencia ni los hash de la cadena. La pantalla lo explica siempre, haya o no.
 
 ## H1 — Lo reservado se ve solo con su permiso
 **CA:** Dada una fila reservada, cuando consulta alguien sin el permiso, entonces no aparece por ningún camino; y con el permiso, aparece completa.

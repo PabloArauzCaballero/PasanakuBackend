@@ -68,13 +68,13 @@ describe('PantallaBitacora', () => {
     fixture.detectChanges()
     expect(raiz.textContent).toContain(aviso)
 
-    const items = PAGINA_EJEMPLO.items.map((evento) => ({ ...evento, secuencia: undefined }))
+    const items = PAGINA_EJEMPLO.items.map((evento) => ({ ...evento, secuencia: undefined, hashRegistro: undefined }))
     http.expectOne((req) => req.url.startsWith('http://gw/api/v1/auditoria/bitacora')).flush({ ...PAGINA_EJEMPLO, items })
     await fixture.whenStable()
     fixture.detectChanges()
     expect(raiz.textContent).toContain(aviso)
     expect(raiz.textContent).not.toContain('undefined')
-    expect([...raiz.querySelectorAll('th')].map((th) => th.textContent?.trim())).not.toContain('#')
+    expect([...raiz.querySelectorAll('th')].map((th) => th.textContent?.trim()).filter((t) => t === '#' || t === 'Hash')).toEqual([])
 
     raiz.querySelector<HTMLButtonElement>('ap-acciones-de-fila button')?.click()
     fixture.detectChanges()

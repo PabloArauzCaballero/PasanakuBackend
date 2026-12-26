@@ -87,7 +87,7 @@ export class CajonDetalleEvento {
       { etiqueta: 'Correlation ID', valor: e.correlationId, mono: true },
       { etiqueta: 'Motivo', valor: e.motivo ?? '—' },
       { etiqueta: 'Campos modificados', valor: e.camposModificados ?? '—' },
-      { etiqueta: 'Hash del registro', valor: e.hashRegistro, mono: true },
+      { etiqueta: 'Hash del registro', valor: e.hashRegistro ?? this.t.pideOtroPermiso, mono: Boolean(e.hashRegistro) },
       { etiqueta: 'Hash anterior', valor: e.hashAnterior ?? this.t.pideOtroPermiso, mono: Boolean(e.hashAnterior) },
     ]
   })

@@ -10,7 +10,7 @@
 |---|---|---|---|
 | H1.S1.M1 | Las pruebas nuevas fallan sin el cambio | `CU58BitacoraReservadaTest` | 4 en rojo de 4 |
 | H1.S1.M2 | La base marca lo que escribe el servicio de cumplimiento (R-AUD-18) | misma prueba | PASS |
-| H1.S1.M3 | Sin el permiso no llega por lista, filtro, página, cuenta ni id; tampoco el número de secuencia ni el hash anterior | misma prueba y `BitacoraControllerWebTest` | PASS |
+| H1.S1.M3 | Sin el permiso no llega por lista, filtro, página, cuenta ni id; tampoco el número de secuencia ni los hash de la cadena | misma prueba y `BitacoraControllerWebTest` | PASS |
 | H1.S1.M4 | Lo escrito antes de la marca también se cubre | misma prueba | PASS |
 | H1.S1.M5 | El historial de reportes sigue el permiso de cada reporte | misma prueba | PASS |
 | H1.S1.M6 | La pantalla avisa siempre que hay registros que piden otro permiso | `yarn test:front` y capturas | PASS, 2156/0 |
@@ -39,12 +39,13 @@ humo:              R-AUD-18 tg_bitacora_evento_reservada presente · sin FALLA
 
 ## No cubierto
 - El estado de error de la pantalla no quedó capturado. No se modificó.
+- Sin el permiso, la tabla ya tampoco muestra la columna del hash. Se comprobó con la prueba de pantalla; las capturas son de antes de ese cambio.
 - El recorrido del contrato (`contractTest`): en esta base no hay ninguno para auditoría. Hay que correrlo al unir con la línea que lo trae.
 - Un servicio desplegado, y la pantalla contra el servidor real: se probó con respuestas simuladas.
 
 ## Desvíos del plan
 - La marca se pensó dentro de la función del trigger. La prueba mostró que no se ponía: las funciones de regla corren como su dueño. La condición pasó al trigger.
-- Se sumó omitir la secuencia y el hash anterior: con ellos se podía contar lo que falta.
+- Se sumó omitir la secuencia y los hash de la cadena (el del registro, por la revisión): con ellos se podía contar lo que falta.
 
 ## Riesgos residuales
 - Las filas de antes se reconocen por entidad y motivo. Si un servicio distinto de cumplimiento anota algo reservado, tiene que poner la marca él.
@@ -52,5 +53,5 @@ humo:              R-AUD-18 tg_bitacora_evento_reservada presente · sin FALLA
 - Orden de despliegue: el esquema va antes que `nucleo-financiero` y `auditoria`.
 
 ## Decisiones y ambigüedades
-- `secuencia` deja de ser obligatoria en el contrato (auditoría 1.2.0). La única pantalla que la usa está adaptada.
+- `secuencia` y `hashRegistro` dejan de ser obligatorios en el contrato (auditoría 1.2.0). La única pantalla que la usa está adaptada.
 - Auditoría interna no recibe el permiso hasta que lo decida Cumplimiento.

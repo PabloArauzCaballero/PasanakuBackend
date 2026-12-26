@@ -63,15 +63,9 @@ class BitacoraControllerWebTest {
     @DisplayName("200: con AUDITORIA_LEER lista eventos de la bitacora")
     void listarEventosExitoso() throws Exception {
         EventoBitacora evento = new EventoBitacora(
-                EVENTO_ID,
-                "USUARIO",
-                ENTIDAD_ID,
-                "ACTUALIZACION",
-                "PANEL_ADMIN",
-                CORRELATION_ID,
-                "hash1234567890abcdef",
-                FECHA);
+                EVENTO_ID, "USUARIO", ENTIDAD_ID, "ACTUALIZACION", "PANEL_ADMIN", CORRELATION_ID, FECHA);
         evento.setActorRol("ADMIN_PLATAFORMA");
+        evento.setHashRegistro("hash1234567890abcdef");
         evento.setMotivo("Actualizacion de perfil");
 
         PaginaDeBitacora pagina = new PaginaDeBitacora(List.of(evento));
@@ -97,14 +91,8 @@ class BitacoraControllerWebTest {
     @DisplayName("200: consulta un evento de bitacora por ID")
     void consultarEventoPorId() throws Exception {
         EventoBitacora evento = new EventoBitacora(
-                EVENTO_ID,
-                "CONFIGURACION",
-                ENTIDAD_ID,
-                "CAMBIO_CONFIGURACION",
-                "PANEL_ADMIN",
-                CORRELATION_ID,
-                "hashRegistroX",
-                FECHA);
+                EVENTO_ID, "CONFIGURACION", ENTIDAD_ID, "CAMBIO_CONFIGURACION", "PANEL_ADMIN", CORRELATION_ID, FECHA);
+        evento.setHashRegistro("hashRegistroX");
         evento.setHashAnterior("hashAnteriorY");
 
         when(consultarBitacora.buscarPorId(eq(EVENTO_ID), any(), any(), eq(false)))

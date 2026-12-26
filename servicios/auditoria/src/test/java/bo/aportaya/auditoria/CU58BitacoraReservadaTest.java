@@ -92,7 +92,7 @@ class CU58BitacoraReservadaTest extends BaseDeAuditoria {
 
     @Test
     @DisplayName(
-            "rechaza por privacidad: sin el permiso no viajan el numero de secuencia ni el hash anterior, que dejarian contar lo que falta")
+            "rechaza por privacidad: sin el permiso no viajan el numero de secuencia ni los hash de la cadena, que dejarian contar lo que falta")
     void sinHuecosQueContar() {
         UUID id = anotar("documento", "comun", false);
         var sin = transaccion
@@ -100,13 +100,14 @@ class CU58BitacoraReservadaTest extends BaseDeAuditoria {
                 .orElseThrow();
         assertThat(sin.getSecuencia()).isNull();
         assertThat(sin.getHashAnterior()).isNull();
-        assertThat(sin.getHashRegistro()).isNotBlank();
+        assertThat(sin.getHashRegistro()).isNull();
 
         var con = transaccion
                 .execute(s -> bitacora.buscarPorId(id, contexto(), "10.0.0.8", true))
                 .orElseThrow();
         assertThat(con.getSecuencia()).isPositive();
         assertThat(con.getHashAnterior()).isNotBlank();
+        assertThat(con.getHashRegistro()).isNotBlank();
     }
 
     @Test

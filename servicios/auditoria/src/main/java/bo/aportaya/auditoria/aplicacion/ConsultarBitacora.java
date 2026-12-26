@@ -103,17 +103,10 @@ public class ConsultarBitacora {
                 java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
     }
 
-    /** El numero de secuencia y el hash anterior dejarian contar las filas que no se muestran: van solo con el permiso. */
+    /** El numero de secuencia y los hash de la cadena dejarian contar las filas que no se muestran: van solo con el permiso. */
     private EventoBitacora aEventoBitacora(RegistroEvento r, boolean veReservado) {
         EventoBitacora e = new EventoBitacora(
-                r.id(),
-                r.entidad(),
-                r.entidadId(),
-                r.accion(),
-                r.origen(),
-                r.correlationId(),
-                r.hashRegistro(),
-                r.fechaHora());
+                r.id(), r.entidad(), r.entidadId(), r.accion(), r.origen(), r.correlationId(), r.fechaHora());
         e.setActorUsuarioId(r.actorUsuarioId());
         e.setActorRol(r.actorRol());
         e.setIpOrigen(r.ipOrigen());
@@ -124,6 +117,7 @@ public class ConsultarBitacora {
         e.setMotivo(TextoSinDatosPersonales.de(r.motivo()));
         if (veReservado) {
             e.setSecuencia(r.secuencia());
+            e.setHashRegistro(r.hashRegistro());
             e.setHashAnterior(r.hashAnterior());
         }
         return e;

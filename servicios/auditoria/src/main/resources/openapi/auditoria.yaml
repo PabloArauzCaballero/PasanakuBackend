@@ -83,7 +83,7 @@ paths:
         (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer.
         Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.
         Hay filas que ademas piden BITACORA_RESERVADA_LEER: sin el, no vienen, no se cuentan y por id responden 404; en
-        las demas no viajan `secuencia` ni `hashAnterior`.
+        las demas no viajan `secuencia` ni los hash de la cadena.
       parameters:
         - name: entidad
           in: query
@@ -1765,7 +1765,7 @@ components:
     EventoBitacora:
       type: object
       additionalProperties: false
-      required: [id, entidad, entidadId, accion, origen, correlationId, hashRegistro, fechaHora]
+      required: [id, entidad, entidadId, accion, origen, correlationId, fechaHora]
       properties:
         id: { type: string, format: uuid }
         secuencia: { type: integer, format: int64, description: Solo con BITACORA_RESERVADA_LEER. }
@@ -1782,7 +1782,7 @@ components:
         valorNuevo: { type: object }
         camposModificados: { type: string }
         motivo: { type: string }
-        hashRegistro: { type: string }
+        hashRegistro: { type: string, description: Solo con BITACORA_RESERVADA_LEER. }
         hashAnterior: { type: string, description: Solo con BITACORA_RESERVADA_LEER. }
         fechaHora: { type: string, format: date-time }
 

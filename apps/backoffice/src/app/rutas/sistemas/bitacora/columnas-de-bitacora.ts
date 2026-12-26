@@ -19,9 +19,9 @@ const COLUMNAS: Columna<FilaBitacora>[] = [
   { clave: 'acciones', titulo: 'Acciones', fijaDerecha: true },
 ]
 
-/** El número de orden solo llega con el permiso aparte: sin él, la columna quedaría vacía y no se dibuja. */
+/** El número de orden y el hash solo llegan con el permiso aparte: sin él, sus columnas quedarían vacías y no se dibujan. */
 export const columnasPara = (filas: readonly EventoBitacora[]): Columna<FilaBitacora>[] =>
-  filas.length > 0 && filas.every((f) => f.secuencia === undefined) ? COLUMNAS.filter((c) => c.clave !== 'secuencia') : COLUMNAS
+  filas.length > 0 && filas.every((f) => f.secuencia === undefined) ? COLUMNAS.filter((c) => c.clave !== 'secuencia' && c.clave !== 'hashRegistro') : COLUMNAS
 
 export const nombreDelEvento = (e: EventoBitacora): string => (e.secuencia === undefined ? formatearFecha(e.fechaHora) : `#${e.secuencia}`)
 
