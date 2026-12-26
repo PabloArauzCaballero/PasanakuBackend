@@ -1,4 +1,4 @@
-> **AVANCE: 110 / 115 — 95,7 %.**
+> **AVANCE: 111 / 116 — 95,7 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -113,6 +113,7 @@
 | H3.S1.M105 | E17, espera al cambiar la clave, 9c383692c | Ataque dentro de 88e35be31 con la aplicación entera, svc_identidad y 5 y 20 conexiones | Dejado SIN EFECTO: faltaba la escena con «clave olvidada», que trababa las conexiones; sigue en M106 |
 | H3.S1.M106 | E17, espera al cambiar la clave y cupo de «clave olvidada», 4e693df23 | Ataque con la escena de clave olvidada en 1731913e3 (mismo código del producto) y 1.337 pruebas de identidad; en 4e693df23, 14 de concurrencia | Visto |
 | H3.S1.M107 | Última unión, 61372503e | 37 cargos por pantalla, 249 pruebas de pantalla y 1.352 de identidad, sin fallas; ataques, alarmas (48 consultas), humo 190 y deriva 0 en 26e19ad9f | Conforme sujeto a CI verde: 279, repartos, accesos, alarmas, #1023, 258 y permisos por cargo |
+| H3.S1.M109 | Última unión corregida, 7db59ce4c | 104 pruebas de pantalla con la fuente Inter y 104 sin ella; ataque de invitaciones con svc_grupos y 40 cargos; permisos sin cambios; alarmas y humo sin fallas | Conforme sujeto a CI verde: cuatro pantallas, permisos por cargo y 302 |
 
 ## A medias
 ninguna
@@ -132,12 +133,12 @@ La rama base de T1 (#989), la suite completa de identidad, servicios completos l
 
 En #1189, las tres partes completas del E2E del backoffice (quedan al CI); en el ERP para TEST, el E2E completo. En la condición 239, un teléfono real.
 
-En la última unión (M107), el E2E completo: mi corrida llegó a 64 de 1.138 pruebas sin fallas y quedó a cargo del CI, que después dio rojo en 8 visuales de 61372503e. El conforme no se cumple hasta revisar la punta que lo corrija. Tampoco miré la app ni los demás servicios.
+En la última unión (M107), el E2E completo: mi corrida llegó a 64 de 1.138 pruebas sin fallas y quedó a cargo del CI, que después dio rojo en 8 visuales de 61372503e. Ese conforme no se cumplió; la punta corregida es M109. En M109 tampoco corrí el E2E completo ni una invitación con los servicios levantados. Tampoco miré la app ni los demás servicios.
 
 ## Desvíos del plan
 El visto de 1c25e8e20 (M98) se apoyó en una selección de pruebas de pantalla y no en el E2E entero: el CI encontró 81 rojos. Desde entonces el visto de una unión se condiciona al E2E completo.
 
-Se agregaron H1.S1.M4, y H3.S1.M4 a M108 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M109 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
