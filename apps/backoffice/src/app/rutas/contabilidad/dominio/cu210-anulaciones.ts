@@ -43,8 +43,6 @@ export type MovimientoDeDocumento = {
 }
 export type TipoDeMovimiento = 'PAGO' | 'COBRO'
 
-const RUTAS: Record<DocumentoAnulable, string> = { FACTURA: 'facturas-de-proveedor', PAGO: 'pagos-a-proveedores', CUENTA_POR_COBRAR: 'cuentas-por-cobrar', COBRO: 'cobros' }
-
 /** El permiso con el que se opera cada documento: el mismo que exige el servidor para pedir y para confirmar. */
 export const PERMISO_DE: Record<DocumentoAnulable, string> = {
   FACTURA: 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR',
@@ -68,13 +66,30 @@ export function faltantes(tipo: DocumentoAnulable, motivo: string, caso: string,
 export function crearPedidoDeAnulacion(): (tipo: DocumentoAnulable, id: string, pedido: PedidoDeAnulacion) => Observable<unknown> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (tipo, id, pedido) => http.post(`${gateway}/erp/${RUTAS[tipo]}/${id}/anulacion`, pedido, { context: contextoConClave() })
+  // Las rutas van enteras: `verificar_rutas_frontend.py` las compara con el contrato.
+  return (tipo, id, pedido) => {
+    const context = contextoConClave()
+    switch (tipo) {
+      case 'FACTURA': return http.post(`${gateway}/erp/facturas-de-proveedor/${id}/anulacion`, pedido, { context })
+      case 'PAGO': return http.post(`${gateway}/erp/pagos-a-proveedores/${id}/anulacion`, pedido, { context })
+      case 'CUENTA_POR_COBRAR': return http.post(`${gateway}/erp/cuentas-por-cobrar/${id}/anulacion`, pedido, { context })
+      case 'COBRO': return http.post(`${gateway}/erp/cobros/${id}/anulacion`, pedido, { context })
+    }
+  }
 }
 
 export function crearResolucion(): (a: AnulacionPendiente, resultado: Resultado) => Observable<unknown> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (a, resultado) => http.post(`${gateway}/erp/${RUTAS[a.documentoTipo]}/${a.documentoId}/anulacion/resolucion`, { resultado }, { context: contextoConClave() })
+  return ({ documentoTipo, documentoId }, resultado) => {
+    const context = contextoConClave()
+    switch (documentoTipo) {
+      case 'FACTURA': return http.post(`${gateway}/erp/facturas-de-proveedor/${documentoId}/anulacion/resolucion`, { resultado }, { context })
+      case 'PAGO': return http.post(`${gateway}/erp/pagos-a-proveedores/${documentoId}/anulacion/resolucion`, { resultado }, { context })
+      case 'CUENTA_POR_COBRAR': return http.post(`${gateway}/erp/cuentas-por-cobrar/${documentoId}/anulacion/resolucion`, { resultado }, { context })
+      case 'COBRO': return http.post(`${gateway}/erp/cobros/${documentoId}/anulacion/resolucion`, { resultado }, { context })
+    }
+  }
 }
 
 type Cursor = { despuesDe: string; despuesDeId: string }
@@ -97,7 +112,11 @@ type DelContrato = { items: { pagoId?: string; cobroId?: string; monto: Importe;
 /** `listarPagosDeFactura` y `listarCobrosDeCuenta`: dicen lo mismo con otros nombres. */
 export function movimientosDe(tipo: () => TipoDeMovimiento, documentoId: () => string) {
   const gateway = inject(GATEWAY)
-  return httpResource<MovimientoDeDocumento[]>(() => `${gateway}/erp/${tipo() === 'PAGO' ? `facturas-de-proveedor/${documentoId()}/pagos` : `cuentas-por-cobrar/${documentoId()}/cobros`}`, {
+  const url = () =>
+    tipo() === 'PAGO'
+      ? `${gateway}/erp/facturas-de-proveedor/${documentoId()}/pagos`
+      : `${gateway}/erp/cuentas-por-cobrar/${documentoId()}/cobros`
+  return httpResource<MovimientoDeDocumento[]>(url, {
     parse: (r) =>
       (r as DelContrato).items.map((m) => ({
         id: (m.pagoId ?? m.cobroId)!,
