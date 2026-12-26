@@ -66,8 +66,9 @@ persona no debe ver nunca.
 ## Consecuencias
 
 - Dos avisos salen por el outbox y los da `notificaciones`: `ticket_respondido` (push a la persona, sin texto) y
-  `ticket_vencido` (campana del backoffice, a quien lo tiene; el que nadie tomó se ve vencido en la bandeja). Un vencido se avisa una vez por
-  vencimiento, a lo sumo cinco minutos tarde.
+  `ticket_vencido` (campana del backoffice, a quien lo tiene; el que nadie tomó, a quienes traen `TICKET_ATENDER` en su sesión, no
+  a un rol: ADR-095). Un vencido se avisa una vez por vencimiento, a lo sumo cinco minutos tarde. El aviso al equipo es uno solo:
+  quien lo lee primero lo da por leído para todos, y el ticket sigue vencido en la bandeja.
 - La operación adjunta se confirma con su servicio dueño al abrir. Si no contesta en un segundo, o es más vieja que los
   últimos 100 movimientos o 50 compras, queda «sin verificar» y el ticket se abre igual.
 - El permiso de otro operador no se puede consultar sin llamar a identidad: solo se reasigna a quien usó la bandeja

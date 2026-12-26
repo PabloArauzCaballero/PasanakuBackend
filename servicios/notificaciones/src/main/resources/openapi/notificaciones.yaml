@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: notificaciones
-  version: 1.5.1
+  version: 1.7.0
   description: >-
     Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -32,6 +32,9 @@ info:
     `emitirAvisoInterno` tambien admite ALARMA_EMITIR, solo para avisos de tipo ALERTA dirigidos a un rol.
 
     1.5.0 (2026-12-25) · E6 (aditivo): `registrarSenalDeAlarmas`, y `AvisoInterno.leidoPor` opcional (quien lo vio primero).
+
+    1.7.0 (2026-12-26) · E5 (aditivo): la campana (`consultarAvisosInternos`, `marcarAvisoLeido`, `marcarTodosAvisosLeidos`)
+    tambien se abre con TICKET_ATENDER, y `rolDestinatario` puede traer el codigo de un permiso.
 
 servers:
   - url: /api/v1
@@ -663,8 +666,10 @@ paths:
   /notificaciones/avisos-internos:
     get:
       operationId: consultarAvisosInternos
-      summary: Consulta los avisos internos dirigidos al operador o a sus roles
-      description: Devuelve la lista de avisos con el conteo total de no leídos
+      summary: Consulta los avisos internos dirigidos al operador, a sus roles o a sus permisos
+      description: >-
+        Exige AUDITORIA_LEER, ADMIN_PLATAFORMA o TICKET_ATENDER. Devuelve solo los avisos dirigidos a la persona de la sesion o
+        a un codigo de rol o de permiso de su token, con el conteo total de no leidos.
       parameters:
         - name: soloNoLeidos
           in: query
@@ -682,6 +687,8 @@ paths:
               schema: { $ref: '#/components/schemas/PaginaDeAvisosInternos' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin ninguno de los permisos de la campana
     post:
       operationId: emitirAvisoInterno
       summary: Emite un aviso interno para operadores
@@ -723,6 +730,9 @@ paths:
     post:
       operationId: marcarAvisoLeido
       summary: Marca un aviso interno como leído
+      description: >-
+        Los mismos permisos que la consulta. Un aviso dirigido a un rol o a un permiso es uno solo: el primero que lo marca lo
+        da por leido para todos y queda en `leidoPor`. Uno ajeno responde 404, igual que uno que no existe.
       parameters:
         - name: id
           in: path
@@ -736,6 +746,8 @@ paths:
               schema: { $ref: '#/components/schemas/AvisoInterno' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin ninguno de los permisos de la campana
         '404':
           description: Aviso no encontrado
 
@@ -751,6 +763,8 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaMarcarTodosLeidos' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin ninguno de los permisos de la campana
 
   /notificaciones/canal-push:
     put:
@@ -1750,7 +1764,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         usuarioId: { type: string, format: uuid, nullable: true }
-        rolDestinatario: { type: string, nullable: true }
+        rolDestinatario: { type: string, nullable: true, description: Codigo del rol o del permiso al que va dirigido }
         titulo: { type: string }
         mensaje: { type: string }
         tipo: { type: string, enum: [INFO, ALERTA, CASO, REVISION, DESPLIEGUE, SISTEMA] }

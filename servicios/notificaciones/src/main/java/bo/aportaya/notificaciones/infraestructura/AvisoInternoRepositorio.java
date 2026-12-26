@@ -16,7 +16,9 @@ import org.springframework.stereotype.Component;
 /**
  * Persistencia de {@code notificaciones.aviso_interno}.
  *
- * <p>Avisos dirigidos a operadores internos o a roles funcionales en el backoffice.
+ * <p>Avisos dirigidos a un operador o a todos los que traen un codigo en su token: el de un rol o el de un permiso
+ * ({@code rol_destinatario} guarda cualquiera de los dos; el catalogo no repite un codigo entre ambos). Un aviso compartido
+ * es una sola fila: el primero que lo marca lo da por leido para todos, y queda en {@code leido_por}.
  */
 @Component
 public class AvisoInternoRepositorio {

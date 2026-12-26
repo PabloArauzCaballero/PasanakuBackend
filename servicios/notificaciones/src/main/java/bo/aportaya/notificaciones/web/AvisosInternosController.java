@@ -25,6 +25,9 @@ import org.springframework.http.ResponseEntity;
 /**
  * CU-80 · La campana del backoffice y la señal del evaluador de alarmas. Traduce y delega.
  *
+ * <p>La campana la abren quienes auditan y quienes atienden tickets (condicion 306): cada uno ve solo lo dirigido a su
+ * persona o a un codigo de su token, nunca lo de otro.
+ *
  * <p>Clase abstracta por lo mismo que {@link PlantillasYProveedoresController}: todas las rutas están en una sola interfaz.
  */
 abstract class AvisosInternosController extends PlantillasYProveedoresController {
@@ -58,7 +61,7 @@ abstract class AvisosInternosController extends PlantillasYProveedoresController
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA"})
+    @PermisoAlternativo({"ADMIN_PLATAFORMA", "TICKET_ATENDER"})
     public ResponseEntity<PaginaDeAvisosInternos> consultarAvisosInternos(Boolean soloNoLeidos, Integer limite) {
         Traza.marcarCasoDeUso("CU-80", "avisos-internos");
         var contexto = sesion.actual();
@@ -81,7 +84,7 @@ abstract class AvisosInternosController extends PlantillasYProveedoresController
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA"})
+    @PermisoAlternativo({"ADMIN_PLATAFORMA", "TICKET_ATENDER"})
     public ResponseEntity<AvisoInterno> marcarAvisoLeido(UUID id) {
         Traza.marcarCasoDeUso("CU-80", "marcar-aviso-leido");
         var contexto = sesion.actual();
@@ -93,13 +96,14 @@ abstract class AvisosInternosController extends PlantillasYProveedoresController
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA"})
+    @PermisoAlternativo({"ADMIN_PLATAFORMA", "TICKET_ATENDER"})
     public ResponseEntity<SalidaMarcarTodosLeidos> marcarTodosAvisosLeidos() {
         Traza.marcarCasoDeUso("CU-80", "marcar-todos-avisos-leidos");
         var contexto = sesion.actual();
         return ResponseEntity.ok(avisosInternos.marcarTodosLeidos(contexto.usuarioId(), roles(contexto), contexto));
     }
 
+    /** Los codigos del token a los que se le puede dirigir un aviso: sus permisos y su rol. Nunca salen del pedido. */
     private Set<String> roles(ContextoSesion contexto) {
         Set<String> roles = new HashSet<>(sesion.permisos());
         if (contexto.rol() != null) {

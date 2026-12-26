@@ -123,7 +123,8 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
     }
 
     @Test
-    @DisplayName("correcto: el vencido va una vez a quien lo tiene; si nadie lo tomo, se da por atendido sin avisar")
+    @DisplayName(
+            "correcto: el vencido va una vez a quien lo tiene; si nadie lo tomo, una vez al permiso que lo atiende")
     void vencido() {
         UUID operador = usuario();
         UUID conDueno = UUID.randomUUID();
@@ -132,8 +133,16 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
             soporte.alVencer(vencimiento(UUID.randomUUID(), conDueno, operador.toString()));
             soporte.alVencer(vencimiento(UUID.randomUUID(), sinDueno, ""));
         }
+        // El mismo evento entregado otra vez, no solo el mismo hecho con otro identificador.
+        UUID evento = UUID.randomUUID();
+        soporte.alVencer(vencimiento(evento, sinDueno, ""));
+        soporte.alVencer(vencimiento(evento, sinDueno, ""));
         assertThat(destinatarios(conDueno)).containsExactly(operador.toString());
-        assertThat(destinatarios(sinDueno)).isEmpty();
+        assertThat(destinatarios(sinDueno)).containsExactly("TICKET_ATENDER");
+    }
+
+    static String enlace(UUID ticket) {
+        return "/soporte/tickets/" + ticket;
     }
 
     @Test
@@ -155,7 +164,7 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
         return dslFixtura
                 .fetch(
                         "SELECT coalesce(usuario_id::text, rol_destinatario) FROM notificaciones.aviso_interno WHERE enlace = ?",
-                        "/soporte/tickets/" + ticket)
+                        enlace(ticket))
                 .getValues(0, String.class);
     }
 
@@ -171,7 +180,7 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
                         .formatted(ticket, persona, secuencia));
     }
 
-    private static ConsumerRecord<String, String> vencimiento(UUID evento, UUID ticket, String operador) {
+    static ConsumerRecord<String, String> vencimiento(UUID evento, UUID ticket, String operador) {
         return sobre(
                 evento,
                 "conversaciones.ticket_vencido",

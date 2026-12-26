@@ -118,7 +118,7 @@ no lo que dice. Pagina por `(vigenteDesde, versionId)` de la más reciente a la 
 mensajería sembrado; `AUDITORIA_LEER` es el único que aplica.
 
 **Avisos internos para operadores (campana del backoffice).** `GET /avisos-internos`, `POST /avisos-internos/{id}/leido`, `POST /avisos-internos/marcar-todos-leidos`, `POST /avisos-internos`.
-Gestiona los avisos persistentes en [[aviso_interno]] dirigidos a un operador o a su rol (ej. alertas de cumplimiento, revisiones de catálogo pendientes o fallas de despliegue).
+Gestiona los avisos persistentes en [[aviso_interno]] dirigidos a un operador, a un rol o a un permiso (ej. alertas de cumplimiento, revisiones de catálogo pendientes, fallas de despliegue o un ticket vencido que nadie tomó, que va a `TICKET_ATENDER`). La campana se abre con `AUDITORIA_LEER`, `ADMIN_PLATAFORMA` o `TICKET_ATENDER`, y cada uno ve, cuenta y marca solo lo dirigido a su persona o a un código de su token. Un aviso a un rol o a un permiso es una sola fila: el primero que lo marca lo da por leído para todos.
 
 ## Descomposición atómica
 
@@ -350,6 +350,11 @@ Entonces su bandeja dice que la cambió con la contraseña anterior
 Dado un cambio de acceso de un operador
 Cuando se avisa al afectado y a cumplimiento
 Entonces al afectado le dice que cambió su acceso y a cumplimiento que cambió el de otra persona, sin nombrarla
+
+# El ticket vencido que nadie tomó va al permiso, no a un rol (E5, condición 306)
+Dado un ticket vencido que nadie tomó
+Cuando mira la campana quien tiene TICKET_ATENDER y después quien no lo tiene
+Entonces el primero ve un solo aviso y el segundo no lo ve, no lo cuenta ni lo puede marcar
 ```
 
 ## Ver también
