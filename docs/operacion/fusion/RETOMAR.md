@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 05:23 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 05:33 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -22,14 +22,13 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 
 1. Mirar `dev`. Con #1200 ya fusionada está en `0f9d66ea43923cbdc988628914f14dd1a9e1467a`. **Por eso #1189 ya no se fusiona
    sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
-2. **#1196 lleva todo el paso 1.** Punta: `5abea7ed566a5f0f62151698a0c7656f1a80fbf5` (rama `claude/e13-union-arreglos-20261226`). CI
-   lanzada a las 04:31 UTC, corridas 51897104873 y 51897104604, unos 75 minutos. La anterior, sobre `16d7ae1b8`, dio un solo rojo
-   (`shell.e2e.ts:87`): se sacó entera la pieza `83e57687c`, que vuelve en el paso 2 (313). Contra `7db59ce4c`, servicios, base, app y
-   despliegue son idénticos: los ensayos valen. Se fusiona a `dev` con merge commit cuando esté toda en verde, con iPhone, y estén los
-   vistos de R1 a R7 sobre esa punta: están todos menos R3, que renueva por la diferencia.
-   Árbol esperado con `dev` en `0f9d66ea4`: `0bd9fb57691d7c3b49e7176c1a11ae1e3e05456b` (`git merge-tree --write-tree origin/dev <punta>`);
-   si no coincide, unir `dev` y repetir la CI. Nadie suma nada más, salvo un rojo. D1 ensayó datos y T2 el dinero e invitaciones: bien.
-   T1 ensayó el pase ida y vuelta con datos: bien (144 s hasta quedar listo, 169 s la vuelta, sin contar la construcción en el servidor).
+2. **#1196 lleva todo el paso 1.** Punta: `a40bdfc84edda3add7722e05789a585aa992d2b6` (rama `claude/e13-union-arreglos-20261226`). CI
+   lanzada a las 05:31 UTC, corridas 51903389542 y 51903389203, unos 75 minutos. La anterior, sobre `5abea7ed5`, dio todo en verde, con
+   iPhone, menos una prueba de garantía que dependía de la hora (fallaba de 04:00 a 12:00 UTC); es lo único que cambia (314). Contra
+   `7db59ce4c`, servicios, base, app y despliegue son idénticos: los ensayos valen. Se fusiona a `dev` con merge commit cuando esté toda
+   en verde y R1 a R7, que aprobaron `5abea7ed5`, confirmen esa diferencia en el PR. Árbol esperado con `dev` en `0f9d66ea4`:
+   `5e359e68ca2cf3c94b523e70b719a814fb20c5f4` (`git merge-tree --write-tree origin/dev <punta>`); si no coincide, unir `dev` y repetir la
+   CI. Nadie suma nada más, salvo un rojo. Datos (D1), dinero e invitaciones (T2) y pase ida y vuelta (T1), ensayados: bien.
 3. Esperar `dev` en verde y seguir la tabla del paso 1. Hasta entonces nadie fusiona otra cosa a `dev`.
 
 ## Dónde está todo
@@ -52,7 +51,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | # | Qué | PR | Commit | Qué falta |
 |---|---|---|---|---|
 | — | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | No se fusiona sola: entra dentro de #1196 |
-| 1 | Última unión, con #1189 y #1200, más la corrida chica | #1196 | `5abea7ed5` | Ver «Primeros pasos», punto 2 |
+| 1 | Última unión, con #1189 y #1200, más la corrida chica | #1196 | `a40bdfc84` | Ver «Primeros pasos», punto 2 |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
 | — | Corrida chica | #1196 | rama `claude/e5-soporte-20261225-h32` | No va aparte: entra dentro de #1196 |
 | 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
@@ -61,8 +60,8 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 
 | Qué | PR | Commit | Qué falta |
 |---|---|---|---|
-| Bandeja, anuncios y 224 | #1202 (borrador) | `0fe2c304a` | Faltan dos observaciones de R3 y los vistos de R2 y R3. Va después de #1178 |
-| Negocios. Va PRIMERO | #1178 | `90d2b4a3a` (ya trae la punta de #1196) | R3 conforme; R2 renueva; su CI cuando #1196 esté en `dev` en verde |
+| Bandeja, anuncios y 224 | #1202 (borrador) | `0fe2c304a` | R2 conforme; faltan dos observaciones de R3. Va después de #1178: chocan 13 archivos, ninguno de código; regenerar y repetir publicidad |
+| Negocios. Va PRIMERO | #1178 | `90d2b4a3a` (ya trae la punta de #1196) | R2 y R3 conformes; su CI cuando #1196 esté en `dev` en verde |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
 | 306: el aviso al equipo por un ticket vencido se dirige por el permiso `TICKET_ATENDER`, no por nombre de rol | sin PR | por escribir (E5) | R4 |
@@ -135,7 +134,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | 300, adjuntos del chat en el portal | `c3f3ca864` | R3 conforme; R4 lo renueva sobre la punta |
 | 281 | `2a329924c` | R7 conforme |
 | Guion del operador de TEST | `7d475afbf` | R4 lo leyó, sin objeciones |
-| Extracto en la app | `7eaded9d1`, y `bfa6ea46b` con dos retoques más (E4, rama `claude/e4-app-marketplace-20261225-h28`) | Paso 2. R2 aprobó el primero; faltan los retoques. La versión vieja `89e12bcba` se sacó con `94ab544e1`: antes de sumar la nueva, revertir ese revert |
+| Extracto en la app | `7eaded9d1`, y `bfa6ea46b` con dos retoques más (E4, rama `claude/e4-app-marketplace-20261225-h28`) | Paso 2. R2 conforme en los dos. La versión vieja `89e12bcba` se sacó con `94ab544e1`: antes de sumar la nueva, revertir ese revert |
 | 296 | `0b393c73a` | R4 y R5 conformes. Sin teléfono real |
 | 299 (#1201) | `c5b65fb87` | R4 conforme |
 | Guía que no se puede bajar (E16) | `83e57687c`, sacada con `5abea7ed5` | Paso 2 (313). Causa resuelta en `8ad7081be` (E16): un pedido en vuelo que fallaba después de navegar no se repetía. Para sumarla: revertir ese revert y encima ese commit. R6 |
@@ -252,4 +251,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.46.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 313.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 314.
