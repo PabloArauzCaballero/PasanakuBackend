@@ -51,7 +51,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | — | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | No se fusiona sola: entra dentro de #1196 |
 | 1 | Última unión, con #1189 y #1200 | #1196 | `61372503e` | Vistos sobre ese commit y su CI, que ya corre. Unirla a `dev` `0f9d66ea4` da el mismo árbol: no hay que repetirla |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
-| 4 | Corrida chica | sin PR | rama `claude/e5-soporte-20261225-h32` | La arma E5 sobre `61372503e`. Su CI, cuando 2 libere la máquina de iPhone |
+| 4 | Corrida chica | sin PR | rama `claude/e5-soporte-20261225-h32` | La arma E5 sobre `61372503e`. Su CI, cuando #1196 libere la máquina de iPhone |
 | 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
 
 **Paso 2**
@@ -124,7 +124,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | por escribir (E4) | Obligatorio. R2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | por escribir (E4) | Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
-| 303 (número provisorio): sembrar los catálogos en otra fecha deja una sola vigencia por código de impuesto y del umbral `ACTIVO_VIRTUAL`, con restricción en la base y prueba con otra fecha | por escribir (E13) | Obligatorio antes de subir a TEST. R7 |
+| 303, semillas de tarifas sin repetidos | por escribir (E13) | Obligatorio antes de subir a TEST. R7, R4. El control previo está en la guía de D1 |
 | 302: quien crea un grupo puede invitar por número | por escribir (E12) | R5, R4. Si no llega, paso 2 |
 
 **302, detalle.** Quien crea un grupo tiene el rol PARTICIPANTE. La consulta de supresión (notificaciones) y emitir y revocar la
@@ -217,4 +217,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 303 (provisoria).
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 303.
