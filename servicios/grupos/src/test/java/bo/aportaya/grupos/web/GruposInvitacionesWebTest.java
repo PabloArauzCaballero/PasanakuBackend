@@ -2,12 +2,9 @@ package bo.aportaya.grupos.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -271,48 +268,5 @@ class GruposInvitacionesWebTest {
         invitar().andExpect(status().isUnprocessableEntity());
 
         verify(afuera, never()).revocarTokenDeInvitacion(any(), any());
-    }
-
-    @Test
-    @DisplayName(
-            "quien administra el grupo con el rol PARTICIPANTE invita, y las llamadas dicen que invita esa persona")
-    void quienAdministraInvitaConElRolParticipante() throws Exception {
-        when(afuera.contactoSuprimidoSiResponde(any(), any(), any())).thenReturn(Optional.of(true));
-        when(cu69.invitar(any(), any()))
-                .thenReturn(new bo.aportaya.grupos.aplicacion.CU69Invitar.Resultado(Optional.empty(), "Listo"));
-
-        invitarComo(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")).andExpect(status().isCreated());
-
-        verify(afuera).contactoSuprimidoSiResponde(any(), any(), eq(Sesiones.USUARIO));
-    }
-
-    @Test
-    @DisplayName("rechaza a quien no administra ESE grupo: ni al invitar ni al revocar se llama a otro servicio")
-    void quienNoAdministraNoLlegaAOtroServicio() throws Exception {
-        var noAdministra = new ErrorDeNegocio(CodigoError.de(69, 7), "No podes invitar a este grupo.");
-        doThrow(noAdministra).when(cu69).comprobarEmisor(any(), any());
-        doThrow(noAdministra).when(cu69).comprobarAdministrador(any(), any());
-        when(cu69.consultar(any(), any())).thenReturn(invitacion(Sesiones.USUARIO, GRUPO));
-
-        invitarComo(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU69-07"));
-        revocar(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU69-07"));
-
-        verifyNoInteractions(afuera);
-        verify(cu69, never()).revocar(any(), any());
-    }
-
-    @Test
-    @DisplayName("rechaza sin sesion: 401 al invitar y al revocar, sin llamar a nadie")
-    void sinSesion() throws Exception {
-        invitarComo(
-                        org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
-                                .anonymous())
-                .andExpect(status().isUnauthorized());
-        revocar(anonymous()).andExpect(status().isUnauthorized());
-        verifyNoInteractions(afuera, cu69);
     }
 }

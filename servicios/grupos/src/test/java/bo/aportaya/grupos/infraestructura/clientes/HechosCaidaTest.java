@@ -122,22 +122,28 @@ class HechosCaidaTest {
 
     @Test
     @DisplayName(
-            "las operaciones de identidad que emiten o consumen un enlace FALLAN con la excepcion de red, sin crear nada")
+            "las operaciones de identidad que emiten o consumen un enlace FALLAN sin crear nada: emitir contesta 503 AP-CU69-20")
     void identidadCaidaNoEmiteNiConsume() {
         try (var identidad = new DependidoDeEnsayo().responder(200, "{}")) {
-            var hechos = contra(identidad.urlBase(), VENTANA);
+            var hechos = contra(
+                    identidad.urlBase(),
+                    VENTANA,
+                    bo.aportaya.plataforma.web.clientes.CredencialDeServicio.fija("token-de-servicio"));
             identidad.caer();
             for (int i = 0; i < VENTANA; i++) {
                 assertThatThrownBy(
                                 () -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO, QUIEN))
-                        .isInstanceOf(ResourceAccessException.class);
+                        .isInstanceOfSatisfying(
+                                bo.aportaya.plataforma.dominio.ServicioNoDisponible.class,
+                                e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             }
             identidad.levantar();
 
-            // Circuito abierto: la misma falla de red, y la peticion no sale.
+            // Circuito abierto: la misma respuesta, y la peticion no sale (peticionesRecibidas en cero, abajo).
             assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO, QUIEN))
-                    .isInstanceOf(ResourceAccessException.class)
-                    .hasMessageContaining("circuito abierto");
+                    .isInstanceOfSatisfying(
+                            bo.aportaya.plataforma.dominio.ServicioNoDisponible.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             assertThatThrownBy(() -> hechos.consumirInvitacion(TOKEN, GRUPO, UUID.randomUUID(), "secreto"))
                     .isInstanceOf(ResourceAccessException.class);
             assertThat(hechos.enlaceDeInvitacionValido(TOKEN, "secreto", TELEFONO, "BASICO"))
