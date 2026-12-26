@@ -154,9 +154,11 @@
 | H7.S1.M2 | Tope por red en ingreso y recuperación (rama `-h20`) | Pasado el tope, misma respuesta exista o no la cuenta | suites de identidad, publicidad y auditoria | HECHO |
 | H7.S1.M3 | Prueba estable de la recuperación del personal (rama `-h21`) | 8 de 8 corridas iguales | `integrationTest --tests '*CU196*'` | HECHO |
 | H7.S1.M4 | Con la cuenta suspendida se ven y se firman solo las cuotas propias (rama `-h23`) | Otro propósito 403; cuota ajena 404 | `integrationTest --tests '*CU04CuentaSuspendidaFirma*'` | HECHO |
-| H7.S1.M5 | La firma depende del estado de la cuenta para todos los propósitos (rama `-h25`, unión con la cuota) | Un caso por estado de la base | el mismo, y suites de cinco servicios | EN CURSO |
-| H7.S1.M6 | El cambio de clave propio va de a uno por persona, con tope y sin repetir la vigente (rama `-h26`) | Pedidos simultáneos: uno solo cambia | `integrationTest --tests '*CU09CambioDeClaveEnSerie*'` | EN CURSO |
-| H7.S1.M7 | Los plazos de una medida cuentan días hábiles de Bolivia (rama `-h24`) | De viernes a viernes, con fin de año incluido | `test --tests '*PlazosDeMedida*'` y suite | A MEDIAS |
+| H7.S1.M5 | La firma depende del estado de la cuenta para todos los propósitos (rama `-h25`, unión con la cuota) | Un caso por estado de la base | el mismo, y suites de cinco servicios | HECHO |
+| H7.S1.M6 | El cambio de clave propio va de a uno por persona, con tope y sin repetir la vigente (rama `-h27`) | Pedidos simultáneos: uno solo cambia | `integrationTest --tests '*CU09CambioDeClaveEnSerie*'` | HECHO |
+| H7.S1.M7 | Los plazos de una medida cuentan días hábiles de Bolivia (rama `-h28`) | De viernes a viernes, con fin de año incluido | `test --tests '*PlazosDeMedida*'` y suite | EN CURSO |
+| H7.S1.M10 | Recalcular los plazos ya guardados sin acortar ninguno, y listar lo decidido antes de tiempo (rama `-h28`) | Segunda corrida: 0 cambios | `integrationTest --tests '*CU134PlazosGuardados*'` y ensayo del guion | EN CURSO |
+| H7.S1.M11 | Con el pool de producción, inundar una cuenta no frena a las demás (rama `-h27`) | Otra persona ingresa cinco veces sin rechazo | `integrationTest --tests '*SinAgotarConexiones*'` | HECHO |
 | H7.S1.M8 | Aviso de la medida probado y registrado (rama `-h9`) | El plazo corre desde un hecho anotado | `integrationTest --tests '*CU134Avisos*'` | A MEDIAS |
 | H7.S1.M9 | Buscar personal interno sin poner el dato en la dirección (rama `-h22`) | La búsqueda por `GET` responde 400 | suite de identidad y front del backoffice | A MEDIAS |
 

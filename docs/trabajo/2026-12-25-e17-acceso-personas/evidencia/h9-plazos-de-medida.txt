@@ -1,0 +1,55 @@
+# 293 · contar y recalcular los plazos de defensa, sobre una base con las semillas del repositorio · casos sinteticos · 2026-12-26
+# 01 = aviso el jueves 24/12: vence el 4/1. 02 = ya habia corrido otra correccion. 03 = correcto. 04 = mas largo. 05 y 06 = apelacion abierta. 07 = firme. 08 = ya apelo.
+== casos
+== contar
+           caso           |            expediente_id             |   estado    |   plazo   |        guardado        |        correcto        
+--------------------------+--------------------------------------+-------------+-----------+------------------------+------------------------
+ ABIERTO_A_RECALCULAR     | 00000000-0000-0000-0000-000000000006 | DECIDIDA    | APELACION | 2026-12-21 23:59:59+00 | 2026-12-24 03:59:59+00
+ ABIERTO_A_RECALCULAR     | 00000000-0000-0000-0000-000000000001 | EN_DESCARGO | DESCARGO  | 2026-12-29 23:59:59+00 | 2027-01-05 03:59:59+00
+ ABIERTO_A_RECALCULAR     | 00000000-0000-0000-0000-000000000002 | EN_DESCARGO | DESCARGO  | 2026-12-30 03:59:59+00 | 2027-01-05 03:59:59+00
+ ABIERTO_A_RECALCULAR     | 00000000-0000-0000-0000-000000000005 | DECIDIDA    | APELACION | 2026-12-30 23:59:59+00 | 2027-01-05 03:59:59+00
+ DECIDIDA_ANTES_DE_TIEMPO | 00000000-0000-0000-0000-000000000006 | DECIDIDA    | DESCARGO  | 2026-12-15 23:59:59+00 | 2026-12-18 03:59:59+00
+ FIRME_ANTES_DE_TIEMPO    | 00000000-0000-0000-0000-000000000007 | FIRME       | APELACION | 2026-12-15 23:59:59+00 | 2026-12-18 03:59:59+00
+(6 rows)
+== recalcular, corrida 1
+NOTICE:  descargo recalculados: 2
+NOTICE:  apelacion recalculados: 2
+DO
+== recalcular, corrida 2
+NOTICE:  descargo recalculados: 0
+NOTICE:  apelacion recalculados: 0
+DO
+== contar despues
+           caso           |            expediente_id             |  estado  |   plazo   |        guardado        |        correcto        
+--------------------------+--------------------------------------+----------+-----------+------------------------+------------------------
+ DECIDIDA_ANTES_DE_TIEMPO | 00000000-0000-0000-0000-000000000006 | DECIDIDA | DESCARGO  | 2026-12-15 23:59:59+00 | 2026-12-18 03:59:59+00
+ FIRME_ANTES_DE_TIEMPO    | 00000000-0000-0000-0000-000000000007 | FIRME    | APELACION | 2026-12-15 23:59:59+00 | 2026-12-18 03:59:59+00
+(2 rows)
+01|EN_DESCARGO|2027-01-04 23:59:59||1
+02|EN_DESCARGO|2027-01-04 23:59:59||1
+03|EN_DESCARGO|2027-01-04 23:59:59||0
+04|EN_DESCARGO|2027-01-08 23:59:59||0
+05|DECIDIDA|2026-12-17 23:59:59|2027-01-04 23:59:59|1
+06|DECIDIDA|2026-12-15 19:59:59|2026-12-23 23:59:59|1
+07|FIRME|2026-12-08 23:59:59|2026-12-15 19:59:59|0
+08|EN_APELACION|2026-12-08 23:59:59|2026-12-29 19:59:59|0
+bitacora: 4
+== sin los feriados de 2027
+ERROR:  Faltan cargar los feriados de 2027 en catalogo.dia_no_habil: sin ellos la cuenta sale mal
+ERROR:  Faltan cargar los feriados de 2027 en catalogo.dia_no_habil: no se cambio nada
+== con el rol del servicio
+ERROR:  Faltan cargar los feriados de 2027 en catalogo.dia_no_habil: no se cambio nada
+== contar con svc_identidad
+(6 rows)
+== recalcular con svc_identidad
+NOTICE:  descargo recalculados: 2
+NOTICE:  apelacion recalculados: 2
+== contar con svc_grupos
+ERROR:  permission denied for schema identidad
+== recalcular con svc_grupos
+ERROR:  permission denied for schema identidad
+CONTEXT:  PL/pgSQL function inline_code_block line 16 at FOR over SELECT rows
+== carrera: el caso 05 se apela en una transaccion que tarda 4 s; el guion arranca en el medio
+NOTICE:  descargo recalculados: 2
+NOTICE:  apelacion recalculados: 1
+05|EN_APELACION|2026-12-30 19:59:59|0

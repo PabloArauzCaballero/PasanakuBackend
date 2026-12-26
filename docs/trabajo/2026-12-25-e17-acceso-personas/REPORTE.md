@@ -1,4 +1,4 @@
-> **AVANCE: 37 / 46 — 80,4 %.**
+> **AVANCE: 40 / 48 — 83,3 %.**
 
 # Reporte — Acceso de personas
 
@@ -32,6 +32,9 @@
 | H7.S1.M3 | La prueba de recuperación del personal da siempre lo mismo (rama `-h21`) | `integrationTest --tests '*CU196*'` ocho veces | PASS, 8 de 8 |
 | H7.S1.M4 | Con la cuenta suspendida se ven las cuotas propias y se firma solo su pago (rama `-h23`) | suites de identidad, aportes y grupos en `4ba828d9b` | PASS, 2.750 pruebas, 0 fallas; conforme de R1 y R4 |
 | H8.S1.M1 | Registro, ingreso, recuperación, bloqueo y medidas en tres escenarios, con identidad, base y mensajería reales | [recorrido](./evidencia/h8-pasada-final-accesos.txt) sobre `4452dfc2a` | PASS, 51 de 51 |
+| H7.S1.M5 | La firma depende del estado de la cuenta para todos los propósitos, unida con la cuota (rama `-h25`) | suites de cinco servicios en `c37968cbe` | PASS, 5.075 pruebas, 0 fallas; conforme de R4. No entra en TEST todavía: espera la app de la cuota |
+| H7.S1.M6 | El cambio de clave propio va de a uno por persona, con tope y sin repetir la vigente; todos los cierres de sesión esperan al ingreso en curso (rama `-h27`) | suite de identidad en `1731913e3` | PASS, 1.341 pruebas, 0 fallas; conforme de R4 |
+| H7.S1.M11 | Con el pool y los turnos de producción, inundar una cuenta no frena a las demás (rama `-h27`) | `integrationTest --tests '*SinAgotarConexiones*'` | PASS, 5 escenas |
 
 ## A medias
 
@@ -53,29 +56,17 @@
 - Qué falta exactamente: publicarlas como artifact del CI y enlazarlas acá.
 - Dónde quedó: `test/capturas/clave_olvidada_capturas_test.dart`.
 
-### H7.S1.M5 — La firma depende del estado de la cuenta
-- Qué anda: cuenta habilitada firma todo, suspendida solo el pago de su cuota, cualquier otro estado nada. Unida con la cuota sobre la 8+9: 5.075 pruebas, 0 fallas; R4 conforme en `f4ba6eaa7`.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: el veredicto de R1 y el CI completo.
-- Dónde quedó: rama `-h25`, compila.
-
-### H7.S1.M6 — Cambio de clave propio, de a uno y con tope
-- Qué anda: 12 pruebas dirigidas, con pedidos simultáneos y el rol real de base; sin el control fallan las 12. Lo mismo vale para todos los cierres de sesión.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: la suite completa sobre la unión y los vistos de R5 y R4.
-- Dónde quedó: rama `-h26`, compila.
-
-### H7.S1.M7 — Plazos de una medida en días hábiles
-- Qué anda: no cuentan sábado, domingo ni feriados, y vencen a las 23:59:59 de La Paz.
-- Qué no anda: los plazos guardados antes no se recalculan solos.
-- Qué falta exactamente: suite completa y visto de R4. Al desplegar, correr `docs/operacion/medidas-con-plazo-anterior.sql` y que Cumplimiento revise lo que liste.
-- Dónde quedó: rama `-h24`.
+### H7.S1.M7 y M10 — Plazos de una medida en días hábiles y recálculo de los guardados
+- Qué anda: el cálculo, el guion que recalcula y el que lista ([ensayo](./evidencia/h9-plazos-de-medida.txt)). Las pruebas de CU-134 pasan.
+- Qué no anda: nada conocido. Lo decidido o firme antes de tiempo no se reabre: lo revisa Cumplimiento.
+- Qué falta exactamente: la suite completa y los vistos de R4 y R5. Al desplegar, correr primero el de contar y después el de recalcular.
+- Dónde quedó: rama `-h28`, compila.
 
 ### H7.S1.M8 — Aviso de la medida probado y registrado
 - Qué anda: el plazo corre desde lo que la persona vio en su bandeja.
 - Qué no anda: el correo no cuenta como aviso; el interruptor nace apagado.
 - Qué falta exactamente: visto de R4 y la unión con los oyentes de E18.
-- Dónde quedó: ramas `-h9` y `-h24`, compila.
+- Dónde quedó: rama `-h28`, que contiene `-h9` y `-h24`; compila.
 
 ### H7.S1.M9 — Buscar personal interno sin poner el dato en la dirección
 - Qué anda: la búsqueda va en el cuerpo y tiene tope; la ruta vieja responde 410.
