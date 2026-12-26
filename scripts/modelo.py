@@ -681,6 +681,9 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25 · CU-25 (condicion 261): el recargo de un descargo aceptado se devuelve. Sin esta entrada la base ya aplicada lo
+    # rechaza.
+    "reembolso": ["monto", "motivo"],
     # 2026-12-25: ADR-095 (E13) — ASIGNAR: dar un rol de riesgo ALTO o CRITICO espera a una segunda persona.
     # 2026-12-25 · E14 (R-CTB-50): un presupuesto de antes, sin autor, tambien se reconfirma.
     # R-CTB-52: y una cuenta por cobrar.
@@ -728,7 +731,6 @@ CK_AMPLIADOS = {
                           "monto_cubierto_garantia"],
     "orden_cobro": ["monto_exacto"],
     "pago": ["monto_comision_proveedor", "monto_neto_acreditado"],
-    "reembolso": ["monto"],
     "disputa_pago": ["monto_disputado"],
     # 2026-12-08: F1.S1.M6 (ANF-DINERO-001, regla 91.2.2) — CHECK de importe no negativo en los importes de grupos
     # (rehecho desde el modelo tras el PR #770 rechazado). Sin esta entrada una base ya aplicada (TEST) no los recibe.

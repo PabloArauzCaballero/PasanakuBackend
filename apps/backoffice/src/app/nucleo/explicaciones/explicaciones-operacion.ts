@@ -27,7 +27,7 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/pagos-sin-aplicar': {
       sistemas:
-        'Lista los cobros confirmados que no se pudieron acreditar a una cuota (CU-173) o a un saldo (CU-174). Cada uno tiene su asiento contra «pagos por aplicar»; resolverlo exige una propuesta y la aprobación de otra persona, y deshace ese asiento con un contra-asiento.',
+        'Lista los cobros confirmados que no se pudieron acreditar a una cuota (CU-173) o a un saldo (CU-174). Cada uno tiene su asiento contra «pagos por aplicar»; resolverlo exige una propuesta y la aprobación de otra persona, y deshace ese asiento con un contra-asiento. Suma los recargos por mora pagados cuyo descargo se aceptó (CU-25): se pide su reembolso (CU-19), que aprueba otra persona.',
       negocio:
         'Plata que entró de verdad y no llegó a su cuota o a su saldo: alguien pagó dos veces, pagó otro importe o superó un tope. Nadie la pierde de vista hasta que dos personas deciden qué hacer.',
     },

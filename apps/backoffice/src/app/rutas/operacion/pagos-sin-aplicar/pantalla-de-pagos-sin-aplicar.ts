@@ -6,11 +6,13 @@ import { BandejaDePagosSinAplicar } from './bandeja-de-pagos-sin-aplicar'
 import { origenCuotas } from './dominio/cu173-cuotas'
 import { origenRecargas } from './dominio/cu174-recargas'
 import { ORIGEN } from './dominio/origen'
+import { RecargosPorDevolver } from './recargos-por-devolver'
 import { textosPagosSinAplicar } from './textos'
 
 const PESTANAS: Pestana[] = [
   { valor: 'cuotas', texto: 'Cuotas' },
   { valor: 'recargas', texto: 'Recargas' },
+  { valor: 'recargos', texto: 'Recargos por devolver' },
 ]
 
 @Component({
@@ -31,11 +33,11 @@ export class CuotasSinAplicar {}
 })
 export class RecargasSinAcreditar {}
 
-/** Tesorería mira en un solo lugar la plata sin destino, sea de una cuota (CU-173) o de una recarga (CU-174). */
+/** Tesorería mira en un solo lugar la plata sin destino, sea de una cuota (CU-173) o de una recarga (CU-174), y los recargos que hay que devolver (CU-19). */
 @Component({
   selector: 'ap-pantalla-de-pagos-sin-aplicar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, CuotasSinAplicar, Pestanas, RecargasSinAcreditar],
+  imports: [CabeceraDePagina, CuotasSinAplicar, Pestanas, RecargasSinAcreditar, RecargosPorDevolver],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -43,8 +45,10 @@ export class RecargasSinAcreditar {}
       <div role="tabpanel" [id]="'panel-' + pestana()" [attr.aria-labelledby]="'pestana-' + pestana()">
         @if (pestana() === 'cuotas') {
           <ap-cuotas-sin-aplicar />
-        } @else {
+        } @else if (pestana() === 'recargas') {
           <ap-recargas-sin-acreditar />
+        } @else {
+          <ap-recargos-por-devolver />
         }
       </div>
     </section>
