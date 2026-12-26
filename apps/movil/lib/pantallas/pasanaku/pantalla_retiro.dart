@@ -26,8 +26,7 @@ import 'retiro_pedido.dart';
 import 'textos.dart';
 import 'textos_de_tramites_del_grupo.dart';
 
-/// CU-65 · solicitar el retiro. La posición se muestra ANTES de confirmar y con el
-/// texto exacto que llega — nunca se recalcula del lado del cliente.
+/// CU-65 · solicitar el retiro. La cuenta se muestra ANTES de confirmar y nunca se recalcula acá.
 class PantallaRetiro extends ConsumerStatefulWidget {
   const PantallaRetiro({
     super.key,
@@ -44,7 +43,7 @@ class PantallaRetiro extends ConsumerStatefulWidget {
 class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
   final _motivo = TextEditingController();
 
-  /// La cuenta que la persona vio y confirmó: es la que se le repite cuando el retiro queda pedido.
+  /// La cuenta que la persona confirmó: se le repite cuando el retiro queda pedido.
   PreviaDeRetiro? _confirmada;
 
   @override
@@ -136,9 +135,7 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
                   ],
                   pie: BarraDeAccion(
                     hijo: Boton(
-                      texto: impedimento.porCuotaVencida
-                          ? TextosDeTramitesDelGrupo.yaLaPague
-                          : TextosDeTramitesDelGrupo.yaLoComplete,
+                      texto: impedimento.volverAPedirlo,
                       expandido: true,
                       cargando: previa.isLoading,
                       onPressed: _volverAPedirlo,

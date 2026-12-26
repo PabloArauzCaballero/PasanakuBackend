@@ -24,6 +24,11 @@ class Impedimento {
   final String detalle;
   final bool porCuotaVencida;
 
+  /// El botón del pie, con la palabra de lo que se le pidió.
+  String get volverAPedirlo => porCuotaVencida
+      ? TextosDeTramitesDelGrupo.yaLaPague
+      : TextosDeTramitesDelGrupo.yaLoComplete;
+
   /// Lo que contestó el servidor al mirar cómo quedaría o al pedir el retiro. Su importe manda: incluye lo que venció y
   /// todavía está en su plazo de gracia, que la app no distingue por el estado de la cuota.
   static Impedimento? delRechazo(Object? error) {
