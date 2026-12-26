@@ -1,0 +1,15 @@
+# «Release iOS (macOS)» rojo en #972 (9375d26a, job 159832433453) — 2026-12-25
+$ log recortado
+##[group]Run patrol test --target integration_test/deep_link_test.dart -d "$SIMULADOR_UDID" --dart-define=API=http://127.0.0.1:4010/api/v1 --verbose
+	2026-12-25 02:18:34.331488+0000 RunnerUITests-Runner[67404:192917] runDartTest("deep_link_test 01 URI de inicio abre la pantalla de unirse"): call finished, test result: 
+Unhandled exception:
+Bad state: No element
+#1      PatrolLogReader.readEntries.<anonymous closure> (package:patrol_log/src/patrol_log_reader.dart:214:26)
+##[error]Process completed with exit code 255.
+
+$ git diff --stat c7b05dd0 9375d26a -- apps/movil packages/diseno_flutter .github/workflows   → (vacío)
+(vacío)
+$ mismo job en el HEAD de #960 (c7b05dd0)
+success https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153880024602
+
+Clasificación: ENVIRONMENT/EXTERNAL (la herramienta patrol_cli 3.11.0 falla después de que la prueba pasó). Sin re-ejecutar: el próximo push de #972 (merge de dev con #973) lanza un CI nuevo; si se repite, se reporta con las dos corridas.

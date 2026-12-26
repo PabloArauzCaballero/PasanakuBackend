@@ -1,0 +1,37 @@
+$ gh api .../commits/dceb31b4/check-runs
+failure	Detectar impacto del cambio
+skipped	App — goldens (Linux)
+skipped	App — navegación en simulador iOS (macOS)
+skipped	Base efimera, semillas y permisos
+skipped	Contratos y clientes generados
+skipped	Dependencias vulnerables (OSV-Scanner)
+skipped	Dependencias, secretos e imagen
+skipped	Formato, reglas propias y compilacion
+skipped	Frontend — Flutter y Angular (ADR-044)
+skipped	La boveda y el esquema no divergen
+skipped	Los cinco corredores
+skipped	Portal del socio — lint, test, build, E2E y capturas
+skipped	Punta a punta financiero — nucleo-financiero y outbox
+skipped	Punta a punta — solo en main
+skipped	Release iOS (macOS)
+skipped	bootJar y docker build, multietapa y sin root
+success	Bóveda, seguridad, carriles y despliegue coherentes
+success	Esquema, semillas y prueba de humo sobre PostgreSQL real
+
+$ log del job 159807147792 (recortado)
+##[group]Run bash scripts/ci/sin_capturas.sh
+[36;1mbash scripts/ci/sin_capturas.sh[0m
+  BASE_REF: main
+sin_capturas: el cambio agrega 328 captura(s) o video(s) respecto de merge-base(HEAD, origin/main) = 38e5fe977073b8e9ee64c5094db101284e618321:
+  docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_isolatedDiff.png
+  docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_maskedDiff.png
+  docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_masterImage.png
+  docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_testImage.png
+  docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_oscuro_isolatedDiff.png
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+##[error]Process completed with exit code 1.
+  … (328 rutas bajo docs/trabajo/*/evidencia/; `git log origin/dev --diff-filter=A` las ubica en 6 commits del 2026-10-10 al 2026-12-03)
+
+$ ¿esas capturas ya están en origin/dev?
+    328 si

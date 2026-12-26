@@ -1,0 +1,60 @@
+# OSV-Scanner rojo en #972 (HEAD 9375d26a, job 159808689585) — 2026-12-25
+
+$ grep "Total" log
+Total 148 packages affected by 235 known vulnerabilities (128 Critical, 36 High, 68 Medium, 3 Low, 0 Unknown) from 2 ecosystems.
+
+$ git diff --stat c7b05dd0 origin/dev -- "*gradle.lockfile" yarn.lock "*pubspec.lock"   (vacío = mismas versiones que el OSV verde de #960 del 2026-12-16, job 153841831929)
+(vacío)
+
+$ grep ignoreUntil .github/osv-scanner.toml
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2026-10-21   # <= 30 dias desde que se registra (AMB-9)
+id = "GHSA-j9f9-w8pj-32f8"
+ignoreUntil = 2026-12-21
+id = "GHSA-pc63-qcmh-9cmg"
+ignoreUntil = 2026-12-21
+id = "GHSA-vfj7-8cjw-p6xm"
+ignoreUntil = 2026-12-21
+id = "GHSA-549f-4rpc-3rw9"
+ignoreUntil = 2026-12-21
+
+## Paquetes con hallazgo (ocurrencias en la tabla del log)
+     48  org.springframework:spring-webmvc | 6.2.19 
+     32  org.springframework:spring-web | 6.2.19 
+     32  org.springframework.security:spring-security-web | 6.5.11 
+     32  org.apache.kafka:kafka-clients | 3.9.2 
+     16  org.springframework:spring-beans | 6.2.19 
+     16  org.springframework.security:spring-security-core | 6.5.11 
+     16  org.springframework.boot:spring-boot-autoconfigure | 3.5.16 
+     16  org.springframework.boot:spring-boot-actuator-autoconfigure | 3.5.16 
+     16  org.apache.tomcat.embed:tomcat-embed-core | 10.1.60 
+      6  domutils | 4.0.2 
+      3  probe-image-size | 7.4.0 
+      1  parse5 | 8.0.1 
+      1  hono | 4.13.19 
+
+## Fecha de publicación de cada aviso (curl https://api.osv.dev/v1/vulns/<id>)
+2026-08-27 GHSA-53cv-4frm-9p27 org.springframework:spring-web
+2026-08-27 GHSA-549f-4rpc-3rw9 org.springframework:spring-web
+2026-08-27 GHSA-96vf-qc2m-7q49 org.springframework:spring-beans
+2026-08-27 GHSA-cqhh-73qg-8434 org.springframework:spring-webmvc
+2026-08-27 GHSA-j9f9-w8pj-32f8 org.springframework:spring-webflux
+2026-08-27 GHSA-pc63-qcmh-9cmg org.springframework:spring-webmvc
+2026-08-27 GHSA-vj7f-9q44-g5xv org.springframework.security:spring-security-web
+2026-09-18 GHSA-vfj7-8cjw-p6xm braces
+2026-10-28 GHSA-7xcv-9qfj-9q57 org.apache.kafka:kafka-clients
+2026-10-28 GHSA-ppj6-m59w-vr92 org.apache.kafka:kafka-clients
+2026-11-19 GHSA-wp8c-jm64-5g84 parse5
+2026-11-20 GHSA-hjgg-fgrg-v37h org.apache.tomcat:tomcat-catalina
+2026-12-02 GHSA-jvvm-h938-83p5 org.springframework.security:spring-security-web
+2026-12-02 GHSA-qrf8-rpgm-gx6r org.springframework.boot:spring-boot-security
+2026-12-21 GHSA-5v8x-rm7w-m4c7 probe-image-size
+2026-12-21 GHSA-7pqp-3q23-mwr8 probe-image-size
+2026-12-21 GHSA-gvwc-5hr5-44p8 probe-image-size
+2026-12-22 GHSA-42h4-gpjh-8xhf domutils
+2026-12-22 GHSA-5pwf-qwq7-cwxj domutils
+2026-12-22 GHSA-67qx-9g9r-35qr domutils
+2026-12-22 GHSA-f3vc-4w2g-4762 domutils
+2026-12-22 GHSA-fchq-xxfc-3c5m @hono/aws-lambda
+2026-12-22 GHSA-pvqx-4ghw-x6gp domutils
+2026-12-22 GHSA-qx47-vpjg-465w domutils

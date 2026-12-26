@@ -1,0 +1,20 @@
+# Check-runs de #972 HEAD 9375d26a — check-in 2026-12-25 01:40 UTC
+failure	Dependencias vulnerables (OSV-Scanner) / osv-scan	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159808689585
+failure	bootJar y docker build, multietapa y sin root	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159813463232
+in_progress	Frontend — Flutter y Angular (ADR-044)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159809888284
+skipped	Punta a punta financiero — nucleo-financiero y outbox	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159813465797
+skipped	Punta a punta — solo en main	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159828610499
+success	Base efimera, semillas y permisos	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159808689065
+success	Bóveda, seguridad, carriles y despliegue coherentes	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831550/job/159808474982
+success	Contratos y clientes generados	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159808689034
+success	Dependencias, secretos e imagen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159808688936
+success	Detectar impacto del cambio	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159808476719
+success	Esquema, semillas y prueba de humo sobre PostgreSQL real	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831550/job/159808475667
+success	Formato, reglas propias y compilacion	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159808689001
+success	La boveda y el esquema no divergen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159808688922
+success	Los cinco corredores	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159813463290
+success	Portal del socio — lint, test, build, E2E y capturas	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51696831686/job/159808689072
+success	Trivy	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/159815910015
+success	osv-scanner	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/159809024574
+
+#973 open (sin mergear) · #974 open (sin mergear; 12 success, 1 en curso)

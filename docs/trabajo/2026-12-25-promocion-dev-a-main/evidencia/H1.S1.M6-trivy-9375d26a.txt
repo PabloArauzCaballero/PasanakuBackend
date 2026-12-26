@@ -1,0 +1,16 @@
+# Trivy rojo en «bootJar y docker build» de #972 (9375d26a, job 159813463232) — 2026-12-25
+Total: 2 (HIGH: 2, CRITICAL: 0)
+Total: 8 (HIGH: 2, CRITICAL: 6)
+
+## CVE marcados y su cobertura (dev = origin/dev, #974 = origin/claude/nice-cerf-mgl6z8 466a9cfe)
+CVE-2026-111108  .trivyignore dev:0  #974:1
+CVE-2026-111115  .trivyignore dev:0  #974:1
+CVE-2026-118028  .trivyignore dev:0  #974:0
+CVE-2026-150246  .trivyignore dev:0  #974:0
+CVE-2026-47884  .trivyignore dev:1  #974:1
+CVE-2026-47889  .trivyignore dev:0  #974:1
+CVE-2026-47890  .trivyignore dev:1  #974:1
+CVE-2026-59282  .trivyignore dev:0  #974:1
+CVE-2026-59313  .trivyignore dev:0  #974:1
+CVE-2026-150246 (login, base noble): #974 lo corrige en despliegue/Dockerfile (b79b1471), no lo exceptúa
+CVE-2026-118028 (tomcat-embed-core 10.1.60, fix 10.1.62): #974 sube Tomcat a 10.1.62 (6107e747)
