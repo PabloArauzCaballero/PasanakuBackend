@@ -37,6 +37,9 @@ class ReembolsosPorAutorizarWebTest {
 
     // Los demas del controlador: aca no se usan.
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU173ResolverPagoSinAplicar resolverPagoSinAplicar;
+
+    @MockitoBean
     private CU19ReembolsarPago cU19ReembolsarPago;
 
     @MockitoBean

@@ -26,7 +26,8 @@ class CustodiaClasificadaTest {
     /** Cuentas que la funcion no suma. Lo que entre o salga de la custodia contra ellas aparece sin explicar, a proposito. */
     private static final Map<String, String> SIN_EXPLICAR = Map.ofEntries(
             Map.entry("1.1.03", "efectivo en puntos: ningun asiento lo usa"),
-            Map.entry("1.2.03", "publicidad por cobrar: ningun asiento la usa"),
+            Map.entry("1.1.04", "banco propio de la empresa: la base no deja mezclarlo con la custodia (R-CTB-24)"),
+            Map.entry("1.2.03", "publicidad por cobrar: es de la empresa y no pasa por la custodia (R-CTB-24)"),
             Map.entry("1.3.01", "activo fijo"),
             Map.entry("1.3.02", "activo fijo"),
             Map.entry("1.3.03", "activo fijo"),
@@ -36,7 +37,7 @@ class CustodiaClasificadaTest {
             Map.entry("2.3.01", "proveedores de la empresa: no se pagan con plata de la custodia"),
             Map.entry("3.1.01", "capital"),
             Map.entry("3.2.01", "resultados: un cierre de año que traiga aca los ingresos cambia lo que se espera"),
-            Map.entry("4.2.01", "publicidad: ningun asiento la usa"),
+            Map.entry("4.2.01", "publicidad: es de la empresa y no pasa por la custodia (R-CTB-24)"),
             Map.entry("5.1.01", "gasto de la empresa"),
             Map.entry("5.1.02", "gasto de la empresa"),
             Map.entry("5.2.01", "perdida: si sale de la custodia tiene que avisar"),
@@ -54,7 +55,12 @@ class CustodiaClasificadaTest {
             "AJUSTE",
             "COBRO_CXC",
             "DEPRECIACION_ACTIVO",
-            "FACTURA_PROVEEDOR");
+            "FACTURA_PROVEEDOR",
+            // Los del ERP: la plata de la empresa no toca la custodia, y la base rechaza un asiento que las mezcle
+            // (R-CTB-24).
+            "PAGO_PROVEEDOR",
+            "CUENTA_POR_COBRAR",
+            "COBRO_ERP");
 
     private static final Set<String> CUENTAS_LOGICAS = Set.of(
             "FONDO_DE_GARANTIA",
@@ -73,6 +79,16 @@ class CustodiaClasificadaTest {
             // CU-174).
             "PAGOS_POR_APLICAR",
             "CUSTODIA_DE_PAGOS", // 1.1.01, la custodia misma
+            // Las del ERP, todas de la empresa (R-CTB-24).
+            "BANCO_PROPIO",
+            "GASTO_DE_COMPRAS",
+            "INGRESO_FACTURA_PUBLICIDAD",
+            "INGRESO_OTRO",
+            "INGRESO_VENTA_SERVICIO",
+            "POR_COBRAR_FACTURA_PUBLICIDAD",
+            "POR_COBRAR_OTRO",
+            "POR_COBRAR_VENTA_SERVICIO",
+            "PROVEEDORES_POR_PAGAR",
             "DEDUCCION_AJUSTE_ACORDADO",
             "DEDUCCION_APORTE_PROPIO_DEL_PERIODO",
             "DEDUCCION_COMISION_PLATAFORMA",
