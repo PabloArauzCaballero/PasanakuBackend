@@ -1,9 +1,9 @@
-> **AVANCE: 32 / 36 — 88,9 %.**
+> **AVANCE: 37 / 46 — 80,4 %.**
 
 # Reporte — Acceso de personas
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e17-acceso-personas-20261225`
-- Peldaño de evidencia: `VERIFIED` en la recuperación de clave por correo (H1.S1 y H1.S2). La vía asistida (H1.S3) está `VERIFIED` en la rama `-h2`, en revisión de R4: sale en un PR aparte, después de los permisos de E13. Falta la regresión en CI de las dos.
+- Peldaño de evidencia: `VERIFIED` en la recuperación de clave por correo (H1.S1 y H1.S2). La vía asistida (H1.S3) está `VERIFIED` en la rama `-h2`, en revisión de R4: sale en un PR aparte, después de los permisos de E13. Falta la regresión en CI de las dos. Lo agregado en H7 está en `TESTED`; la pasada final (H8), en `VERIFIED`.
 - Decisión registrada: [ADR-099](../../Arquitectura/ADR-099%20Recuperación%20de%20clave%20de%20la%20persona.md)
 
 ## Completado
@@ -27,6 +27,11 @@
 | H5.S1.M1 a M3 | Los correos con código se reparten por uso, y confirmar operaciones tiene lugares que no usa nadie más (#1163) | suites de identidad, kyc, notificaciones y auditoria en `99d306f56` | PASS, 2.387 pruebas, 0 fallas |
 | H6.S1.M1 a M3 | La persona lee, contesta y apela la medida de su cuenta (rama `-h17`) | suite completa de identidad en `934cf308f` | PASS, 1.221 pruebas, 0 fallas |
 | H4.S1.M1 y M2 | Una cuenta suspendida paga su cuota (rama `-h4`) | recorrido antes y después, en la rama `-h4` | PASS |
+| H7.S1.M1 | La alarma del correo lee con su propio rol y cuenta de verdad (rama `-h18`) | `probar_con_el_rol.py` | PASS |
+| H7.S1.M2 | Tope por red al pedir códigos de ingreso y de recuperación (rama `-h20`) | suites de identidad, publicidad y auditoria | PASS, 2.347 pruebas, 0 fallas |
+| H7.S1.M3 | La prueba de recuperación del personal da siempre lo mismo (rama `-h21`) | `integrationTest --tests '*CU196*'` ocho veces | PASS, 8 de 8 |
+| H7.S1.M4 | Con la cuenta suspendida se ven las cuotas propias y se firma solo su pago (rama `-h23`) | suites de identidad, aportes y grupos en `4ba828d9b` | PASS, 2.750 pruebas, 0 fallas; conforme de R1 y R4 |
+| H8.S1.M1 | Registro, ingreso, recuperación, bloqueo y medidas en tres escenarios, con identidad, base y mensajería reales | [recorrido](./evidencia/h8-pasada-final-accesos.txt) sobre `4452dfc2a` | PASS, 51 de 51 |
 
 ## A medias
 
@@ -47,6 +52,36 @@
 - Qué no anda: nada observado.
 - Qué falta exactamente: publicarlas como artifact del CI y enlazarlas acá.
 - Dónde quedó: `test/capturas/clave_olvidada_capturas_test.dart`.
+
+### H7.S1.M5 — La firma depende del estado de la cuenta
+- Qué anda: cuenta habilitada firma todo, suspendida solo el pago de su cuota, cualquier otro estado nada. Unida con la cuota sobre la 8+9: 5.075 pruebas, 0 fallas; R4 conforme en `f4ba6eaa7`.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: el veredicto de R1 y el CI completo.
+- Dónde quedó: rama `-h25`, compila.
+
+### H7.S1.M6 — Cambio de clave propio, de a uno y con tope
+- Qué anda: 12 pruebas dirigidas, con pedidos simultáneos y el rol real de base; sin el control fallan las 12. Lo mismo vale para todos los cierres de sesión.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: la suite completa sobre la unión y los vistos de R5 y R4.
+- Dónde quedó: rama `-h26`, compila.
+
+### H7.S1.M7 — Plazos de una medida en días hábiles
+- Qué anda: no cuentan sábado, domingo ni feriados, y vencen a las 23:59:59 de La Paz.
+- Qué no anda: los plazos guardados antes no se recalculan solos.
+- Qué falta exactamente: suite completa y visto de R4. Al desplegar, correr `docs/operacion/medidas-con-plazo-anterior.sql` y que Cumplimiento revise lo que liste.
+- Dónde quedó: rama `-h24`.
+
+### H7.S1.M8 — Aviso de la medida probado y registrado
+- Qué anda: el plazo corre desde lo que la persona vio en su bandeja.
+- Qué no anda: el correo no cuenta como aviso; el interruptor nace apagado.
+- Qué falta exactamente: visto de R4 y la unión con los oyentes de E18.
+- Dónde quedó: ramas `-h9` y `-h24`, compila.
+
+### H7.S1.M9 — Buscar personal interno sin poner el dato en la dirección
+- Qué anda: la búsqueda va en el cuerpo y tiene tope; la ruta vieja responde 410.
+- Qué no anda: la suite completa no se repitió después del último ajuste del contrato.
+- Qué falta exactamente: suite, front del backoffice, commit y vistos de E13 y R4.
+- Dónde quedó: árbol de trabajo de la rama `-h22`, sin subir.
 
 ## Pendiente
 
@@ -77,6 +112,8 @@ PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 
 ## No cubierto
 
+- En la pasada final, las 24 horas de espera se adelantaron en la base y no se pasó por Kong ni por las pantallas. Por Kong había pasado el recorrido de #1163.
+- La cuenta suspendida que paga su cuota no se recorrió con todos los servicios levantados después de la última unión.
 - La cuota con segundo factor (rama `-h16`) sale junto con la app de E2; hasta entonces esa parte no está activa.
 - Inversiones queda fuera de esta parte.
 - El envío real por Gmail: el canal de correo fue un doble en el recorrido. El texto del correo no se vio en un cliente real.

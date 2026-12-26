@@ -136,6 +136,46 @@
 | H6.S1.M2 | Lo que anota el personal no cambia lo que ella lee | Dos recorridos con notas distintas dan lecturas y errores idénticos | `integrationTest --tests '*CU134CausalReservada*'` | HECHO |
 | H6.S1.M3 | Una sola respuesta para lo que no es suyo o no se le avisó | Inventada, ajena abierta, ajena cerrada y propia sin avisar responden igual | `integrationTest --tests '*CU134TitularConSuRol*'` | HECHO |
 
+## H7 — Acceso y medidas: lo que se sumó en la revisión (2026-12-25)
+
+**CA:** Dado un cambio de estado de la cuenta, de red o de clave, cuando la persona o el personal actúan, entonces cada operación permite solo lo declarado y lo dice.
+**DoD:** suites completas de cada servicio tocado, prueba dirigida por microtarea y visto de la revisora.
+**Estado:** EN CURSO
+
+### H7.S1 — Servidor
+
+**CA:** cada rama llega con su prueba dirigida y sin deriva.
+**DoD:** los comandos de la tabla.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | El tablero cuenta los correos que quedan (rama `-h18`) | La alarma lee con su rol y cuenta de verdad | `probar_con_el_rol.py` | HECHO |
+| H7.S1.M2 | Tope por red en ingreso y recuperación (rama `-h20`) | Pasado el tope, misma respuesta exista o no la cuenta | suites de identidad, publicidad y auditoria | HECHO |
+| H7.S1.M3 | Prueba estable de la recuperación del personal (rama `-h21`) | 8 de 8 corridas iguales | `integrationTest --tests '*CU196*'` | HECHO |
+| H7.S1.M4 | Con la cuenta suspendida se ven y se firman solo las cuotas propias (rama `-h23`) | Otro propósito 403; cuota ajena 404 | `integrationTest --tests '*CU04CuentaSuspendidaFirma*'` | HECHO |
+| H7.S1.M5 | La firma depende del estado de la cuenta para todos los propósitos (rama `-h25`, unión con la cuota) | Un caso por estado de la base | el mismo, y suites de cinco servicios | EN CURSO |
+| H7.S1.M6 | El cambio de clave propio va de a uno por persona, con tope y sin repetir la vigente (rama `-h26`) | Pedidos simultáneos: uno solo cambia | `integrationTest --tests '*CU09CambioDeClaveEnSerie*'` | EN CURSO |
+| H7.S1.M7 | Los plazos de una medida cuentan días hábiles de Bolivia (rama `-h24`) | De viernes a viernes, con fin de año incluido | `test --tests '*PlazosDeMedida*'` y suite | A MEDIAS |
+| H7.S1.M8 | Aviso de la medida probado y registrado (rama `-h9`) | El plazo corre desde un hecho anotado | `integrationTest --tests '*CU134Avisos*'` | A MEDIAS |
+| H7.S1.M9 | Buscar personal interno sin poner el dato en la dirección (rama `-h22`) | La búsqueda por `GET` responde 400 | suite de identidad y front del backoffice | A MEDIAS |
+
+## H8 — Pasada final de accesos sobre la unión 8+9 (con E12)
+
+**CA:** Dados identidad, base y mensajería reales, cuando se recorren registro, ingreso, recuperación, bloqueo y medidas en tres escenarios, entonces todo responde lo declarado.
+**DoD:** guion con 0 fallas y salida en `evidencia/`.
+**Estado:** HECHO
+
+### H8.S1 — Mitad de personas
+
+**CA:** correcto, límite e inválido en cada flujo.
+**DoD:** `evidencia/h8-pasada-final-accesos.txt`.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Recorrido con servicios reales | 51 comprobaciones, 0 fallas | guion → `evidencia/h8-pasada-final-accesos.txt` | HECHO |
+
 ## Agregado después del plan
 
 | ID | Trabajo | Estado |

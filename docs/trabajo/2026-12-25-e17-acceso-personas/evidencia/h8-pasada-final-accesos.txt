@@ -1,0 +1,60 @@
+# Pasada final de accesos · identidad, PostgreSQL y Kafka reales sobre 4452dfc2a (union 8+9) · 2026-12-25
+# Personas y claves sinteticas. Las horas de la espera de 24 h se adelantan en la base; el correo es un doble que guarda en archivo.
+PASS R1 correcto: confirma el correo con el codigo
+PASS R2 correcto: alta de una persona de 30
+PASS R3 correcto: ingresa con lo que eligio
+PASS R4 limite: cumple 18 hoy, entra
+PASS R5 limite: los cumple manana, no entra
+PASS R5b y no quedo ninguna cuenta
+PASS R6 invalido: fecha futura
+PASS R7 invalido: sin correo confirmado
+PASS R8 invalido: clave derivada del telefono
+PASS R9 corregidos los datos, el mismo correo confirmado sirve
+PASS R10 limite: telefono que ya tiene cuenta contesta igual y no crea otra
+PASS I1 invalido: clave mala y cuenta inexistente contestan igual
+PASS I2 limite: con 4 fallos todavia entra
+PASS I3 limite: con 5 seguidos espera, aun con la buena
+   ultimo rechazo: AP-CU04-01 | luego: AP-CU04-01 El telefono, el correo o la contrasena no coinciden. Si ya probaste varias veces, espera unos minutos o recupera tu contrasena.
+PASS I4 y la cuenta de la persona no queda bloqueada
+PASS I5 pasado el minuto entra
+PASS I6 invalido: campo no declarado se rechaza
+PASS C1 invalido: cuenta inexistente contesta 202
+PASS C2 correcto: pedir contesta lo mismo
+PASS C3 invalido: codigo equivocado
+PASS C4 invalido: clave corta
+PASS C5 correcto: con el codigo bueno cambia
+PASS C6 correcto: entra con la nueva
+PASS C7 la anterior ya no entra
+PASS C8 recien recuperada: el retiro espera
+PASS C9 limite: a las 23:58 todavia espera
+PASS C10 limite: a las 24:01 ya no es la espera
+   despues de 24 h: (422, 'AP-CU04-06')
+PASS M1 invalido: una persona comun no propone
+PASS M2 invalido: quien decide no propone
+PASS M3 invalido: nadie sobre si mismo
+PASS M4 invalido: la mora no es causal
+PASS M5 correcto: la cautelar suspende
+PASS M6 limite: segundo expediente igual se rechaza
+   perfil con la sesion anterior a la medida: 401 None
+PASS M7 la persona suspendida puede ingresar
+PASS M8 y lee su expediente
+PASS M9 invalido: otra persona no lo lee
+PASS M10 y no puede pedir el paso de un retiro
+PASS M11 invalido: la persona no acredita su propio aviso
+   permiso de la notificacion: FRAUD_ANALYST:PARTICIPANTES_MEDIDA_PROPONER, RESPONSABLE_SEGURIDAD:PARTICIPANTES_MEDIDA_DECIDIR, SERVICIO_ENTREGAS:PARTICIPANTES_MEDIDA_VIGENTE_LEER
+   notifica la analista: 200 None 2026-12-30T23:59:59Z
+PASS M12 correcto: con el aviso entregado corre el plazo
+PASS M13 limite: con el plazo abierto y sin descargo no se decide
+PASS M14 invalido: otra persona no presenta el descargo
+PASS M15 correcto: la persona presenta su descargo suspendida
+PASS M16 invalido: sin segundo factor valido no se decide
+PASS M17 correcto: decide otra persona
+PASS M18 correcto: apela
+PASS M19 limite: una sola apelacion
+PASS M20 invalido: quien decidio no resuelve la apelacion
+PASS M21 correcto: una tercera la acepta y la cuenta vuelve
+PASS M22 limite: propuesta no cautelar no toca la cuenta
+PASS M23 la sesion abierta ANTES de la medida se corta sola
+   se corto a los 0.2 s
+PASS M24 correcto: desestimada, la cuenta vuelve
+FALLAS 0 []
