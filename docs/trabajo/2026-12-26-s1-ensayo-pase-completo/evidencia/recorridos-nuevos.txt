@@ -1,0 +1,86 @@
+== compra
+BIEN catalogo de la tienda: HTTP 200, 6 ofertas
+  precio 45.00
+BIEN a que se ata la confirmacion: HTTP 200
+BIEN sin confirmar no compra ni aparta saldo: HTTP 422 AP-CU13-12 Confirma la compra con tu segundo factor.
+BIEN segundo factor de la compra: HTTP 200
+BIEN la confirmacion no sirve para otra operacion: HTTP 422 AP-CU13-13 Esa confirmacion ya no sirve para esta compra. Confirmala de nuevo.
+BIEN compra: HTTP 201 RETENIDA
+BIEN misma clave: la misma compra: HTTP 201
+BIEN queda apartado una sola vez: 45.00
+BIEN otra persona no saca el codigo: HTTP 404 AP-VAL-05 Esa compra no existe.
+BIEN codigo de entrega: HTTP 201 <codigo>
+BIEN codigo equivocado: HTTP 422 AP-CU167-02 El codigo no coincide.
+BIEN quien compro no puede cobrar por el negocio: HTTP 403 AP-SEG-01 No tenes acceso a este recurso.
+BIEN el negocio entrega y cobra: HTTP 200
+BIEN repetido: la misma respuesta: HTTP 200
+BIEN la compra queda PAGADA: PAGADA
+BIEN sale el precio exacto, una vez: saldo 1000.00 -> 955.00
+    | COMPRA_A_ALIADO | DEBITO | 45.00
+    | COMPRA_A_ALIADO | CREDITO | 45.00
+BIEN el libro cuadra: suma global 0.00, transacciones descuadradas 0
+BIEN el mayor cuadra: debe 17645.00, haber 17645.00, asientos descuadrados 0
+compra: 0 mal
+== avisos
+--- invitar por numero y anular
+BIEN quien no administra no invita: HTTP 422 AP-CU69-07 No podes invitar a este grupo.
+BIEN invita por numero: HTTP 201  Invitacion disponible para compartir.
+  trae ['enlace', 'expiraEn', 'invitacionId', 'mensaje', 'token']
+BIEN la invitada ve la invitacion: HTTP 200
+BIEN otra persona no la anula: HTTP 422 AP-CU69-05 Esa invitacion ya no es valida.
+BIEN la anula: HTTP 204
+BIEN anular de nuevo no falla: HTTP 204
+BIEN el enlace anulado ya no sirve: HTTP 422 AP-CU69-05 Esa invitacion ya no es valida.
+  estado [['REVOCADA']]
+--- ticket vencido
+BIEN abre un ticket: HTTP 201 SOP-CCCSHBJE
+BIEN repetido: el mismo: HTTP 200 SOP-CCCSHBJE
+--- bandeja
+BIEN abre la bandeja: HTTP 200, 0 avisos, sin leer 0
+  trae ['items', 'proximoAntesDe', 'proximoAntesDeId', 'sinLeerDeCuenta', 'sinLeerDePublicidad']
+BIEN personal interno no tiene bandeja de la app: HTTP 403 AP-SEG-01 No tenes acceso a este recurso.
+BIEN un aviso que no es suyo: HTTP 404 AP-CU184-01 Ese aviso no existe.
+avisos, primera parte: 0 mal
+== avisos2
+BIEN nace un solo aviso para TICKET_ATENDER: 0 -> 1
+BIEN soporte lo ve: HTTP 200
+BIEN tesoreria no lo ve: HTTP 200
+BIEN una participante no entra: HTTP 403 AP-SEG-01 No tenes acceso a este recurso.
+BIEN bandeja con avisos: HTTP 200, 3 avisos, sin leer 3
+  trae ['avisoId', 'detalle', 'grupo', 'leido', 'recibidoEn', 'ruta', 'titulo']
+BIEN otra persona no lo marca: HTTP 404 AP-CU184-01 Ese aviso no existe.
+BIEN lo marca leido, dos veces: HTTP 204
+BIEN todo leido: HTTP 204, quedan 0
+avisos, segunda parte: 0 mal
+== entrega-nueva
+BIEN cuotas del periodo: HTTP 200
+BIEN paga la cuota 1: HTTP 201
+BIEN misma clave otra vez: un solo pago: HTTP 200, pagos 1
+BIEN paga la cuota 2: HTTP 201
+BIEN paga la cuota 3: HTTP 201
+BIEN la entrega llega a ENTREGADA: ENTREGADA
+  entrega ENTREGADA | tiene fecha t | monto entregado 300.00 | orden ACREDITADA 300.00 | acreditada t | misma fecha que la orden t
+BIEN una sola orden: 1
+BIEN con fecha y monto (304)
+  asientos de este periodo:
+    | 31 | PAGO | Aporte cobrado, pago <id> | 2.1.01 | 100.00 | 0.00
+    | 31 | PAGO | Aporte cobrado, pago <id> | 2.1.02 | 0.00 | 100.00
+    | 32 | PAGO | Aporte cobrado, pago <id> | 2.1.01 | 100.00 | 0.00
+    | 32 | PAGO | Aporte cobrado, pago <id> | 2.1.02 | 0.00 | 100.00
+    | 33 | PAGO | Aporte cobrado, pago <id> | 2.1.01 | 100.00 | 0.00
+    | 33 | PAGO | Aporte cobrado, pago <id> | 2.1.02 | 0.00 | 100.00
+    | 34 | ENTREGA | Evento entregas.desembolso_acreditado <id> | 2.1.02 | 300.00 | 0.00
+    | 34 | ENTREGA | Evento entregas.desembolso_acreditado <id> | 1.1.01 | 0.00 | 300.00
+  saldo de la bolsa del grupo 0.00
+BIEN el libro cuadra: suma global 0.00, transacciones descuadradas 0
+BIEN el mayor cuadra: debe 18245.00, haber 18245.00, asientos descuadrados 0
+entrega nueva: 0 mal
+== transferencia
+BIEN sin confirmar no transfiere: HTTP 422 AP-CU12-15 Confirma con tu segundo factor. No se movio nada de tu saldo.
+BIEN a que se ata: HTTP 200
+BIEN segundo factor: HTTP 200
+BIEN transfiere: HTTP 201
+BIEN misma clave: una sola vez: HTTP 201 450.00 50.00
+BIEN el libro cuadra: suma global 0.00, transacciones descuadradas 0
+BIEN el mayor cuadra: debe 18295.00, haber 18295.00, asientos descuadrados 0
+transferencia: 0 mal

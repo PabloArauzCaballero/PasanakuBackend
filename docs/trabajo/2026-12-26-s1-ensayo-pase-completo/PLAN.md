@@ -23,29 +23,29 @@
 | H1.S1.M2 | Variables nuevas | Lista de las que cambian desde `2cb096d08` y desde el paso 1 | comparar los `${…}` del compose | HECHO |
 | H1.S1.M3 | Cambio de base dos veces, con datos | Segunda pasada sin cambios, sin filas perdidas ni deriva | `datos.sh 2cb096d08 2dd060be4` | HECHO |
 | H1.S1.M4 | Versión vieja con datos, y cuentas de servicio | 17 sanos y 11 cuentas con token | `ida.sh` | HECHO |
-| H1.S1.M5 | Frenos y canales antes de arrancar | `guardadas` da SEGUIR y PARAR; no falta ningún canal | `antes.sh` | EN CURSO |
+| H1.S1.M5 | Frenos y canales antes de arrancar | `guardadas` da SEGUIR y PARAR; no falta ningún canal | `antes.sh` | HECHO |
 
 ### H1.S2 — La ida
 **CA:** todo arranca y opera. **DoD:** salidas pegadas. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | El pase, con el corte medido | 18 de 18 sanos, 0 operaciones mal, mayor en 0 | `pasar.sh` | TODO |
-| H1.S2.M2 | Frenos después del pase | cuentas, canales, interruptores e impuestos en SEGUIR | funciones de la guía | TODO |
-| H1.S2.M3 | Compra a un negocio | Paga, repetir la clave no cobra dos veces, el mayor cuadra | guion contra Kong | TODO |
-| H1.S2.M4 | Bandeja | El aviso llega, se lee y otra persona no lo ve | guion contra Kong | TODO |
-| H1.S2.M5 | Entrega pagada | Guarda fecha y monto; las viejas quedan corregidas | guion y consulta | TODO |
-| H1.S2.M6 | Ticket vencido | Avisa a quien tiene el permiso y no a quien no lo tiene | guion y consulta | TODO |
-| H1.S2.M7 | Invitar por número y anular | Se crea, se anula, el enlace anulado no sirve; quien no administra no puede | guion contra Kong | TODO |
-| H1.S2.M8 | Versión de contrato de la app | La app vieja recibe el aviso; la nueva no | cabecera de versión contra Kong | TODO |
+| H1.S2.M1 | El pase, con el corte medido | 18 de 18 sanos, 0 operaciones mal, mayor en 0 | `pasar.sh` | HECHO |
+| H1.S2.M2 | Frenos después del pase | cuentas, canales, interruptores e impuestos en SEGUIR | funciones de la guía | HECHO |
+| H1.S2.M3 | Compra a un negocio | Paga, repetir la clave no cobra dos veces, el mayor cuadra | guion contra Kong | HECHO |
+| H1.S2.M4 | Bandeja | El aviso llega, se lee y otra persona no lo ve | guion contra Kong | HECHO |
+| H1.S2.M5 | Entrega pagada | Guarda fecha y monto; las viejas quedan corregidas | guion y consulta | HECHO |
+| H1.S2.M6 | Ticket vencido | Avisa a quien tiene el permiso y no a quien no lo tiene | guion y consulta | HECHO |
+| H1.S2.M7 | Invitar por número y anular | Se crea, se anula, el enlace anulado no sirve; quien no administra no puede | guion contra Kong | HECHO |
+| H1.S2.M8 | Versión de contrato de la app | La app vieja recibe el aviso; la nueva no | cabecera de versión contra Kong | HECHO |
 
 ### H1.S3 — La vuelta y las medidas
 **CA:** se vuelve sin perder lo anterior al respaldo. **DoD:** salidas pegadas. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Vuelta atrás | 18 de 18 sanos, 0 operaciones mal, datos iguales a los del respaldo | `stack.sh … vuelta` y huellas | TODO |
-| H1.S3.M2 | Tiempo de construir las 17 imágenes con el Dockerfile real | Un tiempo medido, en esta máquina | `docker compose build` | TODO |
+| H1.S3.M1 | Vuelta atrás | 18 de 18 sanos, 0 operaciones mal, datos iguales a los del respaldo | `stack.sh … vuelta` y huellas | EN CURSO |
+| H1.S3.M2 | Tiempo de construir las 17 imágenes con el Dockerfile real | Un tiempo medido, en esta máquina | `docker compose build` | EN CURSO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

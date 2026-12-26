@@ -1,0 +1,47 @@
+[20:50:02] pendientes 0
+[20:50:07] paso 6: detenidos, quedan 0 en marcha
+[20:50:08] huella: 537 tablas
+[20:50:08] B. PASE. Se cierra la entrada (gateway abajo): empieza el corte
+[20:50:09]    respaldo: 538 ms, 5206809 bytes
+[20:50:33]    trabajo de esquema: 23s; 1 listo
+[20:50:33]    servicios viejos detenidos: 0s
+[20:52:41]    sanos: 18 de 18 en 128s
+[20:52:52]    el gateway ve a todos: SEGUIR a los 139s
+[20:52:52]    CORTE TOTAL sin contar construccion de imagenes: 164s
+## nuevo
+BIEN ingreso con segundo factor: HTTP 200 
+BIEN leer el perfil propio: HTTP 200 
+BIEN leer el perfil sin token: HTTP 401 
+BIEN pedir la bandeja de grupos (403 si el rol no puede): HTTP 403 AP-SEG-01
+BIEN abrir el segundo factor de un retiro: HTTP 201 
+BIEN enrolar otro autenticador: HTTP 422 AP-CU04-09
+BIEN ver la billetera propia: HTTP 200 
+mayor: suma global 0.00; transacciones descuadradas 0
+operaciones mal: 0
+[20:52:55] desde el cierre hasta aca 175s
+esquema-1  | esquema: listo
+[20:52:55] 303 despues
+codigos distintos a la vez|0
+comisiones por revisar|0
+cotizaciones en uso por revisar|0
+sin comprobar|0
+vigentes IT|1
+vigentes IVA|1
+SEGUIR
+ codigo | vigente_desde | vigente_hasta 
+--------+---------------+---------------
+ IT     | 2026-12-23    | 2026-12-23
+ IT     | 2026-12-24    | 2026-12-24
+ IT     | 2026-12-25    | 2026-12-25
+ IT     | 2026-12-26    | 
+ IVA    | 2026-12-23    | 2026-12-23
+ IVA    | 2026-12-24    | 2026-12-24
+ IVA    | 2026-12-25    | 2026-12-25
+ IVA    | 2026-12-26    | 
+(8 rows)
+
+[20:52:55] fin-pase
+== 304
+esquema-1  | psql:/sql/15_infra/correccion_304_entrega_pagada.sql:28: NOTICE:  Condicion 304: 1 entregas pagadas completadas y 0 sin un pago confirmado que copiar
+tablas 537 pierden filas 0 []
+contenido distinto: 67 ganan 36

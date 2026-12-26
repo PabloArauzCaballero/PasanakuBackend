@@ -1,0 +1,7 @@
+. $S/funciones.sh; huella pasanaku huella-antes-de-volver.txt; h "la guia avisa que se pierde lo cargado despues del respaldo; compras y cuentas nuevas: $(sql -tAc "select (select count(*) from publicidad.compra_a_aliado)||'|'||(select count(*) from identidad.usuario)")"
+stk w-viejo w-nuevo vuelta 2>&1 | tail -18
+h "tras la vuelta: $(sql -tAc "select (select count(*) from publicidad.compra_a_aliado)||'|'||(select count(*) from identidad.usuario)"); impuestos vigentes: $(sql -tAc "select string_agg(codigo||' '||n, ', ') from (select codigo,count(*) n from catalogo.impuesto where vigente_hasta is null group by 1) x" | tr '\n' ' ')"
+q_en -d postgres -c 'create database chequeo template template0'; docker exec -e PGUSER=pasanaku -e PGPASSWORD="$(clave BD_CLAVE_ADMIN)" aportaya-d3-infra-postgres-1 pg_restore -d chequeo --exit-on-error /tmp/pase.dump; huella chequeo huella-respaldo.txt; q_en -d postgres -c 'drop database chequeo'
+h "respaldo contra la base de antes del pase: $(diff $P/salida/huella-antes-del-pase.txt $P/salida/huella-respaldo.txt | grep -c '^[<>]') lineas distintas"
+huella pasanaku huella-tras-volver.txt; h "base viva despues de volver contra la de antes del pase:"; python3 $S/cmp.py $P/salida/huella-antes-del-pase.txt $P/salida/huella-tras-volver.txt
+curl -s --noproxy '*' http://localhost:18080/api/v1/version; echo; docker ps --format '{{.Names}} {{.Image}} {{.Status}}' | grep d3- | grep -v infra | grep -c "(healthy"; h fin-vuelta

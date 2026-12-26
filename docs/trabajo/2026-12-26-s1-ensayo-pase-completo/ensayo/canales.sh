@@ -1,0 +1,1 @@
+. $S/funciones.sh; h "canales antes de retomar: $(canales w-nuevo | tail -1), faltan $(wc -l < $R/canales-que-faltan.txt)"; t=$(date +%s); bash $P/w-nuevo/despliegue/host/crear-topicos.sh $K 2>&1 | tail -1; h "retomado de a 3: $(( $(date +%s)-t ))s"; canales w-nuevo | tail -2; h fin-canales

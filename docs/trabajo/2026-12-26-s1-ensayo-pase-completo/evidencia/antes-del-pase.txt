@@ -1,0 +1,55 @@
+[20:36:26] 1-B token, las once
+11
+[20:36:30] 1-D apagados
+INVERSIONES_ORDENES_HABILITADAS: apagado
+INVERSIONES_ALIADO_MODO: apagado
+SOCIOS_RETIROS_HABILITADOS: apagado
+SEGUIR
+[20:36:30] 3 consultas previas, una por una en la version vieja
+administradores-sin-ficha: bien, 2 lineas
+asientos-atrasados: bien, 1 lineas
+compras-con-plazo-cumplido: bien, 1 lineas
+devoluciones-sin-aplicar: bien, 4 lineas
+dias-cerrados: bien, 2 lineas
+entregas-sin-pagar: bien, 1 lineas
+eventos-sin-publicar: bien, 18 lineas
+expedientes-de-medida-abiertos: bien, 2 lineas
+impuestos-vigentes: bien, 7 lineas
+inversiones-vivas: bien, 1 lineas
+medidas-de-cuenta-sin-aviso: bien, 5 lineas
+permisos-de-la-base: bien, 1 lineas
+retiros-que-siguen-activos: bien, 6 lineas
+reversos-de-cuotas-por-qr: bien, 4 lineas
+reversos-deshechos: bien, 0 lineas
+revisa-documentos-y-administra-anunciantes: bien, 2 lineas
+salidas-de-grupo-iniciadas: bien, 9 lineas
+[20:36:33] 303 antes, con repetidos
+codigos distintos a la vez|0
+comisiones por revisar|0
+cotizaciones en uso por revisar|0
+sin comprobar|0
+vigentes IT|4
+vigentes IVA|4
+AVISAR
+[20:36:33] 303 antes, si el pase no trajera el arreglo
+PARAR
+[20:36:33] dias cerrados
+12|0
+[20:36:33] eventos
+SEGUIR
+[20:37:18] guardadas
+SEGUIR
+sin la de grupos:
+grupos: falta guardar su imagen
+PARAR
+SEGUIR
+[20:37:30] 5-B canales, antes
+PARAR
+sh: line 1: 16048 Terminated              xargs -P 1 -I{} kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic {} --partitions 1 --replication-factor 1 > /dev/null 2> /tmp/topicos-err.txt
+cortado 20:42:48: de 20:37:30 a aca, 422 -> 454+
+[20:42:51] canales antes de retomar: PARAR, faltan 61
+crear-topicos: rc=0, topicos aportaya.* existentes: 516 de 503
+[20:49:29] retomado de a 3: 398s
+503
+SEGUIR
+[20:49:33] fin-canales
