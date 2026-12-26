@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 38
 
-Generado el 26/12, 00:31 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:33 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -62,7 +62,7 @@ Generado el 26/12, 00:31 UTC, mirado contra GitHub ese día, con las correccione
 
 **Para la tanda después de TEST, todavía sin número de condición:** cuando un cargo entra a una pantalla que no le corresponde, vuelve al Tablero sin explicación. Tiene que decir «Tu cargo no tiene acceso a esta pantalla». Cambia la guardia de todas las rutas del backoffice: no es chico (lo midió E14). Dueña: E14, o E12, que ya lo había visto (F1).
 
-También después de TEST, en la primera tanda: la 281 (E13, con R7 y R1), el día de negocio siempre en hora de La Paz, con el CI probando el dinero con el reloj fijo de noche. R7 no encontró errores graves de dinero por la hora en TEST (F1): cuotas, mora, cierre, topes y extracto ya usan La Paz. T2 todavía lo mide en vivo.
+También después de TEST, en la primera tanda: la 281 (E13, con R7 y R1), el día de negocio siempre en hora de La Paz, con el CI probando el dinero con el reloj fijo de noche. R7 no encontró errores graves de dinero por la hora en TEST (F1): cuotas, mora, cierre, topes y extracto ya usan La Paz. T2 lo comprobó en vivo sobre la última unión (c6bdf535b, con la 250 y la 262).
 
 Otras dos para después de TEST, sin número (F1): que la misma persona no pueda revisar documentos de un negocio y administrar anunciantes, con su consulta previa, `consultas/revisa-documentos-y-administra-anunciantes.sql`, probada en ensayo: tiene que salir sin personas antes de sembrarlo (E7, e9886f021, local); y las 56 pruebas de pantalla que llevan los permisos escritos a mano (E14).
 
