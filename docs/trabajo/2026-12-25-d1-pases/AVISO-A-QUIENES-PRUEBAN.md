@@ -26,11 +26,8 @@ Se manda recién con todas las comprobaciones bien.
 >
 > **Lo que todavía no anda:**
 > - Registrar o cambiar desde la app la cuenta donde cobrás. Llega en una próxima versión.
-> - Invitar por número de teléfono. Usá el enlace del grupo.
 >
 > Si algo falla, contanos qué estabas haciendo, a qué hora y el código de referencia que muestra la pantalla. No mandes contraseñas, códigos ni fotos de documentos.
-
-**Antes de mandarlo:** si la 302 entró en el pase, sacar la línea de «Invitar por número de teléfono». Lo dice F1.
 
 `[DIRECCIÓN DE LA APP]` es la que muestra el paso 5 de la guía. Si alguien prueba en iPhone, preguntar antes a la orquestadora cómo recibe la versión nueva.
 

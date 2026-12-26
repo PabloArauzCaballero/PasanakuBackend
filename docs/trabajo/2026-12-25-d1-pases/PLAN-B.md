@@ -11,11 +11,11 @@
 |---|---|
 | Guía, `piezas` y variables, adaptadas al paso 1 | Hecho. `piezas` probada contra 26e19ad9f: solo pide lo que trae la corrida chica |
 | [Hoja de la persona del servidor](./PASOS-DE-LA-PERSONA.md), con cargos, y [avisos](./AVISO-A-QUIENES-PRUEBAN.md) | Hecho. Falta que los vea el usuario |
-| Comparación (275) y ensayo de datos | Bien sobre 26e19ad9f |
-| Última unión **61372503e** | Comparada, bien, pero **no es la final**: #1196 dio rojo en 8 pruebas de pantalla y cambia de commit (F1, 03:08 UTC) |
-| Corrida chica (la arma E5, rama `-h32`), ahora dentro de #1196 | **Sin punta final.** Lleva comparación y ensayo de datos completos: suma columnas, direcciones en el compose y cambios en el despliegue |
-| Versión de contrato de la app, de «2» a «3» (E4) | En 6381968a3, **sin aprobar**; es condición del paso 1. Sin eso, la app de hoy no avisa que hay una nueva. T1 lo comprueba en vivo |
-| PR a `test` | **Sin abrir.** Va cuando la corrida chica esté en `dev`. Choca en el contrato de `nucleo-financiero`, catálogos, Postman, `HechosPorHttp` y `FixturaDeBilletera`: va lo de `dev` |
+| **Commit final del paso 1: 7db59ce4c** (F1, 03:56 UTC) | Trae #1189, la última unión y la corrida chica, con la 302 |
+| Comparación (275) y ensayo de datos | **Bien** sobre 7db59ce4c, desde `test` 2cb096d08 y desde `dev` 0f9d66ea4 ([evidencia](./evidencia/paso-1-7db59ce4c.txt)). `piezas`: `SEGUIR` |
+| CI y vistos sobre 7db59ce4c, y ensayo de T1 | Los lleva F1 |
+| Versión de contrato de la app, de «2» a «3» (E4) | Adentro del commit final. T1 lo comprueba en vivo; es condición del paso 1 |
+| PR a `test` | **Sin abrir.** Va cuando 7db59ce4c esté en `dev`, en verde. Choca en el contrato de `nucleo-financiero`, catálogos, Postman, `HechosPorHttp` y `FixturaDeBilletera`: va lo de `dev` |
 | Catálogo de impuestos (303, E13 en la corrida chica; revisa R7) | Los controles están en la guía (paso 3) y en `RIESGOS-MAIN.md` (30). Arreglo en 4d2f017f0, con el conforme de R7; falta que entre en la corrida chica |
 | Guía del paso 2 | **Sin empezar** |
 | Cómo recibe la app nueva quien prueba en iPhone | **Sin averiguar.** El aviso solo explica Android |

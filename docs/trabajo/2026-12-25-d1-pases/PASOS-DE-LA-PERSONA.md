@@ -10,7 +10,7 @@ Las filas con ★ necesitan el número del PR del pase. Si no está el sábado, 
 
 | # | Qué hace | Paso de la guía | Tiene que salir |
 |---|---|---|---|
-| 1 | Abrir la terminal, mirar versión y memoria, y correr `guardadas` | «Antes de empezar», y `guardadas` en el paso 6 | `1`, versión `a1cea2507` y `SEGUIR` en las dos |
+| 1 | Abrir la terminal, mirar versión y memoria, y correr `guardadas` | «Antes de empezar», y `guardadas` en el paso 6 | `1`, versión `2cb096d08` y `SEGUIR` en las dos |
 | 2 | Cargar en Coolify las claves y direcciones nuevas. **Los interruptores no: van el domingo** | 1 | — |
 | 3 ★ | Crear las cuentas de servicio y cargarlas en Coolify | 1 y 1-B | `SEGUIR` |
 | 4 | Mandar el correo de prueba, y ver que nadie del personal quede afuera | 1-C | `MANDADO`, recibido, y ninguna fila `FRENA` |

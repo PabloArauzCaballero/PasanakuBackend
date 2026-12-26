@@ -135,8 +135,9 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 | `e0e600dbc`, y `true` / `false` / `false` | #1001 y #1132 desplegados | Seguir |
 | `fc3963287`, y `true` / `true` / `false` | El tramo 1 (#1167) desplegado | Seguir. A esa versión se vuelve si algo falla: el respaldo del paso 4 ya la incluye |
 | `3e2d52360`, y `true` / `true` / `false` | #1183 desplegado, encima del tramo 1. No cambia la base ni las variables | Seguir: falta desplegar #1190, que no cambia la base ni las variables. El pase lo trae |
-| `a1cea2507`, y `true` / `true` / `false` | #1190 desplegado, encima de #1183. No cambia la base ni las variables | Seguir, con la comprobación de abajo |
-| Otra más nueva que `a1cea2507` | Entró otro PR a `test` | **Parar** y avisar: hay que repetir la comparación con el pase y cambiar el commit del paso 4 |
+| `a1cea2507`, y `true` / `true` / `false` | #1190 desplegado, y #1199 todavía no. No cambia la base ni las variables | Seguir: el pase trae #1199 |
+| `2cb096d08`, y `true` / `true` / `false` | #1199 desplegado, encima de #1190. Solo cambia `grupos`: ni la base ni las variables | Seguir, con la comprobación de abajo |
+| Otra más nueva que `2cb096d08` | Entró otro PR a `test` | **Parar** y avisar: hay que repetir la comparación con el pase y cambiar el commit del paso 4 |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
 **Que los servicios de #1183 y #1190 hayan quedado arriba.** Los cambios están en `aportes`, `nucleo-financiero` y `grupos`. Solo lee:
@@ -144,7 +145,7 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 ```bash
 dos_arriba() {
   local mal=0 s c v
-  v=$(cut -c1-9 ultimo-construido); [ "$v" = a1cea2507 ] || { echo "todavia no: lo desplegado es $v"; mal=1; }
+  v=$(cut -c1-9 ultimo-construido); [ "$v" = 2cb096d08 ] || { echo "todavia no: lo desplegado es $v"; mal=1; }
   for s in nucleo-financiero aportes grupos; do
     c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); [ -n "$c" ] || { echo "$s: no esta corriendo"; mal=1; continue; }
     [ "$(docker inspect -f '{{.Image}}' "$c")" = "$(docker image inspect -f '{{.Id}}' "aportaya/$s:test")" ] && echo "$s: corre la imagen construida" || { echo "$s: corre OTRA imagen"; mal=1; }
@@ -1132,7 +1133,7 @@ Con `PARAR`, dejarlo para mañana. Quedan al menos cuatro horas para esperar la 
 Y que `test` sea todavía el que se comparó con el pase. Si se movió, hay cambios que esta guía no conoce:
 
 ```bash
-git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = a1cea25075988b397b1dabcd02fc37776ef0d8b4 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
+git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
 ```
 
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
@@ -1222,7 +1223,7 @@ Si después de esto se decide no hacer el pase, volver los guiones de antes: `cp
 
 La orquestadora fusiona el PR del pase en `test`. Nadie más. Esperar su confirmación.
 
-**El mensaje de la fusión no puede decir `[skip ci]`, tampoco si viene del título del PR:** la app no se construiría, y sin ella no se puede seguir. La app tampoco se construye sola si una fusión no toca la app ni los contratos; por eso no hay una para `a1cea2507`, y no es una falla. Si después de fusionar no aparece la construcción «APK de prueba (Android)», la orquestadora la lanza a mano sobre `test`.
+**El mensaje de la fusión no puede decir `[skip ci]`, tampoco si viene del título del PR:** la app no se construiría, y sin ella no se puede seguir. La app tampoco se construye sola si una fusión no toca la app ni los contratos; por eso no hay una para `a1cea2507`, y no fue una falla. Si después de fusionar no aparece la construcción «APK de prueba (Android)», la orquestadora la lanza a mano sobre `test`.
 
 Con el código ya en `test` y antes de construir, repetir la consulta de funciones incompatibles (no cambia nada):
 
@@ -1332,7 +1333,7 @@ Tiene que salir `17`. Se puede repetir: usa la lista de la primera vez. Si qued�
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
 ya lo pone el despliegue, no hay que hacer nada. Por eso no importa que cada cambio pida su propio orden: el esquema va siempre primero y los
 servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar servicios sueltos a mano desde Coolify**: ahí sí el orden importa
-(`entregas` antes que `nucleo-financiero`; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, `grupos`, después `aportes` y después `nucleo-financiero` (condiciones 219, 227 y 228; sin `grupos` primero no se puede aprobar ningún reembolso de cuota; si `nucleo-financiero` sube antes que `aportes`, no se rompe nada, pero la app no muestra el comprometido y no se cierran billeteras hasta que suba); con la 286, la app publicada antes que `nucleo-financiero`; **si entra la 302** (F1 lo confirma con el commit final), `identidad` y `notificaciones` antes que `grupos`, y mientras convivan dos versiones, invitar por número puede dar `503`: se reintenta y no queda nada a medias; con la 102, `tarifas` antes que `cumplimiento`; y `publicidad` al final; todo después del esquema).
+(`entregas` antes que `nucleo-financiero`; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, `grupos`, después `aportes` y después `nucleo-financiero` (condiciones 219, 227 y 228; sin `grupos` primero no se puede aprobar ningún reembolso de cuota; si `nucleo-financiero` sube antes que `aportes`, no se rompe nada, pero la app no muestra el comprometido y no se cierran billeteras hasta que suba); con la 286, la app publicada antes que `nucleo-financiero`; con la 302, que entra en este pase, `identidad` y `notificaciones` antes que `grupos`, y mientras convivan dos versiones, invitar por número puede dar `503`: se reintenta y no queda nada a medias; con la 102, `tarifas` antes que `cumplimiento`; y `publicidad` al final; todo después del esquema).
 
 Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
 Si no se puede resolver en el momento, reabrir como estaba: primero los servicios, `xargs docker start < respaldos/servicios-detenidos.txt`; cuando estén sanos, `docker start $(docker ps -aq --filter name='^gateway-' | head -1)`; y seguir con el paso 8 para volver a

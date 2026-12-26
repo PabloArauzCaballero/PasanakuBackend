@@ -1,0 +1,188 @@
+Paso 1: 7db59ce4cc74b78dddaef1c78cbaafaf1fe3eefd. 26/12, 04:00 UTC
+
+== Datos: test 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 -> final
+[03:57:05] 1. base de 2cb096d08bfc0a4e9b85321112a229a27b2d70a3: esquema, semillas minimas y de desarrollo
+[03:57:09]    tablas: 537; filas: 2358
+[03:57:09] 2. respaldo y restauracion probada
+[03:57:12]    respaldo 446 ms, restauracion 2172 ms; tablas distintas: 0
+[03:57:12] 3. trabajo de esquema de 7db59ce4cc74b78dddaef1c78cbaafaf1fe3eefd, primera pasada
+[03:57:27]    15267 ms; esquema: listo
+[03:57:27]    pierden filas: 0; cambian contenido: 1; ganan filas: 9; columnas borradas: 0
+[03:57:27] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[03:57:43]    tablas que cambian en la segunda: 0
+[03:57:43] 5. deriva contra una base limpia de 7db59ce4cc74b78dddaef1c78cbaafaf1fe3eefd
+[03:57:47]    objetos: 13186; lineas de deriva: 0
+[03:57:47] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[03:57:47] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 encima
+[03:58:05]    2376 ms; tablas distintas contra el punto de partida: 0
+[03:58:05] fin
+
+== Datos: dev 0f9d66ea4 -> final
+[03:58:07] 1. base de 0f9d66ea43923cbdc988628914f14dd1a9e1467a: esquema, semillas minimas y de desarrollo
+[03:58:11]    tablas: 547; filas: 2451
+[03:58:11] 2. respaldo y restauracion probada
+[03:58:14]    respaldo 488 ms, restauracion 2160 ms; tablas distintas: 0
+[03:58:14] 3. trabajo de esquema de 7db59ce4cc74b78dddaef1c78cbaafaf1fe3eefd, primera pasada
+[03:58:29]    14758 ms; esquema: listo
+[03:58:30]    pierden filas: 0; cambian contenido: 1; ganan filas: 8; columnas borradas: 0
+[03:58:30] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[03:58:45]    tablas que cambian en la segunda: 0
+[03:58:45] 5. deriva contra una base limpia de 7db59ce4cc74b78dddaef1c78cbaafaf1fe3eefd
+[03:58:48]    objetos: 13186; lineas de deriva: 0
+[03:58:48] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[03:58:48] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de 0f9d66ea43923cbdc988628914f14dd1a9e1467a encima
+[03:59:05]    2309 ms; tablas distintas contra el punto de partida: 0
+[03:59:05] fin
+
+== Comparacion: 507 ramas con punta desde el 24/12
+candidatos 1574 fuera 536 ramas con algo 165
+ya clasificadas con algo afuera: Counter({'P': 78, 'R': 16, 'C': 9, 'O': 7})
+(rama, commit, lineas agregadas que estan en la final)
+e1-dinero-servidor-20261225-h22    9f9d119e5 12-25 10:44 1/264 0% feat(aportes): tras recuperar la clave se paga la cuota de un grupo an
+e1-dinero-servidor-20261225-h22    d2ebb2890 12-25 11:41 0/1 0% fix(aportes): el aviso de una marca ilegible no nombra la constante [s
+e1-dinero-servidor-20261225-h48    f5190c2ae 12-25 20:40 0/283 0% feat(nucleo-financiero): cerrar una clave; a medio escribir, no compil
+e1-dinero-servidor-20261225-h48    e1256c91d 12-25 20:41 0/283 0% feat(nucleo-financiero): quien no recibio respuesta sabe si se hizo, y
+e1-dinero-servidor-20261225-h48    5deb19c8b 12-25 20:45 0/2 0% chore: catalogos y cifras [skip ci]
+e1-dinero-servidor-20261225-h48    731bd5e28 12-25 20:46 0/29 0% feat(nucleo-financiero): cerrar una clave, con su caso de uso y sus co
+e1-dinero-servidor-20261225-h48    b43052d4f 12-25 20:47 0/153 0% test(nucleo-financiero): la clave de una billetera ajena, a la vista d
+e1-dinero-servidor-20261225-h48    91fb99899 12-25 20:50 1/290 0% feat(aportes): quien no recibio respuesta sabe si pago la cuota, y si 
+e1-dinero-servidor-20261225-h48    5c319411c 12-25 20:51 0/7 0% test(aportes): cerrar una clave sin permiso [skip ci]
+e1-dinero-servidor-20261225-h48    cc1ce8d80 12-25 20:54 0/6 0% docs(contratos): cerrar una clave es nucleo-financiero 3.36.0 [skip ci
+e1-dinero-servidor-20261225-h48    dc68967fd 12-25 21:19 0/79 0% fix(base): cerrar una clave y usarla a la vez lo decide la base sola [
+e1-dinero-servidor-20261225-h48    0d54c0ca1 12-25 22:42 0/18 0% fix(nucleo): la firma retirada no figura como declaracion, y dice quie
+e1-dinero-servidor-20261225-h48    50056434c 12-25 22:42 0/9 0% test(nucleo): «es otro» sale con el mismo codigo; sin correr [skip ci]
+e1-dinero-servidor-20261225-h48    0f46debdf 12-26 00:25 0/27 0% fix(nucleo, aportes): la consulta de clave cerrada compila [skip ci]
+e1-dinero-servidor-20261225-h48    cd479c1cb 12-26 02:34 0/4 0% docs(e1): en pausa, con su estado real [skip ci]
+e1-dinero-servidor-20261225-h50    362a5d87f 12-25 21:45 0/22 0% fix(plataforma): el rechazo de negocio deja su codigo en la bitacora, 
+e1-dinero-servidor-20261225-h53    35cb02041 12-25 22:57 0/43 0% fix(nucleo): los movimientos se leen sin identificadores internos; sin
+e1-dinero-servidor-20261225-h53    0c04567dd 12-26 02:34 0/6 0% docs(e1): en pausa, con su estado real [skip ci]
+e1-dinero-servidor-20261225-h55    5aed599bf 12-26 00:24 2/2 100% union de prueba: compila; imports, prueba web de la 228 y clientes Dar
+e1-dinero-servidor-20261225-h56    0c9c8e696 12-26 01:27 0/197 0% feat(nucleo-financiero): mandar dos veces lo mismo avisa antes de sali
+e1-dinero-servidor-20261225-h6     227ade23b 12-25 04:44 0/112 0% wip: comision cero explicita del QR, nombres del catalogo de tarifas y
+e1-dinero-servidor-20261225-h6     2da3f4e6f 12-25 05:12 0/5 0% docs: comision cero del QR, nombres del catalogo y 24 horas de espera
+e1-dinero-servidor-20261225-h6     b3defdaf2 12-25 05:23 0/181 0% feat(nucleo-financiero): el QR en el local no cobra comision, una cuen
+e1-dinero-servidor-20261225-h8     163c42d37 12-25 05:38 10/869 1% feat: pagar la cuota con saldo, encender el pago automatico y comprar 
+e1-dinero-servidor-20261225-h8     a09f42c23 12-25 06:02 2/4 50% test(nucleo-financiero): el pacto trae tambien actos que verifica apor
+e1-dinero-servidor-20261225-h8     8b516fd6e 12-25 08:06 0/0 100% chore(clientes): clientes Dart regenerados; regresion sobre #1052 [ski
+e11-libro-asientos-20261225-h23    2350b4346 12-25 23:46 0/834 0% wip(CU-245): modelo, reglas y casos de uso de cerrar una restitución; 
+e11-libro-asientos-20261225-h23    454cb9f9d 12-26 00:47 0/718 0% feat(nucleo-financiero): una restitución se cierra entre dos personas,
+e11-libro-asientos-20261225-h23    bed275d0b 12-26 01:02 0/1389 0% feat(backoffice): Contabilidad → Restituciones, con la ficha de cada p
+e11-libro-asientos-20261225-h23    95f0776f5 12-26 01:16 0/94 0% test(backoffice): recorrido de Restituciones en el navegador, con el c
+e11-libro-asientos-20261225-h23    78b4093ba 12-26 01:59 0/2 0% fix(backoffice): espacio en «Faltan … de …» y el formulario en el reco
+e11-libro-asientos-20261225-h23    d0381c3f9 12-26 02:12 0/25 0% fix(nucleo-financiero): el importe que entra al pedir un paso no admit
+e11-libro-asientos-20261225-h24    6154173c0 12-25 23:50 82/85 96% feat(backoffice): Tesorería ve los pagos que esperan al terminar un gr
+e11-libro-asientos-20261225-h24    8c4ff3c3f 12-25 23:50 516/559 92% feat(movil): quien no puede salir del grupo sabe por qué, y cada uno v
+e11-libro-asientos-20261225-h24    aa5d67a78 12-25 23:50 74/74 100% feat(movil): antes de retirarse la persona ve cuánto se le devolvería,
+e11-libro-asientos-20261225-h24    664beaff8 12-25 23:50 5/5 100% feat(app): se confirma la cuenta que se vio; si cambio, se muestra de 
+e11-libro-asientos-20261225-h24    36505823f 12-26 00:17 58/64 90% test(backoffice): Tesorería ve los pagos al terminar un grupo con su c
+e12-autenticador-20261225-h30      4fe52d116 12-25 23:37 0/34 0% fix(garantia): cada persona consulta solo su propia restriccion (condi
+e12-autenticador-20261225-h30      701e30108 12-25 23:52 0/3 0% docs(garantia): version 5.5.0 y cierre de la condicion 253 [skip ci]
+e12-autenticador-20261225-h30      65c846dcd 12-26 01:24 0/63 0% fix(grupos): sin respuesta de garantia el ingreso se puede reintentar 
+e12-autenticador-20261225-h30      cb34e7f5a 12-26 01:56 0/87 0% fix(grupos): sin respuesta de identidad no se afirma que falte la veri
+e12-autenticador-20261225-h31      76de9aed4 12-26 00:57 0/227 0% fix(identidad): los plazos de defensa terminan a las 23:59:59 de La Pa
+e12-autenticador-20261225-h32      0bfbba4a8 12-26 02:36 0/900 0% feat(identidad): quitar SUPER_ADMIN pide dos personas y suspenderlo qu
+e13-bitacora-reservada-20261226    17062f93b 12-26 01:54 0/11 0% feat(accesos): permiso para ver los registros reservados de Cumplimien
+e13-rol-retirado-20261226          46a6a3f38 12-26 02:51 0/17 0% fix(identidad): no se asigna un rol que otra persona esta retirando [s
+e13-roles-segregacion-20261225-h34 3351966b3 12-25 23:32 0/118 0% feat(identidad): quien audita solo se combina con roles que leen [skip
+e13-roles-segregacion-20261225-h34 b61a68ece 12-25 23:37 0/13 0% test(bd): el humo avisa si un permiso que opera quedo sin su par con e
+e13-roles-segregacion-20261225-h34 f510c6af5 12-25 23:42 0/19 0% docs(accesos): el control previo muestra a quien audita y opera antes 
+e14-union-arreglos-20261226        a440deb6b 12-26 01:57 0/2 0% test(backoffice): los pagos sin aplicar se prueban con el cargo de Tes
+e14-union-arreglos-20261226        987d6efad 12-26 02:14 2/2 100% test(backoffice): los pagos al terminar un grupo se prueban con el car
+contabilidad-extracto-20261225-h21 1e8b4b37d 12-25 19:19 0/161 0% docs(skills): la skill impeccable 4.13.21, solo texto, con licencia y 
+contabilidad-extracto-20261225-h21 a5c606904 12-25 19:30 0/522 0% feat(diseno): base visual comun: icono por categoria, respaldo de foto
+contabilidad-extracto-20261225-h21 42e211e33 12-25 19:49 0/316 0% feat(movil): tienda, compras, chat y permiso de avisos con iconos, tar
+contabilidad-extracto-20261225-h21 9d3e2da4b 12-25 19:51 0/39 0% docs(v1): plan, critica y reporte de la pasada visual; prueba de la ac
+contabilidad-extracto-20261225-h21 f15021620 12-25 19:59 0/45 0% feat(movil): color por categoria y negocio, precio con mas peso y carg
+contabilidad-extracto-20261225-h21 3cbf329e3 12-25 19:59 0/239 0% feat(diseno): base visual, segunda y ultima: tonos suaves por categori
+contabilidad-extracto-20261225-h21 5045529f9 12-25 20:07 2/18 11% fix(diseno): con letra grande el dibujo de vacios y errores no empuja 
+contabilidad-extracto-20261225-h21 5999c53de 12-25 20:47 0/13 0% style(movil): el extracto usa las piezas de la base visual; cambiar de
+contabilidad-extracto-20261225-h26 672427062 12-26 02:22 0/25 0% fix(cierre): el motivo de un dia que no cuadra dice solo lo que paso [
+e16-bitacora-reservada-20261226    b91bd65f4 12-26 01:39 0/251 0% feat(auditoria): la bitacora y el historial de reportes siguen el perm
+e16-bitacora-reservada-20261226    4ab9b8286 12-26 02:36 0/18 0% fix(auditoria): los hash de la cadena viajan solo con su permiso [skip
+e16-ficha-de-tabla-20261225        16b8adbb6 12-25 22:28 0/50 0% fix(portal): salir de la ficha de una tabla que no está y separar sus 
+e16-mora-sin-vencer-20261225-h2    128a4e35b 12-25 22:40 0/157 0% fix(garantia): quien paga mientras se le abre el expediente no queda a
+e16-mora-sin-vencer-20261225-h2    6bd7c10b9 12-25 22:56 0/84 0% fix(aportes): los dias de mora se cuentan al contestar, no se leen de 
+e16-mora-sin-vencer-20261225-h2    b1f00a343 12-25 23:12 0/76 0% fix(aportes): solo se informa saldo de una cuota que se debe, y repeti
+e16-mora-sin-vencer-20261225-h2    53a503106 12-25 23:38 0/5 0% test(garantia): sin SQL concatenado en la prueba con aportes real [ski
+e16-mora-sin-vencer-20261225-h3    70a4fa288 12-25 23:59 1/194 0% fix(garantia): se avisa a la persona cuando se confirmó que debe, y un
+e16-mora-sin-vencer-20261225-h3    6a771a092 12-26 00:20 0/497 0% feat(garantia): un expediente anulado por error nuestro se puede reemp
+e16-mora-sin-vencer-20261225-h4    e59ece0c7 12-26 02:22 3/758 0% fix(garantia): los avisos de mora esperan en su propia cola y nada se 
+e17-acceso-personas-20261225-h16   f024b1d72 12-25 14:16 0/2 0% Identidad 2.15.0: numero definitivo de la cuota durante la espera [ski
+e17-acceso-personas-20261225-h16   9b2844bde 12-25 15:19 0/5 0% Los tres propositos nuevos de step-up son de identidad 2.15.0 [skip ci
+e17-acceso-personas-20261225-h16   2169bbb65 12-25 20:06 0/9 0% Versiones de la cuota: identidad 2.29.0 y nucleo-financiero 3.35.0 [sk
+e17-acceso-personas-20261225-h22   268f13c7a 12-26 02:19 0/80 0% CU-08 y CU-69: lo que se busca de una persona no viaja en la direccion
+e17-acceso-personas-20261225-h24   471f18804 12-25 23:24 0/82 0% CU-134: los plazos de una medida cuentan solo dias habiles, en hora de
+e17-acceso-personas-20261225-h24   a88f6eb4f 12-26 00:54 0/78 0% CU-134: el plazo sale de todo lo anotado sobre los avisos, llegue en e
+e17-acceso-personas-20261225-h24   ed35191a4 12-26 01:11 1/331 0% La alarma de medidas sin aviso, anotada en su contrato, y los ejemplos
+e17-acceso-personas-20261225-h25   4aed5820d 12-25 23:45 0/88 0% Lo que se puede firmar depende del estado de la cuenta, para todos los
+e17-acceso-personas-20261225-h25   a6d959320 12-26 00:10 0/1 0% Prueba de los estados de la cuenta: la consulta va con parametro [skip
+e17-acceso-personas-20261225-h28   83fb8073d 12-26 02:00 0/309 0% CU-134: los plazos de defensa en dias habiles de Bolivia, y el recalcu
+e18-derechos-de-datos-20261225     b9c043233 12-25 23:11 0/1575 0% feat(auditoria): pedir, seguir y atender los derechos sobre datos pers
+e18-derechos-de-datos-20261225     0f20817e0 12-25 23:31 0/612 0% feat(backoffice): cola y atencion de los derechos sobre datos personal
+e18-derechos-de-datos-20261225     ccec769d0 12-26 00:46 0/653 0% feat(app): pedir y seguir los derechos sobre datos personales desde el
+e18-derechos-de-datos-20261225     e21898434 12-26 00:46 0/42 0% docs(auditoria): CU-07 al dia, diseno de la ejecucion del borrado y re
+e18-derechos-de-datos-20261225     8d61b2fe5 12-26 01:41 2/344 0% fix(auditoria): la base protege las dos firmas y a la persona se le co
+18-plazos-de-cumplimiento-20261226 c099c78fb 12-26 02:17 0/1244 0% feat(cumplimiento): registrar una revision de conocimiento con su resp
+18-plazos-de-cumplimiento-20261226 c603a03ca 12-26 02:29 0/13 0% feat(cumplimiento): un reporte con otra periodicidad aparece sin plazo
+e3-marketplace-servidor-20261225   72db38ea8 12-25 18:14 0/222 0% feat(publicidad): nucleo puede saber si alguien es o fue parte de un n
+e3-marketplace-servidor-20261225   30e82bef2 12-25 20:07 0/40 0% refactor(publicidad): el vinculo con el negocio, en su propia clase [s
+e3-marketplace-servidor-20261225   0cb6f2f85 12-25 21:23 0/24 0% feat(publicidad): la categoria del producto en mis compras [skip ci]
+e3-marketplace-servidor-20261225   4f6dc4f84 12-25 21:40 0/8 0% fix(portal): un error de validacion no resuelve un retiro en duda [ski
+e3-marketplace-servidor-20261225   7e99fc22f 12-25 21:58 0/74 0% feat(portal): ante un retiro igual, se pregunta antes de pedir otro [s
+e3-marketplace-servidor-20261225   018f8fefc 12-25 23:13 49/85 57% fix(publicidad): el tope del paquete se explica, la búsqueda nula es u
+e3-marketplace-servidor-20261225   845317f5c 12-25 23:16 0/4 0% docs(publicidad): diseño del reclamo de una compra (CU-176); el tope d
+e3-marketplace-servidor-20261225   29c52af17 12-26 00:29 1/48 2% test(portal): el aviso de retiro igual va en su archivo [skip ci]
+e3-marketplace-servidor-20261225   97ca1dd79 12-26 00:30 0/1 0% test(portal): un import que sobraba [skip ci]
+e3-marketplace-servidor-20261225   6445229e1 12-26 00:51 0/8 0% fix(publicidad): confirmar la misma planilla dos veces a la vez devuel
+e3-marketplace-servidor-20261225   500ad3989 12-26 01:08 0/3 0% fix(portal): el error del precio aclara que va sin separador de miles 
+e4-app-marketplace-20261225-h21    aabeed1f2 12-26 00:39 0/79 0% test(movil): ningun boton, aviso ni enlace termina en una ruta muerta;
+e4-app-marketplace-20261225-h23    c694464a2 12-26 00:57 0/85 0% fix(movil): cuatro textos y nombres de la condicion 288; falta el repo
+e4-app-marketplace-20261225-h23    da17241bb 12-26 01:36 0/2 0% fix(movil): el aviso de recuperar la clave cuenta la pausa de 24 horas
+e4-app-marketplace-20261225-h28    7eaded9d1 12-26 03:19 0/70 0% fix(app): el extracto usa el día de La Paz, también en el calendario, 
+e4-app-marketplace-20261225-h28    bfa6ea46b 12-26 03:31 0/25 0% fix(app): el aviso de retiro igual se va al empezar otro intento y se 
+e5-soporte-20261225-h29            5386ae5d3 12-26 02:23 1/56 1% wip(reclamos): mis reclamos en la app, sobre la union para TEST; falta
+vabilidad-proveedores-20261225-h32 ee64e4f8b 12-26 01:10 0/842 0% feat(cumplimiento): los plazos se ven en un solo lugar y avisan antes 
+vabilidad-proveedores-20261225-h32 8957640a2 12-26 01:43 0/392 0% feat(backoffice): pantalla de plazos de Cumplimiento, ensayo de alarma
+vabilidad-proveedores-20261225-h32 9df871d73 12-26 01:58 0/4 0% test(alarmas): el ensayo parte de un sistema en orden y vuelve a pasar
+e8-push-anuncios-20261225          c108b9397 12-25 04:34 72/2222 3% feat(publicidad): armar, mostrar y medir anuncios en palabras (CU-183)
+e8-push-anuncios-20261225          844a0fb63 12-25 05:01 0/1821 0% feat(backoffice): anuncios — lista con resultados, armado en palabras 
+e8-push-anuncios-20261225          28aed70f0 12-25 05:11 0/0 100% ci(e8): generados de los anuncios al día
+e8-push-anuncios-20261225          cbfb4d2f7 12-25 06:54 0/609 0% La app muestra anuncios marcados como publicidad y cuenta sus toques
+e8-push-anuncios-20261225          544a69a39 12-25 07:12 0/660 0% feat(notificaciones): la persona lee sus avisos y los comerciales van 
+e8-push-anuncios-20261225          e596c4450 12-25 07:28 4/505 0% feat(movil): la bandeja lee los avisos del servidor, con la publicidad
+e8-push-anuncios-20261225          d3020f507 12-25 07:38 0/80 0% fix(movil): los avisos más viejos se piden con la fecha como la espera
+e8-push-anuncios-20261225          63d39d420 12-25 07:40 0/50 0% test(movil): el anuncio de la app contra publicidad de verdad
+e8-push-anuncios-20261225          a2e868fb5 12-25 08:55 0/172 0% feat(publicidad): alta de campaña en palabras, con tamaño aproximado d
+e8-push-anuncios-20261225          bd931f2fb 12-25 09:38 0/127 0% fix(publicidad): nadie aprueba su propia campaña ni su propia imagen
+e8-push-anuncios-20261225          6095c1a6c 12-25 09:38 0/150 0% test(publicidad): subir archivos por HTTP con clave de idempotencia
+e8-push-anuncios-20261225          f779eda95 12-25 10:46 58/68 85% fix(publicidad): topes de gasto iguales a los de la factura, con vista
+e8-push-anuncios-20261225          ab6f7ad64 12-25 10:54 0/13 0% feat(backoffice): avisa que el tope diario es aproximado con cobro por
+e8-push-anuncios-20261225          83d291819 12-25 10:56 6/6 100% fix(publicidad): el mes del límite no retrocede
+e8-push-anuncios-20261225          8bd877538 12-25 11:31 42/71 59% fix(publicidad): tope diario exacto por toque y un solo cobro por vist
+e8-push-anuncios-20261225          7bf190961 12-25 18:16 2/2 100% fix(sql): la prueba de humo no impide sembrar despues la politica de a
+e8-push-anuncios-20261225          b0a063687 12-25 18:16 2/2 100% fix(sql): la prueba de humo no impide sembrar despues la politica de a
+e8-push-anuncios-20261225          717a395f6 12-25 21:24 0/17 0% refactor(notificaciones): la búsqueda del hecho comercial va con la ba
+e8-push-anuncios-20261225          dba9babdd 12-25 21:37 0/106 0% fix(app): tocar un aviso ya no deja la pantalla en blanco [skip ci]
+e8-push-anuncios-20261225          aefee4756 12-25 21:49 0/1 0% docs(e8): evidencia de la bandeja contra los servicios reales [skip ci
+e8-push-anuncios-20261225          045ff96ec 12-25 22:19 0/75 0% fix(app): «Mi puntaje» abre desde un aviso y los estados vacíos se lee
+e8-push-anuncios-20261225          4003bed47 12-26 01:47 0/305 0% feat(publicidad): una campaña sin autor registrado no se aprueba ni se
+e8-push-anuncios-20261225          247347ee9 12-26 02:16 0/38 0% fix(publicidad): sin publicidad en el paquete lo dice en palabras; rec
+happy-hopper-tvzma3                feb8d4335 12-25 00:43 0/0 100% chore: normaliza el fin de línea de gradlew.bat según .gitattributes
+n2-vigia-host-20261224             773aad53d 12-25 04:20 0/3 0% test(vigia): la prueba instala su propio doble de Coolify aunque el co
+n3-caos-20261224                   068ad7823 12-25 01:50 0/470 0% test(caos): guion del ensayo de caos sobre el stack de TEST con sus li
+n3-caos-20261224                   6fa3040a5 12-25 01:52 0/52 0% test(caos): medidor de casos con dinero sintetico (misma clave dos vec
+n3-caos-20261224                   4a160d9db 12-25 02:03 0/6 0% fix(kafka): crear la cola muerta de los topicos declarados por constan
+n3-caos-20261224                   733530938 12-25 02:14 1/6 16% fix(identidad): la KYC aprobada que llega antes que la iniciada activa
+n3-caos-20261224                   77192dddc 12-25 02:14 1/31 3% fix(garantia): el reverso que llega antes que su recargo ya no se pier
+n3-caos-20261224                   c44b6d5fe 12-25 02:46 0/30 0% test(caos): ocho caidas sobre dev, punto de entrada unico e infra del 
+n3-caos-20261224                   c9caf0341 12-25 04:39 0/40 0% test(caos): casos y carga sobre N1, y rafaga de ingresos que mata a id
+n3-caos-20261224                   8606d0725 12-25 04:47 3/66 4% fix(identidad): cupo de calculos Argon2 simultaneos para que cuatro in
+n3-caos-20261224                   64ecdb849 12-25 06:13 0/80 0% test(garantia): partir las pruebas del ingreso al fondo (regla tamano-
+pablo/arreglos-a-test-20261225     85b94ed75 12-25 11:16 1/1 100% fix(test): topes de CPU y plazo de la credencial de servicio (#1058 y 
+t1-permisos-reales-20261225-h13    2cda59d2e 12-26 02:39 0/6 0% ci: el inventario de dependencias sale aunque el escaneo de secretos f
+t1-permisos-reales-20261225-h26    5cbccc645 12-26 02:01 0/124 0% feat(plataforma): la bitácora dice qué regla de la base rechazó una es
+t1-permisos-reales-20261225-h5     463c504dc 12-25 11:07 81/81 100% ci(frontend): E2E en tres partes, la app una sola vez y clientes Dart 
