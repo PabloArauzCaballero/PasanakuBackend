@@ -1,3 +1,30 @@
+# Estado al sábado 26 de diciembre, 17:35 (hora de Bolivia)
+
+Este bloque manda sobre lo que sigue más abajo.
+
+- **En `dev`: 33248b721.** Primera tanda (#1204) y segunda (#1205) fusionadas, comprobadas por ascendencia.
+- **Plan del pase: uno solo**, domingo 27 de 08:00 a 14:00, con lo que esté en `dev` al cerrar el código (domingo 02:00). #1203 queda de respaldo.
+- **Tercera tanda:** rama `claude/f1-tanda-tres-20261226`, un solo PR. Entra solo lo aprobado por otra persona y en verde antes de las 02:00.
+
+| Pieza | Rama | Punta | Revisión |
+|---|---|---|---|
+| 307 y #1147 | `claude/s3-307-y-1147-20261226` | `dbd74474b` | Aprobada; ya unida a la tanda |
+| 218 y 216 | `claude/s5-negocios-20261226` | `3168c8cf1` | Aprobadas |
+| 120, 277 y 116 | la misma | a entregar encima | 120 y 277 aprobadas con arreglos pedidos; 116 devuelta |
+| 111 | `claude/s6-fotos-111-20261226` | a entregar | Aprobada en `6debb7cd3`; ajustes pedidos |
+| 127 | `claude/s6-archivos-20261226` | `37d93caf2` | Devuelta; si no está a las 23:30 pasa a la siguiente |
+| 245 | `claude/s4-dinero-app-20261226` | `e3de82e7b` | Aprobada |
+| 65, 208, 284, 181 y 286 | la misma | a entregar encima | Devueltas; a las 23:00 se separa lo que no esté |
+| Cuota con código | `claude/s4-cuota-con-codigo-20261226` | sin empezar | En pausa |
+
+- **Ensayo del pase:** `claude/s1-ensayo-pase-completo-20261226` (`bddd3442d`), ida y vuelta: SEGUIR. Se repite con el commit final.
+- **Guiones del servidor:** `claude/s2-guia-pase-completo-20261226`. `ffac38806` NO está aprobado: nadie los corre hasta que otra persona apruebe la versión corregida.
+- **CI del commit final:** corrida manual de `ci.yml` sobre una rama con ese commit exacto; la de `dev` por push omite lo que no cambió.
+- **Falta de personas:** quién opera el servidor (hoy y domingo desde las 07:00) y dos personas de publicidad.
+- **Sesiones:** S1 a S6 llevan la etiqueta `aportaya-pase-domingo`.
+
+---
+
 # Retomar las fusiones hacia dev y TEST
 
 Para quien no vio nada de esto. Actualizado: 2026-12-26, 20:20 UTC.
