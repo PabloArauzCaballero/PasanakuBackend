@@ -1,6 +1,6 @@
 Pase a TEST, paso 1 de 2: 27/12, de 08:00 a 14:00 de Bolivia
 
-**No fusionar antes del domingo 27.** Fusiona solo la orquestadora, con el respaldo hecho y el despliegue automático en pausa. El mensaje de la fusión no puede decir `[skip ci]`: la app no se construiría y TEST quedaría cerrado sin poder seguir.
+**NO FUSIONAR antes del pase del domingo; lo fusiona la orquestadora**, el 27/12, con el respaldo hecho y el despliegue automático en pausa. El mensaje de la fusión no puede decir `[skip ci]`: la app no se construiría y TEST quedaría cerrado sin poder seguir.
 
 **Qué lleva.** Lo que ya está en `dev`: las corridas 8 y 9 (#1189), la última unión y la corrida chica (#1196).
 
