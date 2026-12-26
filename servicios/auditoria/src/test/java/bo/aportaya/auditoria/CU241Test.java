@@ -109,6 +109,44 @@ class CU241Test extends BaseDeTableros {
 
     @Test
     @DisplayName(
+            "cuadre: borrar un tablero compartido deja quién fue y con qué áreas estaba; uno que nadie más veía, no")
+    void borrarUnoCompartidoDejaRastro() {
+        var duena = financiera();
+        UUID compartido = en(() -> cu240.crear(UUID.randomUUID(), armado("Caja", saldo), duena))
+                .tablero()
+                .id();
+        UUID suyo = en(() -> cu240.crear(UUID.randomUUID(), armado("Mío", saldo), duena))
+                .tablero()
+                .id();
+        en(() -> cu241.compartir(compartido, 1, FINANCIERO, duena));
+
+        rechaza("AP-CU240-03", 409, () -> borrar(compartido, 1, duena));
+        assertThat(borrados(compartido, duena)).as("no se borró: no hay rastro").isZero();
+        en(() -> borrar(compartido, 2, duena));
+        en(() -> borrar(suyo, 1, duena));
+
+        assertThat(borrados(compartido, duena)).isEqualTo(1L);
+        assertThat(borrados(suyo, duena)).isZero();
+    }
+
+    private Object borrar(UUID id, int version, bo.aportaya.auditoria.aplicacion.CU240ArmarTablero.Lector quien) {
+        cu240.borrar(id, version, quien);
+        return null;
+    }
+
+    private static long borrados(UUID id, bo.aportaya.auditoria.aplicacion.CU240ArmarTablero.Lector quien) {
+        return (long) dslFixtura.fetchValue(
+                """
+                SELECT count(*) FROM comun.bitacora_evento
+                 WHERE entidad = 'tablero' AND entidad_id = ? AND actor_usuario_id = ?
+                   AND valor_anterior = '{"areas":["FINANCIERO"]}'::jsonb AND valor_nuevo = '{"borrado":true}'::jsonb
+                """,
+                id,
+                quien.ctx().usuarioId());
+    }
+
+    @Test
+    @DisplayName(
             "Dada una persona que veía un tablero compartido · Cuando pierde el permiso de esa área · Entonces deja"
                     + " de verlo en el momento")
     void criterio3() {

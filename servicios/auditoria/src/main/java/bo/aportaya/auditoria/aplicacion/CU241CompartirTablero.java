@@ -6,7 +6,6 @@ import bo.aportaya.auditoria.dominio.AreaDeTablero;
 import bo.aportaya.auditoria.dominio.IndicadorDisponible;
 import bo.aportaya.auditoria.dominio.Tablero;
 import bo.aportaya.auditoria.dominio.Tablero.Armado;
-import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio;
 import bo.aportaya.auditoria.infraestructura.TableroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -20,7 +19,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,19 +34,12 @@ public class CU241CompartirTablero {
     private final Datos datos;
     private final CU240ArmarTablero armar;
     private final TableroRepositorio tableros;
-    private final BitacoraRepositorio bitacora;
     private final Reloj reloj;
 
-    public CU241CompartirTablero(
-            Datos datos,
-            CU240ArmarTablero armar,
-            TableroRepositorio tableros,
-            BitacoraRepositorio bitacora,
-            Reloj reloj) {
+    public CU241CompartirTablero(Datos datos, CU240ArmarTablero armar, TableroRepositorio tableros, Reloj reloj) {
         this.datos = datos;
         this.armar = armar;
         this.tableros = tableros;
-        this.bitacora = bitacora;
         this.reloj = reloj;
     }
 
@@ -62,7 +53,7 @@ public class CU241CompartirTablero {
             if (!tableros.compartir(dsl, id, actual.duenoId(), version, areas, ahora)) {
                 throw CU240ArmarTablero.cambio();
             }
-            rastro(dsl, id, lector, json(actual.areas()), json(areas), ahora);
+            armar.rastro(dsl, id, lector, json(actual.areas()), json(areas), ahora);
             return armar.vista(dsl, id, lector);
         });
     }
@@ -84,7 +75,7 @@ public class CU241CompartirTablero {
             if (!tableros.pasarA(dsl, id, version, lector.ctx().usuarioId(), ahora)) {
                 throw CU240ArmarTablero.cambio();
             }
-            rastro(
+            armar.rastro(
                     dsl,
                     id,
                     lector,
@@ -93,19 +84,6 @@ public class CU241CompartirTablero {
                     ahora);
             return armar.vista(dsl, id, lector);
         });
-    }
-
-    private void rastro(DSLContext dsl, UUID id, Lector lector, String antes, String despues, OffsetDateTime ahora) {
-        bitacora.registrarCambioDeConfiguracion(
-                dsl,
-                "tablero",
-                id,
-                lector.ctx().usuarioId(),
-                lector.ctx().rol(),
-                UUID.fromString(lector.ctx().traza().id()),
-                antes,
-                despues,
-                ahora);
     }
 
     private static String duena(UUID persona) {
@@ -130,7 +108,7 @@ public class CU241CompartirTablero {
     }
 
     /** Son nombres de un enum: no hay nada que escapar. */
-    private static String json(Collection<AreaDeTablero> areas) {
+    static String json(Collection<AreaDeTablero> areas) {
         return areas.stream()
                 .sorted()
                 .map(a -> "\"" + a.name() + "\"")
