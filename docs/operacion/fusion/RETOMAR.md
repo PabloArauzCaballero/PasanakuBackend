@@ -67,6 +67,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | 306: el aviso al equipo por un ticket vencido se dirige por el permiso `TICKET_ATENDER`, no por nombre de rol | sin PR | por escribir (E5) | R4 |
 | 307: límites de las invitaciones por número | sin PR | por escribir (E12) | R5 |
 | 309: al abrir una invitación que no corresponde, la app explica y ofrece una salida útil, sin «Reintentar» y sin decir de quién es | sin PR | por escribir (E4) | R2 |
+| Pruebas y pacto de la 302 | sin PR | `d20475df9` (E12) | revisión |
 | Texto del cierre | sin PR | `672427062` | revisión |
 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`; falta R1) |
 | Mejora visual | sin PR | `77bd73a94` (V1) y piezas sin publicar | Cherry-pick, SIN `1e8b4b37d` ni `3e5991fe2`. Las imágenes de referencia se regeneran una vez |
@@ -196,7 +197,7 @@ A medias, NO unir: 194 `cd479c1cb` · registros sin saldos `b649a8cc3` · movimi
 `e2a4d11dd` (E14, tope de compras): falta `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` en `infra/seeders/minimos/10-roles-y-permisos.json`.
 Cada una dice en su REPORTE qué falta.
 268 `7d15828db` (E12, sin revisar) · 200 `ccb5d942a` (E11, sin revisar) · recuperación asistida `f80e5e554` (E17, sin revisar).
-Por escribir: 308, respuestas de las invitaciones por número (E12 con Cumplimiento; revisa R4).
+Por escribir: 308, respuestas de las invitaciones por número, y 310, supresión de las invitaciones (E12 con Cumplimiento; revisa R4).
 Sin commit todavía: 292, 294, 297 y 301. 302 es de TEST. Lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
 Al unir 230/240 con la 261 chocan en `CU25DeclararIncumplimiento.java`: queda la llamada de la 261 (`aFavor.aplicar`), y
 `CU25AtrasoDesestimadoTest` tiene que pasar. E6 agrega un control al unirlas.
@@ -246,4 +247,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 309.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 310.
