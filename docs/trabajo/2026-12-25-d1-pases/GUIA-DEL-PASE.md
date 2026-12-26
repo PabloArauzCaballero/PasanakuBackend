@@ -36,6 +36,7 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 - [ ] **Lo primero: la corrida completa del CI**, abajo, dice `SEGUIR`. El verde normal de `dev` no alcanza, porque saltea lo que no cambió.
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
+- [ ] **La hora:** el pase no carga datos iniciales **entre las 20:00 y las 24:00 de Bolivia**, porque lo cargado a esa hora rige recién al día siguiente (T1). Se empieza de mañana; los pasos 4 y 6 lo comprueban.
 - [ ] El paquete de E11 (`-h9`, `-h12` y `-h14`, en un solo PR) está en el pase. #1048 ya está en `dev`, y sin ese paquete cada retiro de un integrante deja plata en la billetera del grupo. Si falta, no empezar.
 - [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba). #1056 sola no alcanza para #1052.
 - [ ] **#1175 y #1177 van juntos, o ninguno**, y con ellos la condición 217: un asiento que queda en espera avisa a una persona.
@@ -1043,6 +1044,15 @@ alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a corre
 
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
 
+**La hora** (hora de Bolivia, no la del servidor):
+
+```bash
+a_tiempo() { [ "$(TZ=America/La_Paz date +%-H)" -lt "$1" ] && echo SEGUIR || echo "PARAR: son las $(TZ=America/La_Paz date +%H:%M) en Bolivia"; }
+a_tiempo 16
+```
+
+Con `PARAR`, dejarlo para mañana. Quedan al menos cuatro horas para esperar la app, construir y cargar los datos antes de las 20:00.
+
 Última comprobación antes de cortar. Si no dice `SEGUIR`, **no pasar de acá**:
 
 ```bash
@@ -1185,6 +1195,14 @@ if [ "$(wc -l < respaldos/canales-esperados.txt)" -gt 100 ] && [ ! -s respaldos/
 ```
 
 ## Paso 6 · Construir y desplegar
+
+**Antes de lanzarlo**, porque al terminar de construir carga los datos iniciales solo:
+
+```bash
+a_tiempo 18
+```
+
+Con `PARAR`, no lanzarlo: avisar a la orquestadora, que decide si TEST espera cerrado hasta después de las 00:00 o vuelve a la versión anterior. Si se cerró la terminal, volver a pegar la función del paso 4.
 
 Que los guiones instalados en el paso 4-C sean los del código que quedó en `test`:
 
