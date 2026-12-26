@@ -25,7 +25,7 @@ A `test` fusiona solo la orquestadora. Qué falta fusionar en `dev`: [RETOMAR.md
 
 **Dueña de cada condición que frena:** 275, D1 · 204, T1 (ensayo final) · 270, E15 (visto de R1; R7 ya dio conforme a 61372503e) · 261, E6 · 238, E15 · 258 y 239, E17 y E4 · 280, E11 · 285, E5 (vistos de R4 y R5) · 205, E4 (visto de R1).
 
-**Cuatro condiciones de R7**, y dónde están en la guía: orden `grupos`, `aportes`, `nucleo-financiero` (paso 6) · vencimiento de compras en `-` hasta resolver las entregas sin pagar (pasos 1 y 7) · `libro -agregar` después de subir y antes de cerrar días (7-I) · `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` sin cargar (queda en `false`).
+**Cuatro condiciones de R7**, y dónde están en la guía: orden `identidad` y `notificaciones`, `grupos`, `aportes`, `nucleo-financiero` (paso 6) · vencimiento de compras en `-` hasta resolver las entregas sin pagar (pasos 1 y 7) · `libro -agregar` después de subir y antes de cerrar días (7-I) · `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` sin cargar (queda en `false`).
 
 **Recomendación:** hacerlo, con el paso 1 = **#1189, la última unión y una corrida mínima con la 285, la 296 y el motivo de la 205 en la app**. #1189 solo, no. El paso 2 lleva la corrida chica, la cuota con código, lo que espera permiso (E2, E7, E8, E9, E10) y la tanda visual.
 
