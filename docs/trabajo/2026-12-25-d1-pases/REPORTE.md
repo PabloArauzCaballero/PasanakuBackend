@@ -2,6 +2,8 @@
 
 > **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 275 de las 301 condiciones siguen abiertas.
 
+> **Si empezás desde cero, leé primero [PLAN-B.md](./PLAN-B.md):** es el plan vigente (TEST en dos pasos, el primero el domingo 27/12), con lo que falta y quién lo tiene. Los números de este reporte son anteriores a esa decisión.
+
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
 
