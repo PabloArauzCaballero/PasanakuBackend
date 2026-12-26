@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 05:15 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 05:23 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -63,7 +63,6 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 |---|---|---|---|
 | Bandeja, anuncios y 224 | #1202 (borrador) | `0fe2c304a` | Faltan dos observaciones de R3 y los vistos de R2 y R3. Va después de #1178 |
 | Negocios. Va PRIMERO | #1178 | `90d2b4a3a` (ya trae la punta de #1196) | R3 conforme; R2 renueva; su CI cuando #1196 esté en `dev` en verde |
-| Un solo contrato para pagar por un banco. Va DESPUÉS de #1178 | #1181 | `f019cf23a`; E1 la une sobre `90d2b4a3a`, núcleo 3.45.0 | R7, R1. Trae cambio de base: primero el esquema |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
 | 306: el aviso al equipo por un ticket vencido se dirige por el permiso `TICKET_ATENDER`, no por nombre de rol | sin PR | por escribir (E5) | R4 |
@@ -199,6 +198,8 @@ y la abre con `git fetch <archivo> <rama>`.
 191 `268f13c7a` · #1195 `5cbccc645` · `9df871d73` (E6) · 288 `da17241bb` (E4).
 A medias, NO unir: 194 `cd479c1cb` · registros sin saldos `b649a8cc3` · movimientos sin identificadores `0c04567dd` (E1).
 `e2a4d11dd` (E14, tope de compras): falta `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` en `infra/seeders/minimos/10-roles-y-permisos.json`.
+#1181 (E1): trae por antecesores #1125 (133 y 188), la 84 y la 221. E1 la dejó unida sobre #1178, núcleo 3.45.0, en rama nueva; faltan R1 en #1125 y R7.
+Va después de #1178, que funciona sin ella.
 Cada una dice en su REPORTE qué falta.
 268 `7d15828db` (E12, sin revisar) · 200 `ccb5d942a` (E11, sin revisar) · recuperación asistida `f80e5e554` (E17, sin revisar).
 Por escribir: 308, respuestas de las invitaciones por número, y 310, supresión de las invitaciones (E12 con Cumplimiento; revisa R4).
