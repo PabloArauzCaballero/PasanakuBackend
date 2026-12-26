@@ -173,13 +173,13 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
 
   /// La evidencia ya se usó (o el servidor la rechazó): no sirve para otro intento.
   void descartarEvidencia() {
-    if (state.evidencia == null) return;
+    if (!ref.mounted || state.evidencia == null) return;
     state = const EstadoDelSegundoFactor();
   }
 
   /// Cambió el monto o el destino, o se salió de la pantalla: el desafío no sirve para otro retiro.
   void reiniciar() {
-    state = const EstadoDelSegundoFactor();
+    if (ref.mounted) state = const EstadoDelSegundoFactor();
   }
 
   /// La persona cambió lo que va a retirar: si ya había un desafío o una evidencia de OTRO retiro, se descartan.
@@ -193,7 +193,8 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
   }
 }
 
+/// Se libera al salir: la evidencia de un retiro no sobrevive a su pantalla.
 final segundoFactorDeRetiroProvider =
-    NotifierProvider<SegundoFactorDeRetiro, EstadoDelSegundoFactor>(
+    NotifierProvider.autoDispose<SegundoFactorDeRetiro, EstadoDelSegundoFactor>(
       SegundoFactorDeRetiro.new,
     );

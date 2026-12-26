@@ -123,6 +123,8 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
         clave: _claveDe(t),
         desde: ref.read(ahoraProvider)(),
         mandada: mandada,
+        formularioId: t.formularioId,
+        contenido: t._contenido,
       );
 
   String _claveDe(Transferencia t) => ref
@@ -146,7 +148,7 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
         options: Options(headers: {'Idempotency-Key': o.clave}),
       );
       idempotencia.cerrar(t.formularioId);
-      await enDuda.resuelta();
+      await enDuda.resuelta(o);
       if (!ref.mounted) return;
       state = AsyncData(SalidaTransferencia.fromJson(r.data!));
       ref
@@ -155,7 +157,7 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
     } catch (e) {
       idempotencia.trasElFallo(t.formularioId, e);
       final error = errorDeOperacion(e, yaEnDuda: yaEnDuda);
-      if (error is! ErrorEnDuda) await enDuda.resuelta();
+      if (error is! ErrorEnDuda) await enDuda.resuelta(o);
       if (!ref.mounted) return;
       state = AsyncError(error, StackTrace.current);
     }

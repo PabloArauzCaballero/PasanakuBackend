@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../proveedores/sesion.dart';
 import 'puertos/almacen_seguro.dart';
 
-/// Un pago o una transferencia que se mandó y todavía no se sabe cómo terminó.
+/// Un pago, una transferencia o un retiro que se mandó y todavía no se sabe cómo terminó.
 class OperacionEnDuda {
   const OperacionEnDuda({
     required this.ruta,
@@ -13,6 +13,8 @@ class OperacionEnDuda {
     required this.clave,
     required this.desde,
     this.mandada = true,
+    this.formularioId,
+    this.contenido = '',
   });
 
   factory OperacionEnDuda.desdeTexto(String texto) {
@@ -23,6 +25,8 @@ class OperacionEnDuda {
       clave: j['clave'] as String,
       desde: DateTime.parse(j['desde'] as String),
       mandada: j['mandada'] != false,
+      formularioId: j['formularioId'] as String?,
+      contenido: j['contenido'] as String? ?? '',
     );
   }
 
@@ -37,12 +41,30 @@ class OperacionEnDuda {
   /// disco en diferido, y cerrar la app de golpe en el instante del pago perdía la marca.
   final bool mandada;
 
+  /// De qué formulario y con qué contenido es la [clave]: volver a hacer lo mismo la retoma.
+  /// `null` en lo que guardó una versión anterior de la app.
+  final String? formularioId;
+  final String contenido;
+
+  /// La misma, con el momento desde el que se espera que la repitan.
+  OperacionEnDuda apartadaEn(DateTime ahora) => OperacionEnDuda(
+    ruta: ruta,
+    cuerpo: cuerpo,
+    clave: clave,
+    desde: ahora,
+    mandada: mandada,
+    formularioId: formularioId,
+    contenido: contenido,
+  );
+
   String get texto => jsonEncode({
     'ruta': ruta,
     'cuerpo': cuerpo,
     'clave': clave,
     'desde': desde.toUtc().toIso8601String(),
     'mandada': mandada,
+    'formularioId': ?formularioId,
+    'contenido': contenido,
   });
 
   ({String monto, String moneda})? get importe => switch (cuerpo['monto']) {
@@ -62,16 +84,34 @@ class AlmacenDeOperacionEnDuda {
   final AlmacenSeguro _almacen;
   final Future<String?> Function() _usuario;
 
-  Future<String?> _clave() async {
+  /// Lo que dura apartada una operación para repetirla con su misma clave.
+  static const vigenciaParaRepetir = Duration(hours: 24);
+
+  static const _enDuda = 'operacion_en_duda_';
+  static const _porRepetir = 'operacion_por_repetir_';
+
+  Future<String?> _clave(String cual) async {
     final id = await _usuario();
-    return id == null ? null : 'operacion_en_duda_$id';
+    return id == null ? null : '$cual$id';
   }
 
   /// Si no se puede leer se sigue como si no hubiera: un almacén roto no puede dejar a la persona
   /// sin pagar para siempre.
-  Future<OperacionEnDuda?> leer() async {
+  Future<OperacionEnDuda?> leer() => _leer(_enDuda);
+
+  /// La que se dio por no hecha y la persona todavía puede repetir (condición 284). Se guarda
+  /// aparte para que cerrar la app otra vez, antes de repetirla, no le cambie la clave.
+  Future<OperacionEnDuda?> porRepetir(DateTime ahora) async {
+    final o = await _leer(_porRepetir);
+    if (o == null) return null;
+    if (ahora.difference(o.desde) < vigenciaParaRepetir) return o;
+    await _sinFrenar(_porRepetir, _almacen.borrar);
+    return null;
+  }
+
+  Future<OperacionEnDuda?> _leer(String cual) async {
     try {
-      final clave = await _clave();
+      final clave = await _clave(cual);
       final texto = clave == null ? null : await _almacen.leer(clave);
       return texto == null ? null : OperacionEnDuda.desdeTexto(texto);
     } catch (_) {
@@ -81,15 +121,35 @@ class AlmacenDeOperacionEnDuda {
 
   /// Si el almacén del teléfono falla no se frena la operación: se pierde solo esta red, y la
   /// clave de idempotencia en memoria sigue protegiendo el reintento.
-  Future<void> guardar(OperacionEnDuda o) => _sinFrenar((clave) async {
-    await _almacen.guardar(clave, o.texto);
-  });
+  Future<void> guardar(OperacionEnDuda o) =>
+      _sinFrenar(_enDuda, (clave) => _almacen.guardar(clave, o.texto));
 
-  Future<void> borrar() => _sinFrenar(_almacen.borrar);
+  Future<void> borrar() => _sinFrenar(_enDuda, _almacen.borrar);
 
-  Future<void> _sinFrenar(Future<void> Function(String clave) hacer) async {
+  /// Deja de estar en duda y queda para repetir. Primero se guarda y después se borra: un corte en
+  /// el medio no la pierde.
+  Future<void> apartar(OperacionEnDuda o, DateTime ahora) async {
+    await _sinFrenar(
+      _porRepetir,
+      (clave) => _almacen.guardar(clave, o.apartadaEn(ahora).texto),
+    );
+    await borrar();
+  }
+
+  /// Se sabe cómo terminó: la próxima igual es otra operación.
+  Future<void> terminar(String claveDeLaOperacion) async {
+    await borrar();
+    if ((await _leer(_porRepetir))?.clave == claveDeLaOperacion) {
+      await _sinFrenar(_porRepetir, _almacen.borrar);
+    }
+  }
+
+  Future<void> _sinFrenar(
+    String cual,
+    Future<void> Function(String clave) hacer,
+  ) async {
     try {
-      final clave = await _clave();
+      final clave = await _clave(cual);
       if (clave != null) await hacer(clave);
     } catch (_) {
       return;
@@ -97,7 +157,7 @@ class AlmacenDeOperacionEnDuda {
   }
 }
 
-/// Lo que comparten pagar y transferir: anotar la operación mientras se escribe el código y
+/// Lo que comparten pagar, transferir y retirar: anotar la operación mientras se escribe el código y
 /// borrarla si la persona desiste o se va. Lo ya mandado no se toca.
 class AnotadorDeOperacion {
   AnotadorDeOperacion(this._almacen);
@@ -118,7 +178,8 @@ class AnotadorDeOperacion {
     if (guardada?.clave == clave && !guardada!.mandada) await _almacen.borrar();
   }
 
-  Future<void> resuelta() => _almacen.borrar();
+  /// Terminó: ni en duda ni para repetir.
+  Future<void> resuelta(OperacionEnDuda o) => _almacen.terminar(o.clave);
 }
 
 final almacenDeOperacionEnDudaProvider = Provider<AlmacenDeOperacionEnDuda>(

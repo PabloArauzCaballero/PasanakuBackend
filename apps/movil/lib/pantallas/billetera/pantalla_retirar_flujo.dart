@@ -88,14 +88,31 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
     if (sigue && mounted && _monto == monto) await _pedirCodigo();
   }
 
-  /// Abre el desafío ligado a lo que está en pantalla.
-  Future<void> _pedirCodigo() => ref
-      .read(segundoFactorDeRetiroProvider.notifier)
-      .abrir(
-        cuentaId: widget.cuentaId,
-        monto: _monto!,
-        instrumentoDestinoId: _destino,
-      );
+  /// Abre el desafío ligado a lo que está en pantalla. Se anota antes: ver `AnotadorDeOperacion`.
+  Future<void> _pedirCodigo() async {
+    final monto = _monto!;
+    ref
+        .read(retirarSaldoProvider.notifier)
+        .anotar(
+          cuentaId: widget.cuentaId,
+          monto: monto,
+          instrumentoDestinoId: _destino,
+        )
+        .ignore();
+    await ref
+        .read(segundoFactorDeRetiroProvider.notifier)
+        .abrir(
+          cuentaId: widget.cuentaId,
+          monto: monto,
+          instrumentoDestinoId: _destino,
+        );
+  }
+
+  /// Volver a editar: todavía no se mandó nada.
+  void _desistir() {
+    ref.read(segundoFactorDeRetiroProvider.notifier).reiniciar();
+    ref.read(retirarSaldoProvider.notifier).desistir().ignore();
+  }
 
   /// Con la evidencia en mano se pide el retiro: la MISMA clave de idempotencia con que se ligó.
   void _enviarConEvidencia(String evidencia) => ref
@@ -107,6 +124,15 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
         evidenciaMfa: evidencia,
         cotizacionId: _cotizada?.cotizacionId,
       );
+
+  void _cambioElMonto(String? monto) {
+    setState(() => _monto = monto);
+    // Con otro importe, ese aviso ya no habla de lo que está en pantalla.
+    if (AvisoDeRetiroIgual.es(ref.read(retirarSaldoProvider).error)) {
+      ref.invalidate(retirarSaldoProvider);
+    }
+    _cambioElRetiro();
+  }
 
   void _cambioElRetiro() => ref
       .read(segundoFactorDeRetiroProvider.notifier)
@@ -132,21 +158,6 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
       }
     });
   }
-
-  /// La evidencia ya se verificó pero el retiro no confirmó (timeout o 5xx): se reintenta con la
-  /// MISMA evidencia y la MISMA clave, sin pedir otro código.
-  Widget _reintentar(AsyncValue<Object?> envio, String? evidencia) => Boton(
-    texto: TextosSegundoFactorDeRetiro.reintentarRetiro,
-    variante: BotonVariante.primario,
-    expandido: true,
-    cargando: envio.isLoading,
-    motivoDeBloqueo: envio.isLoading
-        ? null
-        : TextosSegundoFactorDeRetiro.reintentarRetiroDetalle,
-    onPressed: envio.hasError && evidencia != null
-        ? () => _enviarConEvidencia(evidencia)
-        : null,
-  );
 
   /// Primero ver cuánto llega; recién con eso a la vista, confirmar.
   Widget _continuar(
@@ -174,26 +185,10 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _loQueSeAutoriza(),
+        LoQueSeRetira(cotizada: _cotizada, cuenta: _cuenta),
         const SizedBox(height: Espacio.s2),
         boton,
       ],
-    );
-  }
-
-  /// Cuánto llega y a qué cuenta, al lado de lo que lo autoriza: el botón y el código (vinculación
-  /// dinámica: quien paga ve importe y destino en cada paso).
-  Widget _loQueSeAutoriza() {
-    final neto = _cotizada?.cotizacion.neto;
-    final cuenta = _cuenta;
-    if (neto == null || cuenta == null) return const SizedBox.shrink();
-    return Text(
-      TextosDeRetiro.recibisEn(
-        formatearMonto(monto: neto.monto, moneda: neto.moneda.value),
-        '${cuenta.entidadFinanciera} ${cuenta.enmascarado}'.trim(),
-      ),
-      textAlign: TextAlign.center,
-      style: Tipo.cuerpoFuerte.copyWith(color: Tokens.of(context).text),
     );
   }
 }
