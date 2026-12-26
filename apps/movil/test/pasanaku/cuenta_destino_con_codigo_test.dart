@@ -65,6 +65,8 @@ class _Entregas {
     );
     final numero = '${cuerpo['numeroCuenta']}';
     final previa = cuentas[numero];
+    // Una rechazada se vuelve a registrar, igual o corregida: pide código y va a revisión (6.4.0).
+    final corrige = previa?.estado == 'RECHAZADA';
     switch (o.path) {
       case '/cuentas-bancarias/mia':
         final mia = cuentas.entries
@@ -77,17 +79,21 @@ class _Entregas {
           _porConfirmar(
             '****${numero.substring(numero.length - 4)}',
             _destino,
-            hay: previa == null,
-            banco: previa == null ? '${cuerpo['entidadFinanciera']}' : banco,
+            hay: previa == null || corrige,
+            banco: previa == null || corrige
+                ? '${cuerpo['entidadFinanciera']}'
+                : banco,
           ),
         );
       case '/cuentas-bancarias':
         if (rechazoAlRegistrar case final c?) return no(c);
-        if (previa == null && cuerpo['evidenciaMfa'] == null) {
+        if ((previa == null || corrige) && cuerpo['evidenciaMfa'] == null) {
           return no('AP-CU18-17');
         }
         final esNueva = previa == null;
-        final cuenta = previa ?? (id: _nueva, estado: 'PENDIENTE');
+        final cuenta = corrige
+            ? (id: previa!.id, estado: 'EN_REVISION')
+            : previa ?? (id: _nueva, estado: 'PENDIENTE');
         cuentas = {...cuentas, numero: cuenta};
         principal ??= cuenta.id;
         if (perderLaRespuesta) {
@@ -99,7 +105,9 @@ class _Entregas {
         return ok({
           'cuentaId': cuenta.id,
           'numeroEnmascarado': '****${numero.substring(numero.length - 4)}',
-          'entidadFinanciera': esNueva ? cuerpo['entidadFinanciera'] : banco,
+          'entidadFinanciera': esNueva || corrige
+              ? cuerpo['entidadFinanciera']
+              : banco,
           'estado': cuenta.estado,
           'esNueva': esNueva,
         }, esNueva ? 201 : 200);
@@ -409,13 +417,34 @@ void main() {
     expect(find.textContaining('2222'), findsOneWidget);
   });
 
+  testWidgets(
+    'la rechazada se corrige acá: dice cómo, pide el código y queda en revisión',
+    (t) async {
+      final servidor = _Entregas(
+        cuentas: {'10000004821': (id: _vieja, estado: 'RECHAZADA')},
+        principal: _vieja,
+      );
+      await abrir(t, servidor);
+      expect(find.textContaining('corregilo y guardala'), findsOneWidget);
+      await escribir(t, '10000004821');
+      expect(find.textContaining('Banco de prueba'), findsWidgets);
+      expect(servidor.a('/cuentas-bancarias'), isEmpty);
+      await confirmarElCodigo(t);
+      final registro = servidor.a('/cuentas-bancarias').single.cuerpo;
+      expect(registro['entidadFinanciera'], 'Banco de prueba');
+      expect(registro['evidenciaMfa'], isNotNull);
+      expect(find.text('En revisión'), findsOneWidget);
+      expect(find.byType(CampoOTP), findsNothing);
+    },
+  );
+
   group('cada rechazo dice su motivo, antes de pedir el código', () {
     for (final (codigo, motivo) in [
       ('AP-CU18-01', 'a tu nombre. Revisá el titular'),
       ('AP-CU18-03', 'Ese número no parece de una cuenta'),
       ('AP-CU18-05', 'La moneda no coincide'),
       ('AP-CU18-06', 'Ya registraste el máximo de cuentas'),
-      ('AP-CU18-19', 'con otro banco, tipo de cuenta o moneda'),
+      ('AP-CU18-19', 'Usá esos datos u otra cuenta. Si la rechazamos, la corregís'),
     ]) {
       testWidgets(codigo, (t) async {
         final servidor = _Entregas()..rechazoAlPreparar = codigo;

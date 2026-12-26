@@ -78,20 +78,21 @@ public class CuentaDestinoConfirmada {
         var numero = CuentaEnmascarada.de(entrada.numeroEnClaro(), pimienta, versionLlave);
         Optional<Cuenta> registrada = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             var previa = cuentas.porHash(dsl, ctx.usuarioId(), numero.hash());
-            previa.ifPresent(c -> CuentaYaRegistrada.exigirMismosDatos(c, entrada));
+            previa.ifPresent(c -> CuentaYaRegistrada.exigirMismosDatosOCorregible(c, entrada));
             if (previa.isEmpty()) {
                 // Se dice ahora: despues de escribir el codigo seria tarde.
                 cu18.exigirLugar(dsl, ctx.usuarioId());
             }
             return previa;
         }));
-        // Una rechazada se puede volver a pedir: cambia de estado, asi que tambien se confirma.
-        boolean yaEsta = registrada
-                .filter(c -> !"RECHAZADA".equals(c.estadoVerificacion()))
-                .isPresent();
+        // Una rechazada se puede volver a pedir, igual o corregida: cambia, asi que tambien se confirma.
+        boolean yaEsta =
+                registrada.filter(c -> !CuentaYaRegistrada.rechazada(c)).isPresent();
         return new PorConfirmar(
                 numero.enmascarado(),
-                registrada.map(Cuenta::entidad).orElse(entrada.entidadFinanciera()),
+                registrada
+                        .map(c -> CuentaYaRegistrada.conQueDatos(c, entrada).entidad())
+                        .orElse(entrada.entidadFinanciera()),
                 !yaEsta,
                 LigaduraDeCuenta.deRegistro(
                         ctx.usuarioId(),
