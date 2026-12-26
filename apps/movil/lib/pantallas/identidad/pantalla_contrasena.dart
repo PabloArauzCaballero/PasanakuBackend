@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
 import 'dominio/cu09_cambiar_clave.dart';
+import 'dominio/estado_sesion.dart' show sesionIdentidadProvider;
 import 'dominio/validaciones.dart';
 import 'llevar_a_la_vista.dart';
 import 'textos.dart';
@@ -130,7 +131,17 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
               ],
             ],
             pie: BarraDeAccion(
-              hijo: lista
+              hijo: r is ClaveCambiada && r.cierraEsta
+                  // La sesión ya no sirve: el perfil no se podría abrir.
+                  ? Boton(
+                      texto: TextosDeTramites.contrasenaVolverAEntrar,
+                      variante: BotonVariante.primario,
+                      expandido: true,
+                      onPressed: () => ref
+                          .read(sesionIdentidadProvider.notifier)
+                          .cerrarSesion(),
+                    )
+                  : lista
                   ? Boton(
                       texto: TextosDeTramites.contrasenaVolver,
                       variante: BotonVariante.secundario,

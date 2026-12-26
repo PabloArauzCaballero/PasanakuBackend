@@ -25,6 +25,7 @@ abstract final class TextosDeTramites {
       'Desde ahora entrás con la nueva. En tus otros dispositivos se cerró la sesión.';
   static const contrasenaListaCierraEsta =
       'Se cierra la sesión en todos tus dispositivos, también en este. Volvé a entrar con la nueva.';
+  static const contrasenaVolverAEntrar = 'Volver a entrar';
   static const contrasenaVolver = 'Volver a mi perfil';
   static const contrasenaEnDuda = 'No sabemos si se guardó';
   static const contrasenaEnDudaDetalle =

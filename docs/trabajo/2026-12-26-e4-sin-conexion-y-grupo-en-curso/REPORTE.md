@@ -1,6 +1,6 @@
 # Reporte — Sin conexión al comprar, y el grupo que ya empezó
 
-> **AVANCE: 7 / 7 — 100 %.**
+> **AVANCE: 8 / 8 — 100 %.**
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h18`
 - Peldaño de evidencia alcanzado: `REGRESSION_VERIFIED` en la app. CI no corrió: los commits llevan `[skip ci]`.
@@ -15,6 +15,7 @@
 | H1.S1.M5 | Varios intentos al cambiar la contraseña: desde cuándo volver a probar, y la salida por «¿Olvidaste tu contraseña?» | `flutter test test/identidad` | PASS |
 | H1.S1.M6 | Recorrido con servicios reales | navegador | PASS, `evidencia/recorrido.txt` |
 | H1.S1.M7 | El aviso de un fallo se ve también después de bajar a escribir | `flutter test test/identidad` | PASS |
+| H1.S1.M8 | «Sin entrega, plata devuelta» y «Volver a entrar» | `flutter test test/alianzas test/identidad/cambiar_clave_test.dart` | PASS |
 
 ## A medias
 ninguna

@@ -2,9 +2,11 @@ import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/campo_contrasena.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_contrasena.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_de_tramites.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
@@ -133,6 +135,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(TextosDeTramites.contrasenaListaDetalle), findsNothing);
+    expect(find.text(TextosDeTramites.contrasenaVolver), findsNothing);
+    final sesion = ProviderScope.containerOf(
+      t.element(find.byType(PantallaDeContrasena)),
+    ).read(sesionProvider);
+    await sesion.abrir(acceso: 'a', refresco: 'r');
+    expect(sesion.activa, isTrue);
+    await t.tap(find.text(TextosDeTramites.contrasenaVolverAEntrar));
+    await asentar(t);
+    expect(sesion.activa, isFalse, reason: 'el enrutador lleva al ingreso');
   });
 
   testWidgets('límite: a 320 con letra al doble, el error se lee entero', (

@@ -79,7 +79,8 @@ abstract final class TextosDeMisCompras {
     MiCompraEstadoEnum.RECHAZADA => 'No se pudo comprar',
     MiCompraEstadoEnum.ENTREGA_CONFIRMADA => 'Entregada',
     MiCompraEstadoEnum.PAGADA => 'Entregada y pagada',
-    MiCompraEstadoEnum.LIBERADA => 'Cancelada, plata devuelta',
+    // Se canceló o venció: el contrato no dice cuál.
+    MiCompraEstadoEnum.LIBERADA => 'Sin entrega, plata devuelta',
     MiCompraEstadoEnum.PAGO_FALLIDO => 'Entregada, pago en revisión',
   };
 
