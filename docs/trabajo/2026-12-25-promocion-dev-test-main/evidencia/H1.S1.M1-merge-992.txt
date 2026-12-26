@@ -1,0 +1,3 @@
+gh api pulls/992 → merged=true merge_commit=587aa91e0f1fd9601325c67af64155f9817f92b5 merged_at=2026-12-25T05:37:43Z
+check-runs de 70caf7160: skipped=8 success=11
+gh api pulls/989 → merged=true merge_commit=19f4dba49c1cd166b5f5d07d05bbef3986f7c604 (entró antes, orden de F1)
