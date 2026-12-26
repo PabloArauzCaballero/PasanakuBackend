@@ -25,7 +25,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 2. **#1196 dio rojo en `61372503e`** (ver «Última unión»). Como el commit cambia igual, **la corrida chica entra en el mismo #1196** y se
    gasta una sola CI: la punta de todo el paso 1 se arma en `claude/e5-soporte-20261225-h32`, que contiene `61372503e`.
    Falta ahí: la 303 terminada (`c1d62f3a0`), los arreglos de E14 y E16, sacar el aviso
-   interno de ticket vencido (`ConsumidorDeSoporteKafka` nombra roles y `RutasPorRolContratoTest` da rojo; **`rutas-por-rol.txt` solo se
+   por rol de ticket vencido; si tiene operador, se le avisa a esa persona (`ConsumidorDeSoporteKafka` nombra roles y `RutasPorRolContratoTest` da rojo; **`rutas-por-rol.txt` solo se
    achica, no se le suman líneas**) con una prueba de que el vencido se ve en la bandeja, y sus pruebas de Java. La app completa ya pasó: 3.060. Después: avanzar la rama de #1196 hasta esa punta sin forzar, con
    un último commit sin `[skip ci]`; vistos de R1 a R7 por la diferencia desde `61372503e`; CI completa con iPhone; y fusionar a
    `dev` con merge commit. Si `dev` sigue en `0f9d66ea4`, el árbol de la fusión tiene que ser el mismo que probó la CI
@@ -100,7 +100,7 @@ sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `6137
 
 **La CI de `61372503e` dio ROJO: no se fusiona así.** «E2E del backoffice (parte 2)», 8 pruebas, también al repetir: `visual-altas` y
 `visual-gasto-y-cobro` en tablet, `visual-erp-360` (generar un estado) y `visual-guia-procedimientos` en móvil. Contenido más ancho
-que la pantalla. Sospecha sin confirmar: el runner no tiene la fuente Inter. Lo arreglan E14 (las tres primeras) y E16 (la guía), sobre
+que la pantalla. Causa confirmada: el runner no tiene la fuente Inter y usa DejaVu Sans, más ancha. Probar siempre sin Inter instalada. Lo arreglan E14 (las tres primeras) y E16 (la guía), sobre
 `61372503e`, sin aflojar las pruebas. Después: unir, vistos solo de esa diferencia y CI completa otra vez. El árbol esperado cambia.
 
 **Vistos sobre `61372503e`, completos y sujetos a CI:** R1 (6.160 pruebas, 0 fallas), R2, R3, R4, R5 y R7, escritos en #1196; R6 (37 cargos,
