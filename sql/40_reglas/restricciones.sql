@@ -5514,7 +5514,11 @@ END $$;
 -- R-CTB-24 · la plata de la empresa y la de la gente no se mezclan en un asiento
 --
 -- De la gente: la custodia (1.1.01), los bancos recaudadores (1.1.02), el efectivo en puntos de atención (1.1.03) y lo que se
--- les debe a usuarios y grupos (2.1). De la empresa: sus bancos (1.1.04) y todo documento del ERP. Un asiento que toca los dos
+-- les debe a usuarios y grupos (2.1). También las que explican cuánta plata tiene que haber en la custodia: comisiones por cobrar y
+-- deuda de morosos (1.2.01 y 1.2.02), impuestos de esas comisiones (2.2), lo que se le debe a los negocios (2.3.02) y las comisiones
+-- ganadas (4.1). Un asiento de la empresa contra una de ellas cambia lo esperado sin mover la custodia: tapa un faltante o lo inventa.
+-- Son las que suma fn_ops_diferencia_de_custodia: una cuenta nueva allá va también acá (lo exige CustodiaClasificadaTest).
+-- De la empresa: sus bancos (1.1.04) y todo documento del ERP. Un asiento que toca los dos
 -- lados sería plata de la gente pagando un gasto de la empresa, o al revés. Pasar una comisión ya ganada al banco propio
 -- también cae acá: Contabilidad tiene que definir antes cómo se aprueba. Se mira al COMMIT y por cada línea
 -- que entra: así también la ve en un borrador al que las líneas le llegan después.
@@ -5523,7 +5527,7 @@ DECLARE v_de_la_gente BOOLEAN; v_de_la_empresa BOOLEAN; v_origen TEXT;
 BEGIN
   -- Se toma el asiento: dos transacciones que le agregan una línea a la vez al mismo borrador se ven una a la otra.
   SELECT origen_tipo INTO v_origen FROM asiento_contable WHERE id = NEW.asiento_id FOR NO KEY UPDATE;
-  SELECT COALESCE(bool_or(c.codigo ~ '^(1\.1\.0[123]|2\.1)(\.|$)'), FALSE), COALESCE(bool_or(c.codigo ~ '^1\.1\.04(\.|$)'), FALSE)
+  SELECT COALESCE(bool_or(c.codigo ~ '^(1\.1\.0[123]|1\.2\.0[12]|2\.1|2\.2|2\.3\.02|4\.1)(\.|$)'), FALSE), COALESCE(bool_or(c.codigo ~ '^1\.1\.04(\.|$)'), FALSE)
     INTO v_de_la_gente, v_de_la_empresa
     FROM movimiento_contable m JOIN cuenta_contable c ON c.id = m.cuenta_id
    WHERE m.asiento_id = NEW.asiento_id;

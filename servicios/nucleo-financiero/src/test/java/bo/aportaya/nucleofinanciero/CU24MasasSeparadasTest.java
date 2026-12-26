@@ -50,6 +50,62 @@ class CU24MasasSeparadasTest extends BaseDeHechosDelErp {
     }
 
     @Test
+    @DisplayName(
+            "rechaza R-CTB-24: el banco propio contra una cuenta que explica la custodia taparia un faltante o lo inventaria")
+    void nadaDeLaEmpresaCambiaLoEsperado() {
+        for (String cuenta : List.of("1.2.01", "1.2.02", "2.2.01", "2.2.02", "2.3.02", "4.1.01", "4.1.02")) {
+            // Pagar al proveedor bajando la deuda con los negocios (tapa) y cobrar contra comisiones (inventa).
+            assertThat(contraElBancoPropio(cuenta, "1.1.04"))
+                    .as("debe " + cuenta)
+                    .contains("R-CTB-24");
+            assertThat(contraElBancoPropio("1.1.04", cuenta))
+                    .as("haber " + cuenta)
+                    .contains("R-CTB-24");
+        }
+        // Lo que la empresa le debe a su proveedor no explica la custodia: se paga.
+        assertThat(contraElBancoPropio("2.3.01", "1.1.04")).isEqualTo("se confirmaria");
+    }
+
+    /** Lo que diria el COMMIT de ese asiento. Se deshace siempre: las cuentas del plan no quedan en la base que comparten las pruebas. */
+    private String contraElBancoPropio(String debe, String haber) {
+        try {
+            dsl.transaction(x -> {
+                var d = x.dsl();
+                for (String codigo : List.of(debe, haber)) {
+                    d.execute(
+                            """
+                            INSERT INTO nucleo_financiero.cuenta_contable
+                                (id, codigo, nombre, tipo, naturaleza, moneda, nivel, es_cuenta_de_movimiento, saldo)
+                            VALUES (gen_random_uuid(), ?, 'Cuenta sintetica de prueba', 'PASIVO', 'ACREEDORA', 'BOB', 3, true, 0)
+                            ON CONFLICT (codigo) DO NOTHING
+                            """,
+                            codigo);
+                }
+                UUID asiento = UUID.randomUUID();
+                d.execute(
+                        "INSERT INTO nucleo_financiero.asiento_contable (id, fecha, glosa, origen_tipo, origen_id, estado) VALUES (?, now(), 'prueba', 'AJUSTE', gen_random_uuid(), 'CONFIRMADO')",
+                        asiento);
+                d.execute(
+                        """
+                        INSERT INTO nucleo_financiero.movimiento_contable (asiento_id, cuenta_id, debe, haber, moneda, descripcion)
+                        SELECT ?, id, CASE codigo WHEN ? THEN 100 ELSE 0 END, CASE codigo WHEN ? THEN 100 ELSE 0 END, 'BOB', 'x'
+                          FROM nucleo_financiero.cuenta_contable WHERE codigo IN (?, ?)
+                        """,
+                        asiento,
+                        debe,
+                        haber,
+                        debe,
+                        haber);
+                d.execute("SET CONSTRAINTS ALL IMMEDIATE");
+                throw new IllegalStateException("se confirmaria");
+            });
+            return "";
+        } catch (RuntimeException e) {
+            return raizDe(e);
+        }
+    }
+
+    @Test
     @DisplayName("concurrencia: dos lineas que entran a la vez al mismo borrador, una de cada lado, no pasan las dos")
     void dosLineasALaVez() throws Exception {
         UUID propio = delPlan("1.1.04", "ACTIVO", "DEUDORA");
