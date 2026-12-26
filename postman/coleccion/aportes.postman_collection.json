@@ -1314,6 +1314,72 @@
       ]
     },
     {
+      "name": "consultarMisCompromisos · Lo que debo y me falta aportar, en todos mis grupos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/aportes/mis-compromisos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "aportes",
+            "mis-compromisos"
+          ],
+          "variable": []
+        },
+        "description": "## Lo que debo y me falta aportar, en todos mis grupos\n\nLa usa `nucleo-financiero`, con el token de la persona, para decir cuanto de su saldo no esta comprometido y para saber si debe algo antes de cerrar la billetera. Es siempre de quien pregunta: las participaciones las dice `grupos` con ese mismo token. `deudaVigente` y `porAportar` cuentan lo mismo que en `consultarEstadoDelParticipante`, sumado. Sin ninguna obligacion, `porMoneda` viene vacio: es cero, no «no se sabe». Pacto: nucleo-financiero-aportes-mis-compromisos.json.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `consultarMisCompromisos` |\n| **Ruta** | `GET /api/v1/aportes/mis-compromisos` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "consultarEstadoDelParticipante · Si esta al dia, cuanto aporto y cuanto debe",
       "request": {
         "method": "GET",

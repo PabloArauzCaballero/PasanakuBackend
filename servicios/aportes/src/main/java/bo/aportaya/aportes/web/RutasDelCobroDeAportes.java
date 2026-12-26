@@ -2,10 +2,13 @@ package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.ConfirmacionDePago;
+import bo.aportaya.aportes.aplicacion.ConsultarMisCompromisos;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
 import bo.aportaya.aportes.web.generado.AportesApi;
 import bo.aportaya.aportes.web.generado.modelo.EntradaPagoConSaldo;
+import bo.aportaya.aportes.web.generado.modelo.CompromisoPorMoneda;
+import bo.aportaya.aportes.web.generado.modelo.MisCompromisos;
 import bo.aportaya.aportes.web.generado.modelo.SalidaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -31,12 +34,36 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
     private final HechosDeGrupos grupos;
     private final PagarCuotaConfirmada conSaldo;
 
+    @Autowired
+    private ObjectProvider<ConsultarMisCompromisos> compromisos;
+
     protected RutasDelCobroDeAportes(
             CU21CobrarAporte cu21, SesionDeLaPeticion sesion, HechosDeGrupos grupos, PagarCuotaConfirmada conSaldo) {
         this.cu21 = cu21;
         this.conSaldo = conSaldo;
         this.sesion = sesion;
         this.grupos = grupos;
+    }
+
+    /** Condicion 228. No recibe de quien: es siempre la persona de la sesion. */
+    @Override
+    @Permiso("BILLETERA_VER")
+    public ResponseEntity<MisCompromisos> consultarMisCompromisos() {
+        Traza.marcarCasoDeUso("CU-21", "mis-compromisos");
+        var suyos = compromisos.getObject().ejecutar(sesion.actual());
+        var salida = new MisCompromisos();
+        salida.setObligacionesAbiertas(
+                suyos.stream().mapToInt(c -> c.abiertas()).sum());
+        salida.setPorMoneda(suyos.stream()
+                .map(c -> {
+                    var uno = new CompromisoPorMoneda();
+                    uno.setMoneda(CompromisoPorMoneda.MonedaEnum.fromValue(c.moneda()));
+                    uno.setDeudaVigente(MapeoDeAportes.importe(c.deudaVigente()));
+                    uno.setPorAportar(MapeoDeAportes.importe(c.porAportar()));
+                    return uno;
+                })
+                .toList());
+        return ResponseEntity.ok(salida);
     }
 
     /** CU-134 (D-6): una cuenta suspendida, con su sesion restringida, sigue pagando lo que debe. */

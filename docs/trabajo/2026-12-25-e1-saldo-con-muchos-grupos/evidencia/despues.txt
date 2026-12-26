@@ -1,0 +1,13 @@
+Mismo ensayo, con este cambio.
+
+== 115 ms agregados por llamada
+ 1 grupos · pantalla de saldo 200 · mediana 341 ms, peor 352 · llamadas a grupos 1, a aportes 1 · gastable 4900.00
+16 grupos · pantalla de saldo 200 · mediana 337 ms, peor 341 · llamadas a grupos 1, a aportes 1 · gastable 3400.00
+16 grupos · pagar la cuota 201 en 676 ms · repetido 200 · pagos en la base 1
+32 grupos · pantalla de saldo 200 · mediana 352 ms, peor 360 · llamadas a grupos 1, a aportes 1 · gastable 1800.00
+32 grupos · pagar la cuota 201 en 510 ms · repetido 200 · pagos en la base 1
+
+== Sin demora agregada (antes: 16 grupos 1259 ms, 32 grupos 2331 ms)
+ 1 grupos · pantalla de saldo 200 · mediana 102 ms, peor 105 · llamadas a grupos 1, a aportes 1 · gastable 4900.00
+16 grupos · pantalla de saldo 200 · mediana 116 ms, peor 124 · llamadas a grupos 1, a aportes 1 · gastable 3400.00
+32 grupos · pantalla de saldo 200 · mediana 121 ms, peor 122 · llamadas a grupos 1, a aportes 1 · gastable 1800.00
