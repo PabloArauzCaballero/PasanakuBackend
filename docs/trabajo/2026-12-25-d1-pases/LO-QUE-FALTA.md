@@ -1,6 +1,6 @@
-# Lo que falta aprobar para TEST: 38
+# Lo que falta aprobar para TEST: 37
 
-Generado el 26/12, 01:03 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 01:27 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -29,7 +29,6 @@ Generado el 26/12, 01:03 UTC, mirado contra GitHub ese día, con las correccione
 | 277 | El negocio ve y contesta los mensajes de sus clientes en su bandeja | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 340c17f53 (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar |
 | 279 | Tesorería abre la pantalla de pagos a proveedores y paga | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit |
 | 280 | SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida | E11 | R4 y R5 | última: 73e5698ae, ya dentro de 88e35be31 | Los vistos. Es solo la lectura del libro de asientos; las fotos del documento quedan fuera de SUPER_ADMIN a propósito (116) |
-| 282 | El plazo para apelar se cuenta completo, en horario de La Paz (corrida chica) | E12 | R5 | la corrida chica | El visto de R5 sobre 76de9aed4 (`-h31`). La consulta y el guion ya están probados y en la guía. **La rama trae la cuota abajo** (f4ba6eaa7): a la corrida chica va solo ese commit |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Escrita, sin subir (0bf4680fc, destino `-h5`): espera el permiso del usuario |
@@ -48,7 +47,7 @@ Generado el 26/12, 01:03 UTC, mirado contra GitHub ese día, con las correccione
 | Qué | Cuántas | Cuáles |
 |---|---|---|
 | Con #1189, y después el ensayo final | 1 | 204 |
-| Con la última unión o la corrida chica | 17 | 209, 238, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 282, 228, 239, 243, 285 |
+| Con la última unión o la corrida chica | 16 | 209, 238, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 228, 239, 243, 285 |
 | Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión | 16 | 116, 65, 205, 208, 181, 120, 216, 218, 277, 215, 224, 63, 111, 127, 245, 284 |
 | Con una parte que espera ese permiso | 4 | 202, 225, 7, 286 |
 
@@ -60,7 +59,7 @@ Generado el 26/12, 01:03 UTC, mirado contra GitHub ese día, con las correccione
 
 **El orden** (F1, 26/12): #1189; la última unión, sin la cuota; la corrida chica; la cuota (645cae8d0) con la app de E2; la visual; la corrida completa del CI; y el pase. La cuota va aparte porque sin la app de E2 no compila, y esa app espera el sí del usuario. Si el sí llega antes, se suma encima. **Pagar la cuota con código sigue siendo obligatorio para TEST.** La comparación de ramas (275) y los vistos sobre la punta exacta van **antes** de gastar el CI de la última unión (orquestadora).
 
-**La corrida chica**: Lleva la 261, la 282 y la 286, y la 269, la 270, la 276, la 277 y la 279 si no llegaron antes, y lo que espera el sí del usuario ([lista](./ESPERA-EL-SI-DEL-USUARIO.md)). Nada más sin número de la orquestadora.
+**La corrida chica**: Lleva la 261 y la 286, y la 269, la 270, la 276, la 277 y la 279 si no llegaron antes, y lo que espera el sí del usuario ([lista](./ESPERA-EL-SI-DEL-USUARIO.md)). Nada más sin número de la orquestadora.
 
 **Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.
 

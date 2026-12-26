@@ -1,3 +1,5 @@
+RETIRADO el 2026-12-26: R5 no aprobo este guion y no se corre en ningun entorno. Queda solo como registro del ensayo.
+
 2026-12-26, 01:03 UTC (21:03 de Bolivia). PostgreSQL 16 en memoria, con el esquema completo de `test` 3e2d52360, datos sinteticos.
 plazos-de-medida-contar.sql y plazos-de-medida-corregir.sql de E12, en 76de9aed4.
 

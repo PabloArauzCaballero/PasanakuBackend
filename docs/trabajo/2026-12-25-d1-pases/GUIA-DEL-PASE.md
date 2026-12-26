@@ -24,7 +24,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 
 Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el pase que trae la condición 238: un día cerrado no se corrige.
 
-**Nadie suspende cuentas ni carga medidas sobre personas en TEST** (condición 70), salvo la persona de prueba que use T2. El rol `FRAUD_ANALYST` no se le asigna a nadie más que a ella. Ninguna suspensión ocurre sola (E17, leído en el código).
+**Nadie suspende cuentas ni carga medidas sobre personas en TEST** (condición 70), salvo la persona de prueba que use T2. Hasta que esté la 293, tampoco se acreditan avisos ni se decide en los expedientes que ya estén abiertos (orquestadora). El rol `FRAUD_ANALYST` no se le asigna a nadie más que a ella. Ninguna suspensión ocurre sola (E17, leído en el código).
 
 **Los pedidos sobre datos personales** (acceso, corrección, borrado) no se atienden en TEST desde el sistema: esa función se estrena en producción (E18).
 
@@ -624,14 +624,14 @@ Con `PARAR`, avisar a la orquestadora y a E13 **antes** del pase. **No se carga 
 
 **Si no hay ningún administrador con ficha** (los dos números son iguales), nadie puede aprobar el alta y por pantalla no hay salida. En TEST la da la siembra: agregar a `IDENTIDAD_SIEMBRA_OPERADORES` **dos** cargos de administrador, `SUPER_ADMIN` y `ADMIN_PLATAFORMA`, con correos que no tengan cuenta, y redesplegar `identidad`. Crea las dos cuentas con su ficha y su cargo, sin pedir aprobación, y les manda la invitación. Cuando las dos entraron (paso 7-C), se revocan las viejas. En producción la siembra no corre: ver `RIESGOS-MAIN.md`, sección 29.
 
-**Plazos de descargo y de apelación abiertos** (condición 282). Solo lee, y da cantidades:
+**Expedientes de medidas sobre cuentas, abiertos.** Solo lee, y da cantidades:
 
 ```bash
-plazos() { git -C repo fetch -q origin claude/e12-autenticador-20261225-h31 && git -C repo show "FETCH_HEAD:docs/operacion/plazos-de-medida-$1.sql" | sql -X 2>&1; }
-plazos contar | tee respaldos/plazos-antes-del-pase.txt
+expedientes() { local v; v=$(de_d1 expedientes-de-medida-abiertos -tA -F'|' | grep '|'); echo "$v"; case "$v" in 'total|0'*) echo SEGUIR;; 'total|'[1-9]*) echo "PARAR: avisar a la orquestadora";; *) echo "PARAR: no se pudo leer";; esac; }
+expedientes
 ```
 
-Tienen que salir cuatro cantidades, que se anotan. Si hay un error, **PARAR**: el usuario de la base no puede leer los expedientes.
+Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar ninguno.
 
 **Control previo del libro** (condición 270). **Faltan las dos piezas de E15**: la consulta, que solo lee, y la regularización del paso 7-I. Sin las dos, no empezar. El resultado se anota: se compara en el paso 7-I.
 
@@ -1874,23 +1874,6 @@ Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las ve
 4. La regularización por segunda vez: no agrega nada.
 
 Si algo no da así, **PARAR**: no cerrar días y avisar a E15 con la cantidad, sin importes.
-
-## Paso 7-J · Completar los plazos abiertos (condición 282)
-
-Una sola vez, con `identidad` ya desplegado y sin ninguna copia anterior atendiendo. **Entre las 08:00 y las 18:00 de Bolivia.** Si se pasó la hora, se hace al día siguiente. Con el administrador de la base; no hay que apagar nada.
-
-1. `plazos contar` otra vez (la función está en el paso 3). Si los dos «a corregir» dan `0` y también «vencidos en las ultimas 4 horas», no hay nada que hacer: seguir con el paso 8.
-2. Corregir:
-
-```bash
-( umask 077; plazos corregir > respaldos/plazos-corregidos.txt ); grep -c 'decide Cumplimiento' respaldos/plazos-corregidos.txt; grep 'corregidos:\|ERROR' respaldos/plazos-corregidos.txt
-```
-
-   Suma 4 horas a los plazos abiertos, nunca resta, y deja una fila por plazo en la bitácora. Es todo o nada.
-3. `plazos contar` por última vez: los dos «a corregir» tienen que dar `0`.
-4. Los que el archivo marca con «decide Cumplimiento» vencieron en las últimas 4 horas: el guion no los reabre. Pasarle el archivo a una persona de Cumplimiento, no a un chat: tiene identificadores de expedientes.
-
-Con un `ERROR`, no cambió nada: avisar a E12 y a R5, y no cerrar el pase.
 
 ## Paso 8 · Volver a prender lo automático
 

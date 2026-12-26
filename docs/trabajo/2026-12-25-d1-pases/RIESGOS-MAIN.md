@@ -273,9 +273,11 @@ En TEST, quien audita también tiene que ser una persona distinta de las que ope
 
 El pase a TEST no cambia: esas filas ya existen. El límite se saca cuando esté la 281, comprobándolo antes con una siembra de noche.
 
-## 27. Plazos de descargo y de apelación (condición 282, E12)
+## 27. Medidas sobre cuentas (condiciones 282 y 293; E12 y E17)
 
-- [ ] Los pasos 3 y 7-J de `GUIA-DEL-PASE.md` se hacen también en producción, con la misma consulta y el mismo guion.
+- [ ] Hasta que estén las dos, no se aplica ninguna medida nueva, no se acreditan avisos y no se decide en expedientes abiertos, ni en TEST ni en producción.
+- [ ] **No correr el guion de 76de9aed4** en ningún ambiente: R5 no lo aprobó, y E12 lo rehace.
+- [ ] `consultas/expedientes-de-medida-abiertos.sql` da `0` antes de abrir.
 
 ## 28. Expulsión o reemplazo por mora (CU-66, E11)
 
@@ -283,6 +285,6 @@ El pase a TEST no cambia: esas filas ya existen. El límite se saca cuando esté
 
 ## 29. El primer administrador de producción
 
-- [ ] **Falta decidir cómo nace.** La siembra de operadores no corre en producción, cada alta la hace un administrador y otra persona aprueba su cargo. En una base nueva no hay ninguno de los dos. No encontré el paso escrito en `PRODUCCION-BETA.md` ni en `ingreso-al-backoffice.md`.
+- [ ] **Falta decidir cómo nace.** Es la condición 290 (E13; R5 y R4). La siembra de operadores no corre en producción, cada alta la hace un administrador y otra persona aprueba su cargo. En una base nueva no hay ninguno de los dos. No encontré el paso escrito en `PRODUCCION-BETA.md` ni en `ingreso-al-backoffice.md`.
 - [ ] Tienen que nacer **dos**, cada uno con su ficha de personal, y por lo menos uno que no sea `SUPER_ADMIN`.
 - [ ] `consultas/administradores-sin-ficha.sql` da `sin_ficha` 0 antes de abrir.
