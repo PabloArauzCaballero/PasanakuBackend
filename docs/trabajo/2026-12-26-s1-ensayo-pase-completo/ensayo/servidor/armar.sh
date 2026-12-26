@@ -82,4 +82,9 @@ cat > "$F/ambiente.sh" <<C
 export PATH=$F/bin:\$PATH APORTAYA_REPO_URL=$F/remoto.git S=$S PASE_ESPERA=5
 fusionar() { git -C $F/remoto.git update-ref refs/heads/test $NUEVO; }; deshacer() { git -C $F/remoto.git update-ref refs/heads/test $VIEJO; }
 C
+cat > "$F/etapa.sh" <<C
+#!/usr/bin/env bash
+# etapa.sh <etapa> [palabra]: corre pase.sh como lo haria la persona
+. $F/ambiente.sh; cd $R; t=\$(date +%s); echo "\${2:-}" | bash pase/pase.sh \$1; echo "salida \$? · \$(( \$(date +%s)-t ))s"
+C
 . "$F/ambiente.sh"; cd $R && git -C repo fetch -q origin "$GUIA" && git -C repo show "$GUIA:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh" | bash -s "$GUIA"

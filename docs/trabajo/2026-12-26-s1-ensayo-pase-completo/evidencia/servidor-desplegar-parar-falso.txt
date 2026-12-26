@@ -1,0 +1,36 @@
+pase.sh desplegar (guia 6a5c1dfa0) contra los 17 servicios. El despliegue termino bien y el juez dijo PARAR.
+[1/13] Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR ... SEGUIR
+[2/13] Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR ... SEGUIR
+[3/13] Paso 5 · Esperar la app nueva antes de construir ... SEGUIR
+[4/13] Paso 5 · Este es el paso que garantiza que la app nueva se pueda bajar ANTES de abrir TEST ... SEGUIR
+[5/13] Paso 5-B · Ya se crearon en el paso 3-C. Acá se confirma, con el código que quedó en test, y se crea lo que falte ... SEGUIR
+[6/13] Paso 6 · Antes de lanzarlo ... SEGUIR
+[7/13] Paso 6 · Antes de lanzarlo ... SEGUIR
+[8/13] Paso 6 · Que las imágenes viejas queden guardadas ... SEGUIR
+[9/13] Paso 6 · Detener los servicios viejos ... SEGUIR
+[10/13] Paso 6 · Detener los servicios viejos ... 
+    tarda cerca de dos horas; se mira desde otra terminal con: bash pase/pase.sh ver
+    PARAR: no termino en «listo en 33248b7». No abrir la entrada
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+    registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-desplegar.txt
+PARAR: no termino en «listo en 33248b7». No abrir la entrada · Paso 6 · Detener los servicios viejos · guia, linea 1624
+PARAR: 1 sin resolver
+salida 1 · 157s
+
+autodespliegue.log:
+2456:[2026-12-26T22:00:40] desplegando
+2583:[2026-12-26T22:02:38] listo en 33248b7
+lineas del archivo: 2600
+contenedores sanos: 20
