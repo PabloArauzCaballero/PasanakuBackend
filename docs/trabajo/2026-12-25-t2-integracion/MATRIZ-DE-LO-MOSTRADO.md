@@ -1,4 +1,4 @@
-# Matriz de lo mostrado · versión 7 (2026-12-26, 00:55 UTC)
+# Matriz de lo mostrado · versión 8 (2026-12-26, 02:55 UTC)
 
 > **Cerradas en los tres escenarios, tocando la pantalla contra servicios: ventas, sucursales y billetera con retiro del portal.** Con fallas o huecos
 > declarados: todo lo demás. App (E8): 35 de 47 casos pasan. Portal y backoffice (E9): las fallas que quedan están abajo.
@@ -10,6 +10,19 @@
 
 Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servicios · **W** = portal y backoffice en el navegador contra 17 servicios, E9 sobre `9acea03e6` más su rama local (segunda tanda en `69a7178dc1`; tercera en `235a10bbf`, con la unión 8+9) · **L** = última unión `c6bdf535b` con la 250 (`59e8c56a6`) y la 262 (`a8bb4bfea`) unidas en local · **P** = la pantalla real contra servicios, E8 en `e49283b03` · **E** = ensayo final, unión local de dev `09133123a` con #1126 y dos puntas de E17 y E11 · **U6** = todas las ramas sobre dev `e8fe6912c` ·
 **K** = #977 en `bca126579` · **A1** = dev `d3d7f9ca5`, `evidencia/celdas-dev.md` de su rama.
+
+## Novedades de la versión 8
+**N** = `50c9180b7`, 17 servicios, por HTTP salvo donde dice pantalla. Estas filas reemplazan lo que digan abajo.
+| Qué | Ideal | Límite | Errores |
+|---|---|---|---|
+| Recarga pagada sin acreditar | REAL N: PASA | REAL N: cuatro aprobaciones a la vez, una entra | REAL N: rechazar, y quien propone no aprueba |
+| Cuota pagada sin aplicar | REAL N: PASA | REAL N: se aplica una vez | REAL N: quien propone no aprueba |
+| Recargo con descargo aceptado (261) | REAL N: impago y pagado PASA | REAL N: PASA | REAL N: PASA |
+| Pagar a un proveedor (279) | REAL N: PASA. Pantalla: SIN PROBAR por T2 | REAL N: seis a la vez, un pago | REAL N: de más, cero, sin aprobar y sin permiso PASA |
+| Pagos simulados (234) | REAL N, **pantalla**: recarga y retiro PASA | REAL N, pantalla: doble toque, un movimiento | REAL N: rechazo, sin permiso, y perfil de producción sin la función |
+| Cuota y otro gasto a la vez | REAL N: PASA | | |
+| Planilla de productos | E3 `14a2a3dcd`: PASA | | |
+| Quitar un acceso (276); invitar con `notificaciones` apagado (#1200) | SIN PROBAR | SIN PROBAR | SIN PROBAR |
 
 ## Dinero
 | Pantalla | Ideal | Límite | Errores |

@@ -1,0 +1,71 @@
+T2 · vuelta 15 · 50c9180b7 · datos sinteticos. Lineas literales de cada recorrido, recortadas.
+
+== 261
+==> P1: PASS — [real; buzon y S3 contra doble] alta cb3575b3… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+==> P2: PASS — [real; la persona viene de P1] creador con KYC aprobado, grupo 46cd3d98… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+==> P3: PASS — [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16
+==> P4a: PASS — CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05
+==> A impago y descargo aceptado: PASS — 201 / 200 ACEPTADO SUBSANADO; recargo ['ANULADO', '2.00', '0.00']; pagarlo 422 AP-CU21-01; saldo 300.00 -> 300.00; evento 1, avisos a la persona 3 -> 3; repetido el evento y dos corridas: recargos 1
+==> B ya pagado: PASS — pagar 201 EN_PROCESO 300.00 -> 298.00; 201 / 200 ACEPTADO SUBSANADO; en la lista True, el saldo no se mueve solo 298.00; pedir 201, pedir otra vez 422 AP-CU19-02; aprueba quien pidio 403 AP-SEG-01, otra persona 200, una segunda aprobacion 422 AP-CU19-03; saldo 300.00; recargo ['ANULADO', '2.00', '0.00']; sigue en la lista False; lista para otros {'la persona': '403 AP-SEG-01', 'sin sesion': 
+==> C descargo rechazado: PASS — 201 / 200 RECHAZADO EN_GESTION_COBRANZA; recargo ['PENDIENTE', '2.00', '0.00']
+==> E apelacion aceptada: PASS — apelar 201; resuelve quien rechazo 422 AP-CU25-09; otra persona 200; recargo ['ANULADO', '2.00', '0.00']; pagarlo 422 AP-CU21-01; evento 1, avisos 3
+==> D aportes apagado: PASS — 201 / 200 ACEPTADO SUBSANADO; con aportes apagado PENDIENTE; al volver ['ANULADO', '2.00', '0.00']
+==> libro: PASS — asientos sin cuadrar, borradores incluidos: 0
+RESULTADO: PASA
+
+== trabada-recarga
+==> recarga trabada: FAIL — importe 49.00: persona cualquiera 403 AP-SEG-01; proponer 201, proponer otra encima 422 AP-CU174-02; aprueba quien propuso 422 AP-CU174-03; Finanzas rechaza 204; aprobar lo rechazado 422 AP-CU174-02; nada se movio True; segunda propuesta 201, quien propuso 422 AP-CU174-03; cuatro aprobaciones a la vez ['204', '422 AP-CU174-02', '422 AP-CU174-02', '422 AP-CU174-02']; otra despues 422 AP-C
+RESULTADO: FALLA ['recarga trabada']
+
+== trabada-cuota
+==> P1: PASS — [real; buzon y S3 contra doble] alta ce185ff7… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+==> P2: PASS — [real; la persona viene de P1] creador con KYC aprobado, grupo 963ea290… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+==> P3: PASS — [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16
+==> P4a: PASS — CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05
+==> pago de cuota trabado: PASS — persona cualquiera 403 AP-SEG-01; proponer 201, proponer otra encima 422 AP-CU173-02; aprueba quien propuso 422 AP-CU173-03; Finanzas rechaza 204; aprobar lo rechazado 422 AP-CU173-02; nada se movio True; segunda propuesta 201, quien propuso 422 AP-CU173-03; cuatro aprobaciones a la vez ['422 AP-CU173-02', '204', '422 AP-CU173-02', '422 AP-CU173-02']; otra despues 422 AP-CU173-02; 
+RESULTADO: PASA
+
+== 279
+==> 279 quien no puede, y factura sin aprobar: PASS — {'contable': '403 AP-SEG-01', 'soporte': '403 AP-SEG-01', 'una persona': '403 AP-SEG-01'}; sin aprobar 422 AP-CU103-02
+==> 279 pagar y repetir: PASS — pagar 201 PAGADA_PARCIAL; misma clave 201 PAGADA_PARCIAL; mismo comprobante y otra clave 422 AP-CU103-04; misma clave y otro importe 409 AP-CU00-01; pagos ['1', '60.00']
+==> 279 seis a la vez, de mas y cero: PASS — seis ['201 PAGADA', '409 AP-CU00-02', '409 AP-CU00-02', '409 AP-CU00-02', '409 AP-CU00-02', '409 AP-CU00-02']; de mas 422 AP-CU103-04 «El pago (0.01) excede el saldo pendiente (0.00).»; cero 422 AP-CU103-10 «El importe tiene que ser mayor que cero y tener hasta dos decimales.»; pagos ['2', '100.00']
+==> 279 un asiento por pago: PASS — [[['2.3.01', '60.00', '0.00'], ['1.1.04', '0.00', '60.00']], [['2.3.01', '40.00', '0.00'], ['1.1.04', '0.00', '40.00']]]
+RESULTADO: PASA
+
+== 234
+==> recarga acreditada (doble toque): FAIL — menu True; dice «Entorno de prueba: pagos simulados. Nada de esto mueve dinero real. / La recarga 869b200e quedó acreditada: Bs 120,00 ya está en el saldo de la persona.»; pedidos ['GET /billetera/simulaciones 200', 'GET /billetera/simulaciones 200', 'GET /pagos-de-prueba/operacion/recargas 200', 'POST /pagos-de-prueba/operacion/recargas/{id}/pago 200', 'GET /pagos-d
+==> retiro pagado (doble toque): PASS — menu True; dice «Entorno de prueba: pagos simulados. Nada de esto mueve dinero real. / El retiro 23998cb1 de Bs 61,10 quedó pagado.»; pedidos ['GET /pagos-de-prueba/operacion/retiros 200', 'POST /pagos-de-prueba/operacion/retiros/{id}/desembolso 200', 'GET /pagos-de-prueba/operacion/retiros 200']; consola [] 
+==> retiro rechazado: PASS — menu True; dice «Entorno de prueba: pagos simulados. Nada de esto mueve dinero real. / El retiro 73924e53 quedó rechazado: Bs 42,20 volvió al saldo de la persona.»; pedidos ['POST /pagos-de-prueba/operacion/retiros/{id}/desembolso 200', 'GET /pagos-de-prueba/operacion/retiros 200']; consola [] 
+==> lo ya contestado no se ofrece otra vez: PASS — 0
+==> saldo y asientos: PASS — ('420.00', '0.00') -> ('316.70', '103.30') -> ('478.90', '0.00'), esperado 478.90; estados ['ACREDITADA', 'PAGADA', 'RECHAZADA']; un movimiento por operacion 2; asiento de la recarga [['54', '120.00', '120.00']], del retiro [['55', '61.10', '61.10']]
+==> quien no puede no lo ve: PASS — administracion: menu True, titulo «Pagos simulados», partes ; soporte: menu False, titulo «Tablero», ruta /tablero
+==> por fuera de la pantalla: PASS — {'la persona misma': '403 AP-SEG-01', 'soporte': '403 AP-SEG-01', 'sin sesion': '401'}; orden inexistente 404 AP-CU10-09
+==> retiro de un negocio: PASS — quien trabaja ahi 422 AP-CU11-27 (AUTORIZADA); con publicidad apagada 422 AP-CU11-28 (AUTORIZADA); alguien ajeno 200 PAGADA (PAGADA); cambiar la respuesta despues 422 AP-CU11-19 (PAGADA)
+==> produccion con el interruptor puesto no arranca: PASS — exited unhealthy: []
+==> produccion con las recargas de prueba no arranca: PASS — exited unhealthy: []
+==> produccion sin interruptores: 404 y sin menu: FAIL — no llego a arrancar para poder mirarlo: exited unhealthy ['{"timestamp":"2026-12-26T02:38:34.965Z","servicio":"nucleo-financiero","nivel":"ERROR","hilo":"main","logger":"org.springframework.boot.SpringApplication","trazaId":"","cu":"","usuarioId":"","mensaje":"Application run failed","excepcion":"org.springframework.beans.factory.BeanCreationException: Error 
+RESULTADO: FALLA recarga acreditada (doble toque); produccion sin interruptores: 404 y sin menu
+
+== 234b
+==> recarga acreditada con doble toque: PASS — ('478.90', '0.00') -> ('511.90', '0.00'); ['GET /billetera/simulaciones 200', 'GET /billetera/simulaciones 200', 'GET /pagos-de-prueba/operacion/recargas 200', 'POST /pagos-de-prueba/operacion/recargas/{id}/pago 200', 'GET /pagos-de-prueba/operacion/recargas 200']; consola al operar []; durante el ingreso ['401 /api/v1/sesion/refrescar', 'consola Failed to load resourc
+==> produccion con el interruptor puesto no arranca: PASS — exited unhealthy: ['No qualifying bean of type \'bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros\' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}","exc']
+==> produccion con las recargas de prueba no arranca: PASS — exited unhealthy: ['No qualifying bean of type \'bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas\' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}","ex']
+==> produccion sin interruptores: 404 y sin menu: PASS — {'/pagos-de-prueba/operacion/recargas': '404 AP-VAL-05', '/pagos-de-prueba/operacion/retiros': '404 AP-VAL-05', '/pagos-de-prueba/operacion/recargas/{id}/pago': '404 AP-VAL-05', '/billetera/simulaciones': '200'} simulaciones={'recargas': False, 'retiros': False}; pantalla: menu False, titulo «No encontramos esta página»
+RESULTADO: PASA
+
+== nota sobre 234
+Los dos FAIL de la primera corrida eran de la prueba: contaba el 401 y el 422 (AP-CU04-03, pide segundo factor) del ingreso, y el perfil de produccion no declaraba tres ajustes que el servicio exige. 234b los repite corregidos.
+
+== cuota y gasto a la vez
+==> P1: PASS — [real; buzon y S3 contra doble] alta ab7de2de… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+==> P2: PASS — [real; la persona viene de P1] creador con KYC aprobado, grupo aa3b582c… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+==> P3: PASS — [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16
+==> P4a: PASS — CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05
+==> 11 cuota y otro gasto a la vez: PASS — cuota 201 EN_PROCESO -> PENDIENTE ['RECHAZADO'], 0 debito; negocio 201; saldo 0.00 | cuota 201 EN_PROCESO -> PENDIENTE ['RECHAZADO'], 0 debito; negocio 201; saldo 0.00 | cuota 201 EN_PROCESO -> PENDIENTE ['RECHAZADO'], 0 debito; negocio 201; saldo 0.00 | 
+RESULTADO: PASA
+entregas pagadas 0; 2.1.01 9236.40; billeteras de personas 9236.40
+CUADRE: OK
+
+== nota sobre trabada-recarga
+El FAIL salio de la prueba: sumaba movimientos de otra persona. Revisado a mano en la base: una sola acreditacion; el asiento de espera (1.1.01 / 2.1.04) revertido,
+despues 1.1.01 / 2.1.01, y 2.1.04 en cero. La prueba quedo corregida y NO se volvio a correr.

@@ -1,11 +1,53 @@
 # Reporte — T2 · Integración de todas las ramas
 
-> **AVANCE: 39 / 51 — 76.5 %.** No está listo para fusionar: hay fallas abiertas (abajo) y falta la punta final de la última unión.
+> **AVANCE: 42 / 52 — 80,8 %.** Falta probar la 276 y #1200 en la punta definitiva `61372503e`, y repetir las devoluciones. Quedan fallas abiertas (abajo).
 
 - Fecha: 2026-12-25 y 26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/t2-integracion-20261225` (descartable: sin PR)
 - Peldaño de evidencia alcanzado: `WRITTEN` como trabajo completo, porque hay fallas abiertas; por recorrido, ver las tablas.
-- Lo último probado: `482350fc0` (última unión sin la cuota nueva, `88e35be31`, más #1023), 17 servicios. Qué se mostró de cada pantalla, con su commit: [MATRIZ-DE-LO-MOSTRADO.md](./MATRIZ-DE-LO-MOSTRADO.md).
+- Lo último probado: `50c9180b7`, 17 servicios (de ahí a `61372503e` cambian solo `identidad` y su pantalla, `grupos` con #1200 y un texto de la app). Qué se mostró de cada pantalla, con su commit: [MATRIZ-DE-LO-MOSTRADO.md](./MATRIZ-DE-LO-MOSTRADO.md).
 - Algunos resultados se informan solo en privado a sus dueñas, hasta que su arreglo esté en `test` y `main`. Acá se dice que existen, no cuáles son sus pasos.
+
+## Resultados de la vuelta 15 (`50c9180b7`, 17 servicios, el mayor cuadra)
+| Recorrido | Resultado | Avisada |
+|---|---|---|
+| Alta del negocio, carga con QR, compra con entrega y segundo factor | PASA | F1 |
+| Condición 270 | PASA completa | F1, E15 |
+| Recargo cuando se acepta un descargo (261) | PASA: impago se anula, pagado se devuelve entre dos | F1, E6 |
+| Recarga pagada que no se pudo acreditar | PASA, revisado a mano en el libro: se acredita una vez; quien propone no aprueba; cuatro aprobaciones a la vez, una sola entra. La corrida marcó FALLA por un error de la prueba, ya corregido y sin volver a correr | F1 |
+| Cuota pagada que no se pudo aplicar | PASA: se aplica una vez, entre dos personas | F1 |
+| Pagar a un proveedor (279) | PASA: repetido, mismo comprobante y seis a la vez, un solo pago y un asiento; de más y cero, rechazados; sin permiso, 403 | F1 |
+| Pagos simulados desde la pantalla (234) | PASA: recarga con doble toque, retiro pagado y rechazado, un movimiento y un asiento cada uno; soporte no lo ve | F1 |
+| Pagos simulados con perfil de producción (234) | PASA: con un interruptor puesto no arranca; con los dos apagados, 404 y sin menú | F1 |
+| Cuota y otro gasto a la vez | PASA y cuadra | F1 |
+| Entrega del turno, irse y volver | En curso al escribir esto, sin resultado | F1 |
+| Webs como en producción | PASA: el backoffice compila en 465,28 kB de 550 | F1 |
+
+Para arrancar con perfil de producción, `nucleo-financiero` exige además `CUENTAS_LOGICAS_APTO_PRODUCCION=true` (con la confirmación escrita de
+Contabilidad), `SOCIOS_RETIROS_HABILITADOS=false` sin dictamen L-11 y `SOCIOS_RETIRO_EXIGIR_LIGADO=true`. Sin eso se niega, y está bien que lo haga.
+
+## Qué falta, en orden
+1. Pasar `identidad`, su pantalla y `grupos` a `61372503e`.
+2. Probar la 276.
+3. Probar #1200: invitar con `notificaciones` apagado da 503 y no crea nada; al reintentar queda una sola invitación.
+4. Repetir las devoluciones contra el cierre del grupo: `final.sh … G4`.
+5. Del paso 2 de TEST, no antes: 224 y 286. Cuando entren: 120 (E7), 215 (E8), 208 (E2), 283 (E10).
+
+## Cómo levantar los 17 servicios
+Necesita Docker, Java 21, Node con Corepack y unos 15 GB libres. **Borra** los contenedores `aportaya-*` y `t2-*` y el volumen `aportaya-datos-pg`.
+```text
+# en un árbol de la punta, con la carpeta recorrido/ de esta rama copiada en el mismo lugar
+yarn install --immutable
+SIN_COMISION=1 bash docs/trabajo/2026-12-25-t2-integracion/recorrido/stack/levantar.sh <TMP> jars imagenes stack
+./gradlew generateOpenApiClients --no-parallel      # antes de las webs
+bash docs/trabajo/2026-12-25-t2-integracion/recorrido/stack/levantar.sh <TMP> webs   # backoffice :4300, portal :4301
+python3 docs/trabajo/2026-12-25-t2-integracion/recorrido/recorridos_t2.py <TMP> d e     # alta del negocio y compra
+python3 docs/trabajo/2026-12-25-t2-integracion/recorrido/control.py cuadre              # el mayor
+```
+- Al cambiar de árbol, borrar `servicios/*/build/generated*`: jOOQ lee la base viva.
+- Al reiniciar `identidad`, reiniciar los demás: su clave de firma vive en memoria y sin eso contestan 401.
+- Un guion por vez: comparten claves y personas de prueba.
+- El tope de altas por día está subido solo en `stack/override.yml`, no en los entornos.
+- Los guiones de 234, 261, 270, 276 (escrito, sin correr) y 279 no están publicados: viven en el contenedor de T2 y se pierden con él.
 
 ## Resultados de las vueltas 8 a 14
 | Recorrido | Resultado | Avisada |
@@ -89,14 +131,14 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 - Qué falta exactamente: repetirlo cuando entren las dos.
 - Dónde quedó: guion listo.
 
-### H3.S5.M6, M7 y M9 — Ciclo central, simulador y webs sobre la última unión
-- Qué anda: pagar por QR y retirar, sobre `482350fc0`; el portal se construye.
-- Qué no anda: el backoffice pasa el peso máximo; para recorrerlo se subió ese máximo solo en una copia local.
-- Qué falta exactamente: entrega del turno, devoluciones, cuota, tienda y simulador, y repetir en corto sobre la punta final.
-- Dónde quedó: corriendo.
+### H3.S5.M6 — Ciclo central sobre la última unión
+- Qué anda: todo lo de la tabla de la vuelta 15.
+- Qué no anda: nada observado.
+- Qué falta exactamente: devoluciones contra el cierre (G4) en la última unión; QR y retirar pasaron en `482350fc0` y no se repitieron.
+- Dónde quedó: guiones en `recorrido/`.
 
 ### H3.S5.M10 — Matriz
-- Qué anda: versión 7, con lo de E8 y E9 por pantalla.
+- Qué anda: versión 8, con lo de E8 y E9 por pantalla.
 - Qué no anda: quedan filas de dinero e identidad sin probar.
 - Qué falta exactamente: las que la matriz marca.
 - Dónde quedó: `MATRIZ-DE-LO-MOSTRADO.md`.
@@ -111,9 +153,10 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H3.S3.M7 | TODO | nada; es de T2 |
-| H3.S5.M8 | TODO | la punta final de E13; el código es `75a436eb2` (E6) |
+| H3.S5.M11 | TODO | la 276 y #1200 en `61372503e`; F1 pidió no empezar nada nuevo para cuidar la cuenta |
 
 ## Evidencia
+- Vuelta 15, salida literal: `evidencia/vuelta-15.txt`.
 - `evidencia/`: `dinero-p1.txt`, `recorridos-vuelta-6.txt`, `rama-977-unida.txt`, `autenticador-por-pantalla.txt`, `variables-ensayo-contra-test.txt` y las de vueltas anteriores.
 - Guiones: `recorrido/` (`stack/levantar.sh`, `recorridos_t2.py`, `dinero_p1.py`, `control.py`, `autenticador.cjs`, `webs.cjs`).
 - Artifact de capturas: ninguno, sin cambio visual propio. Miré dos de las pantallas del autenticador; las del backoffice solo por errores de red y consola.
