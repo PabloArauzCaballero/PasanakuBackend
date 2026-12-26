@@ -1,0 +1,10 @@
+1|PENDIENTE <- solicitudes
+## garantia caida
+sin restriccion, primera vez                 {"codigo":"AP-CU68-21","mensaje":"Ahora no podemos comprobar si podés entrar. No se hizo ningún cambio: probá de nuevo en unos minutos.","trazaId":"…"} [503] Retry-After: 60
+restringida                                  {"codigo":"AP-CU68-21","mensaje":"Ahora no podemos comprobar si podés entrar. No se hizo ningún cambio: probá de nuevo en unos minutos.","trazaId":"…"} [503] Retry-After: 60
+repite un pedido ya hecho                    {"solicitudId":"999c4e7a-5b93-4c00-b397-d6a9bc9f2ea4","grupoId":"a5300000-0000-4000-8000-0000000000aa","estado":"PENDIENTE"} [201]
+1|PENDIENTE <- solicitudes
+## garantia vuelve
+sin restriccion, reintento                   {"solicitudId":"30311928-4a55-493f-b109-d54a76df4208","grupoId":"a5300000-0000-4000-8000-0000000000aa","estado":"PENDIENTE"} [201]
+restringida                                  {"codigo":"AP-CU68-01","mensaje":"Tenes una restriccion vigente.","detalle":{"montoQueLaLevanta":"350.00"},"trazaId":"…"} [422]
+1|PENDIENTE 3|PENDIENTE <- solicitudes

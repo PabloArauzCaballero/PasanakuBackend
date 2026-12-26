@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -184,5 +185,30 @@ class GruposEnlaceDelGrupoWebTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.solicitudId").value(solicitud.toString()))
                 .andExpect(jsonPath("$.estado").value("PENDIENTE"));
+    }
+
+    @Test
+    @DisplayName(
+            "CU-68 · 503: con garantia caida el pedido llega marcado sin confirmar y la respuesta se puede reintentar")
+    void garantiaCaida() throws Exception {
+        when(enlaces.grupoDe(eq(CODIGO), any())).thenReturn(GRUPO);
+        when(consultas.politicaDelGrupo(any(), any()))
+                .thenReturn(Optional.of(new PoliticaDelGrupo("BASICO", 0, new BigDecimal("0.600"), 1)));
+        when(afuera.restriccion(any())).thenReturn(HechosDeOtrosServicios.Restriccion.sinConfirmar());
+        when(afuera.reputacion(any())).thenReturn(new HechosDeOtrosServicios.Reputacion(false, BigDecimal.ZERO));
+        when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+        when(enlaces.solicitar(
+                        eq(CODIGO),
+                        argThat(e -> e.restriccionSinConfirmar() && e.tieneRestriccionVigente()),
+                        any(),
+                        any()))
+                .thenThrow(HechosDeOtrosServicios.Restriccion.errorSinConfirmar());
+        mvc.perform(post("/grupos/enlace-del-grupo/solicitudes")
+                        .with(Sesiones.como("PARTICIPANTE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"" + CODIGO + "\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string("Retry-After", "60"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU68-21"));
     }
 }

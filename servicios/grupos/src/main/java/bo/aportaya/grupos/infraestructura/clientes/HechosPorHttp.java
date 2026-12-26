@@ -196,8 +196,8 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         return garantia.consultar(
                         "/cobranza/restricciones/vigentes/" + usuarioId, RestriccionDeGarantia.Restringido.class)
                 .map(RestriccionDeGarantia::aRestriccion)
-                // Sin respuesta se asume restringido: dejar entrar porque el verificador no contesto no se paga solo.
-                .orElse(new Restriccion(true, BigDecimal.ZERO));
+                // Sin respuesta no se entra: dejar pasar porque el verificador no contesto no se paga solo.
+                .orElseGet(Restriccion::sinConfirmar);
     }
 
     @Override

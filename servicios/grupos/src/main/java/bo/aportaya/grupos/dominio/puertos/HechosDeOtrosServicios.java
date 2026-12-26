@@ -1,5 +1,7 @@
 package bo.aportaya.grupos.dominio.puertos;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
@@ -164,6 +166,26 @@ public interface HechosDeOtrosServicios {
     /**
      * {@code montoQueLaLevanta} es {@code null} cuando garantia (1.5.0) no puede dar una sola suma: hay deudas vivas en
      * mas de una moneda. En ese caso {@code vigente} es siempre {@code true} (R7-31).
+     *
+     * <p>{@code confirmada} es falso cuando garantia no contesto: tampoco deja pasar, pero no se le dice a la persona
+     * que tiene una restriccion que nadie confirmo.
      */
-    record Restriccion(boolean vigente, BigDecimal montoQueLaLevanta) {}
+    record Restriccion(boolean vigente, BigDecimal montoQueLaLevanta, boolean confirmada) {
+        public Restriccion(boolean vigente, BigDecimal montoQueLaLevanta) {
+            this(vigente, montoQueLaLevanta, true);
+        }
+
+        /** Sin respuesta de garantia. */
+        public static Restriccion sinConfirmar() {
+            return new Restriccion(true, null, false);
+        }
+
+        /** No se entra, y no se afirma una restriccion que nadie confirmo: 503, se puede reintentar. */
+        public static ServicioNoDisponible errorSinConfirmar() {
+            return new ServicioNoDisponible(
+                    CodigoError.de(68, 21),
+                    "Ahora no podemos comprobar si podés entrar. No se hizo ningún cambio: probá de nuevo en unos minutos.",
+                    60);
+        }
+    }
 }

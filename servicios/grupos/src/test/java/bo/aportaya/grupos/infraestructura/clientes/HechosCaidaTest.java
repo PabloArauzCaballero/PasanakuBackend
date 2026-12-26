@@ -111,6 +111,7 @@ class HechosCaidaTest {
             assertThat(hechos.morososDelGrupo(GRUPO)).isEqualTo(HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS);
             assertThat(hechos.reputacion(USUARIO).tieneHistorial()).isFalse();
             assertThat(hechos.restriccion(USUARIO).vigente()).isTrue();
+            assertThat(hechos.restriccion(USUARIO).confirmada()).isFalse();
             assertThat(hechos.contactoSuprimido("+59171234567", "INVITACION")).isTrue();
             assertThat(hechos.nivelDeKyc(USUARIO)).isEqualTo("NINGUNO");
             assertThat(todos.peticionesRecibidas()).isZero();

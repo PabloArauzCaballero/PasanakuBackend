@@ -143,7 +143,9 @@ public class InvitacionesWeb {
         }
         var datos = enlaces.datosDe(cuerpo.getTokenId(), ctx);
         exigirEnlaceValido(cuerpo.getTokenId(), cuerpo.getToken(), datos.telefono(), datos.kycMinimo());
-        if (afuera.restriccion(ctx.usuarioId()).vigente()) {
+        var restriccion = afuera.restriccion(ctx.usuarioId());
+        if (!restriccion.confirmada()) throw HechosDeOtrosServicios.Restriccion.errorSinConfirmar();
+        if (restriccion.vigente()) {
             throw new ErrorDeNegocio(CodigoError.de(68, 1), "Tenés una restricción vigente.");
         }
         // La etapa minima del grupo y el desbloqueo de la etapa propia (2026-10-30): sin historial cuenta la etapa del

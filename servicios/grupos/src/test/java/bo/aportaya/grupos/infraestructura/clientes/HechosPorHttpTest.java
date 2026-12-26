@@ -125,6 +125,7 @@ class HechosPorHttpTest {
         var reputacion = hechos.reputacion(USUARIO);
         assertThat(reputacion.tieneHistorial()).isFalse();
         assertThat(hechos.restriccion(USUARIO).vigente()).isTrue();
+        assertThat(hechos.restriccion(USUARIO).confirmada()).isFalse();
     }
 
     // --- invalido ---

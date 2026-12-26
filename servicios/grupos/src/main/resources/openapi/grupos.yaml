@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.8.0
+  version: 3.13.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -81,6 +81,9 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia no contesto; nadie entro y se puede reintentar
   /grupos/{grupoId}/invitaciones/{invitacionId}/revocacion:
     post:
       operationId: revocarInvitacionDelGrupo     # CU-69
@@ -858,6 +861,9 @@ paths:
           # AP-CU68-02 KYC_INSUFICIENTE · AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-01 RESTRICCION_VIGENTE
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia no contesto; nadie entro y se puede reintentar
 
   /grupos/invitaciones/enlace/consultar:
     post:
@@ -904,6 +910,9 @@ paths:
           # AP-CU69-10 ADMISION_HUMANA_OBLIGATORIA · AP-CU69-17 GRUPO_YA_INICIADO
           # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia no contesto; nadie entro y se puede reintentar
 
   /grupos/obligaciones/admisibilidad:
     get:
@@ -1209,6 +1218,9 @@ paths:
           # AP-CU68-07 PROPUESTA_EXPIRADA
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 tambien por etapa minima (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia no contesto; nadie entro y se puede reintentar
 
   /grupos:
     post:

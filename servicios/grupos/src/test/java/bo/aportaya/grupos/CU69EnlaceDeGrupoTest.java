@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -137,6 +138,24 @@ class CU69EnlaceDeGrupoTest extends BaseDeCU68 {
     }
 
     @Test
+    @DisplayName("Dado que no se puede comprobar si hay una restricción · Cuando alguien pide entrar a un grupo · "
+            + "Entonces no entra, recibe AP-CU68-21 para reintentar y no se le atribuye ninguna restricción")
+    void rechazaSinConfirmarLaRestriccion() {
+        var g = transaccion.execute(s -> enlaces.generar(grupo, organizador));
+        assertThatThrownBy(() -> transaccion.execute(
+                        s -> enlaces.solicitar(g.codigo(), entradaSinConfirmar(), ROSA, contexto())))
+                .isInstanceOfSatisfying(
+                        ServicioNoDisponible.class, e -> assertThat(e.codigo()).hasToString("AP-CU68-21"))
+                .hasMessageNotContaining("restriccion");
+        assertThat(contar("SELECT count(*)::int FROM grupos.solicitud_ingreso WHERE grupo_id = ?", grupo))
+                .isZero();
+
+        var hecha = transaccion.execute(s -> enlaces.solicitar(g.codigo(), entrada(true), ROSA, contexto()));
+        var otraVez = transaccion.execute(s -> enlaces.solicitar(g.codigo(), entradaSinConfirmar(), ROSA, contexto()));
+        assertThat(otraVez.solicitudId()).isEqualTo(hecha.solicitudId());
+    }
+
+    @Test
     @DisplayName("Dado un enlace vencido o anulado · Cuando alguien pide unirse · "
             + "Entonces se rechaza con ENLACE_INVALIDO")
     void enlaceVencidoOAnuladoNoSirve() {
@@ -230,6 +249,11 @@ class CU69EnlaceDeGrupoTest extends BaseDeCU68 {
         return dslFixtura
                 .fetchOne("SELECT estado FROM grupos.enlace_grupo WHERE id = ?", enlaceId)
                 .get(0, String.class);
+    }
+
+    private CU68Postular.EntradaPostulacion entradaSinConfirmar() {
+        return new CU68Postular.EntradaPostulacion(
+                grupo, (short) 1, null, true, null, true, 50, 0, uno(), uno(), uno(), uno(), false, false, false, true);
     }
 
     private CU68Postular.EntradaPostulacion entrada(boolean kyc) {

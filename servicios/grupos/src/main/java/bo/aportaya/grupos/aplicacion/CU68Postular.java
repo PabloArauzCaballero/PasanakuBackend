@@ -166,7 +166,8 @@ public class CU68Postular {
             BigDecimal afinidadHistorial,
             boolean reputacionSinDatos,
             boolean concentracionSinDatos,
-            boolean reputacionExcluyente) {
+            boolean reputacionExcluyente,
+            boolean restriccionSinConfirmar) {
         /** Con datos completos: el motor no tiene nada que marcar como SIN_DATOS. */
         public EntradaPostulacion(
                 UUID grupoId,
@@ -194,6 +195,7 @@ public class CU68Postular {
                     afinidadMonto,
                     afinidadGeografia,
                     afinidadHistorial,
+                    false,
                     false,
                     false,
                     false);
@@ -233,6 +235,7 @@ public class CU68Postular {
                     afinidadHistorial,
                     reputacionSinDatos,
                     concentracionSinDatos,
+                    false,
                     false);
         }
 
@@ -269,7 +272,8 @@ public class CU68Postular {
                     afinidadHistorial,
                     sinHistorial,
                     false,
-                    true);
+                    true,
+                    false);
         }
     }
 

@@ -18,6 +18,7 @@ import bo.aportaya.grupos.web.generado.modelo.EntradaEnlaceInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaInvitacion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
@@ -116,6 +117,13 @@ class InvitacionesWebTest {
         assertThatThrownBy(() -> web.aceptar(CLAVE, cuerpo))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("restricción");
+
+        // garantia caida: tampoco entra, pero no se le atribuye una restriccion.
+        when(afuera.restriccion(usuarioId)).thenReturn(HechosDeOtrosServicios.Restriccion.sinConfirmar());
+        assertThatThrownBy(() -> web.aceptar(CLAVE, cuerpo))
+                .isInstanceOfSatisfying(
+                        ServicioNoDisponible.class, e -> assertThat(e.codigo()).hasToString("AP-CU68-21"))
+                .hasMessageNotContaining("restricción");
 
         when(afuera.restriccion(usuarioId)).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
         // Etapa minima del grupo (2026-10-30): MEDIA. Con 499.99 se esta en BAJA y no se entra.

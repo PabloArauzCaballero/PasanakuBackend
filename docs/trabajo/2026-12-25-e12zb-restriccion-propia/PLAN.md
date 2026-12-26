@@ -1,12 +1,13 @@
 # Plan — Cada persona consulta su propia restricción (condición 253)
 
-- Fecha: 2026-12-25 · Repos afectados: pasanakubackend (garantia) · Predecesor: condición 182
+- Fecha: 2026-12-25 · Repos afectados: pasanakubackend (garantia, grupos) · Predecesor: condición 182
 - Resultado observable: `consultarRestriccion` contesta solo a la persona de la que se pregunta.
 - Kill-test: otra identidad recibe algo distinto de 403.
 
 ## Alcance
 - IN: `CobranzaController.consultarRestriccion`, su contrato y sus pruebas.
-- OUT: la admisión en `grupos`, que ya pregunta por la persona de la sesión; la app.
+- IN (agregado 2026-12-26, pedido por la orquestadora): la admisión probada con los dos servicios y el mensaje de `grupos` cuando `garantia` no responde.
+- OUT: la app.
 - Ambigüedades registradas: la orquestadora pidió evaluar si quien organiza necesita el dato. Nadie lo consume hoy; supuesto: no se expone. Confirmado por la orquestadora (2026-12-25).
 
 ## H1 — Solo lo propio
@@ -24,6 +25,16 @@
 | H1.S1.M1 | Control por objeto | 403 con cualquier rol o permiso si no es uno mismo | `CobranzaControllerWebTest` → PASS | HECHO |
 | H1.S1.M2 | La admisión no cambia | El pacto de `grupos` sigue igual | `RestriccionVigenteProductorContratoTest` y `HechosRestriccionGarantiaContratoTest` → PASS | HECHO |
 | H1.S1.M3 | Contrato y generados | 403 documentado, sin diferencias al regenerar | `scripts/regenerar.sh` → 0 | HECHO |
+
+### H1.S2 — Admisión con los dos servicios
+**CA:** sin restricción entra; con restricción no; con `garantia` caída no entra y el mensaje es cierto.
+**DoD:** la tabla.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | 503 `AP-CU68-21` cuando `garantia` no responde | Nadie entra, no se afirma una restricción, el reintento devuelve lo ya hecho | suite de `grupos` → 0 fallas | HECHO |
+| H1.S2.M2 | Prueba con `grupos` y `garantia` reales | Tres casos: 201, 422 y 503 | recorrido por HTTP → los tres códigos | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
