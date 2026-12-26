@@ -21,6 +21,8 @@ export type DocumentoDeSocio = {
   huellaSha256: string
   estado: 'VIGENTE' | 'REEMPLAZADO'
   creadoEn: string
+  /** Puede traer datos de una persona: lo abre solo Cumplimiento, con motivo. */
+  reservado: boolean
 }
 
 export type ResultadoDeCribado = 'SIN_COINCIDENCIA' | 'COINCIDENCIA_POTENCIAL' | 'CONFIRMADA' | 'DESCARTADA'

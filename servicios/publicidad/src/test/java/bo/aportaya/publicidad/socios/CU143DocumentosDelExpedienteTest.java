@@ -190,4 +190,40 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
         assertThat(uno("SELECT estado FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio))
                 .isNotEqualTo("APROBADO");
     }
+
+    @Test
+    @DisplayName(
+            "Dado un expediente con el poder del representante cargado · Cuando el operador que lo subió intenta bajarlo · Entonces recibe 403 AP-CU143-15, y Cumplimiento lo abre escribiendo el motivo, que queda en el registro de accesos")
+    void losReservadosLosAbreCumplimiento() {
+        UUID operador = usuario();
+        UUID socio = expedienteCompleto(operador);
+        UUID otroSocio = expedienteCompleto(operador);
+        for (String tipo : java.util.List.of("PODER_REPRESENTANTE", "OTRO")) {
+            var doc = documentos.subir(socio, tipo, pdf(), UUID.randomUUID().toString(), sesionDe(operador));
+            assertThat(doc.reservado()).isTrue();
+            CU145PermisosDelUsuarioTest.rechaza(
+                    403, "AP-CU143-15", () -> documentos.descargar(socio, doc.id(), "10.0.0.7", sesionDe(operador)));
+            UUID oficial = usuario();
+            assertThatThrownBy(() -> documentos.abrirReservado(
+                            otroSocio, doc.id(), "Comparar la cedula con la lista", "10.0.0.7", sesionDe(oficial)))
+                    .as("el documento de otro negocio")
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+            var abierto = documentos.abrirReservado(
+                    socio, doc.id(), "Comparar la cedula con la lista", "10.0.0.7", sesionDe(oficial));
+            assertThat(abierto.datos()).isEqualTo(pdf());
+            assertThat(uno(
+                            "SELECT justificacion FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                            oficial))
+                    .contains(doc.id().toString())
+                    .endsWith("Comparar la cedula con la lista");
+        }
+        assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", operador))
+                .as("lo que no se abrio no figura como abierto")
+                .isZero();
+        assertThat(documentos
+                        .subir(socio, "NIT", pdf(), UUID.randomUUID().toString(), sesionDe(operador))
+                        .reservado())
+                .isFalse();
+    }
 }

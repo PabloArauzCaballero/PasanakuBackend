@@ -5,7 +5,7 @@ import { SOCIO, elegirArchivo, errorApi, montarCon } from './socios.apoyo'
 
 const URL = `${GW}/socios/expedientes/${SOCIO}/documentos`
 const pdf = (bytes = 2048) => new File([new Uint8Array(bytes)], 'nit.pdf', { type: 'application/pdf' })
-const doc = { documentoId: 'd-1', tipo: 'NIT', tipoContenido: 'application/pdf', tamanoBytes: 2048, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-01T12:00:00Z' }
+const doc = { documentoId: 'd-1', tipo: 'NIT', tipoContenido: 'application/pdf', tamanoBytes: 2048, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-01T12:00:00Z', reservado: false }
 
 /** CU-143 · Los documentos: tipo real en la lista, tope de 10 MB antes de subir, multipart con clave fija, error al campo. */
 describe('SeccionDeDocumentos · CU-143', () => {
@@ -17,6 +17,62 @@ describe('SeccionDeDocumentos · CU-143', () => {
     expect(texto(f)).toContain('Reemplazado')
     const vacio = await montarCon(SeccionDeDocumentos, { socioId: SOCIO, documentos: [] })
     expect(texto(vacio)).toContain('Todavía no se subió ningún documento.')
+  })
+
+  it('aceptado · quien revisa abre el documento, también de solo lectura; si falla lo dice y deja reintentar', async () => {
+    const http = configurar(['DOCUMENTO_IDENTIDAD_VER'])
+    const f = await montarCon(SeccionDeDocumentos, { socioId: SOCIO, documentos: [doc], editable: false })
+    const url = vi.fn(() => 'blob:x')
+    vi.stubGlobal('URL', Object.assign(globalThis.URL, { createObjectURL: url, revokeObjectURL: vi.fn() }))
+    boton(f.nativeElement, 'Descargar NIT')!.click()
+    boton(f.nativeElement, 'Descargar NIT')!.click()
+    http.expectOne(`${URL}/d-1/contenido`).flush(new Blob(), { status: 500, statusText: 'x' })
+    await esperar(f)
+    expect(texto(f)).toContain('No pudimos descargar ese documento')
+    boton(f.nativeElement, 'Descargar NIT')!.click()
+    http.expectOne(`${URL}/d-1/contenido`).flush(new Blob(['%PDF']))
+    await esperar(f)
+    expect(url).toHaveBeenCalledTimes(1)
+    expect(texto(f)).not.toContain('No pudimos descargar')
+    vi.unstubAllGlobals()
+  })
+
+  it('reservado · el operador ve que está presentado y no lo puede bajar; el NIT sí', async () => {
+    configurar(['PUBLICIDAD_ANUNCIANTES'])
+    const f = await montarCon(SeccionDeDocumentos, { socioId: SOCIO, documentos: [doc, { ...doc, documentoId: 'd-2', tipo: 'PODER_REPRESENTANTE', reservado: true }] })
+    expect(texto(f)).toContain('Poder del representante')
+    expect(texto(f)).toContain('Lo abre Cumplimiento')
+    expect(boton(f.nativeElement, 'Descargar NIT')).toBeTruthy()
+    expect(boton(f.nativeElement, 'Poder del representante')).toBeFalsy()
+  })
+
+  it('reservado · Cumplimiento lo abre con motivo, una sola vez; sin motivo no sale nada y un fallo lo conserva', async () => {
+    const http = configurar(['DOCUMENTO_IDENTIDAD_VER'])
+    const f = await montarCon(SeccionDeDocumentos, { socioId: SOCIO, documentos: [{ ...doc, documentoId: 'd-2', tipo: 'PODER_REPRESENTANTE', reservado: true }], editable: false, abreReservados: true })
+    vi.stubGlobal('URL', Object.assign(globalThis.URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() }))
+    boton(f.nativeElement, 'Abrir Poder del representante')!.click()
+    await esperar(f)
+    boton(f.nativeElement, 'Abrir documento')!.click()
+    await esperar(f)
+    http.expectNone(`${URL}/d-2/apertura`)
+    expect(texto(f)).toContain('Escribí para qué lo abrís')
+    const area = (f.nativeElement as HTMLElement).querySelector('textarea')!
+    area.value = ' Comparar la cédula '
+    area.dispatchEvent(new Event('input'))
+    await esperar(f)
+    boton(f.nativeElement, 'Abrir documento')!.click()
+    boton(f.nativeElement, 'Abrir documento')!.click()
+    const p = http.expectOne(`${URL}/d-2/apertura`)
+    expect(p.request.body).toEqual({ motivo: 'Comparar la cédula' })
+    p.flush(new Blob(), { status: 503, statusText: 'x' })
+    await esperar(f)
+    expect(texto(f)).toContain('No pudimos descargar ese documento')
+    expect(area.value).toBe(' Comparar la cédula ')
+    boton(f.nativeElement, 'Abrir documento')!.click()
+    http.expectOne(`${URL}/d-2/apertura`).flush(new Blob(['%PDF']))
+    await esperar(f)
+    expect((f.nativeElement as HTMLElement).querySelector('dialog[open]')).toBeNull()
+    vi.unstubAllGlobals()
   })
 
   it('inválido · sin archivo o con más de 10 MB no sube y lo dice junto al campo', async () => {

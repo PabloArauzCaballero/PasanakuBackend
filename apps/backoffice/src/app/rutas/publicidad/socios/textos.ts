@@ -54,6 +54,10 @@ export const textosSocios = {
     subido: 'Documento guardado.',
     reemplazado: 'Reemplazado',
     vigente: 'Vigente',
+    reservado: 'Lo abre Cumplimiento: puede traer datos de una persona',
+    noSeBajo: 'No pudimos descargar ese documento. Probá de nuevo.',
+    descargar: (tipo: string) => `Descargar ${tipo}`,
+    abrir: (tipo: string) => `Abrir ${tipo}`,
   },
   tiposDeDocumento: {
     NIT: 'NIT',

@@ -68,6 +68,7 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 1b | La misma `Idempotency-Key` con otro cuerpo | 422 `AP-CU143-02` |
 | 2a | Archivo cuyo tipo real no es PDF, JPEG ni PNG (aunque diga `.pdf`) | 422 `AP-CU143-03`; nada se guarda |
 | 2b | Archivo de más de 10 MB | 413 |
+| 2c | El operador quiere bajar el poder o un documento suelto | 403 `AP-CU143-15`: ve que está presentado y su estado. Lo abre Cumplimiento (`DOCUMENTO_IDENTIDAD_VER`), con motivo y rastro (`abrirDocumentoReservadoDeSocio`). El NIT y la matrícula sí los baja |
 | 3a | El usuario no tiene el KYC aprobado | 409 `AP-CU143-04` |
 | 3b | identidad, cumplimiento o nucleo-financiero no responden en su timeout | 503 `AP-CU143-08`; nada cambia (falla cerrado) |
 | 4a | La declaración no respeta el orden, el umbral o suma más de 100 | 422 `AP-CU143-14` |
@@ -121,6 +122,7 @@ export const ErroresCU143 = {
   REPRESENTANTE_SIN_NOMBRE: 'AP-CU143-12',
   VERSION_DESACTUALIZADA: 'AP-CU143-13',
   BENEFICIARIOS_INVALIDOS: 'AP-CU143-14',
+  DOCUMENTO_RESERVADO: 'AP-CU143-15',
 } as const
 ```
 
@@ -140,6 +142,7 @@ export const ErroresCU143 = {
 | `REPRESENTANTE_SIN_NOMBRE` | cumplimiento recibió a una persona sin nombre: no se da por limpio a quien no se cotejó |
 | `VERSION_DESACTUALIZADA` | Otra persona cambió el expediente mientras se editaba |
 | `BENEFICIARIOS_INVALIDOS` | La declaración no cumple la cascada del D.S. 4904, art. 17 |
+| `DOCUMENTO_RESERVADO` | El poder o un documento suelto puede traer la cédula de una persona: lo abre Cumplimiento, con motivo |
 
 ## Descomposición atómica
 
@@ -196,6 +199,10 @@ Entonces recibe 403 AP-CU143-06 y nada cambia
 Dado un archivo PDF renombrado como imagen o una imagen renombrada como PDF con contenido ejecutable
 Cuando el operador lo sube al expediente
 Entonces recibe 422 AP-CU143-03 y no queda ningún documento
+
+Dado un expediente con el poder del representante cargado
+Cuando el operador que lo subió intenta bajarlo
+Entonces recibe 403 AP-CU143-15, y Cumplimiento lo abre escribiendo el motivo, que queda en el registro de accesos
 
 Dado un expediente que otra persona cambió después de abrirlo
 Cuando guardo mis cambios sobre la versión vieja

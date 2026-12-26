@@ -1,0 +1,18 @@
+> Task :servicios:conversaciones:integrationTest FAILED
+CU155MiembrosPorEventoTest > cuadre de la bandeja: el negocio contesta y el cliente lo lee; al quitarle el acceso no lee ni contesta, y lo dicho queda FAILED
+CU155MiembrosPorEventoTest > rechaza la bandeja de otro negocio: quien atiende uno no ve nada del otro, y al quitarle el acceso deja de ver también el suyo FAILED
+6 tests completed, 2 failed
+CU143DocumentosDelExpedienteTest > Dado un expediente con el poder del representante cargado · Cuando el operador que lo subió intenta bajarlo · Entonces recibe 403 AP-CU143-15, y Cumplimiento lo abre escribiendo el motivo, que queda en el registro de accesos FAILED
+CU150AnaliticaPorSucursalTest > cuadre: con las dos sucursales suma las dos, sin la compra que no dice sucursal; con todas, suma todo FAILED
+CU150AnaliticaPorSucursalTest > Dado un usuario de una sola sucursal · Cuando ve la analítica · Entonces cuenta solo las reseñas, las sugerencias y las ventas de esa sucursal FAILED
+CU150AnaliticaPorSucursalTest > rechaza contar la sucursal recién quitada: en el pedido siguiente, con la misma sesión, ya no suma FAILED
+12 tests completed, 4 failed
+> Task :servicios:publicidad:integrationTest FAILED
+QuienAbreLosReservadosWebTest > rechaza a todo cargo que no es de Cumplimiento, al portal del negocio y a quien no tiene sesion FAILED
+QuienAbreLosReservadosWebTest > Cumplimiento lo abre con motivo, como adjunto y sin cache; sin motivo 400; el de otro negocio 404 > [1] cargo=OFICIAL_CUMPLIMIENTO FAILED
+QuienAbreLosReservadosWebTest > Cumplimiento lo abre con motivo, como adjunto y sin cache; sin motivo 400; el de otro negocio 404 > [2] cargo=ANALISTA_CUMPLIMIENTO FAILED
+QuienAbreLosReservadosWebTest > Cumplimiento lo abre con motivo, como adjunto y sin cache; sin motivo 400; el de otro negocio 404 > [3] cargo=COMPLIANCE_MANAGER FAILED
+QuienAbreLosReservadosWebTest > Cumplimiento lo abre con motivo, como adjunto y sin cache; sin motivo 400; el de otro negocio 404 > [4] cargo=COMPLIANCE_ANALYST FAILED
+7 tests completed, 5 failed
+> Task :servicios:publicidad:webTest FAILED
+BUILD FAILED in 44s

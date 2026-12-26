@@ -15,6 +15,7 @@ import bo.aportaya.publicidad.socios.web.MapeoDeExpedientes;
 import bo.aportaya.publicidad.socios.web.MapeoDeImportaciones;
 import bo.aportaya.publicidad.socios.web.RutasDeKypDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.DocumentoDeSocio;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaAperturaDeDocumento;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDecisionDeExpediente;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaExpedienteDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
@@ -117,7 +118,25 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
     public ResponseEntity<org.springframework.core.io.Resource> descargarDocumentoDeSocio(
             UUID socioId, UUID documentoId) {
         Traza.marcarCasoDeUso("CU-143", "documento");
-        var contenido = documentos.getObject().descargar(socioId, documentoId, ipDeOrigen(), sesion.actual());
+        return adjunto(
+                documentoId, documentos.getObject().descargar(socioId, documentoId, ipDeOrigen(), sesion.actual()));
+    }
+
+    /** Los que pueden traer la cedula de una persona: los cargos de Cumplimiento, los mismos que abren las fotos de la verificacion. */
+    @Override
+    @Permiso("DOCUMENTO_IDENTIDAD_VER")
+    public ResponseEntity<org.springframework.core.io.Resource> abrirDocumentoReservadoDeSocio(
+            UUID socioId, UUID documentoId, EntradaAperturaDeDocumento e) {
+        Traza.marcarCasoDeUso("CU-143", "documento-reservado");
+        return adjunto(
+                documentoId,
+                documentos
+                        .getObject()
+                        .abrirReservado(socioId, documentoId, e.getMotivo(), ipDeOrigen(), sesion.actual()));
+    }
+
+    private static ResponseEntity<org.springframework.core.io.Resource> adjunto(
+            UUID documentoId, DocumentosDelExpediente.Contenido contenido) {
         String extension =
                 switch (contenido.tipoContenido()) {
                     case "application/pdf" -> "pdf";
@@ -166,6 +185,7 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("DOCUMENTO_IDENTIDAD_VER") // Cumplimiento llega desde aca al documento que solo el abre
     public ResponseEntity<PaginaDeExpedientes> listarExpedientesDeSocio(String estado, Integer limite, String cursor) {
         return ResponseEntity.ok(
                 MapeoDeExpedientes.pagina(expedientes.getObject().listar(estado, limite, cursor, sesion.actual())));
@@ -197,6 +217,7 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("DOCUMENTO_IDENTIDAD_VER")
     public ResponseEntity<ExpedienteDeSocio> verExpedienteDeSocio(UUID socioId) {
         Traza.marcarCasoDeUso("CU-143", socioId.toString());
         return ResponseEntity.ok(MapeoDeExpedientes.expediente(

@@ -47,7 +47,7 @@ for (const v of VIEWPORTS) {
       const errores = await preparar(page, v, tema)
       const red = vigilarRed(page)
       const estado = estadoInicial()
-      estado.documentos.push({ documentoId: '00000000-0000-4000-8000-000000000001', tipo: 'NIT', tipoContenido: 'application/pdf', tamanoBytes: 184_320, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-02T12:00:00Z' })
+      estado.documentos.push({ documentoId: '00000000-0000-4000-8000-000000000001', tipo: 'NIT', tipoContenido: 'application/pdf', tamanoBytes: 184_320, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-02T12:00:00Z', reservado: false })
       estado.representante = { usuarioId: 'u', nombre: 'Ana P.', kycAprobado: true }
       estado.beneficiarios = [{ beneficiarioId: 'b-1', nombre: 'Dueña Sintética', documentoEnmascarado: '***321', criterio: 'PARTICIPACION', porcentaje: '60.00', expuestoPoliticamente: true, resultadoCribado: 'COINCIDENCIA_POTENCIAL' }]
       estado.cuenta = { instrumentoId: 'i', entidadFinanciera: 'Banco Sintético', enmascarado: '****4321', titularNombre: 'Panadería Sintética SRL', moneda: 'BOB', estadoVerificacion: 'PENDIENTE', bloqueadoHasta: '2026-12-08T12:00:00Z' }
@@ -78,7 +78,7 @@ for (const v of VIEWPORTS) {
       await abrir('cuenta', 'Pendiente de verificación')
       await abrir('decision', /Todavía faltan datos o documentos/)
       await abrir('paquete', /cuando el expediente está aprobado/, 'paso-paquete-bloqueado')
-      for (const tipo of ['MATRICULA_SEPREC', 'PODER_REPRESENTANTE']) estado.documentos.push({ ...estado.documentos[0]!, documentoId: tipo, tipo })
+      for (const tipo of ['MATRICULA_SEPREC', 'PODER_REPRESENTANTE']) estado.documentos.push({ ...estado.documentos[0]!, documentoId: tipo, tipo, reservado: tipo === 'PODER_REPRESENTANTE' })
       Object.assign(estado, { estado: 'APROBADO', cribado: { cribadoId: 'c', resultado: 'SIN_COINCIDENCIA' }, beneficiarios: estado.beneficiarios.map((b) => ({ ...b, resultadoCribado: 'DESCARTADA' })), cuenta: { ...estado.cuenta, estadoVerificacion: 'VERIFICADO' } })
       await abrir('paquete', 'Sintético de prueba')
       estado.paquete = { paqueteId: PAQUETE.paqueteId, codigo: PAQUETE.codigo, nombre: PAQUETE.nombre }
