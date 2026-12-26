@@ -450,3 +450,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
 Códigos de restricción repartidos: R-CTB-12 a 18 E14, 19 a 29 E15, 30 a 34 E8, 40 a 49 E11, 50 a 59 E14; R-PUB-17 a 34 E3 y E7, 40 a 49 E8, 50 a 54 E14; R-NOT-05 a 09 E6, 10 a 19 E8.
+
+## Decisión del usuario, 2026-12-25 22:33 (Bolivia)
+
+**TEST en dos pasos.** Paso 1: #1189, última unión y corrida chica. Paso 2: visuales de la app y las webs, cuota con código, bandeja, anuncios, alta y enlaces. Reemplaza, solo para el paso 1, la condición «visuales antes de TEST». Plan: `docs/trabajo/2026-12-25-d1-pases/PLAN-B.md`, rama `claude/d1-pases-20261225`.
