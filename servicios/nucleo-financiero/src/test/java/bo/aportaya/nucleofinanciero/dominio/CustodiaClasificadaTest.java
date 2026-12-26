@@ -115,6 +115,23 @@ class CustodiaClasificadaTest {
     }
 
     @Test
+    @DisplayName("R-CTB-24 separa de la empresa todas las cuentas que la funcion suma, y ninguna de las que no suma")
+    void lasMasasSonLasMismas() throws IOException {
+        String sql = leer("docs/Restricciones.md");
+        var regla = Pattern.compile("codigo ~ '(\\^\\(1.*?)'")
+                .matcher(sql.substring(sql.indexOf("FUNCTION fn_ctb_masas_separadas()")));
+        assertThat(regla.find()).isTrue();
+        Pattern deLaGente = Pattern.compile(regla.group(1));
+        int inicio = sql.indexOf("FUNCTION fn_ops_diferencia_de_custodia()");
+        assertThat(hallar("'(\\d\\.\\d\\.\\d\\d)'", sql.substring(inicio, sql.indexOf("LANGUAGE sql", inicio))))
+                .allMatch(cuenta -> deLaGente.matcher(cuenta).find());
+        assertThat(SIN_EXPLICAR.keySet())
+                // El efectivo en puntos de atencion es de la gente aunque la funcion no lo sume: hoy nadie lo usa.
+                .filteredOn(cuenta -> deLaGente.matcher(cuenta).find())
+                .containsExactly("1.1.03");
+    }
+
+    @Test
     @DisplayName("un hecho contable nuevo no entra sin mirar que le hace a la custodia")
     void hechos() {
         assertThat(Arrays.stream(OrigenAsiento.values()).map(Enum::name).collect(Collectors.toSet()))

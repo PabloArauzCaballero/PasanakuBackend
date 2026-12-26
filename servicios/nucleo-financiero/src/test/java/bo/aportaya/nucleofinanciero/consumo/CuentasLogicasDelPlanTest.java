@@ -66,10 +66,10 @@ class CuentasLogicasDelPlanTest {
         assertThat(defectos(configuracion, plan())).isEmpty();
     }
 
-    /** De la gente y de la empresa, como las separa R-CTB-24, y lo que no es plata guardada de nadie. */
-    private static final Pattern DE_LA_GENTE = Pattern.compile("(1\\.1\\.0[123]|2\\.1)(\\..*)?");
+    /** Lo que la empresa no puede tocar segun R-CTB-24: la plata de la gente y lo que explica cuanta tiene que haber. */
+    private static final Pattern DE_LA_GENTE = Pattern.compile("(1\\.1\\.0[123]|2\\.1|2\\.2|2\\.3\\.02)(\\..*)?");
 
-    private static final Pattern DE_LA_EMPRESA = Pattern.compile("1\\.1\\.04(\\..*)?|2\\.[23](\\..*)?");
+    private static final Pattern DE_LA_EMPRESA = Pattern.compile("(1\\.1\\.04|2\\.3\\.01)(\\..*)?");
 
     @Test
     @DisplayName(
@@ -84,7 +84,9 @@ class CuentasLogicasDelPlanTest {
 
         assertThat(leer(RAIZ.resolve("sql/40_reglas/restricciones.sql")))
                 .as("es la misma separacion que hace cumplir la base")
-                .contains("'^(1\\.1\\.0[123]|2\\.1)(\\.|$)'", "'^1\\.1\\.04(\\.|$)'");
+                .contains(
+                        "'^(1\\.1\\.0[123]|1\\.2\\.0[12]|2\\.1|2\\.2|2\\.3\\.02|4\\.1)(\\.|$)'",
+                        "'^1\\.1\\.04(\\.|$)'");
     }
 
     private static List<String> sinClasificar(Map<String, Boolean> plan) {
