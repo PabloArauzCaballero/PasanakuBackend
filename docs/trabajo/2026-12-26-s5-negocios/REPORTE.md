@@ -1,9 +1,9 @@
-> **AVANCE: 29 / 29 — 100 %.**
+> **AVANCE: 29 / 32 — 90,6 %.**
 
 # Reporte — Condiciones de negocios: 120 y 277, 218, 116 y 216
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s5-negocios-20261226`, sobre `claude/f1-tanda-dos-servidor-20261226` en `2dd060be4`
-- Peldaño de evidencia: `REGRESSION_VERIFIED` en las cuatro condiciones, con pantallas miradas contra servidor simulado. La revisión pidió correcciones: están en H6 y falta que las vuelvan a mirar.
+- Peldaño de evidencia: `WRITTEN` en lo de la segunda revisión (H6.S3); `REGRESSION_VERIFIED` hasta `9dc592817`, con pantallas miradas contra servidor simulado. La revisión pidió correcciones: están en H6 y falta que las vuelvan a mirar.
 - Commits: 120 y 277 `bbc5a9872` · 218 `3e68b0d5b` · 116 `539088ebf` · 216 `ed6dd4f3d` · pruebas de pantalla `63deea9b2` · correcciones de la revisión: el último de la rama
 
 ## Completado
@@ -37,7 +37,12 @@
 | H6.S2.M2 | Dos documentos del mismo tipo se distinguen, el título no llama reservado al NIT y el aviso nombra cuál falló | spec y capturas | PASS |
 
 ## A medias
-ninguna
+### H6.S3.M1 a M3 — Segunda revisión
+- Qué anda: con una versión anterior del código las pruebas dirigidas pasaron, y cada una falló al quitar su corrección. Los `verificar_*.py` pasan con la final.
+- Qué no anda: nada conocido; la versión final no se compiló ni se probó.
+- Qué falta exactamente: después de esas pruebas se reescribió con parámetros la consulta de `DifusionDeMiembrosRepositorio` y cambió la conexión de
+  `CU155AccesoQueSeQuitaKafkaTest`. Faltan `spotlessApply`, las suites de `publicidad` y `conversaciones` y `testBarrido`: la corrida completa se detuvo antes de terminar.
+- Dónde quedó: en la punta de la rama. No fusionar hasta que esas suites pasen.
 
 ## Pendiente
 ninguna
@@ -75,7 +80,7 @@ Riesgo que queda: con Kafka caído, el chat sigue con el último acceso conocido
 - Las pantallas se miraron contra un servidor simulado, no contra el real.
 - Contestar un mensaje se probó con base real, no en el recorrido con Kafka.
 - Lector de pantalla: no se probó.
-- Los recorridos con los cinco servicios se corrieron antes de H6 y no se repitieron; H6 se probó con Kafka y PostgreSQL reales.
+- Los recorridos con los cinco servicios se repitieron en `9dc592817` (15 de 15 y 21 de 21), no después de H6.S3.
 
 ## Desvíos del plan
 - La marca de simulado pasó a una clase de prueba propia: la anterior llegaba al límite de 300 líneas y `testBarrido` lo frenó.

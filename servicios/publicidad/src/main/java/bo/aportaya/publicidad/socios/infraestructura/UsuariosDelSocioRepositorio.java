@@ -139,17 +139,22 @@ public class UsuariosDelSocioRepositorio {
     }
 
     /**
-     * Bloquea los ADMIN activos del socio y los devuelve: serializa toda baja de un ADMIN (la precondicion va despues, en
-     * el UPDATE).
+     * Devuelve los ADMIN activos y deja tomados TODOS los vinculos del socio, por id: serializa toda baja de un ADMIN (la
+     * precondicion va despues, en el UPDATE). Es el orden de {@link DifusionDeMiembrosRepositorio}: con otro, se traban entre si.
      */
     public List<UUID> bloquearAdmins(DSLContext dsl, UUID socioId) {
-        return dsl.fetch(
+        return dsl
+                .fetch(
                         """
-                        SELECT usuario_id FROM publicidad.representante_socio_comercial
-                         WHERE socio_comercial_id = ?::uuid AND estado = 'ACTIVO' AND rol = 'ADMIN' ORDER BY id FOR UPDATE
+                        SELECT usuario_id, estado = 'ACTIVO' AND rol = 'ADMIN' AS administra
+                          FROM publicidad.representante_socio_comercial
+                         WHERE socio_comercial_id = ?::uuid AND rol IS NOT NULL ORDER BY id FOR UPDATE
                         """,
                         socioId)
-                .map(f -> f.get(0, UUID.class));
+                .stream()
+                .filter(f -> f.get("administra", Boolean.class))
+                .map(f -> f.get("usuario_id", UUID.class))
+                .toList();
     }
 
     /**

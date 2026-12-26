@@ -92,9 +92,8 @@ class CU155AccesoQueSeQuitaKafkaTest extends BaseDelChat {
     static class Servicio {
         @Bean
         ConsumidorDeMiembrosKafka consumidor() {
-            var directa = (DriverManagerDataSource) ComoElServicio.conRol("svc_conversaciones");
-            var fuente = new DriverManagerDataSource(
-                    paso.url(directa.getUrl()), directa.getUsername(), directa.getPassword());
+            var fuente = (DriverManagerDataSource) ComoElServicio.conRol("svc_conversaciones");
+            fuente.setUrl(paso.url(fuente.getUrl()));
             return new ConsumidorDeMiembrosKafka(
                     new MiembrosDelSocioPorReplica(
                             DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES),

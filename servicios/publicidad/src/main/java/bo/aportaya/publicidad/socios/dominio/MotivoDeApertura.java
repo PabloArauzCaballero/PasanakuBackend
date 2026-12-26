@@ -10,9 +10,11 @@ public record MotivoDeApertura(String texto) {
 
     private static final int LETRAS_MINIMAS = 10;
     private static final int LARGO_MAXIMO = 200;
+    /** Espacios, invisibles, y los rellenos del coreano: Unicode los cuenta como letras y no se ven. */
+    private static final String EN_BLANCO = "[\\p{Z}\\p{C}\\x{115F}\\x{1160}\\x{3164}\\x{FFA0}]+";
 
     public MotivoDeApertura {
-        texto = texto == null ? "" : texto.replaceAll("[\\p{Z}\\p{C}]+", " ").strip();
+        texto = texto == null ? "" : texto.replaceAll(EN_BLANCO, " ").strip();
         if (texto.codePoints().filter(Character::isLetterOrDigit).count() < LETRAS_MINIMAS
                 || texto.length() > LARGO_MAXIMO) {
             throw new ErrorDeSocio(
