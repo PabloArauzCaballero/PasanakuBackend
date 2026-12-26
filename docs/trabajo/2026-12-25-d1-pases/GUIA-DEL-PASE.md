@@ -2063,6 +2063,8 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 
 ## Si algo sale mal: volver atrás
 
+**Esta guía vuelve atrás todo junto, no un servicio solo.** Si aun así alguien vuelve solo `aportes` a una versión anterior a la 4.7.0, con `nucleo-financiero` nuevo, el saldo sigue andando. Con unas 8 personas o más a la vez, a algunas no se les muestra lo comprometido ni lo gastable, y en ese momento no se pueden cerrar sus billeteras. Nunca se muestra un total de más. No hay que corregir nada: se va al volver a subir `aportes`. (Informado por E1 a pedido de R4, para la condición 228; no lo reproduje.)
+
 **Se pierde todo lo que se haya cargado en TEST después del respaldo.** Volver solo el código no alcanza, y tampoco
 `volver-a.sh`: el código viejo falla con la base nueva. Hay que volver **las dos cosas**.
 
