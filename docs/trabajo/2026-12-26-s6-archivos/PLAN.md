@@ -24,9 +24,9 @@
 - Ambigüedad: «las fotos» de la 111. Supuesto: las mismas que la 285 (las que ve otra persona). Confirmar con la coordinación
 
 ## H1 — Las fotos se guardan sin metadatos (111)
-**CA:** Dada una foto con ubicación, cuando se sube, entonces el objeto guardado no la tiene y se ve derecha. **DoD:** MinIO real. **Estado:** TODO
+**CA:** Dada una foto con ubicación, cuando se sube, entonces el objeto guardado no la tiene y se ve derecha. **DoD:** MinIO real. **Estado:** HECHO
 ### H1.S1 — Guardado
-**CA:** peso y huella son los del archivo guardado. **DoD:** suites de abajo. **Estado:** TODO
+**CA:** peso y huella son los del archivo guardado. **DoD:** suites de abajo. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | El almacén limpia al guardar | Sin marca; con orientación; cédula intacta | `:plataforma:comun-archivos:test` | HECHO |
@@ -35,35 +35,35 @@
 | H1.S1.M4 | El ZIP del catálogo se guarda con las fotos limpias | Sin marca en el ZIP | `publicidad` integración | HECHO |
 
 ## H2 — Permiso y peso antes de leer, con memoria acotada (127)
-**CA:** Dada una subida sin permiso o pasada de peso, entonces no se carga en memoria. **DoD:** HTTP real. **Estado:** TODO
+**CA:** Dada una subida sin permiso o pasada de peso, entonces no se carga en memoria. **DoD:** HTTP real. **Estado:** HECHO
 ### H2.S1 — Lectura
-**CA:** varias a la vez no pasan del cupo. **DoD:** suites de abajo. **Estado:** TODO
+**CA:** varias a la vez no pasan del cupo. **DoD:** suites de abajo. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Pieza única que lee dentro de un cupo de memoria | 40 a la vez no pasan del cupo | `:plataforma:comun-dominio:test` | TODO |
-| H2.S1.M2 | `@Permiso` se decide antes de recibir el archivo | 403 sin partes leídas | `comun-web` y HTTP real | TODO |
-| H2.S1.M3 | Perfil y KYC | Pasado de peso: cero bytes leídos | `identidad`, `kyc` | TODO |
-| H2.S1.M4 | Soporte | Ticket ajeno: cero bytes leídos | `conversaciones` | TODO |
-| H2.S1.M5 | Publicidad | Socio ajeno: cero bytes leídos | `publicidad` | TODO |
-| H2.S1.M6 | Chat | Conversación ajena: cero bytes leídos | `conversaciones` | TODO |
+| H2.S1.M1 | Pieza única que lee dentro de un cupo de memoria | 40 a la vez no pasan del cupo | `:plataforma:comun-dominio:test` | HECHO |
+| H2.S1.M2 | `@Permiso` se decide antes de recibir el archivo | 403 sin partes leídas | `comun-web` y HTTP real | HECHO |
+| H2.S1.M3 | Perfil y KYC | Pasado de peso: cero bytes leídos | `identidad`, `kyc` | HECHO |
+| H2.S1.M4 | Soporte | Ticket ajeno: cero bytes leídos | `conversaciones` | HECHO |
+| H2.S1.M5 | Publicidad | Socio ajeno: cero bytes leídos | `publicidad` | HECHO |
+| H2.S1.M6 | Chat | Conversación ajena: cero bytes leídos | `conversaciones` | HECHO |
 
 ## H3 — El grupo que empezó dice «En curso» (225)
-**CA:** Dado un grupo iniciado, su detalle dice «En curso». **DoD:** widget y capturas. **Estado:** TODO
+**CA:** Dado un grupo iniciado, su detalle dice «En curso». **DoD:** widget y capturas. **Estado:** HECHO
 ### H3.S1 — Pantalla
-**CA:** sin iniciar sigue igual. **DoD:** `flutter test`. **Estado:** TODO
+**CA:** sin iniciar sigue igual. **DoD:** `flutter test`. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Etiqueta del detalle | Iniciado: «En curso»; el que junta gente, no | `flutter test` dirigido | TODO |
-| H3.S1.M2 | Los indicadores lo cuentan (servidor) | La prueba de la base pasa | `CU69CicloRolRealTest` | TODO |
+| H3.S1.M1 | Etiqueta del detalle | Iniciado: «En curso»; el que junta gente, no | `flutter test` dirigido | HECHO |
+| H3.S1.M2 | Los indicadores lo cuentan (servidor) | La prueba de la base pasa | `CU69CicloRolRealTest` | HECHO |
 
 ## H4 — Regresión y controles
-**CA:** ningún control en rojo por este cambio. **DoD:** los de la tabla. **Estado:** TODO
+**CA:** ningún control en rojo por este cambio. **DoD:** los de la tabla. **Estado:** HECHO
 ### H4.S1 — Controles
-**CA:** en verde. **DoD:** salida pegada. **Estado:** TODO
+**CA:** en verde. **DoD:** salida pegada. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Regresión de los módulos tocados | 0 fallas | `./gradlew` por módulo | TODO |
-| H4.S1.M2 | Generados y verificadores | En verde | `regenerar.sh`, `verificar_*`, `spotlessCheck`, `testBarrido` | TODO |
+| H4.S1.M1 | Regresión de los módulos tocados | 0 fallas | `./gradlew` por módulo | HECHO |
+| H4.S1.M2 | Generados y verificadores | En verde | `regenerar.sh`, `verificar_*`, `spotlessCheck`, `testBarrido` | HECHO |
 
 ## Riesgos
 | Riesgo | Mitigación |

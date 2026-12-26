@@ -88,7 +88,7 @@ class CU152AdjuntoGrandePorHttpTest {
     }
 
     @Test
-    @DisplayName("sin declarar el peso del pedido: el limite es el mismo, 10 MB entran y un byte mas es 422")
+    @DisplayName("rechaza con 422 un byte pasado de 10 MB aunque el pedido no declare su peso; 10 MB justos entran")
     void sinDeclararElPeso() throws Exception {
         assertThat(subir(DIEZ_MB, false).statusCode()).isEqualTo(404);
         var pasado = subir(DIEZ_MB + 1, false);
