@@ -72,25 +72,6 @@ class CU24ControlPrevioDelLibroTest extends BaseDePagoAlAliado {
                 .transaccionReversoId();
     }
 
-    /** Deja la transferencia (y su reverso) como las escribia la version anterior: movio la plata y el mayor no se entero. */
-    private void quitarleElAsiento(UUID t) {
-        AntesDeLaRegla.hacer(dslFixtura, () -> {
-            dslFixtura.transaction(x -> {
-                var d = x.dsl();
-                d.execute("SET LOCAL session_replication_role = replica");
-                d.execute(
-                        "UPDATE nucleo_financiero.transaccion_billetera SET asiento_contable_id = NULL WHERE id = ? OR (tipo = 'REVERSO' AND origen_id = ?)",
-                        t,
-                        t);
-                d.execute(
-                        "DELETE FROM nucleo_financiero.movimiento_contable m USING nucleo_financiero.asiento_contable a WHERE a.id = m.asiento_id AND a.origen_id = ?",
-                        t);
-                d.execute("DELETE FROM nucleo_financiero.asiento_contable WHERE origen_id = ?", t);
-            });
-            return null;
-        });
-    }
-
     /** El archivo, sin las ordenes que son de psql. */
     private static void agregar() {
         String sql = leer(AGREGAR).lines().filter(l -> !l.startsWith("\\")).collect(Collectors.joining("\n"));
@@ -136,7 +117,7 @@ class CU24ControlPrevioDelLibroTest extends BaseDePagoAlAliado {
             "cuadre: a una transferencia vieja se le agrega su asiento con fecha de hoy, y correrlo de nuevo no agrega nada")
     void unaVieja() {
         UUID t = transferir("120.50");
-        quitarleElAsiento(t);
+        AntesDeLaRegla.quitarleElAsiento(dslFixtura, t);
         Asentado.exigirQueFalte(dslFixtura, t, SituacionContable.SIN_ASIENTO);
 
         agregar();
@@ -151,7 +132,7 @@ class CU24ControlPrevioDelLibroTest extends BaseDePagoAlAliado {
     void yaReversada() {
         UUID t = transferir("80.00");
         reversar(t);
-        quitarleElAsiento(t);
+        AntesDeLaRegla.quitarleElAsiento(dslFixtura, t);
 
         agregar();
         agregar();
@@ -164,7 +145,7 @@ class CU24ControlPrevioDelLibroTest extends BaseDePagoAlAliado {
     @DisplayName("compensa: reversar una vieja despues de agregarle el asiento escribe el contra-asiento")
     void reversarDespues() {
         UUID t = transferir("0.01");
-        quitarleElAsiento(t);
+        AntesDeLaRegla.quitarleElAsiento(dslFixtura, t);
         agregar();
 
         reversar(t);
@@ -189,7 +170,7 @@ class CU24ControlPrevioDelLibroTest extends BaseDePagoAlAliado {
                         obligaciones.obligacionDeAporte(fixtura.usuario()))
                 .get(0, UUID.class);
         UUID t = transferir("33.33");
-        quitarleElAsiento(t);
+        AntesDeLaRegla.quitarleElAsiento(dslFixtura, t);
         // Hoy se rechaza (AP-CU12-24): se le cambia el destino a una que ya existia.
         dslFixtura.transaction(x -> {
             x.dsl().execute("SET LOCAL session_replication_role = replica");
@@ -224,7 +205,7 @@ class CU24ControlPrevioDelLibroTest extends BaseDePagoAlAliado {
     void compraSinNegocio() {
         UUID t = pagar("compra-vieja-" + retencion, retencion, publicidad).transaccionId();
         reversar(t);
-        quitarleElAsiento(t);
+        AntesDeLaRegla.quitarleElAsiento(dslFixtura, t);
 
         agregar();
         agregar();
@@ -248,7 +229,7 @@ class CU24ControlPrevioDelLibroTest extends BaseDePagoAlAliado {
                                 "inv-" + apartado, apartado, Dinero.de("70.00", Moneda.BOB), Optional.of(remitente)),
                         comoServicio("SERVICIO_INVERSIONES")))
                 .transaccionId();
-        quitarleElAsiento(t);
+        AntesDeLaRegla.quitarleElAsiento(dslFixtura, t);
         String declarar = "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ? WHERE id = ?";
         dslFixtura.execute(
                 "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = NULL WHERE id = ?", custodia);
@@ -269,7 +250,7 @@ class CU24ControlPrevioDelLibroTest extends BaseDePagoAlAliado {
     @DisplayName("rechaza: si la politica de fila esconde billeteras corta con error, y no agrega nada")
     void sinVerTodo() {
         UUID t = transferir("10.00");
-        quitarleElAsiento(t);
+        AntesDeLaRegla.quitarleElAsiento(dslFixtura, t);
         String sql = leer("docs/operacion/control-previo-del-libro.sql")
                 .lines()
                 .filter(l -> !l.startsWith("\\"))

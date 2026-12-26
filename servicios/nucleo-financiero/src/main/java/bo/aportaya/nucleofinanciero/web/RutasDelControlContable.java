@@ -12,9 +12,12 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMovimientosPorRe
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import jakarta.validation.ConstraintViolationException;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +83,7 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
         var periodo = caso.periodo(Optional.ofNullable(desde), Optional.ofNullable(hasta));
         return ResponseEntity.ok(MapeoDelLibro.porRevisar(caso.porRevisar(
                 periodo,
-                Optional.ofNullable(situacion).map(SituacionContable::valueOf),
+                Optional.ofNullable(situacion).map(RutasDelControlContable::situacionPedida),
                 Optional.ofNullable(antesDeSecuencia),
                 limite,
                 OrigenDeLaPeticion.ip(),
@@ -101,5 +104,13 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
                         limite,
                         OrigenDeLaPeticion.ip(),
                         sesionDelControl.actual())));
+    }
+
+    /** El contrato publica las tres que se pueden pedir; otra es un pedido mal hecho (400), no una falla nuestra. */
+    private static SituacionContable situacionPedida(String situacion) {
+        return Arrays.stream(SituacionContable.values())
+                .filter(s -> s.name().equals(situacion) && s.seRevisa())
+                .findFirst()
+                .orElseThrow(() -> new ConstraintViolationException("situacion: valor no admitido", Set.of()));
     }
 }

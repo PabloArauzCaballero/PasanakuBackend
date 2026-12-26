@@ -154,7 +154,8 @@ public abstract class BaseDeInversiones {
                 cu126,
                 outbox,
                 RELOJ);
-        cu124 = rescatarCon(true);
+        cu124 = new CU124SolicitarRescate(
+                datos, tx, posiciones, catalogo, rescates, cu125, aliado, CALENDARIO, outbox, RELOJ, true);
 
         usuario = UUID.randomUUID();
         cuenta = UUID.randomUUID();
@@ -180,22 +181,6 @@ public abstract class BaseDeInversiones {
                 modelo.sintetico()));
         cu120.sincronizar(ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString())));
-    }
-
-    /** Con el interruptor de rescates nuevos en ese estado. */
-    protected CU124SolicitarRescate rescatarCon(boolean habilitados) {
-        return new CU124SolicitarRescate(
-                datos,
-                tx,
-                posiciones,
-                catalogo,
-                rescates,
-                cu125,
-                aliado,
-                CALENDARIO,
-                new Outbox("inversiones"),
-                RELOJ,
-                habilitados);
     }
 
     /** CU-121 con el interruptor de inversiones nuevas prendido o apagado. */

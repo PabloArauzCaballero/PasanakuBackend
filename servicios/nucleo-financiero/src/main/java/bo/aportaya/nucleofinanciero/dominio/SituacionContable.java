@@ -25,6 +25,11 @@ public enum SituacionContable {
      */
     public static final List<String> TIPOS_SIN_REGLA = List.of("INVERSION", "RESCATE_INVERSION", "COMPRA_EN_MERCADO");
 
+    /** Las que se listan para revisar: las otras dos estan bien o no tienen nada que mirar. */
+    public boolean seRevisa() {
+        return this == SIN_ASIENTO || this == ASIENTO_NO_COINCIDE || this == SIN_REGLA_CONTABLE;
+    }
+
     /**
      * @param coincide vacio si no hay asiento; si lo hay, si es por el mismo importe y en la misma moneda
      * @param tipoQueManda el tipo del movimiento o, en un reverso, el del movimiento que deshace
