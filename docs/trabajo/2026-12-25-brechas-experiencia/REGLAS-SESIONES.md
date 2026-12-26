@@ -438,6 +438,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 291 | PRODUCCIÓN | Al volver de una caída, una entrega confirmada a tiempo siempre gana | E1, E3, R1 |
 | 292 | PRODUCCIÓN | Cuenta bancaria del proveedor en el ERP: protegida, con dos personas y espera para cambiarla | E14, R6, R4 |
 | 293 | PRODUCCIÓN | Los plazos para defenderse y apelar una medida cuentan solo días hábiles; recálculo sin acortar ninguno | E17, R5 |
+| 294 | PRODUCCIÓN | El cupo de correos no frena los registros: proveedor profesional, cupo reservado para recuperar cuentas y aviso antes del tope | E12, R4, R5; proveedor: usuario |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
