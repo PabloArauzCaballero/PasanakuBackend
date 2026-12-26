@@ -24,7 +24,8 @@
 | Los dos servicios | Unitarias, web y contrato: `entregas` 109, 128 y 9; `nucleo-financiero` 293, 246 y 30 | `test`, `webTest`, `contractTest` | PASS, 0 fallos |
 | H5.S1.M1–M3 | Controles de la app, del repo y de Java | [controles](./evidencia/controles.txt) | PASS |
 
-Suite completa de la app: 3251 en verde, 4 saltadas que ya lo estaban.
+Suite completa de la app: 3251 en verde, 4 saltadas que ya lo estaban. Suite entera con base real (`integrationTest`): `entregas` 315 y
+`nucleo-financiero` 1348, 0 fallos y 0 saltadas.
 
 ## A medias
 ninguna
@@ -43,7 +44,6 @@ ninguna
 ## No cubierto
 - La app contra los servicios reales levantados juntos, y un teléfono de verdad.
 - El CI de esta línea: no corrió. Tampoco `lint` y `test:front` del backoffice: ahí solo cambió un JSON generado.
-- La suite entera con base de `nucleo-financiero` y `entregas`: corrieron las dirigidas.
 - Lector de pantalla a mano; solo las pruebas automáticas de accesibilidad.
 
 ## Desvíos del plan
