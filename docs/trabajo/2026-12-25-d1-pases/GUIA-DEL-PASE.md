@@ -80,7 +80,7 @@ mkdir -p respaldos; sql -tAc 'select 1'
 
 Tiene que salir: `1`.
 
-**Corrida completa del CI.** La orquestadora la lanza a mano sobre la punta exacta del PR del pase y pasa su número. Cambiar `NUMERO` y `CORRIDA`:
+**Corrida completa del CI.** La orquestadora la lanza a mano sobre la punta exacta del PR del pase y pasa su número. El PR es el 1203. Cambiar `CORRIDA` por 51973210685, salvo que la orquestadora pase otra:
 
 ```bash
 corrida() {
@@ -99,7 +99,7 @@ if j["total_count"]!=len(j["jobs"]) or not j["jobs"]: mal.append("no se leyeron 
 mal+=["%s: %s" % (x["name"],x["conclusion"] or x["status"]) for x in j["jobs"] if x["conclusion"]!="success" and "solo en main" not in x["name"]]
 print("PARAR: "+"\n       ".join(mal) if mal else "SEGUIR, %d controles" % len(j["jobs"]))' "$1"
 }
-git -C repo fetch -q origin refs/pull/NUMERO/head && corrida "$(git -C repo rev-parse FETCH_HEAD)" CORRIDA | tee respaldos/corrida-del-pase.txt
+git -C repo fetch -q origin refs/pull/1203/head && corrida "$(git -C repo rev-parse FETCH_HEAD)" CORRIDA | tee respaldos/corrida-del-pase.txt
 ```
 
 Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que se admite es «Punta a punta — solo en main». Si después entra un commit más al pase, hay que lanzar otra corrida.
@@ -173,7 +173,7 @@ Si a los 15 minutos de `listo en 3e2d523` sigue en `ESPERAR`, avisar con lo que 
 Si dice `PARAR`: que #1001 esté fusionado en `test` no alcanza. Desplegarlo con su guía (`docs/trabajo/2026-12-24-pase-test/GUIA-PASE.md`), comprobar que TEST anda y volver a empezar esta desde arriba.
 No crear el rol a mano: lo carga ese despliegue.
 
-**Piezas del segundo factor.** Cambiar `NUMERO` por el del PR del pase. No cambia nada:
+**Piezas del segundo factor.** El PR del pase es el 1203. No cambia nada:
 
 ```bash
 piezas() {
@@ -207,7 +207,7 @@ piezas() {
   mira "aviso de version nueva, subida a 3 (E4, corrida chica)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '3'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
-git -C repo fetch -q origin refs/pull/NUMERO/head && piezas repo FETCH_HEAD
+git -C repo fetch -q origin refs/pull/1203/head && piezas repo FETCH_HEAD
 ```
 
 Tiene que salir `SEGUIR`. Con los interruptores en `true` y una pieza de menos, nadie podría transferir o comprar. `SOBRA` quiere decir que entró algo del paso 2 sin su app. **No se resuelve apagándolos**: se para
@@ -240,10 +240,10 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 
-**Las cuentas de servicio.** Once hacen falta para arrancar. Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya están, y no muestra claves. Cambiar `NUMERO`:
+**Las cuentas de servicio.** Once hacen falta para arrancar. Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya están, y no muestra claves. El PR del pase es el 1203:
 
 ```bash
-git -C repo fetch -q origin refs/pull/NUMERO/head && git -C repo show FETCH_HEAD:despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh > /tmp/cuentas.sh
+git -C repo fetch -q origin refs/pull/1203/head && git -C repo show FETCH_HEAD:despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh > /tmp/cuentas.sh
 bash /tmp/cuentas.sh | tail -18
 for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] || echo "SIN ARCHIVO $s"; done
 ```
@@ -277,7 +277,7 @@ mirar_cuentas() (
   docker exec coolify php artisan tinker --execute='echo "aplicacion 13: ".(\App\Models\Application::find(13)?->name ?? "NO EXISTE");'; echo
   e=$(revisar_cuentas "$T/compose.yml") && [ -z "$e" ] && echo SEGUIR || echo "PARAR: $e"
 )
-git -C repo fetch -q origin refs/pull/NUMERO/head && mirar_cuentas repo FETCH_HEAD
+git -C repo fetch -q origin refs/pull/1203/head && mirar_cuentas repo FETCH_HEAD
 ```
 
 Tiene que decir el nombre de la aplicación de la API (`aportaya-api`) y `SEGUIR`. No muestra ninguna clave. Si dice `PARAR`:
@@ -417,10 +417,10 @@ Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuá
 ```
 
 **Interruptores bien escritos** (#1054). Con el código nuevo, un servicio **no arranca** si un interruptor tiene algo que no sea exactamente `true` o `false`: ni espacios, ni mayúsculas, ni comillas. Se mira antes de cortar.
-Cambiar `NUMERO` por el del PR del pase; muestra nombres, nunca valores:
+El PR del pase es el 1203. Muestra nombres, nunca valores:
 
 ```bash
-git -C repo fetch -q origin refs/pull/NUMERO/head
+git -C repo fetch -q origin refs/pull/1203/head
 LISTA=$(git -C repo show FETCH_HEAD:docker-compose.coolify.yml | grep -oE '\$\{[A-Z0-9_]+:-(true|false)\}' | sed -E 's/^..([A-Z0-9_]+).*/\1/' | sort -u | tr '\n' ' ')
 docker exec -e LISTA="$LISTA" coolify php artisan tinker --execute='$l=array_filter(explode(" ",getenv("LISTA"))); $m=0; $n=0; foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ if(!in_array($v->key,$l,true)) continue; $n++; $x=(string)$v->value; if($x!=="" && $x!=="true" && $x!=="false"){ $m++; echo "corregir ".$v->key."\n"; } } echo "conocidos: ".count($l).", cargados: ".$n."\n".((count($l)>0 && $m===0) ? "SEGUIR" : "PARAR")."\n";' 2>/dev/null
 ```
@@ -695,7 +695,7 @@ expedientes
 
 Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar ninguno.
 
-**Catálogo de impuestos** (condición 303). Solo lee. **Se corre el sábado**, y se repite el domingo. Cambiar `NUMERO` por el del PR del pase; si todavía no hay PR, dejarlo así, y entonces es más estricto:
+**Catálogo de impuestos** (condición 303). Solo lee. **Se corre el sábado**, y se repite el domingo. El PR del pase es el 1203:
 
 ```bash
 impuestos() { # antes <ref del pase>, o despues
@@ -703,7 +703,7 @@ impuestos() { # antes <ref del pase>, o despues
   [ "$1" = antes ] && git -C repo fetch -q origin "$2" 2>/dev/null && git -C repo cat-file -e FETCH_HEAD:sql/15_infra/correccion_303_semillas_sin_repetidos.sql 2>/dev/null && arregla=1
   git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' -v arregla=$arregla '{print} /^vigentes/ {n++; if ($2<1 || ($2>1 && !arregla)) m++; else if ($2>1) a++} /^codigos distintos/ {d++; if ($2!=0) m++} /por revisar/ {c++; if ($2!=0) a++} END {print (!n || d!=1 || c!=2 || m) ? "PARAR" : a ? "AVISAR" : "SEGUIR"}'
 }
-impuestos antes refs/pull/NUMERO/head | tee respaldos/impuestos-antes.txt
+impuestos antes refs/pull/1203/head | tee respaldos/impuestos-antes.txt
 ```
 
 Se espera `1` en cada `vigentes`, y `0` en `codigos distintos a la vez` y en las dos `por revisar`. `sin comprobar` se anota.
@@ -926,10 +926,10 @@ git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-reparto-del-cierre/evide
 **Avisar a Finanzas que no apruebe devoluciones durante el pase** (condición 135). Mientras el esquema es nuevo y `nucleo-financiero` todavía es el viejo, los reembolsos y los reversos se rechazan enteros, sin mover nada. Un reembolso ya aprobado que llegue en ese rato se reintenta un minuto y
 queda apartado: **no se paga hasta reprocesarlo**, en el paso 7.
 
-**Saldos contables, si el pase trae #1094.** Solo lee. No tiene que devolver filas; si devuelve, **parar** y avisar a E6 y a Contabilidad. Cambiar `NUMERO`:
+**Saldos contables, si el pase trae #1094.** Solo lee. No tiene que devolver filas; si devuelve, **parar** y avisar a E6 y a Contabilidad. El PR del pase es el 1203:
 
 ```bash
-git -C repo fetch -q origin refs/pull/NUMERO/head && git -C repo show FETCH_HEAD:despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql | sql -X
+git -C repo fetch -q origin refs/pull/1203/head && git -C repo show FETCH_HEAD:despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql | sql -X
 ```
 
 **Políticas de mora sin moneda, si el pase trae #1137.** Solo lee. Cuenta el texto, no el código de salida:
@@ -1115,10 +1115,10 @@ Q
 
 Sin filas, no hay nadie trabado. Si hay, después del pase se sigue `docs/operacion/alarmas/ALR-41-aprobada-sin-activar.md` (#1140): primero contar, y aplicar solo con el visto bueno de la orquestadora.
 
-**Personas con funciones incompatibles.** Con la consulta que trae el pase. Cambiar `NUMERO`:
+**Personas con funciones incompatibles.** Con la consulta que trae el pase. El PR del pase es el 1203:
 
 ```bash
-git -C repo fetch -q origin refs/pull/NUMERO/head && git -C repo show FETCH_HEAD:despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | tee respaldos/funciones-incompatibles.txt
+git -C repo fetch -q origin refs/pull/1203/head && git -C repo show FETCH_HEAD:despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | tee respaldos/funciones-incompatibles.txt
 ```
 
 - `S1`: personas que reúnen dos funciones incompatibles. No frena, pero se corrige **ahora** desde el backoffice, quitando uno de los dos roles con su motivo.
@@ -1145,10 +1145,10 @@ echo "modelo A: $(docker exec "$(docker ps --format '{{.Names}}' | grep ^garanti
 ## Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando)
 
 Prueba con los datos reales todas las restricciones que trae el pase, sin tocar la base. De paso muestra que el respaldo restaura y cuánto va a tardar el cambio.
-Cambiar `NUMERO` por el del PR del pase:
+El PR del pase es el 1203:
 
 ```bash
-git -C repo fetch -q origin refs/pull/NUMERO/head
+git -C repo fetch -q origin refs/pull/1203/head
 E=/opt/aportaya/ensayo-$(date -u +%Y%m%dT%H%M%SZ); mkdir "$E" && git -C repo archive FETCH_HEAD sql despliegue | tar -x -C "$E"
 bash "$E/despliegue/host/ensayar-en-copia.sh" $PG pasanaku "$E" | tee respaldos/ensayo-en-copia.txt
 ```
@@ -1190,11 +1190,11 @@ canales() { # <ref del pase> [-crear]
 docker inspect -f '{{.HostConfig.Memory}}' aportaya-kafka   # 1610612736 o más; si dice menos, PARAR
 ```
 
-Primero solo mirar, y después crear. Cambiar `NUMERO` por el del PR del pase:
+Primero solo mirar, y después crear. El PR del pase es el 1203:
 
 ```bash
-canales refs/pull/NUMERO/head
-canales refs/pull/NUMERO/head -crear
+canales refs/pull/1203/head
+canales refs/pull/1203/head -crear
 docker inspect -f 'oom={{.State.OOMKilled}} reinicios={{.RestartCount}}' aportaya-kafka
 ```
 
@@ -1289,12 +1289,12 @@ cp -a "$F.antes-del-pase" "$F"; (cd "$(dirname "$F")" && docker compose -f "$F" 
 
 ## Paso 4-C · Instalar los guiones del pase, antes de fusionar
 
-No se instalan solos, a propósito. Lo automático sigue frenado desde el paso 2, así que instalarlos no despliega nada. Cambiar `NUMERO`:
+No se instalan solos, a propósito. Lo automático sigue frenado desde el paso 2, así que instalarlos no despliega nada. El PR del pase es el 1203:
 
 ```bash
 GUIONES="reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh"
 systemctl is-active aportaya-autodespliegue.timer
-git -C repo fetch -q origin refs/pull/NUMERO/head && G=$(mktemp -d) && git -C repo archive FETCH_HEAD despliegue/host | tar -x -C "$G"
+git -C repo fetch -q origin refs/pull/1203/head && G=$(mktemp -d) && git -C repo archive FETCH_HEAD despliegue/host | tar -x -C "$G"
 cp -a bin bin-antes-$(date -u +%Y%m%dT%H%M%SZ)
 for g in $GUIONES; do install -m 755 "$G/despliegue/host/$g" bin/$g && cmp "$G/despliegue/host/$g" bin/$g && echo "igual $g"; done
 grep -c '^revisar_cuentas()' bin/reconstruir-si-cambio.sh

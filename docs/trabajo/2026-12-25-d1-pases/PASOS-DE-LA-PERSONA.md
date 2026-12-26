@@ -6,7 +6,7 @@
 
 ## Sábado, con TEST andando (reservar 2 horas; sin medir)
 
-Las filas con ★ necesitan el número del PR del pase. Si no está el sábado, se hacen el domingo antes de las 08:00.
+**El PR del pase es el #1203**: las filas con ★ ya se pueden hacer el sábado. Los comandos de la guía ya llevan ese número. No fusionarlo.
 
 | # | Qué hace | Paso de la guía | Tiene que salir |
 |---|---|---|---|

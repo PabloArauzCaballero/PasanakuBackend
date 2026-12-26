@@ -1,6 +1,6 @@
 # TEST en dos pasos (es el plan vigente)
 
-**El usuario eligió dos pasos el 26/12**, en el chat de la orquestadora. Este archivo nació como «plan B». Actualizado: 26/12, 02:43 UTC. Sale de leer código y de ensayos con datos sintéticos.
+**El usuario eligió dos pasos el 26/12**, en el chat de la orquestadora. Este archivo nació como «plan B». Actualizado: 26/12, 16:25 UTC. Sale de leer código y de ensayos con datos sintéticos.
 
 - **Paso 1:** #1189, la última unión y la corrida chica. Objetivo: domingo 27, de 08:00 a 14:00 de Bolivia.
 - **Paso 2:** visuales, cuota con código, 286, 224, anuncios, alta de negocios, webs y enlaces.
@@ -11,13 +11,13 @@
 |---|---|
 | Guía, `piezas` y variables, adaptadas al paso 1 | Hecho. `piezas` probada contra 26e19ad9f: solo pide lo que trae la corrida chica |
 | [Hoja de la persona del servidor](./PASOS-DE-LA-PERSONA.md), con cargos, y [avisos](./AVISO-A-QUIENES-PRUEBAN.md) | Hecho. Falta que los vea el usuario |
-| **Commit que se prueba y se fusiona: a40bdfc84** (#1196; F1, 05:33 UTC). Es 5abea7ed5 más una prueba de `garantia` | Contra 7db59ce4c no cambian `sql`, `infra`, `despliegue`, `servicios`, `plataforma`, el compose ni la app: valen la comparación y el ensayo de datos. Solo sale una pieza de pantalla del backoffice |
+| **Commit que se prueba y se fusiona: `dev` 2dbb9fbc1**, en el PR #1203 (punta 6c73a4266) | El código es idéntico al de `dev`. Contra 7db59ce4c solo cambian cinco archivos de prueba y una nota de pantalla del backoffice: valen la comparación, el ensayo de datos y el de T1 |
 | Comparación (275) y ensayo de datos | **Bien** sobre 7db59ce4c, desde `test` 2cb096d08 y desde `dev` 0f9d66ea4 ([evidencia](./evidencia/paso-1-7db59ce4c.txt)). `piezas`: `SEGUIR` |
 | Ensayo de T1 | **Bien** (04:52 UTC): 18 servicios nuevos arriba, canales creados antes del corte, cuentas de servicio (13), frenos de cola y de interruptores, `guardadas` y vuelta atrás. Fue sobre 7db59ce4c, partiendo de una base con datos; ahí también anduvo invitar por número y entrar con el enlace (302), según F1 |
 | Tiempo de construcción en el servidor | **Falta leerlo.** Está en el registro del servidor: paso 1-E, fila 1-bis del sábado |
-| CI y vistos sobre a40bdfc84 | Los lleva F1 |
+| CI | #1196 pasó completa. En `dev` falta solo «Release iOS», relanzado por falta de máquina. La completa del PR: corrida 51973210685 |
 | Versión de contrato de la app, de «2» a «3» (E4) | Adentro del commit final. T1 lo comprueba en vivo; es condición del paso 1 |
-| PR a `test` | **Sin abrir; todo listo para hacerlo:** `ensayo/unir-con-test.sh <commit de dev>` arma la unión y `PR-A-TEST.md` es el texto. Va cuando el commit final esté en `dev`, en verde. La unión ya está ensayada en local: chocan 18 archivos y se resuelven **todos con la versión del pase**. Así el código queda idéntico al que prueba la CI, y de `test` se suman solo 22 documentos. Lo de #1190 y #1199 no se pierde: está por #1191, #1200, la 228 y la 302 (leído archivo por archivo) |
+| PR a `test` | **Abierto en borrador: #1203**, rama `claude/d1-pase-test-20261227`. Chocaron los 18 archivos previstos, resueltos con la versión de `dev`; de `test` se suman solo 22 documentos. «Piezas»: `SEGUIR` |
 | Quedan para el paso 2, a propósito (F1) | bfa6ea46b, 7eaded9d1, 46a6a3f38 y a440deb6b |
 | Catálogo de impuestos (303, E13 en la corrida chica; revisa R7) | Los controles están en la guía (paso 3) y en `RIESGOS-MAIN.md` (30). Arreglo en 4d2f017f0, con el conforme de R7; falta que entre en la corrida chica |
 | Guía del paso 2 | **Sin empezar** |
