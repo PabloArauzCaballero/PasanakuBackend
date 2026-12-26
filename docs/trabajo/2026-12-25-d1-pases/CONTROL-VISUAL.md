@@ -17,7 +17,7 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 | ERP · Estados financieros generados | E14 | **SÍ** | 3fba12321, encima de #1177; no está en `dev` |
 | ERP · Períodos contables | E14 | **SÍ**. En 7f590752d, **NO**: el error no ofrecía «Volver a intentar» | 3fba12321, encima de #1177; no está en `dev` |
 | ERP · Generar un estado financiero | E14 | **SÍ**. No tiene vacío | 3fba12321, encima de #1177; no está en `dev` |
-| Tableros · Barra de arriba, en todas | E16 | **NO**: corta el título a 360. La arregla E10, sin subir | 47c6754f7, que no está en `dev` |
+| Tableros · Barra de arriba, en todas | E16 | **NO**: corta el título a 360. Con el arreglo local de E10 (ca1d5d9bb, dentro de 847e26ce4), sí, según E10, que no miró el contenido de los tableros | 47c6754f7, que no está en `dev` |
 | Tableros · Financiero | E16 | **SÍ** | `dev` 9c52b00de |
 | Tableros · Comercial | E16 | **SÍ** | `dev` 9c52b00de |
 | Tableros · Sistemas | E16 | **SÍ** | `dev` 9c52b00de |
@@ -31,9 +31,9 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 | Soporte · Ficha del ticket | E5 | **SÍ**. No miró los diálogos Resolver, Cerrar y Cambiar prioridad | 46ba50976 (`-h24`), encima de #983; no está en `dev` |
 | Alta de negocios (backoffice) | E7 | **NO**: se corta el selector «Por qué es beneficiaria». Con su arreglo local (cab7df5be, sin subir), sí | 3d06cb021, ya en `dev` |
 | Usuarios (portal del negocio) | E7 | **SÍ** | 3d06cb021, ya en `dev` |
-| Ingreso (portal del negocio) | E7 | **NO**: icono pegado al texto en el botón ancho. Es del botón común (`packages/ui`), en todas las webs. Con el arreglo local de E10 (7b7183a54, sin subir), sí, según E10: a 360 y escritorio, claro y oscuro. No miró el ingreso con la clave incorrecta | 3d06cb021, ya en `dev` |
-| Ingreso, las dos webs · código, invitación con QR y códigos de respaldo, recuperar acceso | E10 | **SÍ**, según E10, a 360 y escritorio, claro y oscuro. El ingreso con la clave incorrecta, sin mirar: **NO** | 7b7183a54, local sin subir |
-| Ingreso, las dos webs · aviso «No pudimos cerrar tu sesión en el servidor» (condición 249) | E10 | **SÍ**, según E10, a 360, 768 y 1280, claro y oscuro | 338e69ed6, local sin subir |
+| Ingreso (portal del negocio) | E7 | **NO**: icono pegado al texto en el botón ancho. Es del botón común (`packages/ui`), en todas las webs. Con el arreglo local de E10 (847e26ce4, sin subir), sí, según E10: a 360 y escritorio, claro y oscuro | 3d06cb021, ya en `dev` |
+| Ingreso, las dos webs · código, invitación con QR y códigos de respaldo, recuperar acceso | E10 | **SÍ**, según E10, a 360 y escritorio, claro y oscuro. También el ingreso con la clave incorrecta | 847e26ce4, local sin subir |
+| Ingreso, las dos webs · aviso «No pudimos cerrar tu sesión en el servidor» (condición 249) | E10 | **SÍ**, según E10, a 360, 768 y 1280, claro y oscuro | 338e69ed6, dentro de 847e26ce4, local sin subir |
 
 Cada fila se abre en una por pantalla cuando la dueña mande su lista.
 
