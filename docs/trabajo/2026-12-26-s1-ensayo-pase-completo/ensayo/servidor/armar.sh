@@ -63,7 +63,10 @@ cat > "$F/bin/curl" <<C
 case "\$*" in
   *releases\?per_page*) t=\$(git -C $F/remoto.git rev-parse test); printf '    "target_commitish": "%s",\n        "browser_download_url": "https://ensayo.invalid/app.apk"\n' \$t ;;
   *ensayo.invalid/app.apk*) printf PK ;;
-  *) exec /usr/bin/curl "\$@" ;;
+  # TEST de verdad no se toca: su direccion se contesta aca, y todo lo que no sea esta maquina o la API publica de GitHub se niega.
+  *sslip.io*) a=(); for x in "\$@"; do case \$x in https://api.*sslip.io/*) x=http://127.0.0.1:18080/\${x#*sslip.io/} ;; https://*sslip.io*) x=http://127.0.0.1:18080/api/v1/version ;; esac; a+=("\$x"); done; exec /usr/bin/curl "\${a[@]}" ;;
+  *127.0.0.1* | *localhost* | *api.github.com*) exec /usr/bin/curl "\$@" ;;
+  *) echo "curl del ensayo: direccion no permitida" >&2; exit 7 ;;
 esac
 C
 cat > "$F/bin/docker" <<C

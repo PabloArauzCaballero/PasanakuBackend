@@ -1,0 +1,20 @@
+[1/13] Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR ... SEGUIR
+[2/13] Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR ... SEGUIR
+[3/13] Paso 5 · Esperar la app nueva antes de construir ... SEGUIR
+[4/13] Paso 5 · Este es el paso que garantiza que la app nueva se pueda bajar ANTES de abrir TEST ... SEGUIR
+[5/13] Paso 5-B · Ya se crearon en el paso 3-C. Acá se confirma, con el código que quedó en test, y se crea lo que falte ... SEGUIR
+[6/13] Paso 6 · Antes de lanzarlo ... SEGUIR
+[7/13] Paso 6 · Antes de lanzarlo ... SEGUIR
+[8/13] Paso 6 · Que las imágenes viejas queden guardadas ... SEGUIR
+[9/13] Paso 6 · Detener los servicios viejos ... SEGUIR
+[10/13] Paso 6 · Detener los servicios viejos ... 
+    tarda cerca de dos horas; se mira desde otra terminal con: bash pase/pase.sh ver
+    SEGUIR
+[11/13] Paso 6 · Se construye en el servidor ... SEGUIR
+[12/13] Paso 6 · Se construye en el servidor ... SEGUIR
+[13/13] Paso 6 · Se construye en el servidor ... SEGUIR
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-desplegar.txt
+SEGUIR
+TEST esta abierto, pero falta comprobar: no avisar todavia.
+salida 0 · 156s

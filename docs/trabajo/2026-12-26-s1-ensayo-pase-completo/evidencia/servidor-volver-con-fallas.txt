@@ -1,0 +1,57 @@
+== antes
+   base en uso: usuarios 47 · asientos 31 · debe 18150.00 · haber 18150.00 · bases: pasanaku · con este pase: t
+   entrada: 1 · servicios: 17 · vigia: inactive, mantenimiento si
+== respaldo ausente, con el vigia prendido
+    /opt/aportaya/respaldos/antes-del-pase-20261226T221255Z.dump
+    NOTICE:  database "pasanaku_vuelta" does not exist, skipping
+    /opt/aportaya/pase/bloques/142.sh: line 7: /opt/aportaya/respaldos/antes-del-pase-20261226T221255Z.dump: No such file or directory
+    NOTICE:  database "pasanaku_vuelta" does not exist, skipping
+    PARAR: el respaldo no se puede leer. No se toco la base en uso
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-volver.txt
+PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo · guia, linea 2520
+PARAR: 1 sin resolver
+salida 1 · 1s
+   base en uso: usuarios 47 · asientos 31 · debe 18150.00 · haber 18150.00 · bases: pasanaku · con este pase: t
+   entrada: 1 · servicios: 17 · vigia: active, mantenimiento no
+== respaldo cortado, con el vigia prendido
+    /opt/aportaya/respaldos/antes-del-pase-20261226T221255Z.dump
+    NOTICE:  database "pasanaku_vuelta" does not exist, skipping
+    pg_restore: error: could not read from input file: end of file
+    NOTICE:  database "pasanaku_vuelta" does not exist, skipping
+    PARAR: el respaldo no se puede leer. No se toco la base en uso
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-volver.txt
+PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo · guia, linea 2520
+PARAR: 1 sin resolver
+salida 1 · 1s
+   base en uso: usuarios 47 · asientos 31 · debe 18150.00 · haber 18150.00 · bases: pasanaku · con este pase: t
+   entrada: 1 · servicios: 17 · vigia: active, mantenimiento no
+== respaldo sano, con el vigia prendido
+   (la fusion se deshizo)
+Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este respaldo:
+  respaldo de las (no esta el archivo), hora de Bolivia
+  se pierden: 550 importe BOB
+  se pierden: 2 movimientos BOB
+  se pierden: 2 personas 
+  TEST YA SE ABRIO con la version nueva: hay personas que pudieron cargar datos.
+[1/1] Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo ... SEGUIR
+Avisar a la orquestadora: tiene que deshacer la fusion en test. Se espera hasta 60 minutos.
+[1/2] Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo ... SEGUIR
+[2/2] Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo ... SEGUIR
+SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+salida 0 · 174s
+{"servicio":"gateway","estado":"en linea","contrato":"2"}
+   base en uso: usuarios 45 · asientos 30 · debe 18100.00 · haber 18100.00 · bases: pasanaku pasanaku_pase_1226222054 · con este pase: f
+   entrada: 1 · servicios: 17 · vigia: active, mantenimiento no
+   respaldo contra la base en uso:
+   respaldo: usuarios 45 · asientos 30 · debe 18100.00 · haber 18100.00
+== el vigia, durante todo esto
+ALERTA ajeno aportaya-postgres: hay un contenedor con ese nombre fuera del compose esperado
+ALERTA ajeno aportaya-pgbouncer: hay un contenedor con ese nombre fuera del compose esperado
+ALERTA ajeno aportaya-minio: hay un contenedor con ese nombre fuera del compose esperado
+ALERTA ajeno aportaya-redis: hay un contenedor con ese nombre fuera del compose esperado
+ALERTA ajeno aportaya-kafka: hay un contenedor con ese nombre fuera del compose esperado
+ALERTA sin_consumidor conversaciones-soporte-385c0d5954da: estado Empty, atraso 0
+ALERTA sin_consumidor conversaciones-soporte-6a44176fc8c6: estado Empty, atraso 0
+ALERTA sin_consumidor entregas-periodo-recaudado: estado Empty, atraso 1
+ALERTA falta alarmas: no existe el contenedor hay que desplegarlo
+ALERTA falta grafana: no existe el contenedor hay que desplegarlo

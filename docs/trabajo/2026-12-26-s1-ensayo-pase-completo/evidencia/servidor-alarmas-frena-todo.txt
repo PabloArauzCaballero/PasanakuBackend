@@ -1,0 +1,21 @@
+docker-compose.coolify.yml de 33248b721, servicio alarmas:
+  alarmas:
+    image: aportaya/esquema:test
+    restart: unless-stopped
+    entrypoint: ["python3", "-B", "/alertas/evaluar_alarmas.py", "--psql", "psql", "--continuo", "60", "--estado", "/estado"]
+      - datos_alarmas:/estado
+
+$ pase.sh comprobar
+PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+salida 1 · 0s
+$ pase.sh confirmar
+PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+salida 1 · 0s
+$ pase.sh abrir
+PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+salida 1 · 1s
+$ pase.sh volver
+PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+salida 1 · 0s
+
+alarmas-ensayo · aportaya/esquema:test · Up 2 minutes (health: starting)

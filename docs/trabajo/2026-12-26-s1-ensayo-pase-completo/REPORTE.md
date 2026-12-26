@@ -1,8 +1,8 @@
-> **AVANCE: 18 / 23 — 78,3 %.**
+> **AVANCE: 20 / 23 — 87,0 %.**
 
 # Reporte — Ensayo del pase completo a TEST, ida y vuelta
 
-> **Código: SEGUIR, sin frenos. Guiones del servidor (S2, `6a5c1dfa0`): PARAR**, por el defecto de «volver» de abajo. Ensayado de `2cb096d08` a `2dd060be4` (#1205) y vuelta, con los servicios reales en Docker.
+> **DETENIDO por orden del usuario, 26/12 22:24 UTC.** Código: SEGUIR, sin frenos. **Guiones del servidor (S2, `bdd403577`): PARAR**, por el freno de «alarmas» de abajo. Ensayado de `2cb096d08` a `2dd060be4` (#1205) y vuelta, con los servicios reales en Docker.
 > Vale también para `33248b721`, la fusión de #1205 en `dev`: los archivos son los mismos (`git diff` vacío, mismo árbol `69d426e32`).
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s1-ensayo-pase-completo-20261226`
@@ -10,7 +10,11 @@
 - Todo se levantó junto, no por grupos: 17 servicios, Kong, Kafka, Redis, MinIO y PostgreSQL, en 4 núcleos y 16 GB.
 
 ## Lo que frena el pase
-En el código, nada. **En los guiones del servidor, uno:** `pase.sh volver` (guía de `ffac38806`, línea 2484, y sigue igual en `6a5c1dfa0`) no se detiene si el respaldo no se puede restaurar.
+En el código, nada. **En los guiones del servidor, uno sigue abierto:** después de `desplegar`, las etapas `comprobar`, `confirmar`, `abrir` y también `volver` dan siempre PARAR. `pase.sh` (línea 40) confunde el servicio `alarmas`, que usa la imagen `aportaya/esquema:test` y está siempre arriba, con un cambio de base en curso. Avisado a S2 con el arreglo de una línea. Salida: [servidor-alarmas-frena-todo.txt](./evidencia/servidor-alarmas-frena-todo.txt).
+
+Ya corregidos por S2: `desplegar` daba PARAR aunque saliera bien ([salida](./evidencia/servidor-desplegar-parar-falso.txt); con `bdd403577` da [SEGUIR](./evidencia/servidor-desplegar.txt)), y `volver`, que era así:
+
+**En los guiones del servidor, uno:** `pase.sh volver` (guía de `ffac38806`, línea 2484, y sigue igual en `6a5c1dfa0`) no se detiene si el respaldo no se puede restaurar.
 
 | Respaldo | Qué dice | Con qué queda la base en uso |
 |---|---|---|
@@ -20,7 +24,7 @@ En el código, nada. **En los guiones del servidor, uno:** `pase.sh volver` (gu�
 
 La base buena no se borra: queda como `pasanaku_pase_<hora>`. Avisado a S2 con una corrección de una línea, probada. Para reproducirlo: `ensayo/probar-volver.sh`; salida en [volver-con-respaldo-malo.txt](./evidencia/volver-con-respaldo-malo.txt).
 
-**Y falta una corrida completa de la CI.** La de `2dd060be4` (52002916631) quedó cancelada: faltaron los dos trabajos de iOS. `preparar` la exige en verde y da PARAR.
+**Y falta una corrida completa de la CI**, que la coordinadora lanza con el commit final. La de `2dd060be4` (52002916631) quedó cancelada: faltaron los dos trabajos de iOS. `preparar` la exige en verde y da PARAR.
 
 ## Lo que conviene saber antes de empezar
 1. **Crear los canales de Kafka antes de cerrar TEST.** Tardó 398 s de a 3, en esta máquina y con una construcción corriendo a la vez. El guion revisa todos, también los que ya existen. Si se corta, se vuelve a correr y sigue.
@@ -49,6 +53,8 @@ La base buena no se borra: queda como `pasanaku_pase_<hora>`. Avisado a S2 con u
 | H1.S3.M3 | Un solo guion repite todo, desde una carpeta vacía: 27 min, 0 líneas `MAL` | `repetir.sh 2cb096d08 33248b721` | PASS · [guion-unico.txt](./evidencia/guion-unico.txt) |
 | H1.S4.M1 | Montaje con forma de servidor; `pase.sh` corre tal cual | `servidor/armar.sh`, `pase.sh ver` | PASS |
 | H1.S4.M3 | Reabrir, operar y volver a cerrar: el segundo respaldo trae las 45 personas, no las 43 de antes. `desplegar` sin volver a cerrar da PARAR | `pase.sh reabrir`, `pase.sh cerrar` | PASS · [servidor-reabrir.txt](./evidencia/servidor-reabrir.txt) |
+| H1.S4.M5 | Respaldo cortado: PARAR, la base en uso no cambia y TEST sigue abierto | `volver-con-fallas.sh` | PASS con el arreglo de «alarmas» en mi copia · [salida](./evidencia/servidor-volver-con-fallas.txt) |
+| H1.S4.M6 | Respaldo ausente: igual | `volver-con-fallas.sh` | PASS, misma aclaración y misma salida |
 
 ### La corrección de las entregas pagadas (304)
 ```text
@@ -100,13 +106,20 @@ No es el servidor de TEST: sirven para comparar, no para prometer.
 | Corte de la ida · de la vuelta | 2 min 55 s · 2 min 59 s |
 
 ## A medias
-ninguna
+### H1.S4.M2 — Cerrar, desplegar, comprobar, confirmar y abrir
+- Qué anda: `cerrar` y `desplegar` terminan en SEGUIR con `bdd403577`.
+- Qué no anda: `comprobar`, `confirmar` y `abrir` no arrancan por el freno de «alarmas».
+- Qué falta exactamente: el arreglo de S2, y correr esas tres etapas. Con el arreglo en mi copia, `comprobar` empezó y la corté: marcaba sin sanar a `alarmas`, que acá no tiene su cuenta de servicio.
+- Dónde quedó: `ensayo/servidor/`. Los contenedores están detenidos, sin borrar.
+### H1.S4.M4 — Volver con el vigía andando
+- Qué anda: SEGUIR en 174 s, versión anterior arriba, 17 servicios, y personas, asientos, debe y haber iguales a los del respaldo.
+- Qué no anda: nada visto, con el arreglo de «alarmas» en mi copia.
+- Qué falta exactamente: comparar tabla por tabla, y repetir con el arreglo de S2.
+- Dónde quedó: `ensayo/servidor/volver-con-fallas.sh`.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S4.M2 y M4 | TODO | Se están corriendo; `cerrar` ya terminó en SEGUIR ([salida](./evidencia/servidor-cerrar.txt)) |
-| H1.S4.M5 y M6 | TODO | El defecto ya se reprodujo con el bloque suelto; falta la etapa completa, con la corrección de S2 |
 | H1.S5.M1 | TODO | El SHA final de `dev`, después de las 02:00 del domingo |
 
 ## Cómo repetirlo
@@ -135,6 +148,8 @@ Salidas en [`evidencia/`](./evidencia/) y guiones propios en [`ensayo/`](./ensay
 - Para construir con el Dockerfile real se cambió solo la imagen base, por una igual con el certificado y el proxy de esta máquina.
 
 - En el montaje de servidor van simulados Coolify, `systemctl`, la publicación de la app y la construcción de imágenes, y el reloj de Bolivia va 9 horas atrás. `preparar` no puede dar SEGUIR con datos sintéticos: su estado se anotó a mano para seguir con `cerrar`.
+
+- Al correr `comprobar`, un bloque de la guía consultó el entorno real, porque trae su dirección fija. Fueron lecturas públicas sin sesión; no se escribió nada. El montaje ahora contesta eso localmente y rechaza las demás direcciones de afuera, salvo la API pública de GitHub.
 
 ## Riesgos residuales
 - Dos mensajes quedaron en colas de error con la versión **vieja**: `transparencia` corría sin su cuenta de servicio en este ensayo. Con la nueva no cayó ninguno más.
