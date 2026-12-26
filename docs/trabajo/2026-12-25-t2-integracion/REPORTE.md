@@ -43,7 +43,18 @@
 | P2 | Con más de 50 grupos, lo comprometido saldría corto (leído, no probado) | E1, con #1191 |
 | Choque | #1023 contra la última unión: resuelto por E5 en `482350fc0` | E5, E13 |
 
-Los de la vuelta 7 que ya cerraron: repetir el retiro del grupo con la misma clave, los seis toques de la cuota y el cobro con `tarifas` muerto se siguen en la matriz.
+### De la vuelta 7, sin volver a comprobar
+Quedan como estaban hasta repetirlos sobre la punta final. Cerró uno: repetir el retiro del grupo con la misma clave ya no da 403.
+
+| Prioridad | Hallazgo | Avisada |
+|---|---|---|
+| P1 | Cobro del negocio trabado si muere `tarifas` durante la entrega: sigue en bca126579 | E3, arreglo en su `-h2`, espera permiso |
+| A decidir | En TEST, con los valores por omisión, ningún negocio se puede aprobar: sin listas el control da 503. Y el nivel del representante viene en INTERMEDIO, no BASICO | D1, F1 |
+| A decidir | En TEST el segundo factor de la cuota está apagado: la protección de 24 h tras recuperar la clave no actúa | F1, E1 |
+| P2 | Seis toques al pagar una cuota con saldo justo: se cobra una vez, pero uno ve «no te alcanza» | E1, arreglo en `-h29` |
+| P2 | Pagos y cobros del ERP trabados hasta 24 h con la misma clave si muere a mitad | E14, arreglo en `-h9`, sin repetir |
+| P2 | La confirmación del retiro del negocio no queda atada al monto ni al destino | E1, `-h25`, sin repetir |
+| A coordinar | La app no manda la confirmación nueva de la cuenta donde se cobra | E1, E2 |
 
 ## Destrabes de T2 vigentes
 Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables` da el motivo de cada uno. Además: comisión sintética del 2 %, dos personas con alias en el grupo de demostración, y la confirmación de cuota y de cuenta apagada solo para el ciclo completo.
