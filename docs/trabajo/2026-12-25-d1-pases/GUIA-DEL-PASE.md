@@ -605,15 +605,13 @@ descargos() { git -C repo fetch -q origin claude/e6-observabilidad-proveedores-2
 
 Mirar el archivo y anotar las cantidades de `SE_ANULA`, `PARA_TESORERIA` y `ESPERA_UN_PAGO`; si no aparecen, son cero. **No copiarlo a un chat:** tiene importes.
 
-**Inversiones vivas** (condición 270). Con el pase, invertir y rescatar se rechazan hasta que Contabilidad defina la cuenta. Cuenta lo que quedó sin terminar; solo lee:
+**Inversiones vivas** (condición 270). Con el pase, **invertir de nuevo** se rechaza hasta que Contabilidad defina la cuenta. **Rescatar sigue funcionando** (ADR-094). Cuenta lo que quedó sin terminar; solo lee:
 
 ```bash
-v=$(de_d1 inversiones-vivas -tA -F'|' | awk -F'|' '$1 == 1 {print $2 + $3 + $4; v=1} END {if (!v) print "sin leer"}'); [ "$v" = 0 ] && echo SEGUIR || echo "PARAR: $v"
+v=$(de_d1 inversiones-vivas -tA -F'|' | awk -F'|' '$1 == 1 {print $2 + $3 + $4; v=1} END {if (!v) print "sin leer"}'); case "$v" in 0) echo SEGUIR;; 'sin leer') echo "PARAR: no se pudo leer";; *) echo "AVISAR Y SEGUIR: $v";; esac
 ```
 
-Con `PARAR`, avisar **antes del pase** a la orquestadora, a E15 y a E11 con la cantidad, y esperar su respuesta. **No se toca ninguna.** Si dice `sin leer`, o da error de división por cero, el usuario de la base no ve todas las filas: volver al paso 2-B.
-
-**Plazos de descargo y de apelación abiertos** (condición 282). **Falta la consulta de E12**, que los cuenta y solo lee. Sin ella y sin el guion del paso 7-J, no empezar. El resultado se anota.
+Con `AVISAR Y SEGUIR`, avisar la cantidad **antes del pase** a la orquestadora, a E15 y a E11. **No se toca ninguna.** Con `PARAR`, el usuario de la base no ve todas las filas: volver al paso 2-B.
 
 **Control previo del libro** (condición 270). **Faltan las dos piezas de E15**: la consulta, que solo lee, y la regularización del paso 7-I. Sin las dos, no empezar. El resultado se anota: se compara en el paso 7-I.
 

@@ -1,5 +1,5 @@
 2026-12-26, PostgreSQL 16 de ensayo con las tablas de `inversiones` de `test` 3e2d52360, datos sinteticos.
-inversiones-vivas.sql, con la decision de la guia:
+inversiones-vivas.sql. Desde el 26/12, con filas vivas la guia dice AVISAR Y SEGUIR, no PARAR (el rescate sigue funcionando):
   sin filas                                            -> SEGUIR
   solo ordenes y posiciones terminadas                 -> SEGUIR
   4 ordenes sin terminar y 1 posicion abierta          -> PARAR: 5
