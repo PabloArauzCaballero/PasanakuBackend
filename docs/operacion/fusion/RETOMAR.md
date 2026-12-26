@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:00 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:01 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -61,6 +61,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | Bandeja, anuncios y 224 | #1202 (borrador) | `dcd6582cd` | Vistos; actualizarla |
 | Negocios | #1178 | `f9bfcc68c` | R2, R3 |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
+| 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
 | Texto del cierre | sin PR | `672427062` | revisión |
 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`; falta R1) |
 | Mejora visual | sin PR | `77bd73a94` (V1) y piezas sin publicar | Cherry-pick, SIN `1e8b4b37d` ni `3e5991fe2`. Las imágenes de referencia se regeneran una vez |
@@ -108,9 +109,9 @@ D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
 
 ## Corrida chica (paso 1)
 
-Rama `claude/e5-soporte-20261225-h32`, punta `12fcd1569057471239c6d57f59493632421b230b`, sobre `61372503e`, con todo en
+Rama `claude/e5-soporte-20261225-h32`, punta `ae9943bab25558ef3d126dde9b00f70ff97d5c3d`, sobre `61372503e`, con todo en
 `[skip ci]` y sin PR. Estado y pruebas en `docs/trabajo/2026-12-26-e5-corrida-chica/`. Backoffice completo en verde (2.509 pruebas). Falta: check de Java, integración
-y app completa; sumar la 303 y, si se aprueba, la 302; los vistos; abrir el PR hacia `dev` con un último commit sin `[skip ci]`.
+y app completa; sumar el commit de E13 que completa la 303 (prueba y bóveda: sin él `verificar_boveda` y `verificar_seguridad` dan rojo) y, si se aprueba, la 302; los vistos; abrir el PR hacia `dev` con un último commit sin `[skip ci]`.
 Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corrigieron en `b447e2152`).
 
 | Condición | Commit | Vistos que faltan |
@@ -233,4 +234,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 304.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 305.
