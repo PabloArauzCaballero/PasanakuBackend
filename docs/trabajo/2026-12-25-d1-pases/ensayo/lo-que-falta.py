@@ -26,6 +26,8 @@ FILAS = '''
 234 | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023, y T2; #1014 ya aprobado por R1 | última | Los vistos sobre f02c0632d, ya unida con c801b368c
 277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 340c17f53 (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar
 279 | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit
+296 | E5 | R5 y R4 | la corrida chica | No tengo el commit
+299 | T1 | R4 | la corrida chica, si no la demora | Sin commit todavía. Se prueba provocando el choque de verdad. **No frena:** si no llega, va después de TEST, y la guía ya lo evita
 280 | E11 | R4 y R5 | última: 73e5698ae, ya dentro de 88e35be31 | Los vistos. Es solo la lectura del libro de asientos; las fotos del documento quedan fuera de SUPER_ADMIN a propósito (116)
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
@@ -47,7 +49,7 @@ assert set(tex) == {f[0] for f in F}, (set(tex) ^ {f[0] for f in F}); assert len
 o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', f'Generado el {datetime.datetime.now(datetime.timezone.utc):%d/%m, %H:%M} UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
 o += [f'| {n} | {tex[n].split(";")[0][:140]} | {d} | {r} | {u} | {q} |' for n, d, r, u, q in F]
 G = {'Con #1189, y después el ensayo final': '204',
-     'Con la última unión o la corrida chica': '209 238 258 261 262 269 270 275 276 234 279 280 228 239 243 285',
+     'Con la última unión o la corrida chica': '209 238 258 261 262 269 270 275 276 234 279 280 228 239 243 285 296 299',
      'Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión': '116 65 205 208 181 120 216 218 277 215 224 63 111 127 245 284',
      'Con una parte que espera ese permiso': '202 225 7 286'}
 g = [x for v in G.values() for x in v.split()]

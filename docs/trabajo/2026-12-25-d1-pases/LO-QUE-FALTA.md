@@ -1,6 +1,6 @@
-# Lo que falta aprobar para TEST: 37
+# Lo que falta aprobar para TEST: 39
 
-Generado el 26/12, 01:40 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 01:52 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -28,6 +28,8 @@ Generado el 26/12, 01:40 UTC, mirado contra GitHub ese día, con las correccione
 | 234 | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023, y T2; #1014 ya aprobado por R1 | última | Los vistos sobre f02c0632d, ya unida con c801b368c |
 | 277 | El negocio ve y contesta los mensajes de sus clientes en su bandeja | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 340c17f53 (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar |
 | 279 | Tesorería abre la pantalla de pagos a proveedores y paga | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit |
+| 296 | Los audios del chat grabados con Android se aceptan igual que los del iPhone (corrida chica) | E5 | R5 y R4 | la corrida chica | No tengo el commit |
+| 299 | El despliegue reintenta solo si el cambio de base choca con un trabajo en curso | T1 | R4 | la corrida chica, si no la demora | Sin commit todavía. Se prueba provocando el choque de verdad. **No frena:** si no llega, va después de TEST, y la guía ya lo evita |
 | 280 | SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida | E11 | R4 y R5 | última: 73e5698ae, ya dentro de 88e35be31 | Los vistos. Es solo la lectura del libro de asientos; las fotos del documento quedan fuera de SUPER_ADMIN a propósito (116) |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |
@@ -47,7 +49,7 @@ Generado el 26/12, 01:40 UTC, mirado contra GitHub ese día, con las correccione
 | Qué | Cuántas | Cuáles |
 |---|---|---|
 | Con #1189, y después el ensayo final | 1 | 204 |
-| Con la última unión o la corrida chica | 16 | 209, 238, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 228, 239, 243, 285 |
+| Con la última unión o la corrida chica | 18 | 209, 238, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 228, 239, 243, 285, 296, 299 |
 | Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión | 16 | 116, 65, 205, 208, 181, 120, 216, 218, 277, 215, 224, 63, 111, 127, 245, 284 |
 | Con una parte que espera ese permiso | 4 | 202, 225, 7, 286 |
 

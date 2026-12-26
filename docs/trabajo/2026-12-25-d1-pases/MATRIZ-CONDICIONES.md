@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 295: 1 cerrada, 25 preparadas, 269 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 301: 1 cerrada, 25 preparadas, 275 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -304,6 +304,12 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 291 | Al volver de una caída, una entrega confirmada a tiempo siempre gana | Abierta | No lo reproduje | E1, E3, R1 | Producción |
 | 292 | Cuenta bancaria del proveedor en el ERP: protegida, con dos personas y espera para cambiarla | Abierta | No lo reproduje | E14, R6, R4 | Producción |
 | 293 | Los plazos para defenderse y apelar una medida cuentan solo días hábiles; recálculo sin acortar ninguno | Abierta | No lo reproduje | E17, R5 | Producción |
+| 294 | El cupo de correos no frena los registros: proveedor profesional, cupo reservado para recuperar cuentas y aviso antes del tope | Abierta | No lo reproduje | E12, R4, R5; proveedor: usuario | Producción |
+| 295 | Cambiar el nivel de riesgo de una persona pide dos firmas y nunca sube sus límites | Abierta | No lo reproduje | E18, R4, R5 | Producción |
+| 296 | Los audios del chat grabados con Android se aceptan igual que los del iPhone (corrida chica) | Abierta | No lo reproduje | E5, R5, R4 | TEST |
+| 297 | Al decidir una verificación de identidad, la respuesta dice siempre si quedó guardada | Abierta | No lo reproduje | E12, R4 | Producción |
+| 298 | Subir de nivel de verificación pide dos firmas y documentos comprobados | Abierta | No lo reproduje | E18, R4, R5 | Producción |
+| 299 | El despliegue reintenta solo si el cambio de base choca con un trabajo en curso | Abierta | No lo reproduje | T1, R4 | TEST |
 
 ## Fuera de la lista, y también frena
 

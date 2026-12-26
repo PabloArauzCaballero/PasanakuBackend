@@ -2093,6 +2093,19 @@ Repetir el paso 7. `pasanaku_pase` queda guardada, por si hay que rescatar algo.
 
 ## Cuánto tarda y qué se ensayó
 
+**Avisar que TEST va a estar cerrado 6 horas, de 08:00 a 14:00 de Bolivia.** Puede volver antes. Nadie midió la construcción en el servidor: es la parte más larga y la menos segura.
+
+| Tramo, con TEST cerrado | Reservar | De dónde sale |
+|---|---|---|
+| Cerrar, respaldar, probar el respaldo, proteger la base e instalar los guiones | 30 minutos | Estimado; el respaldo de T1 tardó menos de un segundo, con una base chica |
+| Fusionar, esperar la app y crear los canales a la vez | 30 minutos | La app: medida, 16 a 23. Los canales de a uno: sin medir |
+| Construir | 2 horas | **Sin medir en el servidor** |
+| Reemplazar los servicios | 10 minutos | Medido en ensayo: 2 minutos y medio |
+| Comprobar todo antes de avisar que volvió | 1 hora y media | Estimado: hay esperas de 5, 10 y 15 minutos, y hacen falta varias personas |
+| Margen, para repetir una construcción | 1 hora y 20 minutos | — |
+
+**Si a las 14:00 no dice `listo en`**, avisar a la orquestadora: se decide si seguir o volver atrás. Volver atrás puede llevar otra construcción, y tiene que terminar antes de las 20:00.
+
 Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética. **El servidor va a tardar más.**
 
 | Tramo | Tiempo medido |

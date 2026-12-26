@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-26 01:27 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-26 01:52 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 67 |
 | 2. Aprobada, esperando CI y fusión | 35 |
-| 3. Todavía sin aprobar | 37: 30 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 39: 32 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **152** |
+| **Total** | **154** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -158,6 +158,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **284** · Reintentar una operación de dinero desde la app es siempre la misma operación (E2, sin subir; revisa R1 y la ejecuta E4)
 - **285** · Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono (E5, con E3; revisa R4)
 - **286** · Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) (E1 y E2; revisan R1 y R7; corrida chica)
+- **296** · Los audios del chat grabados con Android se aceptan igual que los del iPhone (corrida chica) (E5; revisan R5 y R4; corrida chica)
+- **299** · El despliegue reintenta solo si el cambio de base choca con un trabajo en curso (T1; revisa R4; no frena)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
