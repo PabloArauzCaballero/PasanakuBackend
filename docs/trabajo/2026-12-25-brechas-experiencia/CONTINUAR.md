@@ -67,6 +67,8 @@ El respaldo de E15 se apoya en ramas `-h19` y `-h21` de E15 y `-h18` de E11: no 
 
 - A `dev`: PR propio, visto sobre el commit exacto, CI verde. Dinero, identidad y permisos, control completo.
 - A `test`: solo quien coordina, con respaldo hecho, autodespliegue en pausa y las condiciones del paso 1 cumplidas.
+- Al fusionar a `test`, ni el título del PR ni el mensaje pueden decir `[skip ci]`: no se construiría la app y TEST quedaría
+  cerrado. Si «APK de prueba (Android)» no arranca, se lanza a mano sobre `test`. Ver el paso 5 de la guía (`aafaecd02`).
 - Nunca saltear protecciones, borrar ramas, publicar secretos ni describir acá una falla abierta.
 - No tocar los PR de Pablo, dependabot ni #972. #1200 ya está en `dev`. No fusionar #1199 aparte.
 - `1e8b4b37d` y `3e5991fe2` no entran.
