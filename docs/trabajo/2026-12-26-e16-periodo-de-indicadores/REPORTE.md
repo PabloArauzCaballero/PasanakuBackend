@@ -27,6 +27,7 @@ suite del servicio: 518 pruebas, 0 fallas · BUILD SUCCESSFUL
 
 ## No cubierto
 - El pedido contra un servicio desplegado. Las pruebas web usan el controlador real con el caso de uso simulado.
+- El recorrido del contrato (`:servicios:auditoria:contractTest`) pasa: 1/0. Contrato en 1.0.1.
 - El lector de eventos acepta por forma un mes 13 y falla al calcular la fecha: no es una entrada de una persona y no se tocó.
 
 ## Desvíos del plan
