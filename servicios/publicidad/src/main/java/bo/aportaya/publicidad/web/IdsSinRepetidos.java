@@ -43,6 +43,9 @@ abstract class IdsSinRepetidos {
             JavaType lista = ctxt.getTypeFactory().constructCollectionType(List.class, UUID.class);
             List<UUID> ids = ctxt.readValue(p, lista);
             Set<UUID> unicos = new LinkedHashSet<>(ids);
+            if (unicos.contains(null)) {
+                return ctxt.reportInputMismatch(this, "sugerenciaIds trae un id nulo");
+            }
             if (unicos.size() != ids.size()) {
                 return ctxt.reportInputMismatch(this, "sugerenciaIds trae ids repetidos");
             }
