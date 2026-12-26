@@ -8527,7 +8527,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Sin bandeja, un usuario que borró el WhatsApp no tiene cómo enterarse de nada, y la única constancia de lo comunicado está fuera de la plataforma.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`) · CU-184 Leer mis avisos
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `notificacion`.
 
@@ -8928,7 +8928,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Sin el nivel de "hecho a comunicar" separado del envío, no se puede escalar a canal de respaldo sin duplicar la notificación, ni deduplicar, ni mostrar en la bandeja de la app.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-81 Programar recordatorios de aporte
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-81 Programar recordatorios de aporte · CU-184 Leer mis avisos
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `evento_notificable`, `identidad.usuario`. La referencian `bandeja_entrada`, `enlace_pago_notificado`, `envio_notificacion`, `garantia.accion_cobranza`, `respuesta_entrante`.
 
@@ -10658,7 +10658,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** sin `anunciante`, cada tabla de campaña necesitaría dos FK opcionales (una a organizador, otra a socio comercial) repetidas en cada entidad de la cadena. Con `anunciante` como punto único, el resto del módulo es agnóstico a quién hay detrás.
 
-**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-138 Consultar el catálogo de aliados
+**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-138 Consultar el catálogo de aliados · CU-183 Armar un anuncio y ver su desempeño
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `socio_comercial`. La referencian `cuenta_publicitaria`, `pieza_creativa`. Reglas nombradas: `ck_anunciante_tipo_exclusivo`.
 
@@ -10679,7 +10679,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** una pieza creativa puede reutilizarse en varios `anuncio` (la misma imagen en distintos conjuntos), y puede volver a revisión si el anunciante la reemplaza. Fusionarla con `anuncio` obligaría a re-moderar y a duplicar el archivo cada vez que se reutiliza.
 
-**Casos de uso que la nombran.** CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`)
+**Casos de uso que la nombran.** CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-183 Armar un anuncio y ver su desempeño
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `conjunto_anuncios`, `pieza_creativa`. La referencian `impresion_anuncio`.
 
@@ -10737,9 +10737,9 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Para qué sirve.** separa "quién es el anunciante" de "cuánto está gastando y en qué". Un mismo anunciante puede tener varias campañas activas (una para captar postulantes a su grupo, otra para descargas de la app) y el límite de gasto se controla a nivel de cuenta, no de campaña, para que el anunciante no pueda desbordar su presupuesto abriendo campañas nuevas.
 
-**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`)
+**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-183 Armar un anuncio y ver su desempeño
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_publicitaria`, `identidad.usuario`. La referencian `conjunto_anuncios`, `linea_factura_publicidad`. Reglas nombradas: `ck_campana_pub_consumo`, `ck_campana_pub_aprobacion`, `ck_campana_pub_vigencia`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_publicitaria`, `identidad.usuario`. La referencian `conjunto_anuncios`, `linea_factura_publicidad`. Reglas nombradas: `ck_campana_pub_consumo`, `ck_campana_pub_aprobacion`, `ck_campana_pub_vigencia`, `ck_campana_pub_cuatro_ojos`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10754,6 +10754,8 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `fecha_fin` | TIMESTAMPTZ | Marca temporal o fecha de fin en `campana_publicitaria`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `aprobada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `creada_por` | UUID | Atributo que representa creada por en el modelo de `campana_publicitaria`. | UUID, opcional. | NINGUNA |
+| `pausada_por` | UUID | Atributo que representa pausada por en el modelo de `campana_publicitaria`. | UUID, opcional. | NINGUNA |
 
 ### `categoria_comercial`
 
@@ -10856,7 +10858,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `pago_revertido_en`: cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.
 - `ultimo_error`: con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, `SIN_RESPUESTA` o `INESPERADO`). Nunca un mensaje.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-167 Entregar una compra con un código de un solo uso · CU-168 Administrar las sucursales del socio
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-167 Entregar una compra con un código de un solo uso · CU-168 Administrar las sucursales del socio · CU-176 Reclamar una compra entregada sin confirmar
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `pieza_creativa`, `publicacion_comercial`, `socio_comercial`, `sucursal_socio`. La referencian `codigo_de_entrega`, `compra_a_aliado_operacion`, `resena_compra`, `sugerencia_socio`. Reglas nombradas: `ck_compra_a_aliado_moneda`, `ck_compra_a_aliado_retenida`, `ix_compra_a_aliado_pendientes`, `ck_compra_a_aliado_cancelacion`, `ck_compra_a_aliado_intentos`, `ix_compra_a_aliado_cancelandose`, `ix_compra_a_aliado_por_revisar`.
 
@@ -10895,7 +10897,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** la clave de la compra identifica la compra, no las operaciones posteriores; sin esta tabla la confirmación no sería idempotente por su propia clave.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-167 Entregar una compra con un código de un solo uso
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-167 Entregar una compra con un código de un solo uso · CU-176 Reclamar una compra entregada sin confirmar
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `compra_a_aliado`.
 
@@ -10913,7 +10915,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** el inventario de una app financiera es limitado y sensible — no se puede poner un banner de un tercero en medio del flujo de pago. Tener el inventario como catálogo con `capacidad_maxima_simultanea` permite controlar cuántos anuncios compiten por el mismo espacio a la vez, y qué espacios existen es una decisión de producto, no algo que cualquier anunciante inventa.
 
-**Casos de uso que la nombran.** CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`)
+**Casos de uso que la nombran.** CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-183 Armar un anuncio y ver su desempeño
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `campana_publicitaria`, `espacio_publicitario`, `segmento_audiencia`. La referencian `anuncio`.
 
@@ -10928,6 +10930,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `puja_maxima` | DECIMAL(10,2) | Atributo que representa puja maxima en el modelo de `conjunto_anuncios`. | DECIMAL(10,2), obligatoria. | NINGUNA |
 | `modelo_puja` | VARCHAR(10) | Atributo que representa modelo puja en el modelo de `conjunto_anuncios`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `tope_por_persona_dia` | SMALLINT | Atributo que representa tope por persona dia en el modelo de `conjunto_anuncios`. | SMALLINT, opcional. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 
 ### `conversion_anuncio`
@@ -10961,7 +10964,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Para qué sirve.** separa "quién es el anunciante" de "cuánto está gastando y en qué". Un mismo anunciante puede tener varias campañas activas (una para captar postulantes a su grupo, otra para descargas de la app) y el límite de gasto se controla a nivel de cuenta, no de campaña, para que el anunciante no pueda desbordar su presupuesto abriendo campañas nuevas.
 
-**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
+**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`) · CU-183 Armar un anuncio y ver su desempeño
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `anunciante`. La referencian `campana_publicitaria`, `factura_publicidad`. Reglas nombradas: `uq_cuenta_publicitaria_anunciante`, `ck_cuenta_publicitaria_consumo`.
 
@@ -11442,7 +11445,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** una pieza creativa puede reutilizarse en varios `anuncio` (la misma imagen en distintos conjuntos), y puede volver a revisión si el anunciante la reemplaza. Fusionarla con `anuncio` obligaría a re-moderar y a duplicar el archivo cada vez que se reutiliza.
 
-**Casos de uso que la nombran.** CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio
+**Casos de uso que la nombran.** CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio · CU-183 Armar un anuncio y ver su desempeño
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `anunciante`. La referencian `anuncio`, `compra_a_aliado`, `publicacion_comercial`, `publicacion_imagen`, `revision_creativa`. Reglas nombradas: `ix_pieza_creativa_busqueda`.
 
@@ -11456,6 +11459,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `tipo_recurso` | VARCHAR(10) | Atributo que representa tipo recurso en el modelo de `pieza_creativa`. | VARCHAR(10), obligatoria. | NINGUNA |
 | `estado_moderacion` | VARCHAR(15) | Atributo que representa estado moderacion en el modelo de `pieza_creativa`. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `subida_por` | UUID | Atributo que representa subida por en el modelo de `pieza_creativa`. | UUID, opcional. | NINGUNA |
 
 ### `publicacion_comercial`
 
@@ -11560,6 +11564,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `registrado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, opcional. | NINGUNA |
+| `revocado_en` | TIMESTAMPTZ | Marca temporal o fecha de revocado en `representante_socio_comercial`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `resena_compra`
 
@@ -11660,7 +11665,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `nombre` | VARCHAR(100) | Nombre descriptivo de la entidad para visualización y referencia en el sistema. | VARCHAR(100), obligatoria. | NINGUNA |
 | `criterios` | JSONB | Atributo que representa criterios en el modelo de `segmento_audiencia`. | JSONB, obligatoria. | NINGUNA |
 | `reutilizable` | BOOLEAN | Atributo que representa reutilizable en el modelo de `segmento_audiencia`. | BOOLEAN, obligatoria. | NINGUNA |
-| `creado_por` | UUID | Identificador del usuario u operador que dio de alta el registro. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
+| `creado_por` | UUID | Identificador del usuario u operador que dio de alta el registro. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `shedlock`

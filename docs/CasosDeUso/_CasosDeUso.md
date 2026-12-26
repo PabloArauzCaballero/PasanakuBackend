@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 158
+total_casos: 161
 fecha: 2026-08-14
 ---
 
@@ -238,6 +238,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-149 Retirar el saldo del socio]] | Retiro a cuenta verificada con enfriamiento y segundo factor, solo en TEST | Socio comercial · Operaciones | Regla 91.3.3 · D4 · D15 |
 | [[CU-150 Ver la analítica y el sentimiento del socio]] | Calificaciones y sentimiento por reglas, sin IA | Socio comercial | D3 |
 | [[CU-175 Definir paquetes y habilitárselos a un socio]] | Qué puede vender y usar cada negocio, exigido en el servidor | Operaciones · Socio comercial | Regla 96.3 |
+| [[CU-176 Reclamar una compra entregada sin confirmar]] | El negocio que entregó y no recibió el código reclama antes de que vuelva el saldo (diseño, sin implementar) | Socio comercial · Participante · Operaciones | Regla 91.4 |
 | [[CU-167 Entregar una compra con un código de un solo uso]] | Quien compró muestra un código y el negocio cobra | Participante · Socio comercial · Sistema | Regla 91.3 · NIST SP 800-63B-4 |
 | [[CU-168 Administrar las sucursales del socio]] | Dónde atiende el negocio y dónde se retira | Socio comercial · Participante | RFC 7946 · Regla 90.1.3 |
 | [[CU-169 Guardar publicaciones de la tienda]] | Lo que la persona guardó, solo para ella | Participante | Regla 90.2 |
@@ -260,6 +261,8 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-180 Armar y aprobar un aviso comercial al teléfono]] | Escribir, probar y aprobar entre dos personas | Operador · Aprobador de publicidad | Regla 90.2.8 |
 | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] | Una vez por persona, con permiso, descanso y tope | Sistema | Regla 90.2.8 |
 | [[CU-182 Medir un aviso comercial sin inventar]] | Cada número con su definición; lo que no se mide lo dice | Operador de publicidad · Participante | Regla 91.3 |
+| [[CU-183 Armar un anuncio y ver su desempeño]] | Imagen, lugar, público, fechas y tope en palabras, con sus resultados | Operador de publicidad · Anunciante | Regla 91 |
+| [[CU-184 Leer mis avisos]] | La bandeja propia: lo que se avisó, aunque el teléfono no haya sonado | Participante | Regla 90.1 |
 | [[CU-189 Registrar un error de la app o de las webs]] | Error agrupado, sin datos de la persona | Sistema | Regla 90.2 |
 | [[CU-190 Atender los errores de la app y de las webs]] | Error con estado vigente y bitácora de cada cambio | Sistemas | Regla 96.3 |
 | [[CU-194 Activar el primer autenticador desde el ingreso]] | Permiso corto y de un uso que solo enrola | Operador | NIST SP 800-63B-4 |

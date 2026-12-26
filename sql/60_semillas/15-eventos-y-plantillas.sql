@@ -85,6 +85,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('SORTEO_REALIZADO', 'Salió el orden de turnos con su semilla verificable', 'COMERCIAL', TRUE, 'ALTA', FALSE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('TURNO_PROXIMO', 'Se acerca tu turno de cobro', 'COMERCIAL', FALSE, 'NORMAL', FALSE, TRUE, 1440, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('ACUERDO_EN_VOTACION', 'El grupo abrió una votación y falta tu voto', 'COMERCIAL', FALSE, 'NORMAL', FALSE, TRUE, 720, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('AVISO_COMERCIAL', 'Un aviso comercial que la persona aceptó recibir (ADR-086): lo escribe una campaña, no una plantilla', 'COMERCIAL', FALSE, 'BAJA', FALSE, FALSE, 0, 'IN_APP', 'IN_APP', TRUE),
   ('INSIGNIA_OTORGADA', 'Ganaste una insignia por tu comportamiento de pago', 'COMERCIAL', FALSE, 'BAJA', FALSE, TRUE, 10080, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('TICKET_ACTUALIZADO', 'Hay novedades en tu consulta de soporte', 'SOPORTE', FALSE, 'BAJA', FALSE, TRUE, 240, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('ENTREGA_NO_ENVIADA', 'El banco no aceptó el envío de una entrega', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),

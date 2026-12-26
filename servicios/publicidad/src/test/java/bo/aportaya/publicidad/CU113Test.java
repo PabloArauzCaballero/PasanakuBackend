@@ -263,30 +263,23 @@ class CU113Test extends EscenarioDeCampana {
     @Test
     @DisplayName("compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado")
     void compensacion() {
-        // Paso fallido: el espacio ya esta lleno. Ni impresion ni cargo a la campana.
+        // Paso fallido: el espacio ya esta lleno con OTRO anuncio, que hoy no puede pagar, y uno nuevo quiere entrar.
+        // Ni impresion ni cargo a la campana. El cupo es de anuncios que se turnan, no de vistas.
         UUID lleno = fixtura.espacio(
                 "ESP-LLENO-" + UUID.randomUUID().toString().substring(0, 6), "PUSH_PATROCINADO", 1, true);
-        var creada = transaccion.execute(
-                t -> campanaCU.crear(campana("500.00", "50.00", "9.00", "CPM", lleno), operaciones));
-        transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones));
-        UUID conjuntoId = dsl.fetchOne(
-                        "SELECT id FROM publicidad.conjunto_anuncios WHERE campana_publicitaria_id = ?",
-                        creada.campanaPublicitariaId())
-                .get(0, UUID.class);
-        transaccion.execute(t -> entregaCU.programar(conjuntoId, fixtura.piezaAprobada(anuncianteId), operaciones));
-        transaccion.execute(t -> entregaCU.entregar(new Entrada(lleno, null), operaciones));
+        campanaEnAireEn(lleno, "500.00", "0.02", "20.00");
+        var ocupante = transaccion.execute(t -> entregaCU.entregar(new Entrada(lleno, null), operaciones));
+        assertThat(ocupante.anuncioId()).isNotNull();
+        UUID nueva = campanaEnAireEn(lleno, "500.00", "50.00", "9.00");
 
         BigDecimal consumidoAntes = dsl.fetchOne(
-                        "SELECT presupuesto_consumido FROM publicidad.campana_publicitaria WHERE id = ?",
-                        creada.campanaPublicitariaId())
+                        "SELECT presupuesto_consumido FROM publicidad.campana_publicitaria WHERE id = ?", nueva)
                 .get(0, BigDecimal.class);
 
         assertThatThrownBy(() -> transaccion.execute(t -> entregaCU.entregar(new Entrada(lleno, null), operaciones)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("capacidad maxima"));
 
-        assertThat(dsl.fetchOne(
-                                "SELECT presupuesto_consumido FROM publicidad.campana_publicitaria WHERE id = ?",
-                                creada.campanaPublicitariaId())
+        assertThat(dsl.fetchOne("SELECT presupuesto_consumido FROM publicidad.campana_publicitaria WHERE id = ?", nueva)
                         .get(0, BigDecimal.class))
                 .isEqualByComparingTo(consumidoAntes);
     }

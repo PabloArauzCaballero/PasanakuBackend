@@ -7,8 +7,8 @@ clase: CompraAAliado
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 23
-fk_salientes: 5
+columnas: 24
+fk_salientes: 6
 fk_entrantes: 4
 append_only: false
 ---
@@ -34,6 +34,7 @@ append_only: false
 | `expira_en` | TIMESTAMPTZ | — | sí | NULL |
 | `transaccion_pago_id` | UUID | — | sí | NULL |
 | `motivo_cierre` | VARCHAR(40) | — | sí | NULL |
+| `pieza_creativa_id` | UUID | FK IDX | sí | FK, NULL, IDX |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
 | `actualizada_en` | TIMESTAMPTZ | — | no | — |
 | `sucursal_socio_id` | UUID | FK IDX | sí | FK, IDX, NULL |
@@ -65,6 +66,7 @@ append_only: false
 | --- | --- | :-: | :-: | --- |
 | `comprada_por` | [[usuario]] | ↗ 01 | no | [[compra_a_aliado.comprada_por → usuario]] |
 | `entregada_por` | [[usuario]] | ↗ 01 | sí | [[compra_a_aliado.entregada_por → usuario]] |
+| `pieza_creativa_id` | [[pieza_creativa]] | 14 | sí | [[compra_a_aliado.pieza_creativa_id → pieza_creativa]] |
 | `publicacion_comercial_id` | [[publicacion_comercial]] | 14 | no | [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] |
 | `socio_comercial_id` | [[socio_comercial]] | 14 | no | [[compra_a_aliado.socio_comercial_id → socio_comercial]] |
 | `sucursal_socio_id` | [[sucursal_socio]] | 14 | sí | [[compra_a_aliado.sucursal_socio_id → sucursal_socio]] |
@@ -80,7 +82,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[codigo_de_entrega]] · [[compra_a_aliado_operacion]] · [[publicacion_comercial]] · [[resena_compra]] · [[socio_comercial]] · [[sucursal_socio]] · [[sugerencia_socio]] · [[usuario]]
+[[codigo_de_entrega]] · [[compra_a_aliado_operacion]] · [[pieza_creativa]] · [[publicacion_comercial]] · [[resena_compra]] · [[socio_comercial]] · [[sucursal_socio]] · [[sugerencia_socio]] · [[usuario]]
 
 ## Notas del modelo
 

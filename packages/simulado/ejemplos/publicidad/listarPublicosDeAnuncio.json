@@ -1,0 +1,45 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarPublicosDeAnuncio",
+  "metodo": "get",
+  "ruta": "/anuncios/publicos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "TODAS",
+            "nombre": "nombre"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "TODAS",
+            "nombre": "nombre"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU183-01",
+        "mensaje": "Imagen no admitida",
+        "detalle": {},
+        "trazaId": "traza-listarPublicosDeAnuncio-rechazo"
+      }
+    }
+  }
+}

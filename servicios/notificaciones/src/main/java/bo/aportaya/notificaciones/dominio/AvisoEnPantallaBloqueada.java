@@ -34,6 +34,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
     private static final String DISPOSITIVOS = "/identidad/dispositivos";
     private static final String ACCESO = "/identidad/contrasena";
     private static final String AYUDA = "/soporte/ayuda";
+    private static final String MIS_COMPRAS = "/alianzas/tienda/mis-compras";
 
     /** Todo lo que un push puede abrir. Lo que no esta aca, no sale. */
     public static final Set<String> DESTINOS = Set.of(
@@ -47,6 +48,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             DISPOSITIVOS,
             ACCESO,
             AYUDA,
+            MIS_COMPRAS,
             EXPEDIENTES);
 
     private static final Map<String, AvisoEnPantallaBloqueada> POR_HECHO = Map.ofEntries(

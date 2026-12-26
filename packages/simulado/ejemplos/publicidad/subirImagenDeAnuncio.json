@@ -1,0 +1,70 @@
+{
+  "servicio": "publicidad",
+  "operacion": "subirImagenDeAnuncio",
+  "metodo": "post",
+  "ruta": "/anuncios/imagenes",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "piezaCreativaId": "fa42f583-bcf6-4ee9-86b4-2b6ab739d46c",
+        "titulo": "titulo",
+        "texto": "texto",
+        "estadoModeracion": "PENDIENTE",
+        "motivo": "motivo",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "piezaCreativaId": "fa42f583-bcf6-4ee9-86b4-2b6ab739d46c",
+        "titulo": "titulo",
+        "texto": "texto",
+        "estadoModeracion": "PENDIENTE",
+        "motivo": "motivo",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "piezaCreativaId": "fa42f583-bcf6-4ee9-86b4-2b6ab739d46c",
+        "titulo": "titulo",
+        "texto": "texto",
+        "estadoModeracion": "PENDIENTE",
+        "motivo": "motivo",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "piezaCreativaId": "fa42f583-bcf6-4ee9-86b4-2b6ab739d46c",
+        "titulo": "titulo",
+        "texto": "texto",
+        "estadoModeracion": "PENDIENTE",
+        "motivo": "motivo",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU183-01",
+        "mensaje": "Imagen no admitida",
+        "detalle": {},
+        "trazaId": "traza-subirImagenDeAnuncio-rechazo"
+      }
+    }
+  }
+}

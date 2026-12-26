@@ -1,0 +1,66 @@
+{
+  "servicio": "publicidad",
+  "operacion": "mostrarAnuncio",
+  "metodo": "post",
+  "ruta": "/anuncios/lugares/{lugar}/vistas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "impresionId": "7c13bd75-79f6-4b5f-85e5-d62af60a28d4",
+        "anunciante": "anunciante",
+        "titulo": "titulo",
+        "texto": "texto",
+        "socioId": "3ac75360-31c0-43be-8b07-10de6c87971e"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "impresionId": "7c13bd75-79f6-4b5f-85e5-d62af60a28d4",
+        "anunciante": "anunciante",
+        "titulo": "titulo",
+        "texto": "texto",
+        "socioId": "3ac75360-31c0-43be-8b07-10de6c87971e"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "impresionId": "7c13bd75-79f6-4b5f-85e5-d62af60a28d4",
+        "anunciante": "anunciante",
+        "titulo": "titulo",
+        "texto": "texto",
+        "socioId": "3ac75360-31c0-43be-8b07-10de6c87971e"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "impresionId": "7c13bd75-79f6-4b5f-85e5-d62af60a28d4",
+        "anunciante": "anunciante",
+        "titulo": "titulo",
+        "texto": "texto",
+        "socioId": "3ac75360-31c0-43be-8b07-10de6c87971e"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU113-01",
+        "mensaje": "Sin anuncio elegible",
+        "detalle": {},
+        "trazaId": "traza-mostrarAnuncio-rechazo"
+      }
+    }
+  }
+}

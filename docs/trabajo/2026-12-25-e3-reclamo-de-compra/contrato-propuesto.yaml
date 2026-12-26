@@ -1,0 +1,169 @@
+# PROPUESTA, sin implementar (CU-176, condicion 254). Se suma a servicios/publicidad/.../openapi/publicidad.yaml cuando se
+# programe. Aqui va suelta para que E1, E4, E5 y quienes revisan la lean; no la sirve nadie.
+openapi: 3.0.3
+info: { title: Reclamo de una compra (propuesta), version: 0.1.0 }
+paths:
+  /socios/{socioId}/ventas/{compraId}/reclamo/pruebas:
+    post:
+      operationId: subirPruebaDeReclamo
+      summary: El negocio sube una foto y recibe su id; sin usar, se borra al dia
+      parameters: [{ $ref: '#/components/parameters/SocioId' }, { $ref: '#/components/parameters/CompraId' }, { $ref: '#/components/parameters/Clave' }]
+      requestBody: { $ref: '#/components/requestBodies/Foto' }
+      responses:
+        '201': { description: Foto guardada, content: { application/json: { schema: { $ref: '#/components/schemas/Prueba' } } } }
+        '422': { $ref: '#/components/responses/Error' }
+  /socios/{socioId}/ventas/{compraId}/reclamo:
+    post:
+      operationId: abrirReclamoDeVenta
+      summary: El negocio reclama una venta retenida que entrego sin confirmar
+      description: >-
+        VENTAS_ENTREGAR en esa sucursal. Responde ABRIENDO hasta que nucleo confirma que la retencion quedo frenada, y
+        EN_DESCARGO despues. AP-CU176-01 a 04.
+      parameters: [{ $ref: '#/components/parameters/SocioId' }, { $ref: '#/components/parameters/CompraId' }, { $ref: '#/components/parameters/Clave' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EntradaReclamo' } } } }
+      responses:
+        '201': { $ref: '#/components/responses/Reclamo' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+    get:
+      operationId: verReclamoDeVenta
+      parameters: [{ $ref: '#/components/parameters/SocioId' }, { $ref: '#/components/parameters/CompraId' }]
+      responses: { '200': { $ref: '#/components/responses/Reclamo' }, '404': { $ref: '#/components/responses/Error' } }
+    delete:
+      operationId: retirarReclamoDeVenta
+      summary: El negocio lo retira antes de la decision; se quita el freno
+      parameters: [{ $ref: '#/components/parameters/SocioId' }, { $ref: '#/components/parameters/CompraId' }, { $ref: '#/components/parameters/Clave' }]
+      responses: { '200': { $ref: '#/components/responses/Reclamo' }, '409': { $ref: '#/components/responses/Error' } }
+  /publicidad/compras/{compraId}/reclamo:
+    get:
+      operationId: verReclamoDeMiCompra
+      summary: Quien compro ve el reclamo, sus fotos y hasta cuando puede contestar
+      parameters: [{ $ref: '#/components/parameters/CompraId' }]
+      responses: { '200': { $ref: '#/components/responses/Reclamo' }, '404': { $ref: '#/components/responses/Error' } }
+  /publicidad/compras/{compraId}/reclamo/pruebas:
+    post:
+      operationId: subirPruebaDeDescargo
+      parameters: [{ $ref: '#/components/parameters/CompraId' }, { $ref: '#/components/parameters/Clave' }]
+      requestBody: { $ref: '#/components/requestBodies/Foto' }
+      responses:
+        '201': { description: Foto guardada, content: { application/json: { schema: { $ref: '#/components/schemas/Prueba' } } } }
+        '422': { $ref: '#/components/responses/Error' }
+  /publicidad/compras/{compraId}/reclamo/respuesta:
+    post:
+      operationId: responderReclamoDeMiCompra
+      summary: Quien compro acepta (paga al negocio) o cuenta su version, una vez
+      parameters: [{ $ref: '#/components/parameters/CompraId' }, { $ref: '#/components/parameters/Clave' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EntradaRespuesta' } } } }
+      responses: { '200': { $ref: '#/components/responses/Reclamo' }, '409': { $ref: '#/components/responses/Error' } }
+  /publicidad/reclamos:
+    get:
+      operationId: listarReclamosDeCompra
+      summary: Cola de quien resuelve, del que vence antes al ultimo
+      parameters:
+        - { name: estado, in: query, schema: { $ref: '#/components/schemas/Estado' } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 200 } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Pagina
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/Reclamo' } }
+                  proximoCursor: { type: string, nullable: true, maxLength: 200 }
+  /publicidad/reclamos/{reclamoId}/propuesta:
+    post:
+      operationId: proponerDecisionDeReclamo
+      summary: Primera firma (soporte). AP-CU176-06 si es parte
+      parameters: [{ $ref: '#/components/parameters/ReclamoId' }, { $ref: '#/components/parameters/Clave' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EntradaDecision' } } } }
+      responses: { '200': { $ref: '#/components/responses/Reclamo' }, '403': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
+  /publicidad/reclamos/{reclamoId}/confirmacion:
+    post:
+      operationId: confirmarDecisionDeReclamo
+      summary: Segunda firma (Operaciones), otra persona. Confirma o devuelve la propuesta
+      parameters: [{ $ref: '#/components/parameters/ReclamoId' }, { $ref: '#/components/parameters/Clave' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EntradaConfirmacion' } } } }
+      responses: { '200': { $ref: '#/components/responses/Reclamo' }, '403': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
+  /publicidad/reclamos/{reclamoId}/apelacion:
+    post:
+      operationId: apelarDecisionDeReclamo
+      summary: Cualquiera de las partes, una vez cada una, antes de quedar FIRME; vuelve a revision con otras dos personas
+      parameters: [{ $ref: '#/components/parameters/ReclamoId' }, { $ref: '#/components/parameters/Clave' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [relato], properties: { relato: { $ref: '#/components/schemas/Relato' } } } } }
+      responses: { '200': { $ref: '#/components/responses/Reclamo' }, '409': { $ref: '#/components/responses/Error' } }
+components:
+  parameters:
+    SocioId: { name: socioId, in: path, required: true, schema: { type: string, format: uuid, maxLength: 36 } }
+    CompraId: { name: compraId, in: path, required: true, schema: { type: string, format: uuid, maxLength: 36 } }
+    ReclamoId: { name: reclamoId, in: path, required: true, schema: { type: string, format: uuid, maxLength: 36 } }
+    Clave: { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 80 } }
+  requestBodies:
+    Foto:
+      required: true
+      content: { multipart/form-data: { schema: { type: object, required: [archivo], properties: { archivo: { type: string, format: binary, maxLength: 5242880 } } } } }
+  responses:
+    Reclamo: { description: El reclamo como lo ve quien pregunta, content: { application/json: { schema: { $ref: '#/components/schemas/Reclamo' } } } }
+    Error: { description: Error del contrato comun, content: { application/json: { schema: { type: object, required: [codigo], properties: { codigo: { type: string, maxLength: 20 } } } } } }
+  schemas:
+    Estado: { type: string, enum: [ABRIENDO, NO_PROCEDE, EN_DESCARGO, EN_REVISION, PROPUESTO, DECIDIDO, FIRME, RETIRADO, ENTREGADO] }
+    Relato: { type: string, minLength: 10, maxLength: 1000 }
+    Pruebas: { type: array, maxItems: 3, items: { type: string, format: uuid, maxLength: 36 } }
+    Prueba: { type: object, required: [pruebaId], properties: { pruebaId: { type: string, format: uuid, maxLength: 36 } } }
+    EntradaReclamo:
+      type: object
+      additionalProperties: false
+      required: [motivo, relato, pruebas]
+      properties:
+        motivo: { type: string, enum: [ENTREGADO_SIN_CODIGO, CODIGO_NO_FUNCIONO, RETIRO_OTRA_PERSONA, OTRO] }
+        relato: { $ref: '#/components/schemas/Relato' }
+        pruebas: { type: array, minItems: 1, maxItems: 3, items: { type: string, format: uuid, maxLength: 36 } }
+    EntradaRespuesta:
+      type: object
+      additionalProperties: false
+      required: [acepta]
+      properties:
+        acepta: { type: boolean, description: 'true: lo recibio y se paga. false: exige relato' }
+        relato: { $ref: '#/components/schemas/Relato' }
+        pruebas: { $ref: '#/components/schemas/Pruebas' }
+    EntradaDecision:
+      type: object
+      additionalProperties: false
+      required: [aFavorDe, motivo, version]
+      properties:
+        aFavorDe: { type: string, enum: [NEGOCIO, PERSONA] }
+        motivo: { $ref: '#/components/schemas/Relato' }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
+    EntradaConfirmacion:
+      type: object
+      additionalProperties: false
+      required: [confirma, motivo, version]
+      properties:
+        confirma: { type: boolean }
+        motivo: { $ref: '#/components/schemas/Relato' }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
+    Reclamo:
+      type: object
+      description: Sin datos de la otra parte mas alla de lo que ya muestra la compra. Quien propuso y quien confirmo se ven solo en backoffice.
+      required: [reclamoId, compraId, estado, monto, moneda, abiertoEn, version]
+      properties:
+        reclamoId: { type: string, format: uuid, maxLength: 36 }
+        compraId: { type: string, format: uuid, maxLength: 36 }
+        estado: { $ref: '#/components/schemas/Estado' }
+        monto: { type: string, pattern: '^\d{1,12}\.\d{2}$', maxLength: 15 }
+        moneda: { type: string, enum: [BOB] }
+        motivo: { type: string, maxLength: 40 }
+        relato: { $ref: '#/components/schemas/Relato' }
+        pruebas: { $ref: '#/components/schemas/Pruebas' }
+        descargo: { type: string, nullable: true, maxLength: 1000 }
+        responderHasta: { type: string, format: date-time, nullable: true, maxLength: 40 }
+        apelarHasta: { type: string, format: date-time, nullable: true, maxLength: 40 }
+        decision: { type: string, nullable: true, enum: [NEGOCIO, PERSONA, null] }
+        motivoDeLaDecision: { type: string, nullable: true, maxLength: 1000 }
+        abiertoEn: { type: string, format: date-time, maxLength: 40 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }

@@ -100,6 +100,7 @@ class AvisosPushFirebase implements AvisosPush {
   final PasarelaFirebase _pasarela;
   final RegistroDeDispositivo _registro;
   final _toques = StreamController<String>.broadcast();
+  final _campanas = StreamController<String>.broadcast();
 
   Future<bool>? _inicio;
   StreamSubscription<String>? _refresco;
@@ -135,12 +136,19 @@ class AvisosPushFirebase implements AvisosPush {
     return _toques.stream;
   }
 
+  @override
+  Stream<String> get campanasTocadas {
+    unawaited(_iniciar());
+    return _campanas.stream;
+  }
+
   /// Corta las suscripciones al SDK. La app real no lo llama (el adaptador vive lo que
   /// vive el proceso); existe para las pruebas.
   Future<void> cerrar() async {
     await _refresco?.cancel();
     await _toquesVivos?.cancel();
     await _toques.close();
+    await _campanas.close();
   }
 
   Future<bool> _iniciar() => _inicio ??= _inicializar();
@@ -173,6 +181,11 @@ class AvisosPushFirebase implements AvisosPush {
     final ruta = datos[claveDeRutaDelAviso];
     if (ruta is String && ruta.isNotEmpty && !_toques.isClosed) {
       _toques.add(ruta);
+    }
+    // `CU181EnviarCampanaPush` marca así los avisos comerciales; los de la cuenta no se miden.
+    final envio = datos['envioId'];
+    if (datos['tipo'] == 'campana' && envio is String && !_campanas.isClosed) {
+      _campanas.add(envio);
     }
   }
 

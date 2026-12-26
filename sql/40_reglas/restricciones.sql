@@ -6996,6 +6996,31 @@ ALTER TABLE campana_publicitaria
   ADD CONSTRAINT ck_campana_pub_vigencia CHECK (
         fecha_fin IS NULL OR fecha_fin > fecha_inicio);
 
+-- R-PUB-43 · quien crea una campaña no la aprueba (las de antes no guardaron quién la creó)
+ALTER TABLE campana_publicitaria DROP CONSTRAINT IF EXISTS ck_campana_pub_cuatro_ojos;
+ALTER TABLE campana_publicitaria
+  ADD CONSTRAINT ck_campana_pub_cuatro_ojos CHECK (
+        creada_por IS NULL OR aprobada_por IS NULL
+     OR aprobada_por <> creada_por);
+
+-- R-PUB-43 · sin autor registrado no entra en entrega: ni se aprueba ni se reanuda. Las que ya estaban ACTIVA siguen hasta su
+-- fecha. El autor no se completa ni se cambia después: la salida es duplicarla, y la copia guarda el suyo.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_campana_con_autor() RETURNS trigger AS $$
+BEGIN
+  IF NEW.creada_por IS DISTINCT FROM OLD.creada_por THEN
+    RAISE EXCEPTION 'R-PUB-43: el autor de la campaña % no se cambia', NEW.id USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.estado = 'ACTIVA' AND OLD.estado <> 'ACTIVA' AND NEW.creada_por IS NULL THEN
+    RAISE EXCEPTION 'R-PUB-43: la campaña % no tiene autor registrado; se duplica', NEW.id USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_campana_publicitaria_con_autor ON publicidad.campana_publicitaria;
+CREATE TRIGGER tg_campana_publicitaria_con_autor
+  BEFORE UPDATE OF estado, creada_por ON publicidad.campana_publicitaria
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_campana_con_autor();
+
 -- R-PUB-04 · moderación previa: sin pieza aprobada no hay anuncio
 CREATE OR REPLACE FUNCTION fn_pub_creativa_aprobada() RETURNS trigger AS $$
 DECLARE
@@ -7026,8 +7051,9 @@ CREATE OR REPLACE FUNCTION fn_pub_moderador_distinto() RETURNS trigger AS $$
 DECLARE
   v_anunciante UUID;
   v_dueno UUID;
+  v_subida_por UUID;
 BEGIN
-  SELECT p.anunciante_id INTO v_anunciante
+  SELECT p.anunciante_id, p.subida_por INTO v_anunciante, v_subida_por
     FROM pieza_creativa p WHERE p.id = NEW.pieza_creativa_id;
 
   -- D8-B (2026-12-10): el usuario duenio del anunciante (anunciante.usuario_dueno_id, dato de este esquema) no puede
@@ -7040,6 +7066,12 @@ BEGIN
      AND v_dueno = NEW.revisada_por THEN
     RAISE EXCEPTION
       'R-PUB-05: % es el anunciante de la pieza %; no puede moderarla',
+      NEW.revisada_por, NEW.pieza_creativa_id;
+  END IF;
+
+  IF v_subida_por = NEW.revisada_por THEN
+    RAISE EXCEPTION
+      'R-PUB-05: % subio la pieza %; no puede moderarla',
       NEW.revisada_por, NEW.pieza_creativa_id;
   END IF;
   RETURN NEW;

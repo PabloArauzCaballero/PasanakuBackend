@@ -5,20 +5,13 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/dominio.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/pantalla_de_bandeja.dart';
-import 'package:aportaya_movil/pantallas/notificaciones/proveedor_bandeja.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../notificaciones/bandeja_de_prueba.dart';
 import '../ayudas_de_captura.dart';
 import 'matriz.dart';
-
-class _Bandeja extends BandejaNotificaciones {
-  _Bandeja(this.avisos);
-  final List<Notificacion> avisos;
-  @override
-  List<Notificacion> build() => avisos;
-}
 
 /// H6.S4.M4: la bandeja CON avisos (el arnés general no la llena: es un estado local).
 /// Datos SINTÉTICOS. Captura la matriz de datos y de peor caso (300 avisos, título largo).
@@ -66,7 +59,7 @@ void main() {
           addTearDown(t.view.reset);
           await t.pumpWidget(
             ProviderScope(
-              overrides: [bandejaProvider.overrideWith(() => _Bandeja(avisos))],
+              overrides: [bandejaCon(avisos)],
               child: MaterialApp(
                 debugShowCheckedModeBanner: false,
                 theme: temaDesde(Tokens.claro, Brightness.light),

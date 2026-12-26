@@ -1,0 +1,67 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "listarMisAvisos",
+  "metodo": "get",
+  "ruta": "/bandeja",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "avisoId": "8f5200eb-efc6-43bb-8094-c3507f18c4a6",
+            "grupo": "CUENTA",
+            "titulo": "titulo",
+            "detalle": "detalle",
+            "recibidoEn": "2026-01-15T10:30:00Z",
+            "leido": true,
+            "ruta": "ruta"
+          }
+        ],
+        "sinLeerDeCuenta": 1,
+        "sinLeerDePublicidad": 1,
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "999fc865-be49-418f-87d6-39ea57e9b9f4"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "sinLeerDeCuenta": 0,
+        "sinLeerDePublicidad": 0,
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "999fc865-be49-418f-87d6-39ea57e9b9f4"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "avisoId": "8f5200eb-efc6-43bb-8094-c3507f18c4a6",
+            "grupo": "CUENTA",
+            "titulo": "titulo",
+            "detalle": "detalle",
+            "recibidoEn": "2026-01-15T10:30:00Z",
+            "leido": true,
+            "ruta": "ruta"
+          }
+        ],
+        "sinLeerDeCuenta": 1,
+        "sinLeerDePublicidad": 1,
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "999fc865-be49-418f-87d6-39ea57e9b9f4"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU184-02",
+        "mensaje": "Cursor a medias",
+        "detalle": {},
+        "trazaId": "traza-listarMisAvisos-rechazo"
+      }
+    }
+  }
+}

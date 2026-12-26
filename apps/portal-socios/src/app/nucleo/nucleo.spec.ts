@@ -68,7 +68,7 @@ describe('clave de idempotencia por operación', () => {
   })
 
   it('se conserva en la duda: sin red, 5xx, en proceso, un código desconocido o uno que no habla de la operación', () => {
-    const dudas = [con(0), con(500), con(503, 'AP-CU00-03'), con(503, 'AP-CU00-04'), con(409, 'AP-CU00-01'), con(409, 'AP-CU00-02'), con(422, 'AP-CU11-99'), con(409), con(422), con(401, 'AP-SES-01'), con(403, 'AP-SEG-01'), con(429, 'AP-LIM-01'), con(409, 'AP-BD-02'), con(422, 'AP-CU04-04'), con(422, 'AP-CU11-07')]
+    const dudas = [con(0), con(500), con(503, 'AP-CU00-03'), con(503, 'AP-CU00-04'), con(409, 'AP-CU00-01'), con(409, 'AP-CU00-02'), con(422, 'AP-CU11-99'), con(409), con(422), con(401, 'AP-SES-01'), con(403, 'AP-SEG-01'), con(429, 'AP-LIM-01'), con(409, 'AP-BD-02'), con(422, 'AP-CU04-04'), con(422, 'AP-CU11-07'), con(404, 'AP-VAL-05'), con(405, 'AP-VAL-03'), con(406, 'AP-VAL-04')]
     const c = new ClaveDeOperacion()
     const primera = c.valor()
     for (const e of dudas) {

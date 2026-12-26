@@ -68,9 +68,13 @@ public final class SubastaDelEspacio {
         /** Los tres topes: el dia, el total de la campana y el limite mensual de la cuenta. */
         public boolean puedeEntregar() {
             var costo = costoPosible(modeloPuja, pujaMaxima);
-            return alcanzaElDia()
-                    && costo.compareTo(quedaDelTotal) <= 0
-                    && quedaDelMes.map(queda -> costo.compareTo(queda) <= 0).orElse(true);
+            return alcanzaElDia() && costo.compareTo(quedaDelTotal) <= 0 && alcanzaElMes();
+        }
+
+        /** Cierto si a la cuenta le queda, este mes, lo que puede costar mostrarlo una vez mas (R-PUB-02). */
+        public boolean alcanzaElMes() {
+            var costo = costoPosible(modeloPuja, pujaMaxima);
+            return quedaDelMes.map(queda -> costo.compareTo(queda) <= 0).orElse(true);
         }
     }
 
@@ -85,6 +89,14 @@ public final class SubastaDelEspacio {
             return BigDecimal.ZERO.setScale(DECIMALES_DEL_COSTO, RoundingMode.UNNECESSARY);
         }
         return pujaMaxima.divide(POR_MIL, DECIMALES_DEL_COSTO, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Cierto si el precio por mil se reparte sin redondeo en cada vista. Con otro precio cada vista se cobra redondeada y
+     * mil vistas no suman lo que se acordo.
+     */
+    public static boolean cabeExactoPorVista(BigDecimal precioPorMil) {
+        return costoDeImpresion(CPM, precioPorMil).multiply(POR_MIL).compareTo(precioPorMil) == 0;
     }
 
     /** Lo que cuesta un clic: en CPC, la puja; en CPM el clic no se cobra aparte. */

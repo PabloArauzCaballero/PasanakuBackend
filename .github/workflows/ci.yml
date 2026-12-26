@@ -1180,13 +1180,19 @@ jobs:
           echo "Paso de firma/subida SALTEADO explicitamente -- NUNCA se finge que se subio (Q-L2)."
 
   # ----------------------------------------------------------------- pruebas --
-  pruebas:
-    name: Los cinco corredores
+  # Repartidos en cuatro maquinas: en una sola tardaban una hora. Que corre cada parte lo dice
+  # `scripts/ci/parte_de_corredores.sh`; ninguna prueba deja de correr.
+  corredores:
+    name: Corredores (parte ${{ matrix.parte }} de 4)
     runs-on: ubuntu-latest
     # No espera a `codigo`: no usa nada de el (compila y genera jOOQ por su cuenta) y es el trabajo mas largo del CI, asi que
     # esperarlo le sumaba 10 minutos a cada vuelta. `codigo` sigue siendo obligatorio por si mismo.
     needs: [detectar-cambios]
     if: ${{ needs.detectar-cambios.outputs.backend == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
     # jOOQ se genera introspeccionando la base VIVA: sin PostgreSQL, `bootJar` y `test`
     # fallan SIEMPRE con «Connection refused», y el rojo no dice nada del codigo.
     services:
@@ -1213,43 +1219,58 @@ jobs:
           PGPASSWORD: pasanaku
         run: cd sql && psql -v ON_ERROR_STOP=1 -h localhost -U pasanaku -d pasanaku -q -f aplicar.sql
 
+      - name: 12b · el reparto cubre todos los servicios
+        run: bash scripts/ci/test_parte_de_corredores.sh
+
       - name: 13 · test
-        run: ./gradlew test
+        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} test)
 
       # Antes que integrationTest a proposito: no necesita Docker y tarda segundos,
       # asi que un 403 roto se ve en el primer minuto del pipeline y no en el sexto.
       - name: 13b · webTest — contrato HTTP y guardia (ADR-043)
-        run: ./gradlew webTest
+        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} webTest)
 
       - name: 14 · integrationTest (Testcontainers, PostgreSQL real)
-        run: ./gradlew integrationTest --continue
+        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} integrationTest) --continue
 
       - name: 15 · contractTest
-        run: ./gradlew contractTest
+        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} contractTest)
 
       - name: 16 · sagaTest
-        run: ./gradlew sagaTest
+        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} sagaTest)
 
       # H2.S6.M2/F-06/F-07: los pisos de ADR-026 (`pisoDeCobertura`, `pisoDeRamas`,
       # `pisoDelDominio`) solo se verificaban en `verificarProduccion` local — ningun
       # job del CI los corria (el paso 3 los excluye con `-x`). Aca se miden con los
       # `.exec` de los cinco corredores de ESTE job, que es lo que el piso promete.
       - name: 16b · cobertura — los pisos de ADR-026 con los cinco corredores
-        run: ./gradlew jacocoTestCoverageVerification --continue
+        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} jacocoTestCoverageVerification) --continue
 
       # Si un piso falla, el porcentaje agregado no dice que clases necesitan
       # pruebas. Publicar el XML permite corregir cobertura sin aflojar el gate.
       - name: 16c · informe de cobertura para diagnosticar un piso rojo
         if: failure()
-        run: ./gradlew jacocoTestReport --continue
+        run: ./gradlew $(bash scripts/ci/parte_de_corredores.sh ${{ matrix.parte }} jacocoTestReport) --continue
 
       - name: 16d · publicar desglose de cobertura si falla
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: cobertura-java-${{ github.sha }}
+          name: cobertura-java-${{ matrix.parte }}-${{ github.sha }}
           path: '**/build/reports/jacoco/test/jacocoTestReport.xml'
           if-no-files-found: warn
+
+  # El nombre de siempre, que es el que mira el resto del CI: verde solo si las cuatro partes terminaron bien.
+  pruebas:
+    name: Los cinco corredores
+    runs-on: ubuntu-latest
+    needs: [detectar-cambios, corredores]
+    if: ${{ always() && needs.detectar-cambios.outputs.backend == 'true' }}
+    steps:
+      - name: las cuatro partes en verde
+        run: |
+          echo "corredores: ${{ needs.corredores.result }}"
+          test "${{ needs.corredores.result }}" = success
 
   # ---------------------------------------------------------------- imagenes --
   imagenes:

@@ -59,6 +59,12 @@ aportaya:
       espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
       llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
   publicidad:
+    # ADR-087: elegir publico por historial de compras usa datos de la persona. Apagado hasta que Legal lo confirme.
+    publicos-por-compras: ${PUBLICIDAD_PUBLICOS_POR_COMPRAS:false}
+    # CU-183: cuanta gente es un publico, para quien lo elige. Con menos personas no se dice: describiria a personas.
+    tamano-de-publico:
+      dias: 30
+      personas-minimas: 20
     compras:
       # CU-139: cuantos dias queda retenido el saldo de una compra hasta que el aliado confirme la entrega.
       # Fuente: decision de Pablo del 2026-12-04 (CORR-C H5). Politica de producto, no constante del codigo.

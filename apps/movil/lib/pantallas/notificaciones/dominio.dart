@@ -38,6 +38,9 @@ class Notificacion {
   );
 }
 
+/// La publicidad va aparte de lo que pasó con la cuenta (CU-184).
+enum GrupoDeAvisos { cuenta, publicidad }
+
 /// **Eventos que nunca producen un aviso** (regla del shell, D-11): LGI/FT y el
 /// límite de intentos de acceso. La lista es cerrada a propósito — agregar un
 /// evento que no debe notificar es una línea acá, no un `if` disperso por cada
@@ -58,7 +61,8 @@ List<({DateTime dia, List<Notificacion> avisos})> agruparPorDia(
 ) {
   final grupos = <DateTime, List<Notificacion>>{};
   for (final a in avisos) {
-    final c = a.cuando;
+    // El servidor manda la hora universal; el día es el de la persona.
+    final c = a.cuando.toLocal();
     grupos.putIfAbsent(DateTime(c.year, c.month, c.day), () => []).add(a);
   }
   final dias = grupos.keys.toList()..sort((a, b) => b.compareTo(a));
