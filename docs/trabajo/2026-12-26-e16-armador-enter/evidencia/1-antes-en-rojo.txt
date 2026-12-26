@@ -1,0 +1,43 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/tableros-foco.e2e.ts:28:5 › armar con el teclado: después de agregar, mover y quitar, el foco sigue en su lugar (2.0s)
+  ✘  2 [chromium] › e2e/tableros-foco.e2e.ts:78:5 › repetir o mantener Enter toca un solo indicador (6.5s)
+
+
+  1) [chromium] › e2e/tableros-foco.e2e.ts:78:5 › repetir o mantener Enter toca un solo indicador ──
+
+    Error: el Enter y el Espacio que sobran no agregan el de al lado
+
+    expect(locator).toHaveText(expected) failed
+
+    Locator: locator('ap-lista-de-elegidos h3')
+    Timeout: 5000ms
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "Saldo cargado",
+    +   "Aportes cobrados",
+      ]
+
+    Call log:
+      - el Enter y el Espacio que sobran no agregan el de al lado locator('ap-lista-de-elegidos h3') with timeout 5000ms
+      - waiting for locator('ap-lista-de-elegidos h3')
+        14 × locator resolved to 2 elements
+
+
+       97 |   await page.keyboard.press('Space')
+       98 |   await pintar()
+    >  99 |   await expect(filas, 'el Enter y el Espacio que sobran no agregan el de al lado').toHaveText([uno!])
+          |                                                                                    ^
+      100 |   await esperarElFreno(page)
+      101 |
+      102 |   await page.keyboard.down('Enter')
+        at /home/user/w-316/apps/backoffice/e2e/tableros-foco.e2e.ts:99:84
+
+    Error Context: ../../.playwright/backoffice/tableros-foco.e2e.ts-repet-0b9ff-nter-toca-un-solo-indicador-chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e/tableros-foco.e2e.ts:78:5 › repetir o mantener Enter toca un solo indicador ───
+  1 passed (9.2s)
