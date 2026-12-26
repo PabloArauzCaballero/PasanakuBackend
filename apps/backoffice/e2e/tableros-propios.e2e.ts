@@ -22,17 +22,24 @@ test('armar uno nuevo solo con el teclado, y verlo en el orden elegido', async (
   await expect(page.getByText('Todavía no armaste ningún tablero')).toBeVisible()
   await todas(page, P, 'mios-vacio')
 
+  const boton = (nombre: string) => page.getByRole('button', { name: nombre, exact: true })
   const pulsar = async (nombre: string) => {
-    await page.getByRole('button', { name: nombre, exact: true }).focus()
+    await boton(nombre).focus()
     await page.keyboard.press('Enter')
+  }
+  /** La pantalla lleva el foco al «Agregar» que sigue y, tras el último, al título. Hay que verlo llegar: si no, el Enter cae ahí. */
+  const agregar = async (nombre: string, siguiente?: string) => {
+    await pulsar(`Agregar ${nombre}`)
+    await expect(siguiente ? boton(`Agregar ${siguiente}`) : page.getByRole('heading', { name: 'Indicadores que podés agregar' })).toBeFocused()
   }
   await pulsar('Armar un tablero')
   await expect(page.getByRole('heading', { level: 1, name: 'Armar un tablero' })).toBeVisible()
-  await pulsar('Agregar Saldo cargado')
-  await pulsar('Agregar Tasa de mora')
-  await pulsar('Agregar Comisiones cobradas')
+  await agregar('Saldo cargado', 'Aportes cobrados')
+  await agregar('Tasa de mora')
+  await agregar('Comisiones cobradas')
   await pulsar('Subir Comisiones cobradas')
   await expect(page.getByRole('status').filter({ hasText: 'Comisiones cobradas: lugar 2 de 3' })).toBeAttached()
+  await expect(boton('Subir Comisiones cobradas')).toBeFocused()
   await todas(page, P, 'armador')
   await pulsar('Guardar el tablero')
   await expect(page.getByText('Ponele un nombre al tablero.')).toBeVisible()

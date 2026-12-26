@@ -48,6 +48,8 @@ test('armar con el teclado: después de agregar, mover y quitar, el foco sigue e
   await expect(filas).toHaveText([tres!, uno!, dos!])
   await expect.poll(() => enfocado(page), 'quedó primera: «Subir» ya no sirve').toBe(`Bajar ${tres}`)
   await page.keyboard.press('Enter')
+  await expect(filas).toHaveText([uno!, tres!, dos!])
+  await expect.poll(() => enfocado(page), 'sigue en «Bajar», que todavía sirve').toBe(`Bajar ${tres}`)
   await page.keyboard.press('Enter')
   await expect(filas).toHaveText([uno!, dos!, tres!])
   await expect.poll(() => enfocado(page), 'quedó última: «Bajar» ya no sirve').toBe(`Subir ${tres}`)
