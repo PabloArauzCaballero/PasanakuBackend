@@ -1,6 +1,6 @@
 # Diseño — Ejecutar el borrado de datos en cada servicio (condición 248)
 
-- Fecha: 2026-12-26 · Versión 3, con la segunda revisión de R3 · Estado: **propuesto, sin código**
+- Fecha: 2026-12-26 · Versión 3 · R3 la aprobó el 2026-12-26; falta R4 · Estado: **propuesto, sin código**
 - Destino: PRODUCCIÓN, después de TEST, junto con la 247 · Revisan: R4 y R3, **antes de escribir código**
 - Parte de CU-07 (247): dos personas ya aprobaron el borrado y la solicitud está en proceso.
 
@@ -227,8 +227,18 @@ Sobre una copia con datos sintéticos, el rol de cada servicio, Kafka, Redis y a
 14. `CANCELAR` antes que `PREPARAR`: el servicio no queda congelado.
 15. Ejecutar, cancelar y el vencimiento a la vez, muchas veces: gana uno y sale un solo mensaje.
 16. Un token emitido antes de congelar: no mueve plata en ningún servicio, y sirve para cancelar.
-17. Se restaura un respaldo tomado en `EJECUTANDO`: la persona no vuelve.
+17. Se restaura un respaldo tomado en `PREPARANDO`, en `DECIDIDO` y en `EJECUTANDO`: la persona está en la lista de afuera, así que se ejecuta
+    en los tres. La lista manda sobre lo que diga la base restaurada.
 18. Con la llave destruida, la bitácora no se lee y su cadena se verifica; con la copia, la de otra persona se recupera.
+
+## Condiciones de R3 para el código
+1. Anotar en la lista de afuera es repetible: si `auditoria` muere antes de pasar a `EJECUTANDO`, vuelve a anotar sin duplicar.
+2. Al restaurar, la lista manda sobre el estado de la base (prueba 17).
+3. Los turnos de varias personas se toman ordenados por identificador. El exclusivo se pide con espera máxima; si no lo consigue, contesta
+   `TODAVIA_NO`.
+4. Que ninguna entrada se saltee el turno lo comprueba una prueba que recorre el código, no una lista a mano.
+5. Pasar plata a partidas sin identificar lleva su asiento, su clave y el cuadre desde el mayor. Se prueba también devolverla.
+6. Las vueltas entre `EN_ESPERA` y `CONSULTANDO` tienen un tope. Al llegar, lo mira Cumplimiento.
 
 ## Reparto propuesto
 | Lote | Qué | Depende de |
