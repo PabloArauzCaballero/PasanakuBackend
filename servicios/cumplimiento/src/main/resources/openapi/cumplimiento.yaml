@@ -121,11 +121,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 3.1.0   # 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 3.5.0   # 3.5.0 = plazos de Cumplimiento (CU-06, aditivo; 3.2.0 a 3.4.0 van en otras ramas). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.5.0 (2026-12-26) · ADITIVO. Lectura `listarPlazosDeCumplimiento` (CU-06, R-UIF-24): lo vencido y lo que vence pronto, sin
+    decir de quien es. Exige CUMPLIMIENTO_REPORTAR. Ninguna operacion existente cambia.
 
     2.6.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
     Cumplimiento (CU-41 y CU-42), con el permiso propio OPERACIONES_RELEVANTES_VER. `SalidaReporteRegulatorio` suma
@@ -994,6 +997,29 @@ paths:
               schema: { $ref: '#/components/schemas/ControlDeOperaciones' }
         '403':
           description: Sin OPERACIONES_RELEVANTES_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /uif/plazos:
+    get:
+      operationId: listarPlazosDeCumplimiento   # CU-06
+      summary: Lo que Cumplimiento tiene vencido y lo que vence pronto
+      description: >-
+        Revisiones de conocimiento, reclamos, oficios de autoridad, reportes regulatorios, pruebas de continuidad y alertas sin
+        analista (R-UIF-24). Primero lo mas vencido; al final lo que no tiene plazo definido. No nombra personas. Solo lee: que algo
+        venza no cambia ningun estado. Exige CUMPLIMIENTO_REPORTAR.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDePlazos' }
+        '403':
+          description: Sin CUMPLIMIENTO_REPORTAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2044,6 +2070,27 @@ components:
           type: string
           enum: [PENDIENTE, DECLARADA, NO_CORRESPONDE]
           description: Declaracion de origen y destino (art. 52). Los ROG no la exigen.
+    PaginaDePlazos:
+      type: object
+      additionalProperties: false
+      required: [items, vencidos, porVencer, sinPlazo, proximoDespuesDe, proximoDespuesDeId]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PlazoPendiente' } }
+        vencidos: { type: integer, description: Todos, no solo los de esta pagina }
+        porVencer: { type: integer }
+        sinPlazo: { type: integer, description: Los que esperan que Cumplimiento defina su plazo }
+        proximoDespuesDe: { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    PlazoPendiente:
+      type: object
+      additionalProperties: false
+      required: [tipo, referenciaId, referencia, venceEl, situacion]
+      properties:
+        tipo: { type: string, enum: [REVISION_CONOCIMIENTO, RECLAMO, OFICIO, REPORTE, CONTINUIDAD, ALERTA_SIN_ANALISTA] }
+        referenciaId: { type: string, format: uuid }
+        referencia: { type: [string, 'null'], description: 'Codigo del reclamo o del reporte, autoridad, proceso o severidad. Nunca una persona.' }
+        venceEl: { type: [string, 'null'], format: date, description: 'Ultimo dia, en Bolivia. Nulo: plazo sin definir.' }
+        situacion: { type: string, enum: [VENCIDO, POR_VENCER, SIN_PLAZO] }
     ControlDeOperaciones:
       type: object
       additionalProperties: false

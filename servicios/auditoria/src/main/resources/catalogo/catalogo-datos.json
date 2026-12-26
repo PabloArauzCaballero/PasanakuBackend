@@ -77,9 +77,9 @@
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 55,
-   "tablasDeNegocio": 52,
-   "columnas": 645,
+   "tablas": 56,
+   "tablasDeNegocio": 53,
+   "columnas": 651,
    "relaciones": 114,
    "appendOnly": 5,
    "conDatosPersonales": 12,
@@ -25640,6 +25640,98 @@
      "endpoints": []
     }
    ]
+  },
+  {
+   "tabla": "plazo_de_cumplimiento",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Con cuánta anticipación se avisa cada plazo de Cumplimiento.",
+    "negocio": "Que nadie se entere de un plazo cuando ya venció. La pantalla y la alarma leen los mismos números y no pueden decir cosas distintas."
+   },
+   "notaDeSistema": "Una fila por tipo. La escribe cumplimiento al arrancar, con su configuración. horas_para_tomarla es solo de las alertas sin analista; nula quiere decir que Cumplimiento todavía no lo definió, y en producción el servicio no arranca así. rige_desde es la primera vez que se cargó: los reportes de antes no se reclaman.\n\n*Fuente: CU-06; servicios/cumplimiento/.../PlazosConfigurados.java.*",
+   "reglas": [
+    "ck_plazocump_numeros"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Subtipo o modalidad específica que determina las reglas operativas aplicables al registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "dias_de_aviso",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa dias de aviso en el modelo de plazo_de_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "horas_para_tomarla",
+     "tipo": "INTEGER",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa horas para tomarla en el modelo de plazo_de_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rige_desde",
+     "tipo": "DATE",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa rige desde en el modelo de plazo_de_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC de la última modificación aplicada sobre este registro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_plazocump_numeros.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "politica_interna",

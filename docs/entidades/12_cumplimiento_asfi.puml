@@ -1816,6 +1816,16 @@ entity "plan_continuidad" as plancont {
   proxima_prueba : DATE <<IDX>>
 }
 
+entity "plazo_de_cumplimiento" as plazocump {
+  * id : UUID <<PK>>
+  --
+  tipo : VARCHAR(25) <<CK, UQ>>
+  dias_de_aviso : SMALLINT
+  horas_para_tomarla : INTEGER <<NULL>>
+  rige_desde : DATE
+  actualizado_en : TIMESTAMPTZ
+}
+
 entity "prueba_continuidad" as pruebacont {
   * id : UUID <<PK>>
   --

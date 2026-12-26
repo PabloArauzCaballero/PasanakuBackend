@@ -53,6 +53,9 @@ class SesionDeComiteWebTest {
     private OperacionesUifWeb operacionesUif;
 
     @MockitoBean
+    private PlazosWeb plazos;
+
+    @MockitoBean
     private AccionesDeCumplimiento acciones;
 
     @MockitoBean

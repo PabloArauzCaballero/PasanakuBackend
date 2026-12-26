@@ -51,6 +51,9 @@ class AutorizacionNegativaWebTest {
     private OperacionesUifWeb operacionesUif;
 
     @MockitoBean
+    private PlazosWeb plazos;
+
+    @MockitoBean
     private CU02ElevarDiligencia cu02;
 
     @MockitoBean

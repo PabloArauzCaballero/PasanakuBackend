@@ -1,0 +1,66 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "listarPlazosDeCumplimiento",
+  "metodo": "get",
+  "ruta": "/uif/plazos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "tipo": "REVISION_CONOCIMIENTO",
+            "referenciaId": "360ea851-86cb-41b3-80c5-69e2bcda6a04",
+            "referencia": "referencia",
+            "venceEl": "2026-01-15",
+            "situacion": "VENCIDO"
+          }
+        ],
+        "vencidos": 1,
+        "porVencer": 1,
+        "sinPlazo": 1,
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "b5636835-6d8d-4085-88ee-38b022f0b8ba"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "vencidos": 0,
+        "porVencer": 0,
+        "sinPlazo": 0,
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "b5636835-6d8d-4085-88ee-38b022f0b8ba"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "tipo": "REVISION_CONOCIMIENTO",
+            "referenciaId": "360ea851-86cb-41b3-80c5-69e2bcda6a04",
+            "referencia": "referencia",
+            "venceEl": "2026-01-15",
+            "situacion": "VENCIDO"
+          }
+        ],
+        "vencidos": 1,
+        "porVencer": 1,
+        "sinPlazo": 1,
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "b5636835-6d8d-4085-88ee-38b022f0b8ba"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU40-01",
+        "mensaje": "Sin limite configurado",
+        "detalle": {},
+        "trazaId": "traza-listarPlazosDeCumplimiento-rechazo"
+      }
+    }
+  }
+}

@@ -54,6 +54,9 @@ class OperacionesUifWebTest {
     @MockitoBean
     private AccionesDeCumplimientoWeb acciones;
 
+    @MockitoBean
+    private PlazosWeb plazos;
+
     @Test
     @DisplayName("200: los formularios llevan cada importe con su moneda y el titular solo enmascarado")
     void formularios() throws Exception {

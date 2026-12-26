@@ -3174,6 +3174,23 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 | `vigente_desde` | DATE | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | DATE, obligatoria. | NINGUNA |
 | `proxima_prueba` | DATE | Atributo que representa proxima prueba en el modelo de `plan_continuidad`. | DATE, obligatoria, índice b-tree. | NINGUNA |
 
+### `plazo_de_cumplimiento`
+
+**Qué es.** Con cuánta anticipación se avisa cada plazo de Cumplimiento.
+
+**Para qué sirve.** Que nadie se entere de un plazo cuando ya venció. La pantalla y la alarma leen los mismos números y no pueden decir cosas distintas.
+
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_plazocump_numeros`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `tipo` | VARCHAR(25) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(25), obligatoria, restricción única. | NINGUNA |
+| `dias_de_aviso` | SMALLINT | Atributo que representa dias de aviso en el modelo de `plazo_de_cumplimiento`. | SMALLINT, obligatoria. | NINGUNA |
+| `horas_para_tomarla` | INTEGER | Atributo que representa horas para tomarla en el modelo de `plazo_de_cumplimiento`. | INTEGER, opcional. | NINGUNA |
+| `rige_desde` | DATE | Atributo que representa rige desde en el modelo de `plazo_de_cumplimiento`. | DATE, obligatoria. | NINGUNA |
+| `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `politica_interna`
 
 **Qué es.** El aparato de gobierno: comités, actas, manuales y designaciones.

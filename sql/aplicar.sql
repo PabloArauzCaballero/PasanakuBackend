@@ -354,6 +354,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/activo_informacion.sql
 \ir 10_tablas/12_cumplimiento_asfi/incidente_seguridad.sql
 \ir 10_tablas/12_cumplimiento_asfi/plan_continuidad.sql
+\ir 10_tablas/12_cumplimiento_asfi/plazo_de_cumplimiento.sql
 \ir 10_tablas/12_cumplimiento_asfi/prueba_continuidad.sql
 \ir 10_tablas/12_cumplimiento_asfi/contrato_tercero.sql
 \ir 10_tablas/12_cumplimiento_asfi/evaluacion_tercero.sql

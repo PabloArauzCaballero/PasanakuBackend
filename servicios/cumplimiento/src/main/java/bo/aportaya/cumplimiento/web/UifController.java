@@ -7,6 +7,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaGeneracionReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRequerimientoDeAutoridad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaRequerimiento;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeFormulariosDeOperacion;
+import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDePlazos;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReportesRegulatorios;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeRequerimientos;
 import bo.aportaya.cumplimiento.web.generado.modelo.RespuestaPreparada;
@@ -31,12 +32,17 @@ public class UifController implements UifApi {
     private final TableroDeCumplimientoWeb tablero;
     private final AccionesDeCumplimientoWeb acciones;
     private final OperacionesUifWeb operaciones;
+    private final PlazosWeb plazos;
 
     public UifController(
-            TableroDeCumplimientoWeb tablero, AccionesDeCumplimientoWeb acciones, OperacionesUifWeb operaciones) {
+            TableroDeCumplimientoWeb tablero,
+            AccionesDeCumplimientoWeb acciones,
+            OperacionesUifWeb operaciones,
+            PlazosWeb plazos) {
         this.tablero = tablero;
         this.acciones = acciones;
         this.operaciones = operaciones;
+        this.plazos = plazos;
     }
 
     // Permiso propio y sin alternativa: ver los formularios no se hereda de reportar ni de auditar.
@@ -56,6 +62,13 @@ public class UifController implements UifApi {
     @Permiso("OPERACIONES_RELEVANTES_VER")
     public ResponseEntity<ControlDeOperaciones> consultarControlDeOperaciones() {
         return operaciones.control();
+    }
+
+    @Override
+    @Permiso("CUMPLIMIENTO_REPORTAR")
+    public ResponseEntity<PaginaDePlazos> listarPlazosDeCumplimiento(
+            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        return plazos.listar(limite, despuesDe, despuesDeId);
     }
 
     @Override

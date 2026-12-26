@@ -17654,9 +17654,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `regla_cumplimiento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `plazo_de_cumplimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -17732,9 +17732,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `regla_cumplimiento` al invocar `aceptarContrato`.",
+        "impacto": "Afecta el estado de negocio de `plazo_de_cumplimiento` al invocar `aceptarContrato`.",
         "principal": true,
         "auditoria": false
       },
@@ -17877,9 +17877,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `regla_cumplimiento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `plazo_de_cumplimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -18026,9 +18026,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `regla_cumplimiento` al invocar `registrarRiesgoOperativo`.",
+        "impacto": "Afecta el estado de negocio de `plazo_de_cumplimiento` al invocar `registrarRiesgoOperativo`.",
         "principal": true,
         "auditoria": false
       },
@@ -19768,9 +19768,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `regla_cumplimiento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `plazo_de_cumplimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -19973,9 +19973,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `regla_cumplimiento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `plazo_de_cumplimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -20122,9 +20122,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `regla_cumplimiento` al invocar `abrirCasoLft`.",
+        "impacto": "Afecta el estado de negocio de `plazo_de_cumplimiento` al invocar `abrirCasoLft`.",
         "principal": true,
         "auditoria": false
       },
@@ -20319,9 +20319,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `regla_cumplimiento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `plazo_de_cumplimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -20506,9 +20506,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `regla_cumplimiento` al invocar `decidirCasoLft`.",
+        "impacto": "Afecta el estado de negocio de `plazo_de_cumplimiento` al invocar `decidirCasoLft`.",
         "principal": true,
         "auditoria": false
       },
@@ -21336,6 +21336,157 @@
     }
   },
   {
+    "id": "cumplimiento-listarPlazosDeCumplimiento",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/uif/plazos",
+    "operationId": "listarPlazosDeCumplimiento",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Lo que Cumplimiento tiene vencido y lo que vence pronto",
+    "explicacionNegocio": "Revisiones de conocimiento, reclamos, oficios de autoridad, reportes regulatorios, pruebas de continuidad y alertas sin analista (R-UIF-24). Primero lo mas vencido; al final lo que no tiene plazo definido. No nombra personas. Solo lee: que algo venza no cambia ningun estado. Exige CUMPLIMIENTO_REPORTAR.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarPlazosDeCumplimiento`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `umbral_reporte_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarPlazosDeCumplimiento",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDePlazos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "vencidos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Todos"
+        },
+        {
+          "nombre": "porVencer",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo porVencer de la operación"
+        },
+        {
+          "nombre": "sinPlazo",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Los que esperan que Cumplimiento defina su plazo"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo proximoDespuesDe de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "vencidos": 1,
+      "porVencer": 1,
+      "sinPlazo": 1,
+      "proximoDespuesDe": "2026-10-20T14:30:00Z",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CUMPLIMIENTO_REPORTAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-listarRequerimientosDeAutoridad",
     "servicio": "cumplimiento",
     "metodo": "GET",
@@ -22054,9 +22205,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `regla_cumplimiento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `plazo_de_cumplimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -22195,9 +22346,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "regla_cumplimiento",
+        "tabla": "plazo_de_cumplimiento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `regla_cumplimiento` al invocar `sesionarComite`.",
+        "impacto": "Afecta el estado de negocio de `plazo_de_cumplimiento` al invocar `sesionarComite`.",
         "principal": true,
         "auditoria": false
       },

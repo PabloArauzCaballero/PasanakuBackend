@@ -44,6 +44,8 @@ class AlarmasContratoTest {
             "conciliacion_vencida",
             "correo_cerca_del_tope",
             "requerimiento_por_vencer",
+            "plazos_por_vencer",
+            "plazos_vencidos",
             "control_de_operaciones",
             "administrador_sin_correo",
             "servicio_con_errores",

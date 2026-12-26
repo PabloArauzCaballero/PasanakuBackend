@@ -408,6 +408,7 @@ VALORES = {
 
     # --- reportes a la unidad de inteligencia financiera ---
     ("umbral_reporte_uif", "formulario"): FORMULARIOS_UIF,
+    ("plazo_de_cumplimiento", "tipo"): ["REVISION_CONOCIMIENTO", "RECLAMO", "OFICIO", "REPORTE", "CONTINUIDAD", "ALERTA_SIN_ANALISTA"],
     ("registro_operacion_relevante", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "concepto_operacion"): CONCEPTOS_UIF,
     ("operacion_evaluada_uif", "concepto_operacion"): CONCEPTOS_UIF,

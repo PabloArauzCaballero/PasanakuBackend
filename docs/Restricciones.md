@@ -1844,6 +1844,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-15 | La respuesta a un requerimiento de autoridad la prepara una persona y la aprueba otra; lo aprobado es lo que se preparó y ya no cambia. Sin responder no se archiva, y su plazo no se corre | Reserva de la información del cliente · segregación de funciones | [[CU-45 Atender un requerimiento de autoridad]] |
 | R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 | R-UIF-21 | Lo que debía generar formulario se compara con lo generado, sin usar el código del motor | Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
+| R-UIF-24 | Cada plazo de Cumplimiento avisa antes de vencer y al vencer con los mismos números en la pantalla y en la alarma; solo la alerta sin analista lleva horas para tomarla | Control interno | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -2148,6 +2149,93 @@ REVOKE ALL ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) FROM PUBLIC;
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
     GRANT EXECUTE ON FUNCTION fn_ops_requerimientos_por_vencer(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
+
+-- R-UIF-24 · un solo lugar para los numeros de los plazos
+ALTER TABLE plazo_de_cumplimiento
+  ADD CONSTRAINT ck_plazocump_numeros CHECK (
+      dias_de_aviso BETWEEN 0 AND 90
+      AND (horas_para_tomarla IS NULL OR (tipo = 'ALERTA_SIN_ANALISTA' AND horas_para_tomarla > 0))
+  );
+
+-- R-UIF-24 · lo que Cumplimiento tiene que hacer con fecha, sin datos de la persona. Un plazo en dias vence cuando termina ese dia en
+-- Bolivia. `vence_en` es el primer instante en que ya esta vencido; nulo, si Cumplimiento no definio el plazo. Solo lee.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_plazos_de_cumplimiento(p_ahora TIMESTAMPTZ)
+RETURNS TABLE (tipo VARCHAR, referencia_id UUID, referencia VARCHAR, vence_en TIMESTAMPTZ, situacion VARCHAR) AS $$
+  WITH pendiente AS (
+    -- La ultima revision hecha corre la fecha, aunque la calificacion no haya cambiado.
+    SELECT 'REVISION_CONOCIMIENTO'::varchar AS tipo, c.id AS referencia_id, NULL::varchar AS referencia,
+           ((GREATEST(c.proxima_revision,
+                      (SELECT (max(r.fecha_ejecutada) + make_interval(months => c.periodicidad_revision_meses))::date
+                         FROM cumplimiento.revision_periodica_kyc r
+                        WHERE r.usuario_id = c.usuario_id AND r.estado = 'EJECUTADA')) + 1)::timestamp
+             AT TIME ZONE 'America/La_Paz') AS vence_en
+      FROM cumplimiento.calificacion_riesgo_cliente c
+     WHERE c.vigente_desde <= p_ahora AND (c.vigente_hasta IS NULL OR c.vigente_hasta > p_ahora)
+    UNION ALL
+    SELECT 'RECLAMO', r.id, r.codigo, COALESCE(r.plazo_prorrogado_hasta, r.plazo_respuesta)
+      FROM cumplimiento.reclamo_cliente r
+     WHERE r.fecha_respuesta IS NULL AND r.estado NOT IN ('RESPONDIDO', 'CERRADO')
+    UNION ALL
+    SELECT 'OFICIO', o.id, o.autoridad, o.plazo_respuesta
+      FROM cumplimiento.requerimiento_autoridad o
+     WHERE o.estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
+    UNION ALL
+    SELECT 'REPORTE', r.id, (c.codigo || ' ' || r.periodo)::varchar,
+           (r.fecha_limite + 1)::timestamp AT TIME ZONE 'America/La_Paz'
+      FROM cumplimiento.reporte_regulatorio r
+      JOIN cumplimiento.catalogo_reporte_regulatorio c ON c.id = r.catalogo_reporte_id
+     WHERE r.estado <> 'ENVIADO'
+    UNION ALL
+    -- El que nadie genero: cada periodo cerrado desde que rige el control, sin su fila.
+    SELECT 'REPORTE', md5(c.id::text || k.corte::text)::uuid, (c.codigo || ' ' || to_char(k.corte, 'YYYY-MM'))::varchar,
+           (k.corte + c.plazo_dias + 1)::timestamp AT TIME ZONE 'America/La_Paz'
+      FROM cumplimiento.catalogo_reporte_regulatorio c
+      JOIN cumplimiento.plazo_de_cumplimiento z ON z.tipo = 'REPORTE'
+     CROSS JOIN LATERAL (
+           SELECT (mes + interval '1 month' - interval '1 day')::date AS corte
+             FROM generate_series(date_trunc('month', z.rige_desde::timestamp), p_ahora AT TIME ZONE 'America/La_Paz',
+                                  interval '1 month') AS mes
+            WHERE CASE c.periodicidad WHEN 'MENSUAL' THEN TRUE
+                                      WHEN 'TRIMESTRAL' THEN EXTRACT(month FROM mes)::int % 3 = 0
+                                      WHEN 'ANUAL' THEN EXTRACT(month FROM mes)::int = 12
+                                      ELSE FALSE END) k
+     WHERE c.activo AND c.obligatorio
+       AND k.corte < (p_ahora AT TIME ZONE 'America/La_Paz')::date
+       AND NOT EXISTS (SELECT 1 FROM cumplimiento.reporte_regulatorio r
+                        WHERE r.catalogo_reporte_id = c.id AND r.fecha_corte = k.corte)
+    UNION ALL
+    SELECT 'CONTINUIDAD', p.id, p.proceso_critico, (p.proxima_prueba + 1)::timestamp AT TIME ZONE 'America/La_Paz'
+      FROM cumplimiento.plan_continuidad p
+    UNION ALL
+    SELECT 'ALERTA_SIN_ANALISTA', a.id, a.severidad, a.detectada_en + make_interval(hours => z.horas_para_tomarla)
+      FROM cumplimiento.alerta_monitoreo_lft a
+      JOIN cumplimiento.plazo_de_cumplimiento z ON z.tipo = 'ALERTA_SIN_ANALISTA'
+     WHERE a.estado = 'ABIERTA' AND a.asignada_a IS NULL
+  )
+  SELECT p.tipo, p.referencia_id, p.referencia, p.vence_en,
+         (CASE WHEN p.vence_en IS NULL THEN 'SIN_PLAZO' WHEN p.vence_en <= p_ahora THEN 'VENCIDO' ELSE 'POR_VENCER' END)::varchar
+    FROM pendiente p
+    JOIN cumplimiento.plazo_de_cumplimiento z ON z.tipo = p.tipo
+   WHERE p.vence_en IS NULL OR p.vence_en <= p_ahora + make_interval(days => z.dias_de_aviso)
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- ALR-63 y ALR-64 · cuantos plazos vencen pronto y cuantos vencieron, por tipo. Las alarmas ven el conteo y nada mas. Los oficios no
+-- entran: ya los avisa ALR-20.
+CREATE OR REPLACE FUNCTION fn_ops_plazos_de_cumplimiento()
+RETURNS TABLE (situacion VARCHAR, revisiones BIGINT, reclamos BIGINT, reportes BIGINT, continuidad BIGINT, alertas BIGINT, cuantos BIGINT) AS $$
+  SELECT s.situacion, count(*) FILTER (WHERE p.tipo = 'REVISION_CONOCIMIENTO'), count(*) FILTER (WHERE p.tipo = 'RECLAMO'),
+         count(*) FILTER (WHERE p.tipo = 'REPORTE'), count(*) FILTER (WHERE p.tipo = 'CONTINUIDAD'),
+         count(*) FILTER (WHERE p.tipo = 'ALERTA_SIN_ANALISTA'), count(p.tipo)
+    FROM (VALUES ('POR_VENCER'::varchar), ('VENCIDO'::varchar)) AS s(situacion)
+    LEFT JOIN cumplimiento.fn_plazos_de_cumplimiento(now()) p ON p.situacion = s.situacion AND p.tipo <> 'OFICIO'
+   GROUP BY s.situacion
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_plazos_de_cumplimiento() FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_plazos_de_cumplimiento() TO rol_alarmas;
   END IF;
 END $$;
 

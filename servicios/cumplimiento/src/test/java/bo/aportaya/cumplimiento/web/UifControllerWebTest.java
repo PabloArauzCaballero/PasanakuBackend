@@ -54,6 +54,9 @@ class UifControllerWebTest {
     private OperacionesUifWeb operacionesUif;
 
     @MockitoBean
+    private PlazosWeb plazos;
+
+    @MockitoBean
     private ConsultarTableroDeCumplimiento tablero;
 
     @MockitoBean

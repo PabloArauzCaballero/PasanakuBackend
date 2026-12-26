@@ -500,6 +500,21 @@ reportó. Un plan sin pruebas registradas es un hallazgo garantizado.
 
 ---
 
+### `PlazoDeCumplimiento` / `plazo_de_cumplimiento`
+
+**Qué es.** Con cuánta anticipación se avisa cada plazo de Cumplimiento.
+
+**Para qué sirve (negocio).** Que nadie se entere de un plazo cuando ya venció. La pantalla y la alarma leen los mismos números y no
+pueden decir cosas distintas.
+
+**A nivel de sistema.** Una fila por tipo. La escribe `cumplimiento` al arrancar, con su configuración. `horas_para_tomarla` es solo de
+las alertas sin analista; nula quiere decir que Cumplimiento todavía no lo definió, y en producción el servicio no arranca así.
+`rige_desde` es la primera vez que se cargó: los reportes de antes no se reclaman.
+
+*Fuente: CU-06; `servicios/cumplimiento/.../PlazosConfigurados.java`.*
+
+---
+
 ### `ContratoTercero` / `contrato_tercero` y `EvaluacionTercero` / `evaluacion_tercero`
 
 **Qué son.** La tercerización y su seguimiento.

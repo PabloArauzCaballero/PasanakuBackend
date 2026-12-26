@@ -62,6 +62,9 @@ class PermisosDeCumplimientoWebTest {
     private OperacionesUifWeb operaciones;
 
     @MockitoBean
+    private PlazosWeb plazos;
+
+    @MockitoBean
     private TableroDeCumplimientoWeb tablero;
 
     @MockitoBean

@@ -116,6 +116,19 @@ cumplimiento:
     # Cada cuanto se revisa a una persona de riesgo alto. Es calibracion del m
     # odelo, y se mueve cuando el regulador o los datos lo piden.
     meses-riesgo-alto: 6
+  plazos:
+    # R-UIF-24. Con cuantos dias de anticipacion se avisa cada uno. PROVISORIOS: los fija Cumplimiento. El de los oficios es el mismo que
+    # requerimiento_horas de despliegue/alertas/reglas.yml.
+    dias-de-aviso:
+      revision-conocimiento: 30
+      reclamo: 2
+      oficio: 2
+      reporte: 5
+      continuidad: 30
+      alerta-sin-analista: 0
+    # Cuantas horas puede esperar una alerta sin analista. SIN valor por defecto: lo define Cumplimiento. En produccion el servicio no
+    # arranca sin el; en TEST y en desarrollo la pantalla dice «plazo sin definir».
+    horas-para-tomar-una-alerta: ${CUMPLIMIENTO_HORAS_PARA_TOMAR_UNA_ALERTA:}
   umbrales-uif:
     # CU-41 y CU-42. Aca no hay importes ni ventanas: esos son de la norma y viven en catalogo.umbral_reporte_uif.
     # Cada cuanto se recorre el libro para recuperar lo que no llego por aviso y reintentar lo pendiente.

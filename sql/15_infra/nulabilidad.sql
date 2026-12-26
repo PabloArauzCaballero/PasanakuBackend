@@ -287,6 +287,7 @@ ALTER TABLE cumplimiento.plan_accion_riesgo ALTER COLUMN fecha_cierre DROP NOT N
 ALTER TABLE cumplimiento.plan_accion_riesgo ALTER COLUMN hallazgo_id DROP NOT NULL;
 ALTER TABLE cumplimiento.plan_continuidad ALTER COLUMN politica_interna_id DROP NOT NULL;
 ALTER TABLE cumplimiento.plan_continuidad ALTER COLUMN responsable_id DROP NOT NULL;
+ALTER TABLE cumplimiento.plazo_de_cumplimiento ALTER COLUMN horas_para_tomarla DROP NOT NULL;
 ALTER TABLE cumplimiento.politica_interna ALTER COLUMN acta_comite_id DROP NOT NULL;
 ALTER TABLE cumplimiento.politica_interna ALTER COLUMN responsable_id DROP NOT NULL;
 ALTER TABLE cumplimiento.prueba_continuidad ALTER COLUMN acta_comite_id DROP NOT NULL;

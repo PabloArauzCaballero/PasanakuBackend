@@ -424,6 +424,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_continuidad_proceso_critico
 CREATE INDEX IF NOT EXISTS ix_plan_continuidad_proxima_prueba
   ON cumplimiento.plan_continuidad (proxima_prueba);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_plazo_de_cumplimiento_tipo
+  ON cumplimiento.plazo_de_cumplimiento (tipo);
+
 CREATE INDEX IF NOT EXISTS ix_prueba_continuidad_plan_continuidad_id
   ON cumplimiento.prueba_continuidad (plan_continuidad_id);
 

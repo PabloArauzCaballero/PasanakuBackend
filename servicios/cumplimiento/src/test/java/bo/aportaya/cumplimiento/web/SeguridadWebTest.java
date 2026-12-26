@@ -33,6 +33,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private OperacionesUifWeb operacionesUif;
 
     @MockitoBean
+    private PlazosWeb plazos;
+
+    @MockitoBean
     private CU02ElevarDiligencia cu02ElevarDiligencia;
 
     @MockitoBean
