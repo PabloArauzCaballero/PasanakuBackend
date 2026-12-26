@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 38
 
-Generado el 26/12, 00:44 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:47 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Generado el 26/12, 00:44 UTC, mirado contra GitHub ese día, con las correccione
 | 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | #1182, dentro de la 9 (c801b368c, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía |
 | 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | Dentro de 297befa68, sin subir: espera el permiso del usuario |
-| 284 | Reintentar una operación de dinero desde la app es siempre la misma operación | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario |
+| 284 | Reintentar una operación de dinero desde la app es siempre la misma operación | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario. E4 ya probó la compra, y pasa; faltan retiro, transferencia, QR, cuota y cuenta destino |
 | 285 | Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono | E5, con E3 | R4 | última, o la corrida chica | No tengo el commit. Alcanza a las fotos de chat, soporte y perfil; lo ya guardado se limpia al entregarlo, sin tocar el original |
 | 286 | Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) | E1 y E2 | R1 y R7 | la corrida chica | No tengo el commit. La parte de E2 va a necesitar el permiso del usuario |
 | 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos |

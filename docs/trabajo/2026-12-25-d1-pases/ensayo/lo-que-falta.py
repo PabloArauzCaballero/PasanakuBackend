@@ -13,7 +13,7 @@ FILAS = '''
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (c801b368c, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | Dentro de 297befa68, sin subir: espera el permiso del usuario
-284 | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario
+284 | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario. E4 ya probó la compra, y pasa; faltan retiro, transferencia, QR, cuota y cuenta destino
 285 | E5, con E3 | R4 | última, o la corrida chica | No tengo el commit. Alcanza a las fotos de chat, soporte y perfil; lo ya guardado se limpia al entregarlo, sin tocar el original
 286 | E1 y E2 | R1 y R7 | la corrida chica | No tengo el commit. La parte de E2 va a necesitar el permiso del usuario
 258 | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos

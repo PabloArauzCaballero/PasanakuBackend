@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 289: 1 cerrada, 25 preparadas, 263 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 290: 1 cerrada, 25 preparadas, 264 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -298,6 +298,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 285 | Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono | Abierta | No lo reproduje | E5, E3, R4 | TEST |
 | 286 | Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) | Abierta | No lo reproduje | E1, E2, R1, R7 | TEST |
 | 287 | Un pago con QR sin importe fijo igual a uno reciente pide confirmar | Abierta | No lo reproduje | E1, E2, R1 | Producción |
+| 288 | Siete detalles de textos y accesibilidad vistos por E4 recorriendo la app | Abierta | No lo reproduje | E4, E2, E1, E11, R2 | Producción |
 
 ## Fuera de la lista, y también frena
 
