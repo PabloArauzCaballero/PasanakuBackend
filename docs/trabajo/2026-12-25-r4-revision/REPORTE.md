@@ -10,7 +10,7 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | **#1196, última unión para TEST: CONFORME en `5abea7ed566a5f0f62151698a0c7656f1a80fbf5`**. Reemplaza a los de `16d7ae1b8` y `61372503e` | tareas `test`, `webTest`, `contractTest` e `integrationTest` | PASS, ver Evidencia |
+| H1.S1.M1 | **#1196, última unión para TEST: CONFORME en `a40bdfc84edda3add7722e05789a585aa992d2b6`**. Reemplaza a los de `5abea7ed5`, `16d7ae1b8` y `61372503e` | tareas `test`, `webTest`, `contractTest` e `integrationTest` | PASS, ver Evidencia |
 | H1.S1.M2 | #1201 (299): conforme en `c5b65fb87e4e59d727f3d507025c0cc4ff04bded` | `despliegue/host/pruebas/probar_choque_del_esquema.sh` | `fallos: 0` |
 | H1.S1.M3 y M4 | Corrida chica: conforme en `6d8dae67539` (285, 296, 262 partes 2 y 3, 299, 300 y contrato «3»). El visto de `759e7cb77` se retiró: tenía en rojo una prueba de contrato que R4 no había corrido | suites y prueba de acceso ajeno | PASS |
 | H1.S1.M7 | 303: conforme en `c1d62f3a0bc1423fa966d4d26586c9e6ba5f00b1` | esquema y siembra dos veces, controles | PASS |
@@ -76,6 +76,8 @@ ad6d00b34  (61372503e solo suma archivos de la app y sus documentos)
   grupos 915 · identidad 1354 · notificaciones 704 · 0 fallas
 7db59ce4c
   comun-pruebas      contractTest 78 · testBarrido 11 · 0 fallas
+a40bdfc84  (05:33 a 05:43 UTC)
+  contractTest de todo el proyecto 261 · sagaTest 8 · garantia, integración de CU-25 115 · 0 fallas
 ```
 - Artifact de capturas: ninguno, R4 no cambia pantallas.
 
