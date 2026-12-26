@@ -99007,6 +99007,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU175-05 TOPE_ALCANZADO (no entran todas las filas) · AP-CU175-06 NO_INCLUIDO (la importacion o una categoria)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_413",
         "http": 413,
         "condicion": "Planilla o ZIP por encima del limite",
@@ -99425,7 +99431,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA",
+        "condicion": "AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA · AP-CU175-05 y 06, si el paquete cambio",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -101728,6 +101734,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU175-05 TOPE_ALCANZADO · AP-CU175-06 NO_INCLUIDO (la categoria)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
@@ -102008,7 +102020,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO)",
+        "condicion": "AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO) · AP-CU175-06 NO_INCLUIDO (la categoria nueva)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

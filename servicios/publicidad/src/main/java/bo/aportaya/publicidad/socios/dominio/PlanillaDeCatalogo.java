@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * CU-144 · la planilla del catalogo: las columnas del contrato (en su orden), la plantilla y el lector, en CSV (RFC 4180,
- * UTF-8, comas, comillas dobles) y XLSX (OOXML: la primera hoja, celdas compartidas o en linea). Sin dependencias
+ * UTF-8, comas o punto y coma, comillas dobles) y XLSX (OOXML: la primera hoja, celdas compartidas o en linea). Sin dependencias
  * nuevas: un XLSX es un ZIP con XML, y se lee con StAX SIN DTD ni entidades externas (XXE) y con topes de tamano
  * descomprimido (bomba ZIP). Todo valor se lee como TEXTO, tal cual: la validacion es de {@link ValidadorDeFila}.
  * Las lineas que empiezan con {@code #} son comentarios (la fila de ejemplo de la plantilla) y no cuentan.
@@ -111,6 +111,7 @@ public final class PlanillaDeCatalogo {
         if (texto.startsWith("﻿")) {
             texto = texto.substring(1);
         }
+        char separador = separadorDe(texto);
         List<List<String>> filas = new ArrayList<>();
         List<String> actual = new ArrayList<>();
         StringBuilder celda = new StringBuilder();
@@ -128,7 +129,7 @@ public final class PlanillaDeCatalogo {
                 }
             } else if (c == '"') {
                 entreComillas = true;
-            } else if (c == ',') {
+            } else if (c == separador) {
                 actual.add(celda.toString());
                 celda.setLength(0);
             } else if (c == '\n' || c == '\r') {
@@ -151,6 +152,12 @@ public final class PlanillaDeCatalogo {
             filas.add(actual);
         }
         return filas;
+    }
+
+    /** Excel en espanol guarda con punto y coma: lo dice el encabezado, donde ningun nombre lleva coma ni punto y coma. */
+    private static char separadorDe(String texto) {
+        String encabezado = texto.lines().findFirst().orElse("");
+        return encabezado.indexOf(';') >= 0 && encabezado.indexOf(',') < 0 ? ';' : ',';
     }
 
     /**
