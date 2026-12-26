@@ -103811,7 +103811,7 @@
             "null"
           ],
           "requerido": false,
-          "validacion": "Validación estándar de tipo",
+          "validacion": "Patrón: ^-?[0-9]{1,14}(\\.[0-9]{1,8})?$; Máx: 40",
           "descripcion": "NO sale de aca hacia el usuario. Quien conoce el numero lo puede jugar."
         }
       ]

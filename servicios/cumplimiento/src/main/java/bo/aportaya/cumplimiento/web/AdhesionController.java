@@ -142,7 +142,7 @@ final class AdhesionController {
                         Optional.ofNullable(cuerpo.getTipoPep()).map(t -> t.getValue()),
                         Optional.ofNullable(cuerpo.getCargo()),
                         Optional.ofNullable(cuerpo.getInstitucion()),
-                        cuerpo.getBeneficiariosFinales().stream()
+                        Optional.ofNullable(cuerpo.getBeneficiariosFinales()).orElse(List.of()).stream()
                                 .map(b -> new ClasificacionPep.BeneficiarioFinal(
                                         b.getNombre(),
                                         b.getDocumento(),
