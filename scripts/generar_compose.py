@@ -223,6 +223,7 @@ DE_DESARROLLO = {
     # MKT Ola 2 (CU-149, D4): el retiro del socio, APAGADO en desarrollo (se prende a mano para probar). Portal del socio
     # (CU-145): a donde apunta el enlace de la invitacion; en desarrollo, el `ng serve` de apps/portal-socios.
     "SOCIOS_RETIROS_HABILITADOS": "false",
+    "SOCIOS_RETIROS_DESPACHO_DESDE": "",
     "SOCIOS_RETIROS_DICTAMEN_L11": "false",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
     # Hasta que el portal pida el codigo con `ligadura`; con eso en dev, a true.
@@ -710,6 +711,8 @@ DE_ENTORNO = {
     # variable pisaba el false del application.yml y los retiros quedaban encendidos en produccion.
     # El enfriamiento (D15, A2-2) se puede pisar desde Coolify.
     "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-false}",
+    # Condicion 133: los pedidos desde esta fecha (con zona) salen solos; los de antes, con dos firmas de Tesoreria. Vacia: todos.
+    "SOCIOS_RETIROS_DESPACHO_DESDE": "${SOCIOS_RETIROS_DESPACHO_DESDE:-}",
     "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
     # CONVIVENCIA TRANSITORIA (condicion 108): el portal todavia pide el codigo del retiro sin importe ni destino. Con el portal

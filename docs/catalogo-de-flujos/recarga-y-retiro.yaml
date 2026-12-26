@@ -99,8 +99,8 @@ casos:
       prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU10DiscrepanciaTest.java#dobleConfirmacionConcurrenteAcreditaUnaVez
     - nombre: El proveedor contesta después del timeout
       dado: Una orden EN_PROCESO por TIMEOUT
-      entonces: La reconciliación la confirma con el camino normal
-      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/ReconciliacionDeRetirosTest.java#aceptaDespuesDelTimeout
+      entonces: El despacho siguiente la confirma con el camino normal
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU11ProveedorSimuladoTest.java#pierdeAntesDeLlegar
     - nombre: Rechazo definitivo del proveedor
       dado: Un retiro instruido que el proveedor rechaza
       entonces: La retención queda LIBERADA y el disponible vuelve a su valor

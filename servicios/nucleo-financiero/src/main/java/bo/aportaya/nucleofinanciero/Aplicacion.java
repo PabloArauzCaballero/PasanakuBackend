@@ -12,9 +12,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * La configuracion se valida al arrancar: si falta una clave, el proceso NO levanta
  * y dice cual (docs/planes/01 §0.7).
  *
- * <p>{@code @EnableScheduling} (H4.S2.M3): lo necesita {@code ReconciliacionDeRetiros},
- * el job que consulta al proveedor por las ordenes que se quedaron EN_PROCESO — mismo
- * patron que {@code cumplimiento/Aplicacion.java}.
+ * <p>{@code @EnableScheduling} (H4.S2.M3): lo necesitan los trabajos, como {@code DespachoDeRetiros}, que manda los
+ * retiros y consulta los que quedaron EN_PROCESO — mismo patron que {@code cumplimiento/Aplicacion.java}.
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan

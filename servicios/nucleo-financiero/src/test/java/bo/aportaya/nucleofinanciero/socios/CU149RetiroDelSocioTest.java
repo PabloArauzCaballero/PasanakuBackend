@@ -3,6 +3,8 @@ package bo.aportaya.nucleofinanciero.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.nucleofinanciero.EnCaminoAlBanco;
+import bo.aportaya.nucleofinanciero.infraestructura.DesembolsosProveedorLocal;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +46,7 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
                 .isEqualTo(destino);
 
         UUID orden = r.salida().ordenRetiroId();
-        transaccion.execute(t -> retiroCU.instruirPago(orden, sistema));
+        EnCaminoAlBanco.dejar(dslFixtura, orden);
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(orden, sistema));
 
         assertThat(estadoDe(orden)).isEqualTo("PAGADA");
@@ -167,10 +169,12 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
         var r = retirar("666.66", UUID.randomUUID().toString());
         assertThat(billetera().saldo().disponible().monto()).isEqualByComparingTo("333.34");
 
-        var instruccion =
-                transaccion.execute(t -> retiroCU.instruirPago(r.salida().ordenRetiroId(), sistema));
+        var banco = new DesembolsosProveedorLocal();
+        var despacho = DespachoDeSocios.despacho(retiroCU, banco, frenos());
+        despacho.despachar(r.salida().ordenRetiroId(), sistema);
+        banco.terminar(r.salida().ordenRetiroId(), false);
+        despacho.resolver(r.salida().ordenRetiroId(), sistema);
 
-        assertThat(instruccion.estado()).isEqualTo("RECHAZADA");
         assertThat(estadoDe(r.salida().ordenRetiroId())).isEqualTo("RECHAZADA");
         assertThat(titularEnElEvento("retiro_rechazado", r.salida().ordenRetiroId()))
                 .isEqualTo("NEGOCIO");

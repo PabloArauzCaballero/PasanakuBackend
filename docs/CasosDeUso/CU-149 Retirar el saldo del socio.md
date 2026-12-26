@@ -59,6 +59,9 @@ normas: [Regla 91.3.3 (cuenta verificada y enfriamiento), Regla 91.1.4 (idempote
 | 4c | Sin evidencia de step-up, o usada, ajena, vencida o pedida para otro importe, destino o clave | 422 `AP-CU11-02` / `AP-CU11-07` |
 | 4d | Monto mayor que el disponible | 422 `AP-CU11-01` |
 | 4e | Dos retiros simultáneos por el total | Uno retiene; el otro 422 `AP-CU11-01` |
+| 4f | La cuenta del negocio está en revisión | 409 `AP-CU149-06`; nada se retiene. El mensaje no dice el motivo |
+| 4g | No se pudo comprobar la cuenta con publicidad | 503 `AP-CU149-07`; nada se retiene y se puede reintentar |
+| 4h | La cuenta entra en revisión con un retiro ya pedido | La orden espera sin mandarse y sale al liberarse |
 | 5a | El proveedor rechaza el pago | La orden se reversa y la retención se libera; el saldo vuelve |
 
 ## Postcondiciones
@@ -83,6 +86,8 @@ export const ErroresCU149 = {
   CUENTA_DEL_NEGOCIO_NO_VERIFICADA: 'AP-CU149-03',
   VERIFICA_QUIEN_REGISTRO: 'AP-CU149-04',
   TITULAR_NO_ES_EL_SOCIO: 'AP-CU149-05',
+  CUENTA_EN_REVISION: 'AP-CU149-06',
+  RETIRO_SIN_CONFIRMAR: 'AP-CU149-07',
 } as const
 ```
 
@@ -93,6 +98,8 @@ export const ErroresCU149 = {
 | `CUENTA_DEL_NEGOCIO_NO_VERIFICADA` | La cuenta del negocio no está verificada |
 | `VERIFICA_QUIEN_REGISTRO` | El operador que registró la cuenta intenta verificarla |
 | `TITULAR_NO_ES_EL_SOCIO` | El titular declarado no coincide con el socio |
+| `CUENTA_EN_REVISION` | De la cuenta del negocio no puede salir plata por ahora |
+| `RETIRO_SIN_CONFIRMAR` | No se pudo comprobar la cuenta: no se movió nada |
 
 ## Descomposición atómica
 
@@ -101,6 +108,7 @@ export const ErroresCU149 = {
 | Átomo | `BanderaDeRetirosDeSocio` | Lee `aportaya.socios.retiros.*` (habilitados, enfriamiento, mínimo, comisión) |
 | Molécula | `CuentaDelNegocioRepositorio` | Instrumento del socio, cifrado y hash, enfriamiento |
 | Molécula | `ConfirmacionDeRetiroDeSocio` | El código vale para este retiro y se gasta con él |
+| Molécula | `FrenoDelNegocio` | De un negocio en revisión no sale plata; se entera por aviso y pregunta antes de cada salida |
 | Organismo | `CU149RetirarSaldoDelSocio` | Autoriza y delega en `SolicitudDeRetiro` (CU-11) |
 | Página | Portal «Billetera → Retirar» | Monto, segundo factor, confirmación |
 
@@ -145,6 +153,11 @@ Entonces recibe 422 AP-CU11-03
 Dado un código pedido para retirar 100.00 a la cuenta del negocio
 Cuando el ADMIN lo usa para retirar 900.00
 Entonces recibe 422 AP-CU11-07 y nada se retiene
+
+Dado un negocio con su cuenta en revisión y 1000.00 de ventas
+Cuando el ADMIN intenta retirar
+Entonces recibe 409 AP-CU149-06, no se retiene nada y el libro no cambia
+Y al liberarlo puede retirar todo
 
 Dado un usuario VENTAS del socio
 Cuando intenta retirar

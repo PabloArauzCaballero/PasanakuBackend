@@ -15,7 +15,8 @@
   "seguridad.plazo_reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
   "cumplimiento.reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
   "nucleo_financiero.limite_rechazo": "La persona recibe el rechazo en la misma respuesta.",
-  "cumplimiento.requerimiento_respuesta_preparada": "Rastro de quién dejó lista la respuesta a una autoridad (CU-45). Quien aprueba la ve en su pantalla, y si falta una firma avisa la alarma ALR-20; nadie tiene que actuar por el evento."
+  "cumplimiento.requerimiento_respuesta_preparada": "Rastro de quién dejó lista la respuesta a una autoridad (CU-45). Quien aprueba la ve en su pantalla, y si falta una firma avisa la alarma ALR-20; nadie tiene que actuar por el evento.",
+  "nucleo_financiero.liberacion_firmada": "Rastro de quién firmó la liberación de un retiro de negocio y qué declaró (condiciones 133 y 188). El despacho lee la orden, no este evento; nadie tiene que actuar."
  },
  "falta_oyente": {
   "grupos.retiro_liquidado": {
@@ -219,6 +220,14 @@
   "publicidad.venta_en_local": {
    "duena": "E3 · publicidad",
    "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
+  },
+  "publicidad.socio_frenado": {
+   "duena": "E7 · publicidad",
+   "que_falta": "Lo emite una rama de E7 que todavía no entró. El oyente espera: avisa que se frenó un negocio. Mientras tanto se pregunta antes de cada salida."
+  },
+  "publicidad.socio_liberado": {
+   "duena": "E7 · publicidad",
+   "que_falta": "Lo emite una rama de E7 que todavía no entró. El oyente espera: avisa que se liberó. Mientras tanto se pregunta antes de cada salida."
   }
  },
  "tope_sin_revisar": 130,

@@ -76308,7 +76308,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "El proveedor de PRUEBA paga o rechaza un retiro propio",
-    "explicacionNegocio": "[CONTRATO] Existe SOLO con perfil local/test y `RETIRO_DESEMBOLSO_MODO=prueba`; en cualquier otro ambiente responde 404, igual que una ruta inexistente, y con ese flag fuera de esos perfiles el proceso no arranca. No es un segundo camino para mover saldo: solo cambia lo que contesta el proveedor de prueba; el pago, su asiento y la devolucion son los de siempre. Repetirlo con el mismo resultado devuelve el mismo retiro; un retiro ya cerrado no cambia de final (AP-CU11-19).",
+    "explicacionNegocio": "[CONTRATO] Existe SOLO con perfil local/test y `RETIRO_DESEMBOLSO_MODO=prueba`; en cualquier otro ambiente responde 404, igual que una ruta inexistente, y con ese flag fuera de esos perfiles el proceso no arranca. No es un segundo camino para mover saldo: solo cambia lo que contesta el proveedor de prueba; el pago, su asiento y la devolucion son los de siempre. Repetirlo con el mismo resultado devuelve el mismo retiro; un retiro ya cerrado no cambia de final (AP-CU11-19). El de un negocio lo termina su ADMIN (AP-CU149-02 si no lo es).",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `simularDesembolso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -82510,6 +82510,236 @@
     }
   },
   {
+    "id": "nucleo-financiero-proponerLiberacionDeRetiros",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/contabilidad/retiros-pendientes/liberaciones",
+    "operationId": "proponerLiberacionDeRetiros",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Primera firma para que salgan retiros de negocio acumulados",
+    "explicacionNegocio": "Los de negocio pedidos antes de encender el despacho no salen solos. De a uno o en lote, todo o nada. Repetirla no cambia nada. Todavia no los libera: falta otra persona. Exige TESORERIA_OPERAR.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `proponerLiberacionDeRetiros`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `proponerLiberacionDeRetiros`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLiberacionDeRetiros",
+      "campos": [
+        {
+          "nombre": "ordenIds",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenIds de la operación"
+        },
+        {
+          "nombre": "declaroNoTenerParte",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien firma declara que no es ni fue parte de esos negocios (dueño, representante o empleado). Con false, AP-CU11-24. Queda registrado con la firma."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaLiberacionDeRetiros",
+      "campos": [
+        {
+          "nombre": "firmados",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Los que cambiaron con esta firma"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ordenIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "declaroNoTenerParte": true
+    },
+    "payloadRespuesta": {
+      "firmados": 0
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Firmados",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "No se pudo comprobar si quien firma es parte del negocio (AP-CU11-26). No se firmo nada: repetir (cabecera Retry-After).",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-autorizarLiberacionDeRetiros",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/contabilidad/retiros-pendientes/liberaciones/autorizacion",
+    "operationId": "autorizarLiberacionDeRetiros",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Segunda firma, de otra persona",
+    "explicacionNegocio": "No paga: los toma el despacho siguiente, con enfriamiento, encaje y freno. Todo o nada; repetirla no cambia nada. Exige TESORERIA_OPERAR y ser otra persona que la que propuso.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `autorizarLiberacionDeRetiros`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `autorizarLiberacionDeRetiros`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLiberacionDeRetiros",
+      "campos": [
+        {
+          "nombre": "ordenIds",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenIds de la operación"
+        },
+        {
+          "nombre": "declaroNoTenerParte",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien firma declara que no es ni fue parte de esos negocios (dueño, representante o empleado). Con false, AP-CU11-24. Queda registrado con la firma."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaLiberacionDeRetiros",
+      "campos": [
+        {
+          "nombre": "firmados",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Los que cambiaron con esta firma"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ordenIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "declaroNoTenerParte": true
+    },
+    "payloadRespuesta": {
+      "firmados": 0
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Firmados",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "No se pudo comprobar si quien firma es parte del negocio (AP-CU11-26). No se firmo nada: repetir (cabecera Retry-After).",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-listarOperacionesDeUnaPersona",
     "servicio": "nucleo-financiero",
     "metodo": "GET",
@@ -83802,6 +84032,13 @@
           "descripcion": "Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio."
         },
         {
+          "nombre": "enRevision",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que hay en la billetera mientras la cuenta esta en revision: no se puede retirar y `disponible` va en 0.00. Nula si no lo esta. No dice el motivo."
+        },
+        {
           "nombre": "calculadoEn",
           "tipo": "string (date-time)",
           "requerido": true,
@@ -83831,6 +84068,7 @@
       },
       "retirosHabilitados": true,
       "cuentaBancaria": "Ejemplo de texto",
+      "enRevision": "Ejemplo de texto",
       "calculadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
@@ -84657,6 +84895,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 4096",
           "descripcion": "JWT de step-up de identidad, de un solo uso"
+        },
+        {
+          "nombre": "esOtro",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien retira ya vio que hay un retiro igual y reciente (AP-CU11-25) y confirma que este es otro. Ausente, se avisa."
         }
       ]
     },
@@ -84729,7 +84974,8 @@
         "monto": {},
         "moneda": {}
       },
-      "evidenciaMfa": "Ejemplo de texto"
+      "evidenciaMfa": "Ejemplo de texto",
+      "esOtro": true
     },
     "payloadRespuesta": {
       "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -84778,7 +85024,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA",
+        "condicion": "AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA · AP-CU149-06 CUENTA_EN_REVISION",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -84790,7 +85036,7 @@
       {
         "codigo": "HTTP_503",
         "http": 503,
-        "condicion": "AP-CU148-02 REPRESENTACION_NO_VERIFICABLE",
+        "condicion": "AP-CU148-02 REPRESENTACION_NO_VERIFICABLE · AP-CU149-07 RETIRO_SIN_CONFIRMAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

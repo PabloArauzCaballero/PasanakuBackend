@@ -47,6 +47,11 @@ public record SaldoDeSocio(Dinero disponible, Dinero porLiberar, Dinero enRetiro
         return new SaldoDeSocio(disponible, porLiberar, enRetiro);
     }
 
+    /** Con la cuenta en revision nada se puede retirar; lo demas no cambia. */
+    public SaldoDeSocio sinDisponible() {
+        return new SaldoDeSocio(Dinero.cero(disponible.moneda()), porLiberar, enRetiro);
+    }
+
     private static boolean negativo(Dinero d) {
         return d.monto().signum() < 0;
     }

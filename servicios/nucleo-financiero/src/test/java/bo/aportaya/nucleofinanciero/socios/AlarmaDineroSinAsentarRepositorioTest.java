@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.EnCaminoAlBanco;
 import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeDevolucionDelFondo;
@@ -78,7 +79,7 @@ class AlarmaDineroSinAsentarRepositorioTest extends BaseDeMayorDelSocio {
         UUID venta = ventaLiberada(persona, billetera(persona, "500.00"), socio, "120.00");
         cuentaLista();
         UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
-        transaccion.execute(t -> retiroCU.instruirPago(orden, sistema));
+        EnCaminoAlBanco.dejar(dslFixtura, orden);
         UUID retiro =
                 transaccion.execute(t -> retiroCU.confirmarPago(orden, sistema)).transaccionId();
         assertThat(delSocio(AsentarEnElMayorLoDelSocio.PAGO_AL_SOCIO)).isEqualTo(ventas + 1);

@@ -1,7 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
-import bo.aportaya.plataforma.dominio.Dinero;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Optional;
@@ -32,15 +31,28 @@ public class RetirosProveedorSimulado implements ProveedorDeRetiros {
         return cliente.habilitado();
     }
 
+    /** El simulador no sabe de cuentas: a un banco real el adaptador le resuelve el destino. */
     @Override
-    public void instruir(UUID referencia, Dinero neto) {
-        cliente.enviar(referencia, neto);
+    public void pedir(Salida salida) {
+        cliente.enviar(salida.clave(), salida.importe());
     }
 
     @Override
-    public Optional<Confirmacion> consultar(UUID referencia) {
-        return cliente.consultar(referencia)
-                .map(r -> new Confirmacion(
-                        r.referencia(), r.transaccionProveedor(), r.monto(), r.estado(), r.liquidadaEn()));
+    public Optional<Respuesta> consultar(UUID operacionId) {
+        return cliente.consultar(operacionId).map(r -> {
+            Estado estado =
+                    switch (r.estado()) {
+                        case "CONFIRMADO" -> Estado.PAGADA;
+                        case "RECHAZADO" -> Estado.RECHAZADA;
+                        default -> Estado.EN_CURSO;
+                    };
+            return new Respuesta(
+                    r.referencia(),
+                    r.transaccionProveedor().toString(),
+                    r.monto(),
+                    estado,
+                    estado == Estado.RECHAZADA ? Optional.of(MotivoDeRechazo.SIN_EXPLICAR) : Optional.empty(),
+                    Optional.ofNullable(r.liquidadaEn()));
+        });
     }
 }

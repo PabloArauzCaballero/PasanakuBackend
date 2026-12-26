@@ -183,6 +183,7 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
                         monto,
                         entradaRetiroDeSocio.getEvidenciaMfa(),
                         idempotencyKey.toString(),
+                        Boolean.TRUE.equals(entradaRetiroDeSocio.getEsOtro()),
                         sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(RespuestasDeSocio.retiro(solicitado, solicitado.solicitadoEn()));
