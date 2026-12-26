@@ -129,6 +129,7 @@ public class CU175PaquetesDeSocio {
                         "AP-CU175-04",
                         "Primero hay que aprobar el expediente: recien entonces se habilita un paquete.");
             }
+            paquetes.sostener(dsl, paqueteId);
             PaqueteDeSocio p = paquetes.porId(dsl, paqueteId)
                     .filter(x -> "ACTIVO".equals(x.estado()))
                     .orElseThrow(() -> ErrorDeSocio.conflicto("AP-CU175-01", "Ese paquete ya no esta disponible."));

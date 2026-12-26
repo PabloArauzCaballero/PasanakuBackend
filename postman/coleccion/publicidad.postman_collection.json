@@ -4974,7 +4974,7 @@
             }
           ]
         },
-        "description": "## La bandeja de expedientes KYB del backoffice, del mas nuevo al mas viejo\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarExpedientesDeSocio` |\n| **Ruta** | `GET /api/v1/socios/expedientes` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## La bandeja de expedientes KYB del backoffice, del mas nuevo al mas viejo\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarExpedientesDeSocio` |\n| **Ruta** | `GET /api/v1/socios/expedientes` |\n| **Permiso** | `PUBLICIDAD_ANUNCIANTES` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

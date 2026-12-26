@@ -18,6 +18,7 @@ import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.MotivoDeApertura;
 import bo.aportaya.publicidad.web.SociosController;
 import java.util.List;
 import java.util.Set;
@@ -63,19 +64,20 @@ class QuienAbreLosReservadosWebTest {
             strings = {"OFICIAL_CUMPLIMIENTO", "ANALISTA_CUMPLIMIENTO", "COMPLIANCE_MANAGER", "COMPLIANCE_ANALYST"})
     @DisplayName("Cumplimiento lo abre con motivo, como adjunto y sin cache; sin motivo 400; el de otro negocio 404")
     void cumplimientoAbre(String cargo) throws Exception {
-        when(documentos.abrirReservado(eq(SOCIO), eq(DOC), eq(MOTIVO), anyString(), any()))
+        when(documentos.abrirReservado(eq(SOCIO), eq(DOC), eq(new MotivoDeApertura(MOTIVO)), anyString(), any()))
                 .thenReturn(new DocumentosDelExpediente.Contenido(BaseDeSocios.pdf(), "application/pdf"));
         mvc.perform(apertura(SOCIO, "{\"motivo\":\"" + MOTIVO + "\"}").with(SesionDeCargo.de(cargo)))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(content().bytes(BaseDeSocios.pdf()));
-        for (String sinMotivo : List.of("{}", "{\"motivo\":\"corto\"}")) {
+        for (String sinMotivo : List.of(
+                "{}", "{\"motivo\":\"corto\"}", "{\"motivo\":\"          \"}", "{\"motivo\":\".          .\"}")) {
             mvc.perform(apertura(SOCIO, sinMotivo).with(SesionDeCargo.de(cargo)))
                     .andExpect(status().isBadRequest());
         }
         UUID ajeno = UUID.randomUUID();
-        when(documentos.abrirReservado(eq(ajeno), eq(DOC), anyString(), anyString(), any()))
+        when(documentos.abrirReservado(eq(ajeno), eq(DOC), any(MotivoDeApertura.class), anyString(), any()))
                 .thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(apertura(ajeno, "{\"motivo\":\"" + MOTIVO + "\"}").with(SesionDeCargo.de(cargo)))
                 .andExpect(status().isNotFound());
@@ -95,6 +97,24 @@ class QuienAbreLosReservadosWebTest {
                 .andExpect(status().isForbidden());
         mvc.perform(apertura(SOCIO, cuerpo)).andExpect(status().isUnauthorized());
         verifyNoInteractions(documentos);
+    }
+
+    @Test
+    @DisplayName("abrir la ficha deja en el rastro el permiso con el que se entro, no siempre el mismo")
+    void elPermisoDelRastro() throws Exception {
+        for (var caso : java.util.Map.of(
+                        "ANALISTA_CUMPLIMIENTO",
+                        "DOCUMENTO_IDENTIDAD_VER",
+                        SesionDeCargo.cargosCon("PUBLICIDAD_ANUNCIANTES")
+                                .iterator()
+                                .next(),
+                        "PUBLICIDAD_ANUNCIANTES")
+                .entrySet()) {
+            when(expedientes.consultar(eq(SOCIO), eq(caso.getValue()), any(), anyString()))
+                    .thenThrow(ErrorDeSocio.conflicto("AP-PRUEBA", caso.getValue()));
+            mvc.perform(get("/socios/expedientes/" + SOCIO).with(SesionDeCargo.de(caso.getKey())))
+                    .andExpect(status().isConflict());
+        }
     }
 
     @Test

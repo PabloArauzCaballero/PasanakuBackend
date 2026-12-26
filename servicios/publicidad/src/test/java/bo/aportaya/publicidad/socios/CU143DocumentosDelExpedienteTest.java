@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.MotivoDeApertura;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -205,12 +206,20 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
                     403, "AP-CU143-15", () -> documentos.descargar(socio, doc.id(), "10.0.0.7", sesionDe(operador)));
             UUID oficial = usuario();
             assertThatThrownBy(() -> documentos.abrirReservado(
-                            otroSocio, doc.id(), "Comparar la cedula con la lista", "10.0.0.7", sesionDe(oficial)))
+                            otroSocio,
+                            doc.id(),
+                            new MotivoDeApertura("  Comparar la cedula con la lista "),
+                            "10.0.0.7",
+                            sesionDe(oficial)))
                     .as("el documento de otro negocio")
                     .isInstanceOfSatisfying(
                             ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
             var abierto = documentos.abrirReservado(
-                    socio, doc.id(), "Comparar la cedula con la lista", "10.0.0.7", sesionDe(oficial));
+                    socio,
+                    doc.id(),
+                    new MotivoDeApertura("  Comparar la cedula con la lista "),
+                    "10.0.0.7",
+                    sesionDe(oficial));
             assertThat(abierto.datos()).isEqualTo(pdf());
             assertThat(uno(
                             "SELECT justificacion FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",

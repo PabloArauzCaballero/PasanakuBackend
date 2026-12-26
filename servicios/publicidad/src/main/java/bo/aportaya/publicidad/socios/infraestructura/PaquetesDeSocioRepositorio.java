@@ -36,6 +36,14 @@ public class PaquetesDeSocioRepositorio {
                 .map(PaquetesDeSocioRepositorio::paquete);
     }
 
+    /**
+     * Nadie edita el paquete mientras se lo habilita a un negocio. Sin esto, la edicion no veia ese negocio y la habilitacion
+     * no veia la edicion: nadie volvia a avisar quien atiende el chat.
+     */
+    public void sostener(DSLContext dsl, UUID id) {
+        dsl.fetch("SELECT id FROM publicidad.paquete_socio WHERE id = ?::uuid FOR SHARE", id);
+    }
+
     public Optional<PaqueteDeSocio> porId(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(PAQUETE + " WHERE p.id = ?::uuid", id).map(PaquetesDeSocioRepositorio::paquete);
     }

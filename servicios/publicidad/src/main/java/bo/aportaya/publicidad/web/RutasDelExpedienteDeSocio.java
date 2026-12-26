@@ -10,6 +10,7 @@ import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.MotivoDeApertura;
 import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
 import bo.aportaya.publicidad.socios.web.MapeoDeExpedientes;
 import bo.aportaya.publicidad.socios.web.MapeoDeImportaciones;
@@ -132,7 +133,12 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
                 documentoId,
                 documentos
                         .getObject()
-                        .abrirReservado(socioId, documentoId, e.getMotivo(), ipDeOrigen(), sesion.actual()));
+                        .abrirReservado(
+                                socioId,
+                                documentoId,
+                                new MotivoDeApertura(e.getMotivo()),
+                                ipDeOrigen(),
+                                sesion.actual()));
     }
 
     private static ResponseEntity<org.springframework.core.io.Resource> adjunto(
@@ -183,9 +189,10 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
                 cu144.getObject().descartar(socioId, importacionId, sesion.actual(), operador())));
     }
 
+    /** Cumplimiento tambien la ve: llega desde aca al documento que solo el abre. */
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
-    @PermisoAlternativo("DOCUMENTO_IDENTIDAD_VER") // Cumplimiento llega desde aca al documento que solo el abre
+    @PermisoAlternativo("DOCUMENTO_IDENTIDAD_VER")
     public ResponseEntity<PaginaDeExpedientes> listarExpedientesDeSocio(String estado, Integer limite, String cursor) {
         return ResponseEntity.ok(
                 MapeoDeExpedientes.pagina(expedientes.getObject().listar(estado, limite, cursor, sesion.actual())));
@@ -221,7 +228,7 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
     public ResponseEntity<ExpedienteDeSocio> verExpedienteDeSocio(UUID socioId) {
         Traza.marcarCasoDeUso("CU-143", socioId.toString());
         return ResponseEntity.ok(MapeoDeExpedientes.expediente(
-                expedientes.getObject().consultar(socioId, sesion.actual(), ipDeOrigen())));
+                expedientes.getObject().consultar(socioId, permisoConElQueEntra(), sesion.actual(), ipDeOrigen())));
     }
 
     @Override
@@ -239,6 +246,13 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
                         cursor,
                         sesion.actual(),
                         operador())));
+    }
+
+    /** El que va al rastro de lectura: el de quien administra el alta o el de Cumplimiento, nunca uno que no tiene. */
+    private String permisoConElQueEntra() {
+        return sesion.permisos().contains("PUBLICIDAD_ANUNCIANTES")
+                ? "PUBLICIDAD_ANUNCIANTES"
+                : "DOCUMENTO_IDENTIDAD_VER";
     }
 
     /** Los bytes del archivo subido; si el contenedor no los entrega, 400 (nunca un 500). */

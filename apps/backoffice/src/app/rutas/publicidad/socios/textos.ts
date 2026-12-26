@@ -55,7 +55,7 @@ export const textosSocios = {
     reemplazado: 'Reemplazado',
     vigente: 'Vigente',
     reservado: 'Lo abre Cumplimiento: puede traer datos de una persona',
-    noSeBajo: 'No pudimos descargar ese documento. Probá de nuevo.',
+    noSeBajo: (cual: string) => `No pudimos descargar ${cual}. Probá de nuevo.`,
     descargar: (tipo: string) => `Descargar ${tipo}`,
     abrir: (tipo: string) => `Abrir ${tipo}`,
   },

@@ -6854,6 +6854,13 @@ RETURNS TABLE (cuantas BIGINT, desde TIMESTAMPTZ) AS $$
      AND v.estado = 'APROBADA' AND v.resuelta_en < now() - make_interval(mins => p_minutos)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-60 · cambios de quien atiende un negocio que publicidad todavia no aviso al chat. Solo cuantos: ni de quien ni de que negocio.
+CREATE OR REPLACE FUNCTION fn_ops_accesos_de_negocio_sin_avisar()
+RETURNS TABLE (cuantos BIGINT) AS $$
+  SELECT count(*) FROM publicidad.representante_socio_comercial r
+   WHERE r.rol IS NOT NULL AND (r.version_difundida IS NULL OR r.version_difundida < coalesce(r.version, 0))
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
 -- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
 CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
@@ -6913,6 +6920,8 @@ REVOKE ALL ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) 
 GRANT EXECUTE ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;
@@ -7789,7 +7798,6 @@ BEGIN
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
-DROP TRIGGER IF EXISTS tg_representante_socio_version ON publicidad.representante_socio_comercial;
 DROP TRIGGER IF EXISTS tg_representante_socio_version ON publicidad.representante_socio_comercial;
 CREATE TRIGGER tg_representante_socio_version
   BEFORE INSERT OR UPDATE ON publicidad.representante_socio_comercial

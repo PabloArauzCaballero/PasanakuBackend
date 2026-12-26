@@ -28,7 +28,7 @@ describe('SeccionDeDocumentos · CU-143', () => {
     boton(f.nativeElement, 'Descargar NIT')!.click()
     http.expectOne(`${URL}/d-1/contenido`).flush(new Blob(), { status: 500, statusText: 'x' })
     await esperar(f)
-    expect(texto(f)).toContain('No pudimos descargar ese documento')
+    expect(texto(f)).toContain('No pudimos descargar NIT. Probá de nuevo.')
     boton(f.nativeElement, 'Descargar NIT')!.click()
     http.expectOne(`${URL}/d-1/contenido`).flush(new Blob(['%PDF']))
     await esperar(f)
@@ -57,6 +57,13 @@ describe('SeccionDeDocumentos · CU-143', () => {
     http.expectNone(`${URL}/d-2/apertura`)
     expect(texto(f)).toContain('Escribí para qué lo abrís')
     const area = (f.nativeElement as HTMLElement).querySelector('textarea')!
+    for (const vacio of ['            ', '.          .', 'a b c d e f g h i']) {
+      area.value = vacio
+      area.dispatchEvent(new Event('input'))
+      await esperar(f)
+      boton(f.nativeElement, 'Abrir documento')!.click()
+      http.expectNone(`${URL}/d-2/apertura`)
+    }
     area.value = ' Comparar la cédula '
     area.dispatchEvent(new Event('input'))
     await esperar(f)
@@ -66,13 +73,28 @@ describe('SeccionDeDocumentos · CU-143', () => {
     expect(p.request.body).toEqual({ motivo: 'Comparar la cédula' })
     p.flush(new Blob(), { status: 503, statusText: 'x' })
     await esperar(f)
-    expect(texto(f)).toContain('No pudimos descargar ese documento')
+    expect(texto(f)).toContain('No pudimos descargar Poder del representante. Probá de nuevo.')
     expect(area.value).toBe(' Comparar la cédula ')
     boton(f.nativeElement, 'Abrir documento')!.click()
     http.expectOne(`${URL}/d-2/apertura`).flush(new Blob(['%PDF']))
     await esperar(f)
     expect((f.nativeElement as HTMLElement).querySelector('dialog[open]')).toBeNull()
     vi.unstubAllGlobals()
+  })
+
+  it('límite · dos del mismo tipo se distinguen por cuándo se subieron, y el diálogo no llama reservado al NIT', async () => {
+    configurar(['DOCUMENTO_IDENTIDAD_VER'])
+    const otro = { ...doc, tipo: 'OTRO', reservado: true }
+    const f = await montarCon(SeccionDeDocumentos, { socioId: SOCIO, documentos: [doc, { ...otro, documentoId: 'd-3' }, { ...otro, documentoId: 'd-4', creadoEn: '2026-12-02T12:00:00Z' }], editable: false, abreReservados: true })
+    const nombres = [...(f.nativeElement as HTMLElement).querySelectorAll('.lista button')].map((b) => b.textContent?.trim())
+    expect(new Set(nombres).size).toBe(3)
+    expect(nombres.join()).toContain('del 1 dic 2026')
+    expect(nombres).toContain('Abrir NIT')
+    boton(f.nativeElement, 'Abrir NIT')!.click()
+    await esperar(f)
+    const dialogo = (f.nativeElement as HTMLElement).querySelector('dialog')!
+    expect(dialogo.textContent).toContain('Abrir un documento')
+    expect(dialogo.textContent).not.toMatch(/reservado|cédula de una persona/)
   })
 
   it('inválido · sin archivo o con más de 10 MB no sube y lo dice junto al campo', async () => {

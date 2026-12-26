@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
 import { Boton } from '@aportaya/ui/boton/boton'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
-import { Fecha } from '@aportaya/ui/fecha/fecha'
+import { Fecha, formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { Progreso } from '@aportaya/ui/progreso/progreso'
 import { claveDeIdempotencia } from '../../../nucleo/idempotencia.interceptor'
@@ -41,17 +41,17 @@ const EXTENSION: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicat
             <ap-fecha [iso]="d.creadoEn" />
             <ap-chip-estado [tono]="d.estado === 'VIGENTE' ? 'ok' : 'apagado'">{{ d.estado === 'VIGENTE' ? t.vigente : t.reemplazado }}</ap-chip-estado>
             @if (abreReservados()) {
-              <ap-boton variante="fantasma" tamano="sm" icono="candado" [deshabilitado]="bajando() !== null" (pulsado)="noSeBajo.set(false); pidiendo.set(d)">{{ t.abrir(tipos[d.tipo]) }}</ap-boton>
+              <ap-boton variante="fantasma" tamano="sm" icono="candado" [deshabilitado]="bajando() !== null" (pulsado)="noSeBajo.set(''); pidiendo.set(d)">{{ t.abrir(nombre(d)) }}</ap-boton>
             } @else if (!d.reservado) {
-              <ap-boton variante="fantasma" tamano="sm" icono="descargar" [cargando]="bajando() === d.documentoId" [deshabilitado]="bajando() !== null" (pulsado)="descargar(d)">{{ t.descargar(tipos[d.tipo]) }}</ap-boton>
+              <ap-boton variante="fantasma" tamano="sm" icono="descargar" [cargando]="bajando() === d.documentoId" [deshabilitado]="bajando() !== null" (pulsado)="descargar(d)">{{ t.descargar(nombre(d)) }}</ap-boton>
             } @else { <span class="reservado">{{ t.reservado }}</span> }
           </li>
         }
       </ul>
     }
-    @if (noSeBajo() && !pidiendo()) { <p class="error" role="alert">{{ t.noSeBajo }}</p> }
+    @if (noSeBajo() && !pidiendo()) { <p class="error" role="alert">{{ t.noSeBajo(noSeBajo()) }}</p> }
     @if (abreReservados()) {
-      <ap-apertura-de-documento [documento]="pidiendo()" [abriendo]="bajando() !== null" [error]="noSeBajo() ? t.noSeBajo : ''" (cerrado)="pidiendo.set(null)" (conMotivo)="abrir($event)" />
+      <ap-apertura-de-documento [documento]="pidiendo()" [abriendo]="bajando() !== null" [error]="noSeBajo() ? t.noSeBajo(noSeBajo()) : ''" (cerrado)="pidiendo.set(null)" (conMotivo)="abrir($event)" />
     }
     @if (editable()) {
       <div class="subida">
@@ -118,9 +118,16 @@ export class SeccionDeDocumentos {
   protected readonly general = () => errorGeneral(this.rechazo())
 
   protected readonly bajando = signal<string | null>(null)
-  protected readonly noSeBajo = signal(false)
+  /** El nombre del que no se pudo bajar; vacío si no falló ninguno. */
+  protected readonly noSeBajo = signal('')
 
   protected readonly pidiendo = signal<DocumentoDeSocio | null>(null)
+
+  /** Con dos del mismo tipo, el nombre solo no dice cuál es: suma cuándo se subió, sin la zona, que ya está en la fila y no entra en 360 px. */
+  protected nombre(d: DocumentoDeSocio): string {
+    const repetido = this.documentos().filter((x) => x.tipo === d.tipo).length > 1
+    return repetido ? `${this.tipos[d.tipo]} del ${formatearFecha(d.creadoEn).replace(' (La Paz)', '')}` : this.tipos[d.tipo]
+  }
 
   protected descargar(d: DocumentoDeSocio): Promise<void> {
     return this.bajar(d, () => this.acciones.descargarDocumento(this.socioId(), d.documentoId))
@@ -136,11 +143,11 @@ export class SeccionDeDocumentos {
   private async bajar(d: DocumentoDeSocio, traer: () => Promise<Blob>): Promise<void> {
     if (this.bajando()) return
     this.bajando.set(d.documentoId)
-    this.noSeBajo.set(false)
+    this.noSeBajo.set('')
     try {
-      this.noSeBajo.set(!guardarArchivo(await traer(), `${d.tipo.toLowerCase()}.${EXTENSION[d.tipoContenido]}`))
+      if (!guardarArchivo(await traer(), `${d.tipo.toLowerCase()}.${EXTENSION[d.tipoContenido]}`)) this.noSeBajo.set(this.nombre(d))
     } catch {
-      this.noSeBajo.set(true)
+      this.noSeBajo.set(this.nombre(d))
     } finally {
       this.bajando.set(null)
     }

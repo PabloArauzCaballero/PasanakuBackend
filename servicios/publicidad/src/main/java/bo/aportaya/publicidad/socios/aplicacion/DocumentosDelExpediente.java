@@ -9,6 +9,7 @@ import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
+import bo.aportaya.publicidad.socios.dominio.MotivoDeApertura;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
@@ -141,8 +142,9 @@ public class DocumentosDelExpediente {
     }
 
     /** Cumplimiento abre cualquiera, con el motivo escrito en el registro de accesos (regla 90.2.7). */
-    public Contenido abrirReservado(UUID socioId, UUID documentoId, String motivo, String ip, ContextoSesion ctx) {
-        return leer(socioId, documentoId, motivo.trim(), ip, ctx);
+    public Contenido abrirReservado(
+            UUID socioId, UUID documentoId, MotivoDeApertura motivo, String ip, ContextoSesion ctx) {
+        return leer(socioId, documentoId, motivo.texto(), ip, ctx);
     }
 
     private Contenido leer(UUID socioId, UUID documentoId, String motivo, String ip, ContextoSesion ctx) {

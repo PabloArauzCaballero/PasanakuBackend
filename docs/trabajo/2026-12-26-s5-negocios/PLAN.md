@@ -95,3 +95,34 @@ producción el servicio no arranca con ellas. **DoD:** integración, arranque y 
 |---|---|---|
 | Kafka caído durante una baja | El chat sigue con el último acceso conocido | El outbox lo entrega al volver; se declara |
 | Columnas nuevas sobre una base con datos | Romper filas viejas | Todas admiten nulo y se aplican con `ADD COLUMN IF NOT EXISTS` |
+
+## H6 — Lo que pidió la revisión
+
+**CA:** Dado lo observado en la revisión de 120, 218 y 116, cuando se corrige, entonces cada punto tiene su prueba y ninguna suite empeora.
+**DoD:** suites de publicidad y conversaciones, backoffice y portal en verde, y los controles del repositorio.
+**Estado:** HECHO
+
+### H6.S1 — Documentos, rastro y chats
+**CA:** los puntos obligatorios quedan resueltos y probados. **DoD:** las pruebas de cada fila.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Motivo de apertura con texto de verdad | Espacios o signos sueltos dan 400 y no dejan rastro | `:servicios:publicidad:test webTest integrationTest` → 0 fallas | HECHO |
+| H6.S1.M2 | El rastro de la ficha dice el permiso usado | Cumplimiento queda con el suyo | misma suite → 0 fallas | HECHO |
+| H6.S1.M3 | Colección de Postman con el permiso de la bandeja | Vuelven el permiso y el caso «sin sesión» | `regenerar.sh` y búsqueda en la colección | HECHO |
+| H6.S1.M4 | Una baja no se pierde aunque la base esté caída | Base caída durante la baja; vuelve, y el acceso se corta solo | prueba con Kafka y PostgreSQL reales → PASS | HECHO |
+| H6.S1.M5 | Alta y baja con Kafka real, con tiempo medido | Menos de 5 segundos | misma prueba → PASS | HECHO |
+| H6.S1.M6 | Cambiar un paquete y habilitarlo a la vez no deja un acceso de más | Los dos se ordenan y el aviso sale con lo vigente | `CU145DifundirMiembrosTest` → 0 fallas | HECHO |
+| H6.S1.M7 | Prueba de que editar el paquete vuelve a avisar | Falla si se quita la llamada | mutación → rojo | HECHO |
+| H6.S1.M8 | Alarma de cambios de acceso sin avisar | La regla se dispara con uno detenido | contrato de alarmas y prueba de integración → 0 fallas | HECHO |
+| H6.S1.M9 | ADR-070 y sentencia repetida en restricciones.sql | Nombre vigente y una sola sentencia | `regenerar.sh` → rc 0 | HECHO |
+
+### H6.S2 — Pantallas
+**CA:** los textos dicen lo que pasa. **DoD:** suites de los dos frentes y capturas miradas.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S2.M1 | Reseñas y Sugerencias dicen que son de todo el negocio | Lo lee quien tiene solo algunas sucursales | suite del portal → 0 fallas | HECHO |
+| H6.S2.M2 | Documentos: botones distintos, título y aviso correctos | Dos del mismo tipo se distinguen y el aviso nombra cuál falló | suite del backoffice → 0 fallas | HECHO |

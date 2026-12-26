@@ -4,11 +4,13 @@ import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import type { DocumentoDeSocio } from './dominio/tipos'
 
 const t = {
-  titulo: 'Abrir un documento reservado',
-  explicacion: 'Puede traer la cédula de una persona. Queda registrado que lo abriste, con el motivo.',
+  titulo: 'Abrir un documento',
+  tituloReservado: 'Abrir un documento reservado',
+  explicacion: 'Queda registrado que lo abriste, con el motivo.',
+  explicacionReservado: 'Puede traer la cédula de una persona. Queda registrado que lo abriste, con el motivo.',
   motivo: 'Para qué lo abrís',
   ayuda: 'Por ejemplo: comparar la cédula con la lista. Sin copiar números.',
-  falta: 'Escribí para qué lo abrís, entre 10 y 200 caracteres.',
+  falta: 'Escribí para qué lo abrís: al menos 10 letras y hasta 200 caracteres.',
   abrir: 'Abrir documento',
   cancelar: 'Volver',
 }
@@ -20,10 +22,10 @@ const LARGO = { min: 10, max: 200 } as const
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AreaDeTexto, Dialogo],
   template: `
-    <ap-dialogo [titulo]="t.titulo" [textoDeConfirmar]="t.abrir" [textoDeCancelar]="t.cancelar" [cargando]="abriendo()" [abierto]="!!documento()" (abiertoChange)="$event || cerrado.emit()" (confirmar)="confirmar()">
-      @if (documento()) {
+    <ap-dialogo [titulo]="documento()?.reservado ? t.tituloReservado : t.titulo" [textoDeConfirmar]="t.abrir" [textoDeCancelar]="t.cancelar" [cargando]="abriendo()" [abierto]="!!documento()" (abiertoChange)="$event || cerrado.emit()" (confirmar)="confirmar()">
+      @if (documento(); as d) {
         <div class="cuerpo">
-          <p>{{ t.explicacion }}</p>
+          <p>{{ d.reservado ? t.explicacionReservado : t.explicacion }}</p>
           <ap-area-de-texto [etiqueta]="t.motivo" [ayuda]="t.ayuda" [maximo]="largo.max" [deshabilitado]="abriendo()" [valor]="motivo()" (valorChange)="motivo.set($event)" [error]="falta() ? t.falta : undefined" />
           @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
         </div>
@@ -46,7 +48,7 @@ export class AperturaDeDocumento {
   protected readonly largo = LARGO
   protected readonly motivo = signal('')
   private readonly intento = signal(false)
-  private readonly valido = computed(() => this.motivo().trim().length >= LARGO.min && this.motivo().trim().length <= LARGO.max)
+  private readonly valido = computed(() => (this.motivo().match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= LARGO.min && this.motivo().trim().length <= LARGO.max)
   protected readonly falta = computed(() => this.intento() && !this.valido())
 
   constructor() {

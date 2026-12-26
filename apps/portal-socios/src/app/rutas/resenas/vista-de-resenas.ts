@@ -27,7 +27,7 @@ const FILTROS: Segmento[] = [{ valor: '', texto: 'Todas' }, { valor: 'si', texto
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Alerta, CabeceraDePagina, EstadoDePantalla, SelectorSegmentado, TarjetaDeResena, VerMas, ErrorDeLectura],
   template: `
-    <ap-cabecera-de-pagina eyebrow="Clientes" titulo="Reseñas" descripcion="Lo que tus clientes cuentan después de comprar, y lo que les respondés." />
+    <ap-cabecera-de-pagina eyebrow="Clientes" titulo="Reseñas" descripcion="Lo que tus clientes cuentan después de comprar, y lo que les respondés. Son de todo el negocio, no de una sucursal." />
     <div class="barra">
       <ap-selector-segmentado etiqueta="Mostrar reseñas" [segmentos]="filtros" [(elegido)]="sinResponder" />
       @if (resumen(); as r) { <p class="resumen"><strong>{{ decimal(r.promedio) }} de 5</strong> en {{ r.cantidad }} {{ r.cantidad === 1 ? 'reseña' : 'reseñas' }}</p> }

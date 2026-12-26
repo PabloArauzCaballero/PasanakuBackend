@@ -88,7 +88,7 @@ public class ExpedientesDeSocio {
      * El rastro se escribe como sistema: un operador del area comercial no es un rol privilegiado para la politica de fila y
      * abrir la ficha fallaba (E3, F4). Quien consulto sigue siendo la persona de la sesion.
      */
-    public Vista consultar(UUID socioId, ContextoSesion ctx, String ipOrigen) {
+    public Vista consultar(UUID socioId, String permiso, ContextoSesion ctx, String ipOrigen) {
         tx.comoSistema(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (f.representanteLegalId() != null) {
@@ -97,7 +97,7 @@ public class ExpedientesDeSocio {
                         ctx.usuarioId(),
                         f.representanteLegalId(),
                         "FICHA_PARTICIPANTE",
-                        "CU-143: ficha del expediente KYB (PUBLICIDAD_ANUNCIANTES)",
+                        "CU-143: ficha del expediente KYB (" + permiso + ")",
                         ipOrigen,
                         java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
             }

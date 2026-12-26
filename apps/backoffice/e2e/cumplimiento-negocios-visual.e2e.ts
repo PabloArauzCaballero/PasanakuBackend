@@ -29,6 +29,8 @@ for (const [ancho, tamano] of Object.entries(VIEWPORTS)) {
       const estado = estadoInicial()
       const nit = { documentoId: '00000000-0000-4000-8000-000000000001', tipo: 'NIT', tipoContenido: 'application/pdf', tamanoBytes: 184_320, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-02T12:00:00Z', reservado: false }
       estado.documentos.push(nit, { ...nit, documentoId: '00000000-0000-4000-8000-000000000002', tipo: 'PODER_REPRESENTANTE', reservado: true })
+      const suelto = { ...nit, tipo: 'OTRO', reservado: true }
+      estado.documentos.push({ ...suelto, documentoId: '00000000-0000-4000-8000-000000000003' }, { ...suelto, documentoId: '00000000-0000-4000-8000-000000000004', creadoEn: '2026-12-03T15:30:00Z' })
       estado.cribado = { cribadoId: 'c', resultado: 'SIN_COINCIDENCIA' }
       await instalarDoble(page, fallas, estado)
       await iniciarSesionDePrueba(page, ['CUMPLIMIENTO_CASOS', 'DOCUMENTO_IDENTIDAD_VER'])
@@ -40,11 +42,12 @@ for (const [ancho, tamano] of Object.entries(VIEWPORTS)) {
       await navegarSinRecargar(page, `/cumplimiento/negocios/${SOCIO}`)
       await expect(page.getByText('Listas simuladas: no sirve como control real')).toBeVisible()
       await expect(page.getByRole('button', { name: /^Descargar/ })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: /^Abrir Otro.* del / })).toHaveCount(2)
       await foto('ficha')
 
       await page.getByRole('button', { name: 'Abrir Poder del representante' }).click()
       await page.getByRole('dialog').getByRole('button', { name: 'Abrir documento' }).click()
-      await expect(page.getByRole('dialog').getByText(/entre 10 y 200 caracteres/)).toBeVisible()
+      await expect(page.getByRole('dialog').getByText(/al menos 10 letras/)).toBeVisible()
       await foto('motivo-sin-escribir')
       await page.getByRole('dialog').getByRole('button', { name: 'Volver' }).click()
       expect(red, `respuestas 4xx/5xx: ${red.join(' | ')}`).toEqual([])

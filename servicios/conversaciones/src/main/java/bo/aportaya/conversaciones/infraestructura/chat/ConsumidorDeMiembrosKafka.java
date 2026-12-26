@@ -16,13 +16,16 @@ import org.springframework.stereotype.Component;
 /**
  * Alimenta la replica {@code miembro_socio_chat} con {@code publicidad.miembro_de_socio_actualizado} (ADR-070 §2, CU-145):
  * sin el, ningun negocio ve su bandeja. Idempotente y a prueba de desorden por la {@code version}: solo pisa una mayor.
- * Lee desde el principio del tema la primera vez. Un sobre ilegible se rechaza y va a la cola muerta.
+ * Lee desde el principio del tema la primera vez. Un sobre ilegible se rechaza y va a la cola muerta;
+ * con la base caida se reintenta sin tope ({@link ReintentoDeMiembros}).
  */
 @Component
 public class ConsumidorDeMiembrosKafka {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeMiembrosKafka.class);
     private static final ObjectMapper JSON = new ObjectMapper();
+
+    static final String TEMA = "aportaya.publicidad.miembro_de_socio_actualizado";
 
     private final MiembrosDelSocioPorReplica miembros;
     private final Reloj reloj;
