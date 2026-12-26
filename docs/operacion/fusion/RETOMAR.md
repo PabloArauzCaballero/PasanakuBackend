@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:45 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:48 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -20,17 +20,20 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 
 **Primeros pasos**
 
-1. Mirar `dev`: `gh api repos/<dueño>/<repo>/commits/dev`. Si sigue en `bb206ad7e`, #1189 todavía no entró.
-2. Si #1189 tiene toda la CI en verde sobre `2f73f64ad`, fusionarla con merge commit. Árbol esperado al unir:
-   `8344f2288aae9e6361103ef0f11d0ac92c8fb87b`. Si «Release iOS» se canceló, relanzar solo ese trabajo.
-3. Esperar `dev` en verde. Después #1196 sobre `61372503e`, si tiene la CI en verde y los vistos que faltan abajo.
-4. Seguir la tabla del paso 1.
+1. Mirar `dev`. Con #1200 ya fusionada está en `0f9d66ea43923cbdc988628914f14dd1a9e1467a`. **Por eso #1189 ya no se fusiona
+   sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
+2. #1196, `61372503e8e27ffd5bebed323e63e96428a335df`, hacia `dev` con merge commit, si tiene toda la CI en verde con iPhone y los
+   vistos que faltan abajo. Unirla a ese `dev` da el mismo árbol que ya probó su CI,
+   `26dde56e33a4fe2361e5dcdae4e8ce5b1f1d07b1`: no hace falta repetirla. Comprobar con
+   `git merge-tree --write-tree origin/dev 61372503e`; si da otro árbol, unir `dev` a la rama y repetir la CI.
+   Si «Release iOS» se canceló, relanzar solo ese trabajo.
+3. Esperar `dev` en verde y seguir la tabla del paso 1. Hasta entonces nadie fusiona otra cosa a `dev`.
 
 ## Dónde está todo
 
 | Rama | Commit | Qué tiene |
 |---|---|---|
-| `dev` | `bb206ad7e` | Hasta #1191 |
+| `dev` | `0f9d66ea4` | Hasta #1200 |
 | `test` | `a1cea2507` | Hasta #1190. Se despliega sola: no fusionar sin seguir la guía del pase |
 | `main` | `38e5fe977` | Producción, sin este lote |
 
@@ -45,8 +48,8 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 
 | # | Qué | PR | Commit | Qué falta |
 |---|---|---|---|---|
-| 1 | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | Solo su CI. Vistos completos |
-| 2 | Última unión, con #1200 | #1196 | `61372503e` | Vistos sobre ese commit y su CI, que ya corre. Trae #1189 adentro: al entrar 1, unirla a `dev` da el mismo árbol y no hay que repetir la CI |
+| — | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | No se fusiona sola: entra dentro de #1196 |
+| 1 | Última unión, con #1189 y #1200 | #1196 | `61372503e` | Vistos sobre ese commit y su CI, que ya corre. Unirla a `dev` `0f9d66ea4` da el mismo árbol: no hay que repetirla |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
 | 4 | Corrida chica | sin PR | rama `claude/e5-soporte-20261225-h32` | La arma E5 sobre `61372503e`. Su CI, cuando 2 libere la máquina de iPhone |
 | 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
@@ -173,7 +176,7 @@ Al unir 230/240 con la 261 chocan en `CU25DeclararIncumplimiento.java`: queda la
 
 Se cierran con un enlace al que los reemplaza, recién cuando ese esté en `dev`. Las ramas no se borran.
 
-- **Al entrar #1189** (su punta está adentro; comprobado por ascendencia): #979 #983 #1008 #1012 #1013 #1026 #1041
+- **Al entrar #1196** (dentro de #1189) (su punta está adentro; comprobado por ascendencia): #979 #983 #1008 #1012 #1013 #1026 #1041
   #1042 #1066 #1067 #1068 #1074 #1082 #1092 #1094 #1103 #1109 #1123 #1141 #1164 #1170 #1175 #1176 #1179 #1182.
 - **Al entrar #1196**: #995 #1014 #1018 #1023 #1032 #1047 #1076 #1088 #1156 #1168 #1174 #1177 #1178 #1186 #1187 #1192
   #1193 #1194.
