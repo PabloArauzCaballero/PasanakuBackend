@@ -193,14 +193,18 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
 
     @Override
     public boolean contactoSuprimido(String identificador, String categoria) {
+        return contactoSuprimidoSiResponde(identificador, categoria).orElse(true);
+    }
+
+    @Override
+    public Optional<Boolean> contactoSuprimidoSiResponde(String identificador, String categoria) {
         // El contacto viaja en el CUERPO, no en la URL (90.2.2): una URL queda en historiales y logs.
         return notificaciones
                 .consultarPorCuerpo(
                         "/notificaciones/supresion/consultas",
                         Map.of("identificador", identificador, "categoria", categoria),
                         Suprimido.class)
-                .map(Suprimido::suprimido)
-                .orElse(true);
+                .map(Suprimido::suprimido);
     }
 
     @Override
