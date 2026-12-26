@@ -25,7 +25,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | 1 | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | Solo su CI. Vistos completos |
 | 2 | Última unión, con #1200 | #1196 | `61372503e` | Vistos sobre ese commit y su CI, que ya corre. Trae #1189 adentro: al entrar 1, unirla a `dev` da el mismo árbol y no hay que repetir la CI |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
-| 4 | Corrida chica | sin PR | rama `claude/e5-corrida-chica-20261226` | La arma E5 sobre `61372503e`. Su CI, cuando 2 libere la máquina de iPhone |
+| 4 | Corrida chica | sin PR | rama `claude/e5-soporte-20261225-h32` | La arma E5 sobre `61372503e`. Su CI, cuando 2 libere la máquina de iPhone |
 | 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
 
 **Paso 2**
