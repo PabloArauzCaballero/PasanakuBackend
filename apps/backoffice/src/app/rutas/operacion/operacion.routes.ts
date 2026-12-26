@@ -127,6 +127,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('REVERSO_AUTORIZAR')],
   },
   {
+    // CU-215 · `listarRepartosPorRevisar` (solo lectura) exige TESORERIA_OPERAR.
+    path: 'repartos',
+    loadComponent: () => import('./repartos/repartos-por-revisar').then((m) => m.RepartosPorRevisar),
+    title: 'Pagos al terminar un grupo · AportaYa',
+    canMatch: [requierePermiso('TESORERIA_OPERAR')],
+  },
+  {
     // CU-14 · `listarReversos` (solo lectura) exige AUDITORIA_LEER.
     path: 'reversos',
     loadComponent: () => import('./reversos/listado-de-reversos').then((m) => m.ListadoDeReversos),

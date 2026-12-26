@@ -3,16 +3,14 @@
 library;
 
 import 'package:aportaya_diseno/errores.dart';
-
 import 'errores_catalogados.dart';
 import 'contexto_de_error.dart';
 export 'contexto_de_error.dart';
 export 'error_de_red.dart';
-
 export 'errores_catalogados.dart'
     show campoDelDetalle, desdeDelDetalle, fechaDelDetalle;
-
 export 'errores_campo.dart';
+export 'errores_del_retiro_del_grupo.dart' show importeDelDetalle;
 
 const Map<String, String> _catalogo = {
   'AP-CU01-01':
@@ -170,6 +168,7 @@ class ErrorDeApi implements Exception, ErrorPresentable {
     this.campoDelServidor,
     DateTime? fechaDelServidor,
     DateTime? desde,
+    this.importe,
   }) : mensaje = mensajeDe(
          codigo,
          estado: estado,
@@ -181,9 +180,11 @@ class ErrorDeApi implements Exception, ErrorPresentable {
 
   final String codigo;
 
-  /// El dato que el backend señala en `detalle.campo` (`telefono`, `documento`,
-  /// `correo`), si señala uno.
+  /// El dato de `detalle.campo` (`telefono`, `documento`, `correo`), si señala uno.
   final String? campoDelServidor;
+
+  /// El importe que explica el rechazo (`detalle.monto` y `detalle.moneda`), si vino bien.
+  final ({String monto, String moneda})? importe;
   @override
   final String trazaId;
   final int estado;

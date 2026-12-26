@@ -4,6 +4,7 @@ import 'package:aportaya_cliente_transparencia/aportaya_cliente_transparencia.da
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu65_solicitar_retiro.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/dominio/previa_de_retiro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu73_verificar_transparencia.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_retiro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_transparencia.dart';
@@ -25,7 +26,7 @@ class _Retiro extends SolicitarRetiro {
     required String grupoId,
     required String participanteId,
     required String motivo,
-    bool aceptaPlanDePago = false,
+    PreviaDeRetiro? loQueVio,
   }) async {
     enviados.add(motivo);
     state = AsyncData(salida);
@@ -108,6 +109,12 @@ void main() {
     await t.pumpWidget(
       _app([
         solicitarRetiroProvider.overrideWith(() => r),
+        previaDeRetiroProvider.overrideWith(
+          (ref, id) async => PreviaDeRetiro(
+            posicion: PreviaDeRetiroPosicionEnum.NEUTRA,
+            momento: PreviaDeRetiroMomentoEnum.AL_INSTANTE,
+          ),
+        ),
       ], const PantallaRetiro(grupoId: 'g1', participanteId: 'p1')),
     );
     await t.pump(const Duration(seconds: 1));
