@@ -19,7 +19,7 @@
 | Pagos simulados desde la pantalla (234) | PASA: recarga con doble toque, retiro pagado y rechazado, un movimiento y un asiento cada uno; soporte no lo ve | F1 |
 | Pagos simulados con perfil de producción (234) | PASA: con un interruptor puesto no arranca; con los dos apagados, 404 y sin menú | F1 |
 | Cuota y otro gasto a la vez | PASA y cuadra | F1 |
-| Entrega del turno, irse y volver | En curso al escribir esto, sin resultado | F1 |
+| Entrega del turno, irse y volver | A medias. Irse y volver antes de iniciar: PASA. La entrega se pagó: Bs 300,00 una vez, orden acreditada, asiento 300/300 y el mayor cuadra, revisado en la base porque mi límite de tiempo cortó el recorrido antes de terminar. Lo que sigue después de la entrega no se ejercitó | F1 |
 | Webs como en producción | PASA: el backoffice compila en 465,28 kB de 550 | F1 |
 
 Para arrancar con perfil de producción, `nucleo-financiero` exige además `CUENTAS_LOGICAS_APTO_PRODUCCION=true` (con la confirmación escrita de
@@ -76,6 +76,10 @@ python3 docs/trabajo/2026-12-25-t2-integracion/recorrido/control.py cuadre      
 | Cuota pagada con cuenta de servicio exigida (#1099) | PASA | D1 |
 
 ## Hallazgos abiertos
+
+**Nuevo, no mueve plata (dueña: `entregas`, a confirmar):** una entrega pagada queda en `ENTREGADA` con `fecha_entrega` vacía y
+`monto_efectivamente_entregado` en 0,00: ningún código de `servicios/entregas` escribe esos dos campos al acreditarse. La app lee esa fecha en «Mi cobro»
+y `TurnosEntregadosRepositorio` ordena por ella. Propuesta: escribir los dos en la misma transacción que pasa a `ENTREGADA` (`AcreditacionDePago`).
 | Prioridad | Hallazgo | Avisada |
 |---|---|---|
 | Bloquea despliegue | El backoffice no se construye en modo de producción: la carga inicial da 566 kB y el máximo es 550 | E16, E13, F1 |
@@ -134,7 +138,7 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 ### H3.S5.M6 — Ciclo central sobre la última unión
 - Qué anda: todo lo de la tabla de la vuelta 15.
 - Qué no anda: nada observado.
-- Qué falta exactamente: devoluciones contra el cierre (G4) en la última unión; QR y retirar pasaron en `482350fc0` y no se repitieron.
+- Qué falta exactamente: el final del recorrido de la entrega (lo que sigue al pago); devoluciones contra el cierre (G4) en la última unión; QR y retirar pasaron en `482350fc0` y no se repitieron.
 - Dónde quedó: guiones en `recorrido/`.
 
 ### H3.S5.M10 — Matriz

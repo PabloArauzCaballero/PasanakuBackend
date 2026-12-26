@@ -69,3 +69,10 @@ CUADRE: OK
 == nota sobre trabada-recarga
 El FAIL salio de la prueba: sumaba movimientos de otra persona. Revisado a mano en la base: una sola acreditacion; el asiento de espera (1.1.01 / 2.1.04) revertido,
 despues 1.1.01 / 2.1.01, y 2.1.04 en cero. La prueba quedo corregida y NO se volvio a correr.
+
+== entrega del turno (el recorrido se corto por el limite de tiempo de T2; esto se leyo en la base a las 02:54 UTC)
+entrega d093dccb: PROGRAMADA -> AUTORIZADA (por el sistema) -> ENTREGADA (por el proveedor simulado)
+orden: ACREDITADA|300.00      entrega: ENTREGADA|0.00|<sin fecha>
+asiento 76, origen ENTREGA: debe 300.00, haber 300.00
+entregas pagadas 1; 2.1.01 9386.40; billeteras de personas 9386.40
+CUADRE: OK

@@ -120,7 +120,7 @@
 | H3.S5.M3 | Misma clave y otro código, en transferir, QR y retirar | nunca se cobra dos veces | guion de dinero, sobre #1162 | HECHO |
 | H3.S5.M4 | Recarga vencida, pagada tarde o dudosa (#1186) | cada pago del banco queda acreditado o en revisión | doce casos sobre `32b835128` | HECHO |
 | H3.S5.M5 | Fotos y audios del chat (condición 262) | los ven las dos partes y nadie más | guion de adjuntos | A MEDIAS: quien los manda, sí; al negocio le falta la condición 120, y el almacén caído espera demasiado (283) |
-| H3.S5.M6 | Ciclo central, cuota y tienda sobre la última unión | todo pasa y cuadra | pasada final | A MEDIAS: en `50c9180b7`, alta, carga, compra con entrega, y cuota con un gasto a la vez PASAN y cuadran; devoluciones, sin repetir |
+| H3.S5.M6 | Ciclo central, cuota y tienda sobre la última unión | todo pasa y cuadra | pasada final | A MEDIAS: en `50c9180b7`, alta, carga, compra con entrega, y cuota con un gasto a la vez PASAN y cuadran; la entrega se pagó una vez, con el recorrido cortado después; devoluciones, sin repetir |
 | H3.S5.M7 | Recargas y retiros simulados desde la pantalla (234) | la operadora contesta y en producción no existe | recorrido por pantalla | HECHO |
 | H3.S5.M8 | Recargo cuando se acepta un descargo (261) | impago se anula, pagado se devuelve entre dos | recorrido con `aportes` y `garantia` reales | HECHO |
 | H3.S5.M9 | Las webs se construyen como en producción | código 0 | `yarn workspace @aportaya/backoffice build` | HECHO |

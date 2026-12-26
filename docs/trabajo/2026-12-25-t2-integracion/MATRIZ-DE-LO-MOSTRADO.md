@@ -21,6 +21,7 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 | Pagar a un proveedor (279) | REAL N: PASA. Pantalla: SIN PROBAR por T2 | REAL N: seis a la vez, un pago | REAL N: de más, cero, sin aprobar y sin permiso PASA |
 | Pagos simulados (234) | REAL N, **pantalla**: recarga y retiro PASA | REAL N, pantalla: doble toque, un movimiento | REAL N: rechazo, sin permiso, y perfil de producción sin la función |
 | Cuota y otro gasto a la vez | REAL N: PASA | | |
+| Entrega del turno | REAL N: pagada una vez y cuadra, revisado en la base; queda sin fecha ni importe entregado | SIN PROBAR | SIN PROBAR |
 | Planilla de productos | E3 `14a2a3dcd`: PASA | | |
 | Quitar un acceso (276); invitar con `notificaciones` apagado (#1200) | SIN PROBAR | SIN PROBAR | SIN PROBAR |
 
