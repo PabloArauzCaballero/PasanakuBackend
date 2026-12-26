@@ -195,7 +195,7 @@ piezas() {
   mira "transferir por nombre a una sola persona (#1153)" servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml 'AP-CU12-19 +DESTINO_NO_VERIFICABLE'
   mira "retiro repetido, texto en la app (E4, condicion 205)" apps/movil/lib/dominio/errores_del_dinero.dart AP-CU11-25
   mira "retiro repetido, rechazo en la app (E4, condicion 205)" apps/movil/lib/dominio/rechazos_definitivos.dart AP-CU11-25
-  git -C "$r" ls-tree -r --name-only "$c" servicios | grep -q '/main/.*AudioSinRastro.java' && echo "bien   fotos y audios sin datos del telefono (E5, condicion 285)" || { echo "FALTA  fotos y audios sin datos del telefono (E5, condicion 285)"; f=1; }
+  git -C "$r" ls-tree -r --name-only "$c" plataforma | grep -q '/main/.*AudioSinRastro.java' && echo "bien   fotos y audios sin datos del telefono (E5, condicion 285)" || { echo "FALTA  fotos y audios sin datos del telefono (E5, condicion 285)"; f=1; }
   mira "evaluador de alarmas (E6, #1164)" docker-compose.coolify.yml '^  alarmas:'
   mira "reembolsos solo de la billetera (E5, condicion 38)" servicios/aportes/src/main/resources/application.yml 'REEMBOLSO_DE_OTROS_CANALES_HABILITADO:false'
   mira "plazos de las compras, freno (E1, condicion 250)" docker-compose.coolify.yml 'APORTAYA_RETENCION_VENCIMIENTO_CRON'
@@ -1338,7 +1338,7 @@ Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, 
 Si no se puede resolver en el momento, reabrir como estaba: primero los servicios, `xargs docker start < respaldos/servicios-detenidos.txt`; cuando estén sanos, `docker start $(docker ps -aq --filter name='^gateway-' | head -1)`; y seguir con el paso 8 para volver a
 prender lo automático **solo después** de que la orquestadora deshaga la fusión en `test`. Sirve únicamente con ese mensaje: con cualquier otro, ver abajo.
 
-Si en el registro aparece `deadlock detected` y `esquema: FRENADO`, la base quedó como estaba: comprobar que los 17 estén detenidos, `rm -f ultimo-fallido ultimo-fallido.reintento`, y repetir el comando.
+El guion nuevo repite solo si aparece `deadlock detected` (299). Si igual termina en `esquema: FRENADO`, la base quedó como estaba: comprobar que los 17 estén detenidos, `rm -f ultimo-fallido ultimo-fallido.reintento`, y repetir el comando.
 
 Con cualquier otro `SIN DESPLEGAR`: **no abrir el gateway**. La base ya puede tener el esquema nuevo y el código viejo falla con él. Corregir
 la causa y repetir, o volver atrás.
