@@ -20,10 +20,12 @@ public class InvitacionRepositorio {
         return dsl.fetchCount(CUPO, CUPO.GRUPO_ID.eq(grupoId).and(CUPO.ESTADO.eq("LIBRE"))) > 0;
     }
 
+    /** Invita quien administra ESE grupo: ser integrante, o administrar otro, no alcanza. */
     public boolean emisorHabilitado(DSLContext dsl, UUID grupoId, UUID emisorId) {
         return dsl.fetchExists(dsl.selectFrom(PARTICIPANTE)
                 .where(PARTICIPANTE.GRUPO_ID.eq(grupoId))
                 .and(PARTICIPANTE.USUARIO_ID.eq(emisorId))
+                .and(PARTICIPANTE.ES_ORGANIZADOR.isTrue())
                 .and(PARTICIPANTE.ESTADO.in("ACTIVO", "ACEPTADO_PENDIENTE_FIRMA")));
     }
 

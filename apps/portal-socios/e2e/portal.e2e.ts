@@ -198,6 +198,11 @@ test.describe('portal del socio · backend simulado', () => {
     await page.getByRole('link', { name: 'Chats con clientes' }).click()
     await page.getByText('Ana R.').first().click()
     await expect(page.getByText('Perfecto, paso mañana').last()).toBeVisible()
+    // La foto se ve de verdad: tiene ancho propio y no quedó el texto de respaldo.
+    const foto = page.getByRole('img', { name: /^Foto(:| enviada)/ }).first()
+    await foto.scrollIntoViewIfNeeded()
+    await expect.poll(() => foto.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await expect(page.getByText('La foto no se pudo mostrar')).toHaveCount(0)
     vigia.verificar()
   })
 })

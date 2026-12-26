@@ -63,4 +63,6 @@ const Map<String, String> erroresDeGrupos = {
   'AP-CU69-18':
       'El aporte o el tamaño de este grupo pide una etapa de confianza más alta. '
       'Probá con un grupo más chico o de menor aporte.',
+  'AP-CU69-20':
+      'No pudimos crear la invitación y no se envió nada. Esperá un minuto y volvé a intentar.',
 };

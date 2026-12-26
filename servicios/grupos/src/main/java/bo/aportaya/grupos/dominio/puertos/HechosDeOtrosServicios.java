@@ -94,11 +94,24 @@ public interface HechosDeOtrosServicios {
     /** Si esta en la lista de restriccion, y con cuanto sale. Lo dice {@code garantia}. */
     Restriccion restriccion(UUID usuarioId);
 
-    /** Si el destino pidio no recibir mas. Lo dice {@code notificaciones}. */
-    boolean contactoSuprimido(String identificador, String categoria);
+    /**
+     * Si el destino pidio no recibir mas. Lo dice {@code notificaciones} a la identidad de servicio de grupos; el tope de
+     * preguntas es de {@code quienInvita}. Antes de preguntar hay que haber comprobado que administra el grupo.
+     */
+    boolean contactoSuprimido(String identificador, String categoria, UUID quienInvita);
 
-    /** El enlace de un solo uso de una invitacion. Lo emite {@code identidad}. */
-    TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono);
+    /**
+     * Como {@link #contactoSuprimido} pero sin disfrazar la caida: vacio SOLO si {@code notificaciones} no dio una
+     * respuesta entendible. Lo usa la invitacion: sin saberlo no se envia nada, y se dice. Por omision responde como
+     * {@link #contactoSuprimido}, para los dobles que no la distinguen.
+     */
+    default java.util.Optional<Boolean> contactoSuprimidoSiResponde(
+            String identificador, String categoria, UUID quienInvita) {
+        return java.util.Optional.of(contactoSuprimido(identificador, categoria, quienInvita));
+    }
+
+    /** El enlace de un solo uso de una invitacion. Lo emite {@code identidad} a nombre de {@code quienInvita}. */
+    TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono, UUID quienInvita);
 
     /** Identidad coteja el secreto y el telefono con la sesion autenticada, sin consumir el enlace. */
     boolean enlaceDeInvitacionValido(UUID tokenId, String token, String telefonoE164, String kycMinimo);
@@ -110,7 +123,7 @@ public interface HechosDeOtrosServicios {
      * revocar (no es suyo, ya se consumio o {@code identidad} no respondio): quien llama no
      * debe dar la invitacion por revocada.
      */
-    boolean revocarTokenDeInvitacion(UUID tokenId);
+    boolean revocarTokenDeInvitacion(UUID tokenId, UUID quienInvita);
 
     /**
      * Nivel de KYC vigente de una persona (NINGUNO, BASICO, INTERMEDIO, COMPLETO). Lo dice

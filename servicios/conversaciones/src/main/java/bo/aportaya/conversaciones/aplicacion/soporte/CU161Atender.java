@@ -141,7 +141,16 @@ public class CU161Atender {
             }
             var ahora = tx.ahora();
             if (texto != null) {
-                conversar.agregar(dsl, t, Lado.SOPORTE, ctx.usuarioId(), UUID.randomUUID(), texto, null, ahora);
+                conversar.agregar(
+                        dsl,
+                        t,
+                        Lado.SOPORTE,
+                        ctx.usuarioId(),
+                        UUID.randomUUID(),
+                        texto,
+                        null,
+                        ahora,
+                        TransaccionDelChat.correlacion(ctx));
             }
             aplicar(t, antes, destino, ahora);
             registrar(dsl, t, "ESTADO", Map.of("de", antes.name(), "a", destino.name()), true, ctx);

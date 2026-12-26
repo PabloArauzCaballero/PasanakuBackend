@@ -60,6 +60,20 @@ public class AvanceDelTicket {
                 new Novedad(t.getId(), t.getPersonaId(), t.getUltimaSecuencia(), t.getUltimaVersion(), visible));
     }
 
+    /** Soporte le escribio: que la persona se entere con la app cerrada (lo despacha notificaciones, CU-80). */
+    public void respondido(DSLContext dsl, TicketAtencionRecord t, UUID correlacion) {
+        historial.publicarRespuesta(
+                dsl, t.getId(), t.getPersonaId(), t.getCodigo(), t.getUltimaSecuencia(), correlacion);
+    }
+
+    /** Una vez por vencimiento: si el plazo cambia y vuelve a vencer, se avisa de nuevo. No es un acto del historial. */
+    public void vencido(DSLContext dsl, TicketAtencionRecord t, UUID correlacion) {
+        t.setVencimientoAvisado(t.getProximoVencimientoEn());
+        t.store();
+        historial.publicarVencido(
+                dsl, t.getId(), t.getCodigo(), t.getAsignadoA(), t.getProximoVencimientoEn(), correlacion);
+    }
+
     private void avisarAlConfirmar(Novedad novedad) {
         DifusionDeSoporte destino = difusion.getIfAvailable();
         if (destino == null) {

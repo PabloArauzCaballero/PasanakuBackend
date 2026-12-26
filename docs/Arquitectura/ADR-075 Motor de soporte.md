@@ -65,9 +65,11 @@ persona no debe ver nunca.
 
 ## Consecuencias
 
-- `notificaciones` todavía no consume `conversaciones.ticket_actualizado`: con la app cerrada no llega un push ni a la persona («te
-  respondieron») ni al equipo («hay un ticket por vencer»). Los vencidos se ven arriba de la bandeja, pero nadie los
-  avisa: queda para el dueño de `notificaciones`.
+- Dos avisos salen por el outbox y los da `notificaciones`: `ticket_respondido` (push a la persona, sin texto) y
+  `ticket_vencido` (campana del backoffice, a quien lo tiene; el que nadie tomó se ve vencido en la bandeja). Un vencido se avisa una vez por
+  vencimiento, a lo sumo cinco minutos tarde.
+- La operación adjunta se confirma con su servicio dueño al abrir. Si no contesta en un segundo, o es más vieja que los
+  últimos 100 movimientos o 50 compras, queda «sin verificar» y el ticket se abre igual.
 - El permiso de otro operador no se puede consultar sin llamar a identidad: solo se reasigna a quien usó la bandeja
   hace poco (`operador_soporte`), que la abrió con el permiso en su token.
 - Nada se purga hasta que se defina la retención.

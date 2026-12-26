@@ -18,11 +18,11 @@ mkdir -p "$H/bin" "$H/logs" "$ORIGEN" "$T/coolify" "$T/flags"
 # ------------------------------------------------------------- repo de juguete --
 g() { git -C "$ORIGEN" -c user.name=prueba -c user.email=prueba@example.invalid -c commit.gpgsign=false "$@"; }
 git -C "$ORIGEN" init -q -b test
-mkdir -p "$ORIGEN"/{sql,despliegue/kong,apps/backoffice/docker,apps/web/docker,servicios/identidad,servicios/aportes}
+mkdir -p "$ORIGEN"/{sql,despliegue/kong,apps/backoffice/docker,apps/web/docker,apps/portal-socios/docker,servicios/identidad,servicios/aportes}
 printf 'FROM alpine:3.20\nCOPY sql /sql\nCMD ["true"]\n' >"$ORIGEN/despliegue/Dockerfile.esquema"
 : >"$ORIGEN/despliegue/aplicar-esquema.sh"
 printf 'ARG CONFIG\nFROM alpine:3.20\nRUN echo kong-1 >/v\nCMD ["sleep","1000000"]\n' >"$ORIGEN/despliegue/kong/Dockerfile"
-for f in backoffice web; do
+for f in backoffice web portal-socios; do
   printf 'FROM alpine:3.20\nCOPY . /src\nCMD ["sleep","1000000"]\n' >"$ORIGEN/apps/$f/docker/Dockerfile.$f"
 done
 for s in identidad aportes; do

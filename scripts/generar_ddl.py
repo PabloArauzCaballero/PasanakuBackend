@@ -212,6 +212,10 @@ COLUMNAS_AGREGADAS = {
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
     ("cotizacion_comision", "huella_pedido"),
+    # Si el dueno de la operacion confirmo que es de quien abrio el ticket. NULL sin operacion y en los de antes.
+    ("ticket_atencion", "referencia_verificada"),
+    # El vencimiento que ya se le aviso al equipo; NULL si ninguno. Los vencidos de antes se avisan una vez.
+    ("ticket_atencion", "vencimiento_avisado"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
@@ -1077,6 +1081,7 @@ def generar():
     escribir_correccion_r1014()
     escribir_correccion_topes_de_publicidad()
     escribir_correccion_compra_pieza()
+    escribir_correccion_semillas_repetidas()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -1858,6 +1863,51 @@ def escribir_correccion_compra_pieza():
     d = OUT / "15_infra"
     d.mkdir(parents=True, exist_ok=True)
     (d / "correccion_126_pieza_de_la_compra.sql").write_text("\n".join(L), encoding="utf-8")
+
+
+def escribir_correccion_semillas_repetidas():
+    """Condicion 303: la siembra corrida en dias distintos dejaba dos filas vigentes de un catalogo.
+
+    Va antes de `ex_impuesto_vigencia` (R-TAR-32), que con repetidos no se puede crear.
+    """
+    L = ["-- 303, semillas de tarifas sin repetidos: cada fila repetida termina el dia anterior a la siguiente.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "--",
+         "-- No hay migraciones versionadas (docs/operacion/schema-changes.md): correccion con nombre explicito e",
+         "-- idempotente. No borra filas ni toca calculos ni asientos: solo pone `vigente_hasta`. Segunda corrida: 0 filas.",
+         "-- Si las repetidas no dicen lo mismo, no elige: se detiene y nombra el codigo, para que lo decida una persona.",
+         "-- REVERSA: volver a NULL el `vigente_hasta` de las filas que cerro.",
+         "",
+         "DO $correccion_303$",
+         "DECLARE",
+         "  v_distintos TEXT;",
+         "BEGIN",
+         "  SELECT string_agg(DISTINCT a.codigo, ', ') INTO v_distintos",
+         "    FROM catalogo.impuesto a",
+         "    JOIN catalogo.impuesto b ON b.codigo = a.codigo AND b.vigente_desde > a.vigente_desde",
+         "     AND (a.vigente_hasta IS NULL OR a.vigente_hasta >= b.vigente_desde)",
+         "   WHERE a.alicuota <> b.alicuota OR a.tipo_calculo <> b.tipo_calculo",
+         "      OR (b.vigente_hasta IS NOT NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > b.vigente_hasta));",
+         "  IF v_distintos IS NOT NULL THEN",
+         "    RAISE EXCEPTION 'R-TAR-32: hay filas vigentes a la vez y distintas en catalogo.impuesto (%). Cerrar a mano la que ya no rige y volver a aplicar', v_distintos;",
+         "  END IF;",
+         "",
+         "  UPDATE catalogo.impuesto i SET vigente_hasta = s.desde - 1",
+         "    FROM (SELECT id, lead(vigente_desde) OVER (PARTITION BY codigo ORDER BY vigente_desde) AS desde",
+         "            FROM catalogo.impuesto) s",
+         "   WHERE s.id = i.id AND s.desde IS NOT NULL AND (i.vigente_hasta IS NULL OR i.vigente_hasta >= s.desde);",
+         "",
+         "  -- Los umbrales inactivos no los mira ex_umbral_vigencia. Solo se cierran los que dicen lo mismo.",
+         "  UPDATE catalogo.umbral_reporte_uif i SET vigente_hasta = s.desde - 1",
+         "    FROM (SELECT id, lead(vigente_desde) OVER (PARTITION BY formulario, concepto_operacion, es_acumulado,",
+         "                   umbral_usd, ventana_dias_calendario ORDER BY vigente_desde) AS desde",
+         "            FROM catalogo.umbral_reporte_uif WHERE NOT activo) s",
+         "   WHERE s.id = i.id AND s.desde IS NOT NULL AND (i.vigente_hasta IS NULL OR i.vigente_hasta >= s.desde);",
+         "END $correccion_303$;",
+         ""]
+    d = OUT / "15_infra"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "correccion_303_semillas_sin_repetidos.sql").write_text("\n".join(L), encoding="utf-8")
 
 
 def escribir_correccion_r1014():
@@ -2893,6 +2943,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_topes_de_publicidad.sql"]
     L += ["", "-- 2c\'\') condicion 126: las compras de antes toman la pieza de su producto (solo donde falta).",
           "\\ir 15_infra/correccion_126_pieza_de_la_compra.sql"]
+    L += ["", "-- 2c\'\') 303: las filas repetidas por sembrar en dias distintos se cierran (antes de R-TAR-32).",
+          "\\ir 15_infra/correccion_303_semillas_sin_repetidos.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:

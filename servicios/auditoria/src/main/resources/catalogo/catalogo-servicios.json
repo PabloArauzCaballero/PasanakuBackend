@@ -100,7 +100,7 @@
       "contrato": {
         "ruta": "servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml",
         "titulo": "conversaciones",
-        "version": "0.4.0",
+        "version": "0.5.0",
         "descripcion": "Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace. Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.",
         "rutas": 45
       },
@@ -289,7 +289,7 @@
       "contrato": {
         "ruta": "servicios/grupos/src/main/resources/openapi/grupos.yaml",
         "titulo": "grupos",
-        "version": "3.11.0",
+        "version": "3.11.2",
         "descripcion": "Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 47
       },
@@ -328,7 +328,7 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "2.35.0",
+        "version": "2.35.1",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 81
       },
@@ -440,7 +440,7 @@
       "contrato": {
         "ruta": "servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml",
         "titulo": "notificaciones",
-        "version": "1.5.0",
+        "version": "1.5.1",
         "descripcion": "Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 38
       },

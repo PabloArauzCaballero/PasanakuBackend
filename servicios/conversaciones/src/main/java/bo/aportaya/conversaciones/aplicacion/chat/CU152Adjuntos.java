@@ -19,7 +19,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import java.io.ByteArrayInputStream;
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -182,8 +181,7 @@ public class CU152Adjuntos {
         }
         String tipo;
         try {
-            tipo = TipoPorContenido.detectar(Arrays.copyOf(
-                    archivo.contenido(), Math.min(archivo.contenido().length, TipoPorContenido.BYTES_A_MIRAR)));
+            tipo = TipoPorContenido.detectar(archivo.contenido());
             AmbitoArchivo.CHAT.exigirTipoAdmitido(tipo);
         } catch (ErrorDeDominio e) {
             throw ErroresDelChat.adjuntoNoAdmitido("solo fotos JPEG, PNG o WebP y audios M4A, AAC u Ogg");

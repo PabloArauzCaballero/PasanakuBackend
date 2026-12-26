@@ -78,6 +78,43 @@ public class HistorialDelTicketRepositorio {
                         correlacion));
     }
 
+    /** {@code aportaya.conversaciones.ticket_respondido}: el push a la persona. Sin texto ni quien respondio. */
+    public void publicarRespuesta(DSLContext dsl, UUID ticket, UUID persona, String codigo, long secuencia, UUID corr) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "conversaciones.ticket_respondido",
+                        "ticket_atencion",
+                        ticket,
+                        Map.of(
+                                "ticketId", ticket.toString(),
+                                "personaId", persona.toString(),
+                                "codigo", codigo,
+                                "secuencia", String.valueOf(secuencia)),
+                        corr));
+    }
+
+    /** {@code aportaya.conversaciones.ticket_vencido}: el aviso al equipo. {@code operador} vacio: nadie lo tomo. */
+    public void publicarVencido(
+            DSLContext dsl, UUID ticket, String codigo, UUID operador, OffsetDateTime vencio, UUID corr) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "conversaciones.ticket_vencido",
+                        "ticket_atencion",
+                        ticket,
+                        Map.of(
+                                "ticketId",
+                                ticket.toString(),
+                                "codigo",
+                                codigo,
+                                "operadorId",
+                                operador == null ? "" : operador.toString(),
+                                "vencioEn",
+                                vencio.toString()),
+                        corr));
+    }
+
     public List<EventoTicketRecord> historial(DSLContext dsl, UUID ticket, Long antesDeVersion, int limite) {
         var c = EVENTO_TICKET.TICKET_ATENCION_ID.eq(ticket);
         if (antesDeVersion != null) {

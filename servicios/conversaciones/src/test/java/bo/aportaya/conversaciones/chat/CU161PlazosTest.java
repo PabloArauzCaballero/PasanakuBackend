@@ -111,6 +111,78 @@ class CU161PlazosTest extends BaseDeSoporte {
     }
 
     @Test
+    @DisplayName("Dado un ticket que pasó su plazo · Cuando corre el control de vencidos"
+            + " · Entonces el equipo recibe un solo aviso por ese vencimiento")
+    void vencidoSeAvisaUnaVez() {
+        UUID op = usuario();
+        UUID persona = usuario();
+        UUID t = tomadoPor(persona, op);
+        UUID enPausa = tomadoPor(usuario(), op);
+        esperar(enPausa, "¿Tenés el comprobante?", op);
+        mantenimiento.avisarVencidos();
+        assertThat(avisosDe("ticket_vencido", t)).as("todavia en plazo").isZero();
+
+        reloj.avanzar(Duration.ofHours(3));
+        mantenimiento.avisarVencidos();
+        mantenimiento.avisarVencidos();
+        assertThat(avisosDe("ticket_vencido", t)).isEqualTo(1);
+        assertThat(avisosDe("ticket_vencido", enPausa)).isZero();
+
+        escribe(t, Lado.SOPORTE, op, "Perdón la demora");
+        mantenimiento.avisarVencidos();
+        assertThat(avisosDe("ticket_vencido", t)).as("el nuevo plazo no vencio").isEqualTo(1);
+        reloj.avanzar(Duration.ofDays(2));
+        mantenimiento.avisarVencidos();
+        assertThat(avisosDe("ticket_vencido", t)).as("vencio el de resolucion").isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Dado un ticket que nadie tomó · Cuando pasa su plazo y ya corrió el control de vencidos"
+            + " · Entonces la bandeja lo muestra vencido")
+    void elVencidoSinTomarSeVeEnLaBandeja() {
+        UUID op = usuario();
+        UUID t = ticketDe(usuario());
+        var sinTomarVencidos = new FiltroDeBandeja(List.of(), null, null, "SIN_ASIGNAR", true);
+        assertThat(bandeja.listar(sinTomarVencidos, 100, null, como(op)).elementos())
+                .as("todavia en plazo")
+                .noneMatch(v -> v.comun().id().equals(t));
+
+        reloj.avanzar(Duration.ofHours(3));
+        mantenimiento.avisarVencidos();
+        assertThat(bandeja.listar(sinTomarVencidos, 100, null, como(op)).elementos())
+                .filteredOn(v -> v.comun().id().equals(t))
+                .singleElement()
+                .satisfies(v -> assertThat(v.vencido()).isTrue());
+    }
+
+    @Test
+    @DisplayName("Dado un ticket atendido · Cuando soporte escribe y cuando escribe la persona"
+            + " · Entonces solo lo de soporte le avisa a la persona, sin el texto")
+    void respondido() {
+        UUID op = usuario();
+        UUID persona = usuario();
+        UUID t = tomadoPor(persona, op);
+        String texto = "RESPUESTA-" + UUID.randomUUID();
+        escribe(t, Lado.PERSONA, persona, "¿hola?");
+        assertThat(avisosDe("ticket_respondido", t)).isZero();
+        escribe(t, Lado.SOPORTE, op, texto);
+        atender.cambiarEstado(t, "RESUELTO", texto, como(op));
+        assertThat(avisosDe("ticket_respondido", t)).isEqualTo(2);
+        assertThat(contar(
+                        "SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ? AND payload::text LIKE ?",
+                        t,
+                        "%" + texto + "%"))
+                .isZero();
+    }
+
+    private int avisosDe(String tipo, UUID ticket) {
+        return contar(
+                "SELECT count(*) FROM conversaciones.evento_dominio WHERE tipo = ? AND agregado_id = ?",
+                "conversaciones." + tipo,
+                ticket);
+    }
+
+    @Test
     @DisplayName("concurrencia: una foto y un texto de la misma persona a la vez no se bloquean entre si")
     void fotoYTextoALaVez() throws Exception {
         for (int vuelta = 0; vuelta < 25; vuelta++) {

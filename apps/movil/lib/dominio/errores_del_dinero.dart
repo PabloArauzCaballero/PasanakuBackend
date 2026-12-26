@@ -46,5 +46,8 @@ const Map<String, String> retiroDeSaldo = {
   'AP-CU11-18':
       'No pudimos confirmar tu cuenta de destino. No te descontamos nada: probá de nuevo en un momento.',
   'AP-CU11-19': 'Este retiro de prueba ya terminó de otra manera.',
+  // Hay uno igual en camino, o pedido hace menos de 10 minutos: el servidor no pidió otro.
+  'AP-CU11-25':
+      'Ya pediste un retiro igual. Esperá a que termine y a que pasen 10 minutos desde que lo pediste, o cambiá el importe.',
   'AP-CU24-02': 'Todavía no podemos hacer retiros en esta moneda.',
 };

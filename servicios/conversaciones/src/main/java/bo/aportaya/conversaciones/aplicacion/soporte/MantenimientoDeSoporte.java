@@ -86,6 +86,20 @@ public class MantenimientoDeSoporte {
         return cerrados;
     }
 
+    /** Los que pasaron su plazo y nadie sabe: un aviso al equipo por vencimiento (CU-161). */
+    public int avisarVencidos() {
+        var ctx = ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
+        int avisados = tx.ejecutar(ctx, dsl -> {
+            var filas = tickets.vencidosSinAvisar(dsl, tx.ahora(), lote);
+            filas.forEach(t -> avance.vencido(dsl, t, TransaccionDelChat.correlacion(ctx)));
+            return filas.size();
+        });
+        if (avisados > 0) {
+            BITACORA.info("soporte: {} tickets vencidos avisados al equipo", avisados);
+        }
+        return avisados;
+    }
+
     public int darDeBajaAbandonados() {
         var a = almacen.getIfAvailable();
         if (a == null) {

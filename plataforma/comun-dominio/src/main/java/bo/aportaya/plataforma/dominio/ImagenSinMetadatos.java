@@ -1,4 +1,4 @@
-package bo.aportaya.publicidad.socios.dominio;
+package bo.aportaya.plataforma.dominio;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * Quita los metadatos de una foto antes de guardarla: una foto de telefono lleva la ubicacion GPS, el modelo y la fecha,
- * y la tienda la publica. Copia solo lo necesario para verla (lista de lo que SE QUEDA, no de lo que se saca) y corta lo
+ * y la ve otra persona. Copia solo lo necesario para verla (lista de lo que SE QUEDA, no de lo que se saca) y corta lo
  * que venga despues del fin de la imagen. De un JPEG conserva la orientacion, sola, porque sin ella la foto se ve girada.
  * No recomprime. Vacio si la estructura no cierra: un archivo asi no se admite.
  */
@@ -28,9 +28,9 @@ public final class ImagenSinMetadatos {
     public static Optional<byte[]> de(byte[] datos, String tipo) {
         try {
             return switch (tipo) {
-                case TipoRealDeArchivo.JPEG -> jpeg(datos);
-                case TipoRealDeArchivo.PNG -> png(datos);
-                case TipoRealDeArchivo.WEBP -> webp(datos);
+                case "image/jpeg" -> jpeg(datos);
+                case "image/png" -> png(datos);
+                case "image/webp" -> webp(datos);
                 default -> Optional.empty();
             };
         } catch (IndexOutOfBoundsException | java.nio.BufferUnderflowException | IllegalArgumentException truncado) {

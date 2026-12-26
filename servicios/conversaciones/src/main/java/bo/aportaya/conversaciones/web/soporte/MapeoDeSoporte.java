@@ -79,6 +79,7 @@ public final class MapeoDeSoporte {
         t.setProximoVencimientoEn(v.proximoVencimientoEn());
         t.setVencido(v.vencido());
         t.setCuentaSuspendida(v.cuentaSuspendida());
+        t.setReferenciaVerificada(v.referenciaVerificada());
         t.setResueltoEn(c.resueltoEn());
         t.setCerradoEn(c.cerradoEn());
         return t;
