@@ -446,6 +446,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 299 | TEST (no frena) | El despliegue reintenta solo si el cambio de base choca con un trabajo en curso | T1, R4 |
 | 300 | TEST | El portal del negocio muestra las fotos y los audios de sus propios chats (corrida chica) | E5, R3, R4 |
 | 301 | PRODUCCIÓN | Decidir si cada sucursal ve solo sus chats con clientes (decisión del usuario) | E3, E5, R4 |
+| 302 | TEST | Quien crea un grupo desde la app puede invitar por número (corrida chica si llega con vistos; si no, paso 2) | E12, R5, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
