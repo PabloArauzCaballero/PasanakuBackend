@@ -15,10 +15,10 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 
 | Qué | Commit | Situación |
 |---|---|---|
-| `dev` | `bb206ad7e` | verde |
+| `dev` | `0f9d66ea4` | entró #1200 a las 02:45 UTC |
 | `test` | `a1cea2507` | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
-| Cuarta tanda, #1189 | `2f73f64ad` | aprobada; al corte faltaban «Release iOS» y «Los cinco corredores» |
+| Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
 | Última tanda, #1196 | `61372503e` | CI corriendo; incluye #1189 y #1200. Conformes R4, R5 y R7. Faltan R1, R2, R3 y R6 |
 | Corrida chica | `759e7cb77` | la arma E5 sobre `61372503e`; sin compilar entera, faltan el extracto y la 303 |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
@@ -30,9 +30,11 @@ en TEST 274 (18,4 %).
 
 ## Qué sigue
 
-1. Fusionar #1189 a `dev` cuando su CI esté toda en verde y `dev` siga en `bb206ad7e`. Esperar `dev` en verde.
-2. #1017 (documentos).
-3. #1196, con su CI en verde y los vistos que faltan sobre `61372503e`.
+1. Fusionar #1196 a `dev` cuando toda su CI esté verde, iPhone incluido, y estén los vistos de R1, R2, R3 y R6. Contiene
+   #1189 y #1200. Unida a `dev` `0f9d66ea4` da su mismo árbol (`26dde56e33a4`); si `dev` se movió, repetir esa comprobación
+   con `git merge-tree --write-tree origin/dev 61372503e` y, si difiere, unir `dev` y correr la CI de nuevo.
+2. Esperar `dev` en verde.
+3. #1017 (documentos).
 4. Corrida chica: 285, 296, 262 (partes 2 y 3), 300, 299, 281, guion del operador, extracto de E4, texto de AP-CU11-25,
    303 (semillas de tarifas sin repetidos; obligatoria para el paso 1)
    y, si llega con vistos, 302.
@@ -54,5 +56,5 @@ El respaldo de E15 se apoya en ramas `-h19` y `-h21` de E15 y `-h18` de E11: no 
 - A `dev`: PR propio, visto sobre el commit exacto, CI verde. Dinero, identidad y permisos, control completo.
 - A `test`: solo quien coordina, con respaldo hecho, autodespliegue en pausa y las condiciones del paso 1 cumplidas.
 - Nunca saltear protecciones, borrar ramas, publicar secretos ni describir acá una falla abierta.
-- No tocar los PR de Pablo, dependabot ni #972. No fusionar #1199 ni #1200 aparte: su cambio ya va en #1196.
+- No tocar los PR de Pablo, dependabot ni #972. #1200 ya está en `dev`. No fusionar #1199 aparte.
 - `1e8b4b37d` y `3e5991fe2` no entran.
