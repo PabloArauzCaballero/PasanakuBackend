@@ -18,7 +18,33 @@ final class FotoDeEnsayo {
         for (int i = 0; i < bytes; i++) {
             b[i] = (byte) ((i * 2654435761L) >>> 13 & 0x7F); // nunca 0xFF: no aparece una marca en el medio
         }
-        byte[] inicio = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xDA, 0, 8, 1, 1, 0, 0, 63, 0};
+        byte[] inicio = { // SOI, medidas (SOF0) y barrido: sin medidas no es una foto
+            (byte) 0xFF,
+            (byte) 0xD8,
+            (byte) 0xFF,
+            (byte) 0xC0,
+            0,
+            11,
+            8,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0x11,
+            0,
+            (byte) 0xFF,
+            (byte) 0xDA,
+            0,
+            8,
+            1,
+            1,
+            0,
+            0,
+            63,
+            0
+        };
         System.arraycopy(inicio, 0, b, 0, inicio.length);
         b[bytes - 2] = (byte) 0xFF;
         b[bytes - 1] = (byte) 0xD9;
@@ -34,6 +60,44 @@ final class FotoDeEnsayo {
                 .put(exif)
                 .array();
         return junta(Arrays.copyOf(limpio, 2), segmento, Arrays.copyOfRange(limpio, 2, limpio.length));
+    }
+
+    /** Un JPEG que se abre de verdad, sacado con el telefono de costado (orientacion 6) y con la ubicacion en el EXIF. */
+    static byte[] jpegDeCostado() {
+        byte[] limpio = jpegQueSeAbre();
+        byte[] tiff = ByteBuffer.allocate(26 + MARCA.length)
+                .put(new byte[] {'M', 'M', 0, 42})
+                .putInt(8)
+                .putShort((short) 1)
+                .putShort((short) 0x0112)
+                .putShort((short) 3)
+                .putInt(1)
+                .putInt(6 << 16)
+                .putInt(0)
+                .put(MARCA)
+                .array();
+        byte[] exif = junta("Exif\0\0".getBytes(StandardCharsets.US_ASCII), tiff);
+        byte[] segmento = ByteBuffer.allocate(4 + exif.length)
+                .putShort((short) 0xFFE1)
+                .putShort((short) (2 + exif.length))
+                .put(exif)
+                .array();
+        return junta(Arrays.copyOf(limpio, 2), segmento, Arrays.copyOfRange(limpio, 2, limpio.length));
+    }
+
+    /** La misma imagen, sin metadatos. */
+    static byte[] jpegQueSeAbre() {
+        var imagen = new java.awt.image.BufferedImage(16, 8, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        for (int x = 0; x < 8; x++) {
+            imagen.setRGB(x, 1, 0xCC3344);
+        }
+        var b = new java.io.ByteArrayOutputStream();
+        try {
+            javax.imageio.ImageIO.write(imagen, "jpg", b);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return b.toByteArray();
     }
 
     static byte[] pngConUbicacion() {

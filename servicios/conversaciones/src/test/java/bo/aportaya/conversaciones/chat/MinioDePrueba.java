@@ -51,6 +51,11 @@ final class MinioDePrueba {
         return Base64.getDecoder().decode(enElContenedor("mc cat ensayo/" + BUCKET + "/" + objeto + " | base64 -w0"));
     }
 
+    /** Lo que el almacen sabe del objeto ademas de sus bytes: tipo y metadatos. */
+    static String metadatos(String objeto) {
+        return enElContenedor("mc stat --json ensayo/" + BUCKET + "/" + objeto);
+    }
+
     /** Deja un objeto como lo dejaba una version anterior del servicio. */
     static void ponerCrudo(String objeto, byte[] datos) {
         url();

@@ -111,11 +111,11 @@ public class CU152Adjuntos {
                         actor,
                         guardado.clave().toString(),
                         tipo,
-                        archivo.bytes(),
+                        guardado.bytes(),
                         guardado.hashSha256(),
                         duracion,
                         tx.ahora());
-                return new VistaAdjunto(id, tipo, archivo.bytes(), duracion, null, null, "PENDIENTE");
+                return new VistaAdjunto(id, tipo, guardado.bytes(), duracion, null, null, "PENDIENTE");
             });
         } catch (ErroresDelChat.LimiteDeEnvio fueraDelTope) {
             darDeBaja(guardado);
