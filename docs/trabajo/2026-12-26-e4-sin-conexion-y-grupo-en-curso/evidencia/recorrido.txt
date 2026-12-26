@@ -11,3 +11,5 @@ Consola: solo los cortes provocados.
 
 flutter test test/identidad (demasiados intentos y aviso a la vista) -> 01:01 +280: All tests passed!
   sin llevar el aviso a la vista -> «a 360 y después de escribir, el aviso se ve» [E] en la declaracion
+
+«Sin entrega, plata devuelta» y «Volver a entrar», sobre la ultima union (88e35be31): test/alianzas y cambiar_clave_test -> +220: All tests passed!; goldens de la app -> +510

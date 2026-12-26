@@ -24,6 +24,7 @@
 | H1.S1.M5 | Varios intentos al cambiar la contraseña, `AP-CU04-05` | Dice desde cuándo se puede volver a probar y da la salida | `flutter test test/identidad/cambiar_clave_test.dart` → verde | HECHO |
 | H1.S1.M6 | Recorrido de la compra con servicios reales | Una sola compra tras perder la respuesta | navegador contra el armado local → `evidencia/recorrido.txt` | HECHO |
 | H1.S1.M7 | El aviso de un fallo se ve a 360 px después de escribir, en «Cambiar contraseña» y «Verificación adicional» | El título del aviso se puede tocar | `flutter test test/identidad` → verde; en rojo sin el arreglo en la segunda | HECHO |
+| H1.S1.M8 | Una compra devuelta dice «Sin entrega, plata devuelta»; y si al cambiar la contraseña se cierra esta sesión, el botón es «Volver a entrar» | Cierto si se canceló o venció; el botón lleva al ingreso | `flutter test test/alianzas test/identidad/cambiar_clave_test.dart` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
