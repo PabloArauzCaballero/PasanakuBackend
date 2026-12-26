@@ -92,11 +92,11 @@ Definitiva: `61372503e`. Base `88e35be31`. Los vistos de una pieza no aprueban l
 Antes de fusionarla: que contenga cada commit de la tabla y NO contenga `f4ba6eaa7`, `0c9c8e696` ni `1e8b4b37d` (comprobado
 sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `61372503e` y toda la CI en verde.
 
-**Vistos sobre el commit final `61372503e`, sujetos a su CI, escritos en #1196:** R3, R4, R5 y R7. **Faltan:** R1 (3.141 pruebas sin
-fallas en núcleo, ERP y aportes; le quedan garantía, inversiones, cumplimiento, auditoría y grupos), R2 (aprobó `50c9180b7`; le
-queda la pantalla de invitar, `b11ca9581`) y R6 (pagos, carreras, alarmas, esquema y permisos por cargo bien, 2.386 pruebas de
-pantallas sin fallas; le queda entrar con cada cargo, las capturas y la suite de identidad; depende del E2E de la CI).
-T2 pasó con servicios reales 250, 261 y 270. D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
+**Vistos sobre el commit final `61372503e`, sujetos a su CI, escritos en #1196:** R2, R3, R4, R5 y R7. **Faltan:** R1 (3.141 pruebas
+sin fallas en núcleo, ERP y aportes; le quedan garantía, inversiones, cumplimiento, auditoría y grupos) y R6 (todo bien, 37 cargos
+contra 51 pantallas; le queda repetir tres rutas de administración, las capturas y la suite de identidad).
+T2 pasó con servicios reales sobre `50c9180b7`; le quedan 276, #1200 y devoluciones, sobre la punta final de la corrida chica.
+D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
 
 **Condiciones de R7 para subirla:** publicar grupos, después aportes, después núcleo-financiero ·
 `APORTAYA_RETENCION_VENCIMIENTO_CRON=-` hasta resolver las entregas sin pagar · correr
@@ -173,7 +173,8 @@ y la abre con `git fetch <archivo> <rama>`.
 191 `268f13c7a` · #1195 `5cbccc645` · `9df871d73` (E6) · 288 `da17241bb` (E4).
 A medias, NO unir: 194 `cd479c1cb` · registros sin saldos `b649a8cc3` · movimientos sin identificadores `0c04567dd` (E1).
 Cada una dice en su REPORTE qué falta.
-Sin commit todavía: 268, 292, 294, 297 y 301. 302 es de TEST. Lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
+268 `7d15828db` (E12, sin revisar) · 200 `ccb5d942a` (E11, sin revisar) · recuperación asistida `f80e5e554` (E17, sin revisar).
+Sin commit todavía: 292, 294, 297 y 301. 302 es de TEST. Lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
 Al unir 230/240 con la 261 chocan en `CU25DeclararIncumplimiento.java`: queda la llamada de la 261 (`aFavor.aplicar`), y
 `CU25AtrasoDesestimadoTest` tiene que pasar. E6 agrega un control al unirlas.
 
