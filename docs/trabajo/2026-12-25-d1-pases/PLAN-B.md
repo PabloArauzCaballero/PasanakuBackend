@@ -2,7 +2,7 @@
 
 Propuesta del 26/12, 02:05 UTC, para que la elija el usuario. El plan principal no cambia mientras tanto. Sale de leer el código de `test` (a1cea2507), #1189 (2f73f64ad) y la última unión, primero en 88e35be31 y después en 26e19ad9f. No se probó en ejecución.
 
-**Recomendación:** hacerlo, con el paso 1 = **#1189, la última unión y una corrida mínima con la 285 y la 296**. #1189 solo, no. El paso 2 lleva la corrida chica, la cuota con código, lo que espera permiso (E2, E7, E8, E9, E10) y la tanda visual.
+**Recomendación:** hacerlo, con el paso 1 = **#1189, la última unión y una corrida mínima con la 285, la 296 y el motivo de la 205 en la app**. #1189 solo, no. El paso 2 lleva la corrida chica, la cuota con código, lo que espera permiso (E2, E7, E8, E9, E10) y la tanda visual.
 
 **Lo que cuesta:** dos cierres de TEST de 6 horas en vez de uno, y dos corridas completas de comprobaciones. **Lo que tiene que aceptar el usuario:** TEST recibe antes el paso 1 sin la tanda visual, que él había pedido antes de TEST.
 
@@ -45,8 +45,8 @@ La app del paso 1 sale del mismo commit que el servidor. **La app instalada hoy 
 La orquestadora la acepta para el paso 1, hasta el paso 2, si se cumplen tres cosas:
 
 - [ ] R7 lo confirma. Pedido.
-- [ ] La app muestra un motivo entendible. **Hoy no se cumple** (leído en 26e19ad9f): el servidor contesta 422 `AP-CU11-25`, la app no conoce ese código y muestra «Algo salió mal de nuestro lado. Probá de nuevo en un momento». Además ofrece «Reintentar el retiro» diciendo que no sabe si llegó, y ese reintento se vuelve a rechazar mientras el primero siga en camino. Hace falta un cambio chico en la app: sumar el código a `errores_del_dinero.dart` con su texto, y a `rechazos_definitivos.dart`, con su prueba. Podría ir en la corrida mínima.
-- [ ] El aviso a quienes prueban dice: «Si pedís dos retiros iguales, el segundo se rechaza. Esperá a que el primero termine y a que pasen 10 minutos desde que lo pediste, o cambiá el importe».
+- [ ] La app muestra un motivo entendible. **Hoy no se cumple** (leído en 26e19ad9f): el servidor contesta 422 `AP-CU11-25`, la app no conoce ese código y muestra «Algo salió mal de nuestro lado. Probá de nuevo en un momento». Además ofrece «Reintentar el retiro» diciendo que no sabe si llegó, y ese reintento se vuelve a rechazar mientras el primero siga en camino. Hace falta un cambio chico en la app: sumar el código a `errores_del_dinero.dart` con su texto, y a `rechazos_definitivos.dart`, con su prueba. La orquestadora se lo asignó a E4, con visto de R1, para la corrida mínima.
+- [ ] Mandar el aviso a quienes prueban, con este texto, aprobado por la orquestadora: «Si pedís dos retiros iguales, el segundo se rechaza. Esperá a que el primero termine y a que pasen 10 minutos desde que lo pediste, o cambiá el importe».
 
 **Solo faltan; TEST queda como hoy (29):**
 
