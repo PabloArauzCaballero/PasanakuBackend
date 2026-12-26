@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 151
+total_casos: 152
 fecha: 2026-08-14
 ---
 
