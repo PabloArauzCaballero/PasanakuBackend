@@ -77,6 +77,7 @@ class CribadosRepresentanteWebTest {
                                 + "\"representanteDocumento\":\"7654321\"}")
                         .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.listasSimuladas").value(true))
                 .andExpect(jsonPath("$.representanteNombre").doesNotExist());
         ArgumentCaptor<CU143CribarContraparte.Entrada> entrada =
                 ArgumentCaptor.forClass(CU143CribarContraparte.Entrada.class);

@@ -159,7 +159,6 @@ class CribadosControllerWebTest {
                 .andExpect(jsonPath("$.resultado").value("COINCIDENCIA_POTENCIAL"))
                 .andExpect(jsonPath("$.coincidencias").value(1))
                 .andExpect(jsonPath("$.versionesListas").value("DOBLE-DECLARADO-A2-11"))
-                .andExpect(jsonPath("$.listasSimuladas").value(true))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("Sintetico"))))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("1234567"))));
     }

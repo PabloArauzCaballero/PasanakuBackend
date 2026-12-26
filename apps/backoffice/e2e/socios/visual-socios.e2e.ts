@@ -80,6 +80,8 @@ for (const v of VIEWPORTS) {
       await abrir('decision', /Todavía faltan datos o documentos/)
       await abrir('paquete', /cuando el expediente está aprobado/, 'paso-paquete-bloqueado')
       for (const tipo of ['MATRICULA_SEPREC', 'PODER_REPRESENTANTE']) estado.documentos.push({ ...estado.documentos[0]!, documentoId: tipo, tipo, reservado: tipo === 'PODER_REPRESENTANTE' })
+      await abrir('documentos', 'Poder del representante', 'paso-documentos-con-reservado')
+      await expect(page.getByRole('button', { name: /(Descargar|Abrir) Poder/ })).toHaveCount(0)
       Object.assign(estado, { estado: 'APROBADO', cribado: { cribadoId: 'c', resultado: 'SIN_COINCIDENCIA' }, beneficiarios: estado.beneficiarios.map((b) => ({ ...b, resultadoCribado: 'DESCARTADA' })), cuenta: { ...estado.cuenta, estadoVerificacion: 'VERIFICADO' } })
       await abrir('paquete', 'Sintético de prueba')
       estado.paquete = { paqueteId: PAQUETE.paqueteId, codigo: PAQUETE.codigo, nombre: PAQUETE.nombre }

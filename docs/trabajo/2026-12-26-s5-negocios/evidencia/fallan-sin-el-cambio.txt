@@ -16,3 +16,19 @@ QuienAbreLosReservadosWebTest > Cumplimiento lo abre con motivo, como adjunto y 
 7 tests completed, 5 failed
 > Task :servicios:publicidad:webTest FAILED
 BUILD FAILED in 44s
+
+== 216 (reglas de arranque, marca, decision, cliente y cartel quitadas) ==
+ClientesDelExpedientePorHttpTest > cribado sin la marca de listas simuladas (límite): no se da por real, se toma como simulado FAILED
+DobleDeListasSoloFueraDeProduccionTest > correcto: con la variable, en local (el perfil de TEST) se instalan las simuladas y lo dicen FAILED
+DobleDeListasSoloFueraDeProduccionTest > inválido: con la variable, en production o staging el servicio no arranca, ni sumando el perfil local FAILED
+9 tests completed, 2 failed
+14 tests completed, 1 failed
+CU143CribadoDeContraparteTest > Dado un control contra listas simuladas · Entonces la fila lo dice, no se puede borrar la marca, y una fila sin marca se lee como simulada FAILED
+18 tests completed, 1 failed
+CU143ListasSimuladasTest > rechaza también si lo único simulado es el control de un beneficiario, o si la fila no tiene la marca FAILED
+CU143ListasSimuladasTest > Dado un control en listas hecho contra listas simuladas · Cuando se revisa el expediente en producción · Entonces falta el CRIBADO y no se puede aprobar; en TEST alcanza, con el aviso a la vista FAILED
+4 tests completed, 2 failed
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   backoffice  src/app/rutas/publicidad/socios/aviso-de-listas-simuladas.spec.ts > AvisoDeListasSimuladas · CU-143 > correcto · control en listas: con listas simuladas se avisa, sin resolver y ya aprobado
+ FAIL   backoffice  src/app/rutas/publicidad/socios/aviso-de-listas-simuladas.spec.ts > AvisoDeListasSimuladas · CU-143 > correcto · decisión: con listas simuladas se avisa, sin resolver y ya aprobado
+      Tests  2 failed | 2 passed (4)
