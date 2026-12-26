@@ -14,7 +14,7 @@ La parte de los retiros la aprobó la orquestadora.
 
 Se manda recién con todas las comprobaciones bien.
 
-> **AportaYa de prueba ya está abierto. Antes de entrar tenés que actualizar la app: es obligatorio.** Con la app anterior no vas a poder comprar, y otras cosas pueden fallar.
+> **AportaYa de prueba ya está abierto. Antes de entrar tenés que actualizar la app: es obligatorio.** Con la app anterior podés ver tu saldo y transferir, pero no comprar, y otras cosas pueden fallar.
 >
 > **En Android**, bajá la app nueva de acá e instalala encima de la que tenés:
 > [DIRECCIÓN DE LA APP]

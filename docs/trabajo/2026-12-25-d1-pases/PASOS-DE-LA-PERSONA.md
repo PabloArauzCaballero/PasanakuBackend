@@ -11,6 +11,7 @@ Las filas con ★ necesitan el número del PR del pase. Si no está el sábado, 
 | # | Qué hace | Paso de la guía | Tiene que salir |
 |---|---|---|---|
 | 1 | Abrir la terminal, mirar versión y memoria, y correr `guardadas` | «Antes de empezar», y `guardadas` en el paso 6 | `1`, versión `2cb096d08` y `SEGUIR` en las dos |
+| 1-bis | **Leer cuánto tardó en construir este servidor**, y mandarlo a la orquestadora. Se puede hacer ya | 1-E | `SEGUIR` |
 | 2 | Cargar en Coolify las claves y direcciones nuevas. **Los interruptores no: van el domingo** | 1 | — |
 | 3 ★ | Crear las cuentas de servicio y cargarlas en Coolify | 1 y 1-B | `SEGUIR` |
 | 4 | Mandar el correo de prueba, y ver que nadie del personal quede afuera | 1-C | `MANDADO`, recibido, y ninguna fila `FRENA` |
@@ -33,7 +34,7 @@ Las filas con ★ necesitan el número del PR del pase. Si no está el sábado, 
 | 12:40 | 15 | Mandar el aviso de que TEST volvió | [AVISO](./AVISO-A-QUIENES-PRUEBAN.md) | — |
 | | 16 | Volver a prender lo automático | 8 | Los dos temporizadores en la lista |
 
-De 12:40 a 14:00 es margen. Las horas son estimadas: nadie midió la construcción en el servidor.
+De 12:40 a 14:00 es margen. Las horas son estimadas; la de construir se corrige con lo que dé la fila 1-bis.
 
 - **Si a las 14:00 no dice `listo en`:** avisar a la orquestadora. Volver atrás tiene que terminar antes de las 20:00.
 - **No se cierra TEST después de las 12:00.** La guía frena recién a las 16:00, pero ya no alcanza para las 6 horas y volver atrás.

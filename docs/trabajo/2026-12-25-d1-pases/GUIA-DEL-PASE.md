@@ -427,6 +427,49 @@ docker exec -e LISTA="$LISTA" coolify php artisan tinker --execute='$l=array_fil
 
 Tiene que salir `SEGUIR`. Con `PARAR`, corregir en Coolify las que nombra y repetir. Si no sale nada, tampoco seguir: no se pudo leer Coolify.
 
+## Paso 1-E · Cuánto tarda en construir este servidor (no cambia nada)
+
+**Se hace primero, y se puede hacer ya mismo.** Es lo único grande que nadie sabía. El servidor construyó todo el 25/12, con el tramo 1 (`fc3963287`), y su registro guarda las horas. Solo lee:
+
+```bash
+tiempos() {
+  python3 - "${1:-logs/autodespliegue.log}" <<'P'
+import re, sys, datetime as d
+r = None; hechas = []
+for l in open(sys.argv[1], errors="replace"):
+    m = re.match(r"\[(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\] (.*)", l)
+    if not m: continue
+    t, x = d.datetime.fromisoformat(m[1]), m[2]
+    a = re.match(r"test avanzo: \S* -> (\w+)", x)
+    if a: r = {"sha": a[1], "ini": t, "pasos": [], "fin": None, "listo": None, "mal": ""}; hechas.append(r)
+    elif r and x.startswith("construyendo "): r["pasos"].append((t, x[13:]))
+    elif r and x.startswith("desplegando"): r["fin"] = t
+    elif r and x.startswith("SIN DESPLEGAR"): r["fin"] = t; r["mal"] = " NO DESPLEGO"
+    elif r and x.startswith("listo en"): r["listo"] = t
+mi = lambda a, b: "%d min" % round((b - a).total_seconds() / 60) if a and b else "?"
+for r in hechas[-8:]:
+    n = sum("construir.sh" in p for _, p in r["pasos"])
+    print(f'{r["ini"]:%d/%m %H:%M} {r["sha"]}: construir {mi(r["ini"], r["fin"])}, desplegar {mi(r["fin"], r["listo"])}, {n} servicios{r["mal"]}')
+c = [r for r in hechas if r["fin"] and not r["mal"] and sum("construir.sh" in p for _, p in r["pasos"]) >= 15]
+if not c: print("SIN DATO: ninguna construccion completa en este registro")
+else:
+    r = c[-1]; m = (r["fin"] - r["ini"]).total_seconds() / 60
+    print(f'ultima completa: {r["sha"]}, {m:.0f} minutos'); h = r["pasos"] + [(r["fin"], "")]
+    for s, p in sorted(((h[i + 1][0] - h[i][0]).total_seconds(), h[i][1]) for i in range(len(h) - 1))[:-5:-1]: print(f"  {s / 60:.0f} min  {p[:70]}")
+    print("SEGUIR" if m <= 120 else "AVISAR: tarda mas de las 2 horas reservadas")
+P
+}
+tiempos | tee respaldos/tiempos-de-construccion.txt
+```
+
+Mandar esa salida a la orquestadora y a F1: no tiene claves ni datos personales.
+
+- **`SEGUIR`:** la última construcción completa entró en las 2 horas reservadas. La ventana de 08:00 a 14:00 queda con 1 hora y 20 minutos de margen.
+- **`AVISAR`:** tarda más. Hasta 3 horas y 20 minutos todavía entra, sin margen. Con más, la orquestadora agranda la ventana o cambia el día **antes** de avisar a quienes prueban.
+- **`SIN DATO`:** avisar. No se inventa un número: se reserva lo que dice la tabla de tiempos, y el domingo se cierra a las 08:00 en punto.
+
+**Por qué no se construye todo antes de cerrar.** Los servicios se compilan contra la base ya actualizada, y con la base nueva los servicios viejos rechazan transferencias. El guion hace las dos cosas juntas, con la entrada cerrada, y es el que se ensayó. Construir aparte y saltear ese paso sería un camino sin probar.
+
 ## Paso 2 · Frenar lo automático
 
 ```bash
@@ -2206,13 +2249,13 @@ Repetir el paso 7. `pasanaku_pase` queda guardada, por si hay que rescatar algo.
 
 ## Cuánto tarda y qué se ensayó
 
-**Avisar que TEST va a estar cerrado 6 horas, de 08:00 a 14:00 de Bolivia.** Puede volver antes. Nadie midió la construcción en el servidor: es la parte más larga y la menos segura.
+**Avisar que TEST va a estar cerrado 6 horas, de 08:00 a 14:00 de Bolivia.** Puede volver antes. La construcción es la parte más larga: el paso 1-E dice cuánto tardó la última vez en este servidor.
 
 | Tramo, con TEST cerrado | Reservar | De dónde sale |
 |---|---|---|
 | Cerrar, respaldar, probar el respaldo, proteger la base e instalar los guiones | 30 minutos | Estimado; el respaldo de T1 tardó menos de un segundo, con una base chica |
 | Fusionar, esperar la app y confirmar los canales | 30 minutos | La app: medida, 16 a 23. Los canales ya están creados desde el paso 3-C |
-| Construir | 2 horas | **Sin medir en el servidor** |
+| Construir | 2 horas | Se lee el sábado en el registro del servidor (paso 1-E). Como referencia, en una máquina de 4 núcleos el primer servicio tardó 2 minutos y cada uno de los siguientes, menos de medio minuto, sin contar las webs ni la app |
 | Reemplazar los servicios | 10 minutos | Medido en ensayo: 2 minutos y medio |
 | Comprobar todo antes de avisar que volvió | 1 hora y media | Estimado: hay esperas de 5, 10 y 15 minutos, y hacen falta varias personas |
 | Margen, para repetir una construcción | 1 hora y 20 minutos | — |
