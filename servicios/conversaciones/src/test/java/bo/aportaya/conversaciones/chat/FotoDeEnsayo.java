@@ -51,17 +51,28 @@ final class FotoDeEnsayo {
                 cuerpo);
     }
 
-    /** Un M4A con la ubicacion donde la pone un telefono: {@code moov/udta} y {@code moov/meta}. */
+    /** Un M4A de iPhone con la ubicacion donde la pone un telefono: {@code moov/udta} y {@code moov/meta}. */
     static byte[] m4aConUbicacion() {
+        return audioDeTelefono("M4A ", "soun");
+    }
+
+    /** @param marca {@code M4A } en iPhone, {@code mp42} en Android. @param pista {@code soun}, o {@code vide} en un video. */
+    static byte[] audioDeTelefono(String marca, String pista) {
+        byte[] hdlr = junta(new byte[8], pista.getBytes(StandardCharsets.US_ASCII), new byte[13]);
         byte[] sonido = new byte[600];
         Arrays.fill(sonido, (byte) 7);
         return junta(
-                caja("ftyp", "M4A \0\0\0\0M4A ".getBytes(StandardCharsets.US_ASCII)),
+                caja("ftyp", (marca + "\0\0\0\0isom").getBytes(StandardCharsets.US_ASCII)),
                 caja(
                         "moov",
                         junta(
                                 caja("mvhd", new byte[100]),
-                                caja("trak", junta(caja("tkhd", new byte[84]), caja("udta", MARCA))),
+                                caja(
+                                        "trak",
+                                        junta(
+                                                caja("tkhd", new byte[84]),
+                                                caja("mdia", caja("hdlr", hdlr)),
+                                                caja("udta", MARCA))),
                                 caja("udta", caja("\u00a9xyz", MARCA)),
                                 caja("meta", MARCA))),
                 caja("mdat", sonido));

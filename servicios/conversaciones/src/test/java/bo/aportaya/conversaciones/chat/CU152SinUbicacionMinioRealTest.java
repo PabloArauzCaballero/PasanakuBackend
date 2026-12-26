@@ -55,7 +55,8 @@ class CU152SinUbicacionMinioRealTest extends BaseDelChat {
                 Arguments.of("image/jpeg", "IMAGEN", FotoDeEnsayo.jpegConUbicacion()),
                 Arguments.of("image/png", "IMAGEN", FotoDeEnsayo.pngConUbicacion()),
                 Arguments.of("image/webp", "IMAGEN", FotoDeEnsayo.webpConUbicacion()),
-                Arguments.of("audio/mp4", "AUDIO", FotoDeEnsayo.m4aConUbicacion()));
+                Arguments.of("audio/mp4", "AUDIO", FotoDeEnsayo.m4aConUbicacion()),
+                Arguments.of("audio/mp4", "AUDIO", FotoDeEnsayo.audioDeTelefono("mp42", "soun")));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -121,6 +122,22 @@ class CU152SinUbicacionMinioRealTest extends BaseDelChat {
         MinioDePrueba.ponerCrudo(limpia.nombreEnBucket(), FotoDeEnsayo.jpegDe(500));
         assertThat(minio.leer(limpia).datos()).hasBinaryContent(FotoDeEnsayo.jpegDe(500));
         assertThat(minio.urlTemporal(limpia, Duration.ofMinutes(1))).startsWith("http");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza con 422 AP-CU152-03 un video con la marca de un audio de Android y un audio cortado; no guarda nada")
+    void audiosQueNoSon() {
+        UUID cliente = usuario();
+        UUID conversacion = conversacion(cliente, usuario());
+        byte[] audio = FotoDeEnsayo.audioDeTelefono("mp42", "soun");
+        for (byte[] malo :
+                List.of(FotoDeEnsayo.audioDeTelefono("mp42", "vide"), Arrays.copyOf(audio, audio.length - 1))) {
+            assertThatThrownBy(() ->
+                            cuAdjuntos.subir(conversacion, new ArchivoSubido(malo.length, malo), 1_000, como(cliente)))
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU152-03"));
+        }
+        assertThat(minio.listar(AmbitoArchivo.CHAT, conversacion.toString())).isEmpty();
     }
 
     @Test

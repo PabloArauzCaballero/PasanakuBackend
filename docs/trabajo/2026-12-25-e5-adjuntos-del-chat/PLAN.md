@@ -33,6 +33,18 @@
 
 Al subir lo limpia la condición 111, de otra sesión: no va acá.
 
+## H3 — Entran los audios que graba la app en Android y en iPhone (condición 296)
+**CA:** Dado un audio grabado con la app en cualquiera de los dos teléfonos, cuando se manda por el chat, entonces entra; un video, no. **DoD:** `check` de `comun-archivos` e integración de `conversaciones`. **Estado:** HECHO
+### H3.S1 — Reconocerlos
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Lista cerrada: `M4A ` (iPhone) y `mp42` (Android), solo si todas las pistas son de sonido | 1 s y 5 MB entran; video, cortado y otra marca, no | `AudioDeTelefonoTest` | HECHO |
+| H3.S1.M2 | Un archivo con miles de cajas anidadas se rechaza | sin agotar la pila | ídem | HECHO |
+| H3.S1.M3 | Por el chat, con MinIO y PostgreSQL | el de Android entra y sale sin ubicación; el disfrazado, 422 | `CU152SinUbicacionMinioRealTest` | HECHO |
+
+El chat de soporte admite solo fotos: ahí no hay audios.
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
