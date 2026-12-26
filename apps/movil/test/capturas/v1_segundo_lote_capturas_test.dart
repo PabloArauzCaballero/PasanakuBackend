@@ -4,7 +4,6 @@ library;
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/dominio.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/pantalla_de_bandeja.dart';
-import 'package:aportaya_movil/pantallas/notificaciones/proveedor_bandeja.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligacion_abierta.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proxima_cuota.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/mi_cobro.dart'
@@ -17,6 +16,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
+import '../notificaciones/bandeja_de_prueba.dart';
 import 'ayudas_de_captura.dart';
 import 'rediseno/adaptador_por_contrato.dart';
 import 'rediseno/inventario.dart';
@@ -29,34 +29,26 @@ const _salida =
     '../../../../docs/trabajo/2026-12-25-v1-visual-app/evidencia/capturas';
 const _grupo = 'c6900000-0000-4000-8000-0000000000f1';
 
-class _Bandeja extends BandejaNotificaciones {
-  @override
-  List<Notificacion> build() {
-    final ahora = DateTime.now();
-    Notificacion a(
-      int i,
-      String titulo,
-      String tono,
-      String? ruta,
-      bool leida,
-    ) => Notificacion(
-      id: 'a$i',
-      titulo: titulo,
-      detalle: 'Detalle sintético del aviso.',
-      cuando: ahora.subtract(Duration(hours: i * 9)),
-      tono: tono,
-      ruta: ruta,
-      leida: leida,
-    );
-    return [
-      a(0, 'Se acreditó tu carga', 'ok', '/billetera/inicio', false),
-      a(1, 'Tu aporte vence mañana', 'aviso', '/pasanaku', false),
-      a(2, 'Tu compra está lista', 'info', '/alianzas/mis-compras', true),
-      a(3, 'Te escribió un negocio', 'info', '/conversaciones', true),
-      a(4, 'Entraste desde otro teléfono', 'error', '/identidad', true),
-      a(5, 'Novedades de AportaYa', 'marca', null, true),
-    ];
-  }
+List<Notificacion> _avisos() {
+  final ahora = DateTime.now();
+  Notificacion a(int i, String titulo, String tono, String? ruta, bool leida) =>
+      Notificacion(
+        id: 'a$i',
+        titulo: titulo,
+        detalle: 'Detalle sintético del aviso.',
+        cuando: ahora.subtract(Duration(hours: i * 9)),
+        tono: tono,
+        ruta: ruta,
+        leida: leida,
+      );
+  return [
+    a(0, 'Se acreditó tu carga', 'ok', '/billetera/inicio', false),
+    a(1, 'Tu aporte vence mañana', 'aviso', '/pasanaku', false),
+    a(2, 'Tu compra está lista', 'info', '/alianzas/mis-compras', true),
+    a(3, 'Te escribió un negocio', 'info', '/conversaciones', true),
+    a(4, 'Entraste desde otro teléfono', 'error', '/identidad', true),
+    a(5, 'Novedades de AportaYa', 'marca', null, true),
+  ];
 }
 
 Map<String, Object?> _participacion(
@@ -164,10 +156,7 @@ void main() {
         ).overrideWith((_) async => _detalle(iniciado: true)),
       ],
     ),
-    'campana': (
-      const PantallaDeBandeja(),
-      [bandejaProvider.overrideWith(_Bandeja.new)],
-    ),
+    'campana': (const PantallaDeBandeja(), [bandejaCon(_avisos())]),
   };
 
   for (final MapEntry(key: formato, value: (tam, brillo, letra))

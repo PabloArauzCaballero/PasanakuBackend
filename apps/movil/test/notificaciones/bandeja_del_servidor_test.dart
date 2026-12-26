@@ -1,4 +1,5 @@
 import 'package:aportaya_movil/pantallas/notificaciones/dominio.dart';
+import 'package:aportaya_movil/pantallas/notificaciones/lista_de_avisos.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/pantalla_de_bandeja.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/proveedor_bandeja.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/textos.dart';
