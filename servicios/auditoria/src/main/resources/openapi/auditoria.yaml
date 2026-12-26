@@ -9,7 +9,7 @@
 openapi: 3.1.0
 info:
   title: auditoria
-  version: 1.0.0
+  version: 1.0.1
   description: >-
     Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
