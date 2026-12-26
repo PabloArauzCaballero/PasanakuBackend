@@ -233,6 +233,8 @@ DE_DESARROLLO = {
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "true",
     "CUOTA_EXIGIR_SEGUNDO_FACTOR": "true",
     "QR_COMISION_EN_EL_LOCAL": "CERO",
+    "APORTAYA_RETENCION_VENCIMIENTO_CRON": "40 * * * * *",
+    "APORTAYA_RETENCION_VENCIMIENTO_MARGEN": "PT24H",
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "true",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
@@ -724,6 +726,9 @@ DE_ENTORNO = {
     "CUOTA_EXIGIR_SEGUNDO_FACTOR": "${CUOTA_EXIGIR_SEGUNDO_FACTOR:-false}",
     # El pago con QR en el local no le cobra comision al negocio (decision del usuario, 2026-12-25). TARIFARIO la tomaria de tarifas.
     "QR_COMISION_EN_EL_LOCAL": "${QR_COMISION_EN_EL_LOCAL:-CERO}",
+    # Condicion 250: cada cuanto vuelve solo el saldo apartado que vencio. "-" lo apaga (para empezar de a poco si hay mucho acumulado).
+    "APORTAYA_RETENCION_VENCIMIENTO_CRON": "${APORTAYA_RETENCION_VENCIMIENTO_CRON:-40 * * * * *}",
+    "APORTAYA_RETENCION_VENCIMIENTO_MARGEN": "${APORTAYA_RETENCION_VENCIMIENTO_MARGEN:-PT24H}",
     # entregas 6.0.0 · sin valor en Coolify, EXIGE el codigo. Solo TEST puede ponerlo en false mientras la app (E2) no lo mande.
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",

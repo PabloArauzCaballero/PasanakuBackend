@@ -127,6 +127,14 @@ aportaya:
       # o sin esa cuenta, 503: no se emite un extracto sin nombre.
       timeout: PT2S
 
+  # CU-13 5a (condicion 250): el saldo apartado vuelve solo cuando vence.
+  retencion:
+    vencimiento:
+      cron: "${APORTAYA_RETENCION_VENCIMIENTO_CRON:40 * * * * *}"   # "-" lo apaga; el servicio arranca igual
+      # Lo que espera de mas la de una compra: el negocio pudo entregar a tiempo y no llegar a decirlo aca, por una caida.
+      # Menos de una hora no arranca: publicidad reintenta hasta cada 30 minutos (reintento-espera-maxima).
+      margen: ${APORTAYA_RETENCION_VENCIMIENTO_MARGEN:PT24H}
+
   billetera:
     # Cuantas lineas del libro devuelve, como maximo, la consulta de movimientos recientes.
     # El contrato tambien lo acota (1..100); esto es el tope del caso de uso, no del esquema.
