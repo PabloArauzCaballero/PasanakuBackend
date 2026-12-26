@@ -457,6 +457,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 310 | PRODUCCIÓN | Bajas de mensajes en las invitaciones, con Cumplimiento (reservada) | E12, R4 |
 | 311 | TEST, paso 2 | Invitar a un segundo número sin reabrir la app: clave de pedido nueva al cambiar el número | E4, R2 |
 | 312 | TEST, paso 2 | Anular una invitación por número desde la app si el servidor ya lo permite; si no, corregir el texto AP-CU69-09 | E4, R2, R5 |
+| 313 | TEST, paso 2 | Volver a pedir la guía del backoffice al navegar si no pudo bajar (`83e57687c`, salió entera del paso 1) | E16, R6 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
