@@ -1,0 +1,16 @@
+$ ng test (layout, tareas-por-rol, avisos-internos), antes de unir la tanda
+ Test Files  12 passed (12)
+      Tests  48 passed (48)
+$ playwright test e2e/soporte (backend simulado), antes de unir la tanda
+  ✓   1 [chromium] › e2e/soporte/soporte.e2e.ts:15:7 › soporte · backoffice › del menú a resolver: tomar, responder, anotar, repriorizar, resolver; y la nota no entra al hilo (7.0s)
+  ✓   2 [chromium] › e2e/soporte/soporte.e2e.ts:67:7 › soporte · backoffice › en vivo: el mensaje de la persona aparece solo y el borrador no se pierde; el boleto no va en la URL (4.0s)
+  ✓   3 [chromium] › e2e/soporte/soporte.e2e.ts:84:7 › soporte · backoffice › otro lo tomó antes: lo explica; el diálogo cierra con Escape y devuelve el foco (4.6s)
+  ✓   4 [chromium] › e2e/soporte/soporte.e2e.ts:102:7 › soporte · backoffice › sin TICKET_ATENDER no hay entrada de menú ni pantalla, y no se pide nada (2.3s)
+  ✓   5 [chromium] › e2e/soporte/soporte.e2e.ts:111:7 › soporte · backoffice › la campana de quien atiende muestra el vencido que nadie tomó y abre el ticket; sin el permiso no se pide (6.1s)
+  ✓   6 [chromium] › e2e/soporte/visual-soporte.e2e.ts:15:9 › soporte visual — movil × light (5.2s)
+  ✓   7 [chromium] › e2e/soporte/visual-soporte.e2e.ts:15:9 › soporte visual — movil × dark (7.4s)
+  ✓   8 [chromium] › e2e/soporte/visual-soporte.e2e.ts:15:9 › soporte visual — tablet × light (9.0s)
+  ✓   9 [chromium] › e2e/soporte/visual-soporte.e2e.ts:15:9 › soporte visual — tablet × dark (6.7s)
+  ✓  10 [chromium] › e2e/soporte/visual-soporte.e2e.ts:15:9 › soporte visual — escritorio × light (8.2s)
+  ✓  11 [chromium] › e2e/soporte/visual-soporte.e2e.ts:15:9 › soporte visual — escritorio × dark (6.8s)
+  11 passed (4.4m)
