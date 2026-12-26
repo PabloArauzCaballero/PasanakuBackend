@@ -57,23 +57,23 @@ import { guiaDeProcedimientos } from './guia'
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s5); padding: var(--s5); max-width: 72rem; min-width: 0; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: var(--s5); padding: var(--s5); max-width: 72rem; min-width: 0; }
         .indice ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
     .indice a { display: inline-flex; align-items: center; min-height: var(--area-tactil); padding: 0 var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-pill); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; text-decoration: none; }
     .indice a:hover { background: var(--brand-bg); }
     a:focus-visible, section:focus-visible, article:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
-    .modulo { display: grid; gap: var(--s3); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); scroll-margin-top: calc(var(--s7) * 2); }
+    .modulo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); scroll-margin-top: calc(var(--s7) * 2); }
     .paso-a-paso { display: grid; gap: var(--s2); padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--surface-2); scroll-margin-top: calc(var(--s7) * 2); }
     .resumen { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
     ol { display: grid; gap: var(--s1); margin: 0; padding-left: var(--s5); font: var(--t-cuerpo-chico); color: var(--text-2); max-width: 75ch; }
     li strong { color: var(--text); }
-    .vista { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: var(--borde-fino) solid var(--border); scroll-margin-top: calc(var(--s7) * 2); }
+    .vista { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); padding-top: var(--s3); border-top: var(--borde-fino) solid var(--border); scroll-margin-top: calc(var(--s7) * 2); }
     h3 { margin: 0; font: var(--t-cuerpo-fuerte); color: var(--text); }
     .rutas { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-3); overflow-wrap: anywhere; }
     .planos { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: var(--s1) var(--s4); margin: 0; }
     dt { font: var(--t-cuerpo-chico); font-weight: 600; color: var(--text-2); }
     dd { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); max-width: 75ch; }
-    @media (max-width: 40rem) { :host { padding: var(--s4); } .modulo { padding: var(--s4); } .planos { grid-template-columns: 1fr; } dd { margin-bottom: var(--s2); } }
+    @media (max-width: 40rem) { :host { padding: var(--s4); } .modulo { padding: var(--s4); } .planos { grid-template-columns: minmax(0, 1fr); } dd { margin-bottom: var(--s2); } }
   `,
 })
 export class PantallaGuiaDeProcedimientos {

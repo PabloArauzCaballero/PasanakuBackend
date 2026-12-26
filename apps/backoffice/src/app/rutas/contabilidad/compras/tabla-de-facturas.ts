@@ -113,7 +113,7 @@ const EXPORTABLES = [
     :host ap-chip-estado { white-space: normal; } /* El estado largo se parte: en tablet lo tapaban las acciones. */
     .nota { display: block; margin-top: var(--s1); color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
     .otras { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s1); }
-    .motivo { display: block; min-width: 8rem; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
+    .motivo { display: block; min-width: 6.5rem; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
   `,
 })
 export class TablaDeFacturas {
