@@ -6,7 +6,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 ## Leer en este orden
 
 1. `docs/operacion/fusion/RETOMAR.md`, rama `claude/f1-retomar-20261226`: commits, vistos, orden y controles de fusión.
-2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 308 condiciones numeradas.
+2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 309 condiciones numeradas.
 3. `docs/trabajo/2026-12-25-d1-pases/` (`PLAN-B.md`, `GUIA-DEL-PASE.md`, `PASOS-DE-LA-PERSONA.md`), rama `claude/d1-pases-20261225`.
 4. `INVENTARIO.md`, `PLAN.md` y `SEGUNDA-TANDA.md`, en esta carpeta: qué se pidió.
 5. El `REPORTE.md` de cada carril, en `docs/trabajo/2026-12-25-<carril>/` de su rama `claude/<carril>-20261225` o `-hN`.
@@ -19,7 +19,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `2cb096d08` (entró #1199) | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Paso 1 completo, #1196 | `16d7ae1b8` | punta CONGELADA, con la CI corriendo desde las 04:03 UTC (es `7db59ce4c` más dos documentos): última tanda y corrida chica juntas, con 303 y 302. Unida a `dev` `0f9d66ea4` da su mismo árbol. Vistos renovados: R3 y R5; faltan R1, R2, R4, R6 y R7, y la CI |
+| Paso 1 completo, #1196 | `16d7ae1b8` | punta CONGELADA, con la CI corriendo desde las 04:03 UTC (es `7db59ce4c` más dos documentos): última tanda y corrida chica juntas, con 303 y 302. Unida a `dev` `0f9d66ea4` da su mismo árbol. Vistos renovados: R2, R3, R4, R5 y R7; faltan R1 y R6, y la CI |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
 | Todo junto a `test`, #1198 | — | borrador; no fusionar, reemplazarlo por el PR del pase |
@@ -43,6 +43,7 @@ en TEST 274 (18,4 %).
 8. Pasada final de cada flujo en tres escenarios (ideal, límite y errores), repetida hasta que no quede nada grave.
 9. Condiciones de PRODUCCIÓN y recién después `main`. Al retomarlas, la primera es la 298.
 
+Decisión pendiente del dueño (marca, 54): el enlace del grupo y el título de la app dicen «Aporteo»; el resto, «AportaYa».
 Decisión pendiente del dueño (producción, 268, E12 `-h32`): al último superusuario no se le puede quitar el rol; ¿se lo puede
 suspender de urgencia, con aviso de que no queda ninguno?
 El ensayo del pase sobre el commit final no está hecho: pasos en el REPORTE de T1, rama `claude/t1-permisos-reales-20261225-h28`.
