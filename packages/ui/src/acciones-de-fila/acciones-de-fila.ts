@@ -32,7 +32,7 @@ import { Icono } from '../icono/icono'
   `,
   styles: `
     :host { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s1); }
-    .accion, ::ng-deep [apAccionDeFila] { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--area-tactil); padding: 0 var(--s2); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--mov-micro) ease-out, border-color var(--mov-micro) ease-out; }
+    .accion, ::ng-deep [apAccionDeFila] { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--area-tactil); padding: 0 var(--s2); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; text-align: start; white-space: var(--accion-texto-ajuste, nowrap); cursor: pointer; transition: background-color var(--mov-micro) ease-out, border-color var(--mov-micro) ease-out; }
     .accion:hover:not(:disabled) { background: var(--brand-bg); border-color: var(--brand); }
     .accion.peligro { color: var(--err-texto); }
     .accion.peligro:hover:not(:disabled) { background: var(--err-bg); border-color: var(--err); }

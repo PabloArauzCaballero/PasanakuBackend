@@ -112,13 +112,13 @@ const EXPORTABLES = [
   `,
   styles: `
     /* Los textos largos se parten en la celda: así la tabla entra en su marco y la columna fija de acciones no tapa un importe. */
-    .texto { display: inline-block; min-width: 4.5rem; white-space: normal; overflow-wrap: anywhere; }
+    .texto { display: inline-block; min-width: 3.5rem; white-space: normal; overflow-wrap: anywhere; }
     :host ap-chip-estado { white-space: normal; } /* El estado largo se parte: en tablet lo tapaban las acciones. */
     .sin-asentar { display: block; margin-top: var(--s1); color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--s3); }
     .acciones { display: grid; justify-items: start; gap: var(--s1); }
-    .motivo { display: block; min-width: 8rem; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
+    .motivo { display: block; min-width: 6.5rem; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
   `,
 })
 export class PantallaDeCobros {
