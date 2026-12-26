@@ -25,6 +25,7 @@ Se manda recién con todas las comprobaciones bien.
 > - Si te equivocás varias veces con tu contraseña actual al cambiarla, tenés que esperar, hasta una hora. Si no querés esperar, usá «Olvidé mi contraseña».
 >
 > **Lo que todavía no anda:**
+> - Cuando invitás a alguien por su número, la app no le avisa. Mandale vos el enlace que aparece en pantalla.
 > - Registrar o cambiar desde la app la cuenta donde cobrás. Llega en una próxima versión.
 >
 > Si algo falla, contanos qué estabas haciendo, a qué hora y el código de referencia que muestra la pantalla. No mandes contraseñas, códigos ni fotos de documentos.
