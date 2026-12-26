@@ -123,7 +123,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | por escribir (E4) | Obligatorio. R2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | por escribir (E4) | Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
-| 303, semillas de tarifas sin repetidos | por escribir (E13) | Obligatorio antes de subir a TEST. R7, R4. El control previo está en la guía de D1 |
+| 303, semillas de tarifas sin repetidos | `4d2f017f0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | Obligatorio antes de subir a TEST. Faltan la prueba automática y las suites de tarifas y cumplimiento; R7, R4. El control previo está en la guía de D1 |
 | 302: quien crea un grupo puede invitar por número | por escribir (E12) | R5, R4. Si no llega, paso 2 |
 
 **302, detalle.** Quien crea un grupo tiene el rol PARTICIPANTE. La consulta de supresión (notificaciones) y emitir y revocar la
