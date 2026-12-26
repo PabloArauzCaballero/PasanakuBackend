@@ -1,0 +1,56 @@
+package bo.aportaya.garantia.infraestructura;
+
+import java.util.List;
+import java.util.stream.Stream;
+import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+
+/**
+ * El modelo A no se enciende a medias. Sus reglas estan escritas, pero nadie las llama y nadie escucha lo que piden: encendido
+ * asi, calcularia devoluciones que no llegan a ninguna persona. Mientras falte algo, {@code garantia} NO ARRANCA con
+ * {@code MODELO_A_HABILITADO=true}, en ningun entorno.
+ *
+ * <p>La lista completa, con lo que no es codigo (la opinion de Cumplimiento y los parametros), esta en {@value #DOCUMENTO}.
+ * {@code ModeloACompletoContratoTest} la compara con el codigo: al agregar una pieza hay que sacarla de aca, y la guarda se
+ * borra cuando no quede ninguna.
+ *
+ * <p>Corre antes de crear los servicios: si no, Spring fallaria primero por un bean ausente, sin nombrar el resto.
+ */
+@Component
+@ConditionalOnProperty(name = "aportaya.modelo-a.habilitado", havingValue = "true")
+class GuardiaDelModeloA implements BeanFactoryPostProcessor {
+
+    static final String DOCUMENTO = "docs/operacion/modelo-a-como-encender.md";
+
+    /** Puertos sin ninguna implementacion. */
+    static final List<String> PUERTOS_SIN_ADAPTADOR = List.of("CriterioDeResiduo", "SaldoDelFondoEnElMayor");
+
+    /** Casos de uso que ningun consumidor, tarea ni operacion llama. */
+    static final List<String> REGLAS_QUE_NADIE_LLAMA = List.of(
+            "AporteAlFondoDelModeloA",
+            "CierreDelCicloDelFondo",
+            "CoberturaAutomatica",
+            "RecargoPorMoraAutomatico",
+            "RecuperacionDeLaDeudaConElFondo",
+            "SolvenciaPeriodicaDeLosFondos");
+
+    /** Lo que esas reglas publican y ningun servicio consume. */
+    static final List<String> EVENTOS_SIN_OYENTE =
+            List.of("garantia.cobertura_sin_saldo", "garantia.devolucion_calculada", "garantia.fondo_en_alerta");
+
+    @Override
+    public void postProcessBeanFactory(ConfigurableListableBeanFactory fabrica) {
+        throw new IllegalStateException(
+                "El modelo A esta encendido (MODELO_A_HABILITADO) y le faltan piezas. Puertos sin adaptador: "
+                        + String.join(", ", PUERTOS_SIN_ADAPTADOR) + ". Reglas que nadie llama: "
+                        + String.join(", ", REGLAS_QUE_NADIE_LLAMA) + ". Eventos sin oyente: "
+                        + String.join(", ", EVENTOS_SIN_OYENTE) + ". Ponelo en false. Todo lo que falta: " + DOCUMENTO);
+    }
+
+    static Stream<String> faltantes() {
+        return Stream.of(PUERTOS_SIN_ADAPTADOR, REGLAS_QUE_NADIE_LLAMA, EVENTOS_SIN_OYENTE)
+                .flatMap(List::stream);
+    }
+}
