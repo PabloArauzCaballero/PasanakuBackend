@@ -430,6 +430,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 283 | PRODUCCIÓN | Con el almacén de fotos colgado, el pedido corta a los 10 segundos con un mensaje claro | E10, E9, R3 |
 | 284 | TEST | Reintentar una operación de dinero desde la app es siempre la misma operación | E2, R1, E4 |
 | 285 | TEST | Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono | E5, E3, R4 |
+| 286 | TEST | Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) | E1, E2, R1, R7 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
