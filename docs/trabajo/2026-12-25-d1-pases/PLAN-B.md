@@ -11,7 +11,7 @@
 |---|---|
 | Guía, `piezas` y variables, adaptadas al paso 1 | Hecho. `piezas` probada contra 26e19ad9f: solo pide lo que trae la corrida chica |
 | [Hoja de la persona del servidor](./PASOS-DE-LA-PERSONA.md), con cargos, y [avisos](./AVISO-A-QUIENES-PRUEBAN.md) | Hecho. Falta que los vea el usuario |
-| **Commit que se fusiona: por confirmar** (F1). 16d7ae1b8 tuvo un rojo del backoffice y sale una pieza de pantalla, la 313. Hay que comprobar que la diferencia no toque base, semillas ni infraestructura | Trae #1189, la última unión y la corrida chica, con la 302 |
+| **Commit que se prueba y se fusiona: 5abea7ed5** (#1196; F1, 04:32 UTC) | Contra 7db59ce4c no cambian `sql`, `infra`, `despliegue`, `servicios`, `plataforma`, el compose ni la app: valen la comparación y el ensayo de datos. Solo sale una pieza de pantalla del backoffice |
 | Comparación (275) y ensayo de datos | **Bien** sobre 7db59ce4c, desde `test` 2cb096d08 y desde `dev` 0f9d66ea4 ([evidencia](./evidencia/paso-1-7db59ce4c.txt)). `piezas`: `SEGUIR` |
 | CI y vistos sobre 7db59ce4c, y ensayo de T1 | Los lleva F1 |
 | Versión de contrato de la app, de «2» a «3» (E4) | Adentro del commit final. T1 lo comprueba en vivo; es condición del paso 1 |
