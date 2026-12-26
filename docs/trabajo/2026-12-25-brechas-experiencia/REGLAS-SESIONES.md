@@ -460,6 +460,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 313 | TEST, paso 2 | Volver a pedir la guía del backoffice al navegar si no pudo bajar (`83e57687c`, salió entera del paso 1) | E16, R6 |
 | 314 | TEST, paso 1 | `CU25ReaperturaDelPlazoTest` (garantía) fallaba entre las 04:00 y las 12:00 UTC: error de la prueba, no del producto; se corrige dentro de #1196 sin aflojarla | E13, R7 |
 | 315 | TEST, paso 1 | `tableros-propios.e2e.ts` esperaba mal el foco y fallaba en máquinas lentas: corregir la prueba y barrer las que tengan el mismo patrón | E13, R6 |
+| 316 | TEST, paso 2 | Tableros: un doble Enter rápido no agrega el indicador de al lado | E16, R6 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
