@@ -1,0 +1,41 @@
+CONDICION 250 · la compra que nadie entrega devuelve sola lo apartado
+Codigo: c6bdf535b + 59e8c56a6 unidos en local (la 250 es la misma que trae 88e35be31). 17 servicios reales, PostgreSQL y Kafka.
+Datos sinteticos. Corrida: 2026-12-26, 00:38 a 01:13 UTC. Compra de 80,00 en cada caso; saldos como (libre, apartado).
+DOBLES DECLARADOS: el reloj se adelanta moviendo por SQL la fecha de vencimiento de lo apartado; congelar una billetera y suspender
+un negocio, tambien por SQL; banco, almacen de archivos y correo simulados. Nada mas.
+No incluido aca: un caso limite con el nucleo caido mas alla del margen, informado aparte a su duena (condicion 291).
+
+== Los cuatro casos pedidos por la orquestadora
+  antes de comprar ('570.00', '0.00') stock 3/20 negocio 240.00 asientos 36
+  comprada {'saldo': ('490.00', '80.00'), 'stock': '4/20', 'retencion': 'VIGENTE', 'compra': 'RETENIDA', 'negocio': '240.00', 'avisos': 0, 'movimientos': '6', 'asientos': '36', 'hechos_de_la_compra': '1'}
+  comprada: quien compro ve 200 {'estado': 'RETENIDA', 'monto': {'monto': '80.00', 'moneda': 'BOB'}, 'venceEn': '2027-01-02T01:03:00.291125Z'}; el negocio ve {'estado': 'RETENIDA', 'monto': {'monto': '80.00', 'moneda': 'BOB'}, 'venceEn': '2027-01-02T01:03:00.291125Z'}
+  devuelta en 39 s {'saldo': ('570.00', '0.00'), 'stock': '3/20', 'retencion': 'LIBERADA', 'compra': 'LIBERADA', 'negocio': '240.00', 'avisos': 1, 'movimientos': '6', 'asientos': '36', 'hechos_de_la_compra': '2'}
+  devuelta: quien compro ve 200 {'estado': 'LIBERADA', 'monto': {'monto': '80.00', 'moneda': 'BOB'}, 'venceEn': '2027-01-02T01:03:00.291125Z'}; el negocio ve {'estado': 'VENCIDA', 'monto': {'monto': '80.00', 'moneda': 'BOB'}, 'venceEn': '2027-01-02T01:03:00.291125Z'}
+  retencion y movimientos: [['LIBERADA', '80.00', '2026-12-24 20:03:01.983337-04', '2026-12-25 21:03:40.011833-04', 'sistema']]
+  dos corridas despues {'saldo': ('570.00', '0.00'), 'stock': '3/20', 'retencion': 'LIBERADA', 'compra': 'LIBERADA', 'negocio': '240.00', 'avisos': 1, 'movimientos': '6', 'asientos': '36', 'hechos_de_la_compra': '2'}
+[completa] PASA (204s) saldo ('570.00', '0.00') -> ('490.00', '80.00') -> ('570.00', '0.00'), stock 3/20 -> 4/20 -> 3/20, la segunda corrida no cambia nada, entrega tardia 400 AP-VAL-01, apartar y devolver no generan asiento (36 -> 36) · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+[borde] PASA (161s) mirada desde -95 s hasta 59 s del final del margen: apartada; se solto 60 s despues de cumplirse; compra LIBERADA, ana ('570.00', '0.00') -> ('570.00', '0.00'), stock 3/20 -> 3/20, avisos 1 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+[ultimo] PASA (158s) entregada a 15 s del final: 200 PAGADA -> PAGADA, retencion EJECUTADA, negocio +80.00, ana ('570.00', '0.00') -> ('490.00', '0.00'), avisos 0, stock 3/20 -> 4/20; entregada: quien compro ve 200 {'estado': 'PAGADA', 'monto': {'monto': '80.00', 'moneda': 'BOB'}, 'venceEn': '2027-01-02T01:08:46.09042Z', 'entregadaEn': '2026-12-26T01:09:11.765741Z'}; el negocio ve {'estado': 'PAGADA', 'monto': {'monto': '80.00', 'moneda': 'BOB'}, 'venceEn': '2027-01-02T01:08:46.09042Z', 'entregadaEn': '2026-12-26T01:09:11.765741Z'} · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+[socios] PASA (106s) con publicidad apagada: suelta en 6 s, compra RETENIDA, stock 5/20, ana ('490.00', '0.00'); al volver: compra LIBERADA, ana ('490.00', '0.00') -> ('490.00', '0.00'), stock 4/20 -> 4/20, avisos 1; completada: quien compro ve 200 {'estado': 'LIBERADA', 'monto': {'monto': '80.00', 'moneda': 'BOB'}, 'venceEn': '2027-01-02T01:11:24.157503Z'}; el negocio ve {'estado': 'VENCIDA', 'monto': {'monto': '80.00', 'moneda': 'BOB'}, 'venceEn': '2027-01-02T01:11:24.157503Z'} · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+rc 0
+entregas pagadas 0; 2.1.01 7765.50; billeteras de personas 7765.50
+CUADRE: OK
+
+== Los demas, misma base
+[vuelve] PASA (65s) suelta sola en 40 s; compra LIBERADA, ana ('420.00', '0.00') -> ('420.00', '0.00'), stock 1/20 -> 1/20, avisos 1 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+[entregada] PASA (190s) entrega con nucleo apagado 503 AP-CU139-09 (ENTREGA_CONFIRMADA) -> PAGADA, retencion EJECUTADA -> 48 h vencida, sigue EJECUTADA; negocio +80.00, ana ('420.00', '0.00') -> ('340.00', '0.00'), avisos 0 · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+[retiro] PASA (148s) la del retiro: sigue VIGENTE tras 140 s; desembolso 200 PAGADA -> retencion EJECUTADA; ana ('340.00', '0.00') -> ('297.83', '0.00'), retiro 42.17 costo 0.00 · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+[juntas] PASA (140s) ['200 LIBERADA'] compra LIBERADA, ana ('297.83', '0.00') -> ('297.83', '0.00'), stock 2/20 -> 2/20, avisos 1 | ['200 LIBERADA'] compra LIBERADA, ana ('297.83', '0.00') -> ('297.83', '0.00'), stock 2/20 -> 2/20, avisos 1 | ['200 LIBERADA'] compra LIBERADA, ana ('297.83', '0.00') -> ('297.83', '0.00'), stock 2/20 -> 2/20, avisos 1 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+[juntas] PASA (180s) ['200 LIBERADA'] compra LIBERADA, ana ('297.83', '0.00') -> ('297.83', '0.00'), stock 2/20 -> 2/20, avisos 1 | ['200 LIBERADA'] compra LIBERADA, ana ('297.83', '0.00') -> ('297.83', '0.00'), stock 2/20 -> 2/20, avisos 1 | ['200 LIBERADA'] compra LIBERADA, ana ('297.83', '0.00') -> ('297.83', '0.00'), stock 2/20 -> 2/20, avisos 1 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+[muerte] PASA (244s) muere con 1 esperando, ['VIGENTE', 'VIGENTE', 'VIGENTE', 'VIGENTE', 'VIGENTE']; al volver ['LIBERADA', 'LIBERADA', 'LIBERADA', 'LIBERADA', 'LIBERADA'], avisos [1, 1, 1, 1, 1], ana ('650.00', '0.00') -> ('650.00', '0.00'), stock 2/20 -> 2/20 · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+[negocio] PASA (169s) billetera del negocio CONGELADA: suelta en 43 s, compra LIBERADA, ana ('570.00', '0.00') -> ('570.00', '0.00'), stock 3/20 -> 3/20, avisos 1, negocio +0.00 | negocio SUSPENDIDO: suelta en 40 s, compra LIBERADA, ana ('570.00', '0.00') -> ('570.00', '0.00'), stock 3/20 -> 3/20, avisos 1, negocio +0.00 | las dos: suelta en 54 s, compra LIBERADA, ana ('570.00', '0.00') -> ('570.00', '0.00'), stock 3/20 -> 3/20, avisos 1, negocio +0.00 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+rc 0
+entregas pagadas 0; 2.1.01 7845.50; billeteras de personas 7845.50
+CUADRE: OK
+
+== Orden de despliegue (tarea apagada, conteo, encendido) y casos con motivo de autoridad, sobre f3214a853 + 6e968e9c7 (mismo codigo salvo el nombre de una constante)
+[orden] PASA (255s) antes [['1', '', '', '', '0', '', '']]; cron en «-»: sigue VIGENTE tras 140 s; la consulta ve [['1', 'COMPRA_A_ALIADO', 'BOB', 'ACTIVA', '1', '80.00', '2026-12-24 18:54:00.79674-04']]; encendido: suelta en 0 s; compra LIBERADA, ana ('420.00', '0.00') -> ('420.00', '0.00'), stock 1/20 -> 1/20, avisos 1; consulta [['1', '', '', '', '0', '', '']]; margen de 30 min: exited unhealthy reinicios=0, lo dice en el registro True · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+[margen] PASA (144s) vencida hace 23 h: sigue VIGENTE tras 140 s; entrega 200 PAGADA -> PAGADA, el negocio +80.00, ana ('420.00', '0.00') -> ('340.00', '0.00') · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+[tarde] PASA (61s) apenas suelta 422 AP-CU139-07, despues 422 AP-CU139-07; compra LIBERADA, ana ('260.00', '0.00') -> ('260.00', '0.00'), stock 3/20 -> 3/20, avisos 1; negocio +0.00 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+[congelada] PASA (175s) billetera CONGELADA: sigue VIGENTE tras 140 s; descongelada: suelta en 27 s; compra LIBERADA, ana ('260.00', '0.00') -> ('260.00', '0.00'), stock 3/20 -> 3/20, avisos 1 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+[autoridad] PASA (299s) ORDEN_AUTORIDAD: sigue VIGENTE tras 80 s; DISPUTA: sigue VIGENTE tras 80 s; ANTIFRAUDE: sigue VIGENTE tras 80 s; de vuelta a compra: compra LIBERADA, ana ('260.00', '0.00') -> ('260.00', '0.00'), stock 3/20 -> 3/20, avisos 1 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
