@@ -24,7 +24,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
    sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
 2. **#1196 dio rojo en `61372503e`** (ver «Última unión»). Como el commit cambia igual, **la corrida chica entra en el mismo #1196** y se
    gasta una sola CI: la punta de todo el paso 1 se arma en `claude/e5-soporte-20261225-h32`, que contiene `61372503e`.
-   Falta ahí: la 303 terminada (`10556ae07`), los arreglos de E14 y E16, `RutasPorRolContratoTest` en rojo
+   Falta ahí: la 303 terminada (`c1d62f3a0`), los arreglos de E14 y E16, `RutasPorRolContratoTest` en rojo
    (`ConsumidorDeSoporteKafka.java:48` nombra roles) y sus pruebas. Después: avanzar la rama de #1196 hasta esa punta sin forzar, con
    un último commit sin `[skip ci]`; vistos de R1 a R7 por la diferencia desde `61372503e`; CI completa con iPhone; y fusionar a
    `dev` con merge commit. Si `dev` sigue en `0f9d66ea4`, el árbol de la fusión tiene que ser el mismo que probó la CI
@@ -134,7 +134,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | `b575dc935` (E4, sobre `759e7cb77`) | R2 y R7 conformes. Obligatorio. Pendiente sin frenar: quien quiere otro retiro igual todavía no puede confirmarlo; llega con la app de E2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | `6381968a3` (E4, encima del anterior) | R4 conforme por lectura; T1 en vivo. Kong y la app nueva salen juntos. Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
-| 303, semillas de tarifas sin repetidos | `10556ae07` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | R7 conforme (esquema y semillas; tarifas 445 pruebas, 0 fallas). R4 confirma la diferencia desde `4d2f017f0`. Obligatorio antes de subir a TEST. El control previo está en la guía de D1 |
+| 303, semillas de tarifas sin repetidos | `c1d62f3a0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | R7 conforme (esquema y semillas; tarifas 445 pruebas, 0 fallas). R4 confirma la diferencia desde `4d2f017f0`. Obligatorio antes de subir a TEST. El control previo está en la guía de D1 |
 | 302: quien crea un grupo puede invitar por número | en curso, rama `claude/e12-autenticador-20261225-h33` | R5, R4. Si no llega, paso 2 |
 
 Los vistos de R4 son sobre `759e7cb77`, sujetos a CI (2.175 pruebas, 0 fallas).
