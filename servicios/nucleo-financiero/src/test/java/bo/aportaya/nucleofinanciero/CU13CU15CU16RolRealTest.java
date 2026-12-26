@@ -44,7 +44,7 @@ class CU13CU15CU16RolRealTest extends BaseConRolReal {
     @BeforeEach
     void sinDeudasNiGrupos() {
         intrusa = fixtura.usuario();
-        otros.contesta("/grupos/participaciones", 200, "[]");
+        otros.contesta("/aportes/mis-compromisos", 200, "{\"obligacionesAbiertas\":0,\"porMoneda\":[]}");
         otros.contesta("/grupos/participantes/" + persona + "/actividad", 200, "{\"gruposActivos\":0}");
         otros.contesta("/grupos/participantes/" + intrusa + "/actividad", 200, "{\"gruposActivos\":0}");
     }
