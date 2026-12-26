@@ -31898,7 +31898,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -34230,7 +34230,7 @@
     "modulo": "erp",
     "cu": null,
     "proposito": "Las cuentas por pagar, de la emision mas reciente a la mas antigua",
-    "explicacionNegocio": "Monto, pagado y saldo pendiente con su moneda, vencimiento y estado; lo pagado, el saldo y el estado se derivan de los pagos registrados (la factura es append-only). aprobadaPorLaSesion la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Cursor (fechaEmision, id) descendente. Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.",
+    "explicacionNegocio": "Monto, pagado y saldo pendiente con su moneda, vencimiento y estado; lo pagado, el saldo y el estado se derivan de los pagos registrados (la factura es append-only). aprobadaPorLaSesion la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Cursor (fechaEmision, id) descendente. Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Quien solo tiene CONTABILIDAD_ERP_PAGAR ve las aprobadas y las pagadas: ni las que esperan aprobacion ni las anuladas. Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarFacturasDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -34638,7 +34638,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -34860,7 +34860,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -35023,7 +35023,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -35262,7 +35262,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
