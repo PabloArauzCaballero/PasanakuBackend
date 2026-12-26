@@ -44,6 +44,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `PAGO_AUTOMATICO_HABILITADO` | no | #1061 | Nada: queda en `false` (guía, «Lo que queda apagado») | Queda en `false` |
 | `REVERSO_DE_PAGO_CON_QR_HABILITADO` y `REVERSO_DE_CUOTA_CON_QR_HABILITADO` | no | #1174 (E5) | Nada, en ningún ambiente (condición de R7) | Quedan en `false` |
 | `CUENTA_SUSPENDIDA_PIDE_SOPORTE` | no | E5 `-h15` | Nada: lo decide el usuario | Queda apagada |
+| `CONTACTO_EN_GRUPO_HABILITADO` | no | #1179, condición 210 | No se carga | Queda apagada, que es como tiene que estar |
 | `CRIBADO_HUELLA_CLAVE` 🔒 | 🔒 | E18, condición 125 | Propia, de 32 caracteres o más | Arranca y revisa todo de nuevo. Con menos de 32, `cumplimiento` no arranca |
 | `DOCUMENTO_HUELLA_CLAVE` 🔒 | 🔒 | E18, condición 125 (dicho por E18; el código todavía no está en GitHub) | Propia de cada ambiente, de 32 caracteres o más, y **la misma en `identidad` y en `kyc`**. Cargarla antes de desplegar | Arrancan, pero cada documento cargado mientras tanto queda sin comparar, y no se completa después. Con menos de 32, no arrancan |
 | `CRIBADO_PERSONAS_HABILITADO` | no | E18 | Nada: `false` en todos los ambientes, hasta que lo diga la orquestadora | Queda en `false`; en producción suena `ALR-42` a propósito |

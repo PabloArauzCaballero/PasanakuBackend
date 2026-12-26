@@ -95,9 +95,9 @@ APROBADA = {'1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mism
             '56': '#1175 en 6fff11535: R4 y R6; dentro de la 9',
             '78': '#1175 en 6fff11535: R4 y R6; dentro de la 9',
             '93': '#1175 en 6fff11535: R4 y R6; dentro de la 9',
-            '210': '#1179 en 67534df86: R4 el servidor, R2 la app; dentro de la 9 (1c25e8e20)',
+            '210': '#1179 en 67534df86: R4 el servidor, R2 la app; dentro de la 9 (c801b368c)',
             '214': 'E16 en 17fee4237: R4 el servidor, R2 la pantalla; vistos por mensaje; última unión',
-            '58': '#995, 1a78aa9d5: R4 cumplida, ejecutada; dentro de la 9 (1c25e8e20) como f0d2fa3be',
+            '58': '#995, 1a78aa9d5: R4 cumplida, ejecutada; dentro de la 9 (c801b368c) como f0d2fa3be',
             '203': '#1186 en 32b835128: R1 y R7, y T2 en ejecución; vistos por mensaje; última unión',
             '244': 'E4 en f69440212: R2; visto por mensaje de F1; última unión',
             '38': '#1174 y E5 en d430fcbb1: R5, R1 y R7, y T2 en ejecución; vistos por mensaje; última unión, donde T2 la repite en corto; falta mirar en la app cómo se ven los dos avisos',
@@ -143,7 +143,7 @@ ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor complet
             '270': 'E15; frena TEST. Faltan el arreglo, los vistos y sus dos piezas para la guía',
             '275': 'D1; falta sobre la última unión armada',
             '276': 'E13, desde la -h32; revisan R5 y R4',
-            '234': '#1014 en a0e97c1e3, aprobado por R1; #1023, rehecho en 889ce95a6, espera a R3',
+            '234': '#1014 en a0e97c1e3, aprobado por R1; #1023, E5 lo une con c801b368c; revisan R1, R3 y R4',
             '277': 'E7, con E3; revisa R2 y prueba T2',
             '279': 'E14; revisan R6 y R1'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})

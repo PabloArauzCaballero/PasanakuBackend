@@ -10,7 +10,7 @@ FILAS = '''
 120 | E7 | R4 | última | Escrita en 737e695df, sin subir: espera el permiso del usuario
 216 | E7 | R4 y R2 | última | Dentro de c2667a8c3 (E7), sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Dentro de c2667a8c3 (E7), sin subir: espera el permiso del usuario
-209 | E10 y T1 | R4 | #1182, dentro de la 9 (1c25e8e20, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
+209 | E10 y T1 | R4 | #1182, dentro de la 9 (c801b368c, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | En trabajo; no tengo el commit
 250 | E1, con E3 | R1 y R7 | última (59e8c56a6); **frena** | Los vistos sobre esa punta. Las consultas y la comprobación ya están en la guía
@@ -21,7 +21,7 @@ FILAS = '''
 270 | E15 | por definir | última, o la corrida chica; **frena** | El arreglo, los vistos, y las dos piezas de E15 para la guía (pasos 3 y 7-I)
 275 | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase
 276 | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba
-234 | E5 (#1023) y D1 (#1014) | R3 en #1023; #1014 ya aprobado por R1 | última | R3 en 889ce95a6: su visto era de la punta anterior, 7466e00e1. Hoy GitHub marca #1023 en conflicto con `dev`
+234 | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023; #1014 ya aprobado por R1 | última | Los tres vistos (F1) sobre la punta nueva de E5, unida con c801b368c. El visto que había era de una anterior, 7466e00e1
 277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 737e695df (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar
 279 | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63

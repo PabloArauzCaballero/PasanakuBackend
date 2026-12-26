@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 23:59 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-26 00:07 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -102,7 +102,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (#1178 en 9acea03e6: R1, R2 y R7; dentro de la 9)
 - **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (#1178 en 9acea03e6: R1, R2 y R7; dentro de la 9)
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (#1175 en 6fff11535: R4 y R6; dentro de la 9)
-- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#995, 1a78aa9d5: R4 cumplida, ejecutada; dentro de la 9 (1c25e8e20) como f0d2fa3be)
+- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#995, 1a78aa9d5: R4 cumplida, ejecutada; dentro de la 9 (c801b368c) como f0d2fa3be)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1175 en 6fff11535: R4 y R6; dentro de la 9)
 - **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18 en 99ea7709f: R1, R4 y R6; visto por mensaje a F1; dentro de la 9)
 - **93** · Acreditar y conciliar piden permisos distintos (#1175 en 6fff11535: R4 y R6; dentro de la 9)
@@ -116,7 +116,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **173** · Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr (#1164 en d543fd64a, R3 y R4; la 8 la trae)
 - **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) (#1170 en c7c480e1c: R7; visto por mensaje a F1; dentro de la 9)
 - **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (#1186 en 32b835128: R1 y R7, y T2 en ejecución; vistos por mensaje; última unión)
-- **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (#1179 en 67534df86: R4 el servidor, R2 la app; dentro de la 9 (1c25e8e20))
+- **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (#1179 en 67534df86: R4 el servidor, R2 la app; dentro de la 9 (c801b368c))
 - **214** · Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales (E16 en 17fee4237: R4 el servidor, R2 la pantalla; vistos por mensaje; última unión)
 - **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), aprobada por R5, R1 y R7; última unión)
 - **229** · Producción no arranca con el registro contable apagado (#1032) (#1032 en bdf2e2d70, R4; última unión)
@@ -139,7 +139,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
 - **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan (servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir)
 - **228** · La pantalla de saldo no hace una llamada por grupo (E1; medida, falta la regresión)
-- **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, aprobado por R1; #1023, rehecho en 889ce95a6, espera a R3)
+- **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, aprobado por R1; #1023, E5 lo une con c801b368c; revisan R1, R3 y R4)
 - **238** · El cierre diario se completa cada día y hay extractos (E15 en b09415008; revisan R7 y R1, y E4 repite)
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4, con un ajuste de pantalla en curso; revisan R2 y R6)
 - **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)

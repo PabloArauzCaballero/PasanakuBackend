@@ -4,7 +4,7 @@ Trabajo obligatorio para TEST que ya está escrito, pero vive solo en la máquin
 
 Todas bloquean TEST salvo la 225 y la 249. Entran en la última unión si se suben antes de que E15 la cierre; si no, en la corrida chica (orquestadora).
 
-Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque no están en GitHub. «Une limpio» se prueba contra #1189 (la 8+9; f3214a853, y ahora c801b368c) hasta que esté armada la última unión, y lo prueba la dueña.
+Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque no están en GitHub. «Une limpio» se prueba contra #1189 (la 8+9, hoy en c801b368c; las respuestas de abajo son contra f3214a853) hasta que esté armada la última unión, y lo prueba la dueña.
 
 | Orden | Chat | Condiciones | Punta local | Rama destino | Une limpio | Qué falta además del sí |
 |---|---|---|---|---|---|---|
@@ -27,6 +27,6 @@ Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque
 3. Las revisoras miran esa punta exacta.
 4. F1 o E15 las junta en una sola unión, y D1 repite la comparación de ramas antes del CI.
 
-**E7 ya tiene sus tres ramas en un solo commit, cf68aacf8**, sobre c801b368c, la unión que E13 preparó para #1189 (`claude/e13-corrida-9-union-20261225`; el PR sigue en 1c25e8e20), con los conflictos resueltos. Todavía no compiló ni pasó pruebas. Se sube con el sí; antes no se comparte por otro camino (orquestadora).
+**E7 ya tiene sus tres ramas en un solo commit, cf68aacf8**, sobre c801b368c, la punta de #1189, con los conflictos resueltos. Todavía no compiló ni pasó pruebas. Se sube con el sí; antes no se comparte por otro camino (orquestadora).
 
 Sin las filas 1 y 2, «piezas del segundo factor» da FALTA y el pase no puede empezar.
