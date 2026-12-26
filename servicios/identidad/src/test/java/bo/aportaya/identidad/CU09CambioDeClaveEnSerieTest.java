@@ -221,4 +221,15 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
         assertThat(hashDe(ana.id())).isEqualTo(antes);
         assertThat(anotados(ana.id())).isZero();
     }
+
+    @Test
+    @DisplayName("rechaza la vigente tambien al recuperar, y el codigo sigue sirviendo para elegir otra")
+    void laVigenteAlRecuperar() {
+        Persona ana = conClaveDeAntes();
+        UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
+        String codigo = correo.enviados.getLast().codigo();
+        assertThat(confirmar(pedido, codigo, CLAVE_VIEJA).rechazo().codigo().valor())
+                .isEqualTo("AP-CU09-03");
+        assertThat(confirmar(pedido, codigo, CLAVE_NUEVA).rechazo()).isNull();
+    }
 }

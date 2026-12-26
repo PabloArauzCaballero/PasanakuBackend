@@ -77,7 +77,7 @@ public class AccesoRepositorio {
      * al rol del servicio, y la clave es el id, asi que no frena a los demas usuarios.
      */
     public void serializarPorUsuario(DSLContext dsl, UUID usuarioId) {
-        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "ingreso:" + usuarioId);
+        CandadoDePersona.tomar(dsl, usuarioId);
     }
 
     /**
