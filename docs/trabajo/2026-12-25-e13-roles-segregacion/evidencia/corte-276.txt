@@ -1,0 +1,30 @@
+Condicion 276 · ac7db2068 · servicios reales (identidad, notificaciones, Kafka, Postgres). Segundos desde que el acto contesta 200 hasta el primer 401.
+Se pide con cerrarSesiones=false. Estados previos: 403/404/200 = token aceptado.
+
+ANTES (c801b368c):
+revocar un acceso 1 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': None, 'identidad': None}
+revocar un acceso 2 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': None, 'identidad': None}
+revocar un acceso 3 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': None, 'identidad': None}
+revocar un acceso 4 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': None, 'identidad': None}
+revocar un acceso 5 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': None, 'identidad': None}
+revocar un acceso 6 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': None, 'identidad': None}
+quitarle un permiso al cargo {'notificaciones': 200, 'identidad': 404} 200 {'notificaciones': None, 'identidad': None}
+vigencia del token (s) 840
+con Kafka detenido, 20 s {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': None, 'identidad': None}
+desde que Kafka vuelve: 120.01 s
+
+CON EL CAMBIO:
+revocar un acceso 1 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.267, 'identidad': 0.279}
+revocar un acceso 2 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.118, 'identidad': 0.114}
+revocar un acceso 3 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.168, 'identidad': 0.171}
+revocar un acceso 4 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.259, 'identidad': 0.26}
+revocar un acceso 5 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.29, 'identidad': 0.227}
+revocar un acceso 6 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.064, 'identidad': 0.058}
+quitarle un permiso al cargo {'notificaciones': 200, 'identidad': 404} 200 {'notificaciones': 0.252, 'identidad': 0.243}
+vigencia del token (s) 840
+emitido hace (s) 20
+con Kafka detenido, hasta que corte (tope 1000 s) {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 879.966, 'identidad': 879.958}
+desde que Kafka vuelve: 0.0 s
+
+Con Kafka detenido: 20 s de emitido + 880 s = 900 s (14 min de vigencia + 1 de tolerancia).
+No cubierto: pedir la renovacion del token durante la detencion.
