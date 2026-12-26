@@ -31,6 +31,7 @@ class CU51Test extends EscenarioDeCierreDiario {
         LocalDate fecha = diaDe(101);
         UUID usuario = fixtura.usuario();
         UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
+        fixtura.abiertaDesde(cuenta, inicioDe(fecha));
         fixtura.acreditar(cuenta, new BigDecimal("250.00"));
         ContextoSesion ctx = contextoDe(usuario);
 
@@ -86,6 +87,7 @@ class CU51Test extends EscenarioDeCierreDiario {
         LocalDate fecha = diaDe(103);
         UUID usuario = fixtura.usuario();
         UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
+        fixtura.abiertaDesde(cuenta, inicioDe(fecha));
         fixtura.acreditar(cuenta, new BigDecimal("80.00"));
         ContextoSesion ctx = contextoDe(usuario);
 

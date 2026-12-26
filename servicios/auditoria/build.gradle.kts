@@ -34,6 +34,8 @@ dependencies {
     implementation(libs.resilience4j)
     implementation(libs.micrometer)
 
+    // El broker real de las pruebas (Testcontainers) usa org.apache.commons.codec.Charsets y no lo trae; igual que notificaciones.
+    testRuntimeOnly("commons-codec:commons-codec")
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
     // KafkaContainer copia un archivo con commons-compress 1.26.0, que usa commons-codec sin traerlo (EJEC-12, ver

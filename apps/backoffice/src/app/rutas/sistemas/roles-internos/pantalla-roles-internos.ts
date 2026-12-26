@@ -13,7 +13,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { cargaDe, filasDe } from '../compartido/carga'
 import { CifrasDeSistemas, contar, type Cifra } from '../compartido/cifras'
 import { rolesAsignables } from '../dominio/gobierno-de-accesos'
-import { accionesDeRoles, RIESGO_DE_CUATRO_OJOS, type SalidaDeRol } from '../dominio/gobierno-de-roles'
+import { accionesDeRoles, RIESGO_DE_CUATRO_OJOS, efectoDeGuardarRol, type SalidaDeRol } from '../dominio/gobierno-de-roles'
 import type { ErrorDeGobierno } from '../dominio/errores-de-gobierno'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { textosSistemas } from '../textos'
@@ -69,7 +69,7 @@ import { PanelDeSolicitudesDeRol } from './panel-de-solicitudes-de-rol'
       </ap-cajon-lateral>
 
       @if (formulario(); as modo) {
-        <ap-dialogo-de-acto [atadura]="ataduraDelFormulario()" [titulo]="modo === 'crear' ? 'Nuevo rol personalizado' : 'Editar ' + (editando()?.nombre ?? 'rol')" textoDeConfirmar="Guardar rol" [valido]="formularioValido()" [maximoDeMotivo]="160" [efecto]="efectoDelFormulario()" [accion]="guardar" [(error)]="errorDelFormulario" [abierto]="true" (abiertoChange)="!$event && formulario.set(null)" (completado)="alGuardar($event)">
+        <ap-dialogo-de-acto [camposPropios]="['rol']" [atadura]="ataduraDelFormulario()" [titulo]="modo === 'crear' ? 'Nuevo rol personalizado' : 'Editar ' + (editando()?.nombre ?? 'rol')" textoDeConfirmar="Guardar rol" [valido]="formularioValido()" [maximoDeMotivo]="160" [efecto]="efectoDelFormulario()" [accion]="guardar" [(error)]="errorDelFormulario" [abierto]="true" (abiertoChange)="!$event && formulario.set(null)" (completado)="alGuardar($event)">
           <ap-formulario-de-rol [modo]="modo" [catalogo]="catalogoDePermisos()" [error]="errorDelFormulario()" [(codigo)]="codigo" [(nombre)]="nombre" [(descripcion)]="descripcion" [(seleccion)]="seleccion" />
         </ap-dialogo-de-acto>
       }
@@ -120,10 +120,9 @@ export class PantallaRolesInternos {
     return codigoOk && this.nombre().trim().length > 0 && this.seleccion().length > 0
   })
   protected readonly efectoDelFormulario = computed(() => {
-    const riesgo = this.catalogoDePermisos().filter((p) => this.seleccion().includes(p.codigo) && RIESGO_DE_CUATRO_OJOS.includes(p.nivelRiesgo))
-    return riesgo.length > 0
-      ? 'Incluye permisos de riesgo alto o crítico: no se aplica ahora, queda pendiente hasta que otra persona lo apruebe.'
-      : 'El cambio se aplica al confirmar y queda en la auditoría.'
+    const elegidos = this.seleccion()
+    const deRiesgo = this.catalogoDePermisos().some((p) => elegidos.includes(p.codigo) && RIESGO_DE_CUATRO_OJOS.includes(p.nivelRiesgo))
+    return efectoDeGuardarRol(deRiesgo, !!this.editando()?.permisos.some((p) => !elegidos.includes(p)))
   })
   protected readonly seleccionado = signal<RolCatalogo | null>(null)
   protected readonly cajonAbierto = signal(false)

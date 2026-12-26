@@ -254,7 +254,7 @@
 
 **Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`)
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `reembolso`. Reglas nombradas: `uq_historial_estado_reembolso_salida`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `reembolso`. Reglas nombradas: `uq_historial_estado_reembolso_salida`, `ck_historial_estado_reembolso_rechazo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -363,7 +363,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Casos de uso que la nombran.** CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-72 Sellar el bloque de transparencia (`consultarExcepcionesDelGrupo`, `consultarHechosDelGrupo`, `listarBloques`, `sellarBloque`, `sellarBloqueDesdeElMayor`) · CU-81 Programar recordatorios de aporte
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `obligacion_aporte`, `plan_regularizacion`, `politica_mora`. La referencian `garantia.cobertura_incumplimiento`, `garantia.registro_incumplimiento`, `nucleo_financiero.transferencia_p2p`, `obligacion_aporte`, `orden_cobro`, `pago`, `tarifas.cargo_comision`. Reglas nombradas: `uq_obligacion_periodo_cupo`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `obligacion_aporte`, `plan_regularizacion`, `politica_mora`. La referencian `garantia.cobertura_incumplimiento`, `garantia.registro_incumplimiento`, `nucleo_financiero.transferencia_p2p`, `obligacion_aporte`, `orden_cobro`, `pago_sin_aplicar`, `pago`, `tarifas.cargo_comision`. Reglas nombradas: `uq_obligacion_periodo_cupo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -388,6 +388,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `fecha_fin_gracia` | DATE | Marca temporal o fecha de fin gracia en `obligacion_aporte`. | DATE, obligatoria. | NINGUNA |
 | `fecha_pago_efectivo` | TIMESTAMPTZ | Marca temporal o fecha de pago efectivo en `obligacion_aporte`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `dias_mora` | SMALLINT | Atributo que representa dias mora en el modelo de `obligacion_aporte`. | SMALLINT, obligatoria. | NINGUNA |
+| `titular_usuario_id` | UUID | Identificador de referencia para el concepto de titular usuario en `obligacion_aporte`. | UUID, opcional. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 
 ### `orden_cobro`
@@ -403,9 +404,9 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Por qué existe.** Sin orden de cobro no hay forma de saber a qué obligación corresponde una transferencia que llegó al banco. Ese cruce es precisamente lo que automatiza el módulo.
 
-**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-81 Programar recordatorios de aporte · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
+**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-81 Programar recordatorios de aporte · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`) · CU-173 Resolver un pago por QR sin aplicar
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `obligacion_aporte`, `proveedor_pago`. La referencian `enlace_pago_rapido`, `intento_pago`, `notificaciones.enlace_pago_notificado`, `qr_cobro`. Reglas nombradas: `uq_orden_cobro_idem`, `ck_orden_cobro_comision_aparte`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `obligacion_aporte`, `proveedor_pago`. La referencian `enlace_pago_rapido`, `intento_pago`, `notificaciones.enlace_pago_notificado`, `pago_sin_aplicar`, `qr_cobro`. Reglas nombradas: `uq_orden_cobro_idem`, `ck_orden_cobro_comision_aparte`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -437,9 +438,9 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Por qué existe.** Es el hecho económico. Sin él no hay contabilidad, ni constancia, ni conciliación, ni reputación basada en cumplimiento real.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`) · CU-173 Resolver un pago por QR sin aplicar
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `intento_pago`, `obligacion_aporte`, `proveedor_pago`. La referencian `conciliacion`, `constancia_pago`, `disputa_pago`, `garantia.abono_recuperacion`, `historial_estado_pago`, `historial_estado_webhook`, `nucleo_financiero.orden_recarga`, `reembolso`, `webhook_pasarela`. Reglas nombradas: `uq_pago_idem`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `intento_pago`, `obligacion_aporte`, `proveedor_pago`. La referencian `conciliacion`, `constancia_pago`, `disputa_pago`, `garantia.abono_recuperacion`, `historial_estado_pago`, `historial_estado_webhook`, `nucleo_financiero.orden_recarga`, `pago_sin_aplicar`, `reembolso`, `webhook_pasarela`. Reglas nombradas: `uq_pago_idem`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -461,6 +462,33 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `cuenta_origen_enmascarada` | VARCHAR(40) | Atributo que representa cuenta origen enmascarada en el modelo de `pago`. | VARCHAR(40), opcional. | NINGUNA |
 | `registrado_por` | UUID | distingue el pago que entró solo por webhook del que un operador cargó a mano contra un comprobante. Los segundos son intrínsecamente más riesgosos y deben poder auditarse aparte. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria. | NINGUNA |
+
+### `pago_sin_aplicar`
+
+**Qué es.** Un pago que la pasarela confirmó con firma válida y que no se pudo acreditar a ninguna cuota: la orden no existe, el importe es otro, la cuota ya estaba pagada.
+
+**Para qué sirve.** Que ninguna plata que entró quede sin dueño. La persona pagó y tiene derecho a saber dónde está; Tesorería la ve y la resuelve.
+
+**Por qué existe.** Antes el aviso quedaba descartado: la plata estaba en el banco y ningún registro lo decía. No sirve [[excepcion_conciliacion]], que nace de conciliar un pago que ya existe.
+
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `obligacion_aporte`, `orden_cobro`, `pago`, `proveedor_pago`. La referencian `resolucion_pago_sin_aplicar`. Reglas nombradas: `ck_pago_sin_aplicar_importe`, `ck_pago_sin_aplicar_orden`, `ck_pago_sin_aplicar_cierre`, `uq_pago_sin_aplicar_pago`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `webhook_id` | UUID | Identificador de referencia para el concepto de webhook en `pago_sin_aplicar`. | UUID, obligatoria, restricción única. | NINGUNA |
+| `proveedor_id` | UUID | Referencia por clave foránea a la entidad `proveedor_pago`. | UUID, obligatoria, referencia a `proveedor_pago`, índice b-tree. | NINGUNA |
+| `orden_cobro_id` | UUID | Referencia por clave foránea a la entidad `orden_cobro`. | UUID, opcional, referencia a `orden_cobro`, índice b-tree. | NINGUNA |
+| `obligacion_id` | UUID | Referencia por clave foránea a la entidad `obligacion_aporte`. | UUID, opcional, referencia a `obligacion_aporte`, índice b-tree. | NINGUNA |
+| `usuario_pagador_id` | UUID | Identificador de referencia para el concepto de usuario pagador en `pago_sin_aplicar`. | UUID, opcional. | NINGUNA |
+| `referencia_proveedor` | VARCHAR(120) | Atributo que representa referencia proveedor en el modelo de `pago_sin_aplicar`. | VARCHAR(120), opcional. | NINGUNA |
+| `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
+| `motivo` | VARCHAR(25) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(25), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `pago_id` | UUID | Referencia por clave foránea a la entidad `pago`. | UUID, opcional, referencia a `pago`. | NINGUNA |
+| `recibido_en` | TIMESTAMPTZ | Marca temporal o fecha de recibido en `pago_sin_aplicar`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `pago_sin_aplicar`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `plan_regularizacion`
 
@@ -550,7 +578,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Casos de uso que la nombran.** CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `entregas.orden_desembolso`, `extracto_bancario`, `nucleo_financiero.orden_recarga`, `nucleo_financiero.orden_retiro`, `orden_cobro`, `pago`, `tarifas.costo_proveedor_operacion`, `webhook_pasarela`. Reglas nombradas: `uq_proveedor_pago_clave`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `entregas.orden_desembolso`, `extracto_bancario`, `nucleo_financiero.orden_recarga`, `nucleo_financiero.orden_retiro`, `orden_cobro`, `pago_sin_aplicar`, `pago`, `tarifas.costo_proveedor_operacion`, `webhook_pasarela`. Reglas nombradas: `uq_proveedor_pago_clave`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -625,6 +653,30 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 | `fecha_solicitud` | TIMESTAMPTZ | Marca temporal o fecha de solicitud en `reembolso`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `fecha_ejecucion` | TIMESTAMPTZ | Marca temporal o fecha de ejecucion en `reembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `resolucion_pago_sin_aplicar`
+
+**Qué es.** La propuesta de una persona de Tesorería para resolver un pago sin aplicar, y quién la aprobó o la rechazó.
+
+**Para qué sirve.** Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.
+
+**Por qué existe.** Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió.
+
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `pago_sin_aplicar`. Reglas nombradas: `ck_resolucion_pago_sin_aplicar_cuatro_ojos`, `ck_resolucion_pago_sin_aplicar_revision`, `ck_resolucion_pago_sin_aplicar_rechazo`, `uq_resolucion_pago_sin_aplicar_viva`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `pago_sin_aplicar_id` | UUID | Referencia por clave foránea a la entidad `pago_sin_aplicar`. | UUID, obligatoria, referencia a `pago_sin_aplicar`, índice b-tree. | NINGUNA |
+| `accion` | VARCHAR(20) | Atributo que representa accion en el modelo de `resolucion_pago_sin_aplicar`. | VARCHAR(20), obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `propuesta_por` | UUID | Atributo que representa propuesta por en el modelo de `resolucion_pago_sin_aplicar`. | UUID, obligatoria. | NINGUNA |
+| `propuesta_en` | TIMESTAMPTZ | Marca temporal o fecha de propuesta en `resolucion_pago_sin_aplicar`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `revisada_por` | UUID | Atributo que representa revisada por en el modelo de `resolucion_pago_sin_aplicar`. | UUID, opcional. | NINGUNA |
+| `revisada_en` | TIMESTAMPTZ | Marca temporal o fecha de revisada en `resolucion_pago_sin_aplicar`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(300) | Atributo que representa motivo rechazo en el modelo de `resolucion_pago_sin_aplicar`. | VARCHAR(300), opcional. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria, restricción única. | NINGUNA |
+
 ### `shedlock`
 
 **Qué es.** Bloqueo de trabajos programados entre replicas (ADR-018).
@@ -692,6 +744,22 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 
 ## Esquema `auditoria`
 
+### `area_de_tablero`
+
+**Qué es.** Con qué área se comparte un tablero.
+
+**Para qué sirve.** Que todas las personas de un área abran el mismo tablero.
+
+**Por qué existe.** Se comparte con quien tiene el permiso del área, no con una lista de nombres: quien cambia de cargo deja de verlo en el momento.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `tablero`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `tablero_id` | UUID | Referencia por clave foránea a la entidad `tablero`. | UUID, obligatoria, referencia a `tablero`, restricción única. | NINGUNA |
+| `area` | VARCHAR(20) | Atributo que representa area en el modelo de `area_de_tablero`. | VARCHAR(20), obligatoria. | NINGUNA |
+
 ### `catalogo_operativo`
 
 **Qué es.** La definición persistida de un catálogo que Sistemas administra: código, nombre, responsable, versión, estado y procedencia. Distingue catálogos internos de fuentes oficiales mediante `origen`, `procedencia` y `base_normativa`.
@@ -734,9 +802,9 @@ Sin esta tabla la definición vive en el código, y entonces se pierde en cuanto
 
 > La columna se llama `definicion_indicador_id` y no `definicion_id` a propósito: > `definicion_id` ya está tomado por `definicion_reporte`, en este mismo módulo, y la > clave foránea habría resuelto en silencio a la tabla equivocada.
 
-**Casos de uso que la nombran.** CU-98 Publicar el tablero de indicadores (`publicarTablero`, `listarEndpointsDelDia`)
+**Casos de uso que la nombran.** CU-98 Publicar el tablero de indicadores (`publicarTablero`, `listarEndpointsDelDia`) · CU-240 Armar un tablero propio
 
-**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `indicador_kpi`.
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `indicador_kpi`, `indicador_publicado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -983,6 +1051,36 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 
+### `grupo_error_cliente`
+
+**Qué es.** Un mismo error de la app, el sitio o el backoffice, agrupado por `huella`: superficie, `tipo` (la clase del error), `codigo` de la API si lo hay y `pantalla` con los identificadores quitados. `veces` cuenta cuántas ocurrió y `muestra` guarda los últimos pasos del código, nunca el mensaje del error.
+
+**Para qué sirve.** Es la lista de Sistemas › Errores: qué le falla a la gente, desde qué versión y en qué estado está (`NUEVO`, `EN_CURSO`, `RESUELTO`, `REAPARECIO`). Un error resuelto que vuelve desde una versión que no lo había mandado pasa solo a `REAPARECIO`.
+
+**Por qué existe.** Hasta ahora un error del cliente no llegaba a ningún lado: se conocía cuando alguien reclamaba. No guarda texto libre a propósito, porque el mensaje de un error puede llevar datos de la persona (ADR-090).
+
+**Casos de uso que la nombran.** CU-189 Registrar un error de la app o de las webs · CU-190 Atender los errores de la app y de las webs
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `sesion_error_cliente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `huella` | CHAR(64) | Atributo que representa huella en el modelo de `grupo_error_cliente`. | CHAR(64), obligatoria, restricción única. | NINGUNA |
+| `superficie` | VARCHAR(12) | Atributo que representa superficie en el modelo de `grupo_error_cliente`. | VARCHAR(12), obligatoria. | NINGUNA |
+| `tipo` | VARCHAR(80) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(80), obligatoria. | NINGUNA |
+| `codigo` | VARCHAR(20) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(20), opcional. | NINGUNA |
+| `pantalla` | VARCHAR(120) | Atributo que representa pantalla en el modelo de `grupo_error_cliente`. | VARCHAR(120), obligatoria. | NINGUNA |
+| `muestra` | TEXT | Atributo que representa muestra en el modelo de `grupo_error_cliente`. | TEXT, obligatoria. | NINGUNA |
+| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
+| `veces` | BIGINT | Atributo que representa veces en el modelo de `grupo_error_cliente`. | BIGINT, obligatoria. | NINGUNA |
+| `primera_vez_en` | TIMESTAMPTZ | Marca temporal o fecha de primera vez en `grupo_error_cliente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `ultima_vez_en` | TIMESTAMPTZ | Marca temporal o fecha de ultima vez en `grupo_error_cliente`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+| `ultima_version` | VARCHAR(40) | Atributo que representa ultima version en el modelo de `grupo_error_cliente`. | VARCHAR(40), obligatoria. | NINGUNA |
+| `versiones_vistas` | JSONB | Atributo que representa versiones vistas en el modelo de `grupo_error_cliente`. | JSONB, opcional. | NINGUNA |
+| `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `grupo_error_cliente`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
+
 ### `incidente_operativo`
 
 **Qué es.** Un fallo del sistema con impacto en usuarios o en dinero.
@@ -1034,6 +1132,12 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 
 `casos` es el tamaño de la muestra con la que se calculó. Sin él no se puede aplicar el mínimo de privacidad y el valor se publicaría identificando a las personas que lo componen: un promedio de tres personas identifica a las tres.
 
+`margen` es solo de un importe: lo que aportaron todos menos los dos más grandes, en porcentaje del más grande. Si es chico, una sola persona puso casi todo y otra que participó podría calcular cuánto; las áreas no lo ven (ADR-098). Vacío si no se midió. No sale de `auditoria`.
+
+`unidad` es la moneda cuando el indicador es un importe, y forma parte de la unicidad: un mismo indicador tiene una fila por moneda en el mismo período. No se suman.
+
+`cantidad_correcciones` cuenta cuántas veces el servicio dueño recalculó ese período y dio otra cosa; 0 es el primer valor. Se muestra la corrección más alta y las anteriores quedan guardadas, porque alguien ya pudo tomar una decisión con ellas.
+
 **Por qué existe.** Sin KPIs persistidos no hay serie temporal, y sin serie temporal no hay tendencia — solo fotos sueltas.
 
 **Casos de uso que la nombran.** CU-98 Publicar el tablero de indicadores (`publicarTablero`, `listarEndpointsDelDia`)
@@ -1055,7 +1159,53 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `variacion_periodo_anterior` | DECIMAL(8,4) | Atributo que representa variacion periodo anterior en el modelo de `indicador_kpi`. | DECIMAL(8,4), opcional. | NINGUNA |
 | `provisorio` | BOOLEAN | Atributo que representa provisorio en el modelo de `indicador_kpi`. | BOOLEAN, obligatoria. | NINGUNA |
 | `casos` | INTEGER | Atributo que representa casos en el modelo de `indicador_kpi`. | INTEGER, opcional. | NINGUNA |
+| `personas` | INTEGER | Atributo que representa personas en el modelo de `indicador_kpi`. | INTEGER, opcional. | NINGUNA |
+| `margen` | DECIMAL(8,2) | Atributo que representa margen en el modelo de `indicador_kpi`. | DECIMAL(8,2), opcional. | NINGUNA |
+| `es_saldo` | BOOLEAN | Indicador booleano que señala si saldo en `indicador_kpi`. | BOOLEAN, obligatoria, sensibilidad financiero. | FINANCIERO |
+| `solo_libro` | BOOLEAN | Atributo que representa solo libro en el modelo de `indicador_kpi`. | BOOLEAN, obligatoria. | NINGUNA |
+| `cantidad_correcciones` | SMALLINT | Atributo que representa cantidad correcciones en el modelo de `indicador_kpi`. | SMALLINT, obligatoria. | NINGUNA |
 | `calculado_en` | TIMESTAMPTZ | Marca temporal o fecha de calculado en `indicador_kpi`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `indicador_publicado`
+
+**Qué es.** Lo que ven las áreas de cada indicador que tiene personas detrás: un valor por mes, publicado una semana después del cierre, y el del año, que es la suma de esos meses.
+
+**Para qué sirve.** Que ningún tablero, reporte o descarga delate lo que hizo una persona, tampoco restando. Tesorería, Contabilidad y Auditoría no pasan por acá: ya ven cada movimiento en el libro.
+
+**Por qué existe.** Lo publicado no cambia nunca. Si después se reversa una operación, cuenta en el mes en que se reversó.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `definicion_indicador`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `definicion_indicador_id` | UUID | Referencia por clave foránea a la entidad `definicion_indicador`. | UUID, obligatoria, referencia a `definicion_indicador`, índice b-tree. | NINGUNA |
+| `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria, restricción única. | NINGUNA |
+| `unidad` | VARCHAR(15) | Atributo que representa unidad en el modelo de `indicador_publicado`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `periodo` | VARCHAR(10) | Atributo que representa periodo en el modelo de `indicador_publicado`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `valor` | DECIMAL(16,4) | Atributo que representa valor en el modelo de `indicador_publicado`. | DECIMAL(16,4), obligatoria. | NINGUNA |
+| `casos` | INTEGER | Atributo que representa casos en el modelo de `indicador_publicado`. | INTEGER, obligatoria. | NINGUNA |
+| `publicado_en` | TIMESTAMPTZ | Marca temporal o fecha de publicado en `indicador_publicado`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `indicador_sin_valor`
+
+**Qué es.** Los períodos en que un indicador no tiene valor, con el motivo: no hubo datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstruir.
+
+**Para qué sirve.** Que un hueco en el tablero se explique. Mostrar cero diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.
+
+**Por qué existe.** `indicador_kpi` no admite un valor nulo. Manda lo calculado más tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria, restricción única. | NINGUNA |
+| `periodo` | VARCHAR(10) | Atributo que representa periodo en el modelo de `indicador_sin_valor`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `unidad` | VARCHAR(15) | Atributo que representa unidad en el modelo de `indicador_sin_valor`. | VARCHAR(15), opcional. | NINGUNA |
+| `motivo` | VARCHAR(25) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(25), obligatoria. | NINGUNA |
+| `reconstruible` | BOOLEAN | Atributo que representa reconstruible en el modelo de `indicador_sin_valor`. | BOOLEAN, obligatoria. | NINGUNA |
+| `calculado_en` | TIMESTAMPTZ | Marca temporal o fecha de calculado en `indicador_sin_valor`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `politica_retencion`
 
@@ -1206,6 +1356,29 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `revisado_en` | TIMESTAMPTZ | Marca temporal o fecha de revisado en `revision_columna`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 
+### `sesion_error_cliente`
+
+**Qué es.** Cuántas veces vio un error una sesión y desde qué versión. `sesionId` es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad. La `correlacion` sí lleva al pedido en los registros del servidor, que puede decir de quién fue: por eso el detalle vence a los 90 días y solo lo ve quien puede ver esos registros.
+
+**Para qué sirve.** Permite decir «a 40 sesiones» y no solo «400 veces», que puede ser una sola persona reintentando. `correlacion` lleva al pedido del servidor que falló.
+
+**Por qué existe.** Sin esto no se distingue un error que afecta a muchos de uno que se repite. Se borra pasado el plazo de conservación; el total del grupo queda.
+
+**Casos de uso que la nombran.** CU-189 Registrar un error de la app o de las webs
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo_error_cliente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `grupo_error_cliente_id` | UUID | Referencia por clave foránea a la entidad `grupo_error_cliente`. | UUID, obligatoria, referencia a `grupo_error_cliente`. | NINGUNA |
+| `sesion_id` | UUID | Identificador de referencia para el concepto de sesion en `sesion_error_cliente`. | UUID, obligatoria, restricción única. | NINGUNA |
+| `version_app` | VARCHAR(40) | Atributo que representa version app en el modelo de `sesion_error_cliente`. | VARCHAR(40), obligatoria. | NINGUNA |
+| `plataforma` | VARCHAR(40) | Atributo que representa plataforma en el modelo de `sesion_error_cliente`. | VARCHAR(40), obligatoria. | NINGUNA |
+| `correlacion` | VARCHAR(36) | Atributo que representa correlacion en el modelo de `sesion_error_cliente`. | VARCHAR(36), opcional. | NINGUNA |
+| `veces` | BIGINT | Atributo que representa veces en el modelo de `sesion_error_cliente`. | BIGINT, obligatoria. | NINGUNA |
+| `ultima_vez_en` | TIMESTAMPTZ | Marca temporal o fecha de ultima vez en `sesion_error_cliente`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+
 ### `shedlock`
 
 **Qué es.** Bloqueo de trabajos programados entre replicas (ADR-018).
@@ -1249,6 +1422,45 @@ Es exactamente la situación que hay que resolver bien: alguien que debe plata p
 | `respuesta` | TEXT | Atributo que representa respuesta en el modelo de `solicitud_datos_personales`. | TEXT, opcional. | NINGUNA |
 | `recibida_en` | TIMESTAMPTZ | Marca temporal o fecha de recibida en `solicitud_datos_personales`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `atendida_en` | TIMESTAMPTZ | Marca temporal o fecha de atendida en `solicitud_datos_personales`. | TIMESTAMPTZ, opcional. | NINGUNA |
+
+### `tablero`
+
+**Qué es.** Un tablero que armó una persona del backoffice: su nombre, quién lo hizo y si mira el día, el mes o el año.
+
+**Para qué sirve.** Que cada cargo junte en una pantalla los números que mira todos los días, sin pedírselo a sistemas.
+
+**Por qué existe.** Guarda solo el armado. No tiene valores ni permisos: los números salen cada vez de donde salen los demás, así que compartir un tablero no le muestra a nadie algo que no podía ver.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `area_de_tablero`, `tarjeta_de_tablero`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `dueno_id` | UUID | Identificador de referencia para el concepto de dueno en `tablero`. | UUID, obligatoria, restricción única, índice b-tree. | NINGUNA |
+| `nombre` | VARCHAR(60) | Nombre descriptivo de la entidad para visualización y referencia en el sistema. | VARCHAR(60), obligatoria. | NINGUNA |
+| `granularidad` | VARCHAR(5) | Atributo que representa granularidad en el modelo de `tablero`. | VARCHAR(5), obligatoria. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria. | NINGUNA |
+| `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
+
+### `tarjeta_de_tablero`
+
+**Qué es.** Un indicador dentro de un tablero: cuál, en qué lugar y con qué gráfico.
+
+**Para qué sirve.** Es lo que la persona elige al armarlo.
+
+**Por qué existe.** El indicador se guarda por su código del catálogo, nunca como fórmula o texto libre. Cada uno va una sola vez por tablero.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `tablero`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `tablero_id` | UUID | Referencia por clave foránea a la entidad `tablero`. | UUID, obligatoria, referencia a `tablero`, restricción única. | NINGUNA |
+| `orden` | SMALLINT | Atributo que representa orden en el modelo de `tarjeta_de_tablero`. | SMALLINT, obligatoria. | NINGUNA |
+| `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria. | NINGUNA |
+| `forma` | VARCHAR(10) | Atributo que representa forma en el modelo de `tarjeta_de_tablero`. | VARCHAR(10), obligatoria. | NINGUNA |
 
 ### `ticket_soporte`
 
@@ -1520,7 +1732,7 @@ Dos campos merecen atención especial:
 
 **Por qué existe.** Sin bitácora, cualquier disputa se resuelve por la palabra de quien tiene acceso al sistema. Con bitácora encadenada, se resuelve con evidencia verificable.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-05 Aceptar contrato de adhesión y tarifario · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `apelarDescargo`, `restringirDeudor`) · CU-40 Evaluar límites antes de una operación (`consultarConsumoDeLimites`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-46 Verificar el alcance de la licencia (`verificarAlcance`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-48 Calibrar reglas de cumplimiento y triar sus alertas · CU-53 Elevar un reclamo a segunda instancia · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-57 Operar un punto de atención y arquear el efectivo · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-76 Reseñar a un participante y moderar la reseña (`moderarResena`) · CU-95 Definir una regla de automatización (`definirRegla`, `activarRegla`) · CU-96 Programar y ejecutar una tarea automatizada (`programarTarea`, `aprobarTarea`, `anotarEjecucion`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`) · CU-130 Gobernar la ficha de cada tabla del catálogo de datos (`obtenerResumenDelCatalogo`, `guardarFichaDeGobierno`) · CU-131 Revisar cada columna del catálogo de datos (`obtenerTablaDelCatalogo`, `revisarColumna`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso · CU-159 Declarar un incidente operativo y llevarlo hasta resuelto · CU-194 Activar el primer autenticador desde el ingreso · CU-195 Usar y regenerar códigos de respaldo · CU-196 Recuperar el autenticador sin abrir un atajo · CU-197 Invitar operadores por correo y sembrar uno por rol
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-05 Aceptar contrato de adhesión y tarifario · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `apelarDescargo`, `restringirDeudor`) · CU-40 Evaluar límites antes de una operación (`consultarConsumoDeLimites`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-46 Verificar el alcance de la licencia (`verificarAlcance`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-48 Calibrar reglas de cumplimiento y triar sus alertas · CU-53 Elevar un reclamo a segunda instancia · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-57 Operar un punto de atención y arquear el efectivo · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-76 Reseñar a un participante y moderar la reseña (`moderarResena`) · CU-95 Definir una regla de automatización (`definirRegla`, `activarRegla`) · CU-96 Programar y ejecutar una tarea automatizada (`programarTarea`, `aprobarTarea`, `anotarEjecucion`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`) · CU-130 Gobernar la ficha de cada tabla del catálogo de datos (`obtenerResumenDelCatalogo`, `guardarFichaDeGobierno`) · CU-131 Revisar cada columna del catálogo de datos (`obtenerTablaDelCatalogo`, `revisarColumna`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso · CU-159 Declarar un incidente operativo y llevarlo hasta resuelto · CU-173 Resolver un pago por QR sin aplicar · CU-174 Resolver una recarga sin acreditar · CU-190 Atender los errores de la app y de las webs · CU-194 Activar el primer autenticador desde el ingreso · CU-195 Usar y regenerar códigos de respaldo · CU-196 Recuperar el autenticador sin abrir un atajo · CU-197 Invitar operadores por correo y sembrar uno por rol · CU-241 Compartir un tablero con un área
 
 **Sistema.** Vive en el esquema `comun`: todo servicio INSERTA su rastro y ninguno lee ni edita el de otro; el SELECT es de `rol_auditor` (excepción enumerada en `COMPARTIDAS_ESCRITURA`) y del servicio `auditoria`, que es quien la consulta (excepción enumerada en `COMPARTIDAS_LECTURA`). Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `grupos.grupo`, `identidad.usuario`.
 
@@ -1562,7 +1774,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Por qué existe.** Es requisito de cualquier normativa seria de protección de datos, y es la única defensa —y la única prueba— ante un incidente de privacidad.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`) · CU-192 Controlar que toda operación con plata tenga su asiento · CU-193 Exportar el libro de asientos
 
 **Sistema.** Vive en el esquema `comun`: todo servicio INSERTA su rastro y ninguno lee ni edita el de otro; el SELECT es de `rol_auditor` (excepción enumerada en `COMPARTIDAS_ESCRITURA`). Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`. Reglas nombradas: `ck_acceso_justificacion`.
 
@@ -4132,7 +4344,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 ### `anulacion_de_documento`
 
-**Qué es.** Quién pidió anular una factura, un pago o una cuenta por cobrar, y por qué. El documento no se toca.
+**Qué es.** Quién pidió anular una factura, un pago, una cuenta por cobrar o un cobro, y por qué. El documento no se toca.
 
 **Por qué existe.** `tercero_comercial` **no es** `usuario` ni `proveedor_pago` (módulo 03). `usuario` es alguien con billetera en la plataforma; `proveedor_pago` es la pasarela que procesa cobros. `tercero_comercial` es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con `usuario` obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido.
 
@@ -4260,9 +4472,9 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** hasta este módulo, todo lo que la plataforma cobra pasa por la billetera de un `participante` (módulo 03/10). Pero la facturación de publicidad (módulo 14) es a un `anunciante` — que puede ser un `socio_comercial` externo sin billetera en la plataforma. `cuenta_por_cobrar` es el puente: `origen_tipo = 'FACTURA_PUBLICIDAD'` apunta a `factura_publicidad.id` (M14), y desde ahí todo el seguimiento de cobro es igual de riguroso que el de cualquier otra plata que entra: pendiente, cobrada parcial, cobrada, o declarada incobrable con motivo.
 
-**Casos de uso que la nombran.** CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`)
+**Casos de uso que la nombran.** CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-210 Anular un documento de compra o de cobro
 
-**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_por_cobrar`, `nucleo_financiero.asiento_contable`.
+**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_por_cobrar`, `identidad.usuario`, `nucleo_financiero.asiento_contable`. Reglas nombradas: `uq_cobro_cuenta_por_cobrar_clave`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4273,6 +4485,8 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `fecha_cobro` | TIMESTAMPTZ | Marca temporal o fecha de cobro en `cobro_cuenta_por_cobrar`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `forma_cobro` | VARCHAR(20) | Atributo que representa forma cobro en el modelo de `cobro_cuenta_por_cobrar`. | VARCHAR(20), obligatoria. | NINGUNA |
 | `asiento_contable_id` | UUID | Referencia al asiento de partida doble que respalda el movimiento financiero. | UUID, opcional, referencia a `asiento_contable`. | NINGUNA |
+| `registrado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, opcional. | NINGUNA |
 
 ### `cuenta_por_cobrar`
 
@@ -4296,6 +4510,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `saldo_pendiente` | DECIMAL(14,2) | Atributo que representa saldo pendiente en el modelo de `cuenta_por_cobrar`. | DECIMAL(14,2), obligatoria, calculada por la base, no se escribe, sensibilidad financiero. | FINANCIERO |
 | `fecha_vencimiento` | DATE | Marca temporal o fecha de vencimiento en `cuenta_por_cobrar`. | DATE, obligatoria. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
+| `abierta_por` | UUID | Atributo que representa abierta por en el modelo de `cuenta_por_cobrar`. | UUID, opcional. | NINGUNA |
 
 ### `depreciacion_activo`
 
@@ -4390,7 +4605,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Casos de uso que la nombran.** CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`)
 
-**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `periodo_contable`. Reglas nombradas: `uq_estado_financiero_periodo_tipo`.
+**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `periodo_contable`. Reglas nombradas: `uq_estado_financiero_periodo_tipo_situacion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4452,7 +4667,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Casos de uso que la nombran.** CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`) · CU-102 Dar de alta un tercero comercial y su orden de compra (`listarOrdenesDeCompra`, `crearOrdenDeCompra`, `aprobarOrdenDeCompra`, `darDeAltaTercero`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-105 Depreciar un activo fijo (`listarActivosFijos`, `depreciarActivo`, `correrDepreciacionDelPeriodo`) · CU-210 Anular un documento de compra o de cobro
 
-**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `centro_costo`, `identidad.usuario`, `nucleo_financiero.asiento_contable`, `orden_compra`, `tercero_comercial`. La referencian `activo_fijo`, `aprobacion_factura_proveedor`, `ejecucion_presupuestaria`, `pago_a_proveedor`. Reglas nombradas: `ck_factura_proveedor_pagado`, `ck_factura_proveedor_vencimiento`, `ck_factura_proveedor_aprobacion`, `uq_factura_proveedor_numero`.
+**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `centro_costo`, `identidad.usuario`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_contable`, `orden_compra`, `tercero_comercial`. La referencian `activo_fijo`, `aprobacion_factura_proveedor`, `ejecucion_presupuestaria`, `pago_a_proveedor`. Reglas nombradas: `ck_factura_proveedor_pagado`, `ck_factura_proveedor_vencimiento`, `ck_factura_proveedor_aprobacion`, `uq_factura_proveedor_numero`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4472,6 +4687,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `aprobada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `asiento_contable_id` | UUID | Referencia al asiento de partida doble que respalda el movimiento financiero. | UUID, opcional, referencia a `asiento_contable`. | NINGUNA |
 | `correccion_de` | UUID | Atributo que representa correccion de en el modelo de `factura_proveedor`. | UUID, opcional. | NINGUNA |
+| `cuenta_gasto_id` | UUID | Referencia por clave foránea a la entidad `cuenta_contable`. | UUID, opcional, referencia a `cuenta_contable`. | NINGUNA |
 
 ### `linea_plantilla_asiento`
 
@@ -7628,7 +7844,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`) · CU-197 Invitar operadores por correo y sembrar uno por rol
 
-**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `apelacion_medida_cuenta`, `aportes.conciliacion`, `aportes.excepcion_conciliacion`, `aportes.extracto_bancario`, `aportes.historial_estado_reembolso`, `aportes.pago`, `aportes.plan_regularizacion`, `aportes.reembolso`, `asignacion_rol`, `auditoria.ejecucion_reporte`, `auditoria.elemento_catalogo_operativo`, `auditoria.proceso_anonimizacion`, `auditoria.solicitud_datos_personales`, `auditoria.ticket_soporte`, `bloqueo_cuenta`, `catalogo.licencia_regulatoria`, `catalogo.tarifario`, `comun.bitacora_evento`, `comun.registro_acceso_datos`, `consentimiento`, `conversaciones.adjunto_chat`, `conversaciones.adjunto_ticket`, `conversaciones.boleto_tiempo_real`, `conversaciones.carpeta_chat`, `conversaciones.conversacion`, `conversaciones.denuncia_mensaje`, `conversaciones.evento_ticket`, `conversaciones.mensaje_chat`, `conversaciones.mensaje_oculto`, `conversaciones.mensaje_ticket`, `conversaciones.miembro_socio_chat`, `conversaciones.nota_ticket`, `conversaciones.operador_soporte`, `conversaciones.participante_conversacion`, `conversaciones.preferencia_chat`, `conversaciones.reaccion_chat`, `conversaciones.ticket_atencion`, `credencial_acceso`, `cuenta_servicio`, `cumplimiento.aceptacion_contrato`, `cumplimiento.acta_comite`, `cumplimiento.activo_informacion`, `cumplimiento.alerta_cumplimiento`, `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.beneficiario_final`, `cumplimiento.calificacion_riesgo_cliente`, `cumplimiento.capacitacion_cumplimiento`, `cumplimiento.caso_investigacion_lft`, `cumplimiento.coincidencia_lista`, `cumplimiento.contrato_adhesion`, `cumplimiento.contrato_tercero`, `cumplimiento.control_interno`, `cumplimiento.cribado_contraparte`, `cumplimiento.debida_diligencia`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.declaracion_pep`, `cumplimiento.designacion_regulatoria`, `cumplimiento.desvio_perfil`, `cumplimiento.documento_publicado`, `cumplimiento.envio_regulatorio`, `cumplimiento.evaluacion_riesgo_producto`, `cumplimiento.evaluacion_tercero`, `cumplimiento.evento_riesgo_operativo`, `cumplimiento.expediente_cliente`, `cumplimiento.factor_riesgo_evaluado`, `cumplimiento.hallazgo_auditoria`, `cumplimiento.incidente_seguridad`, `cumplimiento.matriz_riesgo_lft`, `cumplimiento.observacion_regulatoria`, `cumplimiento.oficial_cumplimiento`, `cumplimiento.perfil_transaccional`, `cumplimiento.plan_accion_riesgo`, `cumplimiento.plan_continuidad`, `cumplimiento.politica_interna`, `cumplimiento.prueba_continuidad`, `cumplimiento.prueba_control`, `cumplimiento.punto_reclamo`, `cumplimiento.reclamo_cliente`, `cumplimiento.registro_operacion_relevante`, `cumplimiento.regla_monitoreo_lft`, `cumplimiento.reporte_operacion_sospechosa`, `cumplimiento.reporte_regulatorio`, `cumplimiento.requerimiento_autoridad`, `cumplimiento.revision_periodica_kyc`, `desafio_step_up`, `direccion_usuario`, `dispositivo`, `entregas.cuenta_bancaria_beneficiario`, `entregas.entrega_fondo`, `entregas.evidencia_step_up_entrega`, `entregas.fondeo_entrega`, `entregas.historial_estado_entrega`, `entregas.incidencia_entrega`, `entregas.pedido_refondeo`, `entregas.validacion_pre_entrega`, `entregas.verificacion_cuenta_destino`, `envio_de_correo`, `erp.anulacion_de_documento`, `erp.aprobacion_factura_proveedor`, `erp.asiento_plantilla`, `erp.cierre_periodo_contable`, `erp.ejercicio_fiscal`, `erp.estado_financiero_generado`, `erp.factura_proveedor`, `erp.orden_compra`, `erp.pago_a_proveedor`, `erp.partida_presupuestaria`, `erp.presupuesto`, `erp.reconfirmacion_de_autor`, `erp.resolucion_de_anulacion`, `erp.tercero_comercial`, `evidencia_medida_cuenta`, `evidencia_step_up_consumida`, `expediente_medida_cuenta`, `factor_mfa`, `garantia.abono_recuperacion`, `garantia.acceso_de_persona`, `garantia.accion_cobranza`, `garantia.acuerdo_quita`, `garantia.alerta_temprana`, `garantia.apelacion_sancion`, `garantia.candidato_reemplazo`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.evidencia_incumplimiento`, `garantia.gestion_cobranza`, `garantia.historial_estado_incumplimiento`, `garantia.historial_incumplimiento_usuario`, `garantia.lista_restriccion_interna`, `garantia.movimiento_fondo`, `garantia.promesa_pago`, `garantia.registro_incumplimiento`, `garantia.sancion`, `garantia.score_riesgo_incumplimiento`, `grupos.acuerdo`, `grupos.enlace_grupo`, `grupos.historial_estado_grupo`, `grupos.invitacion`, `grupos.participante`, `grupos.postulacion_emparejamiento`, `grupos.reglamento_grupo`, `grupos.solicitud_ingreso`, `grupos.sorteo_turnos`, `historial_credencial`, `historial_estado_medida_cuenta`, `intento_autenticacion`, `notificaciones.aviso_interno`, `notificaciones.bandeja_entrada`, `notificaciones.campana_push`, `notificaciones.canal_vinculado`, `notificaciones.destinatario_campana`, `notificaciones.notificacion`, `notificaciones.permiso_marketing`, `notificaciones.politica_marketing`, `notificaciones.propuesta_politica_marketing`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.bloqueo_saldo`, `nucleo_financiero.certificado_saldo`, `nucleo_financiero.cierre_diario`, `nucleo_financiero.conciliacion_custodia`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.descuadre_custodia`, `nucleo_financiero.evaluacion_antifraude`, `nucleo_financiero.evidencia_mfa_consumida`, `nucleo_financiero.instrumento_fondeo`, `nucleo_financiero.orden_retiro`, `nucleo_financiero.politica_billetera`, `nucleo_financiero.regla_antifraude`, `nucleo_financiero.respuesta_idempotente`, `nucleo_financiero.retencion_saldo`, `nucleo_financiero.reverso_transaccion`, `nucleo_financiero.solicitud_cierre_billetera`, `nucleo_financiero.solicitud_reverso`, `nucleo_financiero.transaccion_billetera`, `organizador.apelacion_sancion_org`, `organizador.organizador`, `organizador.sancion_organizador`, `perfil_financiero`, `politica_medida_cuenta`, `preferencia_notificacion`, `progreso_tutorial`, `publicidad.actuacion_expediente_kyb`, `publicidad.beneficiario_final_socio`, `publicidad.campana_publicitaria`, `publicidad.clic_anuncio`, `publicidad.compra_a_aliado`, `publicidad.denuncia_resena`, `publicidad.documento_socio_comercial`, `publicidad.expediente_kyb_socio`, `publicidad.importacion_catalogo`, `publicidad.impresion_anuncio`, `publicidad.paquete_asignado_socio`, `publicidad.paquete_socio`, `publicidad.permiso_usuario_socio`, `publicidad.publicacion_guardada`, `publicidad.representante_socio_comercial`, `publicidad.resena_compra`, `publicidad.revision_creativa`, `publicidad.segmento_audiencia`, `publicidad.socio_comercial`, `publicidad.sucursal_usuario_socio`, `publicidad.sugerencia_socio`, `referencia_personal`, `reputacion_usuario`, `restriccion_usuario`, `rol`, `sesion`, `solicitud_baja`, `solicitud_cambio_rol`, `solicitud_recuperacion_acceso`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.campana_promocional`, `tarifas.cuenta_por_cobrar_comision`, `tarifas.datos_facturacion`, `tarifas.devengo_comision`, `tarifas.devolucion_comision`, `tarifas.evento_significativo_sin`, `tarifas.factura_electronica`, `tarifas.liquidacion_ingresos`, `tarifas.simulacion_tarifa`, `token_verificacion`, `tope_de_consulta`, `transparencia.certificado_reputacion`, `transparencia.evento_reputacion`, `transparencia.insignia_otorgada`, `transparencia.puntaje_reputacion`, `transparencia.resena_participante`, `transparencia.snapshot_reputacion`, `usuario_interno`.
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `apelacion_medida_cuenta`, `aportes.conciliacion`, `aportes.excepcion_conciliacion`, `aportes.extracto_bancario`, `aportes.historial_estado_reembolso`, `aportes.pago`, `aportes.plan_regularizacion`, `aportes.reembolso`, `asignacion_rol`, `auditoria.ejecucion_reporte`, `auditoria.elemento_catalogo_operativo`, `auditoria.proceso_anonimizacion`, `auditoria.solicitud_datos_personales`, `auditoria.ticket_soporte`, `bloqueo_cuenta`, `catalogo.licencia_regulatoria`, `catalogo.tarifario`, `comun.bitacora_evento`, `comun.registro_acceso_datos`, `consentimiento`, `conversaciones.adjunto_chat`, `conversaciones.adjunto_ticket`, `conversaciones.boleto_tiempo_real`, `conversaciones.carpeta_chat`, `conversaciones.conversacion`, `conversaciones.denuncia_mensaje`, `conversaciones.evento_ticket`, `conversaciones.mensaje_chat`, `conversaciones.mensaje_oculto`, `conversaciones.mensaje_ticket`, `conversaciones.miembro_socio_chat`, `conversaciones.nota_ticket`, `conversaciones.operador_soporte`, `conversaciones.participante_conversacion`, `conversaciones.preferencia_chat`, `conversaciones.reaccion_chat`, `conversaciones.ticket_atencion`, `credencial_acceso`, `cuenta_servicio`, `cumplimiento.aceptacion_contrato`, `cumplimiento.acta_comite`, `cumplimiento.activo_informacion`, `cumplimiento.alerta_cumplimiento`, `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.beneficiario_final`, `cumplimiento.calificacion_riesgo_cliente`, `cumplimiento.capacitacion_cumplimiento`, `cumplimiento.caso_investigacion_lft`, `cumplimiento.coincidencia_lista`, `cumplimiento.contrato_adhesion`, `cumplimiento.contrato_tercero`, `cumplimiento.control_interno`, `cumplimiento.cribado_contraparte`, `cumplimiento.debida_diligencia`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.declaracion_pep`, `cumplimiento.designacion_regulatoria`, `cumplimiento.desvio_perfil`, `cumplimiento.documento_publicado`, `cumplimiento.envio_regulatorio`, `cumplimiento.evaluacion_riesgo_producto`, `cumplimiento.evaluacion_tercero`, `cumplimiento.evento_riesgo_operativo`, `cumplimiento.expediente_cliente`, `cumplimiento.factor_riesgo_evaluado`, `cumplimiento.hallazgo_auditoria`, `cumplimiento.incidente_seguridad`, `cumplimiento.matriz_riesgo_lft`, `cumplimiento.observacion_regulatoria`, `cumplimiento.oficial_cumplimiento`, `cumplimiento.perfil_transaccional`, `cumplimiento.plan_accion_riesgo`, `cumplimiento.plan_continuidad`, `cumplimiento.politica_interna`, `cumplimiento.prueba_continuidad`, `cumplimiento.prueba_control`, `cumplimiento.punto_reclamo`, `cumplimiento.reclamo_cliente`, `cumplimiento.registro_operacion_relevante`, `cumplimiento.regla_monitoreo_lft`, `cumplimiento.reporte_operacion_sospechosa`, `cumplimiento.reporte_regulatorio`, `cumplimiento.requerimiento_autoridad`, `cumplimiento.revision_periodica_kyc`, `desafio_step_up`, `direccion_usuario`, `dispositivo`, `entregas.cuenta_bancaria_beneficiario`, `entregas.entrega_fondo`, `entregas.evidencia_step_up_entrega`, `entregas.fondeo_entrega`, `entregas.historial_estado_entrega`, `entregas.incidencia_entrega`, `entregas.pedido_refondeo`, `entregas.validacion_pre_entrega`, `entregas.verificacion_cuenta_destino`, `envio_de_correo`, `erp.anulacion_de_documento`, `erp.aprobacion_factura_proveedor`, `erp.asiento_plantilla`, `erp.cierre_periodo_contable`, `erp.cobro_cuenta_por_cobrar`, `erp.ejercicio_fiscal`, `erp.estado_financiero_generado`, `erp.factura_proveedor`, `erp.orden_compra`, `erp.pago_a_proveedor`, `erp.partida_presupuestaria`, `erp.presupuesto`, `erp.reconfirmacion_de_autor`, `erp.resolucion_de_anulacion`, `erp.tercero_comercial`, `evidencia_medida_cuenta`, `evidencia_step_up_consumida`, `expediente_medida_cuenta`, `factor_mfa`, `garantia.abono_recuperacion`, `garantia.acceso_de_persona`, `garantia.accion_cobranza`, `garantia.acuerdo_quita`, `garantia.alerta_temprana`, `garantia.apelacion_sancion`, `garantia.candidato_reemplazo`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.evidencia_incumplimiento`, `garantia.gestion_cobranza`, `garantia.historial_estado_incumplimiento`, `garantia.historial_incumplimiento_usuario`, `garantia.lista_restriccion_interna`, `garantia.movimiento_fondo`, `garantia.promesa_pago`, `garantia.registro_incumplimiento`, `garantia.sancion`, `garantia.score_riesgo_incumplimiento`, `grupos.acuerdo`, `grupos.enlace_grupo`, `grupos.historial_estado_grupo`, `grupos.invitacion`, `grupos.participante`, `grupos.postulacion_emparejamiento`, `grupos.reglamento_grupo`, `grupos.solicitud_ingreso`, `grupos.sorteo_turnos`, `historial_credencial`, `historial_estado_medida_cuenta`, `intento_autenticacion`, `notificaciones.aviso_interno`, `notificaciones.bandeja_entrada`, `notificaciones.campana_push`, `notificaciones.canal_vinculado`, `notificaciones.destinatario_campana`, `notificaciones.notificacion`, `notificaciones.permiso_marketing`, `notificaciones.politica_marketing`, `notificaciones.propuesta_politica_marketing`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.bloqueo_saldo`, `nucleo_financiero.certificado_saldo`, `nucleo_financiero.cierre_diario`, `nucleo_financiero.conciliacion_custodia`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.descuadre_custodia`, `nucleo_financiero.estado_cuenta_billetera`, `nucleo_financiero.evaluacion_antifraude`, `nucleo_financiero.evidencia_mfa_consumida`, `nucleo_financiero.instrumento_fondeo`, `nucleo_financiero.orden_retiro`, `nucleo_financiero.politica_billetera`, `nucleo_financiero.regla_antifraude`, `nucleo_financiero.respuesta_idempotente`, `nucleo_financiero.retencion_saldo`, `nucleo_financiero.reverso_transaccion`, `nucleo_financiero.solicitud_cierre_billetera`, `nucleo_financiero.solicitud_reverso`, `nucleo_financiero.transaccion_billetera`, `organizador.apelacion_sancion_org`, `organizador.organizador`, `organizador.sancion_organizador`, `perfil_financiero`, `politica_medida_cuenta`, `preferencia_notificacion`, `progreso_tutorial`, `publicidad.actuacion_expediente_kyb`, `publicidad.beneficiario_final_socio`, `publicidad.campana_publicitaria`, `publicidad.clic_anuncio`, `publicidad.compra_a_aliado`, `publicidad.denuncia_resena`, `publicidad.documento_socio_comercial`, `publicidad.expediente_kyb_socio`, `publicidad.importacion_catalogo`, `publicidad.impresion_anuncio`, `publicidad.paquete_asignado_socio`, `publicidad.paquete_socio`, `publicidad.permiso_usuario_socio`, `publicidad.publicacion_guardada`, `publicidad.representante_socio_comercial`, `publicidad.resena_compra`, `publicidad.revision_creativa`, `publicidad.segmento_audiencia`, `publicidad.socio_comercial`, `publicidad.sucursal_usuario_socio`, `publicidad.sugerencia_socio`, `referencia_personal`, `reputacion_usuario`, `restriccion_usuario`, `rol`, `sesion`, `solicitud_baja`, `solicitud_cambio_rol`, `solicitud_recuperacion_acceso`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.campana_promocional`, `tarifas.cuenta_por_cobrar_comision`, `tarifas.datos_facturacion`, `tarifas.devengo_comision`, `tarifas.devolucion_comision`, `tarifas.evento_significativo_sin`, `tarifas.factura_electronica`, `tarifas.liquidacion_ingresos`, `tarifas.simulacion_tarifa`, `token_verificacion`, `tope_de_consulta`, `transparencia.certificado_reputacion`, `transparencia.evento_reputacion`, `transparencia.insignia_otorgada`, `transparencia.puntaje_reputacion`, `transparencia.resena_participante`, `transparencia.snapshot_reputacion`, `usuario_interno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9024,9 +9240,9 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Es lo que convierte un montón de filas de pagos en información financiera confiable y auditable.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-24 Registrar el asiento contable de una operación · CU-26 Ejecutar el aval y subrogar la deuda · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión · CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`) · CU-100 Abrir y cerrar el período contable (`emitirAvisoDePagoSimulado`, `emitirAvisosSimuladosDelGrupo`, `listarPagosSimuladosDelGrupo`, `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`, `consultarSaldosDelPeriodo`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-105 Depreciar un activo fijo (`listarActivosFijos`, `depreciarActivo`, `correrDepreciacionDelPeriodo`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-215 Repartir lo que queda al terminar el grupo
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-24 Registrar el asiento contable de una operación · CU-26 Ejecutar el aval y subrogar la deuda · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión · CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`) · CU-100 Abrir y cerrar el período contable (`emitirAvisoDePagoSimulado`, `emitirAvisosSimuladosDelGrupo`, `listarPagosSimuladosDelGrupo`, `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`, `consultarSaldosDelPeriodo`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-105 Depreciar un activo fijo (`listarActivosFijos`, `depreciarActivo`, `correrDepreciacionDelPeriodo`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-173 Resolver un pago por QR sin aplicar · CU-174 Resolver una recarga sin acreditar · CU-215 Repartir lo que queda al terminar el grupo
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `erp.periodo_contable`, `grupos.grupo`, `identidad.usuario`. La referencian `asiento_contable`, `erp.cobro_cuenta_por_cobrar`, `erp.depreciacion_activo`, `erp.enlace_asiento_documento`, `erp.factura_proveedor`, `erp.pago_a_proveedor`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.movimiento_fondo`, `movimiento_contable`, `tarifas.devengo_comision`, `tarifas.liquidacion_ingresos`, `transaccion_billetera`. Reglas nombradas: `ck_asiento_reversa_distinta`, `ck_asiento_reversado_enlazado`, `uq_asiento_contable_reversa_unica`, `ix_asiento_contable_sin_periodo`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `erp.periodo_contable`, `grupos.grupo`, `identidad.usuario`. La referencian `asiento_contable`, `erp.cobro_cuenta_por_cobrar`, `erp.depreciacion_activo`, `erp.enlace_asiento_documento`, `erp.factura_proveedor`, `erp.pago_a_proveedor`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.movimiento_fondo`, `movimiento_contable`, `recarga_sin_acreditar`, `tarifas.devengo_comision`, `tarifas.liquidacion_ingresos`, `transaccion_billetera`. Reglas nombradas: `ck_asiento_reversa_distinta`, `ck_asiento_reversado_enlazado`, `uq_asiento_contable_reversa_unica`, `uq_asiento_contable_documento_erp`, `ix_asiento_contable_sin_periodo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9231,7 +9447,7 @@ Cuando el ratio baja de 1, el sistema entra en modo restringido de forma automá
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-29 Devolver los aportes del fondo de garantía · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`)
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_contable`, `grupos.grupo`, `identidad.usuario`, `politica_billetera`. La referencian `bloqueo_saldo`, `certificado_saldo`, `consumo_limite`, `cumplimiento.alerta_monitoreo_lft`, `estado_cuenta_billetera`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `retencion_saldo`, `saldo_diario_billetera`, `solicitud_cierre_billetera`, `transferencia_p2p`. Reglas nombradas: `ck_cuenta_saldo_no_negativo`, `ck_cuenta_retenido_no_negativo`, `uq_cuenta_usuario_moneda`, `uq_cuenta_grupo_moneda`, `uq_cuenta_fondo_grupo_moneda`, `ck_cuenta_titularidad`, `uq_cuenta_custodia_inversion_moneda`, `uq_cuenta_obligacion_aliados_moneda`, `ck_cuenta_billetera_socio_coherente`, `uq_cuenta_billetera_socio_moneda`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_contable`, `grupos.grupo`, `identidad.usuario`, `politica_billetera`. La referencian `bloqueo_saldo`, `certificado_saldo`, `consumo_limite`, `cumplimiento.alerta_monitoreo_lft`, `estado_cuenta_billetera`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `recarga_sin_acreditar`, `retencion_saldo`, `saldo_diario_billetera`, `solicitud_cierre_billetera`, `transferencia_p2p`. Reglas nombradas: `ck_cuenta_saldo_no_negativo`, `ck_cuenta_retenido_no_negativo`, `uq_cuenta_usuario_moneda`, `uq_cuenta_grupo_moneda`, `uq_cuenta_fondo_grupo_moneda`, `ck_cuenta_titularidad`, `uq_cuenta_custodia_inversion_moneda`, `uq_cuenta_obligacion_aliados_moneda`, `ck_cuenta_billetera_socio_coherente`, `uq_cuenta_billetera_socio_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9267,7 +9483,7 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-24 Registrar el asiento contable de una operación · CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`)
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_contable`, `grupos.grupo`, `grupos.participante`. La referencian `catalogo.impuesto`, `cuenta_billetera`, `cuenta_contable`, `erp.categoria_activo_fijo`, `erp.linea_plantilla_asiento`, `erp.partida_presupuestaria`, `erp.tercero_comercial`, `garantia.fondo_garantia`, `movimiento_contable`, `tarifas.concepto_tarifa`. Reglas nombradas: `ck_cuenta_contable_padre_distinto`, `ck_cuenta_contable_nivel`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_contable`, `grupos.grupo`, `grupos.participante`. La referencian `catalogo.impuesto`, `cuenta_billetera`, `cuenta_contable`, `erp.categoria_activo_fijo`, `erp.factura_proveedor`, `erp.linea_plantilla_asiento`, `erp.partida_presupuestaria`, `erp.tercero_comercial`, `garantia.fondo_garantia`, `movimiento_contable`, `tarifas.concepto_tarifa`. Reglas nombradas: `ck_cuenta_contable_padre_distinto`, `ck_cuenta_contable_nivel`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9369,7 +9585,7 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 
 **Por qué existe.** No es lo mismo que un proveedor que no contesta. Un timeout deja el resultado desconocido y se vuelve a consultar; una firma que no coincide es evidencia y se conserva.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`)
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-174 Resolver una recarga sin acreditar
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `ck_discrepancia_moneda`.
 
@@ -9389,26 +9605,33 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 
 ### `estado_cuenta_billetera`
 
-**Qué es.** El extracto periódico emitido y archivado.
+**Qué es.** La constancia de cada extracto emitido: qué período, con qué saldos, quién lo pidió y con qué huella. El archivo no se guarda.
 
 **Para qué sirve.** No basta con que el usuario pueda ver sus movimientos en pantalla: hay que **emitir** el extracto, guardarlo con su hash y poder demostrar que se puso a disposición. Esa es una obligación típica de transparencia con el consumidor financiero, y también lo que el usuario necesita para un trámite de crédito o un juicio.
 
+**Cómo se comprueba.** Cada documento lleva un código al azar. Acá solo queda su huella: quien lee la tabla no puede fabricar un documento que pase por auténtico. `motivo_tercero` dice por qué lo bajó un operador; vacío, lo bajó su titular. La fila no se edita ni se borra: corregir un extracto es emitir otro (R-CTB-21). El nombre del titular sale impreso y no se guarda acá: esta fila no se puede borrar si la persona se da de baja, y para comprobar el archivo alcanza su huella.
+
 **Casos de uso que la nombran.** CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`)
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_billetera`. Reglas nombradas: `ck_extracto_hash`, `ck_extracto_cuadra`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_billetera`, `identidad.usuario`. Reglas nombradas: `ck_extracto_hash`, `ck_extracto_cuadra`, `ck_extracto_emision_completa`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `cuenta_billetera_id` | UUID | Referencia a la billetera donde se debita o acredita el movimiento de fondos. | UUID, obligatoria, referencia a `cuenta_billetera`, índice b-tree. | NINGUNA |
-| `periodo_desde` | DATE | Atributo que representa periodo desde en el modelo de `estado_cuenta_billetera`. | DATE, obligatoria, restricción única. | NINGUNA |
+| `solicitado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `periodo_desde` | DATE | Atributo que representa periodo desde en el modelo de `estado_cuenta_billetera`. | DATE, obligatoria. | NINGUNA |
 | `periodo_hasta` | DATE | Atributo que representa periodo hasta en el modelo de `estado_cuenta_billetera`. | DATE, obligatoria. | NINGUNA |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
+| `formato` | VARCHAR(3) | Atributo que representa formato en el modelo de `estado_cuenta_billetera`. | VARCHAR(3), opcional. | NINGUNA |
+| `huella_codigo` | VARCHAR(64) | Código normalizado o mnemotécnico de huella. | VARCHAR(64), opcional, restricción única. | NINGUNA |
+| `motivo_tercero` | VARCHAR(25) | Atributo que representa motivo tercero en el modelo de `estado_cuenta_billetera`. | VARCHAR(25), opcional. | NINGUNA |
 | `saldo_inicial` | DECIMAL(16,2) | Atributo que representa saldo inicial en el modelo de `estado_cuenta_billetera`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `total_creditos` | DECIMAL(16,2) | Importe monetario correspondiente a creditos en `estado_cuenta_billetera`. | DECIMAL(16,2), obligatoria. | NINGUNA |
 | `total_debitos` | DECIMAL(16,2) | Importe monetario correspondiente a debitos en `estado_cuenta_billetera`. | DECIMAL(16,2), obligatoria. | NINGUNA |
 | `saldo_final` | DECIMAL(16,2) | Atributo que representa saldo final en el modelo de `estado_cuenta_billetera`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `cantidad_movimientos` | INTEGER | Atributo que representa cantidad movimientos en el modelo de `estado_cuenta_billetera`. | INTEGER, obligatoria. | NINGUNA |
-| `url_archivo` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a archivo. | VARCHAR(255), obligatoria. | NINGUNA |
+| `url_archivo` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a archivo. | VARCHAR(255), opcional. | NINGUNA |
 | `hash_archivo` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de archivo. | VARCHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |
 | `emitido_en` | TIMESTAMPTZ | Marca temporal o fecha de emitido en `estado_cuenta_billetera`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `entregado_en` | TIMESTAMPTZ | Marca temporal o fecha de entregado en `estado_cuenta_billetera`. | TIMESTAMPTZ, opcional. | NINGUNA |
@@ -9501,6 +9724,36 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `proposito` | VARCHAR(20) | Atributo que representa proposito en el modelo de `evidencia_mfa_consumida`. | VARCHAR(20), obligatoria. | NINGUNA |
 | `consumida_en` | TIMESTAMPTZ | Marca temporal o fecha de consumida en `evidencia_mfa_consumida`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `hecho_contable_recibido`
+
+**Qué es.** Cada aviso del ERP que tiene que llegar al libro, tal como llegó: una factura aprobada, un pago a proveedor, una cuenta por cobrar, un cobro, o la anulación de uno de ellos.
+
+**Para qué sirve.** Que ningún gasto ni ingreso se pierda por no poder asentarse el día que llegó: falta la cuenta del plan, el mes no está abierto, o la anulación se adelantó al original. Queda en espera, a la vista, y se reintenta solo.
+
+**Por qué existe.** Un aviso rechazado terminaba en la cola de mensajes muertos, que nadie de Contabilidad mira.
+
+**Casos de uso que la nombran.** CU-24 Registrar el asiento contable de una operación
+
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `ck_hecho_contable_origen`, `ck_hecho_contable_completo`, `uq_hecho_contable_original`, `uq_hecho_contable_anulado`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `hecho` | VARCHAR(20) | Atributo que representa hecho en el modelo de `hecho_contable_recibido`. | VARCHAR(20), obligatoria. | NINGUNA |
+| `origen_tipo` | VARCHAR(20) | Atributo que representa origen tipo en el modelo de `hecho_contable_recibido`. | VARCHAR(20), obligatoria. | NINGUNA |
+| `origen_id` | UUID | Identificador de referencia para el concepto de origen en `hecho_contable_recibido`. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `anulacion_id` | UUID | Identificador de referencia para el concepto de anulacion en `hecho_contable_recibido`. | UUID, opcional. | NINGUNA |
+| `fecha` | DATE | Fecha calendario correspondiente al devengo o ejecución de la operación. | DATE, obligatoria. | NINGUNA |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
+| `conceptos` | JSONB | Atributo que representa conceptos en el modelo de `hecho_contable_recibido`. | JSONB, opcional. | NINGUNA |
+| `documento_tipo` | VARCHAR(25) | Atributo que representa documento tipo en el modelo de `hecho_contable_recibido`. | VARCHAR(25), opcional, sensibilidad personal. | PERSONAL |
+| `documento_id` | UUID | Identificador de referencia para el concepto de documento en `hecho_contable_recibido`. | UUID, opcional, sensibilidad personal. | PERSONAL |
+| `cuenta_gasto_id` | UUID | Identificador de referencia para el concepto de cuenta gasto en `hecho_contable_recibido`. | UUID, opcional. | NINGUNA |
+| `centro_costo_id` | UUID | Identificador de referencia para el concepto de centro costo en `hecho_contable_recibido`. | UUID, opcional. | NINGUNA |
+| `evento_id` | UUID | Identificador de referencia para el concepto de evento en `hecho_contable_recibido`. | UUID, obligatoria. | NINGUNA |
+| `correlacion_id` | UUID | Identificador de referencia para el concepto de correlacion en `hecho_contable_recibido`. | UUID, obligatoria. | NINGUNA |
+| `recibido_en` | TIMESTAMPTZ | Marca temporal o fecha de recibido en `hecho_contable_recibido`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+
 ### `instrumento_fondeo`
 
 **Qué es.** El medio por el que entra o sale plata: cuenta bancaria, tarjeta, QR, agente, efectivo.
@@ -9541,7 +9794,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Es el registro primario del que se deriva todo lo demás. Si se elimina, no hay sistema.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-14 Reversar una transacción (`listarReversos`) · CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-53 Elevar un reclamo a segunda instancia · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`)
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-14 Reversar una transacción (`listarReversos`) · CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-53 Elevar un reclamo a segunda instancia · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_billetera`, `transaccion_billetera`. Reglas nombradas: `ix_movimiento_cuenta_fecha`.
 
@@ -9615,9 +9868,9 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Porque esas entidades hablan de *obligaciones del grupo*; estas hablan de *saldo del titular*. Un retiro no es una entrega de fondo: es una persona sacando su propio dinero, sin relación con ningún pasanaku.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`)
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-174 Resolver una recarga sin acreditar
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.pago`, `aportes.proveedor_pago`, `cuenta_billetera`, `instrumento_fondeo`, `transaccion_billetera`. Reglas nombradas: `uq_recarga_idem`, `uq_recarga_referencia`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.pago`, `aportes.proveedor_pago`, `cuenta_billetera`, `instrumento_fondeo`, `transaccion_billetera`. La referencian `recarga_sin_acreditar`. Reglas nombradas: `uq_recarga_idem`, `uq_recarga_referencia`, `ix_orden_recarga_por_preguntar`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9639,6 +9892,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `orden_recarga`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `acreditada_en` | TIMESTAMPTZ | Marca temporal o fecha de acreditada en `orden_recarga`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `expira_en` | TIMESTAMPTZ | Marca temporal o fecha de expira en `orden_recarga`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `ultima_consulta_en` | TIMESTAMPTZ | Marca temporal o fecha de ultima consulta en `orden_recarga`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `qr_contenido` | VARCHAR(512) | Atributo que representa qr contenido en el modelo de `orden_recarga`. | VARCHAR(512), opcional. | NINGUNA |
 | `qr_origen` | VARCHAR(10) | Atributo que representa qr origen en el modelo de `orden_recarga`. | VARCHAR(10), opcional. | NINGUNA |
 
@@ -9733,6 +9987,32 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `usado_en` | TIMESTAMPTZ | Marca temporal o fecha de usado en `qr_transferencia`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `recarga_sin_acreditar`
+
+**Qué es.** Un pago de una recarga que el banco cobró y que no se pudo sumar al saldo: el importe es otro, supera un tope, la billetera está cerrada, la orden ya no admite pagos o ya estaba pagada.
+
+**Para qué sirve.** Que ninguna plata que entró quede sin dueño. La persona pagó y tiene derecho a saber dónde está; Tesorería la ve y la resuelve.
+
+**Por qué existe.** Antes quedaba una [[discrepancia_proveedor]] sin importe ni asiento, o nada. La discrepancia es evidencia de que el banco y el libro no coinciden; esto es plata que le debemos a alguien.
+
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `asiento_contable`, `cuenta_billetera`, `orden_recarga`, `transaccion_billetera`. La referencian `resolucion_recarga_sin_acreditar`. Reglas nombradas: `ck_recarga_sin_acreditar_cierre`, `uq_recarga_sin_acreditar_transaccion`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `orden_recarga_id` | UUID | Referencia por clave foránea a la entidad `orden_recarga`. | UUID, obligatoria, referencia a `orden_recarga`, índice b-tree. | NINGUNA |
+| `cuenta_billetera_id` | UUID | Referencia a la billetera donde se debita o acredita el movimiento de fondos. | UUID, obligatoria, referencia a `cuenta_billetera`, índice b-tree. | NINGUNA |
+| `transaccion_proveedor` | VARCHAR(80) | Atributo que representa transaccion proveedor en el modelo de `recarga_sin_acreditar`. | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
+| `monto` | DECIMAL(16,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(25) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(25), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `asiento_contable_id` | UUID | Referencia al asiento de partida doble que respalda el movimiento financiero. | UUID, opcional, referencia a `asiento_contable`. | NINGUNA |
+| `transaccion_id` | UUID | Referencia por clave foránea a la entidad `transaccion_billetera`. | UUID, opcional, referencia a `transaccion_billetera`. | NINGUNA |
+| `pagada_en` | TIMESTAMPTZ | Marca temporal o fecha de pagada en `recarga_sin_acreditar`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `recibida_en` | TIMESTAMPTZ | Marca temporal o fecha de recibida en `recarga_sin_acreditar`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `recarga_sin_acreditar`. | TIMESTAMPTZ, opcional. | NINGUNA |
+
 ### `regla_antifraude`
 
 **Qué es.** El motor de decisión en tiempo real y el registro de cada decisión.
@@ -9784,6 +10064,30 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `transaccion_id` | UUID | Referencia por clave foránea a la entidad `transaccion_billetera`. | UUID, opcional, referencia a `transaccion_billetera`. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `pagado_en` | TIMESTAMPTZ | Marca temporal o fecha de pagado en `reparto_del_cierre`. | TIMESTAMPTZ, opcional. | NINGUNA |
+
+### `resolucion_recarga_sin_acreditar`
+
+**Qué es.** La propuesta de una persona de Tesorería para resolver una recarga sin acreditar, y quién la aprobó o la rechazó.
+
+**Para qué sirve.** Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.
+
+**Por qué existe.** Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió.
+
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `recarga_sin_acreditar`. Reglas nombradas: `ck_resolucion_recarga_cuatro_ojos`, `ck_resolucion_recarga_revision`, `ck_resolucion_recarga_rechazo`, `uq_resolucion_recarga_sin_acreditar_viva`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `recarga_sin_acreditar_id` | UUID | Referencia por clave foránea a la entidad `recarga_sin_acreditar`. | UUID, obligatoria, referencia a `recarga_sin_acreditar`, índice b-tree. | NINGUNA |
+| `accion` | VARCHAR(20) | Atributo que representa accion en el modelo de `resolucion_recarga_sin_acreditar`. | VARCHAR(20), obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `propuesta_por` | UUID | Atributo que representa propuesta por en el modelo de `resolucion_recarga_sin_acreditar`. | UUID, obligatoria. | NINGUNA |
+| `propuesta_en` | TIMESTAMPTZ | Marca temporal o fecha de propuesta en `resolucion_recarga_sin_acreditar`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `revisada_por` | UUID | Atributo que representa revisada por en el modelo de `resolucion_recarga_sin_acreditar`. | UUID, opcional. | NINGUNA |
+| `revisada_en` | TIMESTAMPTZ | Marca temporal o fecha de revisada en `resolucion_recarga_sin_acreditar`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(300) | Atributo que representa motivo rechazo en el modelo de `resolucion_recarga_sin_acreditar`. | VARCHAR(300), opcional. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria, restricción única. | NINGUNA |
 
 ### `respuesta_idempotente`
 
@@ -9944,7 +10248,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Casos de uso que la nombran.** CU-14 Reversar una transacción (`listarReversos`)
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `reverso_transaccion`, `transaccion_billetera`. Reglas nombradas: `ck_solicitud_reverso_cuatro_ojos`, `ck_solicitud_reverso_resuelta`, `uq_solicitud_reverso_viva`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `reverso_transaccion`, `transaccion_billetera`. Reglas nombradas: `ck_solicitud_reverso_estado`, `ck_solicitud_reverso_cuatro_ojos`, `ck_solicitud_reverso_resuelta`, `ck_solicitud_reverso_rechazo`, `uq_solicitud_reverso_viva`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9959,6 +10263,8 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
 | `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `solicitud_reverso`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `solicitud_reverso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `rechazada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(300) | Atributo que representa motivo rechazo en el modelo de `solicitud_reverso`. | VARCHAR(300), opcional. | NINGUNA |
 
 ### `transaccion_billetera`
 
@@ -9974,9 +10280,9 @@ Que la transacción sea una entidad separada de sus movimientos es lo que permit
 
 **Por qué existe.** Sin sobre transaccional, cada movimiento sería independiente y no habría forma de garantizar que un aporte deje la bolsa cuadrada: podría acreditarse el crédito al grupo y fallar el débito al participante.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión · CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `ingresarReclamoPropio`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`) · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-149 Retirar el saldo del socio · CU-215 Repartir lo que queda al terminar el grupo
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión · CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `ingresarReclamoPropio`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`) · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-149 Retirar el saldo del socio · CU-174 Resolver una recarga sin acreditar · CU-192 Controlar que toda operación con plata tenga su asiento · CU-215 Repartir lo que queda al terminar el grupo
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `grupos.grupo`, `identidad.dispositivo`, `identidad.sesion`, `identidad.usuario`. La referencian `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.registro_operacion_relevante`, `devolucion_de_movimiento`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `reparto_del_cierre`, `retencion_saldo`, `reverso_transaccion`, `solicitud_reverso`, `tarifas.cargo_comision`, `tarifas.costo_proveedor_operacion`, `tarifas.devolucion_comision`, `transferencia_p2p`. Reglas nombradas: `uq_tx_idem`, `uq_tx_inversion_origen`, `uq_tx_rescate_origen`, `uq_tx_compra_mercado_origen`, `uq_tx_compra_aliado_origen`, `uq_tx_entrega_origen`, `uq_tx_cobertura_origen`, `ck_transaccion_billetera_moneda`, `uq_transaccion_billetera_asiento`, `ix_transaccion_ocurrida`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `grupos.grupo`, `identidad.dispositivo`, `identidad.sesion`, `identidad.usuario`. La referencian `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.registro_operacion_relevante`, `devolucion_de_movimiento`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `recarga_sin_acreditar`, `reparto_del_cierre`, `retencion_saldo`, `reverso_transaccion`, `solicitud_reverso`, `tarifas.cargo_comision`, `tarifas.costo_proveedor_operacion`, `tarifas.devolucion_comision`, `transferencia_p2p`. Reglas nombradas: `uq_tx_idem`, `uq_tx_inversion_origen`, `uq_tx_rescate_origen`, `uq_tx_compra_mercado_origen`, `uq_tx_compra_aliado_origen`, `uq_tx_entrega_origen`, `uq_tx_cobertura_origen`, `ck_transaccion_billetera_moneda`, `uq_transaccion_billetera_asiento`, `ck_transferencia_con_asiento`, `ix_transaccion_ocurrida`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10991,6 +11297,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `factura_publicidad_id` | UUID | Referencia por clave foránea a la entidad `factura_publicidad`. | UUID, obligatoria, referencia a `factura_publicidad`, restricción única. | NINGUNA |
 | `campana_publicitaria_id` | UUID | Referencia por clave foránea a la entidad `campana_publicitaria`. | UUID, obligatoria, referencia a `campana_publicitaria`, índice b-tree. | NINGUNA |
+| `periodo_consumo` | VARCHAR(7) | Atributo que representa periodo consumo en el modelo de `linea_factura_publicidad`. | VARCHAR(7), opcional. | NINGUNA |
 | `consumo` | DECIMAL(14,4) | Atributo que representa consumo en el modelo de `linea_factura_publicidad`. | DECIMAL(14,4), obligatoria. | NINGUNA |
 | `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
@@ -11917,7 +12224,7 @@ La cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda
 
 **Casos de uso que la nombran.** CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `ingresarReclamoPropio`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cumplimiento.reclamo_cliente`, `devengo_comision`, `identidad.usuario`, `nucleo_financiero.transaccion_billetera`. La referencian `cumplimiento.reclamo_cliente`, `nota_credito_debito`. Reglas nombradas: `ck_devolucion_comision_cuatro_ojos`, `ck_devolucion_comision_autorizante`, `uq_devolucion_comision_clave`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cumplimiento.reclamo_cliente`, `devengo_comision`, `identidad.usuario`, `nucleo_financiero.transaccion_billetera`. La referencian `cumplimiento.reclamo_cliente`, `nota_credito_debito`. Reglas nombradas: `ck_devolucion_comision_cuatro_ojos`, `ck_devolucion_comision_autorizante`, `ck_devolucion_comision_rechazo`, `uq_devolucion_comision_clave`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -11935,6 +12242,9 @@ La cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda
 | `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `devolucion_comision`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `ejecutada_en` | TIMESTAMPTZ | Marca temporal o fecha de ejecutada en `devolucion_comision`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
+| `rechazada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(300) | Atributo que representa motivo rechazo en el modelo de `devolucion_comision`. | VARCHAR(300), opcional. | NINGUNA |
+| `rechazada_en` | TIMESTAMPTZ | Marca temporal o fecha de rechazada en `devolucion_comision`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `estado_saga`
 

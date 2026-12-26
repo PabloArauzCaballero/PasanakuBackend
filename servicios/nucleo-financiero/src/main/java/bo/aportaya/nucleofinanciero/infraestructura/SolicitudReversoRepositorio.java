@@ -84,6 +84,39 @@ public class SolicitudReversoRepositorio {
                 == 1;
     }
 
+    /** {@code SOLICITADA -> RECHAZADA}, con quien y por que, solo si sigue pendiente. Libera la transaccion. */
+    public boolean marcarRechazada(
+            DSLContext dsl, UUID solicitudId, UUID rechazadaPor, String motivo, OffsetDateTime ahora) {
+        return dsl.update(TABLA)
+                        .set(DSL.field("estado", String.class), "RECHAZADA")
+                        .set(DSL.field("rechazada_por", UUID.class), rechazadaPor)
+                        .set(DSL.field("motivo_rechazo", String.class), motivo)
+                        .set(DSL.field("resuelta_en", OffsetDateTime.class), ahora)
+                        .where(DSL.field("id", UUID.class).eq(solicitudId))
+                        .and(DSL.field("estado", String.class).eq("SOLICITADA"))
+                        .execute()
+                == 1;
+    }
+
+    /** {@code SOLICITADA -> CADUCADA}: la cierra el sistema, sin persona, solo si sigue pendiente. */
+    public boolean marcarCaducada(DSLContext dsl, UUID solicitudId, String motivo, OffsetDateTime ahora) {
+        return dsl.update(TABLA)
+                        .set(DSL.field("estado", String.class), "CADUCADA")
+                        .set(DSL.field("motivo_rechazo", String.class), motivo)
+                        .set(DSL.field("resuelta_en", OffsetDateTime.class), ahora)
+                        .where(DSL.field("id", UUID.class).eq(solicitudId))
+                        .and(DSL.field("estado", String.class).eq("SOLICITADA"))
+                        .execute()
+                == 1;
+    }
+
+    public boolean laRechazo(DSLContext dsl, UUID solicitudId, UUID persona) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(TABLA)
+                .where(DSL.field("id", UUID.class).eq(solicitudId))
+                .and(DSL.field("rechazada_por", UUID.class).eq(persona)));
+    }
+
     private static org.jooq.SelectFieldOrAsterisk[] columnas() {
         return new org.jooq.SelectFieldOrAsterisk[] {
             DSL.field("id", UUID.class),

@@ -50,7 +50,8 @@ class CU102Test extends BaseDeErp {
     @DisplayName(
             "Dado un NIT que no existe en tercero_comercial · Cuando se da de alta un proveedor nuevo con ese NIT · Entonces se crea tercero_comercial en estado ACTIVO")
     void criterio1() {
-        UUID id = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
+        UUID id = transaccion.execute(
+                t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
 
         assertThat(contar(
                         "SELECT count(*)::int FROM erp.tercero_comercial WHERE id = ? AND estado = 'ACTIVO' AND numero_documento = ?",
@@ -67,7 +68,8 @@ class CU102Test extends BaseDeErp {
     @DisplayName(
             "Dada una orden_compra en estado BORRADOR · Cuando la aprueba otra persona que quien la creó · Entonces pasa a estado APROBADA con aprobada_por registrado")
     void criterio2() {
-        UUID tercero = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
+        UUID tercero = transaccion.execute(
+                t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
         var creada = transaccion.execute(t -> terceroCU.crearOrden(orden(tercero), ctx));
         assertThat(creada.estado()).isEqualTo("BORRADOR");
 
@@ -84,7 +86,8 @@ class CU102Test extends BaseDeErp {
     @DisplayName(
             "Dado un tercero_comercial en estado BLOQUEADO · Cuando se intenta crear una orden_compra nueva contra él · Entonces el sistema rechaza la operación")
     void criterio3() {
-        UUID tercero = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
+        UUID tercero = transaccion.execute(
+                t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
         dslFixtura.execute("UPDATE erp.tercero_comercial SET estado = 'BLOQUEADO' WHERE id = ?", tercero);
 
         // Bloquearlo y seguir comprandole convierte el bloqueo en una nota de color.
@@ -97,8 +100,10 @@ class CU102Test extends BaseDeErp {
     @Test
     @DisplayName("reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto")
     void reintento() {
-        UUID a = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
-        UUID b = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
+        UUID a = transaccion.execute(
+                t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
+        UUID b = transaccion.execute(
+                t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
 
         // El mismo NIT cargado dos veces permite pagarle dos veces a la misma empresa:
         // el reintento devuelve el que hay.
@@ -110,7 +115,8 @@ class CU102Test extends BaseDeErp {
     @Test
     @DisplayName("concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto")
     void concurrencia() throws Exception {
-        UUID tercero = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
+        UUID tercero = transaccion.execute(
+                t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
         var creada = transaccion.execute(t -> terceroCU.crearOrden(orden(tercero), ctx));
 
         var barrera = new java.util.concurrent.CyclicBarrier(2);
@@ -140,7 +146,8 @@ class CU102Test extends BaseDeErp {
     @Test
     @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
-        UUID tercero = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
+        UUID tercero = transaccion.execute(
+                t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
         var creada = transaccion.execute(t -> terceroCU.crearOrden(orden(tercero), ctx));
         var aprobada = transaccion.execute(t -> terceroCU.aprobarOrden(creada.ordenId(), aprobador));
 
@@ -156,9 +163,9 @@ class CU102Test extends BaseDeErp {
     @Test
     @DisplayName("evento duplicado y fuera de orden: un solo efecto")
     void eventoDuplicadoYFueraDeOrden() {
-        transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
-        transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
-        transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
+        transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
+        transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
+        transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx).id());
 
         assertThat(contar("SELECT count(*)::int FROM erp.tercero_comercial WHERE numero_documento = ?", nit))
                 .isEqualTo(1);
@@ -182,7 +189,8 @@ class CU102Test extends BaseDeErp {
     void compensacion() {
         // Paso fallido: emitir una orden contra un cliente. No se le compra a quien nos
         // compra: la cuenta contable y el circuito son otros.
-        UUID cliente = transaccion.execute(t -> terceroCU.darDeAlta(alta("CLIENTE"), ctx));
+        UUID cliente = transaccion.execute(
+                t -> terceroCU.darDeAlta(alta("CLIENTE"), ctx).id());
         assertThatThrownBy(() -> transaccion.execute(t -> terceroCU.crearOrden(orden(cliente), ctx)))
                 .hasMessageContaining("es cliente");
 

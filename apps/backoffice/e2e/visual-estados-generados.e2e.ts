@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { permisosDeCargo } from './apoyo/cargos'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
-/** CU-106 · los estados financieros generados, con los permisos de Auditoría, en 3 viewports × 2 temas y sus estados. Red simulada declarada (regla 80.3.10). */
+/** CU-106 · los estados financieros generados, con el cargo de Contabilidad, que también los genera, en 3 viewports × 2 temas y sus estados. Red simulada declarada (regla 80.3.10). */
 const VIEWPORTS = [{ nombre: 'movil', width: 390, height: 844 }, { nombre: 'tablet', width: 768, height: 1024 }, { nombre: 'escritorio', width: 1440, height: 900 }] as const
+const PERIODO = '2f1c0000-0000-4000-8000-000000000001'
 const estado = (n: number, extra: object = {}) => ({ estadoFinancieroId: `ef-${n}`, tipo: n % 2 ? 'BALANCE_GENERAL' : 'ESTADO_RESULTADOS', anio: 2026, mes: 12 - n, generadoEn: '2026-12-02T14:00:00Z', hashContenido: `${n}a1b2c3d`.repeat(8), provisorio: false, ...extra })
 
 for (const v of VIEWPORTS) {
@@ -18,7 +20,7 @@ for (const v of VIEWPORTS) {
         if (responder === 'error') return r.fulfill({ status: 500, json: {} })
         return r.fulfill({ json: { items: responder === 'vacio' ? [] : [estado(1, { provisorio: true }), estado(2), estado(3)] } })
       })
-      await iniciarSesionDePrueba(page, ['CONTABILIDAD_ERP_REPORTES'])
+      await iniciarSesionDePrueba(page, permisosDeCargo('CONTABILIDAD'))
       const mirar = async (nombre: string) => {
         // Con `poll`: la entrada de la pantalla se desplaza unos píxeles mientras dura.
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
@@ -37,6 +39,12 @@ for (const v of VIEWPORTS) {
       await expect(page.getByRole('button', { name: /Generar/ })).toHaveCount(0)
       expect(await page.locator('.desplazable').evaluate((m) => m.scrollWidth - m.clientWidth), 'las acciones no tapan columnas').toBeLessThanOrEqual(0)
       await mirar('datos')
+      await page.route('**/erp/periodos/vigente', (r) => r.fulfill({ json: { periodoId: PERIODO, anio: 2026, mes: 12, estado: 'ABIERTO', fechaInicio: '2026-12-01', fechaFin: '2026-12-31' } }))
+      await page.route('**/erp/periodos/*/estados-financieros', (r) => r.fulfill({ status: 201, json: { ...estado(1, { provisorio: true }), cuadra: true } }))
+      await navegarSinRecargar(page, `/contabilidad/estados/${PERIODO}`)
+      await page.getByRole('button', { name: 'Generar el estado financiero' }).first().click()
+      await expect(page.locator('ap-seccion-de-expediente').getByText('Provisorio', { exact: true })).toBeVisible()
+      await mirar('generado')
       await abrir('vacio')
       await expect(page.getByText('Todavía no se generó ninguno')).toBeVisible()
       await mirar('vacio')
@@ -49,3 +57,12 @@ for (const v of VIEWPORTS) {
     })
   }
 }
+
+test('Auditoría lee los estados generados y no puede generar uno: el servidor pide CONTABILIDAD_ERP_ESTADOS_GENERAR', async ({ page }) => {
+  await page.route('**/erp/estados-financieros?**', (r) => r.fulfill({ json: { items: [estado(1)] } }))
+  await iniciarSesionDePrueba(page, permisosDeCargo('AUDITOR_INTERNO'))
+  await navegarSinRecargar(page, '/contabilidad/estados')
+  await expect(page.getByRole('button', { name: /^Descargar Balance general/ })).toBeVisible()
+  await navegarSinRecargar(page, `/contabilidad/estados/${PERIODO}`)
+  await expect(page).toHaveURL(/\/tablero$/)
+})

@@ -18,6 +18,21 @@
         "reversaDe": "3027d954-e341-4aae-8366-53fa13696402",
         "reversadoPor": "858043eb-878a-4681-820a-b56a0d0b3a6c",
         "moneda": "BOB",
+        "situacion": "VIGENTE",
+        "cuadra": true,
+        "totales": [
+          {
+            "moneda": "BOB",
+            "debe": "4.44",
+            "haber": "4.44"
+          }
+        ],
+        "operacion": {
+          "clase": "RECARGA",
+          "operacionId": "14f823a6-12ce-4768-8636-f4ce27c6fb0e",
+          "transaccionId": "1f12f3fb-94a2-4891-8bb0-8b6ab3b56c8c",
+          "tipoDeMovimiento": "RECARGA"
+        },
         "totalDebe": "4.44",
         "totalHaber": "4.44",
         "lineas": [
@@ -25,7 +40,8 @@
             "cuentaCodigo": "cuentaCodigo",
             "cuentaNombre": "cuentaNombre",
             "debe": "4.44",
-            "haber": "4.44"
+            "haber": "4.44",
+            "moneda": "BOB"
           }
         ]
       }
@@ -44,6 +60,15 @@
         "reversaDe": "3027d954-e341-4aae-8366-53fa13696402",
         "reversadoPor": "858043eb-878a-4681-820a-b56a0d0b3a6c",
         "moneda": "BOB",
+        "situacion": "VIGENTE",
+        "cuadra": false,
+        "totales": [],
+        "operacion": {
+          "clase": "RECARGA",
+          "operacionId": "14f823a6-12ce-4768-8636-f4ce27c6fb0e",
+          "transaccionId": "1f12f3fb-94a2-4891-8bb0-8b6ab3b56c8c",
+          "tipoDeMovimiento": "RECARGA"
+        },
         "totalDebe": "0.00",
         "totalHaber": "0.00",
         "lineas": []
@@ -63,6 +88,21 @@
         "reversaDe": "3027d954-e341-4aae-8366-53fa13696402",
         "reversadoPor": "858043eb-878a-4681-820a-b56a0d0b3a6c",
         "moneda": "BOB",
+        "situacion": "VIGENTE",
+        "cuadra": true,
+        "totales": [
+          {
+            "moneda": "BOB",
+            "debe": "4.44",
+            "haber": "4.44"
+          }
+        ],
+        "operacion": {
+          "clase": "RECARGA",
+          "operacionId": "14f823a6-12ce-4768-8636-f4ce27c6fb0e",
+          "transaccionId": "1f12f3fb-94a2-4891-8bb0-8b6ab3b56c8c",
+          "tipoDeMovimiento": "RECARGA"
+        },
         "totalDebe": "4.44",
         "totalHaber": "4.44",
         "lineas": [
@@ -70,7 +110,8 @@
             "cuentaCodigo": "cuentaCodigo",
             "cuentaNombre": "cuentaNombre",
             "debe": "4.44",
-            "haber": "4.44"
+            "haber": "4.44",
+            "moneda": "BOB"
           }
         ]
       }

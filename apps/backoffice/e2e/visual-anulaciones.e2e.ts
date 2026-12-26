@@ -66,6 +66,7 @@ for (const v of VIEWPORTS) {
       await page.getByRole('button', { name: 'Pagos Factura F-0003' }).click()
       await page.getByRole('button', { name: /Pedir anulación: Pago de/ }).click()
       const pedido = page.getByRole('dialog', { name: /Pedir la anulación/ })
+      await expect(pedido.getByText('comprobante todavía no se puede volver a usar')).toBeVisible()
       await pedido.getByText('Salió y volvió').click()
       await pedido.getByRole('button', { name: 'Pedir anulación' }).click()
       await expect(pedido.getByText('Escribí el número de la devolución.')).toBeVisible()

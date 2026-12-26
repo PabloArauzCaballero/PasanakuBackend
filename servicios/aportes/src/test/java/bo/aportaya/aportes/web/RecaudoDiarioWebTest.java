@@ -77,6 +77,36 @@ class RecaudoDiarioWebTest {
     }
 
     @Test
+    @DisplayName(
+            "pacto con nucleo-financiero · el controlador real responde exactamente los ejemplos, sin campos de mas ni de menos")
+    void pactoConNucleo() throws Exception {
+        String archivo = "contratos/pactos/aportes-nucleo-financiero-recaudo-del-dia.json";
+        var raiz = java.nio.file.Path.of("").toAbsolutePath();
+        while (!java.nio.file.Files.isRegularFile(raiz.resolve(archivo))) {
+            raiz = raiz.getParent();
+        }
+        var interacciones = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(java.nio.file.Files.readString(raiz.resolve(archivo)))
+                .path("interacciones");
+        org.assertj.core.api.Assertions.assertThat(interacciones).hasSize(2);
+        for (var i : interacciones) {
+            when(recaudosDiarios.ejecutar(eq(DIA), any()))
+                    .thenReturn(
+                            i.at("/respuesta/ejemplo/porMoneda").isEmpty()
+                                    ? new ConsultarRecaudoDiario.Salida(DIA, "America/La_Paz", List.of(), 0)
+                                    : unDia());
+            mvc.perform(get(i.at("/peticion/ruta").asText())
+                            .param("fecha", i.at("/peticion/consulta/fecha").asText())
+                            .with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                    .andExpect(status().isOk())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                            .json(
+                                    i.at("/respuesta/ejemplo").toString(),
+                                    org.springframework.test.json.JsonCompareMode.STRICT));
+        }
+    }
+
+    @Test
     @DisplayName("200: AUDITORIA_LEER tambien lo lee")
     void auditoriaLee() throws Exception {
         when(recaudosDiarios.ejecutar(eq(DIA), any())).thenReturn(unDia());

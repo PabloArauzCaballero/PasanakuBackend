@@ -3,11 +3,9 @@ package bo.aportaya.publicidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import java.math.BigDecimal;
-import java.time.YearMonth;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -120,7 +118,11 @@ class CU113TopesDeGastoTest extends EscenarioDeTopes {
     void laFacturaNoPasaElLimite() {
         var enAire = campanaEnAire("1.00", "1.00", "15.00", "CPM");
         limiteMensual("0.05");
-        while (mostrar().impresionId() != null) {
+        // En un mes terminado: el que corre todavia no se factura (R-PUB-50).
+        while (transaccion
+                        .execute(t -> entregaDelMesCU.entregar(new Entrada(espacioId, null), operaciones))
+                        .impresionId()
+                != null) {
             assertThat(consumidoDelMes()).isLessThanOrEqualTo(new BigDecimal("0.05"));
         }
 
@@ -128,7 +130,7 @@ class CU113TopesDeGastoTest extends EscenarioDeTopes {
         assertThat(consumido(enAire.campanaId())).isEqualByComparingTo("0.0450");
         assertThat(cobradoEnVistas()).isEqualByComparingTo("0.0450");
         // Se redondea una sola vez, al facturar: 0,0450 son 0,05, que es justo el limite.
-        String mes = YearMonth.now(Reloj.ZONA).toString();
+        String mes = MES_TERMINADO.toString();
         var factura = transaccion.execute(t ->
                 liquidacionCU.liquidar(new CU114LiquidarPublicidad.Entrada(cuentaId, mes, null, null), operaciones));
         assertThat(factura.montoTotal()).isEqualByComparingTo("0.05");

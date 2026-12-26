@@ -46,6 +46,12 @@ class AltaDeProveedorDePagoWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU173ResolverPagoSinAplicar resolverPagoSinAplicar;
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU19AprobarReembolso aprobarReembolso;
+
+    @MockitoBean
     private ConsultarPlataformaDePagos consultarPlataforma;
 
     @MockitoBean

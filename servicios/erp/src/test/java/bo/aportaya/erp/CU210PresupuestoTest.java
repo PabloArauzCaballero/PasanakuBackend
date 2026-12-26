@@ -21,12 +21,14 @@ import org.junit.jupiter.api.Test;
 class CU210PresupuestoTest extends EscenarioDeAnulacion {
 
     private UUID cuenta;
+    private UUID centro;
 
     private void partidaDeEnero(String monto) {
         cuenta = fixtura.cuenta("5101-" + anio, "EGRESO", "DEUDORA");
+        centro = fixtura.centroDeCosto("CC-210-" + anio, "AREA");
         transaccion.execute(t -> presupuestoCU.crear(
                 new EntradaPresupuesto(
-                        fixtura.centroDeCosto("CC-210-" + anio, "AREA"),
+                        centro,
                         ejercicioId,
                         "Ensayo",
                         "BOB",
@@ -39,7 +41,7 @@ class CU210PresupuestoTest extends EscenarioDeAnulacion {
         var entrada = new EntradaFactura(
                 b.terceroId(),
                 b.ordenCompraId(),
-                b.centroCostoId(),
+                centro,
                 b.numeroFactura(),
                 b.emision(),
                 b.vencimiento(),
@@ -152,8 +154,9 @@ class CU210PresupuestoTest extends EscenarioDeAnulacion {
                     """
                     INSERT INTO erp.cuenta_por_cobrar
                         (id, origen_tipo, origen_id, tercero_comercial_id, monto, moneda, monto_cobrado,
-                         fecha_vencimiento, estado)
-                    VALUES (?, 'VENTA_SERVICIO', gen_random_uuid(), ?, 100, 'BOB', 60, CURRENT_DATE, 'COBRADA_PARCIAL')
+                         fecha_vencimiento, estado, abierta_por)
+                    VALUES (?, 'VENTA_SERVICIO', gen_random_uuid(), ?, 100, 'BOB', 60, CURRENT_DATE, 'COBRADA_PARCIAL',
+                            gen_random_uuid())
                     """,
                     cuentaVieja,
                     proveedor);

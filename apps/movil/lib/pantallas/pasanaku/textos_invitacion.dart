@@ -27,6 +27,7 @@ class TextosInvitacion {
   static const nombreSugerido = 'Cómo la conocés (opcional)';
   static const canalInvitacion = 'Por dónde se la vas a mandar';
   static const enviarInvitacion = 'Crear la invitación';
+  static const noSeCreo = 'No se creó la invitación';
   static const invitacionCreadaTitulo = 'Invitación creada';
   // AportaYa no manda SMS ni WhatsApp por su cuenta: el enlace sale del teléfono de
   // quien invita (2026-10-18). Decir «le va a llegar» prometía un envío que no existe.

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · publicidad",
-    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**107 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**108 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -3540,6 +3540,92 @@
       ]
     },
     {
+      "name": "listarLiquidacionesPendientes · CU-114 · Meses terminados cuyo consumo y factura no coinciden",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/publicidad/liquidaciones-pendientes",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "publicidad",
+            "liquidaciones-pendientes"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDePeriodo",
+              "value": "1111-11",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDeCuenta",
+              "value": "{{despuesDeCuenta}}",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## CU-114 · Meses terminados cuyo consumo y factura no coinciden\n\nDel mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia linea. Con `facturadoDeMas`, el mes cobro de mas y la cuenta no se liquida hasta corregirlo con una nota de credito. Cursor (periodo, cuenta).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarLiquidacionesPendientes` |\n| **Ruta** | `GET /api/v1/publicidad/liquidaciones-pendientes` |\n| **Permiso** | `PUBLICIDAD_LIQUIDAR` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU114-10` | Cursor de pendientes invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "liquidarPeriodo · CU-114 · Factura el gasto publicitario del mes",
       "request": {
         "method": "POST",
@@ -3577,7 +3663,7 @@
             }
           ]
         },
-        "description": "## CU-114 · Factura el gasto publicitario del mes\n\nInterno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace con el o no lo tiene nunca. La cuenta por cobrar la abre erp.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `liquidarPeriodo` |\n| **Ruta** | `POST /api/v1/publicidad/cuentas/{cuentaId}/liquidaciones` |\n| **Permiso** | `PUBLICIDAD_LIQUIDAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-114 · Factura el gasto publicitario del mes\n\nInterno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace con el o no lo tiene nunca. La cuenta por cobrar la abre erp. Lo que se consumio en un mes ya liquidado despues de facturarlo entra en esta factura, en su propia linea.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `liquidarPeriodo` |\n| **Ruta** | `POST /api/v1/publicidad/cuentas/{cuentaId}/liquidaciones` |\n| **Permiso** | `PUBLICIDAD_LIQUIDAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"periodo\": \"1111-11\",\n  \"facturaElectronicaId\": \"{{facturaElectronicaId}}\",\n  \"cuentaPorCobrarId\": \"{{cuentaPorCobrarId}}\"\n}",
@@ -6142,7 +6228,7 @@
             }
           ]
         },
-        "description": "## Sube la planilla (y el ZIP de imagenes) y devuelve la vista previa validada por celda\n\nOperador con PUBLICIDAD_ANUNCIANTES, o ADMIN/VENTAS del socio. La validacion es sincronica (hasta 500 filas; mas → 422 AP-CU144-01): precio cadena decimal > 0 con dos cifras, categoria existente y activa, imagen presente en el ZIP con tipo real JPEG/PNG/WebP. NADA se crea hasta confirmar. Planilla <= 2 MB, ZIP <= 50 MB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `cargarImportacionDeCatalogo` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/importaciones` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `413`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Sube la planilla (y el ZIP de imagenes) y devuelve la vista previa validada por celda\n\nOperador con PUBLICIDAD_ANUNCIANTES, o ADMIN/VENTAS del socio. La validacion es sincronica (hasta 500 filas; mas → 422 AP-CU144-01): precio cadena decimal > 0 con dos cifras, categoria existente y activa, imagen presente en el ZIP con tipo real JPEG/PNG/WebP. NADA se crea hasta confirmar. Planilla <= 2 MB, ZIP <= 50 MB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `cargarImportacionDeCatalogo` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/importaciones` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `413`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -6152,7 +6238,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 401, 403, 404, 413, 422];",
+              "const esperadas = [201, 401, 403, 404, 409, 413, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -7169,7 +7255,7 @@
             }
           ]
         },
-        "description": "## Alta uno a uno de un producto (publicacion BORRADOR con su pieza EN_REVISION)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `crearProductoDelSocio` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/productos` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Alta uno a uno de un producto (publicacion BORRADOR con su pieza EN_REVISION)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `crearProductoDelSocio` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/productos` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"titulo\": \"titulo-de-prueba\",\n  \"texto\": \"texto-de-prueba\",\n  \"precio\": \"1.11\",\n  \"stock\": 0,\n  \"entregaEstimadaDias\": 1,\n  \"categoria\": \"A1\",\n  \"vigenteHasta\": \"{{fecha_hoy}}\"\n}",
@@ -7188,7 +7274,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 401, 403, 404, 422];",
+              "const esperadas = [201, 401, 403, 404, 409, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -7266,7 +7352,7 @@
             }
           ]
         },
-        "description": "## Edita titulo, texto, precio, stock, entrega, categoria o vigencia\n\nCambiar titulo, texto o imagen vuelve a mandar la pieza a moderacion; el precio y el stock no. Las compras ya hechas conservan su precio (la compra lo copia, CU-139). Precio cadena decimal > 0 con dos cifras, BOB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `editarProductoDelSocio` |\n| **Ruta** | `PATCH /api/v1/socios/{socioId}/productos/{publicacionId}` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Edita titulo, texto, precio, stock, entrega, categoria o vigencia\n\nCambiar titulo, texto o imagen vuelve a mandar la pieza a moderacion; el precio y el stock no. Las compras ya hechas conservan su precio (la compra lo copia, CU-139). Precio cadena decimal > 0 con dos cifras, BOB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `editarProductoDelSocio` |\n| **Ruta** | `PATCH /api/v1/socios/{socioId}/productos/{publicacionId}` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU175-06` | No incluido |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"titulo\": \"titulo-de-prueba\",\n  \"texto\": \"texto-de-prueba\",\n  \"precio\": \"1.11\",\n  \"stock\": 0,\n  \"entregaEstimadaDias\": 1,\n  \"categoria\": \"A1\",\n  \"vigenteHasta\": \"{{fecha_hoy}}\"\n}",
@@ -8972,6 +9058,10 @@
     },
     {
       "key": "cuentaPublicitariaId",
+      "value": ""
+    },
+    {
+      "key": "despuesDeCuenta",
       "value": ""
     },
     {

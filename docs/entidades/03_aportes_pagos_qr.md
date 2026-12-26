@@ -514,6 +514,32 @@ entidad no hay qué bloquear.
 
 ---
 
+### `PagoSinAplicar` / `pago_sin_aplicar`
+
+**Qué es.** Un pago que la pasarela confirmó con firma válida y que no se pudo acreditar a ninguna cuota: la orden no existe, el importe es otro, la cuota ya estaba pagada.
+
+**Para qué sirve (negocio).** Que ninguna plata que entró quede sin dueño. La persona pagó y tiene derecho a saber dónde está; Tesorería la ve y la resuelve.
+
+**Por qué debe existir.** Antes el aviso quedaba descartado: la plata estaba en el banco y ningún registro lo decía. No sirve [[excepcion_conciliacion]], que nace de conciliar un pago que ya existe.
+
+**A nivel de sistema.** Una fila por aviso (`webhook_id` único). El importe es lo que confirmó la pasarela, no lo que pedía la orden; sin importe legible queda en `NULL` y no se asienta. Lo recibido no
+se edita: solo avanza de `PENDIENTE` a `APLICADO` o `ANULADO`, una vez (`R-BIL-41`).
+
+*Fuente: E6 (2026-12-25), condición 74 de producción.*
+
+### `ResolucionPagoSinAplicar` / `resolucion_pago_sin_aplicar`
+
+**Qué es.** La propuesta de una persona de Tesorería para resolver un pago sin aplicar, y quién la aprobó o la rechazó.
+
+**Para qué sirve (negocio).** Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.
+
+**Por qué debe existir.** Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió.
+
+**A nivel de sistema.** Una sola propuesta `PENDIENTE` por pago (`uq_resolucion_pago_sin_aplicar_viva`). La base impide que quien propone revise. A dónde vuelve la plata que no va a la cuota no está
+decidido: no hay acción para eso.
+
+*Fuente: E6 (2026-12-25); R-SEG-04.*
+
 ### `WebhookPasarela` / `webhook_pasarela`
 
 **Qué es.** Cada notificación que la pasarela envía al sistema, guardada en crudo
@@ -628,6 +654,25 @@ garantía (debe)".
 
 **A nivel de sistema.** Cardinalidad mínima 2 por asiento: un asiento con una sola
 línea no puede cuadrar.
+
+---
+
+### `HechoContableRecibido` / `hecho_contable_recibido`
+
+**Qué es.** Cada aviso del ERP que tiene que llegar al libro, tal como llegó: una factura
+aprobada, un pago a proveedor, una cuenta por cobrar, un cobro, o la anulación de uno de
+ellos.
+
+**Para qué sirve (negocio).** Que ningún gasto ni ingreso se pierda por no poder asentarse
+el día que llegó: falta la cuenta del plan, el mes no está abierto, o la anulación se
+adelantó al original. Queda en espera, a la vista, y se reintenta solo.
+
+**Por qué debe existir.** Un aviso rechazado terminaba en la cola de mensajes muertos, que
+nadie de Contabilidad mira.
+
+**A nivel de sistema.** No se edita ni se borra. No guarda un estado: está en espera
+mientras el libro no tenga su asiento, o su contra-asiento si es una anulación. Un hecho
+entra una vez y se asienta una vez (R-CTB-23).
 
 ---
 

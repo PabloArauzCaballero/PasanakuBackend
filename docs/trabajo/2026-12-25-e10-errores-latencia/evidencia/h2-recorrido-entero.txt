@@ -1,0 +1,8 @@
+Chromium -> nginx del backoffice -> Kong (imagen de producción) -> auditoria -> PostgreSQL, con Kafka y Redis reales.
+La clave pública de identidad salió de un doble declarado.
+7 errores en el navegador -> POST 202 -> 1 grupo NUEVO con veces=7, 1 sesión. El mensaje del error: 0 apariciones en los registros de auditoria.
+válido 202 · campo de más 400 · 9 KB 413 · leer sin sesión 401 · 40 seguidos: 11 pasan y 29 dan 429 (límite por IP de Kong)
+Métricas por el Collector del despliegue:
+aportaya_errores_cliente_recibidos_total{service_name="auditoria",superficie="SITIO"} 90
+aportaya_errores_cliente_descartados_total{service_name="auditoria",motivo="frecuencia"} 3
+Con la base apagada: 500 a los 30,1 s (plazo de conexión por omisión). El cliente no lo nota. Queda para H5.

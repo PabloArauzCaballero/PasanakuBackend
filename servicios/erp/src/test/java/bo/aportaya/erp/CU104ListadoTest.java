@@ -34,11 +34,13 @@ class CU104ListadoTest extends BaseDeErp {
     private int anio;
     private UUID cliente;
     private ContextoSesion tesoreria;
+    private ContextoSesion cobra;
 
     @BeforeEach
     void escenario() {
         anio = ANIO.incrementAndGet();
         tesoreria = contextoDe(fixtura.usuario());
+        cobra = contextoDe(fixtura.usuario());
         cliente = fixtura.tercero("CLIENTE", "NIT-L104-" + anio);
     }
 
@@ -55,8 +57,8 @@ class CU104ListadoTest extends BaseDeErp {
                 """
                 INSERT INTO erp.cuenta_por_cobrar
                     (id, origen_tipo, origen_id, tercero_comercial_id, monto, moneda, monto_cobrado,
-                     fecha_vencimiento, estado)
-                VALUES (?, 'OTRO', gen_random_uuid(), ?, 75.50, 'BOB', 0, ?, 'INCOBRABLE')
+                     fecha_vencimiento, estado, abierta_por)
+                VALUES (?, 'OTRO', gen_random_uuid(), ?, 75.50, 'BOB', 0, ?, 'INCOBRABLE', gen_random_uuid())
                 """,
                 id,
                 cliente,
@@ -74,8 +76,8 @@ class CU104ListadoTest extends BaseDeErp {
             + " INCOBRABLE")
     void cobradaEnParteEIncobrable() {
         UUID parcial = cuenta("500.00", LocalDate.of(anio, 6, 30));
-        transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(parcial, new BigDecimal("120.40"), "TRANSFERENCIA"), tesoreria));
+        transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(parcial, new BigDecimal("120.40"), "TRANSFERENCIA", UUID.randomUUID()), cobra));
         UUID perdida = incobrable(LocalDate.of(anio, 3, 31));
 
         var pagina = transaccion.execute(t -> listadosCU.cuentasPorCobrar(desdeMiAnio(List.of(), 2), tesoreria));
@@ -99,8 +101,8 @@ class CU104ListadoTest extends BaseDeErp {
     void cobradaEntera() {
         UUID entera = cuenta("40.00", LocalDate.of(anio, 2, 1));
         UUID pendiente = cuenta("41.00", LocalDate.of(anio, 1, 15));
-        transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(entera, new BigDecimal("40.00"), "TRANSFERENCIA"), tesoreria));
+        transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(entera, new BigDecimal("40.00"), "TRANSFERENCIA", UUID.randomUUID()), cobra));
 
         var cobradas =
                 transaccion.execute(t -> listadosCU.cuentasPorCobrar(desdeMiAnio(List.of("COBRADA"), 1), tesoreria));

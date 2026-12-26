@@ -1,5 +1,6 @@
 import type { NombreDeIcono } from '@aportaya/ui/icono/icono'
 import type { Seccion as NombreDeSeccion } from '../layout/icono-de-seccion'
+import { PERMISO_DE_PARTE } from '../rutas/operacion/pagos-simulados/dominio/partes'
 import { PERMISOS_DE_PERSONAL } from '../rutas/sistemas/personal-y-accesos'
 import { ENTRADA_DE_CUMPLIMIENTO } from './menu-cumplimiento'
 
@@ -7,7 +8,7 @@ import { ENTRADA_DE_CUMPLIMIENTO } from './menu-cumplimiento'
  * La misma forma que las guardias (`requierePermiso`, `requiereAlguno`, `soloRolesDeSistemas`), como dato: el menú pregunta sin navegar. */
 export type Requisito = { readonly permisos?: readonly string[]; readonly roles?: readonly string[] }
 /** Lo que el menú necesita de la sesión. `Sesion` lo cumple tal cual. */
-export type Credenciales = { puede(permiso: string): boolean; rol(): string | null }
+export type Credenciales = { puede(permiso: string): boolean; rol(): string | null; haySimulador?(): boolean }
 
 /**
  * Una pestaña de sección. `ruta` es absoluta (una pestaña puede vivir en otra rama de URL: «Admisiones a grupos» es
@@ -21,6 +22,8 @@ export type Pantalla = {
   readonly icono: NombreDeIcono
   readonly requiere?: readonly Requisito[]
   readonly grupo?: readonly Pantalla[]
+  /** Solo existe donde el servidor tiene el simulador (local/test): en los demás ambientes el menú es como si no estuviera. */
+  readonly simulador?: true
 }
 /** Una entrada del menú lateral. Con `pantallas` va a la primera que la sesión puede abrir (y se oculta si no abre ninguna);
  * sin ellas, a `destino` si cumple `requiere`. `prefijos`: URLs de la sección que no son pestaña (fichas, raíces, enlaces). */
@@ -64,14 +67,19 @@ export const MENU: readonly Grupo[] = [
         texto: 'Operación',
         prefijos: ['/operacion', '/admisiones', '/grupos'],
         pantallas: [
-          { ruta: '/operacion/recargas', texto: 'Recargas y retiros', icono: 'moneda', grupo: [ // La plata que entra (CU-10) y la que espera para salir (CU-11).
+          { ruta: '/operacion/recargas', texto: 'Recargas y retiros', icono: 'moneda', grupo: [ // La plata que entra (CU-10, CU-173, CU-174) y la que espera para salir (CU-11).
               { ruta: '/operacion/recargas', texto: 'Recargas de saldo', icono: 'moneda', requiere: [OPERACION, p('RECARGA_VER')] },
-              { ruta: '/operacion/retiros-pendientes', texto: 'Retiros pendientes', icono: 'reloj', requiere: [OPERACION, p('AUDITORIA_LEER')] }] },
+              { ruta: '/operacion/pagos-sin-aplicar', texto: 'Pagos sin aplicar', icono: 'moneda', requiere: [OPERACION, p('TESORERIA_OPERAR', 'AUDITORIA_LEER')] },
+              { ruta: '/operacion/retiros-pendientes', texto: 'Retiros pendientes', icono: 'reloj', requiere: [OPERACION, p('AUDITORIA_LEER')] },
+              { ruta: '/operacion/pagos-simulados', texto: 'Pagos simulados', icono: 'interruptor', simulador: true, requiere: [OPERACION, p(...Object.values(PERMISO_DE_PARTE))] }] },
           { ruta: '/operacion/entregas', texto: 'Entregas', icono: 'entrega', grupo: [ // Del pozo al pago (CU-22 + CU-28); agrupadas: máx. ocho pestañas.
               { ruta: '/operacion/entregas', texto: 'Entregas automáticas', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')] },
               { ruta: '/operacion/entregas-detenidas', texto: 'Entregas detenidas', icono: 'advertencia', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR', 'AUDITORIA_LEER')] },
-              { ruta: '/operacion/desembolsos', texto: 'Desembolsos', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')] }] },
-          { ruta: '/operacion/reversos', texto: 'Reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] },
+              { ruta: '/operacion/desembolsos', texto: 'Desembolsos', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')] },
+              { ruta: '/operacion/repartos', texto: 'Pagos al terminar un grupo', icono: 'grupo', requiere: [OPERACION, p('TESORERIA_OPERAR')] }] },
+          { ruta: '/operacion/reversos', texto: 'Reversos', icono: 'deshacer', grupo: [ // Lo que espera la segunda firma, y lo ya hecho.
+              { ruta: '/operacion/por-autorizar', texto: 'Por autorizar', icono: 'deshacer', requiere: [OPERACION, p('REVERSO_AUTORIZAR')] },
+              { ruta: '/operacion/reversos', texto: 'Historial de reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] }] },
           { ruta: '/operacion/reclamos', texto: 'Reclamos', icono: 'mensaje', requiere: [OPERACION, p('RECLAMO_VER')] },
           // Custodia y cierre diario siguen en Operación: los abre `ver:operacion` (sus permisos de conciliar y cerrar). En la entrada
           // Contabilidad le mostraban esa sección a roles sin `ver:contabilidad` (el administrador de plataforma).
@@ -94,6 +102,8 @@ export const MENU: readonly Grupo[] = [
         prefijos: ['/contabilidad'],
         pantallas: [
           { ruta: '/contabilidad', texto: 'Períodos contables', icono: 'calendario', requiere: [CONTABILIDAD] },
+          { ruta: '/contabilidad/asientos', texto: 'Libro de asientos', icono: 'libro', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
+          { ruta: '/contabilidad/control', texto: 'Control de asientos', icono: 'balanza', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
           { ruta: '/contabilidad/presupuesto', texto: 'Presupuesto', icono: 'grafico', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_PRESUPUESTO')] },
           { ruta: '/contabilidad/compras', texto: 'Compras y cuentas por pagar', icono: 'recibo', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR')] },
           { ruta: '/contabilidad/cobros', texto: 'Cuentas por cobrar', icono: 'moneda', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COBRAR')] },

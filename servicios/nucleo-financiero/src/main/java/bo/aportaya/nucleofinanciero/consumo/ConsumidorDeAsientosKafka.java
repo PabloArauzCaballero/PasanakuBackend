@@ -35,6 +35,7 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "aportaya.contabilidad.consumo-de-asientos.habilitado", havingValue = "true")
 public class ConsumidorDeAsientosKafka {
 
+    private static final String GRUPO = "${spring.application.name}-asientos";
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeAsientosKafka.class);
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -53,8 +54,6 @@ public class ConsumidorDeAsientosKafka {
             // D24 (Pablo): los movimientos del FONDO de garantia si van al mayor, y es plata de los participantes,
             // no de la empresa: se repone solo garantia.fondo_devuelto, con el asiento que el propio fondo propone.
             topics = {
-                // El desembolso que el proveedor CONFIRMO: entregas propone el asiento, el mayor lo registra una vez.
-                "aportaya.entregas.desembolso_acreditado",
                 // La comision devengada: tarifas propone D comisiones por cobrar / H ingreso e impuesto (H1.S2.M1).
                 "aportaya.tarifas.comision_devengada",
                 // La devolucion del fondo al cerrar el grupo: D reserva del fondo / H saldo de usuarios (D24).
@@ -65,16 +64,45 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.deuda_abonada",
                 "aportaya.garantia.recargo_aplicado",
                 "aportaya.garantia.recargo_anulado",
-                "aportaya.garantia.fondo_cerrado"
+                "aportaya.garantia.fondo_cerrado",
+                // CU-173: plata confirmada por la pasarela que no se pudo acreditar: D custodia / H pagos por aplicar.
+                "aportaya.aportes.pago_por_aplicar_registrado"
             },
-            groupId = "${spring.application.name}-asientos")
+            groupId = GRUPO)
     public void alRecibir(ConsumerRecord<String, String> registro) {
+        asentar(registro);
+    }
+
+    /**
+     * El desembolso que el proveedor CONFIRMO. Oyente propio: una entrega cubierta con el fondo espera su cobertura, que llega por
+     * otro tema. En un mismo oyente, los reintentos de la entrega no dejaban leer la cobertura, y la entrega terminaba en la cola
+     * muerta. Mismo grupo que el otro, para seguir desde donde ya se habia leido.
+     */
+    @KafkaListener(topics = "aportaya.entregas.desembolso_acreditado", groupId = GRUPO)
+    public void alEntregar(ConsumerRecord<String, String> registro) {
+        asentar(registro);
+    }
+
+    private void asentar(ConsumerRecord<String, String> registro) {
         var evento = leer(registro);
         // La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento.
         String resultado = HechoConBilletera.delEvento(evento.tipo()).isPresent()
                 ? conBilletera.procesar(evento).resultado().name()
                 : consumo.procesar(evento).resultado().name();
         // Identificadores, nunca importes ni datos de personas (regla 90.2).
+        BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
+    }
+
+    /**
+     * CU-173 · ese pago se acredito a su cuota, o se anulo: el contra-asiento. En OTRO oyente, con su hilo: si llega antes que el
+     * asiento que deshace se reintenta, y mientras tanto el hilo no lee los demas temas, tampoco el que esta esperando.
+     */
+    @KafkaListener(
+            topics = "aportaya.aportes.pago_por_aplicar_reversada",
+            groupId = "${spring.application.name}-pagos-por-aplicar")
+    public void alResolverUnPagoPorAplicar(ConsumerRecord<String, String> registro) {
+        var evento = leer(registro);
+        var resultado = consumo.procesar(evento).resultado();
         BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
     }
 

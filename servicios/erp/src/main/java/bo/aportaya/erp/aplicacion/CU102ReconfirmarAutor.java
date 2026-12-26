@@ -76,7 +76,7 @@ public class CU102ReconfirmarAutor {
                     && (e.getMessage().contains("R-CTB-15") || e.getMessage().contains("uq_reconfirmacion_de_autor"))) {
                 throw new ErrorDeNegocio(
                         NO_ADMITIDA,
-                        "No se puede reconfirmar: ya tiene autor, no existe, o esta persona ya aprobo o pago con el.");
+                        "No se puede reconfirmar: ya tiene autor, no existe, o esta persona ya aprobo, pago o cobro con el.");
             }
             throw e;
         }
@@ -86,7 +86,8 @@ public class CU102ReconfirmarAutor {
         PROVEEDOR,
         ORDEN,
         FACTURA,
-        PRESUPUESTO
+        PRESUPUESTO,
+        CUENTA_POR_COBRAR
     }
 
     public record Documento(Tipo tipo, UUID id, Optional<String> referencia, String razonSocial) {}

@@ -96,7 +96,7 @@ class CU14ReversaDeAporteRechazosTest extends BaseDeReversaDeAporte {
         var pedido = transaccion.execute(t -> reembolsoCU.solicitar(
                 new EntradaReembolso(c.pago(), bob("100.00"), "DUPLICADO", "reemb-" + UUID.randomUUID()),
                 contextoDe(fixtura.usuario())));
-        transaccion.execute(t -> reembolsoCU.aprobar(pedido.reembolsoId(), contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> aprobacionCU.aprobar(pedido.reembolsoId(), contextoDe(fixtura.usuario())));
 
         var salida = revertir(reverso(c.obligacion(), "500.00"));
 
@@ -109,7 +109,7 @@ class CU14ReversaDeAporteRechazosTest extends BaseDeReversaDeAporte {
                 new EntradaReembolso(c.pago(), bob("50.00"), "DUPLICADO", "reemb-" + UUID.randomUUID()),
                 contextoDe(fixtura.usuario())));
         assertThatThrownBy(() -> transaccion.execute(
-                        t -> reembolsoCU.aprobar(otro.reembolsoId(), contextoDe(fixtura.usuario()))))
+                        t -> aprobacionCU.aprobar(otro.reembolsoId(), contextoDe(fixtura.usuario()))))
                 .hasMessageContaining("volvio a la billetera");
         assertThat(eventos("aportes.reembolso_ejecutado", otro.reembolsoId())).isZero();
     }

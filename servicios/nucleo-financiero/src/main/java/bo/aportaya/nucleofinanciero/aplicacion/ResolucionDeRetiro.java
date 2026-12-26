@@ -83,7 +83,7 @@ final class ResolucionDeRetiro {
                                 + ": solo se puede confirmar el pago de una orden EN_PROCESO.");
             }
 
-            orden.retencionId().ifPresent(id -> retenciones.ejecutarDentroDe(dsl, id, ctx));
+            orden.retencionId().ifPresent(id -> retenciones.ejecutarDentroDe(dsl, id, ahora, ctx));
 
             // H4.S2.M3: confirmarPago tambien lo llama ReconciliacionDeRetiros con un
             // ContextoSesion.deSistema(...) — su usuarioId es un identificador de

@@ -26,6 +26,10 @@ METODOS = ("get", "post", "put", "patch", "delete")
 
 # ruta usada -> por qué no tiene contrato todavía (a quién se le pide). Clave: "MÉTODO /ruta/{x}".
 CONOCIDAS_SIN_CONTRATO: dict[str, str] = {
+    # Tienen contrato, pero la pantalla arma la ruta con una variable y este control no la puede leer. Cada una dice cual es.
+    "POST /{x}/copias": "tableros propios (auditoria, CU-240)",
+    "PUT /{x}/areas": "tableros propios (auditoria, CU-241)",
+    "PUT /{x}/dueno": "tableros propios (auditoria, CU-240)",
 }
 
 BASE_LOCAL = re.compile(r"const base = `\$\{[^}]+\}(/[^`]*)`")

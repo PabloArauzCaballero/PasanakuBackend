@@ -65,8 +65,8 @@ class CU08Test extends BaseDeCU08 {
         SalidaAsignacion salida = asignarComo(administrador, operador, rol, "GLOBAL", Optional.empty());
         fixtura.sesionAbierta(operador);
 
-        transaccion.execute(e ->
-                revocar.ejecutar(salida.asignacionId(), "cambio de funcion", true, comoAdministrador(administrador)));
+        transaccion.execute(
+                e -> revocar.ejecutar(salida.asignacionId(), "cambio de funcion", comoAdministrador(administrador)));
 
         assertThat(revocadaEn(salida.asignacionId())).isNotNull();
         assertThat(motivoDe(salida.asignacionId())).isEqualTo("cambio de funcion");
@@ -140,11 +140,9 @@ class CU08Test extends BaseDeCU08 {
         UUID rol = rolConPermiso("CON1", "SOPORTE_CERRAR", "soporte", "CERRAR");
         SalidaAsignacion salida = asignarComo(administrador, operador, rol, "GLOBAL", Optional.empty());
 
-        transaccion.execute(
-                e -> revocar.ejecutar(salida.asignacionId(), "primera", true, comoAdministrador(administrador)));
+        transaccion.execute(e -> revocar.ejecutar(salida.asignacionId(), "primera", comoAdministrador(administrador)));
         OffsetDateTime primera = revocadaEn(salida.asignacionId());
-        transaccion.execute(
-                e -> revocar.ejecutar(salida.asignacionId(), "segunda", true, comoAdministrador(administrador)));
+        transaccion.execute(e -> revocar.ejecutar(salida.asignacionId(), "segunda", comoAdministrador(administrador)));
 
         assertThat(revocadaEn(salida.asignacionId())).isEqualTo(primera);
         assertThat(motivoDe(salida.asignacionId())).isEqualTo("primera");

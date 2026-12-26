@@ -40,6 +40,7 @@ describe('ComprobanteDeCierre · [Componente Dumb]', () => {
     expect(texto(f)).toContain('15 oct 2026')
     expect(texto(f)).toContain('Cuadrado')
     expect(texto(f)).toContain('0')
+    expect(texto(f)).toContain('Todavía no se compara el recaudo con el extracto del banco')
     expect(f.nativeElement.querySelector('ap-alerta')).not.toBeNull()
   })
 

@@ -87,6 +87,7 @@ ESQUEMA = {
 # de la partida doble pasaria a depender de una saga.
 LIBRO_CONTABLE = {
     "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario", "control_saldo_contable",
+    "hecho_contable_recibido",
 }
 
 # ADR-029 · catalogo: parametros que TODO servicio LEE para denegar por omision
@@ -407,7 +408,7 @@ PREFIJOS = {
     # la Ola 2 no comparten controladores con los de la Ola 1.
     "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/cuenta", "/usuarios-de-socio"],
     "grupos":            ["/grupos", "/turnos", "/acuerdos"],
-    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba"],
+    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba", "/extractos"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
     "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
     "notificaciones":    ["/notificaciones", "/campanas-push", "/bandeja"],
@@ -458,14 +459,24 @@ RUTAS_PUBLICAS = ["/publico", "/verificar", "/conversaciones/tiempo-real"]
 RUTAS_SENSIBLES = {
     "identidad":         ["/sesiones", "/sesion", "/usuarios", "/cuenta"],  # login, MFA, refresh, registro, invitacion y recuperacion de acceso (GU-C)
     # MKT Ola 2 (CU-149): el retiro del socio corta por tasa igual que el de la persona.
-    "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias", "/billeteras-de-socio"],
+    # CU-15: `/extractos` porque generar un PDF cuesta, y porque `/extractos/comprobacion` no tiene sesion: el tope frena a
+    # quien quiera adivinar codigos.
+    "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias", "/billeteras-de-socio", "/extractos"],
     # H4.S3.M4: las rutas de kyc que estaban bajo `/usuarios` de identidad (sensible) conservan el mismo corte
     # por tasa; las de `/identidad/verificaciones` (backoffice) y `/kyc` (internas) no lo tenian y no lo ganan.
     "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
                           "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
     # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
-    "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros"],
+    "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros",
+                          "/plataforma/errores-de-cliente"],  # CU-189: recepcion publica
+}
+
+# Tope propio por IP de una operacion publica, ademas del de RUTAS_SENSIBLES. CU-189: con 10 por segundo una sola IP
+# agotaba el total de la replica (600 por minuto) y los grupos nuevos (200 por hora), y el registro quedaba ciego para
+# todos. Con estos hacen falta 15 IP a la vez para lo primero y dos para lo segundo.
+LIMITES_POR_IP = {
+    "registrarErrorDeCliente": {"minute": 40, "hour": 120},
 }
 
 # H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su
@@ -551,6 +562,8 @@ APPEND_ONLY = {
     # con que se recalculo: pisarlo con UPDATE borraria la serie que CU-98 promete
     # mantener disponible.
     "indicador_kpi",
+    # ADR-098 · lo publicado a las areas no cambia: la diferencia delataria la operacion.
+    "indicador_publicado",
     # L6 (2026-12-12) · un despliegue o un respaldo registrado es un hecho de plataforma: se corrige con otra fila.
     "despliegue_registrado", "respaldo_registrado",
     "evento_reputacion", "registro_sellado", "bitacora_evento",
@@ -565,10 +578,14 @@ APPEND_ONLY = {
     "devolucion_sin_saldo",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
+    # R-CTB-23 · lo que el ERP aviso, como llego: su estado se deduce del libro, no se escribe.
+    "hecho_contable_recibido",
     # R-CTB-22 · la constancia de cada control: retocarla esconderia una diferencia.
     "control_saldo_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
+    # R-CTB-21 (ADR-097) · cada extracto entregado prueba que se entrego: corregirlo es emitir otro.
+    "estado_cuenta_billetera",
     # R-BIL-51 · por donde volvio cada movimiento: borrarla o editarla permite devolverlo otra vez.
     "devolucion_de_movimiento",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
@@ -664,9 +681,18 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25 · CU-25 (condicion 261): el recargo de un descargo aceptado se devuelve. Sin esta entrada la base ya aplicada lo
+    # rechaza.
+    "reembolso": ["monto", "motivo"],
     # 2026-12-25: ADR-095 (E13) — ASIGNAR: dar un rol de riesgo ALTO o CRITICO espera a una segunda persona.
     # 2026-12-25 · E14 (R-CTB-50): un presupuesto de antes, sin autor, tambien se reconfirma.
+    # R-CTB-52: y una cuenta por cobrar.
     "reconfirmacion_de_autor": ["documento_tipo"],
+    # 2026-12-25 · E14 (R-CTB-18): un cobro tambien se anula. Sin esta entrada la base ya aplicada lo rechaza.
+    "anulacion_de_documento": ["documento_tipo", "caso"],
+    # 2026-12-25 · R-CTB-23: los documentos del ERP que faltaban como origen de un asiento: PAGO_PROVEEDOR, CUENTA_POR_COBRAR y
+    # COBRO_ERP (COBRO_CXC es de garantia, el pago de una deuda). Sin esta entrada la base ya aplicada los rechaza.
+    "asiento_contable": ["origen_tipo"],
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
     # entrada la base ya aplicada no lo acepta.
     "periodo_contable": ["estado"],
@@ -705,7 +731,6 @@ CK_AMPLIADOS = {
                           "monto_cubierto_garantia"],
     "orden_cobro": ["monto_exacto"],
     "pago": ["monto_comision_proveedor", "monto_neto_acreditado"],
-    "reembolso": ["monto"],
     "disputa_pago": ["monto_disputado"],
     # 2026-12-08: F1.S1.M6 (ANF-DINERO-001, regla 91.2.2) — CHECK de importe no negativo en los importes de grupos
     # (rehecho desde el modelo tras el PR #770 rechazado). Sin esta entrada una base ya aplicada (TEST) no los recibe.
@@ -777,7 +802,7 @@ OVERRIDES = {
     "acuerdo_grupo_id": "acuerdo", "entrega_id": "entrega_fondo",
     "entrega_afectada_id": "entrega_fondo", "asiento_id": "asiento_contable",
     "asiento_contable_id": "asiento_contable", "asiento_reversa_id": "asiento_contable",
-    "cuenta_id": "cuenta_contable", "cuenta_contable_id": "cuenta_contable",
+    "cuenta_id": "cuenta_contable", "cuenta_contable_id": "cuenta_contable", "cuenta_gasto_id": "cuenta_contable",
     "cuenta_destino_id": "cuenta_bancaria_beneficiario",
     "revisa_a_id": "verificacion_cuenta_destino",
     "extracto_id": "extracto_bancario", "documento_id": "documento_identidad",
@@ -799,6 +824,7 @@ OVERRIDES = {
     "postulacion_id": "postulacion_emparejamiento", "propuesta_id": "propuesta_grupo",
     "criterio_id": "criterio_emparejamiento", "reglamento_id": "reglamento_grupo",
     "orden_desembolso_id": "orden_desembolso", "orden_cobro_id": "orden_cobro",
+    "pago_sin_aplicar_id": "pago_sin_aplicar", "recarga_sin_acreditar_id": "recarga_sin_acreditar",
     "intento_pago_id": "intento_pago", "movimiento_bancario_id": "movimiento_bancario",
     "movimiento_fondo_id": "movimiento_fondo", "conciliacion_id": "conciliacion",
     "canal_vinculado_id": "canal_vinculado", "grupo_materializado_id": "grupo",

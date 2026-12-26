@@ -2,14 +2,19 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.JsonDeProduccion;
 import bo.aportaya.nucleofinanciero.infraestructura.clientes.RecaudoDelDiaPorHttp;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeClientes;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -57,7 +62,7 @@ class RecaudoDelDiaContratoTest {
     }
 
     private static RecaudoDelDiaPorHttp adaptador(String url) {
-        var constructor = RestClient.builder();
+        RestClient.Builder constructor = JsonDeProduccion.cliente();
         new ConfiguracionDeClientes().tiemposMaximosDeSalida().customize(constructor);
         return new RecaudoDelDiaPorHttp(constructor, url);
     }
@@ -88,6 +93,35 @@ class RecaudoDelDiaContratoTest {
                 assertThat(m.cantidadPagos()).isEqualTo(2);
             });
         });
+    }
+
+    /** Los ejemplos del pacto son lo que responde el controlador real: lo comprueba RecaudoDiarioWebTest en aportes. */
+    private static JsonNode ejemplo(String id) throws IOException {
+        String archivo = "contratos/pactos/aportes-nucleo-financiero-recaudo-del-dia.json";
+        Path raiz = Path.of("").toAbsolutePath();
+        while (!Files.isRegularFile(raiz.resolve(archivo))) {
+            raiz = raiz.getParent();
+        }
+        for (var i : new ObjectMapper()
+                .readTree(Files.readString(raiz.resolve(archivo)))
+                .path("interacciones")) {
+            if (id.equals(i.path("id").asText())) {
+                return i.at("/respuesta/ejemplo");
+            }
+        }
+        throw new IllegalArgumentException(id);
+    }
+
+    @Test
+    @DisplayName("pacto con aportes · lo que responde de verdad se lee, tambien los campos que aca no se usan")
+    void pactoConAportes() throws IOException {
+        assertThat(contra(200, ejemplo("con-recaudo").toString(), 0).consultar(DIA))
+                .hasValueSatisfying(
+                        r -> assertThat(r.porMoneda()).singleElement().satisfies(m -> assertThat(m.recaudado())
+                                .isEqualByComparingTo("800.00")));
+        parar();
+        assertThat(contra(200, ejemplo("sin-recaudo").toString(), 0).consultar(DIA))
+                .hasValueSatisfying(r -> assertThat(r.porMoneda()).isEmpty());
     }
 
     @Test

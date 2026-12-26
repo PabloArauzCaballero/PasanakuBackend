@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
+import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -55,7 +56,9 @@ class CU14CuatroOjosTest extends BaseDeBilletera {
     private UUID pedir(Movida m, String clave) {
         return transaccion
                 .execute(x -> reversoCU.solicitar(
-                        new EntradaReverso(clave, m.transaccion(), "ERROR_OPERATIVO", MOTIVO), m.pide()))
+                        new EntradaReverso(clave, m.transaccion(), "ERROR_OPERATIVO", MOTIVO),
+                        Ajenos.NINGUNO,
+                        m.pide()))
                 .solicitudId();
     }
 
@@ -71,7 +74,8 @@ class CU14CuatroOjosTest extends BaseDeBilletera {
                 .isZero();
 
         UUID autoriza = fixtura.usuario();
-        var salida = transaccion.execute(x -> reversoCU.autorizar(solicitud, Reversos.otraPersona(m.pide(), autoriza)));
+        var salida = transaccion.execute(
+                x -> reversoCU.autorizar(solicitud, Ajenos.NINGUNO, Reversos.otraPersona(m.pide(), autoriza)));
 
         assertThat(salida.transaccionReversoId()).isNotNull();
         assertThat(contar(
@@ -94,7 +98,7 @@ class CU14CuatroOjosTest extends BaseDeBilletera {
         Movida m = movida();
         UUID solicitud = pedir(m, "rev-ojos-2");
 
-        assertThatThrownBy(() -> transaccion.execute(x -> reversoCU.autorizar(solicitud, m.pide())))
+        assertThatThrownBy(() -> transaccion.execute(x -> reversoCU.autorizar(solicitud, Ajenos.NINGUNO, m.pide())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no puede ser quien lo solicita");
         assertThat(contar(
@@ -112,8 +116,8 @@ class CU14CuatroOjosTest extends BaseDeBilletera {
         assertThat(pedir(m, "rev-ojos-3")).isEqualTo(solicitud);
 
         var autoriza = Reversos.otraPersona(m.pide(), fixtura.usuario());
-        transaccion.execute(x -> reversoCU.autorizar(solicitud, autoriza));
-        assertThatThrownBy(() -> transaccion.execute(x -> reversoCU.autorizar(solicitud, autoriza)))
+        transaccion.execute(x -> reversoCU.autorizar(solicitud, Ajenos.NINGUNO, autoriza));
+        assertThatThrownBy(() -> transaccion.execute(x -> reversoCU.autorizar(solicitud, Ajenos.NINGUNO, autoriza)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya fue resuelta");
         assertThat(contar(

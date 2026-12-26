@@ -24,6 +24,8 @@ class HechoContableTest {
                 LocalDate.of(2026, 12, 25),
                 Moneda.BOB,
                 conceptos,
+                Optional.empty(),
+                Optional.empty(),
                 Optional.empty());
     }
 

@@ -7,9 +7,14 @@
 rol SUPER_ADMIN PATCH /auditoria/catalogos/{codigo}/elementos/{id}
 rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos
 rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos/{id}/baja
+rol SUPER_ADMIN POST /plataforma/errores-de-cliente/{errorId}/estado
 rol SUPER_ADMIN POST /plataforma/incidentes
 rol SUPER_ADMIN POST /plataforma/incidentes/{incidenteId}/etapa
 rol SUPER_ADMIN PUT /auditoria/catalogos/{codigo}/elementos/{id}
+
+# La semilla le da compartir tableros (TABLERO_COMPARTIR) y ningún permiso para verlos: se lo niega también el servidor. Espera que E16 decida cuál sobra.
+rol OPERATIONS_MANAGER PUT /indicadores/tableros/{tableroId}/areas
+rol OPERATIONS_MANAGER PUT /indicadores/tableros/{tableroId}/dueno
 
 # La pantalla se le abre y el servidor le niega algo que ella pide (a veces, solo al tocar un botón).
 
@@ -25,9 +30,7 @@ sin-pantalla POST /automatizacion/reglas/{reglaId}/activacion
 sin-pantalla POST /billetera/bloqueos
 sin-pantalla POST /billetera/recargas/{ordenId}/acreditacion
 sin-pantalla POST /billetera/reversos
-sin-pantalla POST /billetera/reversos/{solicitudId}/autorizacion
 sin-pantalla POST /cobranza/restricciones/{restriccionId}/levantamiento
-sin-pantalla POST /comisiones/devoluciones/{devolucionId}/autorizacion
 sin-pantalla POST /comisiones/{devengoId}/devoluciones
 sin-pantalla POST /conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos
 sin-pantalla POST /cribados/{cribadoId}/resolucion
@@ -41,16 +44,12 @@ sin-pantalla POST /cumplimiento/usuarios/{usuarioId}/diligencia
 sin-pantalla POST /desembolsos/{ordenId}/anulacion
 sin-pantalla POST /erp/cuentas-por-cobrar
 sin-pantalla POST /erp/ejercicios
-sin-pantalla POST /erp/facturas-de-proveedor
-sin-pantalla POST /erp/ordenes-de-compra
 sin-pantalla POST /erp/periodos/{periodoId}/depreciaciones
 sin-pantalla POST /erp/presupuestos
 sin-pantalla POST /erp/presupuestos/{presupuestoId}/aprobacion
-sin-pantalla POST /erp/terceros
 sin-pantalla POST /facturas
 sin-pantalla POST /grupos/{grupoId}/administrador/sustitucion
 sin-pantalla POST /identidad/medidas-cuenta/{expedienteId}/notificacion
-sin-pantalla POST /incumplimientos/{expedienteId}/descargo/apelacion/resolucion
 sin-pantalla POST /inversiones/devengos
 sin-pantalla POST /inversiones/instrucciones/reintento
 sin-pantalla POST /inversiones/productos/sincronizacion
@@ -60,7 +59,6 @@ sin-pantalla POST /notificaciones/avisos-internos
 sin-pantalla POST /organizadores/sanciones/{sancionId}/resolucion
 sin-pantalla POST /organizadores/{organizadorId}/sanciones
 sin-pantalla POST /pagos/proveedores
-sin-pantalla POST /pagos/reembolsos/{reembolsoId}/aprobacion
 sin-pantalla POST /pagos/{pagoId}/disputas
 sin-pantalla POST /publicidad/campanas
 sin-pantalla POST /publicidad/piezas-creativas

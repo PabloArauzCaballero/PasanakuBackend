@@ -110,6 +110,13 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Revisá tu cuenta de cobro",
                     "Un envío no se completó. Mirá qué corregir.",
                     BANDEJA),
+            hecho(
+                    "RECARGA_SIN_ACREDITAR",
+                    "Recibimos tu recarga",
+                    "La estamos revisando: no pagues de nuevo.",
+                    EXTRACTO),
+            hecho("RECARGO_ANULADO", "Quitamos un cargo de tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
+            hecho("RECARGO_POR_DEVOLVER", "Te vamos a devolver un cargo", "Mirá el detalle en la app.", MI_ESTADO),
             hecho("RECARGA_NO_CONFIRMADA", "Tu recarga no se confirmó", "Mirá qué pasó en la app.", EXTRACTO),
             hecho("RETIRO_SOLICITADO", "Pediste un retiro", "¿No fuiste vos? Tocá acá y avisanos ahora.", AYUDA),
             hecho(

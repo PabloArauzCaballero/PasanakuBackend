@@ -1,6 +1,9 @@
 package bo.aportaya.erp.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -15,15 +18,21 @@ import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
 import bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero;
 import bo.aportaya.erp.aplicacion.CU106GenerarEstadoFinanciero;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
+import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp.Filtro;
+import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp.Pagina;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -75,6 +84,9 @@ class FiltroInvalidoWebTest {
     private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto opciones;
+
+    @MockitoBean
     private ConsultarListadosDeErp listados;
 
     private static Dinero bob(String monto) {
@@ -92,5 +104,28 @@ class FiltroInvalidoWebTest {
                         .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_ACTIVOS_FIJOS")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU105-04"));
+    }
+
+    @Test
+    @DisplayName("200: quien solo paga no lee las facturas sin aprobar ni las anuladas; quien las carga, si")
+    void quienSoloPagaLeeLoAprobado() throws Exception {
+        when(listados.facturas(any(), any())).thenReturn(new Pagina<>(List.of(), Optional.empty(), Optional.empty()));
+        var tesoreria = Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR");
+        mvc.perform(get("/erp/facturas-de-proveedor").with(tesoreria)).andExpect(status().isOk());
+        mvc.perform(get("/erp/facturas-de-proveedor?estados=REGISTRADA,PAGADA").with(tesoreria))
+                .andExpect(status().isOk());
+        mvc.perform(get("/erp/facturas-de-proveedor?estados=REGISTRADA,ANULADA").with(tesoreria))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
+        mvc.perform(get("/erp/facturas-de-proveedor?estados=REGISTRADA")
+                        .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_CUENTAS_POR_PAGAR")))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<Filtro<LocalDate>> filtro = ArgumentCaptor.captor();
+        verify(listados, times(3)).facturas(filtro.capture(), any());
+        assertThat(filtro.getAllValues())
+                .extracting(Filtro::estados)
+                .containsExactly(
+                        List.of("APROBADA", "PAGADA_PARCIAL", "PAGADA"), List.of("PAGADA"), List.of("REGISTRADA"));
     }
 }

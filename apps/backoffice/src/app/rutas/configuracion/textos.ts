@@ -151,8 +151,7 @@ export const textosConfiguracion = {
     ejecutarTitulo: (nombre: string) => `Ejecutar «${nombre}»`,
     sinParametros: 'Este reporte no pide parámetros.',
     opcional: '(opcional)',
-    formato: 'Exportar como',
-    sinExportar: 'Sin exportar',
+    sinArchivo: 'La ejecución queda registrada con su huella. Todavía no genera un archivo para descargar.',
     justificacion: 'Justificación',
     justificacionAyuda: 'Obligatoria: el reporte tiene datos sensibles. Entre 10 y 300 caracteres; queda registrada con tu nombre.',
     faltaParametro: 'Completá este dato.',
@@ -163,6 +162,5 @@ export const textosConfiguracion = {
     cancelar: 'Cancelar',
     resultado: (estado: string, filas: number) => `Ejecución ${estado.toLowerCase()}: ${filas === 0 ? 'sin filas (cero también es una respuesta)' : filas === 1 ? '1 fila' : `${filas} filas`}.`,
     huella: 'Huella del resultado',
-    exportacion: 'Exportación',
   },
 }

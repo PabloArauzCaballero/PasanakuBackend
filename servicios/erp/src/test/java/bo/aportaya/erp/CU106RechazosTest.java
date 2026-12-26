@@ -127,11 +127,11 @@ class CU106RechazosTest extends BaseDeErp {
                         """
                         INSERT INTO erp.estado_financiero_generado
                             (periodo_contable_id, tipo, generado_en, generado_por, hash_contenido, datos)
-                        VALUES (?, 'BALANCE_GENERAL', now(), ?, 'clon', '{}'::jsonb)
+                        VALUES (?, 'BALANCE_GENERAL', now(), ?, 'clon', '{"situacion":"DEFINITIVO"}'::jsonb)
                         """,
                         enero,
                         ctx.usuarioId()))
-                .contains("uq_estado_financiero_periodo_tipo");
+                .contains("uq_estado_financiero_periodo_tipo_situacion");
         assertThat(primero.hashContenido()).isNotBlank();
     }
 }

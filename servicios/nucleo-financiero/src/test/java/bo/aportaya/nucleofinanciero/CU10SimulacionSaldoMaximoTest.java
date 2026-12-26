@@ -9,7 +9,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
 import bo.aportaya.nucleofinanciero.aplicacion.SaldoMaximoDeBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.RecargasPorPreguntarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -82,7 +82,7 @@ class CU10SimulacionSaldoMaximoTest extends ConsultasDeRecargaParaPruebas {
         return new CU10ConsultarRecargasPendientes(
                 transaccion.getTransactionManager(),
                 new Datos(dsl),
-                new OrdenRecargaRepositorio(),
+                new RecargasPorPreguntarRepositorio(),
                 flujo,
                 Reloj.delSistema(),
                 10_000L);

@@ -92,7 +92,8 @@ describe('PantallaDePeriodo · los cuatro estados de la lista de meses', () => {
       vigente: HOY,
       periodos: { status: 401, cuerpo: { codigo: 'AP-CU100-01', mensaje: 'tecnico', trazaId: 'traza-100' } },
     })
-    expect(fixture.nativeElement.textContent).toContain('Código de seguimiento: traza-100')
+    expect(fixture.nativeElement.textContent).toContain('traza-100')
+    expect(fixture.nativeElement.textContent).toContain('Volver a intentar')
     expect(fixture.nativeElement.textContent).not.toContain('tecnico')
   })
 
@@ -103,6 +104,7 @@ describe('PantallaDePeriodo · los cuatro estados de la lista de meses', () => {
       periodos: { status: 422, cuerpo: { codigo: 'AP-CU100-05', mensaje: 'tecnico', trazaId: 'traza-105' } },
     })
     expect(fixture.nativeElement.textContent).toContain('Ese ejercicio fiscal no existe')
+    expect(fixture.nativeElement.textContent).not.toContain('Volver a intentar')
     expect(fixture.nativeElement.textContent).not.toContain('tecnico')
   })
 

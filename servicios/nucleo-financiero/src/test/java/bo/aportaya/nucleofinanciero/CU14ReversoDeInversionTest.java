@@ -180,7 +180,7 @@ class CU14ReversoDeInversionTest extends BaseDeRescatesReales {
                         """,
                         inversion(ordenDePersona),
                         rescate(ordenDeOtra),
-                        persona))
+                        fixtura.usuario()))
                 .hasMessageContaining("R-BIL-39");
     }
 }

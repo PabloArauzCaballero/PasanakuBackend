@@ -3,10 +3,8 @@ package bo.aportaya.publicidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
-import java.time.YearMonth;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayName;
@@ -80,12 +78,12 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
     @DisplayName("rls · CU-114 · el consumo del periodo suma las impresiones de los espectadores, no cero")
     void consumo() {
         campanaEnAire("500.00", "50.00", "20.00", "CPM");
-        comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
-        String periodo = YearMonth.now(Reloj.ZONA).toString();
+        comoServicio(() -> entregaDelMesCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
+        String periodo = MES_TERMINADO.toString();
 
         var total = comoServicio(() -> liquidacionCU.consumoDelPeriodo(cuentaId, periodo, operaciones));
 
-        assertThat(total).isEqualByComparingTo("0.02");
+        assertThat(total.total()).isEqualByComparingTo("0.02");
     }
 
     @Test
@@ -94,10 +92,9 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
     void liquidacion() {
         campanaEnAire("500.00", "50.00", "20.00", "CPM");
         for (int i = 0; i < 3; i++) {
-            comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
+            comoServicio(() -> entregaDelMesCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
         }
-        var pedido = new CU114LiquidarPublicidad.Entrada(
-                cuentaId, YearMonth.now(Reloj.ZONA).toString(), null, null);
+        var pedido = new CU114LiquidarPublicidad.Entrada(cuentaId, MES_TERMINADO.toString(), null, null);
 
         var factura = comoServicio(() -> liquidacionCU.liquidar(pedido, operaciones));
 
@@ -133,12 +130,10 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
         // 0.0250 cada una: 0.0750 → 0.08. Por piso da 0.02 a cada una y sobran dos centavos.
         for (int i = 0; i < 3; i++) {
             campanaEnAire("500.00", "0.025", "25.00", "CPM");
-            comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
+            comoServicio(() -> entregaDelMesCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
         }
         var factura = comoServicio(() -> liquidacionCU.liquidar(
-                new CU114LiquidarPublicidad.Entrada(
-                        cuentaId, YearMonth.now(Reloj.ZONA).toString(), null, null),
-                operaciones));
+                new CU114LiquidarPublicidad.Entrada(cuentaId, MES_TERMINADO.toString(), null, null), operaciones));
 
         assertThat(factura.montoTotal()).isEqualByComparingTo("0.08");
         assertThat(contar(
@@ -160,5 +155,30 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
                         """,
                         factura.facturaPublicidadId().toString()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rls · CU-114 · las vistas y los clics solo los ve el sistema: ni el espectador ni otra persona")
+    void soloElSistemaVeLasVistas() {
+        campanaEnAire("500.00", "50.00", "3.00", "CPC");
+        UUID espectador = fixtura.usuario();
+        var vista = comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, espectador), operaciones));
+        comoServicio(() -> entregaCU.registrarClic(vista.impresionId(), "c-" + UUID.randomUUID(), operaciones));
+
+        for (UUID quien : new UUID[] {espectador, fixtura.usuario()}) {
+            assertThat(comoServicio(() -> vistasYClics(quien.toString(), "PARTICIPANTE")))
+                    .isZero();
+        }
+        assertThat(comoServicio(() -> vistasYClics("", ""))).as("sin sesion").isZero();
+        assertThat(comoServicio(() -> vistasYClics(espectador.toString(), "sistema")))
+                .isPositive();
+    }
+
+    private int vistasYClics(String usuario, String rol) {
+        dsl.execute("SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', ?, true)", usuario, rol);
+        // Con el rol del servicio: `contar` usa el del dueno, al que la politica de fila no alcanza.
+        return dsl.fetchOne(
+                        "SELECT ((SELECT count(*) FROM publicidad.impresion_anuncio) + (SELECT count(*) FROM publicidad.clic_anuncio))::int")
+                .get(0, Integer.class);
     }
 }

@@ -59,6 +59,9 @@ class RecursoAjenoDeResenasWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
+
+    @MockitoBean
     private ConsultarListadosDePublicidad listados;
 
     @MockitoBean

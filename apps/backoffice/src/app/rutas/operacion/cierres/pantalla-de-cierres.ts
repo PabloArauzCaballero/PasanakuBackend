@@ -47,6 +47,7 @@ const EXPORTABLES: ColumnaExportable<CierreDiarioEnLista>[] = [
           <ap-boton acciones variante="primario" icono="candado" (pulsado)="formularioAbierto.set(true)">{{ t.formulario.abrir }}</ap-boton>
         }
       </ap-cabecera-de-pagina>
+      <ap-alerta tono="aviso">{{ t.sinCompararConElBanco }}</ap-alerta>
       @if (!puedeCerrar()) {
         <ap-alerta tono="info">{{ t.formulario.soloContabilidad }}</ap-alerta>
       } @else if (formularioAbierto()) {

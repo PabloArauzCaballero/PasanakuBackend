@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { leerCatalogoDeRoles } from '../../src/app/nucleo/catalogo-de-roles.pruebas'
-import { abrirComo, bien, pedir, personas, type Persona } from './apoyo'
+import { abrirComo, bien, masFilas, pedir, personas, type Persona } from './apoyo'
 
 /**
  * El ciclo entero con los permisos EXACTOS de cada rol sembrado, contra el ERP real: Contabilidad carga, aprueba y anula
@@ -37,9 +37,12 @@ for (const rol of ['TESORERIA', 'FINANCE_MANAGER']) {
     const paga = conRol(id3!, rol)
     const otraDeTesoreria = conRol(id4!, rol)
     const f = await factura(marcaNueva())
+    expect(await estado(paga, f.id), 'quien paga no lee lo que espera aprobación').toBeUndefined()
+    for (const ajena of ['/erp/ordenes-de-compra', '/erp/proveedores']) expect((await pedir(paga, 'GET', ajena)).estado).toBe(403)
 
     const b = await abrirComo(browser, aprueba, '/contabilidad/compras')
     await pestana(b.page, 'Facturas de proveedor')
+    await masFilas(b.page, 'Estado de la factura')
     await fila(b.page, f.numero).getByRole('button', { name: /Aprobar/ }).click()
     await b.page.getByRole('button', { name: 'Aprobar la factura', exact: true }).click()
     await expect(b.page.getByText('ya se puede pagar')).toBeVisible()
@@ -49,9 +52,19 @@ for (const rol of ['TESORERIA', 'FINANCE_MANAGER']) {
     await t.page.getByRole('link', { name: 'Contabilidad' }).first().click()
     await t.page.getByRole('link', { name: 'Compras y cuentas por pagar' }).first().click()
     await expect(t.page.getByRole('tab')).toHaveText(['Facturas de proveedor', 'Anulaciones'])
+    await masFilas(t.page, 'Estado de la factura')
     await expect(t.page.getByRole('button', { name: /Aprobar|Pedir anulación: Factura/ })).toHaveCount(0)
     await fila(t.page, f.numero).getByRole('button', { name: /Registrar el pago/ }).click()
     const pago = t.page.getByRole('dialog')
+    for (const nada of ['', '0']) {
+      await pago.getByLabel('Monto a pagar').fill(nada)
+      await pago.getByRole('button', { name: /Registrar el pago/ }).click()
+      await expect(pago.getByText('Escribí un monto mayor que cero')).toBeVisible()
+    }
+    const deCero = await pedir(paga, 'POST', `/erp/facturas-de-proveedor/${f.id}/pagos`, { monto: '0.00', moneda: 'BOB', formaPago: 'TRANSFERENCIA', numeroComprobante: `C-${f.numero}` })
+    expect([deCero.estado, deCero.json['codigo']]).toEqual([422, 'AP-CU103-10'])
+    const deContabilidad = await pedir(aprueba, 'POST', `/erp/facturas-de-proveedor/${f.id}/pagos`, { monto: '1.00', moneda: 'BOB', formaPago: 'TRANSFERENCIA', numeroComprobante: `A-${f.numero}` })
+    expect(deContabilidad.estado).toBe(403)
     await pago.getByLabel('Monto a pagar').fill('320.00')
     await pago.getByLabel(/Número de la transferencia|[Cc]omprobante/).first().fill(`T-${f.numero}`)
     await pago.getByRole('button', { name: /Registrar el pago/ }).click()
@@ -85,6 +98,7 @@ for (const rol of ['TESORERIA', 'FINANCE_MANAGER']) {
     const nombre = `Imprenta de ensayo ${f.numero.slice(2)}`
     await abrir('45.00')
     const u = await abrirComo(browser, una, '/contabilidad/cobros')
+    await masFilas(u.page, 'Estado de la cuenta')
     await fila(u.page, nombre).getByRole('button', { name: /Pedir anulación/ }).click()
     const d = u.page.getByRole('dialog', { name: /Pedir la anulación/ })
     await d.getByLabel('Motivo').fill('Cliente equivocado')
@@ -97,11 +111,14 @@ for (const rol of ['TESORERIA', 'FINANCE_MANAGER']) {
     const o = await abrirComo(browser, otra, '/contabilidad/cobros')
     await confirmarAnulacion(o.page, nombre)
     await pestana(o.page, 'Cuentas')
+    await masFilas(o.page, 'Estado de la cuenta')
     await expect(fila(o.page, nombre)).toContainText('Anulada')
     await o.page.screenshot({ path: `${CARPETA}/cuenta-anulada-${rol}.png` })
 
     const buena = String((await abrir('60.00'))['cuentaPorCobrarId'])
-    await bien(una, 'POST', `/erp/cuentas-por-cobrar/${buena}/cobros`, { monto: '60.00', formaCobro: 'TRANSFERENCIA' })
+    const propio = await pedir(una, 'POST', `/erp/cuentas-por-cobrar/${buena}/cobros`, { monto: '60.00', formaCobro: 'TRANSFERENCIA' })
+    expect([propio.estado, propio.json['codigo']]).toEqual([422, 'AP-CU104-05'])
+    await bien(otra, 'POST', `/erp/cuentas-por-cobrar/${buena}/cobros`, { monto: '60.00', formaCobro: 'TRANSFERENCIA' })
     const conCobro = await pedir(una, 'POST', `/erp/cuentas-por-cobrar/${buena}/anulacion`, { motivo: 'Tarde' })
     expect([conCobro.estado, conCobro.json['codigo']]).toEqual([422, 'AP-CU210-03'])
     expect([...u.errores, ...o.errores]).toEqual([])

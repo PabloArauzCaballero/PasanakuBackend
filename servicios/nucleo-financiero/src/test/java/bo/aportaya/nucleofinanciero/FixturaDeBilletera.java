@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero;
 
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -142,7 +143,22 @@ final class FixturaDeBilletera {
      * cabecera se confirma sola, salta por no tener movimientos.
      */
     void acreditar(UUID cuentaId, BigDecimal monto) {
-        tipoDeCambioDeHoy();
+        acreditar(cuentaId, monto, java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+    }
+
+    /** Como si la cuenta existiera desde ese dia: el cierre no sella el saldo de una que todavia no se habia abierto. */
+    void abiertaDesde(UUID cuentaId, java.time.OffsetDateTime cuando) {
+        dsl.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET fecha_apertura = CAST(? AS timestamptz) WHERE id = ?",
+                cuando,
+                cuentaId);
+    }
+
+    void acreditar(UUID cuentaId, BigDecimal monto, java.time.OffsetDateTime cuando) {
+        // R-UIF-04 pide una cotizacion que no sea posterior al movimiento.
+        // Con el dia de Bolivia, que nunca es posterior al UTC: con el UTC, entre las 20:00 y las 24:00 de La Paz
+        // quedaba para mañana.
+        tipoDeCambioDe(cuando.atZoneSameInstant(Reloj.ZONA).toLocalDate());
         UUID puente = puenteDeCustodia();
         dsl.transaction(config -> {
             var tx = org.jooq.impl.DSL.using(config);
@@ -153,32 +169,36 @@ final class FixturaDeBilletera {
                         (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id, canal,
                          clave_idempotencia, hash_registro, ocurrida_en, registrada_en)
                     VALUES (?, 'RECARGA', 'APLICADA', 'BOB', ?, 'ORDEN_RECARGA', gen_random_uuid(), 'API',
-                            ?, repeat('a', 64), now(), now())
+                            ?, repeat('a', 64), CAST(? AS timestamptz), CAST(? AS timestamptz))
                     """,
                     transaccion,
                     monto,
-                    "semilla-" + transaccion);
+                    "semilla-" + transaccion,
+                    cuando,
+                    cuando);
             tx.execute(
                     """
                     INSERT INTO nucleo_financiero.movimiento_billetera
                         (id, transaccion_id, cuenta_billetera_id, orden, sentido, monto,
                          saldo_disponible_posterior, saldo_retenido_posterior, glosa, registrado_en)
-                    VALUES (gen_random_uuid(), ?, ?, 1, 'DEBITO', ?, 0, 0, 'Ingreso desde custodia', now())
+                    VALUES (gen_random_uuid(), ?, ?, 1, 'DEBITO', ?, 0, 0, 'Ingreso desde custodia', CAST(? AS timestamptz))
                     """,
                     transaccion,
                     puente,
-                    monto);
+                    monto,
+                    cuando);
             tx.execute(
                     """
                     INSERT INTO nucleo_financiero.movimiento_billetera
                         (id, transaccion_id, cuenta_billetera_id, orden, sentido, monto,
                          saldo_disponible_posterior, saldo_retenido_posterior, glosa, registrado_en)
-                    VALUES (gen_random_uuid(), ?, ?, 2, 'CREDITO', ?, ?, 0, 'Saldo de prueba', now())
+                    VALUES (gen_random_uuid(), ?, ?, 2, 'CREDITO', ?, ?, 0, 'Saldo de prueba', CAST(? AS timestamptz))
                     """,
                     transaccion,
                     cuentaId,
                     monto,
-                    monto);
+                    monto,
+                    cuando);
         });
     }
 
@@ -191,13 +211,18 @@ final class FixturaDeBilletera {
      * puede dar por cumplido— y por eso la fixtura la carga en vez de esquivarla.
      */
     void tipoDeCambioDeHoy() {
+        tipoDeCambioDe(Reloj.delSistema().hoy());
+    }
+
+    private void tipoDeCambioDe(java.time.LocalDate fecha) {
         dsl.execute(
                 """
                 INSERT INTO catalogo.tipo_cambio
                     (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), 'BOB', 'USD', current_date, 6.96, 'MANUAL', now())
+                VALUES (gen_random_uuid(), 'BOB', 'USD', ?, 6.96, 'MANUAL', now())
                 ON CONFLICT DO NOTHING
-                """);
+                """,
+                fecha);
     }
 
     /**
@@ -211,16 +236,26 @@ final class FixturaDeBilletera {
      */
     /** Un cierre diario: es contra lo que el extracto y la conciliacion comparan. */
     void cierreDelDia(UUID cuentaId, java.time.LocalDate fecha, java.math.BigDecimal disponible, int movimientos) {
+        cierreDelDia(cuentaId, fecha, disponible, java.math.BigDecimal.ZERO, movimientos);
+    }
+
+    void cierreDelDia(
+            UUID cuentaId,
+            java.time.LocalDate fecha,
+            java.math.BigDecimal disponible,
+            java.math.BigDecimal retenido,
+            int movimientos) {
         dsl.execute(
                 """
                 INSERT INTO nucleo_financiero.saldo_diario_billetera
                     (id, cuenta_billetera_id, fecha, saldo_disponible, saldo_retenido,
                      cantidad_movimientos, hash_registro, cerrado_en)
-                VALUES (gen_random_uuid(), ?, ?, ?, 0, ?, repeat('c', 64), now())
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, repeat('c', 64), now())
                 """,
                 cuentaId,
                 fecha,
                 disponible,
+                retenido,
                 movimientos);
     }
 

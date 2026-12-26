@@ -11,7 +11,7 @@ function fuentes(dir: string): string[] {
 
 /** De `"A"`, `CONSTANTE` o `{A, "B"}` a los códigos. Una constante que no se resuelve queda con su nombre y ningún rol la tiene. */
 function codigosDe(expresion: string, constantes: ReadonlyMap<string, string>): string[] {
-  return [...expresion.matchAll(/"([^"]+)"|\b([A-Za-z_]\w*)\b/g)].map((m) => m[1] ?? constantes.get(m[2]!) ?? m[2]!)
+  return [...expresion.matchAll(/"([^"]+)"|\b(?:\w+\.)*([A-Za-z_]\w*)\b/g)].map((m) => m[1] ?? constantes.get(m[2]!) ?? m[2]!)
 }
 
 /** operationId → códigos, leídos de `@Permiso` y `@PermisoAlternativo` en los controladores de un servicio. */

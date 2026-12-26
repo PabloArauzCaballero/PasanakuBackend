@@ -108,7 +108,7 @@ de operar publicidad, no solo el ingreso que genera.
 | `orden_compra` | Una compra autorizada, previa a recibir la factura. |
 | `factura_proveedor` | La cuenta por pagar: una factura recibida. |
 | `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo. Una sola por factura. |
-| `anulacion_de_documento` | Quién pidió anular una factura, un pago o una cuenta por cobrar, y por qué. El documento no se toca. |
+| `anulacion_de_documento` | Quién pidió anular una factura, un pago, una cuenta por cobrar o un cobro, y por qué. El documento no se toca. |
 | `resolucion_de_anulacion` | Quién la confirmó o la descartó. Una sola por pedido, y la confirma otra persona. |
 | `ejecucion_presupuestaria` | Cuánto gastó cada factura en su partida, y la devolución si la factura se anula. Una vez cada una. |
 | `reconfirmacion_de_autor` | Quién responde por un proveedor, una orden o una factura de antes, que no decía quién la cargó. |
@@ -227,7 +227,9 @@ poder pasar en un período cerrado, pero la fotografía lo hace verificable).
 **A nivel de sistema**: `estado_financiero_generado` es append-only, con
 `hash_contenido` para poder demostrar que el balance que se mostró en una
 auditoría es exactamente el que se generó ese día — mismo patrón que
-`registro_sellado` (módulo 09).
+`registro_sellado` (módulo 09). Lo guardado en `datos` dice su situación: `PROVISORIO`
+si el mes estaba abierto, `DEFINITIVO` si ya había cerrado. Hay a lo sumo uno de cada uno
+por período y tipo, y el provisorio no se toca ni ocupa el lugar del definitivo (`R-CTB-08`).
 
 ## Qué decisiones de diseño se descartaron
 

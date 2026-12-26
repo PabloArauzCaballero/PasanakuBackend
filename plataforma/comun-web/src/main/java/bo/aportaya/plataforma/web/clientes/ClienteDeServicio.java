@@ -84,7 +84,7 @@ public class ClienteDeServicio {
         } catch (org.springframework.web.client.RestClientException falla) {
             // El cuerpo no llego (timeout a mitad de la respuesta): la misma caida que arriba.
             if (!ClienteConCircuito.esDeRed(falla)) {
-                throw RespuestaAjena.ilegible(destino);
+                throw RespuestaAjena.ilegible(destino, falla);
             }
             RespuestaAjena.registrarSinRespuesta(destino, falla);
             return Optional.empty();

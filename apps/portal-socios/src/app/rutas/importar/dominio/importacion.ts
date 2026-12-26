@@ -5,15 +5,15 @@ export type Importacion = Plano<ImportacionDeCatalogo>
 export type Fila = Importacion['filas'][number]
 export type Columna = Fila['errores'][number]['columna']
 
-/** Las columnas de la plantilla, en su orden, con lo que se pide en cada una (CU-144). */
+/** Las columnas de la plantilla, en el ORDEN que exige el servidor (`PlanillaDeCatalogo.COLUMNAS`), con lo que se pide en cada una (CU-144). */
 export const COLUMNAS: readonly { clave: Columna; titulo: string; pide: string; obligatoria: boolean }[] = [
   { clave: 'titulo', titulo: 'Título', pide: 'De 3 a 120 letras.', obligatoria: true },
-  { clave: 'precio', titulo: 'Precio', pide: 'En bolivianos, con dos decimales: 120.50.', obligatoria: true },
-  { clave: 'categoria', titulo: 'Categoría', pide: 'El código de una categoría activa, como HOGAR.', obligatoria: true },
-  { clave: 'entregaEstimadaDias', titulo: 'Entrega (días)', pide: 'Un número entero desde 1.', obligatoria: true },
-  { clave: 'stock', titulo: 'Stock', pide: 'Entero; vacío si no tiene límite.', obligatoria: false },
-  { clave: 'imagen', titulo: 'Imagen', pide: 'El nombre del archivo dentro del ZIP.', obligatoria: false },
   { clave: 'texto', titulo: 'Descripción', pide: 'Opcional.', obligatoria: false },
+  { clave: 'precio', titulo: 'Precio', pide: 'En bolivianos, con dos decimales: 120.50.', obligatoria: true },
+  { clave: 'stock', titulo: 'Stock', pide: 'Entero; vacío si no tiene límite.', obligatoria: false },
+  { clave: 'entregaEstimadaDias', titulo: 'Entrega (días)', pide: 'Un número entero desde 1.', obligatoria: true },
+  { clave: 'categoria', titulo: 'Categoría', pide: 'El código de una categoría activa, como HOGAR.', obligatoria: true },
+  { clave: 'imagen', titulo: 'Imagen', pide: 'El nombre del archivo dentro del ZIP, como taza.jpg.', obligatoria: true },
   { clave: 'vigenteHasta', titulo: 'Vigente hasta', pide: 'Fecha AAAA-MM-DD, opcional.', obligatoria: false },
 ]
 
@@ -37,6 +37,7 @@ const FORMATO_POR_COLUMNA: Partial<Record<Columna, string>> = {
 }
 
 export function explicarCelda(e: Fila['errores'][number]): string {
+  if (e.codigo === 'FUERA_DE_RANGO' && e.columna === 'titulo') return 'Escribí entre 3 y 120 letras.'
   if (e.codigo === 'FORMATO') return FORMATO_POR_COLUMNA[e.columna] ?? 'El formato no es válido.'
   return POR_CODIGO[e.codigo] ?? 'Revisá este dato.'
 }
@@ -55,8 +56,18 @@ export function errorDePlanilla(archivo: File | null): string | undefined {
 }
 
 export function errorDeZip(archivo: File | null): string | undefined {
-  if (!archivo) return undefined
+  if (!archivo) return 'Elegí el ZIP con las imágenes: cada producto necesita la suya.'
   if (!/\.zip$/i.test(archivo.name)) return 'Las imágenes van en un archivo ZIP.'
   if (archivo.size > TOPE_ZIP) return 'El ZIP pesa más de 50 MB. Reducí las imágenes o partilo.'
   return undefined
+}
+
+/** Lo que pasó, dicho para una planilla: la codificación (AP-CU144-01) y lo que el paquete no admite (AP-CU175-05 y 06). Los números vienen del servidor. */
+export function paraUnaPlanilla(e: { codigo?: string; mensaje: string; detalle?: Record<string, unknown> }): string {
+  const { maximo, usados, pedidos, noIncluido, motivo } = e.detalle ?? {}
+  if (e.codigo === 'AP-CU144-01' && motivo === 'CODIFICACION') return 'El CSV no está en UTF-8 y se perderían los acentos. Guardalo como «CSV UTF-8» o como libro de Excel (.xlsx) y volvé a subirlo.'
+  if (e.codigo === 'AP-CU175-06') return noIncluido === 'IMPORTACION' ? 'Tu paquete no incluye cargar productos con una planilla. Cargalos de a uno o pedinos cambiar de paquete.' : 'La planilla usa una categoría que tu paquete no incluye. Cambiala o pedinos cambiar de paquete.'
+  if (e.codigo !== 'AP-CU175-05') return e.mensaje
+  const cuenta = [maximo, usados, pedidos].every((n) => typeof n === 'number') ? `La planilla trae ${pedidos} productos, tu paquete admite hasta ${maximo} y ya tenés ${usados}.` : 'La planilla trae más productos de los que admite tu paquete.'
+  return `${cuenta} Sacá filas, retirá productos que ya no vendas o pedinos cambiar de paquete.`
 }

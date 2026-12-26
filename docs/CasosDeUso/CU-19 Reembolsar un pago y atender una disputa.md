@@ -27,7 +27,7 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 1. Existe [[pago]] acreditado y conciliado ([[conciliacion]]).
 2. El [[proveedor_pago]] soporta reembolso, o existe procedimiento manual con
    evidencia.
-3. Quien aprueba no es quien solicitó (`R-SEG-04`).
+3. Quien aprueba no es quien solicitó (`R-SEG-04`), ni quien pagó la cuota o es su titular (`R-BIL-57`).
 
 ## Flujo principal
 
@@ -66,9 +66,15 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | Se pide reembolsar más de lo pagado | Rechazo `MONTO_EXCEDE_PAGO`; el acumulado de reembolsos previos también cuenta |
+| 2c | La persona del cargo no lo aprueba | Lo rechaza con su motivo: queda `RECHAZADO`, no se mueve plata, lo que tomaba del pago queda libre y no cambia más (`R-BIL-56`). Se puede pedir otro |
+| 2d | Quien lo pidió se arrepiente | Lo retira mientras está `SOLICITADO`; no cuenta como firma. El de otra persona se contesta como inexistente |
+| 2e | Se aprueba y se rechaza a la vez | Gana uno solo; el otro recibe `AP-CU19-03` |
+| 2f | Lo quiere aprobar quien pagó la cuota, aunque lo haya pedido otra persona | `AP-CU19-09`: sigue pedido y lo decide otra. Si `grupos` no dice de quién es la cuota, no se aprueba |
+| 1b | El pago no salió de la billetera | `AP-CU19-20`, al pedir y al aprobar; la cuota sigue pagada. Uno pedido antes no se aprueba, pero se puede rechazar o retirar. Lo cambia `REEMBOLSO_DE_OTROS_CANALES_HABILITADO`, apagado |
 | 3a | El beneficiario ya gastó el saldo | El reembolso deja la cuenta en deuda, no en saldo negativo: se crea [[deuda_participante]] y entra a cobranza (`R-BIL-02`) |
 | 2a | La persona se fue y la cuota vuelve con el reparto al terminar el grupo ([[CU-215 Repartir lo que queda al terminar el grupo]]) | `AP-CU19-07`; los reembolsos ya pedidos quedan `RECHAZADO`. Si uno se aprobó y el libro no lo hizo, también pasa a `RECHAZADO` y la cuota recupera lo pagado |
 | 2b | Un operador reversa ese mismo pago ([[CU-14 Reversar una transacción]]) antes de que se apruebe el reembolso | La plata vuelve por la reversa; el pedido queda `RECHAZADO` como atendido por la reversa, se le avisa a la persona y ya no se puede aprobar (`AP-CU19-01`) |
+| 2c | La persona pagó un recargo por mora y después le aceptaron el descargo ([[CU-25 Declarar el incumplimiento con descargo y evidencia]]) | El pago queda en la lista de Tesorería; una persona pide la devolución (`DESCARGO_ACEPTADO`) y otra la aprueba. Devuelto, el recargo queda anulado y no se vuelve a cobrar |
 | 4a | El proveedor rechaza el reembolso | Queda `RECHAZADO` con el motivo; se resuelve por transferencia manual con evidencia y aprobación adicional |
 | 4b | El proveedor no responde | Reintento con espera creciente; agotado, se abre [[excepcion_conciliacion]] y **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | La disputa llega vencida por retraso del proveedor | Se responde igual y se deja constancia de la fecha de recepción real: el plazo se cuenta desde que lo supimos |
@@ -83,6 +89,9 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 - Toda disputa tiene plazo guardado, descargo enviado y veredicto registrado.
 
 ## Contrato · `openapi/aportes.yaml`
+
+`listarReembolsosPendientes` (2.4.0): lo que espera la segunda firma, con el importe del pago, sus otros reembolsos y lo que queda. No autoriza nada: al aprobar se comprueba todo otra vez.
+`rechazarReembolso` (2.4.0): la otra salida de `SOLICITADO`, con motivo de 20 letras o más.
 
 ```ts
 export const EntradaCU19 = z.object({
@@ -118,6 +127,8 @@ export const ErroresCU19 = {
   PROVEEDOR_SIN_SOPORTE:'AP-CU19-05',
   DISPUTA_DUPLICADA:   'AP-CU19-06',
   CUOTA_DEVUELTA_AL_CIERRE: 'AP-CU19-07',
+  MOTIVO_INSUFICIENTE: 'AP-CU19-08',
+  TIENE_PARTE: 'AP-CU19-09',
 } as const
 ```
 
@@ -130,6 +141,8 @@ export const ErroresCU19 = {
 | `PROVEEDOR_SIN_SOPORTE` | El proveedor no admite reembolso automático; hay que ir por el procedimiento manual |
 | `CUOTA_DEVUELTA_AL_CIERRE` | La cuota se devuelve con el reparto al terminar el grupo |
 | `DISPUTA_DUPLICADA` | Ya existe disputa abierta para ese pago y tipo |
+| `MOTIVO_INSUFICIENTE` | El rechazo no explica qué pasó |
+| `TIENE_PARTE` | Quien pagó la cuota, o es su titular, no decide su reembolso (`R-BIL-57`) |
 
 ## Descomposición atómica
 
@@ -139,6 +152,7 @@ export const ErroresCU19 = {
 | Átomo | `armarDescargo(pago, intentos, acuses)` | Estructura el paquete de evidencia; puro |
 | Molécula | `ReembolsoRepositorio` · `DisputaRepositorio` | Persistencia y estados |
 | Molécula | `AdaptadorReembolsoProveedor` | Una implementación por pasarela, misma interfaz |
+| Organismo | `CU19RechazarReembolso` | Transacción: rechazo con motivo y rastro, sin asiento |
 | Organismo | `CU19EjecutarReembolso` · `CU19AtenderDisputa` | Transacción: débito, obligación, asiento y evento |
 | Página | `POST /pagos/:id/reembolsos` · `POST /webhooks/:proveedor/disputas` | Traduce y delega |
 
@@ -160,7 +174,7 @@ export const ErroresCU19 = {
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-12` · `R-SEG-04` · `R-AUD-01` ·
-`R-AUD-05` · `R-BIL-28` · `R-BIL-29` · `R-BIL-30` · `R-BIL-36` (el aviso de la pasarela es append-only y se cierra una sola vez) · `R-CON-01`
+`R-AUD-05` · `R-BIL-28` · `R-BIL-29` · `R-BIL-30` · `R-BIL-36` (el aviso de la pasarela es append-only y se cierra una sola vez) · `R-BIL-56` · `R-BIL-57` · `R-CON-01`
 
 ## Evidencia que deja
 
@@ -188,6 +202,14 @@ Dada una disputa recibida del proveedor
 Cuando se registra
 Entonces fecha_limite_respuesta queda guardada
 Y aparece en el tablero ordenada por plazo restante
+
+Dado un reembolso pedido por otra persona
+Cuando lo quiere aprobar quien pagó la cuota
+Entonces se rechaza y no se devuelve nada
+
+Dada una cuota que no se pagó con la billetera
+Cuando se pide o se aprueba su reembolso
+Entonces se rechaza y la cuota sigue pagada
 
 Dado un reembolso ya ejecutado
 Cuando el webhook del proveedor llega dos veces
@@ -229,8 +251,12 @@ Entonces queda anulada y no se le vuelve a cobrar
 Dado un reembolso hecho por error
 Cuando se reversa el reembolso
 Entonces la cuota vuelve a figurar pagada, una sola vez, y se puede devolver de nuevo
+
+Dado un reembolso SOLICITADO
+Cuando otra persona del cargo lo rechaza con su motivo
+Entonces queda RECHAZADO sin asiento y su importe se puede volver a pedir
 ```
 
 ## Ver también
 
-[[CU-14 Reversar una transacción]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-52 Atender un reclamo en plazo]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]
+[[CU-173 Resolver un pago por QR sin aplicar]] · [[CU-14 Reversar una transacción]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-52 Atender un reclamo en plazo]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]

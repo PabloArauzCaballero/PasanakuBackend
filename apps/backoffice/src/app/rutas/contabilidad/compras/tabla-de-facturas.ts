@@ -12,11 +12,11 @@ import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
 import { textoDeImporte } from '../dominio/contrato-erp'
-import { admiteAnulacion, cargadorDeFacturas, crearAprobacionDeFactura, esperaAprobacion, motivoParaNoAprobar, motivoParaNoPagar, PAGOS_SIN_HABILITAR, vencida, type FacturaDeProveedor } from '../dominio/cu103-facturas'
+import { admiteAnulacion, cargadorDeFacturas, crearAprobacionDeFactura, esperaAprobacion, facturaSinAsentar, motivoParaNoAprobar, motivoParaNoPagar, PAGOS_SIN_HABILITAR, vencida, type FacturaDeProveedor } from '../dominio/cu103-facturas'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
 import { AnularDocumento } from '../anulaciones/anular-documento'
-import { PagosDeFactura } from '../anulaciones/pagos-de-factura'
+import { MovimientosDeDocumento } from '../anulaciones/movimientos-de-documento'
 import { FichaDeFactura } from './ficha-de-factura'
 import { textosContabilidad } from '../textos'
 
@@ -41,11 +41,11 @@ const EXPORTABLES = [
   { clave: 'pagado', titulo: 'Pagado', valor: (f: FacturaDeProveedor) => textoDeImporte(f.montoPagado) },
   { clave: 'saldoPendiente', titulo: 'Saldo pendiente', valor: (f: FacturaDeProveedor) => textoDeImporte(f.saldoPendiente) },
   { clave: 'estado', titulo: 'Estado', valor: (f: FacturaDeProveedor) => t.estadosFactura[f.estado] },
+  { clave: 'libro', titulo: 'Libro', valor: (f: FacturaDeProveedor) => facturaSinAsentar(f) ?? '' },
 ]
 
 /**
- * CU-103 · Cuentas por pagar, listado por cursor del servidor (de la emisión más reciente a la más antigua). El estado
- * viaja como `estados`; el buscador, el proveedor y «vencida» filtran la página cargada.
+ * CU-103 · Cuentas por pagar, por cursor del servidor. El estado viaja como `estados`; lo demás filtra la página cargada.
  *
  * **Registrar ≠ pagar.** La acción de fila «Registrar el pago» aparece solo si la sesión tiene `CONTABILIDAD_ERP_PAGAR`
  * y **no** fue esta cuenta la que aprobó la factura (`R-CTB-05`); si no, queda el motivo escrito. Una factura emitida
@@ -54,7 +54,7 @@ const EXPORTABLES = [
 @Component({
   selector: 'ap-tabla-de-facturas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, AnularDocumento, PagosDeFactura, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
+  imports: [AccionesDeFila, Alerta, AnularDocumento, MovimientosDeDocumento, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
   template: `
     @if (pagada(); as numero) { <ap-alerta tono="ok" titulo="Pago registrado">El pago de la factura {{ numero }} quedó registrado. La lista ya muestra el saldo nuevo.</ap-alerta> }
     @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Factura aprobada">La factura {{ numero }} {{ pagosHabilitados() ? 'ya se puede pagar. La tiene que pagar otra persona.' : 'quedó aprobada. ' + PAGOS_SIN_HABILITAR }}</ap-alerta> }
@@ -68,8 +68,8 @@ const EXPORTABLES = [
           }
           @case ('monto') { <ap-monto [monto]="f.monto.monto" [moneda]="f.monto.moneda" etiqueta="Monto de la factura" /> }
           @case ('saldoPendiente') { <ap-monto [monto]="f.saldoPendiente.monto" [moneda]="f.saldoPendiente.moneda" [etiqueta]="t.saldoPendiente" /> }
-          @case ('estado') { <ap-chip-estado [tono]="f.estado === 'PAGADA' ? 'ok' : f.estado === 'ANULADA' ? 'error' : 'aviso'">{{ etiqueta(f) }}</ap-chip-estado> }
-          @default { <span class="texto">{{ f[columna.clave] }}</span> }
+          @case ('estado') { <ap-chip-estado [tono]="f.estado === 'PAGADA' ? 'ok' : f.estado === 'ANULADA' ? 'error' : 'aviso'">{{ etiqueta(f) }}</ap-chip-estado>@if (sinAsentar(f); as texto) { <small class="nota">{{ texto }}</small> } }
+          @default { <span class="texto">{{ f[columna.clave] }}@if (columna.clave === 'terceroRazonSocial' && f.sinAsignar && f.estado !== 'ANULADA') { <small class="nota">Gasto sin asignar</small> }</span> }
         }
       </ng-template>
       <ng-template #acciones let-f>
@@ -100,7 +100,7 @@ const EXPORTABLES = [
     @if (porAprobar(); as f) {
       <ap-dialogo-de-confirmacion [titulo]="'Aprobar la factura ' + f.numeroFactura" [descripcion]="t.confirmarAprobacion(f.terceroRazonSocial, importe(f))" textoDeConfirmar="Aprobar la factura" [cargando]="enviando()" [(abierto)]="abierto" (confirmar)="aprobar(f)" (cancelar)="porAprobar.set(null)" />
     }
-    @if (conPagos(); as f) { <ap-pagos-de-factura [facturaId]="f.facturaProveedorId" [numeroFactura]="f.numeroFactura" (pedida)="listado.recargar()" (cerrada)="conPagos.set(null)" /> }
+    @if (conPagos(); as f) { <ap-movimientos-de-documento tipo="PAGO" [documentoId]="f.facturaProveedorId" [titulo]="'Pagos de la factura ' + f.numeroFactura" (pedida)="listado.recargar()" (cerrada)="conPagos.set(null)" /> }
     @if (elegida(); as f) {
       <ap-ficha-de-factura [factura]="f" (pagada)="alPagar(f)" (cerrada)="elegida.set(null)" />
     }
@@ -111,6 +111,7 @@ const EXPORTABLES = [
     :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .vence { display: inline-flex; min-width: 3rem; flex-wrap: wrap; align-items: center; gap: var(--s2); }
     :host ap-chip-estado { white-space: normal; } /* El estado largo se parte: en tablet lo tapaban las acciones. */
+    .nota { display: block; margin-top: var(--s1); color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
     .otras { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s1); }
     .motivo { display: block; min-width: 8rem; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
   `,
@@ -130,9 +131,9 @@ export class TablaDeFacturas {
   protected readonly espera = esperaAprobacion
   protected readonly motivoDeAprobacion = motivoParaNoAprobar
   protected readonly importe = (f: FacturaDeProveedor) => formatearMonto(f.monto)
-  /** Un vencimiento es un día, sin hora ni zona: pasarlo por La Paz lo correría al anterior. */
   protected readonly dia = formatearDia
   protected readonly anulable = admiteAnulacion
+  protected readonly sinAsentar = facturaSinAsentar
   protected readonly PAGOS_SIN_HABILITAR = PAGOS_SIN_HABILITAR
   protected readonly pagosHabilitados = computed(() => this.listado.filas().every((f) => f.pagoHabilitado !== false))
   protected readonly conPagos = signal<FacturaDeProveedor | null>(null)
@@ -144,10 +145,11 @@ export class TablaDeFacturas {
   protected readonly errorDeEnvio = signal<ErrorTraducido | null>(null)
   private readonly enviarAprobacion = crearAprobacionDeFactura()
   protected readonly motivo = (f: FacturaDeProveedor): string | null => motivoParaNoPagar(f, this.puedePagar())
+  private readonly estados = opcionesDe(t.estadosFactura).filter((o) => this.puedeAprobar() || !['REGISTRADA', 'ANULADA'].includes(o.valor)) // El servidor no se las da a quien solo paga.
   protected readonly listado = crearListadoPorCursor<FacturaDeProveedor>({
     cargador: cargadorDeFacturas(),
     camposDeBusqueda: ['numeroFactura', 'terceroRazonSocial'],
-    servidor: { nombre: 'estado', etiqueta: 'Estado de la factura', opciones: opcionesDe(t.estadosFactura), inicial: filtroInicialDeLaUrl(opcionesDe(t.estadosFactura)) },
+    servidor: { nombre: 'estado', etiqueta: 'Estado de la factura', opciones: this.estados, inicial: filtroInicialDeLaUrl(this.estados) },
     filtros: [
       { nombre: 'proveedor', etiqueta: 'Proveedor', valor: (f) => f.terceroRazonSocial },
       { nombre: 'vencimiento', etiqueta: 'Vencimiento', valor: (f) => (vencida(f, hoy()) ? 'VENCIDA' : 'AL_DIA'), opciones: [{ valor: 'VENCIDA', texto: 'Vencida con saldo' }, { valor: 'AL_DIA', texto: 'Al día' }] },

@@ -1,0 +1,23 @@
+2026-12-25, sobre 3d06cb021 más este cambio.
+
+./gradlew :servicios:garantia:check :servicios:garantia:integrationTest   -> 559 pruebas, 0 fallas, 0 salteadas
+   (unitarias 168 · capa web 106 · base real 283 · barrido 2)
+./gradlew :servicios:auditoria:integrationTest :servicios:auditoria:check -> BUILD SUCCESSFUL (378 pruebas, 0 fallas)
+apps/backoffice  yarn typecheck · yarn lint                               -> TODO OK
+apps/backoffice  yarn test:front --watch=false                            -> 276 archivos, 1974 pruebas, 0 fallas
+packages/simulado yarn test:front                                         -> 682 pruebas, 0 fallas
+playwright e2e/apelaciones.e2e.ts                                         -> 5 de 5, sin reintentos, 60 capturas
+playwright e2e/descargos-p12.e2e.ts · e2e/expedientes-sin-aviso.e2e.ts    -> 6 de 6
+
+Verificadores (código de salida)
+0 verificar_boveda.py
+0 verificar_seguridad.py
+0 verificar_criterios.py
+0 verificar_matriz_negativa.py
+0 verificar_contratos_limites.py
+0 verificar_pruebas_web.py
+0 verificar_narrativas.py
+0 inventario_endpoints.py --check
+0 generar_gateway.py --verificar
+0 verificar_frontend.py
+0 validar_flujos.py

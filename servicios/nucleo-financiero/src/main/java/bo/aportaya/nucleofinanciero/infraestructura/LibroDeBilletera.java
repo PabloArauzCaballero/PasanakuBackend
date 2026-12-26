@@ -74,14 +74,30 @@ public class LibroDeBilletera {
                 ahora);
     }
 
-    /** Opcionales: {@code ordenInversionId}, solo en un rescate (R-BIL-39); {@code participanteId}, solo en un aporte (CU-215). */
+    /**
+     * Opcionales: {@code ordenInversionId}, solo en un rescate (R-BIL-39); {@code participanteId}, solo en un aporte (CU-215);
+     * {@code ocurridaEn}, cuando no es ahora (una recarga pagada antes, CU-174).
+     */
     public record Vinculos(
             Optional<UUID> grupoId,
             Optional<UUID> asientoId,
             Optional<UUID> ordenInversionId,
-            Optional<UUID> participanteId) {
+            Optional<UUID> participanteId,
+            Optional<OffsetDateTime> ocurridaEn) {
         public Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
-            this(grupoId, asientoId, Optional.empty(), Optional.empty());
+            this(grupoId, asientoId, Optional.empty(), Optional.empty(), Optional.empty());
+        }
+
+        public Vinculos(
+                Optional<UUID> grupoId,
+                Optional<UUID> asientoId,
+                Optional<UUID> ordenInversionId,
+                Optional<UUID> participanteId) {
+            this(grupoId, asientoId, ordenInversionId, participanteId, Optional.empty());
+        }
+
+        public Vinculos conFecha(OffsetDateTime cuando) {
+            return new Vinculos(grupoId, asientoId, ordenInversionId, participanteId, Optional.of(cuando));
         }
 
         public static Vinculos ninguno() {
@@ -137,7 +153,8 @@ public class LibroDeBilletera {
             List<Pata> patas,
             Vinculos vinculos,
             OffsetDateTime ahora) {
-        String hashAnterior = ultimoHash(dsl);
+
+        String hashAnterior = CadenaDelLibro.ultimoHash(dsl);
         UUID ordenDeInversion = vinculos.ordenInversionId().orElse(null);
         UUID participante = vinculos.participanteId().orElse(null);
         dsl.insertInto(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
@@ -157,9 +174,11 @@ public class LibroDeBilletera {
                 .set(DSL.field("canal", String.class), canal)
                 .set(DSL.field("iniciada_por", UUID.class), iniciadaPor.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
-                .set(DSL.field("hash_registro", String.class), hashDe(id, montoTotal, hashAnterior))
+                .set(DSL.field("hash_registro", String.class), CadenaDelLibro.hashDe(id, montoTotal, hashAnterior))
                 .set(DSL.field("hash_anterior", String.class), hashAnterior)
-                .set(DSL.field("ocurrida_en", OffsetDateTime.class), ahora)
+                .set(
+                        DSL.field("ocurrida_en", OffsetDateTime.class),
+                        vinculos.ocurridaEn().orElse(ahora))
                 .set(DSL.field("registrada_en", OffsetDateTime.class), ahora)
                 .execute();
 
@@ -276,24 +295,5 @@ public class LibroDeBilletera {
                         Dinero.de(
                                 r.get("monto_total", BigDecimal.class),
                                 bo.aportaya.plataforma.dominio.Moneda.valueOf(r.get("moneda", String.class))))));
-    }
-
-    private String ultimoHash(DSLContext dsl) {
-        return dsl.select(DSL.field("hash_registro", String.class))
-                .from(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
-                .orderBy(DSL.field("secuencia").desc())
-                .limit(1)
-                .fetchOne(DSL.field("hash_registro", String.class));
-    }
-
-    private String hashDe(UUID id, Dinero monto, String anterior) {
-        String material = id + "|" + monto + "|" + (anterior == null ? "" : anterior);
-        try {
-            byte[] resumen = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(material.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return java.util.HexFormat.of().formatHex(resumen);
-        } catch (java.security.NoSuchAlgorithmException imposible) {
-            throw new IllegalStateException("Toda JVM trae SHA-256", imposible);
-        }
     }
 }

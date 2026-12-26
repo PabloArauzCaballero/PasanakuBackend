@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.Cursor;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio.Tope;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio.Datos;
@@ -53,6 +54,7 @@ public class CU147ProductosDelSocio {
     private final ProductosDelSocioRepositorio productos;
     private final ImportacionesRepositorio importaciones;
     private final ExpedienteKybRepositorio expedientes;
+    private final LimitesDelPaquete limites;
     private final AlmacenDelSocio almacen;
     private final Reloj reloj;
 
@@ -62,6 +64,7 @@ public class CU147ProductosDelSocio {
             ProductosDelSocioRepositorio productos,
             ImportacionesRepositorio importaciones,
             ExpedienteKybRepositorio expedientes,
+            LimitesDelPaquete limites,
             AlmacenDelSocio almacen,
             Reloj reloj) {
         this.tx = tx;
@@ -69,6 +72,7 @@ public class CU147ProductosDelSocio {
         this.productos = productos;
         this.importaciones = importaciones;
         this.expedientes = expedientes;
+        this.limites = limites;
         this.almacen = almacen;
         this.reloj = reloj;
     }
@@ -107,6 +111,7 @@ public class CU147ProductosDelSocio {
         UUID pieza = UUID.nameUUIDFromBytes(("pieza-socio:" + clave).getBytes(StandardCharsets.UTF_8));
         return tx.en(ctx, dsl -> {
             roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
+            limites.ordenarAltas(dsl, socioId);
             var previo = productos.deSocio(dsl, socioId, publicacion);
             if (previo.isPresent()) {
                 return previo.get(); // la misma clave: el mismo producto
@@ -116,6 +121,8 @@ public class CU147ProductosDelSocio {
                 throw new ErrorDeNegocio(CodigoError.de(144, 4), "El socio no puede cargar productos en su estado.");
             }
             UUID categoria = categoria(dsl, d.categoria());
+            limites.exigirCupo(dsl, socioId, Tope.PRODUCTOS, () -> productos.vivos(dsl, socioId));
+            limites.exigirCategoria(dsl, socioId, d.categoria());
             UUID anunciante = importaciones.anuncianteDe(dsl, socioId).orElseGet(() -> {
                 expedientes.asegurarAnunciante(
                         dsl, socioId, importaciones.razonSocial(dsl, socioId).orElseThrow(), ahora());
@@ -139,6 +146,9 @@ public class CU147ProductosDelSocio {
                 throw transicionNoAdmitida();
             }
             UUID categoria = d.categoria() == null ? null : categoria(dsl, d.categoria());
+            if (d.categoria() != null && !d.categoria().equals(p.categoria())) {
+                limites.exigirCategoria(dsl, socioId, d.categoria());
+            }
             productos.editarPublicacion(
                     dsl,
                     socioId,

@@ -1,0 +1,70 @@
+{
+  "servicio": "aportes",
+  "operacion": "pedirDevolucionDeRecargo",
+  "metodo": "post",
+  "ruta": "/pagos/recargos-por-devolver/{pagoId}/devolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "reembolsoId": "73e47625-bb67-416d-8883-c7482f4c2792",
+        "estado": "SOLICITADO",
+        "disponibleRestante": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "reembolsoId": "73e47625-bb67-416d-8883-c7482f4c2792",
+        "estado": "SOLICITADO",
+        "disponibleRestante": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "reembolsoId": "73e47625-bb67-416d-8883-c7482f4c2792",
+        "estado": "SOLICITADO",
+        "disponibleRestante": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "reembolsoId": "73e47625-bb67-416d-8883-c7482f4c2792",
+        "estado": "SOLICITADO",
+        "disponibleRestante": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU19-02",
+        "mensaje": "Monto invalido",
+        "detalle": {},
+        "trazaId": "traza-pedirDevolucionDeRecargo-rechazo"
+      }
+    }
+  }
+}

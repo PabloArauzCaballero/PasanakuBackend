@@ -16,6 +16,8 @@ import 'dominio/mis_grupos.dart';
 import 'dominio/mis_limites.dart';
 import 'expediente/acceso_a_los_expedientes.dart';
 import 'expediente/dominio/mis_expedientes.dart';
+import 'reparto/acceso_a_lo_que_me_corresponde.dart';
+import 'reparto/dominio/proveedor_de_repartos.dart';
 import 'resumen_de_compromisos.dart';
 import 'secciones_de_mis_grupos.dart';
 import 'textos.dart';
@@ -38,6 +40,7 @@ class PantallaMisGrupos extends ConsumerWidget {
             alRefrescar: () {
               ref.invalidate(misCuotasAbiertasProvider);
               ref.invalidate(misExpedientesProvider);
+              ref.invalidate(loQueMeCorrespondeProvider);
               return ref.refresh(misGruposProvider.future);
             },
 
@@ -65,6 +68,7 @@ class PantallaMisGrupos extends ConsumerWidget {
                       SeccionesDeMisGrupos(grupos: lista, limites: limites),
                 ),
               ),
+              const AccesoALoQueMeCorresponde(),
               const SizedBox(height: Espacio.s4),
               AccionesDeGrupo(limites: limites),
               const AnuncioDelLugar(LugarDeAnuncio.grupos, alFinal: true),

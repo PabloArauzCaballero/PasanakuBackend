@@ -51,6 +51,12 @@ ganancia se pagaría con el capital que ella misma dejó invertido y el último 
 El plan no tiene una cuenta para la plata de las personas que está en manos del aliado. Por eso invertir y rescatar no
 generan asiento.
 
+Mientras tanto, y sin cambiar la decisión de arriba: una inversión nueva se rechaza también en el libro (`AP-CU24-02`), y un
+rescate se paga igual pero el control de CU-192 lo informa como movimiento sin asiento. Cuando la billetera de custodia de
+inversión declare su cuenta, los dos nacen con su asiento sin tocar el código, y los anteriores se agregan con
+`docs/operacion/control-previo-del-libro-agregar.sql`. **Pregunta abierta para el usuario:** si los rescates siguen así hasta que
+exista la cuenta, o se frenan (`INVERSIONES_RESCATES_HABILITADOS`).
+
 | Opción | Qué implica |
 | --- | --- |
 | A. Pasivo separado: «fondos de usuarios invertidos» | La plata sigue siendo de la persona; se reclasifica desde el pasivo de billeteras. Falta decidir el activo de enfrente si el efectivo sale hacia el aliado |

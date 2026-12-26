@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { AnulacionPendiente } from '../dominio/cu210-anulaciones'
 import { configurarListado, esperar, GW, montarListado, textoDe } from '../listado/listado.apoyo'
 import { AnularDocumento } from './anular-documento'
-import { PagosDeFactura } from './pagos-de-factura'
+import { MovimientosDeDocumento } from './movimientos-de-documento'
 import { TablaDeAnulaciones } from './tabla-de-anulaciones'
 
 /** CU-210 · pedir y responder anulaciones (R-CTB-18), contra `HttpTestingController` (doble declarado, regla 65). */
@@ -128,12 +128,41 @@ describe('TablaDeAnulaciones · responder', () => {
   })
 })
 
-describe('PagosDeFactura', () => {
+describe('MovimientosDeDocumento', () => {
   it('el anulado se ve y no se vuelve a anular; el vigente, sí', async () => {
     const http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
     const pago = { monto: { monto: '10.00', moneda: 'BOB' }, formaPago: 'TRANSFERENCIA', numeroComprobante: 'T-1', fechaPago: '2026-12-20T14:00:00Z' }
-    const f = await montarListado(http, PagosDeFactura, `${GW}/erp/facturas-de-proveedor/f-1/pagos`, { cuerpo: { items: [{ ...pago, pagoId: 'p-1', estado: 'VIGENTE' }, { ...pago, pagoId: 'p-2', estado: 'ANULADO' }] } }, { facturaId: 'f-1', numeroFactura: 'F-1' })
+    const f = await montarListado(http, MovimientosDeDocumento, `${GW}/erp/facturas-de-proveedor/f-1/pagos`, { cuerpo: { items: [{ ...pago, pagoId: 'p-1', estado: 'VIGENTE' }, { ...pago, pagoId: 'p-2', estado: 'ANULADO' }] } }, { tipo: 'PAGO', documentoId: 'f-1', titulo: 'Pagos de la factura F-1' })
     expect(textoDe(f)).toContain('Anulado')
     expect(f.nativeElement.querySelectorAll('[apAccionDeFila]')).toHaveLength(1)
+  })
+
+  it('aceptado · el cobro que se devolvió se pide anular con su número, por su propia ruta, y la lista se vuelve a leer', async () => {
+    const http = configurarListado(['CONTABILIDAD_ERP_COBRAR'])
+    const url = `${GW}/erp/cuentas-por-cobrar/c-1/cobros`
+    const cobro = { cobroId: 'k-1', monto: { monto: '10.00', moneda: 'BOB' }, formaCobro: 'QR', fechaCobro: '2026-12-20T14:00:00Z', estado: 'VIGENTE' }
+    const f = await montarListado(http, MovimientosDeDocumento, url, { cuerpo: { items: [cobro] } }, { tipo: 'COBRO', documentoId: 'c-1', titulo: 'Cobros' })
+    expect(textoDe(f)).toContain('Sin asentar')
+    expect(textoDe(f)).not.toContain('sin número')
+    boton('Pedir anulación')!.click()
+    await esperar(f)
+    expect(textoDe(f)).toContain('Nunca entró al banco')
+    ;(document.querySelector('input[value=DINERO_VOLVIO]') as HTMLInputElement).click()
+    await esperar(f)
+    for (const [selector, valor] of [['ap-dialogo textarea', 'Pagó dos veces'], ['ap-dialogo input:not([type=radio])', 'DEV-7']] as const) {
+      const c = document.querySelector(selector) as HTMLInputElement
+      c.value = valor
+      c.dispatchEvent(new Event('input'))
+    }
+    await esperar(f)
+    Array.from(document.querySelectorAll('button')).filter((b) => b.textContent?.trim() === 'Pedir anulación').at(-1)!.click()
+    const pedido = http.expectOne(`${GW}/erp/cobros/k-1/anulacion`)
+    expect(pedido.request.body).toEqual({ motivo: 'Pagó dos veces', caso: 'DINERO_VOLVIO', numeroDevolucion: 'DEV-7' })
+    pedido.flush({ anulacionId: 'a-1' }, { status: 201, statusText: 'x' })
+    await esperar(f)
+    http.expectOne(url).flush({ items: [{ ...cobro, estado: 'ANULADO', anulacionSinAsentar: true }] })
+    await esperar(f)
+    expect(textoDe(f)).toContain('Anulado')
+    expect(boton('Pedir anulación')).toBeUndefined()
   })
 })

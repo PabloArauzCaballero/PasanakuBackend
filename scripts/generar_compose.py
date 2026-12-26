@@ -41,6 +41,10 @@ COMUNES = {
     # Tableros: relleno de indicadores al arrancar (meses y dias cerrados hacia atras).
     "INDICADORES_RELLENO_MESES": "13",
     "INDICADORES_RELLENO_DIAS": "35",
+    # auditoria (ADR-098): los cargos que ven los importes de cada periodo porque ya ven el libro contable.
+    "TABLEROS_CARGOS_QUE_VEN_EL_LIBRO": "TESORERIA,CONTABILIDAD,AUDITOR_INTERNO,AUDITOR_READONLY",
+    # auditoria (ADR-098): el p de la regla del p %. En produccion se carga otro valor en Coolify y no se escribe en el repo.
+    "TABLEROS_MARGEN_MINIMO": "25",
     # SLO de disponibilidad de todos los servicios (decision del 2026-10-29); el mismo default que application.yml.
     "SALUD_OBJETIVO_SLO": "99.5",
     "PROMETHEUS_URL": "http://prometheus:9090",
@@ -121,6 +125,8 @@ DE_DESARROLLO = {
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
     "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
+    # Rescates nuevos: prendidos por decision del usuario (ADR-094).
+    "INVERSIONES_RESCATES_HABILITADOS": "${INVERSIONES_RESCATES_HABILITADOS:-true}",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
     "INVERSIONES_ALIADO_FIRMA_SECRETO": "",
@@ -181,6 +187,9 @@ DE_DESARROLLO = {
     "KYC_SERVICIO_TELEFONO": "",
     "KYC_SERVICIO_CLAVE": "",
     "KYC_SERVICIO_TOTP_SEMILLA": "",
+    # nucleo-financiero · CU-15: la pagina publica que comprueba un extracto (https), que va en su QR. Vacia: solo el codigo.
+    "URL_COMPROBAR_EXTRACTO": "",
+    "CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO": "false",
     # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): con ella la billetera
     # del socio le pide a publicidad la representacion (CU-148/149). Vacias en el repo: las pone quien opera el entorno;
     # sin cuenta, la billetera del socio responde 503 (falla cerrado). A medias, nucleo-financiero NO arranca.
@@ -195,8 +204,17 @@ DE_DESARROLLO = {
     "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
     # Completar entregas y coberturas viejas en la billetera: lo enciende una persona, despues de mirar el diagnostico.
     "COMPLETAR_BILLETERAS_HABILITADO": "false",
+    "RECARGA_VENCIDAS_PLAZO": "PT72H",
+    "RECARGA_VENCIDAS_CADA": "PT15M",
+    # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
+    "REVERSO_DE_PAGO_CON_QR_HABILITADO": "false",
+    "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "false",
+    # aportes · reembolsar una cuota que no se pago con la billetera.
+    "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte. Apagado: CU-134 A-4 (Pablo, 2026-11-26) no lo permite.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "false",
+    # auditoria · cuantos tableros propios puede guardar cada persona (CU-240); el mismo valor que su application.yml.
+    "TABLEROS_POR_PERSONA": "30",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2, decision B): asienta en el mayor el pago al socio, su retiro y la
     # reversa. ENCENDIDO en desarrollo (igual que application-local.yml); sin el, esos eventos no llegan al mayor.
     "CONSUMO_DE_SOCIOS_HABILITADO": "true",
@@ -215,6 +233,8 @@ DE_DESARROLLO = {
     "RETIROS_CUPO_PONER_AL_DIA": "false",
     "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "true",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "true",
+    "APORTAYA_RETENCION_VENCIMIENTO_CRON": "40 * * * * *",
+    "APORTAYA_RETENCION_VENCIMIENTO_MARGEN": "PT24H",
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "true",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
@@ -251,6 +271,10 @@ DE_DESARROLLO = {
     "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "1.2.02",
     "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD": "",
     "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "1.1.02",
+    "CUENTA_LOGICA_CUSTODIA_DE_PAGOS_BOB": "1.1.01",
+    "CUENTA_LOGICA_CUSTODIA_DE_PAGOS_USD": "",
+    "CUENTA_LOGICA_PAGOS_POR_APLICAR_BOB": "2.1.04",
+    "CUENTA_LOGICA_PAGOS_POR_APLICAR_USD": "",
     "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD": "",
     "CUENTA_LOGICA_SALDO_USUARIOS_USD": "",
     "CUENTA_LOGICA_SALDO_GRUPOS_USD": "",
@@ -262,6 +286,25 @@ DE_DESARROLLO = {
     "CUENTA_LOGICA_INGRESO_COMISIONES_USD": "",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB": "2.2.01",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD": "",
+    # erp.hecho_contable: BANCO_PROPIO vacio deja en espera los pagos y los cobros, hasta que Contabilidad confirme cuenta y banco.
+    "CUENTA_LOGICA_GASTO_DE_COMPRAS_BOB": "5.3.02",
+    "CUENTA_LOGICA_GASTO_DE_COMPRAS_USD": "",
+    "CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_BOB": "2.3.01",
+    "CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_USD": "",
+    "CUENTA_LOGICA_BANCO_PROPIO_BOB": "",
+    "CUENTA_LOGICA_BANCO_PROPIO_USD": "",
+    "CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_BOB": "1.2.03",
+    "CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_USD": "",
+    "CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_BOB": "4.2.01",
+    "CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_USD": "",
+    "CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_BOB": "",
+    "CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_USD": "",
+    "CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_BOB": "",
+    "CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_USD": "",
+    "CUENTA_LOGICA_POR_COBRAR_OTRO_BOB": "",
+    "CUENTA_LOGICA_POR_COBRAR_OTRO_USD": "",
+    "CUENTA_LOGICA_INGRESO_OTRO_BOB": "",
+    "CUENTA_LOGICA_INGRESO_OTRO_USD": "",
     "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB": "",
     "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD": "",
     "CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB": "",
@@ -439,6 +482,8 @@ VARIABLES_SIN_PLACEHOLDER = {
 COMUNES_DESPLEGADO = {
     "INDICADORES_RELLENO_MESES": "${INDICADORES_RELLENO_MESES:-13}",
     "INDICADORES_RELLENO_DIAS": "${INDICADORES_RELLENO_DIAS:-35}",
+    "TABLEROS_CARGOS_QUE_VEN_EL_LIBRO": "${TABLEROS_CARGOS_QUE_VEN_EL_LIBRO:-TESORERIA,CONTABILIDAD,AUDITOR_INTERNO,AUDITOR_READONLY}",
+    "TABLEROS_MARGEN_MINIMO": "${TABLEROS_MARGEN_MINIMO:-25}",
     "SALUD_OBJETIVO_SLO": "${SALUD_OBJETIVO_SLO:-99.5}",
     # L4 (2026-12-12): el Prometheus del mismo stack (servicio `prometheus` de este compose). Se puede pisar desde
     # Coolify; vaciarla deja el tablero de sistemas en «fuente no disponible».
@@ -560,6 +605,8 @@ DE_ENTORNO = {
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
     "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
+    # Rescates nuevos: prendidos por decision del usuario (ADR-094).
+    "INVERSIONES_RESCATES_HABILITADOS": "${INVERSIONES_RESCATES_HABILITADOS:-true}",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "${INVERSIONES_ALIADO_API_KEY:-}",
     "INVERSIONES_ALIADO_FIRMA_SECRETO": "${INVERSIONES_ALIADO_FIRMA_SECRETO:-}",
@@ -618,6 +665,10 @@ DE_ENTORNO = {
     "KYC_SERVICIO_TELEFONO": "${KYC_SERVICIO_TELEFONO:-}",
     "KYC_SERVICIO_CLAVE": "${KYC_SERVICIO_CLAVE:-}",
     "KYC_SERVICIO_TOTP_SEMILLA": "${KYC_SERVICIO_TOTP_SEMILLA:-}",
+    # nucleo-financiero · CU-15: la pagina publica que comprueba un extracto (https), que va en su QR. Vacia: solo el codigo.
+    "URL_COMPROBAR_EXTRACTO": "${URL_COMPROBAR_EXTRACTO:-}",
+    # CU-134: apagado hasta que el usuario decida si una cuenta suspendida baja su propio extracto.
+    "CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO": "${CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO:-false}",
     # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): se carga en
     # Coolify, mismo patron que garantia (`${X:-}`, nunca un valor literal). Vacias = sin cuenta: la billetera del socio
     # responde 503 (falla cerrado).
@@ -630,20 +681,29 @@ DE_ENTORNO = {
     "APORTAYA_CORS_ORIGENES": "${APORTAYA_CORS_ORIGENES}",
     # Nucleo-financiero · consumo de asientos de garantia (D5), ENCENDIDO en TEST con un mapeo SINTETICO de
     # cuentas logicas (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false). Cada valor
-    # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar con esto
-    # mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true (GuardiaDeCuentasLogicas).
+    # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar mientras
+    # CUENTAS_LOGICAS_APTO_PRODUCCION no sea true, y tambien si este consumo se apaga (GuardiaDeCuentasLogicas).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}",
     # nucleo-financiero · completar en la billetera las entregas y coberturas viejas. Apagado hasta que Contabilidad revise la
     # consulta despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
     "COMPLETAR_BILLETERAS_HABILITADO": "${COMPLETAR_BILLETERAS_HABILITADO:-false}",
+    "RECARGA_VENCIDAS_PLAZO": "${RECARGA_VENCIDAS_PLAZO:-PT72H}",
+    "RECARGA_VENCIDAS_CADA": "${RECARGA_VENCIDAS_CADA:-PT15M}",
+    # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
+    "REVERSO_DE_PAGO_CON_QR_HABILITADO": "${REVERSO_DE_PAGO_CON_QR_HABILITADO:-false}",
+    "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "${REVERSO_DE_CUOTA_CON_QR_HABILITADO:-false}",
+    # aportes · reembolsar una cuota que no se pago con la billetera.
+    "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}",
+    # nucleo-financiero · consumo de socios (MKT Ola 2 L2): ENCENDIDO por omision desde el 2026-12-25. Apagado, la compra en
+    # la tienda y el retiro del negocio mueven plata sin asiento, y nadie lo cargaba en TEST. Produccion no queda abierta:
+    # sin CUENTAS_LOGICAS_APTO_PRODUCCION=true el servicio no arranca (GuardiaDeCuentasLogicas). Apagarlo con el consumo de
+    # asientos encendido tampoco arranca (GuardiaDeAsientosDeSocios).
+    "CONSUMO_DE_SOCIOS_HABILITADO": "${CONSUMO_DE_SOCIOS_HABILITADO:-true}",
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte . Apagado en TEST y en produccion: CU-134 A-4
     # (Pablo, 2026-11-26) deja bloqueado reclamar. Encenderlo lo decide el usuario.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "${CUENTA_SUSPENDIDA_PIDE_SOPORTE:-false}",
-    # nucleo-financiero · consumo de socios (MKT Ola 2 L2): APAGADO por omision en todo entorno del compose de Coolify (TEST y
-    # produccion lo comparten; igual que SOCIOS_RETIROS_HABILITADOS, un `:-true` pisaria el false del application.yml en
-    # produccion). TEST lo enciende cargando CONSUMO_DE_SOCIOS_HABILITADO=true; en produccion solo cuando el mapeo
-    # SALDO_USUARIOS (cuentas-logicas) sea real. Apagado, cada evento se rechaza sin marcarse y se reprocesa.
-    "CONSUMO_DE_SOCIOS_HABILITADO": "${CONSUMO_DE_SOCIOS_HABILITADO:-false}",
+    # auditoria · cuantos tableros propios puede guardar cada persona (CU-240); el mismo valor que su application.yml.
+    "TABLEROS_POR_PERSONA": "${TABLEROS_POR_PERSONA:-30}",
     # identidad · el telefono de un integrante para su grupo: APAGADO por omision en TEST y produccion (condicion 210).
     "CONTACTO_EN_GRUPO_HABILITADO": "${CONTACTO_EN_GRUPO_HABILITADO:-false}",
     # MKT Ola 2 (CU-149, D4, ADR-065 §2): retiros del socio APAGADOS por omision en todo entorno del compose de Coolify
@@ -668,6 +728,9 @@ DE_ENTORNO = {
     # interruptor. En produccion van los dos en true: con false el servicio NO arranca (GuardiaDeSimulaciones).
     "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-false}",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}",
+    # Condicion 250: cada cuanto vuelve solo el saldo apartado que vencio. "-" lo apaga (para empezar de a poco si hay mucho acumulado).
+    "APORTAYA_RETENCION_VENCIMIENTO_CRON": "${APORTAYA_RETENCION_VENCIMIENTO_CRON:-40 * * * * *}",
+    "APORTAYA_RETENCION_VENCIMIENTO_MARGEN": "${APORTAYA_RETENCION_VENCIMIENTO_MARGEN:-PT24H}",
     # entregas 6.0.0 · sin valor en Coolify, EXIGE el codigo. Solo TEST puede ponerlo en false mientras la app (E2) no lo mande.
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",
@@ -706,7 +769,7 @@ DE_ENTORNO = {
     "IDENTIDAD_EDAD_MINIMA": "${IDENTIDAD_EDAD_MINIMA:-18}",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
     "IDENTIDAD_CORREOS_DE_ALARMAS": "${IDENTIDAD_CORREOS_DE_ALARMAS:-40}",
-    "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
+    "CUENTAS_LOGICAS_APTO_PRODUCCION": "${CUENTAS_LOGICAS_APTO_PRODUCCION:-false}",
     # H4.S1.M1: sin arbol 9; las tres cuentas logicas mapean al plan MINIMO real (supuesto a confirmar con Contabilidad, A5).
     "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-2.1.03}",
     "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-2.1.02}",
@@ -723,6 +786,10 @@ DE_ENTORNO = {
     "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:-1.2.02}",
     "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD": "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD:-}",
     "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:-1.1.02}",
+    "CUENTA_LOGICA_CUSTODIA_DE_PAGOS_BOB": "${CUENTA_LOGICA_CUSTODIA_DE_PAGOS_BOB:-1.1.01}",
+    "CUENTA_LOGICA_CUSTODIA_DE_PAGOS_USD": "${CUENTA_LOGICA_CUSTODIA_DE_PAGOS_USD:-}",
+    "CUENTA_LOGICA_PAGOS_POR_APLICAR_BOB": "${CUENTA_LOGICA_PAGOS_POR_APLICAR_BOB:-2.1.04}",
+    "CUENTA_LOGICA_PAGOS_POR_APLICAR_USD": "${CUENTA_LOGICA_PAGOS_POR_APLICAR_USD:-}",
     "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD": "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD:-}",
     "CUENTA_LOGICA_SALDO_USUARIOS_USD": "${CUENTA_LOGICA_SALDO_USUARIOS_USD:-}",
     "CUENTA_LOGICA_SALDO_GRUPOS_USD": "${CUENTA_LOGICA_SALDO_GRUPOS_USD:-}",
@@ -732,6 +799,25 @@ DE_ENTORNO = {
     "CUENTA_LOGICA_INGRESO_COMISIONES_USD": "${CUENTA_LOGICA_INGRESO_COMISIONES_USD:-}",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB": "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:-2.2.01}",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD": "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD:-}",
+    # erp.hecho_contable: BANCO_PROPIO vacio deja en espera los pagos y los cobros, hasta que Contabilidad confirme cuenta y banco.
+    "CUENTA_LOGICA_GASTO_DE_COMPRAS_BOB": "${CUENTA_LOGICA_GASTO_DE_COMPRAS_BOB:-5.3.02}",
+    "CUENTA_LOGICA_GASTO_DE_COMPRAS_USD": "${CUENTA_LOGICA_GASTO_DE_COMPRAS_USD:-}",
+    "CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_BOB": "${CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_BOB:-2.3.01}",
+    "CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_USD": "${CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_USD:-}",
+    "CUENTA_LOGICA_BANCO_PROPIO_BOB": "${CUENTA_LOGICA_BANCO_PROPIO_BOB:-}",
+    "CUENTA_LOGICA_BANCO_PROPIO_USD": "${CUENTA_LOGICA_BANCO_PROPIO_USD:-}",
+    "CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_BOB": "${CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_BOB:-1.2.03}",
+    "CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_USD": "${CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_USD:-}",
+    "CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_BOB": "${CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_BOB:-4.2.01}",
+    "CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_USD": "${CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_USD:-}",
+    "CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_BOB": "${CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_BOB:-}",
+    "CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_USD": "${CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_USD:-}",
+    "CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_BOB": "${CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_BOB:-}",
+    "CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_USD": "${CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_USD:-}",
+    "CUENTA_LOGICA_POR_COBRAR_OTRO_BOB": "${CUENTA_LOGICA_POR_COBRAR_OTRO_BOB:-}",
+    "CUENTA_LOGICA_POR_COBRAR_OTRO_USD": "${CUENTA_LOGICA_POR_COBRAR_OTRO_USD:-}",
+    "CUENTA_LOGICA_INGRESO_OTRO_BOB": "${CUENTA_LOGICA_INGRESO_OTRO_BOB:-}",
+    "CUENTA_LOGICA_INGRESO_OTRO_USD": "${CUENTA_LOGICA_INGRESO_OTRO_USD:-}",
     "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB": "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB:-}",
     "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD": "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD:-}",
     "CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB": "${CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB:-}",

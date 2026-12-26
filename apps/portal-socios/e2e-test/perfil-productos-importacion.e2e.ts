@@ -85,6 +85,7 @@ test.describe('portal del socio · backend REAL de TEST · perfil, productos e i
     await irA(page, 'Importar catálogo', 'Importar catálogo')
     const planilla = { name: 'productos-e2e.csv', mimeType: 'text/csv', buffer: Buffer.from('titulo,texto,precio,stock,entregaEstimadaDias,categoria,imagen,vigenteHasta\nProducto E2E invalido,,no-es-un-precio,,99,CATEGORIA_QUE_NO_EXISTE,,\n') }
     await page.getByLabel('Planilla de productos').setInputFiles(planilla)
+    await page.getByLabel('Imágenes en ZIP').setInputFiles({ name: 'fotos.zip', mimeType: 'application/zip', buffer: Buffer.from('UEsDBBQAAAAAAAAAIQCDFtyMAQAAAAEAAAAFAAAAYS50eHR4UEsBAhQDFAAAAAAAAAAhAIMW3IwBAAAAAQAAAAUAAAAAAAAAAAAAAIABAAAAAGEudHh0UEsFBgAAAAABAAEAMwAAACQAAAAAAA==', 'base64') }) // un ZIP real con un texto adentro
     await page.getByRole('button', { name: 'Validar planilla' }).click()
     await expect(page.getByText(/Hay \d+ filas? con errores/)).toBeVisible()
     const tabla = page.getByRole('table', { name: 'Vista previa de la planilla' })

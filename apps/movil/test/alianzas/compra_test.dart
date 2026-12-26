@@ -4,10 +4,12 @@ import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/dominio/error_de_red.dart';
 import 'package:aportaya_movil/dominio/operacion_a_confirmar.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/confirmacion_de_compra.dart';
 import 'package:aportaya_movil/pantallas/alianzas/fila_de_sucursal.dart';
 import 'package:aportaya_movil/pantallas/alianzas/pantalla_publicacion.dart';
+import 'package:aportaya_movil/pantallas/alianzas/textos_de_la_tienda.dart';
 import 'package:aportaya_movil/proveedores/idempotencia.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -465,6 +467,43 @@ void main() {
       },
     );
   });
+
+  for (final (cuando, titulo, ofreceVerlas) in [
+    ('antes de mandarla', TextosDeLaTienda.compraNoMandada, false),
+    ('después de mandarla', TextosDeLaTienda.compraSinRespuesta, true),
+  ]) {
+    testWidgets('sin conexión $cuando: lo dice y '
+        '${ofreceVerlas ? 'ofrece' : 'no ofrece'} «Mis compras»', (t) async {
+      final d = dioSimulado();
+      final corte = DioException(
+        requestOptions: RequestOptions(path: '/publicidad/compras'),
+        type: DioExceptionType.connectionError,
+        error: ErrorDeRed(),
+      );
+      d.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (o, h) => ofreceVerlas && o.path == '/publicidad/compras'
+              ? h.reject(corte)
+              : h.next(o),
+        ),
+      );
+      final contador = await _montar(
+        t,
+        d,
+        confirmar: (_, _, _) async => ofreceVerlas ? 'evidencia' : throw corte,
+      );
+      await _abrirHoja(t);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(contador.compras, ofreceVerlas ? 1 : 0);
+      expect(find.text(titulo), findsOneWidget);
+      expect(find.textContaining('lo último que vimos'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('compra-ver-mis-compras')),
+        ofreceVerlas ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   /// Repetir una clave devuelve la compra anterior con 201, en el estado que esté (R2, P1).
   Future<_Contador> comprarCon(WidgetTester t, String estado) async {

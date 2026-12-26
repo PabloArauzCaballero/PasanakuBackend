@@ -138,7 +138,8 @@ abstract class BaseDeBilletera {
                 new LibroDeBilletera(),
                 limitesCU,
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                FixturaDeEspejo.actual().transferencia());
         reversoCU = new CU14ReversarTransaccion(
                 new Datos(dsl),
                 new ReversoRepositorio(),
@@ -160,14 +161,23 @@ abstract class BaseDeBilletera {
                                 new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
                                 new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio(),
                                 new Outbox("nucleo_financiero"),
-                                Reloj.delSistema())));
+                                Reloj.delSistema()),
+                        new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio()));
         conciliaciones = new ConciliacionRepositorio();
         extractoCU = new CU15EmitirExtracto(
                 new Datos(dsl),
                 new ExtractoRepositorio(),
                 new CuentaBilleteraRepositorio(),
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                new bo.aportaya.nucleofinanciero.aplicacion.ArmarExtracto(
+                        new Datos(dsl),
+                        new CuentaBilleteraRepositorio(),
+                        new bo.aportaya.nucleofinanciero.infraestructura.ExtractoDelLibroRepositorio(),
+                        new Outbox("nucleo_financiero"),
+                        Reloj.delSistema(),
+                        366,
+                        50_000));
         bloqueoCU = new CU17BloquearPorAutoridad(
                 new Datos(dsl),
                 new BloqueoRepositorio(),
@@ -188,7 +198,6 @@ abstract class BaseDeBilletera {
                 new Datos(dsl),
                 new CierreDiarioRepositorio(),
                 conciliaciones,
-                new CuentaBilleteraRepositorio(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
     }
@@ -253,11 +262,7 @@ abstract class BaseDeBilletera {
             });
             return "";
         } catch (RuntimeException e) {
-            Throwable raiz = e;
-            while (raiz.getCause() != null && raiz.getCause() != raiz) {
-                raiz = raiz.getCause();
-            }
-            return String.valueOf(raiz.getMessage());
+            return raizDe(e);
         }
     }
 
@@ -270,11 +275,7 @@ abstract class BaseDeBilletera {
             });
             return "";
         } catch (RuntimeException e) {
-            Throwable raiz = e;
-            while (raiz.getCause() != null && raiz.getCause() != raiz) {
-                raiz = raiz.getCause();
-            }
-            return String.valueOf(raiz.getMessage());
+            return raizDe(e);
         }
     }
 

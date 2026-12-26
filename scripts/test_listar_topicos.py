@@ -84,6 +84,8 @@ def main() -> int:
     # escuchan por constante: sin su DLT, un mensaje que falla detiene el chat en vivo y los avisos.
     for esperado in ("aportaya.aportes.aporte_cobrado.DLT", "aportaya.entregas.desembolso_acreditado.DLT",
                      "aportaya.identidad.rol_asignado.DLT", "aportaya.grupos.indicador_calculado.DLT",
+                     "aportaya.grupos.indicador_sin_valor.DLT",
+                     # por constante del mismo archivo, por suma y por constante de otra clase
                      "aportaya.conversaciones.evento_publicado.DLT", "aportaya.conversaciones.mensaje_recibido.DLT",
                      "aportaya.identidad.aviso_de_acceso_solicitado.DLT"):
         if esperado not in todos:

@@ -57,11 +57,13 @@ class OperacionesConfirmadasRepositorioTest extends BaseDeBilletera {
 
     private UUID mover(String tipo, String origen, UUID desde, UUID hacia, String monto, UUID quien) {
         Dinero importe = Dinero.de(monto, Moneda.BOB);
+        UUID id = UUID.randomUUID();
         return real.execute(t -> new Datos(dslReal)
                 .conContexto(
                         contextoDe(quien),
-                        d -> libro.registrar(
+                        d -> libro.registrarVinculada(
                                 d,
+                                id,
                                 tipo,
                                 origen,
                                 UUID.randomUUID(),
@@ -70,7 +72,17 @@ class OperacionesConfirmadasRepositorioTest extends BaseDeBilletera {
                                 UUID.randomUUID().toString(),
                                 Optional.of(quien),
                                 List.of(Pata.debito(desde, importe, "prueba"), Pata.credito(hacia, importe, "prueba")),
+                                new LibroDeBilletera.Vinculos(
+                                        Optional.empty(), asientoDe(d, tipo, id, importe, contextoDe(quien))),
                                 OffsetDateTime.now())));
+    }
+
+    /** R-CTB-19: una transferencia no entra sin su asiento. */
+    private static Optional<UUID> asientoDe(DSLContext d, String tipo, UUID id, Dinero importe, ContextoSesion quien) {
+        return "TRANSFERENCIA_P2P".equals(tipo)
+                ? Optional.of(Datos.comoSistema(
+                        d, () -> FixturaDeEspejo.actual().transferencia().asentar(d, id, importe, quien)))
+                : Optional.empty();
     }
 
     private Optional<OperacionDelLibro> ver(UUID id) {

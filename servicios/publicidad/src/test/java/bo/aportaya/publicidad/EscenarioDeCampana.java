@@ -72,7 +72,8 @@ abstract class EscenarioDeCampana extends BaseDePublicidad {
                 "VISIBILIDAD_MARCA",
                 new BigDecimal(presupuestoTotal),
                 "BOB",
-                OffsetDateTime.now().minusDays(1),
+                // Antes de MES_TERMINADO: un anuncio no sale, ni consume, antes de que su campana empiece.
+                OffsetDateTime.now().minusMonths(3),
                 OffsetDateTime.now().plusDays(30),
                 List.of(new Conjunto(
                         segmentoId,

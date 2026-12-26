@@ -82,6 +82,11 @@ OPCIONALES = {}
 # SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
 # PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
 COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-25 · ADR-098: las veces que se corrigio un indicador. 0 en las filas de antes: nunca se corrigieron.
+    ("indicador_kpi", "cantidad_correcciones"),
+    # 2026-12-25 · ADR-098: FALSE en las filas de antes; ninguna se publica a las areas, porque no contaban personas.
+    ("indicador_kpi", "es_saldo"),
+    ("indicador_kpi", "solo_libro"),
     # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
     ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
@@ -97,9 +102,49 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · ADR-098: de quien es la cuota, para contar personas sin esperar una orden de cobro. NULL en las de antes.
+    # No se llama usuario_id a proposito: ese nombre enciende la seguridad por fila de R-SEG y aportes dejaria de ver las cuotas.
+    ("obligacion_aporte", "titular_usuario_id"),
+    # 2026-12-25 · ADR-098: personas distintas detras de un indicador. NULL en las filas de antes: no se contaban.
+    ("indicador_kpi", "personas"),
+    # 2026-12-25 · ADR-098, regla del p %. NULL en las filas de antes y en lo que no es un importe: no se midio.
+    ("indicador_kpi", "margen"),
+    # 2026-12-25 · CU-189 (P2 de R3): las versiones que ya mandaron el error, para no marcarlo «reaparecido» de mas. NULL en
+    # las filas de antes: ahi cuenta la ultima version conocida.
+    ("grupo_error_cliente", "versiones_vistas"),
+    # 2026-12-25 · CU-19 y CU-33 (R-BIL-56, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
+    ("historial_estado_reembolso", "motivo"),
+    ("devolucion_comision", "rechazada_por"),
+    ("devolucion_comision", "motivo_rechazo"),
+    ("devolucion_comision", "rechazada_en"),
+    # 2026-12-25 · CU-14 (R-BIL-27): quien rechazo una solicitud de reverso y por que. NULL en las que no se rechazaron.
+    ("solicitud_reverso", "rechazada_por"),
+    ("solicitud_reverso", "motivo_rechazo"),
+    # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
+    ("solicitud_retiro", "deuda_al_irse"),
+    # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
+    ("solicitud_retiro", "clave_idempotencia"),
+    # 2026-12-25 · CU-215: con que entrega se cobro el turno y que participante la cobro. NULL en los que no se cobraron y en los
+    # cobrados antes.
+    ("turno", "entrega_id"),
+    ("turno", "cobrado_por"),
+    # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
+    ("consentimiento", "canal"),
+    # 2026-12-25 · E14 (condicion 104): de que mes es lo que cobra la linea. NULL en las de antes: el de su factura.
+    ("linea_factura_publicidad", "periodo_consumo"),
+    # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
+    ("cuenta_publicitaria", "mes_consumido"),
+    # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.
+    ("clic_anuncio", "vista_cobrada"),
     # 2026-12-25 · E14 (R-CTB-14): quien pide la compra, para que no sea quien la aprueba. NULL en las ordenes de antes: una
     # vieja en BORRADOR no se puede aprobar (no se sabe quien la pidio), se carga de nuevo.
     ("orden_compra", "creada_por"),
+    # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
+    ("cuenta_por_cobrar", "abierta_por"),
+    ("factura_proveedor", "cuenta_gasto_id"),
+    ("cobro_cuenta_por_cobrar", "registrado_por"),
+    # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
+    ("cobro_cuenta_por_cobrar", "clave_idempotencia"),
     ("presupuesto", "creado_por"),
     ("partida_presupuestaria", "agregada_por"),
     # 2026-12-25 · E14 (R-CTB-15 y 16): quien dio de alta al proveedor, quien cargo la factura y el comprobante del pago.
@@ -121,34 +166,14 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · ADR-075 (motor de soporte): para que canal vale el boleto del WebSocket. NULL en los de antes y en
     # los del chat del marketplace, que siguen valiendo solo para el chat.
     ("boleto_tiempo_real", "ambito"),
-    # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
-    ("historial_estado_reembolso", "motivo"),
-    # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
-    ("solicitud_retiro", "deuda_al_irse"),
-    # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
-    ("solicitud_retiro", "clave_idempotencia"),
-    # 2026-12-25 · CU-215: con que entrega se cobro el turno y que participante la cobro. NULL en los que no se cobraron y en los
-    # cobrados antes.
-    ("turno", "entrega_id"),
-    ("turno", "cobrado_por"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
-    # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
-    ("consentimiento", "canal"),
     # ADR-087 · cuantas veces por dia ve el anuncio la misma persona. NULL en los conjuntos de antes: no tenian tope.
     ("conjunto_anuncios", "tope_por_persona_dia"),
     # R-PUB-43 y R-PUB-05 · quien creo la campana y quien subio la imagen, para que no apruebe lo suyo. NULL en las de
     # antes: no se guardaba, y no se inventa.
     ("campana_publicitaria", "creada_por"),
-    # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
-    ("cuenta_publicitaria", "mes_consumido"),
-    # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.
-    ("clic_anuncio", "vista_cobrada"),
     ("pieza_creativa", "subida_por"),
-    # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
-    ("cuenta_publicitaria", "mes_consumido"),
-    # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.
-    ("clic_anuncio", "vista_cobrada"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
@@ -159,6 +184,14 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "cancelacion_pedida_en"),
     ("compra_a_aliado", "intentos_de_cierre"),
     ("compra_a_aliado", "proximo_intento_en"),
+    # 2026-12-25 · ADR-097 (CU-15): quien pidio cada extracto, en que formato, la huella de su codigo de comprobacion y,
+    # si lo bajo un operador, el motivo. NULL en las filas de antes (sembradas); R-CTB-21
+    # los exige todos juntos.
+    ("estado_cuenta_billetera", "solicitado_por"),
+    ("estado_cuenta_billetera", "moneda"),
+    ("estado_cuenta_billetera", "formato"),
+    ("estado_cuenta_billetera", "huella_codigo"),
+    ("estado_cuenta_billetera", "motivo_tercero"),
     # 2026-12-25 · E3 (CU-14, CU-139): cuando se reverso el pago. NULL en las de antes: no se registraba.
     ("compra_a_aliado", "pago_revertido_en"),
     # 2026-12-25 · E3 (CU-139): con que codigo fallo el ultimo intento de terminarla. NULL en las de antes: no se guardaba.
@@ -179,6 +212,8 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · CU-215: con que participacion se puso ese aporte. Quien se va y vuelve al mismo grupo tiene dos. NULL en todo lo
     # que no es un aporte y en los de antes.
     ("transaccion_billetera", "participante_id"),
+    # 2026-12-25 · cuando se le pregunto al banco por ultima vez por una recarga vencida. NULL: nunca.
+    ("orden_recarga", "ultima_consulta_en"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
@@ -397,6 +432,11 @@ FRECUENCIA = ["CONTINUA", "DIARIA", "SEMANAL", "QUINCENAL", "MENSUAL",
 ESTADO_FISCAL = ["PENDIENTE", "VALIDADA", "RECHAZADA", "ANULADA", "EMITIDA_OFFLINE"]
 
 VALORES = {
+    # --- extracto de la billetera (CU-15, ADR-097) ---
+    ("estado_cuenta_billetera", "formato"): ["PDF", "CSV"],
+    ("estado_cuenta_billetera", "motivo_tercero"):
+        ["RECLAMO", "REQUERIMIENTO_AUTORIDAD", "PEDIDO_DEL_TITULAR", "CONTROL_INTERNO"],
+
     # R-GAR-20 · por donde volvio la plata: es la referencia_tipo del movimiento_fondo que lo resuelve.
     ("devolucion_sin_saldo", "camino"): ["REEMBOLSO", "REVERSO_TRANSACCION"],
     # --- severidades, niveles y prioridades ---
@@ -1277,6 +1317,14 @@ BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
     "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
+    "sesion_error_cliente": ("auditoria", "ErroresDeClienteRepositorio.olvidarSesiones (CU-189)",
+                             "detalle técnico con plazo de conservación; el total queda en grupo_error_cliente"),
+    "tablero": ("auditoria", "TableroRepositorio.borrar (CU-240)",
+                "preferencia de pantalla: sin valores ni permisos; lo compartido queda en bitacora_evento"),
+    "tarjeta_de_tablero": ("auditoria", "TableroRepositorio.cambiar/borrar (CU-240)",
+                           "que indicadores muestra un tablero: se reemplazan enteros al guardarlo"),
+    "area_de_tablero": ("auditoria", "TableroRepositorio.compartir/borrar (CU-241)",
+                        "cada cambio de areas queda en bitacora_evento"),
     "reaccion_chat": ("conversaciones", "ReaccionRepositorio.quitar (CU-154)",
                       "quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion"),
 }

@@ -51,6 +51,8 @@
 #   AP-CU114-07  CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura
 #   AP-CU114-08  COMPROBANTE_YA_USADO        · un comprobante respalda una sola factura (R-PUB-41)
 #   AP-CU114-09  COMPROBANTE_NO_CORRESPONDE  · otro importe u otra moneda, anulado o rechazado (R-PUB-42)
+#   AP-CU114-10  CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias
+#   AP-CU114-11  CUENTA_FACTURADA_DE_MAS     · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito
 #
 # CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
 #   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
@@ -113,17 +115,21 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.1.0
+  version: 5.3.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    5.1.0 (2026-12-26) · E8 · CU-183 y CU-113 (ADR-087), ADITIVO: alta de anuncios en palabras para el backoffice (lugares,
+    5.3.0 (2026-12-26) · E8 · CU-183 y CU-113 (ADR-087), ADITIVO: alta de anuncios en palabras para el backoffice (lugares,
     publicos, imagen propia y tamano aproximado del publico) y el anuncio que ve la app, marcado como publicidad y sin su
     costo. `aprobarCampana` y `reanudarAnuncio` rechazan una campana sin autor registrado (AP-CU111-07);
     `listarCampanas` las filtra con `sinAutor`. Ningun campo existente cambia.
 
+
+    4.2.0 (2026-12-25) · E14 · NADA CONSUMIDO QUEDA SIN COBRAR (CU-114). COMPATIBLE: solo agrega. `listarLiquidacionesPendientes`
+    dice que meses terminados no cierran, y `consumoDelPeriodo` suma `aFacturar`, `liquidado` y `cuentaFrenada`. Lo consumido
+    despues de liquidar un mes entra en la factura siguiente. Una cuenta facturada de mas no se liquida (AP-CU114-11).
 
     5.0.0 (2026-12-25) · condicion 126, INCOMPATIBLE (reglas 96.4.1 y 98.1.3): `moderarPiezaCreativa` exige `versionLeida`, la
     `version` que ahora trae cada pieza de `listarPiezasCreativas`; si la pieza cambio responde 409 AP-CU112-06. Servidor y
@@ -1360,6 +1366,33 @@ paths:
             Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /publicidad/liquidaciones-pendientes:
+    get:
+      operationId: listarLiquidacionesPendientes      # CU-114
+      summary: CU-114 · Meses terminados cuyo consumo y factura no coinciden
+      description: >-
+        Del mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo
+        despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia
+        linea. Con `facturadoDeMas`, el mes cobro de mas y la cuenta no se
+        liquida hasta corregirlo con una nota de credito. Cursor (periodo, cuenta).
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDePeriodo, in: query, required: false, schema: { type: string, pattern: '^\d{4}-\d{2}$' } }
+        - { name: despuesDeCuenta, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del listado (vacia si todo esta facturado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeLiquidacionesPendientes' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU114-10 CURSOR_DE_PENDIENTES_INVALIDO
+        '403':
+          description: Sin el permiso de la operacion
+        '401':
+          description: Sin sesion
+
   /publicidad/cuentas/{cuentaId}/liquidaciones:
     post:
       operationId: liquidarPeriodo
@@ -1367,7 +1400,8 @@ paths:
       description: >-
         Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante
         fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace
-        con el o no lo tiene nunca. La cuenta por cobrar la abre erp.
+        con el o no lo tiene nunca. La cuenta por cobrar la abre erp. Lo que se consumio en un mes ya
+        liquidado despues de facturarlo entra en esta factura, en su propia linea.
       parameters:
         - $ref: '#/components/parameters/CuentaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -2247,10 +2281,15 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
         '404': { description: El socio no existe o la persona no lo representa }
+        '409':
+          description: 'AP-CU175-05 TOPE_ALCANZADO (no entran todas las filas) · AP-CU175-06 NO_INCLUIDO (la importacion o una categoria)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '413': { description: Planilla o ZIP por encima del limite }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU144-01 PLANILLA_ILEGIBLE · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
+          # AP-CU144-01 PLANILLA_ILEGIBLE (detalle.motivo CODIFICACION si el CSV no es UTF-8) · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
         '403':
           description: Sin permiso · AP-CU147-04 ROL_INSUFICIENTE (ATENCION)
           content:
@@ -2297,7 +2336,7 @@ paths:
               schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
         '404': { description: No existe o la persona no representa al socio }
         '409':
-          description: AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA
+          description: AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA · AP-CU175-05 y 06, si el paquete cambio
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2561,6 +2600,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProductoDelSocio' }
         '404': { description: 'No existe o la persona no lo representa' }
+        '409':
+          description: 'AP-CU175-05 TOPE_ALCANZADO · AP-CU175-06 NO_INCLUIDO (la categoria)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU147-03 CATEGORIA_DESCONOCIDA · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
@@ -2595,7 +2639,7 @@ paths:
               schema: { $ref: '#/components/schemas/ProductoDelSocio' }
         '404': { description: 'No existe o es de otro socio' }
         '409':
-          description: 'AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO)'
+          description: 'AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO) · AP-CU175-06 NO_INCLUIDO (la categoria nueva)'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -3569,11 +3613,44 @@ components:
     SalidaConsumo:
       type: object
       additionalProperties: false
-      required: [cuentaPublicitariaId, periodo, total]
+      required: [cuentaPublicitariaId, periodo, total, aFacturar, liquidado, cuentaFrenada]
       properties:
         cuentaPublicitariaId: { type: string, format: uuid }
         periodo: { type: string, pattern: '^\d{4}-\d{2}$' }
         total: { $ref: '#/components/schemas/Monto' }
+        aFacturar:
+          $ref: '#/components/schemas/Monto'
+          description: >-
+            Lo que cobraria la factura de este mes si se liquidara ahora: su consumo mas lo que entro en meses ya
+            liquidados despues de facturarlos. Cero si el mes ya esta liquidado.
+        liquidado: { type: boolean, description: Ya hay una factura de este mes }
+        cuentaFrenada: { type: boolean, description: Algun mes de la cuenta cobro de mas y no se liquida ninguno hasta corregirlo (AP-CU114-11) }
+    PaginaDeLiquidacionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/LiquidacionPendiente' }
+        proximoPeriodo: { type: [string, 'null'], pattern: '^\d{4}-\d{2}$' }
+        proximaCuenta: { type: [string, 'null'], format: uuid }
+    LiquidacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [cuentaPublicitariaId, razonSocialFacturacion, periodo, consumo, facturado, pendiente, facturadoDeMas, moneda, liquidado]
+      properties:
+        cuentaPublicitariaId: { type: string, format: uuid }
+        razonSocialFacturacion: { type: string }
+        periodo: { type: string, pattern: '^\d{4}-\d{2}$' }
+        consumo: { $ref: '#/components/schemas/Monto' }
+        facturado: { $ref: '#/components/schemas/Monto' }
+        pendiente: { $ref: '#/components/schemas/Monto' }
+        facturadoDeMas:
+          $ref: '#/components/schemas/Monto'
+          description: Lo que ese mes cobro de mas. Con un importe aca, la cuenta no se liquida (AP-CU114-11).
+        moneda: { type: string, enum: [BOB, USD] }
+        liquidado: { type: boolean, description: Verdadero si el consumo entro despues de liquidar el mes }
     EntradaLiquidacion:
       type: object
       additionalProperties: false

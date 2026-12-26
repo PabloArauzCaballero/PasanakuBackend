@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class CierreDiarioDesdeContabilidad {
 
+    /** Un pago que empezo un segundo antes de medianoche es de ese dia y puede estar terminando de guardarse. */
+    private static final Duration MARGEN = Duration.ofMinutes(5);
+
     private final RecaudoDelDia recaudo;
     private final CU51EjecutarCierreDiario cu51;
     private final Reloj reloj;
@@ -34,9 +38,12 @@ public class CierreDiarioDesdeContabilidad {
 
     public SalidaCierre cerrar(LocalDate fecha, ContextoSesion ctx) {
         // El disparador del CU es el FIN del dia operativo: hoy todavia entra plata.
-        if (!fecha.isBefore(reloj.hoy())) {
+        var seCierraDesde =
+                fecha.plusDays(1).atStartOfDay(Reloj.ZONA).toInstant().plus(MARGEN);
+        if (reloj.ahora().isBefore(seCierraDesde)) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(51, 6), "El " + fecha + " todavia no termino: no se cierra un dia en curso.");
+                    CodigoError.de(51, 6),
+                    "El " + fecha + " todavia no se puede cerrar: se cierra desde las 00:05 del dia siguiente.");
         }
         var resumen = recaudo.consultar(fecha)
                 .orElseThrow(() -> new ErrorDeNegocio(

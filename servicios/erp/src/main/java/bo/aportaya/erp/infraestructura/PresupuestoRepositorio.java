@@ -1,5 +1,6 @@
 package bo.aportaya.erp.infraestructura;
 
+import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero.Situacion;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -111,7 +112,7 @@ public class PresupuestoRepositorio {
     }
 
     /**
-     * Imputa la factura a la partida de esa cuenta, ese periodo y esa moneda, y deja escrito cuanto y donde: es lo que
+     * Imputa la factura a la partida de su centro, esa cuenta, ese periodo y esa moneda (R-CTB-51), y deja escrito cuanto y donde: es lo que
      * despues permite devolverlo si la factura se anula.
      *
      * <p>Devuelve false si no hay partida: **gastar en una cuenta sin presupuestar no se
@@ -120,12 +121,19 @@ public class PresupuestoRepositorio {
      * frenar el negocio.
      */
     public boolean imputar(
-            DSLContext dsl, UUID facturaId, UUID cuentaId, UUID periodoId, BigDecimal monto, String moneda) {
+            DSLContext dsl,
+            UUID facturaId,
+            UUID centroId,
+            UUID cuentaId,
+            UUID periodoId,
+            BigDecimal monto,
+            String moneda) {
         return dsl.execute(
                         """
                 WITH p AS (
                   UPDATE erp.partida_presupuestaria SET monto_ejecutado = monto_ejecutado + ?
                    WHERE cuenta_contable_id = ? AND periodo_contable_id = ? AND moneda = ?
+                     AND presupuesto_id IN (SELECT id FROM erp.presupuesto WHERE centro_costo_id = ?)
                   RETURNING id)
                 INSERT INTO erp.ejecucion_presupuestaria
                     (factura_proveedor_id, partida_presupuestaria_id, movimiento, monto, moneda, registrada_en)
@@ -135,6 +143,7 @@ public class PresupuestoRepositorio {
                         cuentaId,
                         periodoId,
                         moneda,
+                        centroId,
                         facturaId,
                         monto,
                         moneda)
@@ -177,13 +186,22 @@ public class PresupuestoRepositorio {
                         f.get("monto_ejecutado", BigDecimal.class)));
     }
 
-    public Optional<UUID> estadoDe(DSLContext dsl, UUID periodoId, String tipo) {
-        return dsl.select(DSL.field("id", UUID.class))
-                .from(DSL.table(DSL.name("erp", "estado_financiero_generado")))
-                .where(DSL.field("periodo_contable_id", UUID.class)
-                        .eq(periodoId)
-                        .and(DSL.field("tipo", String.class).eq(tipo)))
-                .fetchOptional(f -> f.get("id", UUID.class));
+    /** El ya generado de ese mes, tipo y situacion. Los de antes de sellar la situacion cuentan por la fecha del cierre. */
+    public Optional<UUID> estadoDe(DSLContext dsl, UUID periodoId, String tipo, Situacion situacion) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                SELECT g.id FROM erp.estado_financiero_generado g
+                 WHERE g.periodo_contable_id = ? AND g.tipo = ?
+                   AND COALESCE(g.datos ->> 'situacion',
+                                CASE WHEN EXISTS (SELECT 1 FROM erp.cierre_periodo_contable c
+                                                   WHERE c.periodo_contable_id = g.periodo_contable_id
+                                                     AND c.cerrado_en <= g.generado_en)
+                                     THEN 'DEFINITIVO' ELSE 'PROVISORIO' END) = ?
+                """,
+                        periodoId,
+                        tipo,
+                        situacion.name()))
+                .map(f -> f.get("id", UUID.class));
     }
 
     public UUID guardarEstado(

@@ -11,21 +11,22 @@ import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
 import { CampoDeArchivo } from '../comun/campo-de-archivo'
-import { COLUMNAS, errorDePlanilla, errorDeZip, type Importacion } from './dominio/importacion'
+import { COLUMNAS, errorDePlanilla, errorDeZip, paraUnaPlanilla, type Importacion } from './dominio/importacion'
+import { PlantillaDeCatalogo } from './plantilla-de-catalogo'
 import { VistaPreviaDeImportacion } from './vista-previa-de-importacion'
 
 type Campo = 'planilla' | 'imagenes'
 const PASOS = ['Cargar la planilla', 'Revisar', 'Listo']
 
 /**
- * CU-144 · importar el catálogo en tres pasos: cargar (planilla y ZIP opcional), revisar la vista previa validada por
+ * CU-144 · importar el catálogo en tres pasos: cargar (planilla y ZIP de imágenes), revisar la vista previa validada por
  * celda, y confirmar o descartar. NADA se crea hasta confirmar; confirmar dos veces crea una sola vez (clave de
  * idempotencia y precondición en el servidor). Cada envío bloquea su botón mientras viaja.
  */
 @Component({
   selector: 'ap-vista-de-importacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, BarraDePasos, Boton, CabeceraDePagina, CampoDeArchivo, DialogoDeConfirmacion, NotaDeVista, RouterLink, VistaPreviaDeImportacion],
+  imports: [Alerta, BarraDePasos, Boton, CabeceraDePagina, CampoDeArchivo, DialogoDeConfirmacion, NotaDeVista, PlantillaDeCatalogo, RouterLink, VistaPreviaDeImportacion],
   template: `
     <ap-cabecera-de-pagina eyebrow="Negocio" titulo="Importar catálogo" descripcion="Cargá muchos productos de una vez desde una planilla. Antes de crear nada, te mostramos cómo quedó cada fila." />
     <ap-barra-de-pasos [pasos]="pasos" [actual]="paso()" />
@@ -34,8 +35,9 @@ const PASOS = ['Cargar la planilla', 'Revisar', 'Listo']
       @case (1) {
         <form class="tarjeta" novalidate aria-labelledby="titulo-carga" (submit)="$event.preventDefault(); cargar()">
           <h2 id="titulo-carga">Elegí tus archivos</h2>
+          <ap-plantilla-de-catalogo />
           <ap-campo-de-archivo etiqueta="Planilla de productos" aceptar=".csv,.xlsx" icono="archivoCsv" ayuda="CSV o XLSX, hasta 500 filas y 2 MB." [error]="errorDe('planilla')" (elegido)="planilla.set($event); limpiar()" />
-          <ap-campo-de-archivo etiqueta="Imágenes en ZIP" aceptar=".zip" icono="carpeta" [opcional]="true" ayuda="Un ZIP de hasta 50 MB con los archivos que nombra la columna «imagen»." [error]="errorDe('imagenes')" (elegido)="imagenes.set($event); limpiar()" />
+          <ap-campo-de-archivo etiqueta="Imágenes en ZIP" aceptar=".zip" icono="carpeta" ayuda="Un ZIP de hasta 50 MB con una imagen por producto, con el nombre que pusiste en la columna «imagen»." [error]="errorDe('imagenes')" (elegido)="imagenes.set($event); limpiar()" />
           @if (error(); as e) { @if (!e.campo) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> } }
           <div class="acciones">
             <ap-boton tipo="submit" variante="primario" icono="subir" [cargando]="!!enviando()">{{ enviando() ? 'Validando la planilla…' : 'Validar planilla' }}</ap-boton>
@@ -169,7 +171,7 @@ export class VistaDeImportacion {
     this.clave.cerrar(e)
     this.enviando.set(false)
     this.confirmando.set(false)
-    const traducido = errorDeFormulario(e, porCodigo, ['planilla', 'imagenes'] as const)
+    const traducido = errorDeFormulario({ ...e, mensaje: paraUnaPlanilla(e) }, porCodigo, ['planilla', 'imagenes'] as const)
     this.error.set(campo && !traducido.campo ? { ...traducido, campo } : traducido)
   }
 }

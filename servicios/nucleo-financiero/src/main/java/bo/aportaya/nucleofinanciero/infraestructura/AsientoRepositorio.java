@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 import static bo.aportaya.nucleofinanciero.generado.Tables.ASIENTO_CONTABLE;
 import static bo.aportaya.nucleofinanciero.generado.Tables.MOVIMIENTO_CONTABLE;
 
+import bo.aportaya.plataforma.datos.Datos;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -103,6 +104,14 @@ public class AsientoRepositorio {
                 .fetchOptional(r -> r.value1());
     }
 
+    /** Si la base le encontro un mes abierto. Sin mes, ningun balance lo suma. */
+    public boolean tienePeriodo(DSLContext dsl, UUID id) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(ASIENTO_CONTABLE)
+                .where(ASIENTO_CONTABLE.ID.eq(id))
+                .and(ASIENTO_CONTABLE.PERIODO_CONTABLE_ID.isNotNull()));
+    }
+
     /** Un asiento de un origen, con el original al que reversa (si es una reversa de CU-24). */
     public record AsientoDelOrigen(UUID id, long numero, UUID asientoReversaId) {}
 
@@ -139,5 +148,23 @@ public class AsientoRepositorio {
                 .from(MOVIMIENTO_CONTABLE)
                 .where(MOVIMIENTO_CONTABLE.ASIENTO_ID.eq(asientoId))
                 .fetch(r -> new MovimientoExistente(r.value1(), r.value2(), r.value3(), r.value4()));
+    }
+
+    /**
+     * El asiento de una operacion que no lo lleva enlazado porque se le agrego despues (el libro es append-only): apunta a ella por
+     * su origen. Las de un socio no entran: su asiento llega por evento y su contra-asiento tambien.
+     */
+    public Optional<UUID> asientoAgregado(DSLContext dsl, UUID transaccionId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
+                        """
+                                SELECT a.id FROM nucleo_financiero.asiento_contable a
+                                 WHERE a.origen_tipo = 'BILLETERA' AND a.origen_id = ? AND a.asiento_reversa_id IS NULL
+                                   AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+                                                     JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+                                                    WHERE m.transaccion_id = a.origen_id AND c.tipo = 'SOCIO_COMERCIAL')
+                                 ORDER BY a.numero LIMIT 1
+                                """,
+                        transaccionId)
+                .map(f -> f.get(0, UUID.class)));
     }
 }

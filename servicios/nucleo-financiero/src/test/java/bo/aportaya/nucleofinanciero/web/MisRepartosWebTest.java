@@ -12,6 +12,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
+import bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto;
 import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad;
@@ -20,6 +21,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRepartos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldo;
+import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto;
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Espera;
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Tipo;
@@ -45,6 +47,7 @@ import org.springframework.test.web.servlet.MockMvc;
             MovimientosDeLaBilletera.class,
             QrDeLaBilletera.class,
             ConsultarRetiro.class,
+            InteresEnLaBilletera.class,
             ConsultarRecarga.class,
             BandejaDeRecargas.class,
             ConsultarSaldo.class,
@@ -53,6 +56,7 @@ import org.springframework.test.web.servlet.MockMvc;
             CU13RetenerSaldo.class,
             CU13LiberarRetencionDelMercado.class,
             CU14ReversarTransaccion.class,
+            CU14RechazarReverso.class,
             CU15EmitirExtracto.class,
             CU17BloquearPorAutoridad.class
         })

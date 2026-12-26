@@ -23,21 +23,7 @@ const Map<String, String> erroresDeGrupos = {
       'No pudimos comprobar la identidad de quien entra. El cupo sigue siendo tuyo: '
       'probá de nuevo en unos minutos.',
 
-  // CU-65 · salir de un grupo.
-  'AP-CU65-01':
-      'Ya no figurás como integrante activo de este grupo. Volvé a la lista de tus grupos para ver cómo quedó.',
-  'AP-CU65-02':
-      'Todavía tenés aportes pendientes con este grupo. Ponete al día y después pedí salir.',
-  'AP-CU65-04':
-      'Tu turno se está pagando. Esperá a recibir el depósito y después pedí salir.',
-  'AP-CU65-05':
-      'Tus cuotas o un pago tuyo se están registrando. Probá de nuevo en unos minutos.',
-  'AP-CU65-06':
-      'Tenés una cuota vencida en este grupo. Pagala y después pedí salir.',
-  'AP-CU65-07':
-      'No pudimos revisar tus cuotas ahora y seguís en el grupo. Probá de nuevo en unos minutos.',
-  'AP-CU65-08':
-      'La cuenta de lo que te corresponde cambió. Volvé a abrir esta pantalla, revisala y confirmá.',
+  // CU-65 · salir de un grupo: `errores_del_retiro_del_grupo.dart`.
 
   // CU-68 · pedir un lugar y decidir quién entra.
   'AP-CU68-01':
@@ -77,4 +63,6 @@ const Map<String, String> erroresDeGrupos = {
   'AP-CU69-18':
       'El aporte o el tamaño de este grupo pide una etapa de confianza más alta. '
       'Probá con un grupo más chico o de menor aporte.',
+  'AP-CU69-20':
+      'No pudimos crear la invitación y no se envió nada. Esperá un minuto y volvé a intentar.',
 };

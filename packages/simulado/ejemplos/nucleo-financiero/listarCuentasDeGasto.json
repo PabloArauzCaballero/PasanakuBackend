@@ -1,0 +1,47 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarCuentasDeGasto",
+  "metodo": "get",
+  "ruta": "/contabilidad/cuentas-de-gasto",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentas": [
+          {
+            "id": "24e343f6-a669-4566-828a-3690cb4cb95c",
+            "codigo": "codigo",
+            "nombre": "nombre"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentas": [
+          {
+            "id": "24e343f6-a669-4566-828a-3690cb4cb95c",
+            "codigo": "codigo",
+            "nombre": "nombre"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU100-08",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-listarCuentasDeGasto-rechazo"
+      }
+    }
+  }
+}

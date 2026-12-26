@@ -1,5 +1,6 @@
 package bo.aportaya.erp.web;
 
+import bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto;
 import bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros;
 import bo.aportaya.erp.aplicacion.FilasDeErp;
 import bo.aportaya.erp.web.generado.modelo.ActivoEnLista;
@@ -7,6 +8,8 @@ import bo.aportaya.erp.web.generado.modelo.CuentaPorCobrarEnLista;
 import bo.aportaya.erp.web.generado.modelo.Dinero;
 import bo.aportaya.erp.web.generado.modelo.EstadoFinancieroEnLista;
 import bo.aportaya.erp.web.generado.modelo.FacturaEnLista;
+import bo.aportaya.erp.web.generado.modelo.OpcionDeGasto;
+import bo.aportaya.erp.web.generado.modelo.OpcionesDeGasto;
 import bo.aportaya.erp.web.generado.modelo.OrdenEnLista;
 import bo.aportaya.erp.web.generado.modelo.PaginaDeEstadosFinancieros;
 import bo.aportaya.erp.web.generado.modelo.PartidaEnLista;
@@ -57,7 +60,9 @@ final class MapeoDeListados {
                 .centroCostoNombre(o.centroCostoNombre().orElse(null))
                 .estado(OrdenEnLista.EstadoEnum.fromValue(o.estado()))
                 .monto(dinero(o.monto()))
-                .creadaEn(o.creadaEn());
+                .creadaEn(o.creadaEn())
+                .porFacturar(dinero(o.porFacturar()))
+                .creadaPorLaSesion(o.creadaPorLaSesion());
     }
 
     static FacturaEnLista factura(FilasDeErp.Factura f) {
@@ -78,6 +83,8 @@ final class MapeoDeListados {
                 .pedidaPorLaSesion(f.pedidaPorLaSesion())
                 .sinAutor(f.sinAutor())
                 .anulacionPendiente(f.anulacionPendiente())
+                .sinAsignar(f.sinAsignar())
+                .anulacionSinAsentar(f.anulacionSinAsentar())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }
 
@@ -93,7 +100,22 @@ final class MapeoDeListados {
                 .monto(dinero(c.monto()))
                 .cobrado(dinero(c.cobrado()))
                 .anulacionPendiente(c.anulacionPendiente())
+                .abiertaPorLaSesion(c.abiertaPorLaSesion())
+                .sinAutor(c.sinAutor())
+                .sinAsentar(c.sinAsentar())
+                .anulacionSinAsentar(c.anulacionSinAsentar())
                 .saldoPendiente(dinero(c.saldoPendiente()));
+    }
+
+    static OpcionesDeGasto opciones(CU103OpcionesDeGasto.Opciones o) {
+        return new OpcionesDeGasto()
+                .centros(o.centros().stream().map(MapeoDeListados::opcion).toList())
+                .cuentas(o.cuentas().stream().map(MapeoDeListados::opcion).toList())
+                .cuentasDisponibles(o.cuentasDisponibles());
+    }
+
+    private static OpcionDeGasto opcion(CU103OpcionesDeGasto.Opcion o) {
+        return new OpcionDeGasto().id(o.id()).codigo(o.codigo()).nombre(o.nombre());
     }
 
     static PaginaDeEstadosFinancieros estados(CU106ListarEstadosFinancieros.Pagina pagina) {

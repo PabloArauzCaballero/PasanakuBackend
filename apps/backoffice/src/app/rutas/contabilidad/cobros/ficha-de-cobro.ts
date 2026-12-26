@@ -68,9 +68,12 @@ export class FichaDeCobro {
   private readonly enviarCobro = crearCobro()
   private readonly valorInicialDeForma = 'TRANSFERENCIA'
 
-  protected readonly errorDeMonto = computed(() =>
-    this.montoDelContrato() && cobroExcedeElSaldo(this.cuenta(), this.montoDelContrato()!) ? 'El cobro no puede exceder el saldo pendiente de la cuenta.' : undefined,
-  )
+  private readonly intentado = signal(false)
+  protected readonly errorDeMonto = computed(() => {
+    const monto = this.montoDelContrato()
+    if (!monto || /^[0.]+$/.test(monto)) return this.intentado() ? 'Escribí un monto mayor que cero, como 1.240,00.' : undefined
+    return cobroExcedeElSaldo(this.cuenta(), monto) ? 'El cobro no puede exceder el saldo pendiente de la cuenta.' : undefined
+  })
 
   /**
    * `Dialogo` no conoce el dominio: le pasamos ya calculado si hay algo sin guardar.
@@ -106,6 +109,7 @@ export class FichaDeCobro {
   }
 
   protected confirmar(): void {
+    this.intentado.set(true)
     if (this.enviando() || this.entidadCambioConBorradorSucio() || this.errorDeMonto() || !this.montoDelContrato()) return
     this.enviando.set(true)
     this.errorDeEnvio.set(null)

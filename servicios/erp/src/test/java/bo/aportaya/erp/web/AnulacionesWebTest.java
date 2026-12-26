@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo;
@@ -81,6 +82,9 @@ class AnulacionesWebTest {
     private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto opciones;
+
+    @MockitoBean
     private bo.aportaya.erp.aplicacion.ConsultarListadosDeErp listados;
 
     private static final String CONFIRMAR = "{\"resultado\":\"CONFIRMADA\"}";
@@ -111,6 +115,35 @@ class AnulacionesWebTest {
     }
 
     @Test
+    @DisplayName("201, 204 y 200 · el cobro se pide, se confirma y se lista; el caso de un pago no vale para un cobro")
+    void unCobro() throws Exception {
+        when(cu210.pedir(any(), any())).thenReturn(DOCUMENTO);
+        when(cu210.cobrosDe(any(), any()))
+                .thenReturn(java.util.List.of(new bo.aportaya.erp.aplicacion.CU210AnularDocumento.Movimiento(
+                        DOCUMENTO,
+                        bo.aportaya.plataforma.dominio.Dinero.de("10.00", bo.aportaya.plataforma.dominio.Moneda.BOB),
+                        "QR",
+                        java.util.Optional.empty(),
+                        java.time.OffsetDateTime.parse("2026-12-20T14:00:00Z"),
+                        "ANULADO",
+                        java.util.Optional.empty(),
+                        true)));
+        var cobranza = Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_COBRAR");
+        var ruta = "/erp/cobros/{id}/anulacion";
+        enviar(post(ruta, DOCUMENTO), cobranza, "{\"motivo\":\"No entro\",\"caso\":\"NUNCA_ENTRO\"}")
+                .andExpect(status().isCreated());
+        enviar(post(ruta, DOCUMENTO), cobranza, "{\"motivo\":\"No entro\",\"caso\":\"NUNCA_SALIO\"}")
+                .andExpect(status().isBadRequest());
+        enviar(post(ruta + "/resolucion", DOCUMENTO), cobranza, CONFIRMAR).andExpect(status().isNoContent());
+        verify(cu210).resolver(eq(Tipo.COBRO), eq(DOCUMENTO), eq(Resultado.CONFIRMADA), any());
+        mvc.perform(get("/erp/cuentas-por-cobrar/{id}/cobros", DOCUMENTO)
+                        .with(Sesiones.como("AUDITOR_INTERNO", "CONTABILIDAD_ERP_REPORTES")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].estado").value("ANULADO"))
+                .andExpect(jsonPath("$.items[0].anulacionSinAsentar").value(true));
+    }
+
+    @Test
     @DisplayName("401 y 403 · sin token, o con el permiso de otro documento, no se pide ni se confirma")
     void permisoDeOtroDocumento() throws Exception {
         String motivo = "{\"motivo\":\"x\"}";
@@ -132,6 +165,15 @@ class AnulacionesWebTest {
         enviar(post("/erp/cuentas-por-cobrar/{id}/anulacion", DOCUMENTO), compras, motivo)
                 .andExpect(status().isForbidden());
         enviar(post("/erp/cuentas-por-cobrar/{id}/anulacion/resolucion", DOCUMENTO), compras, CONFIRMAR)
+                .andExpect(status().isForbidden());
+        String deCobro = "{\"motivo\":\"x\",\"caso\":\"NUNCA_ENTRO\"}";
+        var pagos = Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR");
+        mvc.perform(json(post("/erp/cobros/{id}/anulacion", DOCUMENTO), deCobro))
+                .andExpect(status().isUnauthorized());
+        enviar(post("/erp/cobros/{id}/anulacion", DOCUMENTO), pagos, deCobro).andExpect(status().isForbidden());
+        enviar(post("/erp/cobros/{id}/anulacion/resolucion", DOCUMENTO), pagos, CONFIRMAR)
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/erp/cuentas-por-cobrar/{id}/cobros", DOCUMENTO).with(pagos))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/erp/facturas-de-proveedor/{id}/pagos", DOCUMENTO).with(cobranza))
                 .andExpect(status().isForbidden());

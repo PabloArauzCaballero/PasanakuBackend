@@ -72,7 +72,10 @@ ninguna
 - `evidencia/h1.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
+- Unión con `61372503e`: `evidencia/h5-union-definitiva.txt`
+
 ## No cubierto
+- Sobre la unión definitiva no se repitieron los recorridos contra servicios reales, ni las suites de los demás servicios.
 - El recorrido de anuncios por pantalla se hizo contra `publicidad` real en un solo ancho y tema, con el ingreso y el almacén de archivos como dobles; no pasó por el gateway.
 - El tamaño aproximado de un público con datos se probó en el servidor y en las specs; en las capturas solo se ve el caso «Todavía no sabemos cuántas personas son».
 - La app con anuncios se probó contra `publicidad` de verdad, salvo la imagen (sin almacén de archivos). No se probó a través del gateway, con un token de `identidad` ni en un teléfono; tampoco el toque de un aviso con Firebase de verdad.

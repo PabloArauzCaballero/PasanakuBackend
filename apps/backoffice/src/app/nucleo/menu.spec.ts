@@ -63,6 +63,20 @@ describe('menú del backoffice', () => {
     expect(textosDePublicidad([])).toEqual([])
   })
 
+  it('«Pagos simulados» solo existe donde el servidor tiene el simulador; sin él, el grupo queda como si no estuviera', () => {
+    const c = sesion(['RECARGA_VER', 'RECARGA_ACREDITAR'])
+    const con = pantallasVisibles(entrada('operacion'), { ...c, haySimulador: () => true })
+    expect(con[0]!.grupo?.map((h) => h.texto)).toEqual(['Recargas de saldo', 'Pagos simulados'])
+    expect(migasDe('/operacion/pagos-simulados', 'Pagos simulados · AportaYa', { ...c, haySimulador: () => true }).at(-1)).toEqual({ texto: 'Pagos simulados' })
+    for (const sin of [c, { ...c, haySimulador: () => false }]) {
+      const pantallas = pantallasVisibles(entrada('operacion'), sin)
+      expect(pantallas.flatMap(hojas).map((h) => h.ruta)).not.toContain('/operacion/pagos-simulados')
+      expect(pantallas[0]).toMatchObject({ texto: 'Recargas y retiros', ruta: '/operacion/recargas' })
+      expect(pantallas[0]!.grupo?.map((h) => h.texto)).toEqual(['Recargas de saldo'])
+      expect(migasDe('/operacion/pagos-simulados', 'No encontrada · AportaYa', sin).at(-1)).toEqual({ texto: 'No encontrada' })
+    }
+  })
+
   it('inválido: una sección cuyas pestañas no puede abrir ninguna no se dibuja, aunque tenga el permiso de sección', () => {
     // `ver:operacion` por CUSTODIA_CONCILIAR, sin AUDITORIA_LEER ni los permisos finos: ninguna pestaña de Operación abre.
     expect(textos(sesion(['CUSTODIA_CONCILIAR']))).toEqual([])
