@@ -167,15 +167,16 @@ describe('Importar catálogo (CU-144)', () => {
   it.each([
     [{ tope: 'PRODUCTOS', maximo: 5, usados: 4, pedidos: 3 }, 'AP-CU175-05', 'La planilla trae 3 productos, tu paquete admite hasta 5 y ya tenés 4.'],
     [{ noIncluido: 'IMPORTACION' }, 'AP-CU175-06', 'Tu paquete no incluye cargar productos con una planilla.'],
+    [{ motivo: 'CODIFICACION' }, 'AP-CU144-01', 'Guardalo como «CSV UTF-8»'],
     [{ noIncluido: 'MODA' }, 'AP-CU175-06', 'La planilla usa una categoría que tu paquete no incluye.'],
-  ])('lo que el paquete no admite se explica al cargar: %o', async (detalle, codigo, texto) => {
+  ])('lo que no se puede cargar se explica: %o', async (detalle, codigo, texto) => {
     const { ctrl, el } = await montar()
     await elegir(el, 'Planilla de productos', csv())
     await elegir(el, 'Imágenes en ZIP', zip())
     boton(el, 'Validar planilla')!.click()
     await estabilizar()
-    fallar(pedido(ctrl, 'POST', RUTA), 409, { ...error(codigo), detalle })
+    fallar(pedido(ctrl, 'POST', RUTA), codigo === 'AP-CU144-01' ? 422 : 409, { ...error(codigo), detalle })
     await estabilizar()
-    expect(el.querySelector('form [role="alert"]')!.textContent).toContain(texto)
+    expect(el.querySelector('form')!.textContent).toContain(texto)
   })
 })

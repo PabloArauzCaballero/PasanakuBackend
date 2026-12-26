@@ -40,8 +40,20 @@ public final class PlanillaDeCatalogo {
     public static class PlanillaInvalida extends RuntimeException {
         private static final long serialVersionUID = 1L;
 
+        private final boolean porCodificacion;
+
         public PlanillaInvalida(String mensaje) {
+            this(mensaje, false);
+        }
+
+        PlanillaInvalida(String mensaje, boolean porCodificacion) {
             super(mensaje);
+            this.porCodificacion = porCodificacion;
+        }
+
+        /** Se arregla guardando el archivo de otra forma, no tocando los encabezados: la pantalla lo dice distinto. */
+        public boolean porCodificacion() {
+            return porCodificacion;
         }
     }
 
@@ -151,7 +163,27 @@ public final class PlanillaDeCatalogo {
             actual.add(celda.toString());
             filas.add(actual);
         }
+        int precio = COLUMNAS.indexOf("precio");
+        filas.stream()
+                .skip(1)
+                .filter(f -> f.size() > precio)
+                .forEach(f -> f.set(precio, precio(f.get(precio), separador)));
         return filas;
+    }
+
+    /**
+     * Una planilla guarda 45.50 como 45.5 y 1240.00 como 1240: se completan los centavos, igual que en el XLSX. Con punto y
+     * coma el decimal puede venir con coma (45,5). Lo que no sea exactamente eso queda como vino y el validador lo marca: un
+     * separador de miles («1.240» o «1.240,00») nunca se adivina.
+     */
+    private static String precio(String valor, char separador) {
+        String v = valor.trim();
+        if (separador == ';' && v.matches("\\d{1,12},\\d{1,2}")) {
+            v = v.replace(',', '.');
+        }
+        return v.matches("\\d{1,12}(\\.\\d{1,2})?")
+                ? new BigDecimal(v).setScale(2, RoundingMode.UNNECESSARY).toPlainString()
+                : valor;
     }
 
     /** Excel en espanol guarda con punto y coma: lo dice el encabezado, donde ningun nombre lleva coma ni punto y coma. */
@@ -175,7 +207,7 @@ public final class PlanillaDeCatalogo {
                     .decode(ByteBuffer.wrap(datos))
                     .toString();
         } catch (CharacterCodingException noEsUtf8) {
-            throw new PlanillaInvalida("El CSV no esta en UTF-8.");
+            throw new PlanillaInvalida("El CSV no esta en UTF-8.", true);
         }
         for (int i = 0; i < texto.length(); i++) {
             char c = texto.charAt(i);

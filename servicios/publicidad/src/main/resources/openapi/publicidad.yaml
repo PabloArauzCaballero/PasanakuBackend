@@ -1980,7 +1980,7 @@ paths:
         '413': { description: Planilla o ZIP por encima del limite }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU144-01 PLANILLA_ILEGIBLE · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
+          # AP-CU144-01 PLANILLA_ILEGIBLE (detalle.motivo CODIFICACION si el CSV no es UTF-8) · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
         '403':
           description: Sin permiso · AP-CU147-04 ROL_INSUFICIENTE (ATENCION)
           content:

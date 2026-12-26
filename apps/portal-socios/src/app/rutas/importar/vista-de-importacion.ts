@@ -11,7 +11,7 @@ import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
 import { CampoDeArchivo } from '../comun/campo-de-archivo'
-import { COLUMNAS, errorDePlanilla, errorDeZip, porElPaquete, type Importacion } from './dominio/importacion'
+import { COLUMNAS, errorDePlanilla, errorDeZip, paraUnaPlanilla, type Importacion } from './dominio/importacion'
 import { PlantillaDeCatalogo } from './plantilla-de-catalogo'
 import { VistaPreviaDeImportacion } from './vista-previa-de-importacion'
 
@@ -171,7 +171,7 @@ export class VistaDeImportacion {
     this.clave.cerrar(e)
     this.enviando.set(false)
     this.confirmando.set(false)
-    const traducido = errorDeFormulario({ ...e, mensaje: porElPaquete(e) }, porCodigo, ['planilla', 'imagenes'] as const)
+    const traducido = errorDeFormulario({ ...e, mensaje: paraUnaPlanilla(e) }, porCodigo, ['planilla', 'imagenes'] as const)
     this.error.set(campo && !traducido.campo ? { ...traducido, campo } : traducido)
   }
 }

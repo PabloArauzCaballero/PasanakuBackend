@@ -37,6 +37,7 @@ const FORMATO_POR_COLUMNA: Partial<Record<Columna, string>> = {
 }
 
 export function explicarCelda(e: Fila['errores'][number]): string {
+  if (e.codigo === 'FUERA_DE_RANGO' && e.columna === 'titulo') return 'Escribí entre 3 y 120 letras.'
   if (e.codigo === 'FORMATO') return FORMATO_POR_COLUMNA[e.columna] ?? 'El formato no es válido.'
   return POR_CODIGO[e.codigo] ?? 'Revisá este dato.'
 }
@@ -61,9 +62,10 @@ export function errorDeZip(archivo: File | null): string | undefined {
   return undefined
 }
 
-/** Lo que el paquete no admite, dicho para una planilla (AP-CU175-05 y 06). Los números vienen del servidor. */
-export function porElPaquete(e: { codigo?: string; mensaje: string; detalle?: Record<string, unknown> }): string {
-  const { maximo, usados, pedidos, noIncluido } = e.detalle ?? {}
+/** Lo que pasó, dicho para una planilla: la codificación (AP-CU144-01) y lo que el paquete no admite (AP-CU175-05 y 06). Los números vienen del servidor. */
+export function paraUnaPlanilla(e: { codigo?: string; mensaje: string; detalle?: Record<string, unknown> }): string {
+  const { maximo, usados, pedidos, noIncluido, motivo } = e.detalle ?? {}
+  if (e.codigo === 'AP-CU144-01' && motivo === 'CODIFICACION') return 'El CSV no está en UTF-8 y se perderían los acentos. Guardalo como «CSV UTF-8» o como libro de Excel (.xlsx) y volvé a subirlo.'
   if (e.codigo === 'AP-CU175-06') return noIncluido === 'IMPORTACION' ? 'Tu paquete no incluye cargar productos con una planilla. Cargalos de a uno o pedinos cambiar de paquete.' : 'La planilla usa una categoría que tu paquete no incluye. Cambiala o pedinos cambiar de paquete.'
   if (e.codigo !== 'AP-CU175-05') return e.mensaje
   const cuenta = [maximo, usados, pedidos].every((n) => typeof n === 'number') ? `La planilla trae ${pedidos} productos, tu paquete admite hasta ${maximo} y ya tenés ${usados}.` : 'La planilla trae más productos de los que admite tu paquete.'
