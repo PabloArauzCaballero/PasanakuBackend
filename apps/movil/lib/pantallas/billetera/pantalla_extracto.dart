@@ -9,8 +9,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/cu15_emitir_extracto.dart';
+import '../../dominio/errores.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
+import '../../proveedores/sesion.dart' show relojDeSesionProvider;
 import 'eleccion_de_periodo.dart';
+import 'hoy_en_la_paz.dart';
 import 'recargable.dart';
 import 'resultado_del_extracto.dart';
 import 'textos.dart';
@@ -38,14 +41,39 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
     with ConProteccionDePantalla<PantallaExtracto> {
   late DateTimeRange? _rango = widget.rangoInicial;
 
+  DateTime get _hoy => hoyEnLaPaz(ref.read(relojDeSesionProvider)());
+
   Future<void> _elegirPeriodo() async {
-    final ahora = DateTime.now();
+    final hoy = _hoy;
     final elegido = await showDateRangePicker(
       context: context,
-      firstDate: ahora.subtract(const Duration(days: 365 * 5)),
-      lastDate: ahora,
+      firstDate: hoy.subtract(const Duration(days: 365 * 5)),
+      lastDate: hoy,
     );
     if (elegido != null) setState(() => _rango = elegido);
+  }
+
+  /// Lo que se arregla con otras fechas y no reintentando: el botón de arriba las cambia.
+  Widget? _delPeriodo(DateTimeRange rango) {
+    final extracto = ref.watch(
+      extractoProvider(
+        ParametrosExtracto(
+          cuentaId: widget.cuentaId,
+          desde: rango.start,
+          hasta: rango.end,
+        ),
+      ),
+    );
+    final mensaje = switch (extracto.error) {
+      _ when extracto.isLoading => null,
+      ErrorDeApi(codigo: 'AP-CU15-04') =>
+        TextosDelExtracto.extractoRangoInvalido,
+      final ErrorDeApi e when e.codigo == 'AP-CU15-10' => e.mensaje,
+      _ => null,
+    };
+    return mensaje == null
+        ? null
+        : EstadoVacio(icono: IconosDeMarca.periodo, mensaje: mensaje);
   }
 
   /// La acción de elegir fechas. Sin período es la única acción de la pantalla y va dentro
@@ -103,49 +131,52 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
                           titulo: TextosBilletera.elegiUnPeriodo,
                           mensaje: TextosBilletera.sinExtractoDetalle,
                           accion: EleccionDePeriodo(
+                            hoy: _hoy,
                             alElegir: (r) => setState(() => _rango = r),
                             otrasFechas: _botonDePeriodo(
                               texto: TextosDelExtracto.elegirFechas,
                             ),
                           ),
                         )
-                      : EstadoDePantalla(
-                          valor: ref.watch(
-                            extractoProvider(
-                              ParametrosExtracto(
-                                cuentaId: widget.cuentaId,
-                                desde: rango.start,
-                                hasta: rango.end,
-                              ),
-                            ),
-                          ),
-                          etiquetaDeCarga: TextosBilletera.generandoExtracto,
-                          // Un mes quieto también tiene su saldo y se puede bajar: lo vacío
-                          // es solo la lista, que ya lo dice.
-                          mensajeVacio:
-                              TextosBilletera.sinMovimientosEnElPeriodo,
-                          vacio: (_) => false,
-                          reintentar: () => ref.invalidate(
-                            extractoProvider(
-                              ParametrosExtracto(
-                                cuentaId: widget.cuentaId,
-                                desde: rango.start,
-                                hasta: rango.end,
-                              ),
-                            ),
-                          ),
-                          exito: (e) => e.emitido
-                              ? ResultadoDelExtracto(
-                                  cuentaId: widget.cuentaId,
-                                  rango: rango,
-                                  extracto: e,
-                                )
-                              : const EstadoVacio(
-                                  icono: IconosDeMarca.sinDatos,
-                                  mensaje:
-                                      TextosDelExtracto.extractoNoDisponible,
+                      : _delPeriodo(rango) ??
+                            EstadoDePantalla(
+                              valor: ref.watch(
+                                extractoProvider(
+                                  ParametrosExtracto(
+                                    cuentaId: widget.cuentaId,
+                                    desde: rango.start,
+                                    hasta: rango.end,
+                                  ),
                                 ),
-                        ),
+                              ),
+                              etiquetaDeCarga:
+                                  TextosBilletera.generandoExtracto,
+                              // Un mes quieto también tiene su saldo y se puede bajar: lo vacío
+                              // es solo la lista, que ya lo dice.
+                              mensajeVacio:
+                                  TextosBilletera.sinMovimientosEnElPeriodo,
+                              vacio: (_) => false,
+                              reintentar: () => ref.invalidate(
+                                extractoProvider(
+                                  ParametrosExtracto(
+                                    cuentaId: widget.cuentaId,
+                                    desde: rango.start,
+                                    hasta: rango.end,
+                                  ),
+                                ),
+                              ),
+                              exito: (e) => e.emitido
+                                  ? ResultadoDelExtracto(
+                                      cuentaId: widget.cuentaId,
+                                      rango: rango,
+                                      extracto: e,
+                                    )
+                                  : const EstadoVacio(
+                                      icono: IconosDeMarca.sinDatos,
+                                      mensaje: TextosDelExtracto
+                                          .extractoNoDisponible,
+                                    ),
+                            ),
                 ),
               ),
             ],
