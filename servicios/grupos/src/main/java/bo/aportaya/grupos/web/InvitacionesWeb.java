@@ -3,6 +3,7 @@ package bo.aportaya.grupos.web;
 import bo.aportaya.grupos.aplicacion.CU69Enlace;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.dominio.AdmisionSinConfirmar;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.DetalleEnlaceInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaAceptacionInvitacion;
@@ -144,7 +145,7 @@ public class InvitacionesWeb {
         var datos = enlaces.datosDe(cuerpo.getTokenId(), ctx);
         exigirEnlaceValido(cuerpo.getTokenId(), cuerpo.getToken(), datos.telefono(), datos.kycMinimo());
         var restriccion = afuera.restriccion(ctx.usuarioId());
-        if (!restriccion.confirmada()) throw HechosDeOtrosServicios.Restriccion.errorSinConfirmar();
+        if (!restriccion.confirmada()) throw AdmisionSinConfirmar.alEntrar();
         if (restriccion.vigente()) {
             throw new ErrorDeNegocio(CodigoError.de(68, 1), "Tenés una restricción vigente.");
         }

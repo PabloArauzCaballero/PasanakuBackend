@@ -1,5 +1,6 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
+import bo.aportaya.grupos.dominio.AdmisionSinConfirmar;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.ConsumoInvitacion;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.TokenInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
 
@@ -74,10 +76,11 @@ final class TokensDeInvitacionPorHttp {
                     .body(Validacion.class));
             return resultado != null && resultado.valido();
         } catch (RuntimeException noSePudoValidar) {
-            // Denegar por omision: sin respuesta de identidad el enlace no vale. Pero que se VEA que no se pudo
-            // validar: de otro modo una caida entre servicios es indistinguible de «enlace vencido».
             BITACORA.warn("identidad no pudo validar el enlace de invitacion: {}", queFallo(noSePudoValidar));
-            return false;
+            // Un rechazo suyo (4xx) es un enlace que no vale. Que no conteste no lo es: no se entra, pero se puede
+            // reintentar con el mismo enlace.
+            if (noSePudoValidar instanceof HttpClientErrorException) return false;
+            throw AdmisionSinConfirmar.alEntrar();
         }
     }
 

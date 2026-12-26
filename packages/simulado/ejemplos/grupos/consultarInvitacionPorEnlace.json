@@ -64,8 +64,8 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU68-08",
-        "mensaje": "Solicitud no encontrada",
+        "codigo": "AP-CU68-21",
+        "mensaje": "Admision sin confirmar",
         "detalle": {},
         "trazaId": "traza-consultarInvitacionPorEnlace-rechazo"
       }

@@ -253,7 +253,8 @@ class CU69EnlaceDeGrupoTest extends BaseDeCU68 {
 
     private CU68Postular.EntradaPostulacion entradaSinConfirmar() {
         return new CU68Postular.EntradaPostulacion(
-                grupo, (short) 1, null, true, null, true, 50, 0, uno(), uno(), uno(), uno(), false, false, false, true);
+                grupo, (short) 1, null, false, null, true, 50, 0, uno(), uno(), uno(), uno(), false, false, false,
+                true);
     }
 
     private CU68Postular.EntradaPostulacion entrada(boolean kyc) {

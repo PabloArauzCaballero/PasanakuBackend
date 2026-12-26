@@ -167,7 +167,7 @@ public class CU68Postular {
             boolean reputacionSinDatos,
             boolean concentracionSinDatos,
             boolean reputacionExcluyente,
-            boolean restriccionSinConfirmar) {
+            boolean admisionSinConfirmar) {
         /** Con datos completos: el motor no tiene nada que marcar como SIN_DATOS. */
         public EntradaPostulacion(
                 UUID grupoId,

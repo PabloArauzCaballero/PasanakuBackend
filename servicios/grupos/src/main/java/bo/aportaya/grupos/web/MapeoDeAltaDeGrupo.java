@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.web;
 
 import bo.aportaya.grupos.aplicacion.CU20CrearGrupo;
+import bo.aportaya.grupos.dominio.AdmisionSinConfirmar;
 import bo.aportaya.grupos.dominio.Etapas;
 import bo.aportaya.grupos.dominio.GrupoNuevo;
 import bo.aportaya.grupos.dominio.TraspasoAdmisible;
@@ -50,8 +51,9 @@ final class MapeoDeAltaDeGrupo {
         // suficiente y queda como su administrador, sin custodia (regla 91.5).
         // Quien abre un grupo tiene que cumplir el minimo de verificacion que el grupo le va a exigir a
         // los demas (BASICO por omision, como lo fija el alta). Nivel dicho por identidad; sin
-        // respuesta vale NINGUNO. Supuesto a confirmar con el oficial de cumplimiento.
-        if (!TraspasoAdmisible.NivelDeKyc.suficiente(afuera.nivelDeKyc(usuarioId), KYC_MINIMO_DEL_CREADOR)) {
+        // respuesta no se abre el grupo y se puede reintentar. Supuesto a confirmar con el oficial de cumplimiento.
+        String nivel = afuera.nivelDeKycSiResponde(usuarioId).orElseThrow(AdmisionSinConfirmar::alCrear);
+        if (!TraspasoAdmisible.NivelDeKyc.suficiente(nivel, KYC_MINIMO_DEL_CREADOR)) {
             throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                     bo.aportaya.plataforma.dominio.CodigoError.de(20, 5),
                     "Necesitas elevar tu nivel de verificacion antes de crear un grupo.");

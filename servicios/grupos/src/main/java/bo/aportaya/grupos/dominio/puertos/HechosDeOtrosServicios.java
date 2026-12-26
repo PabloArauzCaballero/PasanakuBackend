@@ -1,7 +1,5 @@
 package bo.aportaya.grupos.dominio.puertos;
 
-import bo.aportaya.plataforma.dominio.CodigoError;
-import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
@@ -103,6 +101,7 @@ public interface HechosDeOtrosServicios {
     TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono);
 
     /** Identidad coteja el secreto y el telefono con la sesion autenticada, sin consumir el enlace. */
+    /** Falla con 503 si identidad no contesta: un enlace que no se pudo mirar no es un enlace vencido. */
     boolean enlaceDeInvitacionValido(UUID tokenId, String token, String telefonoE164, String kycMinimo);
 
     ConsumoInvitacion consumirInvitacion(UUID tokenId, UUID grupoId, UUID clave, String token);
@@ -116,15 +115,15 @@ public interface HechosDeOtrosServicios {
 
     /**
      * Nivel de KYC vigente de una persona (NINGUNO, BASICO, INTERMEDIO, COMPLETO). Lo dice
-     * {@code identidad}. Sin respuesta, o con un nivel desconocido, vale NINGUNO: denegar por omision. Es lo que usan
-     * el alta de grupo y la postulacion; el traspaso distingue la caida con {@link #nivelDeKycSiResponde}.
+     * {@code identidad}. Sin respuesta, o con un nivel desconocido, vale NINGUNO: denegar por omision. A una
+     * persona no se le dice con esto que le falta verificarse: para eso esta {@link #nivelDeKycSiResponde}.
      */
     String nivelDeKyc(UUID usuarioId);
 
     /**
      * Como {@link #nivelDeKyc} pero sin disfrazar la caida: vacio SOLO si {@code identidad} no contesto (red, circuito
      * abierto, 5xx, cuerpo ilegible u otro rechazo que no sea «no existe»); una persona sin KYC es {@code NINGUNO}, no
-     * vacio. Lo usa el traspaso (D26): la caida es 503 reintentable, no un KYC no aprobado (regla 98.2.4: falla
+     * vacio. Lo usan el traspaso (D26), el ingreso y el alta de grupo: la caida es 503 reintentable, no un KYC no aprobado (regla 98.2.4: falla
      * cerrada, pero con su causa). Por omision responde como {@link #nivelDeKyc}, para los dobles que no la distinguen.
      */
     default java.util.Optional<String> nivelDeKycSiResponde(UUID usuarioId) {
@@ -178,14 +177,6 @@ public interface HechosDeOtrosServicios {
         /** Sin respuesta de garantia. */
         public static Restriccion sinConfirmar() {
             return new Restriccion(true, null, false);
-        }
-
-        /** No se entra, y no se afirma una restriccion que nadie confirmo: 503, se puede reintentar. */
-        public static ServicioNoDisponible errorSinConfirmar() {
-            return new ServicioNoDisponible(
-                    CodigoError.de(68, 21),
-                    "Ahora no podemos comprobar si podés entrar. No se hizo ningún cambio: probá de nuevo en unos minutos.",
-                    60);
         }
     }
 }

@@ -35,7 +35,7 @@ final class PersonasPorHttp {
 
     /**
      * Vacio si identidad no contesto: red caida, circuito abierto, 5xx, cuerpo ilegible u otro rechazo que no es «no
-     * existe». Un 404 es una persona sin KYC: NINGUNO. {@link #nivelDeKyc} no cambia (alta de grupo y postulacion).
+     * existe». Un 404 es una persona sin KYC: NINGUNO.
      */
     Optional<String> nivelDeKycSiResponde(UUID usuarioId) {
         try {

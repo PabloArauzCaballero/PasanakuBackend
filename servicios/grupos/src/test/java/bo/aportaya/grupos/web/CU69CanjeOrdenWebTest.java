@@ -126,7 +126,7 @@ class CU69CanjeOrdenWebTest {
         when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
         when(afuera.reputacion(any())).thenReturn(new HechosDeOtrosServicios.Reputacion(false, BigDecimal.ZERO));
         when(afuera.morososDelGrupo(any())).thenReturn(0);
-        when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+        when(afuera.nivelDeKycSiResponde(any())).thenReturn(Optional.of("BASICO"));
     }
 
     private ResultActions canjear() throws Exception {

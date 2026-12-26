@@ -83,7 +83,7 @@ paths:
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
         '503':
           $ref: '#/components/responses/ServicioNoDisponible'
-          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia no contesto; nadie entro y se puede reintentar
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
   /grupos/{grupoId}/invitaciones/{invitacionId}/revocacion:
     post:
       operationId: revocarInvitacionDelGrupo     # CU-69
@@ -863,7 +863,7 @@ paths:
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
         '503':
           $ref: '#/components/responses/ServicioNoDisponible'
-          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia no contesto; nadie entro y se puede reintentar
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
 
   /grupos/invitaciones/enlace/consultar:
     post:
@@ -882,6 +882,9 @@ paths:
               schema: { $ref: '#/components/schemas/DetalleEnlaceInvitacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: identidad no contesto; el enlace sigue sirviendo
 
   /grupos/invitaciones/enlace/aceptar:
     post:
@@ -912,7 +915,7 @@ paths:
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
         '503':
           $ref: '#/components/responses/ServicioNoDisponible'
-          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia no contesto; nadie entro y se puede reintentar
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
 
   /grupos/obligaciones/admisibilidad:
     get:
@@ -1220,7 +1223,7 @@ paths:
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
         '503':
           $ref: '#/components/responses/ServicioNoDisponible'
-          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia no contesto; nadie entro y se puede reintentar
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
 
   /grupos:
     post:
@@ -1267,6 +1270,9 @@ paths:
           # AP-CU20-08 ETAPA_MINIMA_INVALIDA (no esta en el catalogo, o esta por encima de la etapa del organizador)
           # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (D31: ya hay `detalle.maximo` grupos vivos en la plataforma; 422; con
           #            maximo 0 es la pausa de altas. Parametro `aportaya.piloto.max-grupos-vivos`, fuente: Pablo, D31, 2026-12-09)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU20-10 VERIFICACION_SIN_CONFIRMAR: identidad no contesto; no se creo ningun grupo y se puede reintentar
 
   /grupos/participantes/resolver-alias:
     post:
