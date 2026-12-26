@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { permisosDeCargo } from './apoyo/cargos'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
 /**
@@ -103,7 +104,7 @@ for (const vista of VISTAS) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height })
         await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
         await preparar(page, vista)
-        await iniciarSesionDePrueba(page, ['ver:operacion', 'TESORERIA', 'TESORERIA_OPERAR'])
+        await iniciarSesionDePrueba(page, permisosDeCargo('TESORERIA'))
         await navegarSinRecargar(page, '/operacion/pagos-sin-aplicar')
         await expect(page.getByRole('heading', { level: 1, name: /Pagos sin aplicar/ })).toBeVisible()
         if ('recargas' in vista) await page.getByRole('tab', { name: 'Recargas' }).click()
