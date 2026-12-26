@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 16:20 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 20:20 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -18,6 +18,16 @@ Las letras son sesiones de trabajo: R1 dinero · R2 app y negocios · R3 pantall
 R6 cargos reales y pantallas · R7 dinero · T1 y T2 ensayos con servicios reales · D1 pases · E1 a E18 escribieron el código.
 Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien distinto de quien escribió.
 
+**Estado de las tandas (manda sobre lo de más abajo)**
+
+- **Primera tanda, en `dev`:** #1204, fusionada a las 20:09 UTC en `ace97e8dca76c7ad4c543b8146b1e1056633b4fa`, con #1178, #1202, la 316,
+  las pruebas de la 302 y el cierre diario. CI de `dev`: corrida 52001969585. «Release iOS» se comprueba ahí.
+- **Segunda tanda, PR #1205 a `dev`:** rama `claude/f1-tanda-dos-servidor-20261226`, con 304, 305, 306, 309, 311, 312, mejora visual, #1017,
+  #1030, #1044 y #1195. Se fusiona con la CI del PR en verde, `dev` sin cambios y la revisión de la unión aprobada en su punta.
+- **#1203 (a `test`)** no lleva ninguna de las dos: el ensayo se hizo sin ellas. No actualizarlo antes del pase.
+- **Siguen fuera:** 307 y #1147.
+- **Para después:** `--rerun` en las dos tareas del paso 18b de la CI (305), y el último commit de documentos de la 306 (`6ff612cea`).
+
 **Primeros pasos**
 
 1. **#1196 ya está en `dev`** (fusionada a las 07:21 UTC): `2dbb9fbc1152b9a756753619075355f3a44a3049`, con todo el paso 1, #1189 y #1200.
@@ -33,7 +43,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 
 | Rama | Commit | Qué tiene |
 |---|---|---|
-| `dev` | `2dbb9fbc1` | Hasta #1196: todo el paso 1 |
+| `dev` | `ace97e8dc` | Hasta #1204: el paso 1 y la primera tanda |
 | `test` | `2cb096d08` | Hasta #1199. Se despliega sola: no fusionar sin seguir la guía del pase |
 | `main` | `38e5fe977` | Producción, sin este lote |
 
