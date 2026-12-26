@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:43 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:45 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -89,11 +89,12 @@ Definitiva: `61372503e`. Base `88e35be31`. Los vistos de una pieza no aprueban l
 Antes de fusionarla: que contenga cada commit de la tabla y NO contenga `f4ba6eaa7`, `0c9c8e696` ni `1e8b4b37d` (comprobado
 sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `61372503e` y toda la CI en verde.
 
-**Vistos sobre el commit final `61372503e`, sujetos a su CI:** R5 (permisos, escrito en #1196) y R7 (dinero). **Faltan:** R1
-(lleva núcleo y ERP completos, 2.320 pruebas sin fallas; le quedan aportes, garantía, inversiones, cumplimiento, grupos y
-auditoría), R2 (aprobó `50c9180b7`; le queda la pantalla de invitar, `b11ca9581`), R3 (peso del panel, tableros y #1023), R4
-(aprobó 209, 258, 276, #1200 y la unión de E1; le quedan núcleo y transparencia para #1023) y R6 (279, repartos, accesos).
-T2 pasó con servicios reales 250, 261 y 270. D1 comparó 481 ramas y ensayó los datos sobre `26e19ad9f`: bien.
+**Vistos sobre el commit final `61372503e`, sujetos a su CI:** R4 (servicios), R5 (permisos, escrito en #1196) y R7 (dinero).
+**Faltan:** R1 (3.141 pruebas sin fallas en núcleo, ERP y aportes; le quedan garantía, inversiones, cumplimiento, auditoría y
+grupos; su estado está en #1196), R2 (aprobó `50c9180b7`; le queda la pantalla de invitar, `b11ca9581`), R3 (peso del panel,
+tableros y #1023) y R6 (pagos, carreras, alarmas, esquema y permisos por cargo bien, 2.386 pruebas de pantallas sin fallas;
+le queda entrar con cada cargo, las capturas y la suite de identidad; su conforme depende del E2E de la CI).
+T2 pasó con servicios reales 250, 261 y 270. D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
 
 **Condiciones de R7 para subirla:** publicar grupos, después aportes, después núcleo-financiero ·
 `APORTAYA_RETENCION_VENCIMIENTO_CRON=-` hasta resolver las entregas sin pagar · correr
@@ -102,23 +103,25 @@ T2 pasó con servicios reales 250, 261 y 270. D1 comparó 481 ramas y ensayó lo
 
 ## Corrida chica (paso 1)
 
-Rama `claude/e5-soporte-20261225-h32`, sobre `61372503e`. Las nueve piezas se unieron sin choques de código en `348b4ab68`,
-con todo en `[skip ci]` y sin PR. Falta: compilar y correr sus pruebas; **sacar o corregir el extracto** (`89e12bcba`: R2 no lo
-aprueba); sumar las tres últimas filas; los vistos; abrir el PR hacia `dev` con un último commit sin `[skip ci]`.
+Rama `claude/e5-soporte-20261225-h32`, punta `759e7cb77b4dc06afaac8e21cd73608c8e0b2d70`, sobre `61372503e`, con todo en
+`[skip ci]` y sin PR. Estado y pruebas en `docs/trabajo/2026-12-26-e5-corrida-chica/`. Falta: compilar Java entero, integración,
+backoffice y app; sumar las filas «por escribir»; los vistos; abrir el PR hacia `dev` con un último commit sin `[skip ci]`.
+Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corrigieron en `b447e2152`).
 
 | Condición | Commit | Vistos que faltan |
 |---|---|---|
 | 285 | `453031e1c` | R4, R5 |
 | 262, partes 2 y 3 | `9ac9f3ba0` | R3 conforme en `b327a4b0f`; falta R4 |
 | Adjuntos del chat en el portal | `c3f3ca864` | 300: R3, R4; va después de la anterior |
-| 281 | `2a329924c` | revisión |
+| 281 | `2a329924c` | R7 lo ve bien |
 | Guion del operador de TEST | `7d475afbf` | revisión |
-| Extracto en la app | `89e12bcba` | R2 NO lo aprueba: corregir o sacar. No frena el paso 1 |
+| Extracto en la app | `89e12bcba`, sacado con un revert | Paso 2. R2 pide una versión corregida; para volver a sumarlo, primero revertir `94ab544e1` |
 | 296 | `0b393c73a` | R4, R5; va después de la 285. Sin teléfono real |
-| 299 (#1201) | `c5b65fb87` | R4 |
+| 299 (#1201) | `c5b65fb87` | R4 conforme |
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | por escribir (E4) | Obligatorio. R2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | por escribir (E4) | Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
+| 303 (número provisorio): sembrar los catálogos en otra fecha deja una sola vigencia por código de impuesto y del umbral `ACTIVO_VIRTUAL`, con restricción en la base y prueba con otra fecha | por escribir (E13) | Obligatorio antes de subir a TEST. R7 |
 | 302: quien crea un grupo puede invitar por número | por escribir (E12) | R5, R4. Si no llega, paso 2 |
 
 **302, detalle.** Quien crea un grupo tiene el rol PARTICIPANTE. La consulta de supresión (notificaciones) y emitir y revocar la
@@ -127,7 +130,7 @@ la persona. Criterio: grupos comprueba que quien invita administra ESE grupo y r
 no se abre la supresión a PARTICIPANTE ni se suman permisos. Pruebas negativas: miembro que no administra, quien administra
 otro grupo, sin sesión. Mientras tanto, **invitar con el enlace del grupo funciona**.
 
-**Frenan el pase del paso 1:** 275 repetida sobre la punta final, 204, 270, 261, 238, 258 con 239, 280, 285, el texto de
+**Frenan el pase del paso 1:** 303, 275 repetida sobre la punta final, 204, 270, 261, 238, 258 con 239, 280, 285, el texto de
 `AP-CU11-25`, la versión de contrato, el ensayo de T1 desde `a1cea2507` ida y vuelta, el ensayo de datos de D1 y la corrida
 completa con iPhone. Avisar a quienes prueban: actualizar la app antes de entrar, invitar con el enlace del grupo, y que un
 segundo retiro igual se rechaza hasta que pasen 10 minutos. En TEST no se aplican medidas sobre cuentas hasta la 293.
@@ -144,9 +147,16 @@ y la abre con `git fetch <archivo> <rama>`.
 | Sesión | Qué tiene | Commit local |
 |---|---|---|
 | E2 | App de la cuota, 205, 284 y 286 | `151e59329` |
-| E10 | 249 (`7bce0114d`), visual (`1b30a9b55`), 283 (`a4801bff6`) | ver celda anterior |
+| E10 | 249 y visual, 283. Publicar estas, con documentos limpios | `8536d020e` (249 sola: `fe636c76f`) y `8137c8b8e` (283) |
 | E7 | Unión de negocios | `2feae1760` |
 | E9 | 111 y 127, ya unidas con la 285 y la 296 | `f475dd0f2` |
+
+**No borrar ninguna rama `claude/*` hasta recuperar esos archivos:** se apoyan en ellas, en particular en
+`claude/e13-corrida-9-20261225` y `claude/e13-corrida-9-union-20261225`. Para abrirlos, en un clon completo: `git fetch origin` y después
+
+- E7: `git fetch e7-pendiente.bundle 'refs/heads/*:refs/heads/recuperado/*'`
+- E9: `git fetch e9-trabajo-sin-subir-2.bundle 'refs/heads/local/*:refs/heads/e9-recuperado/*'`
+- E10: `git fetch e10-respaldo-14.bundle 'refs/heads/*:refs/heads/e10-recuperado/*'`
 
 ## Solo para PRODUCCIÓN, publicado
 
@@ -204,4 +214,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 302.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 303 (provisoria).
