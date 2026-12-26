@@ -51,6 +51,7 @@ describe('PantallaDeDerecho · CU-07', () => {
 
   it('inválido: sin resultado ni respuesta marca cada campo y no llama', async () => {
     const { fixture, http } = await abrir(pedido())
+    expect(textoDe(fixture)).toContain(T.responder.reserva)
     await tocar(fixture, boton(fixture, T.responder.enviar))
     expect(textoDe(fixture)).toContain(T.errores.resultado)
     expect(textoDe(fixture)).toContain(T.errores.respuesta)
@@ -77,7 +78,8 @@ describe('PantallaDeDerecho · CU-07', () => {
 
   it('segunda firma: ve lo que se guarda, confirma, y queda en proceso sin decir que ya se borró', async () => {
     const { fixture, http } = await abrir(pedido(PROPUESTO))
-    expect(textoDe(fixture)).toContain('pago (Código de Comercio art. 52)')
+    expect(textoDe(fixture)).toContain('Pago (Código de Comercio art. 52)')
+    expect(textoDe(fixture)).toContain(T.esperaFirma)
     await tocar(fixture, boton(fixture, T.borrado.confirmar))
     await tocar(fixture, botonConfirmar(fixture))
     http.expectOne({ method: 'POST', url: `${URL}/borrado/confirmacion` }).flush({ solicitudId: 's-1', estado: 'EN_PROCESO', borradoAprobado: true })

@@ -38,6 +38,7 @@ export const textosDerechos = {
     resultado: 'Resultado',
     resultados: { ATENDIDA: 'Se cumplió lo que pidió', PARCIAL: 'Se cumplió en parte', RECHAZADA: 'No corresponde' } as Readonly<Record<string, string>>,
     texto: 'Respuesta para la persona',
+    reserva: 'No cuentes quién consultó sus datos, cuántas veces ni por qué, ni si hay alertas, reportes o revisiones. Es reservado, también cuando no hay nada.',
     ayuda: 'La va a leer en la app tal como la escribas. Contá qué se hizo, o por qué no corresponde.',
     enviar: 'Responder y cerrar',
     enviando: 'Enviando…',

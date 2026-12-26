@@ -5,7 +5,7 @@ import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
-import { validarBorrado, type DetalleDeDerecho, type EntradaBorradoDeDatos, type ErroresDeBorrado } from '../dominio/cu07-derechos'
+import { conNombreLegible, validarBorrado, type DetalleDeDerecho, type EntradaBorradoDeDatos, type ErroresDeBorrado } from '../dominio/cu07-derechos'
 import { textosDerechos } from './textos'
 
 const T = textosDerechos.borrado
@@ -37,7 +37,7 @@ const hoyEnLaPaz = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/L
       @if (d.ultimaActividad) { <p class="detalle">{{ t.fecha }}: <ap-fecha [iso]="d.ultimaActividad" [conHora]="false" /></p> }
       <h3 id="t-guardados">{{ t.seGuarda }}</h3>
       @if (d.retenidoPorLey.length) {
-        <ul class="guardados" aria-labelledby="t-guardados">@for (r of d.retenidoPorLey; track r) { <li>{{ r }}</li> }</ul>
+        <ul class="guardados" aria-labelledby="t-guardados">@for (r of d.retenidoPorLey; track r) { <li>{{ legible(r) }}</li> }</ul>
       } @else { <p class="detalle">{{ t.nadaQueGuardar }}</p> }
     }
     @if (porConfirmar()) {
@@ -56,6 +56,7 @@ export class BorradoDeDatos {
   readonly confirmar = output<void>()
   readonly descartar = output<void>()
   protected readonly t = T
+  protected readonly legible = conNombreLegible
   protected readonly fecha = signal('')
   protected readonly motivo = signal('')
   protected readonly errores = signal<ErroresDeBorrado>({})

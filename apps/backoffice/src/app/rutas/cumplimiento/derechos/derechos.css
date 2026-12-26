@@ -1,3 +1,4 @@
+:host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
 .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; max-width: 56rem; }
 .pantalla > * { margin: 0; }
 .volver { display: inline-flex; align-items: center; gap: var(--s1); justify-self: start; min-height: var(--area-tactil); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; text-decoration: none; }

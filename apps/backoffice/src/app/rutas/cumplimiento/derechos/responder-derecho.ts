@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
@@ -12,7 +13,7 @@ const T = textosDerechos.responder
 @Component({
   selector: 'ap-responder-derecho',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AreaDeTexto, Boton, DialogoDeConfirmacion, GrupoRadio],
+  imports: [Alerta, AreaDeTexto, Boton, DialogoDeConfirmacion, GrupoRadio],
   styleUrl: './derechos.css',
   template: `
     <form novalidate (submit)="$event.preventDefault(); revisar()">
@@ -20,6 +21,7 @@ const T = textosDerechos.responder
         <fieldset class="bloque" [disabled]="enviando()"><ap-grupo-radio [etiqueta]="t.resultado" [opciones]="opciones" [(elegido)]="resultado" /></fieldset>
         @if (errores().resultado; as m) { <p class="error-campo" role="alert">{{ m }}</p> }
       }
+      <ap-alerta tono="aviso">{{ t.reserva }}</ap-alerta>
       <ap-area-de-texto [etiqueta]="t.texto" [ayuda]="t.ayuda" [maximo]="2000" [error]="errores().respuesta" [deshabilitado]="enviando()" [(valor)]="respuesta" />
       <div class="acciones"><ap-boton [variante]="soloRechazar() ? 'secundario' : 'primario'" tipo="submit" [cargando]="enviando()" [deshabilitado]="enviando()">{{ enviando() ? t.enviando : t.enviar }}</ap-boton></div>
     </form>

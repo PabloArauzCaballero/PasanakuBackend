@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'dominio/estado_cuenta.dart';
 import 'dominio/estado_sesion.dart';
 import 'textos.dart';
+import 'textos_de_derechos.dart';
 import 'textos_del_perfil.dart';
 import 'textos_del_permiso_de_avisos.dart';
 import 'fila_de_accion_de_perfil.dart';
@@ -109,6 +110,13 @@ class _PantallaDePerfilState extends ConsumerState<PantallaDePerfil> {
                       pista: TextosPerfil.pistaGuia,
                       onPressed: () =>
                           ref.read(verGuiaDeInicioOtraVezProvider)().ignore(),
+                    ),
+                    FilaDeAccionDePerfil(
+                      claveSemantica: const ValueKey('perfil-fila-mis-datos'),
+                      icono: IconosDeMarca.custodia,
+                      texto: TextosDeDerechos.titulo,
+                      pista: TextosDeDerechos.pista,
+                      onPressed: () => context.push('/identidad/mis-datos'),
                     ),
                     // Ayuda dejó la barra de pestañas (ADR-053, A6) y cuelga de acá.
                     FilaDeAccionDePerfil(

@@ -47,6 +47,8 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU13-12', 'AP-CU13-13',
   'AP-CU141-01', 'AP-CU141-02', 'AP-CU141-03',
   'AP-CU142-01', 'AP-CU142-03',
+  // Mis datos: ya hay un pedido abierto de ese derecho.
+  'AP-CU07-04',
   // Soporte: llegó al máximo de tickets sin cerrar.
   'AP-CU160-01',
 };

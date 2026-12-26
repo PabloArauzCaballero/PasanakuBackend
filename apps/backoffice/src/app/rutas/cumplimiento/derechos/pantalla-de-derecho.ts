@@ -43,7 +43,7 @@ type Carga = { tipo: 'cargando' } | { tipo: 'lista'; pedido: DetalleDeDerecho } 
         }
         @case ('lista') {
           @let d = c.pedido;
-          @let s = situacion(d, ahora);
+          @let s = situacion({ estado: d.estado, borradoAprobado: d.borradoAprobado, vence: d.vence, esperaConfirmacion: abierta() && !!d.motivoDelBorrado && !d.borradoAprobado }, ahora);
           <section class="tarjeta" aria-labelledby="t-pedido">
             <h2 id="t-pedido">{{ t.pedido }}</h2>
             <p><ap-chip-estado [tono]="s.tono">{{ s.texto }}</ap-chip-estado></p>

@@ -47,6 +47,13 @@ export function situacion(d: { estado: string; borradoAprobado: boolean; vence: 
   return { texto: textosDerechos.estados[d.estado] ?? d.estado, tono: TONOS[d.estado] ?? 'neutro' }
 }
 
+/** `transaccion_billetera (Norma)` se lee «Transaccion billetera (Norma)»: la norma queda tal cual. */
+export function conNombreLegible(retenido: string): string {
+  const corte = retenido.indexOf(' (')
+  const nombre = (corte < 0 ? retenido : retenido.slice(0, corte)).replaceAll('_', ' ')
+  return nombre.charAt(0).toUpperCase() + nombre.slice(1) + (corte < 0 ? '' : retenido.slice(corte))
+}
+
 const entre = (texto: string, minimo: number, maximo: number) => texto.trim().length >= minimo && texto.trim().length <= maximo
 export type ErroresDeRespuesta = { resultado?: string; respuesta?: string }
 export type ErroresDeBorrado = { fecha?: string; motivo?: string }
