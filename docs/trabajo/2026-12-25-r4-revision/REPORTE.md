@@ -10,7 +10,7 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | **#1196, última unión para TEST: CONFORME en `16d7ae1b80417ea094b3676df2a517573a39411e`**. Reemplaza al de `61372503e` | tareas `test`, `webTest`, `contractTest` e `integrationTest` | PASS, ver Evidencia |
+| H1.S1.M1 | **#1196, última unión para TEST: CONFORME en `5abea7ed566a5f0f62151698a0c7656f1a80fbf5`**. Reemplaza a los de `16d7ae1b8` y `61372503e` | tareas `test`, `webTest`, `contractTest` e `integrationTest` | PASS, ver Evidencia |
 | H1.S1.M2 | #1201 (299): conforme en `c5b65fb87e4e59d727f3d507025c0cc4ff04bded` | `despliegue/host/pruebas/probar_choque_del_esquema.sh` | `fallos: 0` |
 | H1.S1.M3 y M4 | Corrida chica: conforme en `6d8dae67539` (285, 296, 262 partes 2 y 3, 299, 300 y contrato «3»). El visto de `759e7cb77` se retiró: tenía en rojo una prueba de contrato que R4 no había corrido | suites y prueba de acceso ajeno | PASS |
 | H1.S1.M7 | 303: conforme en `c1d62f3a0bc1423fa966d4d26586c9e6ba5f00b1` | esquema y siembra dos veces, controles | PASS |

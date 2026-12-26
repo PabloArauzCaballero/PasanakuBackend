@@ -17,7 +17,7 @@
 ### H1.S1 — Revisiones
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Última unión para TEST (#1196) | Veredicto sobre `16d7ae1b8` | Suites en verde | HECHO |
+| H1.S1.M1 | Última unión para TEST (#1196) | Veredicto sobre `5abea7ed5` | Suites en verde | HECHO |
 | H1.S1.M2 | 299 (#1201) | Veredicto sobre `c5b65fb87` | `probar_choque_del_esquema.sh` → fallos 0 | HECHO |
 | H1.S1.M3 | 285 y 296 | Veredicto sobre `6d8dae675` | Suites de conversaciones, publicidad y comun-archivos | HECHO |
 | H1.S1.M4 | 262, partes 2 y 3, y 300 | Veredicto sobre `6d8dae675` | Suites de conversaciones y notificaciones, y prueba de acceso ajeno | HECHO |
