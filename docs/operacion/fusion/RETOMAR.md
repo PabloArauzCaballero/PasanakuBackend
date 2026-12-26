@@ -116,7 +116,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | 285 | `453031e1c` | R5 conforme; falta R4 |
 | 262, partes 2 y 3 | `9ac9f3ba0` | R3 conforme en `b327a4b0f`; falta R4 |
 | Adjuntos del chat en el portal | `c3f3ca864` | 300: R3, R4; va después de la anterior |
-| 281 | `2a329924c` | R7 lo ve bien |
+| 281 | `2a329924c` | R7 conforme |
 | Guion del operador de TEST | `7d475afbf` | revisión |
 | Extracto en la app | `89e12bcba`, sacado con un revert | Paso 2. R2 pide una versión corregida; para volver a sumarlo, primero revertir `94ab544e1` |
 | 296 | `0b393c73a` | R5 conforme; falta R4; va después de la 285. Sin teléfono real |
@@ -124,7 +124,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | `b575dc935` (E4, sobre `759e7cb77`) | Obligatorio. Falta R2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | `6381968a3` (E4, encima del anterior) | Falta R4. Kong y la app nueva salen juntos. Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
-| 303, semillas de tarifas sin repetidos | `4d2f017f0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | Obligatorio antes de subir a TEST. Faltan la prueba automática y las suites de tarifas y cumplimiento; R7, R4. El control previo está en la guía de D1 |
+| 303, semillas de tarifas sin repetidos | `4d2f017f0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | R7 conforme (esquema y semillas; tarifas 445 pruebas, 0 fallas). Faltan R4 y la prueba automática que siembre en otro día. Obligatorio antes de subir a TEST. El control previo está en la guía de D1 |
 | 302: quien crea un grupo puede invitar por número | en curso, rama `claude/e12-autenticador-20261225-h33` | R5, R4. Si no llega, paso 2 |
 
 **302, detalle.** Quien crea un grupo tiene el rol PARTICIPANTE. La consulta de supresión (notificaciones) y emitir y revocar la
