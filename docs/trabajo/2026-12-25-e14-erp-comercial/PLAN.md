@@ -118,6 +118,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S3.M23 | Las pruebas del backoffice entran con los cargos de la semilla (pedido de F1) | Cada pantalla abre con su cargo y queda un caso de rechazo | E2E, partes 2 y 3, en verde | HECHO |
 | H2.S3.M24 | Las 21 tareas de `tareas-por-rol` quedan explicadas, sin permisos nuevos | Las falsas se leen bien; las que esperan una decisión tienen nombre | `tareas-por-rol.spec.ts` → verde | HECHO |
 | H2.S3.M25 | E2E completo del backoffice sobre la última unión | Las tres partes en verde | `correr_e2e_backoffice.sh 1, 2 y 3` → verde | HECHO |
+| H2.S3.M26 | Las tablas del ERP y la guía entran con otra letra del sistema (8 rojos del CI) | Con una letra más ancha, nada tapado ni desplazado, y con margen | las visuales del ERP con tres letras → verde | HECHO |
 | H2.S2.M53 | La cuenta bancaria del proveedor, cifrada y enmascarada (condición 292, PRODUCCIÓN) | Cambiarla pide dos personas y una espera antes de pagarle | pruebas del servicio y de la pantalla → verde | TODO |
 | H2.S2.M54 | Los P3 de R4 en el archivo de la factura (después de TEST) | Repetir el quinto archivo devuelve la lista; en una factura anulada no entra otro | `CU212ArchivoDeFacturaTest` → verde | TODO |
 | H2.S2.M55 | Cobrar cero tiene su propio código en el servidor; al pagar se mira el importe y no la moneda del alta (P3 de R1, después de TEST) | Cobro en cero → 422 con su código; una factura vieja en otra moneda se puede pagar en la suya | `CU104*Test` y `CU103*Test` → verde | TODO |

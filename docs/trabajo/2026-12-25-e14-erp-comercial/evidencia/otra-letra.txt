@@ -1,0 +1,9 @@
+Reproducido con DejaVu Sans como letra del sistema, sobre 61372503e: 8 rojos, los mismos del CI.
+  8 failed / 137 passed
+Ancho que sobra en tablet (734 px), antes y despues, con DejaVu Sans:
+  facturas -22 -> 34 ; cobros 74 ; estados generados 49 ; presupuesto 20
+Despues:
+  DejaVu Sans       181 passed (5.7m) ; reportes y mensajeria 16 passed
+  Inter             197 passed (6.0m)
+  Liberation Sans   8 passed (solo tablet claro)
+  unitarias 2507 passed ; lint TODO OK ; build sin errores

@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 78 / 85 — 91,8 %.**
+> **AVANCE: 79 / 86 — 91,9 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -79,6 +79,7 @@
 | H2.S3.M23 | Los 81 casos rojos del backoffice eran tres causas, corregidas; las pruebas entran con cargos de la semilla | E2E, rama `claude/e14-e2e-roles-20261225` 0dc6544e9 | PASS, [salida](./evidencia/e2e-por-cargo.txt) |
 | H2.S3.M24 | Ninguna tarea nueva sin terminar; los pagos y recargas trabados se resuelven en pantalla entre dos personas | `tareas-por-rol.spec.ts`, `pagos-sin-aplicar-entre-dos.e2e.ts` (red simulada), 3ce824ccb y 80cb911bc | PASS, [salida](./evidencia/e2e-por-cargo.txt) |
 | H2.S3.M25 | El E2E completo del backoffice: 1.126 en verde y 6 rojos, de una prueba que entraba con un permiso suelto; corregida, pasa | `correr_e2e_backoffice.sh`, 80cb911bc y 987d6efad; sobre la última unión (61372503e), 254 de accesos y roles | PASS, [salida](./evidencia/e2e-por-cargo.txt) |
+| H2.S3.M26 | Con una letra más ancha que la de esta máquina, las tablas en tablet y dos pantallas en el celular ya no se desbordan | visuales con DejaVu Sans, Liberation Sans e Inter, rama `claude/e14-tablas-con-otra-letra-20261226` fcdbc61a8 | PASS, [salida](./evidencia/otra-letra.txt) |
 | H2.S3.M17 | El archivo de la factura se sube, se guarda con su huella y se descarga, con la cuenta propia del ERP (CU-212, R-CTB-58) | `CU212ArchivoDeFacturaTest`, `ArchivoDeFacturaWebTest`, `visual-archivos-de-factura.e2e.ts` y un almacén real, rama `claude/e14-archivo-de-factura-20261225` 850a772c6 | PASS, [salida](./evidencia/archivo-de-factura.txt). Falta la revisión de R4 |
 
 ## A medias
@@ -185,6 +186,8 @@ El historial de topes muestra por qué se canceló uno y con qué importe, no el
 - El cobro en cero lo frena la pantalla; en el servidor lo rechaza la base con el error genérico.
 - Subir dos veces el mismo archivo de factura deja un objeto suelto en el almacén; nadie lo ve (P3 de R4).
 - Un analista de cumplimiento o de fraude ve el formulario para decidir un caso aunque no pueda: el servidor lo rechaza. Es de la pantalla de casos.
+
+- La pantalla depende de la letra del sistema hasta que se cargue la de la marca (E10). Una monoespaciada desborda Presupuestos en tablet; no es un caso realista.
 
 ## Decisiones y ambigüedades
 - Quien registró un pago puede pedir su corrección dejando el motivo, nunca confirmarla. Lo decidió la orquestadora de forma provisoria; lo tiene que confirmar el usuario antes de producción.
