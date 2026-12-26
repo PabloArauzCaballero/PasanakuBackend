@@ -13,7 +13,6 @@ FILAS = '''
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (c801b368c, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | En trabajo; no tengo el commit
-249 | E10 | R6 | última, o la corrida chica | Dentro de 847e26ce4, como commit aparte (sola, en 7bce0114d), sin subir: espera el permiso del usuario. Obligatoria según F1
 258 | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos
 261 | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Que E6 suba el arreglo y la consulta (`-h31`), y los vistos
 262 | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta
@@ -46,6 +45,13 @@ tex = dict(re.findall(r'^- \*\*([\dAB-]+)\*\* · (.*?)(?: \([^()]*(?:\([^()]*\)[
 assert set(tex) == {f[0] for f in F}, (set(tex) ^ {f[0] for f in F}); assert len(F) == len(tex)
 o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', f'Generado el {datetime.datetime.now(datetime.timezone.utc):%d/%m, %H:%M} UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
 o += [f'| {n} | {tex[n].split(";")[0][:140]} | {d} | {r} | {u} | {q} |' for n, d, r, u, q in F]
+G = {'Con #1189, y después el ensayo final': '204',
+     'Con la última unión o la corrida chica': '209 238 245 258 261 262 269 270 275 276 234 279 280 282 217 228 239 243',
+     'Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión': '116 65 205 208 181 120 216 218 277 215 224 63 111 127',
+     'Con una parte que espera ese permiso': '202 225 7'}
+g = [x for v in G.values() for x in v.split()]
+assert sorted(g) == sorted(f[0] for f in F), set(g) ^ {f[0] for f in F}
+o += ['', '## Qué las destraba', '', '| Qué | Cuántas | Cuáles |', '|---|---|---|'] + [f'| {k} | {len(v.split())} | {v.replace(" ", ", ")} |' for k, v in G.items()] + ['', 'La 245 todavía se está escribiendo en el chat de E2: cuando esté, también va a necesitar el permiso.']
 o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
 o += ['', '**La corrida chica** va después de la última unión y antes del pase. Lleva la 261 y la 282, y la 269, la 270, la 276, la 277 y la 279 si no llegaron antes, y lo que espera el sí del usuario ([lista](./ESPERA-EL-SI-DEL-USUARIO.md)). Nada más sin número de la orquestadora.', '', '**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.']
 o += ['', '**Para la tanda después de TEST, todavía sin número de condición:** cuando un cargo entra a una pantalla que no le corresponde, vuelve al Tablero sin explicación. Tiene que decir «Tu cargo no tiene acceso a esta pantalla». Cambia la guardia de todas las rutas del backoffice: no es chico (lo midió E14). Dueña: E14, o E12, que ya lo había visto (F1).']

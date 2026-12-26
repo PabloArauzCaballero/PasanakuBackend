@@ -18,9 +18,9 @@ Las puntas son las que dijo cada dueña por mensaje: **no las pude ver**, porque
 | 8 | E7 | Selector cortado en el alta de negocios (202) | cab7df5be | `claude/e7-selector-alta-20261225` | **Sí** | Visto de R2 |
 | 9 | E8, con V1 | 63, 215, 224 | 045ff96ec | `-h5` | Sin respuesta | Visto de R2 |
 | 10 | E9 | 111, 127 | c82a92772 | `claude/e9-motor-links-20261225-fotos` | **Sí**, solo el texto; E9 corre las pruebas de los seis módulos sobre esa unión | Esas pruebas y el visto de R3 |
-| 11 | E10 | 202 (webs) y 249 | 847e26ce4, contiene todo lo suyo | rama propia (`local/e10-visual-webs`) | **No**: 3 archivos, también contra c801b368c: `preparar.ts` y `vista-de-ventas.ts` del portal, y `singular.ts` de `packages/ui`. Resueltos en 1b30a9b55, que es c801b368c más 847e26ce4. La 249 sola, por si va antes: 7bce0114d, sin probar así de separada | La suite de pantallas del backoffice sobre la unión, que está corriendo; visto de R6 |
+| 11 | E10 | 202 (webs), con la 249 adentro | 847e26ce4, contiene todo lo suyo | rama propia (`local/e10-visual-webs`) | **No**: 3 archivos, también contra c801b368c: `preparar.ts` y `vista-de-ventas.ts` del portal, y `singular.ts` de `packages/ui`. Resueltos en 1b30a9b55, que es c801b368c más 847e26ce4. La 249 sola, por si va antes: 7bce0114d, sin probar así de separada | La suite de pantallas del backoffice sobre la unión, que está corriendo; visto de R6 |
 
-E10 tiene otras cuatro ramas con el mismo permiso pendiente. **Ninguna va a TEST** (F1), salvo que la orquestadora diga otra cosa de `e10-archivos`. No se traen al día hasta que F1 les dé turno.
+E10 tiene otras cuatro ramas con el mismo permiso pendiente. **Ninguna va a TEST** (F1), y `e10-archivos` es la 283, de producción. No se traen al día hasta que F1 les dé turno.
 
 | Rama local | Punta | Qué hace |
 |---|---|---|

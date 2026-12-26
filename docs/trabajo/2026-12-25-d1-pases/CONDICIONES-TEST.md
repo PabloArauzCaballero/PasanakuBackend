@@ -7,9 +7,9 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 |---|---|
 | 1. Ya fusionada en `dev` | 67 |
 | 2. Aprobada, esperando CI y fusión | 34 |
-| 3. Todavía sin aprobar | 37: 30 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 36: 29 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **151** |
+| **Total** | **150** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -145,7 +145,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4, con un ajuste de pantalla en curso; revisan R2 y R6)
 - **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)
 - **245** · La pantalla de una recarga sin QR muestra cómo terminó (E2; revisa R1)
-- **249** · «Salir» en las webs no dice que la sesión se cerró si el servidor no lo confirmó (E10, dentro de 847e26ce4, sin subir; revisa R6)
 - **258** · El cambio de contraseña, del lado del servidor; entra junto con la 239 (E17; revisan R5 y R4; va con la 239)
 - **261** · Efectos de un descargo aceptado, comprobados en ejecución (E6; revisan R1 y R7, y T2)
 - **262** · Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación (E5, desde la -h2; revisan R3 y R4; T2 la prueba)

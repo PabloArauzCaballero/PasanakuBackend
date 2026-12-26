@@ -1,6 +1,6 @@
-# Lo que falta aprobar para TEST: 37
+# Lo que falta aprobar para TEST: 36
 
-Generado el 26/12, 00:18 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:19 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -15,7 +15,6 @@ Generado el 26/12, 00:18 UTC, mirado contra GitHub ese día, con las correccione
 | 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | #1182, dentro de la 9 (c801b368c, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía |
 | 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | En trabajo; no tengo el commit |
-| 249 | «Salir» en las webs no dice que la sesión se cerró si el servidor no lo confirmó | E10 | R6 | última, o la corrida chica | Dentro de 847e26ce4, como commit aparte (sola, en 7bce0114d), sin subir: espera el permiso del usuario. Obligatoria según F1 |
 | 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos |
 | 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Que E6 suba el arreglo y la consulta (`-h31`), y los vistos |
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta |
@@ -41,6 +40,17 @@ Generado el 26/12, 00:18 UTC, mirado contra GitHub ese día, con las correccione
 | 243 | La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó | E4 | R2 y R4 | última | Un ajuste de pantalla sobre 58c2b35cc, y los vistos |
 | 7 | #977 con sucursal validada y alta de proveedor completa | E7 y T2 | R2 | ya en `dev`; depende de la 216, la 218 y la 116 | E9 la recorrió entera en local, con los 17 servicios y sobre 9acea03e6: pasa. Falta T2 sobre la 8+9 y terminarla con la 216 desplegada, con tres personas (116), y ver que la invitación llegue por correo |
 | 204 | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y aut | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final |
+
+## Qué las destraba
+
+| Qué | Cuántas | Cuáles |
+|---|---|---|
+| Con #1189, y después el ensayo final | 1 | 204 |
+| Con la última unión o la corrida chica | 18 | 209, 238, 245, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 282, 217, 228, 239, 243 |
+| Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión | 14 | 116, 65, 205, 208, 181, 120, 216, 218, 277, 215, 224, 63, 111, 127 |
+| Con una parte que espera ese permiso | 3 | 202, 225, 7 |
+
+La 245 todavía se está escribiendo en el chat de E2: cuando esté, también va a necesitar el permiso.
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
 
