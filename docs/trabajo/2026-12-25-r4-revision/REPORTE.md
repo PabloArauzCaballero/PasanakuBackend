@@ -1,6 +1,6 @@
 # Reporte — Revisión independiente R4
 
-> **AVANCE: 2 / 6 — 33,3 %.**
+> **AVANCE: 5 / 7 — 71,4 %.**
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/r4-revision-20261225`
 - Peldaño alcanzado: `TESTED` en lo completado, por suites locales. Nada se probó en un servidor.
@@ -12,10 +12,13 @@
 |---|---|---|---|
 | H1.S1.M1 | **#1196, última unión para TEST: CONFORME en `61372503e8e27ffd5bebed323e63e96428a335df`** (276, 258, #1023, 209, 228 con #1191, #1200) | tareas `test`, `webTest`, `contractTest` e `integrationTest` | PASS, ver Evidencia |
 | H1.S1.M2 | #1201 (299): conforme en `c5b65fb87e4e59d727f3d507025c0cc4ff04bded` | `despliegue/host/pruebas/probar_choque_del_esquema.sh` | `fallos: 0` |
+| H1.S1.M3 y M4 | **Corrida chica: CONFORME en `759e7cb77b4dc06afaac8e21cd73608c8e0b2d70`** (285, 296, 262 partes 2 y 3, 299 y 300) | suites y prueba de acceso ajeno | PASS, ver Evidencia |
+| H1.S1.M5 | 116, 120, 216 y 218: la punta `61372503e` no empeora respecto de `test` (`a1cea2507`). Por lectura | `git diff origin/test 61372503e` en los archivos que deciden cada tema | Sin pérdida de controles |
 
 ### Otros vistos vigentes
 | Destino | Qué | Commit |
 |---|---|---|
+| TEST | Contrato «3» de la app, por lectura | `6381968a3c87d0ca4a13ed090232bd9ab7bb169f` |
 | TEST | #1189 | `2f73f64ad97e88223902d9c5d9450baf25d9dc31` |
 | TEST | #1193 (209) | `1ce683ec43f4c1c840942ba9deafcfc726bc7dec` |
 | TEST | 262, parte 1 | `a8bb4bfea78ffa824248edf785ab9cbf21fc25e1` |
@@ -36,23 +39,11 @@
 Quedaron sin efecto, reemplazados por los de arriba: #1023 `f02c0632d`, 258 `9c383692c`, 280 `73e5698ae`.
 
 ## A medias
-### H1.S1.M3 — 285 (`453031e1c`) y 296 (`0b393c73a4b4ba3cbfe82fa2cdd0959f6d24607a`)
-- Qué anda: leídas las dos, sin hallazgos que frenen; controles del repositorio en verde sobre la 285.
-- Qué no anda: nada observado.
-- Qué falta exactamente: las suites de conversaciones, publicidad, comun-dominio y comun-archivos sobre `0b393c73a`, y los controles.
-- Dónde quedó: las suites se cortaron al cerrar la sesión. **No hay visto.**
-
-### H1.S1.M4 — 262, partes 2 y 3 (`9ac9f3ba0e8fe19eac8b63083d19b4ebe9af5745`) y 300 (`c3f3ca8645d0114ac8163c4c825661132fa25a08`)
-- Qué anda: leídas, sin hallazgos que frenen; controles en verde sobre `b327a4b0f`. La `c3f3ca864` contiene la 262.
-- Qué no anda: nada observado.
-- Qué falta exactamente: las suites de conversaciones y notificaciones sobre `c3f3ca864`, y comprobar que otro negocio recibe rechazo, también pidiendo los bytes. La prueba `contenidoDeOtroNegocio`, de E5, cubre eso.
-- Dónde quedó: sin ejecutar. **No hay visto.**
-
-### H1.S1.M5 — 116, 120, 216 y 218 contra el `test` de hoy
-- Qué anda: los arreglos de E7 no están en la punta; la parte de E13 de la 116 sí.
-- Qué no anda: nada observado.
-- Qué falta exactamente: comparar `origin/test` (`a1cea2507`) con `61372503e` en los archivos que deciden cada tema.
-- Dónde quedó: comparación empezada, **sin conclusión**.
+### H1.S1.M7 — 303 (`4d2f017f051ef5ccafeca0ffb80aed194ad27431`)
+- Qué anda: el esquema aplica dos veces, la siembra repetida no agrega filas y la base rechaza un segundo impuesto vigente.
+- Qué no anda: `verificar_boveda.py` y `verificar_seguridad.py` en rojo: falta citar R-TAR-32 y la cifra de restricciones es 296.
+- Qué falta exactamente: que E13 corrija esos documentos, y confirmar por diferencia.
+- Dónde quedó: rama `claude/e13-semillas-sin-repetidos-20261226`. **No hay visto.**
 
 ## Pendiente
 | Qué | Punta | Qué falta |
@@ -65,7 +56,6 @@ Quedaron sin efecto, reemplazados por los de arriba: #1023 `f02c0632d`, 258 `9c3
 | #1154 · #1195 | `931477506` · `5cbccc645` | Corrección en curso · lectura y suites |
 | #1168 | `0b4645c8c` | Terminar la lectura |
 | Reclamos (184) | `967d2e099` | Corrección de E5 |
-| Corrida chica | `7d475afbf` · `2a329924c` | Sin empezar |
 
 Todo lo de PRODUCCIÓN está en pausa por indicación de la orquestadora.
 
@@ -78,6 +68,12 @@ ad6d00b34  (61372503e solo suma archivos de la app y sus documentos)
   identidad          test 353 · 0 fallas
 26e19ad9f  (mismo árbol que la unión local que se corrió; después identidad solo cambió una línea de una prueba)
   identidad          webTest 269 · integrationTest 704 · contractTest 26 · 0 fallas
+759e7cb77
+  conversaciones     test 29  · webTest 140 · integrationTest 209  · contractTest 1  · 0 fallas
+  notificaciones     test 214 · webTest 98  · integrationTest 389  · contractTest 1  · 0 fallas
+  publicidad         test 158 · webTest 212 · integrationTest 514  · contractTest 24 · 0 fallas
+  comun-archivos 17 · comun-dominio 169 · 0 fallas
+  adjunto de un chat: quien lo atiende lo abre; otro negocio, ventas, ex miembro y otro cliente: no encontrado
 ```
 - Artifact de capturas: ninguno, R4 no cambia pantallas.
 
@@ -87,9 +83,12 @@ ad6d00b34  (61372503e solo suma archivos de la app y sus documentos)
 - Un servidor real, de TEST o de PRODUCCIÓN.
 
 ## Desvíos del plan
+- H1.S1.M7 se sumó durante la revisión.
 - La revisión de PRODUCCIÓN se cortó por pedido de la orquestadora, para cuidar la cuenta.
 
 ## Riesgos residuales
+- `test_listar_topicos.py` dio rojo una vez y verde en 11 corridas siguientes, sin cambios. Causa sin encontrar.
+- Toda app instalada que diga contrato 2 va a pedir actualizar al desplegar Kong: la nueva tiene que estar publicada antes.
 - Los vistos de PRODUCCIÓN son de ramas atrasadas: al unirlas hay que mirar la diferencia y repetir sus suites.
 
 ## Decisiones y ambigüedades

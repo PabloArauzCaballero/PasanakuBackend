@@ -19,7 +19,8 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Última unión para TEST (#1196) | Veredicto sobre `61372503e` | Suites en verde | HECHO |
 | H1.S1.M2 | 299 (#1201) | Veredicto sobre `c5b65fb87` | `probar_choque_del_esquema.sh` → fallos 0 | HECHO |
-| H1.S1.M3 | 285 y 296 | Veredicto sobre `0b393c73a` | Suites de conversaciones, publicidad y comun-archivos | A MEDIAS |
-| H1.S1.M4 | 262, partes 2 y 3, y 300 | Veredicto sobre `c3f3ca864` | Suites de conversaciones y notificaciones, y prueba de acceso ajeno | A MEDIAS |
-| H1.S1.M5 | 116, 120, 216 y 218 no empeoran respecto de `test` | Respuesta escrita para D1 | Comparación `origin/test` contra la punta | A MEDIAS |
+| H1.S1.M3 | 285 y 296 | Veredicto sobre `759e7cb77` | Suites de conversaciones, publicidad y comun-archivos | HECHO |
+| H1.S1.M4 | 262, partes 2 y 3, y 300 | Veredicto sobre `759e7cb77` | Suites de conversaciones y notificaciones, y prueba de acceso ajeno | HECHO |
+| H1.S1.M5 | 116, 120, 216 y 218 no empeoran respecto de `test` | Respuesta escrita para D1 | Comparación `origin/test` contra la punta | HECHO |
 | H1.S1.M6 | Revisiones de PRODUCCIÓN pendientes | Veredicto sobre cada punta | Suites de cada una | TODO |
+| H1.S1.M7 | 303, semillas sin repetidos | Veredicto sobre su punta | Esquema dos veces, siembra dos veces y controles | A MEDIAS |
