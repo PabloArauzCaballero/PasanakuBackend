@@ -6,7 +6,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 ## Leer en este orden
 
 1. `docs/operacion/fusion/RETOMAR.md`, rama `claude/f1-retomar-20261226`: commits, vistos, orden y controles de fusión.
-2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 309 condiciones numeradas.
+2. `REGLAS-SESIONES.md`, en esta carpeta: reglas y las 310 condiciones numeradas.
 3. `docs/trabajo/2026-12-25-d1-pases/` (`PLAN-B.md`, `GUIA-DEL-PASE.md`, `PASOS-DE-LA-PERSONA.md`), rama `claude/d1-pases-20261225`.
 4. `INVENTARIO.md`, `PLAN.md` y `SEGUNDA-TANDA.md`, en esta carpeta: qué se pidió.
 5. El `REPORTE.md` de cada carril, en `docs/trabajo/2026-12-25-<carril>/` de su rama `claude/<carril>-20261225` o `-hN`.
@@ -43,6 +43,7 @@ en TEST 274 (18,4 %).
 8. Pasada final de cada flujo en tres escenarios (ideal, límite y errores), repetida hasta que no quede nada grave.
 9. Condiciones de PRODUCCIÓN y recién después `main`. Al retomarlas, la primera es la 298.
 
+Decisión pendiente del dueño (302): por número invita solo quien administra el grupo; ¿o cualquier integrante activo? Queda lo primero.
 Decisión pendiente del dueño (marca, 54): el enlace del grupo y el título de la app dicen «Aporteo»; el resto, «AportaYa».
 Decisión pendiente del dueño (producción, 268, E12 `-h32`): al último superusuario no se le puede quitar el rol; ¿se lo puede
 suspender de urgencia, con aviso de que no queda ninguno?

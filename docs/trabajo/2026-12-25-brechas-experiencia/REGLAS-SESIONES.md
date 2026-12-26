@@ -454,6 +454,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 307 | TEST, paso 2 | Topes de las invitaciones por número (reservada) | E12, R5 |
 | 308 | PRODUCCIÓN | Respuestas de las invitaciones por número, con Cumplimiento (reservada) | E12, R4 |
 | 309 | TEST, paso 2 | Abrir una invitación de otro número explica qué pasa y no ofrece «Reintentar» | E4, R2 |
+| 310 | PRODUCCIÓN | Bajas de mensajes en las invitaciones, con Cumplimiento (reservada) | E12, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
