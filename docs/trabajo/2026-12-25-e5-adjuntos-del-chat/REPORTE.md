@@ -1,8 +1,8 @@
 # Reporte — Las fotos y los audios del chat se ven
 
-> **AVANCE: 4 / 4 — 100 %.**
+> **AVANCE: 8 / 8 — 100 %.**
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225-h25`
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/e5-soporte-20261225-h25` (H1) y `-h28` (H2)
 - Peldaño de evidencia alcanzado: `TESTED`. Falta la prueba con la app y todos los servicios juntos.
 
 ## Completado
@@ -12,6 +12,10 @@
 | H1.S1.M2 | La foto y el audio llegan enteros a las dos partes | `:servicios:conversaciones:integrationTest` | PASS |
 | H1.S1.M3 | Una persona ajena y quien dejó el negocio reciben 404 | ídem | PASS |
 | H1.S1.M4 | El tipo es el detectado al subir y el navegador no ejecuta nada | `:servicios:conversaciones:webTest` | PASS |
+| H2.S1.M1 | `ImagenSinMetadatos` pasa a `comun-dominio`, con sus pruebas y los bordes de cada formato | `:plataforma:comun-dominio:check` | PASS |
+| H2.S1.M2 | Los audios M4A salen sin ubicación ni etiquetas | `:plataforma:comun-archivos:check` | PASS |
+| H2.S1.M3 | Chat, soporte y perfil entregan limpio, contra MinIO real | `*CU152SinUbicacionMinioRealTest` | PASS |
+| H2.S1.M4 | El enlace directo se niega si el archivo guardado lleva datos | ídem | PASS |
 
 ## A medias
 ninguna
@@ -35,10 +39,16 @@ BUILD SUCCESSFUL in 5m 1s
 ## No cubierto
 - La app contra el servicio corriendo: lo prueba el equipo de TEST con una foto y un audio.
 
+- Audios AAC y Ogg: se entregan como están. La app graba M4A.
+- Lo que ya está guardado sigue con sus datos en el almacén; se limpia cada vez que se entrega.
+- Datos reales de teléfonos: los archivos de prueba son sintéticos, con la estructura de cada formato.
+
 ## Desvíos del plan
 ninguno
 
 ## Riesgos residuales
+- Para limpiar, el servicio lee el archivo entero: hasta 10 MB por foto en cada entrega. El tope de cuántas a la vez llega con las condiciones 111 y 127.
+- Una foto o un audio que no se pueden leer por dentro no se entregan (503), aunque algún visor los abriera: no se sabe qué llevan.
 - `verAdjunto` sigue existiendo hasta que ningún cliente lo use.
 
 ## Decisiones y ambigüedades

@@ -12338,7 +12338,7 @@
     "modulo": "conversaciones",
     "cu": null,
     "proposito": "Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
-    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna, y la URL de `verAdjunto` no abre en un telefono ni en un navegador. Mismo acceso que `verAdjunto`, comprobado en cada pedido. Content-Type es el tipo detectado al subir (foto o audio), viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que la app y el portal usen esta operacion.",
+    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna, y la URL de `verAdjunto` no abre en un telefono ni en un navegador. Mismo acceso que `verAdjunto`, comprobado en cada pedido. Content-Type es el tipo detectado al subir (foto o audio), sin la ubicacion ni los datos del telefono; viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que la app y el portal usen esta operacion.",
     "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verContenidoDeAdjunto`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
