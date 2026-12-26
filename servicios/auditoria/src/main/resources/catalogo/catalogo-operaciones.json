@@ -77552,10 +77552,10 @@
         },
         {
           "nombre": "importe",
-          "tipo": "Dinero",
+          "tipo": "Importe",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo importe de la operación"
+          "descripcion": "F1.L1.M01 · un importe que ENTRA por el contrato: nunca negativo (regla 91.2.2). El signo lo da la operacion, no el numero. Un \"-50.00\" se rechaza en el borde (400 AP-VAL-01, campo `monto`) antes de llegar al caso de uso. Mismo JSON que `Dinero`, que sigue describiendo saldos de salida con signo."
         },
         {
           "nombre": "motivo",

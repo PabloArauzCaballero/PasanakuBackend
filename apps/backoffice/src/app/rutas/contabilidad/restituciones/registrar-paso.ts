@@ -14,6 +14,8 @@ import { textosRestituciones } from './textos'
 const T = textosRestituciones.dialogo
 const MOTIVO_MINIMO = 20
 const PAGO_VACIO: PagoEscrito = { venceEn: '', monto: '' }
+/** El contrato distingue lo que entra (sin signo) de lo que sale: es el mismo par. */
+const deEntrada = (d: Restitucion['falta']) => d as unknown as EntradaActoDeRestitucion['importe']
 /** El día de hoy en Bolivia, como lo cuenta el servidor. */
 const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz' }).format(new Date())
 
@@ -109,13 +111,13 @@ export class RegistrarPaso {
   private acto(): EntradaActoDeRestitucion {
     const corrige = this.corrige()
     const comun = { motivo: this.motivo().trim(), comprobante: this.constancia().trim() }
-    if (corrige) return { ...comun, tipo: 'CORRECCION' as EntradaActoDeRestitucion['tipo'], importe: corrige.importe, corrigeId: corrige.id }
+    if (corrige) return { ...comun, tipo: 'CORRECCION' as EntradaActoDeRestitucion['tipo'], importe: deEntrada(corrige.importe), corrigeId: corrige.id }
     const tipo = this.tipo() as TipoDePaso & EntradaActoDeRestitucion['tipo']
     const falta = this.restitucion().falta
     return {
       ...comun,
       tipo,
-      importe: tipo === 'PAGO' ? { ...falta, monto: aCadenaDelContrato(this.importe())! } : falta,
+      importe: deEntrada(tipo === 'PAGO' ? { ...falta, monto: aCadenaDelContrato(this.importe())! } : falta),
       ...(this.esCobro() ? { recibidoEn: this.recibido() } : {}),
       ...(tipo === 'ACUERDO' ? { toleranciaDias: Number(this.tolerancia()), cuotas: this.cuotas() } : {}),
     }

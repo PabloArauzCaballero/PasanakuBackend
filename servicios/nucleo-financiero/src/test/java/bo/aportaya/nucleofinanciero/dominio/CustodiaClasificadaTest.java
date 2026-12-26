@@ -76,7 +76,13 @@ class CustodiaClasificadaTest {
             "DEDUCCION_DEUDA_VENCIDA_PROPIA",
             "DEDUCCION_RECARGO_MORA_PROPIO",
             "DEDUCCION_REPOSICION_FONDO_GARANTIA",
-            "DEDUCCION_RETENCION_IMPUESTO");
+            "DEDUCCION_RETENCION_IMPUESTO",
+            // CU-245: sin codigo hasta que lo diga Contabilidad. Al definirlos hay que mirar la cuenta que elijan aca
+            // arriba: si lo
+            // recuperado entra a la custodia, la diferencia tiene que explicarlo.
+            "RESTITUCION_COBRADA",
+            "RESTITUCION_POR_DEVOLVER",
+            "RESTITUCION_PERDIDA");
 
     @Test
     @DisplayName("toda cuenta de movimiento del plan esta en la funcion o anotada como sin explicar, y no en las dos")

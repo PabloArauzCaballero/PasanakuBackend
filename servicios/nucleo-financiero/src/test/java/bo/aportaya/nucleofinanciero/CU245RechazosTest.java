@@ -89,7 +89,29 @@ class CU245RechazosTest extends BaseDeRestituciones {
                                 UUID.randomUUID(),
                                 cobro("RECUPERADA", "100.00", "d-" + reverso).replace("BOB", "USD"))
                         .codigo())
-                .isIn("AP-CU245-03", "AP-CU245-05");
+                .isEqualTo("AP-CU245-03");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · en una moneda sin cuentas definidas no se pide ningun acto, ni un acuerdo, y la lista lo dice")
+    void sinCuentasDeContabilidad() {
+        LocalDate hoy = LocalDate.now(java.time.ZoneId.of("America/La_Paz"));
+        reverso = reverso(movimiento("RECARGA", "ORDEN_RECARGA", UUID.randomUUID(), "100.00", "USD", null), "100.00");
+        for (String cuerpo : new String[] {
+            cobro("RECUPERADA", "100.00", "a-" + reverso),
+            cobro("PAGO", "1.00", "b-" + reverso),
+            cuerpo("ASUMIDA", "100.00", "c-" + reverso, ""),
+            acuerdo(hoy, hoy.plusDays(9))
+        }) {
+            assertThat(pedirActo(pide, UUID.randomUUID(), cuerpo.replace("BOB", "USD"))
+                            .codigo())
+                    .as(cuerpo)
+                    .isEqualTo("AP-CU245-05");
+        }
+        assertThat(laFila().path("sePuedeCobrar").asBoolean()).isFalse();
+        assertThat(laFila().path("sePuedeAsumir").asBoolean()).isFalse();
+        assertThat(laFila().path("actos")).isEmpty();
     }
 
     @Test

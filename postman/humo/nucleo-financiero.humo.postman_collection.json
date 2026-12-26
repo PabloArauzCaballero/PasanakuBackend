@@ -15147,7 +15147,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"RECUPERADA\",\n  \"importe\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\",\n  \"comprobante\": \"comprobante-de-prueba\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{corrigeId}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ]\n}",
+              "raw": "{\n  \"tipo\": \"RECUPERADA\",\n  \"importe\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\",\n  \"comprobante\": \"comprobante-de-prueba\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{corrigeId}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15252,7 +15252,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"CORRECCION\",\n  \"importe\": {\n    \"monto\": \"5000.00\",\n    \"moneda\": \"USD\"\n  },\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"comprobante\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{id}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ]\n}",
+              "raw": "{\n  \"tipo\": \"CORRECCION\",\n  \"importe\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"USD\"\n  },\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"comprobante\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{id}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15323,7 +15323,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"RECUPERADA\",\n  \"importe\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\",\n  \"comprobante\": \"comprobante-de-prueba\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{corrigeId}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ]\n}",
+              "raw": "{\n  \"tipo\": \"RECUPERADA\",\n  \"importe\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\",\n  \"comprobante\": \"comprobante-de-prueba\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{corrigeId}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15398,7 +15398,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"importe\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\",\n  \"comprobante\": \"comprobante-de-prueba\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{corrigeId}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ],\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"importe\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"motivo\": \"xxxxxxxxxxxxxxxxxxxx\",\n  \"comprobante\": \"comprobante-de-prueba\",\n  \"recibidoEn\": \"{{fecha_hoy}}\",\n  \"toleranciaDias\": 0,\n  \"corrigeId\": \"{{corrigeId}}\",\n  \"cuotas\": [\n    {\n      \"venceEn\": \"{{fecha_hoy}}\",\n      \"monto\": \"1.11\"\n    }\n  ],\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

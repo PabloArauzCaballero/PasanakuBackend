@@ -3733,7 +3733,7 @@ components:
       required: [tipo, importe, motivo, comprobante]
       properties:
         tipo: { $ref: '#/components/schemas/TipoDeActoDeRestitucion' }
-        importe: { $ref: '#/components/schemas/Dinero' }
+        importe: { $ref: '#/components/schemas/Importe' }
         motivo: { type: string, minLength: 20, maxLength: 300 }
         comprobante: { type: string, minLength: 1, maxLength: 80, description: La constancia (numero o referencia del documento). Sin datos personales }
         recibidoEn: { type: string, format: date, description: 'Solo RECUPERADA y PAGO: el dia en que entro la plata' }
