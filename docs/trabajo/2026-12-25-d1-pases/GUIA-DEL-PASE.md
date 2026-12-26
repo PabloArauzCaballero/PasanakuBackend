@@ -1509,12 +1509,13 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Transferir entre las dos cuentas y comprar en la tienda: tiene que pedir el código las dos veces.
 - [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
 - [ ] **Antes de avisar que TEST volvió**, avisar a quienes prueban: **«actualizá la app antes de entrar»**, con la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
-- [ ] Avisarles también que, en el backoffice, entrar a una pantalla que no es de su cargo los devuelve al Tablero sin explicación. Es lo esperado: el aviso llega después de TEST.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
+- [ ] Avisarles también que, en el backoffice, entrar a una pantalla que no es de su cargo los devuelve al Tablero sin explicación. Es lo esperado: el aviso llega después de TEST.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador, con el código que llega por correo.
 - [ ] En el backoffice, **con una sesión nueva**: entrar y abrir el libro de asientos.
 - [ ] Pedir y descargar un extracto desde la app. Si responde 503, falta la cuenta de servicio de `nucleo-financiero`.
+- [ ] **Extracto de un solo día**, de una cuenta de prueba con movimientos hechos **entre las 20:00 y las 24:00 de Bolivia**: sale, con todos los movimientos de ese día y ninguno del siguiente. Si ninguna cuenta de prueba operó a esa hora, hacer una transferencia esa noche y pedirlo al día siguiente.
 - [ ] **Alta de un cliente nuevo, completa:** registrarse en la app con datos inventados, subir el documento y las fotos, aprobarlo desde Cumplimiento,
       y volver a entrar. Tiene que quedar activo y con su billetera.
 - [ ] **Requerimientos de la UIF**, si el pase trae la doble firma de E13: hay dos personas distintas, una con el permiso de gestionar y otra con el de aprobar. Una prepara la respuesta y la
