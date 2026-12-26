@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 151
+total_casos: 159
 fecha: 2026-08-14
 ---
 
@@ -89,6 +89,8 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-17 Bloquear saldo por orden de autoridad]] | Cumplir un oficio | Autoridad · Legal | UIF · judicial |
 | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] | Titularidad probada y número cifrado | Usuario | ASFI Seguridad · UIF |
 | [[CU-19 Reembolsar un pago y atender una disputa]] | Devolver con asiento y responder contracargos | Soporte · Supervisor | ASFI · reglas de marca |
+| [[CU-173 Resolver un pago por QR sin aplicar]] | Que ningún pago confirmado quede sin registro | Tesorería | Ley 393 · Ley 453 |
+| [[CU-174 Resolver una recarga sin acreditar]] | Que ninguna recarga cobrada quede sin registro | Tesorería | Ley 393 · Ley 453 |
 
 ### Circuito de dinero del pasanaku
 
@@ -209,6 +211,8 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-104 Cobrar una cuenta por cobrar]] | Todo lo que nos deben, por un solo camino | Sistema · Tesorería | Ley 393 · NIIF |
 | [[CU-105 Depreciar un activo fijo]] | El gasto se reconoce a lo largo de la vida útil | Sistema · Contabilidad | NIIF |
 | [[CU-106 Generar el estado financiero del período]] | Un balance reproducible, no recalculado cada vez | Sistema · Contabilidad | NIIF · Ley 393 |
+| [[CU-192 Controlar que toda operación con plata tenga su asiento]] | De la operación a su asiento y vuelta; lo que falta y lo que no cuadra | Contabilidad · Auditoría · Tesorería | Ley 393 · Regla 91.1.5 |
+| [[CU-193 Exportar el libro de asientos]] | Lo filtrado, con tope, totales y rastro | Contabilidad · Auditoría | Ley 393 · Regla 90.2.7 |
 | [[CU-210 Anular un documento de compra o de cobro]] | Corregir sin borrar: motivo, dos personas y contra-asiento | Contabilidad · Tesorería | Código de Comercio · NIIF |
 
 ### Publicidad y campañas
@@ -257,11 +261,15 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-180 Armar y aprobar un aviso comercial al teléfono]] | Escribir, probar y aprobar entre dos personas | Operador · Aprobador de publicidad | Regla 90.2.8 |
 | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] | Una vez por persona, con permiso, descanso y tope | Sistema | Regla 90.2.8 |
 | [[CU-182 Medir un aviso comercial sin inventar]] | Cada número con su definición; lo que no se mide lo dice | Operador de publicidad · Participante | Regla 91.3 |
+| [[CU-189 Registrar un error de la app o de las webs]] | Error agrupado, sin datos de la persona | Sistema | Regla 90.2 |
+| [[CU-190 Atender los errores de la app y de las webs]] | Error con estado vigente y bitácora de cada cambio | Sistemas | Regla 96.3 |
 | [[CU-194 Activar el primer autenticador desde el ingreso]] | Permiso corto y de un uso que solo enrola | Operador | NIST SP 800-63B-4 |
 | [[CU-195 Usar y regenerar códigos de respaldo]] | Entrar sin el teléfono, una vez por código | Operador | NIST SP 800-63B-4 |
 | [[CU-196 Recuperar el autenticador sin abrir un atajo]] | Otra persona aprueba; el dueño puede frenarlo | Operador · Seguridad | OWASP MFA |
 | [[CU-197 Invitar operadores por correo y sembrar uno por rol]] | Invitación con estado, reenvío y siembra | Sistemas | ISO/IEC 27001 A.5.16 |
 | [[CU-215 Repartir lo que queda al terminar el grupo]] | Cada uno recibe lo que le falta, desde el libro | Sistema, Tesorería | ASFI Consumidor Financiero |
+| [[CU-240 Armar un tablero propio]] | Juntar en una pantalla los indicadores que cada persona ya puede ver | Backoffice | ADR-098 |
+| [[CU-241 Compartir un tablero con un área]] | Compartir el armado, nunca el permiso | Backoffice | ADR-098 |
 
 ### Inversiones voluntarias
 

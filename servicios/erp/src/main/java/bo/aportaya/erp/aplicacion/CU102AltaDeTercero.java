@@ -1,15 +1,20 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.ImporteDeCompra;
-import bo.aportaya.erp.infraestructura.ComprasRepositorio;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Accion;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Entidad;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
+import bo.aportaya.erp.infraestructura.TercerosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -34,22 +39,31 @@ import org.springframework.transaction.annotation.Transactional;
 public class CU102AltaDeTercero {
 
     private final Datos datos;
-    private final ComprasRepositorio compras;
+    private final TercerosRepositorio terceros;
     private final OrdenesDeCompraRepositorio ordenes;
+    private final BitacoraDeAccesos bitacora;
     private final Outbox outbox;
+    private final Reloj reloj;
 
     public CU102AltaDeTercero(
-            Datos datos, ComprasRepositorio compras, OrdenesDeCompraRepositorio ordenes, Outbox outbox) {
+            Datos datos,
+            TercerosRepositorio terceros,
+            OrdenesDeCompraRepositorio ordenes,
+            BitacoraDeAccesos bitacora,
+            Outbox outbox,
+            Reloj reloj) {
         this.datos = datos;
-        this.compras = compras;
+        this.terceros = terceros;
         this.ordenes = ordenes;
+        this.bitacora = bitacora;
         this.outbox = outbox;
+        this.reloj = reloj;
     }
 
     @Transactional
-    public UUID darDeAlta(EntradaTercero entrada, ContextoSesion ctx) {
+    public AltaDeTercero darDeAlta(EntradaTercero entrada, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            var existente = compras.terceroPorDocumento(dsl, entrada.numeroDocumento());
+            var existente = terceros.terceroPorDocumento(dsl, entrada.numeroDocumento());
             if (existente.isPresent()) {
                 // AP-CU102-02 · el mismo NIT con otro tipo es otro tercero, y devolverlo
                 // como si fuera el pedido dejaria comprando a un cliente.
@@ -60,10 +74,19 @@ public class CU102AltaDeTercero {
                                     .formatted(existente.get().tipo()));
                 }
                 // El reintento es inocuo: devuelve el que hay en vez de crear un
-                // duplicado que despues permitiria pagar dos veces.
-                return existente.get().id();
+                // duplicado que despues permitiria pagar dos veces. Y lo dice, con su nombre:
+                // quien cargo otra razon social tiene que ver a quien le va a comprar.
+                // Con la respuesta se sabe de quien es un documento: queda escrito quien pregunto (regla 90.2.7).
+                bitacora.registrar(
+                        dsl,
+                        Entidad.TERCERO_YA_REGISTRADO,
+                        existente.get().id(),
+                        Accion.ACCESO_DATOS,
+                        ctx,
+                        reloj.ahora().atOffset(ZoneOffset.UTC));
+                return new AltaDeTercero(existente.get().id(), existente.get().razonSocial(), true);
             }
-            UUID id = compras.altaDeTercero(
+            UUID id = terceros.altaDeTercero(
                     dsl,
                     entrada.tipo(),
                     entrada.razonSocial(),
@@ -82,7 +105,7 @@ public class CU102AltaDeTercero {
                             // contrato con este id.
                             Map.of("tipo", entrada.tipo(), "terceroId", id.toString()),
                             UUID.fromString(ctx.traza().id())));
-            return id;
+            return new AltaDeTercero(id, entrada.razonSocial(), false);
         });
     }
 
@@ -92,7 +115,7 @@ public class CU102AltaDeTercero {
             throw new ErrorDeNegocio(CodigoError.de(102, 6), motivo);
         });
         return datos.conContexto(ctx, dsl -> {
-            var tercero = compras.terceroPorId(dsl, entrada.terceroId())
+            var tercero = terceros.terceroPorId(dsl, entrada.terceroId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(102, 1), "Ese tercero no existe."));
             if (!"ACTIVO".equals(tercero.estado())) {
                 throw new ErrorDeNegocio(
@@ -104,15 +127,25 @@ public class CU102AltaDeTercero {
                         CodigoError.de(102, 1), "Ese tercero es cliente, no proveedor: no se le compra.");
             }
 
-            UUID id = ordenes.crearOrden(
-                    dsl,
-                    entrada.terceroId(),
-                    entrada.centroCostoId(),
-                    entrada.numero(),
-                    entrada.descripcion(),
-                    entrada.monto(),
-                    entrada.moneda(),
-                    ctx.usuarioId());
+            UUID id;
+            try {
+                id = ordenes.crearOrden(
+                        dsl,
+                        entrada.terceroId(),
+                        entrada.centroCostoId(),
+                        entrada.numero(),
+                        entrada.descripcion(),
+                        entrada.monto(),
+                        entrada.moneda(),
+                        ctx.usuarioId());
+            } catch (org.jooq.exception.IntegrityConstraintViolationException
+                    | org.springframework.dao.DataIntegrityViolationException e) {
+                if (e.getMessage() == null || !e.getMessage().contains("uq_orden_compra_numero")) {
+                    throw e;
+                }
+                throw new ErrorDeNegocio(
+                        CodigoError.de(102, 8), "Ya hay una orden de compra con el numero " + entrada.numero() + ".");
+            }
 
             outbox.emitir(
                     dsl,
@@ -165,6 +198,9 @@ public class CU102AltaDeTercero {
 
     public record EntradaTercero(
             String tipo, String razonSocial, String numeroDocumento, String email, UUID cuentaContableId) {}
+
+    /** {@code yaExistia}: el documento ya era de ese tercero y no se creo otro; {@code razonSocial} es la registrada. */
+    public record AltaDeTercero(UUID id, String razonSocial, boolean yaExistia) {}
 
     public record EntradaOrden(
             UUID terceroId, UUID centroCostoId, String numero, String descripcion, BigDecimal monto, String moneda) {}

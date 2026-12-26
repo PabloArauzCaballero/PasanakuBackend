@@ -318,8 +318,82 @@ viaja con la fila.
 el mínimo de privacidad y el valor se publicaría identificando a las personas que lo
 componen: un promedio de tres personas identifica a las tres.
 
+`margen` es solo de un importe: lo que aportaron todos menos los dos más grandes, en porcentaje del
+más grande. Si es chico, una sola persona puso casi todo y otra que participó podría calcular
+cuánto; las áreas no lo ven (ADR-098). Vacío si no se midió. No sale de `auditoria`.
+
+`unidad` es la moneda cuando el indicador es un importe, y forma parte de la unicidad:
+un mismo indicador tiene una fila por moneda en el mismo período. No se suman.
+
+`cantidad_correcciones` cuenta cuántas veces el servicio dueño recalculó ese período y dio otra
+cosa; 0 es el primer valor. Se muestra la corrección más alta y las anteriores quedan
+guardadas, porque alguien ya pudo tomar una decisión con ellas.
+
 **Por qué debe existir.** Sin KPIs persistidos no hay serie temporal, y sin serie
 temporal no hay tendencia — solo fotos sueltas.
+
+---
+
+### `IndicadorPublicado` / `indicador_publicado`
+
+**Qué es.** Lo que ven las áreas de cada indicador que tiene personas detrás: un valor por mes,
+publicado una semana después del cierre, y el del año, que es la suma de esos meses.
+
+**Para qué sirve (negocio).** Que ningún tablero, reporte o descarga delate lo que hizo una
+persona, tampoco restando. Tesorería, Contabilidad y Auditoría no pasan por acá: ya ven cada
+movimiento en el libro.
+
+**Por qué debe existir.** Lo publicado no cambia nunca. Si después se reversa una operación,
+cuenta en el mes en que se reversó.
+
+---
+
+### `Tablero` / `tablero` — Política configurable
+
+**Qué es.** Un tablero que armó una persona del backoffice: su nombre, quién lo hizo y si mira el día,
+el mes o el año.
+
+**Para qué sirve (negocio).** Que cada cargo junte en una pantalla los números que mira todos los días,
+sin pedírselo a sistemas.
+
+**Por qué debe existir.** Guarda solo el armado. No tiene valores ni permisos: los números salen cada vez
+de donde salen los demás, así que compartir un tablero no le muestra a nadie algo que no podía ver.
+
+---
+
+### `TarjetaDeTablero` / `tarjeta_de_tablero`
+
+**Qué es.** Un indicador dentro de un tablero: cuál, en qué lugar y con qué gráfico.
+
+**Para qué sirve (negocio).** Es lo que la persona elige al armarlo.
+
+**Por qué debe existir.** El indicador se guarda por su código del catálogo, nunca como fórmula o texto
+libre. Cada uno va una sola vez por tablero.
+
+---
+
+### `AreaDeTablero` / `area_de_tablero`
+
+**Qué es.** Con qué área se comparte un tablero.
+
+**Para qué sirve (negocio).** Que todas las personas de un área abran el mismo tablero.
+
+**Por qué debe existir.** Se comparte con quien tiene el permiso del área, no con una lista de nombres:
+quien cambia de cargo deja de verlo en el momento.
+
+---
+
+### `IndicadorSinValor` / `indicador_sin_valor`
+
+**Qué es.** Los períodos en que un indicador no tiene valor, con el motivo: no hubo
+datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstruir.
+
+**Para qué sirve (negocio).** Que un hueco en el tablero se explique. Mostrar cero
+diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.
+
+**Por qué debe existir.** `indicador_kpi` no admite un valor nulo. Manda lo calculado más
+tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el
+importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega.
 
 ---
 
@@ -599,6 +673,31 @@ reintente o corran dos instancias.
 Sin historia no hay disponibilidad que mostrar, y un incidente operativo no se puede
 contrastar con lo que se midió. Se guarda un renglón por día y no cada medición: alcanza
 para la ventana y no exige borrar filas.
+
+### `GrupoErrorCliente` / `grupo_error_cliente`
+
+**Qué es.** Un mismo error de la app, el sitio o el backoffice, agrupado por `huella`: superficie, `tipo` (la
+clase del error), `codigo` de la API si lo hay y `pantalla` con los identificadores quitados. `veces` cuenta
+cuántas ocurrió y `muestra` guarda los últimos pasos del código, nunca el mensaje del error.
+
+**Para qué sirve (negocio).** Es la lista de Sistemas › Errores: qué le falla a la gente, desde qué versión y en
+qué estado está (`NUEVO`, `EN_CURSO`, `RESUELTO`, `REAPARECIO`). Un error resuelto que vuelve desde una
+versión que no lo había mandado pasa solo a `REAPARECIO`.
+
+**Por qué debe existir.** Hasta ahora un error del cliente no llegaba a ningún lado: se conocía cuando alguien
+reclamaba. No guarda texto libre a propósito, porque el mensaje de un error puede llevar datos de la persona (ADR-090).
+
+### `SesionErrorCliente` / `sesion_error_cliente`
+
+**Qué es.** Cuántas veces vio un error una sesión y desde qué versión. `sesionId` es un número al azar que el
+cliente inventa en cada arranque; no es la sesión de identidad. La `correlacion` sí lleva al pedido en los registros del
+servidor, que puede decir de quién fue: por eso el detalle vence a los 90 días y solo lo ve quien puede ver esos registros.
+
+**Para qué sirve (negocio).** Permite decir «a 40 sesiones» y no solo «400 veces», que puede ser una sola
+persona reintentando. `correlacion` lleva al pedido del servidor que falló.
+
+**Por qué debe existir.** Sin esto no se distingue un error que afecta a muchos de uno que se repite. Se borra
+pasado el plazo de conservación; el total del grupo queda.
 
 ---
 

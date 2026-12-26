@@ -1,0 +1,42 @@
+CU10ConsultaConcurrenciaTest falló una vez de cinco corridas completas (sinRespuestaSeEsperaYLuegoSeAcredita, línea 185).
+Clase (regla 80.4): TEST_BUG. El producto hace lo que debe: salta la orden que otro proceso tiene tomada.
+
+Causa: el contexto completo de otra clase queda vivo en la misma JVM y sobre la misma base. Su consulta automática de
+recargas, cada 10 s, toma la orden de la prueba (FOR UPDATE SKIP LOCKED) y la prueba, que la salta, cuenta 0.
+La versión donde falló (9ece17aaf, base d3d7f9ca5) no tiene src/test/resources/config, que apaga esos trabajos en las
+pruebas. dev b5a47bbe8 sí.
+
+Repeticiones de la misma prueba, sin cambiarla:
+  versión         contexto vivo   cadencia     carga                          rojas / corridas
+  9ece17aaf       sí              10 s         no                               1 / 300
+  9ece17aaf       sí              5 ms         no                             172 / 300   (44 en la línea 185)
+  9ece17aaf       no              -            no                               0 / 300
+  dev b5a47bbe8   sí              la de dev    no                               0 / 3000
+  dev b5a47bbe8   sí              la de dev    8 procesos de CPU y 100          0 / 1000
+                                               conexiones en la misma base
+Mensaje en todas las rojas: «expected: 1 but was: 0».
+
+Caso mínimo, sin hilos ni tiempos: otra conexión toma la orden con FOR UPDATE. 20 de 20:
+  con la fila tomada: Corrida[consultadas=0, acreditadas=0, sinCambio=0, fallidas=0]
+  con la fila libre:  Corrida[consultadas=1, acreditadas=1, sinCambio=0, fallidas=0]
+  Después: saldo 80, un solo crédito, y otra corrida no consulta nada.
+
+dev b5a47bbe8, integrationTest completo de nucleo-financiero: 946 pruebas, 0 fallas.
+
+No cubierto: el informe XML de la falla original se perdió. Se reprodujo la misma línea y el mismo mensaje, pero no se
+puede leer qué trabajo corría en aquel instante.
+
+---- Los otros servicios con trabajos programados y contextos de prueba en caché ----
+Trabajos que quedan registrados en el contexto real de ArranqueTest (sonda local, no versionada):
+  servicio        antes  después
+  aportes         7      0
+  auditoria       3      0
+  conversaciones  3      2   (Relevo; sin broker no toma nada)
+  cumplimiento    2      0
+  grupos          7      0
+  inversiones     7      6   (4 propios quedan para un 29 de febrero, porque ArranqueTest exige que estén; Relevo, 2)
+  tarifas         1      0
+  notificaciones  0      -   sin cambio: nacen apagados
+  entregas        -      -   sin cambio: nacen apagados (leído en el código, no medido)
+Solo se agregó src/test/resources/config/application.properties en siete servicios. Ninguna prueba cambió.
+No se midió que alguna de estas suites fallara por esto: es prevención.

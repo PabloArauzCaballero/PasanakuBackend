@@ -111,7 +111,7 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
         var solicitud = transaccion.execute(t -> reembolsoCU.solicitar(
                 new EntradaReembolso(c.pago(), bob("100.00"), "DUPLICADO", "r824-" + UUID.randomUUID()),
                 contextoDe(fixtura.usuario())));
-        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario())));
         var r = reverso(c.obligacion(), "500.00");
 
         assertThat(revertir(r).resultado()).isEqualTo(Resultado.NO_REVERTIBLE);

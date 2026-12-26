@@ -68,7 +68,12 @@ public class CU103AprobarFactura {
                     outbox,
                     dsl,
                     HechoContable.facturaAprobada(
-                            facturaId, factura.emision(), factura.moneda(), factura.monto(), factura.centroCostoId()),
+                            facturaId,
+                            factura.emision(),
+                            factura.moneda(),
+                            factura.monto(),
+                            factura.centroCostoId(),
+                            factura.cuentaGastoId()),
                     ctx);
             return new SalidaFactura(facturaId, "APROBADA", factura.monto(), BigDecimal.ZERO, factura.monto());
         });

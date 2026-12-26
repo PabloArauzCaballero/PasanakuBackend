@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -163,6 +164,28 @@ class CU103RechazosTest extends EscenarioDeFactura {
                                 UUID.randomUUID()),
                         aprobador)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-05"));
+    }
+
+    @Test
+    @DisplayName("Dado una factura aprobada, cuando se paga cero, entonces se rechaza y no queda pago")
+    void unPagoSinImporteSeRechaza() {
+        var registrada = aprobada(factura("F-C10-" + anio, "100.00", enPeriodo(1)));
+        for (String monto : List.of("0.00", "-1.00", "10.001")) {
+            assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.pagar(
+                            new EntradaPago(
+                                    registrada.facturaId(),
+                                    new BigDecimal(monto),
+                                    "BOB",
+                                    "TRANSFERENCIA",
+                                    comprobante(),
+                                    UUID.randomUUID()),
+                            tesoreria)))
+                    .hasMessageContaining("mayor que cero");
+        }
+        assertThat(contar(
+                        "SELECT count(*)::int FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?",
+                        registrada.facturaId()))
+                .isZero();
     }
 
     @Test

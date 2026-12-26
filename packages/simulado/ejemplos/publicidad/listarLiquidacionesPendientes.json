@@ -1,0 +1,65 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarLiquidacionesPendientes",
+  "metodo": "get",
+  "ruta": "/publicidad/liquidaciones-pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cuentaPublicitariaId": "34e237d7-8ca7-4891-8845-1f46c1896068",
+            "razonSocialFacturacion": "razonSocialFacturacion",
+            "periodo": "4444-44",
+            "consumo": "4.44",
+            "facturado": "4.44",
+            "pendiente": "4.44",
+            "facturadoDeMas": "4.44",
+            "moneda": "BOB",
+            "liquidado": true
+          }
+        ],
+        "proximoPeriodo": "4444-44",
+        "proximaCuenta": "5d28f6e5-8eb6-4479-839e-929cebdf5b5e"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoPeriodo": "0000-00",
+        "proximaCuenta": "5d28f6e5-8eb6-4479-839e-929cebdf5b5e"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cuentaPublicitariaId": "34e237d7-8ca7-4891-8845-1f46c1896068",
+            "razonSocialFacturacion": "razonSocialFacturacion",
+            "periodo": "4444-44",
+            "consumo": "4.44",
+            "facturado": "4.44",
+            "pendiente": "4.44",
+            "facturadoDeMas": "4.44",
+            "moneda": "BOB",
+            "liquidado": true
+          }
+        ],
+        "proximoPeriodo": "4444-44",
+        "proximaCuenta": "5d28f6e5-8eb6-4479-839e-929cebdf5b5e"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU114-10",
+        "mensaje": "Cursor de pendientes invalido",
+        "detalle": {},
+        "trazaId": "traza-listarLiquidacionesPendientes-rechazo"
+      }
+    }
+  }
+}

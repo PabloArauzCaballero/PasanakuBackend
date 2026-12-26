@@ -80,6 +80,7 @@ export 'package:aportaya_cliente_publicidad/src/model/foto_de_la_tienda.dart';
 export 'package:aportaya_cliente_publicidad/src/model/foto_de_producto.dart';
 export 'package:aportaya_cliente_publicidad/src/model/guardado.dart';
 export 'package:aportaya_cliente_publicidad/src/model/importacion_de_catalogo.dart';
+export 'package:aportaya_cliente_publicidad/src/model/liquidacion_pendiente.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_categorias.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_fotos.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_mis_socios.dart';
@@ -96,6 +97,7 @@ export 'package:aportaya_cliente_publicidad/src/model/pagina_de_compras_trabadas
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_expedientes.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_expedientes_items_inner.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_guardados.dart';
+export 'package:aportaya_cliente_publicidad/src/model/pagina_de_liquidaciones_pendientes.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_mis_compras.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_piezas.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_productos_del_socio.dart';

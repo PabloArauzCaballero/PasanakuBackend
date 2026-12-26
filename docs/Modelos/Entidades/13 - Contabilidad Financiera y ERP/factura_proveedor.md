@@ -8,8 +8,8 @@ clase: FacturaProveedor
 modulo: "13 — Contabilidad Financiera y ERP"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 16
-fk_salientes: 6
+columnas: 17
+fk_salientes: 7
 fk_entrantes: 4
 append_only: true
 ---
@@ -38,6 +38,7 @@ append_only: true
 | `aprobada_por` | UUID | FK | sí | FK, NULL |
 | `asiento_contable_id` | UUID | FK | sí | FK, NULL, M3 |
 | `correccion_de` | UUID | — | sí | NULL |
+| `cuenta_gasto_id` | UUID | FK | sí | FK, NULL, M3 |
 
 ## Reglas del catálogo
 
@@ -57,6 +58,7 @@ append_only: true
 | `aprobada_por` | [[usuario]] | ↗ 01 | sí | [[factura_proveedor.aprobada_por → usuario]] |
 | `asiento_contable_id` | [[asiento_contable]] | ↗ 03 | sí | [[factura_proveedor.asiento_contable_id → asiento_contable]] |
 | `centro_costo_id` | [[centro_costo]] | 13 | sí | [[factura_proveedor.centro_costo_id → centro_costo]] |
+| `cuenta_gasto_id` | [[cuenta_contable]] | ↗ 03 | sí | [[factura_proveedor.cuenta_gasto_id → cuenta_contable]] |
 | `orden_compra_id` | [[orden_compra]] | 13 | sí | [[factura_proveedor.orden_compra_id → orden_compra]] |
 | `registrada_por` | [[usuario]] | ↗ 01 | sí | [[factura_proveedor.registrada_por → usuario]] |
 | `tercero_comercial_id` | [[tercero_comercial]] | 13 | no | [[factura_proveedor.tercero_comercial_id → tercero_comercial]] |
@@ -72,7 +74,7 @@ append_only: true
 
 ## Entidades vecinas
 
-[[activo_fijo]] · [[aprobacion_factura_proveedor]] · [[asiento_contable]] · [[centro_costo]] · [[ejecucion_presupuestaria]] · [[orden_compra]] · [[pago_a_proveedor]] · [[tercero_comercial]] · [[usuario]]
+[[activo_fijo]] · [[aprobacion_factura_proveedor]] · [[asiento_contable]] · [[centro_costo]] · [[cuenta_contable]] · [[ejecucion_presupuestaria]] · [[orden_compra]] · [[pago_a_proveedor]] · [[tercero_comercial]] · [[usuario]]
 
 ## Ver también
 

@@ -6,6 +6,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { TablaDeAnulaciones } from '../anulaciones/tabla-de-anulaciones'
 import { TablaDeOrdenes } from './tabla-de-ordenes'
+import { TablaDeProveedores } from './tabla-de-proveedores'
 import { TablaDeFacturas } from './tabla-de-facturas'
 import { TablaDeDocumentosSinAutor } from './tabla-de-documentos-sin-autor'
 import { textosContabilidad } from '../textos'
@@ -14,6 +15,7 @@ const [COMPRAS, POR_PAGAR, PAGAR] = ['CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_E
 
 /** Cada pestaña pide lo mismo que el servidor para leer su lista: así nadie abre una que solo le devuelve un rechazo. */
 const PESTANAS: readonly (Pestana & { requiere: readonly string[] })[] = [
+  { valor: 'proveedores', texto: 'Proveedores', requiere: [COMPRAS, POR_PAGAR] },
   { valor: 'ordenes', texto: 'Órdenes de compra', requiere: [COMPRAS, POR_PAGAR] },
   { valor: 'facturas', texto: 'Facturas de proveedor', requiere: [POR_PAGAR, PAGAR] },
   { valor: 'anulaciones', texto: 'Anulaciones', requiere: [POR_PAGAR, PAGAR] },
@@ -32,7 +34,7 @@ const PESTANAS: readonly (Pestana & { requiere: readonly string[] })[] = [
 @Component({
   selector: 'ap-pantalla-de-compras',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, Pestanas, TablaDeOrdenes, TablaDeFacturas, TablaDeAnulaciones, TablaDeDocumentosSinAutor],
+  imports: [Alerta, CabeceraDePagina, Pestanas, TablaDeOrdenes, TablaDeProveedores, TablaDeFacturas, TablaDeAnulaciones, TablaDeDocumentosSinAutor],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Contabilidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -41,6 +43,8 @@ const PESTANAS: readonly (Pestana & { requiere: readonly string[] })[] = [
       <div role="tabpanel" [id]="'panel-' + pestana()" [attr.aria-labelledby]="'pestana-' + pestana()">
         @if (pestana() === 'ordenes') {
           <ap-tabla-de-ordenes />
+        } @else if (pestana() === 'proveedores') {
+          <ap-tabla-de-proveedores />
         } @else if (pestana() === 'anulaciones') {
           <ap-tabla-de-anulaciones />
         } @else if (pestana() === 'sin-autor') {
@@ -64,5 +68,5 @@ export class PantallaDeCompras {
   protected readonly t = textosContabilidad.compras
   private readonly sesion = inject(Sesion)
   protected readonly pestanas = PESTANAS.filter((p) => p.requiere.some((permiso) => this.sesion.puede(permiso)))
-  protected readonly pestana = signal(this.pestanas[0]?.valor ?? 'ordenes')
+  protected readonly pestana = signal(this.pestanas.find((p) => p.valor !== 'proveedores')?.valor ?? 'ordenes')
 }

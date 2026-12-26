@@ -33,6 +33,10 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 
 1. Se registra la [[factura_proveedor]] con `numero_factura`, `monto`, `moneda`,
    `fecha_vencimiento` y estado `REGISTRADA`.
+   El centro de costo y la cuenta de gasto son opcionales y se eligen de una lista
+   (`consultarOpcionesDeGasto`): los centros son del ERP y las cuentas las da el libro
+   (`listarCuentasDeGasto`). Si la orden ya trae centro, vale ese. Sin cuenta elegida, el
+   libro usa la cuenta general de gastos; si el libro no contesta, la factura se carga igual.
 2. **Otra persona** la aprueba (`aprobarFacturaDeProveedor`): queda una fila en
    [[aprobacion_factura_proveedor]]. No puede ser quien la cargó, quien pidió su orden
    ni quien dio de alta al proveedor (`R-CTB-15`). El aprobador es el sujeto autenticado
@@ -62,6 +66,7 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
+| 1c | El proveedor ya tiene ese número de factura, escrito con otros espacios, signos o mayúsculas | Se rechaza (`R-CTB-04`): cargarla dos veces es pagarla dos veces. La serie cuenta: «1-12» y «11-2» son dos facturas |
 | 4a | `autorizado_por` del pago es la misma persona que `aprobada_por` de la factura | El sistema rechaza el pago (`R-SEG-04`) |
 | 1a | El período contable de la fecha de emisión está `CERRADO` | Se rechaza el registro; la factura se asienta en el período abierto vigente con nota |
 | 1b | La factura cita una orden y, con las anteriores, supera lo aprobado | Se rechaza y dice cuánto queda por facturar (`R-CTB-13`) |
@@ -157,7 +162,8 @@ export const ErroresCU103 = {
 ## Interfaz
 
 - **App:** No tiene pantalla: es gestión administrativa interna.
-- **Backoffice:** Cuentas por pagar con vencimiento destacado, acción de aprobar
+- **Backoffice:** La factura se carga desde su orden aprobada, con lo que le queda por facturar a la vista. Cuentas
+  por pagar con vencimiento destacado, acción de aprobar
   y de pagar separadas por permiso.
 
   Si el ambiente todavía no registra pagos, el listado trae `pagoHabilitado: false`: la pantalla lo dice y no ofrece la acción.
@@ -166,7 +172,7 @@ export const ErroresCU103 = {
 ## Restricciones aplicables
 
 `R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11` · `R-CTB-12` · `R-CTB-13` ·
-`R-CTB-15` · `R-CTB-16`
+`R-CTB-15` · `R-CTB-16` · `R-CTB-51`
 
 ## Evidencia que deja
 
@@ -195,6 +201,10 @@ Entonces informa un solo hecho contable, con su total, su moneda y sin cuentas
 Dada una factura cargada por Ana
 Cuando Ana intenta aprobarla
 Entonces el sistema devuelve APROBACION_NO_ADMITIDA y la factura sigue sin aprobar
+
+Dado una factura aprobada
+Cuando se paga cero
+Entonces se rechaza y no queda pago
 
 Dado un pago parcial ya registrado con una clave de idempotencia
 Cuando se repite el mismo pago con la misma clave

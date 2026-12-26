@@ -140,6 +140,8 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("identidad", "editarRol"): "rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR",
     ("identidad", "retirarRol"): "rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR",
     ("identidad", "revocarAccesoDeSocio"): "llamada de SERVICIO (SERVICIO_PUBLICIDAD): ningun participante la invoca",
+    ("aportes", "rechazarResolucionDePago"): "pago por QR sin aplicar, tarea de Tesoreria; ningun participante la invoca: lo acota TESORERIA_OPERAR",
+    ("aportes", "proponerResolucionDePago"): "pago por QR sin aplicar, tarea de Tesoreria; ningun participante la invoca: lo acota TESORERIA_OPERAR",
     ("erp", "aprobarPresupuesto"): "documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_PRESUPUESTO",
     ("erp", "aprobarOrdenDeCompra"): "documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COMPRAS",
     ("erp", "registrarCobro"): "cuenta por cobrar de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COBRAR",

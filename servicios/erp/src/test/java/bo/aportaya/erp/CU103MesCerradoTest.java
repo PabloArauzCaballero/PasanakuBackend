@@ -21,13 +21,12 @@ class CU103MesCerradoTest extends EscenarioDeFactura {
             "Dado un período contable cerrado · Cuando se registra una factura con fecha de emisión dentro de ese período · Entonces queda cargada con su fecha original, cuenta en el primer mes abierto y el período cerrado no cambia")
     void entraEnElMesAbierto() {
         UUID cuenta = fixtura.cuenta("5101-" + anio, "EGRESO", "DEUDORA");
+        UUID centro = fixtura.centroDeCosto("CC-103-" + anio, "AREA");
         var partidas = List.of(
                 new Partida(cuenta, idDelPeriodo(1), new BigDecimal("9000.00")),
                 new Partida(cuenta, idDelPeriodo(2), new BigDecimal("9000.00")));
-        transaccion.execute(t -> presupuestoCU.crear(
-                new EntradaPresupuesto(
-                        fixtura.centroDeCosto("CC-103-" + anio, "AREA"), ejercicioId, "Ensayo", "BOB", partidas),
-                aprobador));
+        transaccion.execute(t ->
+                presupuestoCU.crear(new EntradaPresupuesto(centro, ejercicioId, "Ensayo", "BOB", partidas), aprobador));
         periodoCU.cerrarPeriodo(new EntradaCierre(idDelPeriodo(1), "Cierre"), aprobador);
         String sellado = delMesCerrado();
 
@@ -36,7 +35,7 @@ class CU103MesCerradoTest extends EscenarioDeFactura {
                 new EntradaFactura(
                         base.terceroId(),
                         base.ordenCompraId(),
-                        base.centroCostoId(),
+                        centro,
                         base.numeroFactura(),
                         base.emision(),
                         base.vencimiento(),

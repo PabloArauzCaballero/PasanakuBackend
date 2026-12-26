@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { arbol, foco, sinViolacionesGraves, tabularHasta } from './apoyo/accesibilidad'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
+import { permisosDeCargo } from './apoyo/cargos'
 
 /**
  * H12.S1.M4 · WCAG 2.2 AA de los flujos críticos del backoffice: ingreso, verificación de identidad (KYC) y conciliación
@@ -12,6 +13,8 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
  * control. Lo que NO ejercita: TalkBack/VoiceOver reales en un teléfono, ni zoom/reflujo al 400 %.
  */
 const PERMISOS = ['ver:cumplimiento', 'VERIFICACION_RESOLVER', 'AUDITORIA_LEER', 'ver:operacion', 'TESORERIA']
+/** `conciliarCustodia` pide CUSTODIA_CONCILIAR: lo tiene Contabilidad y no Tesorería, que mueve la plata (ADR-095). */
+const CONCILIA = permisosDeCargo('CONTABILIDAD')
 const CINCO = ['ANVERSO', 'REVERSO', 'SELFIE', 'PERFIL_IZQUIERDO', 'PERFIL_DERECHO']
 const EXPEDIENTES = [
   { verificacionId: '0f6199ea-0000-4000-8000-000000000001', usuarioId: '0f6199ea-0000-4000-8000-0000000000a1', nombreCompleto: 'Juana Sintética Quispe', telefono: '+59170000101', correo: 'juana@ejemplo.invalid', documento: 'CI SC', estado: 'EN_REVISION', iniciadaEn: '2026-10-20T13:10:00Z', fechaExpiracionDocumento: '2031-08-08', documentoVigente: true, fotos: CINCO },
@@ -63,7 +66,7 @@ for (const tema of ['light', 'dark'] as const) {
     })
 
     test('conciliación de custodia: axe 0 serias/críticas con el formulario y con el diálogo abiertos', async ({ page }) => {
-      await iniciarSesionDePrueba(page, PERMISOS, 'TESORERIA')
+      await iniciarSesionDePrueba(page, CONCILIA, 'CONTABILIDAD')
       await navegarSinRecargar(page, '/operacion/custodia')
       await expect(page.getByRole('heading', { level: 1, name: 'Conciliación de custodia' })).toBeVisible()
       await sinViolacionesGraves(page, 'conciliación (historial)')
@@ -140,7 +143,7 @@ test('KYC · árbol de accesibilidad: la cola es una tabla con nombre, encabezad
 
 test('conciliación · SOLO teclado: formulario con Tab/Enter, modal con foco atrapado, Escape cierra y devuelve el foco', async ({ page }) => {
   const problemas = vigilar(page)
-  await iniciarSesionDePrueba(page, PERMISOS, 'TESORERIA')
+  await iniciarSesionDePrueba(page, CONCILIA, 'CONTABILIDAD')
   await navegarSinRecargar(page, '/operacion/custodia')
   await expect(page.getByRole('heading', { level: 1, name: 'Conciliación de custodia' })).toBeVisible()
   await tabularHasta(page, (f) => f.nombre === 'Registrar conciliación')
@@ -186,3 +189,12 @@ test('conciliación · SOLO teclado: formulario con Tab/Enter, modal con foco at
   expect((await foco(page)).nombre, 'al cerrar, el foco vuelve al botón que abrió el diálogo').toBe('Revisar y conciliar')
   expect(problemas).toEqual([])
 })
+
+for (const cargo of ['TESORERIA', 'ADMIN_PLATAFORMA'] as const) {
+  test(`conciliación · ${cargo} ve el historial y no puede registrar`, async ({ page }) => {
+    await iniciarSesionDePrueba(page, permisosDeCargo(cargo), cargo)
+    await navegarSinRecargar(page, '/operacion/custodia')
+    await expect(page.getByRole('heading', { level: 1, name: 'Conciliación de custodia' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Registrar conciliación' })).toHaveCount(0)
+  })
+}

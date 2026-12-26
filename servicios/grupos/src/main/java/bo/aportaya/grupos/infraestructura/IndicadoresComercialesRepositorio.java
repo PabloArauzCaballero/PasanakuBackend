@@ -24,8 +24,9 @@ public class IndicadoresComercialesRepositorio {
                         """
                         SELECT count(DISTINCT p.usuario_id) FROM grupos.participante p
                           JOIN grupos.grupo g ON g.id = p.grupo_id
-                         WHERE g.estado IN ('EN_CURSO', 'ACTIVO') AND p.estado IN ('ACTIVO', 'EN_MORA')
-                        """)
+                         WHERE %s AND p.estado IN ('ACTIVO', 'EN_MORA')
+                        """
+                                .formatted(GrupoEnMarcha.EN_CURSO))
                 .get(0, Long.class);
     }
 
@@ -111,8 +112,9 @@ public class IndicadoresComercialesRepositorio {
                             WHERE pe.grupo_id = g.id AND pe.estado NOT IN ('LIQUIDADO', 'CERRADO', 'CANCELADO'))), 0),
                        count(*)
                   FROM grupos.grupo g
-                 WHERE g.estado IN ('EN_CURSO', 'ACTIVO') AND g.moneda = ?
-                """,
+                 WHERE %s AND g.moneda = ?
+                """
+                        .formatted(GrupoEnMarcha.EN_CURSO),
                 moneda);
         return new Suma(r.get(0, BigDecimal.class), r.get(1, Long.class));
     }

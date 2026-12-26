@@ -87,6 +87,18 @@ describe('DialogoDeActo · motivo + segundo factor + error por campo', () => {
     expect(f.componentInstance.abierto()).toBe(true)
   })
 
+  it('inválido: el error de un campo que este diálogo no tiene (AP-CU08-03, el rol) se dice arriba, no se pierde', async () => {
+    const { f, el } = await abrir(() => throwError(() => ({ codigo: 'AP-CU08-03', estado: 422, mensaje: 'CRUDO' })))
+    escribirMotivo(el, 'Aprobado por la jefatura')
+    escribirCodigo(el, '123456')
+    f.detectChanges()
+    confirmar(el).click()
+    responderStepUp()
+    await f.whenStable()
+    f.detectChanges()
+    expect(el.querySelector('ap-error-de-envio')?.textContent).toContain('es incompatible con otro que la persona ya tiene')
+  })
+
   it('límite: sin respuesta del servidor (no se sabe si se registró) conserva la evidencia: reintentar no pide otro código ni abre otro desafío', async () => {
     let intento = 0
     const accion = vi.fn(() => (intento++ === 0 ? throwError(() => ({ estado: 0, sinConexion: true, mensaje: 'Sin conexión' })) : of('ok')))

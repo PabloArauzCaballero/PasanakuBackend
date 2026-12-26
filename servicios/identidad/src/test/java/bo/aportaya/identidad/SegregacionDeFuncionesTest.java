@@ -157,6 +157,10 @@ class SegregacionDeFuncionesTest {
                     "INVERSIONES_SINCRONIZAR",
                     "GRUPO_ADMINISTRADOR_SUSTITUIR"));
 
+    /** Lo unico que un rol equivalente tiene de MAS (condicion 280): SUPER_ADMIN conserva la lectura del libro. Falla si sobra otro. */
+    private static final Map<String, Set<String>> ADICIONES_A_D6 =
+            Map.of("SUPER_ADMIN", Set.of("CONTABILIDAD_LIBRO_LEER"));
+
     @ParameterizedTest(name = "D6 · {0} hereda los permisos de {1}")
     @CsvSource({
         "SUPER_ADMIN, ADMIN_PLATAFORMA",
@@ -175,6 +179,9 @@ class SegregacionDeFuncionesTest {
         assertThat(roles.get(equivalente)).containsAll(excepciones);
         Set<String> heredados = new TreeSet<>(roles.get(equivalente));
         heredados.removeAll(excepciones);
+        Set<String> adiciones = ADICIONES_A_D6.getOrDefault(nuevo, Set.of());
+        assertThat(roles.get(equivalente)).doesNotContainAnyElementsOf(adiciones);
+        heredados.addAll(adiciones);
         assertThat(roles.get(nuevo)).as("permisos de %s", nuevo).containsExactlyInAnyOrderElementsOf(heredados);
     }
 

@@ -32,7 +32,7 @@ export const moduloConfiguracionExplicacion: ExplicacionDeModulo = {
     },
     '/configuracion/reportes': {
       sistemas:
-        'Catálogo y programación de reportes operativos y gerenciales (CU-58). Define parámetros de extracción, periodicidad (diaria, semanal, mensual) y genera archivos cifrados con firma digital para descarga de auditoría.',
+        'Catálogo de reportes operativos y gerenciales (CU-58) e historial de sus ejecuciones. Cada ejecución guarda cuántas filas dio y su huella. Todavía no genera un archivo para descargar.',
       negocio:
         'La generación de informes periódicos para la toma de decisiones. Permite que la administración y los auditores cuenten con datos consolidados y fiables sobre la evolución del ahorro comunitario en el país.',
     },

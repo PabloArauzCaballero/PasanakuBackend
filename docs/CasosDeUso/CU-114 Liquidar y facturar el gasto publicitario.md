@@ -32,9 +32,11 @@ normas: [SIN facturación en línea, Ley 393]
    [[clic_anuncio]] del período, agrupado por `cuenta_publicitaria_id`.
 2. Se crea [[factura_publicidad]] con `periodo` (`YYYY-MM`), `monto_total`,
    `moneda` y estado `GENERADA`, y una [[linea_factura_publicidad]] por campaña. El
-   total se redondea una vez; los centavos que sobran del reparto van de a uno a las
-   campañas de mayor consumo (a igual consumo, por identificador): la suma de las
-   líneas es el total.
+   total es el acumulado de la cuenta redondeado una vez, menos lo ya facturado: una
+   campaña que cruza meses nunca suma más que su gasto ni que su presupuesto. Las
+   fracciones de centavo pasan a la factura siguiente. Los centavos que sobran del
+   reparto van de a uno a las campañas de mayor consumo (a igual consumo, por
+   identificador): la suma de las líneas es el total.
 3. Se emite la [[factura_electronica]] (módulo 11) como comprobante fiscal,
    enlazada por `factura_electronica_id`; `estado = 'FACTURADA'`.
 4. En la misma transacción de la factura se guarda en el outbox
@@ -56,8 +58,17 @@ normas: [SIN facturación en línea, Ley 393]
 | 4a | `erp` está caído o apagado para estas facturas | El evento espera; la factura ya existe y la cuenta se abre al volver |
 | 4b | Alguien ya abrió a mano la cuenta de esa factura | `erp` no abre otra: lo decide su base (ver CU-104) |
 | 0a | El mes no terminó (se cierra una hora después de la medianoche del último día, hora de La Paz) | `PERIODO_SIN_CERRAR`: hay una factura por mes, y lo consumido después no se cobraría nunca |
+| 0b | Entra consumo de un mes después de liquidarlo | La factura emitida no se toca. Va en la factura siguiente de la cuenta, en una línea que dice de qué mes es (`periodo_consumo`). Si no hay otro consumo, se factura solo |
+| 0c | Hay una cuenta por cobrar de la factura por otro importe u otra moneda | La base no la deja abrir (R-PUB-52) |
 | 1b | Hay consumo en una moneda distinta a la de la cuenta | `CONSUMO_EN_OTRA_MONEDA`: no se convierte ni se suma; se corrige antes de facturar |
 | — | Se detecta un cobro duplicado del proveedor de pago | Se trata igual que cualquier otro pago duplicado: se concilia y se revierte el excedente, no se acredita dos veces |
+
+## Control diario
+
+Cada madrugada un proceso compara, sin corregir nada: consumo contra facturado más pendiente por cuenta y mes, y el
+gasto cargado a cada campaña al entregar contra la suma de los costos guardados. Deja la métrica
+`aportaya.publicidad.liquidacion.control` por hallazgo y un aviso con identificadores. `GET
+/publicidad/liquidaciones-pendientes` muestra lo que falta facturar.
 
 ## Postcondiciones
 
@@ -89,6 +100,8 @@ export const ErroresCU114 = {
   CUENTA_POR_COBRAR_NO_SE_MANDA: 'AP-CU114-07',
   COMPROBANTE_YA_USADO: 'AP-CU114-08',
   COMPROBANTE_NO_CORRESPONDE: 'AP-CU114-09',
+  CURSOR_DE_PENDIENTES_INVALIDO: 'AP-CU114-10',
+  CUENTA_FACTURADA_DE_MAS: 'AP-CU114-11',
 } as const
 ```
 
@@ -103,6 +116,8 @@ export const ErroresCU114 = {
 | `CUENTA_POR_COBRAR_NO_SE_MANDA` | El pedido trae `cuentaPorCobrarId`: la cuenta la abre `erp` |
 | `COMPROBANTE_YA_USADO` | El comprobante fiscal ya respalda otra factura |
 | `COMPROBANTE_NO_CORRESPONDE` | El comprobante es por otro importe u otra moneda, o está anulado o rechazado |
+| `CURSOR_DE_PENDIENTES_INVALIDO` | El cursor del listado de pendientes viene a medias |
+| `CUENTA_FACTURADA_DE_MAS` | Un mes de la cuenta se facturó por más de lo consumido: no se liquida ningún otro hasta corregirlo con una nota de crédito |
 
 ## Descomposición atómica
 
@@ -130,7 +145,7 @@ export const ErroresCU114 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-PUB-06` · `R-PUB-40` · `R-PUB-41` · `R-PUB-42`
+`R-AUD-01` · `R-PUB-06` · `R-PUB-40` · `R-PUB-41` · `R-PUB-42` · `R-PUB-50` · `R-PUB-51` · `R-PUB-52`
 
 ## Evidencia que deja
 
@@ -158,6 +173,14 @@ Entonces el sistema devuelve COMPROBANTE_YA_USADO y no emite la factura
 Dados dos meses sin comprobante fiscal
 Cuando se liquidan
 Entonces los dos se facturan
+
+Dado un mes ya liquidado que recibe consumo después
+Cuando se liquida el mes siguiente
+Entonces la factura nueva lo cobra en una línea con su mes y la anterior queda igual
+
+Dada una factura_publicidad sin líneas y más consumo que su total
+Cuando se consultan las liquidaciones pendientes
+Entonces aparece ese mes con la diferencia y la factura siguiente la cobra
 ```
 
 ## Ver también

@@ -213,6 +213,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - aprobadaPor: UUID
     - asientoContableId: UUID
     - correccionDe: UUID
+    - cuentaGastoId: UUID
     --
     + aprobar(usuarioId)
     + registrarPago(monto): PagoAProveedor
@@ -240,7 +241,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
 
   class ReconfirmacionDeAutor {
     - id: UUID
-    - documentoTipo: String <<PROVEEDOR | ORDEN | FACTURA | PRESUPUESTO>>
+    - documentoTipo: String <<PROVEEDOR | ORDEN | FACTURA | PRESUPUESTO | CUENTA_POR_COBRAR>>
     - documentoId: UUID
     - reconfirmadaPor: UUID
     - reconfirmadaEn: DateTime
@@ -249,10 +250,10 @@ package "Terceros comerciales, compras y cuentas por pagar" {
 
   class AnulacionDeDocumento {
     - id: UUID
-    - documentoTipo: String <<FACTURA | PAGO | CUENTA_POR_COBRAR>>
+    - documentoTipo: String <<FACTURA | PAGO | CUENTA_POR_COBRAR | COBRO>>
     - documentoId: UUID
     - motivo: String
-    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO>>
+    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO | NUNCA_ENTRO>>
     - numeroDevolucion: String
     - solicitadaPor: UUID
     - solicitadaEn: DateTime
@@ -313,6 +314,8 @@ package "Cuentas por cobrar" {
     - fechaCobro: DateTime
     - formaCobro: String <<TRANSFERENCIA | QR | TARJETA | EFECTIVO>>
     - asientoContableId: UUID
+    - registradoPor: UUID
+    - claveIdempotencia: UUID
   }
 }
 
@@ -611,6 +614,7 @@ entity "factura_proveedor" as facprov {
   # aprobada_por : UUID <<FK, NULL>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
   correccion_de : UUID <<NULL>>
+  # cuenta_gasto_id : UUID <<FK, NULL, M3>>
 }
 
 entity "pago_a_proveedor" as pagprov {
@@ -639,6 +643,7 @@ entity "cuenta_por_cobrar" as cxc {
   saldo_pendiente : DECIMAL(14,2) <<GENERATED>>
   fecha_vencimiento : DATE
   estado : VARCHAR(15) <<CK, IDX>>
+  abierta_por : UUID <<NULL>>
 }
 
 entity "cobro_cuenta_por_cobrar" as cobrocxc {
@@ -650,6 +655,8 @@ entity "cobro_cuenta_por_cobrar" as cobrocxc {
   fecha_cobro : TIMESTAMPTZ
   forma_cobro : VARCHAR(20) <<CK>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
+  # registrado_por : UUID <<FK, NULL>>
+  clave_idempotencia : UUID <<NULL>>
 }
 
 entity "categoria_activo_fijo" as catact {

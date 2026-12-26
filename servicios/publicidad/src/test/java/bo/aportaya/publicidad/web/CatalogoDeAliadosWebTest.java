@@ -43,8 +43,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * CORR-C H4 · el contrato HTTP del catalogo de aliados: el precio como CADENA con su moneda,
  * nada del socio que no sea su nombre comercial, el cursor completo o ninguno, y 404 sin contar
- * por que. La matriz negativa generica (sin token 401, sin rol 403) la recorre SeguridadWebTest.
- * Lo que hace la consulta contra la base: CU138CatalogoDeAliadosTest. Datos SINTETICOS.
+ * por que. La matriz negativa la recorre SeguridadWebTest; la consulta, CU138CatalogoDeAliadosTest. Datos SINTETICOS.
  *
  * <p>MKT Ola 1 (CU-140): con un filtro nuevo el pedido va a {@link CU140ExplorarLaTienda} (aca un DOBLE; la
  * validacion real contra la base la prueban CU140TiendaTest y CU140RechazosTest) y cada AP-CU140-0x sale 400.
@@ -73,6 +72,9 @@ class CatalogoDeAliadosWebTest {
 
     @MockitoBean
     private CU114LiquidarPublicidad cu114;
+
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
 
     @MockitoBean
     private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;

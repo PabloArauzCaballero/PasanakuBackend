@@ -35,6 +35,7 @@ class CU12PagoANegocioPorQrTest extends BaseDeNegocioPorQr {
         // Disponible, no «por liberar»: en el local no hay retencion.
         assertThat(saldos(cuentaDelNegocio())).isEqualTo("150.00/0.00");
         UUID transaccion = UUID.fromString(pagado.json().path("transaccionId").asText());
+        Asentado.exigir(dslFixtura, transaccion);
         assertThat(asientoDe(transaccion))
                 .containsExactly("PASIVO debe=150.00 haber=0.00 BOB", "PASIVO debe=0.00 haber=150.00 BOB");
         System.out.println("E1 ASIENTO pago a negocio 150.00 " + asientoDe(transaccion));
@@ -138,9 +139,13 @@ class CU12PagoANegocioPorQrTest extends BaseDeNegocioPorQr {
                         transaccion,
                         "ERROR_OPERATIVO",
                         "Se cobro dos veces la misma venta en el mostrador del local."),
+                reversos.porComprobar(transaccion, operadorDe(persona)),
                 operadorDe(fixtura.usuario()));
 
-        var reverso = reversos.autorizar(solicitud.solicitudId(), operadorDe(fixtura.usuario()));
+        var reverso = reversos.autorizar(
+                solicitud.solicitudId(),
+                reversos.porComprobar(transaccion, operadorDe(persona)),
+                operadorDe(fixtura.usuario()));
 
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(saldos(cuentaDelNegocio())).isEqualTo("0.00/0.00");

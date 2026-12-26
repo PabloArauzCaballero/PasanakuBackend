@@ -121,10 +121,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 3.1.0   # 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 3.4.0   # 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.4.0 (2026-12-25) · La respuesta de `declararPep` trae solo `declaracionId`. `exigeDiligenciaReforzada` y `nivelRiesgo` pasan a
+    opcionales y van siempre vacios: son del analisis interno de Cumplimiento. Ningun consumidor los lee.
 
 
     2.6.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
@@ -245,7 +249,7 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaPep' }
       responses:
         '200':
-          description: Declaracion registrada y cliente recalificado
+          description: Declaracion registrada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaPep' }
@@ -1704,11 +1708,12 @@ components:
     SalidaPep:
       type: object
       additionalProperties: false
-      required: [declaracionId, exigeDiligenciaReforzada, nivelRiesgo]
+      description: La declara la propia persona, asi que solo recibe el identificador.
+      required: [declaracionId]
       properties:
         declaracionId:            { type: string, format: uuid }
-        exigeDiligenciaReforzada: { type: boolean }
-        nivelRiesgo:              { type: string, enum: [BAJO, MEDIO, ALTO] }
+        exigeDiligenciaReforzada: { type: [boolean, 'null'], deprecated: true, description: Siempre vacio. }
+        nivelRiesgo:              { type: [string, 'null'], deprecated: true, description: Siempre vacio. }
     ContratoVigente:
       type: object
       additionalProperties: false

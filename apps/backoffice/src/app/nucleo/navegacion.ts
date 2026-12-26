@@ -21,7 +21,10 @@ export function hojas(p: Pantalla): readonly Pantalla[] {
 export function pantallasVisibles(e: Entrada, c: Credenciales): Pantalla[] {
   return (e.pantallas ?? []).flatMap((p) => {
     if (!p.grupo) return cumple(p.requiere, c) ? [p] : []
-    const grupo = p.grupo.filter((h) => cumple(h.requiere, c))
+    const existen = p.grupo.filter((h) => !h.simulador || c.haySimulador?.())
+    const grupo = existen.filter((h) => cumple(h.requiere, c))
+    // Un grupo con una sola pantalla que exista en este ambiente no es un grupo: es esa pantalla.
+    if (existen.length === 1) return grupo
     return grupo.length ? [{ ...p, ruta: grupo[0]!.ruta, grupo }] : []
   })
 }
@@ -74,7 +77,8 @@ export function migasDe(url: string, tituloDePagina: string, credenciales?: Cred
   const destino = (credenciales ? destinoDe(entrada, credenciales) : undefined) ?? entrada.pantallas?.[0]?.ruta ?? entrada.destino ?? entrada.prefijos[0]!
   const migas: Miga[] = [{ texto: 'Inicio', ruta: '/tablero' }, { texto: entrada.texto, ruta: destino }]
   const activa = pantallaActiva(entrada, ruta)
-  if (!activa) return [...migas, { texto: titulo || entrada.texto }]
+  // Donde no hay simulador esa pantalla no existe: la miga dice lo que dice la página, no el nombre de lo que no está.
+  if (!activa || (activa.hoja.simulador && !credenciales?.haySimulador?.())) return [...migas, { texto: titulo || entrada.texto }]
   if (activa.pantalla.grupo) migas.push({ texto: activa.pantalla.texto, ruta: activa.pantalla.grupo[0]!.ruta })
   if (ruta === activa.hoja.ruta) return [...migas, { texto: activa.hoja.texto }]
   return [...migas, { texto: activa.hoja.texto, ruta: activa.hoja.ruta }, { texto: titulo || activa.hoja.texto }]

@@ -107,6 +107,16 @@ class CompraYaMandada implements Exception {
   const CompraYaMandada();
 }
 
+/// La compra salió y no hubo respuesta: puede estar hecha.
+class CompraSinRespuesta implements Exception {
+  const CompraSinRespuesta();
+}
+
+/// No había conexión antes de mandarla: no se hizo ni se movió plata.
+class CompraNoMandada implements Exception {
+  const CompraNoMandada();
+}
+
 /// Los rechazos con los que el contrato de `comprarAAliado` dice que la compra NO se hizo. Es una
 /// lista cerrada: todo lo demás (409 «en proceso», 401, un código nuevo, 5xx) deja la duda, porque
 /// soltar la clave de más compra dos veces. Quedan afuera a propósito AP-CU139-08 (la clave es de

@@ -1,0 +1,42 @@
+{
+  "productor": "aportes",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E6)",
+  "descripcion": "La pasarela confirmo un pago por QR y no se pudo acreditar a la cuota: la plata entro y se esta resolviendo. Solo sale si se sabe de quien es (hay orden, pagador e importe).",
+  "topico": "aportaya.aportes.pago_sin_aplicar",
+  "tipo": "aportes.pago_sin_aplicar",
+  "agregado": "orden_cobro",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "ordenId": "uuid de la orden de cobro",
+    "obligacionId": "uuid de la cuota de esa orden",
+    "usuarioId": "uuid de quien paga la orden",
+    "monto": "lo que confirmo la pasarela, decimal exacto en texto",
+    "moneda": "ISO-4217",
+    "ocurridoEn": "ISO-8601 con zona"
+  },
+  "consumidorExige": [
+    "ordenId",
+    "usuarioId",
+    "monto",
+    "moneda"
+  ],
+  "ejemplo": {
+    "ordenId": "e6000000-0000-4000-8000-000000000001",
+    "obligacionId": "e6000000-0000-4000-8000-000000000002",
+    "usuarioId": "e6000000-0000-4000-8000-000000000003",
+    "monto": "500.00",
+    "moneda": "BOB",
+    "ocurridoEn": "2026-12-25T12:00:00Z"
+  },
+  "garantias": [
+    "aportes lo publica en la misma transaccion que registra el pago (outbox)",
+    "puede llegar mas de una vez, con el mismo identificador",
+    "una orden vencida cuya cuota se sigue debiendo NO lo publica: se acredita y sale el aviso de siempre",
+    "si la misma orden recibe otro pago mas, sale otro con el mismo ordenId"
+  ]
+}

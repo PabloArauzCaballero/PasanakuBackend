@@ -1,0 +1,2 @@
+diff de las respuestas completas de saldo, antes y despues (0, 1, 4, 16, 32 grupos y uno con mora, vencida, parcial, pagada, grupo terminado y retirado):
+sin diferencias

@@ -185,6 +185,7 @@ final class MapeoDeErp {
         var respuesta = new bo.aportaya.erp.web.generado.modelo.SalidaEstadoFinanciero();
         respuesta.setEstadoFinancieroId(salida.estadoId());
         respuesta.setTipo(bo.aportaya.erp.web.generado.modelo.SalidaEstadoFinanciero.TipoEnum.fromValue(salida.tipo()));
+        respuesta.setProvisorio(salida.provisorio());
         respuesta.setCuadra(salida.estado().ecuacionCierra());
         respuesta.setHashContenido(salida.hashContenido());
         respuesta.setGeneradoEn(salida.generadoEn());

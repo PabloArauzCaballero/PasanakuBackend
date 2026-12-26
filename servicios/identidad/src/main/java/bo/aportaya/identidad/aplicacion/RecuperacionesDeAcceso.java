@@ -3,6 +3,7 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.dominio.ConTurno;
+import bo.aportaya.identidad.infraestructura.CandadoDePersona;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.SalidaRecuperaciones;
@@ -168,6 +169,8 @@ public class RecuperacionesDeAcceso {
     private SolicitudDeRecuperacion decidir(UUID id, String motivo, ContextoSesion ctx, boolean aprobar) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
+            // Primero la persona y despues la solicitud: un ingreso con autenticador la cancela, con el candado tomado.
+            solicitudes.porId(dsl, id).ifPresent(s -> CandadoDePersona.tomar(dsl, s.getUsuarioId()));
             var fila = solicitudes
                     .paraDecidir(dsl, id)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(9, 11), "No encontramos esa solicitud."));

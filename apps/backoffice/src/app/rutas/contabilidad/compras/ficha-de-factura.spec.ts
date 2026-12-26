@@ -110,6 +110,18 @@ describe('FichaDeFactura · el contenedor es el único dueño del borrador (H4)'
     expect(cerrada).toBe(true)
   })
 
+  it.each(['', '0', '0,00'])('sin importe («%s») no se envía y el campo dice qué falta', (vacio) => {
+    const fixture = montar()
+    escribirMonto(fixture, vacio)
+    escribirComprobante(fixture, 'TRF-1')
+    expect(fixture.nativeElement.textContent).not.toContain('Escribí un monto')
+    ;(fixture.nativeElement.querySelectorAll('ap-boton')[1].querySelector('button') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    http.expectNone(URL)
+    expect((fixture.nativeElement.querySelector('ap-campo-monto input') as HTMLInputElement).getAttribute('aria-invalid')).toBe('true')
+    expect(fixture.nativeElement.textContent).toContain('Escribí un monto mayor que cero')
+  })
+
   it.each(['', '  ', '--'])('sin número de comprobante («%s») no se envía y el campo dice qué falta', (vacio) => {
     const fixture = montar()
     escribirMonto(fixture, '100')

@@ -83,6 +83,13 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
         assertThat(saldos(billetera)).isEqualTo("700.00/0.00");
 
         UUID transaccion = transaccionDe(orden);
+        Asentado.exigir(dslFixtura, transaccion);
+        CU51HoraDeLaRetencionTest.mismaHora(
+                dslFixtura,
+                dslFixtura
+                        .fetchOne("SELECT retencion_id FROM nucleo_financiero.orden_retiro WHERE id = ?", orden)
+                        .get(0, UUID.class),
+                transaccion);
         assertThat(asientoDe(transaccion))
                 .containsExactly("PASIVO debe=300.00 haber=0.00 BOB", "ACTIVO debe=0.00 haber=300.00 BOB");
         System.out.println("E1 ASIENTO retiro 300.00 " + asientoDe(transaccion));
@@ -193,9 +200,11 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
                         transaccion,
                         "ERROR_OPERATIVO",
                         "El banco devolvio el pago: la cuenta de destino estaba cerrada."),
+                reversos.porComprobar(transaccion, operadorDe(persona)),
                 operadorDe(pide));
 
-        var reverso = reversos.autorizar(solicitud.solicitudId(), operadorDe(autoriza));
+        var reverso = reversos.autorizar(
+                solicitud.solicitudId(), reversos.porComprobar(transaccion, operadorDe(persona)), operadorDe(autoriza));
 
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(pedir(persona, "/billetera/" + billetera + "/retiros/" + orden)

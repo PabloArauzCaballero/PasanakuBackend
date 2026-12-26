@@ -40,7 +40,8 @@ abstract final class TextosDeMisCompras {
   static String entregadaEl(String fecha, {required bool pagada}) =>
       pagada ? 'El $fecha. El comercio ya cobró.' : 'El $fecha.';
   static String vuelve(String fecha) =>
-      'Si no hay entrega antes del $fecha, la plata vuelve sola a tu saldo.';
+      'Si no hay entrega antes del $fecha, la plata vuelve sola a tu saldo. '
+      'Puede tardar hasta un día más.';
   static const rechazadaDetalle =
       'No se movió plata: tu saldo está como antes. Podés volver a intentar desde la oferta.';
   static const liberadaDetalle =
@@ -78,7 +79,8 @@ abstract final class TextosDeMisCompras {
     MiCompraEstadoEnum.RECHAZADA => 'No se pudo comprar',
     MiCompraEstadoEnum.ENTREGA_CONFIRMADA => 'Entregada',
     MiCompraEstadoEnum.PAGADA => 'Entregada y pagada',
-    MiCompraEstadoEnum.LIBERADA => 'Cancelada, plata devuelta',
+    // Se canceló o venció: el contrato no dice cuál.
+    MiCompraEstadoEnum.LIBERADA => 'Sin entrega, plata devuelta',
     MiCompraEstadoEnum.PAGO_FALLIDO => 'Entregada, pago en revisión',
   };
 

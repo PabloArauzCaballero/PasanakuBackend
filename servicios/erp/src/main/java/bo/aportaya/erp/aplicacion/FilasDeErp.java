@@ -48,7 +48,9 @@ public final class FilasDeErp {
             Optional<String> centroCostoNombre,
             String estado,
             Dinero monto,
-            OffsetDateTime creadaEn) {}
+            OffsetDateTime creadaEn,
+            Dinero porFacturar,
+            boolean creadaPorLaSesion) {}
 
     public record Factura(
             UUID facturaProveedorId,
@@ -67,7 +69,9 @@ public final class FilasDeErp {
             boolean pedidaPorLaSesion,
             boolean sinAutor,
             boolean anulacionPendiente,
-            Optional<UUID> asientoContableId) {}
+            Optional<UUID> asientoContableId,
+            boolean sinAsignar,
+            boolean anulacionSinAsentar) {}
 
     public record CuentaPorCobrar(
             UUID cuentaPorCobrarId,
@@ -80,7 +84,11 @@ public final class FilasDeErp {
             Dinero monto,
             Dinero cobrado,
             Dinero saldoPendiente,
-            boolean anulacionPendiente) {}
+            boolean anulacionPendiente,
+            boolean abiertaPorLaSesion,
+            boolean sinAutor,
+            int sinAsentar,
+            boolean anulacionSinAsentar) {}
 
     public record Activo(
             UUID activoFijoId,

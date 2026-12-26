@@ -69,16 +69,35 @@ class ConsumidorDeAsientosKafkaTest {
         // H1.S2.M1: la comision devengada se suma a la lista; D24: tambien los movimientos del FONDO del
         // grupo (plata de los participantes: devolucion, cobertura, abono, recargo y cierre). Lo prohibido sigue sin
         // estar.
+        var entrega = ConsumidorDeAsientosKafka.class
+                .getMethod("alEntregar", ConsumerRecord.class)
+                .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
+        assertThat(entrega.topics()).containsExactly("aportaya.entregas.desembolso_acreditado");
+        assertThat(entrega.groupId()).as("sigue desde lo ya leido").isEqualTo(escucha.groupId());
         assertThat(escucha.topics())
                 .containsExactlyInAnyOrder(
-                        "aportaya.entregas.desembolso_acreditado",
                         "aportaya.tarifas.comision_devengada",
                         "aportaya.garantia.fondo_devuelto",
                         "aportaya.garantia.cobertura_aplicada",
                         "aportaya.garantia.deuda_abonada",
                         "aportaya.garantia.recargo_aplicado",
                         "aportaya.garantia.recargo_anulado",
-                        "aportaya.garantia.fondo_cerrado");
+                        "aportaya.garantia.fondo_cerrado",
+                        "aportaya.aportes.pago_por_aplicar_registrado");
         assertThat(String.join(",", escucha.topics())).doesNotContain("respaldo_", "cobertura_empresarial");
+    }
+
+    @Test
+    @DisplayName(
+            "fuera de orden: deshacer un pago por aplicar se escucha en otro grupo que registrarlo: si se adelanta, no impide leer lo que espera")
+    void resolverUnPagoPorAplicarTieneSuPropioOyente() throws Exception {
+        var resolver = ConsumidorDeAsientosKafka.class
+                .getMethod("alResolverUnPagoPorAplicar", ConsumerRecord.class)
+                .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
+        var asientos = ConsumidorDeAsientosKafka.class
+                .getMethod("alRecibir", ConsumerRecord.class)
+                .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
+        assertThat(resolver.topics()).containsExactly("aportaya.aportes.pago_por_aplicar_reversada");
+        assertThat(resolver.groupId()).isNotEqualTo(asientos.groupId());
     }
 }

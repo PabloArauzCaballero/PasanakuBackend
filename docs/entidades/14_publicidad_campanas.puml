@@ -1205,8 +1205,9 @@ entity "factura_publicidad" as facpub {
 entity "linea_factura_publicidad" as linfacpub {
   * id : UUID <<PK>>
   --
-  # factura_publicidad_id : UUID <<FK, UQ+campana_publicitaria_id>>
+  # factura_publicidad_id : UUID <<FK, UQ+campana_publicitaria_id+periodo_consumo>>
   # campana_publicitaria_id : UUID <<FK, IDX>>
+  periodo_consumo : VARCHAR(7) <<NULL>>
   consumo : DECIMAL(14,4) <<CK: >= 0>>
   monto : DECIMAL(14,2) <<CK: >= 0>>
   moneda : CHAR(3)

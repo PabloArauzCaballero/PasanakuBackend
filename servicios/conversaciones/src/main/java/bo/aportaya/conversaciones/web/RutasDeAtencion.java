@@ -35,6 +35,7 @@ import bo.aportaya.conversaciones.web.soporte.RespuestasDelTicket;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,6 +82,7 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
                 estados == null
                         ? null
                         : estados.stream()
+                                .filter(Objects::nonNull)
                                 .map(EstadoDeTicket::getValue)
                                 .sorted()
                                 .toList(),

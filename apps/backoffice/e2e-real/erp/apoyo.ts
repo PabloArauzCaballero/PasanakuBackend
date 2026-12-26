@@ -61,3 +61,12 @@ export async function abrirComo(navegador: Browser, p: Persona, ruta: string): P
   }, ruta)
   return { page, errores }
 }
+
+/**
+ * Cincuenta filas por página. Las corridas dejan documentos de la misma fecha: con diez, el nuevo puede quedar en la
+ * segunda. Con más de cincuenta también: estas pruebas se corren sobre una base recién armada. Espera el filtro propio de la tabla para no tocar la de la pestaña anterior.
+ */
+export async function masFilas(page: Page, filtro: string): Promise<void> {
+  await expect(page.getByLabel(filtro)).toBeVisible()
+  await page.getByLabel('Filas por página').selectOption('50')
+}

@@ -34,6 +34,9 @@ class ModeracionConVersionWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes liquidacionesPendientes;
+
+    @MockitoBean
     private CU110AltaDeAnunciante cu110;
 
     @MockitoBean

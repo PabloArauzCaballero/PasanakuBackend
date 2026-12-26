@@ -39,6 +39,9 @@ export class Sesion {
    */
   readonly sujeto = signal<string | null>(null)
 
+  /** Lo que el servidor confirmó que existe en este ambiente (`SimuladorDePagos`). Vacío hasta que conteste, y al salir. */
+  readonly simulables = signal<readonly string[]>([])
+
   private readonly estadoInterno = signal<EstadoSesion>('UNKNOWN')
   readonly estado = this.estadoInterno.asReadonly()
 
@@ -67,6 +70,7 @@ export class Sesion {
     this.permisos.set([])
     this.rol.set(null)
     this.sujeto.set(null)
+    this.simulables.set([])
     this.estadoInterno.set('ANONYMOUS')
   }
 
@@ -104,6 +108,10 @@ export class Sesion {
     const rol = typeof claims['rol'] === 'string' ? claims['rol'] : ''
     const sujeto = typeof claims['sub'] === 'string' ? claims['sub'] : null
     this.abrir(tokenAcceso, permisos, rol, sujeto)
+  }
+
+  haySimulador(): boolean {
+    return this.simulables().length > 0
   }
 
   puede(permiso: string): boolean {

@@ -219,6 +219,54 @@ class AvisosQueFaltabanRepositorioTest extends BaseDeMovimientos {
     }
 
     @Test
+    @DisplayName("recarga cobrada sin acreditar: dice que la recibimos y que no pague de nuevo, una vez por cobro")
+    void recargaSinAcreditar() {
+        UUID persona = fixtura.usuario();
+        UUID orden = UUID.randomUUID();
+        UUID primero = UUID.randomUUID();
+        UUID evento = UUID.randomUUID();
+        String cuerpo =
+                "{\"ordenId\":\"%s\",\"cuentaBilleteraId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"100.00\",\"moneda\":\"BOB\"}"
+                        .formatted(orden, UUID.randomUUID(), persona);
+
+        llega("nucleo_financiero.recarga_sin_acreditar", evento, primero, DE_NOCHE, cuerpo);
+        assertThat(llega("nucleo_financiero.recarga_sin_acreditar", evento, primero, DE_NOCHE, cuerpo))
+                .isEqualTo(Resultado.YA_PROCESADO);
+        assertThat(bandeja(persona))
+                .singleElement()
+                .asString()
+                .startsWith("Recibimos tu recarga |")
+                .contains("100.00 BOB", "no figura en tu saldo", "no pagues de nuevo");
+
+        // El segundo cobro de la misma orden es otra plata: se avisa aparte.
+        llega("nucleo_financiero.recarga_sin_acreditar", UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, cuerpo);
+        assertThat(bandeja(persona)).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("le aceptaron el descargo: dice que no pague el recargo, o que se lo van a devolver si ya lo pago")
+    void recargoDeUnDescargoAceptado() {
+        UUID persona = fixtura.usuario();
+        UUID evento = UUID.randomUUID();
+        UUID recargo = UUID.randomUUID();
+        String cuerpo = "{\"obligacionId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"10.00\",\"moneda\":\"BOB\"}"
+                .formatted(recargo, persona);
+
+        llega("aportes.recargo_anulado", evento, recargo, DE_NOCHE, cuerpo);
+        assertThat(llega("aportes.recargo_anulado", evento, recargo, DE_NOCHE, cuerpo))
+                .isEqualTo(Resultado.YA_PROCESADO);
+        assertThat(bandeja(persona))
+                .singleElement()
+                .asString()
+                .startsWith("Ya no debés el recargo |")
+                .contains("10.00 BOB", "No tenés que pagarlo");
+
+        llega("aportes.recargo_por_devolver", UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, cuerpo);
+        assertThat(bandeja(persona)).hasSize(2).anySatisfy(m -> assertThat(m.toString())
+                .contains("Te vamos a devolver el recargo", "10.00 BOB"));
+    }
+
+    @Test
     @DisplayName("rechaza: un resultado que no se conoce va a la cola de fallos")
     void resultadoDesconocido() {
         UUID reclamo = UUID.randomUUID();

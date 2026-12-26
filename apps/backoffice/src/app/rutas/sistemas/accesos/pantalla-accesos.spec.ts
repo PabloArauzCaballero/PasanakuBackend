@@ -65,23 +65,22 @@ describe('Revisión de accesos · informe de CU-08', () => {
 })
 
 describe('Revisión de accesos · revocación de CU-08', () => {
-  it('exige motivo y segundo factor, respeta la casilla y actualiza el informe', async () => {
+  it('exige motivo y segundo factor, avisa que cierra las sesiones y actualiza el informe', async () => {
     const { http, fixture, vista, dialogo } = await abrirRevocacion()
     const confirmar = Array.from(dialogo.querySelectorAll('button')).find((b) => texto(b) === 'Revocar acceso')!
     escribirMotivo(dialogo, 'corto')
     escribirCodigoDePrueba(dialogo)
     await estabilizar(fixture)
     expect(confirmar.disabled).toBe(true)
-    const cerrarSesiones = dialogo.querySelector<HTMLInputElement>('input[type=checkbox]')!
-    expect(cerrarSesiones.checked).toBe(true)
-    cerrarSesiones.click()
+    expect(dialogo.querySelector('input[type=checkbox]')).toBeNull()
+    expect(texto(dialogo)).toContain('se cierran sus sesiones')
     escribirMotivo(dialogo, 'Cambio de responsabilidad')
     await estabilizar(fixture)
     confirmar.click()
     verificarPasoDeSeguridad(http, GW_ACCESOS, { acto: 'REVOCAR_ASIGNACION', recurso: '0a000000-0000-4000-8000-000000000001' })
     const revocacion = http.expectOne(URL_REVOCAR)
     expect(revocacion.request.method).toBe('POST')
-    expect(revocacion.request.body).toEqual({ motivoRevocacion: 'Cambio de responsabilidad', cerrarSesiones: false, evidenciaMfa: EVIDENCIA_DE_PRUEBA })
+    expect(revocacion.request.body).toEqual({ motivoRevocacion: 'Cambio de responsabilidad', evidenciaMfa: EVIDENCIA_DE_PRUEBA })
     revocacion.flush({ asignacionId: '0a000000-0000-4000-8000-000000000001', usuarioId: 'usuario-1', revocadaEn: '2026-11-25T15:00:00Z', sesionesCerradas: 0, yaEstabaRevocada: false })
     fixture.detectChanges()
     responderPagina(http, 'VIVOS', 1, 0)

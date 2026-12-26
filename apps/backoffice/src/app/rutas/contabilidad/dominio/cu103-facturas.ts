@@ -5,7 +5,7 @@ import type { Observable } from 'rxjs'
 import { GATEWAY } from '../../../nucleo/gateway'
 import type { CargadorDePagina } from '../../../nucleo/tabla/tipos'
 import { aCentavos } from './cu101-presupuestos'
-import { cargadorErpPorCursor, contextoConClave, type Importe, type Moneda } from './contrato-erp'
+import { ANULACION_SIN_ASENTAR, cargadorErpPorCursor, contextoConClave, type Importe, type Moneda } from './contrato-erp'
 
 /**
  * CU-103 · Registrar y pagar una factura de proveedor.
@@ -49,6 +49,10 @@ export type FacturaDeProveedor = {
   sinAutor?: boolean
   /** Cierto si alguien pidió anularla y falta que otra persona responda: no se aprueba ni se paga (AP-CU210-07). */
   anulacionPendiente?: boolean
+  /** Cierto si su gasto no se sumó a ningún presupuesto (R-CTB-51). */
+  sinAsignar?: boolean
+  /** Se anuló y el libro todavía no hizo su contra-asiento. */
+  anulacionSinAsentar?: boolean
   /** Falso si este ambiente todavía no registra pagos: lo dice el servidor, no se adivina por un 404. */
   pagoHabilitado?: boolean
   /** El asiento lo escribe `nucleo-financiero` (invariante 12): viaja nulo hasta que responde. */
@@ -110,6 +114,12 @@ export function motivoParaNoAprobar(factura: FacturaDeProveedor): string | null 
   return null
 }
 
+/** Lo que el libro todavía no asentó, o `null`. La que espera aprobación no tiene por qué tener asiento. */
+export function facturaSinAsentar(factura: FacturaDeProveedor): string | null {
+  if (factura.anulacionSinAsentar) return ANULACION_SIN_ASENTAR
+  return !factura.asientoContableId && factura.estado !== 'REGISTRADA' && factura.estado !== 'ANULADA' ? 'Sin asentar' : null
+}
+
 /** Se pide anular una factura sin pagos vigentes y sin otra anulación en curso (AP-CU210-02 y 03). */
 export function admiteAnulacion(factura: FacturaDeProveedor): boolean {
   return factura.estado !== 'ANULADA' && !factura.anulacionPendiente && aCentavos(factura.montoPagado.monto) === 0
@@ -125,7 +135,7 @@ export function pagoExcedeElSaldo(factura: FacturaDeProveedor, monto: string): b
  * de La Paz: en UTC cambia a las 20:00 y la marcaba cuatro horas antes.
  */
 export function vencida(factura: FacturaDeProveedor, hoyIso: string): boolean {
-  return factura.fechaVencimiento < hoyEnLaPaz(new Date(hoyIso)) && aCentavos(factura.saldoPendiente.monto) > 0
+  return factura.estado !== 'ANULADA' && factura.fechaVencimiento < hoyEnLaPaz(new Date(hoyIso)) && aCentavos(factura.saldoPendiente.monto) > 0
 }
 
 /** Las facturas de proveedor, para la tabla: `GET /erp/facturas-de-proveedor` por cursor, de la emisión más reciente. */

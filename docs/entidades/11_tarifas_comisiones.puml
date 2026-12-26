@@ -412,6 +412,8 @@ package "Devengo y cobro" {
     - reclamoId: UUID <<M12>>
     - autorizadaPor: UUID
     - estado: String
+    - rechazadaPor: UUID
+    - motivoRechazo: String
     --
     + ejecutar()
   }
@@ -940,6 +942,9 @@ entity "devolucion_comision" as devol {
   solicitada_en : TIMESTAMPTZ
   ejecutada_en : TIMESTAMPTZ <<NULL>>
   clave_idempotencia : VARCHAR(100) <<NULL>>
+  # rechazada_por : UUID <<FK, NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
+  rechazada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "cuenta_por_cobrar_comision" as cxc {

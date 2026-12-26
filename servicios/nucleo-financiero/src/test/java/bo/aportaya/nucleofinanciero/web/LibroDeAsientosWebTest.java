@@ -56,6 +56,7 @@ class LibroDeAsientosWebTest {
                         Optional.empty(),
                         "CONFIRMADO",
                         Optional.of(ORIGINAL),
+                        Optional.empty(),
                         Optional.empty()),
                 List.of(
                         new Linea("1.1.01", "Custodia", new BigDecimal("98.00"), new BigDecimal("0.00"), "BOB"),
@@ -69,12 +70,16 @@ class LibroDeAsientosWebTest {
         when(libro.listar(any(), eq(1), any(), any()))
                 .thenReturn(new ConsultarLibroDeAsientos.Pagina(List.of(contraAsiento()), Optional.of(42L)));
 
-        mvc.perform(get("/contabilidad/asientos").param("limite", "1").with(Sesiones.como("AUDITORIA_LEER")))
+        mvc.perform(get("/contabilidad/asientos")
+                        .param("limite", "1")
+                        .with(Sesiones.como("BACKOFFICE", "CONTABILIDAD_LIBRO_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].totalDebe").value("100.00"))
                 .andExpect(jsonPath("$.items[0].totalHaber").value("100.00"))
                 .andExpect(jsonPath("$.items[0].moneda").value("BOB"))
                 .andExpect(jsonPath("$.items[0].reversaDe").value(ORIGINAL.toString()))
+                .andExpect(jsonPath("$.items[0].situacion").value("REVERSA"))
+                .andExpect(jsonPath("$.items[0].cuadra").value(true))
                 .andExpect(jsonPath("$.items[0].lineas.length()").value(3))
                 .andExpect(jsonPath("$.proximoAntesDeNumero").value(42));
     }
@@ -84,7 +89,8 @@ class LibroDeAsientosWebTest {
     void inexistente() throws Exception {
         when(libro.ver(eq(ASIENTO), any(), any())).thenThrow(new AsientoNoEncontrado(ASIENTO));
 
-        mvc.perform(get("/contabilidad/asientos/{id}", ASIENTO).with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
+        mvc.perform(get("/contabilidad/asientos/{id}", ASIENTO)
+                        .with(Sesiones.como("AUDITOR", "CONTABILIDAD_LIBRO_LEER")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("AP-CU24-09"));
     }

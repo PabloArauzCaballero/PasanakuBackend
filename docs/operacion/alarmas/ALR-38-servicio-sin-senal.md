@@ -5,7 +5,7 @@ Escala a: `ADMIN_PLATAFORMA`. Los dos reciben el aviso en la campana del backoff
 
 ## Síntomas
 
-- Un servicio de la lista esperada lleva más de 10 minutos sin mandar métricas, o nunca mandó; o Prometheus no responde y no se sabe nada de ninguno.
+- Un servicio de la lista esperada dejó de mandar métricas hace unos 15 minutos, o nunca mandó (el colector repite 5 minutos el último dato, así que la alarma no suena a los 10); o Prometheus no responde y no se sabe nada de ninguno.
 
 ## Diagnóstico
 

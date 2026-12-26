@@ -4,7 +4,7 @@ import type { Observable } from 'rxjs'
 import { GATEWAY } from '../../../nucleo/gateway'
 import type { CargadorDePagina } from '../../../nucleo/tabla/tipos'
 import { aCentavos, deCentavos } from './cu101-presupuestos'
-import { cargadorErpPorCursor, contextoConClave, type Importe } from './contrato-erp'
+import { ANULACION_SIN_ASENTAR, cargadorErpPorCursor, contextoConClave, type Importe } from './contrato-erp'
 
 /**
  * CU-104 · Cobrar una cuenta por cobrar.
@@ -36,8 +36,24 @@ export type CuentaPorCobrar = {
   saldoPendiente: Importe
   /** Cierto si alguien pidió anularla y falta que otra persona responda: no se cobra (AP-CU210-07). */
   anulacionPendiente?: boolean
+  /** Cierto si esta cuenta de usuario la abrió: su cobro lo registra otra persona (R-CTB-52). Lo resuelve el servidor. */
+  abiertaPorLaSesion?: boolean
+  /** Cierto si no consta quién la abrió: no se cobra hasta que alguien la reconfirme. */
+  sinAutor?: boolean
+  /** Cuántos asientos le faltan en el libro: el de la cuenta y uno por cobro. */
+  sinAsentar?: number
+  /** Se anuló y el libro todavía no hizo su contra-asiento. */
+  anulacionSinAsentar?: boolean
   /** Falso si este ambiente todavía no registra cobros: lo dice el servidor. */
   cobroHabilitado?: boolean
+}
+
+/** Lo que el libro todavía no asentó, o `null` si está todo. */
+export function faltaAsentar(cuenta: CuentaPorCobrar): string | null {
+  if (cuenta.anulacionSinAsentar) return ANULACION_SIN_ASENTAR
+  const faltan = cuenta.sinAsentar ?? 0
+  if (faltan === 0) return null
+  return faltan === 1 ? 'Sin asentar' : `Sin asentar: ${faltan} movimientos`
 }
 
 /** `calcularSaldoPendiente` (átomo de CU-104): `monto - monto_cobrado`, en centavos enteros. */
@@ -57,10 +73,12 @@ export function motivoParaNoCobrar(cuenta: CuentaPorCobrar, tienePermiso: boolea
   if (cuenta.anulacionPendiente) return 'Alguien pidió anular esta cuenta. No se cobra hasta que otra persona responda.'
   if (cuenta.estado === 'INCOBRABLE') return 'Cuenta declarada incobrable: no admite cobros.'
   if (!admiteCobro(cuenta)) return 'La cuenta no tiene saldo pendiente que cobrar.'
+  if (cuenta.sinAutor) return 'No consta quién abrió esta cuenta. Alguien la tiene que reconfirmar en Compras, «Por reconfirmar».'
+  if (cuenta.abiertaPorLaSesion) return 'Quien abrió la cuenta no registra su cobro. Lo tiene que registrar otra persona.'
   return null
 }
 
-/** Se pide anular una cuenta sin cobros y sin otra anulación en curso (AP-CU210-02 y 03). */
+/** Se pide anular una cuenta sin cobros vigentes y sin otra anulación en curso (AP-CU210-02 y 03). */
 export function admiteAnulacion(cuenta: CuentaPorCobrar): boolean {
   return cuenta.estado !== 'ANULADA' && !cuenta.anulacionPendiente && aCentavos(cuenta.cobrado.monto) === 0
 }

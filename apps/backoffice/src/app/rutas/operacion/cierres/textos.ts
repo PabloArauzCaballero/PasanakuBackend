@@ -10,6 +10,7 @@ export const textosCierres = {
   cuadrado: 'Cuadrado',
   conObservaciones: 'Con observaciones',
   reabierto: 'Reabierto',
+  sinCompararConElBanco: 'Todavía no se compara el recaudo con el extracto del banco. Que «Conciliado» y «Excepciones» estén en cero no quiere decir que todo esté en orden.',
   columnas: { cierreId: 'Cierre', fecha: 'Día', totalRecaudado: 'Recaudado', totalConciliado: 'Conciliado', totalExcepciones: 'Excepciones', cantidadPagos: 'Pagos', cuadrado: 'Resultado', cerradoEn: 'Cerrado el' },
   formulario: {
     titulo: 'Cerrar un día',
@@ -17,7 +18,8 @@ export const textosCierres = {
     cerrar: 'Cerrar el formulario',
     soloContabilidad: 'Cerrar un día es de Contabilidad. Podés consultar el historial.',
     requisitos: [
-      'Solo se cierra un día ya terminado en La Paz: hoy y los días futuros se rechazan.',
+      'Se cierra desde las 00:05 del día siguiente, en hora de La Paz.',
+      'Los días se cierran en orden y sin saltear ninguno. El primero de todos lo elegís vos: los anteriores a ese ya no se van a poder cerrar.',
       'Las cifras no se escriben acá: el recaudo, lo conciliado y las excepciones los informa aportes. Si aportes no responde, no se cierra a ciegas.',
       'Si la custodia cuadró sale de las conciliaciones de ese día: sin conciliación, el día cierra con observaciones.',
       'No se cierra con asientos sin confirmar de esa fecha.',
@@ -36,9 +38,10 @@ export const textosCierres = {
     otro: 'Cerrar otro día',
     rechazos: {
       'AP-CU51-03': 'Quedan asientos sin confirmar con esa fecha. Confirmalos antes de cerrar el día.',
-      'AP-CU51-06': 'Ese día todavía no terminó en La Paz. Solo se cierran días pasados.',
+      'AP-CU51-06': 'Ese día todavía no se puede cerrar. Se cierra desde las 00:05 del día siguiente.',
       'AP-CU51-07': 'El recaudo de ese día trae más de una moneda y el cierre no la registra. Escalalo a Contabilidad.',
       'AP-CU51-08': 'Aportes no informó el recaudo de ese día: no se cierra a ciegas. Probá de nuevo en un momento.',
+      'AP-CU51-09': 'Los días se cierran en orden, sin saltear ninguno. Cerrá el que sigue al último cerrado.',
     } as Readonly<Record<string, string>>,
   },
 } as const

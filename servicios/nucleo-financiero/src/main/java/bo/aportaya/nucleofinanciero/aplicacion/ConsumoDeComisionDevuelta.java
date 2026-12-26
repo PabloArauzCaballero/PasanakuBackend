@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Regla 91.6.4 · El contra-asiento de una comision DEVUELTA ({@code tarifas.comision_devuelta}, CU-33).
  *
  * <p>El devengo ya esta en el mayor: {@code tarifas.comision_devengada} lo asento con origen {@code COMISION} y
- * {@code origenId = devengoId} (D 1.2.01 por cobrar / H 4.1 ingreso / H 2.2.01 impuesto). Devolver no edita ese asiento
+ * {@code origenId = devengoId} (D 1.2.01 por cobrar / H 4.1.01 ingreso / H 2.2.01 impuesto). Devolver no edita ese asiento
  * (append-only, regla 91.1.3): se escribe su inverso, en la moneda del devengo, con el MISMO origen.
  *
  * <ul>

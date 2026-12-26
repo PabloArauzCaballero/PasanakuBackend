@@ -315,6 +315,11 @@ package "Reportes y Explotacion" {
     - variacionPeriodoAnterior: Decimal
     - provisorio: Boolean
     - casos: Integer
+    - personas: Integer
+    - margen: Decimal
+    - esSaldo: Boolean
+    - soloLibro: Boolean
+    - cantidadCorrecciones: Integer
     - calculadoEn: DateTime
     --
     + recalcular()
@@ -322,6 +327,67 @@ package "Reportes y Explotacion" {
   }
 
   DefinicionIndicador "1" --> "0..*" IndicadorKPI : define
+
+  class IndicadorPublicado {
+    - id: UUID
+    - definicionIndicadorId: UUID
+    - codigo: String
+    - unidad: String
+    - periodo: String
+    - valor: Decimal
+    - casos: Integer
+    - publicadoEn: DateTime
+  }
+
+  DefinicionIndicador "1" --> "0..*" IndicadorPublicado : define
+
+  class Tablero <<Pol>> {
+    - id: UUID
+    - duenoId: UUID
+    - nombre: String
+    - granularidad: String <<DIA | MES | ANIO>>
+    - claveIdempotencia: UUID
+    - creadoEn: Instant
+    - actualizadoEn: Instant
+    - version: Integer
+  }
+
+  class TarjetaDeTablero {
+    - id: UUID
+    - tableroId: UUID
+    - orden: Integer
+    - codigo: String
+    - forma: String <<CIFRA | LINEA | BARRAS | TABLA>>
+  }
+
+  class AreaDeTablero {
+    - id: UUID
+    - tableroId: UUID
+    - area: String <<FINANCIERO | COMERCIAL | SISTEMAS>>
+  }
+
+  Tablero "1" *-- "1..*" TarjetaDeTablero : muestra
+  Tablero "1" *-- "0..*" AreaDeTablero : se comparte con
+
+  class IndicadorSinValor {
+    - id: UUID
+    - codigo: String
+    - periodo: String
+    - unidad: String
+    - motivo: MotivoSinValor
+    - reconstruible: Boolean
+    - calculadoEn: DateTime
+  }
+
+  enum MotivoSinValor {
+    SIN_DATOS
+    MUESTRA_INSUFICIENTE
+    NO_IMPLEMENTADO
+    FUENTE_NO_CONFIGURADA
+    SIN_HISTORIA
+  }
+
+  IndicadorSinValor --> MotivoSinValor
 }
 
 ' ============================================================
@@ -457,6 +523,40 @@ package "Datos Personales y Soporte" {
     - ultimoMinutoEn: DateTime
     --
     + sumarMinuto(estado, minuto)
+  }
+
+  class GrupoErrorCliente {
+    - id: UUID
+    - huella: String
+    - superficie: String <<APP_ANDROID | APP_IOS | APP_WEB | BACKOFFICE | SITIO>>
+    - tipo: String
+    - codigo: String
+    - pantalla: String
+    - muestra: String
+    - estado: String <<NUEVO | EN_CURSO | RESUELTO | REAPARECIO>>
+    - veces: Long
+    - primeraVezEn: DateTime
+    - ultimaVezEn: DateTime
+    - ultimaVersion: String
+    - versionesVistas: JSON
+    - resueltoEn: DateTime
+    - version: Integer
+    --
+    + sumar(ocurrencia)
+    + cambiarEstado(desde, hacia, nota)
+  }
+
+  class SesionErrorCliente {
+    - id: UUID
+    - grupoErrorClienteId: UUID
+    - sesionId: UUID
+    - versionApp: String
+    - plataforma: String
+    - correlacion: String
+    - veces: Long
+    - ultimaVezEn: DateTime
+    --
+    + sumar(veces)
   }
 }
 
@@ -723,7 +823,7 @@ entity "indicador_kpi" as kpi {
   * id : UUID <<PK>>
   --
   # definicion_indicador_id : UUID <<FK, IDX>>
-  codigo : VARCHAR(40) <<UQ+dimension+dimension_id+periodo+definicion_indicador_id>>
+  codigo : VARCHAR(40) <<UQ+dimension+dimension_id+periodo+definicion_indicador_id+unidad+cantidad_correcciones>>
   nombre : VARCHAR(80)
   valor : DECIMAL(16,4)
   unidad : VARCHAR(15)
@@ -734,6 +834,11 @@ entity "indicador_kpi" as kpi {
   variacion_periodo_anterior : DECIMAL(8,4) <<NULL>>
   provisorio : BOOLEAN
   casos : INTEGER <<NULL>>
+  personas : INTEGER <<NULL>>
+  margen : DECIMAL(8,2) <<NULL>>
+  es_saldo : BOOLEAN
+  solo_libro : BOOLEAN
+  cantidad_correcciones : SMALLINT
   calculado_en : TIMESTAMPTZ
 }
 
@@ -746,16 +851,103 @@ note bottom of kpi
   `casos` es el tamano de la muestra. Sin el no se puede aplicar el minimo de
   privacidad, y el valor se publicaria identificando a las personas que lo componen.
 
+  `personas` son las personas (o grupos) DISTINTAS detras del valor, y es lo que cuenta el
+  minimo: cinco retiros de una persona son una. Vacia si el dueno no las conto, y entonces
+  un indicador con minimo no se muestra.
+
+  `solo_libro` marca lo que combina saldos: conociendo uno se despeja el otro, asi que lo ve
+  solo quien ya ve cada movimiento en el libro.
+
   La tabla es APPEND-ONLY: un indicador corregido no pisa al anterior, entra como
   fila nueva con la version de definicion con que se recalculo. Por eso la unicidad
   incluye `definicion_indicador_id`: la serie vieja sigue disponible y el corte queda
   senalado, en vez de desaparecer bajo un UPDATE que nadie ve.
+
+  `unidad` es parte de la unicidad: en un importe es la moneda, y un indicador tiene una
+  fila por moneda del mismo periodo. Nunca se suman (regla 91.1.2).
+
+  `cantidad_correcciones` cuenta las veces que el dueno recalculo el periodo y dio otra cosa: 0 es
+  el primer valor. Se lee la mas alta y las anteriores quedan, porque alguien ya las vio.
 
   `definicion_indicador_id` ata el numero a la version de definicion con que se
   calculo: es lo
   que lo vuelve reproducible. El nombre lleva la tabla entera a proposito:
   `definicion_id` a secas ya esta tomado por `definicion_reporte`, en este mismo
   modulo, y la FK habria resuelto silenciosamente a la tabla equivocada.
+end note
+
+entity "indicador_publicado" as kpipublicado {
+  * id : UUID <<PK>>
+  --
+  # definicion_indicador_id : UUID <<FK, IDX>>
+  codigo : VARCHAR(40) <<UQ+unidad+periodo>>
+  unidad : VARCHAR(15)
+  periodo : VARCHAR(10)
+  valor : DECIMAL(16,4)
+  casos : INTEGER
+  publicado_en : TIMESTAMPTZ
+}
+
+note bottom of kpipublicado
+  Lo que ven las areas de un indicador con minimo de personas: UNA publicacion por mes, una
+  semana despues del cierre, y la del anio, que es la suma de los meses ya publicados.
+
+  Una sola fila por indicador, unidad y periodo, y APPEND-ONLY: que lo publicado no cambie lo
+  garantiza la base. Un reverso tardio cuenta en el mes en que ocurre (ADR-098).
+end note
+
+entity "tablero" as tablero {
+  * id : UUID <<PK>>
+  --
+  dueno_id : UUID <<UQ+clave_idempotencia, IDX>>
+  nombre : VARCHAR(60)
+  granularidad : VARCHAR(5) <<CK>>
+  clave_idempotencia : UUID
+  creado_en : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+  version : INTEGER
+}
+
+entity "tarjeta_de_tablero" as tartab {
+  * id : UUID <<PK>>
+  --
+  # tablero_id : UUID <<FK, UQ+codigo>>
+  orden : SMALLINT
+  codigo : VARCHAR(40)
+  forma : VARCHAR(10) <<CK>>
+}
+
+entity "area_de_tablero" as aretab {
+  * id : UUID <<PK>>
+  --
+  # tablero_id : UUID <<FK, UQ+area>>
+  area : VARCHAR(20) <<CK>>
+}
+
+note bottom of tablero
+  El ARMADO de un tablero: que indicadores, en que orden y con que grafico. Nunca guarda valores
+  ni permisos: cada lectura pasa por CU-98, que decide que ve quien pregunta (ADR-098).
+end note
+
+entity "indicador_sin_valor" as kpisinvalor {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(40) <<UQ+periodo+unidad>>
+  periodo : VARCHAR(10)
+  unidad : VARCHAR(15) <<NULL>>
+  motivo : VARCHAR(25) <<CK>>
+  reconstruible : BOOLEAN
+  calculado_en : TIMESTAMPTZ
+}
+
+note bottom of kpisinvalor
+  Un hueco con su explicacion. `indicador_kpi` no admite un valor nulo, y un cero
+  diria que se midio y dio nada. Manda lo calculado mas tarde: si despues llega el valor,
+  manda el valor; si se reversaron todas las operaciones de un dia ya publicado, el hueco
+  retira el importe (`reconstruible`), sin borrar la fila. Por eso esta tabla se actualiza
+  y la otra no.
+
+  `unidad` es la moneda cuando el hueco es de una sola; vacia vale para todas.
 end note
 
 entity "umbral_operativo" as umbral {
@@ -874,6 +1066,39 @@ entity "disponibilidad_servicio_dia" as dispdia {
   ultima_interrupcion_en : TIMESTAMPTZ <<NULL>>
   ultimo_minuto_en : TIMESTAMPTZ
 }
+
+entity "grupo_error_cliente" as gruperr {
+  * id : UUID <<PK>>
+  --
+  huella : CHAR(64) <<UQ>>
+  superficie : VARCHAR(12) <<CK>>
+  tipo : VARCHAR(80)
+  codigo : VARCHAR(20) <<NULL>>
+  pantalla : VARCHAR(120)
+  muestra : TEXT
+  estado : VARCHAR(12) <<CK, IDX>>
+  veces : BIGINT <<CK: >= 0>>
+  primera_vez_en : TIMESTAMPTZ
+  ultima_vez_en : TIMESTAMPTZ <<IDX>>
+  ultima_version : VARCHAR(40)
+  versiones_vistas : JSONB <<NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  version : INTEGER
+}
+
+entity "sesion_error_cliente" as seserr {
+  * id : UUID <<PK>>
+  --
+  # grupo_error_cliente_id : UUID <<FK>>
+  sesion_id : UUID <<UQ+grupo_error_cliente_id+version_app>>
+  version_app : VARCHAR(40)
+  plataforma : VARCHAR(40)
+  correlacion : VARCHAR(36) <<NULL>>
+  veces : BIGINT <<CK: >= 0>>
+  ultima_vez_en : TIMESTAMPTZ <<IDX>>
+}
+
+gruperr ||--o{ seserr
 
 entity "despliegue_registrado" as despreg {
   * id : UUID <<PK>>

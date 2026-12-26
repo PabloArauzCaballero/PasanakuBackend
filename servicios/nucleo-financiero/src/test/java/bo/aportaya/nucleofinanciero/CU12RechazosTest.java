@@ -49,8 +49,8 @@ class CU12RechazosTest extends BaseDeBilletera {
                         INSERT INTO nucleo_financiero.transaccion_billetera
                             (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id, canal,
                              clave_idempotencia, hash_registro, ocurrida_en, registrada_en)
-                        VALUES (gen_random_uuid(), 'TRANSFERENCIA_P2P', 'APLICADA', 'BOB', 10.00,
-                                'TRANSFERENCIA_P2P', gen_random_uuid(), 'APP', 'tr-bil01',
+                        VALUES (gen_random_uuid(), 'RECARGA', 'APLICADA', 'BOB', 10.00,
+                                'ORDEN_RECARGA', gen_random_uuid(), 'APP', 'tr-bil01',
                                 repeat('a', 64), now(), now())
                         """))
                 .contains("R-BIL-01");

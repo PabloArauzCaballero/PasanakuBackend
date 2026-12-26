@@ -9,8 +9,17 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaRe
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.SalidaReverso;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeReembolsos.Resultado;
 import bo.aportaya.nucleofinanciero.aplicacion.ReembolsoEjecutado;
+import bo.aportaya.nucleofinanciero.aplicacion.ReversaDirecta;
+import bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.PagosSinReversaDirectaRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.ReversosPendientesRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.DisplayName;
@@ -59,12 +68,36 @@ class CU14UnaSolaDevolucionTest extends BaseDeReparto {
                                 transaccion,
                                 "ERROR_OPERATIVO",
                                 "se cobro por error a quien no correspondia"),
+                        reversoCU.porComprobar(transaccion, operadorDe(fixtura.usuario())),
                         operadorDe(fixtura.usuario())))
                 .solicitudId();
     }
 
+    private ReversosPendientes.Fila enLaLista(UUID solicitud) {
+        var lista = new ReversosPendientes(
+                new Datos(dsl),
+                new ReversosPendientesRepositorio(),
+                new ReversaDirecta(new Datos(dsl), new PagosSinReversaDirectaRepositorio(), false, false),
+                new ReversoRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                new DevolucionRepositorio());
+        return conRolReal(() -> lista.listar(Optional.empty(), Optional.empty(), 100, operadorDe(fixtura.usuario())))
+                .items()
+                .stream()
+                .filter(f -> f.pendiente().solicitudId().equals(solicitud))
+                .findFirst()
+                .orElseThrow();
+    }
+
     private SalidaReverso autorizar(UUID solicitud) {
-        return conRolReal(() -> reversoCU.autorizar(solicitud, operadorDe(fixtura.usuario())));
+        return conRolReal(() -> reversoCU.autorizar(
+                solicitud,
+                reversoCU.porComprobar(
+                        reversoCU
+                                .verSolicitud(solicitud, operadorDe(fixtura.usuario()))
+                                .transaccionOriginalId(),
+                        operadorDe(fixtura.usuario())),
+                operadorDe(fixtura.usuario())));
     }
 
     private SalidaReverso reversar(UUID transaccion) {
@@ -89,7 +122,11 @@ class CU14UnaSolaDevolucionTest extends BaseDeReparto {
 
         var otra = cuota();
         UUID pedida = pedir(otra.transaccion());
+        assertThat(enLaLista(pedida).impedimento()).isEmpty();
         assertThat(reembolsar(reembolso(otra.pago(), monto))).isEqualTo(Resultado.APLICADO);
+        // La lista lo dice antes de que alguien lo intente, con las cifras del mismo calculo.
+        assertThat(enLaLista(pedida).impedimento()).contains(ReversosPendientes.Impedimento.YA_DEVUELTA);
+        assertThat(enLaLista(pedida).yaDevuelto()).hasToString(monto);
         rechazaPorDevuelta(() -> autorizar(pedida));
         assertThat(volvio(otra)).isEqualByComparingTo(monto);
     }

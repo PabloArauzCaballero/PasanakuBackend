@@ -31,6 +31,9 @@ export function textoDeImporte(importe: Importe | null | undefined): string {
   return importe ? `${importe.moneda} ${importe.monto}` : ''
 }
 
+/** El documento se anuló y el libro todavía lo cuenta. */
+export const ANULACION_SIN_ASENTAR = 'Anulación sin asentar'
+
 /** El contexto HTTP que exige toda operación con efecto de `erp.yaml` (invariante 7). */
 export function contextoConClave(): HttpContext {
   return contextoIdempotente()

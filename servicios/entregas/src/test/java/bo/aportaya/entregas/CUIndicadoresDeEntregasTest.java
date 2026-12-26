@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.AfterEach;
@@ -112,5 +113,37 @@ class CUIndicadoresDeEntregasTest extends BaseDeEntregas {
         entrega(d, "ANULADA");
 
         assertThat(leer(x -> repositorio.pendientes(x, d)).cuantas()).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName(
+            "privacidad: dos entregas a la misma persona en grupos distintos cuentan una; sin titular conocido, ninguna")
+    void personas() {
+        LocalDate d = diaLejano();
+        UUID una = entrega(d, "PROGRAMADA");
+        UUID otra = entrega(d, "PROGRAMADA");
+        UUID sinTitular = entrega(d, "PROGRAMADA");
+        for (UUID e : List.of(una, otra, sinTitular)) {
+            entregada(e, d);
+        }
+        assertThat(leer(x -> repositorio.personas(x, d, d)).total()).isEqualTo(3);
+
+        dslFixtura.execute(
+                """
+                UPDATE entregas.turno_del_grupo SET titular_usuario_id =
+                       (SELECT t.titular_usuario_id FROM entregas.turno_del_grupo t
+                          JOIN entregas.entrega_fondo e ON e.turno_id = t.turno_id WHERE e.id = ?)
+                 WHERE turno_id = (SELECT turno_id FROM entregas.entrega_fondo WHERE id = ?)
+                """,
+                una,
+                otra);
+        dslFixtura.execute(
+                """
+                UPDATE entregas.turno_del_grupo SET titular_usuario_id = NULL
+                 WHERE turno_id = (SELECT turno_id FROM entregas.entrega_fondo WHERE id = ?)
+                """,
+                sinTitular);
+
+        assertThat(leer(x -> repositorio.personas(x, d, d)).total()).isEqualTo(1);
     }
 }
