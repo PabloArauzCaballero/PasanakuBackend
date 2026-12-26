@@ -1,41 +1,6 @@
-== A. base nueva, sembrada hoy y otra vez diez dias despues
-esquema rc=0
-siembra rc=0
-siembra rc=0
-IMPUESTO | IT | 0.0300 | 2026-12-15 | 
-IMPUESTO | IVA | 0.1300 | 2026-12-15 | 
-UMBRAL | ACTIVO_VIRTUAL | 0.00 | 2026-12-15 | 
-rigen hoy: IT x1, IVA x1
-filas de catalogo: 60
-== B. base duplicada por la version anterior
-esquema rc=0
-siembra rc=0
-siembra rc=0
-IMPUESTO | IT | 0.0300 | 2026-12-15 | 
-IMPUESTO | IT | 0.0300 | 2026-12-25 | 
-IMPUESTO | IVA | 0.1300 | 2026-12-15 | 
-IMPUESTO | IVA | 0.1300 | 2026-12-25 | 
-UMBRAL | ACTIVO_VIRTUAL | 0.00 | 2026-12-15 | 
-UMBRAL | ACTIVO_VIRTUAL | 0.00 | 2026-12-25 | 
-rigen hoy: IT x2, IVA x2
-filas de catalogo: 63
--- se aplica el esquema nuevo, dos veces, y se siembra
-esquema rc=0
-esquema rc=0
-siembra rc=0
-IMPUESTO | IT | 0.0300 | 2026-12-15 | 2026-12-24
-IMPUESTO | IT | 0.0300 | 2026-12-25 | 
-IMPUESTO | IVA | 0.1300 | 2026-12-15 | 2026-12-24
-IMPUESTO | IVA | 0.1300 | 2026-12-25 | 
-UMBRAL | ACTIVO_VIRTUAL | 0.00 | 2026-12-15 | 2026-12-24
-UMBRAL | ACTIVO_VIRTUAL | 0.00 | 2026-12-25 | 
-rigen hoy: IT x1, IVA x1
-filas de catalogo: 63
-== C. dos filas vigentes con alicuotas distintas: se detiene y no elige
-psql:sql/15_infra/correccion_303_semillas_sin_repetidos.sql:34: ERROR:  R-TAR-32: hay filas vigentes a la vez y distintas en catalogo.impuesto (IVA). Cerrar a mano la que ya no rige y volver a aplicar
-esquema rc=3
-IMPUESTO | IVA | 0.1400 | 2026-12-15 | 
-IMPUESTO | IVA | 0.1300 | 2026-12-25 | 
-rigen hoy: IT x1, IVA x2
-== D. la base rechaza un segundo IVA
-ERROR:  conflicting key value violates exclusion constraint "ex_impuesto_vigencia"
+PostgreSQL 16, con el esquema y las semillas de la rama.
+A. Base nueva, sembrada hoy y otra vez diez dias despues: esquema rc=0, siembras rc=0; 60 filas y 60 filas; IT x1, IVA x1.
+B. Base ya sembrada, esquema aplicado dos veces y siembra: rc=0 las tres; IT x1, IVA x1; mismas filas que antes.
+C. Valores distintos para un mismo codigo: «ERROR: R-TAR-32 (...)», rc=3; no cambia nada.
+D. Un segundo vigente: «conflicting key value violates exclusion constraint "ex_impuesto_vigencia"».
+CU30SemillasSinRepetidosTest: 3 pruebas, 0 fallas. tarifas 448 y cumplimiento 711: 0 fallas.

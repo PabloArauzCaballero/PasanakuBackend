@@ -1769,7 +1769,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-23 | Una cotización es de quien la pidió: con la misma clave, otra cuenta obtiene la suya, y la misma cuenta con otro importe, hecho o tarifario se rechaza | Idempotencia (regla 91.1.4) · revisión de #991, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
 | R-TAR-24 | Quien pagó una comisión no pide ni autoriza su devolución | Nadie decide sobre su propia plata (R-SEG-04, regla 91.4; condición 105) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-25 | Una devolución de comisión rechazada dice quién y por qué, no tiene quien la autorice y no cambia más | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
-| R-TAR-32 | Un impuesto tiene una sola fila por código para cada día: se cambia cerrando la anterior | Un impuesto no se cobra dos veces | Siembra de catálogos; [[CU-30 Cotizar la comisión antes de operar]] |
+| R-TAR-32 | Un impuesto tiene una sola fila por código para cada día: se cambia cerrando la anterior | Una sola vigencia por código | Siembra de catálogos; [[CU-30 Cotizar la comisión antes de operar]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
