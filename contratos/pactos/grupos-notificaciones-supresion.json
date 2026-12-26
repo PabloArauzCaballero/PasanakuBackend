@@ -1,0 +1,32 @@
+{
+  "consumidor": "grupos",
+  "productor": "notificaciones",
+  "version": 1,
+  "descripcion": "Pacto dirigido por el consumidor (CU-69, 2026-12-26): antes de emitir una invitacion por numero, grupos le pregunta a notificaciones si ese contacto pidio no recibir. Pregunta con su cuenta de servicio, despues de comprobar que quien invita administra el grupo, y dice quien es para que el tope sea de esa persona. El consumidor es el cliente REAL (SupresionPorHttp, en SupresionPorHttpPactoContratoTest) y el productor el controlador REAL (SupresionPactoWebTest): los dos leen este archivo. El token de la cuenta de servicio trae rol BACKOFFICE y SERVICIO_GRUPOS en permisos.",
+  "identidades": {
+    "SERVICIO_GRUPOS": { "rol": "BACKOFFICE", "permisos": ["SERVICIO_GRUPOS"] },
+    "PARTICIPANTE": { "rol": "PARTICIPANTE", "permisos": ["PARTICIPANTE"] }
+  },
+  "interacciones": [
+    {
+      "id": "pregunta-el-servicio",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/notificaciones/supresion/consultas",
+        "identidad": "SERVICIO_GRUPOS",
+        "cuerpo": { "identificador": "+59170000001", "categoria": "INVITACION_GRUPO", "quienInvitaId": "d3020000-0000-4000-8000-0000000000a1" }
+      },
+      "respuesta": { "estado": 200, "campos": ["suprimido"], "ejemplo": { "suprimido": false } }
+    },
+    {
+      "id": "pregunta-una-persona",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/notificaciones/supresion/consultas",
+        "identidad": "PARTICIPANTE",
+        "cuerpo": { "identificador": "+59170000001", "categoria": "INVITACION_GRUPO" }
+      },
+      "respuesta": { "estado": 403, "campos": ["codigo"], "ejemplo": { "codigo": "AP-SEG-01" }, "consecuencia": "grupos contesta 503 AP-CU69-20 y no crea nada" }
+    }
+  ]
+}
