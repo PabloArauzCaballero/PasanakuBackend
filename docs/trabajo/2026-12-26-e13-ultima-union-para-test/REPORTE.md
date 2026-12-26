@@ -39,6 +39,7 @@ transparencia 388, auditoría 517. Con la 303: tarifas 448 y cumplimiento 711.
 - Nada se aplicó a TEST.
 
 ## Desvíos del plan
+- `83e57687c` (volver a pedir la guía si no se pudo bajar) salió entera, comportamiento y prueba juntos: su prueba dio rojo en el CI de `16d7ae1b8` y acá pasa. La causa no está demostrada. Vuelve en el paso 2 (313); para sumarla de nuevo hay que revertir ese revert.
 - La corrida chica iba a ir aparte y entró en #1196.
 
 ## Riesgos residuales
