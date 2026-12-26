@@ -218,4 +218,29 @@ class TablerosWebTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu240);
     }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"?pagina=0", "?pagina=x", "?limite=0", "?limite=51", "/no-es-un-id"})
+    @DisplayName("tableros: rechaza con 400 AP-VAL-02 la pagina, el limite y el id fuera del contrato")
+    void parametrosInvalidos(String resto) throws Exception {
+        mvc.perform(get(BASE + resto).with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
+        verifyNoInteractions(cu240);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(
+            strings = {
+                "{\"nombre\":\"Caja\",\"granularidad\":\"SIGLO\",\"tarjetas\":[{\"codigo\":\"SALDO_CARGADO\",\"forma\":\"LINEA\"}]}",
+                "{\"nombre\":\"Caja\",\"granularidad\":\"MES\",\"tarjetas\":[null]}",
+                "{\"nombre\":\"Caja\",\"granularidad\":\"MES\",\"tarjetas\":[]}",
+                "{\"nombre\":\"   \",\"granularidad\":\"MES\",\"tarjetas\":[{\"codigo\":\"SALDO_CARGADO\",\"forma\":\"LINEA\"}]}"
+            })
+    @DisplayName("tableros: rechaza con 400 el armado con un periodo que no existe, una tarjeta nula o sin nombre")
+    void armadoInvalido(String cuerpo) throws Exception {
+        mvc.perform(crear(cuerpo).with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(cu240);
+    }
 }

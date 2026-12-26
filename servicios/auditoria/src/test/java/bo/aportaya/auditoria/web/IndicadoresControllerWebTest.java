@@ -20,6 +20,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -201,6 +202,61 @@ class IndicadoresControllerWebTest {
                         .param("dimension", "GLOBAL")
                         .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
                 .andExpect(status().isBadRequest());
+        verifyNoInteractions(cu98);
+    }
+
+    @ParameterizedTest(name = "«{0}»")
+    @ValueSource(
+            strings = {
+                "",
+                "    ",
+                "2026-13",
+                "2026-00",
+                "2026-1",
+                "2026-02-30",
+                "2026-04-31",
+                "2026-01-00",
+                "2025-02-29",
+                "abcd",
+                "enero-2026",
+                "01/02/2026",
+                "2026/01",
+                "20260101",
+                "-123",
+                "0000",
+                "2026-01-01T00:00"
+            })
+    @DisplayName("CU-98 · rechaza con 400 AP-VAL-02 el periodo que no es un año, un mes ni un dia que existan")
+    void periodoInvalido(String periodo) throws Exception {
+        pedir(periodo, "GLOBAL")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
+        verifyNoInteractions(cu98);
+    }
+
+    @ParameterizedTest(name = "«{0}»")
+    @ValueSource(strings = {"2026", "2026-01", "2026-12", "2026-12-31", "2024-02-29"})
+    @DisplayName("CU-98 · acepta el año, el mes y el dia, con sus bordes")
+    void periodoValido(String periodo) throws Exception {
+        when(cu98.ejecutar(any(), any(), any(), any()))
+                .thenReturn(new CU98PublicarTablero.SalidaTablero(
+                        periodo, "GLOBAL", Optional.empty(), false, List.of(), List.of()));
+        pedir(periodo, "GLOBAL")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.periodo").value(periodo));
+    }
+
+    @ParameterizedTest(name = "{0}={1}")
+    @CsvSource({"periodosDeSerie,-1", "periodosDeSerie,25", "periodosDeSerie,x", "dimensionId,x"})
+    @DisplayName("CU-98 · rechaza con 400 AP-VAL-02 los demas parametros fuera del contrato")
+    void otrosParametros(String nombre, String valor) throws Exception {
+        mvc.perform(get("/indicadores")
+                        .param("periodo", "2026-01")
+                        .param("dimension", "GLOBAL")
+                        .param(nombre, valor)
+                        .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
         verifyNoInteractions(cu98);
     }
 }

@@ -5,8 +5,12 @@ import bo.aportaya.auditoria.web.generado.modelo.Indicador;
 import bo.aportaya.auditoria.web.generado.modelo.IndicadorSerieInner;
 import bo.aportaya.auditoria.web.generado.modelo.IndicadorSinValor;
 import bo.aportaya.auditoria.web.generado.modelo.SalidaTablero;
+import bo.aportaya.plataforma.dominio.ErrorDeDominio;
+import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import jakarta.validation.ConstraintViolationException;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 /**
  * CU-98 · del resultado del caso de uso al contrato, sin logica. Una sola regla importa: **el valor sale como
@@ -75,5 +79,14 @@ final class MapeoDeTablero {
      */
     private static String comoCadena(BigDecimal valor) {
         return valor.toPlainString();
+    }
+
+    /** El patron del contrato no sabe que el 30 de febrero no existe: es la misma entrada mal formada, 400 AP-VAL-02. */
+    static void exigirPeriodo(String periodo) {
+        try {
+            PeriodoDeTablero.de(periodo);
+        } catch (ErrorDeDominio noExiste) {
+            throw new ConstraintViolationException("El periodo no existe.", Set.of());
+        }
     }
 }
