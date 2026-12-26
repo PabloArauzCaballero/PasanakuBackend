@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-26 00:07 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-26 00:13 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 67 |
-| 2. Aprobada, esperando CI y fusión | 33 |
-| 3. Todavía sin aprobar | 35: 28 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 2. Aprobada, esperando CI y fusión | 34 |
+| 3. Todavía sin aprobar | 34: 27 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
 | **Total** | **148** |
 
@@ -121,6 +121,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), aprobada por R5, R1 y R7; última unión)
 - **229** · Producción no arranca con el registro contable apagado (#1032) (#1032 en bdf2e2d70, R4; última unión)
 - **244** · «Tus dispositivos» en la app, en su forma mínima, con el camino a cambiar la contraseña (E4 en f69440212: R2; visto por mensaje de F1; última unión)
+- **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1 en 59e8c56a6: R1 y R7, por mensaje de F1; T2 sigue probando sus casos; última unión)
 
 ## 3. Todavía sin aprobar
 
@@ -144,7 +145,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4, con un ajuste de pantalla en curso; revisan R2 y R6)
 - **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)
 - **245** · La pantalla de una recarga sin QR muestra cómo terminó (E2; revisa R1)
-- **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1 en 59e8c56a6; revisan R1 y R7)
 - **258** · El cambio de contraseña, del lado del servidor; entra junto con la 239 (E17; revisan R5 y R4; va con la 239)
 - **261** · Efectos de un descargo aceptado, comprobados en ejecución (E6; revisan R1 y R7, y T2)
 - **262** · Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación (E5, desde la -h2; revisan R3 y R4; T2 la prueba)
