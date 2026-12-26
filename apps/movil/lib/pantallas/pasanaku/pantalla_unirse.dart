@@ -19,11 +19,7 @@ import 'vistas_de_unirse.dart';
 
 /// Entrada pública del enlace. Los datos del grupo llegan solo tras comprobar en
 /// el servidor que el teléfono autenticado es el destinatario de la invitación.
-///
-/// Diseño (hallazgo del carril H): antes era texto plano pegado al borde, con el importe
-/// crudo («100.00 BOB … MENSUAL») y el botón principal casi invisible mientras estaba
-/// apagado. Ahora usa la cabecera, las tarjetas, la casilla y la barra de acción del
-/// sistema de diseño, igual que «Organizar un grupo».
+/// Si la invitación no corresponde, se explica y se ofrece otra salida, sin reintento (309).
 class PantallaUnirse extends ConsumerStatefulWidget {
   const PantallaUnirse({super.key, required this.codigo});
   final String codigo;
@@ -37,6 +33,7 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
   bool _necesitaIngreso = false;
   bool _aceptaReglamento = false;
   bool _enviando = false;
+  bool _noCorresponde = false;
   String? _error;
   Map<String, dynamic>? _detalle;
   String? _grupoAceptado;
@@ -54,7 +51,7 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
     if (enlace == null) {
       setState(() {
         _cargando = false;
-        _error = 'El enlace de invitación no es válido.';
+        _noCorresponde = true;
       });
       return;
     }
@@ -87,6 +84,8 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
       if (!mounted) return;
       setState(() {
         _cargando = false;
+        _noCorresponde = esInvitacionQueNoCorresponde(e);
+        if (_noCorresponde) return;
         _error = textoDelRechazoDeInvitacion(
           e,
           'No pudimos verificar la invitación. Revisá el enlace o probá de nuevo.',
@@ -166,6 +165,7 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
                     ),
                   ],
                   if (_grupoAceptado != null) const IngresoAceptado(),
+                  if (_noCorresponde) const InvitacionQueNoCorresponde(),
                   if (_error != null)
                     ErrorDeInvitacion(
                       mensaje: _error!,

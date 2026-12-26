@@ -48,6 +48,16 @@ class TextosInvitacion {
   static const enlaceCopiado =
       'Enlace copiado. Pegalo donde se lo quieras mandar.';
   static const invitarAOtra = 'Invitar a otra persona';
+  // Anular la invitación que se hizo a un número (CU-69).
+  static const anular = 'Anular la invitación';
+  static const anularSi = 'Sí, anular';
+  static String anularConfirmar(String telefono) =>
+      'El enlace que le mandaste a $telefono deja de servir. Después podés invitar de nuevo a ese número.';
+  static const anulada = 'Listo, esa invitación ya no sirve.';
+  static const noSePudoAnular =
+      'No pudimos anular la invitación. Si ya la usaron o venció, no hace falta; si no, probá de nuevo.';
+  static const soloQuienAdministraAnula =
+      'Solo quien administra el grupo puede anular sus invitaciones.';
   // Unirse por enlace (CU-69, lado de quien recibe)
   static const tituloUnirse = 'Invitación al grupo';
   static const verificandoInvitacion = 'Verificando tu invitación…';
@@ -60,6 +70,12 @@ class TextosInvitacion {
   static const unirmeAlGrupo = 'Unirme al grupo';
   static const yaFormasParte = 'Ya formás parte del grupo.';
   static const verMisGrupos = 'Ver mis grupos';
+  // El servidor contesta lo mismo si venció, se usó, se anuló o es de otro número: se dicen
+  // las cuatro y no se cuenta de quién es (regla 90.2.8).
+  static const noCorrespondeTitulo = 'No podés usar esta invitación';
+  static const noCorrespondeDetalle =
+      'Puede que haya vencido, que ya se haya usado, que la hayan anulado o que sea para otro '
+      'número. Pedile una nueva a quien te la mandó.';
   static const reintentar = 'Reintentar';
   static const enviandoInvitacion = 'Enviando la invitación…';
 

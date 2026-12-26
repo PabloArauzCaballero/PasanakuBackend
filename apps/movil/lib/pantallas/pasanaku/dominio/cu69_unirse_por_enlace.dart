@@ -56,6 +56,13 @@ class EnlaceDeInvitacion {
   }
 }
 
+/// `AP-CU69-05` al abrir: el servidor dice que esta persona no puede usar la invitación (venció, se
+/// usó, la anularon o es de otro número). Es una regla: repetir la consulta da lo mismo.
+bool esInvitacionQueNoCorresponde(Object e) {
+  final motivo = errorDeDominio(e);
+  return motivo is ErrorDeApi && motivo.codigo == 'AP-CU69-05';
+}
+
 /// Si el servidor rechazó con un código que la app sabe explicar (enlace revocado, vencido, ya
 /// usado, ingreso con revisión humana…), se dice eso; si no (sin red, falla), el texto [generico].
 String textoDelRechazoDeInvitacion(Object e, String generico) {

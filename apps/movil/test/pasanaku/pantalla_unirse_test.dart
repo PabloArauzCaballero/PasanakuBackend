@@ -7,6 +7,7 @@ import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
@@ -23,6 +24,7 @@ void main() {
     WidgetTester tester, {
     required dynamic dio,
     bool conSesion = true,
+    String codigo = _codigo,
   }) async {
     final almacen = AlmacenEnMemoria();
     if (conSesion) await almacen.guardar('sesion.acceso', 'a.b.c');
@@ -33,9 +35,20 @@ void main() {
           almacenSeguroProvider.overrideWithValue(almacen),
           dioProvider.overrideWithValue(dio),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: temaDesde(Tokens.claro, Brightness.light),
-          home: const PantallaUnirse(codigo: _codigo),
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => PantallaUnirse(codigo: codigo),
+              ),
+              GoRoute(
+                path: '/pasanaku/mi-estado',
+                builder: (_, _) => const Text('LLEGÓ A MIS GRUPOS'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -75,30 +88,44 @@ void main() {
   );
 
   testWidgets(
-    'rechazo del servidor (invitación revocada): error visible y reintentar',
+    'inválido (309): la invitación no corresponde: explica, ofrece salida y no '
+    'reintenta ni dice de quién es',
     (tester) async {
       final (:dio, :adaptador) = dioSimulado();
       adaptador.onPost(
         '/grupos/invitaciones/enlace/consultar',
         (s) => s.reply(422, {
           'codigo': 'AP-CU69-05',
-          'mensaje': 'invitación revocada',
+          'mensaje': 'Esa invitacion ya no es valida.',
           'trazaId': 't-1',
         }),
         data: Matchers.any,
       );
       await montar(tester, dio: dio);
 
-      // Carril H3: el servidor TEST real responde AP-CU69-05 para revocada/vencida/usada; la
-      // pantalla lo dice (antes: un texto único, igual para sin red y para revocada).
-      expect(
-        find.textContaining('Esta invitación ya no es válida'),
-        findsOneWidget,
-      );
-      expect(find.text('Reintentar'), findsOneWidget);
+      // El servidor contesta AP-CU69-05 si venció, se usó, se anuló o es de otro número.
+      expect(find.text('No podés usar esta invitación'), findsOneWidget);
+      expect(find.textContaining('sea para otro número'), findsOneWidget);
+      expect(find.textContaining('Pedile una nueva'), findsOneWidget);
+      expect(find.textContaining('+591'), findsNothing);
+      expect(find.text('Reintentar'), findsNothing);
       expect(find.text('Unirme al grupo'), findsNothing);
+      expect(find.text('Escanear otro QR'), findsOneWidget);
+
+      await tester.tap(find.text('Ver mis grupos'));
+      await tester.pumpAndSettle();
+      expect(find.text('LLEGÓ A MIS GRUPOS'), findsOneWidget);
     },
   );
+
+  testWidgets('límite (309): un enlace mal copiado tampoco se reintenta', (
+    tester,
+  ) async {
+    final (:dio, adaptador: _) = dioSimulado();
+    await montar(tester, dio: dio, codigo: 'cortado');
+    expect(find.text('No podés usar esta invitación'), findsOneWidget);
+    expect(find.text('Reintentar'), findsNothing);
+  });
 
   testWidgets(
     'rechazo sin código propio (500): conserva el texto general de verificación',
@@ -119,7 +146,8 @@ void main() {
         find.textContaining('No pudimos verificar la invitación'),
         findsOneWidget,
       );
-      expect(find.textContaining('ya no es válida'), findsNothing);
+      expect(find.text('No podés usar esta invitación'), findsNothing);
+      expect(find.text('Reintentar'), findsOneWidget);
     },
   );
 

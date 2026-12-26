@@ -48,6 +48,10 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU13-12', 'AP-CU13-13',
   'AP-CU141-01', 'AP-CU141-02', 'AP-CU141-03',
   'AP-CU142-01', 'AP-CU142-03',
+  // Invitar a un número: no se creó nada y el enlace emitido con esa clave se anuló, así que
+  // repetirla no sirve. Queda AFUERA -06: la clave ya es de otra invitación.
+  'AP-CU69-01', 'AP-CU69-03', 'AP-CU69-05', 'AP-CU69-07', 'AP-CU69-08',
+  'AP-CU69-09', 'AP-CU69-17',
   // Soporte: llegó al máximo de tickets sin cerrar.
   'AP-CU160-01',
   // Vacío, ticket cerrado, foto que no sirve o ya usada, identificador de otro ticket. Quedan AFUERA -04 (muchos
