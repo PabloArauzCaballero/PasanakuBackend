@@ -280,3 +280,9 @@ El pase a TEST no cambia: esas filas ya existen. El límite se saca cuando esté
 ## 28. Expulsión o reemplazo por mora (CU-66, E11)
 
 - [ ] Antes de estrenar cualquiera de los dos: la deuda de esa persona impide cerrar su billetera, y `grupos` informa esos dos estados sin límite de cantidad. Hoy no frena: nada escribe esos estados (R1).
+
+## 29. El primer administrador de producción
+
+- [ ] **Falta decidir cómo nace.** La siembra de operadores no corre en producción, cada alta la hace un administrador y otra persona aprueba su cargo. En una base nueva no hay ninguno de los dos. No encontré el paso escrito en `PRODUCCION-BETA.md` ni en `ingreso-al-backoffice.md`.
+- [ ] Tienen que nacer **dos**, cada uno con su ficha de personal, y por lo menos uno que no sea `SUPER_ADMIN`.
+- [ ] `consultas/administradores-sin-ficha.sql` da `sin_ficha` 0 antes de abrir.

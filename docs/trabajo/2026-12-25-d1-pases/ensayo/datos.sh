@@ -4,21 +4,21 @@
 # Base de <commit-de-test> con semillas minimas y de desarrollo (sinteticas) -> respaldo -> restauracion comparada ->
 # trabajo de esquema de <commit-de-dev> dos veces -> perdida, deriva y semillas -> vuelta atras del respaldo.
 set -euo pipefail
-ANTES=$1; DESPUES=$2; SAL=$3; C=${D1_CONTENEDOR:-d1-datos}
-mkdir -p "$SAL"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+ANTES=$1; DESPUES=$2; SAL=$3; C=${D1_CONTENEDOR:-d1-datos-$$}
+# Todo en memoria: el contenedor es --rm, con la base y /tmp en tmpfs, y las fuentes en /dev/shm. No borra nada del disco.
+mkdir -p "$SAL"; T=$(mktemp -d /dev/shm/d1-datos.XXXX); chmod 755 "$T"; trap 'docker stop "$C" >/dev/null 2>&1 || true' EXIT
 RAIZ=$(git rev-parse --show-toplevel)
 for v in antes:$ANTES despues:$DESPUES; do
   mkdir "$T/${v%%:*}"; git -C "$RAIZ" archive "${v#*:}" sql despliegue/aplicar-esquema.sh | tar -x -C "$T/${v%%:*}"
 done
-docker rm -f "$C" >/dev/null 2>&1 || true
-docker run -d --name "$C" -e POSTGRES_USER=pasanaku -e POSTGRES_PASSWORD=ensayo -e POSTGRES_DB=pasanaku \
+cp -r "$(dirname "$0")" "$T/ensayo"; chmod -R a+rX "$T"
+docker run -d --rm --name "$C" --tmpfs /var/lib/postgresql/data --tmpfs /tmp:mode=1777 -v "$T:/t:ro" -e POSTGRES_USER=pasanaku -e POSTGRES_PASSWORD=ensayo -e POSTGRES_DB=pasanaku \
   -e POSTGRES_INITDB_ARGS='--encoding=UTF8 --locale=C' postgres:16 -c fsync=off -c max_connections=100 >/dev/null
 until docker exec "$C" psql -h 127.0.0.1 -U pasanaku -tAc 'select 1' >/dev/null 2>&1; do sleep 1; done
-docker cp "$T/antes" "$C:/antes" >/dev/null; docker cp "$T/despues" "$C:/despues" >/dev/null
-docker cp "$(dirname "$0")" "$C:/ensayo" >/dev/null
+docker exec "$C" ln -s /t/antes /antes; docker exec "$C" ln -s /t/despues /despues; docker exec "$C" ln -s /t/ensayo /ensayo
 en() { docker exec -i -e PGUSER=pasanaku -e PGPASSWORD=ensayo "$C" "$@"; }
 q() { local b=$1; shift; en psql -v ON_ERROR_STOP=1 -qtA -d "$b" "$@"; }
-esquema() { en bash -c "rm -rf /sql && cp -r /$1/sql /sql && PGHOST=127.0.0.1 PGDATABASE=$2 ROLES_CLAVE=ensayo bash /$1/despliegue/aplicar-esquema.sh"; }
+esquema() { en bash -c "ln -sfn /$1/sql /sql && PGHOST=127.0.0.1 PGDATABASE=$2 ROLES_CLAVE=ensayo bash /$1/despliegue/aplicar-esquema.sh"; }
 huella() { q "$1" -f /ensayo/huella.sql | sort > "$SAL/$2"; }
 paso() { echo "[$(date -u +%T)] $*"; }
 
@@ -66,4 +66,4 @@ t0=$(date +%s%N); en createdb -T template0 vuelta; en pg_restore -d vuelta --exi
 en psql -q -d postgres -c 'ALTER DATABASE pasanaku RENAME TO pasanaku_pase' -c 'ALTER DATABASE vuelta RENAME TO pasanaku'; t1=$(date +%s%N)
 esquema antes pasanaku > "$SAL/7-esquema-vuelta.txt" 2>&1; huella pasanaku 7-huella-vuelta.txt
 paso "   $(( (t1-t0)/1000000 )) ms; tablas distintas contra el punto de partida: $(diff "$SAL/1-huella-antes.txt" "$SAL/7-huella-vuelta.txt" | grep -c '^[<>]' || true)"
-docker rm -f "$C" >/dev/null; paso "fin"
+paso "fin"

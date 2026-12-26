@@ -1,0 +1,17 @@
+2026-12-26, 00:59 a 01:00 UTC (20:59 a 21:00 de Bolivia, dentro de la franja 20 a 24). PostgreSQL 16 en memoria, datos sinteticos.
+ensayo/datos.sh 3e2d52360 (test) -> 88e35be31 (ultima union sin cuota, no definitiva)
+
+1. base de test: 537 tablas, 2358 filas
+2. respaldo 625 ms, restauracion 2853 ms; tablas distintas: 0
+3. esquema nuevo: 18453 ms, "esquema: listo"; pierden filas: 0; cambian contenido: 1; ganan filas: 9; columnas borradas: 0
+   ganan: auditoria.definicion_indicador 35 -> 66; identidad.par_incompatible 8 -> 14, permiso 86 -> 131, rol_permiso 281 -> 370, rol 51 -> 53;
+          notificaciones.evento_notificable 69 -> 81, plantilla_mensaje 215 -> 251, version_plantilla 240 -> 283; nucleo_financiero.cuenta_contable 49 -> 50
+   cambia: auditoria.definicion_reporte
+4. segunda pasada: 0 tablas cambian
+5. deriva contra una base limpia: 13181 objetos, 0 lineas
+6. asientos: BOB 17000.00 | 17000.00, 53; descuadrados 0
+7. vuelta atras: 2925 ms, 0 tablas distintas
+
+La franja de noche: una base sembrada desde cero a las 21:01 deja filas que rigen desde el dia siguiente (40 limites, 18 umbrales, 6 matrices de
+riesgo y 2 impuestos). El pase no agrega filas en ninguna de esas tablas: en TEST ya existen. El limite de horario queda igual, por prudencia.
+No cubierto: los datos reales de TEST, y los servicios arriba sobre esta union.

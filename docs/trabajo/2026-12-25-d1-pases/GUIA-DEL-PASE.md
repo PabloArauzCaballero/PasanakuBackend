@@ -616,11 +616,13 @@ Con `AVISAR Y SEGUIR`, avisar la cantidad **antes del pase** a la orquestadora, 
 **Administradores sin ficha de personal** (E13). Lo que pida uno de ellos no lo podría aprobar nadie. Solo lee, y no muestra personas:
 
 ```bash
-fichas() { local v; v=$(de_d1 administradores-sin-ficha -tA -F'|' | tail -1); case "$v" in [1-9]*'|0') echo "SEGUIR ($v)";; [1-9]*'|'[1-9]*) echo "PARAR: administradores|sin ficha = $v";; *) echo "PARAR: no se pudo leer";; esac; }
+fichas() { local v; v=$(de_d1 administradores-sin-ficha -tA -F'|' | tail -1); case "$v" in [1-9]*'|0') echo "SEGUIR ($v)";; [1-9]*'|'[1-9]*) echo "PARAR: administradores|sin ficha = $v$([ "${v%|*}" = "${v#*|}" ] && echo ", NINGUNO TIENE")";; *) echo "PARAR: no se pudo leer";; esac; }
 fichas
 ```
 
-Con `PARAR`, avisar a la orquestadora y a E13 **antes** del pase. **No se carga la fila a mano en la base.** Una cuenta que ya existe no se completa desde ninguna pantalla: esa persona se da de alta de nuevo en «Usuarios internos», con otro correo y otro teléfono; otra persona aprueba su cargo; y a la cuenta vieja se le revoca el rol.
+Con `PARAR`, avisar a la orquestadora y a E13 **antes** del pase. **No se carga la fila a mano en la base.** Una cuenta que ya existe no se completa desde ninguna pantalla: esa persona se da de alta de nuevo en «Usuarios internos», con otro correo y otro teléfono; otra persona aprueba su cargo; y **recién después** se le revoca el rol a la cuenta vieja. Nunca al último administrador.
+
+**Si no hay ningún administrador con ficha** (los dos números son iguales), nadie puede aprobar el alta y por pantalla no hay salida. En TEST la da la siembra: agregar a `IDENTIDAD_SIEMBRA_OPERADORES` **dos** cargos de administrador, `SUPER_ADMIN` y `ADMIN_PLATAFORMA`, con correos que no tengan cuenta, y redesplegar `identidad`. Crea las dos cuentas con su ficha y su cargo, sin pedir aprobación, y les manda la invitación. Cuando las dos entraron (paso 7-C), se revocan las viejas. En producción la siembra no corre: ver `RIESGOS-MAIN.md`, sección 29.
 
 **Plazos de descargo y de apelación abiertos** (condición 282). **Falta la consulta de E12**, que los cuenta y solo lee. Sin ella y sin el guion del paso 7-J, no empezar. El resultado se anota.
 
