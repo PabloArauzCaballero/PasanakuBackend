@@ -172,7 +172,13 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
     @DisplayName(
             "rechaza · quien no tiene el permiso del libro, aunque lea la bitácora o tenga el cargo: 403 y sin rastro")
     void soloOperadores() {
-        assertThat(pedirComo(auditor, "CONTADOR", "/contabilidad/asientos?limite=1", "CONTABILIDAD_LIBRO_LEER")
+        // Lo lee otra persona: si ya hay asientos en la base, su lectura deja rastro y no es de quien se comprueba
+        // abajo.
+        assertThat(pedirComo(
+                                fixtura.usuario(),
+                                "CONTADOR",
+                                "/contabilidad/asientos?limite=1",
+                                "CONTABILIDAD_LIBRO_LEER")
                         .estado())
                 .isEqualTo(200);
         assertThat(pedirComo(persona, "CONTADOR", "/contabilidad/asientos?limite=1", "CONTABILIDAD")

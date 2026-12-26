@@ -478,6 +478,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'BACKOFFICE')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'RECARGA_VER')),
