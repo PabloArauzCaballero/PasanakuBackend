@@ -17,6 +17,7 @@ echo "$C/objects" > "$F/remoto.git/objects/info/alternates"; [ ! -e "$C/shallow"
 PASE=$(git -C "$REPO" show "$GUIA:docs/trabajo/2026-12-25-d1-pases/guiones/PASE" | tr -d "[:space:]")
 for x in "test $VIEJO" "pase $NUEVO" "codigo-de-la-guia $PASE" "claude/s2-guia-pase-completo-20261226 $GUIA"; do git -C "$F/remoto.git" update-ref "refs/heads/${x% *}" "${x#* }"; done
 git -C "$F/remoto.git" config uploadpack.allowAnySHA1InWant true; git -C "$F/remoto.git" symbolic-ref HEAD refs/heads/test
+echo "[2026-12-25T20:00:00] listo en ${VIEJO:0:7}" > $R/logs/autodespliegue.log
 git clone -q "$F/remoto.git" $R/repo; echo "$VIEJO" > $R/ultimo-construido; echo "$VIEJO" > $R/desplegados
 git -C "$REPO" archive "$VIEJO" despliegue/host | tar -x -C "$F"; for g in reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh; do install -m 755 "$F/despliegue/host/$g" $R/bin/$g; done
 # nombres y red del servidor, sobre los contenedores que ya corren
