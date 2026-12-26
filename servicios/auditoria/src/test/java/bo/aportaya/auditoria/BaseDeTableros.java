@@ -29,10 +29,10 @@ abstract class BaseDeTableros extends BaseDeAuditoria {
 
     private static final AtomicInteger SECUENCIA = new AtomicInteger();
 
-    protected final CU240ArmarTablero cu240 =
-            new CU240ArmarTablero(new Datos(dsl), new TableroRepositorio(), Reloj.delSistema(), POR_PERSONA);
-    protected final CU241CompartirTablero cu241 = new CU241CompartirTablero(
-            new Datos(dsl), cu240, new TableroRepositorio(), new BitacoraRepositorio(), Reloj.delSistema());
+    protected final CU240ArmarTablero cu240 = new CU240ArmarTablero(
+            new Datos(dsl), new TableroRepositorio(), new BitacoraRepositorio(), Reloj.delSistema(), POR_PERSONA);
+    protected final CU241CompartirTablero cu241 =
+            new CU241CompartirTablero(new Datos(dsl), cu240, new TableroRepositorio(), Reloj.delSistema());
 
     protected String saldo;
     protected String mora;
