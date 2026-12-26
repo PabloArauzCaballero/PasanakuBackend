@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 05:33 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 06:09 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -22,13 +22,13 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
 
 1. Mirar `dev`. Con #1200 ya fusionada está en `0f9d66ea43923cbdc988628914f14dd1a9e1467a`. **Por eso #1189 ya no se fusiona
    sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
-2. **#1196 lleva todo el paso 1.** Punta: `a40bdfc84edda3add7722e05789a585aa992d2b6` (rama `claude/e13-union-arreglos-20261226`). CI
-   lanzada a las 05:31 UTC, corridas 51903389542 y 51903389203, unos 75 minutos. La anterior, sobre `5abea7ed5`, dio todo en verde, con
-   iPhone, menos una prueba de garantía que dependía de la hora (fallaba de 04:00 a 12:00 UTC); es lo único que cambia (314). Contra
-   `7db59ce4c`, servicios, base, app y despliegue son idénticos: los ensayos valen. Se fusiona a `dev` con merge commit cuando esté toda
-   en verde y R1 a R7, que aprobaron `5abea7ed5`, confirmen esa diferencia en el PR. Árbol esperado con `dev` en `0f9d66ea4`:
-   `5e359e68ca2cf3c94b523e70b719a814fb20c5f4` (`git merge-tree --write-tree origin/dev <punta>`); si no coincide, unir `dev` y repetir la
-   CI. Nadie suma nada más, salvo un rojo. Datos (D1), dinero e invitaciones (T2) y pase ida y vuelta (T1), ensayados: bien.
+2. **#1196 lleva todo el paso 1.** Punta: `a2145cef349939a94e8a188d1266908f55bb9e3f` (rama `claude/e13-union-arreglos-20261226`). CI
+   lanzada a las 06:08 UTC, corridas 51907187024 y 51907186809, unos 75 minutos. Las anteriores dieron un rojo cada una, siempre de una
+   prueba y ya corregido: `5abea7ed5`, una de garantía que dependía de la hora (314); `a40bdfc84`, una de tableros que no esperaba el foco
+   (315). Desde `5abea7ed5` cambian solo tres archivos de prueba. Contra `7db59ce4c`, servicios, base, app y despliegue son idénticos: los
+   ensayos valen. Se fusiona a `dev` con merge commit cuando esté toda en verde y R1 a R7, que aprobaron `a40bdfc84`, confirmen esa
+   diferencia. Árbol esperado con `dev` en `0f9d66ea4`: `0982742a3c452cf83b23a5710e8ea019657bb078`
+   (`git merge-tree --write-tree origin/dev <punta>`); si no coincide, unir `dev` y repetir la CI. Nadie suma nada más, salvo un rojo.
 3. Esperar `dev` en verde y seguir la tabla del paso 1. Hasta entonces nadie fusiona otra cosa a `dev`.
 
 ## Dónde está todo
@@ -51,7 +51,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | # | Qué | PR | Commit | Qué falta |
 |---|---|---|---|---|
 | — | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | No se fusiona sola: entra dentro de #1196 |
-| 1 | Última unión, con #1189 y #1200, más la corrida chica | #1196 | `a40bdfc84` | Ver «Primeros pasos», punto 2 |
+| 1 | Última unión, con #1189 y #1200, más la corrida chica | #1196 | `a2145cef3` | Ver «Primeros pasos», punto 2 |
 | 3 | Documentos del pase | #1017 | `0a852563e` | Aprobado. Entra con `dev` en verde, cuando no corte otra corrida |
 | — | Corrida chica | #1196 | rama `claude/e5-soporte-20261225-h32` | No va aparte: entra dentro de #1196 |
 | 5 | Pase a TEST | #1198 (borrador, rehacer) | — | Ensayos de D1 y T1 sobre la punta de 4, y la guía del pase |
@@ -60,7 +60,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 
 | Qué | PR | Commit | Qué falta |
 |---|---|---|---|
-| Bandeja, anuncios y 224 | #1202 (borrador) | `0fe2c304a` | R2 conforme; faltan dos observaciones de R3. Va después de #1178: chocan 13 archivos, ninguno de código; regenerar y repetir publicidad |
+| Bandeja, anuncios y 224 | #1202 (borrador) | `45f757317` | R2 y R3 conformes. Va después de #1178: chocan 13 archivos, ninguno de código; unir `dev`, `scripts/regenerar.sh`, repetir publicidad y backoffice, y vistos por la diferencia |
 | Negocios. Va PRIMERO | #1178 | `90d2b4a3a` (ya trae la punta de #1196) | R2 y R3 conformes; su CI cuando #1196 esté en `dev` en verde |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
@@ -252,4 +252,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.46.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 314.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 315.
