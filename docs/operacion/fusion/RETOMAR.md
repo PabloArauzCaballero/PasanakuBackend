@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 04:32 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 04:53 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -29,7 +29,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
    vistos de R1 a R7 sobre esa punta: están todos menos R3, que renueva por la diferencia.
    Árbol esperado con `dev` en `0f9d66ea4`: `0bd9fb57691d7c3b49e7176c1a11ae1e3e05456b` (`git merge-tree --write-tree origin/dev <punta>`);
    si no coincide, unir `dev` y repetir la CI. Nadie suma nada más, salvo un rojo. D1 ensayó datos y T2 el dinero e invitaciones: bien.
-   Falta, antes de TEST, terminar el ensayo del pase ida y vuelta (T1).
+   T1 ensayó el pase ida y vuelta con datos: bien (144 s hasta quedar listo, 169 s la vuelta, sin contar la construcción en el servidor).
 3. Esperar `dev` en verde y seguir la tabla del paso 1. Hasta entonces nadie fusiona otra cosa a `dev`.
 
 ## Dónde está todo
@@ -159,9 +159,9 @@ persona que invita, no al servicio; tope por persona y la misma respuesta para c
 completa con iPhone. Avisar a quienes prueban: actualizar la app antes de entrar, invitar con el enlace del grupo, y que un
 segundo retiro igual se rechaza hasta que pasen 10 minutos. En TEST no se aplican medidas sobre cuentas hasta la 293.
 
-**El ensayo del pase que vale NO está hecho:** hay que correrlo desde `2cb096d08` hasta la punta final de la corrida chica y volver.
-Solo se hizo uno de práctica. Cómo repetirlo: rama `claude/t1-permisos-reales-20261225-h28`,
-`docs/trabajo/2026-12-26-t1-ensayo-del-pase/REPORTE.md`. Si se vuelve atrás, la app nueva también muestra «Hay una versión nueva»:
+**El ensayo del pase está hecho, ida y vuelta, con datos** (T1, sobre `7db59ce4c`). Cómo repetirlo: rama
+`claude/t1-permisos-reales-20261225-h28`, `docs/trabajo/2026-12-26-t1-ensayo-del-pase/REPORTE.md`. Sin medir: la construcción de imágenes
+en el servidor. No cubierto: servidor, datos ni teléfono reales. Si se vuelve atrás, la app nueva muestra «Hay una versión nueva»:
 no bloquea operar, pero hay que avisarlo.
 
 **Al fusionar a `test`:** ni el mensaje ni el título del PR pueden decir `[skip ci]`; si lo dicen, no se construye la app y el pase
