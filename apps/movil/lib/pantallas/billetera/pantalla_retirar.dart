@@ -104,7 +104,10 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
         CuentaParaRetirar(
           cuenta: cuenta,
           ahora: ahora(),
-          alIrAMiCuenta: _irAMiCuenta,
+          alIrAMiCuenta: () {
+            AvisoDeRetiroIgual.quitar(ref);
+            _irAMiCuenta();
+          },
           alReintentar: _releerCuenta,
         ),
         const SizedBox(height: Espacio.s4),
@@ -113,10 +116,7 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
           tecladoPropio: true,
           onChanged: (v) {
             setState(() => _monto = v);
-            // Con otro importe, ese aviso ya no habla de lo que está en pantalla.
-            if (AvisoDeRetiroIgual.es(envio.error)) {
-              ref.invalidate(retirarSaldoProvider);
-            }
+            AvisoDeRetiroIgual.quitar(ref);
             _cambioElRetiro();
           },
         ),

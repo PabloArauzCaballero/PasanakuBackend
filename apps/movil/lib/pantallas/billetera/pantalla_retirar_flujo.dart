@@ -52,13 +52,16 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
     if (mounted) _cambioElRetiro();
   }
 
-  Future<void> _cotizar() => ref
-      .read(cotizarRetiroProvider.notifier)
-      .cotizar(
-        cuentaId: widget.cuentaId,
-        monto: _monto!,
-        instrumentoDestinoId: _destino,
-      );
+  Future<void> _cotizar() async {
+    AvisoDeRetiroIgual.quitar(ref);
+    await ref
+        .read(cotizarRetiroProvider.notifier)
+        .cotizar(
+          cuentaId: widget.cuentaId,
+          monto: _monto!,
+          instrumentoDestinoId: _destino,
+        );
+  }
 
   /// Lleva el panel del código a la vista. Con movimiento reducido no hay desplazamiento animado.
   void _mostrarElPanel() {
@@ -133,8 +136,7 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
     });
   }
 
-  /// La evidencia ya se verificó pero el retiro no confirmó (timeout o 5xx): se reintenta con la
-  /// MISMA evidencia y la MISMA clave, sin pedir otro código.
+  /// Verificado pero sin confirmar (timeout o 5xx): reintenta con la MISMA evidencia y clave.
   Widget _reintentar(AsyncValue<Object?> envio, String? evidencia) => Boton(
     texto: TextosSegundoFactorDeRetiro.reintentarRetiro,
     variante: BotonVariante.primario,
@@ -181,8 +183,7 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
     );
   }
 
-  /// Cuánto llega y a qué cuenta, al lado de lo que lo autoriza: el botón y el código (vinculación
-  /// dinámica: quien paga ve importe y destino en cada paso).
+  /// Cuánto llega y a qué cuenta, junto al botón y al código que lo autorizan.
   Widget _loQueSeAutoriza() {
     final neto = _cotizada?.cotizacion.neto;
     final cuenta = _cuenta;

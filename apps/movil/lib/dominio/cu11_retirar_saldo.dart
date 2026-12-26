@@ -8,6 +8,7 @@ import 'cu11_cotizar_retiro.dart';
 import 'cu11_mis_retiros.dart';
 import 'cu11_segundo_factor_de_retiro.dart';
 import 'cu13_consultar_saldo.dart';
+import 'errores.dart';
 
 /// CU-11 · retirar saldo (cash-out). Primero se retiene el saldo, después se instruye
 /// el pago (lo hace el servidor, fuera de esta transacción): la app solo pide el
@@ -75,6 +76,13 @@ class RetirarSaldo extends AsyncNotifier<SalidaRetiro?> {
       }
       if (!ref.mounted) return;
       if (esRechazoDefinitivo(e)) ref.invalidate(cotizarRetiroProvider);
+      // Ya hay uno igual, quizás pedido desde otro teléfono: que se vea en la lista y en el saldo.
+      if (errorDeDominio(e) case ErrorDeApi(codigo: 'AP-CU11-25')) {
+        ref
+          ..invalidate(saldoProvider(cuentaId))
+          ..invalidate(movimientosBilleteraProvider(cuentaId))
+          ..invalidate(misRetirosProvider(cuentaId));
+      }
       state = AsyncError(errorDeDominio(e), StackTrace.current);
     }
   }
