@@ -68,6 +68,11 @@ final class AcreditacionDePago {
                 "El proveedor acredito el desembolso: referencia " + entrada.referenciaProveedor(),
                 RegistroDelFondeo.autorDe(ctx),
                 ahora);
+        if (!desembolsos.guardarPagoEnLaEntrega(dsl, orden.id())) {
+            // Con la orden y la entrega bloqueadas no deberia pasar; si pasa, nada se mueve (rollback).
+            throw new IllegalStateException(
+                    "CU-28 · la entrega " + entrega.id() + " no quedo con la fecha y el monto de su pago");
+        }
 
         Map<String, Object> carga = new LinkedHashMap<>(Map.of(
                 "entregaId", orden.entregaId().toString(),

@@ -54,13 +54,14 @@ class CU28EntregaPagadaTest extends EscenarioDePagoTardio {
     }
 
     @Test
-    @DisplayName("correcto · al confirmarse el pago guarda el neto pagado y la fecha de la orden acreditada, no la bolsa")
+    @DisplayName(
+            "correcto · al confirmarse el pago guarda el neto pagado y la fecha de la orden acreditada, no la bolsa")
     void guardaLoConfirmado() {
         Caso c = caso(true, true);
         dslFixtura.execute(
                 """
-                INSERT INTO entregas.deduccion_entrega (entrega_id, tipo, descripcion, monto, es_obligatoria)
-                VALUES (?, 'COMISION_PLATAFORMA', 'Deduccion sintetica de prueba', 125.55, true)""",
+                INSERT INTO entregas.deduccion_entrega (entrega_id, tipo, descripcion, monto, es_obligatoria, clave_idempotencia)
+                VALUES (?, 'COMISION_PLATAFORMA', 'Deduccion sintetica de prueba', 125.55, true, 'ded-304')""",
                 c.entregaId());
         SalidaOrden o = emitida(c, "pagada-1");
         assertThat(entrega(c.entregaId()).fecha()).isNull();
@@ -130,7 +131,8 @@ class CU28EntregaPagadaTest extends EscenarioDePagoTardio {
     }
 
     @Test
-    @DisplayName("las de antes · se completan desde su orden acreditada, sin pisar ni inventar, y repetirlo no cambia nada")
+    @DisplayName(
+            "las de antes · se completan desde su orden acreditada, sin pisar ni inventar, y repetirlo no cambia nada")
     void completaLasDeAntes() throws Exception {
         Caso vieja = caso(true, true);
         SalidaOrden deVieja = emitida(vieja, "vieja-1");
@@ -152,8 +154,7 @@ class CU28EntregaPagadaTest extends EscenarioDePagoTardio {
 
         // Marcada pagada sin ninguna orden acreditada: no hay hecho que copiar.
         Caso sinPago = caso(true, true);
-        dslFixtura.execute(
-                "UPDATE entregas.entrega_fondo SET estado = 'ENTREGADA' WHERE id = ?", sinPago.entregaId());
+        dslFixtura.execute("UPDATE entregas.entrega_fondo SET estado = 'ENTREGADA' WHERE id = ?", sinPago.entregaId());
 
         Caso sinPagar = caso(true, true);
         emitida(sinPagar, "vieja-4");
