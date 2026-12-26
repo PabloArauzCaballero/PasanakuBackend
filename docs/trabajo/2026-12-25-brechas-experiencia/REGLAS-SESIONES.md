@@ -425,6 +425,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 277 | TEST | El negocio ve y contesta los mensajes de sus clientes en su bandeja | E7, E3, R2, T2 |
 | 279 | TEST | Tesorería abre la pantalla de pagos a proveedores y paga; Contabilidad registra; nadie paga lo que registró | E14, R6, R1 |
 | 280 | TEST | SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida | E11, R4, R5 |
+| 281 | PRODUCCIÓN | El día de negocio es siempre el de La Paz en todos los servicios, probado de noche | E13, R7, R1 |
+| 282 | TEST | El plazo para apelar se cuenta completo, en horario de La Paz (corrida chica) | dueña del servicio, R5 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
