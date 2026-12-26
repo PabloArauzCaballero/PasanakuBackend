@@ -1285,14 +1285,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # El inventario de dependencias sale aunque el escaneo de secretos de rojo: el trabajo sigue rojo igual, y no hay que
+      # volver a correrlo entero para tenerlo.
       - uses: actions/setup-java@v4
+        if: ${{ !cancelled() }}
         with:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+        if: ${{ !cancelled() }}
       - name: 19d · SBOM CycloneDX por modulo desplegable (H2.S3)
+        if: ${{ !cancelled() }}
         run: ./gradlew :cyclonedxBom
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: sbom-${{ github.sha }}
           path: |
