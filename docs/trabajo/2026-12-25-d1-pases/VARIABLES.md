@@ -28,7 +28,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 
 | Variable | 🔒 | PR | Qué cargar | Si falta |
 |---|---|---|---|---|
-| `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
+| `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16); la de transferir, obligatoria | La de transferir queda en `false`: se transfiere sin segunda confirmación, y el pase no se cierra. La de comprar queda en `true` |
 | `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1, ya en `dev`), E2 `-h7` | **`true`**, con la app nueva publicada antes de instalar (paso 5) | Queda en `true`. Con la app anterior nadie puede registrar la cuenta donde cobra. En producción `false` impide arrancar |
 | `REEMPLAZO_Y_DISOLUCION_HABILITADO` | no | E12 `-h24` (condición 185) | **no cargarla**, ni en TEST ni en producción | Queda apagado, que es lo correcto. La leen `garantia` y `grupos` |
 | `APORTAYA_RETENCION_VENCIMIENTO_CRON` | no | E1, condición 250 (59e8c56a6) | **`-` antes de desplegar, siempre.** Se borra en el paso 7, después de contar | Sin cargarla corre cada minuto: así queda al cerrar el pase |

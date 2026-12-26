@@ -200,7 +200,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 
 **Todavía no redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
-- **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**: si no se cargan, la de transferir queda en `false` (la de comprar pasa a `true` sola recién con #1033). Rigen al reabrir, junto con la app web nueva. Quien tenga
+- **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**. **La de transferir es obligatoria** (orquestadora, 26/12): si no se carga, queda en `false` y el pase no se cierra. Mismo orden que las otras: primero la app publicada (paso 5). La de comprar ya vale `true` si no se carga, pero un `false` viejo en Coolify le gana. Rigen al reabrir, junto con la app web nueva. Quien tenga
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app le muestra «Hay una versión
   nueva de AportaYa. Actualizala», pero solo al abrirla de nuevo. Al intentar la operación dice «Algo salió mal de nuestro lado. Probá de nuevo en un momento»: no es una falla, es la app vieja. La app nueva y el servidor nuevo se necesitan
   entre sí: la vieja no compra en el servidor nuevo, ni la nueva en el viejo. Por eso el APK está listo para bajar **antes** de desplegar, se despliega con la entrada cerrada y se

@@ -1,6 +1,6 @@
-# Lo que falta aprobar para TEST: 37
+# Lo que falta aprobar para TEST: 39
 
-Generado el 26/12, 00:23 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:24 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -16,6 +16,8 @@ Generado el 26/12, 00:23 UTC, mirado contra GitHub ese día, con las correccione
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía |
 | 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | Dentro de 297befa68, sin subir: espera el permiso del usuario |
 | 284 | Reintentar una operación de dinero desde la app es siempre la misma operación | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario |
+| 285 | Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono | E5, con E3 | R4 | última, o la corrida chica | No tengo el commit |
+| 286 | Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) | E1 y E2 | R1 y R7 | la corrida chica | No tengo el commit. La parte de E2 va a necesitar el permiso del usuario |
 | 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos |
 | 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Los vistos sobre 903dd75ce (`-h31`). La consulta ya está probada y en la guía |
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta |
@@ -35,7 +37,7 @@ Generado el 26/12, 00:23 UTC, mirado contra GitHub ese día, con las correccione
 | 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | E9 | R3 | última | En el mismo commit que la 111 |
 | 217 | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | E6 y E14 | R5 | última (578fd82f1), **obligatoria** | R5 |
 | 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11 y E2 | R7 en el servidor; R2 ya lo aprobó, y falta la pantalla | última, si llega | Servidor de E11 en 7bf800bba: falta R7. Pantalla de E2 en 0d7ca0e32, sin subir: espera el permiso del usuario. No frena (orquestadora) |
-| 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y o | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (47b098320): no compila hasta que esté la rama visual nueva. E10, local sin subir: todo en 847e26ce4, mirado; choca en 3 archivos con #1189, ya resueltos; falta la suite de pantallas sobre la unión. Ficha de tabla de E16 en 16b8adbb6: aprobada por R3. ERP de E14, mirado: va en 578fd82f1; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente |
+| 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y o | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | su propia corrida, después de la última (F1) | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (47b098320): no compila hasta que esté la rama visual nueva. E10, local sin subir: todo en 847e26ce4, mirado; choca en 3 archivos con #1189, ya resueltos; falta la suite de pantallas sobre la unión. Ficha de tabla de E16 en 16b8adbb6: aprobada por R3. ERP de E14, mirado: va en 578fd82f1; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente |
 | 228 | La pantalla de saldo no hace una llamada por grupo | E1 | R1 | última (#1192, 08e2a4599) | El visto de R1 en esa punta. Medida: de 5,05 a 0,34 segundos con 16 grupos |
 | 239 | «Cambiar contraseña» funciona en la app, de punta a punta | E4 | R6, y R2 otra vez | última, junto con la 258; **frena** | Un ajuste de pantalla sobre 4f0820f48, y los vistos. R5 no la frena para TEST |
 | 243 | La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó | E4 | R2 y R4 | última | Un ajuste de pantalla sobre 58c2b35cc, y los vistos |
@@ -47,13 +49,13 @@ Generado el 26/12, 00:23 UTC, mirado contra GitHub ese día, con las correccione
 | Qué | Cuántas | Cuáles |
 |---|---|---|
 | Con #1189, y después el ensayo final | 1 | 204 |
-| Con la última unión o la corrida chica | 17 | 209, 238, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 282, 217, 228, 239, 243 |
+| Con la última unión o la corrida chica | 19 | 209, 238, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 282, 217, 228, 239, 243, 285, 286 |
 | Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión | 16 | 116, 65, 205, 208, 181, 120, 216, 218, 277, 215, 224, 63, 111, 127, 245, 284 |
 | Con una parte que espera ese permiso | 3 | 202, 225, 7 |
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
 
-**La corrida chica** va después de la última unión y antes del pase. Lleva la 261 y la 282, y la 269, la 270, la 276, la 277 y la 279 si no llegaron antes, y lo que espera el sí del usuario ([lista](./ESPERA-EL-SI-DEL-USUARIO.md)). Nada más sin número de la orquestadora.
+**La corrida chica** va después de la última unión y antes del pase. Lleva la 261, la 282 y la 286, y la 269, la 270, la 276, la 277 y la 279 si no llegaron antes, y lo que espera el sí del usuario ([lista](./ESPERA-EL-SI-DEL-USUARIO.md)). Nada más sin número de la orquestadora.
 
 **Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.
 
