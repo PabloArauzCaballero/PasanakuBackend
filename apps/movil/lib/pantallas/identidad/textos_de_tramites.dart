@@ -14,6 +14,12 @@ abstract final class TextosDeTramites {
       'No es la actual. ¿Ya usás la nueva?';
   static const contrasenaServidorOcupado =
       'No se guardó: hay mucha gente a la vez. Probá de nuevo en unos segundos.';
+  static String contrasenaEspera(String? desde) =>
+      'Probaste varias veces con otra contraseña. Volvé a intentar '
+      '${desde == null ? 'más tarde' : 'desde el $desde'}.';
+  static const contrasenaEsperaDetalle =
+      'Si no recordás la actual, cerrá la sesión desde tu perfil y tocá «¿Olvidaste tu contraseña?». '
+      'Por ahí no hay que esperar.';
   static const contrasenaLista = 'Tu contraseña cambió';
   static const contrasenaListaDetalle =
       'Desde ahora entrás con la nueva. En tus otros dispositivos se cerró la sesión.';

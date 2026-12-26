@@ -1,4 +1,5 @@
 import 'package:aportaya_cliente_identidad/aportaya_cliente_identidad.dart';
+import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,10 +31,13 @@ class ClaveCambiada extends ResultadoDelCambio {
 }
 
 class ClaveRechazada extends ResultadoDelCambio {
-  const ClaveRechazada({this.actual, this.nueva, this.general});
+  const ClaveRechazada({this.actual, this.nueva, this.general, this.detalle});
   final String? actual;
   final String? nueva;
   final String? general;
+
+  /// Qué hacer, debajo de [general].
+  final String? detalle;
 }
 
 class CambioEnDuda extends ResultadoDelCambio {
@@ -74,10 +78,21 @@ final cambiarClaveProvider = Provider<CambiarClave>(
           actual: TextosDeTramites.contrasenaActualNoCoincide,
         ),
         // Se equivocó varias veces con la actual: solo esto espera, la cuenta sigue andando.
-        'AP-CU04-05' => ClaveRechazada(actual: error.mensaje),
+        'AP-CU04-05' => ClaveRechazada(
+          general: TextosDeTramites.contrasenaEspera(_desde(e)),
+          detalle: TextosDeTramites.contrasenaEsperaDetalle,
+        ),
         'AP-CU09-02' || 'AP-CU09-03' => ClaveRechazada(nueva: error.mensaje),
         _ => ClaveRechazada(general: error.mensaje),
       };
     }
   },
 );
+
+/// Desde cuándo puede volver a probar, o `null` si el servidor no lo dijo.
+String? _desde(DioException e) => switch (e.response?.data) {
+  {'detalle': {'desde': final String desde}}
+      when DateTime.tryParse(desde) != null =>
+    Fecha.formatear(desde),
+  _ => null,
+};

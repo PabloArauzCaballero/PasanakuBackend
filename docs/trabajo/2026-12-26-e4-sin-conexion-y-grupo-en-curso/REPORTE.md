@@ -1,6 +1,6 @@
 # Reporte — Sin conexión al comprar, y el grupo que ya empezó
 
-> **AVANCE: 6 / 6 — 100 %.**
+> **AVANCE: 7 / 7 — 100 %.**
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h18`
 - Peldaño de evidencia alcanzado: `REGRESSION_VERIFIED` en la app. CI no corrió: los commits llevan `[skip ci]`.
@@ -12,8 +12,9 @@
 | H1.S1.M2 | Sin señal antes de mandar: «No se hizo la compra ni se movió tu saldo» | `flutter test test/alianzas` | PASS |
 | H1.S1.M3 | Corte o respuesta ilegible después: no se sabe, y se mira en «Mis compras»; la clave se conserva | `flutter test test/alianzas` | PASS |
 | H1.S1.M4 | La devolución avisa que puede tardar un día más | `flutter test test/alianzas` | PASS |
-| H1.S1.M5 | Varios intentos al cambiar la contraseña, en su campo | `flutter test test/identidad` | PASS |
+| H1.S1.M5 | Varios intentos al cambiar la contraseña: desde cuándo volver a probar, y la salida por «¿Olvidaste tu contraseña?» | `flutter test test/identidad` | PASS |
 | H1.S1.M6 | Recorrido con servicios reales | navegador | PASS, `evidencia/recorrido.txt` |
+| H1.S1.M7 | El aviso de un fallo se ve también después de bajar a escribir | `flutter test test/identidad` | PASS |
 
 ## A medias
 ninguna
