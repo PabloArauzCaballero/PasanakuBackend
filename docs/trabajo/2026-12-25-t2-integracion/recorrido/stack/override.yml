@@ -88,8 +88,8 @@ services:
       APORTAYA_GRUPOS_TRABAJOS_CIERRE_DE_CICLO_CRON: '20 * * * * *'
       APORTAYA_GRUPOS_TRABAJOS_LIQUIDACION_DE_RETIROS_CRON: '40 * * * * *'
       APORTAYA_GRUPOS_TRABAJOS_REPARTO_DEL_CIERRE_CRON: '50 * * * * *'
-  identidad:
-    environment: *pozo
+  identidad:   # el cupo de correos por conexion y por dia (condicion 158): todas las personas de prueba salen de una sola
+    environment: { <<: *pozo, IDENTIDAD_CORREO_ALTA: '900', IDENTIDAD_CORREO_ALTA_POR_RED: '900', IDENTIDAD_CORREO_DINERO: '2000' }
   kyc:
     environment: *pozo
   organizador:
