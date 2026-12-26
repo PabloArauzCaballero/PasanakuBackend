@@ -84,18 +84,18 @@ public class NivelDeDiligenciaRepositorio {
                         ahora));
     }
 
-    /** Rastro append-only del cambio (regla 90.2.7): de que nivel a cual, sin importes ni datos de la persona. */
+    /** Rastro append-only del cambio (regla 90.2.7): de que nivel a cual, sin importes ni datos de la persona. Reservado (R-AUD-18). */
     public void anotar(
             DSLContext dsl, UUID cuentaId, String anterior, String nuevo, UUID correlacion, OffsetDateTime ahora) {
         dsl.execute(
                 """
                 INSERT INTO comun.bitacora_evento
                     (id, entidad, entidad_id, accion, actor_rol, origen, correlation_id, valor_anterior, valor_nuevo,
-                     campos_modificados, motivo, fecha_hora)
+                     campos_modificados, motivo, reservada, fecha_hora)
                 VALUES (gen_random_uuid(), 'cuenta_billetera', ?, 'CAMBIO_ESTADO', 'SISTEMA', 'TAREA_PROGRAMADA', ?,
                         jsonb_build_object('nivel_debida_diligencia', ?::text),
                         jsonb_build_object('nivel_debida_diligencia', ?::text),
-                        'nivel_debida_diligencia', 'Cumplimiento elevo la debida diligencia', ?::timestamptz)
+                        'nivel_debida_diligencia', 'Cumplimiento elevo la debida diligencia', true, ?::timestamptz)
                 """,
                 cuentaId,
                 correlacion,

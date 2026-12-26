@@ -108,6 +108,20 @@ BEGIN
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
+-- R-AUD-18 · lo que escribe cumplimiento nace reservado. Lo decide la base por el rol que escribe, y no cada INSERT. Otro
+-- servicio que anote algo reservado pone la marca él. No entra en el hash: la fórmula de la cadena no cambia. La
+-- condición va en el trigger y no en la función: la función corre como su dueño (03_permisos) y no sabría quién escribe.
+CREATE OR REPLACE FUNCTION fn_aud_reservar_lo_de_cumplimiento() RETURNS trigger AS $$
+BEGIN
+  NEW.reservada := true;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_bitacora_evento_reservada ON bitacora_evento;
+CREATE TRIGGER tg_bitacora_evento_reservada
+  BEFORE INSERT ON bitacora_evento
+  FOR EACH ROW WHEN (current_user = 'svc_cumplimiento') EXECUTE FUNCTION fn_aud_reservar_lo_de_cumplimiento();
+
 DROP TRIGGER IF EXISTS tg_bitacora_evento_hash ON bitacora_evento;
 CREATE TRIGGER tg_bitacora_evento_hash
   BEFORE INSERT ON bitacora_evento

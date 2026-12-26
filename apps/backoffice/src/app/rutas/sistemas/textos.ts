@@ -129,6 +129,8 @@ export const textosSistemas = {
     detalleTitulo: 'Detalle del evento',
     cargarMas: 'Cargar siguientes',
     sinCambios: 'Sin cambios JSON registrados.',
+    reservados: 'Hay registros reservados que piden un permiso aparte. Si tu cargo no lo tiene, no aparecen en esta lista ni en la descarga.',
+    pideOtroPermiso: 'Pide un permiso aparte',
   },
   catalogosOperativos: {
     titulo: 'Catálogos operativos',

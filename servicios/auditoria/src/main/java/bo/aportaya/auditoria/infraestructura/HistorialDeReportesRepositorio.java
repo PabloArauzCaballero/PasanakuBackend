@@ -68,7 +68,12 @@ public class HistorialDeReportesRepositorio {
     }
 
     public List<Ejecucion> ejecuciones(
-            DSLContext dsl, List<String> estados, OffsetDateTime antesDe, UUID antesDeId, int limite) {
+            DSLContext dsl,
+            List<String> estados,
+            OffsetDateTime antesDe,
+            UUID antesDeId,
+            int limite,
+            boolean veReservadas) {
         return dsl.fetch(
                         """
                 SELECT id, definicion_id, solicitado_por, estado, filas_generadas, duracion_ms, hash_resultado,
@@ -76,6 +81,11 @@ public class HistorialDeReportesRepositorio {
                   FROM auditoria.ejecucion_reporte
                  WHERE estado = ANY(?::varchar[])
                    AND (?::timestamptz IS NULL OR (iniciada_en, id) < (?::timestamptz, ?::uuid))
+                   AND (?::boolean
+                        OR NOT EXISTS (SELECT 1
+                                         FROM auditoria.definicion_reporte d
+                                        WHERE d.id = definicion_id
+                                          AND d.permiso_requerido = 'CUMPLIMIENTO_REPORTAR'))
                  ORDER BY iniciada_en DESC, id DESC
                  LIMIT ?
                 """,
@@ -83,6 +93,7 @@ public class HistorialDeReportesRepositorio {
                         antesDe,
                         antesDe,
                         antesDeId,
+                        veReservadas,
                         limite)
                 .map(f -> new Ejecucion(
                         f.get("id", UUID.class),

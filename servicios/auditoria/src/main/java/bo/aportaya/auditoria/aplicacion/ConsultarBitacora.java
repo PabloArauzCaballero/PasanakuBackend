@@ -45,13 +45,14 @@ public class ConsultarBitacora {
             OffsetDateTime antesDe,
             UUID antesDeId,
             ContextoSesion ctx,
-            String ipOrigen) {
+            String ipOrigen,
+            boolean veReservado) {
         exigirOrigen(ipOrigen);
         int limite = limiteParam != null ? Math.min(Math.max(limiteParam, 1), 100) : 25;
 
         List<RegistroEvento> registros = datos.conContexto(ctx, dsl -> {
             List<RegistroEvento> leidos = bitacoraRepositorio.listar(
-                    dsl, entidad, accion, actorUsuarioId, desde, hasta, antesDe, antesDeId, limite);
+                    dsl, entidad, accion, actorUsuarioId, desde, hasta, antesDe, antesDeId, limite, veReservado);
             leidos.stream()
                     .map(RegistroEvento::actorUsuarioId)
                     .filter(java.util.Objects::nonNull)
@@ -61,7 +62,7 @@ public class ConsultarBitacora {
         });
 
         List<EventoBitacora> items =
-                registros.stream().map(this::aEventoBitacora).toList();
+                registros.stream().map(r -> aEventoBitacora(r, veReservado)).toList();
 
         PaginaDeBitacora pagina = new PaginaDeBitacora(items);
         if (registros.size() == limite) {
@@ -74,14 +75,14 @@ public class ConsultarBitacora {
     }
 
     @Transactional
-    public Optional<EventoBitacora> buscarPorId(UUID id, ContextoSesion ctx, String ipOrigen) {
+    public Optional<EventoBitacora> buscarPorId(UUID id, ContextoSesion ctx, String ipOrigen, boolean veReservado) {
         exigirOrigen(ipOrigen);
         return datos.conContexto(ctx, dsl -> {
-                    Optional<RegistroEvento> leido = bitacoraRepositorio.buscarPorId(dsl, id);
+                    Optional<RegistroEvento> leido = bitacoraRepositorio.buscarPorId(dsl, id, veReservado);
                     leido.map(RegistroEvento::actorUsuarioId).ifPresent(actor -> rastro(dsl, ctx, actor, ipOrigen));
                     return leido;
                 })
-                .map(this::aEventoBitacora);
+                .map(r -> aEventoBitacora(r, veReservado));
     }
 
     /** Sin origen de la peticion no se lee, haya o no actores en la pagina: el rastro no depende del contenido. */
@@ -102,10 +103,10 @@ public class ConsultarBitacora {
                 java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
     }
 
-    private EventoBitacora aEventoBitacora(RegistroEvento r) {
+    /** El numero de secuencia y el hash anterior dejarian contar las filas que no se muestran: van solo con el permiso. */
+    private EventoBitacora aEventoBitacora(RegistroEvento r, boolean veReservado) {
         EventoBitacora e = new EventoBitacora(
                 r.id(),
-                r.secuencia(),
                 r.entidad(),
                 r.entidadId(),
                 r.accion(),
@@ -121,7 +122,10 @@ public class ConsultarBitacora {
         e.setValorNuevo(parsearJson(r.valorNuevoJson()));
         e.setCamposModificados(r.camposModificados());
         e.setMotivo(TextoSinDatosPersonales.de(r.motivo()));
-        e.setHashAnterior(r.hashAnterior());
+        if (veReservado) {
+            e.setSecuencia(r.secuencia());
+            e.setHashAnterior(r.hashAnterior());
+        }
         return e;
     }
 

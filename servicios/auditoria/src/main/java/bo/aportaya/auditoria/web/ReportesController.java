@@ -71,7 +71,12 @@ public class ReportesController implements ReportesApi {
             List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         Traza.marcarCasoDeUso("CU-58", "historial");
         var p = historial.ejecuciones(
-                estados, Optional.ofNullable(antesDe), Optional.ofNullable(antesDeId), limite, sesion.actual());
+                estados,
+                Optional.ofNullable(antesDe),
+                Optional.ofNullable(antesDeId),
+                limite,
+                sesion.actual(),
+                sesion.permisos());
         var salida = new PaginaDeEjecucionesDeReporte();
         salida.setItems(p.items().stream().map(MapeoDeReportes::ejecucion).toList());
         salida.setProximoAntesDe(p.proximo().orElse(null));

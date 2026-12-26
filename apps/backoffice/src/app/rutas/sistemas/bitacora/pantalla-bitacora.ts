@@ -17,7 +17,7 @@ import { CifrasDeSistemas, type Cifra } from '../compartido/cifras'
 import { bitacora, type EventoBitacora, type PaginaDeBitacora } from '../dominio/bitacora'
 import { textosSistemas } from '../textos'
 import { CajonDetalleEvento } from './cajon-detalle-evento'
-import { ACCIONES, COLUMNAS, ENTIDADES, EXPORTABLES, acortar, tonoAccion, type FilaBitacora } from './columnas-de-bitacora'
+import { ACCIONES, ENTIDADES, EXPORTABLES, acortar, columnasPara, nombreDelEvento, tonoAccion, type FilaBitacora } from './columnas-de-bitacora'
 import { crearPaginadorPorCursor } from './paginador-por-cursor'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 
@@ -43,6 +43,7 @@ import { Fecha } from '@aportaya/ui/fecha/fecha'
       <ap-barra-de-filtros etiqueta="Filtros del registro del sistema" [etiquetaDeBusqueda]="t.buscar" ayudaDeBusqueda="Busca en la página cargada por entidad, acción, rol del actor, origen, motivo o hash. Entidad y acción filtran en el servidor." [busqueda]="enPagina.busqueda()" [selectores]="selectores()" textoLimpiar="Limpiar filtros" (busquedaChange)="enPagina.buscar($event)" (selectorChange)="filtrar($event.nombre, $event.valor)" (limpiar)="limpiar()" />
       <div class="barra">
         <p class="resumen" aria-live="polite">{{ resumen() }}</p>
+        <p class="resumen">{{ t.reservados }}</p>
       </div>
       @switch (carga().tipo) {
         @case ('cargando') { <ap-esqueleto [lineas]="6" [etiqueta]="t.cargando" /> }
@@ -55,7 +56,7 @@ import { Fecha } from '@aportaya/ui/fecha/fecha'
               <ap-estado-vacio [titulo]="t.vacio" explicacion="Cada cambio con efecto en el sistema deja un evento acá, encadenado por hash." />
             }
           } @else {
-            <ap-tabla-de-datos [titulo]="t.titulo" [tituloVisible]="false" [columnas]="columnas" [filas]="enPagina.filtradas()" [identidad]="identidad" [orden]="enPagina.orden()" (ordenado)="enPagina.orden.set($event)" [plantillaDeCelda]="celda" />
+            <ap-tabla-de-datos [titulo]="t.titulo" [tituloVisible]="false" [columnas]="columnas()" [filas]="enPagina.filtradas()" [identidad]="identidad" [orden]="enPagina.orden()" (ordenado)="enPagina.orden.set($event)" [plantillaDeCelda]="celda" />
           }
           <ap-paginacion etiqueta="Paginación del registro del sistema" [pagina]="paginador.pagina()" (paginaChange)="paginador.irAPagina($event)" [totalDeFilas]="paginador.totalDeFilas()" [conRegistros]="paginador.conTotal()" [porPagina]="paginador.porPagina()" (porPaginaChange)="paginador.cambiarPorPagina($event)" [opcionesPorPagina]="paginador.opcionesPorPagina" nombreDeRegistros="eventos (aprox.)" />
         }
@@ -66,7 +67,7 @@ import { Fecha } from '@aportaya/ui/fecha/fecha'
           @case ('accion') { <ap-chip-estado [tono]="tono(e.accion)">{{ e.accion }}</ap-chip-estado> }
           @case ('hashRegistro') { <code class="hash" [attr.title]="e.hashRegistro">{{ corto(e.hashRegistro) }}</code> }
           @case ('actor') { {{ e.actorRol || corto(e.actorUsuarioId) || '—' }} }
-          @case ('acciones') { <ap-acciones-de-fila [fila]="'evento #' + e.secuencia" [ver]="true" [textoVer]="t.verDetalle" (verPulsado)="abrirDetalle(e)" /> }
+          @case ('acciones') { <ap-acciones-de-fila [fila]="'evento ' + nombre(e)" [ver]="true" [textoVer]="t.verDetalle" (verPulsado)="abrirDetalle(e)" /> }
           @default { {{ e[c.clave] }} }
         }
       </ng-template>
@@ -96,7 +97,6 @@ export class PantallaBitacora {
   }
 
   protected readonly t = textosSistemas.bitacora
-  protected readonly columnas = COLUMNAS
   protected readonly exportables = EXPORTABLES
   readonly filtroEntidad = signal('')
   readonly filtroAccion = signal('')
@@ -107,6 +107,7 @@ export class PantallaBitacora {
   protected readonly recurso = bitacora({ entidad: this.filtroEntidad, accion: this.filtroAccion, antesDe: this.paginador.antesDe, antesDeId: this.paginador.antesDeId, limite: this.paginador.porPagina })
   protected readonly carga = cargaDe(this.recurso)
   private readonly filas = filasDe<FilaBitacora, PaginaDeBitacora>(this.recurso, (p) => p.items)
+  protected readonly columnas = computed(() => columnasPara(this.filas()))
   protected readonly identidad = (e: FilaBitacora) => e.id
   /** Búsqueda y orden sobre la página cargada; la paginación es del servidor, por eso `porPagina` cubre el máximo del contrato. */
   protected readonly enPagina = crearListado<FilaBitacora>({
@@ -141,6 +142,7 @@ export class PantallaBitacora {
   protected readonly idDePeticion = computed(() => (this.carga().tipo === 'error' ? (this.carga() as { idPeticion?: string }).idPeticion : undefined))
   protected readonly tono = tonoAccion
   protected readonly corto = acortar
+  protected readonly nombre = nombreDelEvento
 
   protected filtrar(nombre: string, valor: string): void {
     ;(nombre === 'entidad' ? this.filtroEntidad : this.filtroAccion).set(valor)

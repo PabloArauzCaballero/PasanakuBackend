@@ -94,6 +94,7 @@ package "Bitacora y Trazabilidad" {
     - valorNuevo: JSON
     - camposModificados: List<String>
     - motivo: String
+    - reservada: Boolean <<solo la ve quien tiene el permiso>>
     - grupoId: UUID <<para filtrar por grupo>>
     - hashRegistro: String
     - hashAnterior: String <<encadenamiento>>
@@ -570,6 +571,7 @@ entity "bitacora_evento" as bit {
   valor_nuevo : JSONB <<NULL>>
   campos_modificados : VARCHAR(400) <<NULL>>
   motivo : VARCHAR(300) <<NULL>>
+  reservada : BOOLEAN
   # grupo_id : UUID <<FK, NULL, IDX>>
   hash_registro : VARCHAR(64) <<UQ>>
   hash_anterior : VARCHAR(64)

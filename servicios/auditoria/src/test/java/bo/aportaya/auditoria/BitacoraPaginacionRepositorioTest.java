@@ -53,7 +53,7 @@ class BitacoraPaginacionRepositorioTest extends BaseDeAuditoria {
         });
 
         PaginaDeBitacora una = transaccion.execute(
-                s -> bitacora.listar(null, null, OPERADOR, desde, null, 0, null, null, contexto(), "10.0.0.8"));
+                s -> bitacora.listar(null, null, OPERADOR, desde, null, 0, null, null, contexto(), "10.0.0.8", false));
         assertThat(una.getItems()).hasSize(1);
         assertThat(una.getProximoAntesDe()).isNotNull();
         assertThat(una.getProximoAntesDeId()).isNotNull();
@@ -68,7 +68,8 @@ class BitacoraPaginacionRepositorioTest extends BaseDeAuditoria {
                 una.getProximoAntesDe(),
                 una.getProximoAntesDeId(),
                 contexto(),
-                "10.0.0.8"));
+                "10.0.0.8",
+                false));
         assertThat(siguiente.getItems())
                 .extracting(EventoBitacora::getId)
                 .doesNotContain(una.getItems().get(0).getId());
@@ -84,7 +85,8 @@ class BitacoraPaginacionRepositorioTest extends BaseDeAuditoria {
                 null,
                 null,
                 contexto(),
-                "10.0.0.8"));
+                "10.0.0.8",
+                false));
         assertThat(config.getItems()).isNotEmpty();
         assertThat(config.getItems().get(0).getValorAnterior()).isNull();
     }

@@ -73,7 +73,7 @@ abstract class BaseDeNivelDeDiligencia extends BaseConRolReal {
                 .get(0, String.class);
     }
 
-    /** Los cambios anotados, en orden: «SIMPLIFICADA>ESTANDAR». */
+    /** Los cambios anotados, en orden y con la marca de R-AUD-18: «SIMPLIFICADA>ESTANDAR». */
     java.util.List<String> rastro(UUID cuenta) {
         return dslFixtura
                 .fetch(
@@ -82,6 +82,7 @@ abstract class BaseDeNivelDeDiligencia extends BaseConRolReal {
                                || (valor_nuevo ->> 'nivel_debida_diligencia') AS cambio
                           FROM comun.bitacora_evento
                          WHERE entidad = 'cuenta_billetera' AND entidad_id = ? AND accion = 'CAMBIO_ESTADO'
+                           AND reservada
                          ORDER BY fecha_hora
                         """,
                         cuenta)

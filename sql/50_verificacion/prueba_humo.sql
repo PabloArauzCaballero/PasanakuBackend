@@ -939,6 +939,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-LIC-02 ck_sandbox_limites',            'ck_sandbox_limites'),
       ('R-LIC-03 ck_politica_acta',              'ck_politica_acta'),
       ('R-AUD-05 tg_asiento_cuadrado',           'tg_asiento_cuadrado'),
+      ('R-AUD-18 tg_bitacora_evento_reservada',  'tg_bitacora_evento_reservada'),
       ('R-AUD-07 uq_saldo_diario_cuenta_fecha',  'uq_saldo_diario_cuenta_fecha'),
       ('R-BIL-17 uq_cuenta_benef_hash',          'uq_cuenta_benef_hash'),
       ('R-BIL-17 uq_cuenta_benef_principal',     'uq_cuenta_benef_principal'),

@@ -58,7 +58,7 @@
    "descripcion": "Bitácoras transversales append-only: todo servicio inserta su rastro y solo el rol auditor las lee.",
    "tablas": 2,
    "tablasDeNegocio": 2,
-   "columnas": 31,
+   "columnas": 32,
    "relaciones": 5,
    "appendOnly": 2,
    "conDatosPersonales": 0
@@ -11316,6 +11316,16 @@
      "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reservada",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa reservada en el modelo de bitacora_evento.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {

@@ -2799,6 +2799,7 @@ COMMENT ON COLUMN comun.bitacora_evento.valor_anterior IS '[NEGOCIO] Atributo qu
 COMMENT ON COLUMN comun.bitacora_evento.valor_nuevo IS '[NEGOCIO] Atributo que representa valor nuevo en el modelo de `bitacora_evento`. [SISTEMA] jsonb, opcional.';
 COMMENT ON COLUMN comun.bitacora_evento.campos_modificados IS '[NEGOCIO] Atributo que representa campos modificados en el modelo de `bitacora_evento`. [SISTEMA] varchar(400), opcional.';
 COMMENT ON COLUMN comun.bitacora_evento.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(300), opcional.';
+COMMENT ON COLUMN comun.bitacora_evento.reservada IS '[NEGOCIO] Atributo que representa reservada en el modelo de `bitacora_evento`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN comun.bitacora_evento.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `grupo`, con índice B-tree.';
 COMMENT ON COLUMN comun.bitacora_evento.hash_registro IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de registro. [SISTEMA] varchar(64), obligatoria (NOT NULL), restricción UNIQUE, sensibilidad DERIVADO.';
 COMMENT ON COLUMN comun.bitacora_evento.hash_anterior IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de anterior. [SISTEMA] varchar(64), obligatoria (NOT NULL), sensibilidad DERIVADO.';

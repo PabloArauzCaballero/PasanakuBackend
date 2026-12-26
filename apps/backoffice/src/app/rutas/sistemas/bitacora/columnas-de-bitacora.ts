@@ -1,4 +1,5 @@
 import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
+import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 import type { Opcion } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { Tono } from '@aportaya/ui/tono/tono'
@@ -7,7 +8,7 @@ import type { EventoBitacora } from '../dominio/bitacora'
 /** La fila de la tabla: el evento más las dos columnas que no son campos (actor resumido y acciones de fila). */
 export type FilaBitacora = EventoBitacora & { actor?: string; acciones?: string }
 
-export const COLUMNAS: Columna<FilaBitacora>[] = [
+const COLUMNAS: Columna<FilaBitacora>[] = [
   { clave: 'secuencia', titulo: '#', numerica: true, ordenable: true },
   { clave: 'fechaHora', titulo: 'Fecha y hora', ordenable: true },
   { clave: 'entidad', titulo: 'Entidad', ordenable: true },
@@ -17,6 +18,12 @@ export const COLUMNAS: Columna<FilaBitacora>[] = [
   { clave: 'hashRegistro', titulo: 'Hash' },
   { clave: 'acciones', titulo: 'Acciones', fijaDerecha: true },
 ]
+
+/** El número de orden solo llega con el permiso aparte: sin él, la columna quedaría vacía y no se dibuja. */
+export const columnasPara = (filas: readonly EventoBitacora[]): Columna<FilaBitacora>[] =>
+  filas.length > 0 && filas.every((f) => f.secuencia === undefined) ? COLUMNAS.filter((c) => c.clave !== 'secuencia') : COLUMNAS
+
+export const nombreDelEvento = (e: EventoBitacora): string => (e.secuencia === undefined ? formatearFecha(e.fechaHora) : `#${e.secuencia}`)
 
 /** CSV/JSON: solo las columnas que la tabla muestra (regla 90.2: no se exporta lo que no se ve), con el hash completo. */
 export const EXPORTABLES: ColumnaExportable<FilaBitacora>[] = [

@@ -3992,7 +3992,7 @@
     "modulo": "bitacora",
     "cu": null,
     "proposito": "Consulta el registro inmutable del sistema (bitacora de auditoria)",
-    "explicacionNegocio": "Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. En `valorAnterior`, `valorNuevo` y `motivo` los documentos, cuentas, telefonos y correos llegan tapados; la fila guardada no cambia. Un campo de nombre, apellido, direccion o nacimiento tambien llega tapado. Escritos a mano dentro de un texto (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.",
+    "explicacionNegocio": "Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. En `valorAnterior`, `valorNuevo` y `motivo` los documentos, cuentas, telefonos y correos llegan tapados; la fila guardada no cambia. Un campo de nombre, apellido, direccion o nacimiento tambien llega tapado. Escritos a mano dentro de un texto (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER. Hay filas que ademas piden BITACORA_RESERVADA_LEER: sin el, no vienen, no se cuentan y por id responden 404; en las demas no viajan `secuencia` ni `hashAnterior`.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `consultarBitacora`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -4176,9 +4176,9 @@
         {
           "nombre": "secuencia",
           "tipo": "integer (int64)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo secuencia de la operación"
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con BITACORA_RESERVADA_LEER."
         },
         {
           "nombre": "entidad",
@@ -4283,7 +4283,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo hashAnterior de la operación"
+          "descripcion": "Solo con BITACORA_RESERVADA_LEER."
         },
         {
           "nombre": "fechaHora",
@@ -4339,7 +4339,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "Evento de bitacora no encontrado",
+        "condicion": "Evento de bitacora no encontrado, o que pide BITACORA_RESERVADA_LEER y quien pregunta no lo tiene",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

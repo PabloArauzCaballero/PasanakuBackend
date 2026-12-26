@@ -61,6 +61,27 @@ describe('PantallaBitacora', () => {
 
   afterEach(() => http.verify())
 
+  it('avisa siempre que hay registros con permiso aparte, y sin ese permiso no dibuja números vacíos', async () => {
+    const fixture = TestBed.createComponent(PantallaBitacora)
+    const raiz = fixture.nativeElement as HTMLElement
+    const aviso = 'Hay registros reservados que piden un permiso aparte'
+    fixture.detectChanges()
+    expect(raiz.textContent).toContain(aviso)
+
+    const items = PAGINA_EJEMPLO.items.map((evento) => ({ ...evento, secuencia: undefined }))
+    http.expectOne((req) => req.url.startsWith('http://gw/api/v1/auditoria/bitacora')).flush({ ...PAGINA_EJEMPLO, items })
+    await fixture.whenStable()
+    fixture.detectChanges()
+    expect(raiz.textContent).toContain(aviso)
+    expect(raiz.textContent).not.toContain('undefined')
+    expect([...raiz.querySelectorAll('th')].map((th) => th.textContent?.trim())).not.toContain('#')
+
+    raiz.querySelector<HTMLButtonElement>('ap-acciones-de-fila button')?.click()
+    fixture.detectChanges()
+    expect(raiz.textContent).toContain('Pide un permiso aparte')
+    expect(raiz.textContent).not.toContain('undefined')
+  })
+
   it('renderiza la bitácora con sus eventos y cabecera', async () => {
     const fixture = TestBed.createComponent(PantallaBitacora)
     fixture.detectChanges()

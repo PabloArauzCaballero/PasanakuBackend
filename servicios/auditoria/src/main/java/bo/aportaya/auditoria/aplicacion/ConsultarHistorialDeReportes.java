@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConsultarHistorialDeReportes {
 
     private static final List<String> ESTADOS = List.of("EN_COLA", "EJECUTANDO", "COMPLETADA", "FALLIDA", "EXPIRADA");
+
+    /** Las corridas de un reporte que pide este permiso las ve solo quien lo tiene: cuantas hubo y con cuantas filas ya dice algo. */
+    static final String REPORTES_RESERVADOS = "CUMPLIMIENTO_REPORTAR";
 
     private final Datos datos;
     private final HistorialDeReportesRepositorio historial;
@@ -79,7 +83,8 @@ public class ConsultarHistorialDeReportes {
             Optional<OffsetDateTime> antesDe,
             Optional<UUID> antesDeId,
             int limite,
-            ContextoSesion ctx) {
+            ContextoSesion ctx,
+            Set<String> permisos) {
         List<String> filtro = estados == null || estados.isEmpty() ? ESTADOS : estados;
         if (!ESTADOS.containsAll(filtro)) {
             throw invalido();
@@ -88,7 +93,13 @@ public class ConsultarHistorialDeReportes {
         var items = datos
                 .conContexto(
                         ctx,
-                        dsl -> historial.ejecuciones(dsl, filtro, antesDe.orElse(null), antesDeId.orElse(null), limite))
+                        dsl -> historial.ejecuciones(
+                                dsl,
+                                filtro,
+                                antesDe.orElse(null),
+                                antesDeId.orElse(null),
+                                limite,
+                                permisos.contains(REPORTES_RESERVADOS)))
                 .stream()
                 .map(e -> new Ejecucion(
                         e.id(),

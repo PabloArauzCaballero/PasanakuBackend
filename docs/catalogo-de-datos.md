@@ -1543,6 +1543,7 @@ Dos campos merecen atención especial:
 | `valor_nuevo` | JSONB | Atributo que representa valor nuevo en el modelo de `bitacora_evento`. | JSONB, opcional. | NINGUNA |
 | `campos_modificados` | VARCHAR(400) | Atributo que representa campos modificados en el modelo de `bitacora_evento`. | VARCHAR(400), opcional. | NINGUNA |
 | `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), opcional. | NINGUNA |
+| `reservada` | BOOLEAN | Atributo que representa reservada en el modelo de `bitacora_evento`. | BOOLEAN, obligatoria. | NINGUNA |
 | `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, opcional, referencia a `grupo`, índice b-tree. | NINGUNA |
 | `hash_registro` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de registro. | VARCHAR(64), obligatoria, restricción única, sensibilidad derivado. | DERIVADO |
 | `hash_anterior` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de anterior. | VARCHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |

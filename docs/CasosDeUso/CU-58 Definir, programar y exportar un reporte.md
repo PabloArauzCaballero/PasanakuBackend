@@ -127,7 +127,11 @@ export const ErroresCU58 = {
 devuelve las definiciones **activas** con su `permisoRequerido` y si contienen datos sensibles, sin la
 consulta base; el permiso de cada reporte lo sigue verificando la ejecución. `GET /reportes/ejecuciones`
 (`listarEjecucionesDeReporte`) devuelve quién pidió qué, cuándo, el estado, las filas y el hash, sin
-parámetros ni mensaje de error (pueden llevar datos de una persona). Ambos con `AUDITORIA_LEER`.
+parámetros ni mensaje de error (pueden llevar datos de una persona). Ambos con `AUDITORIA_LEER`. Las corridas de un
+reporte que pide `CUMPLIMIENTO_REPORTAR` salen solo para quien tiene ese permiso.
+
+**Bitácora.** `GET /auditoria/bitacora` pide `AUDITORIA_LEER`. Las filas marcadas `reservada` (`R-AUD-18`) piden además
+`BITACORA_RESERVADA_LEER`: sin él no vienen, no se cuentan y por id responden 404. La pantalla avisa siempre que existen.
 
 ## Descomposición atómica
 
@@ -159,7 +163,7 @@ parámetros ni mensaje de error (pueden llevar datos de una persona). Ambos con 
 
 ## Restricciones aplicables
 
-`R-SEG-02` · `R-SEG-03` · `R-AUD-01` · `R-AUD-08` · `R-UIF-06` · `R-CON-05`
+`R-SEG-02` · `R-SEG-03` · `R-AUD-01` · `R-AUD-08` · `R-AUD-18` · `R-UIF-06` · `R-CON-05`
 
 ## Evidencia que deja
 

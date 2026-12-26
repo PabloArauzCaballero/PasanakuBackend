@@ -4,6 +4,7 @@ import { CajonLateral } from '@aportaya/ui/cajon-lateral/cajon-lateral'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
 import type { EventoBitacora } from '../dominio/bitacora'
 import { textosSistemas } from '../textos'
+import { nombreDelEvento } from './columnas-de-bitacora'
 import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 
 /**
@@ -65,7 +66,7 @@ export class CajonDetalleEvento {
   protected readonly titulo = computed(() => {
     const e = this.evento()
     if (!e) return this.t.detalleTitulo
-    return `${this.t.detalleTitulo} · #${e.secuencia}`
+    return `${this.t.detalleTitulo} · ${nombreDelEvento(e)}`
   })
 
   protected readonly metadatos = computed<readonly ClaveValor[]>(() => {
@@ -73,7 +74,7 @@ export class CajonDetalleEvento {
     if (!e) return []
     return [
       { etiqueta: 'ID Evento', valor: e.id, mono: true },
-      { etiqueta: 'Secuencia', valor: `#${e.secuencia}` },
+      { etiqueta: 'Secuencia', valor: e.secuencia === undefined ? this.t.pideOtroPermiso : `#${e.secuencia}` },
       { etiqueta: 'Fecha y hora', valor: formatearFecha(e.fechaHora) },
       { etiqueta: 'Entidad', valor: e.entidad },
       { etiqueta: 'ID Entidad', valor: e.entidadId, mono: true },
@@ -87,7 +88,7 @@ export class CajonDetalleEvento {
       { etiqueta: 'Motivo', valor: e.motivo ?? '—' },
       { etiqueta: 'Campos modificados', valor: e.camposModificados ?? '—' },
       { etiqueta: 'Hash del registro', valor: e.hashRegistro, mono: true },
-      { etiqueta: 'Hash anterior', valor: e.hashAnterior ?? '—', mono: Boolean(e.hashAnterior) },
+      { etiqueta: 'Hash anterior', valor: e.hashAnterior ?? this.t.pideOtroPermiso, mono: Boolean(e.hashAnterior) },
     ]
   })
 
