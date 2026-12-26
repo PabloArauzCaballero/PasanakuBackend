@@ -13,27 +13,28 @@
 ## H1 — Ningún movimiento queda sin asiento sin que se note
 **CA:** Dado cualquier tipo de movimiento que escribe el servicio, cuando ocurre, entonces nace con su asiento, le llega por evento, se rechaza, o el control lo informa.
 **DoD:** suites de `nucleo-financiero` e `inversiones` en verde y evidencia 91.6 en `evidencia/`.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS: las microtareas están; falta la suite completa en la punta final
 
 ### H1.S1 — Los asientos
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Transferencia entre personas | Un asiento cuadrado, enlazado, uno solo ante ocho envíos a la vez | `integrationTest --tests '*CU12AsientoDeTransferenciaTest'` → 0 fallas | EN CURSO |
-| H1.S1.M2 | Compra sin negocio detrás | Nace con su asiento y el consumidor no agrega otro | `--tests '*CU13PagoAlAliadoTest' --tests '*CU148MayorDelSocioRechazosTest'` → 0 fallas | EN CURSO |
-| H1.S1.M3 | Inversión y rescate | Sin la cuenta: no se invierte, el rescate se paga y el control lo informa; con la cuenta, los dos se asientan | `--tests '*CU12RescateTest'` → 0 fallas | EN CURSO |
-| H1.S1.M4 | Recorrido de todos los tipos | Un tipo o un escritor nuevo sin clasificar rompe la prueba | `test --tests '*TodoMovimientoConAsientoTest'` → 0 fallas | EN CURSO |
+| H1.S1.M1 | Transferencia entre personas | Un asiento cuadrado, enlazado, uno solo ante ocho envíos a la vez | `integrationTest --tests '*CU12AsientoDeTransferenciaTest'` → 0 fallas | HECHO |
+| H1.S1.M2 | Compra sin negocio detrás | Nace con su asiento y el consumidor no agrega otro | `--tests '*CU13PagoAlAliadoTest' --tests '*CU148MayorDelSocioRechazosTest'` → 0 fallas | HECHO |
+| H1.S1.M3 | Inversión y rescate | Sin la cuenta: no se invierte, el rescate se paga y el control lo informa; con la cuenta, los dos se asientan | `--tests '*CU12RescateTest'` → 0 fallas | HECHO |
+| H1.S1.M4 | Recorrido de todos los tipos | Un tipo o un escritor nuevo sin clasificar rompe la prueba | `test --tests '*TodoMovimientoConAsientoTest'` → 0 fallas | HECHO |
 
 ### H1.S2 — El control y lo anterior
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | CU-192 no marca «no coincide» un asiento de una sola cuenta | La transferencia figura ASENTADA | `--tests '*CU192*'` → 0 fallas | EN CURSO |
-| H1.S2.M2 | Script que agrega lo que falta de antes | Solo agrega, una vez, todo o nada, con fecha de hoy | `--tests '*CU24ControlPrevioDelLibroTest'` → 0 fallas | EN CURSO |
-| H1.S2.M3 | R-CTB-24 cubre todo lo que suma la alarma de custodia | El banco propio contra cualquiera de esas cuentas se rechaza | `--tests '*CU24MasasSeparadasTest' --tests '*CustodiaClasificadaTest'` → 0 fallas | EN CURSO |
+| H1.S2.M1 | CU-192 no marca «no coincide» un asiento de una sola cuenta | La transferencia figura ASENTADA | `--tests '*CU192*'` → 0 fallas | HECHO |
+| H1.S2.M2 | Script que agrega lo que falta de antes | Solo agrega, una vez, todo o nada, con fecha de hoy | `--tests '*CU24ControlPrevioDelLibroTest'` → 0 fallas | HECHO |
+| H1.S2.M4 | Un filtro que no existe en el control responde 400 | `INVENTADA` y `ASENTADA` dan 400 | `--tests '*CU192UnaSolaCuentaTest'` → 0 fallas | HECHO |
+| H1.S2.M3 | R-CTB-24 cubre todo lo que suma la alarma de custodia | El banco propio contra cualquiera de esas cuentas se rechaza | `--tests '*CU24MasasSeparadasTest' --tests '*CustodiaClasificadaTest'` → 0 fallas | HECHO |
 
 ### H1.S3 — La hora del cierre de una retención
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Débito y cierre de la retención con la misma hora | A los dos lados de la medianoche, el día no queda en negativo | `--tests '*CU51*'` → 0 fallas | TODO |
+| H1.S3.M1 | Débito y cierre de la retención con la misma hora | A los dos lados de la medianoche, el día no queda en negativo | `--tests '*CU51HoraDeLaRetencionTest'` → 0 fallas | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
