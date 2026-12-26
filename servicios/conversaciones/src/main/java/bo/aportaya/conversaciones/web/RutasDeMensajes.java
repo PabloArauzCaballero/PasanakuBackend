@@ -98,14 +98,14 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
     @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Adjunto> subirAdjunto(UUID conversacionId, MultipartFile archivo, Integer duracionMs) {
         Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
-        byte[] contenido;
-        try {
-            contenido = archivo.getBytes();
-        } catch (java.io.IOException e) {
-            throw ErroresDelChat.adjuntoNoAdmitido("no se pudo leer el archivo");
-        }
-        var v = adjuntos.getObject()
-                .subir(conversacionId, new ArchivoSubido(archivo.getSize(), contenido), duracionMs, sesion().actual());
+        var porLeer = new ArchivoSubido(archivo.getSize(), () -> {
+            try {
+                return archivo.getBytes();
+            } catch (java.io.IOException e) {
+                throw ErroresDelChat.adjuntoNoAdmitido("no se pudo leer el archivo");
+            }
+        });
+        var v = adjuntos.getObject().subir(conversacionId, porLeer, duracionMs, sesion().actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeChat.adjunto(v));
     }
 
