@@ -19,7 +19,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `a1cea2507` | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Última tanda, #1196 | `61372503e` | CI corriendo; incluye #1189 y #1200. Conformes R1, R2, R3, R4, R5 y R7. Falta R6 |
+| Última tanda, #1196 | `61372503e` | **CI en rojo, no fusionar**: «E2E del backoffice, parte 2», 8 pruebas de pantallas angostas (altas, gasto, cobro, «Generar un estado» y la guía). La arreglan E14 y E16; el commit va a cambiar. Vistos sobre `61372503e`: R1, R2, R3, R4, R5 y R7; se renuevan por la diferencia. Falta R6 |
 | Corrida chica | `759e7cb77` | la arma E5 sobre `61372503e`; sin compilar entera, faltan el extracto y la 303 |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
@@ -30,6 +30,8 @@ en TEST 274 (18,4 %).
 
 ## Qué sigue
 
+0. Arreglar esas pantallas sin tocar las pruebas, correr local las tres partes con `scripts/ci/correr_e2e_backoffice.sh`, y sumar en la
+   misma punta lo de la corrida chica que ya tenga vistos: ahorra una CI entera.
 1. Fusionar #1196 a `dev` cuando toda su CI esté verde, iPhone incluido, y esté el visto de R6. Contiene
    #1189 y #1200. Unida a `dev` `0f9d66ea4` da su mismo árbol (`26dde56e33a4`); si `dev` se movió, repetir esa comprobación
    con `git merge-tree --write-tree origin/dev 61372503e` y, si difiere, unir `dev` y correr la CI de nuevo.
