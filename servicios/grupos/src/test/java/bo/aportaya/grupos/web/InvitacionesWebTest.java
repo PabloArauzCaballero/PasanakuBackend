@@ -56,6 +56,7 @@ class InvitacionesWebTest {
     void soloEntregaElEnlaceCuandoLaInvitacionFueCreada() {
         var cuerpo = new EntradaInvitacion(TELEFONO, EntradaInvitacion.CanalEnum.ENLACE);
         when(afuera.usuarioDelTelefono(TELEFONO)).thenReturn(Optional.empty());
+        when(afuera.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO")).thenReturn(Optional.of(false));
         when(afuera.tokenDeInvitacion(eq(clave), eq(grupoId), eq("ENLACE"), eq(TELEFONO)))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(tokenId, SECRETO, null));
         when(invitar.invitar(any(), eq(ctx)))
@@ -72,12 +73,12 @@ class InvitacionesWebTest {
         var cuerpo = new EntradaInvitacion(TELEFONO, EntradaInvitacion.CanalEnum.ENLACE);
         when(invitar.invitar(any(), eq(ctx)))
                 .thenReturn(new CU69Invitar.Resultado(Optional.empty(), "Solicitud recibida"));
-        when(afuera.contactoSuprimido(TELEFONO, "INVITACION_GRUPO")).thenReturn(true);
+        when(afuera.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO")).thenReturn(Optional.of(true));
 
         assertThat(web.invitar(grupoId, clave, cuerpo).getEnlace()).isNull();
         verify(afuera, never()).tokenDeInvitacion(any(), any(), any(), any());
 
-        when(afuera.contactoSuprimido(TELEFONO, "INVITACION_GRUPO")).thenReturn(false);
+        when(afuera.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO")).thenReturn(Optional.of(false));
         when(afuera.usuarioDelTelefono(TELEFONO)).thenReturn(Optional.of(usuarioId));
         when(consultas.yaEsParticipante(grupoId, usuarioId, ctx)).thenReturn(true);
 
