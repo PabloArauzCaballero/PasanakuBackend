@@ -38,6 +38,9 @@ en TEST 274 (18,4 %).
 4. Corrida chica: 285, 296, 262 (partes 2 y 3), 300, 299, 281, guion del operador, extracto de E4, texto de AP-CU11-25,
    303 (semillas de tarifas sin repetidos; obligatoria para el paso 1)
    y, si llega con vistos, 302.
+   Falta escribir, en la app (E4): el texto de AP-CU11-25 (condición 205: «Ya pediste un retiro igual. Esperá a que termine y a
+   que pasen 10 minutos desde que lo pediste, o cambiá el importe», sin botón de reintentar), la versión «3» de la app, y la
+   corrección del extracto (`89e12bcba` no entra así). Detalle en el REPORTE de E4, `71cdf8658`, rama `-h26`.
 5. Comparación (275), ensayo de datos y ensayo del pase sobre el commit final de `dev`. PR a `test`.
 6. Paso 1 de TEST. Objetivo: domingo 27, 08:00 a 14:00 de Bolivia, si están las personas y el servidor preparado.
 7. Paso 2: visuales de app y webs, cuota con código, 286, 224 (bandeja), anuncios, alta y enlaces.
