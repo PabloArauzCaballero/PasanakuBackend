@@ -141,13 +141,18 @@ class RecorridoDelDineroE2ETest extends BaseDeRecorrido {
         saldos("500.10", "0.00", mayorAntes);
         assertThat(contar(
                         """
-                        SELECT count(*)::int FROM nucleo_financiero.asiento_contable contra
-                          JOIN nucleo_financiero.transaccion_billetera t ON t.asiento_contable_id = contra.asiento_reversa_id
+                        SELECT count(*)::int
+                          FROM nucleo_financiero.transaccion_billetera t
+                          JOIN nucleo_financiero.asiento_contable contra ON contra.asiento_reversa_id = t.asiento_contable_id
+                          JOIN nucleo_financiero.movimiento_contable ida ON ida.asiento_id = t.asiento_contable_id
+                          JOIN nucleo_financiero.movimiento_contable vuelta ON vuelta.asiento_id = contra.id
+                               AND vuelta.cuenta_id = ida.cuenta_id AND vuelta.debe = ida.haber AND vuelta.haber = ida.debe
                          WHERE t.id = ?
                         """,
                         envio))
-                .as("un solo contra-asiento, y el original sigue estando")
-                .isEqualTo(1);
+                .as("un solo contra-asiento, con las dos lineas del original dadas vuelta; el original sigue estando")
+                .isEqualTo(2);
+        assertThat(asientoDe(envio)).hasSize(2);
 
         assertThat(transacciones(ana)).as("carga, envio y reverso").isEqualTo(3);
         assertThat(transacciones(beto)).as("envio y reverso").isEqualTo(2);
