@@ -44,7 +44,11 @@ La app del paso 1 sale del mismo commit que el servidor. **La app instalada hoy 
 
 La orquestadora la acepta para el paso 1, hasta el paso 2, si se cumplen tres cosas:
 
-- [ ] R7 lo confirma. Pedido.
+- [x] R7 lo confirma, por mensaje, sobre 26e19ad9f: sí, con observaciones. Se rechaza antes de apartar saldo, y dos pedidos a la vez tampoco se escapan. Sus observaciones:
+  - Un retiro trabado en camino bloquea otro igual sin límite. En TEST, alguien tiene que contestar por el proveedor de prueba.
+  - Si el primero fue rechazado, se puede volver a pedir enseguida.
+  - Cambiar el importe sirve, aunque sea un centavo, y pide un código nuevo.
+  - No sirve para producción sin la app nueva.
 - [ ] La app muestra un motivo entendible. **Hoy no se cumple** (leído en 26e19ad9f): el servidor contesta 422 `AP-CU11-25`, la app no conoce ese código y muestra «Algo salió mal de nuestro lado. Probá de nuevo en un momento». Además ofrece «Reintentar el retiro» diciendo que no sabe si llegó, y ese reintento se vuelve a rechazar mientras el primero siga en camino. Hace falta un cambio chico en la app: sumar el código a `errores_del_dinero.dart` con su texto, y a `rechazos_definitivos.dart`, con su prueba. La orquestadora se lo asignó a E4, con visto de R1, para la corrida mínima.
 - [ ] Mandar el aviso a quienes prueban, con este texto, aprobado por la orquestadora: «Si pedís dos retiros iguales, el segundo se rechaza. Esperá a que el primero termine y a que pasen 10 minutos desde que lo pediste, o cambiá el importe».
 
