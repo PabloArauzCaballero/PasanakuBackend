@@ -113,6 +113,22 @@ class OperacionesDeLaPersonaPorHttpTest {
     }
 
     @Test
+    @DisplayName("limite: que a una persona no la dejen (401, 403 o 429) no le cierra el paso a las demas")
+    void unaPersonaNoCierraElCircuito() {
+        var adaptador = adaptador(Optional.of("token"));
+        UUID grupo = UUID.randomUUID();
+        for (int estado : new int[] {401, 403, 429}) {
+            estadoSiFalta = estado;
+            for (int i = 0; i < 4; i++) {
+                assertThat(adaptador.confirma("GRUPO", UUID.randomUUID(), PERSONA))
+                        .isFalse();
+            }
+        }
+        cuerpos.put("/grupos/" + grupo + "/integrantes/" + PERSONA + "/comparte", "{\"comparten\":true}");
+        assertThat(adaptador.confirma("GRUPO", grupo, PERSONA)).isTrue();
+    }
+
+    @Test
     @DisplayName("invalido: dueno caido, lento o sin token no se confirma, y el circuito deja de llamarlo")
     void caido() {
         assertThat(adaptador(Optional.empty()).confirma("COMPRA", SUYA, PERSONA))

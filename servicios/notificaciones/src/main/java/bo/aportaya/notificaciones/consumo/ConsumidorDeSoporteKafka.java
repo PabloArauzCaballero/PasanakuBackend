@@ -98,7 +98,13 @@ public class ConsumidorDeSoporteKafka {
                                 persona,
                                 canal.name(),
                                 EVENTO + "_" + canal.name(),
-                                Map.of("codigo", codigo, "estado", "respondido", "detalle", "Abrí la app para leerlo."),
+                                Map.of(
+                                        "codigo",
+                                        codigo,
+                                        "estado",
+                                        "respondido",
+                                        "detalle",
+                                        canal == Canal.IN_APP ? "Tocá para leerlo." : "Abrí la app para leerlo."),
                                 false,
                                 clave + canal.name()),
                         contexto.sesion());

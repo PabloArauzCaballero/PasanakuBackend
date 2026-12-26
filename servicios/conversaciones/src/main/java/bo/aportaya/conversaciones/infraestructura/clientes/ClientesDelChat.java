@@ -5,6 +5,7 @@ import bo.aportaya.conversaciones.dominio.puertos.SociosDelMarketplace;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -51,6 +52,12 @@ public class ClientesDelChat {
                 new OperacionesDeLaPersonaPorHttp.Paginas(movimientos, compras));
     }
 
+    /**
+     * Respuestas sobre este pedido y esta persona («no existe», «no aplica», «no puede», «pidio demasiado»), no fallas del
+     * servicio: si contaran, unas pocas cuentas suspendidas le cerrarian el paso a todas las demas.
+     */
+    private static final Set<Integer> SOBRE_ESTE_PEDIDO = Set.of(401, 403, 404, 422, 429);
+
     /** El mismo circuito que usan las pruebas del adaptador. */
     public static CircuitBreakerConfig circuito(int ventana, int umbral, Duration esperaAbierto) {
         return CircuitBreakerConfig.custom()
@@ -59,11 +66,8 @@ public class ClientesDelChat {
                 .minimumNumberOfCalls(ventana)
                 .failureRateThreshold(umbral)
                 .waitDurationInOpenState(esperaAbierto)
-                // Un 404 o un 422 es una respuesta del contrato («no existe», «no aplica»), no una falla del dependido.
                 .recordException(e -> !(e instanceof RestClientResponseException r
-                                && r.getStatusCode().value() == 404
-                        || e instanceof RestClientResponseException s
-                                && s.getStatusCode().value() == 422))
+                        && SOBRE_ESTE_PEDIDO.contains(r.getStatusCode().value())))
                 .build();
     }
 }
