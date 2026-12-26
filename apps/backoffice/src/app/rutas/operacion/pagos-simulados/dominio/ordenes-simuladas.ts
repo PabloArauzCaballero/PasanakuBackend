@@ -20,7 +20,8 @@ export type ClaseDeOrden = 'recargas' | 'retiros'
 export type FinalDeOrden = `${OrdenSimulada['estado']}`
 type Cursor = { a: string; b: string }
 
-const urlDeOrdenes = (gateway: string, clase: ClaseDeOrden) => `${gateway}/pagos-de-prueba/operacion/${clase}`
+const urlDeOrdenes = (gateway: string, clase: ClaseDeOrden) =>
+  clase === 'recargas' ? `${gateway}/pagos-de-prueba/operacion/recargas` : `${gateway}/pagos-de-prueba/operacion/retiros`
 
 export function pedidorDeOrdenes(clase: ClaseDeOrden): PedirPorCursor<OrdenPorSimular, Cursor> {
   const http = inject(HttpClient)
@@ -36,8 +37,12 @@ export function crearTerminarOrden(): (clase: ClaseDeOrden, ordenId: string, fin
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
   return (clase, ordenId, final) => {
-    const orden = `${urlDeOrdenes(gateway, clase)}/${encodeURIComponent(ordenId)}`
-    const [url, cuerpo] = clase === 'recargas' ? [`${orden}/pago`, null] : [`${orden}/desembolso`, { resultado: final === 'PAGADA' ? 'PAGADO' : 'RECHAZADO' }]
-    return firstValueFrom(http.post<OrdenSimulada>(url, cuerpo, { context: contextoIdempotente() }))
+    const id = encodeURIComponent(ordenId)
+    const context = contextoIdempotente()
+    return firstValueFrom(
+      clase === 'recargas'
+        ? http.post<OrdenSimulada>(`${gateway}/pagos-de-prueba/operacion/recargas/${id}/pago`, null, { context })
+        : http.post<OrdenSimulada>(`${gateway}/pagos-de-prueba/operacion/retiros/${id}/desembolso`, { resultado: final === 'PAGADA' ? 'PAGADO' : 'RECHAZADO' }, { context }),
+    )
   }
 }
