@@ -8,10 +8,15 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.11.2
+  version: 3.11.3
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.11.3 (2026-12-26, sin cambio de forma): invitarAlGrupo contesta lo mismo para cualquier numero: `201` con `invitacionId` y
+    `enlace`. Ya no devuelve AP-CU69-02 ni AP-CU69-03, y todos cuentan para el tope de quien invita (AP-CU69-08).
+    canjearInvitacion y aceptarInvitacionPorEnlace dicen AP-CU69-03 a quien ya integra el grupo antes que cualquier otro
+    requisito (grupo lleno, admision humana), sin consumir el enlace.
 
     3.11.2 (2026-12-26, sin cambio de forma): invitar y revocar exigen administrar ESE grupo (AP-CU69-07) y andan para quien lo
     creo con el rol PARTICIPANTE: los otros servicios se llaman con la identidad de servicio de grupos.
@@ -88,6 +93,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaCanjeInvitacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-03 YA_ES_PARTICIPANTE (se le dice a la propia persona; el enlace no se consume)
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
   /grupos/{grupoId}/invitaciones/{invitacionId}/revocacion:
@@ -745,9 +751,9 @@ paths:
       operationId: invitarAlGrupo              # CU-69
       summary: Invitar a un contacto, con token de un solo uso
       description: >-
-        Si el destinatario esta suprimido NO se envia nada y se responde como si
-        hubiera salido bien: decir «esa persona pidio no recibir mensajes» ya cuenta
-        algo de ella a quien no tiene por que saberlo.
+        La respuesta es la misma para cualquier numero: no dice si tiene cuenta, si ya integra
+        el grupo ni si pidio no recibir mensajes. A quien pidio no recibir AportaYa no le envia
+        nada; el enlace lo comparte quien invita. Todas cuentan para el tope de quien invita.
 
         El mensaje dice quien invita y a que grupo, con el monto y la periodicidad —
         nadie deberia aceptar un compromiso de dinero sin saber cual— y no revela
@@ -767,17 +773,16 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaInvitacion' }
       responses:
         '201':
-          description: Invitación enviada
+          description: Invitación creada, con el enlace para compartirla
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaInvitacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU69-01 SIN_CUPOS_LIBLES  · AP-CU69-02 DESTINATARIO_SUPRIMIDO
-          # AP-CU69-03 YA_ES_PARTICIPANTE · AP-CU69-04 TOPE_REENVIOS
+          # AP-CU69-01 SIN_CUPOS_LIBRES  · AP-CU69-04 TOPE_REENVIOS
           # AP-CU69-05 TOKEN_INVALIDO     · AP-CU69-06 REFERENCIA_DUPLICADA
           # AP-CU69-07 EMISOR_NO_HABILITADO
-          # AP-CU69-08 LIMITE_DIARIO_DE_INVITACIONES (emitido por identidad)
+          # AP-CU69-08 LIMITE_DIARIO_DE_INVITACIONES (lo cuenta identidad por quien invita, en 24 horas: `max_emisiones_por_dia`)
           # AP-CU69-09 INVITACION_VIGENTE_EXISTENTE (revocarla antes de emitir otra)
           # AP-CU69-17 GRUPO_YA_INICIADO (2026-10-30)
           # La etapa minima y el desbloqueo (AP-CU68-03 · AP-CU69-18) NO se informan al emitir: decirle a
@@ -913,7 +918,8 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaAceptacionInvitacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU69-10 ADMISION_HUMANA_OBLIGATORIA · AP-CU69-17 GRUPO_YA_INICIADO
+          # AP-CU69-03 YA_ES_PARTICIPANTE (va antes que los demas) · AP-CU69-10 ADMISION_HUMANA_OBLIGATORIA
+          # AP-CU69-17 GRUPO_YA_INICIADO
           # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
 

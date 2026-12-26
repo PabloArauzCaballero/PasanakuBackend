@@ -16,9 +16,7 @@ class CU69ReciboDeIdentidadTest extends BaseDeCU69 {
     void criterio2PorReciboDeIdentidad() {
         UUID grupo = grupoConCupoLibre();
         UUID emisor = participanteActivo(grupo);
-        UUID invitacion = invitar(grupo, emisor, "+59176000014", false, false)
-                .invitacionId()
-                .orElseThrow();
+        UUID invitacion = invitar(grupo, emisor, "+59176000014", false).invitacionId();
         transaccion.execute(e -> {
             invitar.aceptar(invitacion, recibo(invitacion, emisor), contexto(emisor));
             return null;
@@ -38,9 +36,7 @@ class CU69ReciboDeIdentidadTest extends BaseDeCU69 {
     void concurrenciaDelReciboDeIdentidad() {
         UUID grupo = grupoConCupoLibre();
         UUID emisor = participanteActivo(grupo);
-        UUID invitacion = invitar(grupo, emisor, "+59176000015", false, false)
-                .invitacionId()
-                .orElseThrow();
+        UUID invitacion = invitar(grupo, emisor, "+59176000015", false).invitacionId();
 
         transaccion.execute(e -> {
             invitar.aceptar(invitacion, recibo(invitacion, emisor), contexto(emisor));

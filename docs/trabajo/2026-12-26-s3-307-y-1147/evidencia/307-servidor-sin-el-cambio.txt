@@ -1,0 +1,9 @@
+CU69CanjeOrdenWebTest > quien ya integra el grupo no canjea: 422 AP-CU69-03 a esa persona, y el enlace no se consume FAILED
+InvitacionesWebTest > Al llegar al tope no se crea nada y el rechazo es el mismo para cualquier numero FAILED
+InvitacionesWebTest > Un numero que pidio no recibir cuenta para el tope de quien invita y recibe la misma respuesta FAILED
+22 tests completed, 3 failed
+> Task :servicios:grupos:webTest FAILED
+CU69Test > Dado un teléfono en lista de supresión · Cuando se lo intenta invitar · Entonces no se envía nada y se responde sin revelar el motivo FAILED
+15 tests completed, 1 failed
+> Task :servicios:grupos:integrationTest FAILED
+BUILD FAILED in 48s

@@ -132,12 +132,15 @@ class InvitarSoloQuienAdministraWebTest {
             "quien administra el grupo con el rol PARTICIPANTE invita, y las llamadas dicen que invita esa persona")
     void quienAdministraInvitaConElRolParticipante() throws Exception {
         when(afuera.contactoSuprimidoSiResponde(any(), any(), any())).thenReturn(Optional.of(true));
-        when(cu69.invitar(any(), any()))
-                .thenReturn(new bo.aportaya.grupos.aplicacion.CU69Invitar.Resultado(Optional.empty(), "Listo"));
+        when(afuera.tokenDeInvitacion(any(), any(), any(), any(), any()))
+                .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(
+                        TOKEN, "a".repeat(64), OffsetDateTime.now().plusDays(1)));
+        when(cu69.invitar(any(), any())).thenReturn(new CU69Invitar.Resultado(INVITACION, "Listo"));
 
         invitarComo(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")).andExpect(status().isCreated());
 
         verify(afuera).contactoSuprimidoSiResponde(any(), any(), eq(Sesiones.USUARIO));
+        verify(afuera).tokenDeInvitacion(any(), any(), any(), any(), eq(Sesiones.USUARIO));
     }
 
     @Test

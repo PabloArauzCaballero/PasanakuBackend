@@ -1,0 +1,30 @@
+$ python3 scripts/registrar_esquemas.py extraer --verificar
+sitios `new EventoDominio(` leidos=292 · resueltos=292 · descartes=0 · tipos sin payload estable=60
+extraer --verificar: 274 esquemas en el codigo, 274 en disco, 0 con deriva
+salida 0
+
+$ python3 -I scripts/test_registrar_esquemas.py
+................
+----------------------------------------------------------------------
+Ran 16 tests in 3.438s
+
+OK
+salida 0
+
+$ python3 scripts/test_controles_en_rojo.py esquemas
+PASS esquemas de eventos · el codigo manda un dato nuevo
+PASS esquemas de eventos · un aviso que se vuelve a publicar suma un dato
+PASS esquemas de eventos · uno escrito a mano que ya no cumple
+PASS registrar_esquemas · sin nada que mirar
+4 fallas puestas, 0 sin ver
+salida 0
+
+$ python3 scripts/verificar_eventos_sin_oyente.py
+emitidos 334 · con oyente 137 · informativos 19 · falta oyente 49 · sin revisar 129 (tope 129) · oyentes sin emisor 4
+salida 0
+
+$ python3 -I scripts/test_listar_topicos.py
+@KafkaListener: 73 · consumidos: 150 · DLT: 150 · total: 502
+OK
+salida 0
+

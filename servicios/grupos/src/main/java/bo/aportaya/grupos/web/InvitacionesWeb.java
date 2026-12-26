@@ -67,6 +67,10 @@ public class InvitacionesWeb {
     /**
      * Resuelve identidad fuera de la transaccion y emite el enlace con la clave del cliente: reintentar
      * recupera el mismo enlace. Si la invitacion no llega a existir, el enlace emitido se revoca.
+     *
+     * <p>Todo numero sigue el mismo camino y recibe la misma respuesta: se emite siempre, porque ahi cuenta
+     * {@code identidad} el tope de quien invita ({@code AP-CU69-08}), y no se averigua si ese numero tiene cuenta ni si ya
+     * integra el grupo. Eso se comprueba cuando la persona invitada usa el enlace, en su propia sesion.
      */
     public SalidaInvitacion invitar(UUID grupoId, UUID clave, EntradaInvitacion cuerpo) {
         var ctx = sesion.actual();
@@ -78,12 +82,7 @@ public class InvitacionesWeb {
         boolean suprimido = afuera.contactoSuprimidoSiResponde(telefono, "INVITACION_GRUPO", ctx.usuarioId())
                 .orElseThrow(() -> new ServicioNoDisponible(
                         CodigoError.de(69, 20), "No pudimos crear la invitación ahora, probá en un minuto.", 30));
-        boolean yaEsta = afuera.usuarioDelTelefono(telefono)
-                .map(usuario -> consultas.yaEsParticipante(grupoId, usuario, ctx))
-                .orElse(false);
-        var token = suprimido || yaEsta
-                ? null
-                : afuera.tokenDeInvitacion(clave, grupoId, cuerpo.getCanal().getValue(), telefono, ctx.usuarioId());
+        var token = afuera.tokenDeInvitacion(clave, grupoId, cuerpo.getCanal().getValue(), telefono, ctx.usuarioId());
         CU69Invitar.Resultado salida;
         try {
             salida = cu69.invitar(
@@ -93,27 +92,24 @@ public class InvitacionesWeb {
                             cuerpo.getNombreSugerido(),
                             cuerpo.getCanal().getValue(),
                             suprimido,
-                            yaEsta,
                             topeDeReenvios,
-                            token == null ? null : token.tokenId(),
-                            token == null ? null : token.expiraEn()),
+                            token.tokenId(),
+                            token.expiraEn()),
                     ctx);
         } catch (ErrorDeNegocio rechazada) {
             // Un enlace emitido que no llego a ser invitacion no debe quedar vivo sin dueno.
             // El 69-06 es otra invitacion con esa clave: ese enlace SI tiene dueno.
-            if (token != null && !"AP-CU69-06".equals(rechazada.codigo().valor())) {
+            if (!"AP-CU69-06".equals(rechazada.codigo().valor())) {
                 afuera.revocarTokenDeInvitacion(token.tokenId(), ctx.usuarioId());
             }
             throw rechazada;
         }
         var respuesta = new SalidaInvitacion();
-        salida.invitacionId().ifPresent(respuesta::setInvitacionId);
+        respuesta.setInvitacionId(salida.invitacionId());
         respuesta.setMensaje(salida.mensaje());
-        if (salida.invitacionId().isPresent() && token != null) {
-            respuesta.setToken(token.token());
-            respuesta.setExpiraEn(token.expiraEn());
-            respuesta.setEnlace("aportaya://unirse/" + token.tokenId() + "." + token.token());
-        }
+        respuesta.setToken(token.token());
+        respuesta.setExpiraEn(token.expiraEn());
+        respuesta.setEnlace("aportaya://unirse/" + token.tokenId() + "." + token.token());
         return respuesta;
     }
 
@@ -131,14 +127,15 @@ public class InvitacionesWeb {
     }
 
     public SalidaAceptacionInvitacion aceptar(UUID clave, EntradaAceptacionInvitacion cuerpo) {
+        var ctx = sesion.actual();
         if (admisionHumanaObligatoria) {
+            enlaces.exigirQueNoIntegre(cuerpo.getTokenId(), ctx);
             // Interruptor aportaya.grupos.admision.humana-obligatoria: esta puerta crea al participante ACTIVO sin
             // expediente humano. No se toca nada (ni se valida ni se consume el enlace): el canje es el camino.
             throw new ErrorDeNegocio(
                     CodigoError.de(69, 10),
                     "Este grupo exige admision humana: usa el canje de la invitacion; tu solicitud queda pendiente de backoffice.");
         }
-        var ctx = sesion.actual();
         // Un reintento con la misma Idempotency-Key devuelve la participación original (regla 96.3.3); el enlace
         // ya está consumido y revalidarlo daría un 422 por algo que sí salió bien.
         var repetida = enlaces.repeticion(cuerpo.getTokenId(), clave, ctx);
@@ -147,6 +144,8 @@ public class InvitacionesWeb {
                     .grupoId(repetida.get().grupoId())
                     .participanteId(repetida.get().participanteId());
         }
+        // Antes que los requisitos para entrar: quien ya esta adentro no los tiene que cumplir otra vez.
+        enlaces.exigirQueNoIntegre(cuerpo.getTokenId(), ctx);
         var datos = enlaces.datosDe(cuerpo.getTokenId(), ctx);
         exigirEnlaceValido(cuerpo.getTokenId(), cuerpo.getToken(), datos.telefono(), datos.kycMinimo());
         if (afuera.restriccion(ctx.usuarioId()).vigente()) {

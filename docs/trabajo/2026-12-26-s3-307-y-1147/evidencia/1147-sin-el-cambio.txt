@@ -1,0 +1,24 @@
+$ python3 scripts/registrar_esquemas.py extraer --verificar   # con el control de d520cff08, sin este cambio
+DESCARTE servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/EventosDelExpediente.java:137: tipo no resuelto: `e` es `EventoDominio`: 0 de 0 enums con `String tipo()` en el servicio (se exige exactamente 1)
+DESCARTE servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EfectosDeMedida.java:203: tipo no resuelto: identificador `dsl` no es literal, constante, variable local ni parametro; profundidad de rastreo agotada en servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU134GestionarMedida.java:265 (dsl); profundidad de rastreo agotada en servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EfectosDeMedida.java:60 (dsl); identificador `dsl` no es literal, constante, variable local ni parametro; identificador `dsl` no es literal, constante, variable local ni parametro; profundidad de rastreo agotada en servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU134GestionarMedida.java:284 (dsl); profundidad de rastreo agotada en servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU134GestionarMedida.java:284 (dsl); profundidad de rastreo agotada en servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU134GestionarMedida.java:256 (dsl); profundidad de rastreo agotada en servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EfectosDeMedida.java:58 (dsl)
+FALLA DERIVA garantia.apelacion_resuelta: el codigo cambio
+FALLA DERIVA garantia.descargo_resuelto: el codigo cambio
+FALLA DERIVA identidad.medida_cuenta_apelada: nadie lo emite
+FALLA DERIVA identidad.medida_cuenta_decidida: nadie lo emite
+FALLA DERIVA identidad.medida_cuenta_entrega_liberada: nadie lo emite
+FALLA DERIVA identidad.medida_cuenta_firme: nadie lo emite
+FALLA DERIVA identidad.medida_cuenta_propuesta: nadie lo emite
+FALLA DERIVA identidad.medida_cuenta_revocada: nadie lo emite
+sitios `new EventoDominio(` leidos=292 · resueltos=290 · descartes=2 · tipos sin payload estable=58
+extraer --verificar: 268 esquemas en el codigo, 274 en disco, 8 con deriva
+salida 1
+
+$ python3 -I scripts/test_registrar_esquemas.py   # pruebas nuevas contra el control viejo
+ERROR: test_una_carga_que_se_cambia_de_otra_forma_no_se_da_por_leida (__main__.LecturaDeAvisos.test_una_carga_que_se_cambia_de_otra_forma_no_se_da_por_leida)
+ERROR: test_una_clave_agregada_con_condicion_no_se_da_por_leida (__main__.LecturaDeAvisos.test_una_clave_agregada_con_condicion_no_se_da_por_leida)
+FAIL: test_los_avisos_de_garantia_y_de_la_cuenta_se_leen_y_conservan_su_esquema (__main__.EnElRepositorio.test_los_avisos_de_garantia_y_de_la_cuenta_se_leen_y_conservan_su_esquema)
+FAIL: test_el_metodo_del_mismo_nombre_de_otra_clase_no_es_una_llamada_al_nuestro (__main__.LecturaDeAvisos.test_el_metodo_del_mismo_nombre_de_otra_clase_no_es_una_llamada_al_nuestro)
+FAIL: test_reemitir_algo_que_no_se_sabe_de_donde_viene_es_descarte (__main__.LecturaDeAvisos.test_reemitir_algo_que_no_se_sabe_de_donde_viene_es_descarte)
+FAIL: test_reemitir_da_cada_tipo_posible_con_sus_claves_y_las_agregadas (__main__.LecturaDeAvisos.test_reemitir_da_cada_tipo_posible_con_sus_claves_y_las_agregadas)
+Ran 16 tests in 3.755s
+FAILED (failures=4, errors=2)

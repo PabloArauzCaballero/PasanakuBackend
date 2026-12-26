@@ -141,8 +141,4 @@ public class InvitacionRepositorio {
                 .where(INVITACION.ID.eq(invitacionId))
                 .execute();
     }
-
-    // `yaEsParticipante` NO vive aca a proposito: resolver un telefono exige leer
-    // identidad.usuario, y este servicio no lee el esquema de otro (invariante 11).
-    // La respuesta llega resuelta desde afuera, como el resto de lo que no es suyo.
 }

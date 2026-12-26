@@ -1,0 +1,23 @@
+{
+ "tipos_sin_confirmar": [
+  "cumplimiento.diligencia_elevada.elevadaEn",
+  "cumplimiento.diligencia_elevada.nivel",
+  "entregas.desembolso_rechazado.usuarioId",
+  "grupos.ciclo_cerrado.usuarioIds",
+  "identidad.aviso_de_acceso_solicitado.accion",
+  "nucleo_financiero.aporte_no_aplicado.motivo",
+  "nucleo_financiero.asiento_registrado.origenTipo",
+  "nucleo_financiero.asiento_reversado.origenTipo",
+  "nucleo_financiero.reparto_pagado.monto"
+ ],
+ "tope_tipos_sin_confirmar": 9,
+ "a_mano_sin_comparar": [
+  "aportes.reembolso_atendido_por_reversa",
+  "entregas.desembolso_acreditado",
+  "garantia.incumplimiento_declarado",
+  "notificaciones.aviso_guardado",
+  "nucleo_financiero.retencion_ejecutada",
+  "nucleo_financiero.retencion_liberada"
+ ],
+ "tope_a_mano_sin_comparar": 6
+}

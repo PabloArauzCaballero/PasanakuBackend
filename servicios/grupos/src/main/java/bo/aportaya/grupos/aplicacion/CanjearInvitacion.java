@@ -51,6 +51,8 @@ public class CanjearInvitacion {
             if (!"ENVIADA".equals(fila.get("estado", String.class))
                     || !fila.get("fecha_expiracion", java.time.OffsetDateTime.class)
                             .isAfter(java.time.OffsetDateTime.now())) throw invalida();
+            // A quien invita no se le dice que ese numero ya integra el grupo: se le dice a la propia persona, aca.
+            QuienYaIntegra.rechazar(dsl, entrada.grupoId(), ctx.usuarioId());
             return false;
         });
         if (yaCanjeada) return true;
