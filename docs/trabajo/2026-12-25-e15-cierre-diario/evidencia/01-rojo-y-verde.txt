@@ -1,0 +1,12 @@
+Cada arreglo, quitado de a uno (base PostgreSQL 16 real, rol svc_nucleo_financiero en las pruebas nuevas):
+
+lectores estrictos   -> RecaudoDelDiaContratoTest: correcto, sin pagos y pacto con aportes FAILED
+                        LectoresDeOtrosServiciosTest FAILED
+saldo de ahora       -> CU51SaldoDelDiaTest: 5 de 6 FAILED
+sin turno            -> CU51OrdenDeCierresTest: dos cierres a la vez FAILED
+sin orden            -> CU51OrdenDeCierresTest: saltear o volver atras FAILED
+dia en hora universal-> CU51OrdenDeCierresTest: borrador de las 21:00 FAILED
+retenido de hoy      -> CU51SaldoDelDiaTest: retenido ese dia FAILED
+
+Con todo puesto: CU51OrdenDeCierres 5/5, CU51SaldoDelDia 6/6, CU51 9/9, CU51Cierres 3/3, CU51SelloEncadenado 2/2,
+CU51CierreDesdeContabilidad 9/9, CU51Rechazos 5/5, RecaudoDelDiaContrato 9/9, LectoresDeOtrosServicios 1/1; *CU15*, *CU16* y *CU50* 0 fallas.

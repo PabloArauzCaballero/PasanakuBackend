@@ -48,7 +48,8 @@ describe('CU-106 · el hash del estado financiero viene del backend', () => {
   })
 
   it('el nombre del archivo lleva el hash del backend, para que el documento se reconozca fuera del sistema', () => {
-    expect(nombreDeArchivo(GENERADO, 'marzo 2026')).toBe(`balance-general-marzo-2026-${GENERADO.hashContenido.slice(0, 8)}.json`)
+    expect(nombreDeArchivo({ ...GENERADO, provisorio: false }, 'marzo 2026')).toBe(`balance-general-marzo-2026-definitivo-${GENERADO.hashContenido.slice(0, 8)}.json`)
+    expect(nombreDeArchivo({ ...GENERADO, provisorio: true }, 'marzo 2026')).toBe(`balance-general-marzo-2026-provisorio-${GENERADO.hashContenido.slice(0, 8)}.json`)
   })
 })
 

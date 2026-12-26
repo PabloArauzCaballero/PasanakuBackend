@@ -35,7 +35,12 @@ abstract class EscenarioDeAnulacion extends EscenarioDeFactura {
     }
 
     protected void pedir(Tipo tipo, UUID documento, ContextoSesion quien) {
-        var caso = tipo == Tipo.PAGO ? Optional.of(Caso.NUNCA_SALIO) : Optional.<Caso>empty();
+        Optional<Caso> caso =
+                switch (tipo) {
+                    case PAGO -> Optional.of(Caso.NUNCA_SALIO);
+                    case COBRO -> Optional.of(Caso.NUNCA_ENTRO);
+                    default -> Optional.empty();
+                };
         transaccion.execute(t ->
                 cu210.pedir(new EntradaAnulacion(tipo, documento, "Error de carga", caso, Optional.empty()), quien));
     }
@@ -59,13 +64,26 @@ abstract class EscenarioDeAnulacion extends EscenarioDeFactura {
     }
 
     protected UUID pagoDe(UUID factura) {
-        return transaccion.execute(t -> cu210.pagosDe(factura, pide)).get(0).pagoId();
+        return transaccion.execute(t -> cu210.pagosDe(factura, pide)).get(0).id();
     }
 
     protected static void rechaza(int numero, ThrowingCallable accion) {
         assertThatThrownBy(accion).isInstanceOf(ErrorDeNegocio.class).satisfies(e -> assertThat(
                         ((ErrorDeNegocio) e).codigo().valor())
                 .isEqualTo("AP-CU210-%02d".formatted(numero)));
+    }
+
+    /** Lo que hace el ERP cuando el libro le avisa el asiento de un documento. */
+    protected void enlazar(String origenTipo, UUID origenId, String hecho) {
+        dslFixtura.execute(
+                """
+                INSERT INTO erp.enlace_asiento_documento (origen_tipo, origen_id, hecho, asiento_contable_id, enlazado_en)
+                VALUES (?, ?, ?, ?, now())
+                """,
+                origenTipo,
+                origenId,
+                hecho,
+                fixtura.asientoBorrador(idDelPeriodo(3), cargador.usuarioId()));
     }
 
     protected int anulados(UUID origen) {

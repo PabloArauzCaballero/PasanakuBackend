@@ -127,8 +127,10 @@ class GruposCalendarioDeAportesWebTest {
     void devuelveElCalendario() throws Exception {
         when(consultas.calendarioDeAportes(eq(PERIODO), any()))
                 .thenReturn(Optional.of(calendario(List.of(
-                        new CalendarioDeAportes.Cupo(CUPO_1, TITULAR_1, Dinero.de("500.00", Moneda.BOB)),
-                        new CalendarioDeAportes.Cupo(CUPO_2, TITULAR_2, Dinero.de("250.00", Moneda.BOB))))));
+                        new CalendarioDeAportes.Cupo(
+                                CUPO_1, TITULAR_1, java.util.Optional.empty(), Dinero.de("500.00", Moneda.BOB)),
+                        new CalendarioDeAportes.Cupo(
+                                CUPO_2, TITULAR_2, java.util.Optional.empty(), Dinero.de("250.00", Moneda.BOB))))));
 
         mvc.perform(get(RUTA, PERIODO).with(Sesiones.como("OBLIGACIONES_GENERAR")))
                 .andExpect(status().isOk())

@@ -180,6 +180,11 @@ public class NotificacionRepositorio {
                 .and(DSL.field("consumidor", String.class).eq(marca)));
     }
 
+    /** Un hecho de ese pago a la vez, hasta el fin de la transaccion: lo que se lea despues ya ve lo que el otro confirmo. */
+    public void turnoDelPago(DSLContext dsl, UUID pagoId) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "aviso-del-pago:" + pagoId);
+    }
+
     /** El evento notificable activo de ese tipo del catalogo (por ejemplo {@code APORTE_ACREDITADO}). */
     public Optional<UUID> eventoPorTipo(DSLContext dsl, String tipo) {
         return Optional.ofNullable(dsl.select(DSL.field("id", UUID.class))

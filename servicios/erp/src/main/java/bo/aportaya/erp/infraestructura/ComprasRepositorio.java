@@ -10,8 +10,7 @@ import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code tercero_comercial}, {@code orden_compra}, {@code factura_proveedor} y
- * {@code pago_a_proveedor}.
+ * {@code factura_proveedor}, su aprobacion y {@code pago_a_proveedor}. Los terceros estan en {@link TercerosRepositorio}.
  *
  * <p>**Quien aprueba una factura no autoriza su pago** (R-CTB-05, lo verifica
  * {@code fn_ctb_segregacion_pago}). Es el control mas viejo de la contabilidad y sigue
@@ -27,47 +26,6 @@ public class ComprasRepositorio {
     /** Un pago anulado no cuenta; uno con la anulacion pendiente, si (R-CTB-18). */
     private static final org.jooq.Condition PAGO_VIGENTE = DSL.condition("NOT erp.fn_ctb_anulado('PAGO', id)");
 
-    public UUID altaDeTercero(
-            DSLContext dsl,
-            String tipo,
-            String razonSocial,
-            String numeroDocumento,
-            String email,
-            UUID cuentaContableId,
-            UUID creadoPor) {
-
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("erp", "tercero_comercial")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("tipo", String.class), tipo)
-                .set(DSL.field("razon_social", String.class), razonSocial)
-                .set(DSL.field("numero_documento", String.class), numeroDocumento)
-                .set(DSL.field("email", String.class), email)
-                .set(DSL.field("cuenta_contable_id", UUID.class), cuentaContableId)
-                .set(DSL.field("creado_por", UUID.class), creadoPor)
-                .set(DSL.field("estado", String.class), "ACTIVO")
-                .execute();
-        return id;
-    }
-
-    public Optional<Tercero> terceroPorDocumento(DSLContext dsl, String numeroDocumento) {
-        return dsl.select(
-                        DSL.field("id", UUID.class), DSL.field("tipo", String.class), DSL.field("estado", String.class))
-                .from(DSL.table(DSL.name("erp", "tercero_comercial")))
-                .where(DSL.field("numero_documento", String.class).eq(numeroDocumento))
-                .fetchOptional(f -> new Tercero(
-                        f.get("id", UUID.class), f.get("tipo", String.class), f.get("estado", String.class)));
-    }
-
-    public Optional<Tercero> terceroPorId(DSLContext dsl, UUID id) {
-        return dsl.select(
-                        DSL.field("id", UUID.class), DSL.field("tipo", String.class), DSL.field("estado", String.class))
-                .from(DSL.table(DSL.name("erp", "tercero_comercial")))
-                .where(DSL.field("id", UUID.class).eq(id))
-                .fetchOptional(f -> new Tercero(
-                        f.get("id", UUID.class), f.get("tipo", String.class), f.get("estado", String.class)));
-    }
-
     /** Alta de la factura. Nace sin aprobar y dice quien la cargo: aprobarla es otra fila, de otra persona (R-CTB-15). */
     public UUID registrarFactura(
             DSLContext dsl,
@@ -80,7 +38,8 @@ public class ComprasRepositorio {
             BigDecimal monto,
             String moneda,
             UUID registradaPor,
-            UUID correccionDe) {
+            UUID correccionDe,
+            UUID cuentaGastoId) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "factura_proveedor")))
@@ -100,6 +59,7 @@ public class ComprasRepositorio {
                 .set(DSL.field("estado", String.class), "REGISTRADA")
                 .set(DSL.field("registrada_por", UUID.class), registradaPor)
                 .set(DSL.field("correccion_de", UUID.class), correccionDe)
+                .set(DSL.field("cuenta_gasto_id", UUID.class), cuentaGastoId)
                 .execute();
         return id;
     }
@@ -109,7 +69,8 @@ public class ComprasRepositorio {
         return Optional.ofNullable(dsl.fetchOne(
                         """
                 SELECT f.id FROM erp.factura_proveedor f
-                 WHERE f.tercero_comercial_id = ? AND f.numero_factura = ? AND erp.fn_ctb_anulado('FACTURA', f.id)
+                 WHERE f.tercero_comercial_id = ?
+                   AND erp.fn_ctb_normalizar_factura(f.numero_factura) = erp.fn_ctb_normalizar_factura(?) AND erp.fn_ctb_anulado('FACTURA', f.id)
                    AND NOT EXISTS (SELECT 1 FROM erp.factura_proveedor c WHERE c.correccion_de = f.id)
                 """,
                         terceroId,
@@ -136,7 +97,7 @@ public class ComprasRepositorio {
         var factura = dsl.fetchOne(
                 """
                 SELECT f.id, f.tercero_comercial_id, f.numero_factura, f.fecha_emision, f.centro_costo_id, f.monto,
-                       f.moneda, CASE WHEN erp.fn_ctb_anulado('FACTURA', f.id) THEN 'ANULADA' ELSE f.estado END AS estado,
+                       f.cuenta_gasto_id, f.moneda, CASE WHEN erp.fn_ctb_anulado('FACTURA', f.id) THEN 'ANULADA' ELSE f.estado END AS estado,
                        erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
                        f.orden_compra_id IS NOT NULL AS con_orden,
                        coalesce(a.aprobada_por, f.aprobada_por) AS aprobada_por,
@@ -151,16 +112,15 @@ public class ComprasRepositorio {
         if (factura == null) {
             return Optional.empty();
         }
-        BigDecimal pagado = dsl.select(DSL.coalesce(DSL.sum(DSL.field("monto", BigDecimal.class)), BigDecimal.ZERO)
-                        .as("pagado"))
-                .from(DSL.table(DSL.name("erp", "pago_a_proveedor")))
-                .where(DSL.field("factura_proveedor_id", UUID.class).eq(id).and(PAGO_VIGENTE))
-                .fetchOne(f -> f.get("pagado", BigDecimal.class));
+        // La misma suma con que la base frena un pago de mas (R-CTB-04).
+        BigDecimal pagado =
+                dsl.fetchOne("SELECT erp.fn_ctb_saldado('FACTURA', ?)", id).get(0, BigDecimal.class);
 
         return Optional.of(new FacturaBloqueada(
                 factura.get("id", UUID.class),
                 factura.get("fecha_emision", LocalDate.class),
                 factura.get("centro_costo_id", UUID.class),
+                factura.get("cuenta_gasto_id", UUID.class),
                 factura.get("monto", BigDecimal.class),
                 factura.get("moneda", String.class),
                 pagado,
@@ -278,6 +238,4 @@ public class ComprasRepositorio {
             UUID autorizadoPor,
             OffsetDateTime fechaPago,
             boolean anulado) {}
-
-    public record Tercero(UUID id, String tipo, String estado) {}
 }

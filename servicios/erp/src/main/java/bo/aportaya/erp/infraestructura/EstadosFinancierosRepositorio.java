@@ -28,14 +28,15 @@ public class EstadosFinancierosRepositorio {
 
     /**
      * Los generados, del mas nuevo al mas viejo. Provisorio: se genero antes de que el mes cerrara, y no reemplaza al
-     * posterior al cierre (CU-106, 2a).
+     * posterior al cierre (CU-106, 2a). Lo dice el documento; los de antes de sellarlo, la fecha del cierre.
      */
     public List<Generado> generados(DSLContext dsl, OffsetDateTime antesDe, UUID antesDeId, int limite) {
         return dsl.fetch(
                         """
                 SELECT g.id, g.tipo, g.generado_en, g.hash_contenido, j.anio, p.mes,
-                       NOT EXISTS (SELECT 1 FROM erp.cierre_periodo_contable c
-                                    WHERE c.periodo_contable_id = p.id AND c.cerrado_en <= g.generado_en) AS provisorio
+                       COALESCE(g.datos ->> 'situacion' = 'PROVISORIO',
+                                NOT EXISTS (SELECT 1 FROM erp.cierre_periodo_contable c
+                                             WHERE c.periodo_contable_id = p.id AND c.cerrado_en <= g.generado_en)) AS provisorio
                   FROM erp.estado_financiero_generado g
                   JOIN erp.periodo_contable p ON p.id = g.periodo_contable_id
                   JOIN erp.ejercicio_fiscal j ON j.id = p.ejercicio_fiscal_id

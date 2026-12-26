@@ -27,7 +27,7 @@ export type TipoDeEstadoFinanciero = SalidaEstadoFinanciero['tipo']
 export type EstadoFinancieroGenerado = SalidaEstadoFinanciero
 
 /** Lo que hace falta para pedir un documento y comprobarlo. */
-export type DocumentoSellado = Pick<EstadoFinancieroGenerado, 'estadoFinancieroId' | 'tipo' | 'hashContenido'>
+export type DocumentoSellado = Pick<EstadoFinancieroGenerado, 'estadoFinancieroId' | 'tipo' | 'provisorio' | 'hashContenido'>
 
 export type DocumentoDescargado = {
   estadoFinancieroId: string
@@ -49,11 +49,11 @@ export class DocumentoDiscrepante extends Error {
   }
 }
 
-/** «balance-general-2026-03-a1b2c3d4.json»: el documento sellado es JSON, y el hash del backend queda en su nombre. */
+/** «balance-general-2026-03-definitivo-a1b2c3d4.json»: el documento sellado es JSON, y el hash del backend queda en su nombre. */
 export function nombreDeArchivo(generado: DocumentoSellado, periodoNombre: string): string {
   const tipo = generado.tipo.toLowerCase().replace(/_/g, '-')
   const periodo = periodoNombre.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-  return `${tipo}-${periodo}-${generado.hashContenido.slice(0, 8)}.json`
+  return `${tipo}-${periodo}-${generado.provisorio ? 'provisorio' : 'definitivo'}-${generado.hashContenido.slice(0, 8)}.json`
 }
 
 /**

@@ -4,6 +4,7 @@ import bo.aportaya.nucleofinanciero.dominio.CierrePorRevisar;
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto;
 import bo.aportaya.nucleofinanciero.infraestructura.CierreDeGrupoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio.Rastro;
 import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -53,7 +54,7 @@ public class ConsultarRepartos {
                     dsl,
                     ctx.usuarioId(),
                     personas.isEmpty() ? List.of(ctx.usuarioId()) : personas,
-                    "Pagos pendientes de grupos terminados (CU-215)",
+                    Rastro.lectura("Pagos pendientes de grupos terminados (CU-215)"),
                     pagina.items().size(),
                     ip,
                     reloj.ahora().atOffset(ZoneOffset.UTC));
@@ -72,7 +73,7 @@ public class ConsultarRepartos {
                     dsl,
                     ctx.usuarioId(),
                     List.of(ctx.usuarioId()),
-                    "Grupos terminados por revisar (CU-215)",
+                    Rastro.lectura("Grupos terminados por revisar (CU-215)"),
                     items.size(),
                     ip,
                     reloj.ahora().atOffset(ZoneOffset.UTC));

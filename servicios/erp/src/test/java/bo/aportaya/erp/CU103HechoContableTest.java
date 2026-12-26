@@ -3,6 +3,7 @@ package bo.aportaya.erp;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
 import bo.aportaya.erp.aplicacion.EnlazarAsiento;
 import bo.aportaya.erp.aplicacion.EnlazarAsiento.AsientoRegistrado;
@@ -81,6 +82,38 @@ class CU103HechoContableTest extends EscenarioDeFactura {
                     .isEqualTo("FACTURA_PROVEEDOR");
         });
         assertThat(hechosDe(sinAprobar.facturaId())).isEmpty();
+    }
+
+    private EntradaFactura conCuenta(UUID cuentaGasto) {
+        var f = factura("75.00", enPeriodo(1));
+        return new EntradaFactura(
+                f.terceroId(),
+                null,
+                null,
+                f.numeroFactura(),
+                f.emision(),
+                f.vencimiento(),
+                f.monto(),
+                f.moneda(),
+                cuentaGasto,
+                false);
+    }
+
+    @Test
+    @DisplayName("cuadre: la cuenta de gasto elegida al cargar la factura llega al libro")
+    void cuentaDeGasto() throws IOException {
+        UUID cuenta = fixtura.cuenta("5.H." + anio, "EGRESO", "DEUDORA");
+        var aprobada = aprobada(conCuenta(cuenta));
+        assertThat(hechosDe(aprobada.facturaId())).singleElement().satisfies(hecho -> assertThat(
+                        hecho.path("cuentaGastoId").asText())
+                .isEqualTo(cuenta.toString()));
+    }
+
+    @Test
+    @DisplayName("rechaza una cuenta de gasto que no existe, y lo dice")
+    void cuentaQueNoExiste() {
+        assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.registrar(conCuenta(UUID.randomUUID()), cargador)))
+                .hasMessage("Esa cuenta de gasto no existe.");
     }
 
     @Test

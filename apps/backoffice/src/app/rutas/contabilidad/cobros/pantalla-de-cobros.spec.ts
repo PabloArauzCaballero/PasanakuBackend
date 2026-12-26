@@ -93,6 +93,37 @@ describe('PantallaDeCobros · CU-104 por cursor', () => {
     expect(kpis).toEqual(['1', '0', '1'])
   })
 
+  it('límite · quien la abrió no la cobra, y sin autor nadie: cada fila dice qué falta', async () => {
+    const f = await montarListado(http, PantallaDeCobros, URL, {
+      cuerpo: { items: [cuenta({ abiertaPorLaSesion: true }), cuenta({ cuentaPorCobrarId: 'cxc-2', sinAutor: true })] },
+    })
+    expect(botonDe(f.nativeElement.querySelector('tbody'), 'Registrar el cobro')).toBeUndefined()
+    expect(textoDe(f)).toContain('Lo tiene que registrar otra persona')
+    expect(textoDe(f)).toContain('No consta quién abrió esta cuenta')
+  })
+
+  it('límite · dice cuántos movimientos no asentó el libro, y nada si están todos', async () => {
+    const f = await montarListado(http, PantallaDeCobros, URL, {
+      cuerpo: { items: [cuenta({ sinAsentar: 1 }), cuenta({ cuentaPorCobrarId: 'cxc-2', sinAsentar: 3 }), cuenta({ cuentaPorCobrarId: 'cxc-3', sinAsentar: 0 }), cuenta({ cuentaPorCobrarId: 'cxc-4', estado: 'ANULADA', sinAsentar: 0, anulacionSinAsentar: true })] },
+    })
+    const notas = [...f.nativeElement.querySelectorAll('tbody tr')].map((r) => (r as HTMLElement).querySelector('.sin-asentar')?.textContent?.trim() ?? '')
+    expect(notas).toEqual(['Sin asentar', 'Sin asentar: 3 movimientos', '', 'Anulación sin asentar'])
+  })
+
+  it('límite · con un cobro vigente la cuenta no se anula: se entra a sus cobros; sin cobros, sí', async () => {
+    const f = await montarListado(http, PantallaDeCobros, URL, {
+      cuerpo: { items: [cuenta({ cobrado: { monto: '50.00', moneda: 'BOB' } }), cuenta({ cuentaPorCobrarId: 'cxc-2', cobrado: { monto: '0.00', moneda: 'BOB' } })] },
+    })
+    const filas = [...f.nativeElement.querySelectorAll('tbody tr')].map((r) => (r as HTMLElement).textContent ?? '')
+    expect(filas.map((x) => x.includes('Pedir anulación'))).toEqual([false, true])
+    ;(f.nativeElement.querySelector('button[aria-label^="Cobros de la cuenta"]') as HTMLButtonElement).click()
+    f.detectChanges()
+    http.expectOne((r) => r.url.endsWith('/cobros')).flush({ items: [] })
+    await f.whenStable()
+    f.detectChanges()
+    expect(textoDe(f)).toContain('Todavía no se cobró')
+  })
+
   it('límite · vacío sin datos', async () => {
     const f = await montarListado(http, PantallaDeCobros, URL, { cuerpo: { items: [] } })
     expect(textoDe(f)).toContain('No hay cuentas por cobrar con estos filtros.')

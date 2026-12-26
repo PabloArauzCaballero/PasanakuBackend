@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -85,6 +86,7 @@ public class ConsumidorDePeriodoAbiertoKafka {
                 leidos.add(new CalendarioDelPeriodo.Cupo(
                         uuid(c, "cupoId"),
                         uuid(c, "participanteId"),
+                        deQuienEs(c),
                         Dinero.de(texto(importe, "monto"), Moneda.valueOf(texto(importe, "moneda")))));
             }
             JsonNode numero = cuerpo.get("numero");
@@ -108,6 +110,20 @@ public class ConsumidorDePeriodoAbiertoKafka {
                 | DateTimeParseException
                 | ErrorDeDominio ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
+        }
+    }
+
+    /** Solo sirve para contar personas: si falta o viene mal, el periodo tiene que tener sus cuotas igual. */
+    private static Optional<UUID> deQuienEs(JsonNode cupo) {
+        if (!cupo.hasNonNull("usuarioId")) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(UUID.fromString(cupo.get("usuarioId").asText()));
+        } catch (IllegalArgumentException malFormado) {
+            BITACORA.warn(
+                    "el cupo {} trae un usuarioId que no es un identificador: se sigue sin el", texto(cupo, "cupoId"));
+            return Optional.empty();
         }
     }
 

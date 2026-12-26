@@ -1,5 +1,7 @@
 package bo.aportaya.transparencia.web;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion;
 import bo.aportaya.transparencia.aplicacion.CU71RecalcularPuntaje;
 import bo.aportaya.transparencia.aplicacion.CU72SellarBloque;
@@ -33,6 +35,8 @@ import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /** La traduccion de las doce operaciones de {@code /reputacion}. */
 final class MapeoDeReputacion {
@@ -77,7 +81,22 @@ final class MapeoDeReputacion {
                         i.getAntiguedadMeses()));
     }
 
+    /** Los hechos que salen del mayor: sin el id de su asiento, el sello siguiente no los reconoceria y los repetiria. */
+    private static final Set<String> CON_ASIENTO = Set.of("PAGO", "ENTREGA", "COBERTURA");
+
+    private static final Pattern UUID_TEXTO = Pattern.compile("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+
     static CU72SellarBloque.EntradaBloque sellado(EntradaSellado cuerpo) {
+        for (var h : cuerpo.getHechos()) {
+            if (CON_ASIENTO.contains(h.getTipoEntidad().getValue())
+                    && !UUID_TEXTO
+                            .matcher(h.getCampos().getOrDefault("asientoId", ""))
+                            .matches()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(72, 12),
+                        "Un hecho PAGO, ENTREGA o COBERTURA lleva en campos.asientoId el asiento del mayor.");
+            }
+        }
         return new CU72SellarBloque.EntradaBloque(
                 cuerpo.getGrupoId(),
                 cuerpo.getMotivo().getValue(),

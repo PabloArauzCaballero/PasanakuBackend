@@ -25,6 +25,7 @@ describe('PantallaDeCierres · [UI contra HTTP simulado] CU-51', () => {
     await responder(f, primera, OK)
     expect(filasDe<CierreDiarioEnLista>(f)).toEqual(OK.items)
     expect(texto(f)).toContain('· sin moneda')
+    expect(texto(f)).toContain('Todavía no se compara el recaudo con el extracto del banco')
     expect(boton(f, 'Eliminar')).toBeUndefined()
     boton(f, 'Siguiente')!.click()
     const segunda = listado()
@@ -39,7 +40,7 @@ describe('PantallaDeCierres · [UI contra HTTP simulado] CU-51', () => {
     expect(f.nativeElement.querySelector('ap-formulario-de-cierre')).toBeNull()
     boton(f, 'Cerrar un día')!.click()
     await asentar(f)
-    expect(texto(f)).toContain('Solo se cierra un día ya terminado en La Paz')
+    expect(texto(f)).toContain('Los días se cierran en orden')
     const formulario = f.debugElement.query((d) => d.componentInstance instanceof FormularioDeCierre).componentInstance as FormularioDeCierre
     formulario.cerrado.emit({} as SalidaCierreDiario)
     await responder(f, listado(), OK)

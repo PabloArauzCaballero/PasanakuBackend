@@ -27,7 +27,9 @@ public class IndicadoresDeInversion implements CalculadorDeIndicadores {
 
     @Override
     public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
-        return List.of(saldoInvertido(repositorio.invertido(dsl, periodo.rango().fin())));
+        return List.of(saldoInvertido(repositorio.invertido(dsl, periodo.rango().fin()))
+                .con(repositorio.personas(
+                        dsl, periodo.rango().inicio(), periodo.rango().fin())));
     }
 
     /**

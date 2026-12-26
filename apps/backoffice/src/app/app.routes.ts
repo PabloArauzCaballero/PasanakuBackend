@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router'
 import { ShellFinanciero } from './layout/shell-financiero'
-import { requierePermiso, requiereSesion } from './nucleo/permisos'
+import { requiereAlguno, requierePermiso, requiereSesion } from './nucleo/permisos'
+import { PERMISOS_DE_TABLERO } from './rutas/tablero/propios/permisos-de-tablero'
 import { requiereAutenticador } from './rutas/ingreso/autenticador/requiere-autenticador'
 import { requiereCorreoConfirmado } from './rutas/ingreso/correo/requiere-correo'
 
@@ -63,6 +64,17 @@ export const routes: Routes = [
         loadComponent: () => import('./rutas/tablero/tablero-por-rol').then((m) => m.TableroPorRol),
         data: { tipo: 'financiero' },
         title: 'Tablero financiero · AportaYa',
+      },
+      // CU-240 · los tableros que arma cada persona. `nuevo` va antes que `:id`.
+      {
+        path: 'tablero/mios',
+        canMatch: [requiereAlguno(...PERMISOS_DE_TABLERO)],
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./rutas/tablero/propios/mis-tableros').then((m) => m.MisTableros), title: 'Mis tableros · AportaYa' },
+          { path: 'nuevo', loadComponent: () => import('./rutas/tablero/propios/armador').then((m) => m.Armador), title: 'Armar un tablero · AportaYa' },
+          { path: ':id/editar', loadComponent: () => import('./rutas/tablero/propios/armador').then((m) => m.Armador), title: 'Cambiar el tablero · AportaYa' },
+          { path: ':id', loadComponent: () => import('./rutas/tablero/propios/ver-tablero').then((m) => m.VerTablero), title: 'Tablero propio · AportaYa' },
+        ],
       },
       {
         // Tablero de sistemas: NO bajo /sistemas, cuya guardia exige roles PLATAFORMA/SEGURIDAD que no existen en el

@@ -198,9 +198,17 @@ class CU215InvarianteDelCierreTest extends BaseDeReparto {
                                         transaccion,
                                         "ERROR_OPERATIVO",
                                         "se cobro por error a quien no correspondia"),
+                                reversoCU.porComprobar(transaccion, operadorDe(fixtura.usuario())),
                                 operadorDe(fixtura.usuario())))
                         .solicitudId();
-                conRolReal(() -> reversoCU.autorizar(solicitud, operadorDe(fixtura.usuario())));
+                conRolReal(() -> reversoCU.autorizar(
+                        solicitud,
+                        reversoCU.porComprobar(
+                                reversoCU
+                                        .verSolicitud(solicitud, operadorDe(fixtura.usuario()))
+                                        .transaccionOriginalId(),
+                                operadorDe(fixtura.usuario())),
+                        operadorDe(fixtura.usuario())));
             } catch (bo.aportaya.plataforma.dominio.ErrorDeNegocio rechazado) {
                 assertThat(rechazado.codigo().toString()).isEqualTo("AP-CU14-01");
             }

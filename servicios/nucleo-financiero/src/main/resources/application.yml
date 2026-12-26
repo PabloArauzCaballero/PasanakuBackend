@@ -47,9 +47,16 @@ aportaya:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
   recarga:
-    # Lo que vive una orden de recarga antes de expirar. Corta a proposito: una orden
-    # vieja acreditada tarde es plata que entra contra un precio que ya cambio.
+    # Lo que vive una orden de recarga antes de expirar: el plazo para pagar. Si el banco cuenta despues que se pago, se
+    # acredita igual (CU-174).
     vigencia-de-la-orden: PT30M
+    # Cuanto tiempo, y cada cuanto, se le sigue preguntando al banco por una recarga vencida. 72 horas es PROVISORIO: depende de
+    # cuanto tarde en confirmar la pasarela que se elija.
+    vencidas:
+      plazo: ${RECARGA_VENCIDAS_PLAZO:PT72H}
+      cada: ${RECARGA_VENCIDAS_CADA:PT15M}
+      cron: "30 * * * * *"
+      maximo-por-corrida: 50
     # Saldo maximo de una billetera por moneda (decision C de Pablo, 2026-12-10): la recarga que lo excede se rechaza
     # antes de cobrar (AP-CU10-02). El VALOR lo da Pablo y todavia no lo dio: SIN valor por omision a proposito (regla
     # 97.5.4, 90.3.4); sin las dos variables el servicio NO arranca. Importe decimal en la moneda de la clave.
@@ -102,6 +109,24 @@ aportaya:
     # en cada despliegue es otra fila, y equivocarla mueve dinero al lugar equivocado.
     cuenta-puente: ${CUENTA_PUENTE_CUSTODIA}
 
+  # CU-134: si una cuenta suspendida baja su propio extracto. Apagado hasta que el usuario lo decida: se le dice que lo
+  # pida a Soporte.
+  cuenta-suspendida:
+    bajar-extracto: ${CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO:false}
+
+  extracto:
+    # CU-15: la pagina publica donde se comprueba un extracto; va en su QR. Vacia: el QR lleva solo el codigo.
+    url-comprobacion: ${URL_COMPROBAR_EXTRACTO:}
+    maximo-de-dias: 366              # un año, tambien el bisiesto
+    # Lo que entra comodo en memoria en un servicio de 512 MB. Pasarlo es un rechazo, nunca un corte.
+    maximo-de-movimientos: 50000
+    # Paginas de un PDF, medido para 512 MB (ADR-098). Pasarlo tambien es un rechazo: se pide por mes o en planilla.
+    maximo-de-paginas: 100
+    titular:
+      # El nombre se le pide a identidad con la cuenta de servicio de nucleo (NUCLEO_FINANCIERO_SERVICIO_*). Sin respuesta
+      # o sin esa cuenta, 503: no se emite un extracto sin nombre.
+      timeout: PT2S
+
   billetera:
     # Cuantas lineas del libro devuelve, como maximo, la consulta de movimientos recientes.
     # El contrato tambien lo acota (1..100); esto es el tope del caso de uso, no del esquema.
@@ -117,6 +142,16 @@ aportaya:
       # operar a una persona sin verificar es identidad (no inicia sesion hasta que su KYC se aprueba). EN_APERTURA deja la
       # cuenta cerrada a toda operacion hasta que exista una senal de activacion, que hoy NO existe.
       estado-inicial-usuario: ${APERTURA_ESTADO_INICIAL_USUARIO:ACTIVA}
+
+  reversos:
+    pago-con-qr:
+      # Condicion 132: si dos personas del cargo pueden reversar a mano un pago con QR. APAGADO en todos los perfiles hasta que se
+      # decida como se confirma con quien pago.
+      habilitado: ${REVERSO_DE_PAGO_CON_QR_HABILITADO:false}
+    cuota-con-qr:
+      # Lo mismo para una cuota pagada con QR. APAGADO hasta que la persona vuelva a figurar debiendola y se decida si la plata
+      # vuelve a su saldo o a su banco.
+      habilitado: ${REVERSO_DE_CUOTA_CON_QR_HABILITADO:false}
 
   socios:
     retiros:
@@ -150,11 +185,18 @@ aportaya:
         factor-totp-semilla: ${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:}
 
   contabilidad:
+    # CU-193: cuantos asientos entran en un archivo del libro. Lo confirma Contabilidad. El contrato y el texto del
+    # backoffice nombran esta cifra: si cambia, cambian los tres.
+    exportacion:
+      maximo-de-asientos: 5000
     consumo-de-asientos:
       # D5: registrar en el mayor los asientos que otros servicios proponen (hoy, el desembolso de entregas; sin
       # respaldo ni cobertura empresarial desde F2.L1.M01). Se enciende por entorno;
       # sin mapeo de cuentas logicas cada evento se rechaza (no se inventa un plan de cuentas).
       habilitado: ${CONSUMO_DE_ASIENTOS_HABILITADO:false}
+    hechos-del-erp:
+      # Vuelve a intentar los hechos del ERP en espera (sin cuenta, sin mes abierto, anulacion adelantada).
+      cron: "0 */10 * * * *"
     control-de-saldos:
       # R-CTB-22: compara el saldo guardado de cada cuenta contable con el mayor. Solo lee, salvo su constancia.
       cron: "0 10 4 * * *"
@@ -172,9 +214,8 @@ aportaya:
       # MKT Ola 2 · L2 (decision B): el pago al socio, su retiro y la reversa se asientan en el mayor por evento (outbox).
       # La billetera SOCIO_COMERCIAL hereda la cuenta 2.3.02 «Cuentas por pagar — socios comerciales» (decision de Pablo,
       # 2026-12-06), sembrada en el plan MINIMO y declarada por la billetera de sistema OBLIGACION_ALIADOS.
-      # Valor por omision (y de PRODUCCION/STAGING): false. Se enciende en local y test (application-local/test.yml) y en
-      # produccion solo con CONSUMO_DE_SOCIOS_HABILITADO=true, cuando el mapeo SALDO_USUARIOS (cuentas-logicas) sea real:
-      # sin el, cada evento se rechaza sin marcarse y se reprocesa (nada se asienta mal).
+      # Con el consumo de asientos encendido y este apagado el servicio no arranca (GuardiaDeAsientosDeSocios). El compose de
+      # Coolify lo enciende por omision; en produccion falta ademas el mapeo confirmado (CUENTAS_LOGICAS_APTO_PRODUCCION).
       habilitado: ${CONSUMO_DE_SOCIOS_HABILITADO:false}
     # Cuenta logica -> codigo del plan, por moneda (ambiguedad A5, decision de contabilidad). Vacio = sin mapeo.
     # H4.S1.M1: el arbol 9 SINTETICO se retiro. Todo mapea al plan MINIMO real (infra/seeders/minimos/01-plan-de-cuentas.json):
@@ -220,7 +261,16 @@ aportaya:
       SALDO_GRUPOS:
         BOB: ${CUENTA_LOGICA_SALDO_GRUPOS_BOB:2.1.02}
         USD: ${CUENTA_LOGICA_SALDO_GRUPOS_USD:}
-      # tarifas.comision_devengada (H1.S2.M1): D 1.2.01 cuentas por cobrar - comisiones / H 4.1 ingresos por comisiones /
+      # aportes.pago_por_aplicar_registrado (CU-173, E6): la pasarela confirmo la plata y todavia no es de ninguna cuota. La
+      # custodia es la misma cuenta que usa el cobro por QR; la contrapartida es un pasivo, 2.1.04 «Saldos en suspenso no
+      # identificados» del plan MINIMO. Acordado con E15; Contabilidad confirma estos codigos.
+      CUSTODIA_DE_PAGOS:
+        BOB: ${CUENTA_LOGICA_CUSTODIA_DE_PAGOS_BOB:1.1.01}
+        USD: ${CUENTA_LOGICA_CUSTODIA_DE_PAGOS_USD:}
+      PAGOS_POR_APLICAR:
+        BOB: ${CUENTA_LOGICA_PAGOS_POR_APLICAR_BOB:2.1.04}
+        USD: ${CUENTA_LOGICA_PAGOS_POR_APLICAR_USD:}
+      # tarifas.comision_devengada (H1.S2.M1): D 1.2.01 cuentas por cobrar - comisiones / H 4.1.01 ingresos por comision /
       # H 2.2.01 IVA debito fiscal (el impuesto va ENTERO a una cuenta: el devengo no trae el desglose IVA/IT). Codigos del plan
       # MINIMO; solo BOB (el plan no tiene cuentas en USD: una comision en dolares se rechaza, AP-CU24-02). Contabilidad confirma.
       COMISIONES_POR_COBRAR:
@@ -232,6 +282,36 @@ aportaya:
       IMPUESTO_POR_PAGAR:
         BOB: ${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:2.2.01}
         USD: ${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD:}
+      # erp.hecho_contable (R-CTB-23): compras, pagos, ventas y cobros de la EMPRESA. BANCO_PROPIO es el interruptor de los pagos y
+      # los cobros: vacio, esperan. El plan trae 1.1.04 como cuenta PROVISORIA; ponerla aca es confirmar cuenta y banco, y lo decide
+      # Contabilidad. Nunca una cuenta de la custodia: la base lo rechaza (R-CTB-24). VENTA_SERVICIO y OTRO, sin definir.
+      GASTO_DE_COMPRAS:
+        BOB: ${CUENTA_LOGICA_GASTO_DE_COMPRAS_BOB:5.3.02}
+        USD: ${CUENTA_LOGICA_GASTO_DE_COMPRAS_USD:}
+      PROVEEDORES_POR_PAGAR:
+        BOB: ${CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_BOB:2.3.01}
+        USD: ${CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_USD:}
+      BANCO_PROPIO:
+        BOB: ${CUENTA_LOGICA_BANCO_PROPIO_BOB:}
+        USD: ${CUENTA_LOGICA_BANCO_PROPIO_USD:}
+      POR_COBRAR_FACTURA_PUBLICIDAD:
+        BOB: ${CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_BOB:1.2.03}
+        USD: ${CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_USD:}
+      INGRESO_FACTURA_PUBLICIDAD:
+        BOB: ${CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_BOB:4.2.01}
+        USD: ${CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_USD:}
+      POR_COBRAR_VENTA_SERVICIO:
+        BOB: ${CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_BOB:}
+        USD: ${CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_USD:}
+      INGRESO_VENTA_SERVICIO:
+        BOB: ${CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_BOB:}
+        USD: ${CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_USD:}
+      POR_COBRAR_OTRO:
+        BOB: ${CUENTA_LOGICA_POR_COBRAR_OTRO_BOB:}
+        USD: ${CUENTA_LOGICA_POR_COBRAR_OTRO_USD:}
+      INGRESO_OTRO:
+        BOB: ${CUENTA_LOGICA_INGRESO_OTRO_BOB:}
+        USD: ${CUENTA_LOGICA_INGRESO_OTRO_USD:}
       # entregas.desembolso_acreditado con deducciones (H1.S2.M3): una cuenta logica por TIPO de deduccion (catalogo cerrado de
       # `entregas.deduccion_entrega`), una linea del asiento por deduccion. SIN valor por omision a proposito: a que cuenta va
       # cada descuento (ingreso, impuesto, reposicion, deuda) es una decision contable que no se infiere (regla 97.5.4). Hoy ningun

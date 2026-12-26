@@ -66,7 +66,7 @@ class CU19RecaudoTrasReembolsoTest extends BaseDeAportes {
         var solicitud = transaccion.execute(t -> reembolsoCU.solicitar(
                 new EntradaReembolso(cobro.pagoId(), bob("500.00"), "DUPLICADO", "reemb-" + UUID.randomUUID()),
                 soporte));
-        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario())));
 
         var despues = transaccion.execute(t -> consulta.ejecutar(periodo, ctx));
         assertThat(despues.recaudo().confirmado()).isEqualTo(bob("0.00"));

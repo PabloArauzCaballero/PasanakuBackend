@@ -146,8 +146,8 @@ class CU19IdempotenciaTest extends BaseDeAportes {
         UUID pago = pagoDe(solicitante);
         var pedido = pedir(pago, "40.00", "clave-aprobar", contextoDe(solicitante));
 
-        var primera = transaccion.execute(t -> reembolsoCU.aprobar(pedido.reembolsoId(), aprobador));
-        var segunda = transaccion.execute(t -> reembolsoCU.aprobar(pedido.reembolsoId(), aprobador));
+        var primera = transaccion.execute(t -> aprobacionCU.aprobar(pedido.reembolsoId(), aprobador));
+        var segunda = transaccion.execute(t -> aprobacionCU.aprobar(pedido.reembolsoId(), aprobador));
 
         assertThat(segunda).isEqualTo(primera);
         assertThat(contar(
@@ -170,10 +170,10 @@ class CU19IdempotenciaTest extends BaseDeAportes {
         UUID solicitante = fixtura.usuario();
         UUID pago = pagoDe(solicitante);
         var pedido = pedir(pago, "40.00", "clave-otra", contextoDe(solicitante));
-        transaccion.execute(t -> reembolsoCU.aprobar(pedido.reembolsoId(), contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> aprobacionCU.aprobar(pedido.reembolsoId(), contextoDe(fixtura.usuario())));
 
         var otro = contextoDe(fixtura.usuario());
-        assertThatThrownBy(() -> transaccion.execute(t -> reembolsoCU.aprobar(pedido.reembolsoId(), otro)))
+        assertThatThrownBy(() -> transaccion.execute(t -> aprobacionCU.aprobar(pedido.reembolsoId(), otro)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya no esta solicitado");
     }

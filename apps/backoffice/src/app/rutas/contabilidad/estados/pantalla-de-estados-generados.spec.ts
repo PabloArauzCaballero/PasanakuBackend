@@ -37,7 +37,7 @@ describe('PantallaDeEstadosGenerados · CU-106', () => {
     botonDe(f.nativeElement.querySelector('tbody'), 'Descargar')!.click()
     http.expectOne('http://gw/api/v1/erp/estados-financieros/ef-1/documento').flush(new Blob(['{}']), { headers: { [CABECERA_DE_HASH]: estado().hashContenido } })
     f.detectChanges()
-    expect(guardados).toEqual(['balance-general-noviembre-2026-a1b2c3d4.json'])
+    expect(guardados).toEqual(['balance-general-noviembre-2026-definitivo-a1b2c3d4.json'])
     expect(textoDe(f)).toContain('Documento descargado')
   })
 

@@ -48,7 +48,9 @@ docker build -q -t "aportaya/$1:test" "servicios/$1"'
   echo "Timeout waiting to lock journal cache (/root/.gradle/caches/journal-1)"; exit 1
 fi
 [ ! -e "$F/front-roto" ] || { echo "error: contrato invalido"; exit 1; }'
-  doble construir-movil-web.sh 'printf "FROM alpine:3.20\nRUN echo movil >/v\n" | docker build -q -t aportaya/movil-web:test -'
+  # Con la marca `movil-sordo` el guion del host ignora PAGOS_DE_PRUEBA, como el que hay hoy.
+  doble construir-movil-web.sh 't=""; [ -e "$F/movil-sordo" ] || [ "${PAGOS_DE_PRUEBA:-}" != true ] || t="Simular carga"
+printf "FROM alpine:3.20\nRUN mkdir -p /usr/share/nginx/html && echo movil $t >/usr/share/nginx/html/main.dart.js\n" | docker build -q -t aportaya/movil-web:test -'
   doble disparar-despliegue.sh '[ ! -e "$F/disparo-roto" ] || exit 1
 echo disparado >>"$F/disparos"'
 }
@@ -96,6 +98,8 @@ UNO=$(g rev-parse HEAD)
 correr
 exigir "desplegado" igual "$(cat "$H/ultimo-construido")" "$UNO"
 exigir "etiqueta sha ademas de :test" docker image inspect "aportaya/aportes:sha-${UNO:0:12}"
+exigir "la app web de TEST recibe PAGOS_DE_PRUEBA" bash -c "docker run --rm aportaya/movil-web:test grep -q 'Simular carga' /usr/share/nginx/html/main.dart.js"
+exigir "y no avisa nada" bash -c "! grep -q 'Simular carga' '$REG'"
 exigir "ancla creada con coolify.managed=false" igual "$(docker ps -a --filter label=aportaya.ancla --format '{{.Label "coolify.managed"}}' | sort -u)" false
 
 caso "cuentas de servicio: si falta una, no se construye ni se toca nada"
@@ -208,5 +212,12 @@ exigir "no queda la marca de vuelta atras" igual "$(wc -c <"$H/vuelta-atras")" 0
 exigir "un sha que no esta se rechaza" bash -c "! '$H/bin/volver-a.sh' ffffff >/dev/null 2>&1"
 
 echo
+caso "el guion del host ignora PAGOS_DE_PRUEBA: despliega igual y lo avisa"
+touch "$T/flags/movil-sordo"
+mkdir -p "$ORIGEN/apps/movil"; commit apps/movil/cambio sordo; SORDO=$SHA
+correr
+exigir "desplego" igual "$(cat "$H/ultimo-construido")" "$SORDO"
+exigir "el log lo dice" en_log "AVISO: la app web quedo SIN «Simular carga»"
+
 echo "fallos: $FALLOS"
 [ "$FALLOS" = 0 ]

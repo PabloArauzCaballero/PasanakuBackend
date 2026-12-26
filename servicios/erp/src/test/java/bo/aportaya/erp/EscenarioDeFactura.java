@@ -1,5 +1,7 @@
 package bo.aportaya.erp;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.SalidaFactura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -17,7 +19,8 @@ import org.junit.jupiter.api.BeforeEach;
  */
 abstract class EscenarioDeFactura extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(1600);
+    // Libres de 1584 (calendario gregoriano) a 1699 y de 1890 a 1939: 166 casos.
+    private static final AtomicInteger ANIO = new AtomicInteger(1583);
 
     protected int anio;
     protected UUID ejercicioId;
@@ -28,7 +31,9 @@ abstract class EscenarioDeFactura extends BaseDeErp {
 
     @BeforeEach
     void escenario() {
-        anio = ANIO.incrementAndGet();
+        int siguiente = ANIO.incrementAndGet();
+        anio = siguiente < 1700 ? siguiente : siguiente + 190;
+        assertThat(anio).as("sin años libres para esta clase").isLessThan(1940);
         cargador = contextoDe(fixtura.usuario());
         aprobador = contextoDe(fixtura.usuario());
         tesoreria = contextoDe(fixtura.usuario());

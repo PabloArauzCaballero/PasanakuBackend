@@ -52,4 +52,4 @@ Las **39 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[clic_anuncio]] | 8 | 2 | 1 |
 | [[conversion_anuncio]] | 6 | 2 | 0 |
 | [[factura_publicidad]] | 9 | 3 | 1 |
-| [[linea_factura_publicidad]] | 6 | 2 | 0 |
+| [[linea_factura_publicidad]] | 7 | 2 | 0 |

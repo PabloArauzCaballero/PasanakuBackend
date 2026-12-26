@@ -185,7 +185,7 @@ class CU10DiscrepanciaTest extends BaseDeBilletera {
             "Dada una orden de recarga ya cerrada en el libro · Cuando el proveedor la confirma · Entonces se registra una discrepancia de estado contradictorio · Y no se acredita")
     void confirmacionTardiaDeUnaOrdenCerrada() {
         UUID orden = ordenPendiente("tarde-1", "500.00");
-        dslFixtura.execute("UPDATE nucleo_financiero.orden_recarga SET estado='EXPIRADA' WHERE id=?", orden);
+        dslFixtura.execute("UPDATE nucleo_financiero.orden_recarga SET estado='RECHAZADA' WHERE id=?", orden);
         proveedor.dice(orden, UUID.randomUUID(), "500.00", "CONFIRMADO");
 
         assertThatThrownBy(() -> flujo.confirmar(orden, titular)).isInstanceOf(ErrorDeNegocio.class);

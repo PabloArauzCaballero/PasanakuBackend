@@ -189,7 +189,7 @@ public final class ClienteConCircuito {
             if (esDeRed(falla)) {
                 return Optional.empty();
             }
-            throw RespuestaAjena.ilegible(destino);
+            throw RespuestaAjena.ilegible(destino, falla);
         }
     }
 

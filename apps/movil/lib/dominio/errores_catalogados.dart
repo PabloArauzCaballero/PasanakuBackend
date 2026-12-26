@@ -38,6 +38,21 @@ String? campoDelDetalle(Object? detalle) => switch (detalle) {
   _ => null,
 };
 
+/// El día en que se abrió la cuenta (AP-CU15-10), tal como lo dice el servidor: ya viene en
+/// hora de Bolivia y no se convierte.
+DateTime? fechaDelDetalle(Object? detalle) => switch (detalle) {
+  {'abiertaEl': final String dia} => DateTime.tryParse(dia),
+  _ => null,
+};
+
+/// AP-CU15-10 · todo el período pedido es anterior a la cuenta.
+String todaviaSinCuenta(DateTime? apertura) {
+  const base = 'Todavía no tenías cuenta en esas fechas.';
+  if (apertura == null) return '$base Elegí un período más reciente.';
+  String dos(int n) => n.toString().padLeft(2, '0');
+  return '$base La abriste el ${dos(apertura.day)}/${dos(apertura.month)}/${apertura.year}.';
+}
+
 /// `detalle.desde`: cuándo se puede volver a intentar, si el servidor lo dice.
 DateTime? desdeDelDetalle(Object? detalle) => switch (detalle) {
   {'desde': final String desde} => DateTime.tryParse(desde),

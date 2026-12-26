@@ -1,11 +1,13 @@
 package bo.aportaya.garantia.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.jooq.Record;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -39,18 +41,54 @@ public class IndicadoresDeGarantiaRepositorio {
                 hasta));
     }
 
-    /** Lo recuperado de deudas cubiertas en el rango: abonos no revertidos, en la moneda de su deuda. */
+    /** Lo recuperado de deudas cubiertas en el rango, en la moneda de su deuda. Un abono revertido resta el dia en que se revirtio. */
     public List<Suma> recuperado(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         return sumas(dsl.fetch(
                 """
-                SELECT d.moneda, SUM(a.monto), count(*)
-                  FROM garantia.abono_recuperacion a
-                  JOIN garantia.deuda_participante d ON d.id = a.deuda_id
-                 WHERE a.revertido_en IS NULL AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                SELECT d.moneda, SUM(x.monto), count(*)
+                  FROM (SELECT deuda_id, monto, fecha FROM garantia.abono_recuperacion
+                        UNION ALL
+                        SELECT deuda_id, -monto, revertido_en FROM garantia.abono_recuperacion
+                         WHERE revertido_en IS NOT NULL) x
+                  JOIN garantia.deuda_participante d ON d.id = x.deuda_id
+                 WHERE (x.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                  GROUP BY d.moneda ORDER BY d.moneda
                 """,
                 desde,
                 hasta));
+    }
+
+    /** De quienes eran los incumplimientos que el fondo cubrio (ADR-098). */
+    public PersonasDetras personasCubiertas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
+        return PersonasDetras.deImportes(
+                dsl,
+                DSL.resultQuery(
+                        """
+                        SELECT r.usuario_id, c.monto_cubierto
+                          FROM garantia.cobertura_incumplimiento c
+                          JOIN garantia.registro_incumplimiento r ON r.id = c.registro_id
+                         WHERE c.aplicada_en IS NOT NULL AND c.estado NOT IN ('RECHAZADA', 'REVERSADA')
+                           AND (c.aplicada_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                        """,
+                        desde,
+                        hasta));
+    }
+
+    /** Quienes devolvieron algo de lo que el fondo cubrio, sin lo que se revirtio dentro del periodo. */
+    public PersonasDetras personasQueDevolvieron(DSLContext dsl, LocalDate desde, LocalDate hasta) {
+        return PersonasDetras.deImportes(
+                dsl,
+                DSL.resultQuery(
+                        """
+                        SELECT d.usuario_id, a.monto
+                          FROM garantia.abono_recuperacion a
+                          JOIN garantia.deuda_participante d ON d.id = a.deuda_id
+                         WHERE (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                           AND (a.revertido_en IS NULL OR (a.revertido_en AT TIME ZONE 'America/La_Paz')::date > ?)
+                        """,
+                        desde,
+                        hasta,
+                        hasta));
     }
 
     /** El saldo de todos los fondos al cierre del dia: el ultimo resultante de cada uno, por la moneda del fondo. */

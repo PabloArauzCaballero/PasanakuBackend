@@ -73,6 +73,7 @@ public class CU33DevolverComision {
         return datos.conContexto(ctx, dsl -> {
             var devengo = devengos.ver(dsl, entrada.devengoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(33, 2), "Ese devengo no existe."));
+            reglas.exigirAjena(dsl, devengo.id(), ctx.usuarioId());
 
             // R1-01 · R-TAR-11 y R-TAR-18: TODA devolucion de este devengo pasa en fila desde aca. Sin esto, dos
             // pedidos simultaneos calculaban el tope sobre la misma suma y devolvian de mas (8 x Bs 18 sobre Bs 18
@@ -171,6 +172,10 @@ public class CU33DevolverComision {
                 throw new ErrorDeNegocio(
                         CodigoError.de(33, 4), "La devolucion la autoriza otra persona: quien la pidio no puede.");
             }
+
+            // R-TAR-24: ni quien la autoriza ni quien la pidio puede ser quien recibe la plata.
+            reglas.exigirAjena(dsl, devolucion.devengoId(), ctx.usuarioId());
+            reglas.exigirAjena(dsl, devolucion.devengoId(), devolucion.solicitadaPor());
 
             Dinero cobrado = devengos.cobradoDe(
                     dsl, devolucion.devengoId(), devolucion.monto().moneda());

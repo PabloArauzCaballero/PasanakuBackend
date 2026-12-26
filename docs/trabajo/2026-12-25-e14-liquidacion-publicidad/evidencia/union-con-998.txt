@@ -1,0 +1,8 @@
+Unión con #998 (2010bae2de06392c4686aafb6e60c38d6fb780ef), 2026-12-25.
+publicidad: contractTest 17/0 fallas/0 salteadas; integrationTest 422/0 fallas/0 salteadas; test 142/0 fallas/0 salteadas; testBarrido 2/0 fallas/0 salteadas; webTest 205/0 fallas/0 salteadas
+erp:        integrationTest 145/0 fallas/0 salteadas; test 14/0 fallas/0 salteadas; testBarrido 2/0 fallas/0 salteadas; webTest 52/0 fallas/0 salteadas
+gradlew testBarrido (todos los módulos) -> BUILD SUCCESSFUL
+esquema aplicado dos veces en base nueva -> rc=0 · prueba_humo.sql -> OK=167 FALLA=0
+verificar_boveda.py -> TODO OK · controles de Python del CI -> todos pasan
+yarn typecheck -> sin errores · backoffice 1974 passed · portal-socios 156 passed
+visual-liquidacion.e2e.ts -> 24 passed (tres anchos, dos temas, cinco estados; red simulada); capturas de «cuenta frenada» miradas

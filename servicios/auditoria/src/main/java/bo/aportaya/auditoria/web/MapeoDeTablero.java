@@ -3,6 +3,7 @@ package bo.aportaya.auditoria.web;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero;
 import bo.aportaya.auditoria.web.generado.modelo.Indicador;
 import bo.aportaya.auditoria.web.generado.modelo.IndicadorSerieInner;
+import bo.aportaya.auditoria.web.generado.modelo.IndicadorSinValor;
 import bo.aportaya.auditoria.web.generado.modelo.SalidaTablero;
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,6 +24,11 @@ final class MapeoDeTablero {
                 SalidaTablero.DimensionEnum.fromValue(salida.dimension()),
                 salida.indicadores().stream().map(MapeoDeTablero::aContrato).toList());
         salida.dimensionId().ifPresent(cuerpo::setDimensionId);
+        cuerpo.setSinValor(salida.sinValor().stream()
+                .map(s -> new IndicadorSinValor(
+                                s.codigo(), IndicadorSinValor.MotivoEnum.fromValue(s.motivo()), s.calculadoEn())
+                        .corregido(s.corregido()))
+                .toList());
         return cuerpo;
     }
 
@@ -34,7 +40,7 @@ final class MapeoDeTablero {
                 Indicador.FamiliaEnum.fromValue(indicador.familia()),
                 indicador.duenoFamilia(),
                 indicador.definicionVersion(),
-                indicador.suprimidoPorPrivacidad(),
+                indicador.oculto().isPresent(),
                 indicador.calculadoEn());
 
         indicador.valor().map(MapeoDeTablero::comoCadena).ifPresent(cuerpo::setValor);
@@ -46,13 +52,20 @@ final class MapeoDeTablero {
                 .variacionPeriodoAnterior()
                 .map(MapeoDeTablero::comoCadena)
                 .ifPresent(cuerpo::setVariacionPeriodoAnterior);
+        indicador
+                .oculto()
+                .map(m -> Indicador.MotivoOcultoEnum.fromValue(m.name()))
+                .ifPresent(cuerpo::setMotivoOculto);
+        cuerpo.setCorregido(indicador.corregido());
+        indicador.datosDesde().ifPresent(cuerpo::setDatosDesde);
         cuerpo.setSerie(mapearSerie(indicador.serie()));
         return cuerpo;
     }
 
     private static List<IndicadorSerieInner> mapearSerie(List<CU98PublicarTablero.PuntoDeSerie> serie) {
         return serie.stream()
-                .map(punto -> new IndicadorSerieInner(punto.periodo(), comoCadena(punto.valor())))
+                .map(punto -> new IndicadorSerieInner(punto.periodo(), comoCadena(punto.valor()))
+                        .definicionVersion(punto.definicionVersion()))
                 .toList();
     }
 

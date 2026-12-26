@@ -2,10 +2,8 @@ package bo.aportaya.publicidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
-import java.time.YearMonth;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,17 +11,17 @@ import org.junit.jupiter.api.Test;
 /** CU-114 · Lo que la base y el caso de uso rechazan. */
 class CU114RechazosTest extends EscenarioDeCampana {
 
-    private String mesVigente() {
-        return YearMonth.now(Reloj.ZONA).toString();
+    private String mesTerminado() {
+        return MES_TERMINADO.toString();
     }
 
     private UUID facturar() {
         campanaEnAire("500.00", "50.00", "40.00", "CPC");
-        var impresion = transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));
-        transaccion.execute(t -> entregaCU.registrarClic(impresion.impresionId(), operaciones));
+        var impresion = transaccion.execute(t -> entregaDelMesCU.entregar(new Entrada(espacioId, null), operaciones));
+        transaccion.execute(t -> entregaDelMesCU.registrarClic(impresion.impresionId(), operaciones));
         return transaccion
                 .execute(t -> liquidacionCU.liquidar(
-                        new CU114LiquidarPublicidad.Entrada(cuentaId, mesVigente(), null, null), operaciones))
+                        new CU114LiquidarPublicidad.Entrada(cuentaId, mesTerminado(), null, null), operaciones))
                 .facturaPublicidadId();
     }
 
@@ -56,7 +54,7 @@ class CU114RechazosTest extends EscenarioDeCampana {
                         VALUES (?, ?, 40, 'BOB', 'GENERADA', now())
                         """,
                         cuentaId,
-                        mesVigente()))
+                        mesTerminado()))
                 .contains("uq_factura_publicidad_cuenta_periodo");
 
         // Y no se factura cero: no hay obligacion de emitir por un mes sin consumo, y

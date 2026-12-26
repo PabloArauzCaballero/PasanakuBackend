@@ -95,8 +95,9 @@ class CU103AprobacionYComprobanteTest extends EscenarioDeFactura {
     void quienPidioODioDeAlta() {
         var alta = contextoDe(fixtura.usuario());
         var solicitante = contextoDe(fixtura.usuario());
-        UUID nuevo = transaccion.execute(t -> terceroCU.darDeAlta(
-                new EntradaTercero("PROVEEDOR", "Proveedor sintetico", "NIT-15-" + anio, null, null), alta));
+        UUID nuevo = transaccion.execute(t -> terceroCU
+                .darDeAlta(new EntradaTercero("PROVEEDOR", "Proveedor sintetico", "NIT-15-" + anio, null, null), alta)
+                .id());
         var orden = transaccion.execute(t -> terceroCU.crearOrden(
                 new EntradaOrden(nuevo, null, "OC-15-" + anio, "Compra sintetica", new BigDecimal("100.00"), "BOB"),
                 solicitante));

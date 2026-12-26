@@ -1,6 +1,7 @@
 package bo.aportaya.transparencia;
 
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo;
@@ -33,12 +34,22 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
     protected static final OffsetDateTime T0 =
             OffsetDateTime.now(ZoneOffset.UTC).withNano(0).minusDays(10);
 
+    /** Encendido, los duenos rechazan todo con 422: el estado en que quedaban los avisos de un grupo nuevo. */
+    protected static final java.util.concurrent.atomic.AtomicBoolean RECHAZA =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** Cuanto tarda el mayor: con demora, dos avisos a la vez leen la misma punta de la cadena. */
+    protected static final java.util.concurrent.atomic.AtomicLong DEMORA_MS =
+            new java.util.concurrent.atomic.AtomicLong();
+
     protected HttpServer mayor;
     protected HttpServer aportes;
-    protected final AtomicInteger asientos = new AtomicInteger(2);
+    protected final AtomicInteger asientos = new AtomicInteger(8);
 
     @AfterEach
     void apagar() {
+        RECHAZA.set(false);
+        DEMORA_MS.set(0);
         if (mayor != null) {
             mayor.stop(0);
         }
@@ -61,30 +72,53 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
         var servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         servidor.createContext(prefijo, intercambio -> {
             String grupo = intercambio.getRequestURI().getPath().split("/")[3];
-            byte[] bytes = cuerpo.apply(grupo, intercambio.getRequestURI().getRawQuery())
+            java.util.concurrent.locks.LockSupport.parkNanos(DEMORA_MS.get() * 1_000_000);
+            String consulta = intercambio.getRequestURI().getRawQuery();
+            // Como los duenos reales (AP-CU72-08 y AP-CU72-10): un doble que aceptaba cualquier ventana escondio que
+            // ningun grupo nuevo se sellaba.
+            boolean pasada = RECHAZA.get()
+                    || consulta != null
+                            && OffsetDateTime.parse(param(consulta, "desde"))
+                                    .plusDays(366)
+                                    .isBefore(OffsetDateTime.parse(param(consulta, "hasta")));
+            byte[] bytes = (pasada ? "{\"codigo\":\"AP-CU72-08\"}" : cuerpo.apply(grupo, consulta))
                     .getBytes(StandardCharsets.UTF_8);
             intercambio.getResponseHeaders().add("Content-Type", "application/json");
-            intercambio.sendResponseHeaders(200, bytes.length);
+            intercambio.sendResponseHeaders(pasada ? 422 : 200, bytes.length);
             intercambio.getResponseBody().write(bytes);
             intercambio.close();
         });
+        servidor.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
         servidor.start();
         return servidor;
     }
 
     protected CU72SellarAlRecaudarseElPeriodo conDuenos() throws IOException {
         mayor = servir("/contabilidad/grupos/", (grupo, consulta) -> {
+            if (consulta == null) { // .../hechos/primero
+                return asientos.get() == 0
+                        ? "{\"grupoId\":\"%s\"}".formatted(grupo)
+                        : "{\"grupoId\":\"%s\",\"ocurridoEn\":\"%s\"}".formatted(grupo, T0.plusHours(1));
+            }
             var hechos = new StringBuilder();
+            var desde = OffsetDateTime.parse(param(consulta, "desde"));
+            var hasta = OffsetDateTime.parse(param(consulta, "hasta"));
+            // Un asiento por dia, siempre el mismo para el mismo grupo y solo si cae en la ventana, como el mayor.
             for (int i = 0; i < asientos.get(); i++) {
-                if (i > 0) {
+                var fecha = T0.plusDays(i).plusHours(1);
+                if (fecha.isBefore(desde) || !fecha.isBefore(hasta)) {
+                    continue;
+                }
+                if (!hechos.isEmpty()) {
                     hechos.append(',');
                 }
+                var id = UUID.nameUUIDFromBytes((grupo + i).getBytes(StandardCharsets.UTF_8));
                 hechos.append(
                         """
                         {"tipoEntidad":"PAGO","entidadId":"%s","ocurridoEn":"%s",
                          "campos":{"numero":"%d","asientoId":"%s","estado":"CONFIRMADO",
                                    "debe.BOB":"500.00","haber.BOB":"500.00"}}"""
-                                .formatted(UUID.randomUUID(), T0.plusHours(i + 1), i + 1, UUID.randomUUID()));
+                                .formatted(id, fecha, i + 1, id));
             }
             return "{\"grupoId\":\"%s\",\"desde\":\"%s\",\"hasta\":\"%s\",\"hechos\":[%s]}"
                     .formatted(grupo, param(consulta, "desde"), param(consulta, "hasta"), hechos);
@@ -105,7 +139,12 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
         var beans = new StaticListableBeanFactory();
         beans.addBean("mayor", adaptador);
         var desdeElMayor = new CU72SellarDesdeElMayor(bloqueCU, beans.getBeanProvider(HechosDelMayor.class));
-        return new CU72SellarAlRecaudarseElPeriodo(new Datos(dsl), new CadenaRepositorio(), desdeElMayor);
+        return new CU72SellarAlRecaudarseElPeriodo(
+                new Datos(dsl),
+                new CadenaRepositorio(),
+                desdeElMayor,
+                Reloj.delSistema(),
+                java.time.Duration.ofSeconds(45));
     }
 
     protected int bloquesDe(UUID grupo) {

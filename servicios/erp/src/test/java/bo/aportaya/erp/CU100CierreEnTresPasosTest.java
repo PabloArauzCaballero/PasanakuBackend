@@ -65,6 +65,11 @@ class CU100CierreEnTresPasosTest extends BaseDeErp {
                     public Optional<Map<UUID, Boolean>> cuentasDeMovimiento(Collection<UUID> cuentaIds) {
                         return libro.cuentasDeMovimiento(cuentaIds);
                     }
+
+                    @Override
+                    public Optional<java.util.List<CuentaDeGasto>> cuentasDeGasto(String moneda) {
+                        return libro.cuentasDeGasto(moneda);
+                    }
                 },
                 DESPUES_DE_TODO);
     }

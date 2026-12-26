@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.TitularDeBilletera;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -91,6 +92,25 @@ public class ReversoRepositorio {
     }
 
     /**
+     * R-BIL-46 · de quien son las billeteras que toca una transaccion: una persona, un negocio, o nadie (grupo, plataforma).
+     * Una pata cuya billetera no se puede ver sale con {@code visible = false}: quien llama no la toma por ajena.
+     */
+    public List<TitularDeBilletera> titulares(DSLContext dsl, UUID transaccionId) {
+        return dsl.fetch(
+                        """
+                        SELECT DISTINCT c.id IS NOT NULL AS visible, c.usuario_id, c.socio_comercial_id, c.grupo_id
+                          FROM nucleo_financiero.movimiento_billetera m
+                          LEFT JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+                         WHERE m.transaccion_id = ?""",
+                        transaccionId)
+                .map(r -> new TitularDeBilletera(
+                        r.get("visible", Boolean.class),
+                        r.get("usuario_id", UUID.class),
+                        r.get("socio_comercial_id", UUID.class),
+                        r.get("grupo_id", UUID.class)));
+    }
+
+    /**
      * El contra-asiento que ya tiene un asiento, si alguien lo reverso por otro camino (CU-24 directo, un evento
      * {@code *_reversada}). R-AUD-15 garantiza que hay a lo sumo uno.
      */
@@ -125,6 +145,9 @@ public class ReversoRepositorio {
     /**
      * El cargo que esa transaccion llevaba: la orden que la origino, con su costo y la cotizacion que lo
      * respaldo. Solo las recargas y los retiros cobran; para cualquier otro origen no hay cargo.
+     *
+     * <p>Una orden de recarga puede tener mas de un pago sumado (CU-174). El estado y la comision son del que la acredito:
+     * reversar otro no los toca.
      */
     public Optional<Cargo> cargoDe(DSLContext dsl, Original original) {
         boolean recarga = "ORDEN_RECARGA".equals(original.origenTipo());
@@ -139,6 +162,7 @@ public class ReversoRepositorio {
                         DSL.field("cotizacion_id", UUID.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", tabla)))
                 .where(DSL.field("id", UUID.class).eq(original.origenId()))
+                .and(recarga ? DSL.field("transaccion_id", UUID.class).eq(original.id()) : DSL.noCondition())
                 .fetchOne();
         if (fila == null) {
             return Optional.empty();

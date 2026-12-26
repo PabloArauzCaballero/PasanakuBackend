@@ -247,4 +247,28 @@ class RespuestaAjenaTest {
         fabrica.setReadTimeout(2_000);
         return RestClient.builder().requestFactory(fabrica);
     }
+
+    @Test
+    @DisplayName(
+            "200 que no se puede leer: la bitacora dice la clase del fallo y el campo, nunca el valor (condicion 238)")
+    void ilegibleConSuCausa() {
+        estado = 200;
+        cuerpo = "{\"ok\":true,\"zonaHoraria\":\"" + CORREO + "\"}";
+        var estricto = new com.fasterxml.jackson.databind.ObjectMapper()
+                .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        var constructor = RestClient.builder().messageConverters(convertidores -> {
+            convertidores.clear();
+            convertidores.add(
+                    new org.springframework.http.converter.json.MappingJackson2HttpMessageConverter(estricto));
+        });
+        String url = "http://127.0.0.1:" + servidor.getAddress().getPort();
+
+        assertThat(catchThrowable(() -> new ClienteDeServicio(constructor, url, "dependido").consultar("/x", Ok.class)))
+                .isExactlyInstanceOf(ServicioNoDisponible.class)
+                .hasNoCause();
+
+        assertThat(capturado.list).singleElement().satisfies(linea -> assertThat(linea.getFormattedMessage())
+                .contains("dependido", "causa=UnrecognizedPropertyException", "campo=zonaHoraria")
+                .doesNotContain(CORREO));
+    }
 }

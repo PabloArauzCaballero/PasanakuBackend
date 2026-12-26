@@ -1,0 +1,8 @@
+Chromium contra el build de producción del backoffice, con un servidor doble (declarado).
+50 errores iguales y uno distinto -> 2 envíos, sin cabecera Authorization:
+{"superficie":"BACKOFFICE","version":"ACR4TANR","plataforma":"Chrome 159","sesionId":"<al azar>","pantalla":"/ingreso","tipo":"TypeError","pasos":[],"veces":50}
+Con el servidor caído: 0 envíos y la pantalla sigue igual.
+
+Sin conexión, abrir una sección (390, 768 y 1280 px; claro y oscuro): avisa, conserva la pantalla y Reintentar la abre al volver.
+
+backoffice 263 archivos, 1823/1823 · sitio 96/96 · dominio-cliente 82/82 · lint y typecheck en 0

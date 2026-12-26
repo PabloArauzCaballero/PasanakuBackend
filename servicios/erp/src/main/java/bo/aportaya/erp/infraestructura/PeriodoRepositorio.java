@@ -75,6 +75,15 @@ public class PeriodoRepositorio {
                         f.get("fecha_fin", LocalDate.class)));
     }
 
+    /** Si el mes esta cerrado, tomandolo hasta el fin de la transaccion: nadie lo cierra mientras tanto. */
+    public Optional<Boolean> tomarYVerSiCerro(DSLContext dsl, UUID id) {
+        return dsl.select(DSL.field("estado", String.class))
+                .from(DSL.table(DSL.name("erp", "periodo_contable")))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .forUpdate()
+                .fetchOptional(f -> "CERRADO".equals(f.value1()));
+    }
+
     public Optional<Periodo> periodoPorId(DSLContext dsl, UUID id) {
         return dsl.select(
                         DSL.field("id", UUID.class),

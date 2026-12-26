@@ -1,7 +1,8 @@
 package bo.aportaya.erp.aplicacion;
 
-import bo.aportaya.erp.infraestructura.BitacoraDeEstadosFinancieros;
-import bo.aportaya.erp.infraestructura.BitacoraDeEstadosFinancieros.Accion;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Accion;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Entidad;
 import bo.aportaya.erp.infraestructura.EstadosFinancierosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -25,11 +26,11 @@ public class CU106ListarEstadosFinancieros {
 
     private final Datos datos;
     private final EstadosFinancierosRepositorio estados;
-    private final BitacoraDeEstadosFinancieros bitacora;
+    private final BitacoraDeAccesos bitacora;
     private final Reloj reloj;
 
     public CU106ListarEstadosFinancieros(
-            Datos datos, EstadosFinancierosRepositorio estados, BitacoraDeEstadosFinancieros bitacora, Reloj reloj) {
+            Datos datos, EstadosFinancierosRepositorio estados, BitacoraDeAccesos bitacora, Reloj reloj) {
         this.datos = datos;
         this.estados = estados;
         this.bitacora = bitacora;
@@ -44,7 +45,8 @@ public class CU106ListarEstadosFinancieros {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         var items = datos.conContexto(ctx, dsl -> {
             var generados = estados.generados(dsl, antesDe.orElse(null), antesDeId.orElse(null), limite);
-            generados.forEach(g -> bitacora.registrar(dsl, g.id(), Accion.ACCESO_DATOS, ctx, ahora));
+            generados.forEach(
+                    g -> bitacora.registrar(dsl, Entidad.ESTADO_FINANCIERO, g.id(), Accion.ACCESO_DATOS, ctx, ahora));
             return generados;
         });
         // Pagina llena: puede haber mas, y el cursor es la ultima fila. Pagina corta: se termino.

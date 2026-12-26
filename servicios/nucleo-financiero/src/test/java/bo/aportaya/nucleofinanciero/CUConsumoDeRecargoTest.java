@@ -173,7 +173,7 @@ class CUConsumoDeRecargoTest extends BaseDeRecargo {
                         original,
                         "ERROR_OPERATIVO",
                         "El recargo se cobro sobre una cuota que estaba en gracia"),
-                contextoDe(a.usuario()),
+                contextoDe(fixtura.usuario()),
                 fixtura.usuario());
 
         assertThat(salida.generaObligacionDeRestitucion()).isFalse();
