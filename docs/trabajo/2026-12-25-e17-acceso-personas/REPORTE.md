@@ -1,4 +1,4 @@
-> **AVANCE: 40 / 48 — 83,3 %.**
+> **AVANCE: 44 / 48 — 91,7 %.**
 
 # Reporte — Acceso de personas
 
@@ -35,6 +35,9 @@
 | H7.S1.M5 | La firma depende del estado de la cuenta para todos los propósitos, unida con la cuota (rama `-h25`) | suites de cinco servicios en `c37968cbe` | PASS, 5.075 pruebas, 0 fallas; conforme de R4. No entra en TEST todavía: espera la app de la cuota |
 | H7.S1.M6 | El cambio de clave propio va de a uno por persona, con tope y sin repetir la vigente; todos los cierres de sesión esperan al ingreso en curso (rama `-h27`) | suite de identidad en `1731913e3` | PASS, 1.341 pruebas, 0 fallas; conforme de R4 |
 | H7.S1.M11 | Con el pool y los turnos de producción, inundar una cuenta no frena a las demás (rama `-h27`) | `integrationTest --tests '*SinAgotarConexiones*'` | PASS, 5 escenas |
+| H7.S1.M7 y M10 | Los plazos de una medida cuentan días hábiles de Bolivia, y los ya guardados se recalculan sin acortar ninguno (rama `-h28`) | suite de identidad en `83fb8073d` y [ensayo de los guiones](./evidencia/h9-plazos-de-medida.txt) | PASS, 1.271 pruebas, 0 fallas. En revisión de R4 y R5 |
+| H7.S1.M8 | El plazo corre desde lo que quedó anotado sobre cada aviso, llegue en el orden que llegue (rama `-h28`) | la misma suite | PASS. En revisión de R4. El correo como aviso nace apagado |
+| H7.S1.M9 | Lo que se busca de una persona no viaja en la dirección (rama `-h22`) | suites de identidad y auditoria, y front del backoffice, en `268f13c7a` | PASS, 1.116, 336 y 1.995 pruebas, 0 fallas. En revisión de R4 y E13 |
 
 ## A medias
 
@@ -55,24 +58,6 @@
 - Qué no anda: nada observado.
 - Qué falta exactamente: publicarlas como artifact del CI y enlazarlas acá.
 - Dónde quedó: `test/capturas/clave_olvidada_capturas_test.dart`.
-
-### H7.S1.M7 y M10 — Plazos de una medida en días hábiles y recálculo de los guardados
-- Qué anda: el cálculo, el guion que recalcula y el que lista ([ensayo](./evidencia/h9-plazos-de-medida.txt)). Las pruebas de CU-134 pasan.
-- Qué no anda: nada conocido. Lo decidido o firme antes de tiempo no se reabre: lo revisa Cumplimiento.
-- Qué falta exactamente: la suite completa y los vistos de R4 y R5. Al desplegar, correr primero el de contar y después el de recalcular.
-- Dónde quedó: rama `-h28`, compila.
-
-### H7.S1.M8 — Aviso de la medida probado y registrado
-- Qué anda: el plazo corre desde lo que la persona vio en su bandeja.
-- Qué no anda: el correo no cuenta como aviso; el interruptor nace apagado.
-- Qué falta exactamente: visto de R4 y la unión con los oyentes de E18.
-- Dónde quedó: rama `-h28`, que contiene `-h9` y `-h24`; compila.
-
-### H7.S1.M9 — Buscar personal interno sin poner el dato en la dirección
-- Qué anda: la búsqueda va en el cuerpo y tiene tope; la ruta vieja responde 410.
-- Qué no anda: la suite completa no se repitió después del último ajuste del contrato.
-- Qué falta exactamente: suite, front del backoffice, commit y vistos de E13 y R4.
-- Dónde quedó: árbol de trabajo de la rama `-h22`, sin subir.
 
 ## Pendiente
 
@@ -121,6 +106,8 @@ PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 
 ## Riesgos residuales
 
+- Los feriados cargados llegan a fines de 2027. Sin los de 2028, los plazos de defensa que crucen ese año no se calculan y fallan con aviso.
+- Los casos decididos o firmes antes de su plazo correcto no se reabren: los lista un guion y los mira Cumplimiento.
 - `verificar_boveda.py` queda en rojo por «códigos correlativos» de CU-09: `AP-CU09-13` lo trae #993 y acá se usa el 14. Se resuelve al integrar #993; si esto entra antes, hay que renumerar.
 - Hasta que exista la vía asistida, quien cambió de teléfono o reinstaló la app solo tiene soporte.
 - El plazo de 24 horas se calcula al consultar: bajarlo acorta también las esperas en curso.

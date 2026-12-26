@@ -140,13 +140,13 @@
 
 **CA:** Dado un cambio de estado de la cuenta, de red o de clave, cuando la persona o el personal actúan, entonces cada operación permite solo lo declarado y lo dice.
 **DoD:** suites completas de cada servicio tocado, prueba dirigida por microtarea y visto de la revisora.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS: falta la regresión en CI de cada rama y los vistos de `-h28` y `-h22`
 
 ### H7.S1 — Servidor
 
 **CA:** cada rama llega con su prueba dirigida y sin deriva.
 **DoD:** los comandos de la tabla.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS: falta la regresión en CI de cada rama y los vistos de `-h28` y `-h22`
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -156,11 +156,11 @@
 | H7.S1.M4 | Con la cuenta suspendida se ven y se firman solo las cuotas propias (rama `-h23`) | Otro propósito 403; cuota ajena 404 | `integrationTest --tests '*CU04CuentaSuspendidaFirma*'` | HECHO |
 | H7.S1.M5 | La firma depende del estado de la cuenta para todos los propósitos (rama `-h25`, unión con la cuota) | Un caso por estado de la base | el mismo, y suites de cinco servicios | HECHO |
 | H7.S1.M6 | El cambio de clave propio va de a uno por persona, con tope y sin repetir la vigente (rama `-h27`) | Pedidos simultáneos: uno solo cambia | `integrationTest --tests '*CU09CambioDeClaveEnSerie*'` | HECHO |
-| H7.S1.M7 | Los plazos de una medida cuentan días hábiles de Bolivia (rama `-h28`) | De viernes a viernes, con fin de año incluido | `test --tests '*PlazosDeMedida*'` y suite | EN CURSO |
-| H7.S1.M10 | Recalcular los plazos ya guardados sin acortar ninguno, y listar lo decidido antes de tiempo (rama `-h28`) | Segunda corrida: 0 cambios | `integrationTest --tests '*CU134PlazosGuardados*'` y ensayo del guion | EN CURSO |
+| H7.S1.M7 | Los plazos de una medida cuentan días hábiles de Bolivia (rama `-h28`) | De viernes a viernes, con fin de año incluido | `test --tests '*PlazosDeMedida*'` y suite | HECHO |
+| H7.S1.M10 | Recalcular los plazos ya guardados sin acortar ninguno, y listar lo decidido antes de tiempo (rama `-h28`) | Segunda corrida: 0 cambios | `integrationTest --tests '*CU134PlazosGuardados*'` y ensayo del guion | HECHO |
 | H7.S1.M11 | Con el pool de producción, inundar una cuenta no frena a las demás (rama `-h27`) | Otra persona ingresa cinco veces sin rechazo | `integrationTest --tests '*SinAgotarConexiones*'` | HECHO |
-| H7.S1.M8 | Aviso de la medida probado y registrado (rama `-h9`) | El plazo corre desde un hecho anotado | `integrationTest --tests '*CU134Avisos*'` | A MEDIAS |
-| H7.S1.M9 | Buscar personal interno sin poner el dato en la dirección (rama `-h22`) | La búsqueda por `GET` responde 400 | suite de identidad y front del backoffice | A MEDIAS |
+| H7.S1.M8 | Aviso de la medida probado y registrado (rama `-h28`) | El plazo corre desde un hecho anotado | `integrationTest --tests '*CU134Avisos*'` | HECHO |
+| H7.S1.M9 | Buscar personal interno sin poner el dato en la dirección (rama `-h22`) | La búsqueda por `GET` responde 400 | suite de identidad y front del backoffice | HECHO |
 
 ## H8 — Pasada final de accesos sobre la unión 8+9 (con E12)
 
@@ -184,9 +184,11 @@
 |---|---|---|
 | Condición 112 | Alta o cambio del segundo factor desde una sesión abierta: clave, código a un contacto confirmado, aviso y espera | TODO (PRODUCCIÓN) |
 | Condición 122 | Ejecutar el cierre de billetera con dos personas y todos los frenos de nuevo | TODO (PRODUCCIÓN) |
-| Condición 157 | Texto de la medida escrito para la persona y revisado por otra, y `GET /identidad/medidas-cuenta/mia` (rama `-h9`) | EN CURSO (PRODUCCIÓN) |
-| Condición 199 | Cuándo una persona queda avisada, con E12 | EN CURSO (PRODUCCIÓN) |
-| Condiciones 149, 177 y 191 | Bloqueo del personal, credencial de servicio y búsqueda de personas | TODO (PRODUCCIÓN) |
+| Condiciones 157 y 199 | Texto de la medida y cuándo una persona queda avisada (rama `-h28`) | En revisión (PRODUCCIÓN), ver H7.S1.M8 |
+| Condiciones 149 y 177 | Bloqueo del personal y credencial de servicio | TODO (PRODUCCIÓN) |
+| Condición 273 | Pasar la vía asistida (rama `-h2`) sobre el dev del momento | TODO (PRODUCCIÓN) |
+| Orden del turno en medidas y suspensión | Tomarlo antes de escribir la cuenta, al unir `-h28` con dev | TODO (PRODUCCIÓN) |
+| Aviso a la persona al agotar los intentos de cambiar la clave | Pedido de R5 | TODO (PRODUCCIÓN) |
 | Cuota con segundo factor | Unida en la rama `-h16`; sale junto con la app de E2 | EN CURSO |
 | `consultarTitularParaCobro` | Lectura de grupos para el cobro automático de #1061 | TODO |
 
