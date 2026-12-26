@@ -59,7 +59,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | Qué | PR | Commit | Qué falta |
 |---|---|---|---|
 | Bandeja, anuncios y 224 | #1202 (borrador) | `45f757317` | R2 y R3 conformes. Va después de #1178: chocan 13 archivos, ninguno de código; unir `dev`, `scripts/regenerar.sh`, repetir publicidad y backoffice, y vistos por la diferencia |
-| Negocios. Va PRIMERO | #1178 | `10923edd6` (`90d2b4a3a` más `dev`, sin conflictos: suma solo tres archivos de prueba) | R2 y R3 conformes en `90d2b4a3a`: que renueven por la diferencia. R1 aprobó `9acea03e6`: que lea lo que cambió después en retiros y planilla. CI lanzada a las 16:48 UTC: corrida 51977806171, la primera desde el 25/12 |
+| Negocios. Va PRIMERO | #1178 | `10923edd6` (`90d2b4a3a` más `dev`, sin conflictos: suma solo tres archivos de prueba) | R2 y R3 conformes en `90d2b4a3a`. Un revisor independiente leyó el dinero desde `9acea03e6` hasta `10923edd6` y comprobó que la unión solo suma esas tres pruebas: sin regresiones; publicidad 158 unitarias, 215 web y 520 de integración, en verde. La 206 sigue abierta y va con #1181: los retiros de negocios siguen apagados. CI lanzada a las 16:48 UTC: corrida 51977806171, la primera desde el 25/12 |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
 | 306: el aviso al equipo por un ticket vencido se dirige por el permiso `TICKET_ATENDER`, no por nombre de rol | sin PR | por escribir (E5) | R4 |
