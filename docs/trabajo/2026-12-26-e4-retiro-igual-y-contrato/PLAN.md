@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | `AP-CU11-25` con texto, como rechazo seguro y sin reintentar | Un solo pedido; se conserva el monto | `flutter test test/widget/pantalla_retirar_segundo_factor_test.dart test/unidad` → verde | HECHO |
 | H1.S1.M2 | Mirar ese aviso en claro y oscuro | Se lee entero | capturas miradas | TODO |
-| H1.S1.M3 | Contrato «3» en la app y en el gateway | Los dos dicen lo mismo | `python3 scripts/test_generar_gateway.py` → verde | TODO |
+| H1.S1.M3 | Contrato «3» en la app y en el gateway | Los dos dicen lo mismo | `python3 scripts/test_generar_gateway.py` → verde | HECHO |
 
 `SIMULACION-65`: el servidor es un doble declarado. Correcto: el retiro se pide. Límite: respuesta cortada, que se reintenta con la misma clave. Inválido: 422 `AP-CU11-25`, que no se reintenta.
 

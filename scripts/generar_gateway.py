@@ -449,8 +449,8 @@ def _termina_404() -> list[dict]:
 
 # La app compara este valor con el que trae compilado (`versionDeContratoCompilada`, apps/movil). Si no coinciden, le dice a la
 # persona que hay una version nueva y que la actualice. Se sube, en los dos lados a la vez, cuando una app vieja deja de poder
-# operar. 2: transferir y comprar exigen el codigo de confirmacion.
-CONTRATO_DE_LA_APP = "2"
+# operar. 2: transferir y comprar exigen el codigo de confirmacion. 3: hay apps instaladas que dicen 2 y no piden ese codigo al comprar.
+CONTRATO_DE_LA_APP = "3"
 
 
 def _bloqueo_de_separadores() -> dict:
