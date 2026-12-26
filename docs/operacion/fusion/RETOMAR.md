@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:08 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:10 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -24,7 +24,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
    sola:** habría que unirla de nuevo y repetir toda su CI. Va directo **#1196**, que contiene a #1189 y a #1200.
 2. **#1196 dio rojo en `61372503e`** (ver «Última unión»). Como el commit cambia igual, **la corrida chica entra en el mismo #1196** y se
    gasta una sola CI: la punta de todo el paso 1 se arma en `claude/e5-soporte-20261225-h32`, que contiene `61372503e`.
-   Falta ahí: la 303 terminada (`c1d62f3a0`), los arreglos de E14 y E16, sacar el aviso
+   Falta ahí: la 303 terminada (`c1d62f3a0`), los arreglos de E14 (tres pantallas) y E16 (`b1ebbb58d`, la guía, ya listo), sacar el aviso
    por rol de ticket vencido; si tiene operador, se le avisa a esa persona (`ConsumidorDeSoporteKafka` nombra roles y `RutasPorRolContratoTest` da rojo; **`rutas-por-rol.txt` solo se
    achica, no se le suman líneas**) con una prueba de que el vencido se ve en la bandeja, y sus pruebas de Java. La app completa ya pasó: 3.060. Después: avanzar la rama de #1196 hasta esa punta sin forzar, con
    un último commit sin `[skip ci]`; vistos de R1 a R7 por la diferencia desde `61372503e`; CI completa con iPhone; y fusionar a
@@ -126,14 +126,14 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | Condición | Commit | Vistos que faltan |
 |---|---|---|
 | 285 | `453031e1c` | R4 y R5 conformes |
-| 262, partes 2 y 3 | `9ac9f3ba0` con `b447e2152` | R4 conforme; R3, en `b327a4b0f`, falta la punta |
-| 300, adjuntos del chat en el portal | `c3f3ca864` | R4 conforme; falta R3 |
+| 262, partes 2 y 3 | `9ac9f3ba0` con `b447e2152` | R3 conforme; R4 lo renueva sobre la punta |
+| 300, adjuntos del chat en el portal | `c3f3ca864` | R3 conforme; R4 lo renueva sobre la punta |
 | 281 | `2a329924c` | R7 conforme |
 | Guion del operador de TEST | `7d475afbf` | R4 lo leyó, sin objeciones |
 | Extracto en la app | `89e12bcba`, sacado con un revert | Paso 2. R2 pide una versión corregida; para volver a sumarlo, primero revertir `94ab544e1` |
 | 296 | `0b393c73a` | R4 y R5 conformes. Sin teléfono real |
 | 299 (#1201) | `c5b65fb87` | R4 conforme |
-| Guía que no se puede bajar (E16) | `83e57687c` | R3 |
+| Guía que no se puede bajar (E16) | `83e57687c` | R3 conforme |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | `b575dc935` (E4, sobre `759e7cb77`) | R2 y R7 conformes. Obligatorio. Pendiente sin frenar: quien quiere otro retiro igual todavía no puede confirmarlo; llega con la app de E2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | `6381968a3` (E4, encima del anterior) | R4 conforme por lectura; T1 en vivo. Kong y la app nueva salen juntos. Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
 | 303, semillas de tarifas sin repetidos | `c1d62f3a0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | R7 conforme (esquema y semillas; tarifas 445 pruebas, 0 fallas). R4 confirma la diferencia desde `4d2f017f0`. Obligatorio antes de subir a TEST. El control previo está en la guía de D1 |
