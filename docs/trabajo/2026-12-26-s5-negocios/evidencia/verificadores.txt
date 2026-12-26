@@ -1,0 +1,9 @@
+== verificar_boveda.py ==
+TODO OK
+rc 0
+== verificar_criterios.py ==
+Sin divergencias entre la boveda y el codigo.
+rc 0
+== verificar_matriz_negativa.py ==
+TOTAL con=451 huecos=0
+rc 0

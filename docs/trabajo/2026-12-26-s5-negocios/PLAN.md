@@ -30,65 +30,65 @@ El código de E7 para casi todo esto sigue publicado dentro de su rama grande: s
 ## H1 — El negocio lee y contesta sus chats, y nadie más (120 y 277)
 **CA:** Dado alguien que atiende un negocio, cuando abre la bandeja, entonces ve y contesta solo los chats de ese negocio; y cuando
 le quitan el acceso, deja de verlos en segundos.
-**DoD:** integración de `publicidad` y `conversaciones` con base real, y Kafka real entre las dos. **Estado:** TODO
+**DoD:** integración de `publicidad` y `conversaciones` con base real, y Kafka real entre las dos. **Estado:** HECHO
 
 ### H1.S1 — El aviso
-**CA:** cada cambio de acceso sale una vez y el chat lo aplica sin retroceder. **DoD:** los de abajo. **Estado:** TODO
+**CA:** cada cambio de acceso sale una vez y el chat lo aplica sin retroceder. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Versión del vínculo puesta por la base y marca de «avisado» (R-PUB-22) | Cambiar un rol por cualquier camino sube la versión | `*CU145DifundirMiembrosTest` | TODO |
-| H1.S1.M2 | Publicidad avisa por su outbox, también los vínculos que ya existían | Un aviso por cambio, aunque corra dos veces | `*CU145DifundirMiembrosTest` | TODO |
-| H1.S1.M3 | El chat aplica el aviso | Repetido o viejo no cambia nada | `*CU155MiembrosPorEventoTest` | TODO |
-| H1.S1.M4 | Contestar y perder el acceso | Contesta, el cliente lo lee; sin acceso, 404 al leer y al contestar | `*CU155MiembrosPorEventoTest` | TODO |
-| H1.S1.M5 | De punta a punta con Kafka real | La baja corta la bandeja en segundos | recorrido, salida en `evidencia/` | TODO |
+| H1.S1.M1 | Versión del vínculo puesta por la base y marca de «avisado» (R-PUB-22) | Cambiar un rol por cualquier camino sube la versión | `*CU145DifundirMiembrosTest` | HECHO |
+| H1.S1.M2 | Publicidad avisa por su outbox, también los vínculos que ya existían | Un aviso por cambio, aunque corra dos veces | `*CU145DifundirMiembrosTest` | HECHO |
+| H1.S1.M3 | El chat aplica el aviso | Repetido o viejo no cambia nada | `*CU155MiembrosPorEventoTest` | HECHO |
+| H1.S1.M4 | Contestar y perder el acceso | Contesta, el cliente lo lee; sin acceso, 404 al leer y al contestar | `*CU155MiembrosPorEventoTest` | HECHO |
+| H1.S1.M5 | De punta a punta con Kafka real | La baja corta la bandeja en segundos | recorrido, salida en `evidencia/` | HECHO |
 
 ## H2 — La analítica respeta las sucursales (218)
 **CA:** Dado un usuario con una sucursal asignada, cuando abre la analítica, entonces los números son de esa sucursal.
-**DoD:** integración con base real y pantalla mirada. **Estado:** TODO
+**DoD:** integración con base real y pantalla mirada. **Estado:** HECHO
 
 ### H2.S1 — Servidor y portal
-**CA:** el de H2. **DoD:** los de abajo. **Estado:** TODO
+**CA:** el de H2. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Reseñas, sugerencias y ventas filtradas por la sucursal de su compra | Otra sucursal no suma; sin sucursales, ceros | `*CU150AnaliticaPorSucursalTest` | TODO |
-| H2.S1.M2 | El portal dice que los números son de sus sucursales | Se ve solo a quien está limitado | spec del portal y capturas | TODO |
+| H2.S1.M1 | Reseñas, sugerencias y ventas filtradas por la sucursal de su compra | Otra sucursal no suma; sin sucursales, ceros | `*CU150AnaliticaPorSucursalTest` | HECHO |
+| H2.S1.M2 | El portal dice que los números son de sus sucursales | Se ve solo a quien está limitado | spec del portal y capturas | HECHO |
 
 ## H3 — Los documentos con datos de una persona los abre solo Cumplimiento (116)
 **CA:** Dado el poder de un representante, cuando lo pide quien carga el alta, entonces recibe 403; Cumplimiento lo abre con motivo y
-queda registrado. **DoD:** integración y web, pantallas miradas. **Estado:** TODO
+queda registrado. **DoD:** integración y web, pantallas miradas. **Estado:** HECHO
 
 ### H3.S1 — Servidor y pantallas
-**CA:** el de H3. **DoD:** los de abajo. **Estado:** TODO
+**CA:** el de H3. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Ruta aparte con `DOCUMENTO_IDENTIDAD_VER`, motivo y registro | Quien carga: 403; sin sesión: 401; Cumplimiento: 200 y queda el motivo | `*CU143DocumentosDelExpedienteTest`, `*DocumentoDeSocioWebTest` | TODO |
-| H3.S1.M2 | En el alta, el documento figura presentado y no se abre | Sin botón de abrir | spec del backoffice | TODO |
-| H3.S1.M3 | En Cumplimiento, la lista de negocios y su ficha con los documentos | Pide motivo antes de abrir | spec y capturas | TODO |
+| H3.S1.M1 | Ruta aparte con `DOCUMENTO_IDENTIDAD_VER`, motivo y registro | Quien carga: 403; sin sesión: 401; Cumplimiento: 200 y queda el motivo | `*CU143DocumentosDelExpedienteTest`, `*DocumentoDeSocioWebTest` | HECHO |
+| H3.S1.M2 | En el alta, el documento figura presentado y no se abre | Sin botón de abrir | spec del backoffice | HECHO |
+| H3.S1.M3 | En Cumplimiento, la lista de negocios y su ficha con los documentos | Pide motivo antes de abrir | spec y capturas | HECHO |
 
 ## H4 — Un control contra listas simuladas se ve simulado (216)
 **CA:** Dado un control hecho contra listas inventadas, cuando se mira en el alta o en Cumplimiento, entonces dice que es simulado; y en
-producción el servicio no arranca con ellas. **DoD:** integración, arranque y pantallas miradas. **Estado:** TODO
+producción el servicio no arranca con ellas. **DoD:** integración, arranque y pantallas miradas. **Estado:** HECHO
 
 ### H4.S1 — Marca, freno y carteles
-**CA:** el de H4. **DoD:** los de abajo. **Estado:** TODO
+**CA:** el de H4. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Cada control guarda si fue simulado y el contrato lo dice | La marca no se puede cambiar | `*CU143CribadoDeContraparteTest` | TODO |
-| H4.S1.M2 | Producción no arranca con las listas simuladas | Arranque rechazado | `*DobleDeListasSoloFueraDeProduccionTest` | TODO |
-| H4.S1.M3 | El alta guarda la marca, y en producción no alcanza para aprobar | 422 al aprobar | `*CU143ListasSimuladasTest` | TODO |
-| H4.S1.M4 | Cartel en el alta y en Cumplimiento | Se ve antes y después de decidir | specs y capturas | TODO |
+| H4.S1.M1 | Cada control guarda si fue simulado y el contrato lo dice | La marca no se puede cambiar | `*CU143MarcaDeListasSimuladasTest` | HECHO |
+| H4.S1.M2 | Producción no arranca con las listas simuladas | Arranque rechazado | `*DobleDeListasSoloFueraDeProduccionTest` | HECHO |
+| H4.S1.M3 | El alta guarda la marca, y en producción no alcanza para aprobar | Falta el `CRIBADO`: 409 al aprobar | `*CU143ListasSimuladasTest` | HECHO |
+| H4.S1.M4 | Cartel en el alta y en Cumplimiento | Se ve antes y después de decidir | specs y capturas | HECHO |
 
 ## H5 — Cierre
-**CA:** todo lo generado al día y los controles en verde. **DoD:** los de abajo. **Estado:** TODO
+**CA:** todo lo generado al día y los controles en verde. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H5.S1 — Controles
-**CA:** el de H5. **DoD:** los de abajo. **Estado:** TODO
+**CA:** el de H5. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Esquema sobre base vacía y sobre la de la base, y segunda corrida | Sin errores y sin filas nuevas | `aplicar.sql` | TODO |
-| H5.S1.M2 | Generados y verificadores | Salida 0 | `regenerar.sh`, `verificar_boveda.py`, `verificar_criterios.py`, `verificar_matriz_negativa.py` | TODO |
-| H5.S1.M3 | Formato, barrido y contratos | Verde | `spotlessCheck`, `testBarrido`, `:plataforma:comun-pruebas:contractTest` | TODO |
-| H5.S1.M4 | Regresión de los servicios tocados | Verde | `test`, `webTest`, `integrationTest` de los tres | TODO |
+| H5.S1.M1 | Esquema sobre base vacía y sobre la de la base, y segunda corrida | Sin errores y sin filas nuevas | `aplicar.sql` | HECHO |
+| H5.S1.M2 | Generados y verificadores | Salida 0 | `regenerar.sh`, `verificar_boveda.py`, `verificar_criterios.py`, `verificar_matriz_negativa.py` | HECHO |
+| H5.S1.M3 | Formato, barrido y contratos | Verde | `spotlessCheck`, `testBarrido`, `:plataforma:comun-pruebas:contractTest` | HECHO |
+| H5.S1.M4 | Regresión de los servicios tocados | Verde | `test`, `webTest`, `integrationTest` de los tres | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
