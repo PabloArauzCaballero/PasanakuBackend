@@ -1,0 +1,82 @@
+# Plan — Límites de las invitaciones por número (307) y esquemas de eventos (#1147)
+
+- Fecha: 2026-12-26 · Repos afectados: pasanakubackend (grupos, app móvil, guiones, contratos) · Predecesor: `2026-12-26-e12ze-invitar-por-numero` y `2026-12-25-t1-esquemas-de-eventos`
+- Resultado observable: cada invitación por número cuenta para el tope de quien invita, contesta lo mismo para cualquier número, y la app explica el tope sin borrar lo escrito. La CI exige que cada esquema de evento diga lo que se publica.
+- Kill-test: invitar a un número que ya integra el grupo y a uno que no, y comparar las dos respuestas; `python3 scripts/registrar_esquemas.py extraer --verificar`.
+
+## Lo que ya existe y se reusa
+| Tope | Valor | Dónde |
+|---|---|---|
+| Invitaciones por persona en 24 horas | 20 | `politica_token.max_emisiones_por_dia` de `INVITACION_GRUPO`; lo cuenta `EmitirTokenDeInvitacion` en la base, con bloqueo por persona |
+| Consultas de supresión por persona y minuto | 30 | `aportaya.supresion.consultas-por-minuto`, notificaciones |
+| Una invitación viva por número y grupo | 1 | índice `uq_invitacion_activa` |
+
+No hace falta un valor nuevo.
+
+## Alcance
+- IN: el orden y la respuesta de `invitarAlGrupo`; el texto y la salida de la app ante `AP-CU69-08`; CU-69 y el contrato; traer lo propio de #1147 (`d520cff08`) y que el control entienda los avisos posteriores.
+- OUT: cambiar el valor del tope; el esquema de la base; la supresión que decide Cumplimiento (310); el tope por destinatario de los envíos (`R-NOT-02`), que es de notificaciones; validar eventos al publicar.
+- Ambigüedades registradas: un número que pidió no recibir mensajes ahora también recibe enlace, que comparte quien invita, y AportaYa no le manda nada (supuesto; confirman F1 y Cumplimiento con la 310). A quien administra ya no se le dice «esa persona ya está en el grupo» (supuesto; confirma F1).
+
+## H1 — Invitar por número tiene límite y no cuenta nada de la otra persona
+**CA:** Dada una persona que administra un grupo, cuando invita a cualquier número, entonces cuenta para su tope y la respuesta es la misma.
+**DoD:** suites de grupos y pruebas dirigidas de identidad y de la app en verde, y rojas sin el cambio.
+**Estado:** TODO
+
+### H1.S1 — Servidor
+**CA:** ningún número queda fuera del tope ni recibe otra respuesta.
+**DoD:** `./gradlew :servicios:grupos:build :servicios:grupos:integrationTest`
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Todo número pasa por la emisión con tope y recibe enlace | suprimido, integrante y desconocido dan el mismo cuerpo | `./gradlew :servicios:grupos:test --tests '*Invitaciones*'` → verde | TODO |
+| H1.S1.M2 | La invitación a un número suprimido existe y no pide envío | invitación en la base, sin evento de envío | `./gradlew :servicios:grupos:integrationTest --tests '*CU69*'` → verde | TODO |
+| H1.S1.M3 | El tope aguanta pedidos a la vez | con N+k pedidos simultáneos se emiten N | `./gradlew :servicios:identidad:integrationTest --tests '*CU69EmisionYAuditoriaTest'` → verde | TODO |
+
+### H1.S2 — App
+**CA:** Dado el tope alcanzado, cuando la persona invita, entonces lee qué pasó y qué hacer, y su formulario sigue igual.
+**DoD:** pruebas de la app y prueba visual.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | `AP-CU69-08` explica el límite, ofrece el enlace del grupo y no «Volver a intentar» | número y nombre siguen escritos | `flutter test test/pasanaku` → verde | TODO |
+| H1.S2.M2 | Se ve bien en teléfono chico, normal y tableta, claro y oscuro | capturas miradas | `flutter test` con las capturas | TODO |
+
+## H2 — Los esquemas de eventos dicen lo que se publica (#1147)
+**CA:** Dado un evento, cuando el código cambia lo que publica, entonces la CI da rojo hasta que el esquema lo diga.
+**DoD:** `extraer --verificar` con 0 con deriva y las fallas puestas a propósito, vistas.
+**Estado:** TODO
+
+### H2.S1 — Sobre la base actual
+**CA:** ningún evento que se emite pierde su esquema y el control no se afloja.
+**DoD:** los comandos de la tabla.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Traer `d520cff08` y resolver los choques | solo lo propio de #1147 | `git diff --stat` revisado | TODO |
+| H2.S1.M2 | El control entiende los avisos posteriores | 0 esquemas perdidos y 0 con deriva | `python3 scripts/registrar_esquemas.py extraer --verificar` | TODO |
+| H2.S1.M3 | Sigue viendo las fallas | cada falla puesta da rojo | `python3 scripts/test_controles_en_rojo.py esquemas` | TODO |
+
+## H3 — Entrega
+**CA:** Dada la rama, cuando la revisa otra persona, entonces encuentra generados, guardias y reporte al día.
+**DoD:** los comandos de la tabla.
+**Estado:** TODO
+
+### H3.S1 — Guardias
+**CA:** ninguna guardia en rojo.
+**DoD:** los comandos de la tabla.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Generados y guardias al día | sin diferencias | `scripts/regenerar.sh`, `verificar_boveda.py`, `verificar_criterios.py`, `verificar_frontend.py movil` | TODO |
+| H3.S1.M2 | Formato y barrido | sin fallas | `./gradlew spotlessCheck testBarrido` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| La app publicada no cambia su texto hasta actualizarse | muestra el texto viejo del límite | el código `AP-CU69-08` no cambia: sigue siendo correcto |
+| Otra rama cambia un evento | rojo al unir | `regenerar.sh` lo pone al día y el mensaje dice cuál |
