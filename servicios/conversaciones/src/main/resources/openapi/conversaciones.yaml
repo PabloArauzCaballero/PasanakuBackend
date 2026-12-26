@@ -95,7 +95,9 @@ info:
 
 
     0.4.0 (2026-12-25) · FOTOS Y AUDIOS DEL CHAT POR EL SERVICIO (CU-152), aditivo: `verContenidoDeAdjunto` entrega los bytes a
-    quien participa de la conversacion. Es lo que ya pide la app. `verAdjunto` no cambia.
+    quien participa de la conversacion. Es lo que ya pide la app. La foto y el audio llegan sin la
+    ubicacion ni los datos del telefono (condicion 285). `verAdjunto` contesta 503 si el archivo guardado los lleva: su enlace
+    entrega el original.
 
 
     0.3.0 (2026-12-25) · CUENTA SUSPENDIDA (CU-134, CU-160), aditivo y detras de un interruptor. Con la cuenta suspendida se puede
@@ -348,7 +350,7 @@ paths:
       description: >-
         El binario y no un enlace (ADR-034): el almacen vive en la red interna, y la URL de `verAdjunto` no abre en un
         telefono ni en un navegador. Mismo acceso que `verAdjunto`, comprobado en cada pedido. Content-Type es el tipo
-        detectado al subir (foto o audio), viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que
+        detectado al subir (foto o audio), sin la ubicacion ni los datos del telefono; viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que
         la app y el portal usen esta operacion.
       parameters:
         - $ref: '#/components/parameters/ConversacionId'

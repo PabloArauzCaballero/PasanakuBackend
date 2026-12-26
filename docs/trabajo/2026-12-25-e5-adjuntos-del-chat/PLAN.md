@@ -1,6 +1,6 @@
 # Plan — Las fotos y los audios del chat se ven
 
-- Fecha: 2026-12-25 · Repos afectados: pasanakubackend · Rama: `claude/e5-soporte-20261225-h25` · Predecesor: `2026-12-25-e5-soporte`
+- Fecha: 2026-12-25 · Repos afectados: pasanakubackend · Ramas: `claude/e5-soporte-20261225-h25` (H1) y `-h28` (H2) · Predecesor: `2026-12-25-e5-soporte`
 - Resultado observable: quien participa de una conversación ve la foto y escucha el audio que le mandaron.
 - Kill-test: subir una foto, pedir sus bytes como la otra parte y recibir 404.
 
@@ -19,6 +19,19 @@
 | H1.S1.M2 | Foto y audio enteros contra MinIO, para las dos partes | los mismos bytes y el tipo detectado al subir | `CU152AdjuntosMinioRealTest` | HECHO |
 | H1.S1.M3 | Una persona ajena y quien ya no trabaja en el negocio no los ven | 404 | ídem | HECHO |
 | H1.S1.M4 | El navegador no ejecuta nada | tipo fijo, `nosniff`, `sandbox`, sin caché | `MensajesWebTest` | HECHO |
+
+## H2 — Nadie ve dónde se sacó la foto (condición 285, solo al entregar)
+**CA:** Dada una foto o un audio con ubicación, cuando los recibe otra persona, entonces llegan sin ella y se ven u oyen igual. **DoD:** `check` e `integrationTest`. **Estado:** HECHO
+### H2.S1 — Almacén
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Una sola pieza para fotos, compartida con `publicidad` | sin copias; `publicidad` sigue igual | pruebas de `comun-dominio` y `publicidad` | HECHO |
+| H2.S1.M2 | Audios M4A | se van las etiquetas y el sonido no se corre | `AudioSinRastroTest` | HECHO |
+| H2.S1.M3 | Chat, soporte y perfil entregan limpio lo nuevo y lo viejo | el original no cambia; el largo es el de lo entregado | `CU152SinUbicacionMinioRealTest` | HECHO |
+| H2.S1.M4 | El enlace directo no entrega un original con datos | sin enlace si el archivo los lleva | ídem | HECHO |
+
+Al subir lo limpia la condición 111, de otra sesión: no va acá.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

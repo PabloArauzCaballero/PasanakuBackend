@@ -1,0 +1,105 @@
+package bo.aportaya.conversaciones.chat;
+
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+/** Fotos y audios SINTETICOS con la estructura real de cada formato; la «ubicacion» es un texto marcador. */
+final class FotoDeEnsayo {
+
+    static final String UBICACION = "GPS-16.4955-68.1336";
+    private static final byte[] MARCA = UBICACION.getBytes(StandardCharsets.US_ASCII);
+
+    private FotoDeEnsayo() {}
+
+    /** Un JPEG sin metadatos de ese tamano exacto, con contenido no uniforme. */
+    static byte[] jpegDe(int bytes) {
+        byte[] b = new byte[bytes];
+        for (int i = 0; i < bytes; i++) {
+            b[i] = (byte) ((i * 2654435761L) >>> 13 & 0x7F); // nunca 0xFF: no aparece una marca en el medio
+        }
+        byte[] inicio = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xDA, 0, 8, 1, 1, 0, 0, 63, 0};
+        System.arraycopy(inicio, 0, b, 0, inicio.length);
+        b[bytes - 2] = (byte) 0xFF;
+        b[bytes - 1] = (byte) 0xD9;
+        return b;
+    }
+
+    static byte[] jpegConUbicacion() {
+        byte[] limpio = jpegDe(2_000);
+        byte[] exif = junta("Exif\0\0".getBytes(StandardCharsets.US_ASCII), MARCA);
+        byte[] segmento = ByteBuffer.allocate(4 + exif.length)
+                .putShort((short) 0xFFE1)
+                .putShort((short) (2 + exif.length))
+                .put(exif)
+                .array();
+        return junta(Arrays.copyOf(limpio, 2), segmento, Arrays.copyOfRange(limpio, 2, limpio.length));
+    }
+
+    static byte[] pngConUbicacion() {
+        byte[] firma = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10};
+        return junta(
+                firma, trozo("IHDR", new byte[13]), trozo("eXIf", MARCA), trozo("IDAT", new byte[40]), trozo("IEND"));
+    }
+
+    static byte[] webpConUbicacion() {
+        byte[] cuerpo = junta(riff("VP8 ", new byte[40]), riff("EXIF", Arrays.copyOf(MARCA, 20)));
+        return junta(
+                "RIFF".getBytes(StandardCharsets.US_ASCII),
+                chico(4 + cuerpo.length),
+                "WEBP".getBytes(StandardCharsets.US_ASCII),
+                cuerpo);
+    }
+
+    /** Un M4A con la ubicacion donde la pone un telefono: {@code moov/udta} y {@code moov/meta}. */
+    static byte[] m4aConUbicacion() {
+        byte[] sonido = new byte[600];
+        Arrays.fill(sonido, (byte) 7);
+        return junta(
+                caja("ftyp", "M4A \0\0\0\0M4A ".getBytes(StandardCharsets.US_ASCII)),
+                caja(
+                        "moov",
+                        junta(
+                                caja("mvhd", new byte[100]),
+                                caja("trak", junta(caja("tkhd", new byte[84]), caja("udta", MARCA))),
+                                caja("udta", caja("\u00a9xyz", MARCA)),
+                                caja("meta", MARCA))),
+                caja("mdat", sonido));
+    }
+
+    static boolean diceDonde(byte[] datos) {
+        return new String(datos, StandardCharsets.ISO_8859_1).contains(UBICACION);
+    }
+
+    private static byte[] caja(String tipo, byte[] datos) {
+        return ByteBuffer.allocate(8 + datos.length)
+                .putInt(8 + datos.length)
+                .put(tipo.getBytes(StandardCharsets.ISO_8859_1))
+                .put(datos)
+                .array();
+    }
+
+    private static byte[] trozo(String tipo, byte... datos) {
+        return ByteBuffer.allocate(12 + datos.length)
+                .putInt(datos.length)
+                .put(tipo.getBytes(StandardCharsets.US_ASCII))
+                .put(datos)
+                .array();
+    }
+
+    private static byte[] riff(String tipo, byte[] datos) {
+        return junta(tipo.getBytes(StandardCharsets.US_ASCII), chico(datos.length), datos);
+    }
+
+    private static byte[] chico(int n) {
+        return new byte[] {(byte) n, (byte) (n >> 8), (byte) (n >> 16), (byte) (n >> 24)};
+    }
+
+    private static byte[] junta(byte[]... partes) {
+        var b = new java.io.ByteArrayOutputStream();
+        for (byte[] p : partes) {
+            b.writeBytes(p);
+        }
+        return b.toByteArray();
+    }
+}
