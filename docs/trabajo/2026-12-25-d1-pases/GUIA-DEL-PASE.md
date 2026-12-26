@@ -9,8 +9,18 @@ salir», no seguir**: ir a «Si algo sale mal».
 - El respaldo contiene datos personales: no sacarlo del servidor.
 - **Avisar antes, con día y hora**: durante el pase nadie puede usar TEST. **Puede haber gente probando:** que terminen lo que tengan a medias. Si hubiera que volver atrás, se pierde lo que carguen después del respaldo.
 
-> **TEST BLOQUEADO hasta que entre la rama `-h4` de E2** (la app que acompaña a #1052). #1052 y #1040 entran antes a `dev`, así que `dev` va a quedar por delante de lo que TEST
-> puede recibir. Lo decidió la orquestadora. Que `dev` esté en verde no alcanza para empezar.
+> **ESTA GUÍA ES LA DEL PASO 1 DE DOS.** El usuario eligió llevar TEST en dos pasos (26/12, por mensaje de la orquestadora). El paso 1 lleva #1189, la última unión y la corrida chica. Objetivo: **domingo 27, de 08:00 a 14:00 de Bolivia**. A `test` fusiona solo la orquestadora, con las nueve condiciones de [PLAN-B.md](./PLAN-B.md) cumplidas, el respaldo hecho y el despliegue automático en pausa.
+
+**Lo que NO llega en el paso 1.** Donde esta guía diga «paso 2», ahora no se hace:
+
+| Qué | Cómo queda hasta el paso 2 |
+|---|---|
+| Pagar la cuota con código | Se paga como hoy, sin código. `CUOTA_EXIGIR_SEGUNDO_FACTOR` no se carga |
+| Registrar la cuenta donde se cobra, desde la app | Sigue sin poder hacerse, como hoy. No es una falla del pase |
+| Confirmar que un retiro igual «es otro» | Se rechaza con su motivo (condición 205, con observaciones) |
+| Aviso de transferencia repetida (286) | No hay aviso, como hoy. Su servidor tampoco entra |
+| Listas simuladas con cartel (216) y revisión del poder (116) | El alta de negocios anda como hoy. **No tocar ninguna variable `CRIBADO_*`** |
+| Pantallas rediseñadas (202), enlaces de avisos (224), avisos en la app (63 y 215) | Como hoy |
 
 **Para saber qué falta fusionar en `dev`, en qué orden y con qué vistos:** [RETOMAR.md, de F1](https://github.com/pabloarauzcaballero/pasanakubackend/blob/claude/f1-retomar-20261226/docs/operacion/fusion/RETOMAR.md). Esta guía empieza cuando eso terminó.
 
@@ -30,7 +40,7 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 **Los pedidos sobre datos personales** (acceso, corrección, borrado) no se atienden en TEST desde el sistema: esa función se estrena en producción (E18).
 
-**Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). La versión de TEST a1cea2507 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. Se arregla con la app de E2 (`-h7`), que llega con el pase. **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
+**Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). La versión de TEST a1cea2507 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. Se arregla con la app de E2, que llega en el paso 2. **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
 
 **No encender las inversiones (`INVERSIONES_ORDENES_HABILITADAS`, y con el aliado `INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7. Los retiros de negocios, además, no se encienden en ningún ambiente hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez (orquestadora). El resto de los requisitos está en `RIESGOS-MAIN.md`.
 
@@ -40,13 +50,14 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
 - [ ] **La hora:** el pase no carga datos iniciales **entre las 20:00 y las 24:00 de Bolivia**, porque lo cargado a esa hora rige recién al día siguiente (T1). Se empieza de mañana; los pasos 4 y 6 lo comprueban.
 - [ ] El paquete de E11 (`-h9`, `-h12` y `-h14`, en un solo PR) está en el pase. #1048 ya está en `dev`, y sin ese paquete cada retiro de un integrante deja plata en la billetera del grupo. Si falta, no empezar.
-- [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba). #1056 sola no alcanza para #1052.
+- [ ] **Nada del paso 2 entró por error:** ni la cuota con código (E2 y E17), ni la 286. Lo comprueba «piezas», abajo.
 - [ ] **#1175 y #1177 van juntos, o ninguno**, y con ellos la condición 217: un asiento que queda en espera avisa a una persona.
-- [ ] **Retiro repetido (condición 205):** #1160 solo va junto con la app de E2 que maneja `AP-CU11-25`, o después de ella. Lo comprueba «piezas del segundo factor».
+- [ ] **Retiro repetido (condición 205), con observaciones:** la app explica el motivo del rechazo `AP-CU11-25` (E4, con visto de R1). Aceptada por la orquestadora y por R7 solo para el paso 1 en TEST. Lo comprueba «piezas», abajo.
+- [ ] **La corrida chica está en `dev`**, con la 285 (fotos y audios sin datos del teléfono): el pase estrena los adjuntos de soporte.
 - [ ] **Condición 204:** los frenos de canales, cuentas de servicio, eventos y alarmas del paso 7 se ensayaron sobre el commit exacto del pase.
-- [ ] **Tanda visual (condición 202), decisión del usuario: «Visuales antes de TEST».** La base visual (V1), las pantallas de dinero de la app (E2) y las webs (E10) están en `dev`; sus pantallas se miraron en 360, 412 y 768, en claro y en oscuro; las que no se rediseñan dicen «sí» en `CONTROL-VISUAL.md`; y no queda abierto ningún P0 ni P1 visual o de ergonomía. Lo confirman por escrito R1, R2 y R6. Si falta algo, **no empezar**.
-- [ ] El APK nuevo sale junto con el servidor (#1056). Tiene que traer la tanda visual: el paso 5 comprueba que se haya construido desde el mismo commit que se despliega.
-- [ ] **Bloque de la cuota, las tres juntas o ninguna:** #1052, la rama `-h7` de E17 (trae #1059 y #1060) y la app `-h4` de E2. Con solo una parte, nadie puede pagar su cuota desde la app.
+- [ ] **La tanda visual (condición 202) va en el paso 2.** Así lo aceptó el usuario al elegir dos pasos. En el paso 1 no se controla.
+- [ ] El APK nuevo sale junto con el servidor (#1056). El paso 5 comprueba que se haya construido desde el mismo commit que se despliega.
+- [ ] **Bloque de la cuota: en el paso 1, ninguna de las tres partes** (la `-h7` de E17, la app `-h4` de E2 y su interruptor). Con solo una parte, nadie puede pagar su cuota desde la app.
 - [ ] `python3 -I scripts/test_listar_topicos.py`, sobre el commit exacto del pase, termina en `OK` (condición 144). Si no, **no empezar**.
 - [ ] **Memoria de `identidad` (condición 171):** #1136 y el cambio de E17 están **los dos** en el pase (ya están en `dev`, con #1143). Si falta uno, no empezar. Van juntos también al volver atrás.
 - [ ] #1058 y #1128 están en el pase (ya están en `dev`, y en `test` por #1132). Son los topes de CPU y el plazo de la credencial de servicio; sin ellos se pierden al desplegar.
@@ -171,18 +182,20 @@ piezas() {
   mira "app, transferir (E2)" apps/movil/lib/dominio/cu12_transferir_saldo.dart "'evidenciaMfa'"
   mira "app, comprar (E4, #1033)" apps/movil/lib/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart evidenciaMfa
   mira "publicidad (E3, #977)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/BilleteraPorHttp.java evidenciaMfa
-  mira "cuota, servidor (E17 -h7, en un PR con la app -h4 de E2)" servicios/aportes/src/main/resources/application.yml 'CUOTA_EXIGIR_SEGUNDO_FACTOR'
-  mira "cuota, app (E2 -h4)" apps/movil/lib/dominio/operacion_a_confirmar.dart PAGO_CUOTA
+  sin() { git -C "$r" show "$c:$2" 2>/dev/null | grep -qE "$3" && { echo "SOBRA  $1"; f=1; } || echo "bien   sin $1"; }
+  git -C "$r" cat-file -e "$c:servicios/aportes/src/main/resources/application.yml" 2>/dev/null || { echo "FALTA  no se pudo leer el commit"; f=1; }
+  sin "cuota con codigo, servidor (paso 2)" servicios/aportes/src/main/resources/application.yml 'CUOTA_EXIGIR_SEGUNDO_FACTOR'
+  sin "cuota con codigo, app (paso 2)" apps/movil/lib/dominio/operacion_a_confirmar.dart PAGO_CUOTA
+  git -C "$r" ls-tree -r --name-only "$c" servicios/nucleo-financiero/src/main | grep -q TransferenciaIgualRepositorio && { echo "SOBRA  transferencia igual, servidor (286, paso 2)"; f=1; } || echo "bien   sin transferencia igual (286, paso 2)"
   mira "cuenta destino, servidor (E1)" servicios/entregas/src/main/resources/application.yml 'CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR'
-  mira "cuenta destino, app (E2 -h7)" apps/movil/lib/dominio/operacion_a_confirmar.dart CUENTA_DESTINO
-  mira "cuenta destino, app conectada" apps/movil/lib/pantallas/pasanaku/cobro/dominio/cobro_por_api.dart '/cuentas-bancarias/confirmacion'
   for s in garantia grupos; do mira "reemplazo y disolucion, interruptor en $s (E12 -h24)" servicios/$s/src/main/resources/application.yml 'REEMPLAZO_Y_DISOLUCION_HABILITADO:false'; done
   git -C "$r" grep -qE 'TRASPASO_DE_CUPO_HABILITADO:false' "$c" -- 'servicios/*/src/main/resources/application.yml' && echo "bien   traspaso de cupo, interruptor (E12)" || { echo "FALTA  traspaso de cupo, interruptor (E12)"; f=1; }
   mira "comision al mayor (E15, condicion 28)" servicios/tarifas/src/main/java/bo/aportaya/tarifas/dominio/AsientoDeComision.java 'INGRESO_COMISIONES\("4\.1\.[0-9]+"\)'
   mira "comisiones viejas al mayor (E15, condicion 28)" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ConsumoDeAsientos.java 'esMadreDe'
   mira "transferir por nombre a una sola persona (#1153)" servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml 'AP-CU12-19 +DESTINO_NO_VERIFICABLE'
-  if git -C "$r" show "$c:servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml" 2>/dev/null | grep -q AP-CU11-25; then
-    git -C "$r" grep -q AP-CU11-25 "$c" -- apps/movil/lib && git -C "$r" grep -q esOtro "$c" -- apps/movil/lib/dominio/cu11_retirar_saldo.dart && echo "bien   retiro repetido, app (E2, condicion 205)" || { echo "FALTA  retiro repetido, app (E2, condicion 205)"; f=1; }; fi
+  mira "retiro repetido, texto en la app (E4, condicion 205)" apps/movil/lib/dominio/errores_del_dinero.dart AP-CU11-25
+  mira "retiro repetido, rechazo en la app (E4, condicion 205)" apps/movil/lib/dominio/rechazos_definitivos.dart AP-CU11-25
+  git -C "$r" ls-tree -r --name-only "$c" servicios | grep -q '/main/.*AudioSinRastro.java' && echo "bien   fotos y audios sin datos del telefono (E5, condicion 285)" || { echo "FALTA  fotos y audios sin datos del telefono (E5, condicion 285)"; f=1; }
   mira "evaluador de alarmas (E6, #1164)" docker-compose.coolify.yml '^  alarmas:'
   mira "reembolsos solo de la billetera (E5, condicion 38)" servicios/aportes/src/main/resources/application.yml 'REEMBOLSO_DE_OTROS_CANALES_HABILITADO:false'
   mira "plazos de las compras, freno (E1, condicion 250)" docker-compose.coolify.yml 'APORTAYA_RETENCION_VENCIMIENTO_CRON'
@@ -190,13 +203,13 @@ piezas() {
   mira "pago con saldo sin cadena (#1183, llevado a dev)" servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/SaldoDeQuienPagaPorHttp.java 'soloLibro=true'
   mira "pago con saldo sin cadena, del otro lado (#1184)" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/BilleteraController.java 'saldos\.soloLibro\('
   mira "primera invitacion tras un reinicio (#1190, llevado a dev con #1191)" servicios/grupos/src/main/java/bo/aportaya/grupos/trabajos/PrecalentamientoDelAlta.java contactoSuprimido
-  mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
+  mira "aviso de version nueva, subida a 3 (E4, corrida chica)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '3'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
 git -C repo fetch -q origin refs/pull/NUMERO/head && piezas repo FETCH_HEAD
 ```
 
-Tiene que salir `SEGUIR`. Con los interruptores en `true` y una pieza de menos, nadie podría transferir, comprar o registrar su cuenta para retirar. **No se resuelve apagándolos**: se para
+Tiene que salir `SEGUIR`. Con los interruptores en `true` y una pieza de menos, nadie podría transferir o comprar. `SOBRA` quiere decir que entró algo del paso 2 sin su app. **No se resuelve apagándolos**: se para
 y se avisa.
 
 ## Paso 1 · Cargar las variables
@@ -206,13 +219,12 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 **Todavía no redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
 - **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**. **La de transferir es obligatoria** (orquestadora, 26/12): si no se carga, queda en `false` y el pase no se cierra. Mismo orden que las otras: primero la app publicada (paso 5). La de comprar ya vale `true` si no se carga, pero un `false` viejo en Coolify le gana. Rigen al reabrir, junto con la app web nueva. Quien tenga
-  una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app le muestra «Hay una versión
-  nueva de AportaYa. Actualizala», pero solo al abrirla de nuevo. Al intentar la operación dice «Algo salió mal de nuestro lado. Probá de nuevo en un momento»: no es una falla, es la app vieja. La app nueva y el servidor nuevo se necesitan
+  una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. **La app de hoy no avisa sola que hay una versión nueva** (T1): por eso el aviso va por mensaje. Lo corrige E4 en la corrida chica, y T1 lo comprueba en vivo; es condición del paso 1. Al intentar la operación dice «Algo salió mal de nuestro lado. Probá de nuevo en un momento»: no es una falla, es la app vieja. La app nueva y el servidor nuevo se necesitan
   entre sí: la vieja no compra en el servidor nuevo, ni la nueva en el viejo. Por eso el APK está listo para bajar **antes** de desplegar, se despliega con la entrada cerrada y se
   reparte al terminar el paso 7, **antes de avisar que TEST volvió**.
-- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` va en `true`** (si no se carga, también vale `true`). Con la app anterior nadie puede registrar su cuenta para cobrar: por eso el paso 5 espera la app nueva, con la `-h7` de E2, antes de instalar. Si alguien la puso en `false` mientras tanto, volverla a `true` acá.
+- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` no se toca:** si no está cargada vale `true`, igual que hoy. La app que manda ese código llega en el paso 2. Si está cargada en `false`, no cambiarla: avisar a la orquestadora.
 - **`REEMPLAZO_Y_DISOLUCION_HABILITADO` y `TRASPASO_DE_CUPO_HABILITADO` no se cargan.** Si faltan, quedan apagados, que es como tienen que estar. Si alguno ya está cargado en `true`, borrarlo.
-- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` va en `true`, cargada a mano**: si no se carga queda en `false`. **Freno: solo con la app de E2 (`-h4`) publicada**, y por eso el paso 5 la espera antes de instalar. En producción, además, con el arreglo de E17 para cuentas suspendidas (condición 241). El pago automático y los trabajos programados no usan ese código.
+- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` no se carga en el paso 1.** El servidor de este pase no la lee. Si ya está cargada, borrarla: en el paso 2 se carga recién con la app publicada.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
@@ -894,13 +906,13 @@ sql -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_tables WHERE n_
 grep -qx 'SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargar SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO en Coolify y repetir el paso 1-D"
 ```
 
-**Control de listas** (condición 216). Lo decidió el usuario: TEST usa listas simuladas, con cartel a la vista. Antes del pase solo se mira que no haya valores viejos, porque **lo cargado en Coolify le gana al compose**:
+**Control de listas: en el paso 1 no se toca nada.** Las variables `CRIBADO_DOBLE_DISPONIBLE` y `CRIBADO_DOBLE_REGISTROS` quedan **como estén hoy**. Si se borra la primera y valía `true`, nadie puede aprobar el alta de un negocio (leído en el código). Solo se anotan, para el paso 2:
 
 ```bash
-grep -E '^CRIBADO_DOBLE_(DISPONIBLE|REGISTROS)=' respaldos/valores-de-test.txt || echo SEGUIR
+grep -E '^CRIBADO_' respaldos/valores-de-test.txt | tee respaldos/cribado-antes.txt; echo SEGUIR
 ```
 
-Si muestra alguna, borrarla de Coolify. `CRIBADO_LISTAS_SIMULADAS` **se carga recién en el paso 7**, con la 216 desplegada. En producción, ninguna, nunca.
+**En el paso 2**, con la 216 desplegada, las dos se borran y se carga `CRIBADO_LISTAS_SIMULADAS`. En producción, ninguna, nunca.
 
 **Personas restringidas sin aviso, para Cobranzas, si el pase trae #1065.** Antes del pase la tabla de avisos puede no existir, así que se cuenta después (paso 7). Avisarle a Cobranzas: desde esta versión nadie queda restringido
 por un expediente sin constancia de aviso. Quien ya lo estaba sigue así hasta que se le avise o abra su caso en la app; ahí empieza su plazo y la restricción se levanta sola, con motivo `R-GAR-21` y sin nombre
@@ -1547,9 +1559,9 @@ Tienen que salir dos `SEGUIR`. Con `PARAR`, esperar un minuto y repetir una vez:
 
 **Si más adelante TEST está caído cerca de un día o más**, antes de levantarlo se repiten los tres pasos: apagado, contar, encender.
 
-**Listas simuladas** (condición 216), si el pase la trae. **Solo en TEST, y solo con el cartel a la vista; en producción nunca.** `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales. Si el pase no trae la 216, no se carga y ningún negocio se aprueba.
+**Listas simuladas** (condición 216): **paso 2**, no ahora. **Solo en TEST, y solo con el cartel a la vista; en producción nunca.** `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales.
 
-**Alta de un negocio** (condición 116), si el pase la trae: hacen falta **tres personas distintas**: quien carga (`OPERADOR_PUBLICIDAD`), quien revisa el poder del representante (`OFICIAL_CUMPLIMIENTO`, en Cumplimiento → Poderes por revisar) y quien aprueba (otra con `OPERADOR_PUBLICIDAD`). Sin esa revisión, el alta no se aprueba. Antes de probarla, contar quiénes lo tienen:
+**Alta de un negocio** (condición 116): **paso 2**, no ahora. hacen falta **tres personas distintas**: quien carga (`OPERADOR_PUBLICIDAD`), quien revisa el poder del representante (`OFICIAL_CUMPLIMIENTO`, en Cumplimiento → Poderes por revisar) y quien aprueba (otra con `OPERADOR_PUBLICIDAD`). Sin esa revisión, el alta no se aprueba. Antes de probarla, contar quiénes lo tienen:
 
 ```bash
 sql -tAc "SELECT count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id JOIN identidad.usuario u ON u.id = a.usuario_id WHERE r.codigo = 'OFICIAL_CUMPLIMIENTO' AND u.estado = 'ACTIVO' AND u.eliminado_en IS NULL AND a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())"
@@ -1590,8 +1602,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Transferir entre las dos cuentas y comprar en la tienda: tiene que pedir el código las dos veces.
 - [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
 - [ ] **`fichas`** (paso 3) dice `SEGUIR`. Con `PARAR`, TEST no se abre.
-- [ ] **Antes de avisar que TEST volvió**, avisar a quienes prueban: **«actualizá la app antes de entrar»**, con la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
-      Con ese aviso a la vista, el saldo se tiene que seguir viendo.
+- [ ] **Antes de avisar que TEST volvió**, avisar a quienes prueban: **«actualizá la app antes de entrar»**, con la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. El texto está en [AVISO-A-QUIENES-PRUEBAN.md](./AVISO-A-QUIENES-PRUEBAN.md). No contar con que la app vieja avise sola: falta que T1 lo compruebe.
 - [ ] Avisarles también que, en el backoffice, entrar a una pantalla que no es de su cargo los devuelve al Tablero sin explicación. Es lo esperado: el aviso llega después de TEST.
 - [ ] Y que, después de varios intentos con la contraseña actual equivocada, **cambiarla pide esperar**, hasta una hora (condición 258). No es una falla. Quien no pueda cambiarla usa «Olvidé mi contraseña»: no espera, y cierra todas las sesiones, también la de un teléfono que quedó abierto.
 - [ ] Iniciar un grupo.
@@ -1605,8 +1616,9 @@ nombra: sin espacios, mayúsculas ni comillas.
       otra la aprueba. Hacerlo con el backoffice nuevo y la sesión renovada: con una pestaña vieja la respuesta quedaría preparada y sin entregar.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
-- [ ] Registrar o cambiar la cuenta para retirar: **sin código** (con una app sin actualizar) tiene que rechazarla y no guardar nada; con la app nueva pide el código, y entra.
-- [ ] **Reintentos** (condición 181). Con el teléfono: transferir, retirar y comprar, cortando la red apenas se confirma; cerrar la app, volver a abrirla y reintentar. Cada vez tiene que quedar **un solo movimiento** y el saldo bajar una vez.
+- [ ] Registrar o cambiar la cuenta para retirar: en el paso 1 la app todavía no manda el código, así que tiene que **rechazarla y no guardar nada**. Es lo mismo que hoy.
+- [ ] **Dos retiros iguales** (condición 205): pedir uno, y enseguida otro con el mismo importe a la misma cuenta. El segundo se rechaza, el saldo no baja de nuevo, y la app dice por qué. Si muestra «Algo salió mal de nuestro lado», avisar a la orquestadora. Si en TEST no hay quien conteste por el proveedor de prueba, el primero queda en camino y sigue frenando otro igual.
+- [ ] **Reintentos** (condición 181; en el paso 1 se anota y no frena, porque su app llega en el paso 2). Con el teléfono: transferir, retirar y comprar, cortando la red apenas se confirma; cerrar la app, volver a abrirla y reintentar. Cada vez tiene que quedar **un solo movimiento** y el saldo bajar una vez.
 - [ ] **Tres intentos que tienen que ser rechazados** (condición 185), con la sesión de quien administra un grupo de prueba. Los tres dan `422` y «Todavía no está disponible», y el grupo queda igual. Un `404` no sirve de prueba: es que el grupo no es de esa persona.
       - Disolver: `POST /garantia/grupos/{grupoId}/disolucion` con `{"causal":"CAUSA_GRAVE","motivo":"prueba de instalación"}` → `AP-CU67-07`.
       - Votar una disolución: `POST /acuerdos`, con la cabecera `Idempotency-Key`, y `{"grupoId":"…","tipo":"DISOLUCION","descripcion":"prueba de instalación","diasVotacion":7}` → `AP-CU63-07`.
@@ -1699,23 +1711,23 @@ La primera no tiene que mostrar nada. `identidad` tiene que decir `cpu=200000000
 
 **Avisos y expedientes viejos.** En el primer arranque, los oyentes nuevos (#1102) procesan también lo que quedó guardado en Kafka. Puede verse un pico de avisos o expedientes: no es una falla.
 
-**Confirmación para transferir, comprar, pagar la cuota y cambiar la cuenta donde se cobra** (freno, antes de avisar que TEST volvió). Lo que recibió cada contenedor; una variable vieja en `false` gana aunque el código nuevo pida confirmar:
+**Confirmación para transferir y comprar, y el rechazo al cambiar la cuenta donde se cobra** (freno, antes de avisar que TEST volvió). Lo que recibió cada contenedor; una variable vieja en `false` gana aunque el código nuevo pida confirmar:
 
 ```bash
 seg() { grep -hE '^(TRANSFERENCIA|COMPRA|CUOTA|CUENTA_DESTINO)_EXIGIR_SEGUNDO_FACTOR=' | sort -u; }
-for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}'; done | seg | tee /dev/stderr | awk -F= '$2=="true"{b++} $2!="true"{m++} END{print (b==4 && !m) ? "SEGUIR" : "PARAR"}'
+for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}'; done | seg | tee /dev/stderr | awk -F= '/^CUOTA_/ {if ($2!="") c++; next} $2=="true"{b++} $2!="true"{m++} END{print (b==3 && !m && !c) ? "SEGUIR" : "PARAR"}'
 ```
 
-Si dice `PARAR`, poner las cuatro en `true` en Coolify, redesplegar y repetir.
+Tienen que salir tres en `true`: transferir, comprar y cuenta destino. Si dice `PARAR` por transferir o comprar, ponerla en `true` en Coolify, redesplegar y repetir. Si es por `CUOTA`, borrarla. Si es por cuenta destino, no cambiarla: avisar a la orquestadora.
 
-Las cuatro van en `true` **desde la instalación**, no después: TEST no se abre hasta que esté publicada la app del mismo commit. Lo comprueba quien opera el pase, antes de avisar que TEST volvió, con dos personas de prueba y la app nueva. **Cada una dos veces: sin código se rechaza, con código sale.**
+Van en `true` **desde la instalación**, no después: TEST no se abre hasta que esté publicada la app del mismo commit. Lo comprueba quien opera el pase, antes de avisar que TEST volvió, con dos personas de prueba y la app nueva. **Transferir y comprar, dos veces cada una: sin código se rechaza, con código sale.**
 
 | Operación | Sin código | Con código |
 |---|---|---|
-| Pagar una cuota con saldo | La cuota sigue pendiente y el saldo no cambia | La cuota queda pagada |
+| Pagar una cuota con saldo | **Paso 1: se paga como hoy, sin código** | Paso 2 |
 | Transferir | No sale plata | Llega, y se ve a quién |
 | Comprar en el mercado | No se aparta plata | Queda la compra |
-| Registrar la cuenta donde se cobra | No queda registrada | Queda, con su espera |
+| Registrar la cuenta donde se cobra | No queda registrada | Paso 2 |
 
 Con una sola que no cumpla, **PARAR**: cerrar la entrada y avisar.
 
@@ -1792,7 +1804,7 @@ nuevas. Si no baja a `0`, no dar por bueno el pase y avisar a E18 y a Cumplimien
 
 **Pagos y cobros propios de la empresa, si el pase trae la condición 121.** Quedan esperando a propósito hasta que Contabilidad confirme cuál es el banco propio. No es una falla y no se pierde nada. Responsable: Contabilidad.
 
-**El cartel de listas simuladas** se tiene que ver en el backoffice, en la ficha de un negocio ya controlado. Si no se ve, avisar: alguien podría creer que el control fue real.
+**Paso 2, no ahora. El cartel de listas simuladas** se tiene que ver en el backoffice, en la ficha de un negocio ya controlado. Si no se ve, avisar: alguien podría creer que el control fue real.
 
 **Avisos de seguridad por correo.** Que los dos servicios tengan la misma llave (muestra un resumen, no la llave) y que ningún superusuario quede sin aviso:
 
@@ -1831,7 +1843,7 @@ Q
 
 Tiene que salir `SEGUIR`. **Sin eso no se avisa que TEST volvió.**
 
-- [ ] Un retiro de prueba a una cuenta recién cambiada: tiene que rechazarlo por la espera, y el saldo no cambia.
+- [ ] **Paso 2**, porque ahora la app no puede cambiar la cuenta. Un retiro de prueba a una cuenta recién cambiada: tiene que rechazarlo por la espera, y el saldo no cambia.
 
 ## Paso 7-C · Entran los administradores, y se invita al personal
 
@@ -1893,11 +1905,12 @@ Va **después** de desplegar, cuando las fotos nuevas ya se guardan limpias. Imp
 
 Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las versiones viejas lo decide el usuario con ese número. No frena el pase.
 
-## Paso 7-H · Comprobar la confirmación de la cuota (freno para cerrar el pase)
+## Paso 7-H · Pagar una cuota (freno para cerrar el pase)
 
-1. Desde la app nueva, pagar una cuota con saldo: tiene que pedir el código, y pagarse con él.
-2. Con una app sin actualizar, intentar pagar otra: tiene que rechazarla, y el saldo no cambia.
-3. **Si algo de esto no da, el pase no está cerrado.** Avisar a la orquestadora.
+1. Desde la app nueva, pagar una cuota con saldo: se paga **sin pedir código**, una sola vez, y el saldo baja una vez.
+2. **Si no da así, el pase no está cerrado.** Avisar a la orquestadora.
+
+En el paso 2 esto cambia: va a pedir el código.
 
 ## Paso 7-I · Regularizar el libro (condición 270)
 

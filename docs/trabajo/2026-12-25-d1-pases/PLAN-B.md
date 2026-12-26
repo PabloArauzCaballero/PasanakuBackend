@@ -1,6 +1,28 @@
-# Plan B: TEST en dos pasos
+# TEST en dos pasos (es el plan vigente)
 
-Propuesta del 26/12, 02:05 UTC, para que la elija el usuario. El plan principal no cambia mientras tanto. Sale de leer el código de `test` (a1cea2507), #1189 (2f73f64ad) y la última unión, primero en 88e35be31 y después en 26e19ad9f. No se probó en ejecución.
+**El usuario eligió dos pasos el 26/12**, en el chat de la orquestadora. Este archivo nació como «plan B». Actualizado: 26/12, 02:43 UTC. Sale de leer código y de ensayos con datos sintéticos.
+
+- **Paso 1:** #1189, la última unión y la corrida chica. Objetivo: domingo 27, de 08:00 a 14:00 de Bolivia.
+- **Paso 2:** visuales, cuota con código, 286, 224, anuncios, alta de negocios, webs y enlaces.
+
+## Para quien retome
+
+| Qué | Estado |
+|---|---|
+| Guía, `piezas` y variables, adaptadas al paso 1 | Hecho. `piezas` probada contra 26e19ad9f: solo pide lo que trae la corrida chica |
+| [Hoja de la persona del servidor](./PASOS-DE-LA-PERSONA.md), con cargos, y [avisos](./AVISO-A-QUIENES-PRUEBAN.md) | Hecho. Falta que los vea el usuario |
+| Comparación (275) y ensayo de datos | Bien sobre 26e19ad9f |
+| Diferencia de 26e19ad9f a **61372503e**, la última unión definitiva | **SIN HACER.** F1 dice que solo suma #1200, un texto y una línea de prueba |
+| Corrida chica (la arma E5 sobre 61372503e) | **Sin commit todavía.** Lleva ensayo completo: la 262 suma dos columnas y dos direcciones en el compose, y la 299 toca el despliegue |
+| Versión de contrato de la app, de «2» a «3» (E4) | **Falta**, y es condición del paso 1. Sin eso, la app de hoy no avisa que hay una nueva. T1 lo comprueba en vivo |
+| PR a `test` | **Sin abrir.** Va cuando la corrida chica esté en `dev`. Choca en el contrato de `nucleo-financiero`, catálogos, Postman, `HechosPorHttp` y `FixturaDeBilletera`: va lo de `dev` |
+| Guía del paso 2 | **Sin empezar** |
+
+A `test` fusiona solo la orquestadora. Qué falta fusionar en `dev`: [RETOMAR.md, de F1](https://github.com/pabloarauzcaballero/pasanakubackend/blob/claude/f1-retomar-20261226/docs/operacion/fusion/RETOMAR.md).
+
+**Dueña de cada condición que frena:** 275, D1 · 204, T1 (ensayo final) · 270, E15 (visto de R1; R7 ya dio conforme a 61372503e) · 261, E6 · 238, E15 · 258 y 239, E17 y E4 · 280, E11 · 285, E5 (vistos de R4 y R5) · 205, E4 (visto de R1).
+
+**Cuatro condiciones de R7**, y dónde están en la guía: orden `grupos`, `aportes`, `nucleo-financiero` (paso 6) · vencimiento de compras en `-` hasta resolver las entregas sin pagar (pasos 1 y 7) · `libro -agregar` después de subir y antes de cerrar días (7-I) · `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` sin cargar (queda en `false`).
 
 **Recomendación:** hacerlo, con el paso 1 = **#1189, la última unión y una corrida mínima con la 285, la 296 y el motivo de la 205 en la app**. #1189 solo, no. El paso 2 lleva la corrida chica, la cuota con código, lo que espera permiso (E2, E7, E8, E9, E10) y la tanda visual.
 

@@ -1,34 +1,56 @@
-# Lo único que tiene que hacer una persona, en orden
+# TEST, paso 1: lo que hace la persona del servidor
 
-Resumen de [GUIA-DEL-PASE.md](./GUIA-DEL-PASE.md), que manda: ahí está cada comando completo y qué hacer si no sale lo esperado. En el servidor, desde `/opt/aportaya`, en una sola terminal. **Si una comprobación no da lo que dice, parar.** No pegar claves en ningún chat.
+**Sábado 26: preparar, con TEST andando. Domingo 27: el pase, de 08:00 a 14:00 de Bolivia.** En el servidor, desde `/opt/aportaya`, en una sola terminal. Cada comando está en la [guía](./GUIA-DEL-PASE.md), en el paso que dice cada fila. **Si algo no da lo que dice «Tiene que salir», parar y avisar a la orquestadora.** No pegar claves en ningún chat.
 
-**Desde hoy, en TEST:** no aprobar reembolsos de cuotas pagadas por QR ni cerrar días hasta que esté este pase, y no suspender cuentas.
+**Desde hoy, en TEST:** no fusionar nada en `test`, no redesplegar desde Coolify, no suspender cuentas, no cerrar días, y no aprobar reembolsos de cuotas pagadas por QR.
 
-Se corta el servicio del paso 8 al 14. El corte más largo que se midió en ensayos fue de 214 segundos con las imágenes ya construidas; construirlas en el servidor tarda mucho más y no se midió.
+## Sábado, con TEST andando (reservar 2 horas; sin medir)
 
-| # | Qué hace | Comando, o paso de la guía | Tiene que salir |
+Las filas con ★ necesitan el número del PR del pase. Si no está el sábado, se hacen el domingo antes de las 08:00.
+
+| # | Qué hace | Paso de la guía | Tiene que salir |
 |---|---|---|---|
-| 1 | Pegar los nombres que usa todo lo demás | «Abrir una terminal», antes del paso 1 | `1` |
-| 2 | Frenar lo automático | `systemctl stop aportaya-autodespliegue.timer aportaya-vigia.timer; mkdir -p vigia; touch vigia/mantenimiento` | `systemctl is-active aportaya-autodespliegue.timer` dice `inactive` |
-| 3 | Ver qué versión corre | «Qué versión corre hoy TEST» | Una fila de la tabla que diga «Seguir». Hoy se espera `a1cea2507`, con `true` / `true` / `false` |
-| 4 | Cargar las variables en Coolify y crear las cuentas de servicio. **Borrar, si están, los topes de correo de antes:** `NOTIFICACIONES_CORREO_TOPE_DIARIO` (500) y `NOTIFICACIONES_CORREO_RESERVADO` (200); con ellos se pasa el límite diario de la casilla | Paso 1 | Paso 1-B: `SEGUIR` |
-| 5 | Anotar los valores y comprobar los apagados | Paso 1-D | `SEGUIR` en todas las comprobaciones, también la de los topes de correo |
-| 6 | Mirar la base y los datos | Pasos 2-B y 3 | Ninguna fila que diga «Parar», y `SEGUIR` en `fichas`, en los días cerrados y en los expedientes de medidas |
-| 7 | Ensayar el esquema en una copia, con TEST andando, si el pase trae #1071 | Paso 3-B | Lo que dice el paso |
-| 8 | Cerrar la entrada, respaldar y **probar** el respaldo | Paso 4, **antes de las 16:00 de Bolivia** | `RESTAURA BIEN` y dos líneas iguales |
-| 9 | Proteger PostgreSQL contra reinicios | Paso 4-B | `init=true` y `MISMA BASE` |
-| 10 | Instalar los guiones del pase | Paso 4-C | Seis `igual`, un `1` y `SEGUIR` |
-| 11 | Avisar que se puede fusionar, y esperar la app nueva | Paso 5 | `SEGUIR`, con la dirección de la app |
-| 12 | Crear los canales de mensajes | Paso 5-B | `rc=0`, y `SEGUIR` |
-| 13 | Detener los servicios viejos (`17`), construir y desplegar. **Abre la entrada solo** | Paso 6, **antes de las 18:00 de Bolivia** | `listo en <código>` |
-| 14 | Esperar a que el gateway encuentre a todos, y crear un grupo de prueba | Paso 7, `gateway_ve` | `SEGUIR`, y el grupo creado |
-| 15 | Los seis frenos | Paso 7 | `SEGUIR` en todos. Con un `PARAR`, cerrar la entrada |
-| 16 | Las cuatro confirmaciones con código, con la app nueva | Paso 7 | Sin código se rechaza, con código sale |
-| 17 | Las alarmas: crear su cuenta y ver la de prueba | Paso 7 | Una persona la ve en la campana, y llega al correo |
-| 18 | El resto de las comprobaciones | Paso 7, hasta 7-I | Lo que dice cada una. **No cerrar ningún día antes del 7-I** |
-| 19 | Avisar que TEST volvió: actualizar la app antes de entrar. Si el pase trae la 225, avisar a quien mira los tableros que grupos y volumen comprometido suben de golpe por una corrección | Paso 7 | — |
-| 20 | Prender lo automático | Paso 8 | Los dos temporizadores en la lista |
+| 1 | Abrir la terminal, y mirar versión y memoria | «Antes de empezar» | `1`, versión `a1cea2507` y `SEGUIR` |
+| 2 | Cargar en Coolify las claves y direcciones nuevas. **Los interruptores no: van el domingo** | 1 | — |
+| 3 ★ | Crear las cuentas de servicio y cargarlas en Coolify | 1 y 1-B | `SEGUIR` |
+| 4 | Mandar el correo de prueba, y ver que nadie del personal quede afuera | 1-C | `MANDADO`, recibido, y ninguna fila `FRENA` |
+| 5 | Anotar los valores de hoy y ver que lo apagado siga apagado | 1-D | `SEGUIR` en todas |
+| 6 | Mirar la base y los datos | 2-B y 3 | Ninguna fila `PARAR` |
+| 7 ★ | Ensayar el cambio de base en una copia | 3-B | `SEGUIR` |
 
-**Necesita a otras personas:** Contabilidad (avisada antes, por lo atrasado que se asienta), alguien de Sistemas que vea la alarma, dos personas de prueba para el paso 16, dos oficiales de Cumplimiento (`OFICIAL_CUMPLIMIENTO`) y dos operadoras de publicidad (`OPERADOR_PUBLICIDAD`) para probar el alta de un negocio y las apelaciones, y quien decide si hay que volver atrás.
+## Domingo
 
-**Volver atrás:** «Si algo sale mal», en la guía. Se pierde lo que se haya cargado en TEST después del respaldo del paso 8.
+| Hora | # | Qué hace | Paso de la guía | Tiene que salir |
+|---|---|---|---|---|
+| 07:00 | 8 | Confirmar con la orquestadora que se hace. Repetir las filas 1, 5, 6 y 7, y las comprobaciones de la corrida completa y de «piezas» | «Antes de empezar», 1-D, 3 y 3-B | `SEGUIR` en todas |
+| 07:30 | 9 | Pausar lo automático, y recién después cargar los interruptores: transferir y comprar en `true`, vencimiento de compras en `-` | 2 y 1 | El despliegue automático dice `inactive` |
+| 08:00 | 10 | **Cerrar TEST**, respaldar y **probar** el respaldo | 4 | `RESTAURA BIEN` y dos líneas iguales |
+| | 11 | Proteger la base e instalar los guiones | 4-B y 4-C | `MISMA BASE`, y seis `igual` |
+| 08:30 | 12 | Avisar a la orquestadora: **fusiona ella, nadie más**. Mientras se arma la app, crear los canales | 5 y 5-B | `SEGUIR`, con la dirección de la app |
+| 09:00 | 13 | Detener los servicios viejos, construir y desplegar. **Al terminar, abre la entrada solo** | 6 | `listo en <código>` |
+| 11:10 | 14 | Comprobar todo, con las otras personas | 7, hasta 7-I | `SEGUIR` en todos los frenos |
+| 12:40 | 15 | Mandar el aviso de que TEST volvió | [AVISO](./AVISO-A-QUIENES-PRUEBAN.md) | — |
+| | 16 | Volver a prender lo automático | 8 | Los dos temporizadores en la lista |
+
+De 12:40 a 14:00 es margen. Las horas son estimadas: nadie midió la construcción en el servidor.
+
+- **Si a las 14:00 no dice `listo en`:** avisar a la orquestadora. Volver atrás tiene que terminar antes de las 20:00.
+- **No se cierra TEST después de las 12:00.** La guía frena recién a las 16:00, pero ya no alcanza para las 6 horas y volver atrás.
+- **Volver atrás:** «Si algo sale mal», en la guía. Se pierde lo que se cargó en TEST después del respaldo de la fila 10.
+
+## Personas que hacen falta el domingo
+
+Una misma persona puede cubrir dos filas, salvo donde dice «distintas».
+
+| Quién | Cuántas | Cuándo | Para qué |
+|---|---|---|---|
+| Quien opera el servidor, con acceso a Coolify | 1 | 07:00 a 14:00 | Toda esta hoja |
+| Quien decide volver atrás | 1 | 08:00 a 14:00, por teléfono | Si algo falla |
+| Dos personas de prueba, con teléfono y la app nueva | 2 distintas | 11:10 a 12:40 | Transferir, comprar, retirar y pagar una cuota |
+| Superusuario o administrador, con autenticador activo | 2 distintas | 11:10 a 12:40 | Entrar al backoffice, y dar un rol que aprueba la otra |
+| Sistemas | 1 | 11:10 a 12:40 | Ver la alarma de prueba en su campana |
+| Cumplimiento (`OFICIAL_CUMPLIMIENTO`) | 2 distintas | 11:10 a 12:40 | Aprobar un cliente nuevo, y probar una apelación: quien rechazó no la resuelve |
+| Quienes proponen y aprueban parámetros financieros | 2 distintas | 11:10 a 12:40 | La espera de un día para retirar a una cuenta nueva (7-B). Sin eso no se avisa que TEST volvió |
+| Tesorería y Contabilidad | 1 y 1, distintas | Avisadas el sábado; disponibles desde las 11:10 | Contabilidad pasa a conciliar la custodia, y ve lo atrasado que se asienta |
+
+**Las dos operadoras de publicidad que pedí antes no hacen falta en el paso 1:** eran para el alta de negocios nueva, que va en el paso 2.

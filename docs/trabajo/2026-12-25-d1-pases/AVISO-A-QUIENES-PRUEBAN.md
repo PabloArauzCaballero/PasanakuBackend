@@ -1,0 +1,38 @@
+# Avisos a quienes prueban TEST (paso 1)
+
+La parte de los retiros la aprobó la orquestadora.
+
+## 1. El sábado
+
+> **El domingo 27, de 08:00 a 14:00, AportaYa de prueba va a estar cerrado** porque instalamos una versión nueva. Puede volver antes: te avisamos.
+>
+> Terminá antes de las 07:30 lo que tengas a medias. Si algo sale mal y hay que volver a la versión anterior, se pierde lo que cargues después de esa hora.
+
+## 2. El domingo, cuando TEST volvió
+
+Se manda recién con todas las comprobaciones bien.
+
+> **AportaYa de prueba ya está abierto. Antes de entrar tenés que actualizar la app: es obligatorio.** Con la app anterior no vas a poder comprar, y otras cosas pueden fallar.
+>
+> **En Android**, bajá la app nueva de acá e instalala encima de la que tenés:
+> [DIRECCIÓN DE LA APP]
+>
+> **Qué cambia:**
+> - Transferir y comprar piden un código para confirmar.
+> - Si pedís dos retiros iguales, el segundo se rechaza. Esperá a que el primero termine y a que pasen 10 minutos desde que lo pediste, o cambiá el importe.
+> - Si te equivocás varias veces con tu contraseña actual al cambiarla, tenés que esperar, hasta una hora. Si no querés esperar, usá «Olvidé mi contraseña».
+>
+> **Lo que todavía no anda:**
+> - Registrar o cambiar desde la app la cuenta donde cobrás. Llega en una próxima versión.
+> - Si creaste un grupo, puede que no te deje invitar por número de teléfono. Mientras lo arreglamos, invitá con el enlace del grupo.
+>
+> Si algo falla, contanos qué estabas haciendo, a qué hora y el código de referencia que muestra la pantalla. No mandes contraseñas, códigos ni fotos de documentos.
+
+`[DIRECCIÓN DE LA APP]` es la que muestra el paso 5 de la guía. Si alguien prueba en iPhone, preguntar antes a la orquestadora cómo recibe la versión nueva.
+
+## 3. Al personal del backoffice, a la misma hora
+
+> El backoffice de prueba tiene versión nueva. **Cerrá la sesión y volvé a entrar**: con la sesión de antes, algunas pantallas te van a rechazar. Vas a necesitar tu autenticador. Si entrás a una pantalla que no es de tu cargo, volvés al Tablero sin explicación: es lo esperado.
+>
+> - **Tesorería** ya no concilia la custodia: ahora lo hace **Contabilidad**.
+> - No cierres días ni suspendas cuentas hasta que te avisemos.

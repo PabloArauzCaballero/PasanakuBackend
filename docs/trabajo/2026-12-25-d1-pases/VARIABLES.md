@@ -6,6 +6,8 @@ Nombres y valores **no secretos**. Lo secreto lleva 🔒 y nunca se escribe acá
 Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (d3d7f9ca5), más lo que suman los PR abiertos. Con `test` en e74ddb1b6 (#1001; #1132, de las 16:51 UTC, no suma variables) y `dev` en 6bbe43ddd, las nuevas son cinco: `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR`, `COMPRA_EXIGIR_SEGUNDO_FACTOR`, `RETIRO_DESEMBOLSO_MODO`, `QR_NEGOCIO_DE_PRUEBA_SOCIO` y `COMPLETAR_BILLETERAS_HABILITADO` (no tocarla). **El resto de la sección 1 hay que mirarlo igual**: que #1001 esté en `test` no prueba que alguien haya cargado las suyas.
 **No se vio qué hay cargado en Coolify**: por eso hay una columna «mirar». Se repite con `python3 ensayo/variables.py <antes> <después>`.
 
+> **Paso 1 de TEST (domingo 27/12):** no cargar `CUOTA_EXIGIR_SEGUNDO_FACTOR`, no tocar `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` y no tocar ninguna `CRIBADO_*`. Lo que diga distinto abajo vale para el paso 2. Manda [la guía](./GUIA-DEL-PASE.md).
+
 ## 1. TEST, con lo que ya está en `dev`
 
 | Variable | 🔒 | Qué cargar | Si falta |
@@ -80,8 +82,8 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `IDENTIDAD_SIEMBRA_ARCHIVO` | no | CU-197 | No cargarla | Vacía: no se siembra a nadie |
 | `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |
 | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | #1070 | `1:<llave>` y `1`, **recién cuando entre el reparto por prioridad** (condición 103). **No reemplazarla después**: agregar una versión. Es la misma para `identidad` y `notificaciones` | No salen los avisos de seguridad: **el pase no sigue** |
-| `CRIBADO_DOBLE_DISPONIBLE` | no | #977 y la 216 | **No cargarla; borrarla si está**, también en `false` | Lo que manda es la siguiente, con la 216 desplegada |
-| `CRIBADO_LISTAS_SIMULADAS` | no | la 216 (E7) | **`true`, solo en TEST, recién en el paso 7** (lo decidió el usuario) | El control de listas no contesta y no se completa el alta de ningún negocio |
+| `CRIBADO_DOBLE_DISPONIBLE` | no | #977 y la 216 | **Paso 1: dejarla como esté. Paso 2: borrarla**, también en `false` | Sin ella y sin la 216, nadie puede aprobar el alta de un negocio |
+| `CRIBADO_LISTAS_SIMULADAS` | no | la 216 (E7), paso 2 | **`true`, solo en TEST, recién en el paso 7 de la guía del paso 2** (lo decidió el usuario) | En el paso 1 no hace nada |
 | `CUENTA_LOGICA_BANCO_PROPIO_BOB` | no | E15 `-h14` | `1.1.04` en TEST, con esa cuenta ya sembrada. En producción, **vacía** hasta que Contabilidad confirme cuenta y banco | Pagos a proveedores y cobros quedan esperando; no se pierde nada |
 | `URL_COMPROBAR_EXTRACTO` | no | E15, sin entrar todavía | La dirección pública donde se comprueba un extracto | Sin ella, o sin la cuenta de servicio de `nucleo-financiero`, el extracto responde 503 |
 | `INVERSIONES_ORDENES_HABILITADAS` | no | #1004 | **Nada.** No se enciende en ningún ambiente hasta que Contabilidad defina la cuenta y exista su asiento (condición 270) | Queda en `false`, que es lo decidido |
