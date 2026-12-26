@@ -450,6 +450,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 303 | TEST | Semillas de tarifas sin repetidos al desplegar en días distintos (corrida chica) | E13, R7, R4, D1 |
 | 304 | TEST, paso 2 | La entrega pagada registra su fecha y el importe entregado (no mueve plata) | E1, R7, R1 |
 | 305 | TEST, paso 2 | Recorrido del dinero de punta a punta en la CI, que falle si no encuentra pruebas | T2, R1 |
+| 306 | TEST, paso 2 | El aviso de ticket vencido se dirige por permiso (TICKET_ATENDER), no por nombre de rol; `rutas-por-rol.txt` no se agranda, tampoco por la 268 | E5, E12, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
