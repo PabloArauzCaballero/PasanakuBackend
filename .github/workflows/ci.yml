@@ -1439,7 +1439,7 @@ jobs:
       - name: 18b · e2eTest — nucleo-financiero y comun-mensajeria
         run: |
           python3 -I scripts/ci/e2e_ejecutadas.py --self-test
-          ./gradlew :servicios:nucleo-financiero:e2eTest :plataforma:comun-mensajeria:e2eTest
+          ./gradlew :servicios:nucleo-financiero:e2eTest --rerun :plataforma:comun-mensajeria:e2eTest --rerun
           python3 -I scripts/ci/e2e_ejecutadas.py :servicios:nucleo-financiero :plataforma:comun-mensajeria
 
   # --------------------------------------------------------------------- e2e --

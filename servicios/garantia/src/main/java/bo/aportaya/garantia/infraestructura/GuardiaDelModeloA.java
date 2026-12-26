@@ -46,7 +46,8 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
                 "El modelo A esta encendido (MODELO_A_HABILITADO) y le faltan piezas. Puertos sin adaptador: "
                         + String.join(", ", PUERTOS_SIN_ADAPTADOR) + ". Reglas que nadie llama: "
                         + String.join(", ", REGLAS_QUE_NADIE_LLAMA) + ". Eventos sin oyente: "
-                        + String.join(", ", EVENTOS_SIN_OYENTE) + ". Ponelo en false. Todo lo que falta: " + GUIA_PARA_ENCENDER);
+                        + String.join(", ", EVENTOS_SIN_OYENTE) + ". Ponelo en false. Todo lo que falta: "
+                        + GUIA_PARA_ENCENDER);
     }
 
     static Stream<String> faltantes() {
