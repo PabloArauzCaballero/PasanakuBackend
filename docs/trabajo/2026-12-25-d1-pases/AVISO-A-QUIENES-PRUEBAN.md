@@ -1,4 +1,4 @@
-# Avisos a quienes prueban TEST (paso 1)
+# Avisos a quienes prueban TEST (pase único del domingo 27/12)
 
 La parte de los retiros la aprobó la orquestadora.
 
@@ -24,10 +24,14 @@ Se manda recién con todas las comprobaciones bien.
 > - Si pedís dos retiros iguales, el segundo se rechaza. Esperá a que el primero termine y a que pasen 10 minutos desde que lo pediste, o cambiá el importe.
 > - Si te equivocás varias veces con tu contraseña actual al cambiarla, tenés que esperar, hasta una hora. Si no querés esperar, usá «Olvidé mi contraseña».
 >
+> **Qué hay de nuevo:**
+> - **Tus avisos** quedan guardados en la app: tocá la campana para verlos, aunque el teléfono no haya sonado. La publicidad va en su propia pestaña.
+> - Podés **anular una invitación** que hiciste por número, e invitar a otra persona sin cerrar la app.
+> - Si abrís una invitación que no es para vos, la app te lo explica.
+> - Podés ver **anuncios** de negocios dentro de la app. Siempre dicen «Publicidad».
+>
 > **Lo que todavía no anda:**
 > - Cuando invitás a alguien por su número, la app no le avisa. Mandale vos el enlace que aparece en pantalla.
-> - Si la app dice que ese número ya tiene una invitación, cerrala del todo y volvé a abrirla antes de invitar a otra persona.
-> - Una invitación hecha por número no se puede anular desde la app. El enlace del grupo sí.
 > - Registrar o cambiar desde la app la cuenta donde cobrás. Llega en una próxima versión.
 >
 > Si algo falla, contanos qué estabas haciendo, a qué hora y el código de referencia que muestra la pantalla. No mandes contraseñas, códigos ni fotos de documentos.
@@ -39,7 +43,8 @@ Se manda recién con todas las comprobaciones bien.
 > El backoffice de prueba tiene versión nueva. **Cerrá la sesión y volvé a entrar**: con la sesión de antes, algunas pantallas te van a rechazar. Vas a necesitar tu autenticador. Si entrás a una pantalla que no es de tu cargo, volvés al Tablero sin explicación: es lo esperado.
 >
 > - **Tesorería** ya no concilia la custodia: ahora lo hace **Contabilidad**.
-> - **Soporte:** el sistema todavía no avisa cuando un ticket se vence. Revisá la bandeja a mano, varias veces por día.
+> - **Soporte:** si un ticket se vence, ahora le llega un aviso a quien lo atiende.
+> - **Publicidad:** quien crea una campaña no la puede aprobar, y quien sube una imagen no la puede revisar. Lo hace otra persona. Un borrador viejo que no dice quién lo creó no se puede activar: duplicalo.
 > - No cierres días ni suspendas cuentas hasta que te avisemos.
 
 ## 4. Solo si hubo que volver a la versión anterior

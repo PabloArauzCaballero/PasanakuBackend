@@ -2,7 +2,7 @@
 
 Compara `2dbb9fbc1` (el pase del #1203) con `2dd060be4` (#1205, que contiene `dev` ace97e8dc). Son 149 commits y 1008 archivos. Leído en el código; lo ensayado dice «ensayado».
 
-**Resumen:** la persona del servidor no carga ninguna variable nueva. Se suman 2 canales, un cambio de base que corre solo y una red de Docker que se crea sola.
+**Resumen:** el código nuevo no pide cargar ninguna variable más que el paso 1. Lo pendiente está en [VARIABLES.md](./VARIABLES.md#qué-cargar-para-este-pase). Se suman 2 canales, un cambio de base que corre solo y una red de Docker que se crea sola.
 
 | Qué | Cambia | Qué hacer |
 |---|---|---|
@@ -11,7 +11,7 @@ Compara `2dbb9fbc1` (el pase del #1203) con `2dd060be4` (#1205, que contiene `de
 | **Canales de Kafka** | 2 nuevos: `aportaya.publicidad.campana_pausada` y `…campana_reanudada`. Total esperado 502; contra TEST faltan 94 | Los crea la misma función del paso 3-C, con el código final |
 | **Esquema** | Ver abajo | Corre solo. Ensayado dos veces |
 | **Semillas** | 5 públicos de anuncios y el aviso `AVISO_COMERCIAL` | Corre solo |
-| **Cuentas de servicio** | Sin cambios: 11 antes de fusionar; `notificaciones` y `alarmas`, después | Igual que antes |
+| **Cuentas de servicio** | Las variables de las 13 cuentas tienen que estar en Coolify **antes de desplegar**, incluidas `NOTIFICACIONES_SERVICIO_*` y `ALARMAS_SERVICIO_*`: sin ellas, el guion del servidor se niega a desplegar | La etapa `cuentas` deja listos los archivos el sábado; las cuentas de esos dos se crean después, con esos mismos valores |
 | **Roles y permisos** | Las semillas de permisos no cambian. El aviso de ticket vencido llega a quien tenga `TICKET_ATENDER` | Nada |
 | **Entrada (Kong)** | Rutas nuevas `/api/v1/bandeja` y `/api/v1/anuncios`, con sesión | Se despliega junto con lo demás |
 | **Orden de servicios** | Sin cambios: el esquema primero y todos los servicios juntos | No desplegar servicios sueltos |

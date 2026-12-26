@@ -54,6 +54,7 @@ correr() { # etapa · «para»: se detiene en el primer PARAR
     case " ${_r[*]} " in *" toca-la-base "*) date > "$_P/estado/base-tocada" ;; esac
     _seg=$(grep -oE '\bsleep [0-9]{3,}' "$_P/bloques/$_id.sh" | grep -oE '[0-9]+' | sort -n | tail -1)
     printf '[%s/%s] %s%s ... ' "$_i" "$_total" "$_que" "${_seg:+ (espera $((_seg / 60)) minutos)}"
+    case " $_reglas " in *toca-la-base*) printf '\n    tarda cerca de dos horas; se mira desde otra terminal con: bash pase/pase.sh ver\n    ' ;; esac
     while :; do
       cd "$_RAIZ" || exit 1
       (umask 077; : > "$_f")

@@ -125,8 +125,9 @@ j_interruptores() {
 j_topes() {
   local bajo
   [ "$(wc -l < "$1")" = 1 ] && grep -qE '^/identidad-.* cpu=2000000000 memoria=1073741824 reinicios=0$' "$1" || { echo "PARAR: algun servicio se reinicio, o identidad no tiene sus topes"; return; }
-  bajo=$(awk '{s=$1; sub(/^\//, "", s); sub(/-[a-z0-9]{20,}(-[0-9]+)?$/, "", s); c=$2; m=$3; sub(/.*=/, "", c); sub(/.*=/, "", m)} NR==FNR {C[s]=c; M[s]=m; next} s in C && ((c+0>0 && c+0<C[s]+0) || (m+0>0 && m+0<M[s]+0)) {print s}' respaldos/topes-antes.txt respaldos/topes-despues.txt | paste -sd' ')
-  [ -z "$bajo" ] && echo SEGUIR || echo "PARAR: tienen menos que antes: $bajo"
+  sin_marca() { sed -nE 's#^/?([a-z-]+[a-z])(-[a-z0-9]{20,}(-[0-9]+)?)? cpu=([0-9]+) memoria=([0-9]+).*#\1 \4 \5#p' "$1"; }
+  bajo=$(awk 'NR==FNR {C[$1]=$2; M[$1]=$3; next} $1 in C {n++; if (($2>0 && $2<C[$1]) || ($3>0 && $3<M[$1])) print $1} END {if (n<17) print "se compararon solo " n+0}' <(sin_marca respaldos/topes-antes.txt) <(sin_marca respaldos/topes-despues.txt) | paste -sd' ')
+  [ -z "$bajo" ] && echo SEGUIR || echo "PARAR: tienen menos que antes, o no se pudo comparar: $bajo"
 }
 j_ultimo_cero() { grep -qx 'salida 0' "$1" && [ "$(tail -n 1 "$1")" = 0 ] && echo SEGUIR || echo "PARAR: quedaron mensajes apartados"; }
 j_llaves() {

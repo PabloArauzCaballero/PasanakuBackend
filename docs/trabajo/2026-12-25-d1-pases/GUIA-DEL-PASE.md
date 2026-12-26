@@ -1093,24 +1093,6 @@ queda apartado: **no se paga hasta reprocesarlo**, en el paso 7.
 git -C repo fetch -q origin "$PASE" && git -C repo show FETCH_HEAD:despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql | sql -X
 ```
 
-**Políticas de mora sin moneda, si el pase trae #1137.** Solo lee. Cuenta el texto, no el código de salida:
-
-```bash
-git -C repo fetch -q origin refs/pull/1137/head
-git -C repo show FETCH_HEAD:despliegue/diagnosticos/politicas_de_mora_sin_moneda.sql | sql -X | tee respaldos/mora-sin-moneda.txt; grep -qx ' *SEGUIR *' respaldos/mora-sin-moneda.txt && echo "=> SEGUIR" || echo "=> PARAR"
-```
-
-Si dice `=> PARAR`, cada política listada deja de generar recargos hasta que quien la definió le cargue la moneda. No suponer que son bolivianos. Avisar antes de seguir.
-
-**Medición de operaciones, si el pase trae la entrega de E18.** Con los umbrales y la cotización que van a regir ya cargados. Solo lee y da solo números:
-
-```bash
-git -C repo fetch -q origin claude/e18-cribado-personas-20261225
-( umask 077; git -C repo show FETCH_HEAD:despliegue/ensayos/formularios_primera_corrida.sql | sql -X -v ON_ERROR_STOP=1 > respaldos/medicion-antes.txt ) && echo guardado
-```
-
-Pasarle los dos cuadros a Cumplimiento. En TEST es solo informativo. Si después cambian los umbrales o la cotización, se repite.
-
 **Topes de retiro, si el pase trae #1095.** Desde el pase, **quien ya superó su tope no puede retirar hasta el día o el mes siguiente**. Correr la consulta «Contar antes» de `docs/operacion/cupo-de-retiros.md`
 (la versión del pase) y guardar la salida en `respaldos/`. Si da más de cero, avisar a quien atiende reclamos antes de reabrir: no es
 una falla. La persona ve `AP-CU40-02` (importe) o `AP-CU40-03` (cantidad), y el tope se renueva a la medianoche de La Paz.
@@ -2223,9 +2205,6 @@ sql -tAc 'SELECT aportes.fn_ops_devoluciones_de_mas()'
 **Para Tesorería, si el pase trae el paquete de E11:** antes de saldar a mano una restitución, mirar que esa cuota no se haya reembolsado; si no, la persona cobra dos veces. Quien se fue de un grupo y volvió antes del pase tiene aportes
 que no dicen con cuál participación fueron: al terminar el grupo aparecen en «Grupos por revisar».
 
-**Medición de operaciones, si el pase trae la entrega de E18.** Corre cada dos minutos, de a 10.000 operaciones. Cuando termine de ponerse al día, repetir la consulta del paso 3: `TOTAL` tiene que dar `0`, salvo por operaciones
-nuevas. Si no baja a `0`, no dar por bueno el pase y avisar a E18 y a Cumplimiento.
-
 **Pagos y cobros propios de la empresa, si el pase trae la condición 121.** Quedan esperando a propósito hasta que Contabilidad confirme cuál es el banco propio. No es una falla y no se pierde nada. Responsable: Contabilidad.
 
 **Avisos de seguridad por correo.** Que los dos servicios tengan la misma llave (muestra un resumen, no la llave) y que ningún superusuario quede sin aviso:
@@ -2319,17 +2298,6 @@ Quien tenía aprobado un límite mayor todavía no lo tiene en su billetera. Con
 1. En Coolify, `RETIROS_CUPO_PONER_AL_DIA=true`, y redesplegar `nucleo-financiero`. Su registro dice en cuántas billeteras lo escribió.
 2. Repetir la consulta del paso 3: tiene que dar lo mismo, salvo por los retiros nuevos.
 3. **Volver la variable a `false`** y redesplegar.
-
-## Paso 7-G · Contar fotos viejas con ubicación (no cambia nada, si el pase trae la rama de fotos de E9)
-
-Va **después** de desplegar, cuando las fotos nuevas ya se guardan limpias. Imprime solo totales por carpeta. **Sin ensayar por D1:** el guion todavía no está subido.
-
-```bash
-( export ARCHIVOS_URL=http://minio:9000 ARCHIVOS_USUARIO=$(docker exec aportaya-minio printenv MINIO_ROOT_USER) ARCHIVOS_CLAVE=$(docker exec aportaya-minio printenv MINIO_ROOT_PASSWORD)
-  git -C repo show origin/test:scripts/contar_fotos_con_ubicacion.py | docker run --rm -i --network aportaya-interna -e ARCHIVOS_URL -e ARCHIVOS_USUARIO -e ARCHIVOS_CLAVE python:3-alpine python - ) | tee respaldos/fotos-con-ubicacion.txt
-```
-
-Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las versiones viejas lo decide el usuario con ese número. No frena el pase.
 
 ## Paso 7-H · Pagar una cuota (freno para cerrar el pase)
 
@@ -2536,7 +2504,7 @@ Después, avisar a la orquestadora: ella deshace la fusión en `test`. El guion 
 read -r D VIEJO < respaldos/pase-en-curso.txt; git -C repo fetch -q origin test && git -C repo diff --quiet "$VIEJO" FETCH_HEAD -- . ':!docs' && echo SEGUIR || echo "PARAR: test todavia tiene el pase"
 ```
 
-Con esa confirmación:
+Los guiones del servidor quedan los nuevos: también construyen la versión de antes. Con esa confirmación:
 
 <!-- pase: volver2 | juez=desplegado -->
 ```bash
@@ -2577,6 +2545,7 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Esperar la app nueva (paso 5), también con TEST cerrado | Entre 16 y 23 minutos en las tres últimas que salieron bien |
 | Ida y vuelta de T1, 26/12, a 1ce683ec4: corte sin construir, y vuelta atrás | 146 y 167 segundos. Canales de a tres, 229 segundos; de a uno, 536. Con el paso 3-C, eso queda fuera del corte |
 | Ensayo de T1, 26/12, con la versión anterior (7db59ce4c) | Corte de 144 segundos y vuelta atrás de 169, sin construir. Cambio de la base: 17 segundos, a la primera, con los 17 detenidos |
+| Guiones de esta guía, 26/12, contra un servidor simulado con una base sintética | `cerrar`, `desplegar`, `volver` y `reabrir` terminaron en `SEGUIR`, con el cambio de base real. Sin construir ni levantar servicios |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
 Las consultas del paso 3 están completas. Se vuelven a bajar el día del pase, por si cambiaron.
