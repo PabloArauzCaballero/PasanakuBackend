@@ -1,0 +1,155 @@
+Bateria sobre los guiones bdd403577, servidor simulado. Los de 489fa6b9b NO tienen su bateria: se detuvo por orden.
+
+== fallas.txt
+== correo
+Gmail contesta bien                            SEGUIR
+Gmail rechaza la credencial                    PARAR: Gmail rechazo pedir el permiso: HTTP 400. Si es 400 o 401 al pedir el permiso, la credencial vencio
+sin destino                                    PARAR: falta el destino
+Coolify caido                                  PARAR: NOTIFICATION_EMAIL_PROVIDER no es gmail_api en Coolify
+falta NOTIFICATION_EMAIL_PROVIDER en Coolify   PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 479
+falta GMAIL_REFRESH_TOKEN en Coolify           PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 479
+== cuentas
+el guion de cuentas no llega al final          PARAR: el guion de cuentas no llego al final · Paso 1 · Las cuentas de servicio · guia, linea 307
+sano                                           SEGUIR
+== lecturas que fallan
+   Paso 3 · Transferencias viejas a un grupo
+   Paso 3 · Tipo de cambio
+   Paso 3 · Tamaño de las tablas
+   Paso 3 · Control de listas: no se toca nada
+sano                                           SEGUIR
+la base corta las consultas                    PARAR: una consulta fallo (3) · Paso 3 · Transferencias viejas a un grupo · guia, linea 987
+3
+falta una tabla                                PARAR: una consulta fallo (3) · Paso 3 · Transferencias viejas a un grupo · guia, linea 987
+Coolify caido al preparar                      PARAR: no se pudieron leer de Coolify las cuentas de servicio · Paso 1-B · Probar la lectura de Coolify (no cambia nada) · guia, linea 353
+4
+falta un archivo instalado                     PARAR: los guiones estan incompletos o alguien los cambio. Repetir el paso 1 de la hoja corta
+== canales
+   canales en Kafka: 422
+preparar dijo PARAR                            PARAR: antes hay que terminar bien «preparar», con este mismo codigo (33248b721)
+   canales en Kafka: 422
+Kafka con poca memoria                         PARAR: Kafka tiene menos memoria de la necesaria · Paso 3-C · Se hace el sábado · guia, linea 1365
+   canales en Kafka: 422
+a preparar solo le falta el CI                 PARAR SOLO POR EL CI: hoy es lo esperado. Se puede seguir con «canales»; para «cerrar» hay que repetir «preparar» y que diga SEGUIR
+SOLO-CI
+canales, con eso                               SEGUIR
+   canales en Kafka: 516
+cerrar, con eso                                PARAR: antes hay que terminar bien «preparar», hace menos de 12 horas, con este mismo codigo (33248b721)
+cerrar sin canales                             PARAR: antes hay que terminar bien «canales», con este mismo codigo (33248b721)
+== volver
+cerrar                                         SEGUIR
+34 personas y 25 movimientos
+volver, sin haber cambiado la base             PARAR: la base no se cambio, no hay nada que volver atras. Para abrir TEST como estaba: bash pase/pase.sh reabrir
+SEGUIR
+34 personas y 25 movimientos
+con una persona mas, cargada despues del respaldo: 35 personas y 25 movimientos
+respaldo cortado                               PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo �
+35 personas y 25 movimientos
+respaldo cortado casi al final                 PARAR: el respaldo no se pudo restaurar entero. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del
+35 personas y 25 movimientos
+respaldo ausente                               PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo �
+35 personas y 25 movimientos
+sin lugar en el disco                          PARAR: no hay lugar en el disco para restaurar: libres 1000 KB, hacen falta 87874. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que s
+35 personas y 25 movimientos
+ya se abrio, y escribe VOLVER                  No se hizo nada.
+Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este respaldo:
+  respaldo de las 18:11 del 26/12, hora de Bolivia
+  se pierden: 0 importe BOB
+  se pierden: 0 movimientos BOB
+  se pierden: 1 personas 
+  TEST YA SE ABRIO con la version nueva: hay personas que pudieron cargar datos.
+35 personas y 25 movimientos
+ya se abrio, con la palabra completa           SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+34 personas y 25 movimientos
+   andando: 19
+volver otra vez                                PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora
+== reabrir
+cerrar                                         SEGUIR
+abandonar con TEST cerrado                     PARAR: TEST esta cerrado. Antes, «reabrir»
+reabrir                                        SEGUIR: TEST esta abierto con la version de antes. El despliegue automatico sigue en pausa: si la orquestadora ya fusiono, tiene que deshacerlo. Si el pase no se hace: ba
+volver despues de reabrir                      PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora
+abandonar con la fusion sin deshacer           PARAR: test no tiene lo que esta desplegado. La orquestadora tiene que deshacer la fusion antes de prender lo automatico
+abandonar                                      SEGUIR: el despliegue automatico quedo prendido, y el pase abandonado
+0
+
+== cortes.txt
+== punto de partida
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: c85b28bb2
+    0
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-preparar.txt
+PARAR · Antes de empezar · Corrida completa del CI · guia, linea 115
+PARAR · Paso 1-B · Un token por cada cuenta, con lo cargado en Coolify · guia, linea 376
+PARAR · Paso 3 · Administradores sin ficha de personal · guia, linea 817
+PARAR · Paso 3 · Fondos de garantía · guia, linea 1202
+PARAR: 4 sin resolver
+cerrar · comando 081 (a los 0s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 084 (a los 0.3s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 085 (a los 2s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 086 (a los 0.4s): YA HABIA TERMINADO · estado al cortar: SEGUIR · al repetir: SEGUIR
+cerrar · comando 086 (a los 1.2s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 086 (a los 0.8s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 605 tablas
+   andando: 18 de 19 · construido: c85b28bb2
+   base con init: true
+cerrar · comando 087 (a los 0.1s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+guiones de antes guardados: bin-antes-20261226T221324Z
+== desplegar
+desplegar · comando 092 (a los 0.1s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+desplegar · comando 096 (a los 0s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+desplegar · comando 097 (a los 6s): YA HABIA TERMINADO · estado al cortar: SEGUIR · al repetir: SEGUIR
+34 personas, 645 tablas
+   andando: 19 de 19 · construido: 33248b721
+== desplegar otra vez, ya desplegado
+SEGUIR
+34 personas, 645 tablas
+   andando: 19 de 19 · construido: 33248b721
+== volver
+volver · comando 142 (a los 3s): cortado · estado al cortar: ninguno · al repetir: SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 26b2d714c
+== segundo pase, cortado con el cambio de base a medio aplicar
+SEGUIR
+desplegar · comando 097 ([ "$(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "select count(*) from information_schema.tables where table_type=\$\$BASE TABLE\$\$")" -gt 610 ]): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 645 tablas
+   andando: 19 de 19 · construido: 33248b721
+== volver
+SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: bbfa7431e
+== tercer pase, cortado con los servicios a medio reemplazar
+SEGUIR
+desplegar · comando 097 ([ "$(grep -c " si$" sim/contenedores)" -ge 6 ]): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 645 tablas
+   andando: 19 de 19 · construido: 33248b721
+== volver, cortado al volver a desplegar
+volver · comando 144 (a los 4s): cortado · estado al cortar: ninguno · al repetir: SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: a2ea21c39
+volver
+FIN
+
+== frenos.txt
+falta una cuenta en Coolify                          PARAR · Paso 1-B · Probar la lectura de Coolify (no cambia nada) · guia, linea 353
+un interruptor mal cargado                           PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 479
+un interruptor que va apagado                        PARAR · Paso 1-D · Reemplazo, disolución y traspaso, sin cargar · guia, linea 535
+el despliegue automatico sigue activo                PARAR: el despliegue automatico no quedo detenido · Paso 2 · Frenar lo automático · guia, linea 599
+son las 17                                           PARAR · Paso 4 · La hora · guia, linea 1382
+alguien fusiono en test antes de tiempo              PARAR · Paso 4 · La hora · guia, linea 1399
+la base no contesta                                  PARAR: una consulta fallo (1) · Paso 4 · La hora · guia, linea 1392
+sin escribir la palabra                              No se hizo nada.
+todo sano: cerrar                                    SEGUIR
+sin fusionar                                         PARAR · Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR · guia, linea 1526
+la app nueva no salio                                PARAR · Paso 5 · Esperar la app nueva antes de construir · guia, linea 1543
+un guion del servidor no es el del pase              PARAR: no son los guiones de test · Paso 6 · Antes de lanzarlo · guia, linea 1595
+el despliegue falla                                  PARAR: no termino en «listo en 33248b7», sino en «[2026-12-27T09:00:00] SIN DESPLEGAR - 1 construccion fallo». No abrir la entrada · Paso 6 · De
+reabrir despues de eso                               PARAR: la base ya pudo cambiar, y el codigo de antes no sirve con ella. Usar «volver»
+hay un despliegue por detras                         PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+todo sano: desplegar                                 SEGUIR
+faltan canales                                       PARAR · Seis frenos, antes de avisar que TEST volvió · 1 · Ningún canal sin crear · guia, linea 1814
+retiros de negocios encendidos                       PARAR · Seis frenos, antes de avisar que TEST volvió · 4 · Los retiros de negocios, apagados · guia, linea 1844
+una pagina no contesta                               PARAR: alguna pagina no contesta bien · Paso 7 · Comprobar · guia, linea 1751
+todo sano: comprobar                                 SEGUIR
+abrir                                                PARAR · Paso 3 · Administradores sin ficha de personal · guia, linea 817
+1
+volver despues de abrir                              PARAR: la base no se cambio, no hay nada que volver atras. Para abrir TEST como estaba: bash pase/pase.sh reabrir

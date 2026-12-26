@@ -1,9 +1,15 @@
-> **AVANCE: 15 / 16 — 93,8 %.**
+> **AVANCE: 13 / 16 — 81,3 %.**
+
+> **PARADO por orden el 26/12, a las 22:25 UTC. Nadie empieza en el servidor.** Lo de este recuadro manda sobre lo que sigue.
+> - **Última versión de los guiones: `489fa6b9b`.** Corrige que `comprobar`, `volver` y las demás etapas dieran siempre `PARAR` después de desplegar, porque el servicio `alarmas` usa la imagen del esquema. **Su batería de pruebas se cortó: sin verificar.** Por eso H1.S3.M9 y H1.S3.M10 vuelven a `A MEDIAS`.
+> - **`HOJA-CORTA.md` todavía apunta a `bdd403577`, que tiene ese defecto.** Falta cambiar el commit del paso 1.
+> - Con `bdd403577` la batería terminó: [salida](./evidencia/bateria-bdd403577.txt). `abrir` dio `PARAR` por los datos de demostración.
+> - Falta: repetir `todo.sh` con `489fa6b9b`, la revisión independiente, la corrida completa del CI y el código final del pase.
 
 # Reporte — Guía del pase completo a TEST y ensayo de datos
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s2-guia-pase-completo-20261226`
-- Código del pase: `2dd060be4` (PR #1205, ya en `dev` como `33248b721`, sin diferencias fuera de `docs/`), sobre `test` en `2cb096d08`.
+- Código del pase: `33248b721` (`dev`; es el PR #1205, `2dd060be4`, sin diferencias fuera de `docs/`), sobre `test` en `2cb096d08`.
 - Peldaño de evidencia: `TESTED` para la guía y los guiones; el servidor real no se tocó.
 - **Empezar por:** [HOJA-CORTA.md](../2026-12-25-d1-pases/HOJA-CORTA.md).
 
