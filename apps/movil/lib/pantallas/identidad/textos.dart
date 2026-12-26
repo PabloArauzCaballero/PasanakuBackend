@@ -176,8 +176,6 @@ class TextosIdentidad {
       'escribinos a soporte.';
   static const ingresarFaltaDato =
       'Escribí tu celular (o correo) y tu contraseña para ingresar.';
-  static const dispositivoDeConfianza =
-      'Confiar en este dispositivo por 30 días';
   static const tusDispositivos = 'Tus dispositivos';
   static const revocar = 'Revocar';
 

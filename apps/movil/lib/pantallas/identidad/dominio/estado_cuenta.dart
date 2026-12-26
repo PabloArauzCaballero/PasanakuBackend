@@ -85,56 +85,6 @@ final perfilProvider = NotifierProvider<PerfilNotifier, EstadoPerfil>(
   PerfilNotifier.new,
 );
 
-/// CU-09 — cambiar credenciales y solicitar la baja.
-class EstadoContrasena {
-  const EstadoContrasena({
-    this.actual = '',
-    this.nueva = '',
-    this.enviando = false,
-    this.error,
-  });
-  final String actual;
-  final String nueva;
-  final bool enviando;
-  final String? error;
-
-  EstadoContrasena copiarCon({
-    String? actual,
-    String? nueva,
-    bool? enviando,
-    String? error,
-  }) => EstadoContrasena(
-    actual: actual ?? this.actual,
-    nueva: nueva ?? this.nueva,
-    enviando: enviando ?? false,
-    error: error,
-  );
-}
-
-class ContrasenaNotifier extends Notifier<EstadoContrasena> {
-  @override
-  EstadoContrasena build() {
-    ref.watch(generacionDeSesionProvider);
-    return const EstadoContrasena();
-  }
-
-  void actualizar({String? actual, String? nueva}) =>
-      state = state.copiarCon(actual: actual, nueva: nueva);
-
-  Future<void> confirmar() {
-    throw UnimplementedError(
-      'CU-09: el contrato de identidad todavía no expone esta operación. El '
-      'cliente Dart está generado y en uso (CU-01 y CU-04 ya lo llaman): lo que '
-      'falta es el endpoint, no el cliente.',
-    );
-  }
-}
-
-final contrasenaProvider =
-    NotifierProvider<ContrasenaNotifier, EstadoContrasena>(
-      ContrasenaNotifier.new,
-    );
-
 /// CU-09 — baja de cuenta: confirmación explícita, sin recolectar motivo (la
 /// maqueta no pide uno; declarado como supuesto en el informe).
 class BajaNotifier extends Notifier<bool> {
