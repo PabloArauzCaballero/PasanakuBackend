@@ -30,7 +30,7 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 **Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). La versión de TEST 3e2d52360 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. Se arregla con la app de E2 (`-h7`), que llega con el pase. **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
 
-**No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7. Los retiros de negocios, además, no se encienden en ningún ambiente hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez (orquestadora). El resto de los requisitos está en `RIESGOS-MAIN.md`.
+**No encender las inversiones (`INVERSIONES_ORDENES_HABILITADAS`, y con el aliado `INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7. Los retiros de negocios, además, no se encienden en ningún ambiente hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez (orquestadora). El resto de los requisitos está en `RIESGOS-MAIN.md`.
 
 ## Antes de empezar
 
@@ -366,12 +366,12 @@ docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRIN
 
 Una variable que no figura toma el valor por omisión del código. Pasarle el archivo a T2 y a la orquestadora: no tiene claves ni datos personales, porque de lo que no está en la lista no muestra el valor.
 
-**Dos interruptores que tienen que seguir apagados** (condición 179). Mira lo que hoy corre en TEST, no lo cargado en Coolify, y solo muestra esos dos:
+**Tres interruptores que tienen que seguir apagados** (condiciones 179 y 270). Mira lo que hoy corre en TEST, no lo cargado en Coolify, y solo muestra esos tres:
 
 ```bash
 apagados() {
   local mal=0 par s v c x
-  for par in inversiones:INVERSIONES_ALIADO_MODO:deshabilitado nucleo-financiero:SOCIOS_RETIROS_HABILITADOS:false; do
+  for par in inversiones:INVERSIONES_ORDENES_HABILITADAS:false inversiones:INVERSIONES_ALIADO_MODO:deshabilitado nucleo-financiero:SOCIOS_RETIROS_HABILITADOS:false; do
     IFS=: read -r s v x <<<"$par"; c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1)
     if [ -z "$c" ]; then echo "$v: no encuentro $s"; mal=1; continue; fi
     val=$(docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n "s/^$v=//p")
@@ -596,6 +596,14 @@ if [ "$n" = 'sin leer' ] || [ "$m" = 'sin leer' ]; then echo PARAR; else echo SE
 - No copiar los archivos a un chat: tienen importes.
 
 **Descargos ya aceptados** (condición 261). Al desplegar, el sistema también los trata. **Falta la consulta de E6** (`despliegue/diagnosticos/recargos_de_descargos_aceptados.sql`, escrita y sin subir). Sin ella, no empezar. Solo lee, y da error si el rol no ve todas las filas. Anotar las tres cantidades: `SE_ANULA`, `PARA_TESORERIA` y `ESPERA_UN_PAGO`.
+
+**Inversiones vivas** (condición 270). Con el pase, invertir y rescatar se rechazan hasta que Contabilidad defina la cuenta. Cuenta lo que quedó sin terminar; solo lee:
+
+```bash
+v=$(de_d1 inversiones-vivas -tA -F'|' | awk -F'|' '$1 == 1 {print $2 + $3 + $4; v=1} END {if (!v) print "sin leer"}'); [ "$v" = 0 ] && echo SEGUIR || echo "PARAR: $v"
+```
+
+Con `PARAR`, avisar **antes del pase** a la orquestadora, a E15 y a E11 con la cantidad, y esperar su respuesta. **No se toca ninguna.** Si dice `sin leer`, o da error de división por cero, el usuario de la base no ve todas las filas: volver al paso 2-B.
 
 **Control previo del libro** (condición 270). **Faltan las dos piezas de E15**: la consulta, que solo lee, y la regularización del paso 7-I. Sin las dos, no empezar. El resultado se anota: se compara en el paso 7-I.
 
@@ -1524,7 +1532,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 
 Ninguna puede mostrar un error inesperado. Por último, repetir tres consultas del paso 3: asientos descuadrados en `0`; tipo de cambio, con `BOB a USD` en `SEGUIR`; y ancho de las columnas de avisos, en `255`.
 
-**Cuotas pagadas con su cobro en el libro, y los dos interruptores apagados.** En la misma terminal del paso 3 (si se cerró, volver a pegar las dos funciones, de los pasos 1-D y 3):
+**Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados.** En la misma terminal del paso 3 (si se cerró, volver a pegar las dos funciones, de los pasos 1-D y 3):
 
 ```bash
 cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-despues.txt | awk -F'|' '{print} !/^solo informa/ {n++; if ($2!="0") m++} END {print (n==3 && !m) ? "SEGUIR" : "PARAR"}'

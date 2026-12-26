@@ -77,7 +77,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `CRIBADO_LISTAS_SIMULADAS` | no | la 216 (E7) | **`true`, solo en TEST, recién en el paso 7** (lo decidió el usuario) | El control de listas no contesta y no se completa el alta de ningún negocio |
 | `CUENTA_LOGICA_BANCO_PROPIO_BOB` | no | E15 `-h14` | `1.1.04` en TEST, con esa cuenta ya sembrada. En producción, **vacía** hasta que Contabilidad confirme cuenta y banco | Pagos a proveedores y cobros quedan esperando; no se pierde nada |
 | `URL_COMPROBAR_EXTRACTO` | no | E15, sin entrar todavía | La dirección pública donde se comprueba un extracto | Sin ella, o sin la cuenta de servicio de `nucleo-financiero`, el extracto responde 503 |
-| `INVERSIONES_ORDENES_HABILITADAS` | no | #1004 | **Nada** | Queda en `false`, que es lo decidido |
+| `INVERSIONES_ORDENES_HABILITADAS` | no | #1004 | **Nada.** No se enciende en ningún ambiente hasta que Contabilidad defina la cuenta y exista su asiento (condición 270) | Queda en `false`, que es lo decidido |
 | `GRAFANA_ADMIN_PASSWORD` | 🔒 | #979 | 16 caracteres o más. Obligatoria para Coolify | Grafana no arranca; el resto sigue |
 | `ALARMAS_BD_CLAVE` | 🔒 | #979 | 24 caracteres o más | Parte de las alarmas no se evalúa |
 | `ALARMAS_SERVICIO_TELEFONO`, `_CLAVE` 🔒, `_TOTP_SEMILLA` 🔒 | sí | #979 | Las escribe `aprovisionar_cuentas_servicio_test.sh alarmas`, después del esquema | Las alarmas se calculan pero no avisan |

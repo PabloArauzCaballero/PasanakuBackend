@@ -200,6 +200,7 @@ Falta ensayar el cambio de a uno y el cambio de clave: está probado que cada cu
 
 - [ ] **Disolución y reemplazo:** solo con la 195 y la 237 cerradas.
 - [ ] **Retiros de negocios:** solo con la 196, la 206, la 220, la 221 y la 235 cerradas, y el visto de R7. Además: #1181 en ese ambiente, probado con dos equipos retirando a la vez; la rama del retiro del portal de E9 (74edf6bca, sin subir), con el visto de R1; la 194 (E1), en producción; y el tope de 3 retiros por día confirmado por Legal. Sin respuesta de Cumplimiento, la plata no sale.
+- [ ] **Inversiones (`INVERSIONES_ORDENES_HABILITADAS`):** solo con la cuenta definida por Contabilidad y su asiento de inversión y de rescate en el código (condición 270), y con la 150 y la 260 cerradas.
 - [ ] **Medidas sobre cuentas:** solo con la 199 cerrada: cada medida se avisa y la entrega queda registrada.
 - [ ] **Proveedor de correo definitivo:** tiene que informar los rebotes, y el sistema leerlos y registrarlos (E12). Hasta entonces, que el correo salga no cuenta como aviso entregado ni hace correr ningún plazo:
   `IDENTIDAD_MEDIDAS_CORREO_ALCANZA=false`. Encenderla exige un rebote provocado que quede registrado.

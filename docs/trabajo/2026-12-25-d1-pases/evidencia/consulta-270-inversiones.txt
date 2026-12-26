@@ -1,0 +1,9 @@
+2026-12-26, PostgreSQL 16 de ensayo con las tablas de `inversiones` de `test` 3e2d52360, datos sinteticos.
+inversiones-vivas.sql, con la decision de la guia:
+  sin filas                                            -> SEGUIR
+  solo ordenes y posiciones terminadas                 -> SEGUIR
+  4 ordenes sin terminar y 1 posicion abierta          -> PARAR: 5
+  6 rescates, uno por estado: cuenta los 4 sin terminar -> 1|1|4|4
+  rol que no ve todas las filas                        -> ERROR: division by zero
+El control de los tres interruptores, con los contenedores simulados: sin cargar y en false, SEGUIR; en true, PARAR.
+No cubierto: la base y los contenedores reales de TEST.
