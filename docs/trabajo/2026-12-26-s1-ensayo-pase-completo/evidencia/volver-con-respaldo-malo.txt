@@ -1,0 +1,25 @@
+### bloque «volver» de la guia en ffac38806, sin cambios
+== respaldo sano -> SEGUIR
+   bases: pasanaku pasanaku_pase_1226211905
+   pasanaku queda con: pago=20000 libro=20000
+== respaldo cortado -> PARAR: la base no volvio. No abrir nada y avisar
+pg_restore: error: could not read from input file: end of file
+   bases: pasanaku pasanaku_pase_1226211917
+   pasanaku queda con: pago=0 libro=20000
+== respaldo ausente -> PARAR: la base no volvio. No abrir nada y avisar
+volver-bloque.sh: line 6: /opt/aportaya/respaldos/x.dump: No such file or directory
+   bases: pasanaku pasanaku_pase_1226211930
+   pasanaku queda con: pago=ERROR:  relation "pago" does not exist libro=ERROR:  relation "libro" does not exist
+
+### el mismo bloque, cortando si la restauracion falla (propuesta, no aplicada)
+== respaldo sano -> SEGUIR
+   bases: pasanaku pasanaku_pase_1226211944
+   pasanaku queda con: pago=20000 libro=20000
+== respaldo cortado -> PARAR: la base no volvio. No abrir nada y avisar
+pg_restore: error: could not read from input file: end of file
+   bases: pasanaku pasanaku_vuelta
+   pasanaku queda con: pago=20001 libro=20000
+== respaldo ausente -> PARAR: la base no volvio. No abrir nada y avisar
+volver-corregido.sh: line 6: /opt/aportaya/respaldos/x.dump: No such file or directory
+   bases: pasanaku pasanaku_vuelta
+   pasanaku queda con: pago=20001 libro=20000

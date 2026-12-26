@@ -1,8 +1,8 @@
-> **AVANCE: 15 / 16 — 93,8 %.**
+> **AVANCE: 15 / 23 — 65,2 %.**
 
 # Reporte — Ensayo del pase completo a TEST, ida y vuelta
 
-> **SEGUIR. Ningún freno.** Ensayado de `2cb096d08` a `2dd060be4` (#1205) y vuelta, con los servicios reales en Docker.
+> **Código: SEGUIR, sin frenos. Guiones del servidor (S2, `ffac38806`): PARAR**, por el defecto de «volver» de abajo. Ensayado de `2cb096d08` a `2dd060be4` (#1205) y vuelta, con los servicios reales en Docker.
 > Vale también para `33248b721`, la fusión de #1205 en `dev`: los archivos son los mismos (`git diff` vacío, mismo árbol `69d426e32`).
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s1-ensayo-pase-completo-20261226`
@@ -10,7 +10,15 @@
 - Todo se levantó junto, no por grupos: 17 servicios, Kong, Kafka, Redis, MinIO y PostgreSQL, en 4 núcleos y 16 GB.
 
 ## Lo que frena el pase
-Nada.
+En el código, nada. **En los guiones del servidor, uno:** `pase.sh volver` (guía de `ffac38806`, línea 2484) no se detiene si el respaldo no se puede restaurar.
+
+| Respaldo | Qué dice | Con qué queda la base en uso |
+|---|---|---|
+| Sano | SEGUIR | Lo del respaldo, completo |
+| Cortado | PARAR | Una tabla de 20.001 filas quedó en 0 |
+| Ausente | PARAR | Vacía, sin tablas |
+
+La base buena no se borra: queda como `pasanaku_pase_<hora>`. Avisado a S2 con una corrección de una línea, probada. Para reproducirlo: `ensayo/probar-volver.sh`; salida en [volver-con-respaldo-malo.txt](./evidencia/volver-con-respaldo-malo.txt).
 
 ## Lo que conviene saber antes de empezar
 1. **Crear los canales de Kafka antes de cerrar TEST.** Tardó 398 s de a 3, en esta máquina y con una construcción corriendo a la vez. El guion revisa todos, también los que ya existen. Si se corta, se vuelve a correr y sigue.
@@ -94,7 +102,11 @@ No es el servidor de TEST: sirven para comparar, no para prometer.
 - Dónde quedó: `ensayo/repetir.sh`.
 
 ## Pendiente
-ninguna. Queda pedido repetir con el SHA final, cuando entre la tercera tanda.
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H1.S4.M1 a M4 | TODO | Armar el montaje con forma de servidor y el SHA corregido de S2 |
+| H1.S4.M5 y M6 | TODO | El defecto ya se reprodujo con el bloque suelto; falta la etapa completa, con la corrección de S2 |
+| H1.S5.M1 | TODO | El SHA final de `dev`, después de las 02:00 del domingo |
 
 ## Cómo repetirlo
 ```bash
