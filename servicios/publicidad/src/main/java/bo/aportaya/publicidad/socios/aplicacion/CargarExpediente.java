@@ -92,6 +92,7 @@ public class CargarExpediente {
         }
         tx.en(ctx, dsl -> {
             abierto(expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
+            expedientes.dejarRastroDelAnterior(dsl, socioId, persona.usuarioId(), ctx.usuarioId(), ahora());
             expedientes.designarRepresentante(dsl, socioId, persona.usuarioId(), true, ahora());
             carga.anotar(dsl, socioId, ctx.usuarioId(), Actuacion.REPRESENTANTE, ahora());
             return null;

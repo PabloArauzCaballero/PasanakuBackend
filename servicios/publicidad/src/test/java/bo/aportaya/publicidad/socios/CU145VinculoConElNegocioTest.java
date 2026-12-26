@@ -129,4 +129,43 @@ class CU145VinculoConElNegocioTest extends BaseDeSocios {
         assertThat(vinculado(socio, persona)).isTrue();
         assertThat(baja(socio, persona)).isEqualTo(fecha);
     }
+
+    @Test
+    @DisplayName(
+            "rechaza decir que no a quien dejó de ser representante legal hace menos de 12 meses, y conserva los otros vínculos")
+    void representanteLegalReemplazado() {
+        UUID operador = usuario();
+        UUID socio = expedienteCompleto(operador);
+        UUID primero = UUID.fromString(
+                uno("SELECT representante_legal_id::text FROM publicidad.socio_comercial WHERE id = ?", socio));
+        UUID segundo = usuario();
+        UUID tercero = usuario();
+        for (UUID persona : java.util.List.of(segundo, tercero)) {
+            identidad.niveles.put(persona, "INTERMEDIO");
+        }
+        designar(socio, primero, sesionDe(operador));
+        assertThat(contar(
+                        "SELECT count(*) FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ?",
+                        socio))
+                .as("designar a la misma persona no la da de baja")
+                .isZero();
+
+        designar(socio, segundo, sesionDe(operador));
+        assertThat(vinculado(socio, primero)).isTrue();
+        assertThat(vinculado(socio, segundo)).isTrue();
+        bajaHace(socio, primero, "11 months 27 days");
+        assertThat(vinculado(socio, primero)).isTrue();
+        bajaHace(socio, primero, "12 months");
+        assertThat(vinculado(socio, primero)).isFalse();
+
+        designar(socio, primero, sesionDe(operador));
+        designar(socio, tercero, sesionDe(operador));
+        assertThat(vinculado(socio, primero))
+                .as("volvió a serlo: cuenta desde la última baja")
+                .isTrue();
+        assertThat(vinculado(socio, segundo)).isTrue();
+        assertThat(cu145.listar(socio, sesionDe(operador), true, null))
+                .as("no aparece como usuario")
+                .isEmpty();
+    }
 }
