@@ -447,6 +447,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 300 | TEST | El portal del negocio muestra las fotos y los audios de sus propios chats (corrida chica) | E5, R3, R4 |
 | 301 | PRODUCCIÓN | Decidir si cada sucursal ve solo sus chats con clientes (decisión del usuario) | E3, E5, R4 |
 | 302 | TEST | Quien crea un grupo desde la app puede invitar por número (corrida chica si llega con vistos; si no, paso 2) | E12, R5, R4 |
+| 303 | TEST | Semillas de tarifas sin repetidos al desplegar en días distintos (corrida chica) | E13, R7, R4, D1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
