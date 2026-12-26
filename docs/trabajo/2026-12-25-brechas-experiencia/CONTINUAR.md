@@ -19,8 +19,8 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `2cb096d08` (entró #1199) | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Paso 1 completo, #1196 | `a40bdfc84` | punta CONGELADA; CI desde las 05:31 UTC. Es `5abea7ed5` más la corrección de una sola prueba (314); esa corrida había dado todo lo demás en verde, iPhone incluido. Unida a `dev` `0f9d66ea4` da su mismo árbol. **Un rojo en «E2E parte 2»** (`tableros-propios.e2e.ts:19`, error de la prueba, 315): E13 lo corrige y sale otro commit, ver #1196. Falta: vistos por esa diferencia y la CI |
-| Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
+| Paso 1 completo, #1196 | `a2145cef3` | punta CONGELADA; CI desde las 06:08 UTC. Contra `5abea7ed5` cambian solo tres archivos de prueba (314 y 315). Unida a `dev` `0f9d66ea4` da su mismo árbol. Falta: vistos por esa diferencia y la CI |
+| Avisos y anuncios, #1202 | `45f757317` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
 | Todo junto a `test`, #1198 | — | borrador; no fusionar, reemplazarlo por el PR del pase |
 
@@ -29,8 +29,8 @@ en TEST 274 (18,4 %).
 
 ## Qué sigue
 
-1. Fusionar #1196 a `dev` cuando toda la CI de `a40bdfc84` esté verde, iPhone incluido, con los vistos renovados. Si `dev` se
-   movió, comprobar con `git merge-tree --write-tree origin/dev a40bdfc84` que dé el árbol de ese commit; si difiere, unir `dev`
+1. Fusionar #1196 a `dev` cuando toda la CI de `a2145cef3` esté verde, iPhone incluido, con los vistos renovados. Si `dev` se
+   movió, comprobar con `git merge-tree --write-tree origin/dev a2145cef3` que dé el árbol de ese commit; si difiere, unir `dev`
    y correr la CI de nuevo.
 2. Esperar `dev` en verde, incluido «Punta a punta financiero», que no corre en los PR. Su verde solo
    prueba el envío de eventos: en nucleo-financiero ejecuta cero pruebas (305). El recorrido del dinero lo cubre T2 con servicios
