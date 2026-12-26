@@ -42,15 +42,17 @@ public class ControlContableRepositorio {
     /**
      * {@code coincide}: el asiento es en la moneda del movimiento y lo que mueve entre cuentas es su importe. Se mira lo que queda
      * en cada cuenta y no la suma del debe: en una cobertura el fondo pone la cuota y le nace la deuda del moroso, asi que su cuenta
-     * aparece dos veces y el debe suma el doble. El de una devolucion del
+     * aparece dos veces y el debe suma el doble. Si el asiento es de una sola cuenta (de una persona a otra), se mira lo que suma cada lado. El de una devolucion del
      * fondo cubre a varias personas, asi que se compara con la suma de los movimientos que nacieron de ese mismo fondo.
      */
     private static final String CON_COINCIDENCIA =
             """
             SELECT x.*, CASE WHEN x.asiento_id IS NULL THEN NULL ELSE
                      (SELECT count(*) > 0 AND bool_and(c.en_la_moneda)
-                             AND sum(greatest(c.neto, 0)) = x.esperado AND sum(greatest(-c.neto, 0)) = x.esperado
-                        FROM (SELECT bool_and(mc.moneda = x.moneda) AS en_la_moneda, sum(mc.debe - mc.haber) AS neto
+                             AND CASE count(*) WHEN 1 THEN sum(c.debe) = x.esperado AND sum(c.haber) = x.esperado
+                                 ELSE sum(greatest(c.debe - c.haber, 0)) = x.esperado
+                                  AND sum(greatest(c.haber - c.debe, 0)) = x.esperado END
+                        FROM (SELECT bool_and(mc.moneda = x.moneda) AS en_la_moneda, sum(mc.debe) AS debe, sum(mc.haber) AS haber
                                 FROM nucleo_financiero.movimiento_contable mc WHERE mc.asiento_id = x.asiento_id
                                GROUP BY mc.cuenta_id) c) END AS coincide
               FROM (SELECT y.*,

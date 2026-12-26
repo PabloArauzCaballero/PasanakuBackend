@@ -95,6 +95,7 @@ abstract class BaseDePagoAlAliado extends BaseDeInversiones {
                 new CuentasDeSistemaRepositorio(),
                 retencionCU,
                 new LibroDeBilletera(),
+                FixturaDeEspejo.actual().salida(),
                 new bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio(),
                 tarifas,
                 new Outbox("nucleo_financiero"),

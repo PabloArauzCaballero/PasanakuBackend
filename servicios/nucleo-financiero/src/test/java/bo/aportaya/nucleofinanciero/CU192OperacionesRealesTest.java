@@ -72,6 +72,7 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
         reales.put("entrega", transaccion("entrega-acreditada:" + entregaId));
         reversar(reales.get("cuota"));
         reversar(reales.get("cobertura"));
+        reales.values().forEach(id -> Asentado.exigir(dslFixtura, id));
 
         reales.forEach((nombre, id) -> {
             var movimientos = de(ClaseDeOperacion.MOVIMIENTO, id);

@@ -22,11 +22,15 @@ final class FixturaDeSistema {
     }
 
     UUID custodiaDeInversion(String moneda) {
-        return cuentaDeSistema("CUSTODIA_INVERSION", moneda);
+        UUID id = cuentaDeSistema("CUSTODIA_INVERSION", moneda);
+        PlanDePrueba.deInversiones(dsl);
+        return id;
     }
 
     UUID obligacionConAliados(String moneda) {
-        return cuentaDeSistema("OBLIGACION_ALIADOS", moneda);
+        UUID id = cuentaDeSistema("OBLIGACION_ALIADOS", moneda);
+        PlanDePrueba.deAliados(dsl);
+        return id;
     }
 
     UUID ingresosDePlataforma(String moneda) {

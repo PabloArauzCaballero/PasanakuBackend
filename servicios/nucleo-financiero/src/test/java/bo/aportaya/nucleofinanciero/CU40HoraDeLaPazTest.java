@@ -63,7 +63,8 @@ class CU40HoraDeLaPazTest extends BaseDeBilletera {
                         new Outbox("nucleo_financiero"),
                         reloj),
                 new Outbox("nucleo_financiero"),
-                reloj);
+                reloj,
+                FixturaDeEspejo.actual().transferencia());
     }
 
     @AfterEach

@@ -132,13 +132,14 @@ abstract class BaseDeExtracto {
         UUID id = UUID.randomUUID();
         dueno.transaction(c -> {
             var tx = DSL.using(c);
+            UUID asiento = "TRANSFERENCIA_P2P".equals(tipo) ? asientoDe(tx, id, new BigDecimal(monto), cuando) : null;
             tx.execute(
                     """
                     INSERT INTO nucleo_financiero.transaccion_billetera
                         (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id, canal,
-                         clave_idempotencia, hash_registro, ocurrida_en, registrada_en)
+                         clave_idempotencia, hash_registro, ocurrida_en, registrada_en, asiento_contable_id)
                     VALUES (?, ?, 'APLICADA', 'BOB', ?, ?, ?, 'API', ?, repeat('a', 64), CAST(? AS timestamptz),
-                            CAST(? AS timestamptz))
+                            CAST(? AS timestamptz), CAST(? AS uuid))
                     """,
                     id,
                     tipo,
@@ -147,7 +148,8 @@ abstract class BaseDeExtracto {
                     origenId,
                     "extracto-" + id,
                     cuando,
-                    cuando);
+                    cuando,
+                    asiento);
             for (boolean propia : List.of(true, false)) {
                 tx.execute(
                         """
@@ -177,6 +179,36 @@ abstract class BaseDeExtracto {
             }
         });
         return id;
+    }
+
+    /** R-CTB-19: una transferencia no entra sin su asiento. SINTETICO, con una cuenta propia en los dos lados. */
+    private static UUID asientoDe(DSLContext tx, UUID transaccion, BigDecimal monto, OffsetDateTime cuando) {
+        tx.execute(
+                """
+                INSERT INTO nucleo_financiero.cuenta_contable
+                    (id, codigo, nombre, tipo, naturaleza, moneda, nivel, es_cuenta_de_movimiento, saldo)
+                VALUES (gen_random_uuid(), 'T270-EXT', 'Cuenta sintetica de prueba', 'PASIVO', 'ACREEDORA', 'BOB', 1, true, 0)
+                ON CONFLICT (codigo) DO NOTHING
+                """);
+        UUID asiento = UUID.randomUUID();
+        tx.execute(
+                """
+                INSERT INTO nucleo_financiero.asiento_contable (id, fecha, glosa, origen_tipo, origen_id, estado)
+                VALUES (?, CAST(? AS timestamptz), 'prueba', 'BILLETERA', ?, 'CONFIRMADO')
+                """,
+                asiento,
+                cuando,
+                transaccion);
+        tx.execute(
+                """
+                INSERT INTO nucleo_financiero.movimiento_contable (asiento_id, cuenta_id, debe, haber, moneda, descripcion)
+                SELECT ?, c.id, l.debe * CAST(? AS numeric), (1 - l.debe) * CAST(? AS numeric), 'BOB', 'prueba'
+                  FROM nucleo_financiero.cuenta_contable c, (VALUES (1), (0)) AS l(debe) WHERE c.codigo = 'T270-EXT'
+                """,
+                asiento,
+                monto,
+                monto);
+        return asiento;
     }
 
     protected static Archivo bajar(Persona p, String desde, String hasta, Formato formato) {

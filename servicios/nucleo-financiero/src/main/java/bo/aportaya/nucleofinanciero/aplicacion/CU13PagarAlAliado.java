@@ -12,6 +12,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.Retencion;
@@ -68,6 +69,7 @@ public class CU13PagarAlAliado {
     private final CuentasDeSistemaRepositorio sistema;
     private final CU13RetenerSaldo cu13;
     private final LibroDeBilletera libro;
+    private final AsientoEspejoDeSalida asientos;
     private final MovimientoBilleteraRepositorio movimientos;
     private final CotizadorDeComision tarifas;
     private final Outbox outbox;
@@ -80,6 +82,7 @@ public class CU13PagarAlAliado {
             CuentasDeSistemaRepositorio sistema,
             CU13RetenerSaldo cu13,
             LibroDeBilletera libro,
+            AsientoEspejoDeSalida asientos,
             MovimientoBilleteraRepositorio movimientos,
             CotizadorDeComision tarifas,
             Outbox outbox,
@@ -90,6 +93,7 @@ public class CU13PagarAlAliado {
         this.sistema = sistema;
         this.cu13 = cu13;
         this.libro = libro;
+        this.asientos = asientos;
         this.movimientos = movimientos;
         this.tarifas = tarifas;
         this.outbox = outbox;
@@ -195,8 +199,22 @@ public class CU13PagarAlAliado {
 
             bloquearEnOrden(dsl, cuentas, involucradas);
             cu13.ejecutarDentroDe(dsl, retencion.id(), ctx);
-            UUID transaccionId = libro.registrar(
+            UUID transaccionId = UUID.randomUUID();
+            // Con socio, el asiento lo escribe su consumidor (AsentarEnElMayorLoDelSocio); sin socio no lo haria nadie.
+            Optional<UUID> asiento = acreedora.equals(obligacion)
+                    ? Optional.of(Datos.comoSistema(
+                            dsl,
+                            () -> asientos.asentar(
+                                    dsl,
+                                    transaccionId,
+                                    duena,
+                                    patas,
+                                    "Compra a un aliado, retencion " + retencion.id(),
+                                    ctx)))
+                    : Optional.empty();
+            libro.registrarVinculada(
                     dsl,
+                    transaccionId,
                     ORIGEN,
                     ORIGEN,
                     retencion.id(),
@@ -205,6 +223,7 @@ public class CU13PagarAlAliado {
                     claveIdempotencia,
                     Optional.empty(),
                     patas,
+                    new Vinculos(Optional.empty(), asiento),
                     reloj.ahora().atOffset(ZoneOffset.UTC));
 
             outbox.emitir(

@@ -61,7 +61,8 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
                                 new CuentaContableRepositorio(),
                                 new AsientoRepositorio(),
                                 new Outbox("nucleo_financiero"),
-                                Reloj.delSistema())));
+                                Reloj.delSistema()),
+                        new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio()));
         // Los dos son personal del backoffice, como pide el permiso de la ruta.
         var quienPide = ComoElServicio.operador(contextoDe(usuario()));
         var quienAutoriza = ComoElServicio.operador(contextoDe(usuario()));

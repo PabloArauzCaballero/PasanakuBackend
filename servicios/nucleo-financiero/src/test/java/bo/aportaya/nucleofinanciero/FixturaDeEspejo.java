@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AsientoDeTransferencia;
 import bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
@@ -39,6 +40,7 @@ record FixturaDeEspejo(
         contable.cuentaDeMovimiento(saldos, "PASIVO", "ACREEDORA");
         String porAplicar = "RC-3-" + sufijo;
         contable.cuentaDeMovimiento(porAplicar, "PASIVO", "ACREEDORA");
+        contable.cuentaDeMovimiento("RC-5-" + sufijo, "PASIVO", "ACREEDORA");
         dsl.execute(
                 "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ? WHERE id = ?",
                 cuentaCustodia,
@@ -74,5 +76,14 @@ record FixturaDeEspejo(
                         : Optional.empty());
         actual = new FixturaDeEspejo(cu24, asiento, salida, custodia, saldos, porAplicar);
         return actual;
+    }
+
+    /** CU-12 · el asiento de la transferencia. */
+    AsientoDeTransferencia transferencia() {
+        return new AsientoDeTransferencia(
+                cu24,
+                (logica, moneda) -> "SALDO_USUARIOS".equals(logica) && moneda == Moneda.BOB
+                        ? Optional.of(codigoSaldoUsuarios)
+                        : Optional.empty());
     }
 }

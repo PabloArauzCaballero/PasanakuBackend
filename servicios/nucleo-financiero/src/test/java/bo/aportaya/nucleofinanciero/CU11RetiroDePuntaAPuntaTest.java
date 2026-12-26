@@ -83,6 +83,7 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
         assertThat(saldos(billetera)).isEqualTo("700.00/0.00");
 
         UUID transaccion = transaccionDe(orden);
+        Asentado.exigir(dslFixtura, transaccion);
         assertThat(asientoDe(transaccion))
                 .containsExactly("PASIVO debe=300.00 haber=0.00 BOB", "ACTIVO debe=0.00 haber=300.00 BOB");
         System.out.println("E1 ASIENTO retiro 300.00 " + asientoDe(transaccion));
