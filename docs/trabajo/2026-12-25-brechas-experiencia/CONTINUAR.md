@@ -16,10 +16,10 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | Qué | Commit | Situación |
 |---|---|---|
 | `dev` | `0f9d66ea4` | entró #1200 a las 02:45 UTC |
-| `test` | `a1cea2507` | se despliega sola al fusionar |
+| `test` | `2cb096d08` (entró #1199) | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Paso 1 completo, #1196 | `7db59ce4c` | punta CONGELADA (árbol `541c509d829a`; la CI corre sobre un commit posterior con el mismo árbol y sin `[skip ci]`: ver #1196): última tanda y corrida chica juntas, con 303 y 302. Unida a `dev` `0f9d66ea4` da su mismo árbol. Falta el visto de R3 sobre las pantallas de E14, la CI completa y renovar los vistos por la diferencia con `61372503e` |
+| Paso 1 completo, #1196 | `16d7ae1b8` | punta CONGELADA, con la CI corriendo desde las 04:03 UTC (es `7db59ce4c` más dos documentos): última tanda y corrida chica juntas, con 303 y 302. Unida a `dev` `0f9d66ea4` da su mismo árbol. Vistos renovados: R3 y R5; faltan R1, R2, R4, R6 y R7, y la CI |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
 | Todo junto a `test`, #1198 | — | borrador; no fusionar, reemplazarlo por el PR del pase |
@@ -29,8 +29,8 @@ en TEST 274 (18,4 %).
 
 ## Qué sigue
 
-1. Fusionar #1196 a `dev` cuando toda la CI de `7db59ce4c` esté verde, iPhone incluido, con los vistos renovados. Si `dev` se
-   movió, comprobar con `git merge-tree --write-tree origin/dev 7db59ce4c` que dé el árbol de ese commit; si difiere, unir `dev`
+1. Fusionar #1196 a `dev` cuando toda la CI de `16d7ae1b8` esté verde, iPhone incluido, con los vistos renovados. Si `dev` se
+   movió, comprobar con `git merge-tree --write-tree origin/dev 16d7ae1b8` que dé el árbol de ese commit; si difiere, unir `dev`
    y correr la CI de nuevo.
 2. Esperar `dev` en verde, incluido «Punta a punta financiero», que no corre en los PR. Su verde solo
    prueba el envío de eventos: en nucleo-financiero ejecuta cero pruebas (305). El recorrido del dinero lo cubre T2 con servicios
@@ -65,5 +65,5 @@ El respaldo de E15 se apoya en ramas `-h19` y `-h21` de E15 y `-h18` de E11: no 
 - Al fusionar a `test`, ni el título del PR ni el mensaje pueden decir `[skip ci]`: no se construiría la app y TEST quedaría
   cerrado. Si «APK de prueba (Android)» no arranca, se lanza a mano sobre `test`. Ver el paso 5 de la guía (`aafaecd02`).
 - Nunca saltear protecciones, borrar ramas, publicar secretos ni describir acá una falla abierta.
-- No tocar los PR de Pablo, dependabot ni #972. #1200 ya está en `dev`. No fusionar #1199 aparte.
+- No tocar los PR de Pablo, dependabot ni #972. #1200 ya está en `dev` y #1199 en `test`.
 - `1e8b4b37d` y `3e5991fe2` no entran.
