@@ -1,4 +1,4 @@
-> **AVANCE: 100 / 103 — 97,1 %.**
+> **AVANCE: 104 / 108 — 96,3 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -103,6 +103,10 @@
 | H3.S1.M94 | #1163 corregida, 99d306f56 | 2.824 pruebas de cuatro servicios, 0 fallas; humo 173 OK; deriva 0 en 12.322; ataque propio repetido: la reserva de cada parte se conserva | Aprobada; reemplaza a 849acba84 |
 | H3.S1.M95 | E18, la 88 unida, 99ea7709f | cumplimiento 692 y núcleo 1.471, 0 fallas; humo 173 OK; deriva 0 en 12.423; backoffice 1.937 y 30 visuales; ataque propio repetido: 60 historias, 0 de menos y 0 de más | Aprobada; reemplaza a eeabc58c3 |
 | H3.S1.M96 | #1175 de E13, 67d7ce791 y d9c1ca228 | 4.279 pruebas de siete servicios, 0 fallas; humo 179 OK; deriva 0 en 12.547; permisos: suma exacta, 74 más que la base y 0 menos; 14 pares incompatibles probados uno por uno; backoffice 2.043; 82 de 83 E2E; corte del ERP atacado en un Kong 3.9.1 real, 24 variantes | Visto en d9c1ca228. Un E2E del menú de Contabilidad quedó con la lista vieja, avisado |
+| H3.S1.M97 | #1173, corrida 6, f95c8e99a | 4.972 pruebas de seis servicios y 83 de pantalla, 0 fallas; humo 173; deriva 0 en 12.415; permisos 286 contra 285 | Visto |
+| H3.S1.M98 | #1189, unión 8+9 de E13 | 44 consultas de alarmas con el rol real, 0 fallas; 4.182 pruebas de seis servicios; humo 182; deriva 0 en 12.854; permisos 364; 227 E2E de las pruebas cambiadas; entrada con los 37 cargos de la semilla | Rechazada en 4452dfc2a (dos alarmas sin permiso al unir). Visto en 1c25e8e20, sin efecto: el CI dio 81 rojos de pantalla que mi selección no incluía. Visto en c801b368c, sujeto al CI |
+| H3.S1.M99 | E4, condición 239, 4f0820f48 | 72 pruebas de clave con el rol real, 1.370 de la app y 42 propias en tres anchos y dos temas, 0 fallas | Visto en sesión; cuatro P2 avisados por mensaje |
+| H3.S1.M100 | E14, ERP para TEST, 578fd82f1 | 2.032 del backoffice y 61 visuales sobre 3fba12321, de pantallas idénticas | Visto en pantalla; dinero y alarma, de R7 y R5 |
 
 ## A medias
 ninguna
@@ -111,6 +115,7 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H3.S1.M1 a M3 | BLOQUEADO | Las partes siguientes de E13, E14 y E16 |
+| H3.S1.M101 | DESCARTADO | La orquestación pasó los tableros a otra revisora |
 
 ## Evidencia
 La salida literal no se publica: el repositorio es público y hay correcciones en curso. Capturas de la pantalla de reportes miradas en tres anchos y dos temas, con backend simulado; no se publicaron.
@@ -118,8 +123,12 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 ## No cubierto
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
+En #1189, las tres partes completas del E2E del backoffice (quedan al CI); en el ERP para TEST, el E2E completo. En la condición 239, un teléfono real.
+
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M96 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+El visto de 1c25e8e20 (M98) se apoyó en una selección de pruebas de pantalla y no en el E2E entero: el CI encontró 81 rojos. Desde entonces el visto de una unión se condiciona al E2E completo.
+
+Se agregaron H1.S1.M4, y H3.S1.M4 a M101 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
