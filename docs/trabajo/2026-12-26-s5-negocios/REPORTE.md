@@ -89,6 +89,8 @@ Riesgo que queda: con Kafka caído, el chat sigue con el último acceso conocido
 - El umbral de ALR-60 es provisorio, como los demás.
 - En TEST hay que cargar `CRIBADO_LISTAS_SIMULADAS=true` en Coolify (ver `despliegue/TEST.md`). Sin ella, el control responde 503 y ningún alta termina.
 - En producción no se puede aprobar ningún negocio hasta que haya una fuente real de listas.
+- Antes de producción, sobre las listas: (1) permitir repetir contra la fuente real un control hecho con listas simuladas; hoy el alta lo da por hecho y no
+  ofrece repetirlo. (2) Definir la lista cerrada de perfiles de arranque que se usarán y ajustar el freno a esa lista.
 - Los controles hechos antes de este cambio no tienen marca y se muestran como simulados.
 - En el portal, a 768 px, los títulos de los cuatro números de la analítica se cortan a mitad de palabra. Ya pasaba antes; no se tocó.
 
