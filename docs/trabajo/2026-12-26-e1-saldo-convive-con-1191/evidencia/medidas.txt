@@ -1,0 +1,54 @@
+grupos, aportes y nucleo-financiero reales, datos sinteticos, 115 ms agregados por llamada, sin PgBouncer ni Kong.
+
+== solo #1191 (dev bb206ad7e)
+normal               1 grupos · mediana    517 ms, peor    538 · llamadas a grupos  2.0, a aportes  1.0 · gastable ['4900.00']
+normal              16 grupos · mediana    942 ms, peor    997 · llamadas a grupos 17.0, a aportes 16.0 · gastable ['3400.00']
+normal              50 grupos · mediana   2407 ms, peor   2480 · llamadas a grupos 51.0, a aportes 50.0 · gastable ['0.00']
+normal              16 grupos, 20 personas a la vez · mediana   6753 ms, peor  11899 · gastable ['3400.00']
+grupos lento (1 s)   1 grupos · mediana   2222 ms, peor   2227 · llamadas a grupos  2.0, a aportes  1.0 · gastable ['4900.00']
+grupos lento (1 s)  16 grupos · mediana   3460 ms, peor   3460 · llamadas a grupos 17.0, a aportes 16.0 · gastable ['3400.00']
+grupos lento (1 s)  50 grupos · mediana   9422 ms, peor   9460 · llamadas a grupos 51.0, a aportes 50.0 · gastable ['0.00']
+grupos caido         1 grupos · mediana     66 ms, peor     68 · llamadas a grupos  2.0, a aportes  0.0 · gastable ['omitido']
+grupos caido        16 grupos · mediana     69 ms, peor     70 · llamadas a grupos  2.0, a aportes  0.0 · gastable ['omitido']
+aportes colgado     16 grupos, 10 personas a la vez · mediana  30341 ms, peor  57240 · gastable ['omitido']
+despues             16 grupos · mediana    815 ms, peor    846 · llamadas a grupos 21.0, a aportes 120.0 · gastable ['3400.00']
+
+== solo la 228 (08e2a4599)
+normal               1 grupos · mediana    360 ms, peor    381 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['4900.00']
+normal              16 grupos · mediana    351 ms, peor    356 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['3400.00']
+normal              50 grupos · mediana    348 ms, peor    367 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['0.00']
+normal              16 grupos, 20 personas a la vez · mediana    609 ms, peor    851 · gastable ['3400.00']
+grupos lento (1 s)   1 grupos · mediana   1216 ms, peor   1216 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['4900.00']
+grupos lento (1 s)  16 grupos · mediana   1217 ms, peor   1221 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['3400.00']
+grupos lento (1 s)  50 grupos · mediana   1227 ms, peor   1235 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['0.00']
+grupos caido         1 grupos · mediana    206 ms, peor    213 · llamadas a grupos  2.0, a aportes  1.0 · gastable ['omitido']
+grupos caido        16 grupos · mediana    199 ms, peor    202 · llamadas a grupos  2.0, a aportes  1.0 · gastable ['omitido']
+aportes colgado     16 grupos, 10 personas a la vez · mediana   3224 ms, peor   3317 · gastable ['omitido']
+despues             16 grupos · mediana    337 ms, peor    337 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['3400.00']
+
+== las dos juntas
+normal               1 grupos · mediana    368 ms, peor    389 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['4900.00']
+normal              16 grupos · mediana    367 ms, peor    413 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['3400.00']
+normal              50 grupos · mediana    353 ms, peor    362 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['0.00']
+normal              16 grupos, 20 personas a la vez · mediana    785 ms, peor   1012 · gastable ['3400.00']
+grupos lento (1 s)   1 grupos · mediana   1228 ms, peor   1232 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['4900.00']
+grupos lento (1 s)  16 grupos · mediana   1227 ms, peor   1231 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['3400.00']
+grupos lento (1 s)  50 grupos · mediana   1234 ms, peor   1236 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['0.00']
+grupos caido         1 grupos · mediana    226 ms, peor    252 · llamadas a grupos  2.0, a aportes  1.0 · gastable ['omitido']
+grupos caido        16 grupos · mediana    206 ms, peor    215 · llamadas a grupos  2.0, a aportes  1.0 · gastable ['omitido']
+aportes colgado     16 grupos, 10 personas a la vez · mediana   3500 ms, peor   3571 · gastable ['omitido']
+despues             16 grupos · mediana    330 ms, peor    333 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['3400.00']
+
+== las dos juntas, con un aportes anterior: el respaldo
+normal               1 grupos · mediana    650 ms, peor    679 · llamadas a grupos  2.0, a aportes  2.0 · gastable ['4900.00']
+normal              16 grupos · mediana   1095 ms, peor   1179 · llamadas a grupos 17.0, a aportes 17.0 · gastable ['3400.00']
+normal              50 grupos · mediana    339 ms, peor    344 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['omitido']
+normal              16 grupos, 20 personas a la vez · mediana   3339 ms, peor   3743 · gastable ['3400.00', 'omitido']
+grupos lento (1 s)   1 grupos · mediana   2371 ms, peor   2381 · llamadas a grupos  2.0, a aportes  2.0 · gastable ['4900.00']
+grupos lento (1 s)  16 grupos · mediana   3194 ms, peor   3194 · llamadas a grupos 17.0, a aportes 17.0 · gastable ['omitido']
+grupos lento (1 s)  50 grupos · mediana   1270 ms, peor   1334 · llamadas a grupos  1.0, a aportes  1.0 · gastable ['omitido']
+grupos caido         1 grupos · mediana    192 ms, peor    192 · llamadas a grupos  2.0, a aportes  1.0 · gastable ['omitido']
+grupos caido        16 grupos · mediana    193 ms, peor    195 · llamadas a grupos  2.0, a aportes  1.0 · gastable ['omitido']
+aportes colgado     16 grupos, 10 personas a la vez · mediana   3286 ms, peor   3370 · gastable ['omitido']
+despues             16 grupos · mediana    977 ms, peor    982 · llamadas a grupos 17.0, a aportes 17.0 · gastable ['3400.00']
+
