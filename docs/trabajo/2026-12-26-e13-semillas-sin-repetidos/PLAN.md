@@ -12,10 +12,10 @@
 ## H1 — Un impuesto rige una sola vez
 **CA:** Dado un catálogo sembrado, cuando se siembra otro día, entonces no aparece otra fila vigente.
 **DoD:** los cuatro escenarios de `evidencia/` y la suite de tarifas en verde.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 ### H1.S1 — Catálogo, corrección y regla
-**CA:** la base impide dos vigentes. **DoD:** `evidencia/siembra-en-dos-dias.txt`. **Estado:** A MEDIAS
+**CA:** la base impide dos vigentes. **DoD:** `evidencia/siembra-en-dos-dias.txt`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -23,5 +23,5 @@
 | H1.S1.M2 | Corrección de bases con repetidos, sin borrar | Queda uno vigente; la segunda aplicación no cambia nada | escenario B | HECHO |
 | H1.S1.M3 | Con valores distintos se detiene | Nombra el código y no cambia nada | escenario C | HECHO |
 | H1.S1.M4 | R-TAR-32 en la base | Rechaza un segundo vigente | escenario D | HECHO |
-| H1.S1.M5 | Prueba automática | Corre en la suite de tarifas | `integrationTest --tests '*SemillasSinRepetidos*'` | TODO |
-| H1.S1.M6 | Suites de tarifas y cumplimiento | 0 fallas | `:servicios:tarifas:integrationTest`, `:servicios:cumplimiento:integrationTest` | TODO |
+| H1.S1.M5 | Prueba automática | Corre en la suite de tarifas | `integrationTest --tests '*SemillasSinRepetidos*'` | HECHO |
+| H1.S1.M6 | Suites de tarifas y cumplimiento | 0 fallas | `:servicios:tarifas:integrationTest`, `:servicios:cumplimiento:integrationTest` | HECHO |
