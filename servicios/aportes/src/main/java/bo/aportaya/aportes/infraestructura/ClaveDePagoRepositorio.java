@@ -12,9 +12,10 @@ public class ClaveDePagoRepositorio {
     /** Con la cuota bloqueada. */
     public boolean estaCerrada(DSLContext dsl, UUID obligacionId, String clave) {
         return dsl.fetchOptional(
-                "SELECT 1 FROM aportes.clave_de_pago_cerrada WHERE obligacion_id = ? AND clave_idempotencia = ?",
-                obligacionId,
-                clave).isPresent();
+                        "SELECT 1 FROM aportes.clave_de_pago_cerrada WHERE obligacion_id = ? AND clave_idempotencia = ?",
+                        obligacionId,
+                        clave)
+                .isPresent();
     }
 
     /** El mismo bloqueo que toma el pago, sin esperar: falso si alguien la tiene, o si esta sesion no la ve. */

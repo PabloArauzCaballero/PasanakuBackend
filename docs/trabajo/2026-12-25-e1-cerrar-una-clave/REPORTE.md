@@ -6,18 +6,15 @@
 - Peldaño de evidencia alcanzado: `WRITTEN`
 
 ## Completado
-| ID | Qué se logró | Comando | Resultado |
-|---|---|---|---|
-| H1.S1.M1 | La marca no se edita ni se borra; con la clave cerrada no entra nada, ni escribiendo directo; cerrar y usar a la vez lo decide la base sola | `*CU11CerrarClave*` | SIN CORRER |
-| H1.S1.M2 | Hecha, cerrada, en curso y ajena; el envío tardío da AP-CU00-05 y no mueve nada | `*CU11CerrarClave*` | SIN CORRER |
-| H1.S1.M3 | Cerrar y retirar a la vez, veinte veces: nunca «cerrada» y hecha | `*CU11CerrarClave*` | SIN CORRER |
-| H1.S1.M4 | El retiro de un negocio, con su permiso | `*CU149CerrarClave*` | SIN CORRER |
-| H1.S2.M1 | El pago de una cuota | `*CU21CerrarClave*` | SIN CORRER |
-| H1.S2.M3 | Los códigos 02, 03, 04 y 05, en el ADR-046 | `git grep AP-CU00-05` | SIN CORRER |
-| H1.S2.M4 | Regresión de `nucleo-financiero`, `aportes`, `auditoria` y barrido | cinco corredores, `testBarrido` | SIN CORRER |
+ninguna
 
 ## A medias
-ninguna
+> **EN PAUSA desde el 2026-12-26, por decisión de la orquestadora (condición 194, PRODUCCIÓN).** Las siete microtareas quedan iguales: código y pruebas escritos, sin una sola corrida en verde.
+
+- **Qué anda:** compilan los dos servicios y las pruebas de `aportes`. El esquema se aplicó dos veces sin errores.
+- **Qué no anda:** en `aportes`, 6 de las 7 pruebas de `CU21CerrarClaveTest` fallan al limpiar: borran la cuota y la marca que la nombra no se puede borrar (`fk_clave_de_pago_cerrada_obligacion_id`). Es la limpieza de la prueba, no el comportamiento, que queda sin comprobar.
+- **Qué falta exactamente:** que esa limpieza use una cuota nueva por prueba en lugar de borrar; compilar las pruebas de `nucleo-financiero` (se agregó el import que faltaba, sin volver a compilar); correr `*CU11CerrarClave*`, `*CU149CerrarClave*`, `*CU21CerrarClave*` y la regresión; y unir con la última corrida, porque la rama sale de `…-h46`.
+- **Dónde quedó:** `claude/e1-dinero-servidor-20261225-h48`, sin PR.
 
 ## Pendiente
 ninguna de este plan. Fuera de él: que la app y el portal pregunten (E2, E9, E3) y traten el 05 como definitivo (E4).

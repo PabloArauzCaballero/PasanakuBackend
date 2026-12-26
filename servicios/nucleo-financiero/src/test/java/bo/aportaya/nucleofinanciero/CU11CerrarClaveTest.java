@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import bo.aportaya.plataforma.pruebas.CarreraEnLaBase;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.util.UUID;

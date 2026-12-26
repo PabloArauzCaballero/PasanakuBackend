@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.CarreraEnLaBase;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
