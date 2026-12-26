@@ -14,7 +14,7 @@
 **1.** Bajar los guiones revisados. Tiene que mostrar el mismo código que `V`:
 
 ```bash
-V=COMMIT_REVISADO; cd /opt/aportaya && git -C repo fetch -q origin $V && git -C repo show $V:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash -s -- $V
+V=bdd403577f53933a9ea9af23dff81e4e405a0913; cd /opt/aportaya && git -C repo fetch -q origin $V && git -C repo show $V:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash -s -- $V
 ```
 
 | # | Qué hacer | ¿Se repite el domingo? |
