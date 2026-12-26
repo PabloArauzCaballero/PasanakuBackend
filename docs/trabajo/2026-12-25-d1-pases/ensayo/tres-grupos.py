@@ -136,6 +136,7 @@ ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor complet
             '225': 'servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir',
             '243': 'E4, con un ajuste de pantalla en curso; revisan R2 y R4',
             '245': 'E2; revisa R1',
+            '249': 'E10, dentro de 847e26ce4, sin subir; revisa R6',
             '258': 'E17; revisan R5 y R4; va con la 239',
             '261': 'E6; revisan R1 y R7, y T2',
             '262': 'E5, desde la -h2; revisan R3 y R4; T2 la prueba',
