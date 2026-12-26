@@ -50,6 +50,7 @@ public class CU12AcreditarRescate {
     private final CuentasDeSistemaRepositorio sistema;
     private final CapitalInvertidoRepositorio capitales;
     private final LibroDeBilletera libro;
+    private final AsientoEspejoDeSalida asientos;
     private final Outbox outbox;
     private final Reloj reloj;
 
@@ -59,6 +60,7 @@ public class CU12AcreditarRescate {
             CuentasDeSistemaRepositorio sistema,
             CapitalInvertidoRepositorio capitales,
             LibroDeBilletera libro,
+            AsientoEspejoDeSalida asientos,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -66,6 +68,7 @@ public class CU12AcreditarRescate {
         this.sistema = sistema;
         this.capitales = capitales;
         this.libro = libro;
+        this.asientos = asientos;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -125,9 +128,26 @@ public class CU12AcreditarRescate {
                         "La custodia de inversion no cubre el rescate: quedan " + enCustodia.disponible() + ".");
             }
 
-            UUID transaccionId = libro.registrarVinculada(
+            var patas = List.of(
+                    Pata.debito(custodia, e.monto(), "Rescate de inversion"),
+                    Pata.credito(destino.id(), e.monto(), "Rescate de inversion"));
+            UUID transaccionId = UUID.randomUUID();
+            // La custodia de inversion todavia no declara su cuenta del plan (la define Contabilidad, ADR-094). El
+            // rescate sigue
+            // igual, porque es el capital de la persona: se mueve sin asiento y el control lo informa (CU-192).
+            Optional<UUID> asiento = cuentas.cuentaContableDe(dsl, custodia)
+                    .map(declarada -> Datos.comoSistema(
+                            dsl,
+                            () -> asientos.asentar(
+                                    dsl,
+                                    transaccionId,
+                                    destino.id(),
+                                    patas,
+                                    "Rescate de inversion " + e.referenciaRescateId(),
+                                    ctx)));
+            libro.registrarVinculada(
                     dsl,
-                    UUID.randomUUID(),
+                    transaccionId,
                     ORIGEN,
                     ORIGEN,
                     e.referenciaRescateId(),
@@ -135,10 +155,8 @@ public class CU12AcreditarRescate {
                     e.monto(),
                     e.claveIdempotencia(),
                     quien,
-                    List.of(
-                            Pata.debito(custodia, e.monto(), "Rescate de inversion"),
-                            Pata.credito(destino.id(), e.monto(), "Rescate de inversion")),
-                    new Vinculos(Optional.empty(), Optional.empty(), Optional.of(ordenInversionId), Optional.empty()),
+                    patas,
+                    new Vinculos(Optional.empty(), asiento, Optional.of(ordenInversionId), Optional.empty()),
                     reloj.ahora().atOffset(ZoneOffset.UTC));
 
             outbox.emitir(

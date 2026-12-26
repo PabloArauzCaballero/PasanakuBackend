@@ -21,7 +21,7 @@ class CU148MayorDelSocioRechazosTest extends BaseDeMayorDelSocio {
 
     @Test
     @DisplayName(
-            "Dada una venta sin socio y otra a un socio por 99.99 BOB con comisión 3.34 · Cuando el consumidor contable procesa sus eventos · Entonces la venta sin socio no genera asiento y la del socio cuadra sin residuo")
+            "Dada una venta sin socio y otra a un socio por 99.99 BOB con comisión 3.34 · Cuando el consumidor contable procesa sus eventos · Entonces la venta sin socio, que ya nació con el suyo, no recibe otro y la del socio cuadra sin residuo")
     void limites() {
         TARIFA.set(Optional.of(Dinero.cero(Moneda.BOB)));
         UUID persona = usuario();
@@ -32,17 +32,17 @@ class CU148MayorDelSocioRechazosTest extends BaseDeMayorDelSocio {
                 .transaccionId();
         var ajeno = consumir(UUID.randomUUID(), PAGO, eventoDeBandeja(PAGO, "transaccionId", txSinSocio));
         assertThat(ajeno.resultado()).isEqualTo(Resultado.SIN_SOCIO);
-        assertThat(asientosDe(txSinSocio)).isZero();
+        assertThat(asientosDe(txSinSocio)).isEqualTo(1);
 
         TARIFA.set(Optional.of(Dinero.de("3.34", Moneda.BOB)));
         UUID tx = ventaLiberada(persona, comprador, socio, "99.99");
         var salida = consumir(UUID.randomUUID(), PAGO, eventoDeBandeja(PAGO, "transaccionId", tx));
         String lineas = lineas(salida.asientoId().orElseThrow());
         assertThat(lineas).contains("2.3.02 HABER 96.65", "ING HABER 3.34").endsWith("SUMA debe=99.99 haber=99.99");
-        System.out.println(
-                "LIMITE | venta sin socio -> " + ajeno.resultado() + " (0 asientos) | importe impar 99.99 con comision"
-                        + " 3.34 (no hay division: aliado = precio - comision, asi que no queda residuo que repartir)"
-                        + lineas);
+        System.out.println("LIMITE | venta sin socio -> " + ajeno.resultado()
+                + " (ya tenia el suyo) | importe impar 99.99 con comision"
+                + " 3.34 (no hay division: aliado = precio - comision, asi que no queda residuo que repartir)"
+                + lineas);
     }
 
     @Test

@@ -195,17 +195,19 @@ class CU12RescateTest extends BaseDeInversiones {
         BigDecimal antes = sistemaFx.saldoDelLibro(suya).add(sistemaFx.saldoDelLibro(custodia));
         UUID ordenPropia = UUID.randomUUID();
         UUID retencion = retenerInversion(dueno, suya, "400.00", ordenPropia);
-        transaccion.execute(t -> ejecucionCU.debitarInversion(
+        var ida = transaccion.execute(t -> ejecucionCU.debitarInversion(
                 new bo.aportaya.nucleofinanciero.aplicacion.CU13EjecutarConDestino.EntradaDebito(
                         "ida", retencion, Dinero.de("400.00", Moneda.BOB), java.util.Optional.of(dueno)),
                 servicio));
+        Asentado.exigir(dslFixtura, ida.transaccionId());
         orden = ordenPropia;
         // Antes esta prueba rescataba 412.50 de una inversion de 400 «porque el rendimiento llega por otro asiento».
         // Ese
         // asiento no existe: los 12.50 salian del capital de otra persona (R-BIL-39).
         assertThatThrownBy(() -> rescatar("vuelta-con-ganancia", suya, "412.50", UUID.randomUUID(), servicio))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU12-18"));
-        rescatar("vuelta", suya, "400.00", UUID.randomUUID(), servicio);
+        var vuelta = rescatar("vuelta", suya, "400.00", UUID.randomUUID(), servicio);
+        Asentado.exigir(dslFixtura, vuelta.transaccionId());
         BigDecimal despues = sistemaFx.saldoDelLibro(suya).add(sistemaFx.saldoDelLibro(custodia));
         assertThat(despues).isEqualByComparingTo(antes);
         System.out.println("CUADRE | titular+custodia antes=" + antes + " despues=" + despues);

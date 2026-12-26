@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.SolicitudReversoRepositorio.Solicitud;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -29,20 +30,28 @@ public class ContraAsientoDelReverso {
 
     private final ReversoRepositorio reversos;
     private final CU24RegistrarAsiento mayor;
+    private final AsientoRepositorio asientos;
 
-    public ContraAsientoDelReverso(ReversoRepositorio reversos, CU24RegistrarAsiento mayor) {
+    public ContraAsientoDelReverso(
+            ReversoRepositorio reversos, CU24RegistrarAsiento mayor, AsientoRepositorio asientos) {
         this.reversos = reversos;
         this.mayor = mayor;
+        this.asientos = asientos;
     }
 
     /** El contra-asiento que el espejo tiene que enlazar, o vacio si el original no tenia asiento. */
     Optional<UUID> resolver(
             DSLContext dsl, ReversoRepositorio.Original original, Solicitud solicitud, ContextoSesion ctx) {
-        return original.asientoId().map(asiento -> reversos.contraAsientoDe(dsl, asiento)
-                .map(previo -> adoptable(dsl, asiento, previo))
-                .orElseGet(() -> mayor.reversar(
-                                dsl, asiento, "CU-14 " + solicitud.tipo() + ", solicitud " + solicitud.id(), ctx)
-                        .asientoId()));
+        return original.asientoId()
+                .or(() -> asientos.asientoAgregado(dsl, original.id()))
+                .map(asiento -> reversos.contraAsientoDe(dsl, asiento)
+                        .map(previo -> adoptable(dsl, asiento, previo))
+                        .orElseGet(() -> mayor.reversar(
+                                        dsl,
+                                        asiento,
+                                        "CU-14 " + solicitud.tipo() + ", solicitud " + solicitud.id(),
+                                        ctx)
+                                .asientoId()));
     }
 
     /**

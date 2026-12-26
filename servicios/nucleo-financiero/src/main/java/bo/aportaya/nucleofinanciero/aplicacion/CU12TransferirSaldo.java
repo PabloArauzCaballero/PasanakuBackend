@@ -4,6 +4,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites.EntradaLimites
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.TransferenciaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -49,6 +50,7 @@ public class CU12TransferirSaldo {
     private final CU40EvaluarLimites limites;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final AsientoDeTransferencia asientos;
 
     public CU12TransferirSaldo(
             Datos datos,
@@ -57,7 +59,8 @@ public class CU12TransferirSaldo {
             LibroDeBilletera libro,
             CU40EvaluarLimites limites,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            AsientoDeTransferencia asientos) {
         this.datos = datos;
         this.cuentas = cuentas;
         this.transferencias = transferencias;
@@ -65,6 +68,7 @@ public class CU12TransferirSaldo {
         this.limites = limites;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.asientos = asientos;
     }
 
     @Transactional
@@ -132,8 +136,13 @@ public class CU12TransferirSaldo {
             var aplicados =
                     limites.exigirDentroDe(dsl, new EntradaLimites(origen.id(), CONCEPTO, entrada.monto()), ctx);
 
-            UUID transaccionId = libro.registrar(
+            // El asiento PRIMERO: la transaccion nace enlazada, y por ese enlace CU-14 escribe despues el
+            // contra-asiento.
+            UUID transaccionId = UUID.randomUUID();
+            UUID asientoId = Datos.comoSistema(dsl, () -> asientos.asentar(dsl, transaccionId, entrada.monto(), ctx));
+            libro.registrarVinculada(
                     dsl,
+                    transaccionId,
                     ORIGEN,
                     ORIGEN,
                     UUID.randomUUID(),
@@ -144,6 +153,7 @@ public class CU12TransferirSaldo {
                     List.of(
                             Pata.debito(origen.id(), entrada.monto(), entrada.concepto()),
                             Pata.credito(destino.id(), entrada.monto(), entrada.concepto())),
+                    new Vinculos(Optional.empty(), Optional.of(asientoId)),
                     ahora);
 
             transferencias.registrar(

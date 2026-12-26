@@ -125,6 +125,8 @@ DE_DESARROLLO = {
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
     "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
+    # Rescates nuevos: prendidos por decision del usuario (ADR-094).
+    "INVERSIONES_RESCATES_HABILITADOS": "${INVERSIONES_RESCATES_HABILITADOS:-true}",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
     "INVERSIONES_ALIADO_FIRMA_SECRETO": "",
@@ -600,6 +602,8 @@ DE_ENTORNO = {
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
     "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
+    # Rescates nuevos: prendidos por decision del usuario (ADR-094).
+    "INVERSIONES_RESCATES_HABILITADOS": "${INVERSIONES_RESCATES_HABILITADOS:-true}",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "${INVERSIONES_ALIADO_API_KEY:-}",
     "INVERSIONES_ALIADO_FIRMA_SECRETO": "${INVERSIONES_ALIADO_FIRMA_SECRETO:-}",

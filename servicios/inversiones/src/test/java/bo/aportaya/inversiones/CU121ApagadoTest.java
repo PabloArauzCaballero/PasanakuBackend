@@ -46,4 +46,34 @@ class CU121ApagadoTest extends BaseDeRescates {
         assertThat(cu124.solicitar(pedir(posicion, null), ctx).estado()).isEqualTo("LIQUIDADO");
         assertThat(libro.total(cuenta)).isEqualByComparingTo("5000.00");
     }
+
+    @Test
+    @DisplayName(
+            "rechaza un rescate nuevo con su interruptor apagado (AP-CU124-08): no queda ningun pedido, la inversion sigue igual y uno ya hecho responde")
+    void noHayRescatesNuevos() {
+        conSaldo("5000.00");
+        aliado.rescateFondoInmediato(true).valorCuotaAplicado("100.000000");
+        UUID una = posicionDe(cu121.ordenar(entrada(productoFondo, "1000.00", UUID.randomUUID()), ctx));
+        UUID otra = posicionDe(cu121.ordenar(entrada(productoFondo, "1000.00", UUID.randomUUID()), ctx));
+        var hecho = pedir(una, null);
+        UUID rescate = cu124.solicitar(hecho, ctx).rescateId();
+        var apagado = rescatarCon(false);
+
+        assertThatThrownBy(() -> apagado.solicitar(pedir(otra, null), ctx))
+                .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU124-08"));
+
+        assertThat(contar("select count(*)::int from inversiones.rescate_inversion where posicion_inversion_id = ?", otra))
+                .isZero();
+        assertThat(contar(
+                        "select count(*)::int from inversiones.posicion_inversion where id = ? and estado = 'ABIERTA'",
+                        otra))
+                .isEqualTo(1);
+        assertThat(apagado.solicitar(hecho, ctx).rescateId()).isEqualTo(rescate);
+    }
+
+    private UUID posicionDe(VistaOrden orden) {
+        return dslFixtura
+                .fetchOne("select id from inversiones.posicion_inversion where orden_inversion_id = ?", orden.ordenId())
+                .get(0, UUID.class);
+    }
 }

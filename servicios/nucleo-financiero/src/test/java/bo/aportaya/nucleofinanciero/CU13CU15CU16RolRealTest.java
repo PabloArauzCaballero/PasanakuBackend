@@ -13,7 +13,6 @@ import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,7 +85,7 @@ class CU13CU15CU16RolRealTest extends BaseConRolReal {
     }
 
     private Http extracto(UUID quien) throws Exception {
-        LocalDate hoy = LocalDate.now(ZoneOffset.UTC);
+        LocalDate hoy = LocalDate.now(java.time.ZoneId.of("America/La_Paz"));
         return hacer(
                 quien,
                 get("/billetera/{cuentaId}/extracto", billetera)
@@ -159,7 +158,8 @@ class CU13CU15CU16RolRealTest extends BaseConRolReal {
     @DisplayName("rls · CU-15 · la persona saca su extracto, también con saldo retenido; el de otra se rechaza")
     void extractoPropio() throws Exception {
         assertThat(retener(persona, "100.00").estado()).isEqualTo(201);
-        fixtura.cierreDelDia(billetera, LocalDate.now(ZoneOffset.UTC), new BigDecimal("900.00"), 1);
+        fixtura.cierreDelDia(
+                billetera, LocalDate.now(java.time.ZoneId.of("America/La_Paz")), new BigDecimal("900.00"), 1);
 
         assertThat(extracto(intrusa).codigo()).isEqualTo("AP-CU15-03");
         var propio = extracto(persona);

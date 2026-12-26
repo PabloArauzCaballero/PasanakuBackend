@@ -90,6 +90,7 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
 
         UUID asiento = asientoDe(salida.transaccionId());
         assertThat(asiento).isNotNull();
+        Asentado.exigir(dsl, salida.transaccionId());
         assertThat(suma("debe", asiento)).isEqualByComparingTo("450.00");
         assertThat(suma("haber", asiento)).isEqualByComparingTo("450.00");
         assertThat(lineasDe(asiento))

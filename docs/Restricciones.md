@@ -5359,6 +5359,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-23 | Cada hecho del ERP entra una vez, completo, y tiene un solo asiento | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-24 | La plata de la empresa y la de la gente no se mezclan en un asiento | Ley 393 · custodia separada | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-22 | El saldo contable avanza con cada movimiento y nadie más lo escribe; todos los días se compara con el mayor, y una diferencia frena el cierre | NIIF · integridad del cierre | [[CU-24 Registrar el asiento contable de una operación]] |
+| R-CTB-19 | Una transferencia de billetera nace con su asiento contable; las anteriores a la regla quedan como estaban | NIIF · partida doble | [[CU-12 Transferir saldo entre billeteras]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -5550,6 +5551,16 @@ CREATE TRIGGER tg_periodo_cierre_sin_huecos
   BEFORE UPDATE OF estado ON periodo_contable
   FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
   EXECUTE FUNCTION fn_ctb_cierre_sin_huecos();
+
+-- R-CTB-19 · una transferencia nace con su asiento
+--
+-- NOT VALID a propósito: las filas viejas no lo tienen y el libro es append-only (R-AUD-01), así que no se completan
+-- acá; se exige a toda fila nueva. Una transferencia sin asiento es, entonces, anterior a la regla.
+ALTER TABLE transaccion_billetera DROP CONSTRAINT IF EXISTS ck_transferencia_con_asiento;
+ALTER TABLE transaccion_billetera
+  ADD CONSTRAINT ck_transferencia_con_asiento CHECK (
+      tipo <> 'TRANSFERENCIA_P2P' OR asiento_contable_id IS NOT NULL
+  ) NOT VALID;
 
 -- R-CTB-02 · una cuenta sumarizadora es un total, no un destino de asiento
 CREATE OR REPLACE FUNCTION fn_ctb_cuenta_de_movimiento() RETURNS trigger AS $$

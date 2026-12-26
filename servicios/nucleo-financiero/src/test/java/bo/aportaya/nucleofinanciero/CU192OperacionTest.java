@@ -85,19 +85,21 @@ class CU192OperacionTest extends BaseDelLibro {
 
     @Test
     @DisplayName(
-            "Dada una transferencia entre personas · Cuando contabilidad abre la operación · Entonces dice que ese tipo todavía no genera asiento")
-    void sinRegla() {
+            "Dada una transferencia entre personas de antes de que naciera con su asiento · Cuando contabilidad abre la operación · Entonces dice que le falta")
+    void transferenciaVieja() {
         UUID transferencia = UUID.randomUUID();
-        UUID transaccion = movimiento("TRANSFERENCIA_P2P", "TRANSFERENCIA_P2P", transferencia, "35.00", "BOB", null);
+        // R-CTB-19: hoy la base no deja escribir una asi.
+        UUID transaccion = AntesDeLaRegla.hacer(
+                dslFixtura,
+                () -> movimiento("TRANSFERENCIA_P2P", "TRANSFERENCIA_P2P", transferencia, "35.00", "BOB", null));
         movimiento("REVERSO", "AJUSTE", transaccion, "35.00", "BOB", null);
 
         var r = libro("operaciones/TRANSFERENCIA/" + transferencia).json();
 
-        assertThat(r.path("situacion").asText()).isEqualTo("SIN_REGLA_CONTABLE");
+        assertThat(r.path("situacion").asText()).isEqualTo("SIN_ASIENTO");
         assertThat(r.hasNonNull("asiento")).isFalse();
-        // El reverso de algo que no genera asiento tampoco esta en falta: manda el tipo de lo que deshace.
         assertThat(r.path("movimientos")).hasSize(2);
-        assertThat(r.path("movimientos").get(1).path("situacion").asText()).isEqualTo("SIN_REGLA_CONTABLE");
+        assertThat(r.path("movimientos").get(1).path("situacion").asText()).isEqualTo("SIN_ASIENTO");
     }
 
     @Test

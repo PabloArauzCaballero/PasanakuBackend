@@ -14,6 +14,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio.C
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.Retencion;
 import bo.aportaya.plataforma.datos.Datos;
@@ -52,6 +53,7 @@ public class CU13EjecutarConDestino {
     private final CuentasDeSistemaRepositorio sistema;
     private final CU13RetenerSaldo cu13;
     private final LibroDeBilletera libro;
+    private final AsientoEspejoDeSalida asientos;
     private final Outbox outbox;
     private final Reloj reloj;
 
@@ -62,6 +64,7 @@ public class CU13EjecutarConDestino {
             CuentasDeSistemaRepositorio sistema,
             CU13RetenerSaldo cu13,
             LibroDeBilletera libro,
+            AsientoEspejoDeSalida asientos,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -70,6 +73,7 @@ public class CU13EjecutarConDestino {
         this.sistema = sistema;
         this.cu13 = cu13;
         this.libro = libro;
+        this.asientos = asientos;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -102,8 +106,18 @@ public class CU13EjecutarConDestino {
             bloquearEnOrden(dsl, cuentas, List.of(duena.id(), custodia));
             cu13.ejecutarDentroDe(dsl, retencion.id(), ctx);
             UUID origenId = retencion.referenciaId().orElse(retencion.id());
-            UUID transaccionId = libro.registrar(
+            var patas = List.of(
+                    Pata.debito(duena.id(), retencion.monto(), "Inversion voluntaria"),
+                    Pata.credito(custodia, retencion.monto(), "Custodia de inversion"));
+            UUID transaccionId = UUID.randomUUID();
+            // Sin cuenta del plan para la custodia de inversion (la define Contabilidad) no se mueve nada: AP-CU24-02.
+            UUID asiento = Datos.comoSistema(
                     dsl,
+                    () -> asientos.asentar(
+                            dsl, transaccionId, duena.id(), patas, "Inversion voluntaria, orden " + origenId, ctx));
+            libro.registrarVinculada(
+                    dsl,
+                    transaccionId,
                     "INVERSION",
                     ORIGEN_INVERSION,
                     origenId,
@@ -111,9 +125,8 @@ public class CU13EjecutarConDestino {
                     retencion.monto(),
                     e.claveIdempotencia(),
                     iniciador(ctx),
-                    List.of(
-                            Pata.debito(duena.id(), retencion.monto(), "Inversion voluntaria"),
-                            Pata.credito(custodia, retencion.monto(), "Custodia de inversion")),
+                    patas,
+                    new Vinculos(Optional.empty(), Optional.of(asiento)),
                     ahora());
 
             outbox.emitir(

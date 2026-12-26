@@ -148,23 +148,27 @@ class CU14ReversoDeUnReversoTest extends BaseDeReparto {
     private void conCadena(String tipo, int reversos, java.util.function.Consumer<UUID> con) {
         var ids = new java.util.ArrayList<UUID>();
         try {
-            dslFixtura.transaction(x -> {
-                var t = org.jooq.impl.DSL.using(x);
-                t.execute("SET LOCAL session_replication_role = replica");
-                for (int i = 0; i <= reversos; i++) {
-                    UUID id = UUID.randomUUID();
-                    t.execute(
-                            """
+            // Una transferencia sin asiento solo existe de antes de R-CTB-19.
+            AntesDeLaRegla.hacer(dslFixtura, () -> {
+                dslFixtura.transaction(x -> {
+                    var t = org.jooq.impl.DSL.using(x);
+                    t.execute("SET LOCAL session_replication_role = replica");
+                    for (int i = 0; i <= reversos; i++) {
+                        UUID id = UUID.randomUUID();
+                        t.execute(
+                                """
                             INSERT INTO nucleo_financiero.transaccion_billetera
                                 (id, tipo, origen_tipo, origen_id, canal, monto_total, moneda, estado, clave_idempotencia, hash_registro)
                             VALUES (?, ?, 'AJUSTE', ?, 'API', 100, 'BOB', 'APLICADA', ?, 'sintetico')
                             """,
-                            id,
-                            i == 0 ? tipo : "REVERSO",
-                            i == 0 ? UUID.randomUUID() : ids.get(i - 1),
-                            "cadena-" + id);
-                    ids.add(id);
-                }
+                                id,
+                                i == 0 ? tipo : "REVERSO",
+                                i == 0 ? UUID.randomUUID() : ids.get(i - 1),
+                                "cadena-" + id);
+                        ids.add(id);
+                    }
+                });
+                return null;
             });
             con.accept(ids.get(reversos));
         } finally {

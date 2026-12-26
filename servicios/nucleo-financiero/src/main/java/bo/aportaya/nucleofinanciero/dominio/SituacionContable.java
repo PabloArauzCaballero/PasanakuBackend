@@ -23,8 +23,7 @@ public enum SituacionContable {
      * Los tipos sin asiento definido. Es una lista cerrada a proposito: un tipo que no este aca se informa como
      * {@link #SIN_ASIENTO}. Cuando Contabilidad defina el asiento de uno, sale de esta lista.
      */
-    public static final List<String> TIPOS_SIN_REGLA =
-            List.of("TRANSFERENCIA_P2P", "INVERSION", "RESCATE_INVERSION", "COMPRA_EN_MERCADO");
+    public static final List<String> TIPOS_SIN_REGLA = List.of("INVERSION", "RESCATE_INVERSION", "COMPRA_EN_MERCADO");
 
     /**
      * @param coincide vacio si no hay asiento; si lo hay, si es por el mismo importe y en la misma moneda
