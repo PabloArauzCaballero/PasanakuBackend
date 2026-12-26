@@ -1,8 +1,8 @@
 # Reporte — Las fotos y los audios del chat se ven
 
-> **AVANCE: 11 / 11 — 100 %.**
+> **AVANCE: 14 / 14 — 100 %.**
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/e5-soporte-20261225-h25` (H1) y `-h28` (H2) y `-h30` (H3)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/e5-soporte-20261225-h25` (H1), `-h28` (H2), `-h30` (H3) y `-h31` (H4)
 - Peldaño de evidencia alcanzado: `TESTED`. Falta la prueba con la app y todos los servicios juntos.
 
 ## Completado
@@ -19,6 +19,9 @@
 | H3.S1.M1 | Los audios de Android (`mp42`) entran igual que los de iPhone; un video con esa marca, no | `:plataforma:comun-archivos:check` | PASS |
 | H3.S1.M2 | Tope de ocho niveles al leer un MP4 | ídem | PASS |
 | H3.S1.M3 | Lo mismo por el chat | `:servicios:conversaciones:integrationTest` | PASS |
+| H4.S1.M1 | El portal pide los bytes al servicio y los muestra desde el navegador | `ng test` de `chat-socios`: 107 | PASS |
+| H4.S1.M2 | Si un adjunto no llega, lo dice y cómo reintentar | ídem | PASS |
+| H4.S1.M3 | Con la política nueva el audio suena; con la anterior el navegador lo bloqueaba | Chromium con la política de `nginx.desplegado.conf` | PASS |
 
 ## A medias
 ninguna
@@ -47,6 +50,7 @@ video    RECHAZADO
 
 ## No cubierto
 - **Sin teléfono real.** La marca de Android sale del código fuente de Android 8, 11 y 14 y de `record_android` 2.3.0; un fabricante podría cambiarla.
+- El portal contra el servicio corriendo: se probó contra el doble de `chat-socios`.
 - La app contra el servicio corriendo: lo prueba el equipo de TEST con una foto y un audio.
 
 - Audios AAC y Ogg: se entregan como están. La app graba M4A.
@@ -62,4 +66,5 @@ ninguno
 - `verAdjunto` sigue existiendo hasta que ningún cliente lo use.
 
 ## Decisiones y ambigüedades
+- El chat es con el negocio, no con una sucursal: lo ve todo ADMIN o ATENCION activo de ese negocio. Otro negocio y quien solo vende reciben 404 (`CU152AdjuntosTest`). Separarlo por sucursal sería una decisión de negocio.
 - Al traer el commit chocó solo el plan de soporte; quedó el texto que ya estaba en la unión.

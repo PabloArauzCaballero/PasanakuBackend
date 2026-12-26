@@ -19,7 +19,7 @@
     <div class="desplazable" tabindex="0" role="log" [attr.aria-label]="'Mensajes con ' + nombreCliente()">
       <ol class="mensajes">
         @for (m of datos.mensajes(); track m.mensajeId) {
-          <li><ap-chat-burbuja [mensaje]="m" [autor]="nombreCliente()" [url]="m.adjunto ? datos.urls()[m.adjunto.adjuntoId] : undefined" [bloqueada]="bloqueada()" (reaccionar)="reaccionar($event)" (borrar)="abrirBorrado($event)" /></li>
+          <li><ap-chat-burbuja [mensaje]="m" [autor]="nombreCliente()" [noLlego]="!!m.adjunto && datos.sinLlegar().has(m.adjunto.adjuntoId)" [url]="m.adjunto ? datos.urls()[m.adjunto.adjuntoId] : undefined" [bloqueada]="bloqueada()" (reaccionar)="reaccionar($event)" (borrar)="abrirBorrado($event)" /></li>
         }
       </ol>
     </div>

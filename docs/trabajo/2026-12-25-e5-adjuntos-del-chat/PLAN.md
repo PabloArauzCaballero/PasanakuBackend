@@ -45,6 +45,16 @@ Al subir lo limpia la condición 111, de otra sesión: no va acá.
 
 El chat de soporte admite solo fotos: ahí no hay audios.
 
+## H4 — El negocio ve las fotos y escucha los audios en su portal
+**CA:** Dado un mensaje con foto o audio, cuando el negocio abre la conversación en el portal, entonces lo ve o lo escucha; si no llega, se lo dice. **DoD:** `ng test` de `chat-socios` y prueba con la política de contenido del sitio. **Estado:** HECHO
+### H4.S1 — Portal
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Pedir los bytes al servicio, una vez por adjunto, y soltarlos al cerrar | no usa el enlace al almacén | `conversacion-abierta.spec.ts` | HECHO |
+| H4.S1.M2 | Decir que no llegó, en vez de «Cargando» para siempre | foto y audio | ídem | HECHO |
+| H4.S1.M3 | La política del sitio deja oír el audio | `media-src blob:` en los dos nginx | navegador con esa política | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
