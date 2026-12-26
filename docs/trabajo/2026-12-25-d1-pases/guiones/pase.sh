@@ -12,11 +12,20 @@ trap '' HUP # si se corta la conexion, sigue; con «ver» se mira por donde va
 exec 8> "$_P/.corriendo"; flock -n 8 || { echo "PARAR: ya hay una etapa corriendo. Mirar con: bash pase/pase.sh ver"; exit 1; }
 ( cd "$_P" && [ -s huella ] && sha256sum --quiet -c huella ) > /dev/null 2>&1 || { echo "PARAR: los guiones estan incompletos o alguien los cambio. Repetir el paso 1 de la hoja corta"; exit 1; }
 export PASE GUIA; GUIA=$(cat "$_P/version-de-la-guia"); PASE=$(tr -d '[:space:]' < "$_P/PASE")
-PG=aportaya-postgres; ADMIN=$(docker exec $PG printenv POSTGRES_USER)
+PG=aportaya-postgres
+# Si el paso 4-B se corto, la base puede quedar detenida, o con el nombre provisorio que le pone Docker al recrearla
+# («<codigo>_aportaya-postgres»). Se termina ese cambio de nombre: es el mismo contenedor, con el mismo volumen.
+if [ "$(docker inspect -f '{{.State.Running}}' $PG 2> /dev/null)" != true ] && [ -s respaldos/levantar-la-base.txt ]; then
+  _C=$(docker ps -a --format '{{.Names}}' | grep -E "^[0-9a-f]+_$PG$")
+  docker inspect $PG > /dev/null 2>&1 || { [ "$(grep -c . <<< "$_C")" = 1 ] && docker rename "$_C" $PG; }
+  docker start $PG > /dev/null 2>&1 && echo "La base habia quedado detenida por un corte: se levanto."
+  for _ in $(seq 60); do docker exec $PG pg_isready -q 2> /dev/null && break; sleep 1; done; sleep 2
+fi
+ADMIN=$(docker exec $PG printenv POSTGRES_USER)
 sql() { docker exec -i $PG psql -U "$ADMIN" -d pasanaku -v ON_ERROR_STOP=1 "$@"; }
 GUIONES="reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh"
 . "$_P/bloques/funciones.sh"; . "$_P/juicios.sh"
-[ "$(sql -tAc 'select 1' 2> /dev/null < /dev/null)" = 1 ] || { echo "PARAR: no se puede leer la base. Si quedo detenida: docker start $PG"; [ ! -s respaldos/levantar-la-base.txt ] || { echo "Si dice que no existe, correr:"; cat respaldos/levantar-la-base.txt; }; exit 1; }
+[ "$(sql -tAc 'select 1' 2> /dev/null < /dev/null)" = 1 ] || { echo "PARAR: no se puede leer la base. Avisar a la orquestadora"; exit 1; }
 
 anotar() { echo "$1 $PASE $(date +%s) $(TZ=America/La_Paz date '+%d/%m %H:%M')" > "$_P/estado/$_ETAPA"; }
 bien() { [ "$(cut -d' ' -f1,2 "$_P/estado/$1" 2> /dev/null)" = "SEGUIR $PASE" ]; }

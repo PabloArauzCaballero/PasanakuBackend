@@ -4,29 +4,34 @@
 
 - Se trabaja en el servidor, en la carpeta `/opt/aportaya`. Cada paso es un solo comando, y termina en **`SEGUIR`** o en **`PARAR`**.
 - Con `PARAR`: no hacer nada más, y mandarle a la orquestadora lo que muestra.
+- Si algo se corta o el servidor se reinicia, repetir el mismo comando.
 - No pegar claves en ningún chat. Desde ahora nadie fusiona en `test`, y en Coolify nadie aprieta «Redeploy» si esta hoja no lo dice.
 
 ## Hoy, sábado
 
-**1.** Entrar al servidor y bajar los guiones:
+**No empezar hasta que la orquestadora diga que los guiones están revisados.**
+
+**1.** Entrar al servidor y bajar los guiones revisados. Tiene que terminar en `SEGUIR` y mostrar el mismo commit:
 
 ```bash
-cd /opt/aportaya && git -C repo fetch -q origin claude/s2-guia-pase-completo-20261226 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash
+V=COMMIT_REVISADO; cd /opt/aportaya && git -C repo fetch -q origin $V && git -C repo show $V:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash -s -- $V
 ```
 
-| # | Qué hacer |
-|---|---|
-| 2 | `bash pase/pase.sh cuentas` — pausa el despliegue automático y prepara las cuentas de los servicios. |
-| 3 | En Coolify, cargar la lista [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase). Guardar, **sin redesplegar**. |
-| 4 | `bash pase/pase.sh correo` — manda un correo de prueba. Confirmar que llegó. |
-| 5 | `bash pase/pase.sh preparar` — revisa todo, ensaya el cambio sobre una copia y crea los canales. Mandar el resumen a la orquestadora. |
-| 6 | Avisar a quienes prueban y confirmar a las personas de abajo. |
+| # | Qué hacer | ¿Se repite si cambia el código? |
+|---|---|---|
+| 2 | `bash pase/pase.sh cuentas` — pausa el despliegue automático y prepara las cuentas de los servicios. | No |
+| 3 | En Coolify, cargar la lista [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase). Guardar, **sin redesplegar**. | No. Si falta algo nuevo, lo dice el paso 5 |
+| 4 | `bash pase/pase.sh correo` — manda un correo de prueba. Confirmar que llegó. | No |
+| 5 | `bash pase/pase.sh preparar` — revisa todo, ensaya el cambio sobre una copia y crea los canales. Mandar el resumen a la orquestadora. | **Sí, el domingo** |
+| 6 | Avisar a quienes prueban y confirmar a las personas de abajo. | No |
+
+Hoy el paso 5 puede dar `PARAR` en «Corrida completa del CI»: esa se hace con el código final. Todo lo demás se resuelve hoy.
 
 ## Mañana, domingo
 
 | Hora | Qué hacer |
 |---|---|
-| 07:00 | Repetir los pasos 1 y 5. **Sin `SEGUIR`, no hay pase.** |
+| 07:00 | Repetir el paso 1, con el commit que mande la orquestadora, y el paso 5. **Sin `SEGUIR`, no hay pase.** |
 | 08:00 | `bash pase/pase.sh cerrar` — cierra TEST, guarda un respaldo y prueba que sirva. |
 | 08:30 | Avisar a la orquestadora. **Fusiona ella, nadie más.** |
 | 08:35 | `bash pase/pase.sh desplegar` — espera la fusión y la app nueva, construye e instala: unas 2 horas y media. Al terminar, TEST queda abierto. |
