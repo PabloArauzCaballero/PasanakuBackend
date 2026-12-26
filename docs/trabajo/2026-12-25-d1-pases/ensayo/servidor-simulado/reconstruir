@@ -12,4 +12,4 @@ docker exec aportaya-postgres $A "ln -sfn /t/$V/sql /sql && PGUSER=pasanaku PGPA
 for s in $(ls repo/servicios) gateway; do
   { grep -v "^$s-" "$SIM/contenedores"; echo "$s-$(tr -dc a-z < /dev/urandom | head -c 24)-$(date +%s%N | cut -c1-12) si"; } > "$SIM/c2"; mv "$SIM/c2" "$SIM/contenedores"; /usr/bin/sleep 0.15
 done
-echo "$S" > ultimo-construido; rm -f ultimo-fallido; echo "listo en ${S:0:7}" >> logs/autodespliegue.log
+echo "$S" | tee ultimo-construido >> desplegados; rm -f ultimo-fallido; echo "listo en ${S:0:7}" >> logs/autodespliegue.log

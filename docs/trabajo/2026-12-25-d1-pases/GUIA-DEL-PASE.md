@@ -171,6 +171,7 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 | `3e2d52360`, y `true` / `true` / `false` | #1183 desplegado, encima del tramo 1. No cambia la base ni las variables | Seguir: falta desplegar #1190, que no cambia la base ni las variables. El pase lo trae |
 | `a1cea2507`, y `true` / `true` / `false` | #1190 desplegado, y #1199 todavía no. No cambia la base ni las variables | Seguir: el pase trae #1199 |
 | `2cb096d08`, y `true` / `true` / `false` | #1199 desplegado, encima de #1190. Solo cambia `grupos`: ni la base ni las variables | Seguir, con la comprobación de abajo |
+| Otra, con el mismo contenido que `2cb096d08` | Se deshizo un pase con un commit nuevo | Seguir: `pase.sh` compara el contenido, no el código |
 | Otra más nueva que `2cb096d08` | Entró otro PR a `test` | **Parar** y avisar: hay que repetir la comparación con el pase y cambiar el commit del paso 4 |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
@@ -180,7 +181,7 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 ```bash
 dos_arriba() {
   local mal=0 s c v
-  v=$(cut -c1-9 ultimo-construido); [ "$v" = 2cb096d08 ] || { echo "todavia no: lo desplegado es $v"; mal=1; }
+  v=$(cut -c1-9 ultimo-construido); git -C repo diff --quiet 2cb096d08 "$v" -- . ':!docs' 2>/dev/null || { echo "todavia no: lo desplegado es $v"; mal=1; }
   for s in nucleo-financiero aportes grupos; do
     c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); [ -n "$c" ] || { echo "$s: no esta corriendo"; mal=1; continue; }
     [ "$(docker inspect -f '{{.Image}}' "$c")" = "$(docker image inspect -f '{{.Id}}' "aportaya/$s:test")" ] && echo "$s: corre la imagen construida" || { echo "$s: corre OTRA imagen"; mal=1; }
