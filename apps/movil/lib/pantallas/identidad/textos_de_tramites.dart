@@ -11,12 +11,14 @@ abstract final class TextosDeTramites {
   static const contrasenaGuardar = 'Guardar contraseña nueva';
   static const contrasenaCorta = 'Diez caracteres como mínimo.';
   static const contrasenaActualNoCoincide =
-      'No es la actual. Si la cambiaste recién, probá con la nueva.';
+      'No es la actual. ¿Ya usás la nueva?';
   static const contrasenaServidorOcupado =
       'No se guardó: hay mucha gente a la vez. Probá de nuevo en unos segundos.';
   static const contrasenaLista = 'Tu contraseña cambió';
   static const contrasenaListaDetalle =
       'Desde ahora entrás con la nueva. En tus otros dispositivos se cerró la sesión.';
+  static const contrasenaListaCierraEsta =
+      'Se cierra la sesión en todos tus dispositivos, también en este. Volvé a entrar con la nueva.';
   static const contrasenaVolver = 'Volver a mi perfil';
   static const contrasenaEnDuda = 'No sabemos si se guardó';
   static const contrasenaEnDudaDetalle =

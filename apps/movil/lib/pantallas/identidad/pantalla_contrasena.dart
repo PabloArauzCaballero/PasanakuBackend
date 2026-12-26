@@ -66,11 +66,11 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
 
   @override
   Widget build(BuildContext context) {
+    final lista = _resultado is ClaveCambiada;
     final valido =
         _actual.text.isNotEmpty && errorClaveNueva(_nueva.text) == null;
     final r = _resultado;
     final rechazo = r is ClaveRechazada ? r : null;
-    final lista = r is ClaveCambiada;
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       // La acción, anclada abajo como en pedir cupo: dentro del cuerpo, para que
@@ -87,13 +87,15 @@ class _PantallaDeContrasenaState extends ConsumerState<PantallaDeContrasena> {
           child: CuerpoConPie(
             relleno: const EdgeInsets.all(Espacio.s4),
             cuerpo: [
-              if (lista)
+              if (r is ClaveCambiada)
                 Semantics(
                   liveRegion: true,
-                  child: const IntroDePantalla(
+                  child: IntroDePantalla(
                     icono: IconosDeMarca.listo,
                     titulo: TextosDeTramites.contrasenaLista,
-                    explicacion: TextosDeTramites.contrasenaListaDetalle,
+                    explicacion: r.cierraEsta
+                        ? TextosDeTramites.contrasenaListaCierraEsta
+                        : TextosDeTramites.contrasenaListaDetalle,
                   ),
                 )
               else ...[
