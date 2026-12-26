@@ -169,6 +169,7 @@ test.describe('capturas · backend simulado', () => {
       await page.goto('/importar')
       await esperarVista(page, 'Importar catálogo')
       await page.getByLabel('Planilla de productos').setInputFiles({ name: 'productos.csv', mimeType: 'text/csv', buffer: Buffer.from('titulo,precio\nTaza,35.00\n') })
+      await page.getByLabel('Imágenes en ZIP').setInputFiles({ name: 'fotos.zip', mimeType: 'application/zip', buffer: Buffer.from('PK') })
       await page.getByRole('button', { name: 'Validar planilla' }).click()
       await page.getByText('Hay 1 fila con errores').waitFor()
     })
