@@ -20,6 +20,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class AccesoRepositorio {
 
+    /** CU-09 §1: la clave actual equivocada al cambiarla. Tiene su propia cuenta y no suma en la del ingreso. */
+    public static final String CLAVE_ACTUAL_INVALIDA = "CLAVE_ACTUAL_INVALIDA";
+
     /**
      * El intento se escribe ANTES de conocer el resultado, y por eso lleva su propio
      * campo de exito que se completa al cerrar: si se escribiera al final, un fallo
@@ -74,7 +77,7 @@ public class AccesoRepositorio {
      * al rol del servicio, y la clave es el id, asi que no frena a los demas usuarios.
      */
     public void serializarPorUsuario(DSLContext dsl, UUID usuarioId) {
-        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "ingreso:" + usuarioId);
+        CandadoDePersona.tomar(dsl, usuarioId);
     }
 
     /**
@@ -105,6 +108,7 @@ public class AccesoRepositorio {
                         .eq(usuarioId)
                         .and(INTENTO_AUTENTICACION.EXITOSO.isFalse())
                         .and(INTENTO_AUTENTICACION.MOTIVO_FALLO.isDistinctFrom("FACTOR_REQUERIDO"))
+                        .and(INTENTO_AUTENTICACION.MOTIVO_FALLO.isDistinctFrom(CLAVE_ACTUAL_INVALIDA))
                         .and(desdeCuando));
     }
 

@@ -5,6 +5,7 @@ import bo.aportaya.auditoria.dominio.IndicadorDisponible;
 import bo.aportaya.auditoria.dominio.Tablero;
 import bo.aportaya.auditoria.dominio.Tablero.Armado;
 import bo.aportaya.auditoria.dominio.Tablero.Tarjeta;
+import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio;
 import bo.aportaya.auditoria.infraestructura.TableroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -40,6 +41,7 @@ public class CU240ArmarTablero {
 
     private final Datos datos;
     private final TableroRepositorio tableros;
+    private final BitacoraRepositorio bitacora;
     private final Reloj reloj;
     /** Cuantos puede guardar una persona. */
     private final int maximoPorPersona;
@@ -47,10 +49,12 @@ public class CU240ArmarTablero {
     public CU240ArmarTablero(
             Datos datos,
             TableroRepositorio tableros,
+            BitacoraRepositorio bitacora,
             Reloj reloj,
             @Value("${aportaya.indicadores.tableros-por-persona}") int maximoPorPersona) {
         this.datos = datos;
         this.tableros = tableros;
+        this.bitacora = bitacora;
         this.reloj = reloj;
         this.maximoPorPersona = maximoPorPersona;
     }
@@ -118,12 +122,16 @@ public class CU240ArmarTablero {
         });
     }
 
+    /** Si estaba compartido, un area deja de verlo: queda quien lo borro y con que areas estaba. */
     @Transactional
     public void borrar(UUID id, int version, Lector lector) {
         datos.conContexto(lector.ctx(), dsl -> {
-            propio(dsl, id, lector);
+            Tablero actual = propio(dsl, id, lector);
             if (!tableros.borrar(dsl, id, yo(lector), version)) {
                 throw cambio();
+            }
+            if (!actual.areas().isEmpty()) {
+                rastro(dsl, id, lector, CU241CompartirTablero.json(actual.areas()), "{\"borrado\":true}", ahora());
             }
             return null;
         });
@@ -139,6 +147,19 @@ public class CU240ArmarTablero {
         Armado nuevo = armado.get();
         exigirDisponibles(dsl, nuevo, lector);
         return vista(dsl, tableros.crear(dsl, yo(lector), clave, nuevo, ahora()), lector);
+    }
+
+    void rastro(DSLContext dsl, UUID id, Lector lector, String antes, String despues, OffsetDateTime ahora) {
+        bitacora.registrarCambioDeConfiguracion(
+                dsl,
+                "tablero",
+                id,
+                yo(lector),
+                lector.ctx().rol(),
+                UUID.fromString(lector.ctx().traza().id()),
+                antes,
+                despues,
+                ahora);
     }
 
     void exigirLugar(DSLContext dsl, Lector lector) {

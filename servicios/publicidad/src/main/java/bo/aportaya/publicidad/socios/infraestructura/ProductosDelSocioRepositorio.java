@@ -205,6 +205,14 @@ public class ProductosDelSocioRepositorio {
                 publicacionId);
     }
 
+    /** Los que ocupan lugar en el paquete: todos menos los retirados (el mismo conteo que R-PUB-32). */
+    public int vivos(DSLContext dsl, UUID socioId) {
+        return dsl.fetchOne(
+                        "SELECT count(*)::int FROM publicidad.publicacion_comercial WHERE socio_comercial_id = ?::uuid AND estado <> 'RETIRADA'",
+                        socioId)
+                .get(0, Integer.class);
+    }
+
     /** El estado del socio (para explicar por que una escritura condicionada no aplico). */
     public Optional<String> estadoDelSocio(DSLContext dsl, UUID socioId) {
         return dsl.fetchOptional("SELECT estado FROM publicidad.socio_comercial WHERE id = ?::uuid", socioId)

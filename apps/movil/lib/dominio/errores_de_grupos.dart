@@ -62,6 +62,8 @@ const Map<String, String> erroresDeGrupos = {
       'Si necesitás saber cómo va, escribinos desde Ayuda.',
   'AP-CU68-16':
       'A este grupo se entra con una invitación. Pedísela a alguien del grupo.',
+  'AP-CU68-17':
+      'Participás en este grupo, así que esa solicitud la tiene que resolver otra persona.',
 
   // CU-69 · invitar, entrar y ver el grupo.
   'AP-CU69-06':

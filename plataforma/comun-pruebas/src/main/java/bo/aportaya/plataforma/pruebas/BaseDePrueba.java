@@ -42,6 +42,8 @@ public final class BaseDePrueba {
     // anuncia CONTROLLER. No era un problema de la maquina.
     private static final String IMAGEN_KAFKA = "apache/kafka:3.8.1";
 
+    private static final java.util.Set<String> OTRAS = new java.util.HashSet<>();
+
     private static PostgreSQLContainer<?> contenedor;
     private static KafkaContainer kafka;
 
@@ -99,9 +101,32 @@ public final class BaseDePrueba {
 
         // El DDL califica cada tabla con su esquema; el SQL escrito a mano que viene
         // despues la referencia por nombre simple. Los 307 nombres son unicos.
-        ejecutar(nuevo, "-c", "ALTER DATABASE " + NOMBRE + " SET search_path TO " + esquemas());
-        ejecutar(nuevo, "-f", "/repo/sql/aplicar.sql");
+        ejecutar(nuevo, NOMBRE, "-c", "ALTER DATABASE " + NOMBRE + " SET search_path TO " + esquemas());
+        ejecutar(nuevo, NOMBRE, "-f", "/repo/sql/aplicar.sql");
         return nuevo;
+    }
+
+    /**
+     * Otra base en el mismo contenedor, con el esquema y las semillas (catalogos y personas sinteticas de desarrollo): para
+     * la prueba que escribe de todo y no puede dejarselo a las demas. Se crea una vez por corrida.
+     */
+    public static synchronized String otraBase(String nombre) {
+        PostgreSQLContainer<?> c = contenedor();
+        if (OTRAS.add(nombre)) {
+            ejecutar(c, NOMBRE, "-c", "CREATE DATABASE " + nombre + " TEMPLATE template0");
+            ejecutar(c, NOMBRE, "-c", "ALTER DATABASE " + nombre + " SET search_path TO " + esquemas());
+            // Las semillas rigen desde `current_date` y los servicios miran la fecha de Bolivia: sembrada en UTC
+            // despues de
+            // las 20:00, lo de hoy todavia no rige y cumplimiento no arranca.
+            ejecutar(c, NOMBRE, "-c", "ALTER DATABASE " + nombre + " SET timezone TO 'America/La_Paz'");
+            ejecutar(c, nombre, "-f", "/repo/sql/aplicar.sql");
+            ejecutar(c, nombre, "-f", "/repo/sql/60_semillas/sembrar.sql");
+            // Las de desarrollo se niegan a correr si la base no dice que lo es.
+            ejecutar(c, NOMBRE, "-c", "ALTER DATABASE " + nombre + " SET app.entorno TO 'dev'");
+            ejecutar(c, nombre, "-f", "/repo/sql/61_dev/sembrar_dev.sql");
+            ejecutar(c, NOMBRE, "-c", "ALTER DATABASE " + nombre + " RESET timezone");
+        }
+        return c.getJdbcUrl().replace("/" + NOMBRE, "/" + nombre);
     }
 
     private static String esquemas() {
@@ -110,10 +135,10 @@ public final class BaseDePrueba {
                 + " transparencia, catalogo, comun, public";
     }
 
-    private static void ejecutar(PostgreSQLContainer<?> destino, String bandera, String valor) {
+    private static void ejecutar(PostgreSQLContainer<?> destino, String base, String bandera, String valor) {
         try {
             var resultado = destino.execInContainer(
-                    "psql", "-v", "ON_ERROR_STOP=1", "-U", NOMBRE, "-d", NOMBRE, "-q", bandera, valor);
+                    "psql", "-v", "ON_ERROR_STOP=1", "-U", NOMBRE, "-d", base, "-q", bandera, valor);
             if (resultado.getExitCode() != 0) {
                 throw new IllegalStateException("psql " + bandera + " " + valor + ":\n" + resultado.getStderr());
             }

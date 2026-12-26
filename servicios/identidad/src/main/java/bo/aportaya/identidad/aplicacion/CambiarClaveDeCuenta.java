@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.CorteDeCredencial;
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
@@ -60,8 +61,14 @@ public class CambiarClaveDeCuenta {
 
     public record Salida(int sesionesCerradas, boolean cierraLaSesionActual) {}
 
+    @ConTurno
     @Transactional
-    public Salida cambiar(String claveActual, String claveNueva, UUID sesionActual, ContextoSesion ctx) {
+    public Salida cambiar(
+            String claveActual,
+            String claveNueva,
+            UUID sesionActual,
+            ContextoSesion ctx,
+            InvitacionesDeCuenta.Origen origen) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         var salida = cambio.ejecutar(
                 new CU09CambiarCredencial.EntradaCambio(
@@ -71,7 +78,8 @@ public class CambiarClaveDeCuenta {
                         Optional.empty(),
                         Optional.empty(),
                         false,
-                        Duration.ZERO),
+                        Duration.ZERO,
+                        origen),
                 ctx,
                 politica);
         CorteDeCredencial corte = salida.corte();

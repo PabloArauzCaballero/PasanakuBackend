@@ -85,8 +85,7 @@ public class ConsultarDetalleDelGrupo {
                     || ("ACTIVO".equals(yo.get("estado", String.class))
                             && "ABIERTO_A_INSCRIPCION".equals(estado)
                             && sinCupo);
-            // Distinto de debeFirmar (la primera firma, con el cupo RESERVADO): ya es ACTIVO y le falta aceptar la
-            // version vigente.
+            // Distinto de debeFirmar (primera firma, cupo RESERVADO): ya es ACTIVO y le falta la version vigente.
             // Solo con el grupo ya iniciado: la version nueva la publica el inicio (CU69IniciarGrupo).
             boolean pendienteDeAceptar = !debeFirmar
                     && !"ABIERTO_A_INSCRIPCION".equals(estado)

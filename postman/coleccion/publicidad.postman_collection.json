@@ -5224,7 +5224,7 @@
             }
           ]
         },
-        "description": "## Sube la planilla (y el ZIP de imagenes) y devuelve la vista previa validada por celda\n\nOperador con PUBLICIDAD_ANUNCIANTES, o ADMIN/VENTAS del socio. La validacion es sincronica (hasta 500 filas; mas → 422 AP-CU144-01): precio cadena decimal > 0 con dos cifras, categoria existente y activa, imagen presente en el ZIP con tipo real JPEG/PNG/WebP. NADA se crea hasta confirmar. Planilla <= 2 MB, ZIP <= 50 MB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `cargarImportacionDeCatalogo` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/importaciones` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `413`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Sube la planilla (y el ZIP de imagenes) y devuelve la vista previa validada por celda\n\nOperador con PUBLICIDAD_ANUNCIANTES, o ADMIN/VENTAS del socio. La validacion es sincronica (hasta 500 filas; mas → 422 AP-CU144-01): precio cadena decimal > 0 con dos cifras, categoria existente y activa, imagen presente en el ZIP con tipo real JPEG/PNG/WebP. NADA se crea hasta confirmar. Planilla <= 2 MB, ZIP <= 50 MB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `cargarImportacionDeCatalogo` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/importaciones` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `413`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -5234,7 +5234,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 401, 403, 404, 413, 422];",
+              "const esperadas = [201, 401, 403, 404, 409, 413, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -6251,7 +6251,7 @@
             }
           ]
         },
-        "description": "## Alta uno a uno de un producto (publicacion BORRADOR con su pieza EN_REVISION)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `crearProductoDelSocio` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/productos` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Alta uno a uno de un producto (publicacion BORRADOR con su pieza EN_REVISION)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `crearProductoDelSocio` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/productos` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"titulo\": \"titulo-de-prueba\",\n  \"texto\": \"texto-de-prueba\",\n  \"precio\": \"1.11\",\n  \"stock\": 0,\n  \"entregaEstimadaDias\": 1,\n  \"categoria\": \"A1\",\n  \"vigenteHasta\": \"{{fecha_hoy}}\"\n}",
@@ -6270,7 +6270,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 401, 403, 404, 422];",
+              "const esperadas = [201, 401, 403, 404, 409, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -6348,7 +6348,7 @@
             }
           ]
         },
-        "description": "## Edita titulo, texto, precio, stock, entrega, categoria o vigencia\n\nCambiar titulo, texto o imagen vuelve a mandar la pieza a moderacion; el precio y el stock no. Las compras ya hechas conservan su precio (la compra lo copia, CU-139). Precio cadena decimal > 0 con dos cifras, BOB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `editarProductoDelSocio` |\n| **Ruta** | `PATCH /api/v1/socios/{socioId}/productos/{publicacionId}` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Edita titulo, texto, precio, stock, entrega, categoria o vigencia\n\nCambiar titulo, texto o imagen vuelve a mandar la pieza a moderacion; el precio y el stock no. Las compras ya hechas conservan su precio (la compra lo copia, CU-139). Precio cadena decimal > 0 con dos cifras, BOB.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `editarProductoDelSocio` |\n| **Ruta** | `PATCH /api/v1/socios/{socioId}/productos/{publicacionId}` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU175-06` | No incluido |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"titulo\": \"titulo-de-prueba\",\n  \"texto\": \"texto-de-prueba\",\n  \"precio\": \"1.11\",\n  \"stock\": 0,\n  \"entregaEstimadaDias\": 1,\n  \"categoria\": \"A1\",\n  \"vigenteHasta\": \"{{fecha_hoy}}\"\n}",

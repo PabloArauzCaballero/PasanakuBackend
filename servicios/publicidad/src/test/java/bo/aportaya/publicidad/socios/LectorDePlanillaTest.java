@@ -48,6 +48,20 @@ class LectorDePlanillaTest {
     }
 
     @Test
+    @DisplayName(
+            "límite: el CSV que guarda Excel en español (punto y coma) se lee igual, y una coma en el texto no separa")
+    void puntoYComa() {
+        String csv = "\uFEFFtitulo;texto;precio;stock;entregaEstimadaDias;categoria;imagen;vigenteHasta\r\n"
+                + "Taza;Azul, 300 ml;45.00;;3;HOGAR;a.jpg;\r\n";
+        assertThat(PlanillaDeCatalogo.leer(csv.getBytes(StandardCharsets.UTF_8), "CSV"))
+                .singleElement()
+                .satisfies(f -> assertThat(f)
+                        .containsEntry("texto", "Azul, 300 ml")
+                        .containsEntry("precio", "45.00")
+                        .containsEntry("imagen", "a.jpg"));
+    }
+
+    @Test
     @DisplayName("límite: 500 filas exactas entran; 501 son 422")
     void quinientas() {
         String fila = "Producto,,10.00,,3,hogar,a.jpg,\n";

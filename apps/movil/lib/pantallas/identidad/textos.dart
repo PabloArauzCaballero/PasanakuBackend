@@ -126,7 +126,6 @@ class TextosIdentidad {
   static const preguntaPep =
       '¿Ocupás o ocupaste un cargo público de alta jerarquía, o sos familiar '
       'directo o cercano de alguien que lo ocupa?';
-  static const detallePep = 'Contanos el cargo y la institución';
 
   // CU-05, contrato de adhesión.
   static const tituloContrato = 'Contrato de adhesión y tarifario';
@@ -176,8 +175,6 @@ class TextosIdentidad {
       'escribinos a soporte.';
   static const ingresarFaltaDato =
       'Escribí tu celular (o correo) y tu contraseña para ingresar.';
-  static const dispositivoDeConfianza =
-      'Confiar en este dispositivo por 30 días';
   static const tusDispositivos = 'Tus dispositivos';
   static const revocar = 'Revocar';
 

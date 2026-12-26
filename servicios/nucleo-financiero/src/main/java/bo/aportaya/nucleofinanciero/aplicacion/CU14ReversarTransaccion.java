@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.Ajenos;
+import bo.aportaya.nucleofinanciero.infraestructura.CapitalInvertido;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio.Via;
@@ -200,7 +201,7 @@ public class CU14ReversarTransaccion {
         // Otra vez: pudo devolverse por otra via entre el pedido y la autorizacion.
         reversable.exigirSinDevolver(dsl, original);
         // AP-CU14-07 · R-BIL-39: esa inversion ya se rescato; devolverla otra vez saldria del capital de otra persona.
-        if (reversos.pasariaElCapitalInvertido(dsl, original.id())) {
+        if (CapitalInvertido.sePagariaDosVeces(dsl, original.id())) {
             throw new ErrorDeNegocio(
                     CodigoError.de(14, 7),
                     "Esa inversion ya se rescato, entera o en parte: reversa primero el rescate y despues la inversion.");

@@ -63,7 +63,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.40.0
+  version: 3.41.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -115,6 +115,8 @@ info:
 
     3.25.0 (2026-12-25) · E6 (aditivo): un reverso autorizado que no se pudo hacer porque la plata ya se habia gastado se informa
     `PENDIENTE_DE_RESTITUCION`, y no como ejecutado; `ejecutadaEn` es nula mientras no se devuelva.
+
+    3.24.0 (2026-12-25) · ADITIVO. `consultarSaldo` acepta `soloLibro`: contesta solo lo que dice el libro, sin preguntar a otros servicios.
 
 
     3.23.0 (2026-12-25) · TRANSFERIR DICE POR QUE NO SE PUDO. Aditivo: no cambia ningun campo. `transferirSaldo` y
@@ -316,7 +318,7 @@ paths:
           in: query
           required: false
           description: >-
-            No pregunta a grupos ni a aportes. Sin el, el servicio hace una llamada por cada grupo de la persona.
+            No pregunta a grupos ni a aportes. Sin el, pregunta a aportes cuanto tiene comprometido la persona.
           schema: { type: boolean, default: false }
       responses:
         '200':

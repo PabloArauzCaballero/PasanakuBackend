@@ -4470,6 +4470,16 @@
         {
           "rol_id": {
             "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
             "codigo": "AUDITOR_READONLY"
           },
           "permiso_id": {
