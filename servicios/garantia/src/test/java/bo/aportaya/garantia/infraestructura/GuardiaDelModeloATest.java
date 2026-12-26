@@ -27,7 +27,7 @@ class GuardiaDelModeloATest {
                     assertThat(c).hasFailed();
                     assertThat(c.getStartupFailure())
                             .hasMessageContaining("MODELO_A_HABILITADO")
-                            .hasMessageContaining(GuardiaDelModeloA.DOCUMENTO)
+                            .hasMessageContaining(GuardiaDelModeloA.GUIA_PARA_ENCENDER)
                             .satisfies(e -> GuardiaDelModeloA.faltantes()
                                     .forEach(f -> assertThat(e.getMessage()).contains(f)));
                 });

@@ -80,7 +80,7 @@ class ModeloACompletoContratoTest {
     @Test
     @DisplayName("el documento nombra cada cosa que falta")
     void documento() throws IOException {
-        String documento = Files.readString(RAIZ.resolve(GuardiaDelModeloA.DOCUMENTO));
+        String documento = Files.readString(RAIZ.resolve(GuardiaDelModeloA.GUIA_PARA_ENCENDER));
         List<String> ausentes = GuardiaDelModeloA.faltantes()
                 .filter(f -> !documento.contains(f))
                 .toList();

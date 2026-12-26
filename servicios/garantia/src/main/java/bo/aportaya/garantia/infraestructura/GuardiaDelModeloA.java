@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
  * asi, calcularia devoluciones que no llegan a ninguna persona. Mientras falte algo, {@code garantia} NO ARRANCA con
  * {@code MODELO_A_HABILITADO=true}, en ningun entorno.
  *
- * <p>La lista completa, con lo que no es codigo (la opinion de Cumplimiento y los parametros), esta en {@value #DOCUMENTO}.
+ * <p>La lista completa, con lo que no es codigo (la opinion de Cumplimiento y los parametros), esta en {@value #GUIA_PARA_ENCENDER}.
  * {@code ModeloACompletoContratoTest} la compara con el codigo: al agregar una pieza hay que sacarla de aca, y la guarda se
  * borra cuando no quede ninguna.
  *
@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "aportaya.modelo-a.habilitado", havingValue = "true")
 class GuardiaDelModeloA implements BeanFactoryPostProcessor {
 
-    static final String DOCUMENTO = "docs/operacion/modelo-a-como-encender.md";
+    static final String GUIA_PARA_ENCENDER = "docs/operacion/modelo-a-como-encender.md";
 
     /** Puertos sin ninguna implementacion. */
     static final List<String> PUERTOS_SIN_ADAPTADOR = List.of("CriterioDeResiduo", "SaldoDelFondoEnElMayor");
@@ -46,7 +46,7 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
                 "El modelo A esta encendido (MODELO_A_HABILITADO) y le faltan piezas. Puertos sin adaptador: "
                         + String.join(", ", PUERTOS_SIN_ADAPTADOR) + ". Reglas que nadie llama: "
                         + String.join(", ", REGLAS_QUE_NADIE_LLAMA) + ". Eventos sin oyente: "
-                        + String.join(", ", EVENTOS_SIN_OYENTE) + ". Ponelo en false. Todo lo que falta: " + DOCUMENTO);
+                        + String.join(", ", EVENTOS_SIN_OYENTE) + ". Ponelo en false. Todo lo que falta: " + GUIA_PARA_ENCENDER);
     }
 
     static Stream<String> faltantes() {
