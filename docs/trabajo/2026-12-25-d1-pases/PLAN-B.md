@@ -40,7 +40,13 @@ La app del paso 1 sale del mismo commit que el servidor. **La app instalada hoy 
 
 **La 285 no está adentro.** Va después, en una corrida mínima junto con la 296, del mismo servicio. F1 la arma cuando las dos tengan los vistos de R4 y R5. El commit de la 285 es 453031e1c; el de la 296 está en curso.
 
-**Decisión aparte, la 205.** El paso 1 trae el rechazo de un segundo retiro igual (mismo importe y misma cuenta) mientras el primero está en camino, o si se pagó hace menos de 10 minutos. No tiene interruptor, y la app no ofrece «es otro retiro». No se pierde plata: la persona espera o cambia el importe. **Propongo aceptarlo en el paso 1**, pero hoy la condición dice que no pasa: lo tienen que levantar la orquestadora y R7.
+**Aparte, la 205: con observaciones, no cumplida.** El paso 1 trae el rechazo de un segundo retiro igual, con el mismo importe y la misma cuenta. Pasa mientras el primero siga en camino, sin importar cuánto tarde, o si ya se pagó y se pidió hace menos de 10 minutos. No tiene interruptor, y la app no ofrece «es otro retiro». No se pierde plata: no se aparta nada.
+
+La orquestadora la acepta para el paso 1, hasta el paso 2, si se cumplen tres cosas:
+
+- [ ] R7 lo confirma. Pedido.
+- [ ] La app muestra un motivo entendible. **Hoy no se cumple** (leído en 26e19ad9f): el servidor contesta 422 `AP-CU11-25`, la app no conoce ese código y muestra «Algo salió mal de nuestro lado. Probá de nuevo en un momento». Además ofrece «Reintentar el retiro» diciendo que no sabe si llegó, y ese reintento se vuelve a rechazar mientras el primero siga en camino. Hace falta un cambio chico en la app: sumar el código a `errores_del_dinero.dart` con su texto, y a `rechazos_definitivos.dart`, con su prueba. Podría ir en la corrida mínima.
+- [ ] El aviso a quienes prueban dice: «Si pedís dos retiros iguales, el segundo se rechaza. Esperá a que el primero termine y a que pasen 10 minutos desde que lo pediste, o cambiá el importe».
 
 **Solo faltan; TEST queda como hoy (29):**
 
