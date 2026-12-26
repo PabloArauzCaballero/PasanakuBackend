@@ -1,0 +1,8 @@
+ERP real, PostgreSQL 16 con el rol svc_erp, Kafka 3.9.1; el token lo da un emisor de ensayo. Cargos leidos de la semilla. Base recien armada.
+$ npx playwright test -c playwright.erp-real.config.ts --trace off roles altas anulaciones      (tres corridas seguidas)
+  11 passed (50.5s)
+  11 passed (50.5s)
+  11 passed (51.1s)
+$ ./gradlew :servicios:erp:integrationTest :servicios:erp:check      (sobre b4ab9e0438 mas estos commits)
+BUILD SUCCESSFUL in 3m 2s
+Las primeras corridas fallaron a veces: la base juntaba mas de diez facturas de la misma fecha y la nueva quedaba en la segunda pagina. Era dato de prueba.

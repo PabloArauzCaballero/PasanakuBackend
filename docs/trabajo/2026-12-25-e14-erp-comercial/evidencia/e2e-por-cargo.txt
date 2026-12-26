@@ -1,0 +1,10 @@
+$ correr_e2e_backoffice.sh 3 y 2      (0dc6544e9 sobre 1c25e8e20)
+parte 3 rc=0   400 passed (9.9m)
+parte 2 rc=0   457 passed (14.4m)
+La parte 1 la paso el CI; la corrida local se corto por redundante.
+Sobre 80cb911bc:
+$ yarn ng test --watch=false
+ Test Files  379 passed (379)
+      Tests  2501 passed (2501)
+$ playwright: pagos-sin-aplicar-entre-dos, visual-estados-generados, visual-erp-360, visual-libro-de-asientos, visual-pago-sin-importe
+  86 passed (3.4m)

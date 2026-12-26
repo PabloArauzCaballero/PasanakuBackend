@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 74 / 78 — 94,9 %.**
+> **AVANCE: 77 / 84 — 91,7 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -75,6 +75,9 @@
 | H2.S3.M21 | Las once pantallas del ERP entran a 360 px en claro y oscuro, con sus estados; Períodos ofrece volver a intentar y una factura anulada ya no figura vencida | `visual-erp-360.e2e.ts`, 22. Rama `claude/e14-control-360-20261225` 3fba12321 | PASS con red simulada, capturas miradas, [salida](./evidencia/control-360.txt) |
 | H2.S2.M51 | Lo que falta del ERP para TEST, en una sola rama y probado junto | suites de `erp` y núcleo, rama `claude/e14-para-test-20261225` 578fd82f1 | PASS, [salida](./evidencia/para-test.txt) |
 | H2.S3.M22 | Una factura anulada no sale en «Al día» ni en «Vencida». Va después de TEST | `tablas-de-compras.spec.ts`, rama `claude/e14-despues-de-test-20261225` 485c168fe | PASS, [salida](./evidencia/filtro-de-vencimiento.txt) |
+| H2.S2.M52 | Tesorería y Finance Manager abren los pagos a proveedores, ven sólo lo aprobado y pagan; Contabilidad no paga; Auditoría y Soporte no entran; un pago en cero se rechaza | recorridos contra el ERP real y `CU103RechazosTest`, rama `claude/e14-union-arreglos-20261226` 5c3cbeb4e | PASS, [salida](./evidencia/condicion-279.txt) |
+| H2.S3.M23 | Los 81 casos rojos del backoffice eran tres causas, corregidas; las pruebas entran con cargos de la semilla | E2E, rama `claude/e14-e2e-roles-20261225` 0dc6544e9 | PASS, [salida](./evidencia/e2e-por-cargo.txt) |
+| H2.S3.M24 | Ninguna tarea nueva sin terminar; los pagos y recargas trabados se resuelven en pantalla entre dos personas | `tareas-por-rol.spec.ts`, `pagos-sin-aplicar-entre-dos.e2e.ts` (red simulada), 3ce824ccb y 80cb911bc | PASS, [salida](./evidencia/e2e-por-cargo.txt) |
 | H2.S3.M17 | El archivo de la factura se sube, se guarda con su huella y se descarga, con la cuenta propia del ERP (CU-212, R-CTB-58) | `CU212ArchivoDeFacturaTest`, `ArchivoDeFacturaWebTest`, `visual-archivos-de-factura.e2e.ts` y un almacén real, rama `claude/e14-archivo-de-factura-20261225` 850a772c6 | PASS, [salida](./evidencia/archivo-de-factura.txt). Falta la revisión de R4 |
 
 ## A medias
@@ -87,6 +90,9 @@ ninguna
 | H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
 | H2.S2.M49 · la alarma falla si le faltan los minutos | TODO | Después de TEST: R5 ya aprobó la punta que va |
 | H2.S2.M50 · ensayo de `ALR-59` | TODO | Después de TEST |
+| H2.S3.M25 · E2E completo sobre la última unión | EN CURSO | Corre sobre 80cb911bc |
+| H2.S2.M53 · cuenta bancaria del proveedor | TODO | Se empieza al cerrar la última unión |
+| H2.S2.M54 · P3 de R4 en el archivo de la factura | TODO | Después de TEST |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
@@ -111,6 +117,7 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 
 - A 360 px no se miraron los diálogos ni los cajones: tienen sus capturas a 390.
 
+- Los pagos y recargas sin aplicar se resolvieron en el navegador con red simulada, no contra `aportes` ni `nucleo-financiero` levantados.
 - La rama para TEST no corrió en CI ni con los servicios levantados juntos.
 
 ## Desvíos del plan
@@ -172,6 +179,11 @@ El historial de topes muestra por qué se canceló uno y con qué importe, no el
 - `ALR-59` llega a una persona recién cuando entre #1164, que trae el envío de los avisos.
 
 - El título de la barra superior se abrevia a 360 px («Comp…»). Es del armazón común; el título completo está debajo.
+
+- El ERP no guarda la cuenta del proveedor: Tesorería la toma de la factura, y el diálogo lo dice. Es la condición 292.
+- El cobro en cero lo frena la pantalla; en el servidor lo rechaza la base con el error genérico.
+- Subir dos veces el mismo archivo de factura deja un objeto suelto en el almacén; nadie lo ve (P3 de R4).
+- Un analista de cumplimiento o de fraude ve el formulario para decidir un caso aunque no pueda: el servidor lo rechaza. Es de la pantalla de casos.
 
 ## Decisiones y ambigüedades
 - Quien registró un pago puede pedir su corrección dejando el motivo, nunca confirmarla. Lo decidió la orquestadora de forma provisoria; lo tiene que confirmar el usuario antes de producción.

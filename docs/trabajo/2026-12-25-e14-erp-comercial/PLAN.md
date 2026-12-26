@@ -114,6 +114,12 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M49 | La alarma de hechos sin asentar falla, y no calla, si le falta el parámetro de minutos (P3 de R5, después de TEST) | Con minutos vacíos da error | `AlarmaHechosSinAsentarRepositorioTest` → verde | TODO |
 | H2.S2.M50 | El ensayo de alarmas provoca el incidente de `ALR-59` (P3 de R5, después de TEST) | `ensayo_alarmas.sh` lo inyecta y la alarma suena | `ensayo_alarmas.sh` → suena | TODO |
 | H2.S2.M51 | Juntar en una rama lo que falta del ERP para TEST, sólo con merges | Las piezas aprobadas conservan sus commits y todo pasa junto | suites de `erp` y núcleo, humo y controles → verde | HECHO |
+| H2.S2.M52 | Tesorería abre los pagos a proveedores, ve sólo lo aprobado y paga (condición 279, TEST) | Contabilidad carga y no paga; un tercero no entra; un pago en cero se rechaza | `playwright test -c playwright.erp-real.config.ts roles` y `CU103RechazosTest` → verde | HECHO |
+| H2.S3.M23 | Las pruebas del backoffice entran con los cargos de la semilla (pedido de F1) | Cada pantalla abre con su cargo y queda un caso de rechazo | E2E, partes 2 y 3, en verde | HECHO |
+| H2.S3.M24 | Las 21 tareas de `tareas-por-rol` quedan explicadas, sin permisos nuevos | Las falsas se leen bien; las que esperan una decisión tienen nombre | `tareas-por-rol.spec.ts` → verde | HECHO |
+| H2.S3.M25 | E2E completo del backoffice sobre la última unión | Las tres partes en verde | `correr_e2e_backoffice.sh 1, 2 y 3` → verde | EN CURSO |
+| H2.S2.M53 | La cuenta bancaria del proveedor, cifrada y enmascarada (condición 292, PRODUCCIÓN) | Cambiarla pide dos personas y una espera antes de pagarle | pruebas del servicio y de la pantalla → verde | TODO |
+| H2.S2.M54 | Los P3 de R4 en el archivo de la factura (después de TEST) | Repetir el quinto archivo devuelve la lista; en una factura anulada no entra otro | `CU212ArchivoDeFacturaTest` → verde | TODO |
 | H2.S3.M18 | La pantalla avisa que el comprobante de un pago anulado todavía no se puede volver a usar (condición 193, TEST) | Al anular un pago se lee el aviso | prueba de la pantalla → verde | HECHO |
 | H2.S3.M19 | Prueba visual de Presupuestos (pedido de la orquestadora) | Partida pasada por un centavo, nombre largo, vacío, error y cargando; tres anchos y dos temas | `visual-presupuesto.e2e.ts` → verde | HECHO |
 | H2.S3.M20 | En tablet, la desviación del presupuesto se ve sin desplazar la tabla | La tabla entra en su marco a 768 px | `visual-presupuesto.e2e.ts`, sin la excepción de tablet → verde | HECHO |
