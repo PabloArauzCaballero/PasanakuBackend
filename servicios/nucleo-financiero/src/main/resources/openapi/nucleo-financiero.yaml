@@ -116,6 +116,8 @@ info:
     3.25.0 (2026-12-25) · E6 (aditivo): un reverso autorizado que no se pudo hacer porque la plata ya se habia gastado se informa
     `PENDIENTE_DE_RESTITUCION`, y no como ejecutado; `ejecutadaEn` es nula mientras no se devuelva.
 
+    3.24.0 (2026-12-25) · ADITIVO. `consultarSaldo` acepta `soloLibro`: contesta solo lo que dice el libro, sin preguntar a otros servicios.
+
 
     3.23.0 (2026-12-25) · TRANSFERIR DICE POR QUE NO SE PUDO. Aditivo: no cambia ningun campo. `transferirSaldo` y
     `consultarDestinoDeTransferencia` responden AP-CU12-21 cuando el alias es de quien transfiere. `transferirSaldo` responde AP-CU12-22

@@ -19,6 +19,10 @@ const _porCodigo = {
   'AP-CU160-06': 'Esa foto ya no está disponible. Elegila de nuevo.',
   'AP-CU160-07':
       'No pudimos guardar la foto. Probá de nuevo en un momento, o mandá solo el texto.',
+  'AP-CU160-08':
+      'No pudimos mandarlo. Volvé a tus tickets, entrá de nuevo y escribilo otra vez.',
+  'AP-CU160-09':
+      'Llegaste al máximo de tickets nuevos por hoy. Podés seguir escribiendo en los que ya abriste.',
 };
 
 const _rutaDeTicket = '/tickets/';
@@ -60,7 +64,8 @@ class FalloDeSoporte implements Exception, ErrorPresentable, ConEstadoHttp {
       404 when e.requestOptions.path.contains(_rutaDeTicket) =>
         'No encontramos ese ticket entre los tuyos.',
       413 => _porCodigo['AP-CU160-05'],
-      429 => _porCodigo['AP-CU160-04'],
+      // Hay dos topes con 429: por minuto y por día. El del borde llega sin código propio.
+      429 => _porCodigo[traducido.codigo] ?? _porCodigo['AP-CU160-04'],
       _ => _porCodigo[traducido.codigo],
     };
     return FalloDeSoporte(
