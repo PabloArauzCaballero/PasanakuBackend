@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 import { PAGINA_SINTETICA } from './apoyo/anunciantes-sinteticos'
+import { permisosDeCargo } from './apoyo/cargos'
 
 /**
  * Evidencia visual real (PNG de Playwright, no una maqueta) de las dos pantallas
@@ -27,7 +28,7 @@ for (const viewport of VIEWPORTS) {
     test(`operacion/estado — ${viewport.nombre} × ${tema}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height })
       await page.emulateMedia({ colorScheme: tema })
-      await iniciarSesionDePrueba(page, ['BILLETERA_VER_TERCEROS'])
+      await iniciarSesionDePrueba(page, permisosDeCargo('TESORERIA'))
       await navegarSinRecargar(page, '/operacion/estado')
       await expect(page.locator('table[role="table"]')).toBeVisible()
       await page.screenshot({ path: `../../.playwright/backoffice/visual/operacion-estado.${viewport.nombre}.${tema}.png`, fullPage: true })
