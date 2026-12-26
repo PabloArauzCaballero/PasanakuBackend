@@ -240,7 +240,7 @@ tres ya están en Coolify, y eso lo comprueba el paso 1-B. Si `aportes` dice `ro
 sql -tAc "SELECT count(*) FROM identidad.usuario WHERE telefono_e164 = '+59100009014' AND codigo_publico <> 'SVCNOTIFICA'"
 ```
 
-**`clave=si` no alcanza: puede ser otra clave.** Si aparece `ERROR: … la base tiene otros valores`, correr `bash /tmp/cuentas.sh --resincronizar SERVICIO`, que solo dice qué cambiaría. Para hacerlo se agrega `--confirmar --por CODIGO --motivo "TEXTO"`: `CODIGO` es el código público de quien lo corre, y queda en la auditoría. Deja en la base los del archivo, no borra nada y cierra las sesiones Quien figura en `--por` tiene que tener su ficha de personal; si no, lo rechaza (T1). `fichas`, en el paso 3, dice si a alguien le falta: conviene mirarlo antes de llegar acá.
+**`clave=si` no alcanza: puede ser otra clave.** Si aparece `ERROR: … la base tiene otros valores`, correr `bash /tmp/cuentas.sh --resincronizar SERVICIO`, que solo dice qué cambiaría. Para hacerlo se agrega `--confirmar --por CODIGO --motivo "TEXTO"`: `CODIGO` es el código público de quien lo corre, y queda en la auditoría. Deja en la base los del archivo, no borra nada y cierra las sesiones
 de ese servicio: **no entra hasta que Coolify tenga los mismos valores y se redespliegue**. Por eso se hace con la entrada cerrada (después del paso 4), y no ahora.
 
 > ## ⛔ `SEGURIDAD_PIMIENTA` Y `MFA_LLAVES`: NO TOCAR
@@ -250,6 +250,8 @@ de ese servicio: **no entra hasta que Coolify tenga los mismos valores y se rede
 
 El guion nuevo mira en Coolify si están las once cuentas de servicio, y eso nunca se probó contra un Coolify real. Se prueba ahora, con la entrada
 todavía abierta:
+
+Quien figura en `--por` tiene que tener su ficha de personal; si no, lo rechaza (T1). `fichas`, en el paso 3, dice si a alguien le falta: conviene mirarlo antes de llegar acá.
 
 ```bash
 mirar_cuentas() (
