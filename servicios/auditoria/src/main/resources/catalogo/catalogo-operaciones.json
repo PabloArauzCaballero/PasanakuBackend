@@ -43310,6 +43310,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
