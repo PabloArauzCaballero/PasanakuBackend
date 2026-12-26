@@ -16,6 +16,7 @@ import 'package:go_router/go_router.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 
 /// R3-02, R3-12 y R3-16 en la pantalla «Aportar». La cuota se sirve con la forma REAL de
 /// `ObligacionDelParticipante` (aportes.yaml 1.1.0) — por el cliente generado contra
@@ -273,8 +274,10 @@ void main() {
         );
         await _abrir(tester, dio);
         final antes = lecturas;
+        conSegundoFactor(adaptador);
         await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 500,00'));
         await asentar(tester);
+        await escribirCodigo(tester);
         expect(
           find.textContaining('Esta cuota ya no se puede pagar'),
           findsOneWidget,
@@ -301,27 +304,35 @@ void main() {
         (s) => s.reply(422, {'codigo': 'AP-CU21-07', 'trazaId': 't'}),
       );
       await _abrir(tester, dio);
+      conSegundoFactor(adaptador);
       await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 500,00'));
       await asentar(tester);
+      await escribirCodigo(tester);
       expect(find.text('Volver a intentar'), findsOneWidget);
     });
 
-    testWidgets('correcto: un 503 conserva el reintento', (tester) async {
-      final (:dio, :adaptador) = dioSimulado();
-      adaptador.onGet(
-        '/aportes/obligaciones/$_id',
-        (s) => s.reply(200, _cuota()),
-      );
-      _conSaldo(adaptador, '900.00');
-      adaptador.onPost(
-        _pago,
-        (s) => s.reply(503, {'codigo': 'AP-SIS-503', 'trazaId': 't'}),
-      );
-      await _abrir(tester, dio);
-      await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 500,00'));
-      await asentar(tester);
-      expect(find.text('Volver a intentar'), findsOneWidget);
-    });
+    testWidgets(
+      'correcto: un 503 deja en duda y ofrece comprobar el mismo pago',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/aportes/obligaciones/$_id',
+          (s) => s.reply(200, _cuota()),
+        );
+        _conSaldo(adaptador, '900.00');
+        adaptador.onPost(
+          _pago,
+          (s) => s.reply(503, {'codigo': 'AP-SIS-503', 'trazaId': 't'}),
+        );
+        await _abrir(tester, dio);
+        conSegundoFactor(adaptador);
+        await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 500,00'));
+        await asentar(tester);
+        await escribirCodigo(tester);
+        expect(find.text('No sabemos si tu pago salió'), findsOneWidget);
+        expect(find.widgetWithText(Boton, 'Comprobar el pago'), findsOneWidget);
+      },
+    );
   });
 
   test(

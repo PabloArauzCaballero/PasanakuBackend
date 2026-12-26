@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 import 'ayudas_de_captura.dart';
 
 /// EJEC-18 · evidencia visual del panel «Simular pago recibido» en la pantalla de aportar,
@@ -64,8 +65,10 @@ void main() {
             ],
           );
           await asentar(t);
+          conSegundoFactor(adaptador);
           await t.tap(find.byType(Boton).last);
           await asentar(t);
+          await escribirCodigo(t);
           expect(find.text(TextosDePagoSimulado.rotulo), findsOneWidget);
           if (estado != 'esperando') {
             adaptador.onPost(

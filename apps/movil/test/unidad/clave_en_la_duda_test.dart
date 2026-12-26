@@ -1,10 +1,13 @@
-import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
+import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart'
+    hide Importe;
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/dominio/cu10_recargar_saldo.dart';
 import 'package:aportaya_movil/dominio/cu11_retirar_saldo.dart';
 import 'package:aportaya_movil/dominio/cu12_transferir_saldo.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/mandar_compra.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/mi_cobro.dart'
+    show Importe;
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu21_pagar_cuota_con_saldo.dart';
 import 'package:aportaya_movil/proveedores/idempotencia.dart';
 import 'package:dio/dio.dart';
@@ -75,7 +78,13 @@ final _operaciones = <_Operacion>[
   (
     nombre: 'cuota',
     rechazo: 'AP-CU21-01',
-    hacer: (c) => c.read(pagarCuotaConSaldoProvider(_otro).notifier).pagar(),
+    hacer: (c) => c
+        .read(pagarCuotaConSaldoProvider(_otro).notifier)
+        .pagar(
+          pendiente: const Importe(monto: '100.00', moneda: 'BOB'),
+          cuentaId: () async => _cuenta,
+          confirmar: (_) async => 'evidencia-sintetica',
+        ),
   ),
   (
     nombre: 'compra',

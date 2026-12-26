@@ -17,10 +17,12 @@ import '../../navegacion/escritorio/corte.dart';
 import '../../proveedores/haptica.dart';
 import '../../dominio/cu13_consultar_saldo.dart';
 import '../../dominio/errores.dart';
+import '../../dominio/operacion_sin_respuesta.dart';
 import 'aporte/cuota_a_pagar.dart';
 import 'aporte/dominio/motivos_del_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'aporte/dominio/saldo_para_la_cuota.dart';
+import 'aporte/pagar_la_cuota.dart';
 import 'aporte/seccion_de_desglose.dart';
 import 'aporte/textos_del_aporte.dart';
 import 'aporte_registrado.dart';
@@ -66,15 +68,19 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
     final saldo = c == null
         ? null
         : saldoParaLaCuota(ref.watch(billeteraParaPagarProvider), c.pendiente);
-    final motivo = motivoParaNoPagar(
-      cuota: cuota,
-      errorDelPago: estado.error,
-      saldo: saldo,
-    );
+    // En duda no se apaga: comprobar es repetir el mismo pago, no otro.
+    final motivo = estado.error is ErrorEnDuda
+        ? null
+        : motivoParaNoPagar(
+            cuota: cuota,
+            errorDelPago: estado.error,
+            saldo: saldo,
+          );
     final importe = c == null
         ? null
         : formatearMonto(monto: c.pendiente.monto, moneda: c.pendiente.moneda);
     final errorDelPago = estado.error;
+    final enDuda = errorDelPago is ErrorEnDuda;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -123,7 +129,13 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                               ),
                             ),
                             const SizedBox(height: Espacio.s4),
-                            if (estado.hasError &&
+                            if (enDuda)
+                              const Alerta(
+                                titulo: TextosDelAporte.enDuda,
+                                detalle: TextosDelAporte.enDudaDetalle,
+                                tono: Tono.aviso,
+                              )
+                            else if (estado.hasError &&
                                 esRechazoDeRegla(errorDelPago))
                               Alerta(
                                 titulo:
@@ -148,7 +160,9 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                   // «Aportar» es pagar algo que vence: la única acción en naranja (A2).
                   // El verbo con la cifra del SERVIDOR; sin cuota válida, apagado con motivo.
                   child: Boton(
-                    texto: c != null && c.pagada
+                    texto: enDuda
+                        ? TextosDelAporte.comprobar
+                        : c != null && c.pagada
                         ? TextosDelAporte.yaPagaste
                         : (importe == null
                               ? TextosDelAporte.aportarCuota
@@ -157,9 +171,9 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                     expandido: true,
                     cargando: estado.isLoading,
                     motivoDeBloqueo: motivo,
-                    onPressed: motivo != null
+                    onPressed: motivo != null || c == null
                         ? null
-                        : () => ref.read(cobrar.notifier).pagar(),
+                        : () => pagarLaCuota(context, ref, c),
                   ),
                 ),
             ],

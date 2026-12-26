@@ -6,8 +6,8 @@ import 'obligacion_abierta.dart';
 import 'saldo_para_la_cuota.dart';
 import 'situacion_del_aporte.dart' show montoEnCero;
 
-/// AP-CU21-07 (NO_VERIFICABLE) es pasajero: `grupos` no contestó. Se puede reintentar.
-const _pasajeros = {'AP-CU21-07'};
+/// AP-CU21-07 y 15 son pasajeros: `grupos` o la billetera no contestaron. Se puede reintentar.
+const _pasajeros = {'AP-CU21-07', 'AP-CU21-15'};
 
 /// R3-12: un 4xx de regla (422/403/404…) no se arregla reintentando: la pantalla lo explica
 /// y NO ofrece «Volver a intentar».
@@ -27,7 +27,14 @@ bool bloqueaLaCuota(Object? error) =>
 /// Rechazos que cambian lo que la app sabe de la cuota: se vuelve a leer del servidor.
 bool invalidaLaCuota(Object? error) =>
     error is ErrorDeApi &&
-    const {'AP-CU21-01', 'AP-CU21-02', 'AP-CU21-04'}.contains(error.codigo);
+    const {
+      'AP-CU21-01',
+      'AP-CU21-02',
+      'AP-CU21-04',
+      // La confirmación puede no valer porque cambió el pendiente.
+      'AP-CU21-14',
+      'AP-CU21-18',
+    }.contains(error.codigo);
 
 /// Por qué el botón de pagar está apagado, o `null` si se puede pagar.
 String? motivoParaNoPagar({
@@ -51,5 +58,10 @@ String? motivoParaNoPagar({
     _ => TextosDelAporte.buscando,
   };
   if (deLaCuota != null) return deLaCuota;
-  return saldo is SaldoNoAlcanza ? TextosDelAporte.noTeAlcanza : null;
+  return switch (saldo) {
+    SaldoNoAlcanza() => TextosDelAporte.noTeAlcanza,
+    // Sin billetera no hay de dónde pagar ni a qué ligar el código.
+    BilleteraInactiva() => TextosDelAporte.billeteraInactiva,
+    _ => null,
+  };
 }

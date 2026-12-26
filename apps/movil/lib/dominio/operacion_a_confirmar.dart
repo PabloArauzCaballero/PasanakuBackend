@@ -5,6 +5,7 @@ enum PropositoDeConfirmacion {
   pagoQr('PAGO_QR'),
   transferencia('TRANSFERENCIA'),
   compra('COMPRA'),
+  pagoCuota('PAGO_CUOTA'),
   cuentaDestino('CUENTA_DESTINO');
 
   const PropositoDeConfirmacion(this.codigo);

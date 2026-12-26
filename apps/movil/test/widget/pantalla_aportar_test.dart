@@ -1,6 +1,10 @@
+import 'dart:convert';
+
 import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_diseno/atomos/superficie_viva.dart';
 import 'package:aportaya_diseno/moviles/celebracion_de_exito.dart';
+import 'package:aportaya_movil/dominio/cu13_cuenta_propia.dart';
 import 'package:aportaya_movil/dominio/puertos/haptica.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligacion_abierta.dart';
@@ -12,13 +16,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 
 const _obligacion = '68a98585-2854-4b71-80fd-5ef490fe60f6';
+const _billetera = '11111111-1111-4111-8111-111111111111';
 const _ruta = '/aportes/obligaciones/$_obligacion/pago-con-saldo';
 
 /// CU-21 con el saldo de la billetera (F1.L1.M11): la app no elige canal, no escribe
-/// referencia ni dicta el monto. El cobro va sin campos (`{}`), solo con la clave de
-/// idempotencia. El servidor está doblado (DOBLE declarado, regla 65): `dioSimulado`.
+/// referencia ni dicta el monto. El cobro lleva la confirmación con el código y la clave de
+/// idempotencia, nada del importe. El servidor está doblado (DOBLE declarado, regla 65): `dioSimulado`.
 void main() {
   Future<void> abrir(
     WidgetTester tester,
@@ -40,6 +46,13 @@ void main() {
         extra: [
           puertoDeObligacionesProvider.overrideWithValue(
             _CuotaDe(monto ?? '4.44', estado),
+          ),
+          cuentaPropiaProvider.overrideWith(
+            (_) async => CuentaPropia.fromJson(const {
+              'cuentaId': _billetera,
+              'moneda': 'BOB',
+              'estado': 'ACTIVA',
+            }),
           ),
         ],
       ),
@@ -69,34 +82,40 @@ void main() {
     );
   });
 
-  testWidgets('correcto: paga sin campos, con clave, y confirma en palabras', (
-    tester,
-  ) async {
-    final (:dio, :adaptador) = dioSimulado();
-    Object? cuerpoEnviado = 'sin pedido';
-    String? clave;
-    adaptador.onPost(_ruta, (s) => s.reply(201, pagoOk()));
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (o, h) {
-          // Solo el cobro: después la pantalla puede releer (EJEC-18, GET del pago simulado).
-          if (o.method == 'POST') {
-            cuerpoEnviado = o.data;
-            clave = o.headers['Idempotency-Key'] as String?;
-          }
-          h.next(o);
-        },
-      ),
-    );
-    await abrir(tester, dio);
-    await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
-    await asentar(tester);
-    // Sin campos: ni monto, ni canal, ni referencia (el contrato acepta «ausente o {}»).
-    expect(cuerpoEnviado, '{}');
-    expect(clave, isNotEmpty);
-    expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
-    expect(find.textContaining('PENDIENTE'), findsNothing);
-  });
+  testWidgets(
+    'correcto: paga solo con la confirmación, con clave, y confirma en palabras',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      Object? cuerpoEnviado = 'sin pedido';
+      String? clave;
+      adaptador.onPost(_ruta, (s) => s.reply(201, pagoOk()));
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (o, h) {
+            // Solo el cobro: después la pantalla puede releer (EJEC-18, GET del pago simulado).
+            if (o.path == _ruta) {
+              cuerpoEnviado = o.data;
+              clave = o.headers['Idempotency-Key'] as String?;
+            }
+            h.next(o);
+          },
+        ),
+      );
+      await abrir(tester, dio);
+      conSegundoFactor(adaptador);
+      await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
+      await asentar(tester);
+      await escribirCodigo(tester);
+      // Solo la confirmación (aportes 5.1.0): ni monto, ni canal, ni referencia.
+      expect(jsonDecode(cuerpoEnviado! as String), {
+        'cuentaBilleteraId': _billetera,
+        'evidenciaMfa': isA<String>(),
+      });
+      expect(clave, isNotEmpty);
+      expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
+      expect(find.textContaining('PENDIENTE'), findsNothing);
+    },
+  );
 
   testWidgets(
     'correcto: un pago nuevo celebra con el tilde y vibra una sola vez',
@@ -109,7 +128,18 @@ void main() {
       );
       await abrir(tester, dio, haptica: haptica);
       expect(find.byType(CelebracionDeExito), findsNothing);
+      conSegundoFactor(adaptador);
       await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
+      await asentar(tester);
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(CampoOTP),
+              matching: find.byType(TextField),
+            )
+            .first,
+        '123456',
+      );
       // La celebración es un diálogo que se cierra solo al terminar: se mira mientras corre.
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 100));
@@ -130,8 +160,10 @@ void main() {
       (s) => s.reply(200, {...pagoOk(), 'esNuevo': false}),
     );
     await abrir(tester, dio);
+    conSegundoFactor(adaptador);
     await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
     await asentar(tester);
+    await escribirCodigo(tester);
     expect(find.byType(CelebracionDeExito), findsNothing);
     expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
   });
@@ -151,8 +183,10 @@ void main() {
         }),
       );
       await abrir(tester, dio, haptica: haptica);
+      conSegundoFactor(adaptador);
       await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
       await asentar(tester);
+      await escribirCodigo(tester);
       expect(find.byType(CelebracionDeExito), findsNothing);
       expect(haptica.exitos, 0);
     },
@@ -164,8 +198,10 @@ void main() {
     final (:dio, :adaptador) = dioSimulado();
     adaptador.onPost(_ruta, (s) => s.reply(200, pagoOk()));
     await abrir(tester, dio);
+    conSegundoFactor(adaptador);
     await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
     await asentar(tester);
+    await escribirCodigo(tester);
     expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
   });
 
@@ -183,8 +219,10 @@ void main() {
         }),
       );
       await abrir(tester, dio);
+      conSegundoFactor(adaptador);
       await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
       await asentar(tester);
+      await escribirCodigo(tester);
       expect(find.textContaining('No te alcanza el saldo'), findsOneWidget);
       expect(find.textContaining('texto crudo'), findsNothing);
       expect(find.text('Tu aporte quedó registrado'), findsNothing);

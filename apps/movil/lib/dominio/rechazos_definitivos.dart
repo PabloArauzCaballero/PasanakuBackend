@@ -41,6 +41,8 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU21-01', 'AP-CU21-02', 'AP-CU21-03', 'AP-CU21-04', 'AP-CU21-05',
   'AP-CU21-06', 'AP-CU21-10',
   'AP-CU21-11',
+  // Sin confirmar, o la confirmación no vale: no se cobró.
+  'AP-CU21-13', 'AP-CU21-14', 'AP-CU21-17',
   // Comprar en la tienda, calificar y sugerir.
   'AP-CU139-01', 'AP-CU139-02', 'AP-CU139-03', 'AP-CU139-04', 'AP-CU139-05',
   'AP-CU139-06', 'AP-CU139-10', 'AP-CU139-11',
@@ -71,6 +73,10 @@ const codigosQueNoResuelven = <String>{
   'AP-CU21-08',
   'AP-CU21-09',
   'AP-CU21-12',
+  // No se pudo leer el saldo, o ya hay un pago en proceso (de esta cuota o de otra).
+  'AP-CU21-15',
+  'AP-CU21-18',
+  'AP-CU21-19',
 };
 
 /// Rechazos del segundo factor (identidad). El desafío consumido no se reusa y suelta SU clave,

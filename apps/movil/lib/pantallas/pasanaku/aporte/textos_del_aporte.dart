@@ -16,6 +16,11 @@ abstract final class TextosDelAporte {
   static const noEncontrada = 'No encontramos esa cuota';
 
   /// R3-27: vuelve a pedir la cuota cuando la lectura cayó.
+  static const tuCuota = 'tu cuota';
+  static const enDuda = 'No sabemos si tu pago salió';
+  static const enDudaDetalle =
+      'Se cortó la conexión. Comprobalo acá: es el mismo pago, no se cobra dos veces.';
+  static const comprobar = 'Comprobar el pago';
   static const reintentar = 'Volver a intentar';
   static const aportarCuota = 'Pagar mi cuota';
   static String aportarProxima(String importe, String? fecha) =>

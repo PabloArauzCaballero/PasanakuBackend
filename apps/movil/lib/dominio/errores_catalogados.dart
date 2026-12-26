@@ -7,6 +7,7 @@ import 'errores_de_grupos.dart';
 import 'errores_de_la_tienda.dart';
 import 'errores_del_dinero.dart';
 import 'errores_del_retiro_del_grupo.dart';
+import 'errores_de_la_cuota.dart';
 
 /// `AP-CU01-03` es uno solo («la cuenta ya existe») y el backend dice en
 /// `detalle.campo` CUÁL dato ya tiene cuenta. Sin esto, un correo repetido se leía
@@ -80,22 +81,6 @@ String? topeDeCodigosDelAlta(String codigo, DateTime? desde) {
 String _diaYHora(DateTime d) =>
     '${d.day}/${d.month} a las '
     '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-
-/// CU-21 · pagar la cuota con saldo (F1.L1.M11). El monto y el canal los fija el
-/// servidor: ninguno de estos textos le pide a la persona que los corrija.
-const Map<String, String> pagoDeCuotaConSaldo = {
-  'AP-CU21-01':
-      'Esta cuota ya no se puede pagar: puede que ya esté pagada. Revisá tu estado.',
-  'AP-CU21-02':
-      'El monto de la cuota cambió. Volvé a abrir la cuota para ver lo que queda pendiente.',
-  'AP-CU21-03':
-      'No te alcanza el saldo para esta cuota. Recargá tu billetera e intentá de nuevo.',
-  'AP-CU21-04':
-      'El período de esta cuota ya cerró y no admite pagos. En el estado del grupo ves qué cuotas te quedan abiertas.',
-  'AP-CU21-06': 'Esta cuota no es tuya.',
-  'AP-CU21-07':
-      'No pudimos confirmar la cuota con el grupo. Esperá un momento y probá de nuevo.',
-};
 
 /// CU-18 · cuenta bancaria destino (entregas.yaml). Cada texto dice qué corregir; el
 /// formulario de «Cobrar mi turno» lo pega al campo que corresponde.

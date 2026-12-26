@@ -85,6 +85,22 @@ class TextosDeLoQueSeConfirma {
         'Por seguridad, las compras se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.',
   );
 
+  static const cuota = TextosDeLoQueSeConfirma(
+    titulo: 'Confirmá el pago de tu cuota',
+    explicacionMensaje:
+        'Te mandamos un código de 6 números. Escribilo para pagar tu cuota.',
+    explicacionGenerica:
+        'Escribí el código de 6 números de tu segundo factor para pagar tu cuota.',
+    confirmar: 'Confirmar y pagar',
+    cambiar: 'Volver sin pagar',
+    codigoVencido: 'El código venció. Pedí uno nuevo para seguir.',
+    codigoAgotado: 'Ya se usó o venció. Pedí uno nuevo; todavía no pagaste.',
+    sinFactor:
+        'Para pagar necesitamos confirmar que sos vos. Activalo y volvé a tu cuota.',
+    factorEnEspera:
+        'Por seguridad, los pagos se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.',
+  );
+
   static const cuentaDestino = TextosDeLoQueSeConfirma(
     titulo: 'Confirmá dónde vas a cobrar',
     explicacionMensaje:
