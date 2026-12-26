@@ -29,7 +29,7 @@ class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
     /** Los estados que declara la base, uno por uno: uno nuevo entra solo a la prueba. */
     static Stream<String> estados() {
         String regla = dsl.fetchSingle(
-                        "SELECT pg_get_constraintdef(oid) FROM pg_constraint" + " WHERE conname = 'ck_usuario_estado'")
+                        "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = ?", "ck_usuario_estado")
                 .get(0, String.class);
         return Pattern.compile("'([A-Z_]+)'").matcher(regla).results().map(m -> m.group(1));
     }
