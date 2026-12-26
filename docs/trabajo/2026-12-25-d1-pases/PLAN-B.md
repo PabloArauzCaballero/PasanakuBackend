@@ -12,11 +12,13 @@
 | Guía, `piezas` y variables, adaptadas al paso 1 | Hecho. `piezas` probada contra 26e19ad9f: solo pide lo que trae la corrida chica |
 | [Hoja de la persona del servidor](./PASOS-DE-LA-PERSONA.md), con cargos, y [avisos](./AVISO-A-QUIENES-PRUEBAN.md) | Hecho. Falta que los vea el usuario |
 | Comparación (275) y ensayo de datos | Bien sobre 26e19ad9f |
-| Diferencia de 26e19ad9f a **61372503e**, la última unión definitiva | **SIN HACER.** F1 dice que solo suma #1200, un texto y una línea de prueba |
+| Diferencia de 26e19ad9f a **61372503e**, la última unión definitiva | Bien: suma #1200, su texto en la app y una línea de prueba. `sql`, `despliegue` y el compose son iguales, así que vale el ensayo de datos |
 | Corrida chica (la arma E5 sobre 61372503e) | **Sin commit todavía.** Lleva ensayo completo: la 262 suma dos columnas y dos direcciones en el compose, y la 299 toca el despliegue |
 | Versión de contrato de la app, de «2» a «3» (E4) | **Falta**, y es condición del paso 1. Sin eso, la app de hoy no avisa que hay una nueva. T1 lo comprueba en vivo |
 | PR a `test` | **Sin abrir.** Va cuando la corrida chica esté en `dev`. Choca en el contrato de `nucleo-financiero`, catálogos, Postman, `HechosPorHttp` y `FixturaDeBilletera`: va lo de `dev` |
 | Guía del paso 2 | **Sin empezar** |
+| Cómo recibe la app nueva quien prueba en iPhone | **Sin averiguar.** El aviso solo explica Android |
+| Dónde seguir trabajando | El disco del contenedor de D1 está lleno. Lo que no está en esta rama no existe |
 
 A `test` fusiona solo la orquestadora. Qué falta fusionar en `dev`: [RETOMAR.md, de F1](https://github.com/pabloarauzcaballero/pasanakubackend/blob/claude/f1-retomar-20261226/docs/operacion/fusion/RETOMAR.md).
 
