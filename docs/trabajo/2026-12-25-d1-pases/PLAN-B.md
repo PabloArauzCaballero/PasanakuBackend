@@ -84,7 +84,7 @@ La orquestadora la acepta para el paso 1, hasta el paso 2, si se cumplen tres co
 - Ya está en la última unión (1): 276.
 - Entran al paso 1 si llegan, y no lo frenan (10): 209, 262, 269, 234, 279, 296, 299, 228, 243, 7. La 209, si se puede, adentro: el pase cambia el borde.
 
-Que no empeoren sale de comparar rutas y código, no de probarlas. En particular, falta que R4 confirme 116, 120, 216 y 218.
+Que no empeoren sale de comparar rutas y código, no de probarlas. R4 lo confirmó para 116, 120, 216 y 218, leyendo 61372503e contra a1cea2507: ninguna empeora, y las cuatro siguen abiertas para el paso 2.
 
 **Además de las 39**, frenan las ya aprobadas que todavía no están en `dev`: 250, 28, 38 y 217 vienen en la última unión.
 
