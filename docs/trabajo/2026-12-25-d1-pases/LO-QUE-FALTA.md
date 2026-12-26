@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 38
 
-Generado el 26/12, 00:33 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:39 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -54,7 +54,7 @@ Generado el 26/12, 00:33 UTC, mirado contra GitHub ese día, con las correccione
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
 
-**El orden** (F1): la cuota con la app de E2, la última unión, la corrida chica, la visual, la corrida completa del CI y el pase. La comparación de ramas (275) y los vistos sobre la punta exacta van **antes** de gastar el CI de la última unión (orquestadora).
+**El orden** (F1, 26/12): #1189; la última unión, sin la cuota; la corrida chica; la cuota (645cae8d0) con la app de E2; la visual; la corrida completa del CI; y el pase. La cuota va aparte porque sin la app de E2 no compila, y esa app espera el sí del usuario. Si el sí llega antes, se suma encima. **Pagar la cuota con código sigue siendo obligatorio para TEST.** La comparación de ramas (275) y los vistos sobre la punta exacta van **antes** de gastar el CI de la última unión (orquestadora).
 
 **La corrida chica**: Lleva la 261, la 282 y la 286, y la 269, la 270, la 276, la 277 y la 279 si no llegaron antes, y lo que espera el sí del usuario ([lista](./ESPERA-EL-SI-DEL-USUARIO.md)). Nada más sin número de la orquestadora.
 

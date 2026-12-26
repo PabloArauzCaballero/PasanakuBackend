@@ -28,6 +28,8 @@ E10 tiene otras cuatro ramas con el mismo permiso pendiente. **Ninguna va a TEST
 | `e10-politicas` | 566a05188 | Políticas de fila más rápidas; revisan R4 y R3 |
 | `e10-sello-final` | be0d109da | Complemento del sello de transparencia; va después de #995 y #1048 |
 
+**La fila 1 ya frena el orden:** la cuota con código no puede entrar sin la app de E2, así que tiene su propia corrida, después de la chica (F1, 26/12).
+
 ## El día del sí
 
 1. Cada sesión sube su rama, con `[skip ci]`, y avisa la punta a F1 y a D1.
