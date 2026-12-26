@@ -271,23 +271,12 @@
             "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
-        },
-        {
-          "formulario": "ROG-04",
-          "inciso": "h",
-          "concepto_operacion": "ACTIVO_VIRTUAL",
-          "es_acumulado": false,
-          "umbral_usd": 0,
-          "ventana_dias_calendario": null,
-          "exige_declaracion_origen_destino": false,
-          "reinicia_tras_superar": true,
-          "base_normativa": "Instructivo EIF art. 53 par. I inc. h) — activos virtuales, según catálogo UIF",
-          "vigente_desde": {
-            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
-          },
-          "activo": false
         }
       ]
+    },
+    {
+      "comentario": "Artículo 53, inciso h). Nace inactivo, y ex_umbral_vigencia solo mira los activos: por eso pregunta antes si ya está. Se puede sembrar cualquier día.",
+      "sql": "INSERT INTO umbral_reporte_uif (formulario, inciso, concepto_operacion, es_acumulado, umbral_usd, ventana_dias_calendario, exige_declaracion_origen_destino, reinicia_tras_superar, base_normativa, vigente_desde, activo)\nSELECT 'ROG-04', 'h', 'ACTIVO_VIRTUAL', FALSE, 0, NULL, FALSE, TRUE, 'Instructivo EIF art. 53 par. I inc. h) — activos virtuales, según catálogo UIF', (now() AT TIME ZONE 'America/La_Paz')::date, FALSE\n WHERE NOT EXISTS (\n   SELECT 1 FROM umbral_reporte_uif u\n    WHERE u.formulario = 'ROG-04' AND u.concepto_operacion = 'ACTIVO_VIRTUAL' AND NOT u.es_acumulado\n      AND (u.vigente_hasta IS NULL OR u.vigente_hasta >= (now() AT TIME ZONE 'America/La_Paz')::date));"
     }
   ]
 }

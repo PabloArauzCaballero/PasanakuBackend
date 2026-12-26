@@ -23,6 +23,13 @@ INSERT INTO umbral_reporte_uif (formulario, inciso, concepto_operacion, es_acumu
   ('ROG-03', 'd', 'ELECTRONICA', TRUE, 10000, 10, FALSE, TRUE, 'Instructivo EIF art. 53 par. I inc. d) — acumulación de operaciones menores a USD 2.000', (now() AT TIME ZONE 'America/La_Paz')::date, TRUE),
   ('ROG-03', 'e', 'GIRO', TRUE, 2000, 1, FALSE, TRUE, 'Instructivo EIF art. 53 par. I inc. e) — giro nacional por orden electrónica', (now() AT TIME ZONE 'America/La_Paz')::date, TRUE),
   ('ROG-03', 'f', 'REMESA', TRUE, 1000, 1, FALSE, TRUE, 'Instructivo EIF art. 53 par. I inc. f) — remesa por orden electrónica', (now() AT TIME ZONE 'America/La_Paz')::date, TRUE),
-  ('ROG-03', 'g', 'TRANSFERENCIA_BILLETERA', TRUE, 1000, 3, FALSE, TRUE, 'Instructivo EIF art. 53 par. I inc. g) — R.A. UIF/050/2026 (transferencias desde billetera móvil)', (now() AT TIME ZONE 'America/La_Paz')::date, TRUE),
-  ('ROG-04', 'h', 'ACTIVO_VIRTUAL', FALSE, 0, NULL, FALSE, TRUE, 'Instructivo EIF art. 53 par. I inc. h) — activos virtuales, según catálogo UIF', (now() AT TIME ZONE 'America/La_Paz')::date, FALSE)
+  ('ROG-03', 'g', 'TRANSFERENCIA_BILLETERA', TRUE, 1000, 3, FALSE, TRUE, 'Instructivo EIF art. 53 par. I inc. g) — R.A. UIF/050/2026 (transferencias desde billetera móvil)', (now() AT TIME ZONE 'America/La_Paz')::date, TRUE)
 ON CONFLICT DO NOTHING;
+
+-- Artículo 53, inciso h). Nace inactivo, y ex_umbral_vigencia solo mira los activos: por eso pregunta antes si ya está. Se puede sembrar cualquier día.
+INSERT INTO umbral_reporte_uif (formulario, inciso, concepto_operacion, es_acumulado, umbral_usd, ventana_dias_calendario, exige_declaracion_origen_destino, reinicia_tras_superar, base_normativa, vigente_desde, activo)
+SELECT 'ROG-04', 'h', 'ACTIVO_VIRTUAL', FALSE, 0, NULL, FALSE, TRUE, 'Instructivo EIF art. 53 par. I inc. h) — activos virtuales, según catálogo UIF', (now() AT TIME ZONE 'America/La_Paz')::date, FALSE
+ WHERE NOT EXISTS (
+   SELECT 1 FROM umbral_reporte_uif u
+    WHERE u.formulario = 'ROG-04' AND u.concepto_operacion = 'ACTIVO_VIRTUAL' AND NOT u.es_acumulado
+      AND (u.vigente_hasta IS NULL OR u.vigente_hasta >= (now() AT TIME ZONE 'America/La_Paz')::date));

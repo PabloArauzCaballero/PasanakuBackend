@@ -5,10 +5,7 @@
   "bloques": [
     {
       "tabla": "impuesto",
-      "conflicto": [
-        "codigo",
-        "vigente_desde"
-      ],
+      "conflicto": [],
       "filas": [
         {
           "codigo": "IVA",
@@ -38,7 +35,8 @@
             "codigo": "2.2.02"
           }
         }
-      ]
+      ],
+      "comentario": "Sin destino en el conflicto a propósito: si ya hay uno del mismo código que rige desde hoy en adelante, ex_impuesto_vigencia (R-TAR-32) lo frena y no se agrega otro, aunque se siembre otro día."
     }
   ]
 }
