@@ -204,7 +204,8 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
         assertThat(contar(
                         "SELECT count(*)::int FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                         auditor))
-                .isZero();
+                .as("la unica lectura permitida, la del auditor, si deja su rastro")
+                .isEqualTo(1);
         assertThat(libro("?limite=101").estado()).isEqualTo(400);
         assertThat(libro("?origenTipo=INVENTADO").estado()).isEqualTo(400);
     }

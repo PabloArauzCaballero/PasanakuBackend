@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero;
 
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -155,7 +156,8 @@ final class FixturaDeBilletera {
 
     void acreditar(UUID cuentaId, BigDecimal monto, java.time.OffsetDateTime cuando) {
         // R-UIF-04 pide una cotizacion que no sea posterior al movimiento.
-        tipoDeCambioDe(cuando.toLocalDate());
+        // Con el dia de Bolivia, que nunca es posterior al UTC: con el UTC, entre las 20:00 y las 24:00 de La Paz quedaba para mañana.
+        tipoDeCambioDe(cuando.atZoneSameInstant(Reloj.ZONA).toLocalDate());
         UUID puente = puenteDeCustodia();
         dsl.transaction(config -> {
             var tx = org.jooq.impl.DSL.using(config);
@@ -208,7 +210,7 @@ final class FixturaDeBilletera {
      * puede dar por cumplido— y por eso la fixtura la carga en vez de esquivarla.
      */
     void tipoDeCambioDeHoy() {
-        tipoDeCambioDe(java.time.LocalDate.now(java.time.ZoneOffset.UTC));
+        tipoDeCambioDe(Reloj.delSistema().hoy());
     }
 
     private void tipoDeCambioDe(java.time.LocalDate fecha) {
