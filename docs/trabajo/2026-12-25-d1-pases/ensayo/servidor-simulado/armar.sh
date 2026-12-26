@@ -30,7 +30,8 @@ docker exec -e PGPASSWORD=ensayo $P sh -c 'cd /t/antes/sql && psql -U pasanaku -
 # GitHub local: «test» arranca en la version vieja, y se mueve con sim/fusionar y sim/deshacer
 git init -q --bare gh.git; G=$(git -C "$REPO" rev-parse --absolute-git-dir); echo "$G/objects" > gh.git/objects/info/alternates; [ ! -f "$G/shallow" ] || cp "$G/shallow" gh.git/
 git -C gh.git config uploadpack.allowAnySHA1InWant true; git -C gh.git update-ref refs/heads/test "$ANTES"; git -C gh.git update-ref refs/heads/guia "$GUIA"
-git clone -q --shared --no-checkout "$REPO" repo; git -C repo remote set-url origin "$R/gh.git"; git -C repo checkout -q "$ANTES"
+git init -q repo; echo "$G/objects" > repo/.git/objects/info/alternates; [ ! -f "$G/shallow" ] || cp "$G/shallow" repo/.git/
+git -C repo remote add origin "$R/gh.git"; git -C repo checkout -q "$ANTES"
 echo "git -C $R/gh.git update-ref refs/heads/test $PASE" > sim/fusionar; echo "git -C $R/gh.git update-ref refs/heads/test $ANTES" > sim/deshacer
 cp repo/despliegue/host/*.sh repo/despliegue/host/*.py bin/; echo 'PAGOS_DE_PRUEBA=true' > bin/construir-movil-web.sh
 echo "$ANTES" | tee ultimo-construido > desplegados; touch logs/autodespliegue.log
