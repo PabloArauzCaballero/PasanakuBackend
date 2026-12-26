@@ -15,7 +15,8 @@ info:
 
     3.11.3 (2026-12-26, sin cambio de forma): invitarAlGrupo contesta lo mismo para cualquier numero: `201` con `invitacionId` y
     `enlace`. Ya no devuelve AP-CU69-02 ni AP-CU69-03, y todos cuentan para el tope de quien invita (AP-CU69-08).
-    canjearInvitacion suma AP-CU69-03 para quien ya integra el grupo, sin consumir el enlace.
+    canjearInvitacion y aceptarInvitacionPorEnlace dicen AP-CU69-03 a quien ya integra el grupo antes que cualquier otro
+    requisito (grupo lleno, admision humana), sin consumir el enlace.
 
     3.11.2 (2026-12-26, sin cambio de forma): invitar y revocar exigen administrar ESE grupo (AP-CU69-07) y andan para quien lo
     creo con el rol PARTICIPANTE: los otros servicios se llaman con la identidad de servicio de grupos.
@@ -917,7 +918,8 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaAceptacionInvitacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU69-10 ADMISION_HUMANA_OBLIGATORIA · AP-CU69-17 GRUPO_YA_INICIADO
+          # AP-CU69-03 YA_ES_PARTICIPANTE (va antes que los demas) · AP-CU69-10 ADMISION_HUMANA_OBLIGATORIA
+          # AP-CU69-17 GRUPO_YA_INICIADO
           # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
 

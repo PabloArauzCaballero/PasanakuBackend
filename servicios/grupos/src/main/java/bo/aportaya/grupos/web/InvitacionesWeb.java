@@ -127,14 +127,15 @@ public class InvitacionesWeb {
     }
 
     public SalidaAceptacionInvitacion aceptar(UUID clave, EntradaAceptacionInvitacion cuerpo) {
+        var ctx = sesion.actual();
         if (admisionHumanaObligatoria) {
+            enlaces.exigirQueNoIntegre(cuerpo.getTokenId(), ctx);
             // Interruptor aportaya.grupos.admision.humana-obligatoria: esta puerta crea al participante ACTIVO sin
             // expediente humano. No se toca nada (ni se valida ni se consume el enlace): el canje es el camino.
             throw new ErrorDeNegocio(
                     CodigoError.de(69, 10),
                     "Este grupo exige admision humana: usa el canje de la invitacion; tu solicitud queda pendiente de backoffice.");
         }
-        var ctx = sesion.actual();
         // Un reintento con la misma Idempotency-Key devuelve la participación original (regla 96.3.3); el enlace
         // ya está consumido y revalidarlo daría un 422 por algo que sí salió bien.
         var repetida = enlaces.repeticion(cuerpo.getTokenId(), clave, ctx);
@@ -143,6 +144,8 @@ public class InvitacionesWeb {
                     .grupoId(repetida.get().grupoId())
                     .participanteId(repetida.get().participanteId());
         }
+        // Antes que los requisitos para entrar: quien ya esta adentro no los tiene que cumplir otra vez.
+        enlaces.exigirQueNoIntegre(cuerpo.getTokenId(), ctx);
         var datos = enlaces.datosDe(cuerpo.getTokenId(), ctx);
         exigirEnlaceValido(cuerpo.getTokenId(), cuerpo.getToken(), datos.telefono(), datos.kycMinimo());
         if (afuera.restriccion(ctx.usuarioId()).vigente()) {

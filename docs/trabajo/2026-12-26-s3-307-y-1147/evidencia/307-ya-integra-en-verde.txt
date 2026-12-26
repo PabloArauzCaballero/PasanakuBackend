@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest :servicios:grupos:contractTest spotlessCheck testBarrido
+test 160 fallas 0
+webTest 264 fallas 0
+integrationTest 491 fallas 0
+contractTest 13 fallas 0
+BUILD SUCCESSFUL

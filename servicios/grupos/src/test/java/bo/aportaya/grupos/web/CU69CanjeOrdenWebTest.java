@@ -154,11 +154,10 @@ class CU69CanjeOrdenWebTest {
     }
 
     @Test
-    @DisplayName("Dado quien ya integra el grupo con una invitación vigente a su número · "
-            + "Cuando la canjea · "
-            + "Entonces recibe 422 AP-CU69-03 a esa persona, y el enlace no se consume")
     void quienYaIntegraElGrupoNoCanjea() throws Exception {
-        when(consultas.yaEsParticipante(any(), any(), any())).thenReturn(true);
+        doThrow(new ErrorDeNegocio(CodigoError.de(69, 3), "Ya sos participante de este grupo."))
+                .when(canjes)
+                .comprobarAntesDeConsumir(any(), any(), any());
 
         canjear()
                 .andExpect(status().isUnprocessableEntity())

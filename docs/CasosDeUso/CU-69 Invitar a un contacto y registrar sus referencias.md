@@ -165,7 +165,7 @@ export const ErroresCU69 = {
 | --- | --- |
 | `SIN_CUPOS_LIBRES` | El grupo está completo y no admite lista de espera |
 | `DESTINATARIO_SUPRIMIDO` | Sin uso al invitar: a un teléfono en [[lista_supresion]] se le responde como a cualquier otro. El código queda reservado |
-| `YA_ES_PARTICIPANTE` | Quien canjea la invitación o usa el enlace del grupo ya participa. Al invitar no se devuelve: diría quién integra el grupo |
+| `YA_ES_PARTICIPANTE` | Quien canjea la invitación o usa el enlace del grupo ya participa, aunque el grupo esté lleno o revise cada ingreso. Al invitar no se devuelve: diría quién integra el grupo |
 | `TOPE_REENVIOS` | Se agotaron los reenvíos permitidos |
 | `TOKEN_INVALIDO` | Vencido o ya consumido; se ofrece pedir otro |
 | `REFERENCIA_DUPLICADA` | El mismo teléfono ya figura como referencia del usuario |

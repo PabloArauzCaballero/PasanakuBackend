@@ -163,18 +163,6 @@ public class ConsultasRepositorio {
                 fila.get("cupos_libres", Integer.class)));
     }
 
-    /** Si ese usuario ya esta en el grupo: no canjea otra invitacion. */
-    public boolean yaEsParticipante(DSLContext dsl, UUID grupoId, UUID usuarioId) {
-        return dsl.fetchExists(org.jooq
-                .impl
-                .DSL
-                .selectOne()
-                .from(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("grupos", "participante")))
-                .where(org.jooq.impl.DSL.field("grupo_id", UUID.class).eq(grupoId))
-                .and(org.jooq.impl.DSL.field("usuario_id", UUID.class).eq(usuarioId))
-                .and(org.jooq.impl.DSL.field("estado", String.class).eq("ACTIVO")));
-    }
-
     /** El participante que es este usuario en ese grupo. */
     public Optional<UUID> participanteDe(DSLContext dsl, UUID grupoId, UUID usuarioId) {
         var fila = dsl.fetchOne(
