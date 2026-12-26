@@ -1113,6 +1113,40 @@ bash "$E/despliegue/host/ensayar-en-copia.sh" $PG pasanaku "$E" | tee respaldos/
 Tiene que terminar en `SEGUIR`. Muestra solo nombres de tablas y restricciones, y cantidades; la copia se borra sola. Si se corta la luz o
 alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a correrlo dice cómo borrarla. Mirar la lista de lo que «se quita a proposito» y la de tipos ensanchados. Si dice `PARAR`, **no hacer el corte** y pasar esa salida a la orquestadora: TEST sigue andando igual. Si el paso 4 se hace otro día, repetir este.
 
+## Paso 3-C · Crear los canales nuevos (TEST sigue andando)
+
+**Se hace el sábado**, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra 16d7ae1b8). Si después no se hace el pase, quedan vacíos y no molestan.
+
+Pegar la función, que se usa también en el paso 5-B:
+
+```bash
+canales() { # <ref del pase> [-crear]
+  local d falta k=aportaya-kafka
+  d=$(mktemp -d /tmp/canales.XXXXXX); git -C repo fetch -q origin "$1" && git -C repo archive FETCH_HEAD | tar -x -C "$d" || { echo "PARAR: no se pudo leer $1"; return; }
+  { python3 -B "$d/scripts/listar_topicos.py"; echo aportaya.identidad.revocacion; } | sort -u > respaldos/canales-esperados.txt; rm -rf "$d"
+  existen() { docker exec "$k" kafka-topics --bootstrap-server kafka:9092 --list | sort -u > respaldos/canales-existentes.txt; comm -23 respaldos/canales-esperados.txt respaldos/canales-existentes.txt > respaldos/canales-que-faltan.txt; }
+  existen; [ "$(wc -l < respaldos/canales-esperados.txt)" -gt 100 ] && [ -s respaldos/canales-existentes.txt ] || { echo "PARAR: no se pudo leer la lista"; return; }
+  grep -qx aportaya.identidad.revocacion respaldos/canales-que-faltan.txt && { echo "PARAR: falta el de revocacion, que lleva configuracion propia: avisar"; return; }
+  if [ "$2" = -crear ] && [ -s respaldos/canales-que-faltan.txt ]; then
+    echo "se crean: $(wc -l < respaldos/canales-que-faltan.txt)"
+    docker exec -i -e KAFKA_HEAP_OPTS="-Xmx64m -Xms32m" "$k" sh -c 'xargs -P 1 -I{} kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic {} --partitions 1 --replication-factor 1 >/dev/null' < respaldos/canales-que-faltan.txt; existen
+  fi
+  falta=$(wc -l < respaldos/canales-que-faltan.txt); echo "esperados: $(wc -l < respaldos/canales-esperados.txt), faltan: $falta"; head -5 respaldos/canales-que-faltan.txt
+  [ "$falta" = 0 ] && echo SEGUIR || echo PARAR
+}
+docker inspect -f '{{.HostConfig.Memory}}' aportaya-kafka   # 1610612736 o más; si dice menos, PARAR
+```
+
+Primero solo mirar, y después crear. Cambiar `NUMERO` por el del PR del pase:
+
+```bash
+canales refs/pull/NUMERO/head
+canales refs/pull/NUMERO/head -crear
+docker inspect -f 'oom={{.State.OOMKilled}} reinicios={{.RestartCount}}' aportaya-kafka
+```
+
+La primera dice cuántos faltan y termina en `PARAR`: es lo esperado. La segunda tiene que terminar en `SEGUIR`. Lo probé con un Kafka real y los canales de la versión vieja: faltaban 92, y tardó un minuto y medio. En el servidor puede tardar más. Si se corta, o si Kafka se reinicia, esperar a que vuelva y repetir: sigue desde donde quedó.
+
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
 
 **La hora** (hora de Bolivia, no la del servidor):
@@ -1253,30 +1287,24 @@ Con `PARAR`, repetir a los 5 minutos. Si alguien fusionó otra cosa en `test` de
 
 ## Paso 5-B · Crear los canales de mensajes nuevos
 
-**Los crea una persona, con este paso.** Ni Coolify ni el guion de construir los crean. Van **antes** de los servicios: si falta un canal, el servicio que lo usa deja de publicar también todo lo demás; si falta su cola de error, un solo mensaje ilegible lo deja detenido.
+**Ya se crearon en el paso 3-C. Acá se confirma, con el código que quedó en `test`, y se crea lo que falte.** Ni Coolify ni el guion de construir los crean. Van **antes** de los servicios: si falta un canal, el servicio que lo usa deja de publicar también todo lo demás; si falta su cola de error, un solo mensaje ilegible lo deja detenido.
 
 ```bash
 rm -rf /opt/aportaya/pase-nuevo && mkdir /opt/aportaya/pase-nuevo
 git -C /opt/aportaya/repo fetch -q origin test
 git -C /opt/aportaya/repo archive FETCH_HEAD | tar -x -C /opt/aportaya/pase-nuevo
-docker inspect -f '{{.HostConfig.Memory}}' aportaya-kafka   # 1610612736 o más; si dice menos, PARAR
+canales test -crear
+```
+
+Si se cerró la terminal, volver a pegar la función del paso 3-C. **Freno, antes de levantar un solo servicio** (condición 144): tiene que terminar en `SEGUIR`. Compara nombre por nombre, incluidas todas las colas de error. Con todo creado tarda segundos.
+
+**Si dice que falta el de revocación**, usar el guion completo, que tarda unos 9 minutos, y repetir `canales test`:
+
+```bash
 KAFKA_TOPICOS_PARALELO=1 bash /opt/aportaya/pase-nuevo/despliegue/host/crear-topicos.sh aportaya-kafka
 ```
 
-Entran solos los del paquete de E11 (`aporte_cerrado`, `reembolso_rechazado`, `reparto_del_cierre` y `reparto_pagado`) y los de la condición 121, porque la lista sale del código.
-
-Tiene que terminar con `rc=0`. **El primer número puede ser mayor que el segundo** (a T1 le dio `477 de 464`): quedan canales viejos. Lo que decide es el freno de abajo. Tarda más de siete minutos, y se puede repetir.
-
-**Freno, antes de levantar un solo servicio** (condición 144). El conteo no alcanza: un canal viejo de más taparía uno que falta. Compara nombre por nombre, incluidas todas las colas de error:
-
-```bash
-{ python3 /opt/aportaya/pase-nuevo/scripts/listar_topicos.py; echo aportaya.identidad.revocacion; } | sort -u > respaldos/canales-esperados.txt
-docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list | sort -u > respaldos/canales-existentes.txt
-wc -l < respaldos/canales-esperados.txt; comm -23 respaldos/canales-esperados.txt respaldos/canales-existentes.txt > respaldos/canales-que-faltan.txt
-if [ "$(wc -l < respaldos/canales-esperados.txt)" -gt 100 ] && [ ! -s respaldos/canales-que-faltan.txt ]; then echo SEGUIR; else head -20 respaldos/canales-que-faltan.txt; echo PARAR; fi
-```
-
-**De a uno** (`KAFKA_TOPICOS_PARALELO=1`), porque corre dentro del contenedor de Kafka: con poca memoria, T1 vio que el sistema lo mataba. Si pasa, Kafka vuelve solo; repetir el paso.
+Se crean de a uno, porque corre dentro del contenedor de Kafka: con poca memoria, T1 vio que el sistema lo mataba. Si pasa, Kafka vuelve solo; repetir el paso.
 
 ## Paso 6 · Construir y desplegar
 
@@ -2173,7 +2201,7 @@ Repetir el paso 7. `pasanaku_pase` queda guardada, por si hay que rescatar algo.
 | Tramo, con TEST cerrado | Reservar | De dónde sale |
 |---|---|---|
 | Cerrar, respaldar, probar el respaldo, proteger la base e instalar los guiones | 30 minutos | Estimado; el respaldo de T1 tardó menos de un segundo, con una base chica |
-| Fusionar, esperar la app y crear los canales a la vez | 30 minutos | La app: medida, 16 a 23. Los canales de a uno: sin medir |
+| Fusionar, esperar la app y confirmar los canales | 30 minutos | La app: medida, 16 a 23. Los canales ya están creados desde el paso 3-C |
 | Construir | 2 horas | **Sin medir en el servidor** |
 | Reemplazar los servicios | 10 minutos | Medido en ensayo: 2 minutos y medio |
 | Comprobar todo antes de avisar que volvió | 1 hora y media | Estimado: hay esperas de 5, 10 y 15 minutos, y hacen falta varias personas |
@@ -2191,7 +2219,7 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | **Corte, sin contar la construcción** | **3 minutos 44 segundos** |
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
 | Esperar la app nueva (paso 5), también con TEST cerrado | Entre 16 y 23 minutos en las tres últimas que salieron bien |
-| Ida y vuelta de T1, 26/12, a 1ce683ec4: corte sin construir, y vuelta atrás | 146 y 167 segundos. Canales de a tres, 229 segundos; de a uno, sin medir |
+| Ida y vuelta de T1, 26/12, a 1ce683ec4: corte sin construir, y vuelta atrás | 146 y 167 segundos. Canales de a tres, 229 segundos; de a uno, 536. Con el paso 3-C, eso queda fuera del corte |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
 Las consultas del paso 3 están completas. Se vuelven a bajar el día del pase, por si cambiaron.
