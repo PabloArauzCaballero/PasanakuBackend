@@ -16,6 +16,7 @@
 | Corrida chica (la arma E5 sobre 61372503e) | **Sin commit todavía.** Lleva ensayo completo: la 262 suma dos columnas y dos direcciones en el compose, y la 299 toca el despliegue |
 | Versión de contrato de la app, de «2» a «3» (E4) | **Falta**, y es condición del paso 1. Sin eso, la app de hoy no avisa que hay una nueva. T1 lo comprueba en vivo |
 | PR a `test` | **Sin abrir.** Va cuando la corrida chica esté en `dev`. Choca en el contrato de `nucleo-financiero`, catálogos, Postman, `HechosPorHttp` y `FixturaDeBilletera`: va lo de `dev` |
+| Catálogo de impuestos (303, E13 en la corrida chica; revisa R7) | Los controles están en la guía (paso 3) y en `RIESGOS-MAIN.md` (30). Falta el arreglo |
 | Guía del paso 2 | **Sin empezar** |
 | Cómo recibe la app nueva quien prueba en iPhone | **Sin averiguar.** El aviso solo explica Android |
 | Dónde seguir trabajando | El disco del contenedor de D1 está lleno. Lo que no está en esta rama no existe |

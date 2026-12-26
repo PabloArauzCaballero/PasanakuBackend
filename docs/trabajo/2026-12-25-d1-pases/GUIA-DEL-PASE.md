@@ -651,14 +651,19 @@ expedientes
 
 Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar ninguno.
 
-**Catálogo de impuestos** (pedido por F1). Solo lee:
+**Catálogo de impuestos y cobros calculados** (condición 303). Solo lee:
 
 ```bash
-impuestos() { sql -tA -F'|' -c "SELECT codigo, count(*) FROM catalogo.impuesto WHERE vigente_hasta IS NULL GROUP BY 1 ORDER BY 1" | awk -F'|' '{print} {n++} $2!=1 {m++} END {print (n && !m) ? "SEGUIR" : "PARAR"}'; }
+impuestos() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' '{print} /^vigentes/ {n++; if ($2!=1) m++} /^cobros/ {c=1; if ($2!=0) m++} END {print (n && c && !m) ? "SEGUIR" : "PARAR"}'; }
 impuestos | tee respaldos/impuestos-antes.txt
 ```
 
-Se espera `1` por código. Con `PARAR`, **no empezar**: el despliegue carga datos iniciales solo. Tampoco se cierra ningún día. Avisar a F1 y a E13. En el paso 7 se repite, a `respaldos/impuestos-despues.txt`, y tiene que decir `SEGUIR` antes de cerrar días.
+Se espera `1` en cada línea `vigentes`, y `0` en `cobros por revisar`. Con `PARAR`:
+
+- **Si es por `vigentes`, no empezar:** el despliegue carga datos iniciales solo. Tampoco se cierra ningún día. Avisar a F1 y a E13.
+- **Si es por `cobros por revisar`:** avisar a la orquestadora con la cantidad. Contabilidad decide si va un contra-asiento. **Nadie lo corrige a mano.**
+
+En el paso 7-I se repite, antes de cerrar días.
 
 **Control previo del libro** (condición 270). Solo lee, y da cantidades. Los dos guiones de E15 esperan el visto de R1 y R7: **sin ese visto, no empezar**.
 

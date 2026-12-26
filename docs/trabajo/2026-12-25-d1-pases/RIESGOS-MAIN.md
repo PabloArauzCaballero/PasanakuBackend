@@ -295,3 +295,9 @@ El pase a TEST no cambia: esas filas ya existen. El límite se saca cuando esté
 - [ ] **Falta decidir cómo nace.** Es la condición 290 (E13; R5 y R4). La siembra de operadores no corre en producción, cada alta la hace un administrador y otra persona aprueba su cargo. En una base nueva no hay ninguno de los dos. No encontré el paso escrito en `PRODUCCION-BETA.md` ni en `ingreso-al-backoffice.md`.
 - [ ] Tienen que nacer **dos**, cada uno con su ficha de personal, y por lo menos uno que no sea `SUPER_ADMIN`.
 - [ ] `consultas/administradores-sin-ficha.sql` da `sin_ficha` 0 antes de abrir.
+
+## 30. Catálogo de impuestos y cobros calculados (condición 303, E13; R7)
+
+- [ ] Antes del pase, y otra vez antes de cerrar el primer día, correr `consultas/impuestos-vigentes.sql`. Solo lee. Se espera `1` en cada línea `vigentes`, y `0` en `cobros por revisar`.
+- [ ] Si alguna línea `vigentes` da otra cosa, no se carga ningún dato inicial ni se cierra ningún día: se avisa a E13 y a R7.
+- [ ] Si `cobros por revisar` no da `0`, Contabilidad decide si va un contra-asiento. Nadie lo corrige a mano.
