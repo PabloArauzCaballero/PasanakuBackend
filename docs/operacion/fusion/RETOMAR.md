@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:59 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 03:00 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -93,9 +93,9 @@ Definitiva: `61372503e`. Base `88e35be31`. Los vistos de una pieza no aprueban l
 Antes de fusionarla: que contenga cada commit de la tabla y NO contenga `f4ba6eaa7`, `0c9c8e696` ni `1e8b4b37d` (comprobado
 sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `61372503e` y toda la CI en verde.
 
-**Vistos sobre el commit final `61372503e`, sujetos a su CI, escritos en #1196:** R2, R3, R4, R5 y R7. **Faltan:** R1 (3.141 pruebas
-sin fallas en núcleo, ERP y aportes; le quedan garantía, inversiones, cumplimiento, auditoría y grupos) y R6 (todo bien, 37 cargos
-contra 51 pantallas; le queda repetir tres rutas de administración, las capturas y la suite de identidad).
+**Vistos sobre el commit final `61372503e`, sujetos a su CI, escritos en #1196:** R1 (6.160 pruebas, 0 fallas), R2, R3, R4, R5 y R7.
+**Falta** R6 (todo bien, 37 cargos contra 51 pantallas; le queda repetir tres rutas de administración, las capturas y la suite de
+identidad). «Punta a punta financiero» no corre en los PR por diseño: corre solo al entrar a `dev`, y tiene que dar verde ahí antes de TEST.
 T2 pasó con servicios reales sobre `50c9180b7`; le quedan 276, #1200 y devoluciones, sobre la punta final de la corrida chica.
 D1 comparó las ramas y ensayó los datos: vale para `61372503e`.
 
