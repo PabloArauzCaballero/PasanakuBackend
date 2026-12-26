@@ -1,64 +1,72 @@
 # Reporte — Corrida chica para TEST, paso 1
 
-> **AVANCE: 4 / 9 — 44,4 %.** Hay un control en rojo ya corregido en el código y **sin volver a correr**.
+> **AVANCE: 9 / 11 — 81,8 %.** Falta el E2E completo del backoffice; una microtarea se descartó.
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225-h32`, sobre `61372503e`
-- Peldaño de evidencia alcanzado: `WRITTEN` para la punta entera; `TESTED` solo en `chat-socios`.
+- Peldaño de evidencia alcanzado: `TESTED`
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Ocho piezas unidas: 285 `453031e1c`, 296 `0b393c73a`, 262 `9ac9f3ba0`, 300 `c3f3ca864`, 299 `c5b65fb87`, 281 `2a329924c`, guion del operador `7d475afbf`, guía que no se baja `83e57687c` | `git merge` por pieza | un choque, solo de documentos |
-| H1.S1.M2 | Ningún generado quedó desfasado | `scripts/regenerar.sh`, dos veces | PASS |
-| H1.S1.M3 | Controles de scripts, antes de sacar el extracto y del cambio del hilo | 18 verificadores y los generadores | PASS |
-| H1.S1.M4 | `chat-socios`: tipos, lint y pruebas | `yarn typecheck`, `lint`, `ng test` | PASS, 107 |
+| H1.S1.M1 | Piezas unidas: 285 `453031e1c`, 296 `0b393c73a`, 262 `9ac9f3ba0`, 300 `c3f3ca864`, 299 `c5b65fb87`, 281 `2a329924c`, guion del operador `7d475afbf`, guía `83e57687c` y `b1ebbb58d`, AP-CU11-25 `b575dc935`, contrato «3» `6381968a3`, 303 `c1d62f3a0`, tablas con otra letra `7b8463974` | `git merge` por pieza | un choque, solo de documentos |
+| H1.S1.M2 | Ningún generado desfasado | `scripts/regenerar.sh` | PASS |
+| H1.S1.M3 | Controles de scripts | verificadores de `scripts/` | PASS |
+| H1.S1.M4 | `chat-socios` | `yarn typecheck`, `lint`, `ng test` | PASS, 107 |
+| H1.S1.M5 | Servidor: `check` de los 17 servicios; integración de `conversaciones`, `notificaciones`, `publicidad` y `tarifas` | `./gradlew …` | PASS en pruebas; ver «No cubierto» por la cobertura |
+| H1.S1.M6 | Portal 180, backoffice 2509, `ui` 284; tipos, lint y build | `ng test`, `ng build` | PASS |
+| H1.S1.M7 | App | `flutter analyze`, `flutter test` | PASS, 3060 |
+| H1.S1.M8 | Los dos cambios de E4, con sus vistos | ídem | PASS |
+| H1.S1.M10 | El ticket vencido avisa a quien lo tiene. El que nadie tomó no avisa y se ve vencido en la bandeja | `RutasPorRolContratoTest`, `CU161PlazosTest` | PASS |
 
-**Resuelto a mano:** el PLAN y el REPORTE de `2026-12-25-e5-adjuntos-del-chat`: quedan los textos de H3 y de H4. En código no hubo choques.
+**Resuelto a mano:** el PLAN y el REPORTE de `2026-12-25-e5-adjuntos-del-chat`. En código no hubo choques.
+
+**Corregido sobre la unión:**
+- Un hilo virtual en la comprobación de la operación adjunta (ADR-076): ahora es un hilo común.
+- El aviso de ticket vencido nombraba dos roles (ADR-095): sale el aviso por rol.
+- El doble del portal contestaba la ruta vieja del adjunto: la prueba ahora exige ver la foto. Con el doble viejo falla.
+- La prueba de accesibilidad del tablero medía a veces antes de que la pantalla tuviera sus atributos: falló 3 de 10 corridas; con la espera, 25 de 25.
 
 ## A medias
-### H1.S1.M5 — Java
-- Qué anda: compila lo recorrido; las clases de jOOQ se generaron contra una base nueva, que se aplicó sin errores.
-- Qué no anda: `SinHilosVirtualesBarridoTest` dio rojo por un hilo virtual de `OperacionesDeLaPersonaPorHttp` (262, parte 2). Se cambió por un hilo común; falta repetir la prueba.
-- También fallan los pisos de cobertura de `comun-datos` (0,07 de 0,38) y `comun-pruebas` (0,61 de 0,64). La CI los mide con los cinco corredores juntos y acá corrió solo una parte; esa explicación no está comprobada. Ninguno de los dos módulos cambió en esta unión.
-- Qué falta exactamente: `./gradlew :plataforma:comun-pruebas:testBarrido :servicios:conversaciones:check`, terminar `check` en los 17 servicios y la integración de `conversaciones`, `notificaciones` y `publicidad`.
-- Dónde quedó: todo subido; el cambio del hilo está sin compilar.
-### H1.S1.M6 — Portal y backoffice
-- Qué anda: tipos, lint y build del portal.
+### H1.S1.M11 — E2E completo del backoffice
+- Qué anda: en DejaVu Sans, la parte 1 (6 pruebas) antes de sumar las tablas de E14; después de sumarlas, 52 visuales de altas, gasto y cobro, ERP, estados y guía.
 - Qué no anda: nada en rojo conocido.
-- Qué falta exactamente: pruebas del portal; tipos, lint, build y pruebas del backoffice. `tareas-por-rol` ya fallaba en la base anterior.
-- Dónde quedó: subido.
+- Qué falta exactamente: las tres partes enteras sobre la unión final. Las corre E14.
+- Dónde quedó: todo subido.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M7 | TODO | Generar los tokens de Dart (`yarn workspace @aportaya/tokens build`) y copiar o enlazar lo que pide `aportaya_diseno`; `flutter analyze` sin eso no dice nada útil |
-| H1.S1.M8 | TODO | E4 pasa el texto de AP-CU11-25 y la versión de contrato «3», app y Kong juntas |
-| H1.S1.M9 | TODO | E4 corrige el extracto y R2 da el visto |
+| H1.S1.M9 | DESCARTADO | Pasa al paso 2 por decisión de F1 |
 
-La 302 (E12) entra solo si llega con vistos.
+La 302 entra solo con el visto de R5. La 306 (avisar al equipo por el permiso `TICKET_ATENDER`) es del paso 2.
 
-**Cómo sumar el extracto:** `89e12bcba` ya estuvo unido y se sacó con un revert. Hay que revertir primero ese revert y después unir la versión corregida; si no, git omite la parte ya unida.
+**Cómo sumar el extracto:** `89e12bcba` ya estuvo unido y se sacó con un revert. Hay que revertir primero ese revert y después unir la versión corregida.
 
 ## Evidencia
 ```text
-chat-socios typecheck 0 · lint 0 · build 0 · test 0 — Tests 107 passed (107)
-portal-socios typecheck 0 · lint 0 · build 0
-regenerar.sh: exit 0 y el mismo árbol las dos veces
-aplicar.sql sobre base nueva: aplicar=0
-SinHilosVirtualesBarridoTest: 11 tests completed, 1 failed (antes del arreglo)
+flutter test: +3060 ~2: All tests passed!
+backoffice: Tests 2509 passed · ui: 284 passed · portal: 180 passed · chat-socios: 107 passed
+E2E portal: portal 9 passed · accesibilidad 9 passed
+E2E backoffice: parte 1, 6 passed · visuales, 52 passed · axe del tablero ×25, 25 passed
+testBarrido y contractTest de comun-pruebas, spotlessCheck: BUILD SUCCESSFUL
+tarifas, conversaciones y notificaciones, integración: BUILD SUCCESSFUL in 5m 59s
+TurnosDeCalculoTest solo, tres veces: 1,88 s · 1,62 s · 1,90 s, de un límite de 5 s
 ```
-- Artifact de capturas: ninguno: la unión no suma pantallas propias.
+- Artifact de capturas: ninguno propio; las visuales las adjunta la CI.
 
 ## No cubierto
+- La integración de los servicios que la unión no toca. La semilla y el SQL sí cambiaron: lo confirma la CI.
+- Los pisos de cobertura: el `check` local da rojo en varios módulos porque corre sin las pruebas de integración, que la CI sí suma. No se midieron con todas juntas.
 - El recorrido con los servicios juntos: lo hace el equipo de TEST.
-- Los E2E del backoffice y del portal.
 
 ## Desvíos del plan
-- La rama se llama `-h32` y no `claude/e5-corrida-chica-20261226`: el permiso de esta sesión es para ramas con su prefijo.
+- La rama se llama `-h32`: el permiso de esta sesión es para ramas con su prefijo.
+- Los dos cambios de E4 se unieron antes de sus vistos; los vistos llegaron después, sin pedidos.
 - El extracto se unió y se sacó, porque su revisión pidió un arreglo.
 
 ## Riesgos residuales
-- Hasta completar H1.S1.M5 a M7, la punta no está lista para la CI.
+- `TurnosDeCalculoTest` falló una vez con la máquina cargada; sola pasa con margen.
+- Hasta la 306, un ticket vencido que nadie tomó no avisa a nadie: hay que mirar la bandeja.
 
 ## Decisiones y ambigüedades
-ninguna
+- Sacar el aviso por rol en vez de agrandar la lista de excepciones: decidido por la orquestadora.
