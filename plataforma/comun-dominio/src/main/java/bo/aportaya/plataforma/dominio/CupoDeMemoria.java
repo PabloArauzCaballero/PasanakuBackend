@@ -24,8 +24,11 @@ public final class CupoDeMemoria {
     public static final CupoDeMemoria DE_SUBIDAS =
             new CupoDeMemoria(Runtime.getRuntime().maxMemory() / 3, Duration.ofSeconds(15));
 
-    /** Lo recibido, lo que relee el almacen, lo limpio y lo que arma el cliente del almacen para mandarlo. */
-    static final int COPIAS = 4;
+    /**
+     * Lo recibido, lo que relee el almacen, lo limpio y lo que arma el cliente del almacen para mandarlo. Medido contra el
+     * almacen real: unas 4,6 veces el peso del archivo.
+     */
+    static final int COPIAS = 5;
 
     private static final int KB = 1024;
     private static final int REINTENTAR_EN_SEGUNDOS = 5;
