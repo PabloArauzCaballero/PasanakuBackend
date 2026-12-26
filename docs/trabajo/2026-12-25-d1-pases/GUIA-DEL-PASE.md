@@ -1537,6 +1537,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] **Antes de avisar que TEST volvió**, avisar a quienes prueban: **«actualizá la app antes de entrar»**, con la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
 - [ ] Avisarles también que, en el backoffice, entrar a una pantalla que no es de su cargo los devuelve al Tablero sin explicación. Es lo esperado: el aviso llega después de TEST.
+- [ ] Y que, después de varios intentos con la contraseña actual equivocada, **cambiarla pide esperar**, hasta una hora (condición 258). No es una falla. Quien no pueda cambiarla usa «Olvidé mi contraseña»: no espera, y cierra todas las sesiones, también la de un teléfono que quedó abierto.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador, con el código que llega por correo.
 - [ ] En el backoffice, **con una sesión nueva**: entrar y abrir el libro de asientos.
