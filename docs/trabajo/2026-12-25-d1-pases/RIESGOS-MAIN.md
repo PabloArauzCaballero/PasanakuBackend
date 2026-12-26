@@ -272,3 +272,7 @@ En TEST, quien audita también tiene que ser una persona distinta de las que ope
 - [ ] La primera siembra de una base nueva se hace **antes de las 20:00 o después de las 00:00 de Bolivia**. Entre esas horas la fecha UTC ya es la del día siguiente: lo sembrado rige «desde mañana» y `cumplimiento` no arranca hasta la medianoche. T1 lo comprobó ejecutándolo.
 
 El pase a TEST no cambia: esas filas ya existen. El límite se saca cuando esté la 281, comprobándolo antes con una siembra de noche.
+
+## 27. Plazos de descargo y de apelación (condición 282, E12)
+
+- [ ] Los pasos 3 y 7-J de `GUIA-DEL-PASE.md` se hacen también en producción, con la misma consulta y el mismo guion.

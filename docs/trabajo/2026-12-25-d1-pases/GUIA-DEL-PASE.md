@@ -605,6 +605,8 @@ v=$(de_d1 inversiones-vivas -tA -F'|' | awk -F'|' '$1 == 1 {print $2 + $3 + $4; 
 
 Con `PARAR`, avisar **antes del pase** a la orquestadora, a E15 y a E11 con la cantidad, y esperar su respuesta. **No se toca ninguna.** Si dice `sin leer`, o da error de división por cero, el usuario de la base no ve todas las filas: volver al paso 2-B.
 
+**Plazos de descargo y de apelación abiertos** (condición 282). **Falta la consulta de E12**, que los cuenta y solo lee. Sin ella y sin el guion del paso 7-J, no empezar. El resultado se anota.
+
 **Control previo del libro** (condición 270). **Faltan las dos piezas de E15**: la consulta, que solo lee, y la regularización del paso 7-I. Sin las dos, no empezar. El resultado se anota: se compara en el paso 7-I.
 
 **Días ya cerrados** (condición 238). Solo lee:
@@ -1826,6 +1828,17 @@ Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las ve
 4. La regularización por segunda vez: no agrega nada.
 
 Si algo no da así, **PARAR**: no cerrar días y avisar a E15 con la cantidad, sin importes.
+
+## Paso 7-J · Completar los plazos abiertos (condición 282)
+
+**Lugar reservado: falta lo de E12, con el visto de R5.** Solo si la consulta del paso 3 dio más de `0`, y con `identidad` ya desplegado. En este orden:
+
+1. La consulta otra vez, y anotar cuántos hay.
+2. El guion de E12: suma 4 horas a los plazos abiertos. **Nunca resta**, y cada cambio queda en la bitácora.
+3. El guion por segunda vez: no cambia ninguno.
+4. Los que vencieron en las últimas 4 horas van a la bandeja y **los decide una persona**. El guion no los toca.
+
+Si algo no da así, **PARAR** y avisar a E12 y a R5 con las cantidades, sin datos de personas.
 
 ## Paso 8 · Volver a prender lo automático
 

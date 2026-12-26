@@ -24,7 +24,7 @@ FILAS = '''
 277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 737e695df (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar
 279 | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit
 280 | E11 | R4 y R5 | última, en un commit aparte sobre c6bdf535b | Todavía sin commit. Es solo la lectura del libro de asientos. Las fotos del documento quedan fuera de SUPER_ADMIN a propósito (116), y eso entra con #1189 (F1)
-282 | E12 | R5 | la corrida chica | No tengo el commit
+282 | E12 | R5 | la corrida chica | El arreglo, el visto, y sus dos piezas para la guía (pasos 3 y 7-J)
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)
