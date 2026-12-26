@@ -7,6 +7,8 @@ import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.plataforma.pruebas.Espera;
+import bo.aportaya.plataforma.web.seguridad.ListaDeRevocaciones;
+import bo.aportaya.plataforma.web.seguridad.RevocacionDeSesion;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URI;
@@ -19,12 +21,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import org.apache.kafka.clients.admin.Admin;
+import org.apache.kafka.clients.admin.AdminClientConfig;
+import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.junit.jupiter.api.AfterAll;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
@@ -45,6 +52,8 @@ import org.springframework.test.context.DynamicPropertySource;
             "aportaya.ambiente=simulado",
             "aportaya.recarga.qr.modo=proveedor",
             "aportaya.proveedor.modo=simulado",
+            // En las pruebas el relevo viene apagado (SinRelevoEnPruebas); aca es parte de lo que se prueba.
+            "aportaya.outbox.habilitado=true",
             "aportaya.outbox.intervalo=PT0.2S"
         })
 @DirtiesContext
@@ -57,10 +66,19 @@ abstract class BaseDeRecorrido extends BaseConRolReal {
     @LocalServerPort
     private int puerto;
 
+    @Autowired
+    private ListaDeRevocaciones lista;
+
     /** El registro lee {@code broker} recien al armar el contexto, que es despues de esto. */
     @DynamicPropertySource
     static void brokerYProveedor(DynamicPropertyRegistry registro) throws Exception {
         broker = BaseDePrueba.kafka().getBootstrapServers();
+        // El tema de sesiones cerradas lo crea el despliegue de identidad: sin el, el servicio no acepta ningun token.
+        try (var admin = Admin.create(Map.<String, Object>of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, broker))) {
+            admin.createTopics(List.of(new NewTopic(RevocacionDeSesion.TEMA, 1, (short) 1)))
+                    .all()
+                    .get(30, TimeUnit.SECONDS);
+        }
         proveedor = new ProveedorPythonLocal(Files.createTempDirectory("proveedor-recorrido"));
         proveedor.arrancar();
         registro.add("aportaya.proveedor.url", () -> proveedor.url().toString());
@@ -87,10 +105,8 @@ abstract class BaseDeRecorrido extends BaseConRolReal {
         Espera.hasta(
                 Duration.ofSeconds(60),
                 Duration.ofMillis(200),
-                "el servicio listo para recibir pedidos",
-                () -> mandar(HttpRequest.newBuilder(uri("/actuator/health/readiness")))
-                                .estado()
-                        == 200);
+                "la lista de sesiones cerradas al dia",
+                lista::estaAlDia);
     }
 
     protected Http postear(UUID quien, String permiso, String ruta, UUID clave, String cuerpo) {
@@ -192,8 +208,7 @@ abstract class BaseDeRecorrido extends BaseConRolReal {
     protected static long veces(List<ConsumerRecord<String, String>> publicados, String evento, UUID transaccion) {
         return publicados.stream()
                 .filter(r -> r.topic().equals("aportaya.nucleo_financiero." + evento))
-                .filter(r -> transaccion.toString().equals(r.key())
-                        || r.value().contains(transaccion.toString()))
+                .filter(r -> transaccion.toString().equals(r.key()) || r.value().contains(transaccion.toString()))
                 .count();
     }
 }
