@@ -23,7 +23,8 @@ normas: [Protección de datos, ASFI Consumidor Financiero, antifraude]
 
 ## Precondiciones
 
-1. Quien invita es participante activo del grupo, o su organizador.
+1. Quien invita o revoca administra **ese** grupo: quien lo creó, o quien quedó a cargo. No hace falta un rol especial.
+   Un participante que no lo administra no invita por número (2026-12-26, condición 302; la confirma el dueño).
 2. El grupo tiene cupos libres o está en conformación.
 3. Existe [[politica_token]] con vencimiento y usos para el token de invitación.
 
@@ -166,7 +167,7 @@ export const ErroresCU69 = {
 | `TOPE_REENVIOS` | Se agotaron los reenvíos permitidos |
 | `TOKEN_INVALIDO` | Vencido o ya consumido; se ofrece pedir otro |
 | `REFERENCIA_DUPLICADA` | El mismo teléfono ya figura como referencia del usuario |
-| `EMISOR_NO_HABILITADO` | Quien invita no es participante activo ni organizador del grupo |
+| `EMISOR_NO_HABILITADO` | Quien invita o revoca no administra ese grupo |
 | `LIMITE_DIARIO_DE_INVITACIONES` | `identidad` alcanzó el tope diario de invitaciones del emisor |
 | `INVITACION_VIGENTE_EXISTENTE` | Ese teléfono ya tiene una invitación vigente: revocarla antes de emitir otra |
 | `ADMISION_HUMANA_OBLIGATORIA` | Con el interruptor de admisión humana encendido, la aceptación directa se cierra |

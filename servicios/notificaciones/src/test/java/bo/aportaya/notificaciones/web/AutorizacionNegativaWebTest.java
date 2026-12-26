@@ -213,4 +213,40 @@ class AutorizacionNegativaWebTest {
         org.assertj.core.api.Assertions.assertThat(estado).isIn(404, 405);
         verifyNoInteractions(supresiones);
     }
+
+    private ResultActions preguntarPor(
+            org.springframework.test.web.servlet.request.RequestPostProcessor sesion, UUID quienInvita)
+            throws Exception {
+        return mvc.perform(post("/notificaciones/supresion/consultas")
+                .with(sesion)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CONSULTA.replace("}", ",\"quienInvitaId\":\"" + quienInvita + "\"}")));
+    }
+
+    @Test
+    @DisplayName(
+            "grupos pregunta con su identidad de servicio y el tope es de cada persona que invita, no del servicio")
+    void elTopeEsDeQuienInvita() throws Exception {
+        when(supresiones.estaSuprimido(any(), any(), any())).thenReturn(false);
+        var grupos = Sesiones.de(UUID.randomUUID(), "BACKOFFICE", "SERVICIO_GRUPOS");
+        UUID insistente = UUID.randomUUID();
+
+        for (int i = 0; i < 30; i++) {
+            preguntarPor(grupos, insistente).andExpect(status().isOk());
+        }
+        preguntarPor(grupos, insistente).andExpect(status().isTooManyRequests());
+        preguntarPor(grupos, UUID.randomUUID()).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: con la sesion de una persona no se pregunta a nombre de nadie, y el servicio tiene que decir quien")
+    void nadieMasPreguntaANombreDeOtraPersona() throws Exception {
+        UUID propio = UUID.randomUUID();
+        var persona = Sesiones.de(propio, "ORGANIZADOR", "GRUPO_ADMINISTRAR");
+        preguntarPor(persona, UUID.randomUUID()).andExpect(status().isForbidden());
+        preguntarPor(persona, propio).andExpect(status().isForbidden());
+        preguntar(Sesiones.como("BACKOFFICE", "SERVICIO_GRUPOS")).andExpect(status().isUnprocessableEntity());
+        verifyNoInteractions(supresiones);
+    }
 }

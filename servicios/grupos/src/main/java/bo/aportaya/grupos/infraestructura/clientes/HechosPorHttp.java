@@ -36,6 +36,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     private final ClienteConCircuito notificaciones;
     private final ClienteConCircuito identidad;
     private final TokensDeInvitacionPorHttp tokens;
+    private final SupresionPorHttp supresion;
     private final EtapasPorHttp etapas;
     private final PersonasPorHttp personas;
     private final CredencialDeServicio servicio;
@@ -61,7 +62,8 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         this.garantia = new ClienteConCircuito(constructor, urlGarantia, "garantia", circuito);
         this.notificaciones = new ClienteConCircuito(constructor, urlNotificaciones, "notificaciones", circuito);
         this.identidad = new ClienteConCircuito(constructor, urlIdentidad, "identidad", circuito);
-        this.tokens = new TokensDeInvitacionPorHttp(identidad);
+        this.tokens = new TokensDeInvitacionPorHttp(identidad, servicio);
+        this.supresion = new SupresionPorHttp(notificaciones, servicio);
         this.etapas = new EtapasPorHttp(this.transparencia, servicio, maximoPorConsulta);
         this.servicio = servicio;
         this.personas = new PersonasPorHttp(this.identidad, servicio);
@@ -201,24 +203,20 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     }
 
     @Override
-    public boolean contactoSuprimido(String identificador, String categoria) {
-        return contactoSuprimidoSiResponde(identificador, categoria).orElse(true);
+    public boolean contactoSuprimido(String identificador, String categoria, UUID quienInvita) {
+        return contactoSuprimidoSiResponde(identificador, categoria, quienInvita)
+                .orElse(true);
     }
 
     @Override
-    public Optional<Boolean> contactoSuprimidoSiResponde(String identificador, String categoria) {
-        // El contacto viaja en el CUERPO, no en la URL (90.2.2): una URL queda en historiales y logs.
-        return notificaciones
-                .consultarPorCuerpo(
-                        "/notificaciones/supresion/consultas",
-                        Map.of("identificador", identificador, "categoria", categoria),
-                        Suprimido.class)
-                .map(Suprimido::suprimido);
+    public Optional<Boolean> contactoSuprimidoSiResponde(String identificador, String categoria, UUID quienInvita) {
+        return supresion.preguntar(identificador, categoria, quienInvita);
     }
 
     @Override
-    public TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono) {
-        return tokens.emitir(clave, grupoId, canal, telefono);
+    public TokenInvitacion tokenDeInvitacion(
+            UUID clave, UUID grupoId, String canal, String telefono, UUID quienInvita) {
+        return tokens.emitir(clave, grupoId, canal, telefono, quienInvita);
     }
 
     @Override
@@ -232,8 +230,8 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     }
 
     @Override
-    public boolean revocarTokenDeInvitacion(UUID tokenId) {
-        return tokens.revocar(tokenId);
+    public boolean revocarTokenDeInvitacion(UUID tokenId, UUID quienInvita) {
+        return tokens.revocar(tokenId, quienInvita);
     }
 
     @Override
@@ -275,6 +273,4 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     private record Morosos(int morosos) {}
 
     private record Puntaje(boolean tieneHistorial, String puntaje) {}
-
-    private record Suprimido(boolean suprimido) {}
 }

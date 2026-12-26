@@ -1,12 +1,16 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.Contacto;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
@@ -17,6 +21,8 @@ import org.springframework.web.client.RestClientResponseException;
  * {@link TokensDeInvitacionPorHttp}: mismo {@link ClienteConCircuito} hacia identidad y la misma degradacion.
  */
 final class PersonasPorHttp {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(PersonasPorHttp.class);
 
     private final ClienteConCircuito identidad;
     private final CredencialDeServicio servicio;
@@ -68,10 +74,10 @@ final class PersonasPorHttp {
      * credencial la busqueda FALLA CERRADO (la invitacion no sale), igual que cualquier otra falla de esta consulta.
      */
     Optional<UUID> usuarioDelTelefono(String telefonoE164) {
-        String credencial = servicio.vigente()
-                .orElseThrow(
-                        () -> new IllegalStateException(
-                                "No se pudo verificar al destinatario de la invitacion: grupos no tiene credencial de servicio"));
+        String credencial = servicio.vigente().orElseThrow(() -> {
+            BITACORA.error("grupos no tiene credencial de servicio: no puede verificar al destinatario");
+            return noDisponible();
+        });
         try {
             var encontrado = identidad.ejecutar(rest -> rest.post()
                     .uri("/usuarios/busquedas/por-telefono")
@@ -83,8 +89,14 @@ final class PersonasPorHttp {
                     ? Optional.ofNullable(encontrado.usuarioId())
                     : Optional.empty();
         } catch (RuntimeException noSePudo) {
-            throw new IllegalStateException("No se pudo verificar al destinatario de la invitacion", noSePudo);
+            RechazoAlServicio.registrar(BITACORA, "identidad", noSePudo);
+            throw noDisponible();
         }
+    }
+
+    private static ServicioNoDisponible noDisponible() {
+        return new ServicioNoDisponible(
+                CodigoError.de(69, 20), "No pudimos crear la invitación ahora, probá en un minuto.", 30);
     }
 
     private record Kyc(String nivel) {}

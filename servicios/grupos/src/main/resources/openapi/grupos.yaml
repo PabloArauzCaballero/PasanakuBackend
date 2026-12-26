@@ -8,10 +8,13 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.11.1
+  version: 3.11.2
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.11.2 (2026-12-26, sin cambio de forma): invitar y revocar exigen administrar ESE grupo (AP-CU69-07) y andan para quien lo
+    creo con el rol PARTICIPANTE: los otros servicios se llaman con la identidad de servicio de grupos.
 
     3.11.1 (2026-12-26, compatible; en `dev` salio como 3.9.0): invitarAlGrupo suma `503` AP-CU69-20 (con `Retry-After`) cuando `notificaciones` no
     contesta; antes salia 201 sin `invitacionId`, sin haber creado nada. Un contacto suprimido sigue igual: 201 neutro.
