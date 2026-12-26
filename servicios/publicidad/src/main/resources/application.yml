@@ -26,6 +26,13 @@ spring:
       # vuelve a exigir SU tope (documento 10 MB → 413). Por encima de esto, 413 antes de llegar al caso de uso.
       max-file-size: 50MB
       max-request-size: 60MB
+      resolve-lazily: true          # 127: primero el permiso, despues se recibe el archivo
+
+# 127: una subida rechazada antes de recibirse se descarta sin guardarla, en vez de cortar la conexion: si no, quien sube ve un
+# error de red y no el motivo. El tope es el del pedido entero.
+server:
+  tomcat:
+    max-swallow-size: 60MB
 
 aportaya:
   # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.

@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.web;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -105,7 +106,8 @@ public class AnunciosController implements AnunciosApi {
         Traza.marcarCasoDeUso("CU-183", "subir-imagen");
         propiedad.exigirAnunciante(anuncianteId, sesion.actual(), sesion.permisos());
         var subida = imagenes.subir(
-                new ImagenesDeAnuncio.Subida(anuncianteId, titulo, texto, bytes(archivo)),
+                new ImagenesDeAnuncio.Subida(
+                        anuncianteId, titulo, texto, new ArchivoPorLeer(archivo.getSize(), () -> bytes(archivo))),
                 idempotencyKey,
                 sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeAnuncios.imagen(subida));

@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.web;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -163,14 +164,18 @@ public abstract class RutasDelPortalDelSocio extends RutasDeEntregasYSucursales 
     public ResponseEntity<ProductoDelSocio> subirImagenDeProducto(
             UUID socioId, UUID publicacionId, UUID idempotencyKey, MultipartFile archivo) {
         Traza.marcarCasoDeUso("CU-147", "imagen");
-        var p = cu147.getObject().imagen(socioId, publicacionId, bytes(archivo), sesion.actual(), operador());
+        var p = cu147.getObject().imagen(socioId, publicacionId, porLeer(archivo), sesion.actual(), operador());
         return ResponseEntity.ok(MapeoDeProductos.producto(p));
     }
 
-    /** Los bytes de un archivo subido; ilegible = vacio, que ningun tipo admite. */
-    static byte[] bytes(MultipartFile archivo) {
+    /** El archivo subido, sin leerlo todavia; ilegible = vacio, que ningun tipo admite. */
+    static ArchivoPorLeer porLeer(MultipartFile archivo) {
+        return archivo == null ? ArchivoPorLeer.de(null) : new ArchivoPorLeer(archivo.getSize(), () -> bytes(archivo));
+    }
+
+    private static byte[] bytes(MultipartFile archivo) {
         try {
-            return archivo == null ? new byte[0] : archivo.getBytes();
+            return archivo.getBytes();
         } catch (java.io.IOException ilegible) {
             return new byte[0];
         }

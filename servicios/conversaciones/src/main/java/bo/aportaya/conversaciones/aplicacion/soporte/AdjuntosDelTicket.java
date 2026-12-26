@@ -69,8 +69,11 @@ public class AdjuntosDelTicket {
             limites.exigirAdjunto(dsl, autor, tx.ahora());
             return null;
         });
-        String tipo = admitido(archivo);
-        ArchivoGuardado guardado = guardar(ticketId, archivo);
+        exigirPeso(archivo.bytes());
+        ArchivoGuardado guardado = archivo.leer(contenido -> {
+            exigirFoto(contenido, archivo.bytes());
+            return guardar(ticketId, contenido);
+        });
         try {
             return tx.ejecutar(ctx, dsl -> {
                 // Primero el ticket y despues el autor, igual que al escribir: al reves, una foto y un texto a la vez
@@ -82,7 +85,7 @@ public class AdjuntosDelTicket {
                         ticketId,
                         autor,
                         guardado.clave().toString(),
-                        tipo,
+                        guardado.tipoMime(),
                         guardado.bytes(),
                         guardado.hashSha256(),
                         tx.ahora()));
@@ -123,17 +126,23 @@ public class AdjuntosDelTicket {
         }
     }
 
-    private String admitido(ArchivoSubido archivo) {
-        if (archivo.bytes() <= 0 || archivo.bytes() != archivo.contenido().length) {
+    private void exigirPeso(long bytes) {
+        if (bytes <= 0) {
             throw ErroresDeSoporte.adjuntoNoAdmitido("el archivo esta vacio o incompleto");
         }
-        if (archivo.bytes() > imagenMaxBytes) {
+        if (bytes > imagenMaxBytes) {
             throw ErroresDeSoporte.adjuntoNoAdmitido("pesa demasiado");
+        }
+    }
+
+    private static void exigirFoto(byte[] contenido, long bytes) {
+        if (contenido.length != bytes) {
+            throw ErroresDeSoporte.adjuntoNoAdmitido("el archivo esta vacio o incompleto");
         }
         String tipo;
         try {
-            tipo = TipoPorContenido.detectar(Arrays.copyOf(
-                    archivo.contenido(), Math.min(archivo.contenido().length, TipoPorContenido.BYTES_A_MIRAR)));
+            tipo = TipoPorContenido.detectar(
+                    Arrays.copyOf(contenido, Math.min(contenido.length, TipoPorContenido.BYTES_A_MIRAR)));
             AmbitoArchivo.CHAT.exigirTipoAdmitido(tipo);
         } catch (ErrorDeDominio desconocido) {
             throw ErroresDeSoporte.adjuntoNoAdmitido("solo fotos JPEG, PNG o WebP");
@@ -141,14 +150,13 @@ public class AdjuntosDelTicket {
         if (!tipo.startsWith("image/")) {
             throw ErroresDeSoporte.adjuntoNoAdmitido("solo fotos JPEG, PNG o WebP");
         }
-        return tipo;
     }
 
-    private ArchivoGuardado guardar(UUID ticketId, ArchivoSubido archivo) {
+    private ArchivoGuardado guardar(UUID ticketId, byte[] contenido) {
         try {
             return disponible()
                     .guardar(
-                            new ContenidoEntrante(new ByteArrayInputStream(archivo.contenido()), archivo.bytes(), null),
+                            new ContenidoEntrante(new ByteArrayInputStream(contenido), contenido.length, null),
                             AmbitoArchivo.CHAT,
                             new DestinoDeObjeto(ticketId.toString(), "adjunto"));
         } catch (ErrorDeNegocio propio) {

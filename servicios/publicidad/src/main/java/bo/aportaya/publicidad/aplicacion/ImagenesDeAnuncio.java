@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.aplicacion;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -47,8 +48,11 @@ public class ImagenesDeAnuncio {
         if (previa.isPresent()) {
             return previa.get();
         }
-        var imagen = ImagenDeAnuncio.de(s.archivo());
-        String recurso = guardar(imagen.sinRastro(s.archivo()), imagen.tipoMime());
+        ImagenDeAnuncio.exigirPeso(s.archivo().bytes());
+        String recurso = s.archivo().leer(datos -> {
+            var imagen = ImagenDeAnuncio.de(datos);
+            return guardar(imagen.sinRastro(datos), imagen.tipoMime());
+        });
         try {
             transaccion.en(
                     ctx,
@@ -110,7 +114,7 @@ public class ImagenesDeAnuncio {
         return UUID.nameUUIDFromBytes((que + "|" + ctx.usuarioId() + "|" + clave).getBytes(StandardCharsets.UTF_8));
     }
 
-    public record Subida(UUID anuncianteId, String titulo, String texto, byte[] archivo) {}
+    public record Subida(UUID anuncianteId, String titulo, String texto, ArchivoPorLeer archivo) {}
 
     public record Contenido(byte[] datos, String tipoMime) {}
 

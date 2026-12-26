@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios;
 
+import static bo.aportaya.plataforma.dominio.ArchivoPorLeer.de;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -228,7 +229,7 @@ class CU175PaquetesDeSocioTest extends BaseDeSocios {
                 .hasMessageContaining("R-PUB-32");
         assertThatThrownBy(() -> cu144.cargar(
                         socio,
-                        csv("Pan,x,1.00,1,1,HOGAR,,"),
+                        de(csv("Pan,x,1.00,1,1,HOGAR,,")),
                         null,
                         UUID.randomUUID().toString(),
                         ctx,

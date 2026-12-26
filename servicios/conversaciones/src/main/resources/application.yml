@@ -28,6 +28,13 @@ spring:
     multipart:                      # MKT Ola 3 · subirAdjunto: el tope real lo decide CU152Adjuntos (C9)
       max-file-size: 10MB
       max-request-size: 11MB
+      resolve-lazily: true          # 127: primero el permiso, despues se recibe el archivo
+
+# 127: una subida rechazada antes de recibirse se descarta sin guardarla, en vez de cortar la conexion: si no, quien sube ve un
+# error de red y no el motivo. El tope es el del pedido entero.
+server:
+  tomcat:
+    max-swallow-size: 11MB
 
 aportaya:
   esquema: conversaciones

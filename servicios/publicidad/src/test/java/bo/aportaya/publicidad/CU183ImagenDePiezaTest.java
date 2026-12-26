@@ -3,6 +3,7 @@ package bo.aportaya.publicidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeAnuncio.Subida;
 import bo.aportaya.publicidad.dominio.ImagenDeAnuncio;
@@ -30,8 +31,8 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
             "Dada una imagen JPG o PNG · Cuando se la sube · Entonces queda pendiente de revisión y se la puede volver a ver")
     void correcto() {
         byte[] original = png(1200, 600);
-        var subida = comoServicio(
-                () -> imagenes.subir(new Subida(anuncianteId, "Oferta", null, original), UUID.randomUUID(), operadora));
+        var subida = comoServicio(() -> imagenes.subir(
+                new Subida(anuncianteId, "Oferta", null, ArchivoPorLeer.de(original)), UUID.randomUUID(), operadora));
 
         assertThat(subida.estado()).isEqualTo("PENDIENTE");
         assertThat(contar(
@@ -50,8 +51,8 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
         byte[] conRastro = jpegConRastro(marca);
         assertThat(texto(conRastro)).contains(marca);
 
-        var subida = comoServicio(() ->
-                imagenes.subir(new Subida(anuncianteId, "Oferta", null, conRastro), UUID.randomUUID(), operadora));
+        var subida = comoServicio(() -> imagenes.subir(
+                new Subida(anuncianteId, "Oferta", null, ArchivoPorLeer.de(conRastro)), UUID.randomUUID(), operadora));
 
         assertThat(almacen.objetos.values()).singleElement().satisfies(guardada -> assertThat(texto(guardada))
                 .doesNotContain(marca)
@@ -89,7 +90,7 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
     @DisplayName("reintento: la misma clave dos veces deja una sola imagen y un solo archivo")
     void reintento() {
         UUID clave = UUID.randomUUID();
-        var subida = new Subida(anuncianteId, "Oferta", null, png(1200, 600));
+        var subida = new Subida(anuncianteId, "Oferta", null, ArchivoPorLeer.de(png(1200, 600)));
 
         var una = comoServicio(() -> imagenes.subir(subida, clave, operadora));
         var otra = comoServicio(() -> imagenes.subir(subida, clave, operadora));
@@ -99,10 +100,24 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
     }
 
     @Test
+    @DisplayName("rechaza lo que pasa de 2 MB por un byte, y lo vacio, sin leerlo")
+    void pesoSinLeer() {
+        for (long bytes : new long[] {2L * 1024 * 1024 + 1, 0}) {
+            var archivo = new ArchivoPorLeer(bytes, () -> {
+                throw new AssertionError("no se tenia que leer");
+            });
+            assertThatThrownBy(() -> comoServicio(() -> imagenes.subir(
+                            new Subida(anuncianteId, "Oferta", null, archivo), UUID.randomUUID(), operadora)))
+                    .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class);
+        }
+        assertThat(almacen.objetos).isEmpty();
+    }
+
+    @Test
     @DisplayName("concurrencia: la misma subida varias veces a la vez deja una sola imagen y todas la reciben")
     void aLaVez() throws Exception {
         UUID clave = UUID.randomUUID();
-        var subida = new Subida(anuncianteId, "Oferta", null, png(1200, 600));
+        var subida = new Subida(anuncianteId, "Oferta", null, ArchivoPorLeer.de(png(1200, 600)));
         int veces = 4;
         var largada = new CountDownLatch(1);
         var hilos = Executors.newFixedThreadPool(veces);
@@ -131,7 +146,8 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
     @DisplayName(
             "Dado un archivo que no es una imagen aunque se llame «foto.png» · Cuando se lo sube · Entonces responde 422 IMAGEN_NO_ADMITIDA y no queda nada guardado")
     void invalido() {
-        var falsa = new Subida(anuncianteId, "foto.png", null, "no soy una foto".getBytes(StandardCharsets.UTF_8));
+        var falsa = new Subida(
+                anuncianteId, "foto.png", null, ArchivoPorLeer.de("no soy una foto".getBytes(StandardCharsets.UTF_8)));
         assertThatThrownBy(() -> comoServicio(() -> imagenes.subir(falsa, UUID.randomUUID(), operadora)))
                 .hasMessageContaining("no es una imagen JPG o PNG");
         assertThat(almacen.objetos).isEmpty();
@@ -143,7 +159,7 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
     @DisplayName("rechaza · con el almacen caido responde 503 y no queda una pieza sin imagen")
     void almacenCaido() {
         almacen.caido = true;
-        var buena = new Subida(anuncianteId, "Oferta", null, png(1200, 600));
+        var buena = new Subida(anuncianteId, "Oferta", null, ArchivoPorLeer.de(png(1200, 600)));
         assertThatThrownBy(() -> comoServicio(() -> imagenes.subir(buena, UUID.randomUUID(), operadora)))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class, e -> assertThat(e.estadoHttp()).isEqualTo(503));

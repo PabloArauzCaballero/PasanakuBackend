@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.util.UUID;
@@ -26,7 +27,11 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
                 .ficha()
                 .socioId();
         assertThatThrownBy(() -> documentos.subir(
-                        socio, "NIT", ejecutable(), UUID.randomUUID().toString(), sesionDe(operador)))
+                        socio,
+                        "NIT",
+                        ArchivoPorLeer.de(ejecutable()),
+                        UUID.randomUUID().toString(),
+                        sesionDe(operador)))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class, x -> assertThat(x.getMessage()).contains("PDF"));
         assertThat(contar(
@@ -43,10 +48,14 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
         UUID socio = cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(operador))
                 .ficha()
                 .socioId();
-        var primero = documentos.subir(socio, "NIT", pdf(), UUID.randomUUID().toString(), sesionDe(operador));
-        var segundo = documentos.subir(socio, "NIT", png(), UUID.randomUUID().toString(), sesionDe(operador));
-        documentos.subir(socio, "OTRO", pdf(), UUID.randomUUID().toString(), sesionDe(operador));
-        documentos.subir(socio, "OTRO", png(), UUID.randomUUID().toString(), sesionDe(operador));
+        var primero = documentos.subir(
+                socio, "NIT", ArchivoPorLeer.de(pdf()), UUID.randomUUID().toString(), sesionDe(operador));
+        var segundo = documentos.subir(
+                socio, "NIT", ArchivoPorLeer.de(png()), UUID.randomUUID().toString(), sesionDe(operador));
+        documentos.subir(
+                socio, "OTRO", ArchivoPorLeer.de(pdf()), UUID.randomUUID().toString(), sesionDe(operador));
+        documentos.subir(
+                socio, "OTRO", ArchivoPorLeer.de(png()), UUID.randomUUID().toString(), sesionDe(operador));
         assertThat(uno("SELECT estado FROM publicidad.documento_socio_comercial WHERE id = ?", primero.id()))
                 .isEqualTo("REEMPLAZADO");
         assertThat(segundo.estado()).isEqualTo("VIGENTE");
@@ -82,11 +91,11 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
                 .ficha()
                 .socioId();
         String clave = UUID.randomUUID().toString();
-        var uno = documentos.subir(socio, "MATRICULA_SEPREC", pdf(), clave, sesionDe(operador));
-        var otro = documentos.subir(socio, "MATRICULA_SEPREC", pdf(), clave, sesionDe(operador));
+        var uno = documentos.subir(socio, "MATRICULA_SEPREC", ArchivoPorLeer.de(pdf()), clave, sesionDe(operador));
+        var otro = documentos.subir(socio, "MATRICULA_SEPREC", ArchivoPorLeer.de(pdf()), clave, sesionDe(operador));
         assertThat(otro.id()).isEqualTo(uno.id());
         assertThat(almacen.objetos).hasSize(1);
-        assertThatThrownBy(() -> documentos.subir(socio, "NIT", pdf(), clave, sesionDe(operador)))
+        assertThatThrownBy(() -> documentos.subir(socio, "NIT", ArchivoPorLeer.de(pdf()), clave, sesionDe(operador)))
                 .isInstanceOf(ErrorDeNegocio.class);
         System.out.println("IDEMPOTENCIA | subirDocumentoDeSocio x2 misma clave -> " + uno.id() + " / " + otro.id()
                 + " objetos=" + almacen.objetos.size());
@@ -104,12 +113,17 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
                 .ficha()
                 .socioId();
         assertThatThrownBy(() -> documentos.subir(
-                        UUID.randomUUID(), "NIT", pdf(), UUID.randomUUID().toString(), sesionDe(operador)))
+                        UUID.randomUUID(),
+                        "NIT",
+                        ArchivoPorLeer.de(pdf()),
+                        UUID.randomUUID().toString(),
+                        sesionDe(operador)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
         String clave = UUID.randomUUID().toString();
-        documentos.subir(socio, "NIT", pdf(), clave, sesionDe(operador));
-        assertThatThrownBy(() -> documentos.subir(otroSocio, "NIT", pdf(), clave, sesionDe(operador)))
+        documentos.subir(socio, "NIT", ArchivoPorLeer.de(pdf()), clave, sesionDe(operador));
+        assertThatThrownBy(
+                        () -> documentos.subir(otroSocio, "NIT", ArchivoPorLeer.de(pdf()), clave, sesionDe(operador)))
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThat(contar(
                         "SELECT count(*) FROM publicidad.documento_socio_comercial WHERE socio_comercial_id = ?",
@@ -127,13 +141,21 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
                 .socioId();
         byte[] grande = new byte[10 * 1024 * 1024 + 1];
         System.arraycopy(pdf(), 0, grande, 0, pdf().length);
-        assertThatThrownBy(() ->
-                        documentos.subir(socio, "NIT", grande, UUID.randomUUID().toString(), sesionDe(operador)))
+        assertThatThrownBy(() -> documentos.subir(
+                        socio,
+                        "NIT",
+                        ArchivoPorLeer.de(grande),
+                        UUID.randomUUID().toString(),
+                        sesionDe(operador)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(413));
         almacen.caido = true;
-        assertThatThrownBy(() ->
-                        documentos.subir(socio, "NIT", pdf(), UUID.randomUUID().toString(), sesionDe(operador)))
+        assertThatThrownBy(() -> documentos.subir(
+                        socio,
+                        "NIT",
+                        ArchivoPorLeer.de(pdf()),
+                        UUID.randomUUID().toString(),
+                        sesionDe(operador)))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.estado()).isEqualTo(503);
                     assertThat(x.codigo()).isEqualTo("AP-CU143-08");
@@ -155,7 +177,8 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
         UUID otroSocio = cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(operador))
                 .ficha()
                 .socioId();
-        var doc = documentos.subir(socio, "NIT", pdf(), UUID.randomUUID().toString(), sesionDe(operador));
+        var doc = documentos.subir(
+                socio, "NIT", ArchivoPorLeer.de(pdf()), UUID.randomUUID().toString(), sesionDe(operador));
         var leido = documentos.descargar(socio, doc.id(), "10.0.0.7", sesionDe(revisor));
         assertThat(leido.datos()).isEqualTo(pdf());
         assertThat(leido.tipoContenido()).isEqualTo("application/pdf");
@@ -183,7 +206,12 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
         int mirada = version(socio);
-        documentos.subir(socio, "PODER_REPRESENTANTE", pdf(), UUID.randomUUID().toString(), sesionDe(abre));
+        documentos.subir(
+                socio,
+                "PODER_REPRESENTANTE",
+                ArchivoPorLeer.de(pdf()),
+                UUID.randomUUID().toString(),
+                sesionDe(abre));
         assertThat(version(socio)).isEqualTo(mirada + 1);
         CU145PermisosDelUsuarioTest.rechaza(
                 409, "AP-CU143-13", () -> cu143.resolver(socio, "APROBAR", null, mirada, sesionDe(usuario())));

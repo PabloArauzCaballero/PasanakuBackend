@@ -7,6 +7,7 @@ spring:
       # rechazar en el borde evita leer ocho megas para despues decir que no.
       max-file-size: 8MB
       max-request-size: 10MB
+      resolve-lazily: true          # 127: primero el permiso, despues se recibe el archivo
   application:
     name: identidad
   threads:
@@ -26,6 +27,12 @@ spring:
       # H4.S3.M4: primer consumidor de identidad (kyc.verificacion_resuelta). Un grupo nuevo lee desde el principio:
       # perderse una aprobacion es dejar a una persona aprobada con la cuenta sin activar (igual que nucleo-financiero).
       auto-offset-reset: earliest
+
+# 127: una subida rechazada antes de recibirse se descarta sin guardarla, en vez de cortar la conexion: si no, quien sube ve un
+# error de red y no el motivo. El tope es el del pedido entero.
+server:
+  tomcat:
+    max-swallow-size: 10MB
 
 aportaya:
   piloto:

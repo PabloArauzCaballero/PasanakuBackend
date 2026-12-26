@@ -77,19 +77,21 @@ public final class RespuestasDelTicket {
     }
 
     public ResponseEntity<AdjuntoDeTicket> subir(UUID ticketId, Lado lado, MultipartFile archivo) {
-        byte[] contenido;
-        try {
-            contenido = archivo.getBytes();
-        } catch (java.io.IOException ilegible) {
-            throw ErroresDeSoporte.adjuntoNoAdmitido("no se pudo leer el archivo");
-        }
         var v = adjuntos.getObject()
                 .subir(
                         ticketId,
                         lado,
-                        new ArchivoSubido(archivo.getSize(), contenido),
+                        new ArchivoSubido(archivo.getSize(), () -> bytes(archivo)),
                         sesion.get().actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeSoporte.adjunto(v));
+    }
+
+    private static byte[] bytes(MultipartFile archivo) {
+        try {
+            return archivo.getBytes();
+        } catch (java.io.IOException ilegible) {
+            throw ErroresDeSoporte.adjuntoNoAdmitido("no se pudo leer el archivo");
+        }
     }
 
     public ResponseEntity<Resource> verAdjunto(UUID ticketId, UUID adjuntoId, Lado lado) {

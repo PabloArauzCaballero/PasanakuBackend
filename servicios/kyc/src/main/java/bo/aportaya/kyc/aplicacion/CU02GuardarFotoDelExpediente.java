@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.archivos.AmbitoArchivo;
 import bo.aportaya.plataforma.archivos.ArchivoGuardado;
 import bo.aportaya.plataforma.archivos.ContenidoEntrante;
 import bo.aportaya.plataforma.archivos.DestinoDeObjeto;
+import bo.aportaya.plataforma.dominio.CupoDeMemoria;
 import java.io.InputStream;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -49,10 +50,13 @@ public class CU02GuardarFotoDelExpediente {
 
     public ArchivoGuardado ejecutar(
             UUID usuarioId, Cara cara, InputStream contenido, long bytes, String nombre, String trazaId) {
-        ArchivoGuardado guardado = almacen.guardar(
-                new ContenidoEntrante(contenido, bytes, nombre),
-                AmbitoArchivo.IDENTIDAD,
-                DestinoDeObjeto.deExpediente(usuarioId, cara.etiqueta()));
+        AmbitoArchivo.IDENTIDAD.exigirQueQuepa(bytes);
+        ArchivoGuardado guardado = CupoDeMemoria.DE_SUBIDAS.con(
+                bytes,
+                () -> almacen.guardar(
+                        new ContenidoEntrante(contenido, bytes, nombre),
+                        AmbitoArchivo.IDENTIDAD,
+                        DestinoDeObjeto.deExpediente(usuarioId, cara.etiqueta())));
         anotar.ejecutar(usuarioId, cara, guardado, trazaId);
         // H3.S5.M1: con la ultima foto, el verificador automatico puede aprobar lo claro. Es mejor esfuerzo: la foto ya
         // quedo guardada y un fallo aqui deja el expediente en la bandeja, que es donde estaba.

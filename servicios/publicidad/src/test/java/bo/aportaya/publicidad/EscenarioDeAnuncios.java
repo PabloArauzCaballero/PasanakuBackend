@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad;
 
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -132,7 +133,8 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
 
     protected UUID imagenSubida() {
         return comoServicio(() -> imagenes.subir(
-                        new ImagenesDeAnuncio.Subida(anuncianteId, "Llevate dos", "Solo esta semana", png(1200, 600)),
+                        new ImagenesDeAnuncio.Subida(
+                                anuncianteId, "Llevate dos", "Solo esta semana", ArchivoPorLeer.de(png(1200, 600))),
                         UUID.randomUUID(),
                         operadora))
                 .id();

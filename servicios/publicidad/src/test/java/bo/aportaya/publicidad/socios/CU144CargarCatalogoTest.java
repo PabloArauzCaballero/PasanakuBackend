@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios;
 
+import static bo.aportaya.plataforma.dominio.ArchivoPorLeer.de;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -44,7 +45,7 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         UUID socio = socioNuevo();
         UUID admin = vinculado(socio, "ADMIN");
         var cargada = cu144.cargar(
-                socio, tresFilas(), tresImagenes(), UUID.randomUUID().toString(), portal(admin), false);
+                socio, de(tresFilas()), de(tresImagenes()), UUID.randomUUID().toString(), portal(admin), false);
         assertThat(cargada.cabecera().estado()).isEqualTo("LISTA");
         assertThat(contar("SELECT count(*) FROM publicidad.publicacion_comercial WHERE socio_comercial_id = ?", socio))
                 .as("nada se crea antes de confirmar")
@@ -79,8 +80,8 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         UUID socio = socioNuevo();
         var v = cu144.cargar(
                 socio,
-                csv("Taza de prueba,,45.00,,3,HOGAR,a.jpg,", "Plato de prueba,,\"12,5\",,3,HOGAR,b.jpg,"),
-                tresImagenes(),
+                de(csv("Taza de prueba,,45.00,,3,HOGAR,a.jpg,", "Plato de prueba,,\"12,5\",,3,HOGAR,b.jpg,")),
+                de(tresImagenes()),
                 UUID.randomUUID().toString(),
                 sesionDe(usuario()),
                 true);
@@ -106,7 +107,7 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         UUID ventas = vinculado(socio, "VENTAS");
         var v = cu144.cargar(
                 socio,
-                csv("Taza de prueba,,45.00,,3,HOGAR,falta.jpg,"),
+                de(csv("Taza de prueba,,45.00,,3,HOGAR,falta.jpg,")),
                 null,
                 UUID.randomUUID().toString(),
                 portal(ventas),
@@ -127,7 +128,12 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         UUID socio = socioNuevo();
         UUID admin = vinculado(socio, "ADMIN");
         UUID importacion = cu144.cargar(
-                        socio, tresFilas(), tresImagenes(), UUID.randomUUID().toString(), portal(admin), false)
+                        socio,
+                        de(tresFilas()),
+                        de(tresImagenes()),
+                        UUID.randomUUID().toString(),
+                        portal(admin),
+                        false)
                 .cabecera()
                 .id();
         var largada = new CountDownLatch(1);
@@ -164,7 +170,12 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         UUID socio = socioNuevo();
         UUID admin = vinculado(socio, "ADMIN");
         UUID id = cu144.cargar(
-                        socio, tresFilas(), tresImagenes(), UUID.randomUUID().toString(), portal(admin), false)
+                        socio,
+                        de(tresFilas()),
+                        de(tresImagenes()),
+                        UUID.randomUUID().toString(),
+                        portal(admin),
+                        false)
                 .cabecera()
                 .id();
         assertThat(cu144.descartar(socio, id, portal(admin), false).cabecera().estado())
@@ -185,7 +196,13 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         UUID socio = socioNuevo();
         byte[] conRastro = FotoConMetadatos.jpeg(true);
         byte[] zip = zip(Map.of("a.jpg", conRastro, "b.jpg", conRastro, "c.png", png(), "nota.jpg", new byte[] {1}));
-        cu144.cargar(socio, tresFilas(), zip, UUID.randomUUID().toString(), portal(vinculado(socio, "ADMIN")), false);
+        cu144.cargar(
+                socio,
+                de(tresFilas()),
+                de(zip),
+                UUID.randomUUID().toString(),
+                portal(vinculado(socio, "ADMIN")),
+                false);
         String guardado = uno(
                 "SELECT clave_objeto_imagenes FROM publicidad.importacion_catalogo WHERE socio_comercial_id = ?",
                 socio);
@@ -207,7 +224,12 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         UUID socio = socioNuevo();
         UUID admin = vinculado(socio, "ADMIN");
         UUID id = cu144.cargar(
-                        socio, tresFilas(), tresImagenes(), UUID.randomUUID().toString(), portal(admin), false)
+                        socio,
+                        de(tresFilas()),
+                        de(tresImagenes()),
+                        UUID.randomUUID().toString(),
+                        portal(admin),
+                        false)
                 .cabecera()
                 .id();
         cu144.confirmar(socio, id, portal(admin), false);
@@ -226,20 +248,20 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
     void permisosYPlanillaMala() {
         UUID socio = socioNuevo();
         UUID atencion = vinculado(socio, "ATENCION");
-        assertThatThrownBy(() ->
-                        cu144.cargar(socio, tresFilas(), null, UUID.randomUUID().toString(), portal(atencion), false))
+        assertThatThrownBy(() -> cu144.cargar(
+                        socio, de(tresFilas()), null, UUID.randomUUID().toString(), portal(atencion), false))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU147-04"));
         UUID otroSocio = socioNuevo();
         UUID ajeno = vinculado(otroSocio, "ADMIN");
-        assertThatThrownBy(() ->
-                        cu144.cargar(socio, tresFilas(), null, UUID.randomUUID().toString(), portal(ajeno), false))
+        assertThatThrownBy(() -> cu144.cargar(
+                        socio, de(tresFilas()), null, UUID.randomUUID().toString(), portal(ajeno), false))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
         UUID admin = vinculado(socio, "ADMIN");
         assertThatThrownBy(() -> cu144.cargar(
                         socio,
-                        "nombre,precio\nA,1\n".getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                        de("nombre,precio\nA,1\n".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
                         null,
                         UUID.randomUUID().toString(),
                         portal(admin),
@@ -256,8 +278,8 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         UUID socio = socioNuevo();
         UUID admin = vinculado(socio, "ADMIN");
         String clave = UUID.randomUUID().toString();
-        var una = cu144.cargar(socio, tresFilas(), tresImagenes(), clave, portal(admin), false);
-        var otra = cu144.cargar(socio, tresFilas(), tresImagenes(), clave, portal(admin), false);
+        var una = cu144.cargar(socio, de(tresFilas()), de(tresImagenes()), clave, portal(admin), false);
+        var otra = cu144.cargar(socio, de(tresFilas()), de(tresImagenes()), clave, portal(admin), false);
         assertThat(otra.cabecera().id()).isEqualTo(una.cabecera().id());
         assertThat(contar("SELECT count(*) FROM publicidad.importacion_catalogo WHERE socio_comercial_id = ?", socio))
                 .isEqualTo(1);

@@ -71,6 +71,13 @@ public class ConfiguracionComunWeb {
                     bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion,
                     @org.springframework.beans.factory.annotation.Qualifier("handlerExceptionResolver")
                             org.springframework.web.servlet.HandlerExceptionResolver errores,
+                    // Por nombre: actuator trae otro mapa de rutas del mismo tipo.
+                    @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
+                            org.springframework.beans.factory.ObjectProvider<
+                                            org.springframework.web.servlet.mvc.method.annotation
+                                                    .RequestMappingHandlerMapping>
+                                    rutas,
+                    bo.aportaya.plataforma.web.seguridad.GuardiaDePermiso guardia,
                     @Value("${aportaya.idempotencia.campos-que-autorizan:}") java.util.Set<String> autorizan,
                     @Value("${aportaya.idempotencia.operaciones-retomables:}") java.util.Set<String> retomables,
                     @Value("${aportaya.idempotencia.en-proceso:PT1M}") Duration enProceso) {
@@ -82,7 +89,9 @@ public class ConfiguracionComunWeb {
                         sesion,
                         errores,
                         new bo.aportaya.plataforma.web.idempotencia.AjustesDeIdempotencia(
-                                autorizan, retomables, enProceso)));
+                                autorizan, retomables, enProceso),
+                        new bo.aportaya.plataforma.web.seguridad.PermisoAntesDeRecibir(
+                                () -> rutas.getObject(), guardia)));
         // Despues de la cadena de seguridad (-100): necesita saber quien opera. Orden fijo y no «el que toque».
         registro.setOrder(FiltroDeIdempotenciaPersistida.ORDEN);
         return registro;

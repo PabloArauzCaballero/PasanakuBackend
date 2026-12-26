@@ -87,7 +87,20 @@ class CU152AdjuntoGrandePorHttpTest {
         assertThat(r.body()).contains("\"AP-CU152-03\"").doesNotContain("AP-INT-01");
     }
 
+    @Test
+    @DisplayName("sin declarar el peso del pedido: el limite es el mismo, 10 MB entran y un byte mas es 422")
+    void sinDeclararElPeso() throws Exception {
+        assertThat(subir(DIEZ_MB, false).statusCode()).isEqualTo(404);
+        var pasado = subir(DIEZ_MB + 1, false);
+        assertThat(pasado.statusCode()).isEqualTo(422);
+        assertThat(pasado.body()).contains("\"AP-CU152-03\"");
+    }
+
     private HttpResponse<String> subir(int bytes) throws Exception {
+        return subir(bytes, true);
+    }
+
+    private HttpResponse<String> subir(int bytes, boolean declarado) throws Exception {
         String limite = "limite" + UUID.randomUUID().toString().replace("-", "");
         var cuerpo = new ByteArrayOutputStream(bytes + 512);
         cuerpo.write(("--" + limite + "\r\nContent-Disposition: form-data; name=\"archivo\"; filename=\"f.jpg\"\r\n"
@@ -108,7 +121,11 @@ class CU152AdjuntoGrandePorHttpTest {
                         .timeout(Duration.ofSeconds(30))
                         .header("Authorization", "Bearer token-de-ensayo")
                         .header("Content-Type", "multipart/form-data; boundary=" + limite)
-                        .POST(HttpRequest.BodyPublishers.ofByteArray(cuerpo.toByteArray()))
+                        .POST(
+                                declarado
+                                        ? HttpRequest.BodyPublishers.ofByteArray(cuerpo.toByteArray())
+                                        : HttpRequest.BodyPublishers.ofInputStream(
+                                                () -> new java.io.ByteArrayInputStream(cuerpo.toByteArray())))
                         .build(),
                 HttpResponse.BodyHandlers.ofString());
     }

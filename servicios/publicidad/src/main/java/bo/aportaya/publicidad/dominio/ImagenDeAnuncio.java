@@ -24,13 +24,18 @@ public record ImagenDeAnuncio(String tipoMime, int ancho, int alto) {
         return recurso != null && recurso.startsWith(CARPETA + "/");
     }
 
-    public static ImagenDeAnuncio de(byte[] datos) {
-        if (datos == null || datos.length == 0) {
+    /** Se puede preguntar antes de leer la imagen. */
+    public static void exigirPeso(long bytes) {
+        if (bytes == 0) {
             throw noAdmitida("El archivo esta vacio.");
         }
-        if (datos.length > PESO_MAXIMO) {
+        if (bytes > PESO_MAXIMO) {
             throw noAdmitida("La imagen pesa mas de 2 MB. Guardala mas liviana y volve a subirla.");
         }
+    }
+
+    public static ImagenDeAnuncio de(byte[] datos) {
+        exigirPeso(datos == null ? 0 : datos.length);
         // Un `null` del lector y un archivo cortado son lo mismo para quien sube: no es una imagen que se pueda usar.
         try (var flujo = ImageIO.createImageInputStream(new ByteArrayInputStream(datos))) {
             var lectores = ImageIO.getImageReaders(flujo);
