@@ -12,6 +12,7 @@ import bo.aportaya.grupos.web.generado.modelo.SalidaAceptacionInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.SalidaInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
@@ -71,7 +72,12 @@ public class InvitacionesWeb {
         var ctx = sesion.actual();
         cu69.comprobarEmisor(grupoId, ctx);
         String telefono = cuerpo.getTelefonoInvitado();
-        boolean suprimido = afuera.contactoSuprimido(telefono, "INVITACION_GRUPO");
+        // Sin respuesta no se sabe si pidio no recibir mensajes: no se envia nada y se dice, en vez de un 201 que no
+        // creo
+        // nada (TEST, 2026-12-25). No revela nada de esa persona: depende de notificaciones, no de quien se invita.
+        boolean suprimido = afuera.contactoSuprimidoSiResponde(telefono, "INVITACION_GRUPO")
+                .orElseThrow(() -> new ServicioNoDisponible(
+                        CodigoError.de(69, 20), "No pudimos crear la invitación ahora, probá en un minuto.", 30));
         boolean yaEsta = afuera.usuarioDelTelefono(telefono)
                 .map(usuario -> consultas.yaEsParticipante(grupoId, usuario, ctx))
                 .orElse(false);

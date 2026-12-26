@@ -93,6 +93,15 @@ public interface HechosDeOtrosServicios {
     /** Si el destino pidio no recibir mas. Lo dice {@code notificaciones}. */
     boolean contactoSuprimido(String identificador, String categoria);
 
+    /**
+     * Como {@link #contactoSuprimido} pero sin disfrazar la caida: vacio SOLO si {@code notificaciones} no dio una
+     * respuesta entendible. Lo usa la invitacion: sin saberlo no se envia nada, y se dice. Por omision responde como
+     * {@link #contactoSuprimido}, para los dobles que no la distinguen.
+     */
+    default java.util.Optional<Boolean> contactoSuprimidoSiResponde(String identificador, String categoria) {
+        return java.util.Optional.of(contactoSuprimido(identificador, categoria));
+    }
+
     /** El enlace de un solo uso de una invitacion. Lo emite {@code identidad}. */
     TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono);
 
