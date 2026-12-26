@@ -7,16 +7,11 @@ import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.TransferenciaIgualRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.TransferenciaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Reloj;
-import java.time.Duration;
-import java.time.ZoneOffset;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -32,8 +27,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class TransferenciaConfirmada {
 
     private static final String ORIGEN = "TRANSFERENCIA_P2P";
-    /** Menos que en el retiro: a una persona se le manda dos veces lo mismo mas seguido que a un banco. */
-    private static final Duration VENTANA_DE_LA_IGUAL = Duration.ofMinutes(5);
 
     private final Datos datos;
     private final TransactionTemplate transaccion;
@@ -41,9 +34,8 @@ public class TransferenciaConfirmada {
     private final LibroDeBilletera libro;
     private final QrRepositorio cuentas;
     private final AutorizacionDePago autorizacion;
-    private final Reloj reloj;
+    private final AvisoDeTransferenciaIgual avisos;
     private final TransferenciaRepositorio hechas = new TransferenciaRepositorio();
-    private final TransferenciaIgualRepositorio iguales = new TransferenciaIgualRepositorio();
 
     public TransferenciaConfirmada(
             Datos datos,
@@ -52,14 +44,14 @@ public class TransferenciaConfirmada {
             LibroDeBilletera libro,
             QrRepositorio cuentas,
             AutorizacionDePago autorizacion,
-            Reloj reloj) {
+            AvisoDeTransferenciaIgual avisos) {
         this.datos = datos;
         this.transaccion = new TransactionTemplate(transacciones);
         this.transferencias = transferencias;
         this.libro = libro;
         this.cuentas = cuentas;
         this.autorizacion = autorizacion;
-        this.reloj = reloj;
+        this.avisos = avisos;
     }
 
     /** Lo que se muestra y se confirma antes de transferir. {@code cuentaDestino} ya viene resuelta. */
@@ -91,7 +83,7 @@ public class TransferenciaConfirmada {
                 .map(TransferenciaRepositorio.Transferencia::destinoId);
     }
 
-    /** {@code esOtra}: la persona ya vio que hay una igual y reciente, y confirma que esta es distinta. */
+    /** {@code esOtra}: la persona vio el aviso de esta misma clave y confirma que es distinta. Sin aviso previo no cuenta. */
     public SalidaTransferencia ejecutar(
             EntradaTransferencia entrada, Optional<String> evidencia, boolean esOtra, ContextoSesion ctx) {
         if (entrada.monto().esCero()) {
@@ -116,43 +108,27 @@ public class TransferenciaConfirmada {
             CU12TransferirSaldo.rechazarSiDicePagarUnaCuota(entrada);
         }
         var permiso = hecha ? null : autorizacion.exigir(acto, evidencia, ctx);
-        return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+        var paso = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, entrada.claveIdempotencia());
             if (!yaExiste(dsl, entrada, ctx)) {
-                exigirQueNoHayaUnaIgual(dsl, entrada, esOtra, ctx);
+                // Va antes de gastar la evidencia: confirmar que es otra no pide otro codigo.
+                var aviso = avisos.antesDeHacer(dsl, entrada, esOtra, ctx);
+                if (aviso.isPresent()) {
+                    return new Paso(aviso, null);
+                }
                 autorizacion.gastar(dsl, permiso, acto, ctx);
             }
-            return transferencias.ejecutar(entrada, ctx);
+            return new Paso(Optional.empty(), transferencias.ejecutar(entrada, ctx));
         }));
+        // Fuera de la transaccion: el aviso tiene que quedar guardado.
+        paso.aviso().ifPresent(aviso -> {
+            throw aviso.comoRechazo();
+        });
+        return paso.hecha();
     }
 
-    /**
-     * Condicion 286 · no se prohibe: se avisa, y si es otra la persona lo dice. Va antes de gastar la evidencia, para que confirmar
-     * no pida otro codigo. Las iguales se turnan con un candado propio y no con la billetera, que {@link CU12TransferirSaldo} toma en
-     * orden de identificador junto con la otra: tomarla antes trabaria a dos personas que se mandan a la vez.
-     */
-    private void exigirQueNoHayaUnaIgual(
-            DSLContext dsl, EntradaTransferencia entrada, boolean esOtra, ContextoSesion ctx) {
-        String igual = "igual|" + entrada.cuentaOrigenId() + "|" + entrada.destinoId() + "|"
-                + entrada.monto().monto().toPlainString() + "|"
-                + entrada.monto().moneda();
-        // Tambien la confirmada: la que venga detras tiene que verla.
-        libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, igual);
-        if (esOtra) {
-            return;
-        }
-        var desde = reloj.ahora().atOffset(ZoneOffset.UTC).minus(VENTANA_DE_LA_IGUAL);
-        iguales.buscar(dsl, ctx.usuarioId(), entrada.cuentaOrigenId(), entrada.destinoId(), entrada.monto(), desde)
-                .ifPresent(hecha -> {
-                    throw new ErrorDeNegocio(
-                            CodigoError.de(12, 25),
-                            "Ya mandaste lo mismo a esta persona hace poco. No se movio nada: si este envio es distinto, confirmalo.",
-                            Map.of(
-                                    "transaccionId", hecha.transaccionId().toString(),
-                                    "ejecutadaEn",
-                                            hecha.ejecutadaEn().toInstant().toString()));
-                });
-    }
+    /** Se aviso y no se movio nada, o se hizo. */
+    private record Paso(Optional<AvisoDeTransferenciaIgual.Aviso> aviso, SalidaTransferencia hecha) {}
 
     private void rechazarGrupo(DSLContext dsl, UUID cuentaDestino) {
         if (cuentas.esDeGrupo(dsl, cuentaDestino)) {

@@ -122,10 +122,12 @@ public class CU18RegistrarCuentaDestino {
             var repetida = cuentas.porHash(dsl, ctx.usuarioId(), enmascarada.hash());
             if (repetida.isPresent()) {
                 var previa = repetida.get();
+                CuentaYaRegistrada.exigirMismosDatos(previa, entrada);
                 if ("RECHAZADA".equals(previa.estadoVerificacion())) {
                     return pedirRevision(dsl, previa, ctx);
                 }
-                return new SalidaRegistro(previa.id(), previa.enmascarado(), previa.estadoVerificacion(), false);
+                return new SalidaRegistro(
+                        previa.id(), previa.enmascarado(), previa.estadoVerificacion(), false, previa.entidad());
             }
             exigirLugar(dsl, ctx.usuarioId());
 
@@ -156,7 +158,8 @@ public class CU18RegistrarCuentaDestino {
                                     "entidad", entrada.entidadFinanciera()),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaRegistro(cuentaId, enmascarada.enmascarado(), "PENDIENTE", true);
+            return new SalidaRegistro(
+                    cuentaId, enmascarada.enmascarado(), "PENDIENTE", true, entrada.entidadFinanciera());
         });
     }
 
@@ -195,7 +198,7 @@ public class CU18RegistrarCuentaDestino {
                             Map.of("titularId", ctx.usuarioId().toString()),
                             correlacion));
         }
-        return new SalidaRegistro(previa.id(), previa.enmascarado(), "EN_REVISION", false);
+        return new SalidaRegistro(previa.id(), previa.enmascarado(), "EN_REVISION", false, previa.entidad());
     }
 
     /** Los tres metodos de titularidad que define CU-18 (paso 4). Ningun otro, y ninguno lo cierra el titular. */
@@ -275,7 +278,8 @@ public class CU18RegistrarCuentaDestino {
             String documentoDelUsuario,
             String moneda) {}
 
-    public record SalidaRegistro(UUID cuentaId, String numeroEnmascarado, String estado, boolean esNueva) {}
+    public record SalidaRegistro(
+            UUID cuentaId, String numeroEnmascarado, String estado, boolean esNueva, String entidad) {}
 
     public record SalidaVerificacion(UUID cuentaId, String estado, OffsetDateTime disponibleDesde, boolean esNueva) {}
 

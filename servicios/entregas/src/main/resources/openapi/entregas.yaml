@@ -27,6 +27,7 @@
 #   AP-CU18-15  MISMO_OPERADOR_REVISA · quien tomo la decision revisada no la revisa: 403 (P-25b, R10-27, 2.9.0)
 #   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
 #   AP-CU18-17  SEGUNDO_FACTOR_REQUERIDO · registrar la cuenta donde se cobra, o elegir la principal, sin evidenciaMfa (6.0.0)
+#   AP-CU18-19  CUENTA_CON_OTROS_DATOS  · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada (6.3.0)
 #   AP-CU18-18  SEGUNDO_FACTOR_INVALIDO  · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)
 #
 # CU-22 · Liquidar y entregar el fondo
@@ -100,7 +101,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 6.2.0
+  version: 6.3.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -304,6 +305,11 @@ info:
     no la pide (`hayQueConfirmar: false`); pedir la revision de una RECHAZADA, si. Una app anterior recibe el 422 con un
     mensaje que le pide actualizarse. En un perfil de prueba, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR=false` admite que falte
     mientras se actualiza la app; en produccion ese valor impide arrancar. identidad 2.9.0 se despliega antes.
+    6.3.0 (2026-12-26) · COMPATIBLE. `prepararCuentaDestino` y `registrarCuentaDestino`: un numero ya registrado con otro banco, tipo
+    de cuenta o moneda es 422 AP-CU18-19 y no cambia nada (antes devolvia la cuenta registrada, sin decir que el banco era otro).
+    `CuentaPorConfirmar` y `SalidaRegistroCuenta` suman `entidadFinanciera`: el banco de la cuenta registrada, que es el que se
+    muestra. Una app que no conoce el codigo muestra el mensaje.
+
     6.2.0 (2026-12-25) · Quien cobra una entrega no anula su orden de desembolso: 422 AP-CU28-28; si no se puede confirmar quien la
     cobra, AP-CU28-13 (condicion 105, R-DES-07). Sin campos nuevos ni quitados.
 
@@ -348,6 +354,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU18-01 · AP-CU18-03 · AP-CU18-06 · AP-CU18-17 SEGUNDO_FACTOR_REQUERIDO · AP-CU18-18 SEGUNDO_FACTOR_INVALIDO
+          # AP-CU18-19 CUENTA_CON_OTROS_DATOS
 
   /cuentas-bancarias/confirmacion:
     post:
@@ -371,6 +378,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU18-01 la cuenta no es de quien la registra · AP-CU18-03 numero demasiado corto
           # AP-CU18-06 ya tiene el maximo de cuentas: se dice antes de pedir el codigo
+          # AP-CU18-19 ese numero ya esta registrado con otro banco, tipo o moneda
 
   /cuentas-bancarias/{cuentaId}/principal/confirmacion:
     post:
@@ -1468,6 +1476,7 @@ components:
       required: [numeroEnmascarado, hayQueConfirmar, proposito, ligadura]
       properties:
         numeroEnmascarado: { type: string, description: Para mostrarla antes de confirmar. }
+        entidadFinanciera: { type: string, maxLength: 60, description: 6.3.0 · siempre presente; el banco registrado si la cuenta ya esta }
         hayQueConfirmar:
           type: boolean
           description: "`false`: no hay nada que cambiar, se puede llamar a la operacion sin evidencia."
@@ -1521,6 +1530,7 @@ components:
         numeroEnmascarado:
           type: string
           description: lo unico que se muestra — los ultimos cuatro digitos
+        entidadFinanciera: { type: string, maxLength: 60, description: 6.3.0 · siempre presente; el banco con que quedo registrada }
         estado:  { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION] }
         esNueva: { type: boolean }
     SalidaVerificacionCuenta:

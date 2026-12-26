@@ -45,8 +45,12 @@ class CuentaPorConfirmar {
     required this.numeroEnmascarado,
     required this.hayQueConfirmar,
     required this.operacion,
+    this.entidadFinanciera,
   });
   final String numeroEnmascarado;
+
+  /// El banco según el servidor: el de la cuenta que ya estaba, no el que se acaba de escribir.
+  final String? entidadFinanciera;
 
   /// `false`: ya está hecho (por ejemplo, se perdió la respuesta); no se pide código.
   final bool hayQueConfirmar;

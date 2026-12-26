@@ -182,7 +182,8 @@ class VerificacionPorOperadorWebTest {
     @DisplayName("P-25b (2.9.0) · re-registrar la misma cuenta RECHAZADA responde 200 con estado EN_REVISION (no 500)")
     void reRegistroEnRevision() throws Exception {
         when(confirmadas.registrar(any(), any(), any()))
-                .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****6677", "EN_REVISION", false));
+                .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(
+                        CUENTA, "****6677", "EN_REVISION", false, "Banco"));
         when(titular.esElMismo(any(), any(), any())).thenReturn(true);
         mvc.perform(post("/cuentas-bancarias")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))

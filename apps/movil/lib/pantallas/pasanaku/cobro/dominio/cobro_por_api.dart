@@ -88,7 +88,7 @@ class CobroPorApi implements PuertoDelCobro {
         cuentaId: s.cuentaId,
         numeroEnmascarado: s.numeroEnmascarado,
         estado: estadoDeCuentaDesde(s.estado.name),
-        entidadFinanciera: d.entidadFinanciera.trim(),
+        entidadFinanciera: s.entidadFinanciera,
       );
     } catch (falla) {
       throw errorDeDominio(falla);

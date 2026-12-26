@@ -22,11 +22,10 @@ Future<CuentaDestino?> guardarCuenta(
 ) async {
   final cobro = ref.read(puertoDelCobroProvider);
   final validar = ref.read(validarCuentaDePruebaProvider);
-  final banco = datos.entidadFinanciera.trim();
 
   final alta = await cobro.prepararCuenta(datos);
   if (!context.mounted) return null;
-  final permiso = await _confirmar(context, alta, banco);
+  final permiso = await _confirmar(context, alta);
   if (!permiso.sigue) return null;
   final cuenta = await cobro.registrarCuenta(
     datos,
@@ -42,7 +41,7 @@ Future<CuentaDestino?> guardarCuenta(
   final eleccion = await cobro.prepararPrincipal(cuenta.cuentaId);
   if (!eleccion.hayQueConfirmar) return cuenta;
   if (!context.mounted) return null;
-  final otro = await _confirmar(context, eleccion, banco);
+  final otro = await _confirmar(context, eleccion);
   if (!otro.sigue) return null;
   await cobro.designarPrincipal(cuenta.cuentaId, evidenciaMfa: otro.evidencia);
   return cuenta;
@@ -51,14 +50,16 @@ Future<CuentaDestino?> guardarCuenta(
 Future<({bool sigue, String? evidencia})> _confirmar(
   BuildContext context,
   CuentaPorConfirmar que,
-  String banco,
 ) async {
   if (!que.hayQueConfirmar) return (sigue: true, evidencia: null);
   final evidencia = await confirmarOperacion(
     context,
     operacion: que.operacion,
-    destinatario:
-        '$banco · ${CuentaEnmascarada.enmascarar(que.numeroEnmascarado)}',
+    // Lo que dice el servidor, no lo escrito: es la cuenta a la que va a ir la plata.
+    destinatario: [
+      ?que.entidadFinanciera,
+      CuentaEnmascarada.enmascarar(que.numeroEnmascarado),
+    ].join(' · '),
     textos: TextosDeLoQueSeConfirma.cuentaDestino,
   );
   return (sigue: evidencia != null, evidencia: evidencia);

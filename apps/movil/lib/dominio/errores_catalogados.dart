@@ -108,6 +108,8 @@ const Map<String, String> cuentaDestino = {
   'AP-CU18-05': 'La moneda no coincide con la de la cuenta. Elegí la correcta.',
   'AP-CU18-06':
       'Ya registraste el máximo de cuentas. Usá una de las que tenés o pedí ayuda a soporte.',
+  'AP-CU18-19':
+      'Ya registraste ese número con otro banco, tipo de cuenta o moneda. No cambió nada: revisá los datos o pedí ayuda a soporte.',
   'AP-CU18-17':
       'Falta confirmar la cuenta con tu código. No cambió nada: guardala de nuevo.',
   'AP-CU18-18':

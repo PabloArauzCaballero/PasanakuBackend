@@ -75,9 +75,11 @@ info:
 
     3.46.0 (2026-12-26) · COMPATIBLE (condicion 286). `transferirSaldo`: si ya se mando el mismo importe, en la misma moneda, de la
     misma billetera a la misma persona hace menos de 5 minutos, 422 AP-CU12-25 y no se mueve nada; si es otra, se repite con
-    `esOtro: true`, la misma `Idempotency-Key` y la misma evidencia, que no se gasto. Repetir la clave de una ya hecha devuelve
-    la original, sin aviso. Cuenta la que se pago con el QR de esa persona; una reversada, no. `pagarQr` no cambia. Una app que no
-    conoce el codigo ve un rechazo.
+    `esOtro: true`, la misma `Idempotency-Key` y la misma evidencia, que no se gasto. La clave avisada queda anotada: sin `esOtro`
+    responde siempre AP-CU12-25, tambien pasados los 5 minutos, y `esOtro` vale solo para una clave avisada (en otra no cuenta). La
+    clave avisada para una transferencia no sirve para otra (AP-CU12-06). Repetir la clave de una ya hecha devuelve la original, sin
+    aviso. Cuenta la que se pago con el QR de esa persona; una reversada, no. `pagarQr` no cambia. Una app que no conoce el codigo no
+    sabe si salio y ofrece comprobarlo: repetir esa clave nunca mueve plata, y para mandar otra igual hay que actualizarla.
 
 
     3.41.0 (2026-12-25) · UN OPERADOR SIMULA RECARGAS Y RETIROS DE PRUEBA. Aditivo. `/pagos-de-prueba/operacion/**` lista y termina
@@ -3235,8 +3237,8 @@ components:
         esOtro:
           type: boolean
           description: >-
-            La persona ya vio que hay una transferencia igual y reciente (AP-CU12-25) y confirma que esta es otra (3.46.0). Ausente,
-            se avisa.
+            La persona ya vio que hay una transferencia igual y reciente (AP-CU12-25) y confirma que esta es otra (3.46.0). Vale solo si
+            esta misma `Idempotency-Key` fue avisada; ausente, la avisada no se ejecuta.
     EntradaDestinoDeTransferencia:
       type: object
       additionalProperties: false
