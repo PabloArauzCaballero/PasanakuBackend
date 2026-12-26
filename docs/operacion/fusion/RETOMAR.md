@@ -130,7 +130,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | 300, adjuntos del chat en el portal | `c3f3ca864` | R3 conforme; R4 lo renueva sobre la punta |
 | 281 | `2a329924c` | R7 conforme |
 | Guion del operador de TEST | `7d475afbf` | R4 lo leyó, sin objeciones |
-| Extracto en la app | `89e12bcba`, sacado con un revert | Paso 2. R2 pide una versión corregida; para volver a sumarlo, primero revertir `94ab544e1` |
+| Extracto en la app | `7eaded9d1` (E4, rama `claude/e4-app-marketplace-20261225-h28`), corregido | Paso 2. Falta R2. La versión vieja `89e12bcba` se sacó con `94ab544e1`: antes de sumar la nueva, revertir ese revert |
 | 296 | `0b393c73a` | R4 y R5 conformes. Sin teléfono real |
 | 299 (#1201) | `c5b65fb87` | R4 conforme |
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 conforme |
