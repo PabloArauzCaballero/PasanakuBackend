@@ -19,7 +19,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `2cb096d08` (entró #1199) | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Paso 1 completo, #1196 | `16d7ae1b8` | punta CONGELADA, con la CI corriendo desde las 04:03 UTC (es `7db59ce4c` más dos documentos): última tanda y corrida chica juntas, con 303 y 302. Unida a `dev` `0f9d66ea4` da su mismo árbol. Vistos renovados: R2, R3, R4, R5 y R7; falta R1. **CI en rojo por una sola prueba** (`shell.e2e.ts:87`): E13 saca entera la pieza `83e57687c` (313) y se relanza la CI sobre un commit nuevo, ver #1196. Los vistos se renuevan solo por esa diferencia; los ensayos valen |
+| Paso 1 completo, #1196 | `5abea7ed5` | punta CONGELADA; CI desde las 04:31 UTC. Es `16d7ae1b8` (seis vistos, falta R1) sin la pieza `83e57687c` (313), que falló en la CI. Unida a `dev` `0f9d66ea4` da su mismo árbol. Falta: vistos renovados por esa diferencia y la CI |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
 | Todo junto a `test`, #1198 | — | borrador; no fusionar, reemplazarlo por el PR del pase |
@@ -29,8 +29,8 @@ en TEST 274 (18,4 %).
 
 ## Qué sigue
 
-1. Fusionar #1196 a `dev` cuando toda la CI de su punta nueva esté verde, iPhone incluido, con los vistos renovados. Si `dev` se
-   movió, comprobar con `git merge-tree --write-tree origin/dev <punta>` que dé el árbol de ese commit; si difiere, unir `dev`
+1. Fusionar #1196 a `dev` cuando toda la CI de `5abea7ed5` esté verde, iPhone incluido, con los vistos renovados. Si `dev` se
+   movió, comprobar con `git merge-tree --write-tree origin/dev 5abea7ed5` que dé el árbol de ese commit; si difiere, unir `dev`
    y correr la CI de nuevo.
 2. Esperar `dev` en verde, incluido «Punta a punta financiero», que no corre en los PR. Su verde solo
    prueba el envío de eventos: en nucleo-financiero ejecuta cero pruebas (305). El recorrido del dinero lo cubre T2 con servicios
