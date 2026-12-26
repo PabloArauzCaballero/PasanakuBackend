@@ -144,6 +144,10 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M99 | E4, condición 239, 4f0820f48 | Veredicto enviado: Visto en sesión; cuatro P2 avisados por mensaje | 72 pruebas de clave con el rol real, 1.370 de la app y 42 propias en tres anchos y dos temas, 0 fallas | HECHO |
 | H3.S1.M100 | E14, ERP para TEST, 578fd82f1 | Veredicto enviado: Visto en pantalla; dinero y alarma, de R7 y R5 | 2.032 del backoffice y 61 visuales sobre 3fba12321, de pantallas idénticas | HECHO |
 | H3.S1.M101 | E16, tableros propios, 60294bd29 | Veredicto enviado: Sin veredicto: F1 lo pasó a R3 | Ataque de permisos con el rol real, sin fallas; lo demás lo termina R3 | DESCARTADO |
+| H3.S1.M102 | E13, segregación con la 259, b61a68ece | Veredicto enviado: Contenido conforme, sin visto: falta rearmarla sobre dev | 3.538 pruebas sin fallas, humo 169 y ataques de permisos con el rol real | HECHO |
+| H3.S1.M103 | E4, app «Cambiar contraseña», a787b1772 | Veredicto enviado: Visto solo a esa pantalla | Suite de la app y capturas miradas con letra normal y grande | HECHO |
+| H3.S1.M104 | E5, simulador de retiros, f02c0632d | Veredicto enviado: Un P2 enviado por mensaje; vuelve a revisión en la unión final | Carreras, límites y cuadre con svc_nucleo; E2E completo sin correr en este commit | HECHO |
+| H3.S1.M105 | E17, espera al cambiar la clave, 9c383692c | Veredicto enviado: Sin hallazgos en el ataque; la base 88e35be31 tiene tres pruebas en rojo, avisadas | Ataque dentro de 88e35be31 con la aplicación entera, svc_identidad y 5 y 20 conexiones | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |

@@ -1,4 +1,4 @@
-> **AVANCE: 104 / 108 — 96,3 %.**
+> **AVANCE: 108 / 112 — 96,4 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -107,6 +107,10 @@
 | H3.S1.M98 | #1189, unión 8+9 de E13 | 44 consultas de alarmas con el rol real, 0 fallas; 4.182 pruebas de seis servicios; humo 182; deriva 0 en 12.854; permisos 364; 227 E2E de las pruebas cambiadas; entrada con los 37 cargos de la semilla | Rechazada en 4452dfc2a (dos alarmas sin permiso al unir). Visto en 1c25e8e20, sin efecto: el CI dio 81 rojos de pantalla que mi selección no incluía. Visto en c801b368c, sujeto al CI |
 | H3.S1.M99 | E4, condición 239, 4f0820f48 | 72 pruebas de clave con el rol real, 1.370 de la app y 42 propias en tres anchos y dos temas, 0 fallas | Visto en sesión; cuatro P2 avisados por mensaje |
 | H3.S1.M100 | E14, ERP para TEST, 578fd82f1 | 2.032 del backoffice y 61 visuales sobre 3fba12321, de pantallas idénticas | Visto en pantalla; dinero y alarma, de R7 y R5 |
+| H3.S1.M102 | E13, segregación con la 259, b61a68ece | 3.538 pruebas sin fallas, humo 169 y ataques de permisos con el rol real | Contenido conforme, sin visto: falta rearmarla sobre dev |
+| H3.S1.M103 | E4, app «Cambiar contraseña», a787b1772 | Suite de la app y capturas miradas con letra normal y grande | Visto solo a esa pantalla |
+| H3.S1.M104 | E5, simulador de retiros, f02c0632d | Carreras, límites y cuadre con svc_nucleo; E2E completo sin correr en este commit | Un P2 enviado por mensaje; vuelve a revisión en la unión final |
+| H3.S1.M105 | E17, espera al cambiar la clave, 9c383692c | Ataque dentro de 88e35be31 con la aplicación entera, svc_identidad y 5 y 20 conexiones | Sin hallazgos en el ataque; la base 88e35be31 tiene tres pruebas en rojo, avisadas |
 
 ## A medias
 ninguna
@@ -128,7 +132,7 @@ En #1189, las tres partes completas del E2E del backoffice (quedan al CI); en el
 ## Desvíos del plan
 El visto de 1c25e8e20 (M98) se apoyó en una selección de pruebas de pantalla y no en el E2E entero: el CI encontró 81 rojos. Desde entonces el visto de una unión se condiciona al E2E completo.
 
-Se agregaron H1.S1.M4, y H3.S1.M4 a M101 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M105 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
