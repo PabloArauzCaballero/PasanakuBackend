@@ -114,7 +114,7 @@ evento del mismo reverso conserva la primera fecha.
 - Los avisos estaban fuera de alcance; entraron como H7 a pedido de la orquestadora.
 
 ## Riesgos residuales y deuda
-- Si un pedido viejo aparta el saldo más de un día después de cerrada la compra, nadie vuelve a mirar: ese saldo vuelve solo a los 7 días.
+- Si un pedido viejo aparta el saldo más de un día después de cerrada la compra, publicidad no vuelve a mirar. El saldo vuelve con el vencimiento automático de núcleo, que **no existía** al escribir esto: lo agrega E1 (condición 250). Comprobado con servicios reales en [pasada-8-9-y-vencimiento.txt](./evidencia/pasada-8-9-y-vencimiento.txt).
 - El portal todavía no tiene una pantalla de soporte a la que enlazar: se explica qué pasó, sin enlace.
 - `transaccion_reversada` con origen `COMPRA_A_ALIADO` y una retención desconocida va a la cola muerta: alguien tiene que mirarla.
 - El esquema de los eventos no se regeneró entero: el extractor cambia otros 35 archivos, de otros servicios. Se agregó solo el de este evento.
