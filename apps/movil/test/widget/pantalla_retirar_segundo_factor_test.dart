@@ -320,7 +320,7 @@ void main() {
         await tester.tap(find.text('Cambiar monto o cuenta'));
         await tester.pump();
         expect(find.byType(CampoOTP), findsNothing);
-        expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
+        expect(find.text('Banco de prueba · ••••\u00A04321'), findsOneWidget);
         expect(find.text(_destino), findsNothing);
         expect(
           find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
@@ -388,7 +388,7 @@ void main() {
         expect(find.textContaining('Algo salió mal'), findsNothing);
         expect(find.text('Reintentar el retiro'), findsNothing);
         expect(find.text('Volver a intentar'), findsNothing);
-        expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
+        expect(find.text('Banco de prueba · ••••\u00A04321'), findsOneWidget);
         // El monto sigue cargado: se puede volver a cotizar sin escribirlo.
         final ver = tester.widget<FilledButton>(
           find.widgetWithText(FilledButton, 'Ver cuánto recibís'),

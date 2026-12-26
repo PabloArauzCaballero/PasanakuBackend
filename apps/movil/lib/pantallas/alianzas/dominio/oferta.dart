@@ -53,5 +53,8 @@ class Oferta {
   String get precio => base.precio.monto;
   String get moneda => base.precio.moneda.value;
   String get socioId => base.aliado.socioId;
+
+  /// El código de su categoría, si el comercio la puso.
+  String? get categoria => base.categoria?.codigo;
   String get socioNombre => base.aliado.nombre;
 }

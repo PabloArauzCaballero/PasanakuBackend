@@ -1,6 +1,9 @@
 import 'package:aportaya_diseno/atomos/esqueleto.dart';
+import 'package:aportaya_diseno/atomos/icono_de_categoria.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/movimiento.dart';
+import 'package:aportaya_diseno/atomos/respaldo_de_foto.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +33,7 @@ class FotoDeLaOferta extends ConsumerWidget {
     required this.url,
     this.etiqueta = TextosDeLaTienda.imagenDe,
     this.radio = Radios.md,
+    this.categoria,
   });
 
   final String? url;
@@ -38,15 +42,27 @@ class FotoDeLaOferta extends ConsumerWidget {
   final String? etiqueta;
   final double radio;
 
+  /// El código de la categoría: sin foto, se ve su ícono. `null` donde el contrato no lo da
+  /// (una compra, el producto de un chat): se ve un paquete.
+  final String? categoria;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final direccion = url;
+    final codigo = categoria;
+    final respaldo = RespaldoDeFoto(
+      icono: codigo == null
+          ? IconosDeMarca.inventario
+          : iconoDeCategoria(codigo),
+      radio: radio,
+      tinte: codigo == null ? Tinte.marca : tinteDeCategoria(codigo),
+    );
     final foto = ClipRRect(
       borderRadius: BorderRadius.circular(radio),
       child: AspectRatio(
         aspectRatio: 1,
         child: direccion == null || direccion.isEmpty
-            ? const _Respaldo()
+            ? respaldo
             : LayoutBuilder(
                 builder: (context, limites) => Image(
                   image: ResizeImage.resizeIfNeeded(
@@ -62,7 +78,7 @@ class FotoDeLaOferta extends ConsumerWidget {
                         llego: yaEstaba || cuadro != null,
                         imagen: imagen,
                       ),
-                  errorBuilder: (_, _, _) => const _Respaldo(),
+                  errorBuilder: (_, _, _) => respaldo,
                 ),
               ),
       ),
@@ -90,19 +106,4 @@ class _AlLlegar extends StatelessWidget {
       child: SizedBox.expand(child: imagen),
     ),
   );
-}
-
-class _Respaldo extends StatelessWidget {
-  const _Respaldo();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Tokens.of(context);
-    return ColoredBox(
-      color: t.surface2,
-      child: Center(
-        child: Icon(IconosDeMarca.inventario, color: t.text3, size: Espacio.s6),
-      ),
-    );
-  }
 }

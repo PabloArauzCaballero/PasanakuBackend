@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../atomos/iconos_de_marca.dart';
+
 import '../../atomos/boton_icono.dart';
 import '../../tokens/tokens.dart';
 import 'boton_de_microfono.dart';
@@ -98,7 +100,7 @@ class _Estado extends State<BarraDeComposicion> {
               )
             else ...[
               BotonIcono(
-                icono: Icons.add,
+                icono: IconosDeMarca.agregar,
                 etiqueta: 'Adjuntar foto, cámara o ubicación',
                 onPressed: w.habilitada ? w.onAdjuntar : null,
               ),
@@ -122,9 +124,10 @@ class _Estado extends State<BarraDeComposicion> {
             const SizedBox(width: Espacio.s2),
             if (hayTexto && !w.grabando)
               BotonIcono(
-                icono: Icons.send,
+                icono: IconosDeMarca.mandar,
                 etiqueta: 'Enviar mensaje',
                 onPressed: w.habilitada ? w.onEnviar : null,
+                principal: true,
               )
             else
               // La clave mantiene vivo el detector cuando la barra pasa a «grabando»:
@@ -137,7 +140,9 @@ class _Estado extends State<BarraDeComposicion> {
                 onLongPressMoveUpdate: _mover,
                 onLongPressEnd: _soltar,
                 child: BotonDeMicrofono(
-                  icono: w.grabando ? Icons.send : Icons.mic_none,
+                  icono: w.grabando
+                      ? IconosDeMarca.mandar
+                      : IconosDeMarca.microfono,
                   etiqueta: w.grabando
                       ? 'Enviar audio'
                       : 'Grabar audio: mantené apretado, o tocá para empezar',

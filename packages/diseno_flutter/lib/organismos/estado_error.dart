@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../atomos/entrada_de_estado.dart';
 import '../atomos/iconos_de_marca.dart';
+import '../atomos/marco_de_estado.dart';
 import '../atomos/movimiento.dart';
 import '../errores.dart';
 import '../tokens/tokens.dart';
@@ -40,58 +41,38 @@ class EstadoError extends StatelessWidget {
         'Algo salió mal de nuestro lado. Probá de nuevo en un momento.';
     final traza = presentable?.trazaId;
     return EntradaDeEstado(
-      child: Padding(
-        padding: const EdgeInsets.all(Espacio.s5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ExcludeSemantics(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: t.errBg,
-                  shape: BoxShape.circle,
-                ),
-                child: SizedBox.square(
-                  dimension: Tactil.minimo + Espacio.s5,
-                  child: Icon(
-                    sinConexion
-                        ? IconosDeMarca.sinConexion
-                        : IconosDeMarca.falloDeCarga,
-                    size: Espacio.s6,
-                    color: t.errTexto,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: Espacio.s4),
-            Semantics(
-              header: true,
-              child: Text(
-                titulo ??
-                    (sinConexion ? 'Sin conexión' : 'No pudimos cargarlo'),
-                textAlign: TextAlign.center,
-                style: Tipo.titulo3.copyWith(color: t.text),
-              ),
-            ),
-            const SizedBox(height: Espacio.s1),
-            Text(
-              mensaje,
+      child: MarcoDeEstado(
+        icono: sinConexion
+            ? IconosDeMarca.sinConexion
+            : IconosDeMarca.falloDeCarga,
+        fondo: t.errBg,
+        tinta: t.errTexto,
+        textos: [
+          Semantics(
+            header: true,
+            child: Text(
+              titulo ?? (sinConexion ? 'Sin conexión' : 'No pudimos cargarlo'),
               textAlign: TextAlign.center,
-              style: Tipo.cuerpo.copyWith(color: t.text2),
+              style: Tipo.titulo3.copyWith(color: t.text),
             ),
-            if (traza != null && traza.isNotEmpty) ...[
-              const SizedBox(height: Espacio.s2),
-              Text(
-                '$etiquetaDeTraza: $traza',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: t.text3),
-              ),
-            ],
-            const SizedBox(height: Espacio.s4),
-            _BotonDeReintento(onPressed: reintentar),
+          ),
+          const SizedBox(height: Espacio.s1),
+          Text(
+            mensaje,
+            textAlign: TextAlign.center,
+            style: Tipo.cuerpo.copyWith(color: t.text2),
+          ),
+          if (traza != null && traza.isNotEmpty) ...[
+            const SizedBox(height: Espacio.s2),
+            Text(
+              '$etiquetaDeTraza: $traza',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: t.text3),
+            ),
           ],
-        ),
+        ],
+        accion: _BotonDeReintento(onPressed: reintentar),
       ),
     );
   }
@@ -135,7 +116,7 @@ class _BotonDeReintentoState extends State<_BotonDeReintento>
     ),
     icon: RotationTransition(
       turns: Tween<double>(begin: 0, end: 1).animate(_control),
-      child: const Icon(Icons.refresh_rounded),
+      child: const Icon(IconosDeMarca.reintentar),
     ),
     label: const Text('Volver a intentar'),
   );

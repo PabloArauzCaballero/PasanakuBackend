@@ -1,6 +1,7 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -45,6 +46,7 @@ class AccionesDeGrupo extends StatelessWidget {
     if (id != null && id.isNotEmpty) {
       return Boton(
         texto: TextosInvitacion.accionInvitar,
+        icono: IconosDeMarca.agregarPersona,
         variante: hayAccionPrincipal
             ? BotonVariante.secundario
             : BotonVariante.primario,
@@ -64,6 +66,7 @@ class AccionesDeGrupo extends StatelessWidget {
             boton: Boton(
               key: const ValueKey('organizar-un-grupo'),
               texto: TextosInvitacion.accionCrearGrupo,
+              icono: IconosDeMarca.agregar,
               onPressed: organizarAlTope
                   ? null
                   : () => context.push('/pasanaku/grupos/nuevo'),
@@ -81,6 +84,7 @@ class AccionesDeGrupo extends StatelessWidget {
             boton: Boton(
               key: const ValueKey('unirse-a-un-grupo'),
               texto: TextosInvitacion.accionUnirseAGrupo,
+              icono: IconosDeMarca.escanearQr,
               onPressed: participarAlTope
                   ? null
                   : () => context.push('/pasanaku/unirse-a-un-grupo'),
@@ -103,6 +107,7 @@ class AccionesDeGrupo extends StatelessWidget {
         Boton(
           key: const ValueKey('organizar-un-grupo'),
           texto: TextosInvitacion.accionCrearGrupo,
+          icono: IconosDeMarca.agregar,
           // Las dos puertas de entrada al pasanaku se ven como botones, no como enlaces
           // sueltos al pie (pasada de marketing, 2026-10-29: skill `cro`).
           variante: BotonVariante.secundario,
@@ -121,6 +126,7 @@ class AccionesDeGrupo extends StatelessWidget {
         Boton(
           key: const ValueKey('unirse-a-un-grupo'),
           texto: TextosInvitacion.accionUnirseAGrupo,
+          icono: IconosDeMarca.escanearQr,
           variante: BotonVariante.secundario,
           expandido: true,
           onPressed: participarAlTope

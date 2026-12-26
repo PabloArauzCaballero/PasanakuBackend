@@ -7,6 +7,11 @@ abstract final class TextosDelPermisoDeAvisos {
   static const interruptor = 'Recibir novedades y ofertas';
   static const permitido = 'Las recibís en tu teléfono.';
   static const apagado = 'No las recibís.';
+  static const seEligen = 'Elegís vos';
+  static const llegan = 'Llegan siempre';
+  static const deLaCuenta = 'Tu cuenta';
+  static const deLosAportes = 'Tus aportes';
+  static const deLaSeguridad = 'Tu seguridad';
   static const loOtro =
       'Los avisos de tu cuenta, tus aportes y tu seguridad te llegan igual, elijas lo que elijas.';
   static const guardando = 'Guardando…';

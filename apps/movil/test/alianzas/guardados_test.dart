@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_movil/pantallas/conversaciones/estado/proveedores.dart';
 import 'package:aportaya_movil/dominio/puertos/ubicacion_del_dispositivo.dart';
 import 'package:aportaya_movil/pantallas/conversaciones/dominio/api_de_conversaciones.dart';
@@ -54,11 +55,11 @@ void main() {
         await asentar(t);
         await t.tap(boton);
         await t.pump();
-        expect(find.byIcon(Icons.bookmark), findsOneWidget);
+        expect(find.byIcon(IconosDeMarca.guardado), findsOneWidget);
         await asentar(t);
         await t.tap(boton);
         await asentar(t);
-        expect(find.byIcon(Icons.bookmark), findsNothing);
+        expect(find.byIcon(IconosDeMarca.guardado), findsNothing);
         expect(cambios(), ['PUT', 'DELETE']);
       },
     );
@@ -78,7 +79,7 @@ void main() {
         await t.tap(boton);
         await t.pump(const Duration(seconds: 2));
         expect(cambios(), ['PUT']);
-        expect(find.byIcon(Icons.bookmark), findsOneWidget);
+        expect(find.byIcon(IconosDeMarca.guardado), findsOneWidget);
       },
     );
 
@@ -98,6 +99,24 @@ void main() {
     );
 
     testWidgets(
+      'la entrada a los guardados aparece sin correr a los otros accesos',
+      (t) async {
+        catalogo(guardada: false);
+        await montarTienda(t, dio);
+        final entrada = find.byKey(const ValueKey('tienda-guardados'));
+        final otros = [
+          find.byKey(const ValueKey('abrir-mensajes')),
+          find.byKey(const ValueKey('tienda-mis-compras')),
+        ];
+        expect(entrada, findsNothing, reason: 'el catálogo todavía no llegó');
+        final antes = [for (final o in otros) t.getRect(o)];
+        await asentar(t);
+        expect(entrada, findsOneWidget);
+        expect([for (final o in otros) t.getRect(o)], antes);
+      },
+    );
+
+    testWidgets(
       'inválido: si el servidor lo rechaza vuelve como estaba y dice por qué',
       (t) async {
         catalogo(guardada: false);
@@ -106,7 +125,7 @@ void main() {
         await asentar(t);
         await t.tap(boton);
         await asentar(t);
-        expect(find.byIcon(Icons.bookmark), findsNothing);
+        expect(find.byIcon(IconosDeMarca.guardado), findsNothing);
         expect(
           find.textContaining('Llegaste al máximo de ofertas guardadas'),
           findsOneWidget,
@@ -136,7 +155,7 @@ void main() {
         await montarTienda(t, dio, inicial: '/alianzas/tienda/guardados');
         await asentar(t);
         expect(find.text('Guardada 1'), findsOneWidget);
-        expect(find.byIcon(Icons.bookmark), findsNWidgets(2));
+        expect(find.byIcon(IconosDeMarca.guardado), findsNWidgets(2));
         expect(find.text('Ya no está a la venta'), findsOneWidget);
       },
     );

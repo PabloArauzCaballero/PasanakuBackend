@@ -11,6 +11,7 @@ abstract final class TextosDeMisCompras {
   static const irALaTienda = 'Ir a la tienda';
   static const cargandoMas = 'Cargando más compras';
   static const verMasFallo = 'No pudimos traer más compras.';
+  static const comoRetirarla = 'Ver cómo retirarla';
   static const calificar = 'Calificar';
   static const yaCalificaste = 'Ya la calificaste. ¡Gracias!';
 

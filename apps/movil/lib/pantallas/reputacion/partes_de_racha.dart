@@ -2,6 +2,7 @@ import 'package:aportaya_diseno/atomos/progreso.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 
 import 'dominio/racha_y_avance.dart';
 import 'textos_de_racha.dart';
@@ -92,7 +93,9 @@ class FilaDeInsignia extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                insignia.conseguida ? Icons.verified : Icons.lock_outline,
+                insignia.conseguida
+                    ? IconosDeMarca.verificada
+                    : IconosDeMarca.candado,
                 color: insignia.conseguida ? t.accentTexto : t.text3,
               ),
               const SizedBox(width: Espacio.s3),

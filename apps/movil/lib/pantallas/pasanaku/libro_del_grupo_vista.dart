@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/moleculas/fila_de_movimiento.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
@@ -27,6 +28,7 @@ class LibroDelGrupoVista extends ConsumerWidget {
         etiquetaDeCarga: TextosDelLibro.cargando,
         mensajeVacio: TextosDelLibro.vacio,
         vacio: (l) => l != null && l.lineas.isEmpty,
+        iconoVacio: IconosDeMarca.comprobante,
         reintentar: () => ref.invalidate(libroDelGrupoProvider(grupoId)),
         exito: (l) => _Libro(libro: l!),
       ),

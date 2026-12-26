@@ -1,9 +1,12 @@
 import 'package:aportaya_diseno/atomos/avatar.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/heroe_de_texto.dart';
+import 'package:aportaya_diseno/atomos/icono_en_disco.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/dato_con_icono.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -41,7 +44,7 @@ class TarjetaDeMiGrupo extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Avatar(nombre: nombre),
+                Avatar(nombre: nombre, tinte: tinteDe(grupo.grupoId)),
                 const SizedBox(width: Espacio.s3),
                 Expanded(
                   child: Column(
@@ -55,17 +58,19 @@ class TarjetaDeMiGrupo extends ConsumerWidget {
                         maxLineas: 2,
                       ),
                       const SizedBox(height: Espacio.s1),
-                      Text(
-                        grupo.esOrganizador
+                      DatoConIcono(
+                        icono: grupo.esOrganizador
+                            ? IconosDeMarca.bandera
+                            : IconosDeMarca.persona,
+                        texto: grupo.esOrganizador
                             ? TextosPasanaku.organizasEsteGrupo
                             : TextosPasanaku.participasEnEsteGrupo,
-                        style: Tipo.cuerpoChico.copyWith(color: t.text2),
                       ),
+                      const SizedBox(height: Espacio.s2),
+                      ChipEstado(texto: etiqueta, tono: tono),
                     ],
                   ),
                 ),
-                const SizedBox(width: Espacio.s2),
-                ChipEstado(texto: etiqueta, tono: tono),
               ],
             ),
           ),
@@ -84,6 +89,10 @@ class TarjetaDeMiGrupo extends ConsumerWidget {
               ),
               child: Row(
                 children: [
+                  if (monto != null) ...[
+                    const IconoEnDisco(icono: IconosDeMarca.periodo),
+                    const SizedBox(width: Espacio.s3),
+                  ],
                   Expanded(
                     child: monto == null
                         ? Text(

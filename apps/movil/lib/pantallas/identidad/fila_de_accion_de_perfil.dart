@@ -1,5 +1,7 @@
 import 'package:aportaya_diseno/atomos/hundido_al_tocar.dart';
+import 'package:aportaya_diseno/atomos/icono_en_disco.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -51,16 +53,23 @@ class FilaDeAccionDePerfil extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: destructiva ? t.errBg : t.surface2,
-                        shape: BoxShape.circle,
+                    if (destructiva)
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: t.errBg,
+                          shape: BoxShape.circle,
+                        ),
+                        child: SizedBox.square(
+                          dimension: Tactil.minimo - Espacio.s2,
+                          child: Icon(icono, size: Espacio.s5, color: color),
+                        ),
+                      )
+                    else
+                      IconoEnDisco(
+                        icono: icono,
+                        tinte: tinteDeAjuste(icono),
+                        tamano: Tactil.minimo - Espacio.s2,
                       ),
-                      child: SizedBox.square(
-                        dimension: Tactil.minimo - Espacio.s2,
-                        child: Icon(icono, size: Espacio.s5, color: color),
-                      ),
-                    ),
                     const SizedBox(width: Espacio.s3),
                     Expanded(
                       child: Text(
@@ -82,6 +91,15 @@ class FilaDeAccionDePerfil extends StatelessWidget {
     );
   }
 }
+
+/// El color de cada tipo de ajuste, para encontrarlo sin leer la lista entera. Acompaña al
+/// ícono y al texto: nunca es lo único que lo distingue.
+Tinte tinteDeAjuste(IconData icono) => switch (icono) {
+  IconosDeMarca.contrasena || IconosDeMarca.candado => Tinte.uva,
+  IconosDeMarca.avisos => Tinte.miel,
+  IconosDeMarca.ayuda || IconosDeMarca.celular => Tinte.cielo,
+  _ => Tinte.marca,
+};
 
 /// Varias filas en una sola tarjeta, separadas por una línea fina, como los ajustes de las
 /// apps bancarias. Una fila sola también se ve mejor así que como tarjeta suelta.

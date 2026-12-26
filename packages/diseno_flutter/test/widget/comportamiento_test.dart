@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
@@ -322,10 +323,10 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    expect(find.byIcon(IconosDeMarca.tilde), findsNothing);
     await tester.tap(find.text('validar'));
     await tester.pump();
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(IconosDeMarca.tilde), findsOneWidget);
     final aparicion = tester.widget<TweenAnimationBuilder<double>>(
       find.byType(TweenAnimationBuilder<double>),
     );
@@ -333,7 +334,7 @@ void main() {
     final escalaInicial = tester.widget<Transform>(
       find
           .ancestor(
-            of: find.byIcon(Icons.check_rounded),
+            of: find.byIcon(IconosDeMarca.tilde),
             matching: find.byType(Transform),
           )
           .first,
@@ -343,7 +344,7 @@ void main() {
     final escalaFinal = tester.widget<Transform>(
       find
           .ancestor(
-            of: find.byIcon(Icons.check_rounded),
+            of: find.byIcon(IconosDeMarca.tilde),
             matching: find.byType(Transform),
           )
           .first,

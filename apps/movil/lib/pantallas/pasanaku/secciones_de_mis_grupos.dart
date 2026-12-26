@@ -1,4 +1,6 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/moleculas/dato_con_icono.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -78,7 +80,7 @@ class _Seccion extends StatelessWidget {
         ),
         const SizedBox(height: Espacio.s2),
         if (grupos.isEmpty)
-          Text(vacio, style: Tipo.cuerpoChico.copyWith(color: t.text3))
+          DatoConIcono(icono: IconosDeMarca.grupos, texto: vacio)
         // H7: en la web de escritorio, las tarjetas en grilla.
         else if (esEscritorio(context))
           GrillaDeTarjetas(

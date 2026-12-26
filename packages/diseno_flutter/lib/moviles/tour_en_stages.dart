@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/boton.dart';
 import '../atomos/boton_variante.dart';
 import '../atomos/movimiento.dart';
@@ -183,7 +184,6 @@ class _TourEnStagesState extends State<TourEnStages> {
                     _PaginaDeEtapa(widget.etapas[index]),
               ),
             ),
-
             // Puntos indicadores y botones de navegación
             _PieDelTour(
               etapas: widget.etapas,

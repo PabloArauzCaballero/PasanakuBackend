@@ -44,10 +44,19 @@ void main() {
   Future<void> asentarRed() =>
       Future<void>.delayed(const Duration(milliseconds: 50));
 
+  /// Espera los pedidos por condición: con la máquina cargada, 50 ms no siempre alcanzan. Después
+  /// deja pasar el mismo rato, para que un pedido de más también se vea.
+  Future<void> hastaPedir(int cuantos) async {
+    while (gateway.pedidos.length < cuantos) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    await asentarRed();
+  }
+
   test('correcto: con sesión informa el envío tocado', () async {
     cuenta.conSesion(activa: true);
     toques.add(_envio);
-    await asentarRed();
+    await hastaPedir(1);
     expect(gateway.pedidos.single.method, 'POST');
     expect(gateway.pedidos.single.path, '/campanas-push/toques/$_envio');
   });
@@ -57,7 +66,7 @@ void main() {
     await asentarRed();
     expect(gateway.pedidos, isEmpty);
     cuenta.conSesion(activa: true);
-    await asentarRed();
+    await hastaPedir(1);
     expect(gateway.pedidos, hasLength(1));
   });
 
@@ -67,7 +76,7 @@ void main() {
       ..add(_envio)
       ..add(_envio)
       ..add(_otro);
-    await asentarRed();
+    await hastaPedir(2);
     expect(gateway.pedidos, hasLength(2));
   });
 
@@ -87,7 +96,7 @@ void main() {
     toques.add(_envio);
     await asentarRed();
     cuenta.conSesion(activa: true);
-    await asentarRed();
+    await hastaPedir(1);
     expect(gateway.pedidos, hasLength(1));
   });
 

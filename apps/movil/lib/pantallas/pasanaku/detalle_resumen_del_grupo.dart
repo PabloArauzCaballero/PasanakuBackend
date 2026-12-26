@@ -1,8 +1,11 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
+import 'package:aportaya_diseno/atomos/icono_en_disco.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/progreso.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
+import 'package:aportaya_diseno/moleculas/dato_con_icono.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -40,15 +43,24 @@ class DetalleResumenDelGrupo extends StatelessWidget {
             tono: d.estado == 'CONFORMADO' ? Tono.ok : Tono.info,
           ),
           const SizedBox(height: Espacio.s3),
-          Text(
-            TextosDetalleDelGrupo.aporte(monto, d.periodicidad),
-            style: Tipo.titulo3.copyWith(color: t.text),
+          Row(
+            children: [
+              const IconoEnDisco(icono: IconosDeMarca.periodo),
+              const SizedBox(width: Espacio.s3),
+              Expanded(
+                child: Text(
+                  TextosDetalleDelGrupo.aporte(monto, d.periodicidad),
+                  style: Tipo.titulo3.copyWith(color: t.text),
+                ),
+              ),
+            ],
           ),
           if (pozo != null) ...[
-            const SizedBox(height: Espacio.s1),
-            Text(
-              TextosDetalleDelGrupo.pozo(pozo, d.cuposTotales),
-              style: Tipo.cuerpo.copyWith(color: t.text2),
+            const SizedBox(height: Espacio.s3),
+            DatoConIcono(
+              icono: IconosDeMarca.ahorro,
+              texto: TextosDetalleDelGrupo.pozo(pozo, d.cuposTotales),
+              fuerte: true,
             ),
           ],
           const SizedBox(height: Espacio.s3),
@@ -59,15 +71,15 @@ class DetalleResumenDelGrupo extends StatelessWidget {
               d.cuposTotales,
             ),
           ),
-          const SizedBox(height: Espacio.s1),
-          Text(
-            TextosDetalleDelGrupo.cupos(d.cuposOcupados, d.cuposTotales),
-            style: Tipo.cuerpoChico.copyWith(color: t.text2),
+          const SizedBox(height: Espacio.s2),
+          DatoConIcono(
+            icono: IconosDeMarca.grupos,
+            texto: TextosDetalleDelGrupo.cupos(d.cuposOcupados, d.cuposTotales),
           ),
           const SizedBox(height: Espacio.s2),
-          Text(
-            TextosDetalleDelGrupo.fechasPendientes,
-            style: Tipo.cuerpoChico.copyWith(color: t.text2),
+          const DatoConIcono(
+            icono: IconosDeMarca.fecha,
+            texto: TextosDetalleDelGrupo.fechasPendientes,
           ),
         ],
       ),

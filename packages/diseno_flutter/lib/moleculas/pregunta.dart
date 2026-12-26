@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/hundido_al_tocar.dart';
 import '../tokens/tokens.dart';
 
@@ -83,13 +85,13 @@ class Contador extends StatelessWidget {
               ),
             ),
             _Paso(
-              icono: Icons.remove,
+              icono: IconosDeMarca.quitar,
               etiqueta: 'Quitar uno',
               onTap: valor > minimo ? () => onCambio(valor - 1) : null,
             ),
             const SizedBox(width: Espacio.s1),
             _Paso(
-              icono: Icons.add,
+              icono: IconosDeMarca.agregar,
               etiqueta: 'Agregar uno',
               onTap: valor < maximo ? () => onCambio(valor + 1) : null,
             ),

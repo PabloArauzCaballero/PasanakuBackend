@@ -41,3 +41,43 @@ class DesvanecidoInferior extends StatelessWidget {
     );
   }
 }
+
+/// [DesvanecidoInferior] solo mientras quede contenido por ver. Lo que falta desplazar que es
+/// puro [aire] del final no cuenta: si no, el último renglón quedaba tapado sin haber nada más.
+class DesvanecidoSiHayMas extends StatefulWidget {
+  const DesvanecidoSiHayMas({
+    super.key,
+    required this.child,
+    required this.alto,
+    this.aire = 0,
+  });
+
+  final Widget child;
+  final double alto;
+  final double aire;
+
+  @override
+  State<DesvanecidoSiHayMas> createState() => _DesvanecidoSiHayMasState();
+}
+
+class _DesvanecidoSiHayMasState extends State<DesvanecidoSiHayMas> {
+  double _falta = 0;
+
+  bool _medir(ScrollMetrics m, int profundidad) {
+    if (profundidad == 0 && m.axis == Axis.vertical) {
+      final falta = (m.extentAfter - widget.aire).clamp(0.0, widget.alto);
+      if (falta != _falta) setState(() => _falta = falta);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _medir(n.metrics, n.depth),
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (n) => _medir(n.metrics, n.depth),
+          child: DesvanecidoInferior(alto: _falta, child: widget.child),
+        ),
+      );
+}
