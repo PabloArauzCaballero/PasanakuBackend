@@ -26,7 +26,7 @@ Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien
    lanzada a las 04:31 UTC, corridas 51897104873 y 51897104604, unos 75 minutos. La anterior, sobre `16d7ae1b8`, dio un solo rojo
    (`shell.e2e.ts:87`): se sacó entera la pieza `83e57687c`, que vuelve en el paso 2 (313). Contra `7db59ce4c`, servicios, base, app y
    despliegue son idénticos: los ensayos valen. Se fusiona a `dev` con merge commit cuando esté toda en verde, con iPhone, y estén los
-   vistos de R1 a R7 sobre esa punta, escritos en el PR (R1 todavía no dio ninguno desde `61372503e`; los demás renuevan por la diferencia).
+   vistos de R1 a R7 sobre esa punta: están todos menos R3, que renueva por la diferencia.
    Árbol esperado con `dev` en `0f9d66ea4`: `0bd9fb57691d7c3b49e7176c1a11ae1e3e05456b` (`git merge-tree --write-tree origin/dev <punta>`);
    si no coincide, unir `dev` y repetir la CI. Nadie suma nada más, salvo un rojo. D1 ensayó datos y T2 el dinero e invitaciones: bien.
    Falta, antes de TEST, terminar el ensayo del pase ida y vuelta (T1).
@@ -138,7 +138,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | Extracto en la app | `7eaded9d1`, y `bfa6ea46b` con dos retoques más (E4, rama `claude/e4-app-marketplace-20261225-h28`) | Paso 2. R2 aprobó el primero; faltan los retoques. La versión vieja `89e12bcba` se sacó con `94ab544e1`: antes de sumar la nueva, revertir ese revert |
 | 296 | `0b393c73a` | R4 y R5 conformes. Sin teléfono real |
 | 299 (#1201) | `c5b65fb87` | R4 conforme |
-| Guía que no se puede bajar (E16) | `83e57687c`, sacada con `5abea7ed5` | Paso 2 (313): dio rojo en la CI. Para sumarla, revertir ese revert, con la causa resuelta. R6 |
+| Guía que no se puede bajar (E16) | `83e57687c`, sacada con `5abea7ed5` | Paso 2 (313). Causa resuelta en `8ad7081be` (E16): un pedido en vuelo que fallaba después de navegar no se repetía. Para sumarla: revertir ese revert y encima ese commit. R6 |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | `b575dc935` (E4, sobre `759e7cb77`) | R2 y R7 conformes. Obligatorio. Pendiente sin frenar: quien quiere otro retiro igual todavía no puede confirmarlo; llega con la app de E2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | `6381968a3` (E4, encima del anterior) | R4 conforme por lectura; T1 en vivo. Kong y la app nueva salen juntos. Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
 | 303, semillas de tarifas sin repetidos | `c1d62f3a0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | R7 conforme (esquema y semillas; tarifas 445 pruebas, 0 fallas). R4 confirma la diferencia desde `4d2f017f0`. Obligatorio antes de subir a TEST. El control previo está en la guía de D1 |
