@@ -1,4 +1,4 @@
-> **AVANCE: 51 / 71 — 71,8 %.**
+> **AVANCE: 55 / 73 — 75,3 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -38,10 +38,13 @@
 | `-h34` (sobre `-h33`) | f510c6af5 | Quien audita solo se combina con roles que leen (condición 259) | Pedida; R4 aprobó 3351966b3, sujeto al CI y a que el usuario confirme la regla |
 | `claude/e13-roles-test-20261225` (`-h23` y `-h13`, sobre #1162) | 644fd0352 | **La unión para TEST.** Probada entera en el servidor y en el frente; falta Flutter. `evidencia/decima-tanda.txt` | Pedida |
 | `claude/e13-aviso-superusuarios-20261225` (sobre `dev`, para TEST) | 3fec37e42 | Las alarmas críticas llegan por correo a los superusuarios (condición 173) | **Aprobada** por R4; falta la unión que dé F1 |
-| `claude/e13-accesos-rigen-enseguida-20261225` (sobre 88e35be31, para TEST) | 7f9fa697e | Revocar o quitar un permiso rige enseguida (condición 276) | R4 y R5 sin P0 ni P1 en ac7db2068; falta que miren el último commit |
+| `claude/e13-accesos-rigen-enseguida-20261225` (sobre 88e35be31, para TEST) | 7f9fa697e | Revocar o quitar un permiso rige enseguida (condición 276) | **Aprobada** por R5; R4 corrió su suite en verde |
 | `claude/e13-guion-operador-20261226` | 7d475afbf | El guion de TEST ya no crea administradores sin ficha | Pedida a R4; corrida chica |
 | `claude/e13-semillas-dia-de-la-paz-20261226` | 2a329924c | Catálogos vigentes desde el día de La Paz (condición 281) | Sin pedir; corrida chica |
-| `claude/e13-union-arreglos-20261226` | abierta | Segunda tanda para TEST | Se pide al cerrarla |
+| `claude/e13-union-arreglos-20261226` | 61372503e | Última unión para TEST: #1196, con su CI corriendo | La siguen F1, R1, R4, R5, R6 y R7 |
+| `claude/e13-semillas-sin-repetidos-20261226` | 10556ae07 | 303, semillas de tarifas sin repetidos | **Aprobada** por R7 en 4d2f017f0 |
+| `claude/e13-bitacora-reservada-20261226` (sobre `-h34`) | 17062f93b | Permiso para lo reservado de la bitácora (236, PRODUCCIÓN) | Pedida a R4 |
+| `claude/e13-rol-retirado-20261226` | 46a6a3f38 | No se asigna un rol que se está retirando | Sin pedir; va en el paso 2 |
 | `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
 
 Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
@@ -55,6 +58,10 @@ Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`
 | H4.S1.M7 | El guion se niega a crear y solo retira su propia cuenta | `evidencia/guion-operador-retirado.txt` | PASS |
 | H4.S1.M8 | Diseño de la 290, segunda versión con lo que pidió R4 | `DISENO-290-PRIMEROS-ADMINISTRADORES.md` | Escrito, sin código |
 | H4.S1.M9 | De 67 filas que regían desde mañana a ninguna, sembrando a las 21:33 | `evidencia/semillas-dia-de-la-paz.txt` | PASS, dos corridas |
+| H4.S1.M10 | Tres cargos de Cumplimiento reciben el permiso; sembrado dos veces, 366 concesiones | pruebas de segregación y roles, contrato y barrido | PASS |
+| H4.S1.M12 | Unión cerrada: compila; grupos 908, notificaciones 698, organizador 151, publicidad 912, tarifas 445, transparencia 388, auditoría 517, backoffice 2.386 | suites completas y build de producción (465 kB) | PASS, 0 fallas; el CI sigue corriendo |
+| H4.S1.M13 | 303 | tarifas 448, cumplimiento 711 | PASS |
+| H4.S1.M14 | Asignar mientras se retira se niega | identidad 1.327 | PASS |
 | H1.S1.M1 | ADR-095 | `verificar_boveda.py` | TODO OK |
 | H1.S1.M4 | Permisos de tablero por área | semilla dos veces | PASS |
 | H1.S2.M1, M2, M3 | La base rechaza conflictos por los dos caminos y con cambios simultáneos | `integrationTest --tests '*Segregacion*'` | PASS, 12 pruebas |
@@ -138,18 +145,6 @@ Undécima tanda, 2026-12-25 (salidas en `evidencia/undecima-tanda.txt`):
 - Qué no anda: quedan rutas de `cumplimiento`, `transparencia`, `notificaciones` y `grupos` que piden un cargo.
 - Qué falta exactamente: convertir esas, cada una con su permiso; ninguna deja a dos cargos equivalentes con accesos distintos. Las 11 retiradas de `organizador` se borran con el contrato.
 - Dónde quedó: `-h13`, `-h15` y `-h22`, compilan y pasan. La lista vigente es `rutas-por-rol.txt`.
-
-### H4.S1.M10 — Permiso para lo reservado de la bitácora (condición 236)
-- Qué anda: la semilla lo crea y lo da a tres cargos; se genera sin errores.
-- Qué no anda: no se aplicó a una base ni se corrieron las pruebas de permisos.
-- Qué falta exactamente: sembrar dos veces, `SegregacionDeFuncionesTest`, `contractTest`, el visto de R4 y que Cumplimiento confirme los cargos.
-- Dónde quedó: `claude/e13-bitacora-reservada-20261226`, sobre `-h34`. Es de PRODUCCIÓN.
-
-### H4.S1.M12 — Segunda tanda para TEST
-- Qué anda: compila; núcleo financiero, 1.897 pruebas con 1 falla que dependía del orden, ya corregida y reproducida.
-- Qué no anda: el build de producción del backoffice pasa el tope de 550 kB; lo arregla E16.
-- Qué falta exactamente: recibir lo de E14, E16 y E1; regenerar una vez; repetir compilación, suites y build; entregar la punta a F1.
-- Dónde quedó: `claude/e13-union-arreglos-20261226`, compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

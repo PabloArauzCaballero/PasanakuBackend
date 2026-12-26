@@ -157,9 +157,11 @@ superadministradores sin el sí del usuario.
 | H4.S1.M7 | `sembrar_operador_test.sh` no crea administradores sin ficha | Sin argumentos se niega; `--retirar` no toca otra cuenta | `evidencia/guion-operador-retirado.txt` | HECHO |
 | H4.S1.M8 | Diseño de los dos primeros administradores de una base nueva (condición 290, PRODUCCIÓN) | Dice cuándo se niega, qué deja y cómo se prueba | `DISENO-290-PRIMEROS-ADMINISTRADORES.md` | HECHO |
 | H4.S1.M9 | Los catálogos rigen desde el día de La Paz (condición 281) | Sembrado a las 21:33, ninguna fila rige desde mañana | `evidencia/semillas-dia-de-la-paz.txt` | HECHO |
-| H4.S1.M10 | Permiso para ver lo reservado de la bitácora (condición 236, PRODUCCIÓN) | Solo tres cargos de Cumplimiento lo tienen | siembra dos veces, `SegregacionDeFuncionesTest` y `contractTest` | A MEDIAS |
+| H4.S1.M10 | Permiso para ver lo reservado de la bitácora (condición 236, PRODUCCIÓN) | Solo tres cargos de Cumplimiento lo tienen | siembra dos veces, `SegregacionDeFuncionesTest` y `contractTest` | HECHO |
 | H4.S1.M11 | Cargar por pantalla la ficha a una cuenta interna existente, entre dos personas (condición 289, PRODUCCIÓN) | Nadie se la carga a sí mismo y queda rastro | `integrationTest` y capturas miradas | TODO |
-| H4.S1.M12 | Unión de la segunda tanda para TEST | Compila; suites de lo que cambió y build del backoffice en verde | `claude/e13-union-arreglos-20261226` | A MEDIAS |
+| H4.S1.M12 | Unión de la segunda tanda para TEST | Compila; suites de lo que cambió y build del backoffice en verde | `claude/e13-union-arreglos-20261226` | HECHO |
+| H4.S1.M13 | 303, semillas de tarifas sin repetidos | Plan propio | `docs/trabajo/2026-12-26-e13-semillas-sin-repetidos/` en su rama | HECHO |
+| H4.S1.M14 | No se asigna un rol que otra persona está retirando | La asignación se niega y no queda escrita | `CU135QuitarPermisoEnSerieTest`, identidad completa | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
