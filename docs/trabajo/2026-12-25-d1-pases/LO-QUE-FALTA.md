@@ -1,23 +1,23 @@
 # Lo que falta aprobar para TEST: 38
 
-Generado el 26/12, 00:50 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:51 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
 | 116 | Los documentos de identidad los abre solo Cumplimiento | E13 y E7 | R4 y R6 ya aprobaron la de E13; falta la de E7 | 9 (#1175) y última | E7, con la 216 y la 218 en c2667a8c3 (provisoria, reemplaza a dc742fa6e): corren sus suites. Suma una tabla y tres columnas al esquema. Sin subir: espera el permiso del usuario |
-| 65 | Registrar o cambiar la cuenta destino de una persona pide código | E2 | R1 | 9 | La app, dentro de 297befa68 de E2, sin subir: espera el permiso del usuario |
-| 205 | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | E2 | R1 | 9 | La app, dentro de 297befa68 de E2, sin subir: espera el permiso del usuario |
-| 208 | La persona registra su cuenta bancaria desde la app con la segunda confirmación que pide el servidor, y cada rechazo de cargar, registrar y  | E2, con E4 | R1 | 9 | La app, dentro de 297befa68 de E2, sin subir; los textos de E4, aprobados. E8 la repite con servicios reales |
-| 181 | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app | E2; lo de E1 y E6, listo | R1 | 5 y 6 en `dev`, y 9 | Solo la app de E2, dentro de 297befa68: espera el permiso del usuario |
+| 65 | Registrar o cambiar la cuenta destino de una persona pide código | E2 | R1 | 9 | La app, dentro de 151e59329 de E2, sin subir: espera el permiso del usuario |
+| 205 | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | E2 | R1 | 9 | La app, dentro de 151e59329 de E2, sin subir: espera el permiso del usuario |
+| 208 | La persona registra su cuenta bancaria desde la app con la segunda confirmación que pide el servidor, y cada rechazo de cargar, registrar y  | E2, con E4 | R1 | 9 | La app, dentro de 151e59329 de E2, sin subir; los textos de E4, aprobados. E8 la repite con servicios reales |
+| 181 | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app | E2; lo de E1 y E6, listo | R1 | 5 y 6 en `dev`, y 9 | Solo la app de E2, dentro de 151e59329: espera el permiso del usuario |
 | 120 | Solo quien atiende hoy un negocio lee sus chats | E7 | R4 | última | Escrita en 737e695df, sin subir: espera el permiso del usuario |
 | 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7 | R4 y R2 | última | Dentro de c2667a8c3 (E7), sin subir: espera el permiso del usuario |
 | 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Dentro de c2667a8c3 (E7), sin subir: espera el permiso del usuario |
 | 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | #1182, dentro de la 9 (c801b368c, #1189); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía |
-| 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | Dentro de 297befa68, sin subir: espera el permiso del usuario |
-| 284 | Reintentar una operación de dinero desde la app es siempre la misma operación | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Local, sin subir: espera el permiso del usuario. E4 ya probó la compra, y pasa; faltan retiro, transferencia, QR, cuota y cuenta destino |
+| 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | Dentro de 151e59329, sin subir: espera el permiso del usuario |
+| 284 | Reintentar una operación de dinero desde la app es siempre la misma operación | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Dentro de 151e59329, sin subir: espera el permiso del usuario. E4 ya probó la compra, y pasa; faltan retiro, transferencia, QR, cuota y cuenta destino |
 | 285 | Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono | E5, con E3 | R4 | última, o la corrida chica | No tengo el commit. Alcanza a las fotos de chat, soporte y perfil; lo ya guardado se limpia al entregarlo, sin tocar el original. Limpiar al subir es la 111, de E9 |
-| 286 | Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) | E1 y E2 | R1 y R7 | la corrida chica | No tengo el commit. La parte de E2 va a necesitar el permiso del usuario |
+| 286 | Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) | E1 y E2 | R1 y R7 | la corrida chica | La app, dentro de 151e59329 de E2, sin subir: espera el permiso del usuario. Del servidor (E1) no tengo el commit |
 | 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | Los vistos sobre 9c383692c |
 | 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Los vistos sobre 903dd75ce (`-h31`). La consulta ya está probada y en la guía |
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | En `-h25`, sobre 1c25e8e20: fotos y audios, hecho; en curso, la operación adjunta y «te respondieron». «Mis reclamos», si llega |
@@ -48,9 +48,9 @@ Generado el 26/12, 00:50 UTC, mirado contra GitHub ese día, con las correccione
 | Qué | Cuántas | Cuáles |
 |---|---|---|
 | Con #1189, y después el ensayo final | 1 | 204 |
-| Con la última unión o la corrida chica | 18 | 209, 238, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 282, 228, 239, 243, 285, 286 |
+| Con la última unión o la corrida chica | 17 | 209, 238, 258, 261, 262, 269, 270, 275, 276, 234, 279, 280, 282, 228, 239, 243, 285 |
 | Escritas, y lo primero que falta es el permiso del usuario; después, revisión y unión | 16 | 116, 65, 205, 208, 181, 120, 216, 218, 277, 215, 224, 63, 111, 127, 245, 284 |
-| Con una parte que espera ese permiso | 3 | 202, 225, 7 |
+| Con una parte que espera ese permiso | 4 | 202, 225, 7, 286 |
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
 
