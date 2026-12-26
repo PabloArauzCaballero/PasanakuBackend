@@ -1,0 +1,54 @@
+{
+  "servicio": "identidad",
+  "operacion": "listarMedidasSinAviso",
+  "metodo": "get",
+  "ruta": "/identidad/medidas-cuenta/sin-aviso",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "medidas": [
+          {
+            "expedienteId": "aa4e63ee-5dd9-49f4-8797-3a1a0827bde2",
+            "cautelar": true,
+            "esperaDesde": "2026-01-15T10:30:00Z",
+            "dias": 0,
+            "situacion": "FALTA_EL_TEXTO"
+          }
+        ],
+        "siguiente": "4d0df666-464d-4032-8b40-e654935b0698"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "medidas": [],
+        "siguiente": "4d0df666-464d-4032-8b40-e654935b0698"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "medidas": [
+          {
+            "expedienteId": "aa4e63ee-5dd9-49f4-8797-3a1a0827bde2",
+            "cautelar": true,
+            "esperaDesde": "2026-01-15T10:30:00Z",
+            "dias": 0,
+            "situacion": "FALTA_EL_TEXTO"
+          }
+        ],
+        "siguiente": "4d0df666-464d-4032-8b40-e654935b0698"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-17",
+        "mensaje": "Fecha de nacimiento invalida",
+        "detalle": {},
+        "trazaId": "traza-listarMedidasSinAviso-rechazo"
+      }
+    }
+  }
+}

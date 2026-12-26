@@ -28,10 +28,9 @@ import org.yaml.snakeyaml.Yaml;
  * procedimiento que existe y esta completo, y a un aviso con la forma que
  * {@code notificaciones} acepta.
  *
- * <p>El doble de notificaciones (regla 65): este contrato no depende de que el evento de aviso
- * este sembrado ni de que el servicio corra; fija la FORMA del cuerpo
- * ({@code EntradaNotificacion}). Que cada alarma SUENE se prueba con incidentes inyectados en
- * {@code despliegue/ensayos/alarmas/ensayo_alarmas.sh}.
+ * <p>El doble de notificaciones (regla 65): este contrato no depende de que el evento de aviso este sembrado ni de que el
+ * servicio corra; fija la FORMA del cuerpo ({@code EntradaNotificacion}). Que cada alarma SUENE se prueba con incidentes
+ * inyectados en {@code despliegue/ensayos/alarmas/ensayo_alarmas.sh}.
  */
 class AlarmasContratoTest {
 
@@ -71,6 +70,7 @@ class AlarmasContratoTest {
             "cuentas_de_cobro_sin_comprobar",
             "falta_dinero_en_custodia",
             "sobra_dinero_en_custodia",
+            "medida_de_cuenta_sin_aviso",
             "prueba_de_alarmas");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
