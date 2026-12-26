@@ -71,8 +71,7 @@ public class NotificacionRepositorio {
      * La bandeja recibe SIEMPRE, aunque el push no llegue, y por cualquier canal (D-15, Pablo 2026-12-03: la bandeja es
      * el historial completo, salga el aviso por correo, push o ambos).
      *
-     * <p>Es la regla del shell movil y tambien la del backend: un aviso que solo
-     * existio como push es un aviso que se perdio si el telefono estaba apagado.
+     * <p>Un aviso que solo existio como push se perdio si el telefono estaba apagado: vale en la app y en el backend.
      */
     public UUID guardarEnBandeja(
             DSLContext dsl, UUID usuarioId, UUID notificacionId, String titulo, String resumen, String urlAccion) {
