@@ -1,6 +1,6 @@
 # Reporte — Revisión independiente R4
 
-> **AVANCE: 5 / 7 — 71,4 %.**
+> **AVANCE: 7 / 8 — 87,5 %.**
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/r4-revision-20261225`
 - Peldaño alcanzado: `TESTED` en lo completado, por suites locales. Nada se probó en un servidor.
@@ -10,9 +10,11 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | **#1196, última unión para TEST: CONFORME en `61372503e8e27ffd5bebed323e63e96428a335df`** (276, 258, #1023, 209, 228 con #1191, #1200) | tareas `test`, `webTest`, `contractTest` e `integrationTest` | PASS, ver Evidencia |
+| H1.S1.M1 | **#1196, última unión para TEST: CONFORME en `16d7ae1b80417ea094b3676df2a517573a39411e`**. Reemplaza al de `61372503e` | tareas `test`, `webTest`, `contractTest` e `integrationTest` | PASS, ver Evidencia |
 | H1.S1.M2 | #1201 (299): conforme en `c5b65fb87e4e59d727f3d507025c0cc4ff04bded` | `despliegue/host/pruebas/probar_choque_del_esquema.sh` | `fallos: 0` |
-| H1.S1.M3 y M4 | **Corrida chica: CONFORME en `759e7cb77b4dc06afaac8e21cd73608c8e0b2d70`** (285, 296, 262 partes 2 y 3, 299 y 300) | suites y prueba de acceso ajeno | PASS, ver Evidencia |
+| H1.S1.M3 y M4 | Corrida chica: conforme en `6d8dae67539` (285, 296, 262 partes 2 y 3, 299, 300 y contrato «3»). El visto de `759e7cb77` se retiró: tenía en rojo una prueba de contrato que R4 no había corrido | suites y prueba de acceso ajeno | PASS |
+| H1.S1.M7 | 303: conforme en `c1d62f3a0bc1423fa966d4d26586c9e6ba5f00b1` | esquema y siembra dos veces, controles | PASS |
+| H1.S1.M8 | 302: conforme en `18e035a6c809c0129ed9d56a4d7b107f71bc5d3a`. Los de `043a4db38` y `f4b6e333a` no valen | suites de los tres servicios | PASS |
 | H1.S1.M5 | 116, 120, 216 y 218: la punta `61372503e` no empeora respecto de `test` (`a1cea2507`). Por lectura | `git diff origin/test 61372503e` en los archivos que deciden cada tema | Sin pérdida de controles |
 
 ### Otros vistos vigentes
@@ -39,11 +41,7 @@
 Quedaron sin efecto, reemplazados por los de arriba: #1023 `f02c0632d`, 258 `9c383692c`, 280 `73e5698ae`.
 
 ## A medias
-### H1.S1.M7 — 303 (`4d2f017f051ef5ccafeca0ffb80aed194ad27431`)
-- Qué anda: el esquema aplica dos veces, la siembra repetida no agrega filas y la base rechaza un segundo impuesto vigente.
-- Qué no anda: `verificar_boveda.py` y `verificar_seguridad.py` en rojo: falta citar R-TAR-32 y la cifra de restricciones es 296.
-- Qué falta exactamente: que E13 corrija esos documentos, y confirmar por diferencia.
-- Dónde quedó: rama `claude/e13-semillas-sin-repetidos-20261226`. **No hay visto.**
+ninguna
 
 ## Pendiente
 | Qué | Punta | Qué falta |
@@ -74,6 +72,10 @@ ad6d00b34  (61372503e solo suma archivos de la app y sus documentos)
   publicidad         test 158 · webTest 212 · integrationTest 514  · contractTest 24 · 0 fallas
   comun-archivos 17 · comun-dominio 169 · 0 fallas
   adjunto de un chat: quien lo atiende lo abre; otro negocio, ventas, ex miembro y otro cliente: no encontrado
+18e035a6c unido con 6d8dae675 (7db59ce4c solo suma pantallas, pruebas de navegador y documentos)
+  grupos 915 · identidad 1354 · notificaciones 704 · 0 fallas
+7db59ce4c
+  comun-pruebas      contractTest 78 · testBarrido 11 · 0 fallas
 ```
 - Artifact de capturas: ninguno, R4 no cambia pantallas.
 
@@ -83,7 +85,7 @@ ad6d00b34  (61372503e solo suma archivos de la app y sus documentos)
 - Un servidor real, de TEST o de PRODUCCIÓN.
 
 ## Desvíos del plan
-- H1.S1.M7 se sumó durante la revisión.
+- H1.S1.M7 y M8 se sumaron durante la revisión.
 - La revisión de PRODUCCIÓN se cortó por pedido de la orquestadora, para cuidar la cuenta.
 
 ## Riesgos residuales
