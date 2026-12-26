@@ -15,7 +15,7 @@
 | Comparación (275) y ensayo de datos | **Bien** sobre 7db59ce4c, desde `test` 2cb096d08 y desde `dev` 0f9d66ea4 ([evidencia](./evidencia/paso-1-7db59ce4c.txt)). `piezas`: `SEGUIR` |
 | Ensayo de T1 | **Bien** (04:52 UTC): 18 servicios nuevos arriba, canales creados antes del corte, cuentas de servicio (13), frenos de cola y de interruptores, `guardadas` y vuelta atrás. Fue sobre 7db59ce4c, partiendo de una base con datos; ahí también anduvo invitar por número y entrar con el enlace (302), según F1 |
 | Tiempo de construcción en el servidor | **Falta leerlo.** Está en el registro del servidor: paso 1-E, fila 1-bis del sábado |
-| CI | #1196 pasó completa. En `dev` falta solo «Release iOS», relanzado por falta de máquina. La completa del PR: corrida 51973210685 |
+| CI | #1196 pasó completa y `dev` también, con «Release iOS» (corrida 51914842242, 16:47 UTC). La completa del PR: corrida 51973210685 |
 | Versión de contrato de la app, de «2» a «3» (E4) | Adentro del commit final. T1 lo comprueba en vivo; es condición del paso 1 |
 | PR a `test` | **Abierto en borrador: #1203**, rama `claude/d1-pase-test-20261227`. Chocaron los 18 archivos previstos, resueltos con la versión de `dev`; de `test` se suman solo 22 documentos. «Piezas»: `SEGUIR` |
 | Quedan para el paso 2, a propósito (F1) | bfa6ea46b, 7eaded9d1, 46a6a3f38 y a440deb6b |
