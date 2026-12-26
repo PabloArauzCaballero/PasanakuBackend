@@ -83,8 +83,8 @@ public class CU09CambiarCredencial {
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(9, 1), "No encontramos tu credencial."));
 
             if (!entrada.esRestablecimientoAsistido() && !hasheador.coincide(entrada.claveActual(), hashActual)) {
-                freno.anotarFallo(ctx, entrada.origen(), ahora);
-                throw new ErrorDeNegocio(CodigoError.de(9, 1), "La clave actual no coincide.");
+                freno.anotarFallo(dsl, ctx, entrada.origen(), ahora);
+                return SalidaCambio.rechazado(new ErrorDeNegocio(CodigoError.de(9, 1), "La clave actual no coincide."));
             }
             // El historial guarda las anteriores; la vigente entra recien al reemplazarla.
             if (hasheador.coincide(entrada.claveNueva(), hashActual)) {
@@ -133,7 +133,7 @@ public class CU09CambiarCredencial {
                             Map.of("usuarioId", usuario.toString()),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaCambio(cerradas, enfriamiento, corte);
+            return new SalidaCambio(cerradas, enfriamiento, corte, Optional.empty());
         });
     }
 
@@ -160,5 +160,15 @@ public class CU09CambiarCredencial {
             Duration duracionDelEnfriamiento,
             InvitacionesDeCuenta.Origen origen) {}
 
-    public record SalidaCambio(int sesionesCerradas, VentanaDeEnfriamiento enfriamiento, CorteDeCredencial corte) {}
+    /** @param rechazo la clave actual no coincidio: no se cambio nada, y el fallo queda al confirmar. Quien llama lo lanza despues */
+    public record SalidaCambio(
+            int sesionesCerradas,
+            VentanaDeEnfriamiento enfriamiento,
+            CorteDeCredencial corte,
+            Optional<ErrorDeNegocio> rechazo) {
+
+        static SalidaCambio rechazado(ErrorDeNegocio motivo) {
+            return new SalidaCambio(0, null, null, Optional.of(motivo));
+        }
+    }
 }

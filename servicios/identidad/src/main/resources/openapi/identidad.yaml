@@ -641,6 +641,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaPedidoDeClaveOlvidada' }
+        # 503 AP-CU04-16 con `Retry-After`, como el ingreso (ver 2.19.0): se decide antes de mirar la cuenta, igual para cualquiera
 
   /cuenta/clave-olvidada/confirmacion:
     post:
