@@ -116,6 +116,7 @@ public class CU18RegistrarCuentaDestino {
         }
 
         return datos.conContexto(ctx, dsl -> {
+            cuentas.turnarRegistros(dsl, ctx.usuarioId());
             // AP-CU18-02: la misma cuenta dos veces no es un error del usuario; se le
             // devuelve la que ya tiene.
             var repetida = cuentas.porHash(dsl, ctx.usuarioId(), enmascarada.hash());
