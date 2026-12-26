@@ -21,12 +21,20 @@ public class IndicadoresDelMayorRepositorio {
     /**
      * Lo movido por las transacciones APLICADAS de un tipo, en el periodo. Una transaccion reversada (CU-14 ejecutado)
      * no cuenta: lo que se devolvio no se cargo, ni se retiro, ni se cobro. Un reverso sin transaccion no movio plata (quedo como
-     * restitucion pendiente, AP-CU14-03): la original sigue contando.
+     * restitucion pendiente, AP-CU14-03): la original sigue contando, menos lo que se fue recuperando (CU-245). Lo que la empresa
+     * asumio como perdida no se resta: esa plata no volvio.
      */
     public Total porTipoDeTransaccion(DSLContext dsl, String tipo, Periodo periodo, Moneda moneda) {
         org.jooq.Record r = dsl.fetchOne(
                 """
-                        SELECT COALESCE(SUM(m.debe), 0), count(DISTINCT t.id)
+                        SELECT COALESCE(SUM(m.debe), 0) - (
+                                 SELECT COALESCE(SUM(CASE x.tipo WHEN 'CORRECCION' THEN -x.monto ELSE x.monto END), 0)
+                                   FROM nucleo_financiero.acto_de_restitucion x
+                                   JOIN nucleo_financiero.reverso_transaccion r ON r.id = x.reverso_transaccion_id
+                                   LEFT JOIN nucleo_financiero.acto_de_restitucion c ON c.id = x.corrige_id
+                                  WHERE x.estado = 'AUTORIZADO' AND COALESCE(c.tipo, x.tipo) IN ('RECUPERADA', 'PAGO')
+                                    AND r.transaccion_original_id = ANY (array_agg(DISTINCT t.id))),
+                               count(DISTINCT t.id)
                           FROM nucleo_financiero.transaccion_billetera t
                           JOIN nucleo_financiero.asiento_contable a ON a.origen_id = t.id AND a.estado = 'CONFIRMADO'
                           JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id

@@ -533,11 +533,11 @@ reglas:
 
   - id: ALR-19
     nombre: restituciones_pendientes
-    aviso: "Hay reversos que no se pudieron hacer porque la persona ya había gastado la plata. Tesorería tiene que verlos."
-    enlace: /operacion/reversos
+    aviso: "Hay reversos que no se pudieron hacer porque la persona ya había gastado la plata. Tesorería tiene que cerrarlos: recuperar, acordar pagos o asumir la pérdida."
+    enlace: /contabilidad/restituciones
     descripcion: >-
       Hace mas de :pendiente_horas horas que un reverso autorizado quedo como restitucion pendiente: no se movio nada (AP-CU14-03).
-      No se cobra solo ni afecta a la persona.
+      No se cobra solo ni afecta a la persona. No cuenta lo ya cerrado ni un acuerdo que va al dia (CU-245).
     cuenta_casos: true
     severidad: ALTA
     reservada: false

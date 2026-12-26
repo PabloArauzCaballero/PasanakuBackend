@@ -39,14 +39,16 @@ class AsientoDeRestitucion {
     /** Un acuerdo pide las cuentas de sus pagos: sin ellas quedaria firmado y sin poder registrar ninguno. */
     boolean definido(Tipo tipo, Moneda moneda) {
         return tipo == Tipo.CORRECCION
-                || cuentas.codigoDe(tipo == Tipo.ASUMIDA ? PERDIDA : COBRADA, moneda).isPresent()
+                || cuentas.codigoDe(tipo == Tipo.ASUMIDA ? PERDIDA : COBRADA, moneda)
+                                .isPresent()
                         && cuentas.codigoDe(POR_DEVOLVER, moneda).isPresent();
     }
 
     void exigirDefinido(Tipo tipo, Moneda moneda) {
         if (!definido(tipo, moneda)) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(245, 5), "Contabilidad todavia no definio con que cuentas se registra. No se guardo nada.");
+                    CodigoError.de(245, 5),
+                    "Contabilidad todavia no definio con que cuentas se registra. No se guardo nada.");
         }
     }
 

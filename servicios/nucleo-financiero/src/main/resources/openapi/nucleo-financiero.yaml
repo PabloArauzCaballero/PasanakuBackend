@@ -1984,6 +1984,117 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/restituciones:
+    get:
+      operationId: listarRestituciones         # CU-245
+      summary: Los reversos autorizados que no movieron plata, cuanto falta y sus actos
+      description: >-
+        De la que mas espera a la mas nueva. `falta` lo calcula la base desde los actos autorizados. `sePuedeCobrar` y `sePuedeAsumir`
+        dicen si Contabilidad ya definio con que cuentas se asienta. Sin nombres ni cuentas. Cursor (desde, id) ascendente. Exige
+        TESORERIA_OPERAR o CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.
+      parameters:
+        - { name: cerradas, in: query, required: false, schema: { type: boolean }, description: 'true = solo las cerradas, false = solo a las que les falta. Ausente = todas' }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay ninguna)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeRestituciones' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU245-07 PEDIDO_INVALIDO: despuesDe y despuesDeId van juntos
+        '403':
+          description: Sin TESORERIA_OPERAR ni CONTABILIDAD_LIBRO_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/restituciones/{reversoId}/actos:
+    post:
+      operationId: pedirActoDeRestitucion      # CU-245, primer acto
+      summary: Pedir que se registre un paso para cerrar una restitucion
+      description: >-
+        RECUPERADA (volvio todo lo que falta), ACUERDO (vuelve en pagos con fecha), PAGO (volvio una parte), ASUMIDA (perdida de la
+        empresa) o CORRECCION (contra-asiento de un acto autorizado). Solo registra el pedido, con quien lo pide tomado del token: el
+        asiento se escribe cuando OTRA persona lo autoriza. No toca ninguna billetera. Exige TESORERIA_OPERAR.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: reversoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaActoDeRestitucion' }
+      responses:
+        '201':
+          description: Pedido registrado, a la espera de otra persona. Repetir la misma clave devuelve el mismo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActoDeRestitucion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU245-01 RESTITUCION_NO_ENCONTRADA · AP-CU245-02 ACTO_NO_PENDIENTE (ya hay uno esperando)
+          # AP-CU245-03 IMPORTE_NO_COINCIDE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-05 SIN_DEFINICION_CONTABLE
+          # AP-CU245-06 CONSTANCIA_REPETIDA · AP-CU245-07 PEDIDO_INVALIDO
+          # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
+        '403':
+          description: Sin TESORERIA_OPERAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/restituciones/actos/{actoId}/autorizacion:
+    post:
+      operationId: autorizarActoDeRestitucion  # CU-245, segundo acto
+      summary: Autorizar un paso pedido por otra persona y escribir su asiento
+      description: >-
+        La persona sale del token y es distinta de quien lo pidio y de quienes participaron en el reverso. Se autoriza una sola vez.
+        Un ACUERDO no lleva asiento. Exige TESORERIA_OPERAR.
+      parameters:
+        - { name: actoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Autorizado, con su asiento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActoDeRestitucion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU245-02 ACTO_NO_PENDIENTE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-05 SIN_DEFINICION_CONTABLE
+          # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
+        '403':
+          description: Sin TESORERIA_OPERAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/restituciones/actos/{actoId}/rechazo:
+    post:
+      operationId: rechazarActoDeRestitucion   # CU-245, la otra salida
+      summary: Rechazar un paso pendiente, o retirarlo quien lo pidio
+      description: No escribe ningun asiento y libera la restitucion para pedir otro. Exige TESORERIA_OPERAR.
+      parameters:
+        - { name: actoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoDeActo' }
+      responses:
+        '200':
+          description: Quedo RECHAZADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActoDeRestitucion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU245-02 ACTO_NO_PENDIENTE · AP-CU245-04 NO_LO_DECIDE · AP-CU245-07 PEDIDO_INVALIDO
+          # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
+        '403':
+          description: Sin TESORERIA_OPERAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/reversos:
     get:
       operationId: listarReversos             # CU-14 (backoffice carril A · H8)
@@ -1996,7 +2107,7 @@ paths:
           required: false
           schema:
             type: array
-            items: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION] }
+            items: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION, RESTITUCION_CERRADA] }
             minItems: 1
             maxItems: 5
           style: form
@@ -3069,8 +3180,8 @@ components:
           description: 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
         estado:
           type: string
-          enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION]
-          description: PENDIENTE_DE_RESTITUCION = se autorizo, pero la plata ya se habia gastado y no se movio nada (AP-CU14-03).
+          enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO, PENDIENTE_DE_RESTITUCION, RESTITUCION_CERRADA]
+          description: PENDIENTE_DE_RESTITUCION = se autorizo, pero la plata ya se habia gastado y no se movio nada (AP-CU14-03). RESTITUCION_CERRADA = despues se recupero o se asumio la perdida (CU-245).
         solicitadaEn: { type: string, format: date-time }
         ejecutadaEn: { type: [string, 'null'], format: date-time, description: Nula mientras no se haya devuelto la plata. }
     PaginaDeBloqueos:
@@ -3608,6 +3719,79 @@ components:
       properties:
         items: { type: array, items: { $ref: '#/components/schemas/Reparto' } }
         proximo: { type: string, format: uuid }
+    TipoDeActoDeRestitucion: { type: string, enum: [RECUPERADA, ACUERDO, PAGO, ASUMIDA, CORRECCION] }
+    CuotaDeRestitucion:
+      type: object
+      additionalProperties: false
+      required: [venceEn, monto]
+      properties:
+        venceEn: { type: string, format: date }
+        monto: { type: string, pattern: '^\d{1,12}\.\d{2}$', description: En la moneda del acto }
+    EntradaActoDeRestitucion:
+      type: object
+      additionalProperties: false
+      required: [tipo, importe, motivo, comprobante]
+      properties:
+        tipo: { $ref: '#/components/schemas/TipoDeActoDeRestitucion' }
+        importe: { $ref: '#/components/schemas/Dinero' }
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+        comprobante: { type: string, minLength: 1, maxLength: 80, description: La constancia (numero o referencia del documento). Sin datos personales }
+        recibidoEn: { type: string, format: date, description: 'Solo RECUPERADA y PAGO: el dia en que entro la plata' }
+        toleranciaDias: { type: integer, minimum: 0, maximum: 30, description: 'Solo ACUERDO: dias de atraso antes de volver a la alarma' }
+        corrigeId: { type: string, format: uuid, description: 'Solo CORRECCION: el acto autorizado que estaba mal' }
+        cuotas: { type: array, maxItems: 36, items: { $ref: '#/components/schemas/CuotaDeRestitucion' }, description: Solo ACUERDO }
+    EntradaRechazoDeActo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    ActoDeRestitucion:
+      type: object
+      additionalProperties: false
+      required: [id, tipo, importe, motivo, comprobante, estado, solicitadoPor, solicitadoEn, cuotas]
+      properties:
+        id: { type: string, format: uuid }
+        tipo: { $ref: '#/components/schemas/TipoDeActoDeRestitucion' }
+        importe: { $ref: '#/components/schemas/Dinero' }
+        motivo: { type: string }
+        comprobante: { type: string }
+        recibidoEn: { type: string, format: date }
+        toleranciaDias: { type: integer }
+        corrigeId: { type: string, format: uuid }
+        estado: { type: string, enum: [SOLICITADO, AUTORIZADO, RECHAZADO] }
+        solicitadoPor: { type: string, format: uuid }
+        solicitadoEn: { type: string, format: date-time }
+        resueltoPor: { type: string, format: uuid }
+        resueltoEn: { type: string, format: date-time }
+        motivoRechazo: { type: string }
+        asientoId: { type: string, format: uuid }
+        cuotas: { type: array, items: { $ref: '#/components/schemas/CuotaDeRestitucion' } }
+    Restitucion:
+      type: object
+      additionalProperties: false
+      required: [reversoId, transaccionOriginalId, tipoDeTransaccion, motivo, importe, falta, desde, cerrada, acuerdoAlDia, sePuedeCobrar, sePuedeAsumir, actos]
+      properties:
+        reversoId: { type: string, format: uuid }
+        transaccionOriginalId: { type: string, format: uuid }
+        tipoDeTransaccion: { $ref: '#/components/schemas/TipoDeMovimiento' }
+        motivo: { type: string, description: El motivo del reverso }
+        importe: { $ref: '#/components/schemas/Dinero' }
+        falta: { $ref: '#/components/schemas/Dinero' }
+        desde: { type: string, format: date-time }
+        cerrada: { type: boolean }
+        acuerdoAlDia: { type: boolean }
+        sePuedeCobrar: { type: boolean }
+        sePuedeAsumir: { type: boolean }
+        actos: { type: array, items: { $ref: '#/components/schemas/ActoDeRestitucion' } }
+    PaginaDeRestituciones:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/Restitucion' } }
+        proximoDespuesDe: { type: string, format: date-time }
+        proximoDespuesDeId: { type: string, format: uuid }
     PaginaDeAsientos:
       type: object
       additionalProperties: false

@@ -122,7 +122,13 @@ public class RestitucionesRepositorio {
 
     /** {@code SOLICITADO -> estado}, solo si sigue pendiente. */
     public boolean resolver(
-            DSLContext dsl, UUID actoId, Estado estado, UUID quien, String motivo, UUID asientoId, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID actoId,
+            Estado estado,
+            UUID quien,
+            String motivo,
+            UUID asientoId,
+            OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         UPDATE nucleo_financiero.acto_de_restitucion

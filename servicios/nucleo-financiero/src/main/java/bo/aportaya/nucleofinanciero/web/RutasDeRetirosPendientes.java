@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 
 /** CU-11 / CU-149 · los retiros que esperan, para Tesoreria. Por setter, como el libro de asientos. */
-abstract class RutasDeRetirosPendientes extends RutasDelLibroDeAsientos {
+abstract class RutasDeRetirosPendientes extends RutasDeRestituciones {
 
     private SesionDeLaPeticion sesionDePendientes;
     private ObjectProvider<ConsultarRetirosPendientes> pendientes;

@@ -4520,13 +4520,15 @@ CREATE TRIGGER tg_reverso_queda
 
 -- R-BIL-58 y R-BIL-59 · cerrar una restitución: un reverso autorizado que no movió plata porque ya se había gastado (CU-245)
 --
--- Lo que falta sale de los actos AUTORIZADOS y de nada más: lo recuperado y lo asumido lo bajan, una corrección lo vuelve a subir.
+-- Lo que falta sale de los actos AUTORIZADOS y de nada más: lo recuperado y lo asumido lo bajan, una corrección de eso lo vuelve a subir.
+-- Un acuerdo no lo mueve, y corregirlo tampoco.
 -- Cero si el reverso sí movió plata. Es la única definición: la usan el servicio, los listados y la alarma.
 CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_restitucion_pendiente(p_reverso UUID) RETURNS NUMERIC AS $$
   SELECT CASE WHEN r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
               THEN r.monto_reversado - COALESCE((
-                SELECT sum(CASE a.tipo WHEN 'CORRECCION' THEN -a.monto WHEN 'ACUERDO' THEN 0 ELSE a.monto END)
+                SELECT sum(CASE WHEN COALESCE(c.tipo, a.tipo) = 'ACUERDO' THEN 0 WHEN a.tipo = 'CORRECCION' THEN -a.monto ELSE a.monto END)
                   FROM nucleo_financiero.acto_de_restitucion a
+                  LEFT JOIN nucleo_financiero.acto_de_restitucion c ON c.id = a.corrige_id
                  WHERE a.reverso_transaccion_id = r.id AND a.estado = 'AUTORIZADO'), 0)
               ELSE 0 END
     FROM nucleo_financiero.reverso_transaccion r WHERE r.id = p_reverso

@@ -122,10 +122,11 @@ public class CU245CerrarRestitucion {
             UUID asientoId =
                     switch (acto.tipo()) {
                         case ACUERDO -> null;
-                        case CORRECCION -> corregido(dsl, acto)
-                                .asientoId()
-                                .map(a -> asiento.corregir(dsl, a, acto.motivo(), ctx))
-                                .orElse(null);
+                        case CORRECCION ->
+                            corregido(dsl, acto)
+                                    .asientoId()
+                                    .map(a -> asiento.corregir(dsl, a, acto.motivo(), ctx))
+                                    .orElse(null);
                         default -> asiento.escribir(dsl, acto, ctx);
                     };
             resolver(dsl, acto, Estado.AUTORIZADO, ctx.usuarioId(), null, asientoId, ahora);
@@ -165,7 +166,8 @@ public class CU245CerrarRestitucion {
     private ActoDeRestitucion pendiente(DSLContext dsl, UUID actoId) {
         var visto = restituciones.acto(dsl, actoId).orElseThrow(() -> noPendiente());
         restituciones.bloquear(dsl, visto.reversoId());
-        return restituciones.acto(dsl, actoId)
+        return restituciones
+                .acto(dsl, actoId)
                 .filter(ActoDeRestitucion::pendiente)
                 .orElseThrow(() -> noPendiente());
     }
@@ -173,8 +175,8 @@ public class CU245CerrarRestitucion {
     private Restitucion restitucion(DSLContext dsl, UUID reversoId) {
         return restituciones
                 .ver(dsl, reversoId, LocalDate.ofInstant(reloj.ahora(), Reloj.ZONA))
-                .orElseThrow(() -> new ErrorDeNegocio(
-                        CodigoError.de(245, 1), "Ese reverso no existe o no dejo nada pendiente."));
+                .orElseThrow(() ->
+                        new ErrorDeNegocio(CodigoError.de(245, 1), "Ese reverso no existe o no dejo nada pendiente."));
     }
 
     private void exigirQuePueda(DSLContext dsl, Restitucion r, UUID persona, Ajenos comprobados) {
@@ -203,7 +205,9 @@ public class CU245CerrarRestitucion {
     private static void exigirImporte(Pedido p, Restitucion r, Optional<ActoDeRestitucion> corregido) {
         Dinero esperado = corregido.map(ActoDeRestitucion::monto).orElse(r.falta());
         boolean bien = p.monto().moneda() == esperado.moneda()
-                && (p.tipo() == Tipo.PAGO ? !p.monto().esMayorQue(esperado) : p.monto().equals(esperado));
+                && (p.tipo() == Tipo.PAGO
+                        ? !p.monto().esMayorQue(esperado)
+                        : p.monto().equals(esperado));
         if (!bien) {
             throw new ErrorDeNegocio(
                     CodigoError.de(245, 3),
@@ -225,7 +229,8 @@ public class CU245CerrarRestitucion {
                 && (p.tipo() == Tipo.ACUERDO) == !p.cuotas().isEmpty()
                 && (p.tipo() == Tipo.CORRECCION) == p.corrigeId().isPresent()
                 && p.cuotas().size() <= CUOTAS_MAXIMAS
-                && p.cuotas().stream().allMatch(c -> c.monto().signum() > 0 && !c.venceEn().isBefore(hoy));
+                && p.cuotas().stream()
+                        .allMatch(c -> c.monto().signum() > 0 && !c.venceEn().isBefore(hoy));
         if (!bien) {
             throw new ErrorDeNegocio(CodigoError.de(245, 7), "Falta un dato o sobra uno para ese tipo de cierre.");
         }

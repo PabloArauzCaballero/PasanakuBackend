@@ -26,7 +26,7 @@ public class SolicitudesDeReversoRepositorio {
               SELECT s.id, s.transaccion_original_id, s.tipo, s.motivo, s.estado, s.solicitada_por, s.solicitada_en,
                      COALESCE(s.autorizada_por, s.rechazada_por) AS resuelta_por, s.resuelta_en, s.motivo_rechazo,
                      r.transaccion_reverso_id,
-                     s.estado = 'EJECUTADA' AND r.transaccion_reverso_id IS NULL AS restitucion
+                     s.estado = 'EJECUTADA' AND nucleo_financiero.fn_bil_restitucion_pendiente(r.id) > 0 AS restitucion
                 FROM nucleo_financiero.solicitud_reverso s
                 LEFT JOIN nucleo_financiero.reverso_transaccion r ON r.id = s.reverso_transaccion_id
               UNION ALL

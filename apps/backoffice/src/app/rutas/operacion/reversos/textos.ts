@@ -8,7 +8,7 @@ export const textosReversos = {
   filtroEtiqueta: 'Estado',
   ayudaBusqueda: 'El estado se filtra en el servidor. La búsqueda mira la página cargada: motivo, quién autorizó, transacción, monto, tipo o estado.',
   pendiente: 'Sin ejecutar',
-  estados: { SOLICITADO: 'Solicitado', AUTORIZADO: 'Autorizado', EJECUTADO: 'Ejecutado', RECHAZADO: 'Rechazado', PENDIENTE_DE_RESTITUCION: 'Pendiente de restitución' },
+  estados: { SOLICITADO: 'Solicitado', AUTORIZADO: 'Autorizado', EJECUTADO: 'Ejecutado', RECHAZADO: 'Rechazado', PENDIENTE_DE_RESTITUCION: 'Pendiente de restitución', RESTITUCION_CERRADA: 'Restitución cerrada' },
   restitucion: 'La plata ya se había gastado: no se devolvió nada.',
   tipos: { ANULACION: 'Anulación', CONTRACARGO: 'Contracargo', ERROR_OPERATIVO: 'Error operativo', ORDEN_AUTORIDAD: 'Orden de autoridad' },
   columnas: { reversoId: 'Reverso', solicitadaEn: 'Solicitado el', tipo: 'Tipo', estado: 'Estado', montoReversado: 'Monto reversado', motivo: 'Motivo', autorizadaPor: 'Autorizado por', transaccionOriginalId: 'Transacción original', ejecutadaEn: 'Ejecutado el' },
