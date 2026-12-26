@@ -64,7 +64,7 @@ for (const vista of VISTAS) {
         await expect(page.getByText(vista.espera).first()).toBeVisible()
         if (vista.nombre === 'formulario') {
           await page.getByRole('button', { name: 'Registrar un paso' }).last().click()
-          await page.getByLabel('Qué pasó', { exact: true }).selectOption('ACUERDO')
+          await page.getByRole('dialog').getByLabel('Qué pasó', { exact: true }).selectOption('ACUERDO')
           await page.getByRole('button', { name: 'Agregar otro pago' }).click()
           await page.getByRole('button', { name: 'Registrar', exact: true }).click()
           await expect(page.getByText('Completá la fecha y el importe de cada pago')).toBeVisible()

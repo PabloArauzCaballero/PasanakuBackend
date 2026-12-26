@@ -20,7 +20,7 @@ import { textosRestituciones } from './textos'
   template: `
     @let r = restitucion();
     <div class="cabeza">
-      <h2>{{ t.falta }} <ap-monto [monto]="r.falta.monto" [moneda]="r.falta.moneda" /> <small>{{ t.de }} <ap-monto [monto]="r.importe.monto" [moneda]="r.importe.moneda" /></small></h2>
+      <h2>{{ t.falta }} <ap-monto [monto]="r.falta.monto" [moneda]="r.falta.moneda" />&ngsp;<small>{{ t.de }} <ap-monto [monto]="r.importe.monto" [moneda]="r.importe.moneda" /></small></h2>
       <ap-chip-estado [tono]="situacion().tono">{{ situacion().texto }}</ap-chip-estado>
     </div>
     <dl>
