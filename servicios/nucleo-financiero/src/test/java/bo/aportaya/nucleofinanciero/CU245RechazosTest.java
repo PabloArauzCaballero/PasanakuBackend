@@ -141,7 +141,8 @@ class CU245RechazosTest extends BaseDeRestituciones {
     void laBaseLoExige() {
         var acto = hecho(cobro("PAGO", "10.00", "deposito 80-" + reverso));
         String id = acto.path("id").asText();
-        assertThat(rechazaLaBase("UPDATE nucleo_financiero.acto_de_restitucion SET monto = 1 WHERE id = '%s'".formatted(id)))
+        assertThat(rechazaLaBase(
+                        "UPDATE nucleo_financiero.acto_de_restitucion SET monto = 1 WHERE id = '%s'".formatted(id)))
                 .contains("R-BIL-58");
         assertThat(rechazaLaBase("DELETE FROM nucleo_financiero.acto_de_restitucion WHERE id = '%s'".formatted(id)))
                 .contains("R-BIL-58");

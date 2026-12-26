@@ -64,7 +64,8 @@ class RestitucionesWebTest {
     }
 
     @Test
-    @DisplayName("pedir, autorizar y rechazar · sin sesion 401; sin TESORERIA_OPERAR 403, aunque lea el libro o autorice reversos")
+    @DisplayName(
+            "pedir, autorizar y rechazar · sin sesion 401; sin TESORERIA_OPERAR 403, aunque lea el libro o autorice reversos")
     void decidir() throws Exception {
         mvc.perform(con(post("/contabilidad/restituciones/{reversoId}/actos", ID), ACTO))
                 .andExpect(status().isUnauthorized());

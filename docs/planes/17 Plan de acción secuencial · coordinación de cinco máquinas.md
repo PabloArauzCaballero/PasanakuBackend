@@ -574,7 +574,7 @@ Qué carril ocupa tu atención en cada tramo. Los que no figuran corren en segun
 | Tramo | Primer plano | Por qué ese |
 | :-: | --- | --- |
 | **T0** | P1 · Fase 0 | Los cimientos no se delegan: cada decisión de acá se paga veinte fases |
-| **T1** | P1 · Fases 1 y 2 | `comun/` y la frontera transaccional son la plantilla de los 152 CU |
+| **T1** | P1 · Fases 1 y 2 | `comun/` y la frontera transaccional son la plantilla de los 153 CU |
 | **T2** | P1 · 1A identidad · **y** P3 · F1 sistema de diseño | El primer módulo real y el único carril con decisiones estéticas irreversibles |
 | **T3** | P2 · 2A billetera · **y** P1 · 2C grupos | Billetera es el carril con más fronteras transaccionales del proyecto |
 | **T4** | P1 · F3 móvil · **y** P2 · 3A aportes | La primera pantalla real de producto y el cobro con QR |
