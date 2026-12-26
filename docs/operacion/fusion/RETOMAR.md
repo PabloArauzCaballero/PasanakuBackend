@@ -60,11 +60,12 @@ sin `[skip ci]`.
 | Condición | Commit | Vistos que faltan |
 |---|---|---|
 | 285 | `453031e1c` | R4, R5 |
-| 262, partes 2 y 3 | `3a4f7ad0f`, `b327a4b0f` | R3, R4; subir el contrato a conversaciones 0.5.0 |
+| 262, partes 2 y 3 | `9ac9f3ba0` | R3 conforme en `b327a4b0f`; falta R4 |
+| Adjuntos del chat en el portal | `4f0ff5e6f` | R3; va después de la anterior |
 | 281 | `2a329924c` | revisión |
 | Guion del operador de TEST | `7d475afbf` | revisión |
 | Extracto en la app | `89e12bcba` | R2 |
-| 296 | en curso (E5) | R4, R5 |
+| 296 | `0b393c73a` | R4, R5; va después de la 285. Sin teléfono real |
 | 63, 215 y 224 (#1202, borrador) | `dcd6582cd` | Vistos; actualizarla sobre la última unión. La 224 es obligatoria para el TEST completo |
 | 299 (#1201) | `c5b65fb87` | R4 |
 | Punta de E3 (#1178) | `500ad3989` | Correrla completa; R2, R3 |
@@ -134,6 +135,6 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 ## Números libres
 
 nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 ·
-cumplimiento 3.7.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
+cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
 AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 299.
