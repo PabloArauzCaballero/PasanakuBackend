@@ -1,4 +1,8 @@
-# TEST en dos pasos (es el plan vigente)
+# TEST en dos pasos (plan reemplazado el 26/12)
+
+> **Ya no vale.** El dueño pidió todo en TEST el domingo 27/12, en **un solo pase**. Manda la [HOJA-CORTA.md](./HOJA-CORTA.md) y, para el detalle, la [guía](./GUIA-DEL-PASE.md). Esto queda como registro de por qué se había partido en dos y de las condiciones de cada parte.
+>
+> **Si las dos tandas nuevas no llegan a tiempo,** se puede pasar solo lo del paso 1, con el PR #1203 y el código `2dbb9fbc1`: esa guía está en el historial, en el commit `8dc8f2a4f`. Lo decide la orquestadora.
 
 **El usuario eligió dos pasos el 26/12**, en el chat de la orquestadora. Este archivo nació como «plan B». Actualizado: 26/12, 16:25 UTC. Sale de leer código y de ensayos con datos sintéticos.
 

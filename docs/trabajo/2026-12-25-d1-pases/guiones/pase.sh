@@ -43,7 +43,7 @@ juzgar() {
 }
 
 correr() { # etapa · «para»: se detiene en el primer PARAR
-  local _id _etapas _reglas _que _linea _f _rc _v _total _i=0 _vueltas _r _mostrar; _FALTAN=0
+  local _id _etapas _reglas _que _linea _f _rc _v _total _i=0 _vueltas _r _mostrar _seg; _FALTAN=0
   _total=$(awk -F'\t' -v e="$1" 'index("," $2 ",", "," e ",")' "$_P/bloques/indice.tsv" | wc -l)
   [ "$_total" -gt 0 ] || { echo "PARAR: no hay comandos para «$1»"; exit 1; }
   _RESUMEN=$_SALIDAS/resumen-$1.txt; echo "$1 · codigo ${PASE:0:9} · $(TZ=America/La_Paz date '+%d/%m %H:%M')" > "$_RESUMEN"
@@ -52,7 +52,8 @@ correr() { # etapa · «para»: se detiene en el primer PARAR
     _i=$((_i + 1)); _f=$_SALIDAS/$1-$_id.txt; IFS='~' read -ra _r <<< "${_reglas// | /\~}"
     _vueltas=$(printf '%s\n' "${_r[@]}" | sed -n 's/^esperar=//p'); _vueltas=${_vueltas:-0}
     case " ${_r[*]} " in *" toca-la-base "*) date > "$_P/estado/base-tocada" ;; esac
-    printf '[%s/%s] %s ... ' "$_i" "$_total" "$_que"
+    _seg=$(grep -oE '\bsleep [0-9]{3,}' "$_P/bloques/$_id.sh" | grep -oE '[0-9]+' | sort -n | tail -1)
+    printf '[%s/%s] %s%s ... ' "$_i" "$_total" "$_que" "${_seg:+ (espera $((_seg / 60)) minutos)}"
     while :; do
       cd "$_RAIZ" || exit 1
       (umask 077; : > "$_f")

@@ -84,7 +84,7 @@ j_colas() {
   [ "$r$c" = 00 ] && echo SEGUIR || echo "AVISAR: apartados sin reprocesar: $r reembolsos y $c comisiones"
 }
 j_incompatibles() {
-  local s1 s2 n; read -r s1 s2 <<< "$(filas_de "$1" | paste -sd' ')"; n=$(columna "$1" administradores_de_accesos)
+  local s1 s2 n; read -r s1 s2 _ <<< "$(filas_de "$1" | paste -sd' ')"; n=$(columna "$1" administradores_de_accesos)
   [ -n "$s2" ] && [ -n "$n" ] || { echo "PARAR: no se pudo leer"; return; }
   [ "$s2" = 0 ] || { echo "PARAR: S2 no esta vacia"; return; }
   [ "$n" -ge 2 ] || { echo "PARAR: hay $n personas que administran accesos y hacen falta 2"; return; }

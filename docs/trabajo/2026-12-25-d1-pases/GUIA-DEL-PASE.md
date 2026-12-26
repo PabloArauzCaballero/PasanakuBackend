@@ -52,7 +52,7 @@ cd /opt/aportaya && git -C repo fetch -q origin claude/s2-guia-pase-completo-202
 
 **El orden que no se cambia**, porque al revés los servicios sin cuenta quedan caídos:
 
-1. Las once cuentas de servicio cargadas en Coolify (paso 1). El paso 1-B lo comprueba.
+1. Las trece cuentas de servicio cargadas en Coolify (paso 1). El paso 1-B lo comprueba: sin las trece, el despliegue no empieza.
 2. Los guiones nuevos instalados en el servidor (paso 4-C). Ese paso lo comprueba, y vuelve a mirar las cuentas.
 3. Recién ahí, la fusión en `test` (paso 5).
 
@@ -248,9 +248,9 @@ piezas() {
   mira "entregas pagadas de antes, con fecha y monto (304)" sql/15_infra/correccion_304_entrega_pagada.sql entrega_fondo
   mira "pruebas de punta a punta que corren de verdad (305)" scripts/ci/e2e_ejecutadas.py def
   mira "el ticket vencido avisa a quien atiende (306)" servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml TICKET_ATENDER
-  mira "invitacion que no corresponde (309)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_unirse_por_enlace.dart 309
+  mira "invitacion que no corresponde (309)" apps/movil/lib/pantallas/pasanaku/pantalla_unirse.dart 309
   mira "invitar a otro numero con otra clave (311)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_invitar_al_grupo.dart 'claveDe\('
-  mira "anular una invitacion en la app (312)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_anular_invitacion.dart revocacion
+  mira "anular una invitacion en la app (312)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_anular_invitacion.dart revocarInvitacionDelGrupo
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
 git -C repo fetch -q origin "$PASE" && piezas repo FETCH_HEAD
@@ -288,7 +288,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 
-**Las cuentas de servicio.** Once hacen falta para arrancar. **Antes, lo automático en pausa**, para que cargar variables no despliegue nada:
+**Las cuentas de servicio.** Once hacen falta para arrancar, y dos más para que el despliegue empiece. **Antes, lo automático en pausa**, para que cargar variables no despliegue nada:
 
 <!-- pase: cuentas | seguir -->
 ```bash
@@ -301,17 +301,36 @@ Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya es
 <!-- pase: cuentas | juez=cuentas -->
 ```bash
 bajar_cuentas() { mkdir -p pase; git -C repo fetch -q origin "$PASE" && git -C repo show FETCH_HEAD:despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh > pase/cuentas.sh; }
-bajar_cuentas && bash pase/cuentas.sh | tail -18
+bajar_cuentas && bash pase/cuentas.sh 2>&1 | grep -v '^\[aviso\]' | tail -40
 for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] || echo "SIN ARCHIVO $s"; done
 ```
 
-Cada una tiene que decir `cuenta=si clave=si asignado=si totp=si registrada=si`. Cargar en Coolify las tres variables de cada archivo de `/opt/aportaya/secretos/`. Una línea `SIN ARCHIVO` se acepta solo si las
-tres ya están en Coolify, y eso lo comprueba el paso 1-B. Si `aportes` dice `rol=falta`, **parar**: falta desplegar #1001. En `alarmas` y `notificaciones`, `rol=falta` es normal en este paso: el guion las saltea y se crean después, con el esquema nuevo. Si el pase trae #999, se suma la cuenta de `notificaciones`; antes, comprobar que su teléfono esté libre. Tiene que salir `0`:
+Cada una tiene que decir `cuenta=si clave=si asignado=si totp=si registrada=si`. Cargar en Coolify las tres variables de cada archivo de `/opt/aportaya/secretos/`. Con una línea `SIN ARCHIVO`, parar: si las
+tres ya están en Coolify, avisar a la orquestadora para seguir. Si `aportes` dice `rol=falta`, **parar**: falta desplegar #1001. En `alarmas` y `notificaciones`, `rol=falta` es normal en este paso: el guion las saltea y se crean después, con el esquema nuevo. Si el pase trae #999, se suma la cuenta de `notificaciones`; antes, comprobar que su teléfono esté libre. Tiene que salir `0`:
 
 <!-- pase: cuentas | dice=^0$ -->
 ```bash
 sql -tAc "SELECT count(*) FROM identidad.usuario WHERE telefono_e164 = '+59100009014' AND codigo_publico <> 'SVCNOTIFICA'"
 ```
+
+**Las cuentas de `alarmas` y `notificaciones` se preparan ahora, y nacen después.** El despliegue nuevo no empieza si en Coolify faltan sus seis variables, y su cargo recién existe con el esquema nuevo. Por eso se generan primero los dos archivos, con valores al azar; el guion de cuentas usa esos mismos valores cuando crea la cuenta, en el paso 7. No muestra claves, y no cambia un archivo que ya está:
+
+<!-- pase: cuentas | seguir -->
+```bash
+preparar_cuentas() {
+  local par s p t f; mkdir -p /opt/aportaya/secretos; chmod 700 /opt/aportaya/secretos
+  for par in notificaciones:NOTIFICACIONES:+59100009014 alarmas:ALARMAS:+59100009012; do
+    IFS=: read -r s p t <<< "$par"; f=/opt/aportaya/secretos/$s-cuenta-servicio-test.env
+    grep -qF " $t $p " pase/cuentas.sh || { echo "PARAR: el guion de cuentas usa otros datos para $s"; return; }
+    [ -s "$f" ] || ( umask 077; python3 -c 'import base64,secrets,sys; p,t=sys.argv[1:]; print(f"{p}_SERVICIO_TELEFONO={t}\n{p}_SERVICIO_CLAVE={secrets.token_urlsafe(32)}\n{p}_SERVICIO_TOTP_SEMILLA={base64.b32encode(secrets.token_bytes(20)).decode()}")' "$p" "$t" > "$f" )
+    [ "$(grep -cE "^${p}_SERVICIO_(TELEFONO|CLAVE|TOTP_SEMILLA)=.+" "$f")" = 3 ] || { echo "PARAR: $f esta incompleto"; return; }
+  done
+  echo SEGUIR
+}
+preparar_cuentas
+```
+
+Son entonces **trece archivos y 39 variables** para cargar en Coolify.
 
 **`clave=si` no alcanza: puede ser otra clave.** Si aparece `ERROR: … la base tiene otros valores`, correr `bash pase/cuentas.sh --resincronizar SERVICIO`, que solo dice qué cambiaría. Para hacerlo se agrega `--confirmar --por CODIGO --motivo "TEXTO"`: `CODIGO` es el código público de quien lo corre, y queda en la auditoría. Deja en la base los del archivo, no borra nada y cierra las sesiones
 de ese servicio: **no entra hasta que Coolify tenga los mismos valores y se redespliegue**. Por eso se hace con la entrada cerrada (después del paso 4), y no ahora.
@@ -323,10 +342,10 @@ Quien figura en `--por` tiene que tener su ficha de personal; si no, lo rechaza 
 
 ## Paso 1-B · Probar la lectura de Coolify (no cambia nada)
 
-El guion nuevo mira en Coolify si están las once cuentas de servicio, y eso nunca se probó contra un Coolify real. Se prueba ahora, con la entrada
+El guion nuevo mira en Coolify si están las trece cuentas de servicio, y eso nunca se probó contra un Coolify real. Se prueba ahora, con la entrada
 todavía abierta:
 
-<!-- pase: preparar | seguir -->
+<!-- pase: preparar,cerrar | seguir -->
 ```bash
 mirar_cuentas() (
   T=$(mktemp -d); git -C "$1" show "$2:docker-compose.coolify.yml" > "$T/compose.yml"
@@ -449,6 +468,29 @@ docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRIN
 ```
 
 Una variable que no figura toma el valor por omisión del código. Pasarle el archivo a T2 y a la orquestadora: no tiene claves ni datos personales, porque de lo que no está en la lista no muestra el valor.
+
+**Que esté cargado todo lo de «Qué cargar»** ([VARIABLES.md](./VARIABLES.md#qué-cargar-para-este-pase)). Usa la lista que se acaba de anotar. Nombra lo que falta o sobra, sin mostrar claves:
+
+<!-- pase: preparar,cerrar | seguir -->
+```bash
+cargadas() {
+  local f=respaldos/valores-de-test.txt par v x mal=0; [ -s "$f" ] || { echo "PARAR: no se leyo Coolify"; return; }
+  for par in TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=true COMPRA_EXIGIR_SEGUNDO_FACTOR=true RETIRO_DESEMBOLSO_MODO=prueba SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04 NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api; do
+    grep -qxF "$par" "$f" || { echo "cargar $par"; mal=1; }
+  done
+  for v in URL_BACKOFFICE APORTAYA_RETENCION_VENCIMIENTO_CRON CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD GMAIL_CLIENT_ID APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
+    grep -qE "^$v=.+" "$f" && ! grep -qxF "$v=(vacia)" "$f" || { echo "cargar $v"; mal=1; }
+  done
+  for par in IDENTIDAD_FACTOR_CORREO_OPERADOR=true MODELO_A_HABILITADO=true CONSUMO_DE_ASIENTOS_HABILITADO=false CONSUMO_DE_SOCIOS_HABILITADO=false EXIGIR_CUENTA_DE_SERVICIO=false; do
+    grep -qixF "$par" "$f" && { echo "corregir $par"; mal=1; }
+  done
+  for v in CUOTA_EXIGIR_SEGUNDO_FACTOR PUBLICIDAD_PUBLICOS_POR_COMPRAS ALARMAS_VIGIA_HABILITADO CONTACTO_EN_GRUPO_HABILITADO; do
+    grep -E "^$v=" "$f" | grep -qv '=(vacia)$' && { echo "borrar $v"; mal=1; }
+  done
+  [ $mal = 0 ] && echo SEGUIR || echo PARAR
+}
+cargadas
+```
 
 **Tres interruptores que tienen que seguir apagados** (condiciones 179 y 270). Mira lo que hoy corre en TEST, no lo cargado en Coolify, y solo muestra esos tres:
 
@@ -711,7 +753,7 @@ archivo a un chat ni al repositorio: tiene importes. Contabilidad lo revisa desp
 
 <!-- pase: preparar | juez=uno -->
 ```bash
-sql -tAc "SELECT count(*) FROM identidad.usuario u WHERE u.estado IN ('SUSPENDIDO', 'BLOQUEADO_SEGURIDAD') AND u.eliminado_en IS NULL AND NOT EXISTS (SELECT 1 FROM identidad.usuario_interno i WHERE i.usuario_id = u.id)"
+sql -tAc "SELECT count(*) FROM identidad.usuario u WHERE u.estado IN ('SUSPENDIDO', 'BLOQUEADO_SEGURIDAD') AND u.eliminado_en IS NULL AND u.codigo_publico NOT LIKE 'SVC%' AND NOT EXISTS (SELECT 1 FROM identidad.usuario_interno i WHERE i.usuario_id = u.id)"
 ```
 
 Tiene que dar `0`, o `1` si es la persona de prueba de T2. Si hay más, el pase sigue, pero avisar cuántas a la orquestadora y a E17. Y cuántas personas tienen hoy el rol que las suspende:
@@ -1393,7 +1435,7 @@ Ahora **probar** el respaldo. Un respaldo que no se restauró no cuenta:
 
 <!-- pase: cerrar | juez=respaldo -->
 ```bash
-docker exec $PG createdb -U "$ADMIN" -T template0 prueba_respaldo
+docker exec $PG dropdb -U "$ADMIN" --if-exists prueba_respaldo; docker exec $PG createdb -U "$ADMIN" -T template0 prueba_respaldo
 docker exec -i $PG pg_restore -U "$ADMIN" -d prueba_respaldo --exit-on-error < "$D" && echo RESTAURA BIEN
 for b in pasanaku prueba_respaldo; do docker exec $PG psql -U "$ADMIN" -d $b -tAc "select '$b', (select count(*) from identidad.usuario), (select count(*) from nucleo_financiero.movimiento_contable), (select coalesce(sum(debe),0) from nucleo_financiero.movimiento_contable)"; done
 docker exec $PG dropdb -U "$ADMIN" prueba_respaldo
@@ -1406,7 +1448,7 @@ Tiene que salir: `RESTAURA BIEN` y dos líneas con los mismos tres números. Si 
 Se hace acá porque el respaldo ya está probado y todavía no se tocó nada. Si en el paso 2-B `init` ya decía `true`, saltear.
 
 **Se edita el archivo que ya está en el servidor. No se reemplaza por el del repositorio:** ese no se leyó del servidor y, con otro nombre de
-volumen, PostgreSQL arrancaría con una base vacía. El comando agrega una sola línea, `init: true`, dentro del servicio de PostgreSQL; guarda antes una copia; comprueba que siga siendo la misma base; y si no lo es, vuelve solo al archivo anterior.
+volumen, PostgreSQL arrancaría con una base vacía. El comando agrega una sola línea, `init: true`, dentro del servicio de PostgreSQL; guarda antes una copia; si el archivo cambió desde que se levantó la base, no toca nada y avisa; comprueba que siga siendo la misma base; y si no lo es, vuelve solo al archivo anterior.
 
 <!-- pase: cerrar | seguir -->
 ```bash
@@ -1431,6 +1473,8 @@ proteger_pg() {
   F=$(docker inspect -f "${etiqueta}project.config_files\"}}" $PG); SV=$(docker inspect -f "${etiqueta}service\"}}" $PG); PR=$(docker inspect -f "${etiqueta}project\"}}" $PG)
   echo "archivo=$F servicio=$SV proyecto=$PR"
   { [ -f "$F" ] && [ -n "$SV" ] && [ -n "$PR" ]; } || { echo "AVISAR: no se encuentra un solo archivo; la base queda como estaba. SEGUIR"; return; }
+  [ "$(cd "$(dirname "$F")" && docker compose -p "$PR" -f "$F" config --hash "$SV" 2>/dev/null | awk '{print $2}')" = "$(docker inspect -f "${etiqueta}config-hash\"}}" $PG)" ] \
+    || { echo "AVISAR: el archivo no es el que esta corriendo; no se toca la base. SEGUIR"; return; }
   ver_pg > respaldos/pg-antes.txt; cp -a "$F" "$F.antes-del-pase"
   poner_init && ( cd "$(dirname "$F")" && docker compose -p "$PR" -f "$F" config -q ) && levantar_pg
   if [ "$(docker inspect -f '{{.HostConfig.Init}}' $PG)" = true ] && ver_pg | diff respaldos/pg-antes.txt - ; then echo "MISMA BASE: SEGUIR"; return; fi
@@ -1830,11 +1874,11 @@ El evaluador es el servicio `alarmas` del compose, y viene con #1164 (E6). Revis
 
 <!-- pase: comprobar | juez=cuentas_nuevas -->
 ```bash
-bajar_cuentas && bash pase/cuentas.sh notificaciones alarmas | tail -8
+bajar_cuentas && bash pase/cuentas.sh notificaciones alarmas 2>&1 | grep -v '^\[aviso\]' | tail -20
 for s in notificaciones alarmas; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] && echo "archivo $s" || echo "SIN ARCHIVO $s"; done
 ```
 
-   Cargar en Coolify `ALARMAS_SERVICIO_TELEFONO`, `ALARMAS_SERVICIO_CLAVE` 🔒 y `ALARMAS_SERVICIO_TOTP_SEMILLA` 🔒 desde `/opt/aportaya/secretos/alarmas-cuenta-servicio-test.env`. `ALARMAS_BD_CLAVE` 🔒, de 24 caracteres o más, va desde el paso 1. Con las tres de `notificaciones`, de su archivo. **Todo junto, en un solo redespliegue:** la lista está en «Entre comprobar y confirmar», abajo.
+   Usa los valores de los archivos preparados en el paso 1, que ya están en Coolify: no hay que cargar nada ni redesplegar por esto. `ALARMAS_BD_CLAVE` 🔒, de 24 caracteres o más, va desde el paso 1.
 2. Comprobar que está sano, que tarda hasta tres minutos, y pedir la alarma de prueba:
 
 <!-- pase: confirmar | juez=alarma -->
@@ -1852,11 +1896,10 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 
 ### Entre comprobar y confirmar
 
-Con `comprobar` en `SEGUIR`, en Coolify, **todo junto y con un solo redespliegue** de `aportaya-api`:
+Con `comprobar` en `SEGUIR`, en Coolify, con un solo redespliegue de `aportaya-api`:
 
-1. Cargar las seis variables de `/opt/aportaya/secretos/notificaciones-cuenta-servicio-test.env` y `/opt/aportaya/secretos/alarmas-cuenta-servicio-test.env`. No pegarlas en ningún chat.
-2. Borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON`. **Solo si `comprobar` dijo `SEGUIR` en «Encender» de las compras con el plazo cumplido.**
-3. Redesplegar. TEST contesta `503` uno o dos minutos.
+1. Borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON`. **Solo si `comprobar` dijo `SEGUIR` en «Encender» de las compras con el plazo cumplido.**
+2. Redesplegar. TEST contesta `503` uno o dos minutos.
 
 En el backoffice, `ENFRIAMIENTO_DE_CUENTA_DESTINO` en `1`: una persona lo propone y otra lo aprueba (paso 7-B). Mientras, las personas de prueba hacen la lista de abajo. **Quince minutos después del despliegue**, `bash pase/pase.sh confirmar`; alguien de Sistemas tiene que mirar la campana y marcar la alarma como leída.
 

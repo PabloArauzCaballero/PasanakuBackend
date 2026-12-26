@@ -1,12 +1,46 @@
 # Variables que cambian con los pases
 
+## Qué cargar para este pase
+
+En Coolify → aplicación `aportaya-api` → *Environment Variables*, **después** de `pase.sh cuentas` y sin redesplegar. Lo que lleva 🔒 no se pega en ningún chat; si hay que inventarlo, `openssl rand -hex 32`. **Si una con 🔒 ya tiene valor, no cambiarla.**
+
+| Variable | Valor |
+|---|---|
+| `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE` 🔒 y `_TOTP_SEMILLA` 🔒 (39) | Las tres de cada archivo de `/opt/aportaya/secretos/`: `aportes`, `cumplimiento`, `entregas`, `erp`, `garantia`, `grupos`, `inversiones`, `kyc`, `nucleo-financiero`, `publicidad`, `transparencia`, `notificaciones` y `alarmas`. El de `organizador` no se carga. **Sin las 39, el despliegue no empieza** |
+| `URL_BACKOFFICE` | `https://backoffice.aportaya.161.97.85.216.sslip.io` |
+| `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | `true` |
+| `CONSUMO_DE_ASIENTOS_HABILITADO` y `CONSUMO_DE_SOCIOS_HABILITADO` | `true` |
+| `APORTAYA_RETENCION_VENCIMIENTO_CRON` | `-` (un guion). Se borra el domingo, después de `comprobar` |
+| `IDENTIDAD_FACTOR_CORREO_OPERADOR` | `false` |
+| `RETIRO_DESEMBOLSO_MODO` | `prueba` |
+| `SOCIOS_KYB_NIVEL_KYC_MINIMO` | `BASICO` |
+| `CUENTA_LOGICA_BANCO_PROPIO_BOB` | `1.1.04` |
+| `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api`, con las cuatro `GMAIL_*` 🔒 cargadas |
+| `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | `1:` y al azar; `1` |
+| `INVITACIONES_CLAVE` 🔒, `SOCIOS_CUENTAS_PIMIENTA` 🔒 y `PUBLICIDAD_ENTREGA_PEPPER` 🔒 | Al azar, una distinta para cada una |
+| `ALARMAS_BD_CLAVE` 🔒 y `GRAFANA_ADMIN_PASSWORD` 🔒 | Al azar, una distinta para cada una |
+
+**No tocar:** `SEGURIDAD_PIMIENTA`, `MFA_LLAVES`, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` y ninguna `CRIBADO_*`.
+
+**Si están cargadas, borrarlas:** `MODELO_A_HABILITADO` en `true` (con ella `garantia` no arranca), `CUOTA_EXIGIR_SEGUNDO_FACTOR`, `PUBLICIDAD_PUBLICOS_POR_COMPRAS`, `REEMPLAZO_Y_DISOLUCION_HABILITADO`, `TRASPASO_DE_CUPO_HABILITADO`, `EXIGIR_CUENTA_DE_SERVICIO`, `ALARMAS_VIGIA_HABILITADO`, `CONTACTO_EN_GRUPO_HABILITADO`, `NOTIFICACIONES_CORREO_TOPE_DIARIO`, `NOTIFICACIONES_CORREO_RESERVADO`, `NOTIFICACIONES_CORREO_ALARMAS` y las `IDENTIDAD_CORREO_*`.
+
+`pase.sh preparar` revisa esta lista y nombra lo que falte o sobre. No comprueba que las claves sean las correctas ni su largo, salvo el de `PUBLICIDAD_ENTREGA_PEPPER`.
+
+**Todo lo que sigue es detalle, para consultar.** Donde diga otra cosa, manda esta lista.
+
+## Detalle
+
 Nombres y valores **no secretos**. Lo secreto lleva 🔒 y nunca se escribe acá: se genera en una terminal propia con
 `openssl rand -hex 32` y se carga en Coolify → aplicación `aportaya-api` → *Environment Variables*.
 
 Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (d3d7f9ca5), más lo que suman los PR abiertos. Con `test` en e74ddb1b6 (#1001; #1132, de las 16:51 UTC, no suma variables) y `dev` en 6bbe43ddd, las nuevas son cinco: `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR`, `COMPRA_EXIGIR_SEGUNDO_FACTOR`, `RETIRO_DESEMBOLSO_MODO`, `QR_NEGOCIO_DE_PRUEBA_SOCIO` y `COMPLETAR_BILLETERAS_HABILITADO` (no tocarla). **El resto de la sección 1 hay que mirarlo igual**: que #1001 esté en `test` no prueba que alguien haya cargado las suyas.
 **No se vio qué hay cargado en Coolify**: por eso hay una columna «mirar». Se repite con `python3 ensayo/variables.py <antes> <después>`.
 
-> **Paso 1 de TEST (domingo 27/12):** no cargar `CUOTA_EXIGIR_SEGUNDO_FACTOR`, no tocar `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` y no tocar ninguna `CRIBADO_*`. Lo que diga distinto abajo vale para el paso 2. Manda [la guía](./GUIA-DEL-PASE.md).
+> Lo que abajo dice «paso 1» o «paso 2» es del plan anterior, de dos pasos. Con el pase único no hay dos tandas de variables.
+
+| Nueva en las tandas del 26/12 | Qué cargar | Si falta |
+|---|---|---|
+| `PUBLICIDAD_PUBLICOS_POR_COMPRAS` (#1178) | Nada | Queda en `false`: los anuncios no se eligen por las compras de la persona |
 
 ## 1. TEST, con lo que ya está en `dev`
 
