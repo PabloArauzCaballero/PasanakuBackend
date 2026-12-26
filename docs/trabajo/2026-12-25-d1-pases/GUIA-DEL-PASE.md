@@ -651,6 +651,15 @@ expedientes
 
 Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar ninguno.
 
+**Catálogo de impuestos** (pedido por F1). Solo lee:
+
+```bash
+impuestos() { sql -tA -F'|' -c "SELECT codigo, count(*) FROM catalogo.impuesto WHERE vigente_hasta IS NULL GROUP BY 1 ORDER BY 1" | awk -F'|' '{print} {n++} $2!=1 {m++} END {print (n && !m) ? "SEGUIR" : "PARAR"}'; }
+impuestos | tee respaldos/impuestos-antes.txt
+```
+
+Se espera `1` por código. Con `PARAR`, **no empezar**: el despliegue carga datos iniciales solo. Tampoco se cierra ningún día. Avisar a F1 y a E13. En el paso 7 se repite, a `respaldos/impuestos-despues.txt`, y tiene que decir `SEGUIR` antes de cerrar días.
+
 **Control previo del libro** (condición 270). Solo lee, y da cantidades. Los dos guiones de E15 esperan el visto de R1 y R7: **sin ese visto, no empezar**.
 
 ```bash
@@ -1913,6 +1922,8 @@ Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las ve
 En el paso 2 esto cambia: va a pedir el código.
 
 ## Paso 7-I · Regularizar el libro (condición 270)
+
+**Primero, `impuestos | tee respaldos/impuestos-despues.txt`** (la función está en el paso 3): tiene que decir `SEGUIR`. Con `PARAR`, no seguir con este paso ni cerrar ningún día, y avisar a F1 y a E13.
 
 Con el pase desplegado y **antes de cerrar ningún día** (paso 8-C-bis). Con el administrador de la base, y la entrada cerrada: mientras corre, las operaciones que usan esas cuentas esperan. Solo agrega asientos, con la fecha de hoy; no cambia ni borra ninguno, y es todo o nada.
 
