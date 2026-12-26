@@ -19,7 +19,7 @@ Este repositorio es público: lo reservado no está acá, lo tiene el dueño del
 | `test` | `2cb096d08` (entró #1199) | se despliega sola al fusionar |
 | `main` | `38e5fe977` | producción, sin este lote |
 | Cuarta tanda, #1189 | `2f73f64ad` | ya no se fusiona aparte: está entera dentro de #1196 |
-| Paso 1 completo, #1196 | `5abea7ed5` | punta CONGELADA; CI desde las 04:31 UTC. Es `16d7ae1b8` (seis vistos, falta R1) sin la pieza `83e57687c` (313), que falló en la CI. Unida a `dev` `0f9d66ea4` da su mismo árbol. Falta: vistos renovados por esa diferencia y la CI |
+| Paso 1 completo, #1196 | `5abea7ed5` | punta CONGELADA; CI desde las 04:31 UTC. Es `16d7ae1b8` (seis vistos, falta R1) sin la pieza `83e57687c` (313), que falló en la CI. Unida a `dev` `0f9d66ea4` da su mismo árbol. Vistos renovados: R1, R2, R4, R5, R6 y R7. Falta R3 y la CI |
 | Avisos y anuncios, #1202 | `dcd6582cd` | borrador, paso 2 |
 | Cuota con código, #1197 | — | borrador, paso 2; necesita la app de E2 |
 | Todo junto a `test`, #1198 | — | borrador; no fusionar, reemplazarlo por el PR del pase |
@@ -47,7 +47,8 @@ Decisión pendiente del dueño (302): por número invita solo quien administra e
 Decisión pendiente del dueño (marca, 54): el enlace del grupo y el título de la app dicen «Aporteo»; el resto, «AportaYa».
 Decisión pendiente del dueño (producción, 268, E12 `-h32`): al último superusuario no se le puede quitar el rol; ¿se lo puede
 suspender de urgencia, con aviso de que no queda ninguno?
-El ensayo del pase sobre el commit final no está hecho: pasos en el REPORTE de T1, rama `claude/t1-permisos-reales-20261225-h28`.
+Ensayo del pase hecho por T1 con datos, ida y vuelta (`a1cea2507` a `7db59ce4c`): bien, corte 144 s y vuelta atrás 169 s. REPORTE en `39fc77825`,
+rama `claude/t1-permisos-reales-20261225-h28`. Sin medir: cuánto tarda el servidor real en construir las imágenes (D1).
 
 Prueba de punta a punta (T2, su rama, vuelta 17, sobre `7db59ce4c`, 17 servicios, base vacía): pasan el dinero completo con cada
 pedido dos veces y el libro cuadrado, invitar por número, revocar, y servicios caídos. E4 vio las invitaciones en la app.
