@@ -1,0 +1,5 @@
+2026-12-26, PostgreSQL 16 de ensayo con las tablas de identidad de `dev`, datos sinteticos.
+revisa-documentos-y-administra-anunciantes.sql:
+  una persona con los dos permisos vigentes -> sale ella sola
+  otra con uno de los dos roles revocado, y otra con un solo permiso -> no salen
+  rol que no ve todas las filas -> ERROR
