@@ -46,9 +46,11 @@ public final class CupoDeMemoria {
      */
     public <T> T con(long bytes, Supplier<T> trabajo) {
         int lugar = lugarPara(bytes);
+        reservar(lugar);
         try {
             return trabajo.get();
         } finally {
+            libre.release(lugar);
         }
     }
 

@@ -17,7 +17,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * Condicion 127 por HTTP de verdad: quien no es el titular recibe su 403 antes de que se reciba la foto. Se nota porque el
- * pedido ademas pasa del tope del servidor, y la respuesta no es la del peso.
+ * archivo ademas pasa del tope del servidor (8 MB), y la respuesta no es la del peso.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ArranqueSubidaAjenaTest {
@@ -42,7 +42,7 @@ class ArranqueSubidaAjenaTest {
     @Test
     @DisplayName("rechaza a quien no es el titular con 403, aunque el archivo pase del tope; un id mal formado es 400")
     void primeroElTitular() throws Exception {
-        assertThat(subir(UUID.randomUUID().toString(), 11 * 1024 * 1024)).isEqualTo(403);
+        assertThat(subir(UUID.randomUUID().toString(), 9 * 1024 * 1024)).isEqualTo(403);
         assertThat(subir(UUID.randomUUID().toString(), 100)).isEqualTo(403);
         assertThat(subir("no-es-un-id", 100)).isEqualTo(400);
     }

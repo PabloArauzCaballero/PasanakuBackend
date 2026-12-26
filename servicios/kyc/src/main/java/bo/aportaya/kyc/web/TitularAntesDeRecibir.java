@@ -37,7 +37,9 @@ public class TitularAntesDeRecibir implements WebMvcConfigurer, HandlerIntercept
 
     @Override
     public boolean preHandle(HttpServletRequest peticion, HttpServletResponse respuesta, Object manejador) {
+        // Sin Idempotency-Key el controlador contesta su 400 antes de pedir el archivo: ese orden no cambia.
         if (!"POST".equals(peticion.getMethod())
+                || peticion.getHeader("Idempotency-Key") == null
                 || !(peticion.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)
                         instanceof Map<?, ?> variables)) {
             return true;
