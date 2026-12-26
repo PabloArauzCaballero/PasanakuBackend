@@ -1530,7 +1530,7 @@ paths:
           # AP-CU183-06 CLAVE_DE_OTRO_ANUNCIO
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU183-02 IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS
+          # AP-CU183-02 IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO
         '403': { description: Sin permiso o la cuenta no es suya }
         '401': { description: Sin sesion }
 

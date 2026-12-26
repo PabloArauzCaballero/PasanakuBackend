@@ -123,6 +123,9 @@
 | H3.S1.M15 | Quien crea una campaña no la aprueba y quien sube una imagen no la modera, aunque tenga los dos roles (R-PUB-43, R-PUB-05) | el servicio responde 422 y la base lo rechaza | `integrationTest --tests '*CU111*' --tests '*CU112*'` + `prueba_humo.sql` | HECHO (`evidencia/h3-recorrido-de-roles.txt`, commit local) |
 | H3.S1.M16 | Repetir el recorrido con los roles MARKETING y MARKETING_MANAGER de E13 | crear → revisar imagen → aprobar → publicada, con sus permisos leídos de la semilla | recorrido por HTTP | HECHO (`evidencia/h3-recorrido-de-roles.txt`, con la semilla de E13 en 6fa88d77b) |
 | H3.S1.M18 | La ficha dice por qué un anuncio aprobado no está saliendo | lleno, sin empezar, sin saldo del mes o terminado no se leen «Saliendo» | `integrationTest --tests '*PorQueNoSale*'` + specs + `visual-anuncios.e2e.ts` | HECHO (`evidencia/h3-topes-de-gasto.txt`, commit local) |
+| H3.S1.M19 | Una campaña sin autor registrado no se aprueba ni se reanuda; se duplica (R-PUB-43) | la que ya salía sigue hasta su fecha; Marketing la ve en una lista | `--tests '*CU111*' '*CU183*'` + `prueba_humo.sql` + E2E | HECHO |
+| H3.S1.M20 | Un negocio cuyo paquete no incluye publicidad lo dice en palabras (R-PUB-32) | 422 AP-CU175-06, sin crear nada | `--tests '*CU183Anuncio*'` | HECHO |
+| H3.S1.M21 | Recorrido por pantalla contra los servicios reales sobre la unión 8+9 | ideal, límite y error | recorrido en `evidencia/h3-recorrido-union.txt` | HECHO |
 | H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | HECHO (`evidencia/h3-anuncios-gestion.txt`, capturas miradas, commit local) |
 
 ## H4 — La app (PR 5)

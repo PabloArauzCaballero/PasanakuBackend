@@ -56,6 +56,7 @@ export const textosAnuncios = {
     'AP-CU183-05': 'El anuncio cambió de estado mientras lo mirabas. Actualizá y volvé a probar.',
     'AP-CU183-06': 'Ese pedido ya se usó para otro anuncio. Volvé a apretar el botón.',
     'AP-CU183-07': 'No pudimos guardar o abrir la imagen. Probá de nuevo en unos minutos.',
+    'AP-CU175-06': 'El paquete de ese negocio no incluye publicidad. Cambiale el paquete en Socios o elegí otro anunciante.',
     'AP-CU111-01': 'El presupuesto es mayor que lo que le queda al anunciante este mes.',
   } as Readonly<Record<string, string>>,
 } as const

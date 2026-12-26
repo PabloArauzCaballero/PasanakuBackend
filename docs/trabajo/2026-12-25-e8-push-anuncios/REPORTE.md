@@ -1,4 +1,4 @@
-> **AVANCE: 49 / 53 — 92.5 %.** #978, #998 y #999 están en `dev`; los anuncios (CU-183) van en `-h4`.
+> **AVANCE: 52 / 56 — 92,9 %.** #978, #998 y #999 están en `dev`; los anuncios (CU-183) van en `-h4`.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -59,6 +59,7 @@ ninguna
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
+- Recorrido contra los servicios reales sobre la unión 8+9: `evidencia/h3-recorrido-union.txt`. Capturas miradas en 3 anchos y 2 temas; se generan con `visual-anuncios.e2e.ts` y `visual-campanas-por-permiso.e2e.ts`, no van al repositorio.
 - Anuncios unidos a la unión 8+9 (`c801b368c`), 2026-12-26: `publicidad` 903 pruebas sin fallas (529 de integración, 218 web, 154 unitarias, 2 de barrido); humo 184 de 184; esquema y siembra dos veces. Los topes de gasto son los de `dev` (#998): día, total y mes, también por toque.
 - **Con #1114 unido (`21e11fb22`, que trae #977, #1065, #1113, #1120 y #1069):** `publicidad` 764, `erp` 212, `identidad` 1094 y `notificaciones` 642, con `testClasses`, `contractTest` de todos y barrido de plataforma, 0 fallas y 0 salteadas. El control nuevo de esquema sobre base existente pasa contra `test` y contra `dev`; humo, 168 de 168. `yarn test:front`: 16 de 17 tareas en verde (backoffice 1911, app 2273, `diseno_flutter` 465). **La que falla es `packages/simulado`, por el ejemplo `garantia/listarExpedientesSinAviso`: viene de esa punta y lo corrige E4; este PR no lo toca.** Los dos eventos de campañas y política quedan declarados como rastro en `eventos-sin-oyente.json`.
 - Con #998 y la punta definitiva de #977 (`9f85a84bc`) unidos, 0 fallas y 0 salteadas: `publicidad` 763, `erp` 210, `notificaciones` 591, `identidad` 1089; `testClasses` completo, `contractTest` de todos y barrido de plataforma. Con la punta anterior de #977, que no difiere en estas partes: `cumplimiento` 615, backoffice 2000 con tipos y lint, y app 2225 con `analyze`.
@@ -87,7 +88,7 @@ ninguna
 - La ficha no dice desde cuándo espera un anuncio: no se guarda la hora de la aprobación.
 - Lo gastado antes de este cambio quedó guardado con dos decimales y no se recalcula.
 - **Los anuncios tienen que entrar después de #977.** En `dev`, el filtro de idempotencia consume el cuerpo de toda subida de archivos con `Idempotency-Key`: no se pueden subir imágenes de anuncios, y tampoco documentos del socio, imágenes de producto ni catálogos. Lo corrigió E7 y viaja en #977. Sin eso, `IdempotenciaPersistidaEnSubidasTest` falla.
-- Las campañas e imágenes anteriores no guardaron quién las creó: para esas, la regla de dos personas no se puede comprobar.
+- Las campañas anteriores no guardaron quién las creó: no se aprueban ni se reanudan, se duplican. Para las imágenes anteriores, la regla de dos personas sigue sin poder comprobarse.
 - Si el proveedor no contesta o el proceso muere en el medio, el aviso no se repite: alguien puede quedarse sin recibirlo. Se informa como «sin confirmar».
 - Con `identidad` caída no sale ninguna campaña. Para encender el envío hace falta la cuenta `SERVICIO_NOTIFICACIONES`, que hoy no existe.
 - El interruptor apagado se distingue poco en modo oscuro. Es del sistema de diseño; el texto «No las recibís» lo aclara.

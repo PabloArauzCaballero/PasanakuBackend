@@ -155,7 +155,15 @@ Dada una campaña en revisión
 Cuando intenta aprobarla la misma persona que la creó
 Entonces responde 422 APROBADOR_ES_QUIEN_LA_CREO y sigue en revisión
 
+Dada una campaña de antes, sin autor registrado
+Cuando alguien la aprueba
+Entonces responde 422 CAMPANA_SIN_AUTOR, sigue en revisión y se puede rechazar
+
 # Listado del backoffice (carril A)
+Dadas una campana de antes, sin autor, y una nueva
+Cuando se piden solo las que no lo tienen
+Entonces sale la de antes y dice que no tiene autor
+
 Dadas dos campanas en revision
 Cuando Operaciones abre la cola sin filtro
 Entonces ve las dos, la que empieza antes primero, con presupuesto y moneda

@@ -134,6 +134,10 @@ Dado un anuncio que está saliendo
 Cuando se lo pausa y después se lo reanuda
 Entonces deja de verse y vuelve a verse
 
+Dado un anuncio de antes, sin autor, que está saliendo
+Cuando se lo mira, se lo pausa y se lo reanuda
+Entonces sigue saliendo hasta que se pausa, no vuelve a salir, y su copia sí se puede aprobar
+
 Dada una imagen JPG o PNG
 Cuando se la sube
 Entonces queda pendiente de revisión y se la puede volver a ver

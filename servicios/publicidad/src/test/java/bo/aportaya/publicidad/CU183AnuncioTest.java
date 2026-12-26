@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.dominio.LugarDeAnuncio;
 import bo.aportaya.publicidad.dominio.PublicoDeAnuncio;
 import java.util.UUID;
@@ -72,6 +73,31 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
                         "SELECT count(*)::int FROM publicidad.campana_publicitaria WHERE cuenta_publicitaria_id = ?",
                         cuentaId))
                 .isZero();
+    }
+
+    @Test
+    @DisplayName("rechaza · R-PUB-32 · el paquete del negocio no incluye publicidad: lo dice antes de llegar a la base")
+    void paqueteSinPublicidad() {
+        UUID paquete = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO publicidad.paquete_socio
+                    (id, codigo, nombre, descripcion, incluye_chat, incluye_publicidad, incluye_importacion,
+                     todas_las_categorias, estado, version, creado_en)
+                VALUES (?, ?, 'Sin publicidad', 'De prueba', true, false, true, true, 'ACTIVO', 0, now())
+                """,
+                paquete,
+                "SINPUB-" + paquete.toString().substring(0, 8));
+        dslFixtura.execute(
+                "UPDATE publicidad.paquete_asignado_socio SET paquete_socio_id = ? WHERE socio_comercial_id = ? AND vigente_hasta IS NULL",
+                paquete,
+                socioId);
+        var pedido = pedido();
+
+        assertThatThrownBy(() -> comoServicio(() -> gestion.crear(pedido.armar(), UUID.randomUUID(), operadora)))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU175-06"));
     }
 
     @Test

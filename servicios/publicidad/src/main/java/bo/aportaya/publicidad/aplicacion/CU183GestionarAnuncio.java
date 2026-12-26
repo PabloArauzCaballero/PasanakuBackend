@@ -224,6 +224,11 @@ public class CU183GestionarAnuncio {
     private void exigirImagenYCuenta(Nuevo n, ContextoSesion ctx) {
         var ficha = datos.conContexto(ctx, dsl -> fichas.de(dsl, n.cuentaPublicitariaId(), n.piezaCreativaId()))
                 .orElseThrow(() -> invalido("Esa cuenta no existe."));
+        // AP-CU175-06 · la base tambien lo rechaza, pero sin decirle a nadie que hacer.
+        if (ficha.paqueteSinPublicidad()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(175, 6), "El paquete de ese negocio no incluye publicidad (R-PUB-32).");
+        }
         if (!ficha.moneda().equals(n.moneda())) {
             throw invalido("La cuenta de ese anunciante es en " + ficha.moneda() + ".");
         }
