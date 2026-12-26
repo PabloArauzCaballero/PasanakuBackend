@@ -1,4 +1,4 @@
-> **AVANCE: 2 / 2 — 100 %.**
+> **AVANCE: 2 / 2 — 100 %.** Quedan dos mejoras anotadas en Pendiente.
 
 # Reporte — La bitácora dice qué regla de la base rechazó una escritura
 
@@ -15,7 +15,8 @@
 ninguna
 
 ## Pendiente
-ninguna
+- Anotar también el código de las cuatro reglas que saltan al confirmar, con una prueba que use un disparador diferido real.
+- Anotar el código de las reglas que usan su propio `ERRCODE`.
 
 ## Evidencia
 ```text
@@ -35,7 +36,8 @@ sabotaje, sin el lugar              pruebas 5 rojas 5
 ninguno
 
 ## Riesgos residuales
-- La respuesta al cliente es 422 también cuando la regla es de las del libro: esas fallas se ven en la bitácora, no como error 5xx.
+- `R-AUD-01` responde 422 y su código queda en la bitácora.
+- `R-AUD-05`, `R-AUD-12`, `R-BIL-01` y `R-REP-03` se comprueban al confirmar la transacción: responden 500, como antes, y la bitácora las anota como error sin decir qué regla fue. Lo encontró la revisión independiente.
 
 ## Decisiones y ambigüedades
 - Se anotan como error `R-AUD-01`, `R-AUD-05`, `R-AUD-12`, `R-BIL-01` y `R-REP-03`: lo que sólo se agrega y lo que tiene que cuadrar. Lo confirma R4.
