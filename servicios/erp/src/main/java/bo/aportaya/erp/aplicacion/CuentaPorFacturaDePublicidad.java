@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
  * la cola muerta, para que Contabilidad lo resuelva. Darla por buena perderia la deuda real sin que nadie se entere. El
  * cliente no se compara: el evento no lo trae.
  *
- * <p>El asiento del ingreso NO nace aca: nace al cobrar (CU-104). El plazo de vencimiento no tiene valor por omision: lo
+ * <p>Al abrirla se informa al libro, que asienta el ingreso (CU-104). El plazo de vencimiento no tiene valor por omision: lo
  * decide Contabilidad y, sin el, el consumidor no arranca.
  */
 @Service

@@ -112,12 +112,15 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/movimiento_bancario.sql
 \ir 10_tablas/03_aportes_pagos_qr/conciliacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/excepcion_conciliacion.sql
+\ir 10_tablas/03_aportes_pagos_qr/pago_sin_aplicar.sql
+\ir 10_tablas/03_aportes_pagos_qr/resolucion_pago_sin_aplicar.sql
 \ir 10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql
 \ir 10_tablas/03_aportes_pagos_qr/webhook_clave.sql
 \ir 10_tablas/03_aportes_pagos_qr/tipo_cambio.sql
 \ir 10_tablas/03_aportes_pagos_qr/cuenta_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/asiento_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/movimiento_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/hecho_contable_recibido.sql
 \ir 10_tablas/03_aportes_pagos_qr/control_saldo_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/cierre_diario.sql
 --    módulo 04 — Entregas de Fondo
@@ -236,6 +239,11 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/09_auditoria_reportes/programacion_reporte.sql
 \ir 10_tablas/09_auditoria_reportes/definicion_indicador.sql
 \ir 10_tablas/09_auditoria_reportes/indicador_kpi.sql
+\ir 10_tablas/09_auditoria_reportes/indicador_publicado.sql
+\ir 10_tablas/09_auditoria_reportes/tablero.sql
+\ir 10_tablas/09_auditoria_reportes/tarjeta_de_tablero.sql
+\ir 10_tablas/09_auditoria_reportes/area_de_tablero.sql
+\ir 10_tablas/09_auditoria_reportes/indicador_sin_valor.sql
 \ir 10_tablas/09_auditoria_reportes/umbral_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/catalogo_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/elemento_catalogo_operativo.sql
@@ -244,6 +252,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/09_auditoria_reportes/ticket_soporte.sql
 \ir 10_tablas/09_auditoria_reportes/incidente_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/disponibilidad_servicio_dia.sql
+\ir 10_tablas/09_auditoria_reportes/grupo_error_cliente.sql
+\ir 10_tablas/09_auditoria_reportes/sesion_error_cliente.sql
 \ir 10_tablas/09_auditoria_reportes/despliegue_registrado.sql
 \ir 10_tablas/09_auditoria_reportes/respaldo_registrado.sql
 --    módulo 10 — Billetera, Custodia y Dinero Electrónico
@@ -277,6 +287,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/certificado_saldo.sql
 \ir 10_tablas/10_billetera_custodia/solicitud_cierre_billetera.sql
 \ir 10_tablas/10_billetera_custodia/discrepancia_proveedor.sql
+\ir 10_tablas/10_billetera_custodia/recarga_sin_acreditar.sql
+\ir 10_tablas/10_billetera_custodia/resolucion_recarga_sin_acreditar.sql
 \ir 10_tablas/10_billetera_custodia/qr_transferencia.sql
 --    módulo 11 — Tarifas, Comisiones, Impuestos y Facturación
 \ir 10_tablas/11_tarifas_comisiones/catalogo_hecho_generador.sql

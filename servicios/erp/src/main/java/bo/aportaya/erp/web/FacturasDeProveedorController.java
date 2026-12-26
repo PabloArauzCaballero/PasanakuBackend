@@ -6,11 +6,13 @@ import static bo.aportaya.erp.web.PermisosDeContabilidad.REPORTES;
 import bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor;
 import bo.aportaya.erp.aplicacion.CU103AprobarFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
+import bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.web.generado.modelo.EntradaFactura;
 import bo.aportaya.erp.web.generado.modelo.EntradaPago;
 import bo.aportaya.erp.web.generado.modelo.EntradaReconfirmacion;
+import bo.aportaya.erp.web.generado.modelo.OpcionesDeGasto;
 import bo.aportaya.erp.web.generado.modelo.PaginaDeDocumentosSinAutor;
 import bo.aportaya.erp.web.generado.modelo.SalidaFactura;
 import bo.aportaya.erp.web.generado.modelo.TipoDeDocumento;
@@ -28,12 +30,14 @@ abstract class FacturasDeProveedorController extends AnulacionesController {
 
     private final CU103FacturaDeProveedor cu103;
     private final CU103AprobarFactura aprobarFactura;
+    private final CU103OpcionesDeGasto opciones;
     private final CU102ReconfirmarAutor autores;
     private final SesionDeLaPeticion sesion;
 
     protected FacturasDeProveedorController(
             CU103FacturaDeProveedor cu103,
             CU103AprobarFactura aprobarFactura,
+            CU103OpcionesDeGasto opciones,
             CU102ReconfirmarAutor autores,
             CU210AnularDocumento cu210,
             ConsultarListadosDeErp listados,
@@ -41,6 +45,7 @@ abstract class FacturasDeProveedorController extends AnulacionesController {
         super(cu210, listados, sesion);
         this.cu103 = cu103;
         this.aprobarFactura = aprobarFactura;
+        this.opciones = opciones;
         this.autores = autores;
         this.sesion = sesion;
     }
@@ -96,5 +101,13 @@ abstract class FacturasDeProveedorController extends AnulacionesController {
         Traza.marcarCasoDeUso("CU-102", documentoId.toString());
         autores.reconfirmar(MapeoDeFacturas.tipo(documentoTipo), documentoId, cuerpo.getMotivo(), sesion.actual());
         return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_COMPRAS")
+    @PermisoAlternativo({PermisosDeContabilidad.CUENTAS_POR_PAGAR})
+    public ResponseEntity<OpcionesDeGasto> consultarOpcionesDeGasto() {
+        Traza.marcarCasoDeUso("CU-103", "opciones");
+        return ResponseEntity.ok(MapeoDeListados.opciones(opciones.consultar(sesion.actual())));
     }
 }

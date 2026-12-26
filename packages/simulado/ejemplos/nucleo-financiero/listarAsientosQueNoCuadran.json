@@ -1,0 +1,118 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarAsientosQueNoCuadran",
+  "metodo": "get",
+  "ruta": "/contabilidad/control/asientos-que-no-cuadran",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "asientoId": "df613b0e-afed-42c6-808c-d9c88f4f1dd4",
+            "numero": 1,
+            "fecha": "2026-01-15T10:30:00Z",
+            "glosa": "glosa",
+            "origenTipo": "PAGO",
+            "origenId": "d85b8fb1-42c7-4ff7-8a9c-00461b231fa8",
+            "grupoId": "05b7a70e-5a0c-46f0-8fbb-01fe5fc44dfe",
+            "estado": "BORRADOR",
+            "reversaDe": "d1e6e607-ed12-4b39-8cf4-5d3ebef9a140",
+            "reversadoPor": "bcc6f7a6-70d3-4892-8c15-ff342d9a0038",
+            "moneda": "BOB",
+            "situacion": "VIGENTE",
+            "cuadra": true,
+            "totales": [
+              {
+                "moneda": "BOB",
+                "debe": "4.44",
+                "haber": "4.44"
+              }
+            ],
+            "operacion": {
+              "clase": "RECARGA",
+              "operacionId": "035895e9-577f-44a3-8427-f14a5ad7fa8c",
+              "transaccionId": "e9604368-26e7-4034-8f87-235c1047a39c",
+              "tipoDeMovimiento": "RECARGA"
+            },
+            "totalDebe": "4.44",
+            "totalHaber": "4.44",
+            "lineas": [
+              {
+                "cuentaCodigo": "cuentaCodigo",
+                "cuentaNombre": "cuentaNombre",
+                "debe": "4.44",
+                "haber": "4.44",
+                "moneda": "BOB"
+              }
+            ]
+          }
+        ],
+        "proximoAntesDeNumero": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDeNumero": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "asientoId": "df613b0e-afed-42c6-808c-d9c88f4f1dd4",
+            "numero": 1,
+            "fecha": "2026-01-15T10:30:00Z",
+            "glosa": "glosa",
+            "origenTipo": "PAGO",
+            "origenId": "d85b8fb1-42c7-4ff7-8a9c-00461b231fa8",
+            "grupoId": "05b7a70e-5a0c-46f0-8fbb-01fe5fc44dfe",
+            "estado": "BORRADOR",
+            "reversaDe": "d1e6e607-ed12-4b39-8cf4-5d3ebef9a140",
+            "reversadoPor": "bcc6f7a6-70d3-4892-8c15-ff342d9a0038",
+            "moneda": "BOB",
+            "situacion": "VIGENTE",
+            "cuadra": true,
+            "totales": [
+              {
+                "moneda": "BOB",
+                "debe": "4.44",
+                "haber": "4.44"
+              }
+            ],
+            "operacion": {
+              "clase": "RECARGA",
+              "operacionId": "035895e9-577f-44a3-8427-f14a5ad7fa8c",
+              "transaccionId": "e9604368-26e7-4034-8f87-235c1047a39c",
+              "tipoDeMovimiento": "RECARGA"
+            },
+            "totalDebe": "4.44",
+            "totalHaber": "4.44",
+            "lineas": [
+              {
+                "cuentaCodigo": "cuentaCodigo",
+                "cuentaNombre": "cuentaNombre",
+                "debe": "4.44",
+                "haber": "4.44",
+                "moneda": "BOB"
+              }
+            ]
+          }
+        ],
+        "proximoAntesDeNumero": 1
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU192-01",
+        "mensaje": "Periodo no valido",
+        "detalle": {},
+        "trazaId": "traza-listarAsientosQueNoCuadran-rechazo"
+      }
+    }
+  }
+}

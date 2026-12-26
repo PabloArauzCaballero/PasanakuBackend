@@ -1,10 +1,14 @@
 package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
+import bo.aportaya.aportes.aplicacion.ConfirmacionDePago;
+import bo.aportaya.aportes.aplicacion.ConsultarMisCompromisos;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
-import bo.aportaya.aportes.aplicacion.SaldoParaLaCuota;
+import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
 import bo.aportaya.aportes.web.generado.AportesApi;
+import bo.aportaya.aportes.web.generado.modelo.CompromisoPorMoneda;
+import bo.aportaya.aportes.web.generado.modelo.EntradaPagoConSaldo;
+import bo.aportaya.aportes.web.generado.modelo.MisCompromisos;
 import bo.aportaya.aportes.web.generado.modelo.SalidaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -13,10 +17,7 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
-import jakarta.validation.ConstraintViolationException;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 /**
- * CU-21, el cobro de la cuota (F1.L1.M11). Nada del cobro sale del cuerpo: el monto es el pendiente que lee el
+ * CU-21, el cobro de la cuota (F1.L1.M11). El cuerpo solo trae la confirmacion de la persona; nada del cobro sale de el: el monto es el pendiente que lee el
  * servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. {@code cobrarAporte} se
  * retiro (D28, regla 98.1.3): su ruta, {@code cobroDeCuotaRetirado}, responde 410.
  */
@@ -33,41 +34,58 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
     private final CU21CobrarAporte cu21;
     private final SesionDeLaPeticion sesion;
     private final HechosDeGrupos grupos;
-    private final CU21PagarConSaldo conSaldo;
+    private final PagarCuotaConfirmada conSaldo;
 
-    /** Por proveedor y en el campo: las pruebas web que no pagan cuotas no tienen que mockearlo. Sin el bean, no se cobra. */
     @Autowired
-    private ObjectProvider<SaldoParaLaCuota> saldos;
+    private ObjectProvider<ConsultarMisCompromisos> compromisos;
 
     protected RutasDelCobroDeAportes(
-            CU21CobrarAporte cu21, SesionDeLaPeticion sesion, HechosDeGrupos grupos, CU21PagarConSaldo conSaldo) {
+            CU21CobrarAporte cu21, SesionDeLaPeticion sesion, HechosDeGrupos grupos, PagarCuotaConfirmada conSaldo) {
         this.cu21 = cu21;
         this.conSaldo = conSaldo;
         this.sesion = sesion;
         this.grupos = grupos;
     }
 
+    /** Condicion 228. No recibe de quien: es siempre la persona de la sesion. */
+    @Override
+    @Permiso("BILLETERA_VER")
+    public ResponseEntity<MisCompromisos> consultarMisCompromisos() {
+        Traza.marcarCasoDeUso("CU-21", "mis-compromisos");
+        var suyos = compromisos.getObject().ejecutar(sesion.actual());
+        var salida = new MisCompromisos();
+        salida.setObligacionesAbiertas(
+                suyos.stream().mapToInt(c -> c.abiertas()).sum());
+        salida.setPorMoneda(suyos.stream()
+                .map(c -> {
+                    var uno = new CompromisoPorMoneda();
+                    uno.setMoneda(CompromisoPorMoneda.MonedaEnum.fromValue(c.moneda()));
+                    uno.setDeudaVigente(MapeoDeAportes.importe(c.deudaVigente()));
+                    uno.setPorAportar(MapeoDeAportes.importe(c.porAportar()));
+                    return uno;
+                })
+                .toList());
+        return ResponseEntity.ok(salida);
+    }
+
     /** CU-134 (D-6): una cuenta suspendida, con su sesion restringida, sigue pagando lo que debe. */
     @Override
     @Permiso("BILLETERA_OPERAR")
     @PermitidoEnRestriccion
-    public ResponseEntity<SalidaCobro> pagarCuotaConSaldo(UUID idempotencyKey, UUID obligacionId, Object cuerpo) {
+    public ResponseEntity<SalidaCobro> pagarCuotaConSaldo(
+            UUID idempotencyKey, UUID obligacionId, EntradaPagoConSaldo cuerpo) {
         Traza.marcarCasoDeUso("CU-21", obligacionId.toString());
-        // El generador traduce el esquema sin campos a Object, y Object acepta cualquier JSON. La lista blanca
-        // (regla 96.2.2) se aplica aca: solo un cuerpo ausente o {} pasa; lo demas es el mismo 400 AP-VAL-02
-        // que da un campo no declarado en cualquier otro cuerpo estricto.
-        if (cuerpo != null && !(cuerpo instanceof Map<?, ?> campos && campos.isEmpty())) {
-            throw new ConstraintViolationException("El pago con saldo no lleva campos.", Set.of());
-        }
         var ctx = sesion.actual();
         var admisible = admisible(obligacionId);
-        saldos.getObject().exigirQueAlcance(idempotencyKey.toString(), obligacionId, ctx);
-        return respuesta(conSaldo.pagarConSaldo(
+        return respuesta(conSaldo.pagar(
                 idempotencyKey.toString(),
                 obligacionId,
-                Optional.empty(),
+                // La app anterior manda `{}`: es «sin confirmar», no un pedido mal hecho.
+                Optional.ofNullable(cuerpo)
+                        .flatMap(c -> ConfirmacionDePago.Presentada.de(c.getCuentaBilleteraId(), c.getEvidenciaMfa())),
                 admisible.periodoAbierto(),
                 admisible.rotulo(),
+                admisible.participaDesde(),
                 ctx));
     }
 

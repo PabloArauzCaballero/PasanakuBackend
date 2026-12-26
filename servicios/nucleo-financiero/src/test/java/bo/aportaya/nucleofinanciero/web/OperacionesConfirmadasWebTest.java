@@ -34,6 +34,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @MockitoBean(
         types = {
+            bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera.class,
             bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class,
             bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor.class,
             bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.class,
@@ -70,6 +71,9 @@ class OperacionesConfirmadasWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso rechazarReverso;
 
     @MockitoBean
     private ConsultarOperacionesConfirmadas operaciones;

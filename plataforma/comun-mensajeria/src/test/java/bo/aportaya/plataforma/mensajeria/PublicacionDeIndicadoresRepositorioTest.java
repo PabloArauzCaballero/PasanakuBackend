@@ -95,15 +95,31 @@ class PublicacionDeIndicadoresRepositorioTest extends BaseDePruebaMensajeria {
         assertThat(publicacion(new Anotador(""), "2026-10-16", 0, 0).publicar(PeriodoDeTablero.de("2026-09-30")))
                 .isEqualTo(1);
         assertThat(emitidos("2026-09-30")).isEqualTo(1);
+        var motivos = dsl.fetch(
+                        """
+                        SELECT payload->>'motivo' FROM nucleo_financiero.evento_dominio
+                         WHERE tipo = 'nucleo_financiero.indicador_sin_valor' AND payload->>'periodo' = '2026-09-30'
+                        """)
+                .getValues(0, String.class);
+        assertThat(motivos).contains("SIN_DATOS");
     }
 
     @Test
-    @DisplayName("límite: el 1 de octubre el trabajo diario cierra el 30 de septiembre y el mes de septiembre")
+    @DisplayName("límite: el 1 de octubre el trabajo diario publica los siete días cerrados y el mes de septiembre")
     void diarioCierraDiaYMes() {
         var a = new Anotador("");
         publicacion(a, "2026-10-01", 0, 0).diario();
 
-        assertThat(a.pedidos).containsExactly("2026-09-30", "2026-09");
+        assertThat(a.pedidos)
+                .containsExactly(
+                        "2026-09-24",
+                        "2026-09-25",
+                        "2026-09-26",
+                        "2026-09-27",
+                        "2026-09-28",
+                        "2026-09-29",
+                        "2026-09-30",
+                        "2026-09");
         assertThat(emitidos("2026-09")).isEqualTo(1);
     }
 
@@ -125,8 +141,26 @@ class PublicacionDeIndicadoresRepositorioTest extends BaseDePruebaMensajeria {
         var a = new Anotador("2026-09-30");
         publicacion(a, "2026-10-01", 0, 0).diario();
 
-        assertThat(a.pedidos).containsExactly("2026-09-30", "2026-09");
+        assertThat(a.pedidos).hasSize(8).endsWith("2026-09-30", "2026-09");
         assertThat(emitidos("2026-09-30")).isZero();
         assertThat(emitidos("2026-09")).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un trabajo que no corrió el 1 ni el 2 · Cuando corre el 3 · Entonces publica los días perdidos y el"
+                    + " mes que cerró mientras estaba caído")
+    void recuperaLoPerdido() {
+        publicacion(new Anotador(""), "2031-09-30", 0, 0).diario();
+        assertThat(emitidos("2031-09-30")).isZero();
+
+        publicacion(new Anotador(""), "2031-10-03", 0, 0).diario();
+
+        assertThat(emitidos("2031-09-30")).isEqualTo(1);
+        assertThat(emitidos("2031-10-01")).isEqualTo(1);
+        assertThat(emitidos("2031-10-02")).isEqualTo(1);
+        assertThat(emitidos("2031-09")).isEqualTo(1);
+        assertThat(emitidos("2031-10-03")).isZero();
+        assertThat(emitidos("2031-10")).isZero();
     }
 }

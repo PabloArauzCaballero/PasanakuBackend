@@ -77,6 +77,7 @@ abstract class BaseConRolReal extends BaseDeBilletera {
         registro.add("URL_PUBLICIDAD", otros::url);
         registro.add("URL_TARIFAS", otros::url);
         registro.add("URL_GRUPOS", otros::url);
+        registro.add("URL_APORTES", otros::url);
     }
 
     @Autowired

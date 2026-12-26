@@ -177,6 +177,7 @@ class FixturaDeAuditoria {
             String meta,
             Integer casos,
             boolean provisorio) {
+        UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(KPI))
                 .columns(
                         DSL.field("id", UUID.class),
@@ -192,7 +193,7 @@ class FixturaDeAuditoria {
                         DSL.field("casos", Integer.class),
                         DSL.field("calculado_en", OffsetDateTime.class))
                 .values(
-                        UUID.randomUUID(),
+                        id,
                         definicionId,
                         codigo,
                         codigo.toLowerCase(java.util.Locale.ROOT).replace('_', ' '),
@@ -205,5 +206,15 @@ class FixturaDeAuditoria {
                         casos,
                         OffsetDateTime.now())
                 .execute();
+        // Lo que haria el registro una semana despues del cierre.
+        dsl.execute(
+                """
+                INSERT INTO auditoria.indicador_publicado
+                       (definicion_indicador_id, codigo, unidad, periodo, valor, casos, publicado_en)
+                SELECT k.definicion_indicador_id, k.codigo, k.unidad, k.periodo, k.valor, k.casos, now()
+                  FROM auditoria.indicador_kpi k JOIN auditoria.definicion_indicador d ON d.id = k.definicion_indicador_id
+                 WHERE k.id = ? AND d.minimo_casos > 0 AND k.casos >= d.minimo_casos
+                """,
+                id);
     }
 }

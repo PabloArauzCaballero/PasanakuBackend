@@ -4,12 +4,9 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
-import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
-import { EntradaReporteFormatoEnum } from 'clientes/angular/auditoria/model/entradaReporte'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import {
   crearEjecutarReporte,
-  FORMATOS,
   JUSTIFICACION_MAXIMA,
   JUSTIFICACION_MINIMA,
   type DefinicionDeReporteEnLista,
@@ -18,22 +15,18 @@ import {
 } from '../dominio/cu58-reportes'
 import { textosConfiguracion } from '../textos'
 
-const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
-  CSV: EntradaReporteFormatoEnum.Csv,
-  JSON: EntradaReporteFormatoEnum.Json,
-  PDF: EntradaReporteFormatoEnum.Pdf,
-  XLSX: EntradaReporteFormatoEnum.Xlsx,
-}
-
 /**
  * CU-58 · Ejecutar un reporte del catálogo. Un campo por cada `parametrosEsperados` de la definición (su lista blanca:
- * nada más se manda), la justificación si tiene datos sensibles y, opcional, el formato de exportación. El servidor
- * vuelve a validar todo y exige el `permisoRequerido`; esto solo evita mandar algo que siempre fallaría.
+ * nada más se manda) y la justificación si tiene datos sensibles. El servidor vuelve a validar todo y
+ * exige el `permisoRequerido`; esto solo evita mandar algo que siempre fallaría.
+ *
+ * No ofrece formato ni muestra la exportación: el servidor registra la ejecución y su huella, pero todavía no genera el
+ * archivo. Cuando lo genere, vuelven los dos.
  */
 @Component({
   selector: 'ap-formulario-de-ejecucion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDeSeccion, Alerta, AreaDeTexto, Boton, Campo, ListaDeOpciones],
+  imports: [CabeceraDeSeccion, Alerta, AreaDeTexto, Boton, Campo],
   template: `
     <section class="tarjeta" [attr.aria-label]="t.ejecutarTitulo(definicion().nombre)">
       <ap-cabecera-de-seccion [titulo]="t.ejecutarTitulo(definicion().nombre)" />
@@ -41,7 +34,6 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
         <ap-alerta tono="ok">
           {{ t.resultado(s.estado, s.filasGeneradas) }}
           <p class="huella">{{ t.huella }}: <code>{{ s.hashResultado }}</code></p>
-          @if (s.exportacionId) { <p class="huella">{{ t.exportacion }}: <code>{{ s.exportacionId }}</code></p> }
         </ap-alerta>
       }
       @if (error(); as e) {
@@ -67,7 +59,7 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
         @if (definicion().contieneDatosSensibles) {
           <ap-area-de-texto [etiqueta]="t.justificacion" [ayuda]="t.justificacionAyuda" [maximo]="maximo" [error]="errorDeJustificacion()" [deshabilitado]="enviando()" [(valor)]="justificacion" />
         }
-        <ap-lista-de-opciones [etiqueta]="t.formato" [opciones]="formatos" [textoVacio]="t.sinExportar" [(valor)]="formato" />
+        <p class="ayuda">{{ t.sinArchivo }}</p>
         <div class="acciones">
           <ap-boton variante="primario" tipo="submit" [cargando]="enviando()" [deshabilitado]="enviando()">{{ enviando() ? t.enviando : t.enviar }}</ap-boton>
           <ap-boton variante="secundario" [deshabilitado]="enviando()" (pulsado)="cerrar.emit()">{{ t.cancelar }}</ap-boton>
@@ -89,7 +81,6 @@ export class FormularioDeEjecucion {
   protected readonly ID_DE_PETICION = 'ID de petición'
   protected readonly CODIGO = 'Código'
   protected readonly maximo = JUSTIFICACION_MAXIMA
-  protected readonly formatos = FORMATOS.map((f) => ({ valor: f, texto: f }))
 
   readonly definicion = input.required<DefinicionDeReporteEnLista>()
   readonly ejecutada = output<SalidaReporte>()
@@ -101,7 +92,6 @@ export class FormularioDeEjecucion {
   protected readonly errores = signal<Record<string, string>>({})
   protected readonly justificacion = signal('')
   protected readonly errorDeJustificacion = signal('')
-  protected readonly formato = signal('')
   protected readonly enviando = signal(false)
   protected readonly salida = signal<SalidaReporte | null>(null)
   protected readonly error = signal<ErrorTraducido | null>(null)
@@ -130,10 +120,8 @@ export class FormularioDeEjecucion {
     this.enviando.set(true)
     this.error.set(null)
     this.salida.set(null)
-    const formato = FORMATO[this.formato()]
     this.ejecutar(this.definicion().definicionId, {
       parametros,
-      ...(formato ? { formato } : {}),
       ...(sensible ? { justificacion } : {}),
     }).subscribe({
       next: (s) => {

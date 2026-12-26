@@ -1,8 +1,8 @@
 {
  "productor": "erp",
  "consumidor": "nucleo-financiero",
- "version": 1,
- "descripcion": "ADR-096. erp informa lo que le paso a un documento, sin cuentas; nucleo-financiero elige las cuentas y registra UN asiento por (origenTipo, origenId, hecho). Los importes viajan como texto con dos decimales, por concepto, y TOTAL va siempre. centroCostoId vacio: sin area. Reintentar el documento no repite el hecho. La clave del mensaje es origenId.",
+ "version": 2,
+ "descripcion": "ADR-096. erp informa lo que le paso a un documento, sin cuentas; nucleo-financiero elige las cuentas y registra UN asiento por (origenTipo, origenId, hecho). Los importes viajan como texto con dos decimales, por concepto, y TOTAL va siempre. centroCostoId vacio: sin area. Reintentar el documento no repite el hecho. La clave del mensaje es origenId. Version 2 (2026-12-25, aditiva): se suman CUENTA_ABIERTA, que es donde nace el ingreso, y COBRO_REGISTRADO; y los campos cuentaGastoId, documentoTipo y documentoId, vacios cuando no aplican. cuentaGastoId va en FACTURA_APROBADA si quien la cargo eligio la cuenta; vacio, la elige el libro. documentoTipo va siempre en los dos hechos nuevos: es el origen de la cuenta (FACTURA_PUBLICIDAD, VENTA_SERVICIO u OTRO) y dice que ingreso es. Un cobro puede llegar antes que su cuenta: se asienta igual. Las anulaciones van en erp.hecho_contable_anulado.",
  "topico": "aportaya.erp.hecho_contable",
  "tipo": "erp.hecho_contable",
  "agregado": "comprobante_erp",
@@ -13,7 +13,9 @@
  ],
  "hechos": {
   "FACTURA_APROBADA": "FACTURA_PROVEEDOR",
-  "PAGO_REGISTRADO": "PAGO_PROVEEDOR"
+  "PAGO_REGISTRADO": "PAGO_PROVEEDOR",
+  "CUENTA_ABIERTA": "CUENTA_POR_COBRAR",
+  "COBRO_REGISTRADO": "COBRO_ERP"
  },
  "consumidorExige": [
   "hecho",
@@ -32,6 +34,23 @@
   "conceptos": {
    "TOTAL": "1250.50"
   },
-  "centroCostoId": ""
+  "centroCostoId": "",
+  "cuentaGastoId": "",
+  "documentoTipo": "",
+  "documentoId": ""
+ },
+ "ejemploDeCobro": {
+  "hecho": "COBRO_REGISTRADO",
+  "origenTipo": "COBRO_ERP",
+  "origenId": "e1400000-0000-4000-8000-0000000000c1",
+  "fecha": "2026-12-25",
+  "moneda": "BOB",
+  "conceptos": {
+   "TOTAL": "125.50"
+  },
+  "centroCostoId": "",
+  "cuentaGastoId": "",
+  "documentoTipo": "FACTURA_PUBLICIDAD",
+  "documentoId": "e1400000-0000-4000-8000-0000000000f2"
  }
 }

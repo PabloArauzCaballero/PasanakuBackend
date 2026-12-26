@@ -215,8 +215,12 @@ class CU11CupoDelRetiroVuelveTest extends BaseDeBilletera {
                         pago.transaccionId(),
                         "ERROR_OPERATIVO",
                         "El banco devolvio el importe a la cuenta de custodia"),
+                reversoCU.porComprobar(pago.transaccionId(), contextoDe(fixtura.usuario())),
                 contextoDe(fixtura.usuario())));
-        transaccion.execute(t -> reversoCU.autorizar(solicitud.solicitudId(), contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> reversoCU.autorizar(
+                solicitud.solicitudId(),
+                reversoCU.porComprobar(pago.transaccionId(), contextoDe(fixtura.usuario())),
+                contextoDe(fixtura.usuario())));
 
         assertThat(anotado("DIA", ULTIMO)).isEqualTo("0.00 en 0");
         assertThat(anotado("MES", ULTIMO)).isEqualTo("0.00 en 0");

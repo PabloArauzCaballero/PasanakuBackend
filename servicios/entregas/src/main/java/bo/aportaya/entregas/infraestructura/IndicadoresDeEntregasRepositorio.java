@@ -1,9 +1,11 @@
 package bo.aportaya.entregas.infraestructura;
 
+import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.jooq.DSLContext;
 import org.jooq.Record;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -46,5 +48,24 @@ public class IndicadoresDeEntregasRepositorio {
                 desde,
                 hasta);
         return new Promedio(r.get(0, BigDecimal.class), r.get(1, Long.class));
+    }
+
+    /** A quienes se les entrego en el periodo (ADR-098). Un turno que todavia no dice de que persona es no se cuenta. */
+    public PersonasDetras personas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
+        return PersonasDetras.contar(
+                dsl,
+                DSL.resultQuery(
+                        """
+                        SELECT t.titular_usuario_id
+                          FROM entregas.entrega_fondo e
+                          JOIN LATERAL (SELECT min(fecha_hora) AS fecha_hora FROM entregas.historial_estado_entrega
+                                         WHERE entrega_id = e.id AND estado_nuevo = 'ENTREGADA') h
+                            ON h.fecha_hora IS NOT NULL
+                          JOIN entregas.turno_del_grupo t
+                            ON t.turno_id = e.turno_id AND t.titular_participante_id = e.beneficiario_participante_id
+                         WHERE (h.fecha_hora AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                        """,
+                        desde,
+                        hasta));
     }
 }

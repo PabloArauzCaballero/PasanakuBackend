@@ -9,6 +9,7 @@ public record FacturaBloqueada(
         UUID id,
         LocalDate emision,
         UUID centroCostoId,
+        UUID cuentaGastoId,
         BigDecimal monto,
         String moneda,
         BigDecimal montoPagado,

@@ -29,6 +29,10 @@ export type OrdenDeCompra = {
   estado: EstadoOrden
   monto: Importe
   creadaEn: string
+  /** Lo aprobado menos lo ya facturado, sin las anuladas (R-CTB-13). Lo calcula el servidor. */
+  porFacturar?: Importe
+  /** La creó esta cuenta: la aprueba otra persona (R-CTB-14). */
+  creadaPorLaSesion?: boolean
 }
 
 export type SalidaOrden = { ordenCompraId: string; estado: EstadoOrden; monto: string }
@@ -40,6 +44,18 @@ export type SalidaOrden = { ordenCompraId: string; estado: EstadoOrden; monto: s
  */
 export function puedeFacturarse(orden: OrdenDeCompra): boolean {
   return orden.estado === 'APROBADA' || orden.estado === 'RECIBIDA_PARCIAL' || orden.estado === 'RECIBIDA_TOTAL'
+}
+
+const aCentavos = (monto: string): bigint => BigInt(monto.replace('.', ''))
+
+/** Compara dos cadenas del contrato, siempre con dos decimales. Nunca pasa por `Number`. */
+export function montoSupera(monto: string, tope: string): boolean {
+  return aCentavos(monto) > aCentavos(tope)
+}
+
+/** Con la orden completa no queda nada que cargarle. */
+export function completa(orden: OrdenDeCompra): boolean {
+  return orden.porFacturar !== undefined && aCentavos(orden.porFacturar.monto) <= 0n
 }
 
 export function motivoParaNoFacturar(orden: OrdenDeCompra): string | null {

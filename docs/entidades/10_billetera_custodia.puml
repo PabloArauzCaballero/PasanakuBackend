@@ -252,7 +252,7 @@ package "Libro de movimientos (append-only)" {
     - claveIdempotencia: String
     - tipo: String <<ANULACION | CONTRACARGO | ERROR_OPERATIVO | ORDEN_AUTORIDAD>>
     - motivo: String
-    - estado: String <<SOLICITADA | EJECUTADA>>
+    - estado: String <<SOLICITADA | EJECUTADA | RECHAZADA | CADUCADA>>
     --
     + autorizar(otraPersona): ReversoTransaccion
   }
@@ -288,7 +288,7 @@ package "Entrada y salida de dinero" {
     - id: UUID
     - jti: UUID <<UQ, consumo de un solo uso del JWT de evidencia step-up>>
     - usuarioId: UUID
-    - proposito: String <<RETIRO | PAGO_QR | TRANSFERENCIA | COMPRA | CAMBIO_CUENTA | ADMIN>>
+    - proposito: String <<RETIRO | PAGO_QR | TRANSFERENCIA | COMPRA | COMPRA_EN_MERCADO | CAMBIO_CUENTA | ADMIN>>
     - consumidaEn: DateTime
   }
 
@@ -509,6 +509,11 @@ package "Servicio al titular" {
     - totalDebitos: Decimal
     - saldoFinal: Decimal
     - cantidadMovimientos: Integer
+    - moneda: String
+    - formato: FormatoExtracto
+    - huellaCodigo: String
+    - solicitadoPor: UUID
+    - motivoTercero: MotivoLecturaAjena
     - urlArchivo: String
     - hashArchivo: String
     - emitidoEn: DateTime
@@ -754,6 +759,8 @@ entity "solicitud_reverso" as solrev {
   estado : VARCHAR(15) <<CK>>
   solicitada_en : TIMESTAMPTZ
   resuelta_en : TIMESTAMPTZ <<NULL>>
+  # rechazada_por : UUID <<FK, NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
 }
 
 entity "instrumento_fondeo" as instr {
@@ -806,6 +813,7 @@ entity "orden_recarga" as orecarga {
   solicitada_en : TIMESTAMPTZ
   acreditada_en : TIMESTAMPTZ <<NULL>>
   expira_en : TIMESTAMPTZ <<NULL>>
+  ultima_consulta_en : TIMESTAMPTZ <<NULL>>
   qr_contenido : VARCHAR(512) <<NULL>>
   qr_origen : VARCHAR(10) <<CK, NULL>>
 }
@@ -1051,14 +1059,19 @@ entity "estado_cuenta_billetera" as extracto {
   * id : UUID <<PK>>
   --
   # cuenta_billetera_id : UUID <<FK, IDX>>
-  periodo_desde : DATE <<UQ+cuenta_billetera_id+periodo_hasta>>
+  # solicitado_por : UUID <<FK, NULL>>
+  periodo_desde : DATE
   periodo_hasta : DATE
+  moneda : CHAR(3) <<NULL>>
+  formato : VARCHAR(3) <<CK, NULL>>
+  huella_codigo : VARCHAR(64) <<UQ, NULL>>
+  motivo_tercero : VARCHAR(25) <<CK, NULL>>
   saldo_inicial : DECIMAL(16,2)
   total_creditos : DECIMAL(16,2)
   total_debitos : DECIMAL(16,2)
   saldo_final : DECIMAL(16,2)
   cantidad_movimientos : INTEGER
-  url_archivo : VARCHAR(255)
+  url_archivo : VARCHAR(255) <<NULL>>
   hash_archivo : VARCHAR(64)
   emitido_en : TIMESTAMPTZ
   entregado_en : TIMESTAMPTZ <<NULL>>
@@ -1107,6 +1120,39 @@ entity "discrepancia_proveedor" as discprov {
   detectada_en : TIMESTAMPTZ
 }
 
+' E6 (2026-12-25, condicion 123): plata de una recarga que el banco cobro y no se pudo sumar al saldo.
+entity "recarga_sin_acreditar" as recsa {
+  * id : UUID <<PK>>
+  --
+  # orden_recarga_id : UUID <<FK, IDX>>
+  # cuenta_billetera_id : UUID <<FK, IDX>>
+  transaccion_proveedor : VARCHAR(80) <<UQ, un cobro del banco deja a lo sumo una fila>>
+  monto : DECIMAL(16,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  motivo : VARCHAR(25) <<CK: IMPORTE_DISTINTO|LIMITE_SUPERADO|BILLETERA_NO_OPERATIVA|ORDEN_CERRADA|SEGUNDO_PAGO|SIN_CUENTA_CONTABLE>>
+  estado : VARCHAR(10) <<CK: PENDIENTE|ACREDITADA|ANULADA, IDX>>
+  # asiento_contable_id : UUID <<FK, NULL>>
+  # transaccion_id : UUID <<FK, NULL>>
+  pagada_en : TIMESTAMPTZ
+  recibida_en : TIMESTAMPTZ
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "resolucion_recarga_sin_acreditar" as resrsa {
+  * id : UUID <<PK>>
+  --
+  # recarga_sin_acreditar_id : UUID <<FK, IDX>>
+  accion : VARCHAR(20) <<CK: ACREDITAR|ANULAR>>
+  motivo : VARCHAR(300)
+  estado : VARCHAR(10) <<CK: PENDIENTE|APROBADA|RECHAZADA, IDX>>
+  propuesta_por : UUID
+  propuesta_en : TIMESTAMPTZ
+  revisada_por : UUID <<NULL>>
+  revisada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
+  clave_idempotencia : UUID <<UQ>>
+}
+
 entity "qr_transferencia" as qrtransf {
   * id : UUID <<PK>>
   --
@@ -1143,6 +1189,8 @@ solrev |o--o| revtx : "se ejecuta como"
 txbill ||--o| p2p : "materializa"
 txbill ||--o{ evalfraude : "se evalua en"
 instr ||--o{ orecarga : "acredita desde"
+orecarga ||--o{ recsa : "cobrada sin acreditar"
+recsa ||--o{ resrsa : "se resuelve con"
 instr ||--o{ oretiro : "paga hacia"
 ctacust ||--o{ movcust : "registra"
 ctacust ||--o{ concust : "se concilia en"

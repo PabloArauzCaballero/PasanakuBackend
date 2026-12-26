@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.Asiento;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.Conteo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.PorMoneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -8,6 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
@@ -32,6 +34,34 @@ public class HechosDelGrupoRepositorio {
      * ...) no es un hecho sellable hoy: entra cuando negocio decida ampliar ese catalogo, no antes (regla 97.5.2).
      */
     public static final List<String> ORIGENES_SELLABLES = List.of("COBERTURA", "ENTREGA", "PAGO");
+
+    /** Cuando ocurrio el primer hecho sellable del grupo; vacio si el mayor todavia no tiene ninguno. */
+    public Optional<OffsetDateTime> primero(DSLContext dsl, UUID grupoId) {
+        var primera = DSL.min(DSL.field("fecha", OffsetDateTime.class)).as("primera");
+        return dsl.select(primera)
+                .from(DSL.table(DSL.name(ESQUEMA, "asiento_contable")))
+                .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
+                .and(DSL.field("estado", String.class).ne("BORRADOR"))
+                .and(DSL.field("origen_tipo", String.class).in(ORIGENES_SELLABLES))
+                .fetchOptional(primera);
+    }
+
+    /** Cuantos hechos sellables tiene cada grupo antes de {@code antesDe}, por grupo y de a paginas. */
+    public List<Conteo> porGrupo(DSLContext dsl, OffsetDateTime antesDe, Optional<UUID> despuesDe, int limite) {
+        var grupo = DSL.field("grupo_id", UUID.class);
+        var cuantos = DSL.count().as("cuantos");
+        return dsl.select(grupo, cuantos)
+                .from(DSL.table(DSL.name(ESQUEMA, "asiento_contable")))
+                .where(grupo.isNotNull())
+                .and(despuesDe.map(grupo::gt).orElse(DSL.noCondition()))
+                .and(DSL.field("estado", String.class).ne("BORRADOR"))
+                .and(DSL.field("origen_tipo", String.class).in(ORIGENES_SELLABLES))
+                .and(DSL.field("fecha", OffsetDateTime.class).lt(antesDe))
+                .groupBy(grupo)
+                .orderBy(grupo)
+                .limit(limite)
+                .fetch(f -> new Conteo(f.get(grupo), f.get(cuantos)));
+    }
 
     public List<Asiento> deLosAsientos(DSLContext dsl, UUID grupoId, OffsetDateTime desde, OffsetDateTime hasta) {
         var a = DSL.table(DSL.name(ESQUEMA, "asiento_contable")).as("a");

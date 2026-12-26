@@ -578,13 +578,21 @@ la cuenta y bloquea el retiro por el monto afectado, no por el total (salvo alca
 
 ### `EstadoCuentaBilletera` / `estado_cuenta_billetera`
 
-**Qué es.** El extracto periódico emitido y archivado.
+**Qué es.** La constancia de cada extracto emitido: qué período, con qué saldos,
+quién lo pidió y con qué huella. El archivo no se guarda.
 
 **Para qué sirve (negocio).** No basta con que el usuario pueda ver sus
 movimientos en pantalla: hay que **emitir** el extracto, guardarlo con su hash y
 poder demostrar que se puso a disposición. Esa es una obligación típica de
 transparencia con el consumidor financiero, y también lo que el usuario necesita
 para un trámite de crédito o un juicio.
+
+**Cómo se comprueba.** Cada documento lleva un código al azar. Acá solo queda su
+huella: quien lee la tabla no puede fabricar un documento que pase por auténtico.
+`motivo_tercero` dice por qué lo bajó un operador; vacío, lo bajó su titular. La
+fila no se edita ni se borra: corregir un extracto es emitir otro (R-CTB-21).
+El nombre del titular sale impreso y no se guarda acá: esta fila no se puede borrar si
+la persona se da de baja, y para comprobar el archivo alcanza su huella.
 
 ---
 
@@ -664,6 +672,32 @@ costo sea un requisito cumplido y no una sorpresa.
 **A nivel de sistema.** Apunta a una `ORDEN_RECARGA` u `ORDEN_RETIRO`. `huella` es el SHA-256 de lo recibido: identifica la evidencia sin guardarla entera, y con `referencia_id` y `tipo` evita registrar dos veces la misma. Append-only.
 
 *Fuente: CU-10, CU-11; `servicios/nucleo-financiero/.../DiscrepanciaDelProveedor.java`.*
+
+### `RecargaSinAcreditar` / `recarga_sin_acreditar`
+
+**Qué es.** Un pago de una recarga que el banco cobró y que no se pudo sumar al saldo: el importe es otro, supera un tope, la billetera está cerrada, la orden ya no admite pagos o ya estaba pagada.
+
+**Para qué sirve (negocio).** Que ninguna plata que entró quede sin dueño. La persona pagó y tiene derecho a saber dónde está; Tesorería la ve y la resuelve.
+
+**Por qué debe existir.** Antes quedaba una [[discrepancia_proveedor]] sin importe ni asiento, o nada. La discrepancia es evidencia de que el banco y el libro no coinciden; esto es plata que le debemos a alguien.
+
+**A nivel de sistema.** Una fila por cobro del banco (`transaccion_proveedor` único). `asiento_contable_id` es el asiento que la dejó por aplicar; vacío si esa moneda no tiene cuenta. Lo recibido no se edita:
+solo avanza de `PENDIENTE` a `ACREDITADA` o `ANULADA`, una vez (`R-BIL-42`).
+
+*Fuente: E6 (2026-12-25), condición 123 de producción.*
+
+### `ResolucionRecargaSinAcreditar` / `resolucion_recarga_sin_acreditar`
+
+**Qué es.** La propuesta de una persona de Tesorería para resolver una recarga sin acreditar, y quién la aprobó o la rechazó.
+
+**Para qué sirve (negocio).** Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.
+
+**Por qué debe existir.** Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió.
+
+**A nivel de sistema.** Una sola propuesta `PENDIENTE` por recarga (`uq_resolucion_recarga_sin_acreditar_viva`). La base impide que quien propone revise. A dónde vuelve la plata que no se puede acreditar no está
+decidido: no hay acción para eso.
+
+*Fuente: E6 (2026-12-25); R-SEG-04.*
 
 ### `EvidenciaMfaConsumida` / `evidencia_mfa_consumida`
 

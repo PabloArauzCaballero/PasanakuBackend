@@ -66,7 +66,7 @@ class CU21ComisionEnLaOrdenInvalidosTest extends BaseDeComisionEnLaOrden {
 
         assertThat(a.estado()).isEqualTo(Resultado.Estado.PROCESADO);
         assertThat(b.estado()).isEqualTo(Resultado.Estado.DUPLICADO);
-        assertThat(c.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(c.estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
         assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", ob.id()))
                 .isEqualTo(1);
         assertThat(contar(
@@ -138,8 +138,8 @@ class CU21ComisionEnLaOrdenInvalidosTest extends BaseDeComisionEnLaOrden {
                 pagador);
         Instant ahora = T0.plusSeconds(30);
 
-        assertThat(webhook("e-c-12a", "ref-c-12", "500.00", ahora).estado()).isEqualTo(Resultado.Estado.DESCARTADO);
-        assertThat(webhook("e-c-12b", "ref-c-12", "513.00", ahora).estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(webhook("e-c-12a", "ref-c-12", "500.00", ahora).estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
+        assertThat(webhook("e-c-12b", "ref-c-12", "513.00", ahora).estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
         assertThat(ordenes.porReferencia(dsl, "ref-c-12").orElseThrow().estado())
                 .isEqualTo("GENERADA");
         assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", ob.id()))

@@ -84,6 +84,12 @@ class BilleteraSaldoWebTest {
     private CU15EmitirExtracto cu15;
 
     @MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso rechazarReverso;
+
+    @MockitoBean
     private CU17BloquearPorAutoridad cu17;
 
     @MockitoBean
@@ -130,6 +136,25 @@ class BilleteraSaldoWebTest {
                 .andExpect(jsonPath("$.disponible.monto").value("1234.56"))
                 .andExpect(jsonPath("$.retenido.monto").value("200.00"))
                 .andExpect(jsonPath("$.disponible.moneda").value("BOB"));
+    }
+
+    @Test
+    @DisplayName("soloLibro: contesta lo del libro sin preguntarle a nadie por los pozos")
+    void soloLibro() throws Exception {
+        when(saldos.soloLibro(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+                .thenReturn(new ConsultarSaldo.Salida(
+                        CUENTA,
+                        bob("99.99"),
+                        bob("0.00"),
+                        OffsetDateTime.of(2026, 3, 15, 14, 30, 0, 0, ZoneOffset.UTC)));
+        mvc.perform(get("/billetera/{id}/saldo?soloLibro=true", CUENTA)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.disponible.monto").value("99.99"))
+                .andExpect(jsonPath("$.comprometidoEnPozos").doesNotExist())
+                .andExpect(jsonPath("$.gastable").doesNotExist());
+        org.mockito.Mockito.verify(saldos, org.mockito.Mockito.never())
+                .ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any());
     }
 
     @Test

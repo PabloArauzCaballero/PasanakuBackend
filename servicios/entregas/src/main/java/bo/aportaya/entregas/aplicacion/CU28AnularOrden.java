@@ -4,6 +4,7 @@ import bo.aportaya.entregas.dominio.puertos.CancelacionDeDesembolso;
 import bo.aportaya.entregas.dominio.puertos.CancelacionDeDesembolso.Respuesta;
 import bo.aportaya.entregas.dominio.puertos.CancelacionDeDesembolso.Resultado;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
+import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -47,6 +48,7 @@ public class CU28AnularOrden {
     private final Datos datos;
     private final DesembolsoRepositorio desembolsos;
     private final RetencionDeOrdenRepositorio retenciones;
+    private final EntregaRepositorio entregas;
     private final ExigenciaDeStepUp stepUp;
     private final CancelacionDeDesembolso proveedor;
     private final TransactionOperations transaccion;
@@ -57,6 +59,7 @@ public class CU28AnularOrden {
             Datos datos,
             DesembolsoRepositorio desembolsos,
             RetencionDeOrdenRepositorio retenciones,
+            EntregaRepositorio entregas,
             ExigenciaDeStepUp stepUp,
             CancelacionDeDesembolso proveedor,
             TransactionOperations transaccion,
@@ -65,6 +68,7 @@ public class CU28AnularOrden {
         this.datos = datos;
         this.desembolsos = desembolsos;
         this.retenciones = retenciones;
+        this.entregas = entregas;
         this.stepUp = stepUp;
         this.proveedor = proveedor;
         this.transaccion = transaccion;
@@ -119,7 +123,7 @@ public class CU28AnularOrden {
             if (PENDIENTE.equals(orden.estado())) {
                 // R10-25 · otro operador la retoma (quien la pidio puede no estar): cuatro ojos y su propia evidencia,
                 // atada a esta orden; solo se vuelve a preguntar al proveedor, la orden sigue viva.
-                exigirCuatroOjos(dsl, orden.entregaId(), ctx);
+                exigirAjena(dsl, orden.entregaId(), ctx);
                 exigirEvidencia(dsl, ctx, orden, evidenciaMfa, ahora);
                 BITACORA.info("CU-28 · R10-25 otro operador retoma la anulacion pendiente: orden={}", ordenId);
                 return new Paso(null, orden.proveedorId());
@@ -132,7 +136,7 @@ public class CU28AnularOrden {
             if (retenciones.pagoInformado(dsl, ordenId).isPresent()) {
                 throw pagoInformado();
             }
-            exigirCuatroOjos(dsl, orden.entregaId(), ctx);
+            exigirAjena(dsl, orden.entregaId(), ctx);
             exigirEvidencia(dsl, ctx, orden, evidenciaMfa, ahora);
             if (retenciones.llegoAlProveedor(dsl, ordenId)) {
                 if (!retenciones.pedirAnulacion(dsl, ordenId, ctx.usuarioId(), motivo, ahora)) {
@@ -153,13 +157,21 @@ public class CU28AnularOrden {
         });
     }
 
-    private void exigirCuatroOjos(org.jooq.DSLContext dsl, UUID entregaId, ContextoSesion ctx) {
+    /** Cuatro ojos (AP-CU28-17) y condicion 105 (AP-CU28-28): ni quien la emitio, ni quien va a cobrar la entrega. */
+    private void exigirAjena(org.jooq.DSLContext dsl, UUID entregaId, ContextoSesion ctx) {
         if (retenciones
                 .ejecutorDe(dsl, entregaId)
                 .filter(ctx.usuarioId()::equals)
                 .isPresent()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(28, 17), "Quien emitio la orden no la anula: la anula otro operador.");
+        }
+        UUID beneficiario = entregas.usuarioBeneficiario(dsl, entregaId)
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(28, 13),
+                        "No se puede confirmar quien cobra esta entrega: no se anula su orden."));
+        if (beneficiario.equals(ctx.usuarioId())) {
+            throw new ErrorDeNegocio(CodigoError.de(28, 28), "Esa entrega es tuya: su orden la anula otra persona.");
         }
     }
 

@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AbonoDeRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.SalidaAcreditacion;
@@ -272,14 +273,18 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),
                 new OrdenRecargaRepositorio(),
-                new LibroDeBilletera(),
-                new AsientoEspejoDeRecarga(
-                        espejo().cu24(), new CuentaBilleteraRepositorio(), new CuentaContableRepositorio(), l),
+                new AbonoDeRecarga(
+                        new LibroDeBilletera(),
+                        new AsientoEspejoDeRecarga(
+                                espejo().cu24(), new CuentaBilleteraRepositorio(), new CuentaContableRepositorio(), l),
+                        limitesCU,
+                        new Outbox("nucleo_financiero"),
+                        Reloj.delSistema(),
+                        cuentaPuente),
                 limitesCU,
                 SaldoMaximoDePrueba.GENEROSO,
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
-                java.time.Duration.ofMinutes(30),
-                cuentaPuente);
+                java.time.Duration.ofMinutes(30));
     }
 }

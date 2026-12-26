@@ -583,6 +583,15 @@
           "exige_motivo": false
         },
         {
+          "codigo": "CONTABILIDAD_LIBRO_LEER",
+          "descripcion": "Leer el libro de asientos y su control (CU-192). No es la bitácora: esa es AUDITORIA_LEER",
+          "recurso": "asiento_contable",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "CUMPLIMIENTO_ALERTAS",
           "descripcion": "Ver y tratar alertas de monitoreo",
           "recurso": "alerta_monitoreo_lft",
@@ -4406,6 +4415,56 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CONTABILIDAD_ERP_REPORTES"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_INTERNO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
           }
         },
         {

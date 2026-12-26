@@ -14,6 +14,7 @@ import bo.aportaya.erp.aplicacion.CU102AltaDeTercero;
 import bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor;
 import bo.aportaya.erp.aplicacion.CU103AprobarFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
+import bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
 import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
 import bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero;
@@ -93,9 +94,10 @@ public class ErpController extends FacturasDeProveedorController {
             CU106GenerarEstadoFinanciero cu106,
             CU106DescargarEstadoFinanciero descarga,
             CU106ListarEstadosFinancieros generados,
+            CU103OpcionesDeGasto opciones,
             ConsultarListadosDeErp listados,
             SesionDeLaPeticion sesion) {
-        super(cu103, aprobarFactura, autores, cu210, listados, sesion);
+        super(cu103, aprobarFactura, opciones, autores, cu210, listados, sesion);
         this.cu100 = cu100;
         this.cu101 = cu101;
         this.cu102 = cu102;
@@ -182,9 +184,13 @@ public class ErpController extends FacturasDeProveedorController {
     public ResponseEntity<SalidaTercero> darDeAltaTercero(UUID idempotencyKey, EntradaTercero cuerpo) {
         Traza.marcarCasoDeUso("CU-102", "alta-tercero"); // nunca el documento: regla 90.2.1
 
-        UUID id = cu102.darDeAlta(MapeoDeErp.tercero(cuerpo), sesion.actual());
+        var alta = cu102.darDeAlta(MapeoDeErp.tercero(cuerpo), sesion.actual());
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(new SalidaTercero().terceroComercialId(id));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new SalidaTercero()
+                        .terceroComercialId(alta.id())
+                        .razonSocial(alta.razonSocial())
+                        .yaExistia(alta.yaExistia()));
     }
 
     @Override
@@ -226,7 +232,8 @@ public class ErpController extends FacturasDeProveedorController {
                 new CU104CobrarCuenta.EntradaCobro(
                         cuentaId,
                         new BigDecimal(cuerpo.getMonto()),
-                        cuerpo.getFormaCobro().getValue()),
+                        cuerpo.getFormaCobro().getValue(),
+                        idempotencyKey),
                 sesion.actual());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeErp.cobro(salida));

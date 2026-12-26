@@ -22,10 +22,10 @@ Las **24 tablas** de este módulo. Justificación de negocio en [[13_contabilida
 | [[partida_presupuestaria]] | 8 | 4 | 1 |
 | [[tercero_comercial]] | 10 | 2 | 3 |
 | [[orden_compra]] | 11 | 4 | 1 |
-| [[factura_proveedor]] | 16 | 6 | 4 |
+| [[factura_proveedor]] | 17 | 7 | 4 |
 | [[pago_a_proveedor]] | 10 | 3 | 0 |
-| [[cuenta_por_cobrar]] | 10 | 1 | 2 |
-| [[cobro_cuenta_por_cobrar]] | 7 | 2 | 0 |
+| [[cuenta_por_cobrar]] | 11 | 1 | 2 |
+| [[cobro_cuenta_por_cobrar]] | 9 | 3 | 0 |
 | [[categoria_activo_fijo]] | 8 | 3 | 1 |
 | [[activo_fijo]] | 13 | 3 | 1 |
 | [[depreciacion_activo]] | 7 | 3 | 0 |

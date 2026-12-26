@@ -130,7 +130,10 @@ public class ConsultarListadosDeErp {
     public Pagina<Orden, OffsetDateTime> ordenes(Filtro<OffsetDateTime> filtro, ContextoSesion ctx) {
         var estados = exigir(filtro, ESTADOS_ORDEN, CodigoError.de(102, 4));
         var items = datos
-                .conContexto(ctx, dsl -> terceros.ordenes(dsl, estados, desde(filtro), hasta(filtro), filtro.limite()))
+                .conContexto(
+                        ctx,
+                        dsl -> terceros.ordenes(
+                                dsl, ctx.usuarioId(), estados, desde(filtro), hasta(filtro), filtro.limite()))
                 .stream()
                 .map(o -> new Orden(
                         o.id(),
@@ -141,7 +144,9 @@ public class ConsultarListadosDeErp {
                         Optional.ofNullable(o.centroCostoNombre()),
                         o.estado(),
                         dinero(o.monto(), o.moneda()),
-                        o.creadaEn()))
+                        o.creadaEn(),
+                        dinero(o.porFacturar(), o.moneda()),
+                        o.creadaPorLaSesion()))
                 .toList();
         return pagina(items, filtro.limite(), Orden::creadaEn, Orden::ordenCompraId);
     }
@@ -173,7 +178,9 @@ public class ConsultarListadosDeErp {
                         f.pedidaPorLaSesion(),
                         f.sinAutor(),
                         f.anulacionPendiente(),
-                        Optional.ofNullable(f.asientoContableId())))
+                        Optional.ofNullable(f.asientoContableId()),
+                        f.sinAsignar(),
+                        f.anulacionSinAsentar()))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);
     }
@@ -185,7 +192,8 @@ public class ConsultarListadosDeErp {
         var items = datos
                 .conContexto(
                         ctx,
-                        dsl -> terceros.cuentasPorCobrar(dsl, estados, desde(filtro), hasta(filtro), filtro.limite()))
+                        dsl -> terceros.cuentasPorCobrar(
+                                dsl, ctx.usuarioId(), estados, desde(filtro), hasta(filtro), filtro.limite()))
                 .stream()
                 .map(c -> new CuentaPorCobrar(
                         c.id(),
@@ -198,7 +206,11 @@ public class ConsultarListadosDeErp {
                         dinero(c.monto(), c.moneda()),
                         dinero(c.cobrado(), c.moneda()),
                         dinero(c.saldo(), c.moneda()),
-                        c.anulacionPendiente()))
+                        c.anulacionPendiente(),
+                        c.abiertaPorLaSesion(),
+                        c.sinAutor(),
+                        c.sinAsentar(),
+                        c.anulacionSinAsentar()))
                 .toList();
         return pagina(items, filtro.limite(), CuentaPorCobrar::fechaVencimiento, CuentaPorCobrar::cuentaPorCobrarId);
     }

@@ -11,6 +11,8 @@ import bo.aportaya.erp.aplicacion.CU210AnularDocumento.EntradaAnulacion;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Resultado;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Tipo;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
+import bo.aportaya.erp.web.generado.modelo.CobrosDeCuenta;
+import bo.aportaya.erp.web.generado.modelo.EntradaAnulacionDeCobro;
 import bo.aportaya.erp.web.generado.modelo.EntradaAnulacionDePago;
 import bo.aportaya.erp.web.generado.modelo.EntradaResolucion;
 import bo.aportaya.erp.web.generado.modelo.PaginaDeAnulaciones;
@@ -106,6 +108,32 @@ abstract class AnulacionesController extends ListadosDeErpController {
     public ResponseEntity<PagosDeFactura> listarPagosDeFactura(UUID facturaId) {
         Traza.marcarCasoDeUso("CU-103", facturaId.toString());
         return ResponseEntity.ok(MapeoDeAnulaciones.pagos(cu210.pagosDe(facturaId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_COBRAR")
+    public ResponseEntity<SalidaAnulacion> pedirAnulacionDeCobro(
+            UUID cobroId, UUID idempotencyKey, EntradaAnulacionDeCobro cuerpo) {
+        return pedir(new EntradaAnulacion(
+                Tipo.COBRO,
+                cobroId,
+                cuerpo.getMotivo(),
+                Optional.of(Caso.valueOf(cuerpo.getCaso().getValue())),
+                Optional.ofNullable(cuerpo.getNumeroDevolucion())));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_COBRAR")
+    public ResponseEntity<Void> resolverAnulacionDeCobro(UUID cobroId, UUID idempotencyKey, EntradaResolucion cuerpo) {
+        return resolver(Tipo.COBRO, cobroId, cuerpo);
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_COBRAR")
+    @PermisoAlternativo({REPORTES})
+    public ResponseEntity<CobrosDeCuenta> listarCobrosDeCuenta(UUID cuentaId) {
+        Traza.marcarCasoDeUso("CU-104", cuentaId.toString());
+        return ResponseEntity.ok(MapeoDeAnulaciones.cobros(cu210.cobrosDe(cuentaId, sesion.actual())));
     }
 
     private ResponseEntity<SalidaAnulacion> pedir(EntradaAnulacion entrada) {

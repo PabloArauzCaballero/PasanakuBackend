@@ -260,7 +260,7 @@ export const ErroresCU09 = {
 | `SOLICITUD_NO_ENCONTRADA` | La solicitud de recuperación no existe |
 | `SOLICITUD_NO_DECIDIBLE` | La solicitud ya fue decidida, emitida o venció |
 | `RECUPERACIONES_ENCADENADAS` | Se pide restablecer clave y autenticador con menos de 72 horas de diferencia (CU-196) |
-| `CUENTA_EN_ESPERA` | La persona recuperó su clave hace menos del plazo y quiere firmar un acto suyo con segundo factor (retirar, transferir, pagar un QR, comprar, cambiar la cuenta de cobro), o enrolar o rotar el autenticador. Pagar la cuota propia sigue disponible; `detalle.habilitadoDesde` dice desde cuándo |
+| `CUENTA_EN_ESPERA` | La persona recuperó su clave hace menos del plazo y quiere firmar un acto suyo con segundo factor (retirar, transferir, pagar un QR, comprar, cambiar la cuenta de cobro), o enrolar o rotar el autenticador. Pagar la cuota propia sigue disponible, con el código, solo en un grupo en el que ya estaba antes de recuperar; el pago automático no se enciende; `detalle.habilitadoDesde` dice desde cuándo |
 | `FACTOR_EN_ENFRIAMIENTO` | El operador reenroló su factor y la acción exige `requiere_mfa`; se responde con el tiempo restante |
 
 ## Descomposición atómica

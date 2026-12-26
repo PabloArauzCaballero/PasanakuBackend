@@ -57,6 +57,7 @@ export 'package:aportaya_cliente_grupos/src/model/orden_de_cobro.dart';
 export 'package:aportaya_cliente_grupos/src/model/pagina_de_mis_retiros_de_grupos.dart';
 export 'package:aportaya_cliente_grupos/src/model/paquete_del_sorteo.dart';
 export 'package:aportaya_cliente_grupos/src/model/participacion.dart';
+export 'package:aportaya_cliente_grupos/src/model/pertenencia_al_grupo.dart';
 export 'package:aportaya_cliente_grupos/src/model/pertenencia_compartida.dart';
 export 'package:aportaya_cliente_grupos/src/model/previa_de_retiro.dart';
 export 'package:aportaya_cliente_grupos/src/model/reglamento_para_firmar.dart';

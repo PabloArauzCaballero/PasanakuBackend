@@ -6,6 +6,8 @@ import 'package:aportaya_movil/pantallas/conversaciones/dominio/fallos.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/errores_de_etapa_e_inicio.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/errores_de_firma.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/errores_del_traspaso.dart';
+import 'package:aportaya_movil/pantallas/soporte/tickets/fallo_de_soporte.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Condición 208 · ningún rechazo de grupos, chat o tienda termina en «Algo salió mal». Recorre
@@ -23,8 +25,20 @@ Set<String> _codigos(String servicio) => {
 ErrorDeApi _rechazo(String codigo) =>
     ErrorDeApi(codigo: codigo, trazaId: 't', estado: 422);
 
+String _deSoporte(String codigo, {int estado = 422}) {
+  final pedido = RequestOptions(path: '/soporte/tickets');
+  return FalloDeSoporte.desde(
+    DioException(
+      requestOptions: pedido,
+      response: Response(requestOptions: pedido, statusCode: estado),
+      error: ErrorDeApi(codigo: codigo, trazaId: 't', estado: estado),
+    ),
+  ).mensaje;
+}
+
 /// El texto que muestra la app ante [codigo]: el del catálogo general o el de su pantalla.
 String _textoDe(String servicio, String codigo) {
+  if (codigo.startsWith('AP-CU160-')) return _deSoporte(codigo);
   if (servicio == 'conversaciones') {
     return FalloDelChat.desde(estado: 422, codigo: codigo).mensaje;
   }
@@ -38,6 +52,7 @@ String _textoDe(String servicio, String codigo) {
 
 const _votar = 'la app todavía no permite votar';
 const _plazos = 'cálculo de plazos y feriados: lo usan operadores y servicios';
+const _delOperador = 'atender un ticket: lo hace un operador en el backoffice';
 const _delNegocio = 'lo hace el negocio en su portal';
 const _denunciaDeResena = 'la app todavía no permite denunciar una reseña';
 
@@ -45,6 +60,7 @@ const _denunciaDeResena = 'la app todavía no permite denunciar una reseña';
 const _noLlegan = <String, String>{
   'AP-CU12-20': 'lo recibe la billetera de grupos, no la app',
   'AP-CU21-08': 'calendario de aportes: la app no lo consulta',
+  'AP-CU13-11': 'lo recibe la tienda al pagarle al negocio, no quien compra',
   'AP-CU59-01': _plazos,
   'AP-CU59-02': _plazos,
   'AP-CU59-03': _plazos,
@@ -65,6 +81,10 @@ const _noLlegan = <String, String>{
   'AP-CU155-01': _delNegocio,
   'AP-CU155-02': _delNegocio,
   'AP-CU155-03': _delNegocio,
+  'AP-CU161-01': _delOperador,
+  'AP-CU161-02': _delOperador,
+  'AP-CU161-03': _delOperador,
+  'AP-CU161-04': _delOperador,
   'AP-CU156-02': 'la app solo ofrece las duraciones admitidas',
   'AP-CU158-03': 'lo hace un operador',
   'AP-CU141-04': _delNegocio,
@@ -78,9 +98,6 @@ const _noLlegan = <String, String>{
   'AP-CU167-04': _delNegocio,
   'AP-CU167-06': _delNegocio,
 };
-
-/// Los que el contrato suma con la condición 185: pueden no estar todavía.
-const _porLlegar = {'AP-CU63-07', 'AP-CU63-08'};
 
 /// Casos de uso enteros de `publicidad.yaml` que son del negocio o de un operador.
 const _casosAjenos = <String, String>{
@@ -102,6 +119,7 @@ void main() {
   final genericos = {
     mensajeDe('AP-DESCONOCIDO', estado: 422),
     FalloDelChat.desde(estado: 422, codigo: 'AP-DESCONOCIDO').mensaje,
+    _deSoporte('AP-DESCONOCIDO'),
   };
   bool conTexto(String servicio, String codigo) =>
       !genericos.contains(_textoDe(servicio, codigo));
@@ -134,9 +152,7 @@ void main() {
     };
     for (final c in _noLlegan.keys) {
       final s = porServicio.keys.where((s) => porServicio[s]!.contains(c));
-      if (!_porLlegar.contains(c)) {
-        expect(s, isNotEmpty, reason: '$c ya no está en ningún contrato');
-      }
+      expect(s, isNotEmpty, reason: '$c ya no está en ningún contrato');
       expect(s.any((s) => conTexto(s, c)), isFalse, reason: c);
     }
   });
@@ -161,9 +177,21 @@ void main() {
     expect(tieneMensajePropio('AP-CU64-08'), isTrue);
   });
 
+  test(
+    'límite: el tope del día de soporte no se cuenta como el del minuto',
+    () {
+      final delDia = _deSoporte('AP-CU160-09', estado: 429);
+      final delMinuto = _deSoporte('AP-CU160-04', estado: 429);
+      expect(delDia, contains('por hoy'));
+      expect(delMinuto, isNot(delDia));
+      expect(_deSoporte('AP-LIM-01', estado: 429), delMinuto);
+    },
+  );
+
   test('inválido: un código que nadie conoce sigue en el genérico', () {
     expect(conTexto('grupos', 'AP-CU65-99'), isFalse);
     expect(conTexto('conversaciones', 'AP-CU151-99'), isFalse);
     expect(conTexto('publicidad', 'AP-CU139-99'), isFalse);
+    expect(conTexto('conversaciones', 'AP-CU160-99'), isFalse);
   });
 }

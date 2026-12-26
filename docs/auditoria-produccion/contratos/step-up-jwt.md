@@ -14,7 +14,7 @@
 | `sub` | UUID del usuario; debe coincidir con el usuario de la sesión que pide el retiro | `nucleo-financiero` |
 | `jti` | UUID, **un solo uso**: se consume con `INSERT … ON CONFLICT DO NOTHING` en `nucleo_financiero.evidencia_mfa_consumida (jti PK, usuario_id, proposito, consumida_en)` dentro de la transacción del CU-11 | `nucleo-financiero` |
 | `iat` / `exp` | `exp − iat ≤ PT5M` (`aportaya.mfa.vigencia-evidencia`, configuración, nunca literal); tolerancia de reloj `aportaya.jwt.tolerancia` (default `PT60S`) | ambos |
-| `proposito` | `RETIRO` \| `PAGO_QR` \| `TRANSFERENCIA` \| `COMPRA` \| `CUENTA_DESTINO` \| `CAMBIO_CUENTA` \| `ADMIN`; cada acto exige el suyo | `nucleo-financiero` |
+| `proposito` | `RETIRO` \| `PAGO_QR` \| `TRANSFERENCIA` \| `COMPRA` \| `PAGO_CUOTA` \| `PAGO_AUTOMATICO` \| `COMPRA_EN_MERCADO` \| `CUENTA_DESTINO` \| `CAMBIO_CUENTA` \| `ADMIN`; cada acto exige el suyo | `nucleo-financiero` |
 | `desafio_id` | UUID del desafío verificado (`identidad.token_verificacion.id`, `proposito='MFA_RETIRO'`) | trazabilidad |
 | `acr` | `mfa` | `nucleo-financiero` |
 | `amr` | `["totp"]` \| `["otp"]` \| `["biometria"]` | informativo |
@@ -135,3 +135,25 @@ va: sin esto, quien tiene solo la sesión de una persona puede desviarle el cobr
 - `CAMBIO_CUENTA` queda como estaba: no se liga a ninguna cuenta y ningún servicio lo acepta.
 
 Orden de despliegue: base (el `CHECK` solo se amplía) → identidad → entregas → app.
+
+## v6 — pagar una cuota con saldo, encender el pago automático y comprar en el mercado entre personas (2026-12-25)
+
+Decisión del usuario: estos tres actos también piden siempre segundo factor. identidad 2.15.0 suma `PAGO_CUOTA`,
+`PAGO_AUTOMATICO` y `COMPRA_EN_MERCADO`, con la `ligadura` obligatoria de v4.
+
+- **`COMPRA_EN_MERCADO`** (`mercado-v1`): `instrumentoDestinoId` es la oferta. La verifica `nucleo-financiero` al apartar el
+  saldo, y el `jti` se gasta en esa transacción.
+- **`PAGO_CUOTA`** (`cuota-v1`): `instrumentoDestinoId` es la obligación y `monto`, su pendiente. La verifica **`aportes`**, que
+  es quien cobra la cuota: su evidencia lleva `aud = aportaya-aportes`, así que `nucleo-financiero` la rechaza.
+- **`PAGO_AUTOMATICO`** (`pago-automatico-v1`): encenderlo. `instrumentoDestinoId` es la participación, `monto` va en `0.00` y
+  `claveIdempotencia` es `encender`, porque no cobra nada en el momento. También la verifica `aportes`. Solo vale si es posterior
+  al último cambio de la preferencia: la que se usó antes de apagarlo no lo vuelve a encender.
+- **Dentro de las 24 horas posteriores a recuperar la clave (CU-09)** identidad no firma ningún acto que saque plata, salvo
+  `PAGO_CUOTA`, y esa evidencia lleva un claim más: **`claveRecuperadaEn`**, entero, segundos desde la época, redondeado hacia
+  abajo; si hubo varias recuperaciones en el plazo, la primera. Quien la verifica (`aportes`) la acepta solo si la persona
+  participaba del grupo desde **antes** de ese instante (`participaDesde` de `consultarAdmisibilidadDePago`, grupos 3.1.0); si es
+  igual, posterior, falta o no se puede leer, rechaza. Fuera del plazo el claim no viaja. Orden de despliegue:
+  base → grupos → identidad → aportes → app. Sin `participaDesde`, `aportes` rechaza; y hasta que `aportes` se despliegue la cuota
+  sigue como hoy, sin pedir segundo factor.
+- `aportes` no lleva una tabla de `jti` gastados. No hace falta: la evidencia de una cuota nombra una obligación y una `Idempotency-Key`, y
+  esa pareja identifica un solo pago. Presentarla otra vez devuelve ese mismo pago, incluso si después se revirtió.

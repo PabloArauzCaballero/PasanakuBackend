@@ -72,6 +72,22 @@ class GastableDelMayorTest {
     }
 
     @Test
+    @DisplayName("soloLibro: el disponible sale del libro y no se le pregunta nada a otro servicio")
+    void soloLibro() {
+        var lectura = Mockito.mock(LecturaDeSaldo.class);
+        var afuera = Mockito.mock(HechosDeOtrosServicios.class);
+        var ctx = Mockito.mock(ContextoSesion.class);
+        Mockito.when(lectura.ejecutar(CUENTA, ctx, false, "10.0.0.1"))
+                .thenReturn(new ConsultarSaldo.Salida(CUENTA, bob("99.99"), bob("0.00"), CORTE, TITULAR, null));
+
+        var salida = new ConsultarSaldo(lectura, afuera).soloLibro(CUENTA, ctx, false, "10.0.0.1");
+
+        assertThat(salida.disponible()).isEqualTo(bob("99.99"));
+        assertThat(salida.gastable()).isNull();
+        Mockito.verifyNoInteractions(afuera);
+    }
+
+    @Test
     @DisplayName("invalido: monedas distintas no se restan -> sin gastable")
     void monedasDistintas() {
         assertThat(ConsultarSaldo.gastable(bob("10.00"), Dinero.de("5.00", Moneda.USD)))

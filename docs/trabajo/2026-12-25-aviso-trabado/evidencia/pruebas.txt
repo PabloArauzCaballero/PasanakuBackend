@@ -1,0 +1,16 @@
+== antes del arreglo
+CU80AvisoDeAporteNoAplicadoTest > concurrencia: Dado el no aplicado sin confirmar · Cuando el cobrado se procesa a la vez · Entonces lo espera y no prepara nada FAILED
+    expected: CANCELADO
+     but was: PREPARADO
+CU80AvisoDeAporteNoAplicadoTest > concurrencia: Dado el cobrado sin confirmar · Cuando el no aplicado se procesa a la vez · Entonces lo espera y cancela lo preparado FAILED
+    expected: 0
+     but was: 3
+CU80AvisoDeAporteNoAplicadoTest > fuera de orden: Dado el no aplicado ANTES que el cobrado · Cuando llega el cobrado · Entonces no se prepara ningun aviso, tampoco si cualquiera de los dos se repite FAILED
+    expected: CANCELADO
+     but was: PREPARADO
+> Task :servicios:notificaciones:integrationTest FAILED
+BUILD FAILED in 33s
+== con el arreglo
+BUILD SUCCESSFUL in 34s
+== suite completa del servicio, con cobertura
+BUILD SUCCESSFUL in 2m

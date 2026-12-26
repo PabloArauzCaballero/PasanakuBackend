@@ -13,6 +13,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 /** CU-12 · pagar a un negocio por su QR, con saldo y al instante: el asiento, la comision, la reversa y la simulacion. */
 class CU12PagoANegocioPorQrTest extends BaseDeNegocioPorQr {
 
+    /** Lo que tarifas cobraria por una compra en la tienda: 2,50. */
+    private static final String PRECIO_DE_LA_TIENDA =
+            """
+            {"cotizacionId":"%s","montoComision":{"monto":"2.50","moneda":"BOB"},
+             "montoImpuesto":{"monto":"0.00","moneda":"BOB"},"montoTotal":{"monto":"2.50","moneda":"BOB"},
+             "validaHasta":"2030-01-01T00:00:00Z"}""";
+
     @Autowired
     private CU14ReversarTransaccion reversos;
 
@@ -73,31 +80,17 @@ class CU12PagoANegocioPorQrTest extends BaseDeNegocioPorQr {
 
     @Test
     @DisplayName(
-            "Dado un pago a un negocio con comisión en el tarifario · Cuando se paga · Entonces la comisión es su propia línea del asiento y el negocio recibe el resto · Y si la comisión no se puede cotizar no se paga (AP-CU12-14)")
-    void comision() {
-        String contenido = qr("100.00");
-        otros.contesta("/comisiones/cotizaciones", 500, "{}");
-        assertThat(pagar(persona, billetera, contenido, "100.00", UUID.randomUUID())
-                        .codigo())
-                .isEqualTo("AP-CU12-14");
-        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
+            "Dado un pago a un negocio por QR y una tarifa cargada para la compra en la tienda · Cuando se paga · Entonces el negocio recibe el importe entero, porque el pago en el local no cobra comisión · Y no se le pregunta el precio a nadie")
+    void sinComision() {
+        otros.contesta(OtrosServicios.COTIZACIONES, 201, PRECIO_DE_LA_TIENDA.formatted(UUID.randomUUID()));
 
-        otros.contesta(
-                "/comisiones/cotizaciones",
-                200,
-                """
-                {"cotizacionId":"%s","montoComision":{"monto":"2.50","moneda":"BOB"},
-                 "montoImpuesto":{"monto":"0.00","moneda":"BOB"},"montoTotal":{"monto":"2.50","moneda":"BOB"},
-                 "validaHasta":"2030-01-01T00:00:00Z"}"""
-                        .formatted(UUID.randomUUID()));
-        var pagado = pagar(persona, billetera, contenido, "100.00", UUID.randomUUID());
+        var pagado = pagar(persona, billetera, qr("100.00"), "100.00", UUID.randomUUID());
+
         assertThat(pagado.estado()).as(pagado.crudo()).isEqualTo(201);
         assertThat(asientoDe(UUID.fromString(pagado.json().path("transaccionId").asText())))
-                .containsExactlyInAnyOrder(
-                        "PASIVO debe=100.00 haber=0.00 BOB",
-                        "INGRESO debe=0.00 haber=2.50 BOB",
-                        "PASIVO debe=0.00 haber=97.50 BOB");
-        assertThat(saldos(cuentaDelNegocio())).isEqualTo("97.50/0.00");
+                .containsExactlyInAnyOrder("PASIVO debe=100.00 haber=0.00 BOB", "PASIVO debe=0.00 haber=100.00 BOB");
+        assertThat(saldos(cuentaDelNegocio())).isEqualTo("100.00/0.00");
+        assertThat(otros.cotizaciones).isEmpty();
     }
 
     @Test
@@ -138,9 +131,13 @@ class CU12PagoANegocioPorQrTest extends BaseDeNegocioPorQr {
                         transaccion,
                         "ERROR_OPERATIVO",
                         "Se cobro dos veces la misma venta en el mostrador del local."),
+                reversos.porComprobar(transaccion, operadorDe(persona)),
                 operadorDe(fixtura.usuario()));
 
-        var reverso = reversos.autorizar(solicitud.solicitudId(), operadorDe(fixtura.usuario()));
+        var reverso = reversos.autorizar(
+                solicitud.solicitudId(),
+                reversos.porComprobar(transaccion, operadorDe(persona)),
+                operadorDe(fixtura.usuario()));
 
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(saldos(cuentaDelNegocio())).isEqualTo("0.00/0.00");

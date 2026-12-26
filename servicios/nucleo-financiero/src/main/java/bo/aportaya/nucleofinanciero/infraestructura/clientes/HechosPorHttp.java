@@ -6,7 +6,6 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,13 +26,10 @@ import org.springframework.web.client.RestClientResponseException;
  * <p>El alias, en cambio, se responde vacio: un destino que no se pudo resolver no es
  * un destino, y mandar la plata «por las dudas» seria peor que rechazar.
  *
- * <p><b>Carril Q · el estado de pagos NO se indexa por usuario.</b> {@code aportes} publica
- * {@code /aportes/participantes/{participanteId}/estado} y su {@code participanteId} es el de {@code grupos}
- * (una persona tiene uno POR GRUPO); preguntarle con el {@code usuarioId} daba siempre «sin obligaciones» y dejaba cerrar la
- * billetera de quien debia. Ahora se resuelve en dos pasos, ambos con el token de la persona: (1) a {@code grupos} sus
- * participaciones ({@code GET /grupos/participaciones}, solo las propias), (2) a {@code aportes} el estado de CADA
- * participacion. Como el paso 1 devuelve las participaciones de QUIEN HACE LA PETICION, si la sesion no es la del titular
- * por el que se pregunta (un operador, un trabajo programado) no se sabe y se contesta lo cerrado: «tiene obligaciones».
+ * <p><b>Lo que la persona debe y tiene comprometido</b> se pregunta una vez, con su token: {@code aportes} contesta por todas
+ * sus participaciones juntas (condicion 228). Antes era una llamada por grupo, y otra de {@code aportes} a {@code grupos} por
+ * cada una: con 16 grupos, 33. Como contesta por QUIEN HACE LA PETICION, si la sesion no es la del titular por el que se
+ * pregunta (un operador, un trabajo programado) no se sabe y se contesta lo cerrado: «tiene obligaciones».
  */
 @Component
 public class HechosPorHttp implements HechosDeOtrosServicios {
@@ -89,10 +85,11 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @Override
     public boolean tieneObligacionesAbiertas(UUID usuarioId) {
         try {
-            var estados = estadosDe(usuarioId);
-            return estados.isEmpty() || estados.get().stream().anyMatch(e -> e.obligacionesAbiertas() > 0);
+            return compromisosDe(usuarioId)
+                    .map(c -> c.obligacionesAbiertas() > 0)
+                    // No saber es «si debe» (invariante 9).
+                    .orElse(true);
         } catch (RuntimeException ilegible) {
-            // 5xx de aportes o cuerpo ilegible: no se sabe, y no saber es «si debe» (invariante 9).
             return true;
         }
     }
@@ -100,17 +97,17 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @Override
     public Optional<Dinero> comprometidoEnPozos(UUID usuarioId, Moneda moneda) {
         try {
-            var estados = estadosDe(usuarioId);
-            if (estados.isEmpty()) {
+            var suyos = compromisosDe(usuarioId);
+            if (suyos.isEmpty()) {
                 return Optional.empty();
             }
             Dinero total = Dinero.cero(moneda);
-            for (Estado e : estados.get()) {
-                if (e.deudaVigente() == null || e.porAportar() == null || e.moneda() == null) {
+            for (DeUnaMoneda c : suyos.get().porMoneda()) {
+                if (c.deudaVigente() == null || c.porAportar() == null || c.moneda() == null) {
                     return Optional.empty();
                 }
-                Moneda deEste = Moneda.valueOf(e.moneda());
-                Dinero comprometido = Dinero.de(e.deudaVigente(), deEste).mas(Dinero.de(e.porAportar(), deEste));
+                Moneda deEste = Moneda.valueOf(c.moneda());
+                Dinero comprometido = Dinero.de(c.deudaVigente(), deEste).mas(Dinero.de(c.porAportar(), deEste));
                 if (deEste == moneda) {
                     total = total.mas(comprometido);
                 } else if (!comprometido.esCero()) {
@@ -125,32 +122,17 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         }
     }
 
-    /**
-     * El estado de pagos de CADA participacion de la persona, o vacio si no se pudo saber: la sesion no es la del titular,
-     * {@code grupos} no contesto, o {@code aportes} no contesto por alguna participacion. Una persona sin participaciones
-     * devuelve la lista vacia (no debe nada porque no se le pidio nada).
-     */
-    private Optional<List<Estado>> estadosDe(UUID usuarioId) {
+    /** Vacio si no se pudo saber: la sesion no es la del titular, o {@code aportes} no contesto algo completo. */
+    private Optional<Compromisos> compromisosDe(UUID usuarioId) {
         boolean esLaSesionDelTitular = ClienteDeServicio.usuarioDeLaSesion()
                 .map(usuarioId.toString()::equals)
                 .orElse(false);
         if (!esLaSesionDelTitular) {
             return Optional.empty();
         }
-        var participaciones = grupos.consultar("/grupos/participaciones", Participacion[].class);
-        if (participaciones.isEmpty()) {
-            return Optional.empty();
-        }
-        List<Estado> estados = new ArrayList<>();
-        for (Participacion p : participaciones.get()) {
-            var estado = aportes.consultar("/aportes/participantes/" + p.participanteId() + "/estado", Estado.class);
-            // Un 200 sin el conteo es un cuerpo ilegible, no «cero obligaciones».
-            if (estado.isEmpty() || estado.get().obligacionesAbiertas() == null) {
-                return Optional.empty();
-            }
-            estados.add(estado.get());
-        }
-        return Optional.of(estados);
+        return aportes.consultar("/aportes/mis-compromisos", Compromisos.class)
+                // Un 200 sin el conteo o sin la lista es un cuerpo ilegible, no «cero obligaciones».
+                .filter(c -> c.obligacionesAbiertas() != null && c.porMoneda() != null);
     }
 
     @Override
@@ -163,16 +145,13 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Alias(boolean existe, UUID usuarioId) {}
 
-    /** Lo unico que se lee de una participacion de {@code grupos}: el identificador con el que {@code aportes} la conoce. */
+    /** Lo que este servicio lee de {@code consultarMisCompromisos}. Un campo nuevo del otro lado no rompe la lectura. */
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
-    private record Participacion(UUID participanteId) {}
+    private record Compromisos(Integer obligacionesAbiertas, List<DeUnaMoneda> porMoneda) {}
 
-    /**
-     * Lo que este servicio lee del estado de pagos. {@code aportes} publica mas campos: se ignoran a
-     * proposito, porque con {@code fail-on-unknown-properties} un campo nuevo del otro lado romperia la lectura.
-     */
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
-    private record Estado(Integer obligacionesAbiertas, String deudaVigente, String porAportar, String moneda) {}
+    private record DeUnaMoneda(String moneda, String deudaVigente, String porAportar) {}
 
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Actividad(int gruposActivos) {}
 }

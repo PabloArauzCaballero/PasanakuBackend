@@ -183,6 +183,11 @@ CREATE TRIGGER tg_envio_regulatorio_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.envio_regulatorio
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_estado_cuenta_billetera_append_only ON nucleo_financiero.estado_cuenta_billetera;
+CREATE TRIGGER tg_estado_cuenta_billetera_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.estado_cuenta_billetera
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_estado_financiero_generado_append_only ON erp.estado_financiero_generado;
 CREATE TRIGGER tg_estado_financiero_generado_append_only
   BEFORE UPDATE OR DELETE ON erp.estado_financiero_generado
@@ -248,6 +253,11 @@ CREATE TRIGGER tg_foto_expediente_append_only
   BEFORE UPDATE OR DELETE ON kyc.foto_expediente
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_hecho_contable_recibido_append_only ON nucleo_financiero.hecho_contable_recibido;
+CREATE TRIGGER tg_hecho_contable_recibido_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.hecho_contable_recibido
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_historial_estado_entrega_append_only ON entregas.historial_estado_entrega;
 CREATE TRIGGER tg_historial_estado_entrega_append_only
   BEFORE UPDATE OR DELETE ON entregas.historial_estado_entrega
@@ -286,6 +296,11 @@ CREATE TRIGGER tg_impresion_anuncio_append_only
 DROP TRIGGER IF EXISTS tg_indicador_kpi_append_only ON auditoria.indicador_kpi;
 CREATE TRIGGER tg_indicador_kpi_append_only
   BEFORE UPDATE OR DELETE ON auditoria.indicador_kpi
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_indicador_publicado_append_only ON auditoria.indicador_publicado;
+CREATE TRIGGER tg_indicador_publicado_append_only
+  BEFORE UPDATE OR DELETE ON auditoria.indicador_publicado
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_intento_validacion_token_append_only ON identidad.intento_validacion_token;

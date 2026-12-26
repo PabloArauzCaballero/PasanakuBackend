@@ -1,5 +1,5 @@
 .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
-.volver { justify-self: start; display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--brand-texto); }
+.volver { justify-self: start; display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--area-tactil); color: var(--brand-texto); }
 .volver:focus-visible, ap-tarjeta a:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
 .acciones, .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .solo-lector { position: absolute; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }

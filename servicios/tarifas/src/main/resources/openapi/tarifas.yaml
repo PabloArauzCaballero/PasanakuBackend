@@ -42,6 +42,8 @@
 #   AP-CU33-03  FACTURA_SIN_ENVIAR     · primero se envia la offline, despues la nota
 #   AP-CU33-04  MISMA_PERSONA          · quien solicito la devolucion no la autoriza (cuatro ojos, R-TAR-22)
 #   AP-CU33-05  DEVOLUCION_NO_AUTORIZABLE · no existe o no esta SOLICITADA
+#   AP-CU33-06  BENEFICIARIO_NO_DECIDE · quien pago la comision no pide ni autoriza su devolucion (R-TAR-24)
+#   AP-CU33-07  MOTIVO_INSUFICIENTE    · el rechazo no explica que paso
 #
 # CU-34 · Publicar un tarifario nuevo con preaviso
 #   AP-CU34-01  PREAVISO_NO_CUMPLIDO   · falta el plazo de aviso (R-TAR-08)
@@ -75,11 +77,17 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.3.0
+  version: 5.5.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    5.5.0 (2026-12-25) · DEVOLUCIONES PENDIENTES (CU-33), aditivo: `listarDevolucionesPendientes` y `rechazarDevolucionDeComision`. Nada de lo existente cambia.
+
+
+    5.4.0 (2026-12-25) · Quien pago una comision no pide ni autoriza su devolucion: 422 AP-CU33-06 (condicion 105, R-TAR-24). Sin
+    campos nuevos ni quitados.
 
     5.3.0 (2026-12-25) · ADITIVO (P0: ninguna compra entregada a un aliado se pagaba). `cotizarComision` admite ademas la
     identidad de servicio `SERVICIO_PUBLICIDAD`, que `nucleo-financiero` reenvia al pagarle a un aliado, SOLO para el hecho
@@ -299,6 +307,60 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaSolicitudDevolucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /comisiones/devoluciones/pendientes:
+    get:
+      operationId: listarDevolucionesPendientes    # CU-33
+      summary: Devoluciones de comision que esperan la segunda firma, de la mas vieja a la mas nueva
+      description: >-
+        Cada una con su importe, su motivo, quien la pidio, lo cobrado, lo ya devuelto y lo que queda. `impedimento` dice por que
+        quien mira no puede autorizarla; ausente no lo garantiza: el servidor comprueba todo otra vez al autorizar.
+        Cursor (solicitada, id) ascendente. Exige REVERSO_AUTORIZAR.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada pendiente)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeDevolucionesPendientes' }
+        '400':
+          description: AP-VAL-02 · limite fuera de rango o cursor a medias
+        '403':
+          description: Sin REVERSO_AUTORIZAR
+        '401':
+          description: Sin sesion
+
+  /comisiones/devoluciones/{devolucionId}/rechazo:
+    post:
+      operationId: rechazarDevolucionDeComision    # CU-33, la otra salida
+      summary: Rechazar o retirar una devolucion de comision pedida
+      description: >-
+        No devuelve plata ni emite documento: queda RECHAZADA con quien, cuando y por que. La rechaza cualquiera con REVERSO_AUTORIZAR
+        que no haya pagado esa comision; quien la pidio puede retirarla y no cuenta como firma. Es final: se pide otra. Repetir el
+        pedido la misma persona responde lo mismo.
+      parameters:
+        - name: devolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazo' }
+      responses:
+        '204':
+          description: Rechazada
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU33-05 DEVOLUCION_NO_AUTORIZABLE (inexistente o ya resuelta) · AP-CU33-06 BENEFICIARIO_NO_DECIDE · AP-CU33-07 MOTIVO_INSUFICIENTE
+        '403':
+          description: Sin permiso
+        '401':
+          description: Sin sesion
+
   /comisiones/devoluciones/{devolucionId}/autorizacion:
     post:
       operationId: autorizarDevolucionDeComision   # CU-33, segundo acto (cuatro ojos)
@@ -306,6 +368,7 @@ paths:
       description: >-
         Segundo acto: lo hace OTRA persona, con su propio token (REVERSO_AUTORIZAR). Recien aca se devuelve y se emite
         la nota de credito (la factura NUNCA se edita, R-TAR-10). Quien solicito la misma devolucion es 422 AP-CU33-04.
+        Quien pago la comision no la pide ni la autoriza: 422 AP-CU33-06.
         Es idempotente por estado: autorizar otra vez una ya ejecutada devuelve la misma respuesta (mismo
         devolucionId y nota) sin devolver ni emitir nada otra vez, por eso no lleva Idempotency-Key. Se vuelve a
         comprobar el tope contra lo ya devuelto: 422 AP-CU33-01.
@@ -840,6 +903,38 @@ components:
           type: [string, 'null']
           format: uuid
           description: presente si se emitio bajo contingencia; lleva su plazo guardado
+    EntradaRechazo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    PaginaDeDevolucionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/DevolucionPendiente' } }
+        proximoDespuesDe: { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    DevolucionPendiente:
+      type: object
+      additionalProperties: false
+      required: [devolucionId, devengoId, motivo, detalle, forma, solicitadaEn, monto, moneda, cobrado, yaDevuelto, queda]
+      properties:
+        devolucionId: { type: string, format: uuid }
+        devengoId: { type: string, format: uuid }
+        motivo: { type: string, enum: [ENTREGA_ANULADA, ERROR_DE_TARIFA, FALLA_DE_SERVICIO, RECLAMO_PROCEDENTE] }
+        detalle: { type: string, maxLength: 300 }
+        forma: { type: string, enum: [ABONO_BILLETERA, COMPENSACION, NOTA_CREDITO] }
+        solicitadaPor: { type: string, format: uuid, description: Ausente en las anteriores a los cuatro ojos; esas no se autorizan }
+        solicitadaEn: { type: string, format: date-time }
+        monto: { type: string, pattern: '^\d+\.\d{2}$', description: En la moneda de `moneda`, como los demas importes }
+        moneda: { type: string, enum: [BOB, USD] }
+        cobrado: { type: string, pattern: '^\d+\.\d{2}$' }
+        yaDevuelto: { type: string, pattern: '^\d+\.\d{2}$' }
+        queda: { type: string, pattern: '^\d+\.\d{2}$', description: Lo que se puede devolver todavia, sin contar esta }
+        impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE, SIN_SOLICITANTE, NO_QUEDA], description: Por que quien mira no puede autorizarla }
     EntradaDevolucion:
       type: object
       additionalProperties: false

@@ -39,7 +39,7 @@ public class SaldoDeQuienPagaPorHttp implements SaldoDeQuienPaga {
         try {
             return nucleo.consultar("/billetera/cuentas/propia?moneda=" + moneda.name(), Cuenta.class)
                     .filter(c -> c.cuentaId() != null)
-                    .flatMap(c -> nucleo.consultar("/billetera/" + c.cuentaId() + "/saldo", Saldo.class)
+                    .flatMap(c -> nucleo.consultar("/billetera/" + c.cuentaId() + "/saldo?soloLibro=true", Saldo.class)
                             .filter(s -> c.cuentaId().equals(s.cuentaId())))
                     .map(Saldo::disponible)
                     .filter(d -> d != null && moneda.name().equals(d.moneda()))

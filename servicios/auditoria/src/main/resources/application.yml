@@ -47,6 +47,13 @@ aportaya:
     # sistemas/servicios (L7): how many recent incidents the service card shows; the contract caps it at 5.
     incidentes-en-ficha: 5
   indicadores:
+    # ADR-098: ven los importes del dia aunque haya una sola persona detras, porque ya ven cada movimiento en el libro.
+    # Direccion no esta: es una pregunta abierta al usuario.
+    cargos-que-ven-el-libro: ${TABLEROS_CARGOS_QUE_VEN_EL_LIBRO:TESORERIA,CONTABILIDAD,AUDITOR_INTERNO,AUDITOR_READONLY}
+    # CU-240: cuántos tableros puede guardar una persona.
+    tableros-por-persona: ${TABLEROS_POR_PERSONA:30}
+    # ADR-098, regla del p %. 25 equivale a la regla (2, 80) y es para desarrollo y TEST: en produccion se pone otro, sin publicarlo.
+    margen-minimo: ${TABLEROS_MARGEN_MINIMO:25}
     relleno:
       meses: ${INDICADORES_RELLENO_MESES:0}
       dias: ${INDICADORES_RELLENO_DIAS:0}
@@ -66,6 +73,15 @@ management:
 # Umbrales y plazos de auditoria. Estan aca y no en el codigo porque son
 # decisiones de negocio: se mueven sin desplegar (invariante 10).
 auditoria:
+  # CU-189 · errores de la app, el sitio y el backoffice. La ruta es publica: todo lo que puede crecer tiene tope.
+  errores-de-cliente:
+    bytes-por-envio: 8192
+    por-sesion-y-minuto: 30
+    por-minuto: 600                # por replica
+    grupos-nuevos-por-hora: 200    # errores distintos; los ya conocidos siguen sumando
+    sesiones-por-grupo: 5000
+    dias-de-detalle: 90            # supuesto a confirmar (ADR-090)
+    olvido-cron: "0 20 7 * * *"
   reportes:
     # Cuanto vive un enlace de descarga. Es politica de retencion: se acorta e
     # l dia que un enlace filtrado dure demasiado.

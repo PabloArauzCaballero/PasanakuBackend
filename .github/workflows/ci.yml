@@ -209,17 +209,18 @@ jobs:
           python3 scripts/verificar_eventos_sin_oyente.py --self-test
           python3 scripts/verificar_eventos_sin_oyente.py
 
+      # La pantalla ofrece pagar y cobrar solo donde el borde lo deja pasar: los dos valores se cambian juntos.
+      - name: 6b4 · verificar_dinero_del_erp.py — el ERP y Kong dicen lo mismo sobre pagos y cobros
+        run: |
+          python3 scripts/verificar_dinero_del_erp.py --self-test
+          python3 scripts/verificar_dinero_del_erp.py
+
       # Condicion 147: la base guarda fracciones y porcentajes. Un 0.3 donde iba 0.003 cobra cien veces de mas.
       - name: 6b7 · verificar_porcentajes.py — cada porcentaje sembrado, en su unidad y con tope
         run: |
           python3 scripts/verificar_porcentajes.py --self-test
           python3 scripts/verificar_porcentajes.py
 
-      # La pantalla ofrece pagar y cobrar solo donde el borde lo deja pasar: los dos valores se cambian juntos.
-      - name: 6b4 · verificar_dinero_del_erp.py — el ERP y Kong dicen lo mismo sobre pagos y cobros
-        run: |
-          python3 scripts/verificar_dinero_del_erp.py --self-test
-          python3 scripts/verificar_dinero_del_erp.py
       # Un control que da verde sin mirar es peor que no tenerlo: a cada uno se le pone una falla y tiene que dar rojo.
       - name: 6b9 · test_controles_en_rojo.py — cada control ve la falla que busca
         run: |

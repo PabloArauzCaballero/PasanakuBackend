@@ -75,6 +75,9 @@ class CatalogoDeAliadosWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
+
+    @MockitoBean
     private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
 
     @MockitoBean

@@ -8,7 +8,7 @@ import { GrupoRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
 import { Icono } from '@aportaya/ui/icono/icono'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
-import { crearPedidoDeAnulacion, faltantes, PERMISO_DE, type CasoDePago, type DocumentoAnulable } from '../dominio/cu210-anulaciones'
+import { crearPedidoDeAnulacion, faltantes, mueveDinero, PERMISO_DE, type CasoDelDinero, type DocumentoAnulable } from '../dominio/cu210-anulaciones'
 import { textosContabilidad } from '../textos'
 
 /**
@@ -29,8 +29,8 @@ import { textosContabilidad } from '../textos'
       <ap-dialogo [titulo]="'Pedir la anulación: ' + nombre()" textoDeConfirmar="Pedir anulación" [destructivo]="true" [cargando]="enviando()" [abierto]="true" [hayCambiosSinGuardar]="motivo().trim() !== '' || numero() !== ''" (abiertoChange)="cambiarApertura($event)" (confirmar)="enviar()" (cancelar)="cambiarApertura(false)">
         <p>{{ t.explicacion[tipo()] }}</p>
         <ap-error-de-envio [error]="errorDeEnvio()" />
-        @if (tipo() === 'PAGO') {
-          <ap-grupo-radio nombre="caso-de-anulacion" etiqueta="Qué pasó con el dinero" [opciones]="CASOS" [(elegido)]="caso" />
+        @if (mueveDinero(tipo())) {
+          <ap-grupo-radio nombre="caso-de-anulacion" etiqueta="Qué pasó con el dinero" [opciones]="casos()" [(elegido)]="caso" />
           @if (errores().caso; as e) { <p class="error" role="alert">{{ e }}</p> }
           @if (caso() === 'DINERO_VOLVIO') { <ap-campo etiqueta="Número de la devolución" [(valor)]="numero" [error]="errores().numero" ayuda="Está en el comprobante del banco." /> }
         }
@@ -45,10 +45,10 @@ import { textosContabilidad } from '../textos'
 })
 export class AnularDocumento {
   protected readonly t = textosContabilidad.anulaciones
-  protected readonly CASOS = [
-    { valor: 'NUNCA_SALIO', texto: 'Nunca salió del banco' },
-    { valor: 'DINERO_VOLVIO', texto: 'Salió y volvió' },
-  ]
+  protected readonly mueveDinero = mueveDinero
+  protected readonly casos = computed(() =>
+    (this.tipo() === 'PAGO' ? (['NUNCA_SALIO', 'DINERO_VOLVIO'] as const) : (['NUNCA_ENTRO', 'DINERO_VOLVIO'] as const)).map((valor) => ({ valor, texto: this.t.caso(this.tipo(), valor) })),
+  )
   readonly tipo = input.required<DocumentoAnulable>()
   readonly documentoId = input.required<string>()
   /** Cómo se llama el documento: «Factura F-0001», «Pago de Bs 100,00». */
@@ -84,8 +84,8 @@ export class AnularDocumento {
     if (this.enviando() || Object.keys(this.errores()).length > 0) return
     this.enviando.set(true)
     this.errorDeEnvio.set(null)
-    const delPago = this.tipo() === 'PAGO' ? { caso: this.caso() as CasoDePago, ...(this.caso() === 'DINERO_VOLVIO' ? { numeroDevolucion: this.numero().trim() } : {}) } : {}
-    this.pedir(this.tipo(), this.documentoId(), { motivo: this.motivo().trim(), ...delPago }).subscribe({
+    const delDinero = mueveDinero(this.tipo()) ? { caso: this.caso() as CasoDelDinero, ...(this.caso() === 'DINERO_VOLVIO' ? { numeroDevolucion: this.numero().trim() } : {}) } : {}
+    this.pedir(this.tipo(), this.documentoId(), { motivo: this.motivo().trim(), ...delDinero }).subscribe({
       next: () => {
         this.enviando.set(false)
         this.abierto.set(false)

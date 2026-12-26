@@ -6,6 +6,7 @@ import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
+import bo.aportaya.erp.infraestructura.TercerosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -34,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>**El saldo nunca queda negativo** (R-CTB-04). La factura se lee con {@code FOR
  * UPDATE}: sin bloquear, dos pagos simultaneos leen el mismo monto pagado y los dos
- * pasan. La base lo atraparia despues, pero para entonces el error ya salio del sistema
+ * pasan. La base tambien lo frena, bajo el mismo candado: por fuera del servicio saldria
  * como dos transferencias.
  */
 @Service
@@ -42,6 +43,7 @@ public class CU103FacturaDeProveedor {
 
     private final Datos datos;
     private final ComprasRepositorio compras;
+    private final TercerosRepositorio terceros;
     private final OrdenesDeCompraRepositorio ordenes;
     private final PeriodoRepositorio periodos;
     private final PresupuestoRepositorio presupuestos;
@@ -51,6 +53,7 @@ public class CU103FacturaDeProveedor {
     public CU103FacturaDeProveedor(
             Datos datos,
             ComprasRepositorio compras,
+            TercerosRepositorio terceros,
             OrdenesDeCompraRepositorio ordenes,
             PeriodoRepositorio periodos,
             PresupuestoRepositorio presupuestos,
@@ -58,6 +61,7 @@ public class CU103FacturaDeProveedor {
             Reloj reloj) {
         this.datos = datos;
         this.compras = compras;
+        this.terceros = terceros;
         this.ordenes = ordenes;
         this.periodos = periodos;
         this.presupuestos = presupuestos;
@@ -81,7 +85,7 @@ public class CU103FacturaDeProveedor {
         }
 
         return datos.conContexto(ctx, dsl -> {
-            var tercero = compras.terceroPorId(dsl, entrada.terceroId())
+            var tercero = terceros.terceroPorId(dsl, entrada.terceroId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(103, 3), "Ese proveedor no existe."));
             if (!"ACTIVO".equals(tercero.estado())) {
                 throw new ErrorDeNegocio(
@@ -110,9 +114,13 @@ public class CU103FacturaDeProveedor {
                         entrada.moneda(),
                         ctx.usuarioId(),
                         compras.anuladaConElNumero(dsl, entrada.terceroId(), entrada.numeroFactura())
-                                .orElse(null));
+                                .orElse(null),
+                        entrada.cuentaGastoId());
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException e) {
+                if (String.valueOf(e.getMessage()).contains("fk_factura_proveedor_cuenta_gasto_id")) {
+                    throw new ErrorDeNegocio(CodigoError.de(103, 3), "Esa cuenta de gasto no existe.");
+                }
                 // uq_factura_proveedor_numero: la misma factura cargada dos veces se
                 // paga dos veces.
                 throw new ErrorDeNegocio(
@@ -125,8 +133,15 @@ public class CU103FacturaDeProveedor {
             // no puede parar una compra ya hecha.
             boolean imputada = periodo.isPresent()
                     && entrada.cuentaGastoId() != null
+                    && entrada.centroCostoId() != null
                     && presupuestos.imputar(
-                            dsl, id, entrada.cuentaGastoId(), periodo.get().id(), entrada.monto(), entrada.moneda());
+                            dsl,
+                            id,
+                            entrada.centroCostoId(),
+                            entrada.cuentaGastoId(),
+                            periodo.get().id(),
+                            entrada.monto(),
+                            entrada.moneda());
 
             outbox.emitir(
                     dsl,
@@ -163,7 +178,6 @@ public class CU103FacturaDeProveedor {
      */
     @Transactional
     public SalidaFactura pagar(EntradaPago entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
             var factura = compras.facturaBloqueada(dsl, entrada.facturaId())
@@ -174,6 +188,9 @@ public class CU103FacturaDeProveedor {
                 return ReintentoDePago.responder(compras, dsl, previo.get(), entrada, factura, ctx);
             }
 
+            // Despues del candado: el orden de las fechas es el orden en que entraron, y el reintento contesta lo
+            // mismo.
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             UUID autorizadoPor = ctx.usuarioId();
             ControlesDelPago.comprobar(compras, dsl, factura, entrada, autorizadoPor);
             BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());

@@ -154,8 +154,12 @@ class CU40HoraDeLaPazTest extends BaseDeBilletera {
         var solicitud = transaccion.execute(t -> reversoCU.solicitar(
                 new EntradaReverso(
                         "rev-" + transferida, transferida, "ERROR_OPERATIVO", "Transferencia hecha a otra persona"),
+                reversoCU.porComprobar(transferida, contextoDe(fixtura.usuario())),
                 contextoDe(fixtura.usuario())));
-        transaccion.execute(t -> reversoCU.autorizar(solicitud.solicitudId(), contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> reversoCU.autorizar(
+                solicitud.solicitudId(),
+                reversoCU.porComprobar(transferida, contextoDe(fixtura.usuario())),
+                contextoDe(fixtura.usuario())));
 
         transferir("1000.00");
         noEntra("0.01");

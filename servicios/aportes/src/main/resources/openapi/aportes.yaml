@@ -14,9 +14,9 @@
 #   AP-CU21-02  MONTO_NO_COINCIDE     · el monto no cuadra con lo que se debe
 #   AP-CU21-03  SALDO_INSUFICIENTE    · no alcanza para el pendiente; se le pregunta a nucleo-financiero ANTES de cobrar
 #   AP-CU21-15  SALDO_NO_VERIFICABLE  · nucleo-financiero no contesto: no se cobra, se puede reintentar
-#   AP-CU21-13  CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite
-#   AP-CU21-14  CONFIRMACION_INVALIDA  · RESERVADO para la confirmacion con segundo factor; hoy no se emite
-#   AP-CU21-17  GRUPO_POSTERIOR_A_LA_CLAVE · RESERVADO para la espera tras recuperar la clave; hoy no se emite
+#   AP-CU21-13  CONFIRMACION_REQUERIDA · falta el segundo factor (4.0.0)
+#   AP-CU21-14  CONFIRMACION_INVALIDA  · el segundo factor no vale para esto (4.0.0)
+#   AP-CU21-17  GRUPO_POSTERIOR_A_LA_CLAVE · en la espera tras recuperar la clave, la cuota de un grupo al que entro despues (4.0.0)
 #   AP-CU21-18  PAGO_EN_PROCESO        · esa cuota ya tiene un pago esperando el debito (3.0.0)
 #   AP-CU21-19  SALDO_COMPROMETIDO     · el saldo no alcanza para esta y para otra que esta en proceso (3.0.0)
 #   AP-CU21-16  PAGO_AUTOMATICO_NO_DISPONIBLE · todavia no cobra ninguna cuota: no se deja encender (2.4.0)
@@ -29,8 +29,11 @@
 #   AP-CU19-04  MISMO_SOLICITANTE     · quien aprueba no es quien solicito (R-SEG-04)
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
 #                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
-#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
+#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
+#   AP-CU19-08  MOTIVO_INSUFICIENTE   · el rechazo no explica que paso
+#   AP-CU19-09  TIENE_PARTE           · quien pago la cuota, o es su titular, no decide su reembolso (R-BIL-57)
+#   AP-CU19-20  CANAL_SIN_REEMBOLSO   · el pago no salio de la billetera: no se pide ni se aprueba su reembolso
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro
 #   AP-CU99-01  CODIGO_DUPLICADO      · dos proveedores con el mismo codigo parten el
@@ -48,6 +51,12 @@
 #   invalida, sin distinguir el motivo) o 200 con `estado` PROCESADO/DUPLICADO/
 #   DESCARTADO. Ver docs/auditoria-produccion/idempotencia-scope.md y
 #   docs/auditoria-produccion/carriles/PR4-seguridad.md §H1.S2.
+#
+# CU-173 · Resolver un pago por QR sin aplicar
+#   AP-CU173-01 PAGO_INEXISTENTE      · no hay un pago sin aplicar, o una propuesta, con ese identificador
+#   AP-CU173-02 YA_RESUELTO           · el pago ya se resolvio, ya tiene una propuesta sin revisar, o la propuesta ya se reviso
+#   AP-CU173-03 MISMA_PERSONA         · quien revisa no puede ser quien propuso (R-SEG-04)
+#   AP-CU173-04 NO_SE_PUEDE_ACREDITAR · la cuota no lo admite; `detalle.motivo` dice por que
 #
 # CU-21 (recaudo del pozo) · Cuanto del pozo del periodo es caja confirmada (carril C, H8)
 #   AP-CU21-05  RECAUDO_INCONSISTENTE · el periodo no tiene obligaciones, o mezcla monedas
@@ -71,10 +80,36 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 3.1.0
+  version: 4.8.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    4.7.0 (2026-12-25, compatible, condicion 228) · `consultarMisCompromisos` (nueva): lo que la persona de la sesion debe y le falta
+    aportar en todos sus grupos juntos, por moneda. `nucleo-financiero` la usa para el saldo gastable en lugar de preguntar
+    `consultarEstadoDelParticipante` una vez por grupo, que sigue igual. ORDEN DE DESPLIEGUE: aportes antes que nucleo-financiero.
+
+
+    4.0.0 (2026-12-25) · PAGAR LA CUOTA CON SALDO PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). CAMBIO INCOMPATIBLE (regla
+    98.1.3), por eso major: `pagarCuotaConSaldo` sin confirmacion se rechaza (AP-CU21-13) y no cobra nada. COMO SE CONFIRMA: desafio
+    de identidad 2.29.0 con `proposito` PAGO_CUOTA y `ligadura`: `cuentaBilleteraId` = la billetera de quien paga,
+    `instrumentoDestinoId` = la obligacion, `monto` = su pendiente, `moneda` y `claveIdempotencia` = la `Idempotency-Key` del pago.
+    Vencida, de otra persona, otro acto, otra obligacion, otro importe u otra clave: AP-CU21-14; si cambio el pendiente, hay que
+    volver a leer la cuota y confirmar de nuevo. Repetir un pago hecho con la misma clave devuelve el original sin pedirla. El
+    pago automatico no la pide en cada cuota: ENCENDERLO (`fijarMiPagoAutomatico`) la pide una vez, con `proposito`
+    PAGO_AUTOMATICO; apagarlo no. TRAS RECUPERAR LA CLAVE: durante la espera de 24 horas se paga la cuota de un grupo en el que la
+    persona ya estaba; la de uno al que entro despues, o si no se puede saber, es 422 AP-CU21-17 y no se cobra. CONVIVENCIA: solo en perfiles de prueba,
+    `CUOTA_EXIGIR_SEGUNDO_FACTOR=false` admite que falte mientras se actualiza la app; en produccion ese valor impide arrancar.
+    ORDEN DE DESPLIEGUE: base, grupos 3.1.0, identidad 2.29.0, aportes, app. Consumidor: app movil.
+
+
+    4.2.0 (2026-12-25) · NINGUN PAGO CONFIRMADO SE PIERDE (CU-173), aditivo. Una orden vencida se acredita igual si la cuota se
+    sigue debiendo. Lo que no se puede acreditar queda registrado con su asiento: el webhook responde `SIN_APLICAR` en vez de
+    `DESCARTADO`, y Tesoreria lo resuelve entre dos personas con `listarPagosSinAplicar`, `proponerResolucionDePago`,
+    `aprobarResolucionDePago` y `rechazarResolucionDePago`. Consumidor: backoffice.
+
+    3.2.0 (2026-12-25) · REEMBOLSOS PENDIENTES (CU-19), aditivo: `listarReembolsosPendientes` y `rechazarReembolso`. Nada de lo existente cambia.
+
 
     3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia; y
     `pagoEnProceso`.
@@ -152,7 +187,7 @@ paths:
       description: >-
         F1.L1.M11. El cliente no dicta nada del cobro: el monto es el pendiente de la obligacion
         leido por el servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija
-        el servidor. El cuerpo es opcional y no admite campos: un `monto`, `canal` o `recargo`
+        el servidor. El cuerpo trae solo la confirmacion de la persona (3.0.0): un `monto`, `canal` o `recargo`
         se rechaza como campo no declarado (400). El recargo por mora es su propia obligacion.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -179,6 +214,8 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU21-01 OBLIGACION_NO_VIGENTE · AP-CU21-04 PERIODO_CERRADO
         # AP-CU21-06 OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE
+        # AP-CU21-13 falta la confirmacion · AP-CU21-14 la confirmacion no vale para este pago
+        # AP-CU21-17 GRUPO_POSTERIOR_A_LA_CLAVE: recupero su clave hace menos de 24 horas y entro despues a ese grupo
         # AP-CU21-03 SALDO_INSUFICIENTE · AP-CU21-15 SALDO_NO_VERIFICABLE: no se registro ningun pago
         # AP-CU21-18 PAGO_EN_PROCESO · AP-CU21-19 SALDO_COMPROMETIDO: tampoco
 
@@ -218,6 +255,61 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU19-01 PAGO_NO_REEMBOLSABLE · AP-CU19-02 MONTO_INVALIDO: monto 0.00 (B-01), moneda distinta a la del
         # pago, monto que excede lo disponible, o la misma Idempotency-Key con otro monto o persona.
+
+  /pagos/reembolsos/pendientes:
+    get:
+      operationId: listarReembolsosPendientes    # CU-19
+      summary: Reembolsos que esperan la segunda firma, del mas viejo al mas nuevo
+      description: >-
+        Cada uno con su importe, su motivo, quien lo pidio, el importe del pago, lo de sus otros reembolsos y lo que queda.
+        `impedimento` dice por que quien mira no puede aprobarlo; ausente no lo garantiza: el servidor comprueba todo otra vez.
+        Cursor (solicitada, id) ascendente. Exige REVERSO_AUTORIZAR.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada pendiente)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeReembolsosPendientes' }
+        '400':
+          description: AP-VAL-02 · limite fuera de rango o cursor a medias
+        '403':
+          description: Sin REVERSO_AUTORIZAR
+        '401':
+          description: Sin sesion
+
+  /pagos/reembolsos/{reembolsoId}/rechazo:
+    post:
+      operationId: rechazarReembolso    # CU-19, la otra salida
+      summary: Rechazar o retirar un reembolso pedido
+      description: >-
+        No mueve plata: queda RECHAZADO con quien, cuando y por que, y libera lo que tomaba del pago. Lo rechaza cualquiera con
+        REVERSO_AUTORIZAR; quien lo pidio puede retirarlo con BILLETERA_OPERAR y no cuenta como firma. Es final: se pide otro. Repetir
+        el pedido la misma persona responde lo mismo.
+      parameters:
+        - name: reembolsoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazo' }
+      responses:
+        '204':
+          description: Rechazado
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU19-03 REEMBOLSO_YA_RESUELTO (o inexistente, o ajeno sin REVERSO_AUTORIZAR) · AP-CU19-08 MOTIVO_INSUFICIENTE
+          # AP-CU19-09 TIENE_PARTE
+        '403':
+          description: Sin permiso
+        '401':
+          description: Sin sesion
 
   /pagos/reembolsos/{reembolsoId}/aprobacion:
     post:
@@ -308,6 +400,91 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaProveedor' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /pagos/sin-aplicar:
+    get:
+      operationId: listarPagosSinAplicar            # CU-173
+      summary: Los pagos que la pasarela confirmo y no se pudieron acreditar
+      description: >-
+        Del mas nuevo al mas viejo. Para la pagina siguiente, `despuesDe` con el ultimo identificador. Sin nombre, documento ni
+        cuenta de nadie: solo identificadores.
+      parameters:
+        - name: estado
+          in: query
+          schema: { type: string, enum: [PENDIENTE, APLICADO, ANULADO], default: PENDIENTE }
+        - name: despuesDe
+          in: query
+          schema: { type: string, format: uuid }
+        - name: limite
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: Una pagina de pagos sin aplicar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagosSinAplicar' }
+
+  /pagos/sin-aplicar/{pagoSinAplicarId}/resoluciones:
+    post:
+      operationId: proponerResolucionDePago         # CU-173
+      summary: Proponer como se resuelve un pago sin aplicar
+      description: >-
+        Primer acto: no mueve nada. APLICAR_A_LA_CUOTA acredita lo que entro a la cuota de su orden. ANULAR es para un aviso
+        repetido: el extracto del banco muestra que esa plata no entro. Lo ejecuta otra persona al aprobarlo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: pagoSinAplicarId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDePago' }
+      responses:
+        '201':
+          description: Propuesta registrada (o la misma, si la clave se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResolucionDePago' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU173-01 · AP-CU173-02 · AP-CU173-04
+
+  /pagos/sin-aplicar/resoluciones/{resolucionId}/aprobacion:
+    post:
+      operationId: aprobarResolucionDePago          # CU-173
+      summary: Aprobar y ejecutar la propuesta de otra persona
+      parameters:
+        - name: resolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Aprobada y ejecutada }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU173-01 · AP-CU173-02 · AP-CU173-03 · AP-CU173-04 (la propuesta sigue sin revisar)
+
+  /pagos/sin-aplicar/resoluciones/{resolucionId}/rechazo:
+    post:
+      operationId: rechazarResolucionDePago         # CU-173
+      summary: Rechazar la propuesta de otra persona
+      description: El pago sigue pendiente y se puede proponer otra cosa.
+      parameters:
+        - name: resolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoDeResolucion' }
+      responses:
+        '204': { description: Rechazada }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU173-01 · AP-CU173-02 · AP-CU173-03
 
   /pagos/webhooks-recibidos:
     get:
@@ -403,8 +580,9 @@ paths:
         '200':
           description: >-
             Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO
-            (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero
-            no mueve dinero: pago no encontrado, monto distinto o el aviso no confirma un pago)
+            (mismo resultado que la primera entrega), SIN_APLICAR (4.2.0: la plata entro y quedo registrada, pero no
+            corresponde a ninguna cuota que la admita; la resuelve Tesoreria) o DESCARTADO (firma valida, pero el cuerpo es
+            ilegible o el aviso no confirma un pago: un rechazo o un vencimiento no mueven dinero)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaWebhook' }
@@ -413,6 +591,27 @@ paths:
             Firma invalida, `X-Timestamp` fuera de la ventana de +-5 minutos, o
             proveedor inexistente/sin soporte de webhook — un solo motivo por fuera,
             para no darle a quien prueba una forma de distinguir el caso
+
+  /aportes/mis-compromisos:
+    get:
+      operationId: consultarMisCompromisos         # CU-21 (4.7.0)
+      summary: Lo que debo y me falta aportar, en todos mis grupos
+      description: >-
+        La usa `nucleo-financiero`, con el token de la persona, para decir cuanto de su saldo no esta comprometido y para saber si
+        debe algo antes de cerrar la billetera. Es siempre de quien pregunta: las participaciones las dice `grupos` con ese mismo
+        token. `deudaVigente` y `porAportar` cuentan lo mismo que en `consultarEstadoDelParticipante`, sumado. Sin ninguna
+        obligacion, `porMoneda` viene vacio: es cero, no «no se sabe». Pacto: nucleo-financiero-aportes-mis-compromisos.json.
+      responses:
+        '200':
+          description: Lo comprometido, una fila por moneda
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MisCompromisos' }
+        '503':
+          description: AP-CU21-07 · `grupos` no contesto; no se sabe, y no se informa cero. Con `Retry-After`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /aportes/participantes/{participanteId}/estado:
     get:
@@ -533,7 +732,8 @@ paths:
         Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo
         cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la
         cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404
-        sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.
+        sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400. Encenderlo pide segundo factor (3.0.0): sin
+        el, AP-CU21-13; si no vale, o es anterior al ultimo cambio de la preferencia, AP-CU21-14.
       parameters:
         - name: participanteId
           in: path
@@ -1019,7 +1219,7 @@ components:
       additionalProperties: false
       required: [estado, webhookId]
       properties:
-        estado:    { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO] }
+        estado:    { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO, SIN_APLICAR] }
         webhookId: { type: string, format: uuid }
         pagoId:    { type: string, format: uuid }
         motivo:    { type: string, maxLength: 200 }
@@ -1068,7 +1268,7 @@ components:
       required: [pagoId, estado]
       properties:
         pagoId: { type: string, format: uuid }
-        estado: { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO, NO_ES_DEL_PERIODO] }
+        estado: { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO, SIN_APLICAR, NO_ES_DEL_PERIODO] }
         motivo: { type: string, maxLength: 200 }
     SalidaAvisosSimuladosDelGrupo:
       type: object
@@ -1294,9 +1494,15 @@ components:
     EntradaPagoAutomatico:
       type: object
       additionalProperties: false
+      description: >-
+        3.0.0 · Encender lleva la confirmacion de la persona: desafio de identidad con `proposito` PAGO_AUTOMATICO y `ligadura`:
+        `cuentaBilleteraId`, `instrumentoDestinoId` = el participante, `monto` = "0.00" y `moneda` = BOB (no cobra nada ahora:
+        autoriza los cobros que vengan) y `claveIdempotencia` = "encender". Apagar no la pide, ni encender lo ya encendido.
       required: [activo]
       properties:
         activo: { type: boolean }
+        cuentaBilleteraId: { type: string, format: uuid, description: La billetera que nombra la confirmacion. Solo sirve para comprobarla }
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096, description: 'El JWT de step-up (`proposito: PAGO_AUTOMATICO`)' }
     PaginaDeObligaciones:
       type: object
       additionalProperties: false
@@ -1308,6 +1514,23 @@ components:
           items: { $ref: '#/components/schemas/ObligacionDelParticipante' }
         proximoDespuesDe:   { type: string, format: date }
         proximoDespuesDeId: { type: string, format: uuid }
+    MisCompromisos:
+      type: object
+      additionalProperties: false
+      required: [obligacionesAbiertas, porMoneda]
+      properties:
+        obligacionesAbiertas: { type: integer, minimum: 0, description: 'Sin saldar, vencidas o no, en todos sus grupos' }
+        porMoneda:
+          type: array
+          items: { $ref: '#/components/schemas/CompromisoPorMoneda' }
+    CompromisoPorMoneda:
+      type: object
+      additionalProperties: false
+      required: [moneda, deudaVigente, porAportar]
+      properties:
+        moneda: { type: string, enum: [BOB, USD] }
+        deudaVigente: { type: string, pattern: '^\d+\.\d{2}$', description: 'En mora o vencido' }
+        porAportar: { type: string, pattern: '^\d+\.\d{2}$', description: 'Todavia no vencido' }
     EstadoDelParticipante:
       type: object
       additionalProperties: false
@@ -1366,8 +1589,13 @@ components:
     EntradaPagoConSaldo:
       type: object
       additionalProperties: false
-      description: 'Sin campos a proposito (F1.L1.M11): todo lo del cobro lo fija el servidor.'
-      properties: {}
+      description: >-
+        La confirmacion de la persona (3.0.0), los dos campos juntos. Sin ninguno —`{}`, lo que manda la app anterior— es «sin
+        confirmar» (AP-CU21-13); con uno solo, una confirmacion que no vale (AP-CU21-14). Nada del cobro: el importe, el canal y la
+        referencia los fija el servidor (F1.L1.M11).
+      properties:
+        cuentaBilleteraId: { type: string, format: uuid, description: La billetera que nombra la confirmacion. Solo sirve para comprobarla }
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096, description: 'El JWT de step-up (`proposito: PAGO_CUOTA`)' }
     SalidaCobro:
       type: object
       additionalProperties: false
@@ -1388,6 +1616,36 @@ components:
           description: >-
             3.0.0 · Viene siempre; no figura como obligatorio para no romper a los clientes ya generados. EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada.
             Los demas son posteriores a un pago que ya valio.
+    EntradaRechazo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    PaginaDeReembolsosPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/ReembolsoPendiente' } }
+        proximoDespuesDe: { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    ReembolsoPendiente:
+      type: object
+      additionalProperties: false
+      required: [reembolsoId, pagoId, motivo, solicitadoPor, solicitadoEn, monto, moneda, montoDelPago, otrosReembolsos, queda]
+      properties:
+        reembolsoId: { type: string, format: uuid }
+        pagoId: { type: string, format: uuid }
+        motivo: { type: string, enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO] }
+        solicitadoPor: { type: string, format: uuid }
+        solicitadoEn: { type: string, format: date-time }
+        monto: { type: string, pattern: '^\d+\.\d{2}$', description: En la moneda de `moneda`, como los demas importes }
+        moneda: { type: string, enum: [BOB, USD] }
+        montoDelPago: { type: string, pattern: '^\d+\.\d{2}$' }
+        otrosReembolsos: { type: string, pattern: '^\d+\.\d{2}$', description: Los demas reembolsos de ese pago, hechos o pedidos }
+        queda: { type: string, pattern: '^\d+\.\d{2}$', description: Lo libre del pago despues de todos, este incluido }
+        impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE, CANAL_SIN_REEMBOLSO], description: Por que quien mira no puede aprobarlo }
     EntradaReembolso:
       type: object
       additionalProperties: false
@@ -1537,6 +1795,57 @@ components:
           type: string
           enum: [REINTENTABLE, EN_VERIFICACION]
         puedeConsultarEstado: { type: boolean }
+    PagosSinAplicar:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/PagoSinAplicar' }
+    PagoSinAplicar:
+      type: object
+      additionalProperties: false
+      required: [id, motivo, estado, recibidoEn, sePuedeAplicar]
+      properties:
+        id:           { type: string, format: uuid }
+        monto:        { $ref: '#/components/schemas/Dinero' }
+        referencia:   { type: string, maxLength: 120, description: la que mando la pasarela }
+        ordenId:      { type: string, format: uuid }
+        obligacionId: { type: string, format: uuid }
+        motivo:
+          type: string
+          description: IMPORTE_ILEGIBLE no trae `monto` y no tiene asiento
+          enum: [ORDEN_INEXISTENTE, SIN_PAGADOR, IMPORTE_ILEGIBLE, IMPORTE_DISTINTO, ORDEN_YA_PAGADA, CUOTA_CERRADA, PAGO_EN_PROCESO]
+        estado:         { type: string, enum: [PENDIENTE, APLICADO, ANULADO] }
+        recibidoEn:     { type: string, format: date-time }
+        resueltoEn:     { type: string, format: date-time }
+        sePuedeAplicar: { type: boolean, description: tiene orden, pagador e importe; que la cuota lo admita se decide al aprobar }
+        propuesta:      { $ref: '#/components/schemas/ResolucionDePago' }
+    ResolucionDePago:
+      type: object
+      additionalProperties: false
+      required: [id, accion, motivo, propuestaPor, propuestaEn]
+      properties:
+        id:           { type: string, format: uuid }
+        accion:       { type: string, enum: [APLICAR_A_LA_CUOTA, ANULAR] }
+        motivo:       { type: string, maxLength: 300 }
+        propuestaPor: { type: string, format: uuid, description: para no ofrecerle la aprobacion a la misma persona }
+        propuestaEn:  { type: string, format: date-time }
+    EntradaResolucionDePago:
+      type: object
+      additionalProperties: false
+      required: [accion, motivo]
+      properties:
+        accion: { type: string, enum: [APLICAR_A_LA_CUOTA, ANULAR] }
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    EntradaRechazoDeResolucion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 300 }
     SalidaWebhook:
       type: object
       additionalProperties: false
@@ -1544,14 +1853,14 @@ components:
       properties:
         estado:
           type: string
-          enum: [PROCESADO, DUPLICADO, DESCARTADO]
+          enum: [PROCESADO, DUPLICADO, DESCARTADO, SIN_APLICAR]
         webhookId: { type: string, format: uuid }
         pagoId:
           type: [string, 'null']
           format: uuid
         motivo:
           type: [string, 'null']
-          description: por que se descarto; null cuando el estado no es DESCARTADO
+          description: por que se descarto o quedo sin aplicar; null en los demas estados
     Dinero:
       type: object
       additionalProperties: false

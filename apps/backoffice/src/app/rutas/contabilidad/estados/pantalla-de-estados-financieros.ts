@@ -114,6 +114,7 @@ export class PantallaDeEstadosFinancieros {
   /** El hash viaja tal cual llegó del backend: acá solo se lo nombra y se lo muestra. */
   protected datosDe(g: EstadoFinancieroGenerado) {
     return [
+      { nombre: 'Situación', valor: this.t.generados.situacion[g.provisorio ? 'PROVISORIO' : 'DEFINITIVO'] },
       { nombre: this.t.hash, valor: g.hashContenido },
       { nombre: 'Identificador', valor: g.estadoFinancieroId },
       { nombre: 'Cuadre', valor: g.cuadra ? this.t.cuadra : this.t.noCuadra },

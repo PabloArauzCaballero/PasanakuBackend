@@ -79,7 +79,7 @@ class CU19CierreDelGrupoTest extends BaseDeAportes {
 
     private void aprobar(UUID reembolso) {
         UUID otro = fixtura.usuario();
-        transaccion.execute(t -> reembolsoCU.aprobar(reembolso, contextoDe(otro)));
+        transaccion.execute(t -> aprobacionCU.aprobar(reembolso, contextoDe(otro)));
     }
 
     private int cerrar(Caso c) {

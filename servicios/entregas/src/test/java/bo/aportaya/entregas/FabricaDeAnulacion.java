@@ -4,6 +4,7 @@ import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
 import bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp;
 import bo.aportaya.entregas.dominio.puertos.CancelacionDeDesembolso;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
+import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -30,6 +31,7 @@ final class FabricaDeAnulacion {
                 datos,
                 new DesembolsoRepositorio(),
                 new RetencionDeOrdenRepositorio(),
+                new EntregaRepositorio(),
                 stepUp,
                 proveedor,
                 BaseDeEntregas.transaccion,

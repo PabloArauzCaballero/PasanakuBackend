@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros;
 import bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros.EstadoGenerado;
-import bo.aportaya.erp.infraestructura.BitacoraDeEstadosFinancieros;
+import bo.aportaya.erp.infraestructura.BitacoraDeAccesos;
 import bo.aportaya.erp.infraestructura.EstadosFinancierosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -27,10 +27,7 @@ class CU106ListadoTest extends BaseDeErp {
     private static final AtomicInteger ANIO = new AtomicInteger(3500);
 
     private final CU106ListarEstadosFinancieros listado = new CU106ListarEstadosFinancieros(
-            new Datos(dsl),
-            new EstadosFinancierosRepositorio(),
-            new BitacoraDeEstadosFinancieros(),
-            Reloj.delSistema());
+            new Datos(dsl), new EstadosFinancierosRepositorio(), new BitacoraDeAccesos(), Reloj.delSistema());
     private int anio;
     private UUID ejercicioId;
     private ContextoSesion auditor;
@@ -74,6 +71,8 @@ class CU106ListadoTest extends BaseDeErp {
                 auditor.usuarioId(),
                 cerradoAntes ? momento.minusDays(1) : momento.plusDays(1));
         dslFixtura.execute("ALTER TABLE erp.cierre_periodo_contable ENABLE TRIGGER USER");
+        // Como los guardados antes de sellar la situacion: no la traen y la dice la fecha del cierre.
+        dslFixtura.execute("ALTER TABLE erp.estado_financiero_generado DISABLE TRIGGER tg_estado_financiero_situacion");
         dslFixtura.execute(
                 """
                 INSERT INTO erp.estado_financiero_generado
@@ -84,6 +83,7 @@ class CU106ListadoTest extends BaseDeErp {
                 periodo,
                 momento,
                 auditor.usuarioId());
+        dslFixtura.execute("ALTER TABLE erp.estado_financiero_generado ENABLE TRIGGER tg_estado_financiero_situacion");
         return estado;
     }
 

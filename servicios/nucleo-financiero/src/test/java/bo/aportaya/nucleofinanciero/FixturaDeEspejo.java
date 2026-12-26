@@ -21,7 +21,8 @@ record FixturaDeEspejo(
         AsientoEspejoDeRecarga asiento,
         bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeSalida salida,
         String codigoCustodia,
-        String codigoSaldoUsuarios) {
+        String codigoSaldoUsuarios,
+        String codigoPorAplicar) {
 
     private static FixturaDeEspejo actual;
 
@@ -36,6 +37,8 @@ record FixturaDeEspejo(
         String saldos = "RC-2-" + sufijo;
         UUID cuentaCustodia = contable.cuentaDeMovimiento(custodia, "ACTIVO", "DEUDORA");
         contable.cuentaDeMovimiento(saldos, "PASIVO", "ACREEDORA");
+        String porAplicar = "RC-3-" + sufijo;
+        contable.cuentaDeMovimiento(porAplicar, "PASIVO", "ACREEDORA");
         dsl.execute(
                 "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ? WHERE id = ?",
                 cuentaCustodia,
@@ -57,8 +60,10 @@ record FixturaDeEspejo(
                 cu24,
                 new CuentaBilleteraRepositorio(),
                 new CuentaContableRepositorio(),
-                (logica, moneda) -> "SALDO_USUARIOS".equals(logica) && moneda == Moneda.BOB
-                        ? Optional.of(saldos)
+                (logica, moneda) -> moneda == Moneda.BOB
+                        ? Optional.ofNullable(
+                                java.util.Map.of("SALDO_USUARIOS", saldos, "PAGOS_POR_APLICAR", porAplicar)
+                                        .get(logica))
                         : Optional.empty());
         var salida = new bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeSalida(
                 cu24,
@@ -67,7 +72,7 @@ record FixturaDeEspejo(
                 (logica, moneda) -> "SALDO_USUARIOS".equals(logica) && moneda == Moneda.BOB
                         ? Optional.of(saldos)
                         : Optional.empty());
-        actual = new FixturaDeEspejo(cu24, asiento, salida, custodia, saldos);
+        actual = new FixturaDeEspejo(cu24, asiento, salida, custodia, saldos, porAplicar);
         return actual;
     }
 }

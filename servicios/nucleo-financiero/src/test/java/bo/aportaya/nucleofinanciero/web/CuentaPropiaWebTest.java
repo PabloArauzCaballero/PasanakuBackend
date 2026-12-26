@@ -97,6 +97,12 @@ class CuentaPropiaWebTest {
     private CU15EmitirExtracto cu15;
 
     @MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso rechazarReverso;
+
+    @MockitoBean
     private CU17BloquearPorAutoridad cu17;
 
     @MockitoBean
@@ -214,7 +220,7 @@ class CuentaPropiaWebTest {
             }
             UUID cuenta = UUID.fromString(ejemplo.path("cuentaId").asText());
             when(cuentaPropia.deLaSesion(any(), any())).thenReturn(cuenta);
-            when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+            when(saldos.soloLibro(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
                     .thenReturn(new ConsultarSaldo.Salida(
                             cuenta,
                             bo.aportaya.plataforma.dominio.Dinero.de("99.99", Moneda.BOB),

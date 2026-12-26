@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AbonoDeRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.SaldoMaximoDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
@@ -26,13 +27,21 @@ final class SaldoMaximoDePrueba {
                 new Datos(BaseDeBilletera.dsl),
                 new CuentaBilleteraRepositorio(),
                 new OrdenRecargaRepositorio(),
-                new LibroDeBilletera(),
-                FixturaDeEspejo.actual().asiento(),
+                abono(),
                 BaseDeBilletera.limitesCU,
                 saldoMaximo,
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
-                java.time.Duration.ofMinutes(30),
+                java.time.Duration.ofMinutes(30));
+    }
+
+    static AbonoDeRecarga abono() {
+        return new AbonoDeRecarga(
+                new LibroDeBilletera(),
+                FixturaDeEspejo.actual().asiento(),
+                BaseDeBilletera.limitesCU,
+                new Outbox("nucleo_financiero"),
+                Reloj.delSistema(),
                 BaseDeBilletera.puente);
     }
 }

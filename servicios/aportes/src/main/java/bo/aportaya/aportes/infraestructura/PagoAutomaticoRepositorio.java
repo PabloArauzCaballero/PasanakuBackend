@@ -41,6 +41,15 @@ public class PagoAutomaticoRepositorio {
                 .map(f -> f.get("activo", Boolean.class));
     }
 
+    /** Cuando se toco la preferencia por ultima vez; vacio si nunca. */
+    public java.util.Optional<java.time.Instant> cambiadaEn(DSLContext dsl, UUID participanteId) {
+        return dsl.fetchOptional(
+                        "SELECT actualizado_en FROM aportes.preferencia_pago_automatico WHERE participante_id = ?",
+                        participanteId)
+                .map(f ->
+                        f.get("actualizado_en", java.time.OffsetDateTime.class).toInstant());
+    }
+
     /**
      * Una participacion a la que se le apago. El grupo lo dice su ultima cuota y la persona, su ultimo pago con saldo (solo la
      * titular puede pagar asi, AP-CU21-06): sin cuotas o sin pagos, {@code null}.
