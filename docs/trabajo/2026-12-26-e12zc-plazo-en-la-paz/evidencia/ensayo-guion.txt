@@ -1,0 +1,67 @@
+== contar
+DO
+NOTICE:  descargo abierto, a corregir: 1
+NOTICE:  apelacion abierta, a corregir: 2
+NOTICE:  vencidos en las ultimas 4 horas, decide una persona: 2
+NOTICE:  vencidos antes, no se tocan: 1
+== contar con svc_identidad
+NOTICE:  descargo abierto, a corregir: 1
+NOTICE:  apelacion abierta, a corregir: 2
+NOTICE:  vencidos en las ultimas 4 horas, decide una persona: 2
+NOTICE:  vencidos antes, no se tocan: 1
+DO
+== otro rol: contar y corregir
+ERROR:  permission denied for schema identidad
+CONTEXT:  PL/pgSQL function inline_code_block line 5 at SQL statement
+ERROR:  permission denied for schema identidad
+CONTEXT:  PL/pgSQL function inline_code_block line 13 at SQL statement
+== carrera: la persona apela el 10 y tarda 4 s en confirmar; el guion arranca en el medio
+NOTICE:  decide Cumplimiento: expediente e2820000-0000-4000-8000-000000000005 {"estado": "DECIDIDA", "vencio": "2026-12-28T23:59:59+00:00"}
+NOTICE:  decide Cumplimiento: expediente e2820000-0000-4000-8000-000000000006 {"estado": "EN_DESCARGO", "vencio": "2026-12-28T23:59:59+00:00"}
+NOTICE:  descargo corregidos: 1
+NOTICE:  apelacion corregidos: 1
+NOTICE:  vencidos en las ultimas 4 horas, sin tocar: 2
+DO
+espero 3 s
+ n  |    estado    |      descargo       |      apelacion      | version 
+----+--------------+---------------------+---------------------+---------
+ 01 | EN_DESCARGO  | 2026-12-30 23:59:59 |                     |       1
+ 02 | DECIDIDA     | 2026-12-18 19:59:59 | 2026-12-30 23:59:59 |       1
+ 03 | EN_DESCARGO  | 2026-12-30 23:59:59 |                     |       0
+ 04 | DECIDIDA     | 2026-12-18 23:59:59 | 2026-12-30 23:59:59 |       0
+ 05 | DECIDIDA     | 2026-12-18 19:59:59 | 2026-12-28 19:59:59 |       0
+ 06 | EN_DESCARGO  | 2026-12-28 19:59:59 |                     |       0
+ 07 | DECIDIDA     | 2026-12-17 19:59:59 | 2026-12-24 19:59:59 |       0
+ 08 | EN_APELACION | 2026-12-18 19:59:59 | 2026-12-30 19:59:59 |       0
+ 09 | REVOCADA     | 2026-12-18 19:59:59 | 2026-12-30 19:59:59 |       0
+ 10 | EN_APELACION | 2026-12-18 19:59:59 | 2026-12-30 19:59:59 |       1
+(10 rows)
+
+ n  |   campos_modificados   |                    motivo                     
+----+------------------------+-----------------------------------------------
+ 01 | fecha_limite_descargo  | Plazo de defensa: pasa de las 19:59:59 a las 
+ 02 | fecha_limite_apelacion | Plazo de defensa: pasa de las 19:59:59 a las 
+ 05 |                        | Plazo de defensa vencido a las 19:59:59 de La
+ 06 |                        | Plazo de defensa vencido a las 19:59:59 de La
+(4 rows)
+
+== segunda corrida
+NOTICE:  descargo corregidos: 0
+NOTICE:  apelacion corregidos: 0
+NOTICE:  vencidos en las ultimas 4 horas, sin tocar: 0
+DO
+== contar
+DO
+NOTICE:  descargo abierto, a corregir: 0
+NOTICE:  apelacion abierta, a corregir: 0
+NOTICE:  vencidos en las ultimas 4 horas, decide una persona: 2
+NOTICE:  vencidos antes, no se tocan: 1
+
+ n  |   campos_modificados   |                    motivo                     
+----+------------------------+-----------------------------------------------
+ 01 | fecha_limite_descargo  | Plazo de defensa: pasa de las 19:59:59 a las 
+ 02 | fecha_limite_apelacion | Plazo de defensa: pasa de las 19:59:59 a las 
+ 05 |                        | Plazo de defensa vencido a las 19:59:59 de La
+ 06 |                        | Plazo de defensa vencido a las 19:59:59 de La
+(4 rows)
+

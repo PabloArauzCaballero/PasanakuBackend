@@ -155,6 +155,9 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
     aviso por otra vía. La fecha límite se calcula en días hábiles
     ([[CU-59 Mantener el calendario de días no hábiles]]) **al notificar y se guarda**; nunca
     se recalcula.
+    Todo plazo de defensa, también el de apelación, termina a las 23:59:59 de La Paz del último
+    día hábil. Los que se guardaron con cierre a las 19:59:59 se corrigen una vez, a favor de la
+    persona, con `docs/operacion/plazos-de-medida-corregir.sql`.
 11. **Descargo.** El participante presenta su argumento y evidencias desde la app. Con
     `SUSPENDIDO` la app **no** se le cierra del todo (ver paso 15 y D-6): puede entrar en
     modo restringido para ver la medida y defenderse. Con `BLOQUEADO_SEGURIDAD` por cuenta

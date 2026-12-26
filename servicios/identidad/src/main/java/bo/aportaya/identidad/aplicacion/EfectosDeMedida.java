@@ -129,9 +129,8 @@ final class EfectosDeMedida {
 
     /** El plazo de la segunda instancia corre desde la recepcion, en dias habiles de La Paz (A-3). */
     OffsetDateTime limiteResolucionApelacion(DSLContext dsl, Expediente e, OffsetDateTime ahora) {
-        OffsetDateTime recepcionLocal = ahora.atZoneSameInstant(Reloj.ZONA).toOffsetDateTime();
         int dias = diasResolucionApelacion(dsl, e, ahora);
-        return PlazosDeMedida.limiteResolucionApelacion(recepcionLocal, dias, calendario(dsl, recepcionLocal));
+        return PlazosDeMedida.limiteResolucionApelacion(ahora, dias, calendario(dsl, ahora));
     }
 
     private int diasResolucionApelacion(DSLContext dsl, Expediente e, OffsetDateTime ahora) {
@@ -175,8 +174,9 @@ final class EfectosDeMedida {
     }
 
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
-        Set<java.time.LocalDate> no =
-                medidas.noHabiles(dsl, desde.toLocalDate(), desde.toLocalDate().plusDays(90));
+        // El dia es el de La Paz, el mismo desde el que cuenta el plazo.
+        var dia = desde.atZoneSameInstant(Reloj.ZONA).toLocalDate();
+        Set<java.time.LocalDate> no = medidas.noHabiles(dsl, dia, dia.plusDays(90));
         return no::contains;
     }
 
