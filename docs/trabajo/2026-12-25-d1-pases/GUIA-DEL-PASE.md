@@ -651,17 +651,17 @@ expedientes
 
 Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar ninguno.
 
-**Catálogo de impuestos y cobros calculados** (condición 303). Solo lee:
+**Catálogo de impuestos y comisiones calculadas** (condición 303). Solo lee:
 
 ```bash
-impuestos() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' '{print} /^vigentes/ {n++; if ($2!=1) m++} /^cobros/ {c=1; if ($2!=0) m++} END {print (n && c && !m) ? "SEGUIR" : "PARAR"}'; }
+impuestos() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/impuestos-vigentes.sql | sql -qtA -F'|' | awk -F'|' '{print} /^vigentes/ {n++; if ($2!=1) m++} /por revisar/ {c++; if ($2!=0) a++} END {print (!n || c!=2 || m) ? "PARAR" : a ? "AVISAR" : "SEGUIR"}'; }
 impuestos | tee respaldos/impuestos-antes.txt
 ```
 
-Se espera `1` en cada línea `vigentes`, y `0` en `cobros por revisar`. Con `PARAR`:
+Se espera `1` en cada `vigentes`, y `0` en las dos `por revisar`. `sin comprobar` no es un error: son las que la consulta no puede mirar; se anota la cantidad.
 
-- **Si es por `vigentes`, no empezar:** el despliegue carga datos iniciales solo. Tampoco se cierra ningún día. Avisar a F1 y a E13.
-- **Si es por `cobros por revisar`:** avisar a la orquestadora con la cantidad. Contabilidad decide si va un contra-asiento. **Nadie lo corrige a mano.**
+- **`PARAR`: no empezar.** El despliegue carga datos iniciales solo. Tampoco se cierra ningún día. Avisar a F1 y a E13.
+- **`AVISAR`:** pasarle las cantidades a la orquestadora y a Contabilidad, que decide si va un contra-asiento. **Nadie corrige nada a mano.** No se cierra ningún día hasta tener su respuesta.
 
 En el paso 7-I se repite, antes de cerrar días.
 
@@ -1947,7 +1947,7 @@ En el paso 2 esto cambia: va a pedir el código.
 
 ## Paso 7-I · Regularizar el libro (condición 270)
 
-**Primero, `impuestos | tee respaldos/impuestos-despues.txt`** (la función está en el paso 3): tiene que decir `SEGUIR`. Con `PARAR`, no seguir con este paso ni cerrar ningún día, y avisar a F1 y a E13.
+**Primero, `impuestos | tee respaldos/impuestos-despues.txt`** (la función está en el paso 3): tiene que decir `SEGUIR`. Con `PARAR`, no seguir con este paso ni cerrar ningún día, y avisar a F1 y a E13. Con `AVISAR`, seguir con este paso, pero sin cerrar días: si es por `cotizaciones en uso`, repetir hasta que dé `0`, porque vencen solas; si es por `comisiones`, espera a Contabilidad.
 
 Con el pase desplegado y **antes de cerrar ningún día** (paso 8-C-bis). Con el administrador de la base, y la entrada cerrada: mientras corre, las operaciones que usan esas cuentas esperan. Solo agrega asientos, con la fecha de hoy; no cambia ni borra ninguno, y es todo o nada.
 
