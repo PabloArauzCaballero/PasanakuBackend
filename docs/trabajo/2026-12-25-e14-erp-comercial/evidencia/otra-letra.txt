@@ -7,3 +7,11 @@ Despues:
   Inter             197 passed (6.0m)
   Liberation Sans   8 passed (solo tablet claro)
   unitarias 2507 passed ; lint TODO OK ; build sin errores
+
+La guia de procedimientos la arreglo E16; se saco de esta rama (7b8463974).
+E2E completo con DejaVu Sans, sobre 7b8463974 unido con d6bac09ee:
+parte 1 rc=0   6 passed (11.6m)
+parte 2 rc=0   586 passed (17.6m)
+parte 3 rc=0   549 passed (11.6m)
+suma 1141 · lista de Playwright 1141
+(sumar_e2e.py dijo ROJO solo porque las tres partes compartieron carpeta: espera una lista por parte)
