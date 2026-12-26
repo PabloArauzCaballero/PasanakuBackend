@@ -191,6 +191,7 @@ y la abre con `git fetch <archivo> <rama>`.
 92 `1ace9e0ec` (después de la 286) · 293 con la 282 `83fb8073d`.
 191 `268f13c7a` · #1195 `5cbccc645` · `9df871d73` (E6) · 288 `da17241bb` (E4).
 A medias, NO unir: 194 `cd479c1cb` · registros sin saldos `b649a8cc3` · movimientos sin identificadores `0c04567dd` (E1).
+`e2a4d11dd` (E14, tope de compras): falta `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` en `infra/seeders/minimos/10-roles-y-permisos.json`.
 Cada una dice en su REPORTE qué falta.
 268 `7d15828db` (E12, sin revisar) · 200 `ccb5d942a` (E11, sin revisar) · recuperación asistida `f80e5e554` (E17, sin revisar).
 Sin commit todavía: 292, 294, 297 y 301. 302 es de TEST. Lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
