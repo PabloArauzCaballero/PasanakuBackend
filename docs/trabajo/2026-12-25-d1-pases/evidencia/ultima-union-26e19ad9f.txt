@@ -1,0 +1,173 @@
+Comparacion y ensayo de datos sobre la ultima union 26e19ad9fb866bde301eb39ab802696d4e5eb245 (26/12, 02:20 UTC)
+
+== Datos: test a1cea2507 -> 50c9180b7 (sql y despliegue iguales a los de 26e19ad9f)
+[02:10:45] 1. base de a1cea25075988b397b1dabcd02fc37776ef0d8b4: esquema, semillas minimas y de desarrollo
+[02:10:51]    tablas: 537; filas: 2358
+[02:10:51] 2. respaldo y restauracion probada
+[02:10:56]    respaldo 690 ms, restauracion 3814 ms; tablas distintas: 0
+[02:10:56] 3. trabajo de esquema de 50c9180b7383fd9ee1fa29bcf8b9c232272cafaa, primera pasada
+[02:11:20]    23218 ms; esquema: listo
+[02:11:20]    pierden filas: 0; cambian contenido: 1; ganan filas: 9; columnas borradas: 0
+[02:11:20] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[02:11:44]    tablas que cambian en la segunda: 0
+[02:11:44] 5. deriva contra una base limpia de 50c9180b7383fd9ee1fa29bcf8b9c232272cafaa
+[02:11:51]    objetos: 13182; lineas de deriva: 0
+[02:11:51] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[02:11:51] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de a1cea25075988b397b1dabcd02fc37776ef0d8b4 encima
+[02:12:17]    4014 ms; tablas distintas contra el punto de partida: 0
+[02:12:17] fin
+
+== Datos: dev bb206ad7e -> 26e19ad9f
+[02:18:54] 1. base de bb206ad7ea42da152952a3fff029b7e99b4eb60a: esquema, semillas minimas y de desarrollo
+[02:19:00]    tablas: 547; filas: 2451
+[02:19:00] 2. respaldo y restauracion probada
+[02:19:05]    respaldo 610 ms, restauracion 3392 ms; tablas distintas: 0
+[02:19:05] 3. trabajo de esquema de 26e19ad9fb866bde301eb39ab802696d4e5eb245, primera pasada
+[02:19:26]    20908 ms; esquema: listo
+[02:19:26]    pierden filas: 0; cambian contenido: 1; ganan filas: 8; columnas borradas: 0
+[02:19:26] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[02:19:46]    tablas que cambian en la segunda: 0
+[02:19:46] 5. deriva contra una base limpia de 26e19ad9fb866bde301eb39ab802696d4e5eb245
+[02:19:51]    objetos: 13182; lineas de deriva: 0
+[02:19:51] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[02:19:51] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de bb206ad7ea42da152952a3fff029b7e99b4eb60a encima
+[02:20:13]    3230 ms; tablas distintas contra el punto de partida: 0
+[02:20:13] fin
+
+== Comparacion de ramas contra 50c9180b7: 481 ramas con punta desde el 24/12
+candidatos 1361 fuera 517 ramas con algo 170
+ya clasificadas con algo afuera: Counter({'P': 78, 'R': 16, 'C': 9, 'O': 7})
+(rama, commit, lineas agregadas que estan en la union)
+e1-dinero-servidor-20261225-h22    9f9d119e5 12-25 10:44 1/264 0% feat(aportes): tras recuperar la clave se paga la cuota de un grupo an
+e1-dinero-servidor-20261225-h22    d2ebb2890 12-25 11:41 0/1 0% fix(aportes): el aviso de una marca ilegible no nombra la constante [s
+e1-dinero-servidor-20261225-h55    5aed599bf 12-26 00:24 2/2 100% union de prueba: compila; imports, prueba web de la 228 y clientes Dar
+e1-dinero-servidor-20261225-h56    0c9c8e696 12-26 01:27 0/197 0% feat(nucleo-financiero): mandar dos veces lo mismo avisa antes de sali
+e1-dinero-servidor-20261225-h6     227ade23b 12-25 04:44 0/112 0% wip: comision cero explicita del QR, nombres del catalogo de tarifas y
+e1-dinero-servidor-20261225-h6     2da3f4e6f 12-25 05:12 0/5 0% docs: comision cero del QR, nombres del catalogo y 24 horas de espera
+e1-dinero-servidor-20261225-h6     b3defdaf2 12-25 05:23 0/181 0% feat(nucleo-financiero): el QR en el local no cobra comision, una cuen
+e1-dinero-servidor-20261225-h8     163c42d37 12-25 05:38 10/869 1% feat: pagar la cuota con saldo, encender el pago automatico y comprar 
+e1-dinero-servidor-20261225-h8     a09f42c23 12-25 06:02 2/4 50% test(nucleo-financiero): el pacto trae tambien actos que verifica apor
+e1-dinero-servidor-20261225-h8     8b516fd6e 12-25 08:06 0/0 100% chore(clientes): clientes Dart regenerados; regresion sobre #1052 [ski
+e11-libro-asientos-20261225-h23    2350b4346 12-25 23:46 0/834 0% wip(CU-245): modelo, reglas y casos de uso de cerrar una restitución; 
+e11-libro-asientos-20261225-h23    454cb9f9d 12-26 00:47 0/718 0% feat(nucleo-financiero): una restitución se cierra entre dos personas,
+e11-libro-asientos-20261225-h23    bed275d0b 12-26 01:02 0/1389 0% feat(backoffice): Contabilidad → Restituciones, con la ficha de cada p
+e11-libro-asientos-20261225-h24    6154173c0 12-25 23:50 0/85 0% feat(backoffice): Tesorería ve los pagos que esperan al terminar un gr
+e11-libro-asientos-20261225-h24    8c4ff3c3f 12-25 23:50 178/559 31% feat(movil): quien no puede salir del grupo sabe por qué, y cada uno v
+e11-libro-asientos-20261225-h24    aa5d67a78 12-25 23:50 37/74 50% feat(movil): antes de retirarse la persona ve cuánto se le devolvería,
+e11-libro-asientos-20261225-h24    664beaff8 12-25 23:50 5/5 100% feat(app): se confirma la cuenta que se vio; si cambio, se muestra de 
+e11-libro-asientos-20261225-h24    36505823f 12-26 00:17 0/64 0% test(backoffice): Tesorería ve los pagos al terminar un grupo con su c
+e12-autenticador-20261225-h30      4fe52d116 12-25 23:37 0/34 0% fix(garantia): cada persona consulta solo su propia restriccion (condi
+e12-autenticador-20261225-h30      701e30108 12-25 23:52 0/3 0% docs(garantia): version 5.5.0 y cierre de la condicion 253 [skip ci]
+e12-autenticador-20261225-h30      65c846dcd 12-26 01:24 0/63 0% fix(grupos): sin respuesta de garantia el ingreso se puede reintentar 
+e12-autenticador-20261225-h30      cb34e7f5a 12-26 01:56 0/87 0% fix(grupos): sin respuesta de identidad no se afirma que falte la veri
+e12-autenticador-20261225-h31      76de9aed4 12-26 00:57 0/227 0% fix(identidad): los plazos de defensa terminan a las 23:59:59 de La Pa
+3-accesos-rigen-enseguida-20261225 ac7db2068 12-26 01:21 0/275 0% feat(identidad): quitar un acceso o un permiso cierra siempre las sesi
+3-accesos-rigen-enseguida-20261225 7f9fa697e 12-26 01:52 0/55 0% fix(identidad): sumar un permiso y retirar un rol tambien esperan a la
+e13-guion-operador-20261226        7d475afbf 12-26 01:24 0/18 0% fix(ensayos): sembrar_operador_test.sh ya no crea cuentas, solo retira
+e13-roles-segregacion-20261225-h34 3351966b3 12-25 23:32 0/118 0% feat(identidad): quien audita solo se combina con roles que leen [skip
+e13-roles-segregacion-20261225-h34 b61a68ece 12-25 23:37 0/13 0% test(bd): el humo avisa si un permiso que opera quedo sin su par con e
+e13-roles-segregacion-20261225-h34 f510c6af5 12-25 23:42 0/19 0% docs(accesos): el control previo muestra a quien audita y opera antes 
+13-semillas-dia-de-la-paz-20261226 2a329924c 12-26 01:34 0/146 0% fix(semillas): los catalogos rigen desde el dia de La Paz, no desde el
+e14-anular-cobro-20261225          0bed36e5b 12-25 14:08 167/209 79% feat(erp,backoffice): un cobro mal registrado se anula entre dos perso
+e14-cierre-entrega1-20261225       239510470 12-25 14:21 5/7 71% fix(erp): no se confirma la anulacion de un cobro o un pago si no cons
+e14-cierre-entrega1-20261225       d2dd5a59e 12-25 14:27 90/102 88% fix(erp): el mismo numero de factura o documento escrito distinto es e
+e14-cierre-entrega1-20261225       e5423285c 12-25 14:32 13/13 100% fix(erp): la serie de una factura cuenta, 1-12 y 11-2 son dos [skip ci
+e14-cierre-entrega1-20261225       1d660531d 12-25 15:26 1/1 100% test(esquema): la prueba de humo busca la unicidad nueva del balance (
+e14-erp-comercial-20261225-h11     f708e8c6d 12-25 13:25 54/77 70% feat(erp): que centro y que cuenta de gasto se pueden elegir, y rastro
+e14-erp-comercial-20261225-h11     0518b8a78 12-25 13:30 32/34 94% feat(nucleo-financiero,erp): el libro dice que cuentas de gasto se pue
+e14-erp-comercial-20261225-h11     26568f443 12-25 13:40 0/0 100% feat(backoffice,nucleo-financiero): centro de costo y cuenta de gasto 
+e14-erp-comercial-20261225-h6      2c71d058d 12-25 09:25 443/523 84% feat(erp): alta de proveedor, orden de compra y factura desde la panta
+e14-erp-comercial-20261225-h6      d907a8184 12-25 10:49 302/342 88% feat(erp): una factura gasta solo en su centro, y quien abre una cuent
+e14-erp-comercial-20261225-h8      d6dc2e668 12-25 11:25 143/166 86% feat(erp): abrir y cobrar una cuenta informan al libro en su misma tra
+e14-erp-comercial-20261225-h8      3eff97ad7 12-25 11:47 455/531 85% feat(erp): el libro se pone al dia solo y la pantalla dice que esta si
+e14-erp-comercial-20261225-h8      2ea6d17c2 12-25 11:49 20/20 100% refactor(erp): la procedencia de una cuenta no se llama documento, que
+e14-erp-comercial-20261225-h8      9dc20ae43 12-25 11:53 30/32 93% feat(erp): la cuenta de gasto queda en la factura y viaja al libro [sk
+e14-erp-comercial-20261225-h8      17498b358 12-25 11:56 2/10 20% feat(erp): un cobro errado dice a quien acudir [skip ci]
+e14-erp-comercial-20261225-h8      a6b4872de 12-25 12:43 74/87 85% fix(erp): una anulacion que el libro no asento se cuenta, se vuelve a 
+e14-erp-comercial-20261225-h9      44183e8b7 12-25 12:21 124/135 91% feat(erp): un cobro o un pago se retoma si erp muere a mitad, y nunca 
+e14-estado-definitivo-20261225     28953535a 12-25 13:53 21/28 75% fix(erp): un balance provisorio ya no impide generar el definitivo [sk
+14-liquidacion-publicidad-20261225 cdc01c5f1 12-25 10:12 843/1047 80% fix(publicidad): lo consumido despues de liquidar un mes se cobra en l
+14-liquidacion-publicidad-20261225 15da92b47 12-25 10:25 15/17 88% perf(publicidad): la politica de fila de vistas y clics se evalua una 
+14-liquidacion-publicidad-20261225 fe79418c4 12-25 11:00 221/233 94% fix(publicidad): una cuenta facturada de mas no se liquida, y el impor
+14-liquidacion-publicidad-20261225 21595388b 12-25 11:13 7/7 100% fix(publicidad): lo atrasado de una factura vieja sin lineas se cobra 
+contabilidad-extracto-20261225-h14 5d231309a 12-25 11:23 730/984 74% feat(nucleo-financiero): los hechos del ERP llegan al libro, una vez y
+contabilidad-extracto-20261225-h14 9da7a8c25 12-25 12:06 81/193 41% test(nucleo-financiero): el pacto version 2 del ERP y las pruebas de l
+contabilidad-extracto-20261225-h14 938392c84 12-25 12:45 3/34 8% feat(nucleo-financiero): el aviso de reverso dice de que documento es,
+contabilidad-extracto-20261225-h14 23a7a68dc 12-25 13:19 13/16 81% fix(nucleo-financiero): R-CTB-24 se mira por linea, tambien en un borr
+contabilidad-extracto-20261225-h14 eb5f97b5a 12-25 13:52 4/4 100% fix(nucleo-financiero): R-CTB-24 se actualiza desde su primera version
+contabilidad-extracto-20261225-h21 1e8b4b37d 12-25 19:19 0/161 0% docs(skills): la skill impeccable 4.13.21, solo texto, con licencia y 
+contabilidad-extracto-20261225-h21 a5c606904 12-25 19:30 0/522 0% feat(diseno): base visual comun: icono por categoria, respaldo de foto
+contabilidad-extracto-20261225-h21 42e211e33 12-25 19:49 0/316 0% feat(movil): tienda, compras, chat y permiso de avisos con iconos, tar
+contabilidad-extracto-20261225-h21 9d3e2da4b 12-25 19:51 0/39 0% docs(v1): plan, critica y reporte de la pasada visual; prueba de la ac
+contabilidad-extracto-20261225-h21 f15021620 12-25 19:59 0/45 0% feat(movil): color por categoria y negocio, precio con mas peso y carg
+contabilidad-extracto-20261225-h21 3cbf329e3 12-25 19:59 0/239 0% feat(diseno): base visual, segunda y ultima: tonos suaves por categori
+contabilidad-extracto-20261225-h21 5045529f9 12-25 20:07 2/18 11% fix(diseno): con letra grande el dibujo de vacios y errores no empuja 
+contabilidad-extracto-20261225-h21 5999c53de 12-25 20:47 0/13 0% style(movil): el extracto usa las piezas de la base visual; cambiar de
+-contabilidad-extracto-20261225-h6 dcad30394 12-25 05:59 8/8 100% fix(nucleo-financiero): los asientos de negocios vienen encendidos
+e16-bitacora-reservada-20261226    b91bd65f4 12-26 01:39 0/251 0% feat(auditoria): la bitacora y el historial de reportes siguen el perm
+e16-ficha-de-tabla-20261225        16b8adbb6 12-25 22:28 0/50 0% fix(portal): salir de la ficha de una tabla que no está y separar sus 
+e16-mora-sin-vencer-20261225-h2    128a4e35b 12-25 22:40 0/157 0% fix(garantia): quien paga mientras se le abre el expediente no queda a
+e16-mora-sin-vencer-20261225-h2    6bd7c10b9 12-25 22:56 0/84 0% fix(aportes): los dias de mora se cuentan al contestar, no se leen de 
+e16-mora-sin-vencer-20261225-h2    b1f00a343 12-25 23:12 0/76 0% fix(aportes): solo se informa saldo de una cuota que se debe, y repeti
+e16-mora-sin-vencer-20261225-h2    53a503106 12-25 23:38 0/5 0% test(garantia): sin SQL concatenado en la prueba con aportes real [ski
+e16-mora-sin-vencer-20261225-h3    70a4fa288 12-25 23:59 1/194 0% fix(garantia): se avisa a la persona cuando se confirmó que debe, y un
+e16-mora-sin-vencer-20261225-h3    6a771a092 12-26 00:20 0/497 0% feat(garantia): un expediente anulado por error nuestro se puede reemp
+e17-acceso-personas-20261225-h16   f024b1d72 12-25 14:16 0/2 0% Identidad 2.15.0: numero definitivo de la cuota durante la espera [ski
+e17-acceso-personas-20261225-h16   9b2844bde 12-25 15:19 0/5 0% Los tres propositos nuevos de step-up son de identidad 2.15.0 [skip ci
+e17-acceso-personas-20261225-h16   2169bbb65 12-25 20:06 0/9 0% Versiones de la cuota: identidad 2.29.0 y nucleo-financiero 3.35.0 [sk
+e17-acceso-personas-20261225-h24   471f18804 12-25 23:24 0/82 0% CU-134: los plazos de una medida cuentan solo dias habiles, en hora de
+e17-acceso-personas-20261225-h24   a88f6eb4f 12-26 00:54 0/78 0% CU-134: el plazo sale de todo lo anotado sobre los avisos, llegue en e
+e17-acceso-personas-20261225-h24   ed35191a4 12-26 01:11 1/331 0% La alarma de medidas sin aviso, anotada en su contrato, y los ejemplos
+e17-acceso-personas-20261225-h25   4aed5820d 12-25 23:45 0/88 0% Lo que se puede firmar depende del estado de la cuenta, para todos los
+e17-acceso-personas-20261225-h25   a6d959320 12-26 00:10 0/1 0% Prueba de los estados de la cuenta: la consulta va con parametro [skip
+e17-acceso-personas-20261225-h28   83fb8073d 12-26 02:00 0/309 0% CU-134: los plazos de defensa en dias habiles de Bolivia, y el recalcu
+e18-derechos-de-datos-20261225     b9c043233 12-25 23:11 0/1575 0% feat(auditoria): pedir, seguir y atender los derechos sobre datos pers
+e18-derechos-de-datos-20261225     0f20817e0 12-25 23:31 0/612 0% feat(backoffice): cola y atencion de los derechos sobre datos personal
+e18-derechos-de-datos-20261225     e21898434 12-26 00:46 0/42 0% docs(auditoria): CU-07 al dia, diseno de la ejecucion del borrado y re
+e18-derechos-de-datos-20261225     ccec769d0 12-26 00:46 0/653 0% feat(app): pedir y seguir los derechos sobre datos personales desde el
+e18-derechos-de-datos-20261225     8d61b2fe5 12-26 01:41 2/344 0% fix(auditoria): la base protege las dos firmas y a la persona se le co
+18-plazos-de-cumplimiento-20261226 ee64e4f8b 12-26 01:10 0/842 0% feat(cumplimiento): los plazos se ven en un solo lugar y avisan antes 
+18-plazos-de-cumplimiento-20261226 8957640a2 12-26 01:43 0/392 0% feat(backoffice): pantalla de plazos de Cumplimiento, ensayo de alarma
+e3-marketplace-servidor-20261225   0cb6f2f85 12-25 21:23 0/24 0% feat(publicidad): la categoria del producto en mis compras [skip ci]
+e3-marketplace-servidor-20261225   4f6dc4f84 12-25 21:40 0/8 0% fix(portal): un error de validacion no resuelve un retiro en duda [ski
+e3-marketplace-servidor-20261225   7e99fc22f 12-25 21:58 0/74 0% feat(portal): ante un retiro igual, se pregunta antes de pedir otro [s
+e3-marketplace-servidor-20261225   018f8fefc 12-25 23:13 47/85 55% fix(publicidad): el tope del paquete se explica, la búsqueda nula es u
+e3-marketplace-servidor-20261225   845317f5c 12-25 23:16 0/4 0% docs(publicidad): diseño del reclamo de una compra (CU-176); el tope d
+e3-marketplace-servidor-20261225   29c52af17 12-26 00:29 1/48 2% test(portal): el aviso de retiro igual va en su archivo [skip ci]
+e3-marketplace-servidor-20261225   97ca1dd79 12-26 00:30 0/1 0% test(portal): un import que sobraba [skip ci]
+e3-marketplace-servidor-20261225   6445229e1 12-26 00:51 0/8 0% fix(publicidad): confirmar la misma planilla dos veces a la vez devuel
+e3-marketplace-servidor-20261225   500ad3989 12-26 01:08 0/209 0% fix(portal): el error del precio aclara que va sin separador de miles 
+e4-app-marketplace-20261225-h21    aabeed1f2 12-26 00:39 0/79 0% test(movil): ningun boton, aviso ni enlace termina en una ruta muerta;
+e4-app-marketplace-20261225-h23    c694464a2 12-26 00:57 0/85 0% fix(movil): cuatro textos y nombres de la condicion 288; falta el repo
+e4-app-marketplace-20261225-h23    da17241bb 12-26 01:36 0/2 0% fix(movil): el aviso de recuperar la clave cuenta la pausa de 24 horas
+e4-app-marketplace-20261225-h25    89e12bcba 12-26 01:49 0/63 0% fix(movil): el extracto usa el dia de La Paz y explica un periodo impo
+e5-soporte-20261225-h10            1b7377362 12-25 10:28 520/614 84% feat(dinero): quien tiene parte en un movimiento no lo decide (condici
+e5-soporte-20261225-h10            9c48d2701 12-25 10:34 102/117 87% feat(dinero): bloqueos con la misma regla, versiones de contrato y doc
+e5-soporte-20261225-h10            f15955991 12-25 11:43 23/23 100% test(nucleo-financiero): matriz negativa de rechazarReverso
+e5-soporte-20261225-h14            596c2dcff 12-25 12:30 224/242 92% feat(nucleo-financiero): la reversa directa no vale para compras entre
+e5-soporte-20261225-h14            767f4a628 12-25 12:43 9/12 75% fix(nucleo-financiero): el rechazo de una compra entregada manda a reg
+e5-soporte-20261225-h14            735788653 12-25 14:19 0/1 0% test(nucleo-financiero): el nombre de la prueba de la transferencia si
+e5-soporte-20261225-h27            3a4f7ad0f 12-26 01:39 0/317 0% feat(soporte): comprobar con su dueno si la operacion adjunta es de qu
+e5-soporte-20261225-h27            b327a4b0f 12-26 01:52 0/387 0% feat(soporte): avisar a la persona que le respondieron y al equipo que
+e5-soporte-20261225-h28            453031e1c 12-26 01:34 0/741 0% feat(archivos): fotos y audios se entregan sin ubicacion ni datos del 
+vabilidad-proveedores-20261225-h32 9df871d73 12-26 01:58 0/4 0% test(alarmas): el ensayo parte de un sistema en orden y vuelve a pasar
+happy-hopper-tvzma3                524e75d0f 12-25 18:25 114278/174550 65% docs(trabajo): condición 193 [skip ci]
+n2-vigia-host-20261224             773aad53d 12-25 04:20 0/3 0% test(vigia): la prueba instala su propio doble de Coolify aunque el co
+n3-caos-20261224                   068ad7823 12-25 01:50 0/470 0% test(caos): guion del ensayo de caos sobre el stack de TEST con sus li
+n3-caos-20261224                   6fa3040a5 12-25 01:52 0/52 0% test(caos): medidor de casos con dinero sintetico (misma clave dos vec
+n3-caos-20261224                   4a160d9db 12-25 02:03 0/6 0% fix(kafka): crear la cola muerta de los topicos declarados por constan
+n3-caos-20261224                   733530938 12-25 02:14 1/6 16% fix(identidad): la KYC aprobada que llega antes que la iniciada activa
+n3-caos-20261224                   77192dddc 12-25 02:14 1/31 3% fix(garantia): el reverso que llega antes que su recargo ya no se pier
+n3-caos-20261224                   c44b6d5fe 12-25 02:46 0/30 0% test(caos): ocho caidas sobre dev, punto de entrada unico e infra del 
+n3-caos-20261224                   c9caf0341 12-25 04:39 0/40 0% test(caos): casos y carga sobre N1, y rafaga de ingresos que mata a id
+n3-caos-20261224                   8606d0725 12-25 04:47 3/66 4% fix(identidad): cupo de calculos Argon2 simultaneos para que cuatro in
+n3-caos-20261224                   64ecdb849 12-25 06:13 0/80 0% test(garantia): partir las pruebas del ingreso al fondo (regla tamano-
+pablo/arreglos-a-test-20261225     85b94ed75 12-25 11:16 1/1 100% fix(test): topes de CPU y plazo de la credencial de servicio (#1058 y 
+blo/invitacion-avisa-si-no-se-creo 030f5d25c 12-25 22:08 0/0 100% fix(grupos): invitar avisa cuando no pudo crear la invitacion
+pablo/pase-test-tramo1-20261225    e0e600dbc 12-25 12:51 1909/2153 88% Merge pull request #1132 from PabloArauzCaballero/pablo/arreglos-a-tes
+t1-permisos-reales-20261225-h26    5cbccc645 12-26 02:01 0/124 0% feat(plataforma): la bitácora dice qué regla de la base rechazó una es
+t1-permisos-reales-20261225-h5     463c504dc 12-25 11:07 81/81 100% ci(frontend): E2E en tres partes, la app una sola vez y clientes Dart 

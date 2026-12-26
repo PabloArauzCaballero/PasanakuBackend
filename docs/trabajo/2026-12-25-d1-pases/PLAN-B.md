@@ -1,6 +1,6 @@
 # Plan B: TEST en dos pasos
 
-Propuesta del 26/12, 02:05 UTC, para que la elija el usuario. El plan principal no cambia mientras tanto. Sale de leer el código de `test` (a1cea2507), #1189 (2f73f64ad) y la última unión (88e35be31, que todavía va a cambiar). No se probó en ejecución.
+Propuesta del 26/12, 02:05 UTC, para que la elija el usuario. El plan principal no cambia mientras tanto. Sale de leer el código de `test` (a1cea2507), #1189 (2f73f64ad) y la última unión, primero en 88e35be31 y después en 26e19ad9f. No se probó en ejecución.
 
 **Recomendación:** hacerlo, con el paso 1 = **#1189, la última unión y una corrida mínima con la 285 y la 296**. #1189 solo, no. El paso 2 lleva la corrida chica, la cuota con código, lo que espera permiso (E2, E7, E8, E9, E10) y la tanda visual.
 
@@ -23,31 +23,30 @@ La app del paso 1 sale del mismo commit que el servidor. **La app instalada hoy 
 
 ## 2. Las 39 condiciones sin aprobar
 
-**Frenan el paso 1 (10):**
+**Frenan el paso 1 (9):**
 
 | Condición | Por qué | Qué falta |
 |---|---|---|
-| 275 | Evita perder un arreglo ya hecho. Ya se sabe de uno: a 88e35be31 le falta la primera invitación tras un reinicio, que TEST ya tiene | El SHA definitivo; la corro yo |
+| 275 | Evita perder un arreglo ya hecho | Hecha sobre 26e19ad9f, bien. Se repite sobre la corrida mínima |
 | 204 | Sin los pasos previos los servicios no arrancan bien | Repetir los frenos en el ensayo final |
 | 270 | Plata: el asiento de una transferencia | Vistos |
 | 261 | Plata y sanciones: qué pasa al aceptar un descargo | CI y vistos |
 | 238 | El cierre diario y los extractos. Hoy ya fallan; frena porque el pase cambia ese mismo cálculo | Vistos |
-| 276 | Seguridad: quitar un acceso rige enseguida | Pasar el cambio, con su prueba |
 | 258, con la 239 | Seguridad: el cambio de contraseña. Van juntas | Vistos |
 | 280 | Sin ella, SUPER_ADMIN pierde un permiso | Vistos |
 | 285 | Los adjuntos de soporte son nuevos: el pase los estrenaría sin esto | Vistos |
 
-**Dos de estas diez hoy quedan fuera de la última unión**, según F1 (02:06 UTC): la 285 y la 276. Para no frenar el paso 1:
+**La última unión ya está cerrada: 26e19ad9f** (02:17 UTC). Mi comparación y el ensayo de datos dieron bien. Trae la 276: R5 la aprobó, y dijo que TEST ya se comporta así hoy, así que no frenaba.
 
-- **285:** la última unión ya está cerrada y no la suma. Va después, en una corrida mínima junto con la 296, del mismo servicio. F1 la arma cuando las dos tengan los vistos de R4 y R5. El commit de la 285 es 453031e1c; el de la 296 está en curso.
-- **276:** F1 ya le preguntó a R5. Entra solo si R5 la aprueba antes del cierre. Si no, R5 y R4 tienen que decir si TEST ya se comporta así hoy. Si es así, pasa a «solo faltan»; si el paso 1 lo empeora, sigue frenando.
+**La 285 no está adentro.** Va después, en una corrida mínima junto con la 296, del mismo servicio. F1 la arma cuando las dos tengan los vistos de R4 y R5. El commit de la 285 es 453031e1c; el de la 296 está en curso.
 
 **Decisión aparte, la 205.** El paso 1 trae el rechazo de un segundo retiro igual (mismo importe y misma cuenta) mientras el primero está en camino, o si se pagó hace menos de 10 minutos. No tiene interruptor, y la app no ofrece «es otro retiro». No se pierde plata: la persona espera o cambia el importe. **Propongo aceptarlo en el paso 1**, pero hoy la condición dice que no pasa: lo tienen que levantar la orquestadora y R7.
 
-**Solo faltan; TEST queda como hoy (28):**
+**Solo faltan; TEST queda como hoy (29):**
 
 - Esperan permiso (16): 65, 208, 181, 245, 284, 225, 116, 216, 218, 120, 277, 63, 215, 224, 111, 127. Las rutas de estas funciones ya están en `test`: el paso 1 no las estrena.
 - Van al paso 2 (2): 286 y 202.
+- Ya está en la última unión (1): 276.
 - Entran al paso 1 si llegan, y no lo frenan (10): 209, 262, 269, 234, 279, 296, 299, 228, 243, 7. La 209, si se puede, adentro: el pase cambia el borde.
 
 Que no empeoren sale de comparar rutas y código, no de probarlas. En particular, falta que R4 confirme 116, 120, 216 y 218.

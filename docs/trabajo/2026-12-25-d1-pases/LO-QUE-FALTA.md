@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 39
 
-Generado el 26/12, 01:54 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 02:21 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -23,8 +23,8 @@ Generado el 26/12, 01:54 UTC, mirado contra GitHub ese día, con las correccione
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | Fotos y audios, a8bb4bfea: con visto y ya en la base. Faltan los vistos de 3a4f7ad0f (operación adjunta) y b327a4b0f («te respondieron»), en `-h27`. «Mis reclamos», en preparación |
 | 269 | Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66) |
 | 270 | El asiento de una transferencia entre personas, comprobado en ejecución | E15 | R1 y R7 | última, o la corrida chica; **frena** | Los vistos sobre ed885bb6c (`-h25`, sobre 88e35be31). Los dos guiones ya están probados y en la guía |
-| 275 | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase |
-| 276 | Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba |
+| 275 | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 | orquestadora | última | Hecha sobre 26e19ad9f, bien. Falta repetirla sobre lo que entre después: #1200, la corrida chica, la cuota y la visual; es condición del pase |
+| 276 | Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida | E13 | R5 y R4 | última: 7f9fa697e, dentro de 26e19ad9f | R5 la aprobó (por mensaje de F1). Falta R4, y la CI |
 | 234 | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | E5 (#1023) y D1 (#1014) | R1 y R4 en #1023, y T2; R6 cerró lo suyo; #1014 ya aprobado por R1 | última | Los vistos finales sobre 482350fc0 |
 | 277 | El negocio ve y contesta los mensajes de sus clientes en su bandeja | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 340c17f53 (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar |
 | 279 | Tesorería abre la pantalla de pagos a proveedores y paga | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit |
@@ -57,7 +57,7 @@ Generado el 26/12, 01:54 UTC, mirado contra GitHub ese día, con las correccione
 
 **`test` y `dev` se movieron** el 26/12 a la 01:33 UTC: #1190 en `test` (a1cea2507) y #1191 en `dev` (bb206ad7e), con el mismo cambio. No tocan base, configuración ni contratos: el ensayo de datos sigue valiendo. **`dev` choca con la última unión** (88e35be31) en `HechosPorHttp.java`, porque la 228 acelera la misma consulta de otra forma, y en `FixturaDeBilletera.java`. Al resolverlo, no perder el arreglo de la invitación (`PrecalentamientoDelAlta.java`): lo exige «piezas».
 
-**La última unión hoy: 88e35be31** (`claude/e13-ultima-union-sin-cuota-20261226`), todavía sin verde y no definitiva. La cuota no está adentro, como tiene que ser. Faltan entrar #1023 (234), 270, 269, 286, 261 y lo que espera al usuario.
+**La última unión hoy: 26e19ad9f**, sin CI todavía. Tiene adentro 234, 258, 261, 262 (parte 1), 269, 270, 276, 279 y 280. La cuota y la 286 están afuera, como tiene que ser. La comparación (275) y el ensayo de datos dieron bien ([evidencia](./evidencia/ultima-union-26e19ad9f.txt)). F1 va a sumarle #1200, de Pablo: sobre ese commit se mira la diferencia.
 
 **El orden** (F1, 26/12): #1189; la última unión, sin la cuota; la corrida chica; la cuota (645cae8d0) con la app de E2; la visual; la corrida completa del CI; y el pase. La cuota va aparte porque sin la app de E2 no compila, y esa app espera el sí del usuario. Si el sí llega antes, se suma encima. **Pagar la cuota con código sigue siendo obligatorio para TEST.** La comparación de ramas (275) y los vistos sobre la punta exacta van **antes** de gastar el CI de la última unión (orquestadora).
 

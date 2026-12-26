@@ -278,6 +278,13 @@ El pase a TEST no cambia: esas filas ya existen. El límite se saca cuando esté
 - [ ] Hasta que estén las dos, no se aplica ninguna medida nueva, no se acreditan avisos y no se decide en expedientes abiertos, ni en TEST ni en producción.
 - [ ] **No correr el guion de 76de9aed4** en ningún ambiente: R5 no lo aprobó, y E12 lo rehace.
 - [ ] `consultas/expedientes-de-medida-abiertos.sql` da `0` antes de abrir.
+- [ ] Reemplaza al guion de 76de9aed4 el de E17 (83fb8073d), **que todavía espera los vistos de R4 y R5. Sin ellos, no correrlo.** Cuando los tenga, en este orden:
+  1. Desplegar `identidad` nueva en todas las réplicas, sin ninguna anterior atendiendo.
+  2. Correr `docs/operacion/plazos-de-medida-contar.sql`, que solo lee.
+  3. Si lista casos `DECIDIDA_ANTES_DE_TIEMPO` o `FIRME_ANTES_DE_TIEMPO`, Cumplimiento los mira uno por uno antes de seguir. No se reabren solos.
+  4. Correr `docs/operacion/plazos-de-medida-recalcular.sql`. Según E17, no acorta ningún plazo y deja rastro.
+  5. Correrlo otra vez: tiene que decir `0` en los dos.
+- [ ] **Todos los años, con fecha:** cargar los feriados nacionales del año siguiente al último cargado en `catalogo.dia_no_habil`. Los de 2028, antes de diciembre de 2027. Sin ellos, los plazos de defensa que cruzan el año no se calculan y fallan con aviso.
 
 ## 28. Expulsión o reemplazo por mora (CU-66, E11)
 

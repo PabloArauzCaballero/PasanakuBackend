@@ -22,7 +22,15 @@ for r,h,d,s in hs:
     J[h]=fs
 if len(sys.argv)>1:
     print(len(need),file=sys.stderr); print('\n'.join(sorted(need))); sys.exit()
-def b(x): return [] if not x or set(x)=={'0'} else g('cat-file','blob',x).split('\n')
+P=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE);K={}
+NOT=[0]
+def b(x):
+    if not x or set(x)=={'0'}: return []
+    if x not in K:
+        P.stdin.write((x+'\n').encode());P.stdin.flush();c=P.stdout.readline().decode().split()
+        if c[-1]=='missing': NOT[0]+=1;K[x]=[]
+        else: K[x]=P.stdout.read(int(c[2])).decode(errors='replace').split('\n');P.stdout.read(1)
+    return K[x]
 n=lambda s:re.sub(r'\s+','',s)
 allM=None
 for r,h,d,s in hs:
@@ -33,3 +41,5 @@ for r,h,d,s in hs:
         k=sum(n(x) in T for x in A);tot+=len(A);ok+=k
         if A and k/len(A)<.5: falt.append((p.split('/')[-1],len(A)-k, 'no esta en la union' if p not in arbol else ''))
     print(f'{r[-34:]:34} {h} {d} {ok}/{tot}',f'{100*ok//tot if tot else 100}%',s[:70],'|',falt[:5])
+
+print('blobs que faltan',NOT[0],file=sys.stderr)
