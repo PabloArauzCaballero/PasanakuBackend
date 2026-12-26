@@ -45,7 +45,7 @@ tocada() { [ -e "$_P/estado/base-tocada" ]; } # la base ya puede tener el cambio
 juzgar() {
   local f=$1 rc=$2 c n; shift 2
   [ ! -s "$_FALLOS" ] || { echo "PARAR: $(head -1 "$_FALLOS")"; return; }
-  grep -qE '^(psql:|ERROR|FATAL|fatal:|Error response from daemon|OCI runtime)|No such (container|file)|command not found|Permission denied' "$f" && { echo "PARAR: un comando dio error"; return; }
+  grep -qE '^(psql:|ERROR|FATAL|fatal:|Error response from daemon|OCI runtime)|No such (container|file)|command not found|Permission denied' "$f" && { grep -m1 '^PARAR: ' "$f" || echo "PARAR: un comando dio error"; return; }
   for c in "$@"; do
     case $c in
       info) [ "$rc" = 0 ] || { echo "PARAR: el comando fallo"; return; }; grep -q '[^[:space:]]' "$f" || { echo "PARAR: no contesto nada"; return; }; grep -qE 'AVISAR|SIN DATO' "$f" && echo AVISAR || echo ANOTADO; return ;;
@@ -131,10 +131,11 @@ case $_ETAPA in
   volver)
     [ -s respaldos/pase-en-curso.txt ] || { echo "PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora"; exit 1; }
     if [ ! -e "$_P/estado/base-devuelta" ]; then
+      tocada || { echo "PARAR: la base no se cambio, no hay nada que volver atras. Para abrir TEST como estaba: bash pase/pase.sh reabrir"; exit 1; }
 echo "Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este respaldo:"; _D=$(cut -d' ' -f1 respaldos/pase-en-curso.txt)
       echo "  respaldo de las $(TZ=America/La_Paz date -r "$_D" '+%H:%M del %d/%m' 2> /dev/null || echo '(no esta el archivo)'), hora de Bolivia"
       contar > "$_P/estado/.ahora" < /dev/null; awk -F'|' 'NR==FNR {a[$1 FS $2]=$3; next} {printf "  se pierden: %s %s %s\n", $3-a[$1 FS $2], $1, $2}' respaldos/conteo-del-respaldo.txt "$_P/estado/.ahora"
-      if [ -e "$_P/estado/desplegar" ]; then echo "  TEST YA SE ABRIO con la version nueva: hay personas que pudieron cargar datos."; palabra "BORRAR LO NUEVO"; else palabra VOLVER; fi
+      if [ -e "$_P/estado/desplegar" ] || [ -n "$(docker ps -q --filter name='^gateway-')" ]; then echo "  TEST YA SE ABRIO con la version nueva: hay personas que pudieron cargar datos."; palabra "BORRAR LO NUEVO"; else palabra VOLVER; fi
       correr volver para; [ "$_FALTAN" = 0 ] || terminar; date > "$_P/estado/base-devuelta"
     fi
     echo "Avisar a la orquestadora: tiene que deshacer la fusion en test. Se espera hasta 60 minutos."

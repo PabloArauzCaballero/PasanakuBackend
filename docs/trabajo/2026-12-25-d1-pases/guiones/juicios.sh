@@ -8,7 +8,7 @@ columna() { awk -F'|' -v h="$2" '{x=$0; gsub(/ /, "", x)} pide==2 {gsub(/ /, "",
 j_version() {
   local v; v=$(sed -n 1p "$1")
   grep -q 'base con #1001: true, base con el tramo 1: true, base con este pase: false' "$1" || { echo "PARAR: la base no es la que se espera; ver la tabla de la guia"; return; }
-  [ "$v" = 2cb096d08 ] || { echo "PARAR: lo desplegado es $v, y la guia espera 2cb096d08"; return; }
+  [ "$v" = 2cb096d08 ] || git -C repo diff --quiet 2cb096d08 "$v" -- . ':!docs' 2> /dev/null || { echo "PARAR: lo desplegado es $v, y la guia espera 2cb096d08"; return; }
   [ ! -s ultimo-fallido ] && echo SEGUIR || echo "AVISAR: el ultimo despliegue tuvo un fallo anotado"
 }
 j_frenado() {
@@ -134,7 +134,7 @@ j_llaves() {
   local h; h=$(grep -xE '[0-9a-f]{12}' "$1"); [ "$(wc -l <<< "$h")" = 2 ] && [ "$(sort -u <<< "$h" | wc -l)" = 1 ] || { echo "PARAR: falta la llave de contacto, o no es la misma en los dos servicios"; return; }
   [ "$(columna "$1" superusuarios_sin_correo_confirmado)" = 0 ] && echo SEGUIR || echo "PARAR: hay superusuarios que no recibirian los avisos"
 }
-j_vuelta() { grep -qx 'RESTAURA BIEN' "$1" && [ "$(grep -cx 'ALTER DATABASE' "$1")" = 2 ] && echo SEGUIR || echo "PARAR: la base no volvio. No abrir nada y avisar"; }
+j_vuelta() { grep -m1 '^PARAR: ' "$1" && return; grep -qx 'RESTAURA BIEN' "$1" && [ "$(grep -cx 'ALTER DATABASE' "$1")" = 2 ] && echo SEGUIR || echo "PARAR: la base no volvio. No abrir nada y avisar"; }
 j_cuentas() { grep -qE 'ERROR|SIN ARCHIVO' "$1" && { echo "PARAR: falta alguna cuenta de servicio"; return; }; grep -qE '^\[cuentas\] creadas: [0-9]+' "$1" && echo SEGUIR || echo "PARAR: el guion de cuentas no llego al final"; }
 j_cuentas_nuevas() { grep -q ERROR "$1" && { echo "PARAR: el guion de cuentas dio error"; return; }; [ "$(grep -c '^archivo ' "$1")" = 2 ] && echo SEGUIR || echo "PARAR: falta la cuenta de notificaciones o la de alarmas"; }
 j_dos() { local n; n=$(grep -xE '[0-9]+' "$1" | tail -1); [ "${n:-0}" -ge 2 ] && echo SEGUIR || echo "AVISAR: hay ${n:-0} personas y hacen falta 2 distintas"; }

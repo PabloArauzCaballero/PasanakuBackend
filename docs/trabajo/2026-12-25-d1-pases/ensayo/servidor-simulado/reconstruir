@@ -6,7 +6,7 @@ exec 9> reconstruir.lock; flock -n 9 || { echo "ya hay una reconstruccion en cur
 S=$(git -C repo ls-remote origin refs/heads/test | cut -f1); [ "$S" = "$(cat ultimo-construido)" ] && exit 0
 [ ! -e ultimo-fallido ] || exit 0
 echo "$S" > ultimo-fallido # si se corta antes del final, el siguiente intento automatico espera
-V=despues; [ "$S" = "$SIM_ANTES" ] && V=antes; git -C repo checkout -q -f "$S"
+git -C repo fetch -q origin test; V=despues; git -C repo diff --quiet "$SIM_ANTES" "$S" && V=antes; git -C repo checkout -q -f "$S"
 docker exec aportaya-postgres $A "ln -sfn /t/$V/sql /sql && PGUSER=pasanaku PGPASSWORD=ensayo PGHOST=127.0.0.1 PGDATABASE=pasanaku ROLES_CLAVE=ensayo bash /t/$V/despliegue/aplicar-esquema.sh" > "$SIM/esquema-$V.log" 2>&1 \
   || { echo "SIN DESPLEGAR ${S:0:7}" >> logs/autodespliegue.log; exit 1; }
 for s in $(ls repo/servicios) gateway; do

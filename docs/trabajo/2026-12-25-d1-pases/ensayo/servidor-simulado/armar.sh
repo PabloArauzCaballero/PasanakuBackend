@@ -32,7 +32,11 @@ git init -q --bare gh.git; G=$(git -C "$REPO" rev-parse --absolute-git-dir); ech
 git -C gh.git config uploadpack.allowAnySHA1InWant true; git -C gh.git update-ref refs/heads/test "$ANTES"; git -C gh.git update-ref refs/heads/guia "$GUIA"
 git init -q repo; echo "$G/objects" > repo/.git/objects/info/alternates; [ ! -f "$G/shallow" ] || cp "$G/shallow" repo/.git/
 git -C repo remote add origin "$R/gh.git"; git -C repo checkout -q "$ANTES"
-echo "git -C $R/gh.git update-ref refs/heads/test $PASE" > sim/fusionar; echo "git -C $R/gh.git update-ref refs/heads/test $ANTES" > sim/deshacer
+echo "git -C $R/gh.git update-ref refs/heads/test $PASE" > sim/fusionar; cat > sim/deshacer <<X
+# como «git revert» en GitHub: un commit nuevo con el contenido de antes
+export GIT_AUTHOR_NAME=s GIT_AUTHOR_EMAIL=s@example.com GIT_COMMITTER_NAME=s GIT_COMMITTER_EMAIL=s@example.com; G=$R/gh.git
+[ "\$(git -C \$G rev-parse test^{tree})" = "\$(git -C \$G rev-parse $ANTES^{tree})" ] || git -C \$G update-ref refs/heads/test "\$(git -C \$G commit-tree $ANTES^{tree} -p test -m deshacer)"
+X
 cp repo/despliegue/host/*.sh repo/despliegue/host/*.py bin/; echo 'PAGOS_DE_PRUEBA=true' > bin/construir-movil-web.sh
 echo "$ANTES" | tee ultimo-construido > desplegados; touch logs/autodespliegue.log
 T=$(mktemp -d); git -C "$REPO" archive "$ANTES" | tar -x -C "$T"; { python3 -B "$T/scripts/listar_topicos.py"; echo aportaya.identidad.revocacion; } | sort -u > sim/topicos; rm -rf "$T"

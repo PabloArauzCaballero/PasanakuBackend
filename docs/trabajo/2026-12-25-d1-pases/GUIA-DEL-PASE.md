@@ -1394,7 +1394,7 @@ Y que `test` sea todavía el que se comparó con el pase. Si se movió, hay camb
 
 <!-- pase: preparar,cerrar | seguir -->
 ```bash
-git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
+git -C repo fetch -q origin test && git -C repo diff --quiet 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 FETCH_HEAD -- . ':!docs' && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
 ```
 
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
