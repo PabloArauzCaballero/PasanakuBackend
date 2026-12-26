@@ -5,7 +5,6 @@ import bo.aportaya.notificaciones.infraestructura.DestinatarioDeCampanaRepositor
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
 import java.time.OffsetDateTime;
-import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
@@ -30,15 +29,15 @@ public class CampanaEnBandeja {
     }
 
     void guardar(DSLContext dsl, Envio envio, OffsetDateTime ahora) {
-        if (supresiones.estaSuprimidoElUsuario(dsl, envio.usuarioId(), "COMERCIAL")) {
+        var hecho = bandeja.eventoComercial(dsl)
+                .orElseThrow(() -> new IllegalStateException("Falta el hecho AVISO_COMERCIAL en el catalogo"));
+        if (supresiones.estaSuprimidoElUsuario(dsl, envio.usuarioId(), hecho.categoria())) {
             return;
         }
-        UUID evento = bandeja.eventoComercial(dsl)
-                .orElseThrow(() -> new IllegalStateException("Falta el hecho AVISO_COMERCIAL en el catalogo"));
         var registro = notificaciones.registrar(
                 dsl,
                 envio.usuarioId(),
-                evento,
+                hecho.id(),
                 "BAJA",
                 "{}",
                 "campana:" + envio.id(),

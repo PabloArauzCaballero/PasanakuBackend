@@ -119,15 +119,18 @@ public class CU183GestionarAnuncio {
             }
             return previo.get();
         }
-        exigirDatos(n);
-        exigirImagenYCuenta(n, ctx);
+        ReglasDelAnuncio.exigirDatos(n, ahora());
+        ReglasDelAnuncio.exigirImagenYCuenta(
+                n,
+                datos.conContexto(ctx, dsl -> fichas.de(dsl, n.cuentaPublicitariaId(), n.piezaCreativaId()))
+                        .orElseThrow(() -> ReglasDelAnuncio.invalido("Esa cuenta no existe.")));
         UUID espacioId = datos.conContexto(ctx, dsl -> anuncios.lugar(dsl, n.lugar(), ahora()))
-                .orElseThrow(() -> invalido("Ese lugar no esta disponible por ahora."))
+                .orElseThrow(() -> ReglasDelAnuncio.invalido("Ese lugar no esta disponible por ahora."))
                 .espacioId();
         UUID segmentoId = publicos(ctx).stream()
                 .filter(p -> p.publico() == n.publico())
                 .findFirst()
-                .orElseThrow(() -> invalido("Ese publico no esta disponible por ahora."))
+                .orElseThrow(() -> ReglasDelAnuncio.invalido("Ese publico no esta disponible por ahora."))
                 .segmentoId();
 
         altaDeCampana.crear(
@@ -163,7 +166,7 @@ public class CU183GestionarAnuncio {
     @Transactional(readOnly = true)
     public List<Anuncio> listar(OffsetDateTime antesDe, UUID antesDeId, int limite, ContextoSesion ctx) {
         if ((antesDe == null) != (antesDeId == null)) {
-            throw invalido("Falta la mitad del cursor.");
+            throw ReglasDelAnuncio.invalido("Falta la mitad del cursor.");
         }
         return datos.conContexto(comoProceso(ctx), dsl -> anuncios.pagina(dsl, antesDe, antesDeId, limite, ahora()));
     }
@@ -224,45 +227,6 @@ public class CU183GestionarAnuncio {
         return ver(campanaId, ctx);
     }
 
-    private void exigirDatos(Nuevo n) {
-        if (!n.fechaFin().isAfter(n.fechaInicio()) || !n.fechaFin().isAfter(ahora())) {
-            throw invalido("La fecha de fin tiene que ser posterior al inicio y no puede haber pasado.");
-        }
-        if (n.presupuestoTotal().signum() <= 0 || n.presupuestoDiario().signum() <= 0) {
-            throw invalido("Los presupuestos tienen que ser mayores a cero.");
-        }
-        if (n.presupuestoDiario().compareTo(n.presupuestoTotal()) > 0) {
-            throw invalido("Lo que se gasta por dia no puede ser mas que el total.");
-        }
-        if (n.precio().signum() <= 0 || (!n.porToque() && !SubastaDelEspacio.cabeExactoPorVista(n.precio()))) {
-            throw invalido("El precio por mil vistas va de a 10 centavos y es mayor a cero.");
-        }
-        if (n.porToque() && n.precio().compareTo(n.presupuestoDiario()) > 0) {
-            throw invalido("Un toque cuesta mas que lo que se gasta por dia: el anuncio no saldria nunca.");
-        }
-    }
-
-    private void exigirImagenYCuenta(Nuevo n, ContextoSesion ctx) {
-        var ficha = datos.conContexto(ctx, dsl -> fichas.de(dsl, n.cuentaPublicitariaId(), n.piezaCreativaId()))
-                .orElseThrow(() -> invalido("Esa cuenta no existe."));
-        // AP-CU175-06 · la base tambien lo rechaza, pero sin decirle a nadie que hacer.
-        if (ficha.paqueteSinPublicidad()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(175, 6), "El paquete de ese negocio no incluye publicidad (R-PUB-32).");
-        }
-        if (!ficha.moneda().equals(n.moneda())) {
-            throw invalido("La cuenta de ese anunciante es en " + ficha.moneda() + ".");
-        }
-        if (!ficha.imagenAprobada()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(183, 2), "Elegi una imagen de ese anunciante que ya este aprobada.");
-        }
-        if (n.porToque() && !ficha.tienePaginaEnLaTienda()) {
-            throw invalido("Ese anunciante no tiene pagina en la tienda, asi que el anuncio no se puede tocar: elegi"
-                    + " cobrar por vistas.");
-        }
-    }
-
     private java.util.Optional<Anuncio> buscar(UUID campanaId, ContextoSesion ctx) {
         return datos.conContexto(comoProceso(ctx), dsl -> anuncios.uno(dsl, campanaId, ahora()));
     }
@@ -273,10 +237,6 @@ public class CU183GestionarAnuncio {
 
     private OffsetDateTime ahora() {
         return reloj.ahora().atOffset(ZoneOffset.UTC);
-    }
-
-    private static ErrorDeNegocio invalido(String mensaje) {
-        return new ErrorDeNegocio(CodigoError.de(183, 3), mensaje);
     }
 
     public record Nuevo(

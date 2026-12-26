@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'dominio/anuncio.dart';
 import 'textos.dart';
 
-/// Cómo se ve el anuncio: la marca «Publicidad», la imagen, el texto y a dónde lleva.
+/// Lo que se ve de un anuncio: la marca «Publicidad», la imagen, el texto y a dónde lleva.
 class TarjetaDeAnuncio extends StatelessWidget {
   const TarjetaDeAnuncio({
     super.key,

@@ -4,8 +4,6 @@ import '../dominio/puertos/avisos_push.dart';
 import '../dominio/puertos/registro_de_dispositivo.dart';
 import 'pasarela_firebase.dart';
 
-export 'pasarela_firebase.dart';
-
 /// La clave de `data` que trae la pantalla a abrir. La fija el emisor del backend
 /// (`EnrutadorDePush`, PR #642: `"ruta" -> "/conversaciones"`). Lo que llegue acá se
 /// trata como no confiable: `navegacion/ruta_del_aviso.dart` decide si es un destino

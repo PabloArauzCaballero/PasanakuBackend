@@ -34,19 +34,19 @@
   },
   "erp.factura_proveedor_registrada": {
    "duena": "E15 · tarifas y erp",
-   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
   },
   "erp.pago_a_proveedor_registrado": {
    "duena": "E15 · tarifas y erp",
-   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
   },
   "erp.cobro_registrado": {
    "duena": "E15 · tarifas y erp",
-   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
   },
   "erp.activo_depreciado": {
    "duena": "E15 · tarifas y erp",
-   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
   },
   "nucleo_financiero.restitucion_requerida": {
    "duena": "E6 · bandeja y alarma (#1041, #1042)",
@@ -90,7 +90,7 @@
   },
   "erp.cuenta_por_cobrar_abierta": {
    "duena": "E15 · tarifas y erp",
-   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo escuchará."
+   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
   },
   "tarifas.comision_cobrada": {
    "duena": "E15 · tarifas y erp",
