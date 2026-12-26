@@ -18,6 +18,7 @@ import '../../dominio/errores.dart';
 import 'anular_invitacion.dart';
 import 'dominio/cu69_invitar_al_grupo.dart';
 import 'invitacion_creada.dart';
+import 'limite_de_invitaciones.dart';
 import 'textos_de_conversion.dart';
 import 'textos_invitacion.dart';
 
@@ -155,13 +156,16 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
       ),
       if (estado.hasError) ...[
         const SizedBox(height: Espacio.s4),
-        EstadoError(
-          error: estado.error!,
-          titulo: _noSeCreo(estado.error) ? TextosInvitacion.noSeCreo : null,
-          reintentar: _noSeCreo(estado.error) && _telefonoValido
-              ? _enviar
-              : () => ref.invalidate(invitarAlGrupoProvider),
-        ),
+        if (_es(estado.error, 'AP-CU69-08'))
+          LimiteDeInvitaciones(grupoId: widget.grupoId)
+        else
+          EstadoError(
+            error: estado.error!,
+            titulo: _noSeCreo(estado.error) ? TextosInvitacion.noSeCreo : null,
+            reintentar: _noSeCreo(estado.error) && _telefonoValido
+                ? _enviar
+                : () => ref.invalidate(invitarAlGrupoProvider),
+          ),
         // Ya hay una vigente para ese número: hay que anularla antes de mandar otra.
         if (_es(estado.error, 'AP-CU69-09') && _pedidoA != null)
           AnularInvitacion(

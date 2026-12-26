@@ -318,6 +318,10 @@ Dado un teléfono en lista de supresión
 Cuando se lo intenta invitar
 Entonces no se envía nada y se responde sin revelar el motivo
 
+Dado quien ya integra el grupo con una invitación vigente a su número
+Cuando la canjea
+Entonces recibe 422 AP-CU69-03 a esa persona, y el enlace no se consume
+
 Dada una referencia personal registrada
 Cuando la referencia no responde la verificación
 Entonces queda con verificada en false y no puede constituirse en aval

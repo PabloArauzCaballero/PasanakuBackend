@@ -154,7 +154,9 @@ class CU69CanjeOrdenWebTest {
     }
 
     @Test
-    @DisplayName("quien ya integra el grupo no canjea: 422 AP-CU69-03 a esa persona, y el enlace no se consume")
+    @DisplayName("Dado quien ya integra el grupo con una invitación vigente a su número · "
+            + "Cuando la canjea · "
+            + "Entonces recibe 422 AP-CU69-03 a esa persona, y el enlace no se consume")
     void quienYaIntegraElGrupoNoCanjea() throws Exception {
         when(consultas.yaEsParticipante(any(), any(), any())).thenReturn(true);
 
