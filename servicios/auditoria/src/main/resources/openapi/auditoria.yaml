@@ -773,8 +773,15 @@ paths:
         - name: periodo
           in: query
           required: true
-          description: Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad
-          schema: { type: string, maxLength: 10, minLength: 4 }
+          description: >-
+            Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad. Un año, un mes o un dia que no existe es 400
+            AP-VAL-02.
+          schema:
+            type: string
+            maxLength: 10
+            minLength: 4
+            pattern: '^[12]\d{3}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$'
+            example: '2026-01'
         - name: dimension
           in: query
           required: true
@@ -795,6 +802,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaTablero' }
+        '400':
+          description: El periodo, o cualquier otro parametro, no tiene el formato pedido (AP-VAL-02)
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU98-01 PERIODO_NO_CERRADO   · AP-CU98-02 SIN_DEFINICION

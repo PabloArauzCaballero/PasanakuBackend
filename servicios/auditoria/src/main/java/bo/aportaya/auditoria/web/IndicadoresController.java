@@ -109,6 +109,7 @@ public class IndicadoresController extends RutasDeTableros {
     public ResponseEntity<SalidaTablero> publicarTablero(
             String periodo, String dimension, UUID dimensionId, Integer periodosDeSerie) {
 
+        MapeoDeTablero.exigirPeriodo(periodo);
         Traza.marcarCasoDeUso("CU-98", periodo);
 
         var contexto = sesion.actual();

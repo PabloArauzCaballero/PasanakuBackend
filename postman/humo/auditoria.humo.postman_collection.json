@@ -5956,8 +5956,8 @@
               "query": [
                 {
                   "key": "periodo",
-                  "value": "periodo-de-prueba",
-                  "description": "Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad",
+                  "value": "2026-01",
+                  "description": "Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad. Un año, un mes o un dia que no existe es 400 AP-VAL-02.",
                   "disabled": false
                 },
                 {
@@ -6060,8 +6060,8 @@
               "query": [
                 {
                   "key": "periodo",
-                  "value": "periodo-de-prueba",
-                  "description": "Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad",
+                  "value": "2026-01",
+                  "description": "Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad. Un año, un mes o un dia que no existe es 400 AP-VAL-02.",
                   "disabled": false
                 },
                 {
@@ -6129,8 +6129,8 @@
               "query": [
                 {
                   "key": "periodo",
-                  "value": "periodo-de-prueba",
-                  "description": "Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad",
+                  "value": "2026-01",
+                  "description": "Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad. Un año, un mes o un dia que no existe es 400 AP-VAL-02.",
                   "disabled": false
                 },
                 {

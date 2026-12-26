@@ -7827,7 +7827,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad"
+          "descripcion": "Formato AAAA, AAAA-MM o AAAA-MM-DD, segun la granularidad. Un año, un mes o un dia que no existe es 400 AP-VAL-02."
         },
         {
           "nombre": "dimension",
@@ -7923,6 +7923,12 @@
         "http": 200,
         "condicion": "El tablero del periodo",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "El periodo, o cualquier otro parametro, no tiene el formato pedido (AP-VAL-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_401",
