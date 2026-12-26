@@ -202,6 +202,10 @@ Dada una factura cargada por Ana
 Cuando Ana intenta aprobarla
 Entonces el sistema devuelve APROBACION_NO_ADMITIDA y la factura sigue sin aprobar
 
+Dado una factura aprobada
+Cuando se paga cero
+Entonces se rechaza y no queda pago
+
 Dado un pago parcial ya registrado con una clave de idempotencia
 Cuando se repite el mismo pago con la misma clave
 Entonces el sistema responde lo mismo que la primera vez y no registra otro pago

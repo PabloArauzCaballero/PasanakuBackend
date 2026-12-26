@@ -1,6 +1,7 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
+import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.FacturaBloqueada;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -57,6 +58,11 @@ final class ControlesDelPago {
                     CodigoError.de(103, 7),
                     "La factura es en %s: no se paga en %s.".formatted(factura.moneda(), entrada.moneda()));
         }
+
+        // AP-CU103-10: un pago de cero no paga nada, y uno con tres decimales no existe.
+        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
+            throw new ErrorDeNegocio(CodigoError.de(103, 10), motivo);
+        });
 
         BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());
         // AP-CU103-08 · R-CTB-04: el saldo nunca queda negativo.

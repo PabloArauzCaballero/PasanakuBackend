@@ -42,6 +42,21 @@ describe('FichaDeCobro · éxito no confirmado', () => {
     fixture.detectChanges()
   }
 
+  it.each(['', '0', '0,00'])('sin importe («%s») no se envía y el campo dice qué falta', (vacio) => {
+    const fixture = TestBed.createComponent(FichaDeCobro)
+    fixture.componentRef.setInput('cuenta', CUENTA)
+    fixture.detectChanges()
+    const input = fixture.nativeElement.querySelector('ap-campo-monto input') as HTMLInputElement
+    input.value = vacio
+    input.dispatchEvent(new Event('input'))
+    fixture.detectChanges()
+    expect(fixture.nativeElement.textContent).not.toContain('Escribí un monto')
+    pulsarConfirmar(fixture)
+    http.expectNone(URL)
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(fixture.nativeElement.textContent).toContain('Escribí un monto mayor que cero')
+  })
+
   it('corte de red: avisa que no se pudo confirmar, conserva el monto, deja el diálogo abierto y reintenta con la misma clave', async () => {
     const fixture = TestBed.createComponent(FichaDeCobro)
     fixture.componentRef.setInput('cuenta', CUENTA)
