@@ -60,7 +60,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 
 | Qué | PR | Commit | Qué falta |
 |---|---|---|---|
-| Bandeja, anuncios y 224 | #1202 (borrador) | `dcd6582cd` | Vistos; actualizarla |
+| Bandeja, anuncios y 224 | #1202 (borrador) | `3bdace539` | Actualizada sobre `61372503e`. Vistos de R2 y R3; CI y servicios reales |
 | Negocios | #1178 | `f9bfcc68c` | R2, R3 |
 | 304: al pagarse un turno, la entrega guarda la fecha y el monto entregado; las viejas se completan desde el asiento o el pago confirmado | sin PR | por escribir (E1) | R7, R1 |
 | 305: el recorrido del dinero de punta a punta corre en la CI, y el control da rojo si no encuentra pruebas | sin PR | por escribir (T2) | R1 |
