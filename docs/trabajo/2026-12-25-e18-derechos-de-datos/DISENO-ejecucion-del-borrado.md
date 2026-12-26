@@ -1,7 +1,14 @@
 # Diseño — Ejecutar el borrado de datos en cada servicio (condición 248)
 
-- Fecha: 2026-12-26 · Estado: **propuesto, sin código** · Destino: PRODUCCIÓN, después de TEST · Revisa: R4
+- Fecha: 2026-12-26 · Estado: **propuesto, sin código** · Destino: PRODUCCIÓN, después de TEST, junto con la 247 · Revisan: R4 y R3, **antes de escribir código**
 - Parte de CU-07 (condición 247): un borrado ya aprobado por dos personas deja un plan en `proceso_anonimizacion` y la solicitud en proceso.
+
+## Condiciones para empezar (orquestadora, 2026-12-26)
+1. R4 y R3 aprueban este diseño antes de la primera línea de código.
+2. Se prueba sobre una **copia** con datos sintéticos, nunca sobre un servidor.
+3. La primera corrida **solo cuenta**: qué se borraría y qué se conservaría, por servicio y tabla, sin escribir nada.
+4. No se toca el libro ni lo que la ley obliga a conservar.
+5. La 247 no se habilita hasta que esto esté adentro y probado.
 
 ## Qué se logra
 Cuando dos personas aprueban un borrado, cada servicio borra o seudonimiza lo suyo y deja una constancia. La solicitud se puede dar
@@ -85,6 +92,12 @@ cifrado» cumple mientras corre el plazo.
 Una persona con la retención corriendo recibe seudonimización. Cuando el plazo vence, un trabajo diario emite un plan nuevo para lo que
 quedó. Sin ese trabajo, lo conservado quedaría para siempre.
 
+## Corrida que solo cuenta
+El plan tiene un modo `SIMULACION`. Cada servicio hace el mismo recorrido con las mismas consultas, y en vez de escribir devuelve cuántas
+filas y archivos tocaría por tabla. Es el modo por defecto: ejecutar de verdad se habilita por configuración, servicio por servicio, y
+apagado significa que el mensaje se guarda y no se procesa. Los totales van a Cumplimiento sin nombrar a la persona; `cumplimiento` no
+informa cantidades de lo reservado. La corrida real se compara con la simulada: si no coinciden, se deshace.
+
 ## Fallas
 | Situación | Qué pasa |
 |---|---|
@@ -107,7 +120,8 @@ Con base real, el rol de cada servicio y Kafka real. Antes y después de ejecuta
    conservado por ley.
 7. Con un servicio apagado de verdad, la solicitud no se puede cerrar.
 8. El mismo mensaje dos veces: una sola ejecución.
-9. Las constancias de dos personas, una con un caso reservado y otra sin, son iguales.
+9. La corrida que solo cuenta no escribe ninguna fila, y sus totales son los de la corrida real.
+10. Las constancias de dos personas, una con un caso reservado y otra sin, son iguales.
 
 ## Reparto propuesto
 | Lote | Qué | Depende de |
