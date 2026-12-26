@@ -22,7 +22,7 @@
 | H1.S1.M3 | En verde con la 224 | 3 de 3 | la misma prueba, sobre la rama de E8 | BLOQUEADO |
 
 H1.S1.M3 espera una acción de otra sesión sobre código compartido: el cambio de E8 está hecho y aguarda permiso para subirse.
-Simulado contra su contrato (`/pasanaku` redirige a `/pasanaku/mi-estado`) en tres niveles: correcto, 3 de 3 en verde; límite,
+Simulado contra su contrato (`/pasanaku` redirige a `/pasanaku/mi-estado`) en tres niveles: aceptado, 3 de 3 en verde; límite,
 los enlaces de afuera con y sin parámetro; inválido, una ruta inventada se marca.
 
 ## Riesgos y bloqueos previstos
