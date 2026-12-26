@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS publicidad.pieza_creativa (
   tipo_recurso                       VARCHAR(10) NOT NULL,
   estado_moderacion                  VARCHAR(15) NOT NULL,
   creada_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
+  subida_por                         UUID,
   CONSTRAINT pk_pieza_creativa PRIMARY KEY (id),
   CONSTRAINT ck_pieza_creativa_tipo_recurso CHECK (tipo_recurso IN ('IMAGEN', 'VIDEO')),
   CONSTRAINT ck_pieza_creativa_estado_moderacion CHECK (estado_moderacion IN ('APROBADA', 'PENDIENTE', 'RECHAZADA'))

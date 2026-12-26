@@ -76,7 +76,8 @@ normas: [Regla 90.1.11 (enlace de propósito único con vencimiento), Regla 90.2
 
 Publicidad 1.4.0: `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`,
 `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`, `consultarRepresentacion`
-(`SERVICIO_NUCLEO_FINANCIERO`). Identidad 1.3.0, prefijo `/usuarios-de-socio`:
+(`SERVICIO_NUCLEO_FINANCIERO`). Publicidad 4.2.0 suma `consultarVinculoConElNegocio`, para el mismo servicio: si alguien
+es o fue parte del negocio en los últimos meses. Identidad 1.3.0, prefijo `/usuarios-de-socio`:
 `invitarUsuarioDeSocio`, `revocarAccesoDeSocio` (`SERVICIO_PUBLICIDAD`). E7: publicidad 3.0.0 suma
 `reenviarInvitacionDelSocio` y exige `version` al cambiar el acceso; identidad 2.7.0 suma
 `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`.

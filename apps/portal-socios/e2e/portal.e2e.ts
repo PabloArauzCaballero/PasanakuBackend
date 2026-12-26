@@ -105,7 +105,7 @@ test.describe('portal del socio · backend simulado', () => {
     await page.getByLabel('Planilla de productos').setInputFiles(planilla)
     await page.getByLabel('Imágenes en ZIP').setInputFiles({ name: 'fotos.zip', mimeType: 'application/zip', buffer: Buffer.from('PK') })
     await page.getByRole('button', { name: 'Validar planilla' }).click()
-    await expect(page.getByText('Escribilo con dos decimales, como 120.50.')).toBeVisible()
+    await expect(page.getByText('Escribilo con dos decimales y sin separador de miles, como 1240.50.')).toBeVisible()
     await page.getByRole('button', { name: 'Descartar y cargar otra' }).click()
     await expect(page.getByText('No se creó ningún producto')).toBeVisible()
     await page.getByLabel('Planilla de productos').setInputFiles(planilla)

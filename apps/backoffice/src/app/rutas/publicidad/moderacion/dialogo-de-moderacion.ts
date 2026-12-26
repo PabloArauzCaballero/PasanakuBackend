@@ -3,7 +3,8 @@ import { Campo } from '@aportaya/ui/campo/campo'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import type { ErrorTraducido } from '../../../nucleo/errores'
-import { PIEZA_CAMBIO_AL_REVISARLA, accionesDeModeracion, type PiezaCreativa } from '../dominio/cu112-moderacion'
+import { ImagenDeAnuncioVista } from '../anuncios/imagen-de-anuncio'
+import { PIEZA_CAMBIO_AL_REVISARLA, accionesDeModeracion, esArchivoPropio, type PiezaCreativa } from '../dominio/cu112-moderacion'
 import { traducirError } from '../dominio/lotes-por-cursor'
 import { textosPublicidad } from '../textos'
 import { EntradaRevisionDecisionEnum } from 'clientes/angular/publicidad/model/entradaRevision'
@@ -19,11 +20,12 @@ export type DecisionDeModeracion = 'APROBADA' | 'RECHAZADA'
 @Component({
   selector: 'ap-dialogo-de-moderacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Campo, Dialogo, ErrorDeEnvio],
+  imports: [Campo, Dialogo, ErrorDeEnvio, ImagenDeAnuncioVista],
   template: `
     <ap-dialogo [titulo]="decision() === 'APROBADA' ? t.aprobar : t.rechazar" [textoDeConfirmar]="decision() === 'APROBADA' ? t.aprobar : t.rechazar" [destructivo]="decision() === 'RECHAZADA'" [(abierto)]="abierto" [cargando]="enviando()" (confirmar)="confirmar()" (cancelar)="abierto.set(false)">
       <p>{{ decision() === 'APROBADA' ? t.confirmarAprobar(titulo()) : t.confirmarRechazar(titulo()) }}</p>
       <p class="nota">{{ t.autorLoDecideElServidor }}</p>
+      @if (pieza(); as p) { @if (esArchivoPropio(p)) { <ap-imagen-de-anuncio [pieza]="p.piezaCreativaId" [descripcion]="p.titulo" /> } }
       @if (decision() === 'RECHAZADA') {
         <ap-campo [etiqueta]="t.motivoDeRechazo" [(valor)]="motivo" [error]="intento() && !motivo().trim() ? t.faltaMotivo : undefined" />
       }
@@ -35,6 +37,7 @@ export type DecisionDeModeracion = 'APROBADA' | 'RECHAZADA'
 export class DialogoDeModeracion {
   private readonly acciones = accionesDeModeracion()
   protected readonly t = textosPublicidad.moderacion
+  protected readonly esArchivoPropio = esArchivoPropio
   readonly abierto = model(false)
   readonly resuelta = output<{ pieza: PiezaCreativa; decision: DecisionDeModeracion }>()
   readonly cambio = output<string>()

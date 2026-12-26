@@ -14,16 +14,17 @@ public class CreativaRepositorio {
 
     private static final String ESQUEMA = "publicidad";
 
-    public UUID subirPieza(
+    public void subirPieza(
             DSLContext dsl,
+            UUID id,
             UUID anuncianteId,
             String titulo,
             String texto,
             String urlRecurso,
             String tipoRecurso,
-            OffsetDateTime ahora) {
+            OffsetDateTime ahora,
+            UUID subidaPor) {
 
-        UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "pieza_creativa")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("anunciante_id", UUID.class), anuncianteId)
@@ -33,8 +34,8 @@ public class CreativaRepositorio {
                 .set(DSL.field("tipo_recurso", String.class), tipoRecurso)
                 .set(DSL.field("estado_moderacion", String.class), "PENDIENTE")
                 .set(DSL.field("creada_en", OffsetDateTime.class), ahora)
+                .set(DSL.field("subida_por", UUID.class), subidaPor)
                 .execute();
-        return id;
     }
 
     /**
@@ -52,7 +53,8 @@ public class CreativaRepositorio {
                         DSL.field("texto", String.class),
                         DSL.field("url_recurso", String.class),
                         DSL.field("tipo_recurso", String.class),
-                        DSL.field("estado_moderacion", String.class))
+                        DSL.field("estado_moderacion", String.class),
+                        DSL.field("subida_por", UUID.class))
                 .from(DSL.table(DSL.name(ESQUEMA, "pieza_creativa")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .forUpdate()
@@ -64,7 +66,8 @@ public class CreativaRepositorio {
                                 f.get("texto", String.class),
                                 f.get("url_recurso", String.class),
                                 f.get("tipo_recurso", String.class)),
-                        f.get("estado_moderacion", String.class)));
+                        f.get("estado_moderacion", String.class),
+                        f.get("subida_por", UUID.class)));
     }
 
     public boolean tieneRevision(DSLContext dsl, UUID piezaId) {
@@ -106,5 +109,5 @@ public class CreativaRepositorio {
                 .fetchOptional(f -> f.get("a.usuario_dueno_id", UUID.class));
     }
 
-    public record Pieza(UUID id, UUID anuncianteId, String version, String estadoModeracion) {}
+    public record Pieza(UUID id, UUID anuncianteId, String version, String estadoModeracion, UUID subidaPor) {}
 }

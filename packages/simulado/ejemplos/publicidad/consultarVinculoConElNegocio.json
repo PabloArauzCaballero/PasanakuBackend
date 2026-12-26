@@ -1,0 +1,41 @@
+{
+  "servicio": "publicidad",
+  "operacion": "consultarVinculoConElNegocio",
+  "metodo": "get",
+  "ruta": "/socios/interno/{socioId}/vinculos/{usuarioId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "07ad5483-fc0b-4e75-8ba6-2af603b8d2f8",
+        "usuarioId": "dd7bf0cc-b240-4504-8f3b-15c88fbcd5d0",
+        "vinculado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "07ad5483-fc0b-4e75-8ba6-2af603b8d2f8",
+        "usuarioId": "dd7bf0cc-b240-4504-8f3b-15c88fbcd5d0",
+        "vinculado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "07ad5483-fc0b-4e75-8ba6-2af603b8d2f8",
+        "usuarioId": "dd7bf0cc-b240-4504-8f3b-15c88fbcd5d0",
+        "vinculado": true
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU145-09",
+        "mensaje": "Faltan datos de la persona",
+        "detalle": {},
+        "trazaId": "traza-consultarVinculoConElNegocio-rechazo"
+      }
+    }
+  }
+}

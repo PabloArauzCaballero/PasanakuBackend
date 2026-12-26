@@ -129,6 +129,25 @@ class CU139SaldoDeCompraCerradaTest extends BaseDeCompras {
         assertThat(nucleo.liberaciones).as("pasado el día ya no se pregunta").hasSize(1);
     }
 
+    @Test
+    @DisplayName(
+            "compensa: núcleo no contesta durante todo el plazo; la compra se cierra y se sigue preguntando hasta devolver el saldo")
+    void nucleoMudoTodoElPlazo() {
+        nucleo.retenerSinContestar = true;
+        nucleo.consultaCaida = true;
+        assertThatThrownBy(() -> comprar(clave, oferta, "120.00")).isInstanceOf(BilleteraNoDisponible.class);
+        nucleo.retenerSinContestar = false;
+        pasan(Duration.ofDays(10));
+        UUID compra = idPorClave(clave);
+        assertThat(estado(compra)).isEqualTo("RECHAZADA");
+        UUID retencion = nucleo.apartaTarde(compra);
+        pasan(Duration.ofDays(5));
+        assertThat(nucleo.liberaciones).as("sigue sin contestar").isEmpty();
+        nucleo.consultaCaida = false;
+        pasan(Duration.ofHours(12));
+        assertThat(nucleo.liberaciones).containsExactly(retencion);
+    }
+
     private UUID segundaSinSaldo() {
         String suClave = UUID.randomUUID().toString();
         nucleo.retenerSinContestar = true;

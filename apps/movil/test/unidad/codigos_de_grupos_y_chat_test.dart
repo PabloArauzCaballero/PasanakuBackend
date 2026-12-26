@@ -104,7 +104,8 @@ const _casosAjenos = <String, String>{
   'AP-CU110-': 'anunciantes: operadores',
   'AP-CU111-': 'campañas: operadores',
   'AP-CU112-': 'piezas de campaña: operadores',
-  'AP-CU113-': 'segmentación de campañas: operadores',
+  'AP-CU113-':
+      'anuncios: operadores; en la app, mostrar o tocar uno falla en silencio',
   'AP-CU114-': 'cobro de campañas: operadores',
   'AP-CU143-': 'expediente del negocio: portal y operadores',
   'AP-CU144-': 'importación del catálogo: $_delNegocio',
@@ -113,6 +114,7 @@ const _casosAjenos = <String, String>{
   'AP-CU147-': 'productos del negocio: $_delNegocio',
   'AP-CU168-': 'sucursales: $_delNegocio',
   'AP-CU175-': 'paquetes del negocio: operadores',
+  'AP-CU183-': 'alta de anuncios: operadores, en el backoffice',
 };
 
 void main() {

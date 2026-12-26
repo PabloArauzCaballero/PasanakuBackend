@@ -1,76 +1,14 @@
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-
 import '../dominio/puertos/avisos_push.dart';
 import '../dominio/puertos/registro_de_dispositivo.dart';
+import 'pasarela_firebase.dart';
 
 /// La clave de `data` que trae la pantalla a abrir. La fija el emisor del backend
 /// (`EnrutadorDePush`, PR #642: `"ruta" -> "/conversaciones"`). Lo que llegue acá se
 /// trata como no confiable: `navegacion/ruta_del_aviso.dart` decide si es un destino
 /// de la casa.
 const claveDeRutaDelAviso = 'ruta';
-
-/// Lo mínimo de Firebase que usa [AvisosPushFirebase], detrás de una interfaz para
-/// poder probar el adaptador sin el SDK nativo (en `flutter test` no hay plataforma).
-abstract interface class PasarelaFirebase {
-  /// `Firebase.initializeApp()` con la configuración nativa de la plataforma
-  /// (`google-services.json` / `GoogleService-Info.plist`). Lanza si no está.
-  Future<void> inicializar();
-
-  /// `true` si la persona permitió los avisos (también el permiso provisorio de iOS).
-  Future<bool> pedirPermiso();
-
-  Future<String?> token();
-
-  /// El token nuevo cada vez que FCM lo rota.
-  Stream<String> get tokensNuevos;
-
-  /// Los `data` de los avisos que la persona tocó con la app viva (en segundo plano).
-  Stream<Map<String, Object?>> get toquesConLaAppViva;
-
-  /// Los `data` del aviso que abrió la app desde cerrada, si fue así.
-  Future<Map<String, Object?>?> toqueQueAbrioLaApp();
-}
-
-/// La pasarela real, sobre `firebase_core` y `firebase_messaging`.
-class PasarelaFirebaseReal implements PasarelaFirebase {
-  const PasarelaFirebaseReal();
-
-  @override
-  Future<void> inicializar() async {
-    await Firebase.initializeApp();
-  }
-
-  @override
-  Future<bool> pedirPermiso() async {
-    final ajustes = await FirebaseMessaging.instance.requestPermission();
-    return ajustes.authorizationStatus == AuthorizationStatus.authorized ||
-        ajustes.authorizationStatus == AuthorizationStatus.provisional;
-  }
-
-  // `getToken`/`onTokenRefresh` están deprecados en firebase_messaging 17 a favor de
-  // `register()`/`onRegistered`, que entregan el FID para el envío directo. Se usan a
-  // propósito: el emisor del backend (PR #642, `ProveedorDePushFcm`) manda por la API
-  // HTTP v1 a `message.token`, que es el token de registro de FCM, no el FID. Migrar
-  // pide cambiar los dos lados juntos (ver REPORTE.md, decisiones).
-  @override
-  // ignore: deprecated_member_use
-  Future<String?> token() => FirebaseMessaging.instance.getToken();
-
-  @override
-  // ignore: deprecated_member_use
-  Stream<String> get tokensNuevos => FirebaseMessaging.instance.onTokenRefresh;
-
-  @override
-  Stream<Map<String, Object?>> get toquesConLaAppViva =>
-      FirebaseMessaging.onMessageOpenedApp.map((mensaje) => mensaje.data);
-
-  @override
-  Future<Map<String, Object?>?> toqueQueAbrioLaApp() async =>
-      (await FirebaseMessaging.instance.getInitialMessage())?.data;
-}
 
 /// **`AvisosPush` sobre Firebase Cloud Messaging**, para Android y para iOS.
 ///
@@ -100,6 +38,7 @@ class AvisosPushFirebase implements AvisosPush {
   final PasarelaFirebase _pasarela;
   final RegistroDeDispositivo _registro;
   final _toques = StreamController<String>.broadcast();
+  final _campanas = StreamController<String>.broadcast();
 
   Future<bool>? _inicio;
   StreamSubscription<String>? _refresco;
@@ -135,12 +74,19 @@ class AvisosPushFirebase implements AvisosPush {
     return _toques.stream;
   }
 
+  @override
+  Stream<String> get campanasTocadas {
+    unawaited(_iniciar());
+    return _campanas.stream;
+  }
+
   /// Corta las suscripciones al SDK. La app real no lo llama (el adaptador vive lo que
   /// vive el proceso); existe para las pruebas.
   Future<void> cerrar() async {
     await _refresco?.cancel();
     await _toquesVivos?.cancel();
     await _toques.close();
+    await _campanas.close();
   }
 
   Future<bool> _iniciar() => _inicio ??= _inicializar();
@@ -173,6 +119,11 @@ class AvisosPushFirebase implements AvisosPush {
     final ruta = datos[claveDeRutaDelAviso];
     if (ruta is String && ruta.isNotEmpty && !_toques.isClosed) {
       _toques.add(ruta);
+    }
+    // `CU181EnviarCampanaPush` marca así los avisos comerciales; los de la cuenta no se miden.
+    final envio = datos['envioId'];
+    if (datos['tipo'] == 'campana' && envio is String && !_campanas.isClosed) {
+      _campanas.add(envio);
     }
   }
 

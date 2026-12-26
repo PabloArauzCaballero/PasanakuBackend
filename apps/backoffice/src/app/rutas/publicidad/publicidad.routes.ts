@@ -42,6 +42,25 @@ export const rutasPublicidad: Routes = [
     loadComponent: () => import('./campanas/panel-de-aprobacion').then((m) => m.PanelDeAprobacionDeCampana),
     title: 'Aprobar campaña · AportaYa',
   },
+  // CU-183 (ADR-087): anuncios en palabras. «nuevo» va antes que la ficha, o se leería como un identificador.
+  {
+    path: 'anuncios',
+    canMatch: [requiereAlguno('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_ADMINISTRAR')],
+    loadComponent: () => import('./anuncios/pantalla-de-anuncios').then((m) => m.PantallaDeAnuncios),
+    title: 'Anuncios · AportaYa',
+  },
+  {
+    path: 'anuncios/nuevo',
+    canMatch: [requiereAlguno('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_ADMINISTRAR')],
+    loadComponent: () => import('./anuncios/editor-de-anuncio').then((m) => m.EditorDeAnuncio),
+    title: 'Armar un anuncio · AportaYa',
+  },
+  {
+    path: 'anuncios/:anuncioId',
+    canMatch: [requiereAlguno('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_ADMINISTRAR')],
+    loadComponent: () => import('./anuncios/ficha-de-anuncio').then((m) => m.FichaDeAnuncio),
+    title: 'Anuncio · AportaYa',
+  },
   {
     path: 'moderacion',
     canMatch: [requierePermiso('PUBLICIDAD_MODERAR')],

@@ -10,4 +10,7 @@ abstract interface class AvisosPush {
 
   /// Avisos entrantes con la app abierta, con la ruta a la que hay que navegar.
   Stream<String> get toques;
+
+  /// Los avisos comerciales que la persona tocó, por su identificador de envío (CU-182).
+  Stream<String> get campanasTocadas;
 }

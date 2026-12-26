@@ -30,6 +30,7 @@ export const campana = (p: Partial<Campana> = {}): Campana => ({
   cuentaPublicitariaId: 'cp-1',
   anuncianteId: 'a-1',
   nombre: 'Lanzamiento',
+  sinAutor: false,
   objetivo: 'VISIBILIDAD_MARCA',
   presupuestoTotal: { monto: '500.00', moneda: 'BOB' },
   presupuestoConsumido: { monto: '120.50', moneda: 'BOB' },

@@ -60,6 +60,7 @@ sin-pantalla POST /organizadores/sanciones/{sancionId}/resolucion
 sin-pantalla POST /organizadores/{organizadorId}/sanciones
 sin-pantalla POST /pagos/proveedores
 sin-pantalla POST /pagos/{pagoId}/disputas
+sin-pantalla POST /publicidad/campanas
 sin-pantalla POST /publicidad/piezas-creativas
 sin-pantalla POST /publicidad/socios-comerciales
 sin-pantalla POST /publicidad/socios-comerciales/{socioId}/verificacion

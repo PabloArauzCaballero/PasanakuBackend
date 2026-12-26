@@ -14,11 +14,22 @@ CREATE TABLE IF NOT EXISTS publicidad.campana_publicitaria (
   fecha_fin                          TIMESTAMPTZ,
   estado                             VARCHAR(15) NOT NULL,
   aprobada_por                       UUID,
+  creada_por                         UUID,
+  pausada_por                        UUID,
   CONSTRAINT pk_campana_publicitaria PRIMARY KEY (id),
   CONSTRAINT ck_campana_publicitaria_objetivo CHECK (objetivo IN ('CONVERSION', 'DESCARGA_APP', 'POSTULACION_GRUPO', 'TRAFICO', 'VISIBILIDAD_MARCA')),
   CONSTRAINT ck_campana_publicitaria_presupuesto_total CHECK (presupuesto_total > 0),
   CONSTRAINT ck_campana_publicitaria_estado CHECK (estado IN ('ACTIVA', 'BORRADOR', 'EN_REVISION', 'FINALIZADA', 'PAUSADA', 'RECHAZADA'))
 );
+
+-- Evolucion: importe con mas decimales (ver TIPOS_AMPLIADOS en generar_ddl.py).
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'publicidad' AND table_name = 'campana_publicitaria'
+                AND column_name = 'presupuesto_consumido' AND numeric_scale < 4) THEN
+    ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN presupuesto_consumido TYPE NUMERIC(16,4);
+  END IF;
+END $$;
 
 COMMENT ON TABLE publicidad.campana_publicitaria IS 'Módulo 14 — Publicidad y Campañas. Objetivo, presupuesto total y vigencia de una campaña.';
 COMMENT ON COLUMN publicidad.campana_publicitaria.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

@@ -28,3 +28,28 @@ export function enfocarMovida(raiz: HTMLElement, codigo: string, accion: 'subir'
 export function enfocarTrasQuitar(raiz: HTMLElement, lugar: number): void {
   ;(boton(filas(raiz, 'ap-lista-de-elegidos')[lugar], 'quitar') ?? titulo(raiz, 'armador-elegidos'))?.focus()
 }
+
+/** Lo que tarda, como mucho, un doble toque de tecla sin querer: el tiempo de doble clic de Windows. */
+const TIEMPO_DE_DOBLE_TOQUE = 500
+
+/**
+ * Frena la tecla que sobra. Después de agregar o quitar, el foco pasa a otro botón, y repetir o mantener Enter lo activaría sin que la
+ * persona lo haya elegido. Vale solo para el botón al que el foco llegó solo: si la persona se movió a otro, lo eligió. Una tecla
+ * apretada nunca activa un botón dos veces.
+ */
+export class FrenoDeTecla {
+  private hasta = 0
+  private destino: Element | null = null
+
+  /** El foco acaba de pasar a otro botón. */
+  armar(): void {
+    this.destino = document.activeElement
+    this.hasta = performance.now() + TIEMPO_DE_DOBLE_TOQUE
+  }
+
+  /** Al apretar y al soltar: Enter activa al apretar; Espacio, al soltar. */
+  frenar(e: KeyboardEvent): void {
+    if ((e.key !== 'Enter' && e.key !== ' ') || !(e.target instanceof HTMLButtonElement)) return
+    if (e.repeat || (e.target === this.destino && performance.now() < this.hasta)) e.preventDefault()
+  }
+}

@@ -53,6 +53,7 @@ export const DESTINOS: readonly { valor: string; texto: string }[] = [
   { valor: '/notificaciones/bandeja', texto: 'Mis avisos' },
   { valor: '/conversaciones', texto: 'Mis conversaciones' },
   { valor: '/billetera/extracto', texto: 'Mis movimientos' },
+  { valor: '/alianzas/tienda/mis-compras', texto: 'Mis compras' },
   { valor: '/identidad/perfil', texto: 'Mi perfil' },
   { valor: '/soporte/ayuda', texto: 'Ayuda' },
 ]

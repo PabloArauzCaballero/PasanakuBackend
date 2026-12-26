@@ -157,7 +157,7 @@ final class CierreDeCompra {
 
     /**
      * La respuesta de nucleo se perdio y nadie reintento: se le pregunta. Mientras no conteste, la compra sigue como esta;
-     * desde {@code limite} el saldo ya se habria liberado solo y se cierra igual. Si dice que no hay nada y el pedido original
+     * desde {@code limite} se cierra igual, pero sin dar por hecho que el saldo volvio: se sigue vigilando. Si dice que no hay nada y el pedido original
      * llega despues, {@link #apartada} lo devuelve en el momento.
      */
     void averiguar(Compra compra, OffsetDateTime limite, ContextoSesion ctx) {
@@ -172,23 +172,23 @@ final class CierreDeCompra {
                         ctx,
                         dsl -> alLiberarseLaRetencion(
                                 dsl, compra.id(), consulta.retencionId().orElseThrow(), ctx));
-            case NINGUNA -> sinRespuesta(compra, true, ctx);
+            case NINGUNA -> sinRespuesta(compra, ctx);
             case NO_DISPONIBLE -> {
                 if (cu.ahora().isBefore(limite)) {
                     throw CU139ComprarAAliado.noDisponible(Respuesta.de(Resultado.NO_DISPONIBLE, consulta.codigo()));
                 }
-                sinRespuesta(compra, false, ctx);
+                sinRespuesta(compra, ctx);
             }
         }
     }
 
     /** La vuelve a mirar despues de cerrada: un pedido viejo pudo apartar tarde. */
-    void revisarCerrada(Compra compra, OffsetDateTime limite, ContextoSesion ctx) {
-        saldo.revisar(compra, limite, entreIntentos, ctx);
+    void revisarCerrada(Compra compra, ContextoSesion ctx) {
+        saldo.revisar(compra, entreIntentos, ctx);
     }
 
-    /** No se aparto nada, o ya se habria liberado solo: se cierra y vuelve el stock. */
-    private boolean sinRespuesta(Compra compra, boolean vigilar, ContextoSesion ctx) {
+    /** No se sabe de ningun saldo apartado: se cierra, vuelve el stock y se sigue preguntando ({@link SaldoDeCompraCerrada}). */
+    private boolean sinRespuesta(Compra compra, ContextoSesion ctx) {
         return cu.enTransaccion(ctx, dsl -> {
             boolean cerro = compras.cerrar(
                     dsl,
@@ -200,11 +200,7 @@ final class CierreDeCompra {
                     cu.ahora());
             if (cerro) {
                 avisos.decir(dsl, compra, Hecho.NO_REALIZADA, ctx);
-                if (vigilar) {
-                    saldo.vigilar(dsl, compra.id());
-                } else {
-                    aMedias.postergar(dsl, compra.id(), 0, null);
-                }
+                saldo.vigilar(dsl, compra.id());
             }
             return cerro;
         });

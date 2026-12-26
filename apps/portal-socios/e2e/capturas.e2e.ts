@@ -103,6 +103,23 @@ test.describe('capturas · backend simulado', () => {
     vigia.verificar()
   })
 
+  test('ya hay un retiro igual: se pregunta antes de pedir otro', async ({ page }) => {
+    const vigia = await prepararPortal(page)
+    vigia.esperar(422)
+    await page.route('**/api/v1/sesiones/desafios', (r) => json(r, desafio, 201))
+    await page.route('**/api/v1/sesiones/desafios/*/verificacion', (r) => json(r, evidencia))
+    await page.route(/\/billeteras-de-socio\/[^/]+\/retiros$/, (r) => json(r, { codigo: 'AP-CU11-25', mensaje: 'x', trazaId: 't', detalle: { ordenRetiroId: 'x', estado: 'EN_PROCESO', pedidoEn: '2026-12-01T15:00:00Z' } }, 422))
+    await cadaCombinacion(page, 'retirar-igual--datos', async () => {
+      await page.goto('/retirar')
+      await esperarVista(page, 'Retirar')
+      await page.getByLabel('Monto a retirar').fill('500,00')
+      await page.getByRole('button', { name: 'Continuar' }).click()
+      await page.getByLabel(/Código de 6 dígitos/).first().fill('123456')
+      await expect(page.getByRole('heading', { name: '¿Es otro retiro?' })).toBeVisible()
+    })
+    vigia.verificar()
+  })
+
   test('un retiro en duda: al salir o recargar no se puede empezar otro', async ({ page }) => {
     const vigia = await prepararPortal(page)
     vigia.esperar(503)

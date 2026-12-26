@@ -152,11 +152,19 @@ public class CU51EjecutarCierreDiario {
                     cuadrado,
                     entrada.excepcionesAbiertas(),
                     false,
-                    cuadrado
-                            ? null
-                            : "Quedan " + entrada.excepcionesAbiertas()
-                                    + " excepcion(es) de conciliacion abiertas o la custodia no cuadra.");
+                    cuadrado ? null : motivoDelDescuadre(entrada.excepcionesAbiertas(), entrada.custodiaCuadrada()));
         });
+    }
+
+    /** Solo lo que paso: «quedan 0 excepciones» manda a buscar algo que no hay. */
+    static String motivoDelDescuadre(int excepciones, boolean custodiaCuadrada) {
+        String abiertas = excepciones == 1
+                ? "Queda 1 excepción de conciliación abierta"
+                : "Quedan " + excepciones + " excepciones de conciliación abiertas";
+        if (custodiaCuadrada) {
+            return abiertas + ".";
+        }
+        return excepciones == 0 ? "La custodia no cuadra." : abiertas + " y la custodia no cuadra.";
     }
 
     /**
