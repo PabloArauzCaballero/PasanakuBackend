@@ -149,7 +149,10 @@ class HechosCaidaTest {
             assertThat(hechos.enlaceDeInvitacionValido(TOKEN, "secreto", TELEFONO, "BASICO"))
                     .isFalse();
             assertThat(hechos.revocarTokenDeInvitacion(TOKEN, QUIEN)).isFalse();
-            assertThatThrownBy(() -> hechos.usuarioDelTelefono(TELEFONO)).isInstanceOf(IllegalStateException.class);
+            assertThatThrownBy(() -> hechos.usuarioDelTelefono(TELEFONO))
+                    .isInstanceOfSatisfying(
+                            bo.aportaya.plataforma.dominio.ServicioNoDisponible.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             assertThat(identidad.peticionesRecibidas()).isZero();
         }
     }

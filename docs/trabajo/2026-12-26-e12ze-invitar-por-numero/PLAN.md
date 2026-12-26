@@ -12,20 +12,20 @@
 ## H1 — Quien administra el grupo invita por número
 **CA:** Dado quien creó un grupo con rol PARTICIPANTE, cuando invita, reinvita o revoca, entonces anda; quien no administra ese grupo no llega a ningún otro servicio.
 **DoD:** suites de los tres servicios en verde, contratos y guardias de bóveda.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Los tres servicios
 **CA:** cada servicio decide por sí mismo a nombre de quién actúa grupos.
 **DoD:** suites de los tres servicios.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | grupos exige administrar ese grupo al invitar y al revocar | miembro y administrador de otro grupo rechazados sin llamadas | `./gradlew :servicios:grupos:build :servicios:grupos:integrationTest` → verde | EN CURSO |
-| H1.S1.M2 | grupos llama con su identidad de servicio y anota un 401/403 como error propio | cabecera de servicio y persona en cada llamada; sin credencial no sale nada | `./gradlew :servicios:grupos:test` → verde | TODO |
-| H1.S1.M3 | identidad emite y revoca a nombre de la persona solo si llama grupos | con token de persona el campo da 403 | `./gradlew :servicios:identidad:build :servicios:identidad:integrationTest` → verde | TODO |
-| H1.S1.M4 | notificaciones cuenta el tope por la persona que invita | con token de persona el campo da 403 | `./gradlew :servicios:notificaciones:build :servicios:notificaciones:integrationTest` → verde | TODO |
-| H1.S1.M5 | generados, contratos y guardias al día | sin diferencias | `scripts/regenerar.sh` y guardias de bóveda → 0 rojos | TODO |
+| H1.S1.M1 | grupos exige administrar ese grupo al invitar y al revocar | miembro y administrador de otro grupo rechazados sin llamadas | `./gradlew :servicios:grupos:build :servicios:grupos:integrationTest` → verde | HECHO |
+| H1.S1.M2 | grupos llama con su identidad de servicio y anota un 401/403 como error propio | cabecera de servicio y persona en cada llamada; sin credencial no sale nada | `./gradlew :servicios:grupos:test` → verde | HECHO |
+| H1.S1.M3 | identidad emite y revoca a nombre de la persona solo si llama grupos | con token de persona el campo da 403 | `./gradlew :servicios:identidad:build :servicios:identidad:integrationTest` → verde | HECHO |
+| H1.S1.M4 | notificaciones cuenta el tope por la persona que invita | con token de persona el campo da 403 | `./gradlew :servicios:notificaciones:build :servicios:notificaciones:integrationTest` → verde | HECHO |
+| H1.S1.M5 | generados, contratos y guardias al día | sin diferencias | `scripts/regenerar.sh` y guardias de bóveda → 0 rojos | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

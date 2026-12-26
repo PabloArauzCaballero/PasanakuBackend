@@ -1,0 +1,20 @@
+Entorno propio: grupos 3.11.2, identidad 2.35.1 y notificaciones 1.5.1 compilados de esta rama, Postgres 16 y Kafka 3.8.
+Dobles declarados: tarifas, cumplimiento y transparencia, y el emisor de los tokens. El grupo nació por POST /grupos; su apertura (la hace tarifas) se puso a mano. Datos sintéticos.
+
+crear el grupo (PARTICIPANTE)                              202   · administra=true
+== quien creó el grupo, con token de PARTICIPANTE
+invita a un número                                         201   enlace: sí
+invita de nuevo al mismo número, sin revocar               422 AP-CU69-09
+revoca                                                     204
+revoca otra vez                                            204
+reinvita al mismo número                                   201   enlace: sí
+   invitaciones de grupos: 2, enlaces de identidad: 3 (el tercero es el del pedido rechazado con 69-09, que se revoca)
+   emisor guardado en identidad y en grupos: quien creó el grupo
+== quien no administra
+integrante: invitar 422 AP-CU69-07 · revocar 422 AP-CU69-05
+administra otro grupo: invitar 422 AP-CU69-07 · revocar 422 AP-CU69-05
+sin sesión: invitar 401 · revocar 401
+   invitaciones de grupos: 2, enlaces de identidad: 3 (iguales)
+== notificaciones apagado:  invita 503 AP-CU69-20 · sin cambios en los conteos
+== identidad apagada:       invita 503 AP-CU69-20 · sin cambios en los conteos
+el mismo pedido, con la misma clave y todo encendido: 201, una invitación y un enlace más
