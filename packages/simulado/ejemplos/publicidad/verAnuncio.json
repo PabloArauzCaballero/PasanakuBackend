@@ -8,6 +8,8 @@
       "estado": 200,
       "cuerpo": {
         "campanaId": "b1af1985-1986-4ceb-8829-a56ecb35d670",
+        "cuentaPublicitariaId": "0e815c1b-8867-4517-86e6-290c96e8d132",
+        "sinAutor": true,
         "nombre": "nombre",
         "anunciante": "anunciante",
         "piezaCreativaId": "7c7ac09a-6555-473c-892f-d7a6e1cfd7d6",
@@ -16,7 +18,10 @@
         "lugar": "INICIO",
         "nombreDelLugar": "nombreDelLugar",
         "nombreDelPublico": "nombreDelPublico",
+        "publico": "TODAS",
         "estado": "BORRADOR",
+        "pausadoPorLaPlataforma": true,
+        "noSalePor": "EMPIEZA_DESPUES",
         "fechaInicio": "2026-01-15T10:30:00Z",
         "fechaFin": "2026-01-15T10:30:00Z",
         "presupuestoTotal": {
@@ -48,6 +53,8 @@
       "estado": 200,
       "cuerpo": {
         "campanaId": "b1af1985-1986-4ceb-8829-a56ecb35d670",
+        "cuentaPublicitariaId": "0e815c1b-8867-4517-86e6-290c96e8d132",
+        "sinAutor": false,
         "nombre": "nombre",
         "anunciante": "anunciante",
         "piezaCreativaId": "7c7ac09a-6555-473c-892f-d7a6e1cfd7d6",
@@ -56,7 +63,10 @@
         "lugar": "INICIO",
         "nombreDelLugar": "nombreDelLugar",
         "nombreDelPublico": "nombreDelPublico",
+        "publico": "TODAS",
         "estado": "BORRADOR",
+        "pausadoPorLaPlataforma": false,
+        "noSalePor": "EMPIEZA_DESPUES",
         "fechaInicio": "2026-01-15T10:30:00Z",
         "fechaFin": "2026-01-15T10:30:00Z",
         "presupuestoTotal": {
@@ -88,6 +98,8 @@
       "estado": 200,
       "cuerpo": {
         "campanaId": "b1af1985-1986-4ceb-8829-a56ecb35d670",
+        "cuentaPublicitariaId": "0e815c1b-8867-4517-86e6-290c96e8d132",
+        "sinAutor": true,
         "nombre": "nombre",
         "anunciante": "anunciante",
         "piezaCreativaId": "7c7ac09a-6555-473c-892f-d7a6e1cfd7d6",
@@ -96,7 +108,10 @@
         "lugar": "INICIO",
         "nombreDelLugar": "nombreDelLugar",
         "nombreDelPublico": "nombreDelPublico",
+        "publico": "TODAS",
         "estado": "BORRADOR",
+        "pausadoPorLaPlataforma": true,
+        "noSalePor": "EMPIEZA_DESPUES",
         "fechaInicio": "2026-01-15T10:30:00Z",
         "fechaFin": "2026-01-15T10:30:00Z",
         "presupuestoTotal": {
@@ -127,8 +142,8 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU183-01",
-        "mensaje": "Imagen no admitida",
+        "codigo": "AP-CU183-04",
+        "mensaje": "Anuncio inexistente",
         "detalle": {},
         "trazaId": "traza-verAnuncio-rechazo"
       }
