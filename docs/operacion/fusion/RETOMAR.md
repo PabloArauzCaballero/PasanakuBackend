@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:48 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:55 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Si arrancás de cero
@@ -142,6 +142,10 @@ segundo retiro igual se rechaza hasta que pasen 10 minutos. En TEST no se aplica
 Solo se hizo uno de práctica. Cómo repetirlo: rama `claude/t1-permisos-reales-20261225-h28`,
 `docs/trabajo/2026-12-26-t1-ensayo-del-pase/REPORTE.md`. Si se vuelve atrás, la app nueva también muestra «Hay una versión nueva»:
 no bloquea operar, pero hay que avisarlo.
+
+**Al fusionar a `test`:** ni el mensaje ni el título del PR pueden decir `[skip ci]`; si lo dicen, no se construye la app y el pase
+queda trabado. Si no arranca «APK de prueba (Android)», se lanza a mano sobre `test`. La app del commit exacto tiene que poder
+bajarse antes de tocar el servidor (guía de D1, paso 5).
 
 **Para el paso 2**, además: la app de E2 se publica antes que el servidor de la cuota y de la 286; `CUOTA_EXIGIR_SEGUNDO_FACTOR=true`
 recién ahí; visual sin los dos commits excluidos; corrida completa forzada (`workflow_dispatch`) con iPhone.
