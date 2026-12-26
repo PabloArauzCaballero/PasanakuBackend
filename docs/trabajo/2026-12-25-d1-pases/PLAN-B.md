@@ -11,11 +11,12 @@
 |---|---|
 | Guía, `piezas` y variables, adaptadas al paso 1 | Hecho. `piezas` probada contra 26e19ad9f: solo pide lo que trae la corrida chica |
 | [Hoja de la persona del servidor](./PASOS-DE-LA-PERSONA.md), con cargos, y [avisos](./AVISO-A-QUIENES-PRUEBAN.md) | Hecho. Falta que los vea el usuario |
-| **Commit final del paso 1: 7db59ce4c** (F1, 03:56 UTC) | Trae #1189, la última unión y la corrida chica, con la 302 |
+| **Commit que se prueba y se fusiona: 16d7ae1b8** (F1, 04:04 UTC). Es 7db59ce4c más dos documentos; el código es el mismo | Trae #1189, la última unión y la corrida chica, con la 302 |
 | Comparación (275) y ensayo de datos | **Bien** sobre 7db59ce4c, desde `test` 2cb096d08 y desde `dev` 0f9d66ea4 ([evidencia](./evidencia/paso-1-7db59ce4c.txt)). `piezas`: `SEGUIR` |
 | CI y vistos sobre 7db59ce4c, y ensayo de T1 | Los lleva F1 |
 | Versión de contrato de la app, de «2» a «3» (E4) | Adentro del commit final. T1 lo comprueba en vivo; es condición del paso 1 |
-| PR a `test` | **Sin abrir.** Va cuando 7db59ce4c esté en `dev`, en verde. Choca en el contrato de `nucleo-financiero`, catálogos, Postman, `HechosPorHttp` y `FixturaDeBilletera`: va lo de `dev` |
+| PR a `test` | **Sin abrir.** Va cuando 16d7ae1b8 esté en `dev`, en verde. La unión ya está ensayada en local: chocan 18 archivos y se resuelven **todos con la versión del pase**. Así el código queda idéntico al que prueba la CI, y de `test` se suman solo 22 documentos. Lo de #1190 y #1199 no se pierde: está por #1191, #1200, la 228 y la 302 (leído archivo por archivo) |
+| Quedan para el paso 2, a propósito (F1) | bfa6ea46b, 7eaded9d1, 46a6a3f38 y a440deb6b |
 | Catálogo de impuestos (303, E13 en la corrida chica; revisa R7) | Los controles están en la guía (paso 3) y en `RIESGOS-MAIN.md` (30). Arreglo en 4d2f017f0, con el conforme de R7; falta que entre en la corrida chica |
 | Guía del paso 2 | **Sin empezar** |
 | Cómo recibe la app nueva quien prueba en iPhone | **Sin averiguar.** El aviso solo explica Android |
