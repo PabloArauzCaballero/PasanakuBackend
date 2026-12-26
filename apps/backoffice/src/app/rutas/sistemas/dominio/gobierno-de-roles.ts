@@ -60,6 +60,15 @@ export type SalidaDeRevocacion = { cuentaId: string; asignacionesRevocadas: numb
 /** Los niveles del catálogo que obligan a cuatro ojos (`permiso.nivel_riesgo`; A1 del plan del lote F). */
 export const RIESGO_DE_CUATRO_OJOS: readonly string[] = ['ALTO', 'CRITICO']
 
+/** Qué pasa al guardar un rol, dicho antes de confirmar. Quitar un permiso cierra las sesiones de quienes tienen el rol (CU-135). */
+export function efectoDeGuardarRol(deRiesgo: boolean, quitaPermisos: boolean): string {
+  const cuando = deRiesgo
+    ? 'Incluye permisos de riesgo alto o crítico: no se aplica ahora, queda pendiente hasta que otra persona lo apruebe.'
+    : 'El cambio se aplica al confirmar y queda en la auditoría.'
+  if (!quitaPermisos) return cuando
+  return `${cuando} Le quita permisos al rol: cuando se aplica, se cierran las sesiones de quienes lo tienen y tienen que volver a entrar. En general es inmediato; si hay un problema en la plataforma puede tardar hasta 15 minutos.`
+}
+
 export function solicitudesDeRol() {
   const gateway = inject(GATEWAY)
   return httpResource<SolicitudDeRol[]>(() => `${gateway}/roles/solicitudes`)

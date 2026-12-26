@@ -44,7 +44,7 @@ export type SalidaAsignacionDeRol = {
   requiereMfa: boolean
   yaExistia: boolean
 }
-/** `EntradaRevocacionDeRol` (POST `/usuarios-internos/asignaciones/{asignacionId}/revocacion`). `cerrarSesiones` es `true` por omisión en el servidor. */
+/** `EntradaRevocacionDeRol` (POST `/usuarios-internos/asignaciones/{asignacionId}/revocacion`). Revocar cierra siempre las sesiones: `cerrarSesiones` queda por el contrato y el servidor lo ignora. */
 export type EntradaRevocacionDeRol = { motivoRevocacion: string; cerrarSesiones?: boolean; evidenciaMfa: string }
 export type SalidaRevocacionDeRol = { asignacionId: string; usuarioId: string; revocadaEn: string; sesionesCerradas: number; yaEstabaRevocada: boolean }
 /** `EntradaBajaUsuarioInterno` (POST `/usuarios-internos/{id}/baja`). */

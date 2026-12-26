@@ -6,7 +6,7 @@ import { CampoOTP } from '@aportaya/ui/campo-otp/campo-otp'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { of, switchMap, tap, type Observable } from 'rxjs'
-import { esRechazoDefinitivo, traducirErrorDeGobierno, type ErrorDeGobierno } from '../dominio/errores-de-gobierno'
+import { esRechazoDefinitivo, traducirErrorDeGobierno, type CampoDeGobierno, type ErrorDeGobierno } from '../dominio/errores-de-gobierno'
 import { esCodigoValido, LARGO_DEL_CODIGO } from '../dominio/paso-de-seguridad'
 import { CodigoRecienEnviado, desafioEnCurso, esFactorDeMensaje, origenDelCodigo } from '../dominio/desafio-en-curso'
 import { AtaduraInvalida, type AtaduraSinMonto } from '../dominio/paso-de-seguridad-v2'
@@ -73,6 +73,8 @@ export class DialogoDeActo {
   readonly accion = input.required<(evidencia: string, motivo: string) => Observable<unknown>>()
   /** Qué firma el segundo factor: el acto y el id de lo que toca (sin id en las altas). */
   readonly atadura = input.required<AtaduraSinMonto>()
+  /** Los campos propios que quien proyecta señala con `error`. Un error de cualquier otro campo sale arriba: nunca queda sin decir. */
+  readonly camposPropios = input<readonly CampoDeGobierno[]>([])
   readonly abierto = model(false)
   /** El último rechazo, para que quien proyecta señale sus campos (`rol`, `ambito`, `vigencia`). */
   readonly error = model<ErrorDeGobierno | null>(null)
@@ -94,7 +96,7 @@ export class DialogoDeActo {
 
   protected readonly errorGeneral = computed(() => {
     const e = this.error()
-    return e && !['motivo', 'codigo', 'rol', 'ambito', 'vigencia'].includes(e.campo ?? '') ? e : null
+    return e && !(e.campo && ['motivo', 'codigo', ...this.camposPropios()].includes(e.campo)) ? e : null
   })
   protected errorDeCampo(campo: 'motivo' | 'codigo'): string | undefined {
     const e = this.error()

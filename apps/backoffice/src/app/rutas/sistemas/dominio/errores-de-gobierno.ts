@@ -37,6 +37,10 @@ const POR_CODIGO: Readonly<Record<string, { mensaje: string; campo?: CampoDeGobi
   'AP-CU135-12': { mensaje: 'Lo propuso tu usuario: lo tiene que resolver otra persona.' },
   'AP-CU135-13': { mensaje: 'Una persona que ya tiene este rol quedaría con permisos incompatibles. Revocale antes el rol que choca.', campo: 'rol' },
   'AP-CU135-14': { mensaje: 'Otra persona ya resolvió esta solicitud. Actualizá la lista.' },
+  'AP-CU135-15': { mensaje: 'Este pedido ya no se puede aprobar: venció, cambió el rol o quiénes lo tienen, o alguna de las personas no está activa o no tiene su ficha de personal. La ficha se crea al dar de alta a la persona en Usuarios internos. Rechazalo y que se pida de nuevo.' },
+  'AP-CU135-16': { mensaje: 'Ya hay un pedido de este rol para esa persona, con otro plazo u otra justificación. Otra persona tiene que resolverlo antes de pedirlo de nuevo.' },
+  'AP-CU135-17': { mensaje: 'Tenés este rol: no podés sumarle permisos ni aprobar que se los sumen. Lo tiene que hacer otra persona.' },
+  'AP-CU135-18': { mensaje: 'Tu acceso te lo dio quien hace este pedido y nadie más lo confirmó. Lo tiene que aprobar otra persona.' },
   // CU-136 (GU-18): cuentas de servicio
   'AP-CU136-01': { mensaje: 'El nombre es obligatorio (hasta 80 caracteres).', campo: 'rol' },
   'AP-CU136-02': { mensaje: 'Escribí el motivo (hasta 160 caracteres): queda en la auditoría.', campo: 'motivo' },

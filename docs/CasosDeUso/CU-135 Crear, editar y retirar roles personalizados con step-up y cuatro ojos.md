@@ -51,7 +51,10 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
    el pedido, la aprobación se rechaza y se pide de nuevo.
 6. Editar sigue el mismo camino: el nombre, la descripción y los permisos cambian; el código
    no. Solo **agregar** permisos de riesgo `ALTO` o `CRÍTICO` exige cuatro ojos; quitar
-   permisos nunca.
+   permisos nunca. Al quitar un permiso se cierran las sesiones de quienes tienen el rol, en la misma transacción: su token
+   todavía lo llevaba. Al volver a entrar reciben lo que quedó. Sumar un permiso no cierra nada. Espera a los
+   ingresos y a las asignaciones que estén a medio terminar, para que ninguno quede con el permiso viejo. Con Kafka sano rige en
+   menos de un segundo en los demás servicios; con Kafka detenido, a más tardar en 15 minutos, y la pantalla lo avisa.
 7. Dar a una persona un rol con un permiso `ALTO` o `CRÍTICO` (CU-08) usa la misma bandeja, con tipo `ASIGNAR` (ADR-095):
    la asignación se escribe recién cuando otra persona, que no la pidió ni la recibe, la aprueba. Queda a nombre de quien aprobó.
 8. Retirar escribe `retirado_en` (la fila no se borra) y deja `identidad.rol_retirado`.
@@ -211,6 +214,10 @@ Entonces el pedido dice quien lo pide, quien lo recibe y cual es
 Dado un permiso pedido para un rol
 Cuando otra persona recibe el rol en la espera
 Entonces no se aprueba; con los mismos titulares, si
+
+Dado un rol con dos personas que tienen la sesión abierta
+Cuando se le quita un permiso
+Entonces se cierran las sesiones de esas dos y las de nadie más; y al sumarle uno no se cierra ninguna
 
 Dado un pedido con un titular
 Cuando a esa persona le revocan el rol
