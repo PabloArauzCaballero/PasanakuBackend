@@ -1,6 +1,6 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:23 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:35 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
 ## Dónde está todo
@@ -19,7 +19,7 @@ Se fusiona de a uno, con merge commit, y se espera `dev` en verde antes del sigu
 |---|---|---|---|---|
 | 1 | Corridas 8 y 9, con #1191 | #1189 | `2f73f64ad` | Solo su CI. Aprobado por R4 (en el PR) y R7 para ese commit; R6, R5, R1 y E4 sobre `c801b368c`, su versión anterior |
 | 2 | Documentos del pase | #1017 | `0a852563e` | Entrar después de 1, con `dev` en verde. Aprobado |
-| 3 | Última unión, sin la cuota por pedido | #1196 (borrador) | `26e19ad9f`, y se le suma #1200 (`24b4d4ce3`) | Vistos y CI. Ver abajo |
+| 3 | Última unión, sin la cuota por pedido | #1196 (borrador) | `ad6d00b34` (ya con #1200) más `b11ca9581` | Vistos y CI. Ver abajo |
 | 4 | Corrida chica | sin PR | piezas abajo | Armarla sobre 3 |
 | 5 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`) |
 | 6 | Mejora visual | sin PR | `77bd73a94` (V1) y piezas sin publicar | Tomarla por cherry-pick, SIN `1e8b4b37d` ni `3e5991fe2`. Las imágenes de referencia se regeneran una vez |
@@ -88,6 +88,8 @@ Cada una de estas sesiones espera el permiso del usuario en su propio chat para 
 236 `4b5e87860` · 230 y 240 `e59ece0c7` (reemplaza a #1188) · 253 `cb34e7f5a` · 266 `8957640a2` · 247 `8d61b2fe5` · 102 `19cf8138e` ·
 92 `1ace9e0ec` (después de la 286) · 293 con la 282 `83fb8073d`.
 191 `268f13c7a` · #1195 `5cbccc645` · `9df871d73` (E6) · 288 `da17241bb` (E4).
+A medias, NO unir: 194 `cd479c1cb` · registros sin saldos `b649a8cc3` · movimientos sin identificadores `0c04567dd` (E1).
+Cada una dice en su REPORTE qué falta.
 Sin commit todavía: 268, 292, 294, 297 y 301. Todo lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
 Al unir 230/240 con la 261 chocan en `CU25DeclararIncumplimiento.java`: queda la llamada de la 261 (`aFavor.aplicar`), y
 `CU25AtrasoDesestimadoTest` tiene que pasar. E6 agrega un control al unirlas.
