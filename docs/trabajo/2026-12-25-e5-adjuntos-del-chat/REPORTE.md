@@ -56,4 +56,5 @@ ninguno
 - `verAdjunto` sigue existiendo hasta que ningún cliente lo use.
 
 ## Decisiones y ambigüedades
+- El chat es con el negocio, no con una sucursal: lo ve todo ADMIN o ATENCION activo de ese negocio. Otro negocio y quien solo vende reciben 404 (`CU152AdjuntosTest`). Separarlo por sucursal sería una decisión de negocio.
 - Al traer el commit chocó solo el plan de soporte; quedó el texto que ya estaba en la unión.
