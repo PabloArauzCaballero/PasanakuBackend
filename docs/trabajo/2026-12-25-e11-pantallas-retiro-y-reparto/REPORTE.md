@@ -1,4 +1,4 @@
-> **AVANCE: 15 / 16 — 93,8 %.** Falta terminar el E2E completo del backoffice.
+> **AVANCE: 16 / 16 — 100 %.** El E2E completo deja 56 fallas que vienen de la base común, ninguna de estas pantallas.
 
 # Reporte — Pantallas: por qué no puedo salir del grupo y qué me corresponde al terminar (E11, condición 269)
 
@@ -14,14 +14,11 @@
 | H4.S1.M1 | Solo cambian estas pantallas, sus pruebas y sus textos | `git diff --stat 88e35be31` | PASS |
 | H4.S1.M2 | Tesorería entra con los permisos de su cargo; Contabilidad, Auditoría, Soporte y Administración de plataforma no entran ni la piden | `playwright e2e/visual-repartos.e2e.ts` | 29 de 29 |
 | H4.S1.M3 | La app entera sobre la base común | `apps/movil/scripts/test_front.sh` | 2496 en verde |
+| H4.S1.M4 | E2E completo, sobre 5856cd478: 1036 pasan y 62 fallan. 6 eran de esta condición (ver Desvíos) y ya pasan; 56 son de la base común: `visual-pagos-sin-aplicar` (48), `visual-estados-generados` (6) y `visual-erp-360` (2) entran con permisos escritos a mano que ya no alcanzan | `playwright test` | 0 fallas de estas pantallas |
 | H1.S1 (R2) | Lo que se lee después de retirarse es lo que se vio antes de confirmar; a quien no aportó no se le promete nada | `retiro_con_cuota_vencida_test.dart` | PASS |
 
 ## A medias
-### H4.S1.M4 — E2E completo del backoffice
-- Qué anda: las pruebas de esta pantalla.
-- Qué no anda: nada conocido de este cambio.
-- Qué falta exactamente: que termine la corrida completa.
-- Dónde quedó: esta rama; compila.
+Ninguna.
 
 ## Pendiente
 Ninguno.
@@ -40,6 +37,7 @@ playwright e2e/visual-repartos.e2e.ts         29 passed
 
 ## Desvíos del plan
 - La condición pedía un solo commit de la rama vieja. No alcanzaba: esa pantalla dependía de otra. Se trajeron las cinco.
+- El caso `operacion-repartos` de `visual-carril-b.e2e.ts` falló (6 de 6) porque entraba solo con `TESORERIA_OPERAR`, que no abre la sección Operación. Primero se quitó, sin decirlo acá, y estuvo mal: es el único recorrido de la pantalla contra el simulador del contrato. Se repuso con el cargo completo.
 
 ## Riesgos residuales
 - `FINANCE_MANAGER` también ve la pantalla de Tesorería: la regla D6 le da los mismos permisos.

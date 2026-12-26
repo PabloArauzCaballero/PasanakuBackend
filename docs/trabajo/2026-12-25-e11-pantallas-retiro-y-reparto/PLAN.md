@@ -53,15 +53,15 @@ mueva plata.
 | H3.S1.M4 | Los grupos que no cerraron en cero o esperan un asiento, con motivo e importe | Donde no se sabe cuánto queda, no figura un cero | `cierres-por-revisar.spec.ts` | HECHO |
 
 ## H4 — Entrar a la última unión (condición 269)
-**CA:** las cinco pantallas funcionan sobre la base común y ningún otro archivo cambia. **DoD:** REPORTE.md. **Estado:** A MEDIAS (falta el E2E completo)
+**CA:** las cinco pantallas funcionan sobre la base común y ningún otro archivo cambia. **DoD:** REPORTE.md. **Estado:** HECHO
 ### H4.S1 — Traerlas y comprobarlas
-**CA:** 0 fallos por este cambio. **DoD:** suites. **Estado:** A MEDIAS (falta el E2E completo)
+**CA:** 0 fallos por este cambio. **DoD:** suites. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Pasar el cambio, no la rama | El diff contra la base son solo estas pantallas | `git diff --stat 88e35be31` | HECHO |
 | H4.S1.M2 | Tesorería entra con su cargo real y nadie más que Finanzas | Cuatro estados, 360 px, dos temas; otros cuatro cargos no entran | `playwright e2e/visual-repartos.e2e.ts` | HECHO |
 | H4.S1.M3 | La app entera | 0 fallos | `apps/movil/scripts/test_front.sh` | HECHO |
-| H4.S1.M4 | E2E completo del backoffice | 0 fallos por este cambio | `playwright test` | A MEDIAS: corriendo |
+| H4.S1.M4 | E2E completo del backoffice | 0 fallos por este cambio | `playwright test` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
