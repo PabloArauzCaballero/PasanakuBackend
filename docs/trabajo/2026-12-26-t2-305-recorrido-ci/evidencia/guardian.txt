@@ -1,0 +1,31 @@
+ok   :servicios:uno: 1 prueba(s) de punta a punta ejecutada(s)
+ok   :plataforma:dos: 1 prueba(s) de punta a punta ejecutada(s)
+PASS los dos modulos ejecutaron
+ok   :servicios:uno: 1 prueba(s) de punta a punta ejecutada(s)
+MAL  :plataforma:dos: 0 prueba(s) de punta a punta ejecutada(s)
+PASS un modulo sin reporte (NO-SOURCE)
+ok   :servicios:uno: 1 prueba(s) de punta a punta ejecutada(s)
+MAL  :plataforma:dos: 0 prueba(s) de punta a punta ejecutada(s)
+PASS un reporte con cero pruebas
+ok   :servicios:uno: 1 prueba(s) de punta a punta ejecutada(s)
+MAL  :plataforma:dos: 0 prueba(s) de punta a punta ejecutada(s)
+PASS todas omitidas
+ok   :servicios:uno: 1 prueba(s) de punta a punta ejecutada(s)
+MAL  :plataforma:dos: reporte ilegible (not well-formed (invalid token): line 1, column 30)
+PASS un reporte cortado
+MAL  :servicios:uno: 0 prueba(s) de punta a punta ejecutada(s)
+MAL  :plataforma:dos: 0 prueba(s) de punta a punta ejecutada(s)
+PASS ningun modulo tiene reporte
+PASS sin nombrar modulos no da verde
+rc=0
+
+# Contra Gradle real, sin RecorridoDelDineroE2ETest
+== SIN LA CLASE
+> Task :plataforma:comun-mensajeria:e2eTest UP-TO-DATE
+> Task :servicios:nucleo-financiero:e2eTest
+BUILD SUCCESSFUL in 9s
+rc=0
+ls: cannot access 'servicios/nucleo-financiero/build/test-results/e2eTest': No such file or directory
+MAL  :servicios:nucleo-financiero: 0 prueba(s) de punta a punta ejecutada(s)
+ok   :plataforma:comun-mensajeria: 1 prueba(s) de punta a punta ejecutada(s)
+guardian rc=1
