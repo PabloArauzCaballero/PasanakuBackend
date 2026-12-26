@@ -411,7 +411,7 @@ PREFIJOS = {
     "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba", "/extractos"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
     "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
-    "notificaciones":    ["/notificaciones", "/campanas-push"],
+    "notificaciones":    ["/notificaciones", "/campanas-push", "/bandeja"],
     "transparencia":     ["/reputacion", "/publico", "/verificar"],
     "organizador":       ["/organizadores", "/automatizacion"],
     "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],
@@ -420,7 +420,7 @@ PREFIJOS = {
     "tarifas":           ["/tarifas", "/comisiones", "/facturas"],
     "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
     "erp":               ["/erp"],
-    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios"],
+    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios", "/anuncios"],
     "inversiones":       ["/inversiones"],
     # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
     # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de

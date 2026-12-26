@@ -7,6 +7,8 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../anuncios/anuncio_del_lugar.dart';
+import '../anuncios/dominio/anuncio.dart';
 import 'acciones_de_grupo.dart';
 import 'aviso_de_revision_en_grupos.dart';
 import 'aporte/dominio/proxima_cuota.dart';
@@ -69,6 +71,7 @@ class PantallaMisGrupos extends ConsumerWidget {
               const AccesoALoQueMeCorresponde(),
               const SizedBox(height: Espacio.s4),
               AccionesDeGrupo(limites: limites),
+              const AnuncioDelLugar(LugarDeAnuncio.grupos, alFinal: true),
             ],
           ),
         ),

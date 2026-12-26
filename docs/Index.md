@@ -3,8 +3,8 @@ tags:
   - moc
   - indice
 titulo: "AportaYa — modelo de datos"
-entidades: 375
-relaciones_fk: 738
+entidades: 378
+relaciones_fk: 741
 modulos: 14
 ---
 
@@ -21,14 +21,14 @@ modulos: 14
 docs/
 ├── Index.md                 ← estás acá
 ├── Modelos/
-│   ├── Entidades/           ← una nota por tabla (375), en 14 carpetas
+│   ├── Entidades/           ← una nota por tabla (378), en 14 carpetas
 │   │   ├── 01 - Identidad, Usuarios y Seguridad/
 │   │   ├── 02 - Grupos, Cupos, Turnos y Gobernanza/
 │   │   └── ...
-│   └── Relaciones/          ← una nota por clave foránea (738), en 14 carpetas
+│   └── Relaciones/          ← una nota por clave foránea (741), en 14 carpetas
 │       ├── 01 - Identidad, Usuarios y Seguridad/
 │       └── ...
-├── CasosDeUso/              ← un caso de uso por flujo (146), con criterios de aceptación
+├── CasosDeUso/              ← un caso de uso por flujo (148), con criterios de aceptación
 ├── Cumplimiento.md          ← matriz normativa ASFI · UIF · BCB · SIN · ISO
 ├── Restricciones.md         ← catálogo de restricciones con DDL
 └── entidades/               ← justificación de negocio + diagramas .puml
@@ -66,7 +66,7 @@ Casi todo el modelo se explica con cinco ideas. Si vas a leer solo cinco notas, 
 | 07 | Organizador y Automatización | Administrar es un rol, no un negocio: el organizador no cobra ni custodia | 8 | 11 | [[07_organizador_automatizacion\|negocio]] |
 | 08 | Garantía, Incumplimiento, Cobranza y Sanciones | El grupo no se detiene, pero la deuda no se perdona sola | 32 | 89 | [[08_garantia_incumplimiento\|negocio]] |
 | 09 | Auditoría, Reportes y Cumplimiento | Poder demostrar todo lo anterior ante un reclamo o un regulador | 21 | 20 | [[09_auditoria_reportes\|negocio]] |
-| 10 | Billetera, Custodia y Dinero Electrónico | El saldo no se guarda: se deriva, y todos los días cuadra contra el banco | 28 | 69 | [[10_billetera_custodia\|negocio]] |
+| 10 | Billetera, Custodia y Dinero Electrónico | El saldo no se guarda: se deriva, y todos los días cuadra contra el banco | 31 | 72 | [[10_billetera_custodia\|negocio]] |
 | 11 | Tarifas, Comisiones, Impuestos y Facturación | La política de cobro es dato, no código: se cambia con un seeder | 29 | 64 | [[11_tarifas_comisiones\|negocio]] |
 | 12 | Cumplimiento Regulatorio y Consumidor Financiero | Que una inspección se responda con consultas, no armando carpetas | 53 | 113 | [[12_cumplimiento_asfi\|negocio]] |
 | 13 | Contabilidad Financiera y ERP | Que cerrar un mes no dependa de un Excel armado a mano | 18 | 39 | [[13_contabilidad_erp\|negocio]] |
@@ -81,7 +81,7 @@ El grado (FK entrantes + salientes) es un buen proxy de importancia estructural:
 | [[usuario]] | 01 | 0 | 270 | **270** |
 | [[grupo]] | 02 | 1 | 44 | **45** |
 | [[participante]] | 02 | 3 | 24 | **27** |
-| [[transaccion_billetera]] | 10 | 5 | 16 | **21** |
+| [[transaccion_billetera]] | 10 | 5 | 19 | **24** |
 | [[registro_incumplimiento]] | 08 | 9 | 11 | **20** |
 | [[entrega_fondo]] | 04 | 8 | 11 | **19** |
 | [[cuenta_billetera]] | 10 | 4 | 15 | **19** |
@@ -93,7 +93,7 @@ El grado (FK entrantes + salientes) es un buen proxy de importancia estructural:
 
 ## Acoplamiento entre módulos
 
-De las 738 claves foráneas, **359 cruzan módulos**. La matriz muestra
+De las 741 claves foráneas, **359 cruzan módulos**. La matriz muestra
 cuántas FK van de un módulo (fila) a otro (columna):
 
 | desde \ hacia | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 |

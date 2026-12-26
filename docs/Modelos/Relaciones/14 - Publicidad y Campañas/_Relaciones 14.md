@@ -86,7 +86,7 @@ Las **82 claves foráneas** que salen de las tablas de este módulo.
 | [[resena_compra.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[revision_creativa.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
 | [[revision_creativa.revisada_por → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[socio_comercial.representante_legal_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[socio_comercial.verificado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[sucursal_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |

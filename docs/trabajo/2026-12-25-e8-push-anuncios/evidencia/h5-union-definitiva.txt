@@ -1,0 +1,16 @@
+La rama con 61372503e unida, sin fallas ni pruebas salteadas.
+
+$ gradlew :servicios:publicidad:{test,integrationTest,webTest}       176 + 551 + 221
+$ gradlew :servicios:notificaciones:{test,integrationTest,webTest}   214 + 395 + 104
+$ gradlew testClasses spotlessCheck                                  BUILD SUCCESSFUL
+$ ng test --watch=false                                              384 archivos, 2542 pruebas
+$ playwright test anunci campan moderac                              43 passed
+$ flutter test / flutter test test/a11y                              2561 / 36, All tests passed
+$ prueba_humo.sql en una base nueva                                  193 OK de 193 declaradas
+$ esquema_sobre_base_existente.sh (dev bb206ad7e, test a1cea2507)    OK, dos veces por los dos caminos
+
+Falla encontrada al unir (TEST_BUG): 14 pruebas de CU-114 consumian un anuncio dos meses antes de que su campana empezara. La
+entrega de esta rama respeta la fecha de inicio y no lo muestra. La campana de prueba empieza ahora antes de ese mes; ninguna
+asercion cambio.
+
+No corrido sobre esta union: recorridos contra servicios reales y las suites de los demas servicios de Java (solo compilan).

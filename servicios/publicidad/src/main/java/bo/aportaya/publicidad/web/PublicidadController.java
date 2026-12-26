@@ -87,8 +87,9 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
     @Permiso("PUBLICIDAD_APROBAR_CAMPANA")
     @PermisoAlternativo({"PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_ADMINISTRAR"})
     public ResponseEntity<PaginaDeCampanas> listarCampanas(
-            List<String> estados, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
-        return ResponseEntity.ok(listados.campanas(estados, limite, despuesDeFecha, despuesDeId, sesion.actual()));
+            List<String> estados, Boolean sinAutor, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        return ResponseEntity.ok(
+                listados.campanas(estados, sinAutor, limite, despuesDeFecha, despuesDeId, sesion.actual()));
     }
 
     @Override

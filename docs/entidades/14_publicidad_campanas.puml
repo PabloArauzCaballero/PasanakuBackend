@@ -750,6 +750,8 @@ entity "campana_publicitaria" as campub {
   fecha_fin : TIMESTAMPTZ <<NULL>>
   estado : VARCHAR(15) <<CK, IDX>>
   # aprobada_por : UUID <<FK, NULL>>
+  creada_por : UUID <<NULL>>
+  pausada_por : UUID <<NULL>>
 }
 
 entity "segmento_audiencia" as segaud {
@@ -758,7 +760,7 @@ entity "segmento_audiencia" as segaud {
   nombre : VARCHAR(100)
   criterios : JSONB
   reutilizable : BOOLEAN
-  # creado_por : UUID <<FK>>
+  # creado_por : UUID <<FK, NULL>>
   creado_en : TIMESTAMPTZ
 }
 
@@ -783,6 +785,7 @@ entity "conjunto_anuncios" as conjanun {
   moneda : CHAR(3)
   puja_maxima : DECIMAL(10,2) <<CK: > 0>>
   modelo_puja : VARCHAR(10) <<CK>>
+  tope_por_persona_dia : SMALLINT <<NULL, CK: > 0>>
   estado : VARCHAR(15) <<CK, IDX>>
 }
 
@@ -796,6 +799,7 @@ entity "pieza_creativa" as piezacre {
   tipo_recurso : VARCHAR(10) <<CK>>
   estado_moderacion : VARCHAR(15) <<CK, IDX>>
   creada_en : TIMESTAMPTZ
+  subida_por : UUID <<NULL>>
 }
 
 entity "publicacion_comercial" as pubcom {

@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CORREN=(alianzas billetera contrato conversaciones dominio identidad navegacion notificaciones pasanaku unidad widget)
+CORREN=(alianzas anuncios billetera contrato conversaciones dominio identidad navegacion notificaciones pasanaku unidad widget)
 APARTE=(
   a11y        # test:a11y
   goldens     # test:goldens

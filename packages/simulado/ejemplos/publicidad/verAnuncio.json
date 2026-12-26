@@ -1,0 +1,137 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verAnuncio",
+  "metodo": "get",
+  "ruta": "/anuncios/campanas/{campanaId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "campanaId": "b1af1985-1986-4ceb-8829-a56ecb35d670",
+        "nombre": "nombre",
+        "anunciante": "anunciante",
+        "piezaCreativaId": "7c7ac09a-6555-473c-892f-d7a6e1cfd7d6",
+        "titulo": "titulo",
+        "texto": "texto",
+        "lugar": "INICIO",
+        "nombreDelLugar": "nombreDelLugar",
+        "nombreDelPublico": "nombreDelPublico",
+        "estado": "BORRADOR",
+        "fechaInicio": "2026-01-15T10:30:00Z",
+        "fechaFin": "2026-01-15T10:30:00Z",
+        "presupuestoTotal": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "presupuestoDiario": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "cobro": "POR_MIL_VISTAS",
+        "precio": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "topePorPersonaDia": 1,
+        "desempeno": {
+          "medicion": "CON_DATOS",
+          "vistas": 1,
+          "personas": 1,
+          "admiteToques": true,
+          "toques": 1,
+          "porcentajeDeToques": "porcentajeDeToques",
+          "gastado": "gastado"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "campanaId": "b1af1985-1986-4ceb-8829-a56ecb35d670",
+        "nombre": "nombre",
+        "anunciante": "anunciante",
+        "piezaCreativaId": "7c7ac09a-6555-473c-892f-d7a6e1cfd7d6",
+        "titulo": "titulo",
+        "texto": "texto",
+        "lugar": "INICIO",
+        "nombreDelLugar": "nombreDelLugar",
+        "nombreDelPublico": "nombreDelPublico",
+        "estado": "BORRADOR",
+        "fechaInicio": "2026-01-15T10:30:00Z",
+        "fechaFin": "2026-01-15T10:30:00Z",
+        "presupuestoTotal": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "presupuestoDiario": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "cobro": "POR_MIL_VISTAS",
+        "precio": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "topePorPersonaDia": 0,
+        "desempeno": {
+          "medicion": "CON_DATOS",
+          "vistas": 0,
+          "personas": 0,
+          "admiteToques": false,
+          "toques": 0,
+          "porcentajeDeToques": "porcentajeDeToques",
+          "gastado": "gastado"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "campanaId": "b1af1985-1986-4ceb-8829-a56ecb35d670",
+        "nombre": "nombre",
+        "anunciante": "anunciante",
+        "piezaCreativaId": "7c7ac09a-6555-473c-892f-d7a6e1cfd7d6",
+        "titulo": "titulo",
+        "texto": "texto",
+        "lugar": "INICIO",
+        "nombreDelLugar": "nombreDelLugar",
+        "nombreDelPublico": "nombreDelPublico",
+        "estado": "BORRADOR",
+        "fechaInicio": "2026-01-15T10:30:00Z",
+        "fechaFin": "2026-01-15T10:30:00Z",
+        "presupuestoTotal": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "presupuestoDiario": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "cobro": "POR_MIL_VISTAS",
+        "precio": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "topePorPersonaDia": 1,
+        "desempeno": {
+          "medicion": "CON_DATOS",
+          "vistas": 1,
+          "personas": 1,
+          "admiteToques": true,
+          "toques": 1,
+          "porcentajeDeToques": "porcentajeDeToques",
+          "gastado": "gastado"
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU183-01",
+        "mensaje": "Imagen no admitida",
+        "detalle": {},
+        "trazaId": "traza-verAnuncio-rechazo"
+      }
+    }
+  }
+}

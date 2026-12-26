@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 395,
+   "columnas": 399,
    "relaciones": 82,
    "appendOnly": 6,
    "conDatosPersonales": 3,
@@ -66260,9 +66260,9 @@
       "esquema": "publicidad",
       "columnaDestino": "id",
       "restriccion": "fk_segmento_audiencia_creado_por",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      },
      {
       "columna": "comprada_por",
@@ -71694,6 +71694,11 @@
        "operationId": "procesarRespuestaEntrante"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-184",
+     "titulo": "Leer mis avisos",
+     "endpoints": []
     }
    ]
   },
@@ -74977,6 +74982,11 @@
     {
      "casoDeUso": "CU-81",
      "titulo": "Programar recordatorios de aporte",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-184",
+     "titulo": "Leer mis avisos",
      "endpoints": []
     }
    ]
@@ -89679,6 +89689,11 @@
      "casoDeUso": "CU-138",
      "titulo": "Consultar el catálogo de aliados",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-183",
+     "titulo": "Armar un anuncio y ver su desempeño",
+     "endpoints": []
     }
    ]
   },
@@ -89882,6 +89897,11 @@
        "operationId": "registrarClic"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-183",
+     "titulo": "Armar un anuncio y ver su desempeño",
+     "endpoints": []
     }
    ]
   },
@@ -90083,7 +90103,8 @@
    "reglas": [
     "ck_campana_pub_consumo",
     "ck_campana_pub_aprobacion",
-    "ck_campana_pub_vigencia"
+    "ck_campana_pub_vigencia",
+    "ck_campana_pub_cuatro_ojos"
    ],
    "columnas": [
     {
@@ -90199,6 +90220,26 @@
      "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "creada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa creada por en el modelo de campana_publicitaria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pausada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa pausada por en el modelo de campana_publicitaria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -90247,7 +90288,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_publicitaria, identidad.usuario. La referencian conjunto_anuncios, linea_factura_publicidad. Reglas nombradas: ck_campana_pub_consumo, ck_campana_pub_aprobacion, ck_campana_pub_vigencia.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_publicitaria, identidad.usuario. La referencian conjunto_anuncios, linea_factura_publicidad. Reglas nombradas: ck_campana_pub_consumo, ck_campana_pub_aprobacion, ck_campana_pub_vigencia, ck_campana_pub_cuatro_ojos.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -90314,6 +90355,11 @@
        "operationId": "rechazarCampana"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-183",
+     "titulo": "Armar un anuncio y ver su desempeño",
+     "endpoints": []
     }
    ]
   },
@@ -91491,6 +91537,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "tope_por_persona_dia",
+     "tipo": "SMALLINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa tope por persona dia en el modelo de conjunto_anuncios.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "estado",
      "tipo": "VARCHAR(15)",
      "nulable": false,
@@ -91632,6 +91688,11 @@
        "operationId": "registrarClic"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-183",
+     "titulo": "Armar un anuncio y ver su desempeño",
+     "endpoints": []
     }
    ]
   },
@@ -92001,6 +92062,11 @@
        "operationId": "liquidarPeriodo"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-183",
+     "titulo": "Armar un anuncio y ver su desempeño",
+     "endpoints": []
     }
    ]
   },
@@ -94629,6 +94695,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "subida_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa subida por en el modelo de pieza_creativa.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -94784,6 +94860,11 @@
     {
      "casoDeUso": "CU-147",
      "titulo": "Gestionar los productos del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-183",
+     "titulo": "Armar un anuncio y ver su desempeño",
      "endpoints": []
     }
    ]
@@ -96236,12 +96317,12 @@
     {
      "nombre": "creado_por",
      "tipo": "UUID",
-     "nulable": false,
+     "nulable": true,
      "pk": false,
      "referencia": "usuario",
      "negocio": "Identificador del usuario u operador que dio de alta el registro.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
     },
@@ -96264,9 +96345,9 @@
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_segmento_audiencia_creado_por",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      }
     ],
     "entrantes": [

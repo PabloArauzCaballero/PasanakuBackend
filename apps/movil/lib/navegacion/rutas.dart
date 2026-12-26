@@ -70,14 +70,10 @@ GoRouter crearEnrutador({
             initialLocation: '/pasanaku/mi-estado',
             routes: [
               ...rutasPasanaku,
-              // Marcador del shell hasta que el carril M3 llene `pasanaku/rutas.dart`
-              // (ficha `F5`): la ruta es `/pasanaku`, distinta de cualquier subruta
-              // que M3 vaya a declarar (`/pasanaku/...`), así que no hay colisión el
-              // día que ese archivo deje de estar vacío.
+              // «Ver mis grupos» y los avisos de un grupo llegan acá: la casa de la rama.
               GoRoute(
                 path: '/pasanaku',
-                builder: (context, state) =>
-                    const _AunNoDisponible(dominio: 'Grupos'),
+                redirect: (context, state) => '/pasanaku/mi-estado',
               ),
             ],
           ),
