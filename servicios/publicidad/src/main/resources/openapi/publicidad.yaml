@@ -2988,7 +2988,8 @@ paths:
       description: >-
         Cuenta solo resenas PUBLICADAS y sugerencias no OCULTAS del rango. Sentimiento: terminos de
         `termino_sentimiento` sobre el texto normalizado, con negacion simple; el texto no sale del sistema. Rango por
-        defecto: ultimos 90 dias; maximo 366 (AP-CU150-01). ADMIN, VENTAS y ATENCION.
+        defecto: ultimos 90 dias; maximo 366 (AP-CU150-01). ADMIN, VENTAS y ATENCION. Quien trabaja en algunas
+        sucursales recibe los numeros de las compras de esas; las que no dicen sucursal las cuenta solo quien las tiene todas.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: desde, in: query, required: false, schema: { type: string, format: date } }
