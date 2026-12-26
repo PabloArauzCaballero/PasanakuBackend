@@ -130,14 +130,14 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 | 300, adjuntos del chat en el portal | `c3f3ca864` | R3 conforme; R4 lo renueva sobre la punta |
 | 281 | `2a329924c` | R7 conforme |
 | Guion del operador de TEST | `7d475afbf` | R4 lo leyó, sin objeciones |
-| Extracto en la app | `7eaded9d1` (E4, rama `claude/e4-app-marketplace-20261225-h28`), corregido | Paso 2. Falta R2. La versión vieja `89e12bcba` se sacó con `94ab544e1`: antes de sumar la nueva, revertir ese revert |
+| Extracto en la app | `7eaded9d1`, y `bfa6ea46b` con dos retoques más (E4, rama `claude/e4-app-marketplace-20261225-h28`) | Paso 2. R2 aprobó el primero; faltan los retoques. La versión vieja `89e12bcba` se sacó con `94ab544e1`: antes de sumar la nueva, revertir ese revert |
 | 296 | `0b393c73a` | R4 y R5 conformes. Sin teléfono real |
 | 299 (#1201) | `c5b65fb87` | R4 conforme |
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 conforme |
 | Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | `b575dc935` (E4, sobre `759e7cb77`) | R2 y R7 conformes. Obligatorio. Pendiente sin frenar: quien quiere otro retiro igual todavía no puede confirmarlo; llega con la app de E2 |
 | Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | `6381968a3` (E4, encima del anterior) | R4 conforme por lectura; T1 en vivo. Kong y la app nueva salen juntos. Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
 | 303, semillas de tarifas sin repetidos | `c1d62f3a0` (E13, rama `claude/e13-semillas-sin-repetidos-20261226`, sobre `759e7cb77`) | R7 conforme (esquema y semillas; tarifas 445 pruebas, 0 fallas). R4 confirma la diferencia desde `4d2f017f0`. Obligatorio antes de subir a TEST. El control previo está en la guía de D1 |
-| 302: quien crea un grupo puede invitar por número | `043a4db38` (E12, rama `claude/e12-autenticador-20261225-h33`), en corrección | R5, con cuentas de servicio reales, y R4. Si no llega, paso 2 |
+| 302: quien crea un grupo puede invitar por número | `f4b6e333a` más un arreglo corto que falta subir (E12, rama `claude/e12-autenticador-20261225-h33`) | R4 conforme; R5 rechaza `f4b6e333a` hasta ese arreglo. Unir solo sobre la punta de E5. Si no llega, paso 2 |
 
 R4 aprobó la 303 en `c1d62f3a0`. Su visto del resto, sobre `759e7cb77`, quedó sin efecto hasta que `RutasPorRolContratoTest` dé verde.
 `test_listar_topicos.py` dio rojo una vez y verde once, sin causa conocida: si la CI lo muestra en rojo, investigarlo, no repetirlo.
