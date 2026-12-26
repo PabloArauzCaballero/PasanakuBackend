@@ -1,9 +1,11 @@
-Sobre la union de la cuota:
+Sobre e3de82e7b mas los arreglos de la revision:
 dart format --set-exit-if-changed lib test     0 cambiados
 dart analyze --fatal-infos .                   No issues found!
-flutter test (suite completa)                  +3255 ~4: All tests passed!
+flutter test (suite completa)                  +3251 ~4: All tests passed!
 verificar_frontend.py movil                    TODO OK
-regenerar.sh --rapido y generateOpenApiClients rc=0, generados en el commit (la corrida entera, sin --rapido, fue antes de la union)
+regenerar.sh (corrida entera)                  generados en el commit
 verificar_boveda.py                            TODO OK
 verificar_criterios.py                         Sin divergencias entre la boveda y el codigo.
 spotlessCheck / testBarrido                    BUILD SUCCESSFUL
+entregas          test 109, webTest 128, contractTest 9     0 fallos
+nucleo-financiero test 293, webTest 246, contractTest 30    0 fallos

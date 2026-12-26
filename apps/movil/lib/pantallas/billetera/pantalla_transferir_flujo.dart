@@ -16,13 +16,10 @@ mixin _FlujoDeTransferir on ConsumerState<PantallaTransferir> {
   /// La última que se mandó, con su evidencia: si quedó en duda se comprueba ESA, no otra.
   ({Transferencia que, String evidencia, String destinatario})? _enviada;
 
-  /// Hasta cuándo la persona ya vio lo que salió igual, y dijo que esta es otra.
-  DateTime? _vioHasta;
-
   /// A quién le llega (lo dice el servidor), si ya salió uno igual, el resumen (H6.S1.M4) y el
   /// código. Cerrar cualquiera de las hojas no envía nada.
   Future<void> _confirmarYEnviar() async {
-    _enviada = _vioHasta = null;
+    _enviada = null;
     final notifier = ref.read(transferirSaldoProvider.notifier);
     final que = Transferencia(
       cuentaOrigenId: widget.cuentaOrigenId,
@@ -39,7 +36,6 @@ mixin _FlujoDeTransferir on ConsumerState<PantallaTransferir> {
       cuentaId: que.cuentaOrigenId,
       monto: que.monto,
       moneda: monedaDeTransferencia,
-      alConfirmarQueEsOtro: (miradoEn) => _vioHasta = miradoEn,
     );
     if (!sigue || !mounted) return;
     final confirmo = await confirmarTransferencia(
@@ -69,7 +65,8 @@ mixin _FlujoDeTransferir on ConsumerState<PantallaTransferir> {
   }
 
   /// La manda y, si el servidor avisa que ya salió una igual a esa persona, pregunta (condición
-  /// 286). Una sola vez: no se repregunta por la que la persona acaba de ver.
+  /// 286). Siempre: lo que se miró antes del código dice que salió ese importe, no a quién, así que
+  /// no alcanza para dar por contestada esta pregunta.
   Future<void> _mandar() async {
     final (:que, :evidencia, :destinatario) = _enviada!;
     final notifier = ref.read(transferirSaldoProvider.notifier);
@@ -78,21 +75,17 @@ mixin _FlujoDeTransferir on ConsumerState<PantallaTransferir> {
     final igual = ref.read(transferirSaldoProvider).error;
     if (igual is! TransferenciaIgual) return;
     final cuando = igual.ejecutadaEn;
-    final vio = _vioHasta;
-    final esOtra =
-        (vio != null && cuando != null && !cuando.isAfter(vio)) ||
-        await esOtraTransferencia(
-          context,
-          monto: que.monto,
-          moneda: monedaDeTransferencia,
-          destinatario: '${que.valor} · $destinatario',
-          hace: cuando == null
-              ? null
-              : ref.read(ahoraProvider)().difference(cuando),
-        );
+    final esOtra = await esOtraTransferencia(
+      context,
+      monto: que.monto,
+      moneda: monedaDeTransferencia,
+      destinatario: '${que.valor} · $destinatario',
+      hace: cuando == null
+          ? null
+          : ref.read(ahoraProvider)().difference(cuando),
+    );
     if (!mounted) return;
     if (!esOtra) return ref.invalidate(transferirSaldoProvider);
-    _vioHasta = cuando ?? vio;
     await notifier.enviar(que, evidenciaMfa: evidencia, esOtra: true);
   }
 }

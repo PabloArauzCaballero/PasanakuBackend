@@ -72,8 +72,12 @@ void main() {
               if ('${o.data}'.contains('99990001')) {
                 return no(o, h, 'AP-CU18-01');
               }
+              if ('${o.data}'.contains('99990019')) {
+                return no(o, h, 'AP-CU18-19');
+              }
               ok(<String, dynamic>{
                 'numeroEnmascarado': '****4821',
+                'entidadFinanciera': 'Banco registrado',
                 'hayQueConfirmar': true,
                 'proposito': 'CUENTA_DESTINO',
                 'ligadura': <String, dynamic>{
@@ -188,6 +192,11 @@ void main() {
           const PantallaMiCuentaDeCobro(),
           () => doble(),
           (t) => cuenta(t, '99990001'),
+        ),
+        'cuenta-otro-banco': (
+          const PantallaMiCuentaDeCobro(),
+          () => doble(),
+          (t) => cuenta(t, '99990019'),
         ),
         'retiro-en-duda': (
           const PantallaRetirar(cuentaId: _cuenta),

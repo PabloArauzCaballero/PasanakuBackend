@@ -171,6 +171,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         var respuesta = new SalidaRegistroCuenta();
         respuesta.setCuentaId(salida.cuentaId());
         respuesta.setNumeroEnmascarado(salida.numeroEnmascarado());
+        respuesta.setEntidadFinanciera(salida.entidad());
         respuesta.setEstado(SalidaRegistroCuenta.EstadoEnum.fromValue(salida.estado()));
         respuesta.setEsNueva(salida.esNueva());
 
@@ -221,6 +222,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         ligadura.setClaveIdempotencia(acto.ligadura().clave());
         var respuesta = new CuentaPorConfirmar();
         respuesta.setNumeroEnmascarado(acto.numeroEnmascarado());
+        respuesta.setEntidadFinanciera(acto.entidad());
         respuesta.setHayQueConfirmar(acto.hayQueConfirmar());
         respuesta.setProposito(LigaduraDeCuenta.PROPOSITO);
         respuesta.setLigadura(ligadura);

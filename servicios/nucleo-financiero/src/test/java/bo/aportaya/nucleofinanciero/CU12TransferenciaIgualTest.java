@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -50,6 +51,20 @@ class CU12TransferenciaIgualTest extends BaseDeTransferenciaConfirmada {
                 transaccion);
     }
 
+    /** Cuenta, debe y haber de los asientos de esa transaccion. */
+    private List<String> asiento(UUID transaccion) {
+        return dslFixtura
+                .fetch(
+                        """
+                        SELECT c.codigo, m.debe, m.haber FROM nucleo_financiero.asiento_contable a
+                          JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
+                          JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+                         WHERE a.origen_id = ? ORDER BY a.numero, m.debe DESC
+                        """,
+                        transaccion)
+                .map(f -> f.get(0) + " " + f.get(1) + " " + f.get(2));
+    }
+
     @Test
     @DisplayName(
             "Dada una transferencia recién hecha · Cuando se manda otra igual con otra clave · Entonces AP-CU12-25 con cuál es, y no se mueve nada ni se gasta el código · Y si la persona dice que es otra, sale con esa misma clave y el mismo código")
@@ -73,6 +88,76 @@ class CU12TransferenciaIgualTest extends BaseDeTransferenciaConfirmada {
                 .isEqualTo(otra.json().path("transaccionId"));
         assertThat(saldos(billetera)).isEqualTo("920.00/0.00");
         assertThat(saldos(suBilletera)).isEqualTo("80.00/0.00");
+    }
+
+    @Test
+    @DisplayName(
+            "reintento · la clave avisada no se ejecuta sin decir que es otra, tampoco cuando la igual ya no es reciente o se reverso; confirmada, sale una sola vez")
+    void claveAvisada() {
+        UUID primera = hecha("40.00");
+        UUID clave = UUID.randomUUID();
+        assertThat(mandar("40.00", clave).codigo()).isEqualTo("AP-CU12-25");
+        fueHace(primera, 3600);
+        for (int i = 0; i < 3; i++) {
+            var otraVez = mandar("40.00", clave);
+            assertThat(otraVez.codigo()).isEqualTo("AP-CU12-25");
+            assertThat(otraVez.crudo()).as("el aviso dice siempre la misma").contains(primera.toString());
+        }
+        assertThat(saldos(billetera)).isEqualTo("960.00/0.00");
+        assertThat(consumidas()).isOne();
+
+        String evidencia = evidencia(destino, "40.00", clave, UUID.randomUUID());
+        var otra = confirmar("40.00", clave, evidencia);
+        assertThat(otra.estado()).isEqualTo(201);
+        UUID segunda = UUID.fromString(otra.json().path("transaccionId").asText());
+        assertThat(confirmar("40.00", clave, evidencia).json().path("transaccionId"))
+                .isEqualTo(otra.json().path("transaccionId"));
+        assertThat(saldos(billetera)).isEqualTo("920.00/0.00");
+        for (UUID hecha : List.of(primera, segunda)) {
+            assertThat(asiento(hecha)).hasSize(2).first().asString().endsWith("40.00 0.00");
+            assertThat(asiento(hecha)).last().asString().endsWith("0.00 40.00");
+            System.out.println("286 ASIENTO | transaccion=" + hecha + " | cuenta debe haber: " + asiento(hecha));
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · decir que es otra sin que se haya avisado no saltea el aviso, y lo avisado para un importe no confirma otro")
+    void esOtroSinAviso() {
+        hecha("40.00");
+        UUID clave = UUID.randomUUID();
+        String evidencia = evidencia(destino, "40.00", clave, UUID.randomUUID());
+        assertThat(confirmar("40.00", clave, evidencia).codigo()).isEqualTo("AP-CU12-25");
+        assertThat(confirmar("41.00", clave, evidencia(destino, "41.00", clave, UUID.randomUUID()))
+                        .codigo())
+                .isEqualTo("AP-CU12-06");
+        assertThat(saldos(billetera)).isEqualTo("960.00/0.00");
+        assertThat(confirmar("40.00", clave, evidencia).estado()).isEqualTo(201);
+
+        UUID nueva = UUID.randomUUID();
+        assertThat(confirmar("7.00", nueva, evidencia(destino, "7.00", nueva, UUID.randomUUID()))
+                        .estado())
+                .as("sin una igual, el campo no molesta")
+                .isEqualTo(201);
+        assertThat(saldos(billetera)).isEqualTo("913.00/0.00");
+    }
+
+    @Test
+    @DisplayName("concurrencia · la misma clave avisada, confirmada seis veces a la vez, sale una sola vez")
+    void confirmadaALaVez() throws Exception {
+        hecha("40.00");
+        UUID clave = UUID.randomUUID();
+        String evidencia = evidencia(destino, "40.00", clave, UUID.randomUUID());
+        assertThat(transferir("40.00", clave, evidencia).codigo()).isEqualTo("AP-CU12-25");
+        var ids = new java.util.HashSet<String>();
+        try (var hilos = Executors.newFixedThreadPool(6)) {
+            Callable<Http> una = () -> confirmar("40.00", clave, evidencia);
+            for (var f : hilos.invokeAll(java.util.Collections.nCopies(6, una))) {
+                ids.add(f.get().json().path("transaccionId").asText());
+            }
+        }
+        assertThat(ids).hasSize(1).doesNotContain("");
+        assertThat(saldos(billetera)).isEqualTo("920.00/0.00");
     }
 
     @Test

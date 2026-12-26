@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_movil/dominio/cu10_seguimiento_de_recarga.dart'
     show ahoraProvider;
 import 'package:aportaya_movil/dominio/cu12_cobro_por_qr.dart';
@@ -46,6 +48,9 @@ void main() {
   late bool listasAtrasadas;
   late String estadoDelRetiro;
 
+  /// El servidor recibió el código y todavía no contestó.
+  Completer<void>? verificacion;
+
   setUp(() {
     telefono = AlmacenEnMemoria();
     ahora = DateTime.utc(2026, 12, 26, 15);
@@ -55,6 +60,7 @@ void main() {
     desafios = [];
     listasAtrasadas = false;
     estadoDelRetiro = 'AUTORIZADA';
+    verificacion = null;
   });
 
   void servidor(RequestOptions o, RequestInterceptorHandler h) {
@@ -67,6 +73,12 @@ void main() {
     if (o.path == '/sesiones/desafios') {
       desafios.add(Map<String, dynamic>.from(o.data as Map));
       return h.next(o);
+    }
+    final espera = verificacion;
+    if (o.path.endsWith('/verificacion') && espera != null) {
+      verificacion = null;
+      espera.future.then((_) => h.next(o)).ignore();
+      return;
     }
     final mueve = const {
       '/billetera/retiros',
@@ -240,6 +252,28 @@ void main() {
         await t.tap(find.byKey(const ValueKey('pagar-qr')));
         await asentar(t);
     }
+  }
+
+  /// El código queda verificándose: el indicador gira y no hay un «quieto» que esperar.
+  Future<void> avanzar(WidgetTester t) async {
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> dejarVerificando(WidgetTester t) async {
+    await hastaElCodigo(t, _Acto.retiro);
+    await t.enterText(
+      find
+          .descendant(
+            of: find.byType(CampoOTP),
+            matching: find.byType(TextField),
+          )
+          .first,
+      '123456',
+    );
+    await avanzar(t);
+    expect(verificacion, isNull, reason: 'el servidor ya tiene el código');
   }
 
   Future<void> hacer(WidgetTester t, _Acto acto, {String monto = '50'}) async {
@@ -439,6 +473,72 @@ void main() {
       expect(claves, hasLength(2));
       expect(claves.toSet(), hasLength(1));
       expect(hechas, hasLength(1));
+    },
+  );
+
+  for (final otro in const ['50', '80']) {
+    testWidgets(
+      'retiro: el código contestado después de salir y volver no manda nada (importe $otro)',
+      (t) async {
+        final espera = verificacion = Completer<void>();
+        await abrir(t, _Acto.retiro);
+        await dejarVerificando(t);
+        expect(claves, isEmpty);
+        final navegador = t.state<NavigatorState>(find.byType(Navigator).first);
+        navegador
+            .pushReplacement(
+              MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+            )
+            .ignore();
+        await asentar(t);
+        navegador
+            .pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => const PantallaRetirar(cuentaId: _cuenta),
+              ),
+            )
+            .ignore();
+        await asentar(t);
+        if (find.text('Seguir').evaluate().isNotEmpty) {
+          await t.tap(find.text('Seguir'));
+          await asentar(t);
+        }
+        await teclearMonto(t, otro);
+        await t.pump();
+        espera.complete();
+        await asentar(t);
+        expect(claves, isEmpty, reason: 'nadie tocó nada en esta visita');
+        expect(hechas, isEmpty);
+        expect(find.text('Ver cuánto recibís'), findsOneWidget);
+
+        // Y retirarlo ahora pide otro código y sale una vez.
+        await t.tap(find.widgetWithText(FilledButton, 'Ver cuánto recibís'));
+        await asentar(t);
+        await t.tap(
+          find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
+        );
+        await asentar(t);
+        await escribirCodigo(t);
+        expect(desafios, hasLength(2));
+        expect(claves, hasLength(1));
+        expect(hechas, hasLength(1));
+      },
+    );
+  }
+
+  testWidgets(
+    'retiro: cambiar el importe mientras se verifica el código no manda ninguno de los dos',
+    (t) async {
+      final espera = verificacion = Completer<void>();
+      await abrir(t, _Acto.retiro);
+      await dejarVerificando(t);
+      await teclearMonto(t, '80');
+      await t.pump();
+      espera.complete();
+      await asentar(t);
+      expect(claves, isEmpty);
+      expect(hechas, isEmpty);
+      expect(find.text('Ver cuánto recibís'), findsOneWidget);
     },
   );
 

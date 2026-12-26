@@ -27,6 +27,9 @@ class _Entregas {
 
   /// Número → (id, estado).
   Map<String, ({String id, String estado})> cuentas;
+
+  /// El banco con que quedó cada cuenta: el que devuelve el servidor (6.3.0).
+  static const banco = 'Banco registrado';
   String? principal;
   final pedidos = <_Pedido>[];
   String? rechazoAlPreparar;
@@ -75,6 +78,7 @@ class _Entregas {
             '****${numero.substring(numero.length - 4)}',
             _destino,
             hay: previa == null,
+            banco: previa == null ? '${cuerpo['entidadFinanciera']}' : banco,
           ),
         );
       case '/cuentas-bancarias':
@@ -95,6 +99,7 @@ class _Entregas {
         return ok({
           'cuentaId': cuenta.id,
           'numeroEnmascarado': '****${numero.substring(numero.length - 4)}',
+          'entidadFinanciera': esNueva ? cuerpo['entidadFinanciera'] : banco,
           'estado': cuenta.estado,
           'esNueva': esNueva,
         }, esNueva ? 201 : 200);
@@ -134,8 +139,10 @@ class _Entregas {
     String enmascarado,
     String destino, {
     required bool hay,
+    String banco = banco,
   }) => {
     'numeroEnmascarado': enmascarado,
+    'entidadFinanciera': banco,
     'hayQueConfirmar': hay,
     'proposito': 'CUENTA_DESTINO',
     'ligadura': {
@@ -341,6 +348,9 @@ void main() {
       await avanzar(t);
       await escribir(t, '10000001111');
       expect(servidor.principal, _vieja);
+      // El banco del servidor, no el que se acaba de escribir.
+      expect(find.text('Banco registrado · •••• 1111'), findsOneWidget);
+      expect(find.text('Banco de prueba · •••• 1111'), findsNothing);
       expect(
         (desafios.single['ligadura'] as Map)['instrumentoDestinoId'],
         _nueva,
@@ -355,8 +365,27 @@ void main() {
         evidenciaDePrueba,
       );
       expect(find.textContaining('1111'), findsOneWidget);
+      expect(find.textContaining('Banco registrado'), findsOneWidget);
     },
   );
+
+  testWidgets('la que ya era la principal: muestra el banco del servidor', (
+    t,
+  ) async {
+    final servidor = _Entregas(
+      cuentas: {'10000001111': (id: _nueva, estado: 'VERIFICADA')},
+      principal: _nueva,
+    );
+    await abrir(t, servidor);
+    await t.ensureVisible(find.text('Cambiar de cuenta'));
+    await t.tap(find.text('Cambiar de cuenta'));
+    await avanzar(t);
+    await escribir(t, '10000001111');
+    expect(desafios, isEmpty);
+    expect(servidor.principal, _nueva);
+    expect(find.textContaining('Banco registrado'), findsOneWidget);
+    expect(find.textContaining('Banco de prueba'), findsNothing);
+  });
 
   testWidgets('desistir del cambio deja la cuenta anterior', (t) async {
     final servidor = _Entregas(
@@ -386,6 +415,7 @@ void main() {
       ('AP-CU18-03', 'Ese número no parece de una cuenta'),
       ('AP-CU18-05', 'La moneda no coincide'),
       ('AP-CU18-06', 'Ya registraste el máximo de cuentas'),
+      ('AP-CU18-19', 'con otro banco, tipo de cuenta o moneda'),
     ]) {
       testWidgets(codigo, (t) async {
         final servidor = _Entregas()..rechazoAlPreparar = codigo;

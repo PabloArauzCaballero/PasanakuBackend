@@ -28,6 +28,7 @@ e.EntradaRegistroCuenta registroDesde(
 CuentaPorConfirmar cuentaPorConfirmarDesde(e.CuentaPorConfirmar c) =>
     CuentaPorConfirmar(
       numeroEnmascarado: c.numeroEnmascarado,
+      entidadFinanciera: c.entidadFinanciera,
       hayQueConfirmar: c.hayQueConfirmar,
       operacion: OperacionAConfirmar(
         proposito: PropositoDeConfirmacion.values.firstWhere(

@@ -26630,6 +26630,13 @@
           "descripcion": "lo unico que se muestra — los ultimos cuatro digitos"
         },
         {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "6.3.0 · siempre presente; el banco con que quedo registrada"
+        },
+        {
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
@@ -26657,6 +26664,7 @@
     "payloadRespuesta": {
       "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "numeroEnmascarado": "Ejemplo de texto",
+      "entidadFinanciera": "Ejemplo de texto",
       "estado": "PENDIENTE",
       "esNueva": true
     },
@@ -26788,6 +26796,13 @@
           "descripcion": "Para mostrarla antes de confirmar."
         },
         {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "6.3.0 · siempre presente; el banco registrado si la cuenta ya esta"
+        },
+        {
           "nombre": "hayQueConfirmar",
           "tipo": "boolean",
           "requerido": true,
@@ -26821,6 +26836,7 @@
     },
     "payloadRespuesta": {
       "numeroEnmascarado": "Ejemplo de texto",
+      "entidadFinanciera": "Ejemplo de texto",
       "hayQueConfirmar": true,
       "proposito": "Ejemplo de texto",
       "ligadura": {
@@ -26911,6 +26927,13 @@
           "descripcion": "Para mostrarla antes de confirmar."
         },
         {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "6.3.0 · siempre presente; el banco registrado si la cuenta ya esta"
+        },
+        {
           "nombre": "hayQueConfirmar",
           "tipo": "boolean",
           "requerido": true,
@@ -26938,6 +26961,7 @@
     },
     "payloadRespuesta": {
       "numeroEnmascarado": "Ejemplo de texto",
+      "entidadFinanciera": "Ejemplo de texto",
       "hayQueConfirmar": true,
       "proposito": "Ejemplo de texto",
       "ligadura": {
@@ -27384,6 +27408,12 @@
         "codigo": "AP-CU18-17",
         "http": null,
         "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU18-18 SEGUNDO_FACTOR_INVALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU18-19",
+        "http": null,
+        "condicion": "CUENTA_CON_OTROS_DATOS · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada (6.3.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -77781,7 +77811,7 @@
           "tipo": "boolean",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La persona ya vio que hay una transferencia igual y reciente (AP-CU12-25) y confirma que esta es otra (3.46.0). Ausente, se avisa."
+          "descripcion": "La persona ya vio que hay una transferencia igual y reciente (AP-CU12-25) y confirma que esta es otra (3.46.0). Vale solo si esta misma `Idempotency-Key` fue avisada; ausente, la avisada no se ejecuta."
         }
       ]
     },

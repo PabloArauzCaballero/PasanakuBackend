@@ -19,7 +19,6 @@ Future<bool> esOtroPago(
   required String monto,
   required String moneda,
   ActoQueMuevePlata acto = ActoQueMuevePlata.pago,
-  void Function(DateTime miradoEn)? alConfirmarQueEsOtro,
 }) async {
   final hallado = await ref
       .read(buscadorDePagoIgualProvider.notifier)
@@ -58,9 +57,6 @@ Future<bool> esOtroPago(
       onCancelar: () => Navigator.of(context).pop(false),
     ),
   );
-  if (sigue == true && hallado is HayPagoIgual) {
-    alConfirmarQueEsOtro?.call(hallado.miradoEn);
-  }
   return sigue ?? false;
 }
 

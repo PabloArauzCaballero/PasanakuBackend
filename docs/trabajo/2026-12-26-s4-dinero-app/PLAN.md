@@ -89,18 +89,19 @@ app llegan juntos, con el interruptor en su valor seguro.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Traer `0c9c8e696` | Compila y sus pruebas pasan con base real | `./gradlew :servicios:nucleo-financiero:test --tests '*Igual*'` → verde | HECHO |
+| H4.S1.M1 | Traer `0c9c8e696` | Compila y sus pruebas pasan con base real | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*TransferenciaIgual*'` → 8 pruebas, 0 fallos | HECHO |
 | H4.S1.M2 | App: AP-CU12-25 pregunta y repite con `esOtro` | Misma clave y misma evidencia | `flutter test test/billetera/transferencia_igual_test.dart` → verde | HECHO |
 
 ### H4.S2 — Pagar la cuota con código
 **CA:** la cuota pide el código ligado a esa cuota y su importe; con el interruptor apagado, la app vieja sigue pagando.
 **DoD:** pruebas de aportes, identidad y nucleo-financiero con base real y la prueba de la app
-**Estado:** HECHO
+**Estado:** DESCARTADO en esta entrega: lo decide la persona dueña (avisó la coordinación el 2026-12-26). El trabajo queda en `811240c82`, que no
+forma parte de esta línea.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S2.M1 | Traer el servidor de `f4ba6eaa7` | Compila y sus pruebas pasan con base real | pruebas de los tres servicios → verde | HECHO |
-| H4.S2.M2 | App: el código de la cuota | El pago lleva la evidencia y la misma clave al repetir | `flutter test test/pasanaku/cuota_con_codigo_test.dart` → verde | HECHO |
+| H4.S2.M1 | Traer el servidor de `f4ba6eaa7` | Compila y sus pruebas pasan con base real | pruebas de los tres servicios → verde | DESCARTADO |
+| H4.S2.M2 | App: el código de la cuota | El pago lleva la evidencia y la misma clave al repetir | `flutter test test/pasanaku/cuota_con_codigo_test.dart` → verde | DESCARTADO |
 
 ## H5 — Controles y reporte
 **CA:** los controles pedidos corren y su resultado queda escrito.
@@ -117,6 +118,27 @@ app llegan juntos, con el interruptor en su valor seguro.
 | H5.S1.M1 | Controles de la app | Sin avisos | `dart format`, `dart analyze --fatal-infos`, `verificar_frontend.py movil` → 0 | HECHO |
 | H5.S1.M2 | Controles del repo | Sin divergencia | `regenerar.sh`, `verificar_boveda.py`, `verificar_criterios.py` → 0 | HECHO |
 | H5.S1.M3 | Controles de Java, si se tocó | Verde | `spotlessCheck`, `testBarrido` → 0 | HECHO |
+
+## H6 — Arreglos de la revisión de `e3de82e7b`
+**CA:** Dado cada punto de la revisión, cuando se repite su caso, entonces el resultado es el correcto y hay una prueba que falla sin
+el arreglo.
+**DoD:** `evidencia/arreglos-de-la-revision.txt`: cada prueba en rojo sin su arreglo y en verde con él.
+**Estado:** HECHO
+
+### H6.S1 — Los arreglos
+**CA:** los seis puntos cerrados, sin aflojar pruebas.
+**DoD:** suite de la app, `*CU18*` y `*CU12*` con base real, web y contrato de los dos servicios
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | A1, servidor: el mismo número con otros datos | AP-CU18-19 al preparar y al registrar, aunque sea la principal; no cambia nada | `integrationTest --tests '*MismoNumero*'` → 2, 0 fallos | HECHO |
+| H6.S1.M2 | A1, app: mostrar lo que devolvió el servidor | La hoja y la cuenta guardada llevan el banco del servidor | `flutter test test/pasanaku/cuenta_destino_con_codigo_test.dart` → verde | HECHO |
+| H6.S1.M3 | A2: solo cuenta el desafío vigente | Ningún retiro sale sin un toque en esa visita | `flutter test test/billetera/misma_clave_tras_cerrar_test.dart` → verde | HECHO |
+| H6.S1.M4 | A3: AP-CU12-25 siempre pregunta | Nunca se manda `esOtro` sin contestar por esa transferencia | `flutter test test/billetera/transferencia_igual_test.dart` → verde | HECHO |
+| H6.S1.M5 | A4 y M1: el servidor guarda la clave avisada | Sin `esOtro` no se ejecuta nunca; `esOtro` vale solo para una clave avisada | `integrationTest --tests '*TransferenciaIgual*'` → 8, 0 fallos | HECHO |
+| H6.S1.M6 | M2: terminar compara la operación | Una respuesta de otra operación o de otra persona no borra la guardada | `flutter test test/dominio/operacion_que_termina_test.dart` → 3 en verde | HECHO |
+| H6.S1.M7 | B3: el DoD de la 286 corre sus pruebas | Usa `integrationTest` y dice cuántas | mismo comando de H6.S1.M5 → 8 | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

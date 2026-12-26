@@ -129,6 +129,8 @@ class AlmacenDeOperacionEnDuda {
   /// Deja de estar en duda y queda para repetir. Primero se guarda y después se borra: un corte en
   /// el medio no la pierde.
   Future<void> apartar(OperacionEnDuda o, DateTime ahora) async {
+    // Mientras se averiguaba pudo entrar otra persona: no se le anota lo que no es suyo.
+    if ((await leer())?.clave != o.clave) return;
     await _sinFrenar(
       _porRepetir,
       (clave) => _almacen.guardar(clave, o.apartadaEn(ahora).texto),
@@ -137,10 +139,14 @@ class AlmacenDeOperacionEnDuda {
   }
 
   /// Se sabe cómo terminó: la próxima igual es otra operación.
+  ///
+  /// La respuesta puede llegar cuando lo guardado ya es otra operación, o entró otra persona al
+  /// mismo teléfono: solo se borra la que terminó.
   Future<void> terminar(String claveDeLaOperacion) async {
-    await borrar();
-    if ((await _leer(_porRepetir))?.clave == claveDeLaOperacion) {
-      await _sinFrenar(_porRepetir, _almacen.borrar);
+    for (final cual in const [_enDuda, _porRepetir]) {
+      if ((await _leer(cual))?.clave == claveDeLaOperacion) {
+        await _sinFrenar(cual, _almacen.borrar);
+      }
     }
   }
 

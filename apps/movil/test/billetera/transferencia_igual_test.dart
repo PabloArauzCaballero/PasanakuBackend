@@ -194,11 +194,15 @@ void main() {
   });
 
   testWidgets(
-    'la que ya vio y confirmó antes del código no se pregunta dos veces',
+    'haber visto antes del código que salió ese importe no contesta por esta persona: se pregunta',
     (t) async {
       listaDeMovimientosLaMuestra = true;
       await transferir(t);
-      expect(pregunta, findsNothing);
+      expect(pregunta, findsOneWidget);
+      expect(hechas, isEmpty);
+      expect(pedidos.single.cuerpo.containsKey('esOtro'), isFalse);
+      await t.tap(find.text('Sí, es otra transferencia'));
+      await asentar(t);
       expect(pedidos.last.cuerpo['esOtro'], isTrue);
       expect(hechas, hasLength(1));
       expect(find.text('Transferencia hecha'), findsOneWidget);

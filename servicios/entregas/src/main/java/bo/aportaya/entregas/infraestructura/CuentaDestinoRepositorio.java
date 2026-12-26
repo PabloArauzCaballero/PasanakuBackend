@@ -246,7 +246,9 @@ public class CuentaDestinoRepositorio {
                 DSL.field("es_principal", Boolean.class),
                 DSL.field("estado_verificacion", String.class),
                 DSL.field("verificada_en", OffsetDateTime.class),
-                DSL.field("bloqueada_hasta", OffsetDateTime.class));
+                DSL.field("bloqueada_hasta", OffsetDateTime.class),
+                DSL.field("entidad_financiera", String.class),
+                DSL.field("tipo_cuenta", String.class));
     }
 
     private Cuenta aCuenta(org.jooq.Record f) {
@@ -261,7 +263,9 @@ public class CuentaDestinoRepositorio {
                 f.get("es_principal", Boolean.class),
                 f.get("estado_verificacion", String.class),
                 f.get("verificada_en", OffsetDateTime.class),
-                f.get("bloqueada_hasta", OffsetDateTime.class));
+                f.get("bloqueada_hasta", OffsetDateTime.class),
+                f.get("entidad_financiera", String.class),
+                f.get("tipo_cuenta", String.class));
     }
 
     public record Cuenta(
@@ -275,7 +279,9 @@ public class CuentaDestinoRepositorio {
             boolean esPrincipal,
             String estadoVerificacion,
             OffsetDateTime verificadaEn,
-            OffsetDateTime bloqueadaHasta) {
+            OffsetDateTime bloqueadaHasta,
+            String entidad,
+            String tipo) {
 
         public boolean estaVerificada() {
             return "VERIFICADA".equals(estadoVerificacion);

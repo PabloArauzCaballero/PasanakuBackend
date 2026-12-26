@@ -75,6 +75,29 @@ public class RegistroDeIdempotencia {
             int codigoHttp,
             String cuerpoJson,
             OffsetDateTime ahora) {
+        guardar(
+                dsl,
+                usuarioId,
+                operacion,
+                clave,
+                huella,
+                codigoHttp,
+                cuerpoJson,
+                ahora,
+                ahora.plusHours(VIGENCIA_HORAS));
+    }
+
+    /** Igual, para lo que hay que recordar mas que una respuesta repetible. */
+    public void guardar(
+            DSLContext dsl,
+            UUID usuarioId,
+            String operacion,
+            String clave,
+            String huella,
+            int codigoHttp,
+            String cuerpoJson,
+            OffsetDateTime ahora,
+            OffsetDateTime expiraEn) {
         dsl.insertInto(DSL.table(DSL.name("nucleo_financiero", "respuesta_idempotente")))
                 .set(DSL.field("id", UUID.class), UUID.randomUUID())
                 .set(DSL.field("usuario_id", UUID.class), usuarioId)
@@ -84,7 +107,7 @@ public class RegistroDeIdempotencia {
                 .set(DSL.field("codigo_http", Short.class), (short) codigoHttp)
                 .set(DSL.field("cuerpo_respuesta", JSONB.class), JSONB.valueOf(cuerpoJson))
                 .set(DSL.field("registrada_en", OffsetDateTime.class), ahora)
-                .set(DSL.field("expira_en", OffsetDateTime.class), ahora.plusHours(VIGENCIA_HORAS))
+                .set(DSL.field("expira_en", OffsetDateTime.class), expiraEn)
                 .execute();
     }
 }
