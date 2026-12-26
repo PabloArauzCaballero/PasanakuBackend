@@ -55,6 +55,8 @@ COMMENT ON COLUMN conversaciones.boleto_tiempo_real.ambito IS 'CK, NULL';
 ALTER TABLE conversaciones.ticket_atencion ADD COLUMN IF NOT EXISTS cuenta_suspendida BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE conversaciones.ticket_atencion ADD COLUMN IF NOT EXISTS referencia_verificada BOOLEAN;
 COMMENT ON COLUMN conversaciones.ticket_atencion.referencia_verificada IS 'NULL';
+ALTER TABLE conversaciones.ticket_atencion ADD COLUMN IF NOT EXISTS vencimiento_avisado TIMESTAMPTZ;
+COMMENT ON COLUMN conversaciones.ticket_atencion.vencimiento_avisado IS 'NULL';
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
 ALTER TABLE cumplimiento.declaracion_origen_fondos ADD COLUMN IF NOT EXISTS destino VARCHAR(300);

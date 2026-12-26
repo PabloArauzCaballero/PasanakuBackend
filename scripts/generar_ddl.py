@@ -214,6 +214,8 @@ COLUMNAS_AGREGADAS = {
     ("cotizacion_comision", "huella_pedido"),
     # Si el dueno de la operacion confirmo que es de quien abrio el ticket. NULL sin operacion y en los de antes.
     ("ticket_atencion", "referencia_verificada"),
+    # El vencimiento que ya se le aviso al equipo; NULL si ninguno. Los vencidos de antes se avisan una vez.
+    ("ticket_atencion", "vencimiento_avisado"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),

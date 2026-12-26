@@ -88,7 +88,7 @@ export const ErroresCU161 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `conversaciones.ticket_actualizado` | `TrabajoDeSoporte` | `TICKET_ATENDER` |
+| `conversaciones.ticket_actualizado` · `conversaciones.ticket_respondido` · `conversaciones.ticket_vencido` | `TrabajoDeSoporte` | `TICKET_ATENDER` |
 
 ## Interfaz
 
@@ -141,6 +141,14 @@ Entonces el plazo cuenta desde la reapertura y no nace vencido
 Dado un ticket sin responder
 Cuando sube la prioridad
 Entonces se adelantan los dos vencimientos y no se regala lo ya consumido
+
+Dado un ticket que pasó su plazo
+Cuando corre el control de vencidos
+Entonces el equipo recibe un solo aviso por ese vencimiento
+
+Dado un ticket atendido
+Cuando soporte escribe y cuando escribe la persona
+Entonces solo lo de soporte le avisa a la persona, sin el texto
 ```
 
 ## Ver también

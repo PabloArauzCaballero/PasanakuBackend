@@ -6221,6 +6221,7 @@ COMMENT ON COLUMN conversaciones.ticket_atencion.asignado_a IS '[NEGOCIO] Refere
 COMMENT ON COLUMN conversaciones.ticket_atencion.referencia_tipo IS '[NEGOCIO] Atributo que representa referencia tipo en el modelo de `ticket_atencion`. [SISTEMA] varchar(20), opcional.';
 COMMENT ON COLUMN conversaciones.ticket_atencion.referencia_id IS '[NEGOCIO] Identificador de referencia para el concepto de referencia en `ticket_atencion`. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN conversaciones.ticket_atencion.referencia_verificada IS '[NEGOCIO] Atributo que representa referencia verificada en el modelo de `ticket_atencion`. [SISTEMA] boolean, opcional.';
+COMMENT ON COLUMN conversaciones.ticket_atencion.vencimiento_avisado IS '[NEGOCIO] Atributo que representa vencimiento avisado en el modelo de `ticket_atencion`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN conversaciones.ticket_atencion.ultima_secuencia IS '[NEGOCIO] Atributo que representa ultima secuencia en el modelo de `ticket_atencion`. [SISTEMA] bigint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN conversaciones.ticket_atencion.ultima_version IS '[NEGOCIO] Atributo que representa ultima version en el modelo de `ticket_atencion`. [SISTEMA] bigint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN conversaciones.ticket_atencion.leido_persona IS '[NEGOCIO] Atributo que representa leido persona en el modelo de `ticket_atencion`. [SISTEMA] bigint, obligatoria (NOT NULL).';

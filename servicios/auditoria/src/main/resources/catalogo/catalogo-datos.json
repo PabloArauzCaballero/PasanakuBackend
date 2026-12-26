@@ -68,7 +68,7 @@
    "descripcion": "Conversaciones del marketplace. Que cliente y socio conversen en tiempo real sin perder ni duplicar un mensaje.",
    "tablas": 21,
    "tablasDeNegocio": 18,
-   "columnas": 188,
+   "columnas": 189,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 0,
@@ -16895,6 +16895,16 @@
      "negocio": "Atributo que representa referencia verificada en el modelo de ticket_atencion.",
      "origenNegocio": "convencion",
      "sistema": "BOOLEAN, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vencimiento_avisado",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa vencimiento avisado en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
