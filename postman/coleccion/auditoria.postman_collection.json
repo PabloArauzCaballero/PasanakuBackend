@@ -445,7 +445,7 @@
         "description": "## Contestar y cerrar una solicitud\n\nLa persona lee la respuesta en la app. Un pedido de borrar solo se puede rechazar por aca.\n\n| | |\n| --- | --- |\n| **Servicio** | `auditoria` |\n| **Operacion** | `responderDerecho` |\n| **Ruta** | `POST /api/v1/auditoria/derechos/{solicitudId}/respuesta` |\n| **Permiso** | `DERECHOS_DATOS_ATENDER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU07-05` | Solicitud no resoluble |\n| `AP-CU07-06` | Misma persona |\n| `AP-CU07-07` | Respuesta no corresponde |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"resultado\": \"ATENDIDA\",\n  \"respuesta\": \"aaaaa\"\n}",
+          "raw": "{\n  \"respuesta\": \"CUMPLIDO\",\n  \"notaInterna\": \"notaInterna-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"

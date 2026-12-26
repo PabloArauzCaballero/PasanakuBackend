@@ -55,13 +55,13 @@ export function conNombreLegible(retenido: string): string {
 }
 
 const entre = (texto: string, minimo: number, maximo: number) => texto.trim().length >= minimo && texto.trim().length <= maximo
-export type ErroresDeRespuesta = { resultado?: string; respuesta?: string }
+export type ErroresDeRespuesta = { respuesta?: string; nota?: string }
 export type ErroresDeBorrado = { fecha?: string; motivo?: string }
 
 /** Lo mismo que exige el contrato, dicho campo por campo. */
-export function validarRespuesta(resultado: string | null, respuesta: string): ErroresDeRespuesta {
+export function validarRespuesta(respuesta: string | null, nota: string): ErroresDeRespuesta {
   const e = textosDerechos.errores
-  return { ...(resultado ? {} : { resultado: e.resultado }), ...(entre(respuesta, 20, 2000) ? {} : { respuesta: e.respuesta }) }
+  return { ...(respuesta ? {} : { respuesta: e.respuesta }), ...(entre(nota, 0, 2000) ? {} : { nota: e.nota }) }
 }
 export function validarBorrado(fecha: string, motivo: string, hoy: string): ErroresDeBorrado {
   const e = textosDerechos.errores

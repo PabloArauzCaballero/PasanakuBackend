@@ -1,7 +1,9 @@
 package bo.aportaya.auditoria.aplicacion;
 
+import bo.aportaya.auditoria.dominio.RespuestaFija;
 import bo.aportaya.auditoria.dominio.RetencionLegal;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos;
+import bo.aportaya.auditoria.dominio.TipoDeSolicitud;
 import bo.aportaya.auditoria.infraestructura.AnonimizacionRepositorio;
 import bo.aportaya.auditoria.infraestructura.PoliticaRetencionRepositorio;
 import bo.aportaya.auditoria.infraestructura.SolicitudDatosRepositorio;
@@ -19,7 +21,6 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.exception.DataAccessException;
@@ -39,8 +40,6 @@ public class AtenderDerechosDeDatos {
     static final CodigoError NO_RESOLUBLE = CodigoError.de(7, 5);
     static final CodigoError MISMA_PERSONA = CodigoError.de(7, 6);
     static final CodigoError RESPUESTA_NO_CORRESPONDE = CodigoError.de(7, 7);
-    private static final Set<String> RESULTADOS =
-            Set.of(SolicitudDeDatos.ATENDIDA, SolicitudDeDatos.PARCIAL, SolicitudDeDatos.RECHAZADA);
 
     private final Datos datos;
     private final SolicitudDatosRepositorio solicitudes;
@@ -95,13 +94,14 @@ public class AtenderDerechosDeDatos {
                     "CU-07: atender un derecho sobre datos personales",
                     ipOrigen,
                     ahora());
+            boolean esPropia = s.titularId().equals(ctx.usuarioId());
             return new Detalle(
                     s,
-                    s.titularId().equals(ctx.usuarioId()),
+                    esPropia,
                     s.borrado()
                             .map(b -> b.propuestoPor().equals(ctx.usuarioId()))
                             .orElse(false),
-                    s.esBorrado()
+                    s.esBorrado() && !esPropia
                             ? s.ultimaActividad()
                                     .map(d -> repartir(dsl, d))
                                     .map(RetencionLegal.Desenlace::retenidasPorLey)
@@ -110,22 +110,31 @@ public class AtenderDerechosDeDatos {
         });
     }
 
-    /** Contesta y cierra. Un borrado solo se puede rechazar por aca: cumplirlo exige las dos firmas y su constancia. */
+    /**
+     * Contesta y cierra. Lo que lee la persona es un texto fijo que se elige ({@link RespuestaFija}); la nota queda adentro. Un borrado
+     * solo se puede rechazar por aca: cumplirlo exige las dos firmas y su constancia.
+     */
     @Transactional
-    public SolicitudDeDatos responder(UUID id, String resultado, String respuesta, ContextoSesion ctx) {
-        if (!RESULTADOS.contains(resultado)) {
-            throw new ErrorDeNegocio(RESPUESTA_NO_CORRESPONDE, "Ese resultado no existe.");
-        }
+    public SolicitudDeDatos responder(
+            UUID id, RespuestaFija respuesta, Optional<String> notaInterna, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             var s = abierta(dsl, id, ctx);
-            if (s.esBorrado()
-                    && (!SolicitudDeDatos.RECHAZADA.equals(resultado)
-                            || s.borrado().isPresent())) {
+            var tipo = TipoDeSolicitud.valueOf(s.tipo());
+            if (!respuesta.sirvePara(tipo) || s.borrado().isPresent()) {
                 throw new ErrorDeNegocio(
                         RESPUESTA_NO_CORRESPONDE,
-                        "Un pedido de borrar los datos se cumple con dos firmas y la constancia de que se hizo.");
+                        s.esBorrado()
+                                ? "Un pedido de borrar los datos se cumple con dos firmas y la constancia de que se hizo."
+                                : "Esa respuesta no corresponde a lo que pidio.");
             }
-            exigir(solicitudes.cerrar(dsl, id, resultado, respuesta.strip(), ctx.usuarioId(), ahora()));
+            exigir(solicitudes.cerrar(
+                    dsl,
+                    id,
+                    respuesta,
+                    respuesta.para(tipo),
+                    notaInterna.map(String::strip).filter(n -> !n.isEmpty()),
+                    ctx.usuarioId(),
+                    ahora()));
             return solicitudes.ver(dsl, id).orElseThrow();
         });
     }

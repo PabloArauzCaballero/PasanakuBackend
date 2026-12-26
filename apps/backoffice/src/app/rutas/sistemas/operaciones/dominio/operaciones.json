@@ -4454,11 +4454,35 @@
           "descripcion": "Quien mira propuso el borrado y no lo puede confirmar."
         },
         {
+          "nombre": "esperaConfirmacion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hay un borrado propuesto que falta confirmar. A quien lo pidio no se le dice."
+        },
+        {
           "nombre": "borradoAprobado",
           "tipo": "boolean",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo borradoAprobado de la operación"
+        },
+        {
+          "nombre": "notaInterna",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que dejo escrito quien contesto. Nunca se le muestra a quien pidio."
+        },
+        {
+          "nombre": "respuestasPosibles",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que se le puede contestar a ese pedido. Vacio si esta cerrado o es de quien mira."
         },
         {
           "nombre": "motivoDelBorrado",
@@ -4501,7 +4525,12 @@
       "atendidaEn": "2026-10-20T14:30:00Z",
       "esPropia": true,
       "propuestoPorVos": true,
+      "esperaConfirmacion": true,
       "borradoAprobado": true,
+      "notaInterna": "valor",
+      "respuestasPosibles": [
+        {}
+      ],
       "motivoDelBorrado": "valor",
       "ultimaActividad": "2026-10-20",
       "retenidoPorLey": [
@@ -4566,18 +4595,21 @@
       "nombre": "EntradaRespuestaDeDerecho",
       "campos": [
         {
-          "nombre": "resultado",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: ATENDIDA, PARCIAL, RECHAZADA",
-          "descripcion": "Campo resultado de la operación"
-        },
-        {
           "nombre": "respuesta",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^\\s*\\S[\\s\\S]*\\S\\s*$; Máx: 2000",
-          "descripcion": "Campo respuesta de la operación"
+          "validacion": "@NotNull / Requerido; Valores: CUMPLIDO, EN_PARTE_POR_LEY, EN_PARTE_SIN_RESPALDO, SIN_RESPALDO",
+          "descripcion": "Una de `respuestasPosibles`. El texto que lee la persona es fijo; nadie lo escribe."
+        },
+        {
+          "nombre": "notaInterna",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 2000",
+          "descripcion": "La persona nunca la ve."
         }
       ]
     },
@@ -4608,8 +4640,8 @@
       ]
     },
     "payloadEjemplo": {
-      "resultado": "ATENDIDA",
-      "respuesta": "Ejemplo de texto"
+      "respuesta": "CUMPLIDO",
+      "notaInterna": "valor"
     },
     "payloadRespuesta": {
       "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

@@ -3,8 +3,10 @@ package bo.aportaya.auditoria.web;
 import bo.aportaya.auditoria.aplicacion.AtenderDerechosDeDatos;
 import bo.aportaya.auditoria.aplicacion.AtenderDerechosDeDatos.Cursor;
 import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos;
+import bo.aportaya.auditoria.dominio.RespuestaFija;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos.Borrado;
+import bo.aportaya.auditoria.dominio.TipoDeSolicitud;
 import bo.aportaya.auditoria.web.generado.modelo.DatoQueSeConserva;
 import bo.aportaya.auditoria.web.generado.modelo.DerechoAtendido;
 import bo.aportaya.auditoria.web.generado.modelo.DetalleDeDerecho;
@@ -16,6 +18,7 @@ import bo.aportaya.auditoria.web.generado.modelo.FilaDeDerecho;
 import bo.aportaya.auditoria.web.generado.modelo.MiDerecho;
 import bo.aportaya.auditoria.web.generado.modelo.MisDerechos;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeDerechos;
+import bo.aportaya.auditoria.web.generado.modelo.RespuestaPosible;
 import bo.aportaya.auditoria.web.generado.modelo.SalidaDerechos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -93,9 +96,11 @@ class DerechosDeDatosWeb {
         Optional<Cursor> desde = despuesDe == null || despuesDeId == null
                 ? Optional.empty()
                 : Optional.of(new Cursor(despuesDe, despuesDeId));
-        var p = atender.cola(!Boolean.FALSE.equals(abiertas), desde, limite, sesion.actual());
+        var ctx = sesion.actual();
+        UUID quien = ctx.usuarioId();
+        var p = atender.cola(!Boolean.FALSE.equals(abiertas), desde, limite, ctx);
         var salida = new PaginaDeDerechos()
-                .items(p.items().stream().map(DerechosDeDatosWeb::fila).toList());
+                .items(p.items().stream().map(s -> fila(s, quien)).toList());
         p.proximo().ifPresent(c -> salida.proximoDespuesDe(c.limite()).proximoDespuesDeId(c.id()));
         return salida;
     }
@@ -117,13 +122,31 @@ class DerechosDeDatosWeb {
                 .esPropia(d.esPropia())
                 .propuestoPorVos(d.propuestoPorVos())
                 .borradoAprobado(s.borradoConfirmado())
-                .motivoDelBorrado(s.borrado().map(Borrado::motivo).orElse(null))
-                .ultimaActividad(s.ultimaActividad().orElse(null))
-                .retenidoPorLey(d.retenidasPorLey());
+                // Quien trabaja aca y pidio lo suyo ve lo mismo que en la app: ni la propuesta, ni su motivo, ni la
+                // nota.
+                .esperaConfirmacion(!d.esPropia() && esperaConfirmacion(s))
+                .notaInterna(d.esPropia() ? null : s.notaInterna().orElse(null))
+                .motivoDelBorrado(
+                        d.esPropia() ? null : s.borrado().map(Borrado::motivo).orElse(null))
+                .ultimaActividad(d.esPropia() ? null : s.ultimaActividad().orElse(null))
+                .retenidoPorLey(d.retenidasPorLey())
+                .respuestasPosibles(
+                        s.abierta() && !d.esPropia()
+                                ? RespuestaFija.de(TipoDeSolicitud.valueOf(s.tipo())).stream()
+                                        .map(r -> new RespuestaPosible()
+                                                .respuesta(RespuestaPosible.RespuestaEnum.fromValue(r.name()))
+                                                .resultado(RespuestaPosible.ResultadoEnum.fromValue(r.resultado()))
+                                                .texto(r.para(TipoDeSolicitud.valueOf(s.tipo()))))
+                                        .toList()
+                                : List.of());
     }
 
     DerechoAtendido responder(UUID id, EntradaRespuestaDeDerecho cuerpo) {
-        return atendido(atender.responder(id, cuerpo.getResultado().getValue(), cuerpo.getRespuesta(), firma(id)));
+        return atendido(atender.responder(
+                id,
+                RespuestaFija.valueOf(cuerpo.getRespuesta().getValue()),
+                Optional.ofNullable(cuerpo.getNotaInterna()),
+                firma(id)));
     }
 
     DerechoAtendido proponerBorrado(UUID id, EntradaBorradoDeDatos cuerpo) {
@@ -164,7 +187,11 @@ class DerechosDeDatosWeb {
                 .atendidaEn(s.atendidaEn().orElse(null));
     }
 
-    private static FilaDeDerecho fila(SolicitudDeDatos s) {
+    private static boolean esperaConfirmacion(SolicitudDeDatos s) {
+        return s.abierta() && s.borrado().isPresent() && !s.borradoConfirmado();
+    }
+
+    private static FilaDeDerecho fila(SolicitudDeDatos s, UUID quienMira) {
         String titular = s.titularId().toString();
         return new FilaDeDerecho()
                 .solicitudId(s.id())
@@ -173,7 +200,7 @@ class DerechosDeDatosWeb {
                 .estado(FilaDeDerecho.EstadoEnum.fromValue(s.estado()))
                 .recibidaEn(s.recibidaEn())
                 .vence(s.limite())
-                .esperaConfirmacion(s.abierta() && s.borrado().isPresent() && !s.borradoConfirmado())
+                .esperaConfirmacion(!s.titularId().equals(quienMira) && esperaConfirmacion(s))
                 .borradoAprobado(s.borradoConfirmado());
     }
 

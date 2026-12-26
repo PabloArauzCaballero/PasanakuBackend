@@ -1814,7 +1814,7 @@ components:
     DetalleDeDerecho:
       type: object
       additionalProperties: false
-      required: [solicitudId, titularId, tipo, descripcion, estado, recibidaEn, vence, esPropia, propuestoPorVos, borradoAprobado, retenidoPorLey]
+      required: [solicitudId, titularId, tipo, descripcion, estado, recibidaEn, vence, esPropia, propuestoPorVos, esperaConfirmacion, borradoAprobado, retenidoPorLey, respuestasPosibles]
       properties:
         solicitudId:     { type: string, format: uuid }
         titularId:       { type: string, format: uuid }
@@ -1827,7 +1827,13 @@ components:
         atendidaEn:      { type: [string, 'null'], format: date-time }
         esPropia:        { type: boolean, description: La pidio quien mira y no la puede atender. }
         propuestoPorVos: { type: boolean, description: Quien mira propuso el borrado y no lo puede confirmar. }
+        esperaConfirmacion: { type: boolean, description: Hay un borrado propuesto que falta confirmar. A quien lo pidio no se le dice. }
         borradoAprobado: { type: boolean }
+        notaInterna:     { type: [string, 'null'], description: 'Lo que dejo escrito quien contesto. Nunca se le muestra a quien pidio.' }
+        respuestasPosibles:
+          type: array
+          description: Lo que se le puede contestar a ese pedido. Vacio si esta cerrado o es de quien mira.
+          items: { $ref: '#/components/schemas/RespuestaPosible' }
         motivoDelBorrado: { type: [string, 'null'] }
         ultimaActividad: { type: [string, 'null'], format: date }
         retenidoPorLey:
@@ -1845,10 +1851,21 @@ components:
     EntradaRespuestaDeDerecho:
       type: object
       additionalProperties: false
-      required: [resultado, respuesta]
+      required: [respuesta]
       properties:
+        respuesta:
+          type: string
+          description: Una de `respuestasPosibles`. El texto que lee la persona es fijo; nadie lo escribe.
+          enum: [CUMPLIDO, EN_PARTE_POR_LEY, EN_PARTE_SIN_RESPALDO, SIN_RESPALDO, YA_ESTABA_ASI, POR_LEY, CUENTA_CON_PENDIENTES, NO_ES_SOBRE_DATOS]
+        notaInterna: { type: [string, 'null'], maxLength: 2000, description: La persona nunca la ve. }
+    RespuestaPosible:
+      type: object
+      additionalProperties: false
+      required: [respuesta, resultado, texto]
+      properties:
+        respuesta: { type: string, enum: [CUMPLIDO, EN_PARTE_POR_LEY, EN_PARTE_SIN_RESPALDO, SIN_RESPALDO, YA_ESTABA_ASI, POR_LEY, CUENTA_CON_PENDIENTES, NO_ES_SOBRE_DATOS] }
         resultado: { type: string, enum: [ATENDIDA, PARCIAL, RECHAZADA] }
-        respuesta: { type: string, minLength: 20, maxLength: 2000, pattern: '^\s*\S[\s\S]*\S\s*$' }
+        texto: { type: string, description: Lo que va a leer la persona, tal cual. }
     EntradaBorradoDeDatos:
       type: object
       additionalProperties: false

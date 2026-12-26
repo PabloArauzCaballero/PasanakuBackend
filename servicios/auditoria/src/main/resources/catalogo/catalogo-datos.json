@@ -37,7 +37,7 @@
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
    "tablas": 22,
    "tablasDeNegocio": 18,
-   "columnas": 237,
+   "columnas": 239,
    "relaciones": 15,
    "appendOnly": 3,
    "conDatosPersonales": 0,
@@ -9049,6 +9049,26 @@
      "negocio": "Atributo que representa respuesta en el modelo de solicitud_datos_personales.",
      "origenNegocio": "convencion",
      "sistema": "TEXT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "respuesta_fija",
+     "tipo": "VARCHAR(30)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa respuesta fija en el modelo de solicitud_datos_personales.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "nota_interna",
+     "tipo": "VARCHAR(2000)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa nota interna en el modelo de solicitud_datos_personales.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(2000), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {

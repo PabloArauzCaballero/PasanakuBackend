@@ -6,7 +6,7 @@ tabla: solicitud_datos_personales
 clase: SolicitudDatosPersonales
 modulo: "09 — Auditoría, Reportes y Cumplimiento"
 clave_primaria: [id]
-columnas: 17
+columnas: 19
 fk_salientes: 2
 fk_entrantes: 1
 append_only: false
@@ -28,6 +28,8 @@ append_only: false
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `fecha_limite_legal` | TIMESTAMPTZ | IDX | no | IDX |
 | `respuesta` | TEXT | — | sí | NULL |
+| `respuesta_fija` | VARCHAR(30) | — | sí | CK, NULL |
+| `nota_interna` | VARCHAR(2000) | — | sí | NULL |
 | `recibida_en` | TIMESTAMPTZ | — | no | — |
 | `atendida_en` | TIMESTAMPTZ | — | sí | NULL |
 | `clave_idempotencia` | UUID | UQ | sí | UQ, NULL |

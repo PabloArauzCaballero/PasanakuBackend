@@ -2243,7 +2243,7 @@ ALTER TABLE estado_cuenta_billetera
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
-| R-SEG-23 | Un derecho sobre datos personales no lo atiende quien lo pide; borrar exige dos personas y se da por cumplido solo con constancia de su ejecución; cerrada, la solicitud no cambia | Protección de datos · ISO/IEC 27701 | [[CU-07 Ejercer derechos sobre datos personales]] |
+| R-SEG-23 | Un derecho sobre datos personales no lo atiende quien lo pide; borrar exige dos personas y se da por cumplido solo con constancia de su ejecución; lo pedido y una confirmación no cambian, y a la persona se le contesta con un texto fijo; cerrada, la solicitud no cambia | Protección de datos · ISO/IEC 27701 | [[CU-07 Ejercer derechos sobre datos personales]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -2786,8 +2786,30 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_soldatos_abierta
 
 CREATE OR REPLACE FUNCTION fn_seg_solicitud_de_datos() RETURNS trigger AS $$
 BEGIN
-  IF TG_OP = 'UPDATE' AND OLD.estado IN ('ATENDIDA', 'PARCIAL', 'RECHAZADA') THEN
-    RAISE EXCEPTION 'R-SEG-23: una solicitud cerrada no cambia';
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-SEG-23: una solicitud no se borra';
+  END IF;
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.estado IN ('ATENDIDA', 'PARCIAL', 'RECHAZADA') THEN
+      RAISE EXCEPTION 'R-SEG-23: una solicitud cerrada no cambia';
+    END IF;
+    IF (NEW.usuario_id, NEW.tipo, NEW.descripcion, NEW.clave_idempotencia, NEW.recibida_en, NEW.fecha_limite_legal)
+       IS DISTINCT FROM
+       (OLD.usuario_id, OLD.tipo, OLD.descripcion, OLD.clave_idempotencia, OLD.recibida_en, OLD.fecha_limite_legal) THEN
+      RAISE EXCEPTION 'R-SEG-23: lo que se pidió, quién, cuándo y su plazo no cambian';
+    END IF;
+    IF OLD.borrado_confirmado_por IS NOT NULL
+       AND (NEW.borrado_propuesto_por, NEW.borrado_propuesto_en, NEW.borrado_motivo, NEW.ultima_actividad,
+            NEW.borrado_confirmado_por, NEW.borrado_confirmado_en)
+           IS DISTINCT FROM
+           (OLD.borrado_propuesto_por, OLD.borrado_propuesto_en, OLD.borrado_motivo, OLD.ultima_actividad,
+            OLD.borrado_confirmado_por, OLD.borrado_confirmado_en) THEN
+      RAISE EXCEPTION 'R-SEG-23: un borrado confirmado por dos personas no se quita ni se cambia';
+    END IF;
+    IF NEW.respuesta_fija IS NULL
+       AND (NEW.estado = 'RECHAZADA' OR (NEW.estado IN ('ATENDIDA', 'PARCIAL') AND NEW.tipo <> 'CANCELACION')) THEN
+      RAISE EXCEPTION 'R-SEG-23: a la persona se le contesta con un texto fijo';
+    END IF;
   END IF;
   IF NEW.tipo = 'CANCELACION' AND NEW.estado IN ('ATENDIDA', 'PARCIAL') AND NOT EXISTS (
        SELECT 1 FROM auditoria.proceso_anonimizacion p
@@ -2802,7 +2824,7 @@ END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
 DROP TRIGGER IF EXISTS tg_solicitud_de_datos ON solicitud_datos_personales;
 CREATE TRIGGER tg_solicitud_de_datos
-  BEFORE INSERT OR UPDATE ON solicitud_datos_personales
+  BEFORE INSERT OR UPDATE OR DELETE ON solicitud_datos_personales
   FOR EACH ROW EXECUTE FUNCTION fn_seg_solicitud_de_datos();
 
 -- R-SEG-07 · nadie se amplía sus propios permisos

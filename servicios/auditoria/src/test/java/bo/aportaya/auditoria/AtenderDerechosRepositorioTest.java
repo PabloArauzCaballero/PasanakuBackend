@@ -1,8 +1,10 @@
 package bo.aportaya.auditoria;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.auditoria.aplicacion.AtenderDerechosDeDatos.Cursor;
+import bo.aportaya.auditoria.dominio.RespuestaFija;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -36,7 +38,8 @@ class AtenderDerechosRepositorioTest extends BaseDeDerechos {
         assertThat(plan(s.id())).isEqualTo("[]");
 
         var propio = pedir(una, "ACCESO", UUID.randomUUID());
-        assertThat(codigoDe(() -> responder(propio.id(), "ATENDIDA", una))).isEqualTo("AP-CU07-06");
+        assertThat(codigoDe(() -> responder(propio.id(), RespuestaFija.CUMPLIDO, una)))
+                .isEqualTo("AP-CU07-06");
         assertThat(hacer(() -> atenderCU.abrir(propio.id(), una, "127.0.0.1")).esPropia())
                 .isTrue();
     }
@@ -46,8 +49,10 @@ class AtenderDerechosRepositorioTest extends BaseDeDerechos {
             "un pedido de borrar no se contesta como cumplido, ni por el servicio ni por la base (AP-CU07-07, R-SEG-23)")
     void noSeDaPorCumplido() {
         var s = pedir("CANCELACION");
-        assertThat(codigoDe(() -> responder(s.id(), "ATENDIDA", una))).isEqualTo("AP-CU07-07");
-        assertThat(codigoDe(() -> responder(s.id(), "PARCIAL", una))).isEqualTo("AP-CU07-07");
+        assertThat(codigoDe(() -> responder(s.id(), RespuestaFija.CUMPLIDO, una)))
+                .isEqualTo("AP-CU07-07");
+        assertThat(codigoDe(() -> responder(s.id(), RespuestaFija.EN_PARTE_POR_LEY, una)))
+                .isEqualTo("AP-CU07-07");
         proponer(s.id(), AYER, una);
         confirmar(s.id(), otra);
         String cerrar = "UPDATE auditoria.solicitud_datos_personales SET estado = '%s' WHERE id = '%s'";
@@ -68,11 +73,14 @@ class AtenderDerechosRepositorioTest extends BaseDeDerechos {
     void rechazarBorrado() {
         var s = pedir("CANCELACION");
         proponer(s.id(), AYER, una);
-        assertThat(codigoDe(() -> responder(s.id(), "RECHAZADA", otra))).isEqualTo("AP-CU07-07");
+        assertThat(codigoDe(() -> responder(s.id(), RespuestaFija.CUENTA_CON_PENDIENTES, otra)))
+                .isEqualTo("AP-CU07-07");
         hacer(() -> atenderCU.descartarBorrado(s.id(), otra));
-        assertThat(responder(s.id(), "RECHAZADA", otra).estado()).isEqualTo("RECHAZADA");
-        assertThat(codigoDe(() -> responder(s.id(), "RECHAZADA", otra))).isEqualTo("AP-CU07-05");
-        assertThat(codigoDe(() -> responder(UUID.randomUUID(), "RECHAZADA", otra)))
+        assertThat(responder(s.id(), RespuestaFija.CUENTA_CON_PENDIENTES, otra).estado())
+                .isEqualTo("RECHAZADA");
+        assertThat(codigoDe(() -> responder(s.id(), RespuestaFija.CUENTA_CON_PENDIENTES, otra)))
+                .isEqualTo("AP-CU07-05");
+        assertThat(codigoDe(() -> responder(UUID.randomUUID(), RespuestaFija.CUENTA_CON_PENDIENTES, otra)))
                 .isEqualTo("AP-CU07-05");
     }
 
@@ -86,6 +94,75 @@ class AtenderDerechosRepositorioTest extends BaseDeDerechos {
                 .isEqualTo("AP-CU07-07");
         proponer(s.id(), AYER, una);
         assertThat(codigoDe(() -> proponer(s.id(), AYER, otra))).isEqualTo("AP-CU07-05");
+    }
+
+    @Test
+    @DisplayName(
+            "la base protege lo pedido y las dos firmas: ni el servicio ni el dueno quitan una confirmacion, cambian el pedido o lo borran (R-SEG-23)")
+    void laBaseProtegeLasFirmas() {
+        var s = pedir("CANCELACION");
+        proponer(s.id(), AYER, una);
+        confirmar(s.id(), otra);
+        for (String cambio : List.of(
+                "borrado_confirmado_por = NULL, borrado_confirmado_en = NULL",
+                "borrado_motivo = 'otro motivo cualquiera'",
+                "ultima_actividad = current_date - 900",
+                "tipo = 'ACCESO'",
+                "descripcion = 'otra cosa distinta'",
+                "usuario_id = '%s'".formatted(una.usuarioId()),
+                "clave_idempotencia = gen_random_uuid()",
+                "recibida_en = now() - interval '1 year'",
+                "fecha_limite_legal = now() + interval '1 year'",
+                "estado = 'RECHAZADA', respuesta_fija = 'CUENTA_CON_PENDIENTES'")) {
+            String sql = "UPDATE auditoria.solicitud_datos_personales SET %s WHERE id = '%s'".formatted(cambio, s.id());
+            assertThat(rechazaLaBase(sql)).as("dueno: %s", cambio).contains("R-SEG-23");
+            assertThatThrownBy(() -> hacer(() -> new Datos(dsl).conContexto(una, d -> d.execute(sql))))
+                    .as("servicio: %s", cambio)
+                    .hasMessageContaining("R-SEG-23");
+        }
+        assertThat(rechazaLaBase("DELETE FROM auditoria.solicitud_datos_personales WHERE id = '%s'".formatted(s.id())))
+                .contains("R-SEG-23");
+        var acceso = pedir("ACCESO");
+        assertThat(rechazaLaBase("UPDATE auditoria.solicitud_datos_personales SET estado = 'ATENDIDA' WHERE id = '%s'"
+                        .formatted(acceso.id())))
+                .as("sin texto fijo no se cierra")
+                .contains("R-SEG-23");
+    }
+
+    @Test
+    @DisplayName(
+            "a quien pide ver sus datos se le dice lo mismo, haya o no algo reservado, y la nota interna no le llega")
+    void mismaRespuestaParaTodos() {
+        var conCaso = sesion(fixtura.usuario(), "PARTICIPANTE");
+        var sinCaso = sesion(fixtura.usuario(), "PARTICIPANTE");
+        for (String tipo : List.of("ACCESO", "PORTABILIDAD")) {
+            var textos = new java.util.HashSet<String>();
+            for (var quien : List.of(conCaso, sinCaso)) {
+                var s = pedir(quien, tipo, UUID.randomUUID());
+                assertThat(codigoDe(() -> responder(s.id(), RespuestaFija.EN_PARTE_POR_LEY, una)))
+                        .as("«en parte por ley» ya diria que hay algo")
+                        .isEqualTo("AP-CU07-07");
+                assertThat(codigoDe(() -> responder(s.id(), RespuestaFija.POR_LEY, una)))
+                        .isEqualTo("AP-CU07-07");
+                responder(s.id(), RespuestaFija.CUMPLIDO, una);
+                var mio = hacer(() -> derechosCU.mios(quien)).pedidos().stream()
+                        .filter(p -> p.id().equals(s.id()))
+                        .findFirst()
+                        .orElseThrow();
+                textos.add(mio.respuesta().orElseThrow());
+            }
+            assertThat(textos).hasSize(1).allSatisfy(t -> assertThat(t).contains("a todas las personas"));
+        }
+    }
+
+    @Test
+    @DisplayName("quien trabaja aca y pidio lo suyo no ve la propuesta, su motivo ni lo que se guardaria")
+    void laPropuestaNoSeLeMuestra() {
+        var propio = pedir(una, "CANCELACION", UUID.randomUUID());
+        proponer(propio.id(), AYER, otra);
+        var d = hacer(() -> atenderCU.abrir(propio.id(), una, "127.0.0.1"));
+        assertThat(d.esPropia()).isTrue();
+        assertThat(d.retenidasPorLey()).isEmpty();
     }
 
     @Test
@@ -109,7 +186,7 @@ class AtenderDerechosRepositorioTest extends BaseDeDerechos {
             ids.add(pedir(sesion(fixtura.usuario(), "PARTICIPANTE"), "OPOSICION", UUID.randomUUID())
                     .id());
         }
-        responder(ids.getFirst(), "ATENDIDA", una);
+        responder(ids.getFirst(), RespuestaFija.CUMPLIDO, una);
         var vistas = new ArrayList<SolicitudDeDatos>();
         Optional<Cursor> desde = Optional.empty();
         do {
@@ -141,7 +218,8 @@ class AtenderDerechosRepositorioTest extends BaseDeDerechos {
         assertThat(plan(borrar.id())).contains("PLANIFICADO").doesNotContain(",");
         var acceso = pedir("ACCESO");
         assertThat(juntas(
-                        () -> responder(acceso.id(), "ATENDIDA", una), () -> responder(acceso.id(), "RECHAZADA", otra)))
+                        () -> responder(acceso.id(), RespuestaFija.CUMPLIDO, una),
+                        () -> responder(acceso.id(), RespuestaFija.NO_ES_SOBRE_DATOS, otra)))
                 .containsExactlyInAnyOrder("sin rechazo", "AP-CU07-05");
     }
 

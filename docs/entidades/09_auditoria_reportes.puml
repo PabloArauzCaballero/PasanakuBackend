@@ -817,6 +817,8 @@ entity "solicitud_datos_personales" as soldatos {
   estado : VARCHAR(15) <<CK, IDX>>
   fecha_limite_legal : TIMESTAMPTZ <<IDX>>
   respuesta : TEXT <<NULL>>
+  respuesta_fija : VARCHAR(30) <<CK, NULL>>
+  nota_interna : VARCHAR(2000) <<NULL>>
   recibida_en : TIMESTAMPTZ
   atendida_en : TIMESTAMPTZ <<NULL>>
   clave_idempotencia : UUID <<UQ, NULL>>

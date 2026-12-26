@@ -33,7 +33,8 @@ normas: [Protección de datos, ISO/IEC 27701, ASFI ETF]
    ([[politica_retencion]]).
 3. Cumplimiento ve la cola por vencimiento. La cola no muestra el nombre completo ni lo que escribió la persona; abrir una
    solicitud sí, y deja [[registro_acceso_datos]].
-4. Acceso, rectificación, portabilidad y oposición: Cumplimiento contesta y la solicitud se cierra con esa respuesta.
+4. Acceso, rectificación, portabilidad y oposición: Cumplimiento **elige** la respuesta y la solicitud se cierra. El texto que lee la
+   persona es fijo (`RespuestaFija`): nadie lo escribe. Lo que haga falta explicar va en una nota interna, que la persona no ve.
 5. Borrar los datos exige **dos personas**: una propone, con la fecha de la última actividad y el motivo; otra confirma o
    descarta.
 6. Al confirmar se crea [[proceso_anonimizacion]] con `estrategia` y `datos_retenidos_por_ley`. Si la retención sigue
@@ -57,8 +58,9 @@ normas: [Protección de datos, ISO/IEC 27701, ASFI ETF]
 
 - Toda solicitud tiene fecha límite guardada, respuesta y trazabilidad. Cerrada, no cambia.
 - Nunca se destruye información que la ley obliga a conservar.
-- La respuesta nunca cuenta quién consultó los datos de la persona ni si hay alertas, reportes o revisiones, tampoco para decir
-  que no hay. La pantalla se lo recuerda a quien contesta.
+- La respuesta nunca cuenta quién consultó los datos de la persona ni si hay alertas, reportes o revisiones. A quien pide ver o llevarse sus
+  datos se le dice lo mismo sobre lo que no se muestra, haya o no algo reservado.
+- Quien trabaja en AportaYa y pide lo suyo ve lo mismo que cualquiera: ni la propuesta de borrado, ni su motivo, ni la nota.
 - A nadie se le dice que sus datos se borraron sin constancia de que se hizo.
 
 ## Contrato · `openapi/auditoria.yaml`
@@ -95,6 +97,7 @@ export const ErroresCU07 = {
 | Nivel | Pieza | Responsabilidad |
 | --- | --- | --- |
 | Átomo | `RetencionLegal` | Qué se conserva por ley y qué se puede borrar |
+| Átomo | `RespuestaFija` | Lo único que se le puede contestar a la persona, según lo que pidió |
 | Átomo | `LoQueSeConserva` | Lo mismo, dicho para la persona |
 | Molécula | `SolicitudDatosRepositorio` | Alta, cola y cambios de estado |
 | Molécula | `AnonimizacionRepositorio` | El plan de borrado |

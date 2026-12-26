@@ -92,7 +92,9 @@ ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN borrado_motivo DRO
 ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN borrado_propuesto_en DROP NOT NULL;
 ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN borrado_propuesto_por DROP NOT NULL;
 ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN clave_idempotencia DROP NOT NULL;
+ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN nota_interna DROP NOT NULL;
 ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN respuesta DROP NOT NULL;
+ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN respuesta_fija DROP NOT NULL;
 ALTER TABLE auditoria.solicitud_datos_personales ALTER COLUMN ultima_actividad DROP NOT NULL;
 ALTER TABLE auditoria.ticket_soporte ALTER COLUMN asignado_a DROP NOT NULL;
 ALTER TABLE auditoria.ticket_soporte ALTER COLUMN referencia_entidad DROP NOT NULL;

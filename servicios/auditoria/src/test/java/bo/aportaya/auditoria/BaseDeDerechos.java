@@ -3,6 +3,7 @@ package bo.aportaya.auditoria;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos.EntradaDerechos;
+import bo.aportaya.auditoria.dominio.RespuestaFija;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -17,6 +18,9 @@ import org.junit.jupiter.api.BeforeEach;
 abstract class BaseDeDerechos extends BaseDeAuditoria {
 
     protected static final String MOTIVO = "Sin saldo, sin deuda y sin grupos activos";
+    /** Lo que quien atiende escribe para adentro: la persona no lo puede ver. */
+    protected static final String NOTA = "Nota interna sintetica: esto no sale";
+
     protected ContextoSesion persona;
     protected ContextoSesion una;
     protected ContextoSesion otra;
@@ -48,8 +52,8 @@ abstract class BaseDeDerechos extends BaseDeAuditoria {
                 quien));
     }
 
-    protected static SolicitudDeDatos responder(UUID id, String resultado, ContextoSesion quien) {
-        return hacer(() -> atenderCU.responder(id, resultado, "Te respondemos con lo que revisamos.", quien));
+    protected static SolicitudDeDatos responder(UUID id, RespuestaFija respuesta, ContextoSesion quien) {
+        return hacer(() -> atenderCU.responder(id, respuesta, Optional.of(NOTA), quien));
     }
 
     protected static SolicitudDeDatos proponer(UUID id, LocalDate ultimaActividad, ContextoSesion quien) {

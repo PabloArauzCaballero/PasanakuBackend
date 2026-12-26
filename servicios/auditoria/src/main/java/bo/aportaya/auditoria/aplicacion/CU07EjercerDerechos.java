@@ -86,6 +86,7 @@ public class CU07EjercerDerechos {
                 ahora,
                 Optional.empty(),
                 Optional.empty(),
+                Optional.empty(),
                 entrada.ultimaActividad(),
                 Optional.empty());
         // La persona lee sus pedidos, pero no los escribe: el alta corre como sistema, con el titular ya resuelto del

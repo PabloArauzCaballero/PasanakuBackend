@@ -43,7 +43,7 @@ type Carga = { tipo: 'cargando' } | { tipo: 'lista'; pedido: DetalleDeDerecho } 
         }
         @case ('lista') {
           @let d = c.pedido;
-          @let s = situacion({ estado: d.estado, borradoAprobado: d.borradoAprobado, vence: d.vence, esperaConfirmacion: abierta() && !!d.motivoDelBorrado && !d.borradoAprobado }, ahora);
+          @let s = situacion({ estado: d.estado, borradoAprobado: d.borradoAprobado, vence: d.vence, esperaConfirmacion: d.esperaConfirmacion }, ahora);
           <section class="tarjeta" aria-labelledby="t-pedido">
             <h2 id="t-pedido">{{ t.pedido }}</h2>
             <p><ap-chip-estado [tono]="s.tono">{{ s.texto }}</ap-chip-estado></p>
@@ -52,6 +52,7 @@ type Carga = { tipo: 'cargando' } | { tipo: 'lista'; pedido: DetalleDeDerecho } 
             <p class="detalle">{{ t.persona }}: {{ d.titularId }}</p>
             <p class="detalle">{{ t.plazo }} {{ t.rastro }}</p>
             @if (d.respuesta) { <h3>{{ t.respuesta }}</h3> <p class="texto">{{ d.respuesta }}</p> }
+            @if (d.notaInterna) { <h3>{{ t.nota }}</h3> <p class="texto">{{ d.notaInterna }}</p> }
           </section>
           @if (abierta() && d.esPropia) { <ap-alerta tono="info">{{ t.propia }}</ap-alerta> }
           @else if (abierta()) {
@@ -64,7 +65,7 @@ type Carga = { tipo: 'cargando' } | { tipo: 'lista'; pedido: DetalleDeDerecho } 
             @if (d.tipo !== 'CANCELACION' || !d.motivoDelBorrado) {
               <section class="tarjeta" aria-labelledby="t-responder">
                 <h2 id="t-responder">{{ d.tipo === 'CANCELACION' ? textos.borrado.rechazarEnCambio : textos.responder.titulo }}</h2>
-                <ap-responder-derecho [soloRechazar]="d.tipo === 'CANCELACION'" [enviando]="enviando()" (responder)="responder($event)" />
+                <ap-responder-derecho [posibles]="d.respuestasPosibles" [secundario]="d.tipo === 'CANCELACION'" [enviando]="enviando()" (responder)="responder($event)" />
               </section>
             }
           }

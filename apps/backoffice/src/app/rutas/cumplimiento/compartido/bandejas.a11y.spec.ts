@@ -72,7 +72,7 @@ describe('bandejas de cumplimiento · accesibilidad', () => {
 
   it('un pedido sobre datos personales con su formulario, sin violaciones', async () => {
     const { fixture, http } = montar(PantallaDeDerecho, ['DERECHOS_DATOS_ATENDER'], 'OPERADOR', { solicitudId: 's-1' })
-    http.expectOne(`${GW}/auditoria/derechos/s-1`).flush({ solicitudId: 's-1', titularId: 't-1', tipo: 'CANCELACION', descripcion: 'Quiero borrar mis datos', estado: 'RECIBIDA', recibidaEn: '2026-12-24T12:00:00Z', vence: '2999-01-15T23:59:59Z', esPropia: false, propuestoPorVos: false, borradoAprobado: false, retenidoPorLey: [] })
+    http.expectOne(`${GW}/auditoria/derechos/s-1`).flush({ solicitudId: 's-1', titularId: 't-1', tipo: 'CANCELACION', descripcion: 'Quiero borrar mis datos', estado: 'RECIBIDA', recibidaEn: '2026-12-24T12:00:00Z', vence: '2999-01-15T23:59:59Z', esPropia: false, propuestoPorVos: false, borradoAprobado: false, esperaConfirmacion: false, respuestasPosibles: [{ respuesta: 'CUENTA_CON_PENDIENTES', resultado: 'RECHAZADA', texto: 'x' }], retenidoPorLey: [] })
     await asentar(fixture)
     expect(await axe(fixture.nativeElement)).toHaveNoViolations()
   })

@@ -102,6 +102,8 @@ COLUMNAS_AGREGADAS = {
     ("solicitud_datos_personales", "borrado_motivo"),
     ("solicitud_datos_personales", "borrado_confirmado_por"),
     ("solicitud_datos_personales", "borrado_confirmado_en"),
+    ("solicitud_datos_personales", "respuesta_fija"),
+    ("solicitud_datos_personales", "nota_interna"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
@@ -376,6 +378,11 @@ VALORES = {
 
     # --- reportes a la unidad de inteligencia financiera ---
     ("umbral_reporte_uif", "formulario"): FORMULARIOS_UIF,
+    # Las mismas de RespuestaFija (auditoria): lo unico que se le contesta a quien pide algo sobre sus datos.
+    ("solicitud_datos_personales", "respuesta_fija"): [
+        "CUMPLIDO", "EN_PARTE_POR_LEY", "EN_PARTE_SIN_RESPALDO", "SIN_RESPALDO", "YA_ESTABA_ASI", "POR_LEY",
+        "CUENTA_CON_PENDIENTES", "NO_ES_SOBRE_DATOS",
+    ],
     ("registro_operacion_relevante", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "concepto_operacion"): CONCEPTOS_UIF,
     ("regla_monitoreo_lft", "accion_automatica"):

@@ -1243,6 +1243,8 @@ Es exactamente la situación que hay que resolver bien: alguien que debe plata p
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `fecha_limite_legal` | TIMESTAMPTZ | Marca temporal o fecha de limite legal en `solicitud_datos_personales`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 | `respuesta` | TEXT | Atributo que representa respuesta en el modelo de `solicitud_datos_personales`. | TEXT, opcional. | NINGUNA |
+| `respuesta_fija` | VARCHAR(30) | Atributo que representa respuesta fija en el modelo de `solicitud_datos_personales`. | VARCHAR(30), opcional. | NINGUNA |
+| `nota_interna` | VARCHAR(2000) | Atributo que representa nota interna en el modelo de `solicitud_datos_personales`. | VARCHAR(2000), opcional. | NINGUNA |
 | `recibida_en` | TIMESTAMPTZ | Marca temporal o fecha de recibida en `solicitud_datos_personales`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `atendida_en` | TIMESTAMPTZ | Marca temporal o fecha de atendida en `solicitud_datos_personales`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, opcional, restricción única. | NINGUNA |

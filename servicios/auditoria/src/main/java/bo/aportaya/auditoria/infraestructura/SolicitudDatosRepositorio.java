@@ -1,5 +1,6 @@
 package bo.aportaya.auditoria.infraestructura;
 
+import bo.aportaya.auditoria.dominio.RespuestaFija;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos.Borrado;
 import java.time.LocalDate;
@@ -80,15 +81,24 @@ public class SolicitudDatosRepositorio {
                 .map(SolicitudDatosRepositorio::mapear);
     }
 
-    public boolean cerrar(DSLContext dsl, UUID id, String estado, String respuesta, UUID quien, OffsetDateTime ahora) {
+    public boolean cerrar(
+            DSLContext dsl,
+            UUID id,
+            RespuestaFija respuesta,
+            String texto,
+            Optional<String> notaInterna,
+            UUID quien,
+            OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         UPDATE auditoria.solicitud_datos_personales
-                           SET estado = ?, respuesta = ?, atendida_por = ?, atendida_en = ?::timestamptz
+                           SET estado = ?, respuesta_fija = ?, respuesta = ?, nota_interna = ?, atendida_por = ?, atendida_en = ?::timestamptz
                          WHERE id = ? AND estado IN ('RECIBIDA', 'EN_PROCESO') AND borrado_confirmado_por IS NULL
                         """,
-                        estado,
-                        respuesta,
+                        respuesta.resultado(),
+                        respuesta.name(),
+                        texto,
+                        notaInterna.orElse(null),
                         quien,
                         ahora,
                         id)
@@ -150,6 +160,7 @@ public class SolicitudDatosRepositorio {
                 f.get("fecha_limite_legal", OffsetDateTime.class),
                 f.get("recibida_en", OffsetDateTime.class),
                 Optional.ofNullable(f.get("respuesta", String.class)),
+                Optional.ofNullable(f.get("nota_interna", String.class)),
                 Optional.ofNullable(f.get("atendida_en", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("ultima_actividad", LocalDate.class)),
                 Optional.ofNullable(f.get("borrado_propuesto_por", UUID.class))

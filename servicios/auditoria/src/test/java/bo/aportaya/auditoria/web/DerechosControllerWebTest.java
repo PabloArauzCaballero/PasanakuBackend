@@ -25,6 +25,7 @@ import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos.MisDerechos;
 import bo.aportaya.auditoria.aplicacion.ConsultarBitacora;
 import bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos;
 import bo.aportaya.auditoria.dominio.LoQueSeConserva;
+import bo.aportaya.auditoria.dominio.RespuestaFija;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -62,7 +63,7 @@ class DerechosControllerWebTest {
     private static final String BORRADO =
             "{\"ultimaActividad\":\"2026-01-15\",\"motivo\":\"Sin saldo ni deuda ni grupos\"}";
     private static final String RESPUESTA =
-            "{\"resultado\":\"ATENDIDA\",\"respuesta\":\"Corregimos tu apellido como pediste.\"}";
+            "{\"respuesta\":\"CUENTA_CON_PENDIENTES\",\"notaInterna\":\"Tiene un grupo activo\"}";
 
     @Autowired
     private MockMvc mvc;
@@ -83,6 +84,7 @@ class DerechosControllerWebTest {
                 OffsetDateTime.parse("2027-01-15T23:59:59-04:00"),
                 OffsetDateTime.parse("2026-12-24T12:00:00Z"),
                 Optional.empty(),
+                Optional.of("Nota interna sintetica"),
                 Optional.empty(),
                 Optional.of(LocalDate.parse("2026-01-15")),
                 borrado);
@@ -184,7 +186,37 @@ class DerechosControllerWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.descripcion").value("Quiero que borren mis datos"))
                 .andExpect(jsonPath("$.propuestoPorVos").value(true))
-                .andExpect(jsonPath("$.retenidoPorLey[0]").value("pago (Norma)"));
+                .andExpect(jsonPath("$.retenidoPorLey[0]").value("pago (Norma)"))
+                .andExpect(jsonPath("$.esperaConfirmacion").value(true))
+                .andExpect(jsonPath("$.notaInterna").value("Nota interna sintetica"))
+                .andExpect(jsonPath("$.respuestasPosibles[0].respuesta").value("CUENTA_CON_PENDIENTES"))
+                .andExpect(jsonPath("$.respuestasPosibles[0].texto").value(containsString("grupos activos")));
+    }
+
+    @Test
+    @DisplayName(
+            "reserva · quien trabaja aca y pidio lo suyo no ve la propuesta, ni su motivo, ni la nota; en la app tampoco")
+    void loPropio() throws Exception {
+        when(atender.abrir(eq(ID), any(), any()))
+                .thenReturn(new Detalle(solicitud("EN_PROCESO", propuesto(false)), true, false, List.of()));
+        when(atender.cola(eq(true), any(), anyInt(), any()))
+                .thenReturn(new Pagina(List.of(solicitud("EN_PROCESO", propuesto(false))), Optional.empty()));
+        when(pedir.mios(any()))
+                .thenReturn(new CU07EjercerDerechos.MisDerechos(
+                        15, List.of(solicitud("EN_PROCESO", propuesto(false))), List.of()));
+        mvc.perform(get(DERECHOS + "/" + ID).with(atiende(TITULAR)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.esperaConfirmacion").value(false))
+                .andExpect(jsonPath("$.motivoDelBorrado").isEmpty())
+                .andExpect(jsonPath("$.ultimaActividad").isEmpty())
+                .andExpect(jsonPath("$.notaInterna").isEmpty())
+                .andExpect(jsonPath("$.respuestasPosibles").isEmpty());
+        mvc.perform(get(DERECHOS).with(atiende(TITULAR)))
+                .andExpect(jsonPath("$.items[0].esperaConfirmacion").value(false));
+        mvc.perform(get(MIOS).with(Sesiones.enSesion(TITULAR, UUID.randomUUID(), "PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("Nota interna"))))
+                .andExpect(content().string(not(containsString("Sin saldo ni deuda"))));
     }
 
     @Test
@@ -210,8 +242,12 @@ class DerechosControllerWebTest {
     @Test
     @DisplayName("Correcto · contestar, proponer un borrado y abrir el pedido de otra persona")
     void actos() throws Exception {
-        when(atender.responder(eq(ID), eq("ATENDIDA"), any(), any()))
-                .thenReturn(solicitud("ATENDIDA", Optional.empty()));
+        when(atender.responder(
+                        eq(ID),
+                        eq(RespuestaFija.CUENTA_CON_PENDIENTES),
+                        eq(Optional.of("Tiene un grupo activo")),
+                        any()))
+                .thenReturn(solicitud("RECHAZADA", Optional.empty()));
         when(atender.proponerBorrado(eq(ID), any(), any(), any()))
                 .thenReturn(solicitud("EN_PROCESO", propuesto(false)));
         when(pedir.ejecutar(any(), any(), any())).thenReturn(solicitud("RECIBIDA", Optional.empty()));
@@ -228,7 +264,7 @@ class DerechosControllerWebTest {
                 .andExpect(jsonPath("$.datosRetenidosPorLey").isEmpty());
         enviar(
                         DERECHOS + "/" + ID + "/respuesta",
-                        RESPUESTA.replace("Corregimos tu apellido como pediste.", "Listo"),
+                        "{\"respuesta\":\"Tranquilo, nadie te esta revisando\"}",
                         atiende(Sesiones.USUARIO))
                 .andExpect(status().isBadRequest());
     }

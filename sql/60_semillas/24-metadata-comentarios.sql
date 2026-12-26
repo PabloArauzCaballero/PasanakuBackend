@@ -2972,6 +2972,8 @@ COMMENT ON COLUMN auditoria.solicitud_datos_personales.descripcion IS '[NEGOCIO]
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.fecha_limite_legal IS '[NEGOCIO] Marca temporal o fecha de limite legal en `solicitud_datos_personales`. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.respuesta IS '[NEGOCIO] Atributo que representa respuesta en el modelo de `solicitud_datos_personales`. [SISTEMA] text, opcional.';
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.respuesta_fija IS '[NEGOCIO] Atributo que representa respuesta fija en el modelo de `solicitud_datos_personales`. [SISTEMA] varchar(30), opcional.';
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.nota_interna IS '[NEGOCIO] Atributo que representa nota interna en el modelo de `solicitud_datos_personales`. [SISTEMA] varchar(2000), opcional.';
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.recibida_en IS '[NEGOCIO] Marca temporal o fecha de recibida en `solicitud_datos_personales`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.atendida_en IS '[NEGOCIO] Marca temporal o fecha de atendida en `solicitud_datos_personales`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] uuid, opcional, restricción UNIQUE.';

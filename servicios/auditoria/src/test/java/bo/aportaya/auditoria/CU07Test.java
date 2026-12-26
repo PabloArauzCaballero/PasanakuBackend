@@ -2,6 +2,7 @@ package bo.aportaya.auditoria;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.auditoria.dominio.RespuestaFija;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -82,12 +83,12 @@ class CU07Test extends BaseDeDerechos {
             "Dada una solicitud abierta · Cuando otra persona la contesta · Entonces quien pidió ve la respuesta, y nadie más")
     void respuesta() {
         var s = pedir("RECTIFICACION");
-        responder(s.id(), "ATENDIDA", una);
+        responder(s.id(), RespuestaFija.CUMPLIDO, una);
 
         var mios = hacer(() -> derechosCU.mios(persona));
         assertThat(mios.pedidos()).singleElement().satisfies(p -> {
             assertThat(p.estado()).isEqualTo("ATENDIDA");
-            assertThat(p.respuesta()).contains("Te respondemos con lo que revisamos.");
+            assertThat(p.respuesta()).contains("Corregimos lo que pediste.");
         });
         var ajena = sesion(fixtura.usuario(), "PARTICIPANTE");
         assertThat(hacer(() -> derechosCU.mios(ajena)).pedidos()).isEmpty();

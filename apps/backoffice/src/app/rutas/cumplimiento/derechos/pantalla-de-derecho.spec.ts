@@ -7,9 +7,11 @@ import { textosDerechos as T } from './textos'
 
 /** CU-07 · contra un doble HTTP con la forma de auditoria 1.1.0 (correcto, límite e inválido). Datos sintéticos. */
 const URL = `${GW}/auditoria/derechos/s-1`
-const pedido = (cambios: object = {}) => ({ solicitudId: 's-1', titularId: '07000000-0000-4000-8000-00000000beef', tipo: 'RECTIFICACION', descripcion: 'Mi apellido está mal escrito', estado: 'RECIBIDA', recibidaEn: '2026-12-24T12:00:00Z', vence: '2999-01-15T23:59:59Z', esPropia: false, propuestoPorVos: false, borradoAprobado: false, retenidoPorLey: [], ...cambios }) as unknown as DetalleDeDerecho
-const RESPUESTA = 'Corregimos tu apellido como lo pediste.'
-const PROPUESTO = { tipo: 'CANCELACION', estado: 'EN_PROCESO', motivoDelBorrado: 'Sin saldo ni deudas', ultimaActividad: '2026-01-15', retenidoPorLey: ['pago (Código de Comercio art. 52)'] }
+const RESPUESTA = 'Corregimos lo que pediste.'
+const POSIBLES = [{ respuesta: 'CUMPLIDO', resultado: 'ATENDIDA', texto: RESPUESTA }, { respuesta: 'SIN_RESPALDO', resultado: 'RECHAZADA', texto: 'No pudimos comprobar lo que pediste corregir.' }]
+const PENDIENTES = [{ respuesta: 'CUENTA_CON_PENDIENTES', resultado: 'RECHAZADA', texto: 'Tu cuenta no puede tener saldo.' }]
+const pedido = (cambios: object = {}) => ({ solicitudId: 's-1', titularId: '07000000-0000-4000-8000-00000000beef', tipo: 'RECTIFICACION', descripcion: 'Mi apellido está mal escrito', estado: 'RECIBIDA', recibidaEn: '2026-12-24T12:00:00Z', vence: '2999-01-15T23:59:59Z', esPropia: false, propuestoPorVos: false, borradoAprobado: false, retenidoPorLey: [], esperaConfirmacion: false, respuestasPosibles: POSIBLES, ...cambios }) as unknown as DetalleDeDerecho
+const PROPUESTO = { tipo: 'CANCELACION', estado: 'EN_PROCESO', esperaConfirmacion: true, respuestasPosibles: PENDIENTES, motivoDelBorrado: 'Sin saldo ni deudas', ultimaActividad: '2026-01-15', retenidoPorLey: ['pago (Código de Comercio art. 52)'] }
 
 const el = (f: ComponentFixture<unknown>) => f.nativeElement as HTMLElement
 async function abrir(d: DetalleDeDerecho) {
@@ -35,12 +37,14 @@ describe('PantallaDeDerecho · CU-07', () => {
     const { fixture, http } = await abrir(pedido())
     expect(textoDe(fixture)).toContain('Mi apellido está mal escrito')
     expect(textoDe(fixture)).toContain(T.detalle.plazo)
-    el(fixture).querySelector<HTMLInputElement>('input[type=radio][value=ATENDIDA]')!.click()
-    await escribir(fixture, T.responder.texto, `  ${RESPUESTA} `)
+    el(fixture).querySelector<HTMLInputElement>('input[type=radio][value=CUMPLIDO]')!.click()
+    await asentar(fixture)
+    expect(textoDe(fixture), 've lo que va a leer la persona antes de enviarlo').toContain(RESPUESTA)
+    await escribir(fixture, T.responder.nota, '  Lo comprobé con su cédula ')
     await tocar(fixture, boton(fixture, T.responder.enviar))
     await tocar(fixture, botonConfirmar(fixture))
     const envio = http.expectOne({ method: 'POST', url: `${URL}/respuesta` })
-    expect(envio.request.body).toEqual({ resultado: 'ATENDIDA', respuesta: RESPUESTA })
+    expect(envio.request.body).toEqual({ respuesta: 'CUMPLIDO', notaInterna: 'Lo comprobé con su cédula' })
     expect(envio.request.headers.has('Idempotency-Key')).toBe(true)
     envio.flush({ solicitudId: 's-1', estado: 'ATENDIDA', borradoAprobado: false })
     http.expectOne(URL).flush(pedido({ estado: 'ATENDIDA', respuesta: RESPUESTA }))
@@ -49,18 +53,18 @@ describe('PantallaDeDerecho · CU-07', () => {
     expect(el(fixture).querySelector('form')).toBeNull()
   })
 
-  it('inválido: sin resultado ni respuesta marca cada campo y no llama', async () => {
+  it('inválido: sin elegir la respuesta lo marca y no llama; no hay dónde escribirle a la persona', async () => {
     const { fixture, http } = await abrir(pedido())
-    expect(textoDe(fixture)).toContain(T.responder.reserva)
+    expect(el(fixture).querySelectorAll('textarea')).toHaveLength(1)
+    expect(textoDe(fixture)).toContain(T.responder.notaAyuda)
     await tocar(fixture, boton(fixture, T.responder.enviar))
-    expect(textoDe(fixture)).toContain(T.errores.resultado)
     expect(textoDe(fixture)).toContain(T.errores.respuesta)
     http.expectNone(`${URL}/respuesta`)
   })
 
   it('borrar: propone con lo que comprobó; para rechazar no ofrece decir que se cumplió', async () => {
-    const { fixture, http } = await abrir(pedido({ tipo: 'CANCELACION' }))
-    expect(el(fixture).querySelectorAll('input[type=radio]')).toHaveLength(0)
+    const { fixture, http } = await abrir(pedido({ tipo: 'CANCELACION', respuestasPosibles: PENDIENTES }))
+    expect(el(fixture).querySelectorAll('input[type=radio]')).toHaveLength(1)
     await tocar(fixture, boton(fixture, T.borrado.proponer))
     expect(textoDe(fixture)).toContain(T.errores.fecha)
     expect(textoDe(fixture)).toContain(T.errores.motivo)
@@ -126,8 +130,8 @@ describe('PantallaDeDerecho · CU-07', () => {
     expect(situacion({ estado: 'RECIBIDA', borradoAprobado: false, vence: '2026-12-24T00:00:00Z' }, ahora).texto).toBe(T.vencida)
     expect(situacion({ estado: 'ATENDIDA', borradoAprobado: false, vence: '2026-12-24T00:00:00Z' }, ahora).texto).toBe('Atendida')
     expect(situacion({ estado: 'EN_PROCESO', borradoAprobado: false, vence: '2027-01-01T00:00:00Z', esperaConfirmacion: true }, ahora).texto).toBe(T.esperaFirma)
-    expect(validarRespuesta('ATENDIDA', 'x'.repeat(20))).toEqual({})
-    expect(validarRespuesta('ATENDIDA', 'x'.repeat(19)).respuesta).toBeTruthy()
+    expect(validarRespuesta('CUMPLIDO', '')).toEqual({})
+    expect(validarRespuesta('CUMPLIDO', 'x'.repeat(2001)).nota).toBeTruthy()
     expect(validarBorrado('2026-12-25', 'x'.repeat(10), '2026-12-25')).toEqual({})
     expect(validarBorrado('2026-12-26', 'x'.repeat(10), '2026-12-25').fecha).toBeTruthy()
   })

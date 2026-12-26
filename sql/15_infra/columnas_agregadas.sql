@@ -41,6 +41,12 @@ ALTER TABLE auditoria.solicitud_datos_personales ADD COLUMN IF NOT EXISTS borrad
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.borrado_propuesto_por IS 'NULL';
 ALTER TABLE auditoria.solicitud_datos_personales ADD COLUMN IF NOT EXISTS clave_idempotencia UUID;
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE auditoria.solicitud_datos_personales ADD COLUMN IF NOT EXISTS nota_interna VARCHAR(2000);
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.nota_interna IS 'NULL';
+ALTER TABLE auditoria.solicitud_datos_personales ADD COLUMN IF NOT EXISTS respuesta_fija VARCHAR(30);
+ALTER TABLE auditoria.solicitud_datos_personales DROP CONSTRAINT IF EXISTS ck_solicitud_datos_personales_respuesta_fija;
+ALTER TABLE auditoria.solicitud_datos_personales ADD CONSTRAINT ck_solicitud_datos_personales_respuesta_fija CHECK (respuesta_fija IN ('CUENTA_CON_PENDIENTES', 'CUMPLIDO', 'EN_PARTE_POR_LEY', 'EN_PARTE_SIN_RESPALDO', 'NO_ES_SOBRE_DATOS', 'POR_LEY', 'SIN_RESPALDO', 'YA_ESTABA_ASI'));
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.respuesta_fija IS 'CK, NULL';
 ALTER TABLE auditoria.solicitud_datos_personales ADD COLUMN IF NOT EXISTS ultima_actividad DATE;
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.ultima_actividad IS 'NULL';
 ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);

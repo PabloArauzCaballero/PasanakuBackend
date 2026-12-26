@@ -6,7 +6,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Un pedido sobre los datos personales de alguien (CU-07), tal como esta guardado. */
+/**
+ * Un pedido sobre los datos personales de alguien (CU-07), tal como esta guardado.
+ *
+ * @param respuesta lo que lee la persona: siempre un texto de {@link RespuestaFija}
+ * @param notaInterna lo que quiso dejar escrito quien contesto. La persona nunca la ve
+ */
 public record SolicitudDeDatos(
         UUID id,
         UUID titularId,
@@ -16,6 +21,7 @@ public record SolicitudDeDatos(
         OffsetDateTime limite,
         OffsetDateTime recibidaEn,
         Optional<String> respuesta,
+        Optional<String> notaInterna,
         Optional<OffsetDateTime> atendidaEn,
         Optional<LocalDate> ultimaActividad,
         Optional<Borrado> borrado) {

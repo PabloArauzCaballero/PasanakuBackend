@@ -58,6 +58,8 @@
 | H2.S1.M2 | Abrir una solicitud | Muestra lo necesario para responder y deja rastro de quién la abrió | el mismo → verde | HECHO |
 | H2.S1.M3 | Responder | Respuesta obligatoria; dos a la vez resuelven una vez; nadie atiende la propia | el mismo → verde | HECHO |
 | H2.S1.M5 | Borrar exige dos personas y constancia | Una propone y otra confirma; sin constancia de ejecución ni el servicio ni la base dejan cerrarlo como cumplido | el mismo → verde | HECHO |
+| H2.S1.M6 | La base protege las dos firmas | Con el rol del servicio y con el dueño: no se quita una confirmación, no cambia lo pedido, no se borra | `integrationTest --tests '*AtenderDerechos*'` → verde | HECHO |
+| H2.S1.M7 | A la persona se le contesta con texto fijo | Se elige de una lista; la misma frase para todos en ver y llevarse; la nota queda adentro | el mismo y `webTest --tests '*Derechos*'` → verde | HECHO |
 | H2.S1.M4 | Pantalla | Cola, detalle y respuesta en tres anchos y dos temas, con el plazo y su fuente | pruebas del backoffice y capturas miradas | HECHO |
 
 ## H3 — Diseño de la ejecución del borrado (condición 248)
