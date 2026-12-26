@@ -1,7 +1,30 @@
 # Retomar las fusiones hacia dev y TEST
 
-Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:37 UTC.
+Para quien no vio nada de esto. Actualizado: 2026-12-26, 02:43 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
+
+## Si arrancás de cero
+
+No vas a ver los chats ni las sesiones anteriores: alcanza con este archivo y estos otros.
+
+| Qué | Dónde |
+|---|---|
+| Guía del pase a TEST y pasos de la persona en el servidor | rama `claude/d1-pases-20261225`, `docs/trabajo/2026-12-25-d1-pases/` (`PLAN-B.md` y `PASOS-DE-LA-PERSONA.md`) |
+| Guiones para comprobar y fusionar | esta carpeta, `controles/` |
+| Reglas del proyecto | `CLAUDE.md`, `AGENTS.md` y `.claude/rules/` |
+| Qué falta de cada pieza | el `REPORTE.md` de cada rama, en `docs/trabajo/` |
+
+Las letras son sesiones de trabajo: R1 dinero · R2 app y negocios · R3 pantallas y tableros · R4 servicios · R5 permisos ·
+R6 cargos reales y pantallas · R7 dinero · T1 y T2 ensayos con servicios reales · D1 pases · E1 a E18 escribieron el código.
+Quien siga puede reemplazarlas; lo que no se puede saltear es que revise alguien distinto de quien escribió.
+
+**Primeros pasos**
+
+1. Mirar `dev`: `gh api repos/<dueño>/<repo>/commits/dev`. Si sigue en `bb206ad7e`, #1189 todavía no entró.
+2. Si #1189 tiene toda la CI en verde sobre `2f73f64ad`, fusionarla con merge commit. Árbol esperado al unir:
+   `8344f2288aae9e6361103ef0f11d0ac92c8fb87b`. Si «Release iOS» se canceló, relanzar solo ese trabajo.
+3. Esperar `dev` en verde. Después #1196 sobre `61372503e`, si tiene la CI en verde y los vistos que faltan abajo.
+4. Seguir la tabla del paso 1.
 
 ## Dónde está todo
 
@@ -66,7 +89,22 @@ Definitiva: `61372503e`. Base `88e35be31`. Los vistos de una pieza no aprueban l
 Antes de fusionarla: que contenga cada commit de la tabla y NO contenga `f4ba6eaa7`, `0c9c8e696` ni `1e8b4b37d` (comprobado
 sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `61372503e` y toda la CI en verde.
 
-## Corrida chica: lo que ya está publicado
+**Vistos sobre el commit final `61372503e`, sujetos a su CI:** R5 (permisos, escrito en #1196) y R7 (dinero). **Faltan:** R1
+(lleva núcleo y ERP completos, 2.320 pruebas sin fallas; le quedan aportes, garantía, inversiones, cumplimiento, grupos y
+auditoría), R2 (aprobó `50c9180b7`; le queda la pantalla de invitar, `b11ca9581`), R3 (peso del panel, tableros y #1023), R4
+(aprobó 209, 258, 276, #1200 y la unión de E1; le quedan núcleo y transparencia para #1023) y R6 (279, repartos, accesos).
+T2 pasó con servicios reales 250, 261 y 270. D1 comparó 481 ramas y ensayó los datos sobre `26e19ad9f`: bien.
+
+**Condiciones de R7 para subirla:** publicar grupos, después aportes, después núcleo-financiero ·
+`APORTAYA_RETENCION_VENCIMIENTO_CRON=-` hasta resolver las entregas sin pagar · correr
+`docs/operacion/control-previo-del-libro-agregar.sql` después de subir y antes de cerrar ningún día ·
+`REEMBOLSO_DE_OTROS_CANALES_HABILITADO=false`.
+
+## Corrida chica (paso 1)
+
+Rama `claude/e5-soporte-20261225-h32`, sobre `61372503e`. Las nueve piezas se unieron sin choques de código en `348b4ab68`,
+con todo en `[skip ci]` y sin PR. Falta: compilar y correr sus pruebas; **sacar o corregir el extracto** (`89e12bcba`: R2 no lo
+aprueba); sumar las tres últimas filas; los vistos; abrir el PR hacia `dev` con un último commit sin `[skip ci]`.
 
 | Condición | Commit | Vistos que faltan |
 |---|---|---|
@@ -75,16 +113,33 @@ sobre `26e19ad9f` y lo que se sumó después), los vistos de R1 a R7 sobre `6137
 | Adjuntos del chat en el portal | `c3f3ca864` | 300: R3, R4; va después de la anterior |
 | 281 | `2a329924c` | revisión |
 | Guion del operador de TEST | `7d475afbf` | revisión |
-| Extracto en la app | `89e12bcba` | R2 |
+| Extracto en la app | `89e12bcba` | R2 NO lo aprueba: corregir o sacar. No frena el paso 1 |
 | 296 | `0b393c73a` | R4, R5; va después de la 285. Sin teléfono real |
 | 299 (#1201) | `c5b65fb87` | R4 |
 | Guía que no se puede bajar (E16) | `83e57687c` | R3 |
-| Texto de `AP-CU11-25` en la app | en curso (E4) | R2 |
+| Texto de `AP-CU11-25` en la app: ya hay un retiro igual; esperar 10 minutos o cambiar el importe, sin «Volver a intentar» | por escribir (E4) | Obligatorio. R2 |
+| Versión de contrato de la app, de "2" a "3": `CONTRATO_DE_LA_APP` en `scripts/generar_gateway.py` (regenerar Kong) y `versionDeContratoCompilada` en la app, juntas | por escribir (E4) | Obligatorio: sin esto la app instalada no avisa que hay que actualizar, y al comprar da un error genérico. R4; T1 en vivo |
+| 302: quien crea un grupo puede invitar por número | por escribir (E12) | R5, R4. Si no llega, paso 2 |
+
+**302, detalle.** Quien crea un grupo tiene el rol PARTICIPANTE. La consulta de supresión (notificaciones) y emitir y revocar la
+invitación (identidad) piden `GRUPO_ADMINISTRAR`, que en la semilla solo tiene ORGANIZADOR, y grupos las llama con el token de
+la persona. Criterio: grupos comprueba que quien invita administra ESE grupo y recién ahí llama con su identidad de servicio;
+no se abre la supresión a PARTICIPANTE ni se suman permisos. Pruebas negativas: miembro que no administra, quien administra
+otro grupo, sin sesión. Mientras tanto, **invitar con el enlace del grupo funciona**.
+
+**Frenan el pase del paso 1:** 275 repetida sobre la punta final, 204, 270, 261, 238, 258 con 239, 280, 285, el texto de
+`AP-CU11-25`, la versión de contrato, el ensayo de T1 desde `a1cea2507` ida y vuelta, el ensayo de datos de D1 y la corrida
+completa con iPhone. Avisar a quienes prueban: actualizar la app antes de entrar, invitar con el enlace del grupo, y que un
+segundo retiro igual se rechaza hasta que pasen 10 minutos. En TEST no se aplican medidas sobre cuentas hasta la 293.
+
+**Para el paso 2**, además: la app de E2 se publica antes que el servidor de la cuota y de la 286; `CUOTA_EXIGIR_SEGUNDO_FACTOR=true`
+recién ahí; visual sin los dos commits excluidos; corrida completa forzada (`workflow_dispatch`) con iPhone.
 
 ## Trabajo hecho que NO está en GitHub
 
 Cada una de estas sesiones espera el permiso del usuario en su propio chat para publicar. Mientras tanto dejó una copia
-(`git bundle`) como archivo adjunto en ese chat: solo la puede bajar el dueño de la cuenta.
+(`git bundle`) como archivo adjunto en ese chat: solo la puede bajar el dueño de la cuenta. Quien siga se la pide
+y la abre con `git fetch <archivo> <rama>`.
 
 | Sesión | Qué tiene | Commit local |
 |---|---|---|
@@ -100,7 +155,7 @@ Cada una de estas sesiones espera el permiso del usuario en su propio chat para 
 191 `268f13c7a` · #1195 `5cbccc645` · `9df871d73` (E6) · 288 `da17241bb` (E4).
 A medias, NO unir: 194 `cd479c1cb` · registros sin saldos `b649a8cc3` · movimientos sin identificadores `0c04567dd` (E1).
 Cada una dice en su REPORTE qué falta.
-Sin commit todavía: 268, 292, 294, 297 y 301. Todo lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
+Sin commit todavía: 268, 292, 294, 297 y 301. 302 es de TEST. Lo de PRODUCCIÓN está en pausa; al reanudar, primero la 298.
 Al unir 230/240 con la 261 chocan en `CU25DeclararIncumplimiento.java`: queda la llamada de la 261 (`aFavor.aplicar`), y
 `CU25AtrasoDesestimadoTest` tiene que pasar. E6 agrega un control al unirlas.
 
@@ -146,7 +201,7 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 
 ## Números libres
 
-nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 ·
+nucleo-financiero 3.45.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 301.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 302.
