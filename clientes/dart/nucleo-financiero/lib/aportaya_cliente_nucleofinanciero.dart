@@ -30,8 +30,10 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/conteo_de_hechos.dar
 export 'package:aportaya_cliente_nucleofinanciero/src/model/control_contable.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_bancaria_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_contable_resumida.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_de_gasto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_de_la_sesion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuentas_contables.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/cuentas_de_gasto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/destino_de_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/destino_por_confirmar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart';

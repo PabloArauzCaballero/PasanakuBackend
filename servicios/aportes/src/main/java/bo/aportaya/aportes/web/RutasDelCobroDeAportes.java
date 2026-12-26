@@ -6,8 +6,8 @@ import bo.aportaya.aportes.aplicacion.ConsultarMisCompromisos;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
 import bo.aportaya.aportes.web.generado.AportesApi;
-import bo.aportaya.aportes.web.generado.modelo.EntradaPagoConSaldo;
 import bo.aportaya.aportes.web.generado.modelo.CompromisoPorMoneda;
+import bo.aportaya.aportes.web.generado.modelo.EntradaPagoConSaldo;
 import bo.aportaya.aportes.web.generado.modelo.MisCompromisos;
 import bo.aportaya.aportes.web.generado.modelo.SalidaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -19,6 +19,8 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
