@@ -1,4 +1,4 @@
-> **AVANCE: 14 / 16 — 87,5 %.** Falta repetir la app y el E2E completo del backoffice sobre la base común.
+> **AVANCE: 15 / 16 — 93,8 %.** Falta terminar el E2E completo del backoffice.
 
 # Reporte — Pantallas: por qué no puedo salir del grupo y qué me corresponde al terminar (E11, condición 269)
 
@@ -13,13 +13,10 @@
 | H3.S1 | Tesorería ve los pagos que esperan y los grupos que no cerraron en cero; ningún botón mueve plata | `repartos-por-revisar.spec.ts`, `cierres-por-revisar.spec.ts` | PASS |
 | H4.S1.M1 | Solo cambian estas pantallas, sus pruebas y sus textos | `git diff --stat 88e35be31` | PASS |
 | H4.S1.M2 | Tesorería entra con los permisos de su cargo; Contabilidad, Auditoría, Soporte y Administración de plataforma no entran ni la piden | `playwright e2e/visual-repartos.e2e.ts` | 29 de 29 |
+| H4.S1.M3 | La app entera sobre la base común | `apps/movil/scripts/test_front.sh` | 2496 en verde |
+| H1.S1 (R2) | Lo que se lee después de retirarse es lo que se vio antes de confirmar; a quien no aportó no se le promete nada | `retiro_con_cuota_vencida_test.dart` | PASS |
 
 ## A medias
-### H4.S1.M3 — La app entera
-- Qué anda: sobre a73a719e6, 2453 pruebas en verde. Sobre la base común, `flutter analyze` sin observaciones.
-- Qué no anda: 3 pruebas de textos de error que ya fallaban en a73a719e6 sin este cambio.
-- Qué falta exactamente: repetirla sobre la base común.
-- Dónde quedó: esta rama; compila.
 ### H4.S1.M4 — E2E completo del backoffice
 - Qué anda: las pruebas de esta pantalla.
 - Qué no anda: nada conocido de este cambio.
@@ -48,4 +45,5 @@ playwright e2e/visual-repartos.e2e.ts         29 passed
 - `FINANCE_MANAGER` también ve la pantalla de Tesorería: la regla D6 le da los mismos permisos.
 
 ## Decisiones y ambigüedades
+- Si la persona vio que no quedaba nada por devolver, la app no manda ningún importe para comparar: el contrato pide 0.00 con moneda, y la previa no trae la moneda en ese caso. Solo puede cambiar a su favor. Va con el cambio del servidor que pidió R1.
 - «En camino» dice que puede tardar unos minutos, sin prometer una hora: el pago lo hace un trabajo que corre cada diez minutos.

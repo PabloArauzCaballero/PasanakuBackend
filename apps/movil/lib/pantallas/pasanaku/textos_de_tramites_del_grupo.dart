@@ -44,12 +44,11 @@ abstract final class TextosDeTramitesDelGrupo {
   static const hablarConSoporte = 'Hablar con soporte';
   static const siguesEnElGrupo =
       'Por ahora seguís en el grupo, con tu cupo y tu turno.';
-  static const volverAPedirlo = 'Ya la pagué, volver a pedirlo';
+  static const yaLaPague = 'Ya la pagué, volver a pedirlo';
+  static const yaLoComplete = 'Ya lo completé, volver a pedirlo';
   static const verQueMeCorresponde = 'Ver lo que te toca';
 
-  static String posicionDeRetiro(String posicion) => switch (posicion) {
-    'ACREEDORA' => 'A tu favor',
-    'DEUDORA' => 'Con deuda',
-    _ => 'En cero',
-  };
+  static const aTuFavor = 'A tu favor';
+  static const conDeuda = 'Con deuda';
+  static const enCero = 'En cero';
 }

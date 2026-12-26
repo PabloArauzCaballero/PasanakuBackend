@@ -44,6 +44,9 @@ class PantallaRetiro extends ConsumerStatefulWidget {
 class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
   final _motivo = TextEditingController();
 
+  /// La cuenta que la persona vio y confirmó: es la que se le repite cuando el retiro queda pedido.
+  PreviaDeRetiro? _confirmada;
+
   @override
   void dispose() {
     _motivo.dispose();
@@ -78,6 +81,7 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
       peligro: true,
       onConfirmar: () {
         Navigator.of(context).pop();
+        _confirmada = previa;
         ref
             .read(solicitarRetiroProvider.notifier)
             .enviar(
@@ -116,7 +120,10 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
           top: false,
           bottom: resultado != null,
           child: resultado != null
-              ? RetiroPedido(posicion: resultado.posicion.name)
+              ? RetiroPedido(
+                  posicion: resultado.posicion.name,
+                  loQueVio: _confirmada!,
+                )
               : impedimento != null
               ? CuerpoConPie(
                   relleno: const EdgeInsets.all(Espacio.s4),
@@ -129,7 +136,9 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
                   ],
                   pie: BarraDeAccion(
                     hijo: Boton(
-                      texto: TextosDeTramitesDelGrupo.volverAPedirlo,
+                      texto: impedimento.porCuotaVencida
+                          ? TextosDeTramitesDelGrupo.yaLaPague
+                          : TextosDeTramitesDelGrupo.yaLoComplete,
                       expandido: true,
                       cargando: previa.isLoading,
                       onPressed: _volverAPedirlo,

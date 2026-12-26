@@ -53,8 +53,6 @@ class TextosPasanaku {
   static const motivoRetiro = 'Contanos por qué (obligatorio)';
   static const pedirRetiro = 'Solicitar el retiro';
   static const enviandoRetiro = 'Calculando tu posición…';
-  static const posicionAcreedora =
-      'Estás a favor: se te liquida recién al cierre del ciclo, no antes.';
   static const posicionDeudora = 'Tenés saldo pendiente con el grupo.';
   static const posicionNeutra = 'No debés ni te deben.';
 
