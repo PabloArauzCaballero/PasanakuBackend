@@ -115,7 +115,7 @@ Revisar siempre la punta: `9ac9f3ba0` y `c3f3ca864` sueltas ya no valen (se corr
 |---|---|---|
 | 285 | `453031e1c` | R4 y R5 conformes |
 | 262, partes 2 y 3 | `9ac9f3ba0` con `b447e2152` | R4 conforme; R3, en `b327a4b0f`, falta la punta |
-X0: R4 conforme; falta R3 |
+| 300, adjuntos del chat en el portal | `c3f3ca864` | R4 conforme; falta R3 |
 | 281 | `2a329924c` | R7 conforme |
 | Guion del operador de TEST | `7d475afbf` | R4 lo leyó, sin objeciones |
 | Extracto en la app | `89e12bcba`, sacado con un revert | Paso 2. R2 pide una versión corregida; para volver a sumarlo, primero revertir `94ab544e1` |
