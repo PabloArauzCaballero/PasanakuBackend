@@ -133,7 +133,7 @@ info:
 
 
     3.6.0 (2026-12-26) · ADITIVO. `consultarRevisionDeConocimiento` y `registrarRevisionDeConocimiento` (CU-06, R-UIF-25), con
-    CUMPLIMIENTO_REPORTAR. `listarPlanesDeContinuidad` (CU-56), con RIESGO_OPERATIVO_REGISTRAR. Ninguna operacion existente cambia.
+    CUMPLIMIENTO_REPORTAR. `listarPlanesDeContinuidad` (CU-56), con RIESGO_OPERATIVO_REGISTRAR o AUDITORIA_LEER. Ninguna operacion existente cambia.
 
     3.5.0 (2026-12-26) · ADITIVO. Lectura `listarPlazosDeCumplimiento` (CU-06, R-UIF-24): lo vencido y lo que vence pronto, sin
     decir de quien es. Exige CUMPLIMIENTO_REPORTAR. Ninguna operacion existente cambia.
@@ -1157,7 +1157,7 @@ paths:
       summary: Los planes de continuidad, el que vence antes primero
       description: >-
         Proceso, objetivos comprometidos y fecha de la proxima prueba; sin la estrategia. Trae los 100 que vencen antes. Exige
-        RIESGO_OPERATIVO_REGISTRAR.
+        RIESGO_OPERATIVO_REGISTRAR o AUDITORIA_LEER.
       responses:
         '200':
           description: Los planes (vacio si no hay ninguno)
@@ -1168,7 +1168,7 @@ paths:
                 maxItems: 100
                 items: { $ref: '#/components/schemas/PlanDeContinuidad' }
         '403':
-          description: Sin RIESGO_OPERATIVO_REGISTRAR
+          description: Sin RIESGO_OPERATIVO_REGISTRAR ni AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
   /cumplimiento/continuidad/pruebas:

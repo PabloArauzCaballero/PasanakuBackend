@@ -2207,6 +2207,11 @@ RETURNS TABLE (tipo VARCHAR, referencia_id UUID, referencia VARCHAR, vence_en TI
        AND NOT EXISTS (SELECT 1 FROM cumplimiento.reporte_regulatorio r
                         WHERE r.catalogo_reporte_id = c.id AND r.fecha_corte = k.corte)
     UNION ALL
+    -- Uno obligatorio con otra periodicidad: esta cuenta no sabe cuando vence, y lo dice en vez de callarlo. El eventual no tiene fecha.
+    SELECT 'REPORTE', c.id, c.codigo, NULL::timestamptz
+      FROM cumplimiento.catalogo_reporte_regulatorio c
+     WHERE c.activo AND c.obligatorio AND c.periodicidad NOT IN ('MENSUAL', 'TRIMESTRAL', 'ANUAL', 'EVENTUAL')
+    UNION ALL
     SELECT 'CONTINUIDAD', p.id, p.proceso_critico, (p.proxima_prueba + 1)::timestamp AT TIME ZONE 'America/La_Paz'
       FROM cumplimiento.plan_continuidad p
     UNION ALL

@@ -1,4 +1,4 @@
-> **AVANCE: 21 / 21 — 100 %.** Las suites pasan. El ensayo general de alarmas da rojo por 5 fallas que ya estaban en la base.
+> **AVANCE: 21 / 21 — 100 %.** Las suites pasan. El ensayo general de alarmas también, con el arreglo de E6.
 
 # Reporte — Los plazos de Cumplimiento avisan antes de vencer y al vencer (condición 266, E18)
 
@@ -39,6 +39,12 @@ ninguna
 ## Pendiente
 ninguna dentro de este plan.
 
+## Cómo seguir
+Trabajo en pausa desde el 2026-12-26, por decisión de la orquestadora: primero `dev` y TEST. Acá no queda nada a medias. Al retomar:
+1. Esperar el visto de R4 sobre el H2, que todavía no leyó, y el de sus suites.
+2. Unir con `dev` y con las versiones de `cumplimiento` de las otras ramas (3.2.0 a 3.4.0), regenerar y volver a correr las suites.
+3. Pendiente aparte: `cumplimiento` no se entera de que una persona cerró su cuenta, y su revisión vencería igual.
+
 ## Evidencia
 - [`evidencia/pruebas.txt`](./evidencia/pruebas.txt) y [`evidencia/esquema.txt`](./evidencia/esquema.txt).
 - Capturas: 54, revisadas por muestra en cada ancho y tema. No están en el repo; van como artifact cuando haya PR.
@@ -52,7 +58,7 @@ ninguna dentro de este plan.
 ## No cubierto
 - El aviso por correo y teléfono de punta a punta, en un servidor. Se probó el evaluador, con su destinatario.
 - ALR-63 se probó en la función y en el contrato, no disparando en el ensayo.
-- Reportes con periodicidad diaria o semanal: hoy no hay ninguno, y el que nadie generó no aparecería.
+- Reportes con otra periodicidad (diaria, semanal): hoy no hay ninguno. Aparecerían «sin plazo definido», sin aviso.
 - Personas dadas de baja: `cumplimiento` no sabe que se fueron, y su revisión de conocimiento seguiría venciendo.
 
 ## Desvíos del plan
@@ -68,7 +74,6 @@ ninguna dentro de este plan.
 - Para registrar una prueba de continuidad todavía hay que pegar el identificador de quien la ejecutó y el del acta.
 - **Al desplegar va a sonar ALR-64:** las semillas traen tres planes de continuidad con su prueba vencida desde el 2026-07-01. Es cierto: no hay
   ninguna prueba registrada.
-- El ensayo general de alarmas ya fallaba en la base (F1, F4 dos veces, F5 y el cuerpo de los avisos): otras reglas suenan con la base recién sembrada.
 
 ## Decisiones y ambigüedades
 | Tema | Supuesto tomado | A quién confirmar |

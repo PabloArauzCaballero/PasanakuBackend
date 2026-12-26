@@ -70,6 +70,15 @@ class PlazosDeCumplimientoRepositorioTest extends EscenarioDePlazos {
     }
 
     @Test
+    @DisplayName("un reporte obligatorio con una periodicidad que no se sabe contar aparece sin plazo, no desaparece")
+    void otraPeriodicidad() {
+        UUID semanal = casos.reporteObligatorio("SEMANAL", 3);
+        assertThat(de(Tipo.REPORTE, HOY))
+                .extracting(PlazoDeCumplimiento::referenciaId, PlazoDeCumplimiento::situacion)
+                .containsExactly(tuple(semanal, Situacion.SIN_PLAZO));
+    }
+
+    @Test
     @DisplayName("una alerta sin analista y sin plazo definido se muestra sin fecha, y no la cuenta ninguna alarma")
     void sinPlazo() {
         numeros(Optional.empty());

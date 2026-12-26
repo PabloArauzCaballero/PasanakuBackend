@@ -48,6 +48,7 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
 
     @Override
     @Permiso("RIESGO_OPERATIVO_REGISTRAR")
+    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<List<PlanDeContinuidad>> listarPlanesDeContinuidad() {
         return acciones.planes();
     }

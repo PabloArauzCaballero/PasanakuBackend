@@ -2662,7 +2662,7 @@
           ],
           "variable": []
         },
-        "description": "## Los planes de continuidad, el que vence antes primero\n\nProceso, objetivos comprometidos y fecha de la proxima prueba; sin la estrategia. Trae los 100 que vencen antes. Exige RIESGO_OPERATIVO_REGISTRAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `listarPlanesDeContinuidad` |\n| **Ruta** | `GET /api/v1/cumplimiento/continuidad/planes` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los planes de continuidad, el que vence antes primero\n\nProceso, objetivos comprometidos y fecha de la proxima prueba; sin la estrategia. Trae los 100 que vencen antes. Exige RIESGO_OPERATIVO_REGISTRAR o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `listarPlanesDeContinuidad` |\n| **Ruta** | `GET /api/v1/cumplimiento/continuidad/planes` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

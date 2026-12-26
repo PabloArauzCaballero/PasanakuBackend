@@ -22123,7 +22123,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Los planes de continuidad, el que vence antes primero",
-    "explicacionNegocio": "Proceso, objetivos comprometidos y fecha de la proxima prueba; sin la estrategia. Trae los 100 que vencen antes. Exige RIESGO_OPERATIVO_REGISTRAR.",
+    "explicacionNegocio": "Proceso, objetivos comprometidos y fecha de la proxima prueba; sin la estrategia. Trae los 100 que vencen antes. Exige RIESGO_OPERATIVO_REGISTRAR o AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarPlanesDeContinuidad`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -22187,7 +22187,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RIESGO_OPERATIVO_REGISTRAR",
+        "condicion": "Sin RIESGO_OPERATIVO_REGISTRAR ni AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

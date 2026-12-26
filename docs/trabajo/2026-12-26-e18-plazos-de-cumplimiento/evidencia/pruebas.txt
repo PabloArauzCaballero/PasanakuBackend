@@ -29,3 +29,8 @@ backoffice  test:front 2168 passed · test:a11y 115 passed · lint TODO OK · ty
 playwright visual-plazos  48 passed; despues, con el enlace corregido y continuidad: 12 passed
 esquema: aplicar x2 = 0, sembrar x2 = 0 (1488 filas las dos veces) · humo OK 182 FALLA 0
 verificar_rutas_frontend.py: rojo por POST /erp/.../anulacion/resolucion, ajeno, ya estaba en la base
+
+== Cierre, sobre el codigo final ==
+backoffice test:front 2168 passed · cumplimiento webTest 158, integrationTest de plazos y revisiones 50, testBarrido 2 → 0 rojas
+comunes contractTest y testBarrido → 0 · ensayo_alarmas.sh → fallas: 0, PASS (con el arreglo de E6)
+La integracion completa de cumplimiento volvio a correr al final: 517, 0 rojas.

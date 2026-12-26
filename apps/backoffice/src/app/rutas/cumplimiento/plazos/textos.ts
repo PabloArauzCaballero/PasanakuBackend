@@ -11,7 +11,7 @@ export const textosPlazos = {
   explicacionVacio: 'Los plazos aparecen acá unos días antes de su fecha.',
   ayuda: 'Busca por tipo, detalle o situación en la página cargada: el servidor no admite búsqueda.',
   columnas: { tipo: 'Qué hay que hacer', referencia: 'Detalle', venceEl: 'Vence el', situacion: 'Situación' },
-  sinDefinir: 'Cumplimiento todavía no definió cuánto puede esperar una alerta sin analista. Hasta que lo haga, se muestran sin fecha.',
+  sinDefinir: 'Hay pendientes sin plazo definido: se muestran sin fecha y no avisan. Lo define Cumplimiento.',
   tipos: {
     REVISION_CONOCIMIENTO: { texto: 'Revisar a un participante' },
     RECLAMO: { texto: 'Responder un reclamo', ruta: '/operacion/reclamos', ir: 'Ir a reclamos', codigos: ['RECLAMO_VER'] },
