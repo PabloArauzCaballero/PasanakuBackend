@@ -69,6 +69,7 @@ condiciones que lo frenan están en `PLAN-B.md` de la rama `claude/d1-pases-2026
 | 309: al abrir una invitación que no corresponde, la app explica y ofrece una salida útil, sin «Reintentar» y sin decir de quién es | sin PR | por escribir (E4) | R2 |
 | 311: al cambiar el número, la app manda un pedido de invitación nuevo; solo repite la clave al reintentar el mismo | sin PR | por escribir (E4) | R2 |
 | 312: anular desde la app una invitación por número, con confirmación y solo quien administra (el servidor ya lo permite) | sin PR | por escribir (E4) | R2, R5 |
+| 316: en el armador de tableros, mantener o repetir Enter no agrega el indicador de al lado | sin PR | por escribir (E16) | R6 |
 | Pruebas y pacto de la 302 | sin PR | `d20475df9` (E12) | revisión |
 | Texto del cierre | sin PR | `672427062` | revisión |
 | Cuota por pedido con su app | #1197 (borrador) | `f4ba6eaa7` y la app de E2, sin publicar | La app se publica ANTES que el servidor. Incluye la 286 (`0c9c8e696`; falta R1) |
@@ -252,4 +253,4 @@ bash $C/fusion.sh <PR> <commit> <dev esperado> <árbol esperado> "<mensaje>"
 nucleo-financiero 3.46.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 5.8.0 · publicidad 6.1.0 · identidad 2.40.0 · AP-CU08-25 · AP-CU06-06 · AP-CU69-21 · publicidad (sin E7) 5.4.0 ·
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
-AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 315.
+AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 316.
