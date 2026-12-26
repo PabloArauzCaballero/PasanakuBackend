@@ -84,6 +84,12 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
 
         UUID transaccion = transaccionDe(orden);
         Asentado.exigir(dslFixtura, transaccion);
+        CU51HoraDeLaRetencionTest.mismaHora(
+                dslFixtura,
+                dslFixtura
+                        .fetchOne("SELECT retencion_id FROM nucleo_financiero.orden_retiro WHERE id = ?", orden)
+                        .get(0, UUID.class),
+                transaccion);
         assertThat(asientoDe(transaccion))
                 .containsExactly("PASIVO debe=300.00 haber=0.00 BOB", "ACTIVO debe=0.00 haber=300.00 BOB");
         System.out.println("E1 ASIENTO retiro 300.00 " + asientoDe(transaccion));

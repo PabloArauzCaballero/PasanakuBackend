@@ -104,7 +104,8 @@ public class CU13EjecutarConDestino {
                     .orElseThrow(() -> sinCuentaDeSistema("la custodia de inversion", duena.moneda()));
 
             bloquearEnOrden(dsl, cuentas, List.of(duena.id(), custodia));
-            cu13.ejecutarDentroDe(dsl, retencion.id(), ctx);
+            var cuando = ahora();
+            cu13.ejecutarDentroDe(dsl, retencion.id(), cuando, ctx);
             UUID origenId = retencion.referenciaId().orElse(retencion.id());
             var patas = List.of(
                     Pata.debito(duena.id(), retencion.monto(), "Inversion voluntaria"),
@@ -127,7 +128,7 @@ public class CU13EjecutarConDestino {
                     iniciador(ctx),
                     patas,
                     new Vinculos(Optional.empty(), Optional.of(asiento)),
-                    ahora());
+                    cuando);
 
             outbox.emitir(
                     dsl,
