@@ -25,6 +25,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 import javax.imageio.ImageIO;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -93,10 +94,10 @@ class CU152FotosSinRastroAlSubirMinioRealTest extends BaseDeSoporte {
     }
 
     private void comparar(String tabla, UUID id, long respondido, String tipo) {
-        var fila = dslFixtura.fetchOne(
-                "SELECT clave_objeto, bytes, hash_archivo, tipo_detectado FROM conversaciones." + tabla
-                        + " WHERE id = ?",
-                id);
+        var fila = dslFixtura
+                .selectFrom(DSL.table(DSL.name("conversaciones", tabla)))
+                .where(DSL.field(DSL.name("id"), UUID.class).eq(id))
+                .fetchOne();
         byte[] guardado = MinioDePrueba.crudo(
                 ClaveObjeto.de(fila.get("clave_objeto", String.class)).nombreEnBucket());
         assertThat(FotoDeEnsayo.diceDonde(guardado)).as(tabla).isFalse();
