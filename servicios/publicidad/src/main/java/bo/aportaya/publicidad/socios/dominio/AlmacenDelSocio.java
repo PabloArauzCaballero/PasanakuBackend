@@ -14,7 +14,16 @@ public interface AlmacenDelSocio {
     /** Guarda en {@code carpeta} y devuelve la clave del objeto. */
     String guardar(String carpeta, byte[] datos, String tipoMime);
 
+    /** Lo mismo con un contenido que se va escribiendo: no hace falta tenerlo entero en memoria. */
+    String guardarEscribiendo(String carpeta, Escritura contenido, String tipoMime);
+
     byte[] leer(String claveObjeto);
+
+    /** Quien escribe el contenido del objeto. */
+    @FunctionalInterface
+    interface Escritura {
+        void en(java.io.OutputStream salida) throws java.io.IOException;
+    }
 
     /** El almacen no esta configurado o no respondio. */
     class AlmacenNoDisponible extends RuntimeException {

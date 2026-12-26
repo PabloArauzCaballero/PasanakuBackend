@@ -1,8 +1,8 @@
 package bo.aportaya.publicidad.socios.dominio;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
@@ -25,11 +25,11 @@ final class ZipAcotado {
      * por entrada (el llamador decide si eso es un error o una celda marcada). Pasar el total o la cantidad de entradas,
      * o un ZIP ilegible, es {@link PlanillaDeCatalogo.PlanillaInvalida}.
      */
-    static void recorrer(byte[] zip, Topes topes, Predicate<ZipEntry> quiere, BiConsumer<ZipEntry, byte[]> tomar) {
+    static void recorrer(InputStream zip, Topes topes, Predicate<ZipEntry> quiere, BiConsumer<ZipEntry, byte[]> tomar) {
         long total = 0;
         int entradas = 0;
         byte[] buffer = new byte[8192];
-        try (var in = new ZipInputStream(new ByteArrayInputStream(zip))) {
+        try (var in = new ZipInputStream(zip)) {
             for (ZipEntry e = in.getNextEntry(); e != null; e = in.getNextEntry()) {
                 if (++entradas > topes.entradasMaximas()) {
                     throw new PlanillaDeCatalogo.PlanillaInvalida("El ZIP tiene demasiados archivos.");

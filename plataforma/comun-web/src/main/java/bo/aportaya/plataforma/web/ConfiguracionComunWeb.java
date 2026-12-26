@@ -57,6 +57,22 @@ public class ConfiguracionComunWeb {
         return new Idempotencia(esquema, reloj, vigencia);
     }
 
+    /** Cuantos pedidos con archivos se reciben a la vez (condicion 127): en todo servicio, tenga o no idempotencia. */
+    @Bean
+    public org.springframework.boot.web.servlet.FilterRegistrationBean<
+                    bo.aportaya.plataforma.web.subidas.FiltroDeRecepcion>
+            filtroDeRecepcion(
+                    @Value("${spring.servlet.multipart.max-request-size:10MB}")
+                            org.springframework.util.unit.DataSize pedidoMaximo,
+                    @org.springframework.beans.factory.annotation.Qualifier("handlerExceptionResolver")
+                            org.springframework.web.servlet.HandlerExceptionResolver errores) {
+        var registro = new org.springframework.boot.web.servlet.FilterRegistrationBean<>(
+                new bo.aportaya.plataforma.web.subidas.FiltroDeRecepcion(
+                        bo.aportaya.plataforma.dominio.CupoDeMemoria.deRecepcion(), pedidoMaximo.toBytes(), errores));
+        registro.setOrder(bo.aportaya.plataforma.web.subidas.FiltroDeRecepcion.ORDEN);
+        return registro;
+    }
+
     /**
      * {@code Idempotency-Key} persistida (F1.L5.M09): solo en los servicios que la prenden con
      * {@code aportaya.idempotencia.persistida=true} y que tienen {@code respuesta_idempotente} en su esquema.

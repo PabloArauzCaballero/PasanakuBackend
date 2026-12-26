@@ -22,7 +22,7 @@ public final class CupoDeMemoria {
 
     /** Un tercio de la memoria del proceso para todas las subidas juntas. */
     public static final CupoDeMemoria DE_SUBIDAS =
-            new CupoDeMemoria(Runtime.getRuntime().maxMemory() / 3, Duration.ofSeconds(15));
+            new CupoDeMemoria(Runtime.getRuntime().maxMemory() / 3, PlazosDeSubida.ESPERA_DE_LUGAR);
 
     /**
      * Lo recibido, lo que relee el almacen, lo limpio y lo que arma el cliente del almacen para mandarlo. Medido contra el
@@ -30,14 +30,31 @@ public final class CupoDeMemoria {
      */
     static final int COPIAS = 5;
 
+    /**
+     * Lo que se RECIBE a la vez. El servidor deja lo recibido en su carpeta temporal, que en el contenedor tambien es
+     * memoria: un sexto, sin espera. Asi se acota ademas cuantos llegan a esperar {@link #DE_SUBIDAS}.
+     */
+    public static CupoDeMemoria deRecepcion() {
+        return new CupoDeMemoria(Runtime.getRuntime().maxMemory() / 6, Duration.ZERO, 1, 1024 * 1024);
+    }
+
     private static final int KB = 1024;
     private static final int REINTENTAR_EN_SEGUNDOS = 5;
 
     private final int total;
     private final Semaphore libre;
     private final Duration espera;
+    private final int copias;
+    private final long minimo;
 
     public CupoDeMemoria(long bytes, Duration espera) {
+        this(bytes, espera, COPIAS, 0);
+    }
+
+    /** @param minimo lo que se cuenta por un archivo mas chico: acota tambien cuantos hay, no solo cuanto pesan. */
+    public CupoDeMemoria(long bytes, Duration espera, int copias, long minimo) {
+        this.copias = copias;
+        this.minimo = minimo;
         this.total = Math.clamp(bytes / KB, 1, Integer.MAX_VALUE);
         this.libre = new Semaphore(total, true);
         this.espera = espera;
@@ -48,20 +65,33 @@ public final class CupoDeMemoria {
      * pesa (negativo), entra solo.
      */
     public <T> T con(long bytes, Supplier<T> trabajo) {
-        int lugar = lugarPara(bytes);
-        reservar(lugar);
+        Lugar tomado = tomar(bytes);
         try {
             return trabajo.get();
         } finally {
-            libre.release(lugar);
+            tomado.close();
         }
     }
 
+    /** Lugar para ese peso, que se devuelve al cerrarlo. Quien lo toma lo cierra siempre, una sola vez. */
+    public Lugar tomar(long bytes) {
+        int lugar = lugarPara(bytes < 0 ? bytes : Math.max(bytes, minimo));
+        reservar(lugar);
+        return () -> libre.release(lugar);
+    }
+
+    /** Lo reservado. */
+    @FunctionalInterface
+    public interface Lugar extends AutoCloseable {
+        @Override
+        void close();
+    }
+
     private int lugarPara(long bytes) {
-        if (bytes < 0 || bytes / KB >= total / COPIAS) {
+        if (bytes < 0 || bytes / KB >= total / copias) {
             return total;
         }
-        return (int) (bytes * COPIAS / KB) + 1;
+        return (int) (bytes * copias / KB) + 1;
     }
 
     private void reservar(int lugar) {

@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad.socios.web;
 
 import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
+import bo.aportaya.plataforma.dominio.LecturaPorTramos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -175,7 +176,7 @@ public abstract class RutasDelPortalDelSocio extends RutasDeEntregasYSucursales 
 
     private static byte[] bytes(MultipartFile archivo) {
         try {
-            return archivo.getBytes();
+            return LecturaPorTramos.todo(archivo.getInputStream(), archivo.getSize());
         } catch (java.io.IOException ilegible) {
             return new byte[0];
         }

@@ -49,6 +49,26 @@ class CupoDeMemoriaTest {
     }
 
     @Test
+    @DisplayName("limite: lo que se recibe no espera, y muchos archivos chicos tambien ocupan un lugar minimo")
+    void recepcionSinEspera() {
+        var recibiendo = new CupoDeMemoria(4L * MB, Duration.ZERO, 1, MB);
+        var tomados = new ArrayList<CupoDeMemoria.Lugar>();
+        assertThatThrownBy(() -> {
+                    while (true) {
+                        tomados.add(recibiendo.tomar(1));
+                    }
+                })
+                .isInstanceOf(ServicioNoDisponible.class);
+        assertThat(tomados).hasSizeBetween(3, 4);
+        tomados.forEach(CupoDeMemoria.Lugar::close);
+        try (var entero = recibiendo.tomar(100L * MB)) {
+            assertThatThrownBy(() -> recibiendo.tomar(1)).isInstanceOf(ServicioNoDisponible.class);
+            assertThat(entero).isNotNull();
+        }
+        assertThat(CupoDeMemoria.deRecepcion().con(10L * MB, () -> "entra")).isEqualTo("entra");
+    }
+
+    @Test
     @DisplayName("sin lugar: 503 reintentable y el archivo no se lee")
     void sinLugar() throws Exception {
         var cupo = new CupoDeMemoria(4L * MB, Duration.ofMillis(50));

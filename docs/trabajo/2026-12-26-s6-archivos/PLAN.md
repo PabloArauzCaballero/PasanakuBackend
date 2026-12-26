@@ -73,6 +73,23 @@
 | H5.S1.M3 | La foto de perfil no guarda el nombre original | El objeto del MinIO real no lo tiene | `CU152FotosSinRastroAlSubirMinioRealTest` → verde | HECHO |
 | H5.S1.M4 | Memoria medida con 40 fotos de 10 MB a la vez | Lo ocupado no pasa del cupo | `CU152MemoriaMinioRealTest` → verde | HECHO |
 
+## H6 — La 127 dentro del contenedor
+**CA:** Dado un servicio con los límites del despliegue, cuando llegan 40 subidas de 10 MB a la vez, entonces el proceso sigue vivo, las que no entran reciben 503 en segundos y un pedido común se responde mientras tanto.
+**DoD:** la medición con la imagen real, más la regresión.
+**Estado:** A MEDIAS: falta la regresión completa
+
+### H6.S1 — Recibir, esperar y guardar dentro de los límites
+**CA:** los cuatro puntos de la segunda revisión quedan con prueba. **DoD:** ver cada fila. **Estado:** A MEDIAS: falta la regresión completa
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Límite de lo que se recibe a la vez | El que no entra recibe 503 sin que se lea su cuerpo | `FiltroDeRecepcionTest` → verde | HECHO |
+| H6.S1.M2 | Esperas por debajo de la app y de la puerta de entrada | Espera + guardado < 12 s y < 15 s, leídos de sus archivos | `PlazosDeSubidaTest` → verde | HECHO |
+| H6.S1.M3 | El catálogo reserva por lo descomprimido, con un tope menor | Un ZIP chico que crece reserva lo que va a ocupar | `CU144CupoDelCatalogoTest` → verde | A MEDIAS: escrita, sin correr |
+| H6.S1.M4 | Tiempo límite al guardar en el almacén | Con el almacén colgado se corta en su plazo | `AlmacenColgadoTest` y `AlmacenDelSocioPorMinioTest` → verde | HECHO |
+| H6.S1.M5 | Medición con la imagen real y los límites del compose | 40 × 10 MB: vivo, 503 en segundos, pedido común respondido | `evidencia/127-imagen-real.txt` | HECHO |
+| H6.S1.M6 | Regresión y controles del cambio | 0 fallas | `./gradlew` por módulo, `verificar_*` | A MEDIAS: interrumpida por orden de parar |
+
 ## H4 — Regresión y controles
 **CA:** ningún control en rojo por este cambio. **DoD:** los de la tabla. **Estado:** HECHO
 ### H4.S1 — Controles

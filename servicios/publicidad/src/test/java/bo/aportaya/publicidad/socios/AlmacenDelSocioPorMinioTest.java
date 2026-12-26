@@ -96,6 +96,23 @@ class AlmacenDelSocioPorMinioTest {
     }
 
     @Test
+    @DisplayName("invalido: si quien escribe el contenido se corta, guardar falla y no queda un objeto a medias")
+    void escrituraCortada() throws Exception {
+        try (var s = new ServidorHttpDePrueba(200, "", 0)) {
+            var a = almacen(s.url(), ConfiguracionDeCircuito.porOmision());
+            assertThatThrownBy(() -> a.guardarEscribiendo(
+                            "socios/prueba",
+                            salida -> {
+                                salida.write(new byte[1000]);
+                                throw new java.io.IOException("corte de ensayo");
+                            },
+                            "application/zip"))
+                    .isInstanceOf(AlmacenNoDisponible.class);
+            assertThat(s.pedidos).as("nada llego al almacen").hasValue(0);
+        }
+    }
+
+    @Test
     @DisplayName("límite: sin URL configurada, guardar y leer fallan cerrado (503) sin tocar la red")
     void sinConfigurar() {
         var a = almacen("", ConfiguracionDeCircuito.porOmision());

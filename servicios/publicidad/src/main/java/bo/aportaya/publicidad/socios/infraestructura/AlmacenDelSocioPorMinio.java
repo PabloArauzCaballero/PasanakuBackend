@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import bo.aportaya.plataforma.dominio.PlazosDeSubida;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
@@ -11,8 +12,12 @@ import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.errors.ErrorResponseException;
+import io.minio.http.HttpUtils;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.PipedInputStream;
+import java.io.PipedOutputStream;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -37,7 +42,13 @@ public class AlmacenDelSocioPorMinio implements AlmacenDelSocio {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(AlmacenDelSocioPorMinio.class);
 
+    /** Lo que se junta antes de mandar cada parte de un contenido que se escribe al vuelo (el minimo de S3 es 5 MB). */
+    private static final long PARTE = 5L * 1024 * 1024;
+
     private final MinioClient cliente;
+    /** Con tope para el pedido entero (condicion 127): esperar lugar mas guardar termina antes de que la app corte. */
+    private final MinioClient paraGuardar;
+
     private final String bucket;
     private final CircuitBreaker circuito;
     private final Counter faltantes;
@@ -47,8 +58,8 @@ public class AlmacenDelSocioPorMinio implements AlmacenDelSocio {
             @Value("${aportaya.archivos.usuario:}") String usuario,
             @Value("${aportaya.archivos.clave:}") String clave,
             @Value("${aportaya.archivos.bucket:aportaya-archivos}") String bucket,
-            @Value("${aportaya.socios.almacen.timeout-conexion:PT3S}") Duration conexion,
-            @Value("${aportaya.socios.almacen.timeout-lectura:PT30S}") Duration lectura,
+            @Value("${aportaya.socios.almacen.timeout-conexion:PT2S}") Duration conexion,
+            @Value("${aportaya.socios.almacen.timeout-lectura:PT4S}") Duration lectura,
             ConfiguracionDeCircuito configuracion,
             MeterRegistry metricas) {
         this.faltantes = Counter.builder("aportaya.publicidad.archivos.faltantes")
@@ -56,12 +67,21 @@ public class AlmacenDelSocioPorMinio implements AlmacenDelSocio {
                 .register(metricas);
         if (url == null || url.isBlank()) {
             this.cliente = null;
+            this.paraGuardar = null;
         } else {
+            var http = HttpUtils.newDefaultHttpClient(conexion.toMillis(), lectura.toMillis(), lectura.toMillis());
             this.cliente = MinioClient.builder()
                     .endpoint(url)
                     .credentials(usuario, clave)
+                    .httpClient(http)
                     .build();
-            this.cliente.setTimeout(conexion.toMillis(), lectura.toMillis(), lectura.toMillis());
+            this.paraGuardar = MinioClient.builder()
+                    .endpoint(url)
+                    .credentials(usuario, clave)
+                    .httpClient(http.newBuilder()
+                            .callTimeout(PlazosDeSubida.GUARDADO)
+                            .build())
+                    .build();
         }
         this.bucket = bucket;
         this.circuito = CircuitBreaker.of(
@@ -86,7 +106,34 @@ public class AlmacenDelSocioPorMinio implements AlmacenDelSocio {
         String nombre = carpeta + "/" + UUID.randomUUID();
         protegida("no se pudo guardar el objeto", () -> {
             try (InputStream flujo = new ByteArrayInputStream(datos)) {
-                cliente.putObject(PutObjectArgs.builder().bucket(bucket).object(nombre).stream(flujo, datos.length, -1)
+                paraGuardar.putObject(
+                        PutObjectArgs.builder().bucket(bucket).object(nombre).stream(flujo, datos.length, -1)
+                                .contentType(tipoMime)
+                                .build());
+            }
+            return null;
+        });
+        return nombre;
+    }
+
+    @Override
+    public String guardarEscribiendo(String carpeta, Escritura contenido, String tipoMime) {
+        String nombre = carpeta + "/" + UUID.randomUUID();
+        protegida("no se pudo guardar el objeto", () -> {
+            // Si quien escribe falla, no cierra la punta: la lectura se corta con error y no queda un objeto a medias.
+            var salida = new PipedOutputStream();
+            try (var flujo = new PipedInputStream(salida, 64 * 1024)) {
+                Thread.ofVirtual().start(() -> {
+                    try {
+                        contenido.en(salida);
+                        salida.close();
+                    } catch (IOException | RuntimeException corte) {
+                        BITACORA.warn(
+                                "no se termino de escribir un objeto: {}",
+                                corte.getClass().getSimpleName());
+                    }
+                });
+                paraGuardar.putObject(PutObjectArgs.builder().bucket(bucket).object(nombre).stream(flujo, -1, PARTE)
                         .contentType(tipoMime)
                         .build());
             }

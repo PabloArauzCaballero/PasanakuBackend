@@ -1,11 +1,14 @@
 package bo.aportaya.plataforma.archivos;
 
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
+import bo.aportaya.plataforma.dominio.LecturaPorTramos;
+import bo.aportaya.plataforma.dominio.PlazosDeSubida;
 import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.StatObjectArgs;
+import io.minio.http.HttpUtils;
 import io.minio.http.Method;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -35,11 +38,25 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
     private static final String ESQUEMA = "s3";
 
     private final MinioClient cliente;
+    /** El mismo almacen con un tope para el pedido entero: una lectura puede durar lo que tarde quien la recibe. */
+    private final MinioClient paraGuardar;
+
     private final String bucket;
 
     public AlmacenS3Adaptador(String url, String usuario, String clave, String bucket) {
-        this.cliente =
-                MinioClient.builder().endpoint(url).credentials(usuario, clave).build();
+        long porPaso = PlazosDeSubida.GUARDADO.toMillis();
+        var http = HttpUtils.newDefaultHttpClient(PlazosDeSubida.CONEXION.toMillis(), porPaso, porPaso);
+        var conTope = http.newBuilder().callTimeout(PlazosDeSubida.GUARDADO).build();
+        this.cliente = MinioClient.builder()
+                .endpoint(url)
+                .credentials(usuario, clave)
+                .httpClient(http)
+                .build();
+        this.paraGuardar = MinioClient.builder()
+                .endpoint(url)
+                .credentials(usuario, clave)
+                .httpClient(conTope)
+                .build();
         this.bucket = bucket;
     }
 
@@ -57,7 +74,7 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
 
         ClaveObjeto clave = nuevaClave(ambito, destino, tipo);
         try (InputStream flujo = new ByteArrayInputStream(datos)) {
-            cliente.putObject(PutObjectArgs.builder().bucket(bucket).object(clave.nombreEnBucket()).stream(
+            paraGuardar.putObject(PutObjectArgs.builder().bucket(bucket).object(clave.nombreEnBucket()).stream(
                             flujo, datos.length, -1)
                     .contentType(tipo)
                     // El nombre original va como metadato, nunca como ruta; el de una foto de perfil no se guarda.
@@ -171,10 +188,10 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
     }
 
     private static byte[] leerTodo(InputStream entrada, AmbitoArchivo ambito) {
-        try (entrada) {
+        try {
             // Un byte mas que el maximo: si lo hay, el archivo no cabe y se corta ahi
             // en vez de cargarse entero para despues rechazarlo.
-            return entrada.readNBytes((int) ambito.tamanoMaximo() + 1);
+            return LecturaPorTramos.hasta(entrada, (int) ambito.tamanoMaximo() + 1);
         } catch (IOException e) {
             throw new ErrorDeDominio("Se corto la subida del archivo", e);
         }

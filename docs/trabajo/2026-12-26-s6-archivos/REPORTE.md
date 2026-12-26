@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 18 — 100 %.**
+> **AVANCE: 22 / 24 — 91,7 %.** La 127 no está lista: falta su regresión completa. El trabajo se detuvo por orden recibida.
 
 # Reporte — Fotos sin metadatos, subidas acotadas y grupo «En curso» (111, 127 y 225)
 
@@ -26,7 +26,15 @@
 | H4.S1.M2 | Generados, bóveda, criterios, frontend, formato y barrido | ver archivo | PASS · [controles](evidencia/controles.txt) |
 
 ## A medias
-ninguna
+### H6.S1.M3 y H6.S1.M6 — La 127 dentro del contenedor
+- Qué anda: con la imagen de publicidad y los límites del compose, 40 subidas de 10 MB no matan el proceso, las que no entran
+  reciben 503 en segundos y los pedidos comunes se responden ([medición](evidencia/127-imagen-real.txt)). Pasan las pruebas
+  unitarias de comun-dominio, comun-archivos, comun-web y publicidad
+- Qué no anda: nada conocido. La regresión quedó interrumpida, así que no se puede afirmar que no rompa otra cosa
+- Qué falta exactamente: correr `CU144CupoDelCatalogoTest`, la integración de publicidad, conversaciones, kyc e identidad, la
+  cobertura, `spotlessCheck`, `testBarrido` y los `verificar_*`; arrancar kyc y conversaciones con sus opciones nuevas de Java;
+  y poner al día las filas de la 127 de este reporte, que hablan de 15 s de espera (ahora son 4) y del ZIP por su peso
+- Dónde quedó: en `claude/s6-archivos-20261226`; publicidad compila y arranca. Publicidad pasa de 512 a 640 MB: a confirmar
 
 ## Pendiente
 ninguna

@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad.web;
 
 import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
+import bo.aportaya.plataforma.dominio.LecturaPorTramos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -224,13 +225,18 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
 
     /** El archivo subido, sin leerlo todavia; si el contenedor no entrega sus bytes, 400 (nunca un 500). */
     private static ArchivoPorLeer porLeer(MultipartFile archivo) {
-        return archivo == null ? ArchivoPorLeer.de(null) : new ArchivoPorLeer(archivo.getSize(), () -> bytes(archivo));
+        return archivo == null
+                ? ArchivoPorLeer.de(null)
+                : new ArchivoPorLeer(
+                        archivo.getSize(),
+                        () -> leido(() -> LecturaPorTramos.todo(archivo.getInputStream(), archivo.getSize())),
+                        () -> leido(archivo::getInputStream));
     }
 
-    private static byte[] bytes(MultipartFile archivo) {
+    private static <T> T leido(java.util.concurrent.Callable<T> lectura) {
         try {
-            return archivo.getBytes();
-        } catch (java.io.IOException ilegible) {
+            return lectura.call();
+        } catch (Exception ilegible) {
             throw new ErrorDeSocio(400, "AP-VAL-02", "No pudimos leer el archivo enviado.", Map.of("campo", "archivo"));
         }
     }

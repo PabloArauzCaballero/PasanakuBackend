@@ -16,7 +16,10 @@ pool:
   hikari_por_replica: 5     # replicas_max x esto tiene que caber en pgbouncer
 
 recursos:
-  memoria: 512Mi                 # presupuesto de ADR-025
+  # Mas que el resto: recibe catalogos de hasta 50 MB, y lo recibido queda en /tmp, que en el contenedor tambien es memoria.
+  memoria: 640Mi
+  java_porcentaje: 30            # medido en docs/trabajo/2026-12-26-s6-archivos (condicion 127)
+  java_opciones: "-XX:-UseG1GC -XX:+UseSerialGC"   # con un solo procesador y tan poco Java, el comun gasta 40 MB de mas
   cpu: 1000m
 sondas:
   readiness: /actuator/health/readiness   # mira base y Kafka

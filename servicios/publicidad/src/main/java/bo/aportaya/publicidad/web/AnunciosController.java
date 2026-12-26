@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.web;
 import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.LecturaPorTramos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -234,7 +235,7 @@ public class AnunciosController implements AnunciosApi {
 
     private static byte[] bytes(MultipartFile archivo) {
         try {
-            return archivo.getBytes();
+            return LecturaPorTramos.todo(archivo.getInputStream(), archivo.getSize());
         } catch (IOException cortado) {
             throw new ErrorDeNegocio(CodigoError.de(183, 1), "El archivo no llego completo. Volve a subirlo.");
         }

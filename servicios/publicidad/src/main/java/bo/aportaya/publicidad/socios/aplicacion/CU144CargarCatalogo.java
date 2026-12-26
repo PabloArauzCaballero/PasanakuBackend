@@ -99,18 +99,13 @@ public class CU144CargarCatalogo {
         if (planilla.pesaMasDe(PLANILLA_MAXIMA) || (zip != null && zip.pesaMasDe(ZIP_MAXIMO))) {
             throw new ErrorDeSocio(413, "AP-VAL-02", "La planilla pasa de 2 MB o el ZIP de 50 MB.");
         }
-        // Un solo lugar en memoria para los dos archivos: pedir el segundo con el primero tomado podria trabarse (127).
+        // Un solo lugar para los dos archivos, por lo que ocupan descomprimidos y no por lo que pesan (127).
         return CupoDeMemoria.DE_SUBIDAS.con(
-                planilla.bytes() + (zip == null ? 0 : zip.bytes()),
-                () -> importar(
-                        socioId,
-                        planilla.lectura().get(),
-                        zip == null ? null : zip.lectura().get(),
-                        clave,
-                        ctx));
+                VistaPreviaDeCatalogo.descomprimidoMaximo(zip != null),
+                () -> importar(socioId, planilla.lectura().get(), zip, clave, ctx));
     }
 
-    private Vista importar(UUID socioId, byte[] planilla, byte[] zip, String clave, ContextoSesion ctx) {
+    private Vista importar(UUID socioId, byte[] planilla, ArchivoPorLeer zip, String clave, ContextoSesion ctx) {
         Set<String> categorias =
                 tx.en(ctx, dsl -> importaciones.categoriasActivas(dsl).keySet());
         VistaPreviaDeCatalogo.Preparada vista = leer(planilla, zip, categorias);
@@ -234,10 +229,13 @@ public class CU144CargarCatalogo {
 
     // ------------------------------------------------------------------ apoyo
 
-    private VistaPreviaDeCatalogo.Preparada leer(byte[] planilla, byte[] zip, Set<String> categorias) {
+    private VistaPreviaDeCatalogo.Preparada leer(byte[] planilla, ArchivoPorLeer zip, Set<String> categorias) {
         try {
             return VistaPreviaDeCatalogo.preparar(
-                    planilla, zip, categorias, reloj.ahora().atZone(LA_PAZ).toLocalDate());
+                    planilla,
+                    zip == null || zip.vacio() ? null : zip.corrida(),
+                    categorias,
+                    reloj.ahora().atZone(LA_PAZ).toLocalDate());
         } catch (PlanillaDeCatalogo.PlanillaInvalida mala) {
             throw RechazoDeImportacion.ilegible(mala);
         }

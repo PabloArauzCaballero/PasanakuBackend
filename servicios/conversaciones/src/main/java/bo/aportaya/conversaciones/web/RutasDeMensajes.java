@@ -16,6 +16,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.EntradaReaccion;
 import bo.aportaya.conversaciones.web.generado.modelo.Mensaje;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajes;
 import bo.aportaya.conversaciones.web.generado.modelo.UrlTemporal;
+import bo.aportaya.plataforma.dominio.LecturaPorTramos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -100,7 +101,7 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
         Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
         var porLeer = new ArchivoSubido(archivo.getSize(), () -> {
             try {
-                return archivo.getBytes();
+                return LecturaPorTramos.todo(archivo.getInputStream(), archivo.getSize());
             } catch (java.io.IOException e) {
                 throw ErroresDelChat.adjuntoNoAdmitido("no se pudo leer el archivo");
             }
