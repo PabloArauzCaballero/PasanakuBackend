@@ -8,6 +8,8 @@
       "estado": 201,
       "cuerpo": {
         "campanaId": "80a39a40-82fc-4e9a-825f-b4da039fc8da",
+        "cuentaPublicitariaId": "a696f0c4-ad62-4cb4-8bf4-cc7053f92d78",
+        "sinAutor": true,
         "nombre": "nombre",
         "anunciante": "anunciante",
         "piezaCreativaId": "f2329243-d75b-4b83-8569-89c0c98dadc6",
@@ -16,7 +18,10 @@
         "lugar": "INICIO",
         "nombreDelLugar": "nombreDelLugar",
         "nombreDelPublico": "nombreDelPublico",
+        "publico": "TODAS",
         "estado": "BORRADOR",
+        "pausadoPorLaPlataforma": true,
+        "noSalePor": "EMPIEZA_DESPUES",
         "fechaInicio": "2026-01-15T10:30:00Z",
         "fechaFin": "2026-01-15T10:30:00Z",
         "presupuestoTotal": {
@@ -48,6 +53,8 @@
       "estado": 201,
       "cuerpo": {
         "campanaId": "80a39a40-82fc-4e9a-825f-b4da039fc8da",
+        "cuentaPublicitariaId": "a696f0c4-ad62-4cb4-8bf4-cc7053f92d78",
+        "sinAutor": false,
         "nombre": "nombre",
         "anunciante": "anunciante",
         "piezaCreativaId": "f2329243-d75b-4b83-8569-89c0c98dadc6",
@@ -56,7 +63,10 @@
         "lugar": "INICIO",
         "nombreDelLugar": "nombreDelLugar",
         "nombreDelPublico": "nombreDelPublico",
+        "publico": "TODAS",
         "estado": "BORRADOR",
+        "pausadoPorLaPlataforma": false,
+        "noSalePor": "EMPIEZA_DESPUES",
         "fechaInicio": "2026-01-15T10:30:00Z",
         "fechaFin": "2026-01-15T10:30:00Z",
         "presupuestoTotal": {
@@ -88,6 +98,8 @@
       "estado": 201,
       "cuerpo": {
         "campanaId": "80a39a40-82fc-4e9a-825f-b4da039fc8da",
+        "cuentaPublicitariaId": "a696f0c4-ad62-4cb4-8bf4-cc7053f92d78",
+        "sinAutor": true,
         "nombre": "nombre",
         "anunciante": "anunciante",
         "piezaCreativaId": "f2329243-d75b-4b83-8569-89c0c98dadc6",
@@ -96,7 +108,10 @@
         "lugar": "INICIO",
         "nombreDelLugar": "nombreDelLugar",
         "nombreDelPublico": "nombreDelPublico",
+        "publico": "TODAS",
         "estado": "BORRADOR",
+        "pausadoPorLaPlataforma": true,
+        "noSalePor": "EMPIEZA_DESPUES",
         "fechaInicio": "2026-01-15T10:30:00Z",
         "fechaFin": "2026-01-15T10:30:00Z",
         "presupuestoTotal": {
@@ -128,6 +143,8 @@
       "estado": 202,
       "cuerpo": {
         "campanaId": "80a39a40-82fc-4e9a-825f-b4da039fc8da",
+        "cuentaPublicitariaId": "a696f0c4-ad62-4cb4-8bf4-cc7053f92d78",
+        "sinAutor": true,
         "nombre": "nombre",
         "anunciante": "anunciante",
         "piezaCreativaId": "f2329243-d75b-4b83-8569-89c0c98dadc6",
@@ -136,7 +153,10 @@
         "lugar": "INICIO",
         "nombreDelLugar": "nombreDelLugar",
         "nombreDelPublico": "nombreDelPublico",
+        "publico": "TODAS",
         "estado": "BORRADOR",
+        "pausadoPorLaPlataforma": true,
+        "noSalePor": "EMPIEZA_DESPUES",
         "fechaInicio": "2026-01-15T10:30:00Z",
         "fechaFin": "2026-01-15T10:30:00Z",
         "presupuestoTotal": {
@@ -176,8 +196,8 @@
     "rechazo": {
       "estado": 409,
       "cuerpo": {
-        "codigo": "AP-CU183-02",
-        "mensaje": "Imagen sin aprobar",
+        "codigo": "AP-CU183-06",
+        "mensaje": "Clave de otro anuncio",
         "detalle": {},
         "trazaId": "traza-crearAnuncio-rechazo"
       }
