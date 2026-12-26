@@ -1,4 +1,4 @@
-: "${S:?falta S, la carpeta de trabajo fuera del repo}"; P=$S/pase; D1=$S/d1/docs/trabajo/2026-12-25-d1-pases; G=$D1/GUIA-DEL-PASE.md; ENVF=$P/d3/entorno.env; K=aportaya-d3-infra-kafka-1; R=$P/respaldos; mkdir -p $R
+: "${S:?falta S}"; P=$S/pase; D1=$S/d1/docs/trabajo/2026-12-25-d1-pases; G=$D1/GUIA-DEL-PASE.md; ENVF=$P/d3/entorno.env; K=aportaya-d3-infra-kafka-1; R=$P/respaldos; mkdir -p $R
 export D3_DIR=$P/d3 D1_PYTHON=$P/venv/bin/python
 clave() { grep "^$1=" "$ENVF" | cut -d= -f2-; }
 sql() { docker exec -i -e PGUSER=pasanaku -e PGPASSWORD="$(clave BD_CLAVE_ADMIN)" aportaya-d3-infra-postgres-1 psql -d pasanaku -v ON_ERROR_STOP=1 "$@"; }
@@ -15,3 +15,7 @@ canales() { { python3 $P/$1/scripts/listar_topicos.py; echo aportaya.identidad.r
 h() { echo "[$(date -u +%T)] $*"; }
 cta() { (cd $P/w-nuevo && mkdir -p -m 700 $P/secretos && PG_CONTENEDOR=aportaya-d3-infra-postgres-1 PG_ENV=/dev/null IDENTIDAD_CONTENEDOR=aportaya-d3-identidad-1 SECRETOS_DIR=$P/secretos PYTHON_BIN=$P/venv/bin/python CRYPTO_PYLIB=$P/d3/pylib bash despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh "$@"); }
 cargar_ctas() { sed -i -E '/^[A-Z_]+_SERVICIO_(TELEFONO|CLAVE|TOTP_SEMILLA)=/d' $ENVF; cat $P/secretos/*.env | grep -E '^[A-Z_]+_SERVICIO_(TELEFONO|CLAVE|TOTP_SEMILLA)=' >> $ENVF; }
+b64() { grep -E '_SERVICIO_(TELEFONO|CLAVE|TOTP_SEMILLA)=' $ENVF | while IFS='=' read -r k v; do echo "$k=$(printf %s "$v" | base64 -w0)"; done; }
+pone() { grep -q "^$1=" $ENVF && sed -i "s|^$1=.*|$1=$2|" $ENVF || echo "$1=$2" >> $ENVF; }
+d1c() { sql -X "${@:2}" < $D1/consultas/$1.sql; }
+impuestos() { sql -qtA -F'|' < $D1/consultas/impuestos-vigentes.sql | awk -F'|' -v arregla=$([ "$1" = antes ] && echo 1 || echo 0) '{print} /^vigentes/ {n++; if ($2<1 || ($2>1 && !arregla)) m++; else if ($2>1) a++} /^codigos distintos/ {d++; if ($2!=0) m++} /por revisar/ {c++; if ($2!=0) a++} END {print (!n || d!=1 || c!=2 || m) ? "PARAR" : a ? "AVISAR" : "SEGUIR"}'; }

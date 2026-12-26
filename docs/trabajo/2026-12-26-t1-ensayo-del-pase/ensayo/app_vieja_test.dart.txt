@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:aportaya/dominio/cliente.dart';
-import 'package:aportaya/dominio/cu12_transferir_saldo.dart';
-import 'package:aportaya/dominio/cu13_consultar_saldo.dart';
-import 'package:aportaya/dominio/segundo_factor_de_operacion.dart';
-import 'package:aportaya/dominio/verificacion_contrato.dart';
-import 'package:aportaya/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
-import 'package:aportaya/pantallas/pasanaku/dominio/cu21_pagar_cuota_con_saldo.dart';
-import 'package:aportaya/proveedores/sesion.dart';
-import 'package:cliente_nucleo_financiero/cliente_nucleo_financiero.dart';
+import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/dominio/cu12_transferir_saldo.dart';
+import 'package:aportaya_movil/dominio/cu13_consultar_saldo.dart';
+import 'package:aportaya_movil/dominio/segundo_factor_de_operacion.dart';
+import 'package:aportaya_movil/dominio/verificacion_contrato.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu21_pagar_cuota_con_saldo.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'comun.dart';
@@ -37,7 +37,7 @@ void main() {
       print('APP pagar cuota: ${de(c.read(p))}');
     }
     c.listen(transferirSaldoProvider, (_, _) {}); await c.read(transferirSaldoProvider.future);
-    final t = Transferencia(cuentaOrigenId: d['cuenta'] as String, monto: '3.00', tipo: EntradaTransferenciaDestinoTipoEnum.TELEFONO, valor: d['telefono'] as String, concepto: 'ensayo');
+    final t = Transferencia(cuentaOrigenId: d['cuenta'] as String, monto: '3.00', tipo: EntradaTransferenciaDestinoTipoEnum.ALIAS, valor: d["telefono"] as String, concepto: 'ensayo');
     final n = c.read(transferirSaldoProvider.notifier);
     final destino = await n.consultarDestino(t);
     print('APP transferir, destino: ${destino != null ? 'encontrado' : de(c.read(transferirSaldoProvider))}');

@@ -1,0 +1,16 @@
+import 'dart:io';
+import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/dominio/verificacion_contrato.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'comun.dart';
+void main() {
+  test('aviso de version contra el gateway de verdad', () async {
+    HttpOverrides.global = null;
+    final sesion = await sesionAnonimaDePrueba();
+    final c = ProviderContainer(overrides: [sesionProvider.overrideWith((_) => sesion)]);
+    final r = await c.read(dioProvider).get<Map<String, dynamic>>('/version');
+    print('APP compilada=$versionDeContratoCompilada gateway=${r.data?['contrato']} -> ${await c.read(verificacionContratoProvider.future)}');
+  });
+}

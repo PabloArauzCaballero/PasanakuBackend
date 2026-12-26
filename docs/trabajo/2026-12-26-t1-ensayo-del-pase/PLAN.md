@@ -9,17 +9,17 @@
 - OUT: el servidor de TEST.
 
 ## H1 — El pase se ensayó sobre el commit que se despliega
-**CA:** ida y vuelta sin operaciones mal y con todos los frenos probados. **DoD:** la tabla. **Estado:** A MEDIAS
+**CA:** ida y vuelta sin operaciones mal y con todos los frenos probados. **DoD:** la tabla. **Estado:** HECHO
 
 ### H1.S1 — Ensayos
-**CA:** lo de la tabla. **DoD:** lo de la tabla. **Estado:** A MEDIAS
+**CA:** lo de la tabla. **DoD:** lo de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | De práctica: 3e2d52360 → 1ce683ec4 y vuelta | 0 operaciones mal en las dos puntas | `stack.sh … pase vuelta` | HECHO |
-| H1.S1.M2 | Paso 1: a1cea2507 → 61372503e y vuelta | ídem | ídem | A MEDIAS |
-| H1.S1.M3 | La app de hoy contra el servidor nuevo | se sabe qué ve la persona | `app_vieja_test.dart` | A MEDIAS |
-| H1.S1.M4 | El que vale: a1cea2507 → corrida chica y vuelta | ídem, con los frenos | la guía entera | TODO |
+| H1.S1.M2 | Paso 1: a1cea2507 → 61372503e y vuelta | ídem | ídem | DESCARTADO (F1: se corre sobre el commit final) |
+| H1.S1.M3 | La app de hoy contra el servidor nuevo | se sabe qué ve la persona | `app_vieja_test.dart` | HECHO |
+| H1.S1.M4 | El que vale: a1cea2507 → 7db59ce4c y vuelta | ídem, con los frenos | la guía entera | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
