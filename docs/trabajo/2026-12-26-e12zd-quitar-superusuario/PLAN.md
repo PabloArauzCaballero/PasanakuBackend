@@ -13,12 +13,12 @@
 ## H1 — El servidor
 **CA:** Dada una persona con `SUPER_ADMIN`, cuando alguien se lo quiere quitar, entonces hace falta otra persona y tiene que quedar al menos otro superusuario que pueda entrar.
 **DoD:** suite de `identidad` en verde, con el rol real de la base.
-**Estado:** A MEDIAS — falta la suite completa y las revisiones; ver REPORTE
+**Estado:** A MEDIAS — faltan las revisiones; ver REPORTE
 
 ### H1.S1 — Quitar, dar de baja, suspender
 **CA:** ningún camino de una sola persona lo quita sin revisión.
 **DoD:** la tabla.
-**Estado:** A MEDIAS — falta la suite completa y las revisiones; ver REPORTE
+**Estado:** A MEDIAS — faltan las revisiones; ver REPORTE
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -32,12 +32,12 @@
 ## H2 — La alarma
 **CA:** Dada una suspensión sin revisar, cuando pasa un minuto, entonces suena ALR-65 y se apaga al revisarla.
 **DoD:** `probar_con_el_rol.py` y la función contra PostgreSQL.
-**Estado:** A MEDIAS — falta la suite completa y las revisiones; ver REPORTE
+**Estado:** A MEDIAS — faltan las revisiones; ver REPORTE
 
 ### H2.S1 — Regla y procedimiento
 **CA:** la guía dice cómo se repone un superusuario.
 **DoD:** la tabla.
-**Estado:** A MEDIAS — falta la suite completa y las revisiones; ver REPORTE
+**Estado:** A MEDIAS — faltan las revisiones; ver REPORTE
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -46,12 +46,12 @@
 ## H3 — El backoffice
 **CA:** Dada una quita o una suspensión pendiente, cuando la abre otra persona, entonces ve a quién afecta, por qué, y si no queda otro superusuario.
 **DoD:** pruebas de la pantalla y capturas miradas.
-**Estado:** A MEDIAS — falta la suite completa y las revisiones; ver REPORTE
+**Estado:** A MEDIAS — faltan las revisiones; ver REPORTE
 
 ### H3.S1 — Pantallas
 **CA:** los textos dicen qué pasa al aprobar y al rechazar.
 **DoD:** la tabla.
-**Estado:** A MEDIAS — falta la suite completa y las revisiones; ver REPORTE
+**Estado:** A MEDIAS — faltan las revisiones; ver REPORTE
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|

@@ -1,9 +1,9 @@
 # Reporte — Quitar a un superusuario pide dos personas (condición 268)
 
-> **AVANCE: 9 / 9 microtareas — 100 %. EN PAUSA: falta la suite completa en verde y las revisiones; ningún hito está cerrado.**
+> **AVANCE: 9 / 9 microtareas — 100 %. EN PAUSA: faltan las revisiones de R4 y R5; ningún hito está cerrado.**
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h32` · Destino: PRODUCCIÓN
-- Peldaño de evidencia alcanzado: `TESTED` con pruebas dirigidas.
+- Peldaño de evidencia alcanzado: `TESTED`.
 - En pausa por pedido de la orquestadora (2026-12-26): primero sale lo de TEST. La regla es provisoria hasta que la confirme el usuario.
 
 ## Completado
@@ -18,9 +18,9 @@
 
 ## A medias
 ### Cierre de los tres hitos
-- Qué anda: las pruebas dirigidas de la tabla.
-- Qué no anda: la primera suite completa de `identidad` y contratos dio fallas, todas de este cambio: el nombre y la lista de ALR-65, la lista de roles nombrados en el código y dos pruebas que encontraban el rol `SUPER_ADMIN` mal creado por las mías. Están corregidas; la repetición no había terminado al escribir esto.
-- Qué falta exactamente: `./gradlew spotlessCheck testBarrido contractTest :servicios:identidad:build :servicios:identidad:integrationTest :servicios:auditoria:test`; los 21 pasos de «La boveda y el esquema no divergen»; el visto de R4 y R5; el PR.
+- Qué anda: todo lo de la tabla y la suite completa: `identidad` 1.372 pruebas y `auditoria` 342, 0 fallas; contratos, `testBarrido` y los 21 pasos de «La boveda y el esquema no divergen» en verde.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: el visto de R4 y R5, la confirmación del usuario, sumar `dev` cuando esté la última unión, y el PR.
 - Dónde quedó: en esta rama; compila.
 
 ## Pendiente
