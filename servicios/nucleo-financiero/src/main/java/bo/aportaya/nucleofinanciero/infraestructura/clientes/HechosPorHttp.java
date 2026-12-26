@@ -6,11 +6,15 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import jakarta.annotation.PreDestroy;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -29,16 +33,19 @@ import org.springframework.web.client.RestClientResponseException;
  * <p><b>Lo que la persona debe y tiene comprometido</b> se pregunta una vez, con su token: {@code aportes} contesta por todas
  * sus participaciones juntas (condicion 228). Antes era una llamada por grupo, y otra de {@code aportes} a {@code grupos} por
  * cada una: con 16 grupos, 33. Como contesta por QUIEN HACE LA PETICION, si la sesion no es la del titular por el que se
- * pregunta (un operador, un trabajo programado) no se sabe y se contesta lo cerrado: «tiene obligaciones».
+ * pregunta (un operador, un trabajo programado) no se sabe y se contesta lo cerrado: «tiene obligaciones». Un {@code aportes}
+ * anterior no conoce esa pregunta: ahi, y solo ahi, {@link EstadoGrupoPorGrupo}.
  */
 @Component
 public class HechosPorHttp implements HechosDeOtrosServicios {
 
+    private static final Logger BITACORA = LoggerFactory.getLogger(HechosPorHttp.class);
     private static final int REINTENTAR_EN_SEGUNDOS = 5;
 
     private final ClienteDeServicio grupos;
-    private final ClienteDeServicio aportes;
     private final RestClient resolucion;
+    private final RestClient juntos;
+    private final EstadoGrupoPorGrupo grupoPorGrupo;
 
     public HechosPorHttp(
             RestClient.Builder constructor,
@@ -46,7 +53,8 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
             @Value("${aportaya.servicios.aportes}") String urlAportes) {
         this.resolucion = constructor.clone().baseUrl(urlGrupos).build();
         this.grupos = new ClienteDeServicio(constructor, urlGrupos, "grupos");
-        this.aportes = new ClienteDeServicio(constructor, urlAportes, "aportes");
+        this.juntos = constructor.clone().baseUrl(urlAportes).build();
+        this.grupoPorGrupo = new EstadoGrupoPorGrupo(grupos, new ClienteDeServicio(constructor, urlAportes, "aportes"));
     }
 
     @Override
@@ -130,9 +138,39 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         if (!esLaSesionDelTitular) {
             return Optional.empty();
         }
-        return aportes.consultar("/aportes/mis-compromisos", Compromisos.class)
-                // Un 200 sin el conteo o sin la lista es un cuerpo ilegible, no «cero obligaciones».
-                .filter(c -> c.obligacionesAbiertas() != null && c.porMoneda() != null);
+        try {
+            return Optional.ofNullable(juntos.get()
+                            .uri("/aportes/mis-compromisos")
+                            .headers(ClienteDeServicio::propagarElToken)
+                            .retrieve()
+                            .body(Compromisos.class))
+                    // Un 200 sin el conteo o sin la lista es un cuerpo ilegible, no «cero obligaciones».
+                    .filter(c -> c.obligacionesAbiertas() != null && c.porMoneda() != null);
+        } catch (HttpClientErrorException.NotFound aportesAnterior) {
+            // Solo el 404: ante un 5xx o sin respuesta no se sabe, y preguntar grupo por grupo le insistiria a quien no
+            // da mas.
+            return grupoPorGrupo.deQuienPregunta().map(HechosPorHttp::sumados);
+        } catch (RestClientException noContesto) {
+            BITACORA.warn(
+                    "aportes no contesto lo comprometido: {}",
+                    noContesto.getClass().getSimpleName());
+            return Optional.empty();
+        }
+    }
+
+    private static Compromisos sumados(List<EstadoGrupoPorGrupo.Estado> estados) {
+        return new Compromisos(
+                estados.stream()
+                        .mapToInt(EstadoGrupoPorGrupo.Estado::obligacionesAbiertas)
+                        .sum(),
+                estados.stream()
+                        .map(e -> new DeUnaMoneda(e.moneda(), e.deudaVigente(), e.porAportar()))
+                        .toList());
+    }
+
+    @PreDestroy
+    void cerrar() {
+        grupoPorGrupo.cerrar();
     }
 
     @Override
