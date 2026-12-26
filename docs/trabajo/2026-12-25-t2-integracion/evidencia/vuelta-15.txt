@@ -76,3 +76,12 @@ orden: ACREDITADA|300.00      entrega: ENTREGADA|0.00|<sin fecha>
 asiento 76, origen ENTREGA: debe 300.00, haber 300.00
 entregas pagadas 1; 2.1.01 9386.40; billeteras de personas 9386.40
 CUADRE: OK
+
+== 276, sobre 61372503e
+==> A le revocan el cargo: PASS — antes {'/pagos/sin-aplicar': 200, '/billetera/recargas-sin-acreditar': 200, '/erp/facturas-de-proveedor': 200}; quitarselo una misma 403 AP-SEG-01; revocar 200, sesiones cerradas 1; el mismo token deja de servir a los (s) {'/pagos/sin-aplicar': 0.3, '/billetera/recargas-sin-acreditar': 0.3, '/erp/facturas-de-proveedor': 0.3}; escribir con el 401; otra persona con el mismo cargo sigue {'/pagos/sin-aplicar': 200, '/billetera/recargas-sin-acreditar': 200, '/erp/facturas-de-proveedor': 200}; al volver a entrar {'/pagos/sin-aplicar': 403, '/billetera/recargas-sin-acreditar': 403, '/erp/facturas-de-proveedor': 403}
+==> B a su rol le quitan un permiso: PASS — editar 200 APLICADO; el mismo token deja de servir a los (s) {'/contabilidad/asientos?limite=1': 0.2, '/contabilidad/control': 0.2}; sesiones abiertas ?; al volver a entrar {'/contabilidad/asientos?limite=1': 403, '/contabilidad/control': 403}, el permiso ya no viaja True
+RESULTADO: PASA
+
+== #1200, sobre 61372503e (solo el servicio apagado y colgado; lo demas, en privado)
+==> con notificaciones apagado: PASS — 503 AP-CU69-20 en 0.0 s «No pudimos crear la invitación ahora, probá en un minuto.»; otra vez 503 AP-CU69-20 en 0.0 s; invitaciones y enlaces ('0', '149') -> ('0', '149')
+==> con notificaciones colgado: PASS — 503 AP-CU69-20 en 3.0 s «No pudimos crear la invitación ahora, probá en un minuto.»; otra vez 503 AP-CU69-20 en 3.0 s; invitaciones y enlaces ('0', '150') -> ('0', '150')

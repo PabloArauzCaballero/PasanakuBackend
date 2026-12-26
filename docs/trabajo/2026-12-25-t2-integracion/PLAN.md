@@ -125,7 +125,8 @@
 | H3.S5.M8 | Recargo cuando se acepta un descargo (261) | impago se anula, pagado se devuelve entre dos | recorrido con `aportes` y `garantia` reales | HECHO |
 | H3.S5.M9 | Las webs se construyen como en producción | código 0 | `yarn workspace @aportaya/backoffice build` | HECHO |
 | H3.S5.M10 | Matriz de lo mostrado sin filas de dinero o identidad en «sin probar» | ninguna | la matriz | A MEDIAS: versión 8, quedan filas |
-| H3.S5.M11 | Quitar un acceso con la sesión abierta (276) y #1200, sobre `61372503e` | los dos cumplen su condición | recorridos contra los servicios | TODO: frenado por F1 (02:43 UTC) para cuidar la cuenta |
+| H3.S5.M11 | Quitar un acceso con la sesión abierta (276), sobre `61372503e` | el mismo token deja de servir enseguida | recorrido contra `aportes`, núcleo y `erp` | HECHO |
+| H3.S5.M12 | Invitar con `notificaciones` apagado (#1200), sobre `61372503e` | 503 sin crear nada; al reintentar, una sola invitación | recorrido con el servicio apagado y colgado | A MEDIAS: lo primero PASA; lo segundo tiene un hallazgo informado en privado a F1 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

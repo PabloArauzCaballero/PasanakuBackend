@@ -1,10 +1,10 @@
 # Reporte — T2 · Integración de todas las ramas
 
-> **AVANCE: 42 / 52 — 80,8 %.** Falta probar la 276 y #1200 en la punta definitiva `61372503e`, y repetir las devoluciones. Quedan fallas abiertas (abajo).
+> **AVANCE: 43 / 53 — 81,1 %.** #1200 tiene un hallazgo abierto que frena, informado en privado a F1. Las devoluciones están corriendo sobre la punta definitiva. Quedan otras fallas abiertas (abajo).
 
 - Fecha: 2026-12-25 y 26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/t2-integracion-20261225` (descartable: sin PR)
 - Peldaño de evidencia alcanzado: `WRITTEN` como trabajo completo, porque hay fallas abiertas; por recorrido, ver las tablas.
-- Lo último probado: `50c9180b7`, 17 servicios (de ahí a `61372503e` cambian solo `identidad` y su pantalla, `grupos` con #1200 y un texto de la app). Qué se mostró de cada pantalla, con su commit: [MATRIZ-DE-LO-MOSTRADO.md](./MATRIZ-DE-LO-MOSTRADO.md).
+- Lo último probado: `61372503e` (`identidad`, `grupos`, `auditoria` y el backoffice de ahí; los otros 14 servicios no cambian desde `50c9180b7`), 17 servicios. Qué se mostró de cada pantalla, con su commit: [MATRIZ-DE-LO-MOSTRADO.md](./MATRIZ-DE-LO-MOSTRADO.md).
 - Algunos resultados se informan solo en privado a sus dueñas, hasta que su arreglo esté en `test` y `main`. Acá se dice que existen, no cuáles son sus pasos.
 
 ## Resultados de la vuelta 15 (`50c9180b7`, 17 servicios, el mayor cuadra)
@@ -25,12 +25,20 @@
 Para arrancar con perfil de producción, `nucleo-financiero` exige además `CUENTAS_LOGICAS_APTO_PRODUCCION=true` (con la confirmación escrita de
 Contabilidad), `SOCIOS_RETIROS_HABILITADOS=false` sin dictamen L-11 y `SOCIOS_RETIRO_EXIGIR_LIGADO=true`. Sin eso se niega, y está bien que lo haga.
 
+## Resultados de la vuelta 16 (`61372503e`)
+| Recorrido | Resultado | Avisada |
+|---|---|---|
+| Quitarle el cargo a alguien con la sesión abierta (276) | PASA: el mismo token deja de servir en 0,3 s en `aportes`, núcleo y `erp`; al volver a entrar, 403; otra persona con el mismo cargo sigue | F1 |
+| Quitarle un permiso a su rol (276) | PASA: 0,2 s; al volver a entrar ya no lo tiene | F1 |
+| Invitar con `notificaciones` apagado o colgado (#1200) | PASA: 503 en 0 y 3 s, sin crear invitación ni enlace | F1 |
+| Invitar otra vez cuando vuelve (#1200) | Hallazgo abierto, informado en privado | F1 |
+| Devoluciones contra el cierre del grupo | En curso: con cuota vencida no se puede ir, al pagarla sí, y las entregas del turno se pagan; falta el cierre | F1 |
+
 ## Qué falta, en orden
-1. Pasar `identidad`, su pantalla y `grupos` a `61372503e`.
-2. Probar la 276.
-3. Probar #1200: invitar con `notificaciones` apagado da 503 y no crea nada; al reintentar queda una sola invitación.
-4. Repetir las devoluciones contra el cierre del grupo: `final.sh … G4`.
-5. Del paso 2 de TEST, no antes: 224 y 286. Cuando entren: 120 (E7), 215 (E8), 208 (E2), 283 (E10).
+1. Repetir #1200 cuando esté su arreglo.
+2. Repetir la recarga trabada con la prueba corregida, sobre la punta final.
+3. La 276 por la pantalla del backoffice.
+4. Del paso 2 de TEST, no antes: 224 y 286. Cuando entren: 120 (E7), 215 (E8), 208 (E2), 283 (E10).
 
 ## Cómo levantar los 17 servicios
 Necesita Docker, Java 21, Node con Corepack y unos 15 GB libres. **Borra** los contenedores `aportaya-*` y `t2-*` y el volumen `aportaya-datos-pg`.
@@ -47,7 +55,7 @@ python3 docs/trabajo/2026-12-25-t2-integracion/recorrido/control.py cuadre      
 - Al reiniciar `identidad`, reiniciar los demás: su clave de firma vive en memoria y sin eso contestan 401.
 - Un guion por vez: comparten claves y personas de prueba.
 - El tope de altas por día está subido solo en `stack/override.yml`, no en los entornos.
-- Los guiones de 234, 261, 270, 276 (escrito, sin correr) y 279 no están publicados: viven en el contenedor de T2 y se pierden con él.
+- Los guiones de 234, 261, 270, 276, 279 y #1200 no están publicados: se le entregaron al usuario en privado.
 
 ## Resultados de las vueltas 8 a 14
 | Recorrido | Resultado | Avisada |
@@ -141,6 +149,12 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 - Qué falta exactamente: el final del recorrido de la entrega (lo que sigue al pago); devoluciones contra el cierre (G4) en la última unión; QR y retirar pasaron en `482350fc0` y no se repitieron.
 - Dónde quedó: guiones en `recorrido/`.
 
+### H3.S5.M12 — Invitar con `notificaciones` apagado (#1200)
+- Qué anda: con el servicio apagado o colgado avisa con 503 y no crea nada.
+- Qué no anda: el reintento; el detalle se informó en privado porque sigue abierto en `test`.
+- Qué falta exactamente: el arreglo, de otra dueña, y repetirlo.
+- Dónde quedó: guion listo.
+
 ### H3.S5.M10 — Matriz
 - Qué anda: versión 8, con lo de E8 y E9 por pantalla.
 - Qué no anda: quedan filas de dinero e identidad sin probar.
@@ -157,7 +171,6 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H3.S3.M7 | TODO | nada; es de T2 |
-| H3.S5.M11 | TODO | la 276 y #1200 en `61372503e`; F1 pidió no empezar nada nuevo para cuidar la cuenta |
 
 ## Evidencia
 - Vuelta 15, salida literal: `evidencia/vuelta-15.txt`.
