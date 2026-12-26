@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-26 00:16 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-26 00:17 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -121,7 +121,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), aprobada por R5, R1 y R7; última unión)
 - **229** · Producción no arranca con el registro contable apagado (#1032) (#1032 en bdf2e2d70, R4; última unión)
 - **244** · «Tus dispositivos» en la app, en su forma mínima, con el camino a cambiar la contraseña (E4 en f69440212: R2; visto por mensaje de F1; última unión)
-- **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1 en 59e8c56a6: R1 y R7, por mensaje de F1; T2 lleva 3 de 12 casos, los 3 bien; última unión)
+- **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1 en 59e8c56a6: R1 y R7, por mensaje de F1 y de E1; pide CI en verde y que en TEST quede encendido; T2 lleva 3 de 12 casos, los 3 bien; última unión)
 
 ## 3. Todavía sin aprobar
 
@@ -139,7 +139,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **217** · Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro (dentro de 578fd82f1 (ERP, E14); falta R5)
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
 - **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan (servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir)
-- **228** · La pantalla de saldo no hace una llamada por grupo (E1; medida, falta la regresión)
+- **228** · La pantalla de saldo no hace una llamada por grupo (E1 en #1192 (08e2a4599); revisa R1)
 - **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, aprobado por R1; #1023, E5 lo une con c801b368c; revisan R1, R3 y R4)
 - **238** · El cierre diario se completa cada día y hay extractos (E15 en b09415008; revisan R7 y R1, y E4 repite)
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4, con un ajuste de pantalla en curso; revisan R2 y R6)

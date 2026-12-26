@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 36
 
-Generado el 26/12, 00:16 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 26/12, 00:17 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Generado el 26/12, 00:16 UTC, mirado contra GitHub ese día, con las correccione
 | 217 | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | E6 y E14 | R5 | última (578fd82f1), **obligatoria** | R5 |
 | 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11 y E2 | R7 en el servidor; R2 ya lo aprobó, y falta la pantalla | última, si llega | Servidor de E11 en 7bf800bba: falta R7. Pantalla de E2 en 0d7ca0e32, sin subir: espera el permiso del usuario. No frena (orquestadora) |
 | 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y o | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (51a91b5e6): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir: todo en 847e26ce4, mirado; choca en 3 archivos con #1189, ya resueltos; falta la suite de pantallas sobre la unión. Ficha de tabla de E16 en 16b8adbb6: aprobada por R3. ERP de E14, mirado: va en 578fd82f1; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente |
-| 228 | La pantalla de saldo no hace una llamada por grupo | E1 | R1 | última | Medida: de 5,05 a 0,34 segundos con 16 grupos. Falta la regresión |
+| 228 | La pantalla de saldo no hace una llamada por grupo | E1 | R1 | última (#1192, 08e2a4599) | El visto de R1 en esa punta. Medida: de 5,05 a 0,34 segundos con 16 grupos |
 | 239 | «Cambiar contraseña» funciona en la app, de punta a punta | E4 | R6, y R2 otra vez | última, junto con la 258; **frena** | Un ajuste de pantalla sobre 4f0820f48, y los vistos. R5 no la frena para TEST |
 | 243 | La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó | E4 | R2 y R4 | última | Un ajuste de pantalla sobre 58c2b35cc, y los vistos |
 | 7 | #977 con sucursal validada y alta de proveedor completa | E7 y T2 | R2 | ya en `dev`; depende de la 216, la 218 y la 116 | E9 la recorrió entera en local, con los 17 servicios y sobre 9acea03e6: pasa. Falta T2 sobre la 8+9 y terminarla con la 216 desplegada, con tres personas (116), y ver que la invitación llegue por correo |
