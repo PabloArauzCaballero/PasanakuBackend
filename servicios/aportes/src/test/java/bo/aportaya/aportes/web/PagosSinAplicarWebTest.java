@@ -52,6 +52,9 @@ class PagosSinAplicarWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU19AprobarReembolso aprobarReembolso;
+
+    @MockitoBean
     private CU173ResolverPagoSinAplicar cu173;
 
     @MockitoBean

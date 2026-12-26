@@ -97,7 +97,7 @@ class RecaudoDiarioWebTest {
                                     : unDia());
             mvc.perform(get(i.at("/peticion/ruta").asText())
                             .param("fecha", i.at("/peticion/consulta/fecha").asText())
-                            .with(Sesiones.como("CONTABILIDAD")))
+                            .with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
                     .andExpect(status().isOk())
                     .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                             .json(
