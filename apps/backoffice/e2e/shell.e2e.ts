@@ -109,3 +109,30 @@ test('cabecera: si no se puede bajar la guía, la pantalla sigue y el enlace lle
   await expect(enlace).toHaveAttribute('href', /^\/ayuda\/procedimientos#proc-/)
   expect(caidas).toEqual([])
 })
+
+test('cabecera: si se navega mientras la guía se está pidiendo y ese pedido falla, se vuelve a pedir sin esperar otra navegación', async ({ page }) => {
+  const enVuelo: (() => void)[] = []
+  let sinRed = true
+  let retener = false
+  await page.route('**/*.js', async (route) => {
+    if (!sinRed) return route.continue()
+    const respuesta = await route.fetch()
+    const texto = await respuesta.text()
+    if (!texto.includes('function anclaDeProcedimiento')) return route.fulfill({ response: respuesta })
+    if (retener) await new Promise<void>((soltar) => enVuelo.push(soltar))
+    return route.abort('internetdisconnected')
+  })
+  await iniciarSesionDePrueba(page, PERMISOS, 'PLATAFORMA')
+  const enlace = page.getByRole('link', { name: 'Ver procedimiento de esta pantalla' })
+  await expect(enlace).toHaveAttribute('href', '/ayuda/procedimientos')
+  retener = true
+  await navegarSinRecargar(page, '/sistemas/outbox')
+  await expect.poll(() => enVuelo.length).toBeGreaterThan(0)
+
+  // Ese pedido sigue en vuelo, ya sin remedio, cuando la persona cambia de pantalla.
+  await navegarSinRecargar(page, '/sistemas/bitacora')
+  await expect(page).toHaveTitle(/Registro del sistema/)
+  sinRed = false
+  enVuelo.forEach((soltar) => soltar())
+  await expect(enlace).toHaveAttribute('href', /^\/ayuda\/procedimientos#proc-/)
+})

@@ -1,6 +1,6 @@
 # Reporte — La primera carga del backoffice entra en su tope
 
-> **AVANCE: 3 / 3 — 100 %.** La primera carga baja de 569,97 a 465,73 kB. Queda una unitaria roja que ya fallaba en la base.
+> **AVANCE: 4 / 4 — 100 %.** La primera carga baja de 569,97 a 465,73 kB. Queda una unitaria roja que ya fallaba en la base.
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e16-peso-del-arranque-20261226`
 - Peldaño de evidencia alcanzado: `TESTED`
@@ -11,6 +11,7 @@
 | H1.S1.M1 | Los textos de las explicaciones salen de la primera carga; el enlace «Ver procedimiento» sigue | `ng build`, recorrido de la guía | PASS |
 | H1.S1.M2 | El cliente de auditoría sale de la primera carga; el buscador sigue | `ng build`, recorrido de la cabecera | PASS |
 | H1.S1.M3 | Con la descarga cortada, la pantalla sigue, el enlace lleva a la guía entera y al navegar se recupera | `nota-de-la-vista.spec.ts` 7/0, `shell.e2e.ts` con la red cortada para ese archivo | PASS |
+| H1.S1.M4 | Navegar con un pedido en vuelo que después falla ya no deja el enlace sin sección: se pide una vez más. En la CI fallaba por eso; era un defecto de la pantalla, no de la prueba | `nota-de-la-vista.spec.ts` 8/0 y `shell.e2e.ts` 15/0 en tres vueltas; rojo antes en los dos | PASS |
 
 ## A medias
 ninguna

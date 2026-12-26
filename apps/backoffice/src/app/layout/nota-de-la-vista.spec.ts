@@ -111,6 +111,38 @@ describe('NotaDeLaVista · «Sobre esta pantalla»', () => {
       expect(intentos).toBe(2)
     })
 
+    it('límite: si se navega con el pedido en vuelo y ese falla, se pide una vez más y vuelve la sección', async () => {
+      const fallar: (() => void)[] = []
+      let intentos = 0
+      TestBed.resetTestingModule()
+      TestBed.configureTestingModule({
+        providers: [
+          provideZonelessChangeDetection(),
+          provideRouter([{ path: '**', component: Vacia }]),
+          {
+            provide: CARGAR_LA_GUIA,
+            useValue: () =>
+              ++intentos === 1
+                ? new Promise((_, rechazar) => fallar.push(() => rechazar(new TypeError('Failed to fetch'))))
+                : import('../rutas/ayuda/procedimientos/guia'),
+          },
+        ],
+      })
+      const router = TestBed.inject(Router)
+      await router.navigateByUrl('/operacion/custodia')
+      const fixture = TestBed.createComponent(NotaDeLaVista)
+      fixture.detectChanges()
+      await router.navigateByUrl('/operacion/reclamos')
+      fixture.detectChanges()
+      expect(intentos).toBe(1)
+
+      fallar[0]!()
+      await fixture.whenStable()
+      expect(intentos).toBe(2)
+      const enlace = (fixture.nativeElement as HTMLElement).querySelector('a.procedimiento')
+      expect(enlace?.getAttribute('href')).toMatch(/^\/ayuda\/procedimientos#proc-/)
+    })
+
     it('inválido: una URL sin explicación ni la propia guía pintan un enlace', async () => {
       expect((await montarEn('/no-existe', null)).querySelector('a.procedimiento')).toBeNull()
       expect((await montarEn('/ayuda/procedimientos', null)).querySelector('a.procedimiento')).toBeNull()

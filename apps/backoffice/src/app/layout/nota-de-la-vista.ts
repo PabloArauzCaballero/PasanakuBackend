@@ -63,6 +63,8 @@ export class NotaDeLaVista {
   /** No se pudo bajar (sin red, o se publicó otra versión): el enlace lleva a la guía entera y se vuelve a pedir al navegar. */
   private readonly fallo = signal(false)
   private pidiendo = false
+  /** Se navegó con un pedido en vuelo: si ese falla, la pantalla nueva todavía no tuvo el suyo. */
+  private otraVez = false
   protected readonly ancla = computed(() => this.anclaDe()?.(this.url()) ?? null)
   protected readonly hayEnlace = computed(() => this.ancla() !== null || (this.fallo() && !this.url().startsWith(RUTA_DE_LA_GUIA)))
 
@@ -77,8 +79,13 @@ export class NotaDeLaVista {
   }
 
   private pedirLaGuia(): void {
-    if (this.pidiendo || this.anclaDe()) return
+    if (this.anclaDe()) return
+    if (this.pidiendo) {
+      this.otraVez = true
+      return
+    }
     this.pidiendo = true
+    this.otraVez = false
     void this.pendientes.run(async () => {
       try {
         const { anclaDeProcedimiento } = await this.cargarLaGuia()
@@ -88,6 +95,7 @@ export class NotaDeLaVista {
         this.fallo.set(true)
       } finally {
         this.pidiendo = false
+        if (this.otraVez) this.pedirLaGuia()
       }
     })
   }
