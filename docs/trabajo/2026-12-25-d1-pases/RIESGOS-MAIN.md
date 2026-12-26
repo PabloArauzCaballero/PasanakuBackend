@@ -230,6 +230,8 @@ Solo leen, y las dos tienen que dar `0`. Si no:
 
 - [ ] `CONSUMO_DE_ASIENTOS_HABILITADO` y el consumo de aportes, encendidos: con cualquiera apagado, `nucleo-financiero` no arranca en producción. No se apagan para hacerlo arrancar.
 - [ ] `CUENTAS_LOGICAS_APTO_PRODUCCION=true` se carga recién cuando Contabilidad confirme las cuentas por escrito (condición 21). Sin cargarla vale `false` y no arranca, a propósito.
+- [ ] **Otras dos por las que `nucleo-financiero` no arranca en producción, también a propósito** (T2; lo confirmé en el código): `SOCIOS_RETIRO_EXIGIR_LIGADO` tiene que estar en `true`, y `SOCIOS_RETIROS_HABILITADOS` apagado mientras no exista el dictamen L-11 (`SOCIOS_RETIROS_DICTAMEN_L11`).
+- [ ] **Ninguna de estas tres se carga solo para que el servicio arranque.** La decide quien es responsable de cada una, por escrito. Si el servicio no arranca por esto, se para y se le pregunta.
 
 ## 21. La cotización oficial (condición 102, E18)
 
