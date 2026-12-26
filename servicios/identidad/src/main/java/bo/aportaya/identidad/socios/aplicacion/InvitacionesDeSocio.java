@@ -121,10 +121,17 @@ public class InvitacionesDeSocio {
                         "0.0.0.0",
                         "servicio-publicidad",
                         correlacion(origenDeLaTraza));
-                emisor.avisarAccesoDeSocio(correo, portal.valor());
+                emisor.avisarAccesoDeSocio(
+                        new EmisorDeInvitaciones.Invitado(usuario, entrada.socioComercialId()), correo, portal.valor());
                 return new Invitado(usuario, existente.isPresent(), false);
             }
-            emitir(dsl, usuario, correo, clave, ahora, origenDeLaTraza);
+            emitir(
+                    dsl,
+                    new EmisorDeInvitaciones.Invitado(usuario, entrada.socioComercialId()),
+                    correo,
+                    clave,
+                    ahora,
+                    origenDeLaTraza);
             return new Invitado(usuario, existente.isPresent(), true);
         });
     }
@@ -153,13 +160,26 @@ public class InvitacionesDeSocio {
             if (tieneTotpConfirmado(dsl, usuarioId)) {
                 return Optional.of(new Invitado(usuarioId, true, false));
             }
-            emitir(dsl, usuarioId, correo, clave, ahora, servicio.traza().id());
+            emitir(
+                    dsl,
+                    new EmisorDeInvitaciones.Invitado(usuarioId, null),
+                    correo,
+                    clave,
+                    ahora,
+                    servicio.traza().id());
             return Optional.of(new Invitado(usuarioId, true, true));
         });
     }
 
     /** Emite y manda despues del commit, con el tope diario de la politica: nadie usa esto para llenarle el correo a otro. */
-    private void emitir(DSLContext dsl, UUID usuario, String correo, UUID clave, OffsetDateTime ahora, String traza) {
+    private void emitir(
+            DSLContext dsl,
+            EmisorDeInvitaciones.Invitado invitado,
+            String correo,
+            UUID clave,
+            OffsetDateTime ahora,
+            String traza) {
+        UUID usuario = invitado.usuarioId();
         if (tokens.llegoAlTopeDiario(dsl, usuario, ahora)) {
             throw new ErrorDeNegocio(
                     DEMASIADOS_ENVIOS, "Ya le mandamos varias invitaciones a esa persona hoy. Proba de nuevo mañana.");
@@ -174,7 +194,7 @@ public class InvitacionesDeSocio {
                 "servicio-publicidad",
                 correlacion(traza));
         emisor.enviarDespuesDelCommit(
-                correo, portal.valor(), emitido.token(), Duration.between(ahora, emitido.expiraEn()));
+                invitado, correo, portal.valor(), emitido.token(), Duration.between(ahora, emitido.expiraEn()));
     }
 
     /**

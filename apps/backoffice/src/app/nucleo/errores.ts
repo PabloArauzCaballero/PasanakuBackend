@@ -5,6 +5,9 @@
 export type ErrorTraducido = { mensaje: string; trazaId?: string; codigo?: string; estado?: number; sinConexion?: boolean; tiempoAgotado?: boolean }
 
 const CATALOGO: Readonly<Record<string, string>> = {
+  // La clave de idempotencia (comun-web): ninguno de los dos dice que la operación haya fallado.
+  'AP-CU00-01': 'Ya mandaste esta operación con otros datos y pudo haber quedado registrada. Revisá su estado antes de repetirla.',
+  'AP-CU00-02': 'La operación todavía se está procesando. Esperá un momento y volvé a intentar: si la repetís igual, no se duplica.',
   // CU-01 flujo 4b · los controles del servidor al decidir un expediente
   // (identidad.yaml, POST /identidad/verificaciones/{id}/decision).
   'AP-CU01-08': 'Ese expediente ya fue resuelto por otra persona. Actualizá la cola.',

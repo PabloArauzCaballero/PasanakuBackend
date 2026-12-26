@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.garantia.dominio.GestionYaIniciada;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -22,6 +23,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class GestionRepositorio {
+
+    /** El modelo no tiene un estado propio para cancelar: un reemplazo que no llego a hacerse es FALLIDO. */
+    public static final String REEMPLAZO_CANCELADO = "FALLIDO";
 
     // --------------------------------------------------------- restriccion
 
@@ -190,6 +194,36 @@ public class GestionRepositorio {
                                 .and(DSL.field("estado", String.class).eq(desde)))
                         .execute()
                 == 1;
+    }
+
+    /** Solo desde un estado previo a ejecutarse: la precondicion va en la escritura. */
+    public boolean cancelarReemplazo(DSLContext dsl, UUID id) {
+        return dsl.update(DSL.table(DSL.name("garantia", "reemplazo_participante")))
+                        .set(DSL.field("estado", String.class), REEMPLAZO_CANCELADO)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(id)
+                                .and(DSL.field("estado", String.class).in("BUSCANDO", "PROPUESTO", "APROBADO")))
+                        .execute()
+                == 1;
+    }
+
+    public Optional<String> estadoDelReemplazo(DSLContext dsl, UUID id) {
+        return dsl.select(DSL.field("estado", String.class))
+                .from(DSL.table(DSL.name("garantia", "reemplazo_participante")))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .fetchOptional(0, String.class);
+    }
+
+    public List<GestionYaIniciada> reemplazosDelGrupo(DSLContext dsl, UUID grupoId) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("estado", String.class),
+                        DSL.field("fecha", OffsetDateTime.class))
+                .from(DSL.table(DSL.name("garantia", "reemplazo_participante")))
+                .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
+                .orderBy(DSL.field("fecha").desc(), DSL.field("id"))
+                .limit(50)
+                .fetch(f -> new GestionYaIniciada(f.value1(), f.value2(), f.value3()));
     }
 
     public record Aval(

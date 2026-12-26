@@ -69,10 +69,10 @@ abstract class BaseDeCorreoPorGmail extends BaseDeNotificaciones {
 
     /** A CU-83 wired like production: push is not involved, so the e-mail router sits right in front of the spy. */
     protected CU83DespacharLote lote(boolean correoHabilitado) {
-        return lote(correoHabilitado, 500, 200);
+        return lote(correoHabilitado, 500, 200, 40);
     }
 
-    protected CU83DespacharLote lote(boolean correoHabilitado, int tope, int reservado) {
+    protected CU83DespacharLote lote(boolean correoHabilitado, int tope, int reservado, int paraAlarmas) {
         var fuente = ComoElServicio.conRol("svc_notificaciones");
         var gestor = new DataSourceTransactionManager(fuente);
         var datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
@@ -90,7 +90,7 @@ abstract class BaseDeCorreoPorGmail extends BaseDeNotificaciones {
                 adaptador,
                 Optional.of(gmail),
                 new ContenidoDelEnvio(datos, gestor),
-                new CupoDeCorreo(datos, gestor, Reloj.delSistema(), tope, reservado, 70));
+                new CupoDeCorreo(datos, gestor, Reloj.delSistema(), tope, reservado, paraAlarmas, 70));
         var notificaciones = new NotificacionRepositorio();
         return new CU83DespacharLote(
                 datos,

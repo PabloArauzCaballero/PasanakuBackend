@@ -77,6 +77,19 @@ test.describe('catálogo de datos', () => {
     await todas(page, P, 'catalogo-ficha')
   })
 
+  test('buscar y tocar una fila enseguida abre la ficha, y al volver atrás la búsqueda está aplicada', async ({ page }) => {
+    await servirCatalogo(page, CATALOGO)
+    await abrir(page, 'TABLERO_SISTEMAS_VER', '/tablero/catalogo-de-datos', {})
+    const fila = page.getByRole('link', { name: 'obligacion_aporte', exact: true })
+    await expect(fila).toBeVisible()
+    await page.getByRole('searchbox').fill('obligación aporte')
+    await fila.click()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('obligacion_aporte')
+    await page.goBack()
+    await expect(page).toHaveURL(/catalogo-de-datos\?q=obligaci/)
+    await expect(page.getByRole('searchbox')).toHaveValue('obligación aporte')
+  })
+
   test('vacío de búsqueda y error del catálogo', async ({ page }) => {
     await servirCatalogo(page, CATALOGO)
     await abrir(page, 'TABLERO_SISTEMAS_VER', '/tablero/catalogo-de-datos?q=zzz-inexistente', {})

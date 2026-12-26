@@ -300,6 +300,7 @@ def main() -> int:
     huecos = sum(len(v["operaciones"]) for v in medido.values())
     print(f"TOTAL operaciones={total} con_rol_real={total - huecos} huecos={huecos}")
     mal = comparar(medido, tope or {})
+    mal += [f"{s}: esta en el tope y no se encontro su contrato: no se miro" for s in tope or {} if s not in medido]
     for m in mal:
         print("FALLA", m)
     return 1 if mal else 0

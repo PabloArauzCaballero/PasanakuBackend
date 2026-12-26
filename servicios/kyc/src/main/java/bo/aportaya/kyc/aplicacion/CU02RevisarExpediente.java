@@ -130,7 +130,9 @@ public class CU02RevisarExpediente {
     private static ExpedienteDeIdentidad conTitular(ExpedienteDeIdentidad expediente, Titular titular) {
         return titular == null
                 ? null
-                : expediente.conTitular(titular.nombreCompleto(), titular.telefono(), titular.correo());
+                : expediente
+                        .conTitular(titular.nombreCompleto(), titular.telefono(), titular.correo())
+                        .conNacimiento(titular.fechaNacimiento(), titular.edad());
     }
 
     /**

@@ -111,10 +111,13 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.minimoParaIniciar").value(8))
                 .andExpect(jsonPath("$.puedoIniciar").value(true))
+                .andExpect(jsonPath("$.traspasoDisponible").value(false))
                 .andExpect(jsonPath("$.etapaMinima").value("MEDIA"));
 
+        when(detalle.traspasoDisponible()).thenReturn(true);
         when(detalle.consultar(eq(GRUPO), any())).thenReturn(paraIniciar(7, 0));
         mvc.perform(get("/grupos/{g}/detalle", GRUPO).with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(jsonPath("$.traspasoDisponible").value(true))
                 .andExpect(jsonPath("$.puedoIniciar").value(false));
         when(detalle.consultar(eq(GRUPO), any())).thenReturn(paraIniciar(8, 1));
         mvc.perform(get("/grupos/{g}/detalle", GRUPO).with(Sesiones.como("PARTICIPANTE")))

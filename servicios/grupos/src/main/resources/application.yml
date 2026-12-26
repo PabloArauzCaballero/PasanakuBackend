@@ -114,6 +114,12 @@ aportaya:
         telefono: ${GRUPOS_SERVICIO_TELEFONO:}
         clave: ${GRUPOS_SERVICIO_CLAVE:}
         factor-totp-semilla: ${GRUPOS_SERVICIO_TOTP_SEMILLA:}
+    reemplazo-y-disolucion:
+      # CU-63: votar una disolucion. APAGADO hasta que disolver le pague a cada integrante (InterruptoresDeGrupos).
+      habilitado: ${REEMPLAZO_Y_DISOLUCION_HABILITADO:false}
+    traspaso-de-cupo:
+      # CU-64: ceder el cupo a otro integrante. APAGADO hasta recorrerlo contra los servicios que le pagan al nuevo titular.
+      habilitado: ${TRASPASO_DE_CUPO_HABILITADO:false}
     precalentamiento:
       # Al arrancar, recorre una vez las lecturas de crear un grupo para que no las pague la primera persona (504 en TEST,
       # 2026-12-25). Apagado por omision; lo enciende el despliegue. Insiste porque los demas servicios arrancan despues:

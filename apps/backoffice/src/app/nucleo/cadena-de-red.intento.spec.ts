@@ -40,12 +40,12 @@ describe('cadena de red · F1.L6.M11 · la clave sigue al intento de negocio (en
     await p2
   })
 
-  it('inválido: un rechazo definitivo (422) libera el intento; el siguiente lleva clave nueva', async () => {
+  it('inválido: un rechazo definitivo (422 con un código de la lista) libera el intento; el siguiente lleva clave nueva', async () => {
     const { http, backend } = montar()
     const p1 = fallo(emitir(http, 'E1', { glosa: 'a' }))
     const r1 = backend.expectOne(URL_DESEMBOLSO)
     const clave = r1.request.headers.get('Idempotency-Key')
-    r1.flush({ codigo: 'AP-CU22-01', mensaje: 'x', trazaId: 't' }, { status: 422, statusText: 'x' })
+    r1.flush({ codigo: 'AP-VAL-02', mensaje: 'x', trazaId: 't' }, { status: 422, statusText: 'x' })
     await p1
     const p2 = fallo(emitir(http, 'E1', { glosa: 'a' }))
     const r2 = backend.expectOne(URL_DESEMBOLSO)
