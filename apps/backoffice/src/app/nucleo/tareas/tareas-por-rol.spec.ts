@@ -45,6 +45,8 @@ const CONDICIONALES: Record<string, string> = {
   '/operacion/reclamos GET /reclamos/{reclamoId}': 'la ficha se pide al responder, con RECLAMO_ATENDER',
   '/cumplimiento/uif/requerimientos GET /uif/requerimientos/{requerimientoId}/respuesta': 'el botón exige el permiso de aprobar',
   '/contabilidad/compras GET /erp/ordenes-de-compra': 'la pestaña aparece con uno de los permisos que pide el servidor',
+  '/contabilidad/compras GET /erp/proveedores': 'la pestaña «Proveedores» y el alta de una orden exigen CONTABILIDAD_ERP_COMPRAS o CUENTAS_POR_PAGAR',
+  '/contabilidad/compras GET /erp/opciones-de-gasto': 'se piden al crear una orden o cargar una factura, que exigen esos mismos permisos',
   '/contabilidad/compras GET /erp/documentos-sin-autor': 'la pestaña aparece con uno de los permisos que pide el servidor',
   '/cumplimiento/verificaciones/:verificacionId GET /identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido': 'sin DOCUMENTO_IDENTIDAD_VER la ficha explica que falta el permiso',
   '/publicidad/campanas GET /publicidad/anunciantes': 'se piden al abrir «Nueva campaña», que exige el permiso',
