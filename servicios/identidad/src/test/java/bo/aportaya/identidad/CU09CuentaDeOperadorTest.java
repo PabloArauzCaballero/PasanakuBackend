@@ -123,8 +123,8 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
         UUID sesion = fixtura.sesionAbierta(operador);
         fixtura.sesionAbierta(operador);
 
-        var salida = transaccion.execute(
-                e -> cambioDeClave.cambiar(actual, "la-clave-nueva-del-operador-13", sesion, comoOperador(operador)));
+        var salida = transaccion.execute(e ->
+                cambioDeClave.cambiar(actual, "la-clave-nueva-del-operador-13", sesion, comoOperador(operador), DESDE));
 
         assertThat(salida.cierraLaSesionActual()).isTrue();
         assertThat(sesionesVivasDe(operador)).isZero();
@@ -146,7 +146,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
 
         try {
             transaccion.execute(e -> cambioDeClave.cambiar(
-                    "no-es-la-clave-actual", "la-clave-nueva-del-operador-14", sesion, comoOperador(operador)));
+                    "no-es-la-clave-actual", "la-clave-nueva-del-operador-14", sesion, comoOperador(operador), DESDE));
             throw new AssertionError("la clave actual equivocada no debio pasar");
         } catch (ErrorDeNegocio rechazo) {
             assertThat(rechazo.codigo().valor()).isEqualTo("AP-CU09-01");

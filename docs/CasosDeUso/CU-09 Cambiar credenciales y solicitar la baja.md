@@ -36,7 +36,10 @@ normas: [ASFI Seguridad de la Información, ASFI Consumidor Financiero, Protecci
 1. **Cambio con clave conocida.** Se pide la clave actual y la nueva. Se valida la
    nueva contra la política —longitud, no reutilización, no derivada del documento
    ni del teléfono— y se compara contra [[historial_credencial]]: **las últimas N
-   claves no se pueden repetir**.
+   claves no se pueden repetir**, y la vigente tampoco. Va de a uno por persona, con el mismo
+   turno que el ingreso y la recuperación. La clave actual tiene el tope y la espera creciente
+   del ingreso ([[CU-04 Autenticar con MFA y registrar dispositivo]] §2a), en una cuenta aparte: agotarla frena
+   el cambio, no el ingreso ni la recuperación.
 2. **En la misma transacción**:
    - la clave anterior pasa a [[historial_credencial]] con `hash_contrasena` y
      `reemplazada_en`;
@@ -247,9 +250,9 @@ export const ErroresCU09 = {
 | --- | --- |
 | `CREDENCIAL_INVALIDA` | La clave actual no coincide; el mensaje **no distingue** si el usuario existe |
 | `CLAVE_DEBIL` | No cumple la política de complejidad o deriva de datos del titular |
-| `CLAVE_REUTILIZADA` | Coincide con alguna de [[historial_credencial]] dentro de la ventana |
+| `CLAVE_REUTILIZADA` | Es la vigente, o coincide con alguna de [[historial_credencial]] dentro de la ventana |
 | `TOKEN_INVALIDO` | Vencido, ya usado o de otro canal |
-| `DEMASIADOS_INTENTOS` | Se agotaron los intentos de la ventana; se responde con el tiempo de espera |
+| `DEMASIADOS_INTENTOS` | Se agotaron los intentos de la ventana; se responde con el tiempo de espera. Al cambiar la clave propia viaja como `AP-CU04-05`, el mismo del ingreso, con `detalle.desde` |
 | `BAJA_CON_OBLIGACIONES` | Hay grupos activos, deuda, retenciones o bloqueos (`R-BIL-13`) |
 | `SALDO_SIN_DESTINO` | Pide la baja con saldo a favor y no indicó a dónde va |
 | `RECUPERACION_ASISTIDA_REQUERIDA` | Un operador intentó completar la recuperación por autoservicio |

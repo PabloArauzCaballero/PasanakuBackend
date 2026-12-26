@@ -615,7 +615,8 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaCambioDeClave' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU09-01 CREDENCIAL_INVALIDA · AP-CU09-02 CLAVE_DEBIL · AP-CU09-03 CLAVE_REUTILIZADA
+          # AP-CU09-01 CREDENCIAL_INVALIDA · AP-CU09-02 CLAVE_DEBIL · AP-CU09-03 CLAVE_REUTILIZADA (tambien la vigente)
+          # AP-CU04-05 DEMASIADOS_INTENTOS con la clave actual; `detalle.desde` dice cuando se puede volver a probar
 
   /cuenta/clave-olvidada:
     post:
