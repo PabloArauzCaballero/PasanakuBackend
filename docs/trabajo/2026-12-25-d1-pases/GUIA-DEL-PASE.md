@@ -22,7 +22,8 @@ V=COMMIT_DE_LA_HOJA_CORTA; cd /opt/aportaya && git -C repo fetch -q origin $V &&
 |---|---|---|
 | `bash pase/pase.sh cuentas` | Pausa el despliegue automático y crea las cuentas de servicio (paso 1) | Solo agrega cuentas. TEST sigue andando |
 | `bash pase/pase.sh correo` | El correo de prueba (1-C) | No |
-| `bash pase/pase.sh preparar` | Todo lo que se mira y se ensaya antes (de «Antes de empezar» al 3-C). Se puede repetir | Crea canales vacíos. TEST sigue andando |
+| `bash pase/pase.sh preparar` | Todo lo que se mira y se ensaya antes (de «Antes de empezar» al 3-C). Se puede repetir | No |
+| `bash pase/pase.sh canales` | Paso 3-C, con `preparar` en `SEGUIR`, o con un solo `PARAR`: el del CI | Crea canales vacíos. TEST sigue andando |
 | `bash pase/pase.sh cerrar` | Pasos 2, 4, 4-B y 4-C | **Cierra TEST** |
 | `bash pase/pase.sh desplegar` | Pasos 5, 5-B y 6. Espera la fusión y la app nueva | **Cambia la base y los servicios, y abre TEST** |
 | `bash pase/pase.sh comprobar` | Paso 7, los frenos | Crea las dos cuentas que faltan |
@@ -30,6 +31,7 @@ V=COMMIT_DE_LA_HOJA_CORTA; cd /opt/aportaya && git -C repo fetch -q origin $V &&
 | `bash pase/pase.sh abrir` | Paso 8 | Prende lo automático |
 | `bash pase/pase.sh reabrir` | Abre TEST como estaba, si se cerró y todavía no se cambió la base | Sí |
 | `bash pase/pase.sh volver` | «Si algo sale mal»: vuelve la base y la versión de antes | **Borra lo cargado después del respaldo** |
+| `bash pase/pase.sh abandonar` | Si el pase no se hace: vuelve a prender el despliegue automático, solo si `test` tiene lo desplegado | Sí |
 | `bash pase/pase.sh ver` | Muestra por dónde va, desde otra terminal | No |
 
 - Cada comando de la guía da `SEGUIR`, `AVISAR` (se sigue, y se cuenta), `ANOTADO` o `PARAR`. Las etapas que cambian TEST se detienen en el primer `PARAR`; las que solo miran llegan hasta el final y dicen todo lo que falta.
@@ -1326,7 +1328,7 @@ Por eso `impuestos` se corre el sábado aunque todavía no haya PR, y este paso 
 
 ## Paso 3-C · Crear los canales nuevos (TEST sigue andando)
 
-**Se hace el sábado**, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra 2dd060be4: son 502, faltan 94). Si después no se hace el pase, quedan vacíos y no molestan.
+**Se hace el sábado**, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra 2dd060be4, igual a 33248b721: son 502, faltan 94). Si después no se hace el pase, quedan vacíos y no molestan.
 
 Pegar la función, que se usa también en el paso 5-B:
 
@@ -2590,6 +2592,7 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Ensayo de T1, 26/12, con la versión anterior (7db59ce4c) | Corte de 144 segundos y vuelta atrás de 169, sin construir. Cambio de la base: 17 segundos, a la primera, con los 17 detenidos |
 | **Ida de `2cb096d08` a `2dd060be4`, con los 18 servicios (otra sesión, 26/12)** | **Corte de 164 segundos sin construir: 23 de cambio de base y 128 hasta quedar sanos. 0 operaciones mal, libro en 0** ([salidas](https://github.com/pabloarauzcaballero/pasanakubackend/blob/claude/s1-ensayo-pase-completo-20261226/docs/trabajo/2026-12-26-s1-ensayo-pase-completo/evidencia/la-ida.txt)) |
 | Guiones de esta guía, 26/12, contra un servidor simulado con una base sintética | `cerrar`, `desplegar`, `volver` y `reabrir` terminaron en `SEGUIR`, con el cambio de base real. Sin construir ni levantar servicios |
+| Vuelta de `2dd060be4` a `2cb096d08`, con los 18 servicios (otra sesión, 26/12) | 179 segundos, sin construir; 537 tablas iguales a las del respaldo. Construir las 17 imágenes, de a una, llevó 19 minutos en una máquina de 4 núcleos, sin las webs ni la app |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
 Las consultas del paso 3 están completas. Se vuelven a bajar el día del pase, por si cambiaron.

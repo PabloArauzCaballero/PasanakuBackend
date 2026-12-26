@@ -2,10 +2,10 @@
 # Corta y repite cada comando que cambia algo. Tarda unos 12 minutos. Con «desplegar» o «segundo» empieza desde ahi.
 Y=$(cd "$(dirname "$0")" && pwd); . /opt/aportaya/sim/entorno
 num() { grep -lE "$1" pase/bloques/[0-9]*.sh | head -1 | xargs basename | cut -d. -f1; }
-lista() { echo "SEGUIR $(cat pase/PASE) $(date +%s) x" > pase/estado/preparar; }
+lista() { for e in preparar canales; do echo "SEGUIR $(cat pase/PASE) $(date +%s) x" > pase/estado/$e; done; }
 estado() { docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc 'select (select count(*) from identidad.usuario)||$$ personas, $$||(select count(*) from information_schema.tables where table_type=$$BASE TABLE$$)||$$ tablas$$'; echo "   andando: $(grep -c ' si$' sim/contenedores) de $(wc -l < sim/contenedores) · construido: $(cut -c1-9 ultimo-construido)"; }
 c() { bash "$Y/cortar.sh" "$@"  2>&1 | grep -v 'Killed\|Done'; }
-GW=$(num '^docker ps -q --filter name=.\^gateway-. \| xargs -r docker stop'); RES=$(num '^D=/opt/aportaya/respaldos/antes'); PRU=$(num 'createdb.*prueba_respaldo'); PG4=$(num '^proteger_pg$'); GUI=$(num '^B=bin-antes'); CAN=$(num '^canales test -crear'); DET=$(num '^detener$'); CON=$(num 'tail -n 40 logs'); VUE=$(num 'pasanaku_vuelta'); REV=$(num 'tail -n 20 logs')
+GW=$(num '^docker ps -q --filter name=.\^gateway-. \| xargs -r docker stop'); RES=$(num '^D=/opt/aportaya/respaldos/antes'); PRU=$(num 'createdb.*prueba_respaldo'); PG4=$(num '^proteger_pg$'); GUI=$(num '^B=bin-antes'); CAN=$(grep -lF -- "-crear" pase/bloques/[0-9]*.sh | tail -1 | xargs basename | cut -d. -f1); DET=$(num '^detener$'); CON=$(num 'tail -n 40 logs'); VUE=$(num '^vuelve$'); REV=$(num 'tail -n 20 logs')
 echo "== punto de partida"; estado
 if [ "${1:-}" != segundo ]; then
 if [ "${1:-}" != desplegar ]; then
@@ -16,15 +16,15 @@ sed -i '/init: true/d' pg/docker-compose.yml; docker compose -p pgserv -f pg/doc
 c cerrar "$GUI" 0.1 CERRAR; echo "guiones de antes guardados: $(cat respaldos/bin-antes.txt)"
 fi
 bash sim/fusionar
-echo "== desplegar"; c desplegar "$CAN" 0.3; c desplegar "$DET" 0; c desplegar "$CON" 6; estado
+echo "== desplegar"; c desplegar "$CAN" 0.1; c desplegar "$DET" 0; c desplegar "$CON" 6; estado
 echo "== desplegar otra vez, ya desplegado"; bash pase/pase.sh desplegar | grep -E '^(SEGUIR|PARAR)'; estado
-echo "== volver"; (/usr/bin/sleep 20; bash sim/deshacer) & c volver "$VUE" 3 VOLVER; wait; estado
+echo "== volver"; (/usr/bin/sleep 20; bash sim/deshacer) & c volver "$VUE" 3 "BORRAR LO NUEVO"; wait; estado
 fi
 segundo() { rm -f pase/estado/*; lista; echo CERRAR | bash pase/pase.sh cerrar | grep -E '^(SEGUIR|PARAR)'; bash sim/fusionar; }
 echo "== segundo pase, cortado con el cambio de base a medio aplicar"; segundo
 c desplegar "$CON" 'cuando:[ "$(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "select count(*) from information_schema.tables where table_type=\$\$BASE TABLE\$\$")" -gt 610 ]'; estado
-echo "== volver"; bash sim/deshacer; echo VOLVER | bash pase/pase.sh volver | grep -E '^(SEGUIR|PARAR)'; estado
+echo "== volver"; bash sim/deshacer; echo "BORRAR LO NUEVO" | bash pase/pase.sh volver | grep -E '^(SEGUIR|PARAR)'; estado
 echo "== tercer pase, cortado con los servicios a medio reemplazar"; segundo
 c desplegar "$CON" 'cuando:[ "$(grep -c " si$" sim/contenedores)" -ge 6 ]'; estado
-echo "== volver, cortado al volver a desplegar"; bash sim/deshacer; c volver "$REV" 4 VOLVER; estado; ls pase/estado | paste -sd' '
+echo "== volver, cortado al volver a desplegar"; bash sim/deshacer; c volver "$REV" 4 "BORRAR LO NUEVO"; estado; ls pase/estado | paste -sd' '
 echo FIN

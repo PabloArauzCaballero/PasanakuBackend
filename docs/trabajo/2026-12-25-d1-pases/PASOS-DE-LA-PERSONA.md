@@ -11,7 +11,8 @@ La hoja para trabajar es [HOJA-CORTA.md](./HOJA-CORTA.md). Acá está qué hace 
 | `cuentas` | Pausa el despliegue automático. Crea once cuentas de servicio y prepara las de `alarmas` y `notificaciones`. Los valores quedan en `/opt/aportaya/secretos/`, un archivo por servicio | `ERROR` con el nombre de un servicio: avisar, no repetir |
 | Coolify | Cargar «[Qué cargar](./VARIABLES.md#qué-cargar-para-este-pase)». Son 39 variables de las cuentas, más las otras de la lista | — |
 | `correo` | Pide una dirección y manda un correo | Revisar las `GMAIL_*` en Coolify. Sin correo, el personal no puede activar su autenticador |
-| `preparar` | Más de 70 comprobaciones, el ensayo del cambio en una copia de la base y los canales nuevos. **Se puede repetir** | Resolver lo que nombra y repetir. Si es un dato y no una variable, avisar: decide la orquestadora |
+| `preparar` | Más de 70 comprobaciones, y el ensayo del cambio en una copia de la base. No cambia nada. **Se puede repetir** | Resolver lo que nombra y repetir. Si es un dato y no una variable, avisar: decide la orquestadora |
+| `canales` | Crea en Kafka los canales que faltan, vacíos. Solo corre si `preparar` no tuvo otro `PARAR` que el del CI | Kafka sin memoria: avisar. Si se corta, repetir |
 
 `AVISAR` no frena: se manda igual a la orquestadora. Lo que dice «tiene importes» se mira solo en el servidor.
 
@@ -27,7 +28,9 @@ La hoja para trabajar es [HOJA-CORTA.md](./HOJA-CORTA.md). Acá está qué hace 
 | `confirmar` | Quince minutos después del redespliegue. Alarma de prueba, asientos, interruptores, topes y colas | Casi siempre alcanza con esperar y repetir. Si se repite, avisar |
 | `abrir` | Prende lo automático | Avisar |
 
-**Volver atrás:** `bash pase/pase.sh volver`. Pide escribir `VOLVER`. Lo decide otra persona. Se pierde lo que se cargó en TEST después del respaldo.
+**Volver atrás:** `bash pase/pase.sh volver`. Muestra la hora del respaldo y cuántas personas y movimientos se perderían, y pide escribir `VOLVER`, o `BORRAR LO NUEVO` si TEST ya se abrió. Lo decide otra persona. Primero restaura aparte: si el respaldo no sirve o no entra en el disco, dice `PARAR` y la base queda como estaba. Después de `abrir` o de `reabrir` ya no se puede: borraría lo cargado desde entonces.
+
+**Si el pase no se hace:** `bash pase/pase.sh abandonar` vuelve a prender el despliegue automático, y solo si `test` tiene lo mismo que está desplegado. Mientras tanto queda apagado, también después de un reinicio.
 
 **Para mirar por dónde va,** desde otra terminal: `bash pase/pase.sh ver`. Si se corta la conexión, el comando sigue.
 

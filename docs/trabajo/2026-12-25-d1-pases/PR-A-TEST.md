@@ -1,3 +1,5 @@
+> **Viejo: era para el pase en dos pasos. No usar.** El pase es uno solo; el texto del PR lo escribe la orquestadora con el código final, y qué lleva está en [DIFERENCIA-PASE-COMPLETO.md](./DIFERENCIA-PASE-COMPLETO.md).
+
 Pase a TEST, paso 1 de 2: 27/12, de 08:00 a 14:00 de Bolivia
 
 **NO FUSIONAR antes del pase del domingo; lo fusiona la orquestadora**, el 27/12, con el respaldo hecho y el despliegue automático en pausa. El mensaje de la fusión no puede decir `[skip ci]`: la app no se construiría y TEST quedaría cerrado sin poder seguir.
