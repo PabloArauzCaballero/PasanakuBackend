@@ -201,7 +201,7 @@ class GruposInvitacionesWebTest {
     @Test
     @DisplayName("201: la invitacion devuelve el enlace una vez, sin cache")
     void invitacionDevuelveElEnlaceSinCache() throws Exception {
-        when(afuera.contactoSuprimido(any(), any())).thenReturn(false);
+        when(afuera.contactoSuprimidoSiResponde(any(), any())).thenReturn(Optional.of(false));
         when(afuera.usuarioDelTelefono(any())).thenReturn(Optional.empty());
         when(afuera.tokenDeInvitacion(any(), any(), any(), any()))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(
@@ -217,9 +217,23 @@ class GruposInvitacionesWebTest {
     }
 
     @Test
+    @DisplayName(
+            "503 AP-CU69-20 si notificaciones no contesta: no crea la invitacion, no emite el enlace y no dice que salio")
+    void sinRespuestaDeNotificacionesLoDice() throws Exception {
+        when(afuera.contactoSuprimidoSiResponde(any(), any())).thenReturn(Optional.empty());
+
+        invitar()
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string("Retry-After", "30"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU69-20"));
+        verify(cu69, never()).invitar(any(), any());
+        verify(afuera, never()).tokenDeInvitacion(any(), any(), any(), any());
+    }
+
+    @Test
     @DisplayName("Si la invitacion no llega a existir (ya hay una vigente), el enlace recien emitido se revoca")
     void enlaceHuerfanoSeRevoca() throws Exception {
-        when(afuera.contactoSuprimido(any(), any())).thenReturn(false);
+        when(afuera.contactoSuprimidoSiResponde(any(), any())).thenReturn(Optional.of(false));
         when(afuera.usuarioDelTelefono(any())).thenReturn(Optional.empty());
         when(afuera.tokenDeInvitacion(any(), any(), any(), any()))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(
@@ -237,7 +251,7 @@ class GruposInvitacionesWebTest {
     @Test
     @DisplayName("Una clave que corresponde a OTRA invitacion (69-06) NO revoca el enlace: ese enlace tiene dueno")
     void claveDeOtraInvitacionNoRevocaElEnlaceAjeno() throws Exception {
-        when(afuera.contactoSuprimido(any(), any())).thenReturn(false);
+        when(afuera.contactoSuprimidoSiResponde(any(), any())).thenReturn(Optional.of(false));
         when(afuera.usuarioDelTelefono(any())).thenReturn(Optional.empty());
         when(afuera.tokenDeInvitacion(any(), any(), any(), any()))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(

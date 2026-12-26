@@ -102,5 +102,8 @@ class HechosSupresionPorCuerpoTest {
         var caido = contra(200, "{\"suprimido\":false}");
         servidor.stop(0);
         assertThat(caido.contactoSuprimido(TELEFONO, "INVITACION_GRUPO")).isTrue();
+        assertThat(caido.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO"))
+                .as("la caida no se disfraza de supresion")
+                .isEmpty();
     }
 }
