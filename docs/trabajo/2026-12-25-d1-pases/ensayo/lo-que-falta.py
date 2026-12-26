@@ -14,16 +14,16 @@ FILAS = '''
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | Dentro de 151e59329, sin subir: espera el permiso del usuario
 284 | E2 | R1; E4 la ejecuta | última, o la corrida chica; **frena** | Dentro de 151e59329, sin subir: espera el permiso del usuario. E4 ya probó la compra, y pasa; faltan retiro, transferencia, QR, cuota y cuenta destino
-285 | E5, con E3 | R4 | última, o la corrida chica | No tengo el commit. Alcanza a las fotos de chat, soporte y perfil; lo ya guardado se limpia al entregarlo, sin tocar el original. Limpiar al subir es la 111, de E9
+285 | E5, con E3 | R4 y R5 | última, o la corrida chica | Los vistos sobre 453031e1c. Alcanza a las fotos de chat, soporte y perfil; lo ya guardado se limpia al entregarlo, sin tocar el original. Limpiar al subir es la 111, de E9
 286 | E1 y E2 | R1 y R7 | la corrida de la cuota, con la app de E2 (F1) | Servidor de E1 en 0c9c8e696. La app, dentro de 151e59329 de E2, sin subir: espera el permiso del usuario. **La app se publica antes que el servidor**
 258 | E17, con E4 | R5 y R4 | última: 9c383692c, ya dentro de 88e35be31; **frena** | Los vistos sobre 9c383692c
 261 | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | CI y los vistos sobre 75a436eb2 (#1194). La consulta ya está probada y en la guía
-262 | E5 | R3 y R4; T2 la prueba | última | En `-h25`, sobre 1c25e8e20: fotos y audios, hecho; en curso, la operación adjunta y «te respondieron». «Mis reclamos», si llega
+262 | E5 | R3 y R4; T2 la prueba | última | Fotos y audios, a8bb4bfea: con visto y ya en la base. Faltan los vistos de 3a4f7ad0f (operación adjunta) y b327a4b0f («te respondieron»), en `-h27`. «Mis reclamos», en preparación
 269 | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66)
 270 | E15 | R1 y R7 | última, o la corrida chica; **frena** | Los vistos sobre ed885bb6c (`-h25`, sobre 88e35be31). Los dos guiones ya están probados y en la guía
 275 | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase
 276 | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba
-234 | E5 (#1023) y D1 (#1014) | R1, R3 y R4 en #1023, y T2; #1014 ya aprobado por R1 | última | Los vistos sobre f02c0632d, ya unida con c801b368c
+234 | E5 (#1023) y D1 (#1014) | R1 y R4 en #1023, y T2; R6 cerró lo suyo; #1014 ya aprobado por R1 | última | Los vistos finales sobre 482350fc0
 277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con 340c17f53 (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar
 279 | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit
 296 | E5 | R5 y R4 | la corrida chica | No tengo el commit

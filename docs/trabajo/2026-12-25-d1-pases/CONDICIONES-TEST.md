@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-26 01:52 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-26 01:54 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -140,7 +140,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
 - **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan (servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir)
 - **228** · La pantalla de saldo no hace una llamada por grupo (E1 en #1192 (08e2a4599); revisa R1)
-- **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, aprobado por R1; #1023 en f02c0632d, unido con c801b368c; revisan R1, R3 y R4)
+- **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, aprobado por R1; #1023 en 482350fc0; revisan R1 y R4)
 - **238** · El cierre diario se completa cada día y hay extractos (E15 en b09415008; revisan R7 y R1, y E4 repite)
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4, con un ajuste de pantalla en curso; revisan R2 y R6)
 - **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)
@@ -156,7 +156,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **279** · Tesorería abre la pantalla de pagos a proveedores y paga; Contabilidad registra; nadie paga lo que registró (E14; revisan R6 y R1)
 - **280** · SUPER_ADMIN no pierde ningún permiso frente a dev, incluida la lectura del libro, hasta que el usuario lo decida (E11, solo la lectura del libro de asientos; revisan R4 y R5)
 - **284** · Reintentar una operación de dinero desde la app es siempre la misma operación (E2, sin subir; revisa R1 y la ejecuta E4)
-- **285** · Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono (E5, con E3; revisa R4)
+- **285** · Las fotos y audios que ve otra persona se entregan sin los datos que agrega el teléfono (E5 en 453031e1c; revisan R4 y R5)
 - **286** · Una transferencia igual a una reciente pide confirmar, como el retiro (corrida chica) (E1 y E2; revisan R1 y R7; corrida chica)
 - **296** · Los audios del chat grabados con Android se aceptan igual que los del iPhone (corrida chica) (E5; revisan R5 y R4; corrida chica)
 - **299** · El despliegue reintenta solo si el cambio de base choca con un trabajo en curso (T1; revisa R4; no frena)
