@@ -21,59 +21,59 @@ No hace falta un valor nuevo.
 ## H1 — Invitar por número tiene límite y no cuenta nada de la otra persona
 **CA:** Dada una persona que administra un grupo, cuando invita a cualquier número, entonces cuenta para su tope y la respuesta es la misma.
 **DoD:** suites de grupos y pruebas dirigidas de identidad y de la app en verde, y rojas sin el cambio.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Servidor
 **CA:** ningún número queda fuera del tope ni recibe otra respuesta.
 **DoD:** `./gradlew :servicios:grupos:build :servicios:grupos:integrationTest`
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Todo número pasa por la emisión con tope y recibe enlace | suprimido, integrante y desconocido dan el mismo cuerpo | `./gradlew :servicios:grupos:test --tests '*Invitaciones*'` → verde | TODO |
-| H1.S1.M2 | La invitación a un número suprimido existe y no pide envío | invitación en la base, sin evento de envío | `./gradlew :servicios:grupos:integrationTest --tests '*CU69*'` → verde | TODO |
-| H1.S1.M3 | El tope aguanta pedidos a la vez | con N+k pedidos simultáneos se emiten N | `./gradlew :servicios:identidad:integrationTest --tests '*CU69EmisionYAuditoriaTest'` → verde | TODO |
+| H1.S1.M1 | Todo número pasa por la emisión con tope y recibe enlace | suprimido, integrante y desconocido dan el mismo cuerpo | `./gradlew :servicios:grupos:test --tests '*Invitaciones*'` → verde | HECHO |
+| H1.S1.M2 | La invitación a un número suprimido existe y no pide envío | invitación en la base, sin evento de envío | `./gradlew :servicios:grupos:integrationTest --tests '*CU69*'` → verde | HECHO |
+| H1.S1.M3 | El tope aguanta pedidos a la vez | con N+k pedidos simultáneos se emiten N | `./gradlew :servicios:identidad:integrationTest --tests '*CU69EmisionYAuditoriaTest'` → verde | HECHO |
 
 ### H1.S2 — App
 **CA:** Dado el tope alcanzado, cuando la persona invita, entonces lee qué pasó y qué hacer, y su formulario sigue igual.
 **DoD:** pruebas de la app y prueba visual.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `AP-CU69-08` explica el límite, ofrece el enlace del grupo y no «Volver a intentar» | número y nombre siguen escritos | `flutter test test/pasanaku` → verde | TODO |
-| H1.S2.M2 | Se ve bien en teléfono chico, normal y tableta, claro y oscuro | capturas miradas | `flutter test` con las capturas | TODO |
+| H1.S2.M1 | `AP-CU69-08` explica el límite, ofrece el enlace del grupo y no «Volver a intentar» | número y nombre siguen escritos | `flutter test test/pasanaku` → verde | HECHO |
+| H1.S2.M2 | Se ve bien en teléfono chico, normal y tableta, claro y oscuro | capturas miradas | `yarn workspace @aportaya/movil test:capturas` | HECHO |
 
 ## H2 — Los esquemas de eventos dicen lo que se publica (#1147)
 **CA:** Dado un evento, cuando el código cambia lo que publica, entonces la CI da rojo hasta que el esquema lo diga.
 **DoD:** `extraer --verificar` con 0 con deriva y las fallas puestas a propósito, vistas.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H2.S1 — Sobre la base actual
 **CA:** ningún evento que se emite pierde su esquema y el control no se afloja.
 **DoD:** los comandos de la tabla.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Traer `d520cff08` y resolver los choques | solo lo propio de #1147 | `git diff --stat` revisado | TODO |
-| H2.S1.M2 | El control entiende los avisos posteriores | 0 esquemas perdidos y 0 con deriva | `python3 scripts/registrar_esquemas.py extraer --verificar` | TODO |
-| H2.S1.M3 | Sigue viendo las fallas | cada falla puesta da rojo | `python3 scripts/test_controles_en_rojo.py esquemas` | TODO |
+| H2.S1.M1 | Traer `d520cff08` y resolver los choques | solo lo propio de #1147 | `git diff --stat` revisado | HECHO |
+| H2.S1.M2 | El control entiende los avisos posteriores | 0 esquemas perdidos y 0 con deriva | `python3 scripts/registrar_esquemas.py extraer --verificar` | HECHO |
+| H2.S1.M3 | Sigue viendo las fallas | cada falla puesta da rojo | `python3 scripts/test_controles_en_rojo.py esquemas` | HECHO |
 
 ## H3 — Entrega
 **CA:** Dada la rama, cuando la revisa otra persona, entonces encuentra generados, guardias y reporte al día.
 **DoD:** los comandos de la tabla.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H3.S1 — Guardias
 **CA:** ninguna guardia en rojo.
 **DoD:** los comandos de la tabla.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Generados y guardias al día | sin diferencias | `scripts/regenerar.sh`, `verificar_boveda.py`, `verificar_criterios.py`, `verificar_frontend.py movil` | TODO |
-| H3.S1.M2 | Formato y barrido | sin fallas | `./gradlew spotlessCheck testBarrido` | TODO |
+| H3.S1.M1 | Generados y guardias al día | sin diferencias | `scripts/regenerar.sh`, `verificar_boveda.py`, `verificar_criterios.py`, `verificar_frontend.py movil` | HECHO |
+| H3.S1.M2 | Formato y barrido | sin fallas | `./gradlew spotlessCheck testBarrido` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
