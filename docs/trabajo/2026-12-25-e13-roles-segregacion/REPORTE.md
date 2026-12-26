@@ -195,6 +195,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
   retiró porque D1 hizo uno equivalente.
 
 ## Riesgos residuales
+- **Para el paso 2, sin hacer:** las pruebas visuales del backoffice corren en nuestros contenedores con la fuente Inter, que el CI no tiene; ahí el texto usa DejaVu Sans, más ancha. Por eso cuatro pantallas pasaron acá y dieron rojo en #1196. Falta que los contenedores usen las mismas fuentes que el CI (un `FONTCONFIG_FILE` propio alcanza para reproducirlo).
 - Si una persona ya audita y opera, una siembra que le sume un permiso que opera a uno de sus roles se rechaza. La parte S5 del diagnóstico, que es un paso obligatorio antes de cada pase, los muestra y dice qué resolver.
 
 - **Kafka detenido:** cerrar una sesión tarda hasta 15 minutos en valer en los demás servicios (con Kafka sano, menos de un segundo). Aceptado por la coordinación, a confirmar por el usuario. Paso para Operaciones: `docs/operacion/kafka-down.md`, «Cerrar una sesión mientras Kafka está detenido».
