@@ -1113,6 +1113,16 @@ bash "$E/despliegue/host/ensayar-en-copia.sh" $PG pasanaku "$E" | tee respaldos/
 Tiene que terminar en `SEGUIR`. Muestra solo nombres de tablas y restricciones, y cantidades; la copia se borra sola. Si se corta la luz o
 alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a correrlo dice cómo borrarla. Mirar la lista de lo que «se quita a proposito» y la de tipos ensanchados. Si dice `PARAR`, **no hacer el corte** y pasar esa salida a la orquestadora: TEST sigue andando igual. Si el paso 4 se hace otro día, repetir este.
 
+**Si la línea `ERROR` dice `R-TAR-32`** (condición 303), el despliegue se detendría en el mismo lugar. Tiene que quedar resuelto **antes del corte**:
+
+1. No se hace el corte. TEST sigue andando igual: esto corrió sobre una copia.
+2. Mandar a la orquestadora la línea de error, que nombra el código, y la salida de `impuestos` (paso 3).
+3. **Decide Contabilidad**, por escrito, qué valor rige y desde qué día. La orquestadora le pasa la decisión a E13 y a R7, que preparan la corrección y dicen quién la corre.
+4. **Quien opera el servidor no cambia ningún valor por su cuenta**, aunque el mensaje diga «cerrar a mano».
+5. Con la corrección hecha, repetir `impuestos` y este paso. Recién con `SEGUIR` se puede cortar.
+
+Por eso `impuestos` se corre el sábado aunque todavía no haya PR, y este paso apenas lo haya. **Si el domingo a las 08:00 no está resuelto, el pase se posterga.**
+
 ## Paso 3-C · Crear los canales nuevos (TEST sigue andando)
 
 **Se hace el sábado**, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra 16d7ae1b8). Si después no se hace el pase, quedan vacíos y no molestan.
