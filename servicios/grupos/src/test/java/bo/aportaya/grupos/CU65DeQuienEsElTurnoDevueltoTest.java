@@ -224,8 +224,10 @@ class CU65DeQuienEsElTurnoDevueltoTest extends BaseDeCicloCompleto {
                 () -> aviso.sinSaberDeQuien(new Traza(UUID.randomUUID().toString())));
     }
 
+    /** Lo pregunta el sistema, como hace {@code entregas}: con la identidad puesta, tambien vale con politica de fila. */
     private static Optional<UUID> titular(Turno t) {
-        return comoServicio(() -> new TurnoRepositorio().titularDelTurno(dsl, t.id()))
+        return comoServicio(() ->
+                        new Datos(dsl).conContexto(sistema(), d -> new TurnoRepositorio().titularDelTurno(d, t.id())))
                 .orElseThrow();
     }
 
