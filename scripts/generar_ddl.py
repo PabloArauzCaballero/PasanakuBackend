@@ -221,6 +221,8 @@ COLUMNAS_AGREGADAS = {
     ("transaccion_billetera", "participante_id"),
     # 2026-12-25 · cuando se le pregunto al banco por ultima vez por una recarga vencida. NULL: nunca.
     ("orden_recarga", "ultima_consulta_en"),
+    # 2026-12-27 · cuando devolvio el banco el ultimo pago del turno. NULL en los que nunca se devolvieron.
+    ("turno", "devuelto_en"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
@@ -370,6 +372,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-02 · EJEC10 (R10-23): la referencia con que el proveedor CONFIRMO la cancelacion de una orden que le habia
     # llegado. Sin ella la base no deja pasar a CANCELADA una orden con intento abierto (nunca dos pagos).
     ("orden_desembolso", "cancelacion_proveedor_ref"),
+    # 2026-12-25 · el banco devolvio la plata de la orden: cuando, con que referencia y por que codigo. NULL en las demas.
+    ("orden_desembolso", "devuelta_en"),
+    ("orden_desembolso", "devolucion_ref"),
+    ("orden_desembolso", "motivo_devolucion"),
     # 2026-12-02 · EJEC10 (R10-27, P-25b): la decision RECHAZADA que una revision vuelve a decidir. NULL en todas las filas
     # de antes (decisiones de primera mano) y en toda decision de primera mano.
     ("verificacion_cuenta_destino", "revisa_a_id"),

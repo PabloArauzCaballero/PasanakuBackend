@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS grupos.turno (
   confirmado_en                      TIMESTAMPTZ,
   entrega_id                         UUID,
   cobrado_por                        UUID,
+  devuelto_en                        TIMESTAMPTZ,
   CONSTRAINT pk_turno PRIMARY KEY (id),
   CONSTRAINT ck_turno_estado CHECK (estado IN ('ANULADO', 'COBRADO', 'CONFIRMADO', 'DIFERIDO', 'EN_CURSO', 'PROGRAMADO')),
   CONSTRAINT ck_turno_monto_estimado_cobro CHECK (monto_estimado_cobro >= 0)

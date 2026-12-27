@@ -1,0 +1,14 @@
+grupos, con PostgreSQL y el rol svc_grupos, sobre #1048 (36d15ce6a)
+contractTest 10 fallos 0 salteadas 0
+integrationTest 441 fallos 0 salteadas 0
+test 154 fallos 0 salteadas 0
+testBarrido 2 fallos 0 salteadas 0
+webTest 234 fallos 0 salteadas 0
+CU65TurnoDevueltoTest: 9, fallos 0
+
+Con el codigo alterado a proposito, para ver si las pruebas lo notan: 3 de 9 fallan
+  la marca de cobro vale siempre -> falla «a quien se fue le vuelve a corresponder lo suyo»
+  un turno devuelto nunca conserva dueño -> falla «quien cumplio sigue siendo el dueño»
+  la entrega ya devuelta marca igual -> falla «la devolucion llega antes»
+
+esquema: base nueva, base de test (e74ddb1b6) y base de dev (6bbe43ddd), aplicado dos veces: 0 diferencias

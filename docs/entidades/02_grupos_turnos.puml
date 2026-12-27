@@ -884,6 +884,7 @@ entity "turno" as turno {
   confirmado_en : TIMESTAMPTZ <<NULL>>
   entrega_id : UUID <<NULL, polimorfica>>
   cobrado_por : UUID <<NULL, polimorfica>>
+  devuelto_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "sorteo_turnos" as sorteo {

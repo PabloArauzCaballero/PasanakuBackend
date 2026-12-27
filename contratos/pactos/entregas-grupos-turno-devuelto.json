@@ -1,0 +1,44 @@
+{
+  "productor": "entregas",
+  "consumidor": "grupos",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E6)",
+  "descripcion": "El banco devolvio la plata de un turno que ya se habia dado por entregado: grupos deja de contarlo como cobrado. Deshace entregas.turno_entregado. No sale si la devolucion llego antes que la confirmacion, porque entonces nunca se aviso la entrega. No lleva importes ni personas.",
+  "topico": "aportaya.entregas.turno_devuelto",
+  "tipo": "entregas.turno_devuelto",
+  "agregado": "entrega_fondo",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "claveIdempotencia": "«devolucion:<orden>»: una orden se devuelve una sola vez",
+    "ordenId": "uuid de la orden de desembolso que volvio",
+    "entregaId": "uuid de la entrega",
+    "grupoId": "uuid del grupo",
+    "periodoId": "uuid del periodo de ese turno",
+    "turnoId": "uuid del turno",
+    "devueltoEn": "ISO-8601 con zona: cuando se registro la devolucion. Sirve para ordenar: los temas de Kafka no se ordenan entre si"
+  },
+  "consumidorExige": [
+    "grupoId",
+    "periodoId",
+    "turnoId",
+    "ordenId",
+    "devueltoEn"
+  ],
+  "ejemplo": {
+    "claveIdempotencia": "devolucion:e2000000-0000-4000-8000-000000000005",
+    "ordenId": "e2000000-0000-4000-8000-000000000005",
+    "entregaId": "e2000000-0000-4000-8000-000000000001",
+    "grupoId": "e2000000-0000-4000-8000-000000000002",
+    "periodoId": "e2000000-0000-4000-8000-000000000003",
+    "turnoId": "e2000000-0000-4000-8000-000000000004",
+    "devueltoEn": "2026-12-25T12:00:00Z"
+  },
+  "garantias": [
+    "entregas publica el aviso en la misma transaccion que marca la orden DEVUELTA_POR_BANCO (outbox)",
+    "puede llegar mas de una vez, con el mismo identificador",
+    "puede llegar antes que el turno_entregado que deshace, o despues del pago nuevo: decide devueltoEn"
+  ]
+}

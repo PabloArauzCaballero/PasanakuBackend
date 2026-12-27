@@ -7,6 +7,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeReembolsos;
 import bo.aportaya.nucleofinanciero.aplicacion.ReembolsoEjecutado;
+import bo.aportaya.nucleofinanciero.aplicacion.ReversarConBilletera;
 import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
 import bo.aportaya.nucleofinanciero.infraestructura.AporteAplicadoRepositorio;
@@ -15,6 +16,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.AsientosSinBilleteraReposito
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -31,6 +33,7 @@ abstract class BaseDeEntregas extends BaseDeAportes {
 
     protected static final ObjectMapper JSON = new ObjectMapper();
     protected static AsentarConBilletera entregas;
+    protected static ReversarConBilletera devueltas;
     protected static ConsumoDeAsientos soloAsiento;
     protected static ConsumoDeReembolsos reembolsos;
 
@@ -55,19 +58,30 @@ abstract class BaseDeEntregas extends BaseDeAportes {
                 Reloj.delSistema());
         soloAsiento = new ConsumoDeAsientos(
                 new Datos(dsl), registrar, new AsientoRepositorio(), new CuentaContableRepositorio(), logicas);
+        var billeteras = new BilleterasDelHecho(
+                new CuentaBilleteraRepositorio(),
+                new DestinoRepositorio(),
+                new CuentaContableRepositorio(),
+                logicas,
+                new Outbox("nucleo_financiero"),
+                Reloj.delSistema(),
+                puente);
+        devueltas = new ReversarConBilletera(
+                new Datos(dsl),
+                soloAsiento,
+                new AsientoRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                billeteras,
+                new AsientosSinBilleteraRepositorio(),
+                new ReversoRepositorio(),
+                libroReal,
+                Reloj.delSistema());
         entregas = new AsentarConBilletera(
                 new Datos(dsl),
                 soloAsiento,
                 new AsientoRepositorio(),
                 new CuentaBilleteraRepositorio(),
-                new BilleterasDelHecho(
-                        new CuentaBilleteraRepositorio(),
-                        new DestinoRepositorio(),
-                        new CuentaContableRepositorio(),
-                        logicas,
-                        new Outbox("nucleo_financiero"),
-                        Reloj.delSistema(),
-                        puente),
+                billeteras,
                 new AsientosSinBilleteraRepositorio(),
                 libroReal,
                 Reloj.delSistema());

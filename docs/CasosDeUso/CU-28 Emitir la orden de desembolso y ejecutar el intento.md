@@ -98,6 +98,14 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
   vuelve a `RETENIDA` con incidencia CRITICA (AP-CU28-21). La base no deja pasar a `CANCELADA` una orden con intento
   abierto sin esa referencia.
 
+- **El banco devuelve la plata (`R-DES-10`).** Llega por el mismo aviso firmado, con tipo `DEVOLUCION`. La orden queda
+  `DEVUELTA_POR_BANCO`, que es final; la entrega vuelve a `AUTORIZADA`, sin fecha ni monto pagado, y se paga con otra orden, a otra cuenta si el motivo es de la cuenta (`AP-CU28-29`). Quién la ordena está por decidir: la ruta manual está retirada (410) y el pago automático usa una sola orden por período. Salen el
+  contra-asiento (`entregas.entrega_reversada`), el aviso para el turno (`entregas.turno_devuelto`) y el de la persona (`entregas.desembolso_devuelto`).
+  El pago y su devolución van por temas distintos y pueden llegar en cualquier orden: `desembolso_acreditado` y `entrega_reversada` llevan `numeroDePago`
+  (1 el primero, 2 el que sale después de una devolución), para que un pago nuevo no se tome por uno repetido.
+  Si llega antes que la confirmación, nunca se dio por entregada: sale solo el aviso de la persona. Una devolución repetida no hace nada. Una parcial, con otra referencia o sobre una orden
+  anulada o rechazada no mueve nada: abre una incidencia CRITICA.
+
 ## Postcondiciones
 
 - Por cada entrega autorizada existe exactamente una orden, con su historia de
@@ -153,6 +161,7 @@ export const ErroresCU28 = {
   TURNO_SIN_TITULAR:      'AP-CU28-26',
   DUENO_NO_CONFIRMADO:    'AP-CU28-27',
   BENEFICIARIO_NO_DECIDE: 'AP-CU28-28',
+  CUENTA_DEVUELTA_POR_EL_BANCO: 'AP-CU28-29',
 } as const
 ```
 
@@ -186,6 +195,7 @@ export const ErroresCU28 = {
 | `EMISION_RETIRADA` | `POST /desembolsos` (410): con el pozo fondeado la orden la emite el sistema |
 | `TURNO_SIN_TITULAR` | El dueño del turno ya no está en el grupo: no se le paga la bolsa, aunque la entrega ya estuviera autorizada |
 | `DUENO_NO_CONFIRMADO` | `grupos` no respondió, o nombra a otra persona que la copia local todavía no conoce: se reintenta |
+| `CUENTA_DEVUELTA_POR_EL_BANCO` | El banco ya devolvió esta entrega porque esa cuenta no la puede recibir (cerrada, inexistente, de otro titular, de otra moneda o inactiva): hace falta otra cuenta del beneficiario |
 
 **Bandeja de desembolsos (backoffice carril A · H8).** `GET /desembolsos` (`listarDesembolsos`,
 `ENTREGA_EJECUTAR` o `AUDITORIA_LEER`) muestra por omisión las excepciones que esperan a una persona
@@ -470,6 +480,34 @@ Entonces no se acredita y la entrega sigue sin fecha ni monto
 Dadas entregas pagadas antes sin fecha ni monto
 Cuando se aplica la correccion de datos, una y otra vez
 Entonces se completan desde su orden acreditada, sin pisar ni inventar
+
+Dada una entrega ya confirmada
+Cuando el banco devuelve la plata
+Entonces la orden queda DEVUELTA_POR_BANCO, la entrega vuelve a estar por pagar y sale el contra-asiento exacto
+
+Dada una entrega devuelta porque la cuenta está cerrada
+Cuando se paga de nuevo
+Entonces no se puede a la misma cuenta (AP-CU28-29), sí a otra, y se confirma una segunda vez
+
+Dada una entrega ya confirmada
+Cuando el banco devuelve un importe distinto del pagado
+Entonces no se mueve nada y queda una sola incidencia crítica
+
+Dada una entrega ya confirmada
+Cuando el banco la devuelve por un motivo que no conocemos
+Entonces se guarda como OTRO y se puede pagar de nuevo a la misma cuenta
+
+Dada una orden devuelta por el banco
+Cuando el proveedor informa otro pago de esa orden
+Entonces queda una incidencia crítica y no se emite otra orden hasta conciliarla
+
+Dada una orden con más de un intento sin desenlace conocido
+Cuando el banco devuelve la plata de uno
+Entonces la entrega no se libera y la orden queda RETENIDA para conciliar
+
+Dada una orden que el banco había rechazado
+Cuando llega una devolución de esa orden
+Entonces la orden no cambia y queda una incidencia crítica
 ```
 
 ## Ver también

@@ -5,6 +5,7 @@ import bo.aportaya.entregas.dominio.FirmaDelAvisoDeDesembolso;
 import bo.aportaya.entregas.dominio.puertos.ProveedorDeDesembolso;
 import bo.aportaya.entregas.dominio.puertos.ProveedorDeDesembolso.AvisoDelProveedor;
 import bo.aportaya.entregas.dominio.puertos.ProveedorDeDesembolso.AvisoIlegible;
+import bo.aportaya.entregas.dominio.puertos.ProveedorDeDesembolso.Tipo;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -31,7 +32,8 @@ import org.springframework.stereotype.Service;
  *   <li>Interpretacion del cuerpo con el puerto {@link ProveedorDeDesembolso}.
  *   <li>La regla de negocio la aplica {@link CU28EmitirDesembolso#anotarRespuesta}: orden inexistente, monto o moneda
  *       distintos (la orden queda RETENIDA con incidencia, no se acredita «lo que vino») y el mismo aviso repetido (un
- *       solo efecto: la orden ya ACREDITADA no se vuelve a acreditar).
+ *       solo efecto: la orden ya ACREDITADA no se vuelve a acreditar). Si lo que avisa es que la plata VOLVIO, {@link
+ *       DevolucionDelBanco#anotar}.
  * </ol>
  *
  * <p>Deduplicacion: se apoya en la maquina de estados de la orden bajo bloqueo, no en una tabla de eventos; declarado.
@@ -59,11 +61,17 @@ public class CU28RecibirAvisoDelProveedor {
 
     private final ProveedorDeDesembolso proveedor;
     private final CU28EmitirDesembolso desembolso;
+    private final DevolucionDelBanco devolucion;
     private final Reloj reloj;
 
-    public CU28RecibirAvisoDelProveedor(ProveedorDeDesembolso proveedor, CU28EmitirDesembolso desembolso, Reloj reloj) {
+    public CU28RecibirAvisoDelProveedor(
+            ProveedorDeDesembolso proveedor,
+            CU28EmitirDesembolso desembolso,
+            DevolucionDelBanco devolucion,
+            Reloj reloj) {
         this.proveedor = proveedor;
         this.desembolso = desembolso;
+        this.devolucion = devolucion;
         this.reloj = reloj;
     }
 
@@ -99,6 +107,18 @@ public class CU28RecibirAvisoDelProveedor {
         ContextoSesion ctx =
                 ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
         try {
+            if (aviso.tipo() == Tipo.DEVOLUCION) {
+                var devuelta = devolucion.anotar(
+                        new DevolucionDelBanco.Entrada(
+                                aviso.ordenId(), aviso.referencia(), aviso.codigoError(), aviso.monto()),
+                        ctx);
+                BITACORA.info(
+                        "aviso de devolucion: orden={} resultado={} estado={}",
+                        aviso.ordenId(),
+                        devuelta.resultado(),
+                        devuelta.estadoDeLaOrden());
+                return new Salida(Resultado.PROCESADO, devuelta.estadoDeLaOrden());
+            }
             var intento = desembolso.anotarRespuesta(
                     new EntradaRespuesta(
                             aviso.ordenId(),

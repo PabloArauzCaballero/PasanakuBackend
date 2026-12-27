@@ -1036,7 +1036,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-GAR-21 tg_restriccion_exige_firmeza',  'tg_restriccion_exige_firmeza'),
       ('R-GAR-22 uq_acceso_de_persona_cambio',   'uq_acceso_de_persona_cambio'),
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
-      ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
+      ('R-DES-01 uq_orden_desembolso_viva_de_entrega','uq_orden_desembolso_viva_de_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),
       ('R-ORG-04 uq_evaluacion_org_periodo',     'uq_evaluacion_org_periodo'),
       ('R-ORG-05 uq_apelacion_por_sancion',      'uq_apelacion_por_sancion'),

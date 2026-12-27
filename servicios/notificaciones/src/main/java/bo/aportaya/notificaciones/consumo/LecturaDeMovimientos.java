@@ -37,6 +37,7 @@ final class LecturaDeMovimientos {
     static final String RECARGO_POR_DEVOLVER = "aportaya.aportes.recargo_por_devolver";
     static final String ENTREGA_ACREDITADA = "aportaya.entregas.desembolso_acreditado";
     static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
+    static final String ENTREGA_DEVUELTA = "aportaya.entregas.desembolso_devuelto";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
     static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
     static final String PAGO_PEDIDO = "aportaya.entregas.desembolso_ordenado";
@@ -82,6 +83,7 @@ final class LecturaDeMovimientos {
                     case ENTREGA_ACREDITADA ->
                         deDinero("ENTREGA_ACREDITADA", "usuarioId", "entregaId", cuerpo, agregado);
                     case ENTREGA_RECHAZADA -> LecturaDeRechazos.entrega(cuerpo, agregado);
+                    case ENTREGA_DEVUELTA -> LecturaDeRechazos.devuelta(cuerpo, agregado);
                     case CUENTA_REGISTRADA ->
                         List.of(new Aviso(
                                 "CUENTA_DE_RETIRO_REGISTRADA",

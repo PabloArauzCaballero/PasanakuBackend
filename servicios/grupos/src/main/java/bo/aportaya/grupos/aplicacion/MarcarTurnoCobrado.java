@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +33,9 @@ public class MarcarTurnoCobrado {
     public enum Resultado {
         APLICADO,
         DUPLICADO,
-        YA_COBRADO
+        YA_COBRADO,
+        /** El banco ya habia devuelto esa entrega: el aviso de la devolucion llego primero. */
+        YA_DEVUELTO
     }
 
     public record TurnoEntregado(
@@ -42,7 +45,8 @@ public class MarcarTurnoCobrado {
             UUID periodoId,
             UUID turnoId,
             UUID participanteId,
-            UUID entregaId) {}
+            UUID entregaId,
+            OffsetDateTime entregadoEn) {}
 
     private final Datos datos;
     private final TurnoRepositorio turnos;
@@ -64,12 +68,14 @@ public class MarcarTurnoCobrado {
             String estado = turnos.bloquear(dsl, aviso.turnoId(), aviso.periodoId(), aviso.grupoId())
                     .orElseThrow(() -> new IllegalStateException(
                             "El turno " + aviso.turnoId() + " no es de ese periodo y grupo: no se marca nada"));
+            // Tambien si ya figuraba cobrado: es la entrega nueva, y la devolucion de la anterior no la puede deshacer.
+            if (!turnos.cobrar(
+                    dsl, aviso.turnoId(), aviso.entregaId(), aviso.participanteId(), aviso.entregadoEn())) {
+                return Resultado.YA_DEVUELTO;
+            }
             // Queda anotado QUIEN cobro: si ya se habia retirado, no recibe ademas la devolucion de lo que aporto.
             consumidos.registrar(dsl, aviso.participanteId(), TurnoRepositorio.MARCA_DE_COBRO);
             boolean nuevo = !"COBRADO".equals(estado);
-            if (nuevo) {
-                turnos.cobrar(dsl, aviso.turnoId(), aviso.entregaId(), aviso.participanteId());
-            }
             if (!turnos.liquidarPeriodo(dsl, aviso.periodoId())) {
                 throw new IllegalStateException(
                         "El periodo " + aviso.periodoId() + " no estaba abierto ni liquidado: no se marca nada");

@@ -38,6 +38,7 @@ public class ConsumidorDeMovimientosKafka {
                 "aportaya.aportes.recargo_por_devolver",
                 "aportaya.entregas.desembolso_acreditado",
                 "aportaya.entregas.desembolso_rechazado",
+                "aportaya.entregas.desembolso_devuelto",
                 "aportaya.entregas.cuenta_destino_registrada",
                 "aportaya.entregas.entrega_en_espera",
                 "aportaya.entregas.desembolso_ordenado",
