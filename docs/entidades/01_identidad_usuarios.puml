@@ -1074,6 +1074,7 @@ entity "rol" as rol {
   departamento : VARCHAR(60) <<NULL>>
   descripcion : VARCHAR(255) <<NULL>>
   es_sistema : BOOLEAN
+  clase_catalogo : VARCHAR(12) <<NULL, CK: RAIZ|DUPLICADO, raiz de la matriz o duplicado que ya no se da (E13)>>
   # creado_por : UUID <<NULL, FK, rol personalizado: quien lo creo (GU-16)>>
   creado_en : TIMESTAMPTZ <<NULL>>
   retirado_en : TIMESTAMPTZ <<NULL, un rol retirado no se asigna mas; no se borra (GU-16)>>
@@ -1395,6 +1396,53 @@ entity "solicitud_recuperacion_acceso" as solrec {
   clave_idempotencia : VARCHAR(80) <<UQ>>
 }
 
+entity "recuperacion_asistida" as recasi {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, NULL, IDX>>
+  estado : VARCHAR(20) <<CK: CORREO_POR_CONFIRMAR|FOTOS_PENDIENTES|EN_REVISION|VERIFICADA|APROBADA|RECHAZADA|FRENADA|EMITIDA|COMPLETADA|VENCIDA>>
+  correo_nuevo : VARCHAR(150) <<IDX>>
+  huella_identificador : VARCHAR(64) <<IDX>>
+  huella_dispositivo : VARCHAR(64) <<NULL, IDX>>
+  hash_codigo : VARCHAR(255)
+  codigo_expira_en : TIMESTAMPTZ
+  codigo_intentos : SMALLINT <<CK: >= 0>>
+  hash_credencial : VARCHAR(255) <<NULL, UQ>>
+  solicitada_en : TIMESTAMPTZ
+  clave_anverso : VARCHAR(255) <<NULL>>
+  clave_reverso : VARCHAR(255) <<NULL>>
+  clave_selfie : VARCHAR(255) <<NULL>>
+  fotos_subidas : SMALLINT <<CK: >= 0>>
+  perdio_autenticador : BOOLEAN
+  enviada_en : TIMESTAMPTZ <<NULL>>
+  verificada_por : UUID <<FK, NULL>>
+  verificada_en : TIMESTAMPTZ <<NULL>>
+  motivo_verificacion : VARCHAR(200) <<NULL>>
+  aprobada_por : UUID <<FK, NULL>>
+  aprobada_en : TIMESTAMPTZ <<NULL>>
+  motivo_aprobacion : VARCHAR(200) <<NULL>>
+  rechazada_por : UUID <<FK, NULL>>
+  rechazada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(200) <<NULL>>
+  espera_hasta : TIMESTAMPTZ <<NULL>>
+  frenada_en : TIMESTAMPTZ <<NULL>>
+  en_vivo_desde : TIMESTAMPTZ <<NULL>>
+  en_vivo_heredado : BOOLEAN
+  escalada_en : TIMESTAMPTZ <<NULL>>
+  retenida_desde : TIMESTAMPTZ <<NULL>>
+  retenida_segundos : INTEGER <<CK: >= 0>>
+  retenida_hasta : TIMESTAMPTZ <<NULL>>
+  canal_reabierto_en : TIMESTAMPTZ <<NULL>>
+  # canal_reabierto_por : UUID <<FK, NULL>>
+  verificada_en_vivo : BOOLEAN
+  aprobada_en_vivo : BOOLEAN
+  # token_id : UUID <<FK, NULL, UQ>>
+  emitida_en : TIMESTAMPTZ <<NULL>>
+  completada_en : TIMESTAMPTZ <<NULL>>
+  fotos_de_baja_en : TIMESTAMPTZ <<NULL>>
+  ip_origen : INET <<IDX>>
+}
+
 usuario ||--o| dir : "reside en"
 usuario ||--o| perfin : "declara"
 usuario ||--|| cred : "autentica con"
@@ -1404,6 +1452,8 @@ usuario ||--o{ evidsu : "consume step-up"
 usuario ||--o{ solrec : "pide recuperar su acceso"
 usuario |o--o{ envcor : "recibe correos"
 solrec }o--o| token : "emite"
+usuario |o--o{ recasi : "recupera con ayuda"
+recasi |o--o| token : "emite su codigo"
 usuario ||--o{ mfa : "protege con"
 usuario ||--o{ disp : "usa"
 usuario ||--o{ sesion : "abre"

@@ -1,5 +1,7 @@
 import 'dart:convert' show jsonEncode;
 
+import 'reclamo_de_entrega.dart';
+
 /// CU-160 · El modelo de soporte como lo publica `conversaciones.yaml` 0.2.0.
 /// Un valor que esta versión no conoce cae en un «otro» legible: una categoría o un
 /// estado nuevo en el servidor no puede dejar a nadie sin ver su ticket.
@@ -71,6 +73,9 @@ class Ticket {
     required this.noLeidos,
     required this.ultimoMovimientoEn,
     this.referenciaTipo,
+    this.reclamo,
+    this.puntaje,
+    this.sePuedeCalificar = false,
   });
 
   factory Ticket.desde(Json j) => Ticket(
@@ -86,6 +91,12 @@ class Ticket {
       {'tipo': final String t} => t,
       _ => null,
     },
+    reclamo: ReclamoDeEntrega.desde(j['reclamoDeEntrega']),
+    puntaje: switch (j['encuesta']) {
+      {'puntaje': final int p} => p,
+      _ => null,
+    },
+    sePuedeCalificar: j['sePuedeCalificar'] == true,
   );
 
   final String id;
@@ -97,6 +108,15 @@ class Ticket {
   final int noLeidos;
   final String ultimoMovimientoEn;
   final String? referenciaTipo;
+
+  /// Solo si lo abrió el reclamo de un negocio (CU-162).
+  final ReclamoDeEntrega? reclamo;
+
+  /// Cómo calificó la atención, de 1 a 5; nulo si no lo hizo.
+  final int? puntaje;
+
+  /// Lo dice el servidor: cerrado, contestado por soporte y sin calificar.
+  final bool sePuedeCalificar;
 }
 
 class MensajeDeTicket {

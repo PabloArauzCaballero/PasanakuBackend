@@ -4,12 +4,14 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
-import 'package:aportaya_diseno/moleculas/referencia_de_error.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../navegacion/acceso_a_rutas.dart' show rutaDeRecuperarConAyuda;
+import 'aviso_de_fallo.dart';
 import 'campos_de_sesion.dart';
 import 'dominio/clave_del_alta.dart' show errorDeClaveRepetida;
 import 'dominio/estado_clave_olvidada.dart';
@@ -17,31 +19,6 @@ import 'dominio/validaciones.dart';
 import 'reenvio_con_espera.dart';
 import 'textos_de_clave_olvidada.dart';
 import 'textos_del_alta.dart';
-
-/// Lo que falló, arriba del formulario y anunciado a los lectores de pantalla.
-class _Aviso extends StatelessWidget {
-  const _Aviso(this.estado);
-  final EstadoClaveOlvidada estado;
-
-  @override
-  Widget build(BuildContext context) {
-    final error = estado.error;
-    if (error == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Espacio.s4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Alerta(tono: Tono.error, titulo: error),
-          ),
-          ReferenciaDeError(trazaId: estado.trazaId),
-        ],
-      ),
-    );
-  }
-}
 
 /// Paso 1: con qué celular o correo abrió la cuenta. El mismo campo que el ingreso.
 class PasoQuien extends StatelessWidget {
@@ -64,7 +41,7 @@ class PasoQuien extends StatelessWidget {
         titulo: TextosDeClaveOlvidada.quienTitulo,
         explicacion: TextosDeClaveOlvidada.quienExplicacion,
       ),
-      _Aviso(estado),
+      AvisoDeFallo(error: estado.error, trazaId: estado.trazaId),
       Tarjeta(
         child: CampoDelIdentificador(
           identificador: identificador,
@@ -85,9 +62,18 @@ class _SinCodigo extends StatelessWidget {
   const _SinCodigo();
 
   @override
-  Widget build(BuildContext context) => Text(
-    TextosDeClaveOlvidada.sinCorreo,
-    style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        TextosDeClaveOlvidada.sinCorreo,
+        style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
+      ),
+      TextButton(
+        onPressed: () => context.push(rutaDeRecuperarConAyuda),
+        child: const Text(TextosDeClaveOlvidada.conAyuda),
+      ),
+    ],
   );
 }
 
@@ -123,7 +109,7 @@ class PasoCodigoYClave extends StatelessWidget {
           estado.minutosDeVigencia,
         ),
       ),
-      _Aviso(estado),
+      AvisoDeFallo(error: estado.error, trazaId: estado.trazaId),
       if (estado.reenviado) ...[
         Semantics(
           liveRegion: true,

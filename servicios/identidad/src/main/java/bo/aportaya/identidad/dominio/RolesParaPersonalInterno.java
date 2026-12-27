@@ -23,7 +23,31 @@ public final class RolesParaPersonalInterno {
     private static final Set<String> AJENOS_AL_PERSONAL = Set.of("PARTICIPANTE", "ORGANIZADOR", "ANUNCIANTE");
     private static final String PREFIJO_DE_SERVICIO = "SERVICIO_";
 
+    /**
+     * Valores de {@code rol.clase_catalogo} (dato de la semilla): raiz de la matriz (E13, INVENTARIO-Y-MATRIZ §3) o
+     * duplicado de otro rol. Sin clase: una especialidad o un rol creado por la empresa.
+     */
+    private static final String CLASE_RAIZ = "RAIZ";
+
+    private static final String CLASE_DUPLICADO = "DUPLICADO";
+
     private RolesParaPersonalInterno() {}
+
+    public static boolean esRaiz(String clase) {
+        return CLASE_RAIZ.equals(clase);
+    }
+
+    public static boolean esDuplicado(String clase) {
+        return CLASE_DUPLICADO.equals(clase);
+    }
+
+    /**
+     * Lo que se le puede dar <em>desde ahora</em> a una persona: lo que admite el personal, menos los duplicados. Las
+     * asignaciones vigentes de un duplicado siguen valiendo (E13 H1.S1.M3).
+     */
+    public static boolean admiteAsignacionNueva(String codigo, String ambito, String clase) {
+        return admite(codigo, ambito) && !esDuplicado(clase);
+    }
 
     public static boolean admite(String codigo, String ambito) {
         return !AmbitoDeRol.GRUPO.name().equals(ambito)

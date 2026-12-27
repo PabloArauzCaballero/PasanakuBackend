@@ -21,7 +21,8 @@
             "cobrado": "4.44",
             "yaDevuelto": "4.44",
             "queda": "4.44",
-            "impedimento": "LA_PEDISTE"
+            "impedimento": "LA_PEDISTE",
+            "reclamoId": "f0d787dc-8647-4060-8690-87bc771e883c"
           }
         ],
         "proximoDespuesDe": "2026-01-15T10:30:00Z",
@@ -53,7 +54,8 @@
             "cobrado": "4.44",
             "yaDevuelto": "4.44",
             "queda": "4.44",
-            "impedimento": "LA_PEDISTE"
+            "impedimento": "LA_PEDISTE",
+            "reclamoId": "f0d787dc-8647-4060-8690-87bc771e883c"
           }
         ],
         "proximoDespuesDe": "2026-01-15T10:30:00Z",

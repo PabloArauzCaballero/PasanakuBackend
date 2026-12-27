@@ -2,6 +2,7 @@ package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 
@@ -53,7 +54,9 @@ class CodigoDeConfirmacionRepositorioTest extends BaseDeCorreoDelAlta {
     void preparar() {
         dsl.execute("DELETE FROM identidad.envio_de_correo");
         PoliticaDeSegundoFactor.sembrar(dsl);
-        doAnswer(i -> codigos.add(i.getArgument(1))).when(correo).enviarCodigoDeAcceso(any(), any(), any());
+        doAnswer(i -> codigos.add(i.getArgument(1)))
+                .when(correo)
+                .enviarCodigoParaConfirmar(any(), any(), any(), eq("TRANSFERENCIA"));
     }
 
     @AfterEach
@@ -148,11 +151,15 @@ class CodigoDeConfirmacionRepositorioTest extends BaseDeCorreoDelAlta {
             "compensa · si el proveedor no lo acepta se dice que no salio, no gasta y se puede repetir en el momento")
     void elProveedorCaido() {
         var ana = persona();
-        doThrow(new IllegalStateException("caido")).when(correo).enviarCodigoDeAcceso(any(), any(), any());
+        doThrow(new IllegalStateException("caido"))
+                .when(correo)
+                .enviarCodigoParaConfirmar(any(), any(), any(), eq("TRANSFERENCIA"));
         for (int i = 0; i < 5; i++) {
             assertThat(rechazoDe(() -> abrir(ana)).codigo().valor()).isEqualTo("AP-CU04-17");
         }
-        doAnswer(i -> codigos.add(i.getArgument(1))).when(correo).enviarCodigoDeAcceso(any(), any(), any());
+        doAnswer(i -> codigos.add(i.getArgument(1)))
+                .when(correo)
+                .enviarCodigoParaConfirmar(any(), any(), any(), eq("TRANSFERENCIA"));
         assertThat(abrir(ana)).isNotNull();
         assertThat(codigos).hasSize(1);
     }

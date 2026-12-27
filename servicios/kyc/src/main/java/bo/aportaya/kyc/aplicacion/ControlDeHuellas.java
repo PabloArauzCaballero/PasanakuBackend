@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * Condicion 125 · las huellas de identidad y de kyc solo se pueden comparar si las dos salieron de la misma clave. Con claves
  * distintas nada falla: cada comparacion contesta «no se sabe» y nadie se entera. Aca se cuenta, y la cuenta tiene alarma
- * (ALR-73). El identificador de la clave es un resumen de ella: no permite recuperarla.
+ * (ALR-78). El identificador de la clave es un resumen de ella: no permite recuperarla.
  */
 @Component
 public class ControlDeHuellas {

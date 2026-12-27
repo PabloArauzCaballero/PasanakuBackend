@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
@@ -32,6 +33,23 @@ describe('F1.L6.M08 · el proxy /api reenvía por lista blanca', () => {
   });
   it('inválido: valores indefinidos se ignoran', () => {
     expect([...cabecerasParaElGateway({ accept: undefined }).keys()]).toEqual([]);
+  });
+});
+
+describe('el gateway recibe la IP de cada visitante', () => {
+  const cadena = (entrantes: Record<string, string | string[]>, conexion: string) => cabecerasParaElGateway(entrantes, conexion).get('x-forwarded-for');
+  it('correcto: conserva lo que anotó el proxy de adelante y agrega al final quién se conectó', () => {
+    expect(cadena({ 'x-forwarded-for': '203.0.113.7' }, '172.18.0.5')).toBe('203.0.113.7, 172.18.0.5');
+  });
+  it('seguridad: lo que inventa un visitante que entra directo queda a la izquierda de su IP', () => {
+    expect(cadena({ 'x-forwarded-for': ['198.51.100.1', '10.0.0.9'] }, '203.0.113.7')).toBe('198.51.100.1, 10.0.0.9, 203.0.113.7');
+  });
+  it('límite: sin cadena previa va solo la conexión, y una IPv4 llega como IPv4', () => {
+    expect(cadena({}, '::ffff:203.0.113.7')).toBe('203.0.113.7');
+    expect(cadena({}, '2001:db8::7')).toBe('2001:db8::7');
+  });
+  it('correcto: el proxy del servidor le pasa la conexión real de la petición', () => {
+    expect(readFileSync('src/server.ts', 'utf8')).toContain('cabecerasParaElGateway(req.headers, req.socket.remoteAddress)');
   });
 });
 

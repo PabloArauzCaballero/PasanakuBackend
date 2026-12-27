@@ -32,11 +32,19 @@ aportaya:
   # otra vez (E7, CU-143).
   idempotencia:
     persistida: true
+  # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
+  # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
+  indicadores:
+    relleno:
+      meses: ${INDICADORES_RELLENO_MESES:0}
+      dias: ${INDICADORES_RELLENO_DIAS:0}
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # H4.S5.M2: el consumo de limites y el nivel de la cuenta los da su dueno por contrato (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    # R-CON-10: antes de cerrar un reclamo a favor se comprueba su devolucion con quien la registra.
+    tarifas: ${URL_TARIFAS:http://tarifas:8080}
     # Donde cumplimiento entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
     # Quien intervino en el expediente de un negocio, para los cuatro ojos de una coincidencia (E7, CU-143).
@@ -84,6 +92,12 @@ aportaya:
     dias-habiles-de-respuesta: 5
     maximo-dias-de-prorroga: 10
     dias-para-elevar: 30
+    # VALOR DE PRUEBA, sin sustento legal: cuanto tiene Cumplimiento para tomar un reclamo cuya devolucion se rechazo. Lo fija Legal.
+    dias-habiles-de-tarea: 2
+    # VALOR DE PRUEBA: con cuanta anticipacion se avisa que un reclamo sin contestar esta por vencer.
+    aviso-antes-de-vencer: P1D
+    tope-por-corrida: 200
+    cron-de-vigilancia: "0 */15 * * * *"
   continuidad:
     dias-para-regularizar: 30
   desvio:

@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,6 +83,7 @@ public class CU104CobrarCuenta {
                                         "moneda", entrada.moneda(),
                                         "vencimiento", entrada.vencimiento().toString()),
                                 UUID.fromString(ctx.traza().id())));
+                avisarSiEsDePublicidad(dsl, id, entrada, ctx);
                 InformarAlLibro.informar(
                         outbox,
                         dsl,
@@ -95,6 +97,23 @@ public class CU104CobrarCuenta {
             });
             return abierta;
         });
+    }
+
+    /** Publicidad necesita saber que cuenta cobra cada factura suya: no corrige una que ya recibio un cobro. */
+    private void avisarSiEsDePublicidad(DSLContext dsl, UUID cuentaId, EntradaCuenta entrada, ContextoSesion ctx) {
+        if (!CuentaPorFacturaDePublicidad.ORIGEN.equals(entrada.origenTipo())) {
+            return;
+        }
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "erp.cuenta_de_publicidad_abierta",
+                        "cuenta_por_cobrar",
+                        cuentaId,
+                        Map.of(
+                                "cuentaPorCobrarId", cuentaId.toString(),
+                                "facturaPublicidadId", entrada.origenId().toString()),
+                        UUID.fromString(ctx.traza().id())));
     }
 
     @Transactional

@@ -146,8 +146,9 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
                         "SALDO_RETIRADO",
                         "APORTES_COBRADOS",
                         "INTERESES_MORA_COBRADOS",
-                        "COMISIONES_COBRADAS")
-                .hasSize(10);
+                        "COMISIONES_COBRADAS",
+                        "TRANSFERIDO_ENTRE_PERSONAS")
+                .hasSize(12);
         assertThat(calculados)
                 .as("contiene a lo pagado tarde, que las areas ven: la resta no se puede dejar hacer")
                 .filteredOn(c -> c.soloLibro())

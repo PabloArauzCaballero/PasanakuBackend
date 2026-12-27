@@ -139,7 +139,8 @@ public class CU12TransferirSaldo {
             // El asiento PRIMERO: la transaccion nace enlazada, y por ese enlace CU-14 escribe despues el
             // contra-asiento.
             UUID transaccionId = UUID.randomUUID();
-            UUID asientoId = Datos.comoSistema(dsl, () -> asientos.asentar(dsl, transaccionId, entrada.monto(), ctx));
+            UUID asientoId = Datos.comoSistema(
+                    dsl, () -> asientos.asentar(dsl, transaccionId, entrada.monto(), origen.id(), destino.id(), ctx));
             libro.registrarVinculada(
                     dsl,
                     transaccionId,

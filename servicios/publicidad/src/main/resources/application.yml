@@ -45,6 +45,12 @@ aportaya:
     operaciones-retomables: POST /publicidad/compras
     en-proceso: PT1M
   esquema: publicidad
+  # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
+  # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
+  indicadores:
+    relleno:
+      meses: ${INDICADORES_RELLENO_MESES:0}
+      dias: ${INDICADORES_RELLENO_DIAS:0}
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
@@ -70,6 +76,10 @@ aportaya:
   publicidad:
     # ADR-087: elegir publico por historial de compras usa datos de la persona. Apagado hasta que Legal lo confirme.
     publicos-por-compras: ${PUBLICIDAD_PUBLICOS_POR_COMPRAS:false}
+    # CU-114: aprobar la correccion de una factura. Apagado hasta que erp consuma publicidad.factura_publicidad_corregida
+    # y cierre la cuenta por cobrar anterior; si no, el mismo consumo se cobra dos veces.
+    correccion-de-facturas:
+      aprobacion-habilitada: ${PUBLICIDAD_APROBAR_CORRECCIONES:false}
     # CU-183: cuanta gente es un publico, para quien lo elige. Con menos personas no se dice: describiria a personas.
     tamano-de-publico:
       dias: 30
@@ -146,6 +156,14 @@ aportaya:
       # es de minutos). Valores SINTETICOS: un documento es <= 10 MB y una planilla <= 50 MB; no salen de medir trafico.
       timeout-conexion: PT2S
       timeout-lectura: PT4S         # por paso; guardar tiene ademas un tope entero (PlazosDeSubida, condicion 127)
+  # CU-185 (ADR-088). Las dos vacias son validas: sin dominio no hay direccion para compartir ni QR, y sin lista todo
+  # destino lo aprueba otra persona. Un valor mal escrito NO arranca.
+  enlaces:
+    url-base: ${ENLACES_URL_BASE:}                         # https://<dominio>, sin camino. Sin decidir.
+    url-paginas: ${ENLACES_URL_PAGINAS:}                   # sitio publico (apps/web), para compartir /p/<codigo>. Sin decidir.
+    url-tienda-android: ${ENLACES_URL_TIENDA_ANDROID:}     # ficha de la app; vacia = un enlace «a la tienda» va a la web
+    url-tienda-ios: ${ENLACES_URL_TIENDA_IOS:}
+    dominios-permitidos: ${ENLACES_DOMINIOS_PERMITIDOS:}   # exactos, separados por coma; un subdominio no se hereda
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

@@ -8,7 +8,7 @@ import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Resultado;
-import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.AreasVisibles;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio.Hueco;
@@ -31,7 +31,15 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
             new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio(),
             new bo.aportaya.auditoria.infraestructura.IndicadorPublicadoRepositorio(),
             new bo.aportaya.auditoria.aplicacion.MargenMinimo(new java.math.BigDecimal("25")),
-            bo.aportaya.plataforma.dominio.Reloj.delSistema());
+            new bo.aportaya.auditoria.aplicacion.EvaluarUmbrales(
+                    new bo.aportaya.auditoria.infraestructura.AvisoDeUmbralRepositorio(),
+                    new bo.aportaya.auditoria.infraestructura.IndicadorRepositorio(),
+                    new bo.aportaya.auditoria.infraestructura.TableroRepositorio(),
+                    new bo.aportaya.plataforma.mensajeria.Outbox("auditoria"),
+                    bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                    java.util.Set.of("AUDITOR_INTERNO")),
+            bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+            new bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio());
 
     /** Cada calculo es un segundo mas nuevo que el anterior. */
     protected static final AtomicInteger PASO = new AtomicInteger();
@@ -75,16 +83,16 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
                 new Hueco(codigo, periodo, unidad, motivo, reconstruible, AHORA.plusSeconds(PASO.incrementAndGet())))));
     }
 
-    protected static SalidaTablero tableroDe(String periodo, Set<String> familias) {
+    protected static SalidaTablero tableroDe(String periodo, Set<String> duenos) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_auditoria");
             return tableroCU.ejecutar(
-                    new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6), contexto(), familias, Publico.AREAS);
+                    new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6), contexto(), duenos, Publico.AREAS);
         });
     }
 
     protected static List<Indicador> publicados(String codigo, String periodo) {
-        return tableroDe(periodo, FamiliasVisibles.TODAS).indicadores().stream()
+        return tableroDe(periodo, AreasVisibles.TODAS).indicadores().stream()
                 .filter(i -> i.codigo().equals(codigo))
                 .toList();
     }

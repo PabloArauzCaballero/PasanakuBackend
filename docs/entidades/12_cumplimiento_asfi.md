@@ -357,6 +357,19 @@ atención. Y ese indicador no se puede calcular sin estas tablas.
 
 ## Paquete: Riesgo operativo y control interno
 
+### `TareaDeReclamo` / `tarea_de_reclamo`
+
+**Qué es.** Lo que queda por hacer en un reclamo cuando se rechaza la devolución que se había pedido por él.
+
+**Para qué sirve (negocio).** A la persona se le pudo haber contestado que se le devolvía. Si después esa devolución se rechaza, el
+reclamo sigue cerrado y nadie se entera. La tarea lo pone delante de quien atiende reclamos, con una fecha límite, y guarda quién
+la tomó, quién la cerró, qué decidió y por qué.
+
+**Por qué debe existir.** No se reabre el reclamo solo ni se le escribe a la persona solo: decidir qué contestarle es de alguien. Hay
+una por devolución (`uq_tarea_de_reclamo_origen`), quien rechazó no la cierra, y quien reclama no la ve aunque trabaje en el cargo
+(`R-CON-09`). Si es urgente se calcula al leerla, con la fecha de respuesta del reclamo: no se guarda, porque la respuesta puede
+llegar después.
+
 ### `EventoRiesgoOperativo` / `evento_riesgo_operativo` — append-only
 
 **Qué es.** La base de datos de pérdidas por errores, fallas y fraudes.

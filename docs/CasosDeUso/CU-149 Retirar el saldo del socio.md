@@ -166,6 +166,10 @@ Entonces recibe 403 AP-CU149-02
 Dado el ADMIN del socio con la cuenta del negocio ya verificada
 Cuando la cambia sin evidencia de step-up
 Entonces recibe 422 AP-CU11-02 y la cuenta registrada sigue siendo la anterior
+
+Dado un retiro de negocio con la primera firma puesta
+Cuando lo consulta quien la puso y después otra persona de Tesorería
+Entonces solo quien firmó ve la propuesta como propia
 ```
 
 ## Ver también

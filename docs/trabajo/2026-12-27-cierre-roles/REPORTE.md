@@ -1,0 +1,119 @@
+# Reporte — Cierre de roles, acceso de personas y soporte
+
+> **AVANCE: 20 / 44 — 45,5 %.** (filas del área en PENDIENTES.txt; además 2 descartadas, 7 bloqueadas, 4 a medias y 11 sin empezar)
+
+- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-roles-20261227`
+- Peldaño de evidencia: TESTED (suites y backoffice). Sin Kafka, correo, Kong, teléfono ni servidor reales salvo lo que cada fila dice.
+
+## Completado
+| Carpeta | Filas | Prueba (detalle en el PLAN.md de cada carpeta) |
+|---|---|---|
+| e13-roles-segregacion | H1.S3.M18, H2.S1.M3, H2.S1.M5, H2.S2.M1 | `identidad`, `padron.spec.ts`, `matriz-de-roles.spec.ts` |
+| e17-acceso-personas | H1.S1.M10, H1.S2.M2, H1.S2.M3, H1.S3.M5 | `SalidasDeDineroContratoTest`, app y backoffice |
+| e5-aviso-al-caso-de-origen | H1.S2.M1, M2; H2.S1.M1 a M5; H3.S1.M4 | `aportes`, `cumplimiento`, `conversaciones`, `tarifas` |
+| e5-soporte | H6.S1.M2, H8.S1.M6 | `CU155*KafkaTest`, `RespuestasConLaSemillaWebTest` |
+| e5-corrida-chica | H1.S1.M11 | E2E del backoffice 6 + 610 + 597, sobre `1b090be67c` |
+| e5-mis-reclamos | H1.S1.M2 | `flutter analyze` y `flutter test` |
+
+Descartadas: e5-autorizar-reversos H1.S2.M3 (pantalla nueva, rama aparte) y e5-corrida-chica H1.S1.M9.
+
+Pedido durante la sesión (no son filas de la lista):
+- Las rutas de Sistemas piden `TABLERO_SISTEMAS_VER`; `AUDITORIA_LEER` sola ya no las abre. `RutasDeSistemasPorCargoWebTest`.
+- Cargo `DIRECCION`, decidido por el dueño: ver tableros y `TABLERO_META_APROBAR` (riesgo ALTO), sin nadie asignado. `CargoDireccionRepositorioTest`.
+
+- La pantalla «Recuperar cuentas de personas» se movió de «Configuración» a «Cumplimiento»: soporte la usa y no tiene Configuración. Sin cambio de permisos. `f2-posiciones-y-roles.e2e.ts` 12 de 12 y backoffice 2517 de 2517.
+
+Rutas de Sistemas, quién las pierde por API (buscado a propósito): Cumplimiento, Contabilidad, Finanzas, Riesgos, Fraude, Tesorería, administración de identidad y cualquier cargo personalizado que solo tenga `AUDITORIA_LEER`. Ninguna pantalla de esos cargos las llama (`tareas-por-rol.spec.ts`). `RESPONSABLE_SEGURIDAD` las conserva (`RutasDeSistemasPorCargoWebTest`, por HTTP con la semilla real). A un cargo personalizado que las necesite hay que sumarle `TABLERO_SISTEMAS_VER`.
+
+**Cambio visible:** Tesorería, Contabilidad y los demás cargos que entraban con `AUDITORIA_LEER` ya no ven «Arquitectura y estado» (`/operacion/estado`): no hay tarjeta en el Tablero y la dirección directa vuelve al Tablero. La ven quienes operan y tienen `TABLERO_SISTEMAS_VER` (administrador de plataforma, auditoría). Las pruebas de navegador de esa pantalla entran como `ADMIN_PLATAFORMA` y suman el caso negativo de Tesorería; los 4 archivos tocados pasan (26 + 10 casos, contando la repetición), backoffice 2517 de 2517, typecheck y lint en verde. `RESPONSABLE_SEGURIDAD` y `SYSTEMS_ADMIN` no tienen Operación, así que tampoco la veían antes.
+
+## A medias
+### e13 H1.S1.M2 — Pares incompatibles
+- Qué anda: filas 7 y 8 sembradas (17 pares), con prueba.
+- Qué no anda: faltan las filas 1 a 5.
+- Qué falta exactamente: las decisiones D-1 y D-2 del dueño.
+- Dónde quedó: en la rama, compila.
+
+### e13 H1.S1.M3 — Cargos duplicados
+- Qué anda: cinco duplicados no se ofrecen ni se dan; la marca es dato del catálogo (`identidad.rol.clase_catalogo`).
+- Qué no anda: quedan cargos de la fila sin resolver.
+- Qué falta exactamente: D-1 del dueño.
+- Dónde quedó: en la rama, compila.
+
+### e13 H1.S3.M3 — Rutas por permiso
+- Qué anda: las rutas de Sistemas, reclamos, soporte y acceso de personas.
+- Qué no anda: la lista del barrido no quedó vacía.
+- Qué falta exactamente: convertir el resto, servicio por servicio.
+- Dónde quedó: sin cambios pendientes en el árbol.
+
+### e13 H4.S1.M3 — Siembra de operadores
+- Qué anda: el comodín invita solo a los cargos raíz; repetir no crea a nadie.
+- Qué no anda: no se probó el correo de invitación.
+- Qué falta exactamente: corrida con correo local y D-7 del dueño.
+- Dónde quedó: en la rama, compila.
+
+## Pendiente
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| e13-aviso-superusuarios H1.S1.M4 | BLOQUEADO | Quien despliega TEST: cuenta de correo real |
+| e13 H2.S1.M9 | BLOQUEADO | El dueño (código listo en rama aparte) |
+| e5-soporte H7.S2.M5 | BLOQUEADO | Publicidad (eventos de reclamo de entrega) y el núcleo |
+| e13-ultima-union H1.S1.M6 | BLOQUEADO | La mergeadora: el CI corre en el PR de unión |
+| r6 H3.S1.M1, M2, M3 | BLOQUEADO | Dependen de que cierren E13, E14 y E16; D-1, D-5, D-8 |
+| r6 H3.S1.M108 | TODO | Áreas de E14 y E1 |
+| r4 H1.S1.M6 | TODO | La sesión orquestadora (R4 pausada) |
+| e13 H1.S2.M4, M5 | TODO | Tabla nueva y cambio de R-SEG-21 |
+| e13 H1.S4.M5, H2.S1.M4, H3.S1.M1, H3.S1.M3 | TODO | Otra tanda |
+| e13 H4.S1.M1, M5, M11 | TODO | Otra tanda (M1 y M11 piden cambio de esquema) |
+
+## Cambios de base, contratos y despliegue
+Orden: `sql/aplicar.sql` → `sql/60_semillas/sembrar.sql` → `identidad` → `cumplimiento` y `conversaciones` → `aportes`, `tarifas`, `notificaciones`, `auditoria` → gateway (rutas públicas nuevas de identidad) → backoffice y app.
+
+- Tablas: `identidad.recuperacion_asistida`; `encuesta_ticket`, `respuesta_guardada`, `version_respuesta_guardada`, `reclamo_entrega`; `tarea_de_reclamo`. Columnas: `aportes.reembolso.origen_clase/origen_id`, `identidad.rol.clase_catalogo`.
+- La semilla va antes de los servicios: sin ella, el responsable de seguridad queda sin Sistemas y los cargos duplicados se vuelven a ofrecer.
+- Variables de `aportes`: `URL_CUMPLIMIENTO`, `URL_CONVERSACIONES` y su credencial de servicio.
+- Tema nuevo: `aportaya.aportes.reembolso_rechazado` y su DLT.
+- Consumidores encendidos por defecto, con interruptor `aportaya.cumplimiento.consumo-de-devoluciones-rechazadas.habilitado`, `aportaya.cumplimiento.consumo-de-reembolsos-rechazados.habilitado`, `aportaya.conversaciones.consumo-de-reembolsos-rechazados.habilitado`.
+- Parámetro `aportaya.acceso.recuperacion.memoria-del-freno` (P90D).
+
+Al unir con la rama de tableros: la fila de `TABLERO_META_APROBAR` queda la de esta rama (ALTO); tableros suma `DIRECCION` a `TABLEROS_CARGOS_QUE_VEN_TODO`; `IndicadoresController` cambia en las dos ramas; al unirlas hay que borrar de `tareas-que-no-cierran.txt` la línea de la aprobación de metas. La rama de ERP le suma a `DIRECCION` `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE`.
+
+## Evidencia
+```text
+Backoffice sobre la punta de código:  Test Files 342 passed (342) · Tests 2515 passed (2515)
+flutter analyze sobre la punta:       No issues found!
+Verificadores:                        19/19 (verificar_rol_real repetido tras ajustar la prueba de Dirección)
+SQL sobre base nueva:                 aplicar.sql rc=0; sembrar.sql repetida rc=0
+CargoDireccionRepositorioTest:        integrationTest 1 de 1, 0 fallos (20:52 UTC)
+
+Servicios sobre la punta (corrida detenida a los 14 min por el corte; lo que terminó, 0 fallos):
+  conversaciones  test 64 · integrationTest 274 · webTest 148 · contractTest 1
+  cumplimiento    test 71 · integrationTest 521 · webTest 160 · contractTest 7
+  identidad       contractTest 26
+  webTest         aportes 179 · tarifas 119 · auditoria 169 · notificaciones 109
+
+Antes, sobre 848a266b21 (base nueva): los siete servicios completos, 0 fallos y 0 omitidas.
+E2E del backoffice sobre 1b090be67c:  6 + 610 + 597 passed
+```
+- Capturas: en el contenedor de la sesión, no versionadas; se regeneran con los `visual-*.e2e.ts`. Sin artifact.
+
+## No cubierto
+- Sobre la punta no terminaron: `identidad` (test, integrationTest, webTest) ni las pruebas unitarias y de integración de `aportes`, `tarifas`, `auditoria`, `notificaciones`. Cada lote corrió las suyas al entregar; `auditoria` entera corrió en verde a las 20:10 UTC. El CI del PR de unión es la corrida completa que falta.
+- `flutter test` no se repitió sobre la punta (solo `flutter analyze`).
+- El E2E completo del backoffice corrió sobre `1b090be67c`, antes de la segunda vuelta de reclamos, los últimos cambios de roles y las rutas de Sistemas. No se repitió sobre la punta.
+- `web` y `portal-socios`: corridos antes de esos últimos cambios; esos cambios no tocan sus fuentes.
+- Kafka real para la devolución rechazada; correo real; Kong; teléfono; servidor.
+- El aviso de vencimiento de la revelación no tiene captura.
+
+## Desvíos del plan
+El lote E (H1.S1.M5) no entró antes del corte. Se sumaron H1.S1.M8 y M9 por pedido de la orquestadora.
+
+## Riesgos residuales
+- Devolución parcial: no hay regla para el monto parcial de un reembolso rechazado.
+- Reclamos viejos sin moneda y el traspaso de una tarea vencida sin bitácora propia.
+
+## Decisiones y ambigüedades
+- D-1 a D-8 de E13 siguen provisorias (dueño).
+- Dueño: en esta rama (no en `dev`) cualquier agente de soporte, incluida la jefatura, puede resolver un reclamo de entrega que libera o paga dinero retenido.
+- Dueño: `RESPONSABLE_SEGURIDAD` recibió `TABLERO_SISTEMAS_VER` para no perder pantallas que ya usaba.
+- Legal: el plazo de 2 días hábiles de la tarea de reclamo es valor de prueba; el umbral de ALR-77 (24 h) es provisorio.

@@ -1340,6 +1340,11 @@ ALTER TABLE historial_estado_reembolso
       AND (estado_nuevo <> 'RECHAZADO' OR ejecutado_por IS NULL OR motivo IS NOT NULL)
   );
 
+-- R-BIL-58 · el caso de origen va entero o no va. Sin clave foranea: el reclamo es de `cumplimiento` y el ticket de `conversaciones`.
+ALTER TABLE aportes.reembolso DROP CONSTRAINT IF EXISTS ck_reembolso_origen_entero;
+ALTER TABLE aportes.reembolso DROP CONSTRAINT IF EXISTS ck_reembolso_origen_entero;
+ALTER TABLE aportes.reembolso ADD CONSTRAINT ck_reembolso_origen_entero CHECK ((origen_clase IS NULL) = (origen_id IS NULL));
+
 -- R-BIL-57 · quien pagó la cuota no decide su reembolso. SECURITY DEFINER de alcance mínimo: contesta sin depender de las
 -- políticas de fila de la sesión. Retirar el propio pedido sigue permitido. Un pago automático no dice quién pagó: eso lo
 -- comprueba el servicio con `grupos`.
@@ -2260,6 +2265,16 @@ CREATE TRIGGER tg_tarifario_nace
   AFTER INSERT ON tarifario
   FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_nace();
 
+-- Lo que lee la alarma: cuántos precios nuevos están publicados y todavía no consta que se haya avisado a la gente, y desde
+-- cuándo. Mientras tanto su preaviso no corre, y nadie se entera si no se mira.
+CREATE OR REPLACE FUNCTION fn_ops_tarifarios_sin_aviso()
+RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
+  SELECT count(*)::int, min(c.publicado_en)
+    FROM tarifas.cambio_tarifario c JOIN catalogo.tarifario t ON t.id = c.tarifario_nuevo_id
+   WHERE t.estado = 'EN_PREAVISO' AND c.requiere_preaviso AND c.fecha_aviso IS NULL
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_tarifarios_sin_aviso() FROM PUBLIC;
+
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_cuf;
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_correlativo;
@@ -3020,6 +3035,38 @@ ALTER TABLE estado_cuenta_billetera
       saldo_final = saldo_inicial + total_creditos - total_debitos
   );
 
+-- R-CON-09 · la tarea que deja en un reclamo su devolución rechazada (condición 160). Una por devolución. Quien reclama no la ve ni
+-- la toma aunque sea del cargo: su propio reclamo lo atienden otros. Una tarea resuelta no cambia.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tarea_de_reclamo_origen ON tarea_de_reclamo (origen_clase, origen_id);
+CREATE INDEX IF NOT EXISTS ix_tarea_de_reclamo_abiertas ON tarea_de_reclamo (vence_en, id) WHERE estado <> 'RESUELTA';
+ALTER TABLE tarea_de_reclamo DROP CONSTRAINT IF EXISTS ck_tarea_de_reclamo_tomada;
+ALTER TABLE tarea_de_reclamo DROP CONSTRAINT IF EXISTS ck_tarea_de_reclamo_resuelta;
+ALTER TABLE tarea_de_reclamo
+  ADD CONSTRAINT ck_tarea_de_reclamo_tomada CHECK (
+      (estado = 'PENDIENTE') = (tomada_por IS NULL) AND (tomada_por IS NULL) = (tomada_en IS NULL)
+  ),
+  ADD CONSTRAINT ck_tarea_de_reclamo_resuelta CHECK (
+      (estado = 'RESUELTA') = (resuelta_por IS NOT NULL)
+      AND (estado <> 'RESUELTA' OR (resuelta_en IS NOT NULL AND decision IS NOT NULL
+                                    AND length(btrim(nota)) >= 20 AND resuelta_por <> rechazada_por))
+  );
+
+-- R-CON-10 · una devolución repara un solo reclamo. El resto (de quién es, por cuánto y si está autorizada) lo sabe tarifas y lo
+-- comprueba CU-52 antes de cerrar: esta base no lee la ajena.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_cliente_devolucion
+  ON reclamo_cliente (devolucion_comision_id) WHERE devolucion_comision_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION cumplimiento.fn_con_tarea_resuelta_final() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-CON-09: la tarea % ya se resolvio y no cambia', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_tarea_de_reclamo_resuelta_final ON tarea_de_reclamo;
+CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
+  BEFORE UPDATE ON tarea_de_reclamo
+  FOR EACH ROW WHEN (OLD.estado = 'RESUELTA')
+  EXECUTE FUNCTION cumplimiento.fn_con_tarea_resuelta_final();
+
 
 -- ---------------------------------------------------------------------
 -- R-SEG — Seguridad y datos personales
@@ -3097,6 +3144,12 @@ ALTER TABLE registro_acceso_datos DROP CONSTRAINT IF EXISTS ck_acceso_justificac
 ALTER TABLE registro_acceso_datos
   ADD CONSTRAINT ck_acceso_justificacion
   CHECK (justificacion IS NOT NULL AND length(btrim(justificacion)) >= 10);
+
+-- R-SEG-02 · el rastro nombra a un afectado y solo a uno: una persona, o un negocio cuando lo leido es su cuenta
+ALTER TABLE registro_acceso_datos DROP CONSTRAINT IF EXISTS ck_acceso_un_afectado;
+ALTER TABLE registro_acceso_datos
+  ADD CONSTRAINT ck_acceso_un_afectado
+  CHECK (num_nonnulls(usuario_afectado_id, socio_afectado_id) = 1);
 
 -- R-SEG-03 · seguridad a nivel de fila
 --
@@ -3841,6 +3894,44 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_viva
   ON solicitud_recuperacion_acceso (usuario_id, alcance)
   WHERE (estado IN ('PENDIENTE','APROBADA','EMITIDA'));
 
+-- R-SEG-30 · una recuperación asistida la verifica una persona y la aprueba OTRA, y ninguna es la dueña
+--
+-- CU-09 §4b: quien perdió el teléfono o el correo recupera con revisión de identidad. La base rechaza que la misma
+-- persona haga las dos partes, que la dueña decida la suya, y que salga un código sin las dos firmas y su espera.
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_dos_personas;
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_firmas_completas;
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_en_vivo;
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_dos_personas;
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_firmas_completas;
+ALTER TABLE recuperacion_asistida DROP CONSTRAINT IF EXISTS ck_recuperacion_asistida_en_vivo;
+ALTER TABLE recuperacion_asistida
+  ADD CONSTRAINT ck_recuperacion_asistida_dos_personas CHECK (
+        (verificada_por IS NULL OR aprobada_por IS NULL OR verificada_por <> aprobada_por)
+    AND (usuario_id IS NULL OR (
+             usuario_id IS DISTINCT FROM verificada_por AND usuario_id IS DISTINCT FROM aprobada_por
+         AND usuario_id IS DISTINCT FROM rechazada_por))),
+  ADD CONSTRAINT ck_recuperacion_asistida_firmas_completas CHECK (
+        (estado NOT IN ('VERIFICADA','APROBADA','EMITIDA','COMPLETADA') OR (
+             usuario_id IS NOT NULL AND verificada_por IS NOT NULL AND verificada_en IS NOT NULL
+         AND motivo_verificacion IS NOT NULL
+         AND clave_anverso IS NOT NULL AND clave_reverso IS NOT NULL AND clave_selfie IS NOT NULL))
+    AND (estado NOT IN ('APROBADA','EMITIDA','COMPLETADA') OR (
+             aprobada_por IS NOT NULL AND aprobada_en IS NOT NULL AND motivo_aprobacion IS NOT NULL
+         AND espera_hasta > aprobada_en))
+    AND (estado NOT IN ('EMITIDA','COMPLETADA') OR (token_id IS NOT NULL AND emitida_en >= espera_hasta))
+    AND (estado <> 'RECHAZADA' OR (rechazada_por IS NOT NULL AND rechazada_en IS NOT NULL AND motivo_rechazo IS NOT NULL))),
+  -- Un pedido que se frenó dos veces solo avanza si cada una de las dos personas comprobó la identidad en vivo.
+  ADD CONSTRAINT ck_recuperacion_asistida_en_vivo CHECK (
+        en_vivo_desde IS NULL
+     OR ((estado NOT IN ('VERIFICADA','APROBADA','EMITIDA','COMPLETADA') OR verificada_en_vivo)
+     AND (estado NOT IN ('APROBADA','EMITIDA','COMPLETADA') OR aprobada_en_vivo)));
+
+-- Una sola con identidad verificada a la vez por persona. En revisión puede haber varias: que alguien mande un pedido
+-- ajeno no le cierra el camino a la dueña.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_asistida_viva
+  ON recuperacion_asistida (usuario_id)
+  WHERE (estado IN ('VERIFICADA','APROBADA','EMITIDA'));
+
 -- R-SEG-18 · solo el personal interno puede estar «sin dato» de fecha de nacimiento
 --
 -- GU-17: la fecha de un operador la declara quien da el alta; los operadores dados de alta antes de
@@ -4230,6 +4321,18 @@ DROP TRIGGER IF EXISTS tg_politica_mora_tope_no_cambia ON politica_mora;
 CREATE TRIGGER tg_politica_mora_tope_no_cambia
   BEFORE UPDATE OF tope_recargo, grupo_id ON politica_mora
   FOR EACH ROW EXECUTE FUNCTION fn_grp_tope_de_politica_no_cambia();
+
+-- R-GRP-25 · la constancia del freno de una votación: con motivo escrito, una por acuerdo y solo para la plataforma. El motivo
+-- puede contar lo que alguien denunció, y por eso ninguna persona del grupo la lee.
+ALTER TABLE freno_acuerdo DROP CONSTRAINT IF EXISTS ck_freno_acuerdo_motivo;
+ALTER TABLE freno_acuerdo DROP CONSTRAINT IF EXISTS ck_freno_acuerdo_motivo;
+ALTER TABLE freno_acuerdo ADD CONSTRAINT ck_freno_acuerdo_motivo CHECK (length(btrim(motivo)) >= 10);
+ALTER TABLE freno_acuerdo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE freno_acuerdo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_freno_acuerdo_sistema ON freno_acuerdo;
+DROP POLICY IF EXISTS pol_freno_acuerdo_sistema ON freno_acuerdo;
+CREATE POLICY pol_freno_acuerdo_sistema ON freno_acuerdo FOR ALL TO rol_aplicacion
+  USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
 
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos DROP CONSTRAINT IF EXISTS uq_sorteo_grupo;
@@ -5002,6 +5105,19 @@ BEGIN
       ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
   END IF;
 END $$;
+
+-- R-CON-09 · quién ve la tarea de un reclamo: el sistema y el cargo, salvo que sea quien reclama.
+ALTER TABLE tarea_de_reclamo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tarea_de_reclamo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_tarea_de_reclamo_reservada ON tarea_de_reclamo;
+CREATE POLICY pol_tarea_de_reclamo_reservada ON tarea_de_reclamo
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_es_sistema() OR (fn_seg_rol_privilegiado() AND EXISTS (
+           SELECT 1 FROM cumplimiento.reclamo_cliente r
+            WHERE r.id = tarea_de_reclamo.reclamo_id AND r.usuario_id <> fn_seg_usuario_actual())))
+  WITH CHECK (fn_seg_es_sistema() OR (fn_seg_rol_privilegiado() AND EXISTS (
+           SELECT 1 FROM cumplimiento.reclamo_cliente r
+            WHERE r.id = tarea_de_reclamo.reclamo_id AND r.usuario_id <> fn_seg_usuario_actual())));
 
 -- R-GAR-19 · el reverso que llegó antes que su recargo. Solo lo escribe y lo lee el sistema (el consumidor de eventos): ni
 -- una persona ni el backoffice tienen nada que hacer acá. Append-only: ver scripts/modelo.py.
@@ -6253,6 +6369,12 @@ CREATE OR REPLACE FUNCTION fn_ctb_periodo_de(p_fecha TIMESTAMPTZ) RETURNS UUID A
    ORDER BY p.fecha_inicio, p.id LIMIT 1
 $$ LANGUAGE sql STABLE;
 
+-- El reporte de un mes cerrado no cambia: mayor y sumas y saldos ubican cada asiento en su período, no solo por su
+-- fecha. El servicio no lee `erp`; esto le da lo único que necesita, cuándo empieza cada período.
+CREATE OR REPLACE FUNCTION fn_ctb_inicios_de_periodo() RETURNS TABLE (periodo_id UUID, inicio DATE) AS $$
+  SELECT p.id, p.fecha_inicio FROM periodo_contable p
+$$ LANGUAGE sql STABLE;
+
 CREATE INDEX IF NOT EXISTS ix_asiento_contable_sin_periodo
   ON asiento_contable (fecha) WHERE periodo_contable_id IS NULL;
 
@@ -6632,6 +6754,174 @@ RETURNS TABLE (faltan INTEGER, sobran INTEGER, faltan_con_en_camino INTEGER, sob
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 REVOKE ALL ON FUNCTION fn_ops_diferencia_de_custodia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_diferencia_de_custodia() TO rol_alarmas;
+
+-- R-CTB-25 · el libro contra las billeteras y contra el banco
+--
+-- Una sola sentencia, una sola foto. No repite R-CTB-22 (el saldo guardado contra el mayor) ni fn_ops_diferencia_de_custodia
+-- (el libro contra el libro): acá el otro lado de la cuenta sale de otra parte. El reparto de billeteras por cuenta es PROVISORIO
+-- hasta Contabilidad: lo invertido sigue siendo de la persona, y lo que el moroso debe (1.2.02) se resta solo del fondo, porque
+-- la billetera del fondo recién sube cuando paga. Los demás tipos de billetera son internos y no tienen con qué compararse.
+CREATE OR REPLACE FUNCTION fn_ctb_comparar_con_el_origen()
+RETURNS TABLE (comparacion TEXT, clave TEXT, moneda TEXT, segun_libro NUMERIC, segun_origen NUMERIC, fecha_origen DATE) AS $$
+  WITH cuentas(clave, codigo, signo) AS (VALUES
+    ('PERSONAS', '2.1.01', 1), ('GRUPOS', '2.1.02', 1), ('FONDO_DE_GARANTIA', '2.1.03', 1), ('FONDO_DE_GARANTIA', '1.2.02', -1),
+    ('SIN_IDENTIFICAR', '2.1.04', 1), ('NEGOCIOS', '2.3.02', 1)
+  ), tipos(clave, tipo) AS (VALUES
+    ('PERSONAS', 'USUARIO'), ('PERSONAS', 'CUSTODIA_INVERSION'), ('GRUPOS', 'GRUPO'),
+    ('FONDO_DE_GARANTIA', 'FONDO_GARANTIA'), ('FONDO_DE_GARANTIA', 'FONDO_GRUPO'),
+    ('SIN_IDENTIFICAR', 'SUSPENSO_NO_IDENTIFICADO'), ('NEGOCIOS', 'SOCIO_COMERCIAL'), ('NEGOCIOS', 'OBLIGACION_ALIADOS')
+  ), libro AS (
+    SELECT q.clave, c.moneda, SUM(q.signo * c.saldo) AS monto
+      FROM cuentas q JOIN nucleo_financiero.cuenta_contable c ON c.codigo = q.codigo GROUP BY 1, 2
+  ), billeteras AS (
+    SELECT t.clave, b.moneda, SUM(b.saldo_total) AS monto
+      FROM tipos t JOIN nucleo_financiero.cuenta_billetera b ON b.tipo = t.tipo GROUP BY 1, 2
+  ), movido AS (
+    SELECT m.cuenta_billetera_id AS id, SUM(CASE m.sentido WHEN 'CREDITO' THEN m.monto ELSE -m.monto END) AS monto
+      FROM nucleo_financiero.movimiento_billetera m GROUP BY 1
+  ), conciliada AS (
+    -- El último día en que TODAS las cuentas de custodia activas de esa moneda tienen su conciliación.
+    SELECT a.moneda, (SELECT k.fecha FROM nucleo_financiero.conciliacion_custodia k
+                        JOIN nucleo_financiero.cuenta_custodia x ON x.id = k.cuenta_custodia_id
+                       WHERE x.moneda = a.moneda AND x.estado = 'ACTIVA'
+                       GROUP BY k.fecha HAVING count(DISTINCT x.id) = a.cuantas ORDER BY k.fecha DESC LIMIT 1) AS fecha
+      FROM (SELECT u.moneda, count(*) AS cuantas FROM nucleo_financiero.cuenta_custodia u
+             WHERE u.estado = 'ACTIVA' GROUP BY u.moneda) a
+  )
+  SELECT 'MASA', COALESCE(l.clave, b.clave), COALESCE(l.moneda, b.moneda)::text, COALESCE(l.monto, 0), COALESCE(b.monto, 0), NULL::date
+    FROM libro l FULL JOIN billeteras b ON b.clave = l.clave AND b.moneda = l.moneda
+  UNION ALL
+  SELECT 'BILLETERA', c.id::text, c.moneda::text, COALESCE(v.monto, 0), c.saldo_total, NULL::date
+    FROM nucleo_financiero.cuenta_billetera c LEFT JOIN movido v ON v.id = c.id
+   WHERE c.saldo_total <> COALESCE(v.monto, 0)
+  UNION ALL
+  -- Los bancos recaudadores (1.1.02) entran: lo cobrado que va en camino está en el tránsito de la conciliación.
+  SELECT 'CUSTODIA', 'BANCO', d.moneda::text,
+         COALESCE((SELECT SUM(m.debe - m.haber) FROM nucleo_financiero.movimiento_contable m
+                     JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+                     JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id
+                    WHERE c.codigo IN ('1.1.01', '1.1.02') AND c.moneda = d.moneda
+                      AND (d.fecha IS NULL OR (a.fecha AT TIME ZONE 'America/La_Paz')::date <= d.fecha)), 0),
+         (SELECT SUM(k.saldo_custodia + k.saldo_en_transito) FROM nucleo_financiero.conciliacion_custodia k
+            JOIN nucleo_financiero.cuenta_custodia x ON x.id = k.cuenta_custodia_id
+           WHERE x.moneda = d.moneda AND x.estado = 'ACTIVA' AND k.fecha = d.fecha),
+         d.fecha
+    FROM conciliada d
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ctb_comparar_con_el_origen() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ctb_comparar_con_el_origen() TO svc_nucleo_financiero;
+
+ALTER TABLE resultado_control_contable DROP CONSTRAINT IF EXISTS uq_resultado_control_contable;
+ALTER TABLE resultado_control_contable DROP CONSTRAINT IF EXISTS ck_resultado_control_contable_coherente;
+ALTER TABLE resultado_control_contable
+  ADD CONSTRAINT uq_resultado_control_contable UNIQUE (control_contable_id, comparacion, clave, moneda),
+  ADD CONSTRAINT ck_resultado_control_contable_coherente CHECK (
+        (resultado = 'SIN_DATO') = (segun_origen IS NULL)
+    AND (segun_origen IS NULL OR (resultado = 'IGUAL') = (segun_libro = segun_origen))
+    AND (NOT confirmada OR resultado = 'DISTINTO'));
+
+-- R-CTB-26 · el caso: uno abierto por diferencia, y dos personas para cerrarlo
+CREATE UNIQUE INDEX IF NOT EXISTS uq_caso_contable_sin_cerrar
+  ON caso_contable (comparacion, clave, moneda) WHERE estado <> 'CERRADO';
+
+ALTER TABLE caso_contable DROP CONSTRAINT IF EXISTS ck_caso_contable_explicado;
+ALTER TABLE caso_contable DROP CONSTRAINT IF EXISTS ck_caso_contable_devuelto;
+ALTER TABLE caso_contable DROP CONSTRAINT IF EXISTS ck_caso_contable_cerrado;
+ALTER TABLE caso_contable
+  ADD CONSTRAINT ck_caso_contable_explicado CHECK (
+        (estado = 'ABIERTO') = (explicado_por IS NULL)
+    AND (explicado_por IS NULL) = (explicado_en IS NULL)
+    AND (explicado_por IS NULL) = (explicacion IS NULL)
+    AND (explicacion IS NULL OR btrim(explicacion) <> '')),
+  ADD CONSTRAINT ck_caso_contable_devuelto CHECK (
+        (devuelto_por IS NULL) = (motivo_devolucion IS NULL)
+    AND (devuelto_por IS NULL OR estado = 'ABIERTO')
+    AND (motivo_devolucion IS NULL OR btrim(motivo_devolucion) <> '')),
+  ADD CONSTRAINT ck_caso_contable_cerrado CHECK (
+        (estado = 'CERRADO') = (cerrado_por IS NOT NULL)
+    AND (cerrado_por IS NULL) = (cerrado_en IS NULL)
+    AND (cerrado_por IS NULL OR cerrado_por <> explicado_por));
+
+CREATE OR REPLACE FUNCTION fn_ctb_caso_contable() RETURNS trigger AS $$
+DECLARE v_control UUID;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'ABIERTO' OR NEW.devuelto_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-CTB-26: un caso contable nace ABIERTO';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM resultado_control_contable r
+                    WHERE r.control_contable_id = NEW.control_contable_id AND r.comparacion = NEW.comparacion
+                      AND r.clave = NEW.clave AND r.moneda = NEW.moneda AND r.confirmada) THEN
+      RAISE EXCEPTION 'R-CTB-26: un caso contable sale de una diferencia confirmada por el control';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF ROW(NEW.id, NEW.control_contable_id, NEW.comparacion, NEW.clave, NEW.moneda, NEW.diferencia_al_abrir, NEW.abierto_en)
+     IS DISTINCT FROM
+     ROW(OLD.id, OLD.control_contable_id, OLD.comparacion, OLD.clave, OLD.moneda, OLD.diferencia_al_abrir, OLD.abierto_en) THEN
+    RAISE EXCEPTION 'R-CTB-26: lo que abrió el caso % no se edita', OLD.id;
+  END IF;
+  IF (OLD.estado, NEW.estado) NOT IN (('ABIERTO', 'EXPLICADO'), ('EXPLICADO', 'ABIERTO'), ('EXPLICADO', 'CERRADO')) THEN
+    RAISE EXCEPTION 'R-CTB-26: el caso % no pasa de % a %', OLD.id, OLD.estado, NEW.estado;
+  END IF;
+  IF NEW.estado = 'ABIERTO' AND (NEW.devuelto_por IS NULL OR NEW.devuelto_por = OLD.explicado_por) THEN
+    RAISE EXCEPTION 'R-CTB-26: la explicación del caso % la devuelve otra persona', OLD.id;
+  END IF;
+  IF NEW.estado = 'CERRADO' THEN
+    IF ROW(NEW.explicado_por, NEW.explicado_en, NEW.explicacion)
+       IS DISTINCT FROM ROW(OLD.explicado_por, OLD.explicado_en, OLD.explicacion) THEN
+      RAISE EXCEPTION 'R-CTB-26: la explicación del caso % no se cambia al cerrarlo', OLD.id;
+    END IF;
+    SELECT c.id INTO v_control FROM control_contable c ORDER BY c.corrido_en DESC, c.id DESC LIMIT 1;
+    -- Una billetera que coincide no deja fila; una masa y la custodia, siempre. Sin dato no es igual.
+    IF EXISTS (SELECT 1 FROM resultado_control_contable r
+                WHERE r.control_contable_id = v_control AND r.comparacion = OLD.comparacion AND r.clave = OLD.clave
+                  AND r.moneda = OLD.moneda AND r.resultado <> 'IGUAL')
+       OR (OLD.comparacion <> 'BILLETERA' AND NOT EXISTS (
+             SELECT 1 FROM resultado_control_contable r
+              WHERE r.control_contable_id = v_control AND r.comparacion = OLD.comparacion AND r.clave = OLD.clave
+                AND r.moneda = OLD.moneda)) THEN
+      RAISE EXCEPTION 'R-CTB-26: el último control todavía no da igual; el caso % no se cierra', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_caso_contable_estado ON caso_contable;
+CREATE TRIGGER tg_caso_contable_estado
+  BEFORE INSERT OR UPDATE ON caso_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_caso_contable();
+
+-- El recorrido lo escribe la base: ningún cambio de estado queda sin su paso.
+CREATE OR REPLACE FUNCTION fn_ctb_caso_contable_paso() RETURNS trigger AS $$
+BEGIN
+  INSERT INTO paso_caso_contable (id, caso_contable_id, paso, hecho_por, nota, ocurrido_en)
+  VALUES (gen_random_uuid(), NEW.id,
+          CASE WHEN NEW.devuelto_por IS NOT NULL THEN 'DEVUELTO' ELSE NEW.estado END,
+          CASE NEW.estado WHEN 'EXPLICADO' THEN NEW.explicado_por WHEN 'CERRADO' THEN NEW.cerrado_por ELSE NEW.devuelto_por END,
+          CASE NEW.estado WHEN 'EXPLICADO' THEN NEW.explicacion ELSE NEW.motivo_devolucion END,
+          clock_timestamp());
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_caso_contable_paso ON caso_contable;
+CREATE TRIGGER tg_caso_contable_paso
+  AFTER INSERT OR UPDATE ON caso_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_caso_contable_paso();
+
+-- Lo que leen ALR-73 y ALR-74: cuántos casos siguen sin cerrar, desde cuándo, cuántas comparaciones quedaron sin dato y cuándo
+-- corrió el control. Nunca de quién ni cuánto. Una fila siempre; `ultima_corrida` vacía es que nunca corrió.
+CREATE OR REPLACE FUNCTION fn_ops_control_contable()
+RETURNS TABLE (casos_sin_cerrar INTEGER, sin_explicar INTEGER, desde TIMESTAMPTZ, sin_dato INTEGER, ultima_corrida TIMESTAMPTZ) AS $$
+  SELECT (SELECT count(*) FROM nucleo_financiero.caso_contable WHERE estado <> 'CERRADO')::integer,
+         (SELECT count(*) FROM nucleo_financiero.caso_contable WHERE estado = 'ABIERTO')::integer,
+         (SELECT min(abierto_en) FROM nucleo_financiero.caso_contable WHERE estado <> 'CERRADO'),
+         u.sin_dato, u.corrido_en
+    FROM (SELECT 1) uno LEFT JOIN LATERAL (
+      SELECT c.sin_dato, c.corrido_en FROM nucleo_financiero.control_contable c ORDER BY c.corrido_en DESC, c.id DESC LIMIT 1) u ON TRUE
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_control_contable() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_control_contable() TO rol_alarmas;
 
 -- R-CTB-10 · el movimiento y su cuenta hablan la misma moneda
 --
@@ -8078,6 +8368,17 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
                       WHERE c.id = t.cupo_id AND p.estado IN ('ACEPTADO_PENDIENTE_FIRMA', 'ACTIVO', 'EN_MORA', 'SUSPENDIDO'))
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-77 · reclamos sin contestar cuyo limite vigente ya paso o llega dentro de `p_horas`, esperen o no que alguien autorice su
+-- devolucion (CU-52, R-CON-10). Cuantos y el limite mas cercano: ni que reclamo ni de quien. Cuenta lo mismo que
+-- TareasAbiertasRepositorio.cuentas mas los ya vencidos: los compara CU52AtenderTareasTest.
+CREATE OR REPLACE FUNCTION fn_ops_reclamos_por_vencer(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(coalesce(r.plazo_prorrogado_hasta, r.plazo_respuesta))
+    FROM cumplimiento.reclamo_cliente r
+   WHERE r.estado IN ('INGRESADO', 'EN_ANALISIS')
+     AND coalesce(r.plazo_prorrogado_hasta, r.plazo_respuesta) < now() + make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
 -- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
 CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
@@ -8149,6 +8450,8 @@ REVOKE ALL ON FUNCTION fn_ops_logros_pendientes(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_logros_pendientes(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_devueltas_sin_saber_de_quien() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_devueltas_sin_saber_de_quien() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_reclamos_por_vencer(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_reclamos_por_vencer(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;
@@ -9399,6 +9702,198 @@ DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_publicidad ON cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
   BEFORE INSERT ON cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION erp.fn_ctb_cuenta_de_publicidad();
+-- R-PUB-53 · la factura no se toca: se corrige con una nota por su total, entre dos personas
+ALTER TABLE nota_credito_publicidad DROP CONSTRAINT IF EXISTS ck_nota_credito_publicidad_segregacion;
+ALTER TABLE nota_credito_publicidad
+  ADD CONSTRAINT ck_nota_credito_publicidad_segregacion CHECK (resuelta_por IS NULL OR resuelta_por <> solicitada_por);
+ALTER TABLE nota_credito_publicidad DROP CONSTRAINT IF EXISTS ck_nota_credito_publicidad_resolucion;
+ALTER TABLE nota_credito_publicidad
+  ADD CONSTRAINT ck_nota_credito_publicidad_resolucion
+    CHECK ((estado = 'PENDIENTE') = (resuelta_por IS NULL) AND (resuelta_por IS NULL) = (resuelta_en IS NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_nota_credito_publicidad_vigente
+  ON nota_credito_publicidad (factura_publicidad_id)
+  WHERE estado <> 'RECHAZADA';
+
+CREATE OR REPLACE FUNCTION fn_pub_nota_de_credito() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' OR NOT EXISTS (
+         SELECT 1 FROM publicidad.factura_publicidad f
+          WHERE f.id = NEW.factura_publicidad_id AND f.monto_total = NEW.monto AND f.moneda = NEW.moneda
+            AND f.estado <> 'COBRADA') THEN
+      RAISE EXCEPTION 'R-PUB-53: la nota de la factura % nace pendiente y por su total', NEW.factura_publicidad_id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE'
+     OR (NEW.id, NEW.factura_publicidad_id, NEW.motivo, NEW.monto, NEW.moneda, NEW.solicitada_por, NEW.solicitada_en)
+        IS DISTINCT FROM
+        (OLD.id, OLD.factura_publicidad_id, OLD.motivo, OLD.monto, OLD.moneda, OLD.solicitada_por, OLD.solicitada_en) THEN
+    RAISE EXCEPTION 'R-PUB-53: la nota % ya no se modifica', OLD.id USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.estado <> 'RECHAZADA' AND EXISTS (
+       SELECT 1 FROM publicidad.cobro_de_factura_publicidad c
+        WHERE c.factura_publicidad_id = NEW.factura_publicidad_id AND c.cobrado_en IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-PUB-53: la factura % ya tiene cobros', NEW.factura_publicidad_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_nota_credito_publicidad ON nota_credito_publicidad;
+DROP TRIGGER IF EXISTS tg_nota_credito_publicidad ON nota_credito_publicidad;
+CREATE TRIGGER tg_nota_credito_publicidad
+  BEFORE INSERT OR UPDATE ON nota_credito_publicidad
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_nota_de_credito();
+
+
+-- ---------------------------------------------------------------------
+-- R-ENL — Enlaces para compartir
+-- ---------------------------------------------------------------------
+
+-- R-ENL-01 · el codigo tiene forma fija (sin caracteres que se confunden) y no cambia.
+ALTER TABLE publicidad.enlace_corto DROP CONSTRAINT IF EXISTS ck_enlace_corto_codigo;
+ALTER TABLE publicidad.enlace_corto
+  ADD CONSTRAINT ck_enlace_corto_codigo CHECK (codigo ~ '^[2-9A-HJ-NP-Za-km-z]{10}$');
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_enlace_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.codigo, NEW.creado_por, NEW.creado_en)
+     IS DISTINCT FROM (OLD.codigo, OLD.creado_por, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-ENL-01: el enlace % no cambia de codigo ni de autor', OLD.id;
+  END IF;
+  -- R-ENL-02 · el destino vigente sale SIEMPRE de una propuesta aprobada de este enlace.
+  IF NEW.destino_vigente IS NOT NULL
+     AND (TG_OP = 'INSERT' OR NEW.destino_vigente IS DISTINCT FROM OLD.destino_vigente)
+     AND NOT EXISTS (SELECT 1 FROM publicidad.propuesta_destino_enlace p
+                      WHERE p.enlace_corto_id = NEW.id AND p.estado = 'APROBADA'
+                        AND p.destino = NEW.destino_vigente) THEN
+    RAISE EXCEPTION 'R-ENL-02: el destino del enlace % no esta aprobado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_enlace_corto_coherente ON publicidad.enlace_corto;
+CREATE TRIGGER tg_enlace_corto_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.enlace_corto
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_enlace_coherente();
+
+-- R-ENL-02 · con destino redirige o esta en pausa; sin destino, ninguna de las dos.
+ALTER TABLE publicidad.enlace_corto DROP CONSTRAINT IF EXISTS ck_enlace_corto_destino;
+ALTER TABLE publicidad.enlace_corto
+  ADD CONSTRAINT ck_enlace_corto_destino CHECK ((estado = 'SIN_DESTINO') = (destino_vigente IS NULL));
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS ck_propuesta_destino_enlace_https;
+ALTER TABLE publicidad.propuesta_destino_enlace
+  ADD CONSTRAINT ck_propuesta_destino_enlace_https CHECK (destino ~ '^https://[a-z0-9]');
+
+-- R-ENL-03 · cuatro ojos: lo de la lista permitida se aprueba solo; lo demas, con otra persona.
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS ck_propuesta_destino_enlace_cuatro_ojos;
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS ck_propuesta_destino_enlace_rechazo;
+ALTER TABLE publicidad.propuesta_destino_enlace
+  ADD CONSTRAINT ck_propuesta_destino_enlace_cuatro_ojos CHECK (
+        (via = 'LISTA_PERMITIDA' AND resuelta_por IS NULL AND estado = 'APROBADA')
+     OR (via = 'OTRA_PERSONA' AND (
+            (estado IN ('PENDIENTE', 'REEMPLAZADA') AND resuelta_por IS NULL)
+         OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL
+             AND resuelta_en IS NOT NULL AND resuelta_por <> propuesta_por)))),
+  ADD CONSTRAINT ck_propuesta_destino_enlace_rechazo CHECK (
+        estado <> 'RECHAZADA' OR length(btrim(coalesce(motivo_decision, ''))) > 0);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_propuesta_decidida() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-ENL-03: la propuesta % ya esta %; no cambia mas', OLD.id, OLD.estado;
+  END IF;
+  IF (NEW.enlace_corto_id, NEW.destino, NEW.anfitrion, NEW.via, NEW.propuesta_por, NEW.propuesta_en)
+     IS DISTINCT FROM
+     (OLD.enlace_corto_id, OLD.destino, OLD.anfitrion, OLD.via, OLD.propuesta_por, OLD.propuesta_en) THEN
+    RAISE EXCEPTION 'R-ENL-03: lo propuesto en % no se edita; se propone otro destino', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_propuesta_destino_enlace_decidida ON publicidad.propuesta_destino_enlace;
+CREATE TRIGGER tg_propuesta_destino_enlace_decidida
+  BEFORE UPDATE ON publicidad.propuesta_destino_enlace
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_propuesta_decidida();
+
+-- R-ENL-04 · una sola propuesta pendiente por enlace.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_propuesta_destino_enlace_pendiente
+  ON publicidad.propuesta_destino_enlace (enlace_corto_id)
+  WHERE estado = 'PENDIENTE';
+
+-- R-ENL-05 · una version de pagina es inmutable: solo cambia de estado, y solo hacia adelante (CU-186).
+ALTER TABLE publicidad.pagina_enlaces DROP CONSTRAINT IF EXISTS ck_pagina_enlaces_codigo;
+ALTER TABLE publicidad.pagina_enlaces
+  ADD CONSTRAINT ck_pagina_enlaces_codigo CHECK (codigo ~ '^[2-9A-HJ-NP-Za-km-z]{10}$');
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_version_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-ENL-05: la version % no se borra', OLD.id;
+  END IF;
+  IF (NEW.pagina_enlaces_id, NEW.numero, NEW.contenido, NEW.via, NEW.restaurada_de, NEW.propuesta_por, NEW.propuesta_en)
+     IS DISTINCT FROM
+     (OLD.pagina_enlaces_id, OLD.numero, OLD.contenido, OLD.via, OLD.restaurada_de, OLD.propuesta_por, OLD.propuesta_en) THEN
+    RAISE EXCEPTION 'R-ENL-05: la version % no se edita; se publica otra', OLD.id;
+  END IF;
+  IF OLD.estado = 'PENDIENTE' AND NEW.estado IN ('PUBLICADA', 'RECHAZADA', 'REEMPLAZADA') THEN
+    RETURN NEW;
+  END IF;
+  IF OLD.estado = 'PUBLICADA' AND NEW.estado = 'REEMPLAZADA'
+     AND (NEW.resuelta_por, NEW.resuelta_en, NEW.motivo_decision)
+         IS NOT DISTINCT FROM (OLD.resuelta_por, OLD.resuelta_en, OLD.motivo_decision) THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'R-ENL-05: la version % esta % y no pasa a %', OLD.id, OLD.estado, NEW.estado;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_version_pagina_enlaces_inmutable ON publicidad.version_pagina_enlaces;
+CREATE TRIGGER tg_version_pagina_enlaces_inmutable
+  BEFORE UPDATE OR DELETE ON publicidad.version_pagina_enlaces
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_version_inmutable();
+
+-- R-ENL-06 · lo publicado es siempre una version PUBLICADA de la misma pagina; codigo y autor no cambian.
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_pagina_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.codigo, NEW.creado_por, NEW.creado_en)
+     IS DISTINCT FROM (OLD.codigo, OLD.creado_por, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-ENL-06: la pagina % no cambia de codigo ni de autor', OLD.id;
+  END IF;
+  IF NEW.version_publicada_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM publicidad.version_pagina_enlaces v
+        WHERE v.id = NEW.version_publicada_id AND v.pagina_enlaces_id = NEW.id AND v.estado = 'PUBLICADA') THEN
+    RAISE EXCEPTION 'R-ENL-06: la pagina % solo muestra una version publicada suya', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_pagina_enlaces_coherente ON publicidad.pagina_enlaces;
+CREATE TRIGGER tg_pagina_enlaces_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.pagina_enlaces
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_pagina_coherente();
+
+-- R-ENL-07 · cuatro ojos en las paginas, con la misma regla que los destinos (R-ENL-03).
+ALTER TABLE publicidad.version_pagina_enlaces DROP CONSTRAINT IF EXISTS ck_version_pagina_enlaces_cuatro_ojos;
+ALTER TABLE publicidad.version_pagina_enlaces DROP CONSTRAINT IF EXISTS ck_version_pagina_enlaces_rechazo;
+ALTER TABLE publicidad.version_pagina_enlaces
+  ADD CONSTRAINT ck_version_pagina_enlaces_cuatro_ojos CHECK (
+        (via = 'LISTA_PERMITIDA' AND resuelta_por IS NULL AND estado IN ('PUBLICADA', 'REEMPLAZADA'))
+     OR (via = 'OTRA_PERSONA' AND (
+            (estado IN ('PENDIENTE', 'REEMPLAZADA') AND resuelta_por IS NULL)
+         OR (estado IN ('PUBLICADA', 'RECHAZADA', 'REEMPLAZADA') AND resuelta_por IS NOT NULL
+             AND resuelta_en IS NOT NULL AND resuelta_por <> propuesta_por)))),
+  ADD CONSTRAINT ck_version_pagina_enlaces_rechazo CHECK (
+        estado <> 'RECHAZADA' OR length(btrim(coalesce(motivo_decision, ''))) > 0);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_version_pagina_enlaces_numero
+  ON publicidad.version_pagina_enlaces (pagina_enlaces_id, numero);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_version_pagina_enlaces_pendiente
+  ON publicidad.version_pagina_enlaces (pagina_enlaces_id)
+  WHERE estado = 'PENDIENTE';
+
+-- R-ENL-08 · un contador por recurso, dia, tipo y robot.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_apertura_diaria
+  ON publicidad.apertura_diaria (recurso_tipo, recurso_id, dia, tipo, robot);
 
 
 -- ---------------------------------------------------------------------
@@ -9753,6 +10248,96 @@ ALTER TABLE conversaciones.ticket_atencion
   AND (estado <> 'RESUELTO' OR resuelto_en IS NOT NULL)
   AND ((estado = 'CERRADO') = (cerrado_en IS NOT NULL))
   AND ((referencia_tipo IS NULL) = (referencia_id IS NULL)));
+
+-- R-TKT-05 · una sola resolucion, de alguien que no es parte, y el ticket espera al reclamo.
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_coherente;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_coherente CHECK (
+      ((estado = 'RESUELTO') = (resolucion IS NOT NULL))
+  AND ((resolucion IS NULL) = (motivo_resolucion IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_por IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_en IS NULL))
+  AND ((estado = 'CERRADO') = (causa_cierre IS NOT NULL))
+  AND ((causa_cierre IS NULL) = (cerrado_en IS NULL))
+  AND (estado <> 'EN_REVISION' OR respondido_en IS NOT NULL));
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_no_es_parte;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
+      cliente_id <> abierto_por
+  AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado IN ('RESUELTO', 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % ya termino y no se reescribe', OLD.id;
+  END IF;
+  IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id
+     OR NEW.compra_id IS DISTINCT FROM OLD.compra_id OR NEW.cliente_id IS DISTINCT FROM OLD.cliente_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.abierto_por IS DISTINCT FROM OLD.abierto_por OR NEW.motivo IS DISTINCT FROM OLD.motivo
+     OR NEW.monto IS DISTINCT FROM OLD.monto OR NEW.moneda IS DISTINCT FROM OLD.moneda
+     OR NEW.vence_respuesta_en IS DISTINCT FROM OLD.vence_respuesta_en
+     OR NEW.abierto_en IS DISTINCT FROM OLD.abierto_en THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % no cambia de partes, importe ni plazo', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_reclamo_entrega_guardas ON conversaciones.reclamo_entrega;
+CREATE TRIGGER tg_reclamo_entrega_guardas
+  BEFORE UPDATE ON conversaciones.reclamo_entrega
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_reclamo_guardas();
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_espera_al_reclamo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado IN ('RESUELTO', 'CERRADO') AND NEW.estado IS DISTINCT FROM OLD.estado
+     AND EXISTS (SELECT 1 FROM conversaciones.reclamo_entrega r
+                  WHERE r.ticket_atencion_id = NEW.id AND r.estado IN ('ESPERANDO_CLIENTE', 'EN_REVISION')) THEN
+    RAISE EXCEPTION 'R-TKT-05: el ticket % tiene un reclamo de entrega sin resolver', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_ticket_atencion_espera_al_reclamo ON conversaciones.ticket_atencion;
+CREATE TRIGGER tg_ticket_atencion_espera_al_reclamo
+  BEFORE UPDATE OF estado ON conversaciones.ticket_atencion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_espera_al_reclamo();
+
+-- R-TKT-06 · una encuesta de 1 a 5, y solo de un ticket cerrado (que no se reabre: R-TKT-02).
+ALTER TABLE conversaciones.encuesta_ticket DROP CONSTRAINT IF EXISTS ck_encuesta_ticket_escala;
+ALTER TABLE conversaciones.encuesta_ticket
+  ADD CONSTRAINT ck_encuesta_ticket_escala CHECK (puntaje BETWEEN 1 AND 5);
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM conversaciones.ticket_atencion t
+                  WHERE t.id = NEW.ticket_atencion_id AND t.estado = 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-06: el ticket % todavia no esta cerrado', NEW.ticket_atencion_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_encuesta_ticket_de_cerrado ON conversaciones.encuesta_ticket;
+CREATE TRIGGER tg_encuesta_ticket_de_cerrado
+  BEFORE INSERT ON conversaciones.encuesta_ticket
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado();
+
+-- R-TKT-07 · el titulo encuentra una sola respuesta activa, y nadie pisa el cambio de otro.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_respuesta_guardada_titulo_activa
+  ON conversaciones.respuesta_guardada (lower(titulo)) WHERE activa;
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_respuesta_version() RETURNS trigger AS $$
+BEGIN
+  IF NEW.version <> OLD.version + 1 THEN
+    RAISE EXCEPTION 'R-TKT-07: la respuesta guardada % avanza de a una version', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_respuesta_guardada_version ON conversaciones.respuesta_guardada;
+CREATE TRIGGER tg_respuesta_guardada_version
+  BEFORE UPDATE ON conversaciones.respuesta_guardada
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_respuesta_version();
 
 
 -- ---------------------------------------------------------------------

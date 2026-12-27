@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "grupos.votacion_frenada",
+  "description": "Carga de aportaya.grupos.votacion_frenada. Extraido de: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/FrenarVotacion.java",
+  "type": "object",
+  "properties": {
+    "grupoId": {
+      "type": "string"
+    },
+    "grupoNombre": {},
+    "tipo": {},
+    "usuarioIds": {}
+  },
+  "required": [
+    "grupoId",
+    "grupoNombre",
+    "tipo",
+    "usuarioIds"
+  ],
+  "additionalProperties": false
+}

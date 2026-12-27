@@ -50,6 +50,20 @@ class DocumentoNormalizadoTest {
                 .isEqualTo(Comparacion.IGUAL);
     }
 
+    @ParameterizedTest(name = "«{0}» con extension {1} y complemento {2}")
+    @DisplayName("limite: lo que viene aparte manda aunque el texto diga otra cosa")
+    @CsvSource({
+        "1234567-1B,      , 1A, ''  , 1A",
+        "LP 1234567,    SC,   , SC  , ''",
+        "12345671ALP,   SC, 2B, SC  , 2B",
+    })
+    void lasPartesAparteMandan(String texto, String extension, String complemento, String ext, String comp) {
+        var d = DocumentoNormalizado.de(texto, extension, complemento);
+        assertThat(d.numero()).isEqualTo("1234567");
+        assertThat(d.extension()).isEqualTo(ext);
+        assertThat(d.complemento()).isEqualTo(comp);
+    }
+
     @ParameterizedTest
     @DisplayName("invalido: un documento vacio no coincide con nada, ni con otro vacio")
     @CsvSource({"''", "' - . '", "'---'"})

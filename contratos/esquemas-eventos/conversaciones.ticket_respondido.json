@@ -5,6 +5,7 @@
   "type": "object",
   "properties": {
     "codigo": {},
+    "novedad": {},
     "personaId": {
       "type": "string"
     },
@@ -17,6 +18,7 @@
   },
   "required": [
     "codigo",
+    "novedad",
     "personaId",
     "secuencia",
     "ticketId"

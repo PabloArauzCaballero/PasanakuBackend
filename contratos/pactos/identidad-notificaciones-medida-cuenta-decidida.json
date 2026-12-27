@@ -1,0 +1,30 @@
+{
+ "productor": "identidad",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-134: se decidio una medida sobre la cuenta. Productor: EfectosDeMedida.emitirDecision.",
+ "topico": "aportaya.identidad.medida_cuenta_decidida",
+ "tipo": "identidad.medida_cuenta_decidida",
+ "agregado": "expediente_medida_cuenta",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "usuarioId": "uuid de la persona",
+  "resultado": "CONFIRMADA | DESESTIMADA (aditivo; sin el no se avisa)"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "resultado"
+ ],
+ "ejemplo": {
+  "usuarioId": "ea000000-0000-4000-8000-000000000401",
+  "resultado": "CONFIRMADA"
+ },
+ "garantias": [
+  "no lleva el motivo ni la respuesta: se leen en la app",
+  "un aviso por hecho; un evento anterior sin usuarioId no avisa a nadie"
+ ]
+}

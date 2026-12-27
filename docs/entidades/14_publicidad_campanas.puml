@@ -598,6 +598,96 @@ package "Creatividad y moderacion" {
 }
 
 ' ============================================================
+package "Enlaces para compartir (ADR-088)" {
+
+  class EnlaceCorto <<AR>> {
+    - id: UUID
+    - codigo: String <<al azar, no cambia nunca: esta impreso>>
+    - nombre: String
+    - destinoVigente: String <<NULL hasta que haya uno aprobado>>
+    - estado: String <<SIN_DESTINO | ACTIVO | PAUSADO>>
+    - venceEn: DateTime
+    - sinApp: String <<WEB | TIENDA>>
+    - version: Integer
+    - creadoPor: UUID
+    - creadoEn: DateTime
+    - actualizadoEn: DateTime
+    --
+    + proponerDestino(url, motivo)
+    + pausar(motivo)
+    + reanudar()
+    + redirige(ahora): Boolean
+  }
+
+  class PropuestaDestinoEnlace {
+    - id: UUID
+    - enlaceCortoId: UUID
+    - destino: String <<https>>
+    - anfitrion: String
+    - via: String <<LISTA_PERMITIDA | OTRA_PERSONA>>
+    - estado: String <<PENDIENTE | APROBADA | RECHAZADA | REEMPLAZADA>>
+    - motivo: String
+    - propuestaPor: UUID
+    - propuestaEn: DateTime
+    - resueltaPor: UUID <<distinta de propuestaPor>>
+    - resueltaEn: DateTime
+    - motivoDecision: String
+  }
+
+  class HistorialEnlace {
+    - id: UUID
+    - enlaceCortoId: UUID
+    - accion: String <<CREADO | DATOS_EDITADOS | DESTINO_PROPUESTO | DESTINO_PUBLICADO | DESTINO_RECHAZADO | PAUSADO | REANUDADO>>
+    - antes: String
+    - despues: String
+    - motivo: String
+    - hechoPor: UUID
+    - hechoEn: DateTime
+  }
+
+  class PaginaEnlaces <<AR>> {
+    - id: UUID
+    - codigo: String <<al azar, no cambia nunca>>
+    - nombre: String
+    - borrador: Json <<bloques tipados, sin HTML>>
+    - version: Integer
+    - versionPublicadaId: UUID <<NULL hasta publicar>>
+    - creadoPor: UUID
+    - creadoEn: DateTime
+    - actualizadoEn: DateTime
+    --
+    + guardarBorrador(bloques)
+    + publicar(motivo)
+    + restaurar(numero)
+  }
+
+  class VersionPaginaEnlaces {
+    - id: UUID
+    - paginaEnlacesId: UUID
+    - numero: Integer
+    - contenido: Json <<inmutable>>
+    - estado: String <<PENDIENTE | PUBLICADA | RECHAZADA | REEMPLAZADA>>
+    - via: String <<LISTA_PERMITIDA | OTRA_PERSONA>>
+    - restauradaDe: Integer
+    - propuestaPor: UUID
+    - propuestaEn: DateTime
+    - resueltaPor: UUID <<distinta de propuestaPor>>
+    - resueltaEn: DateTime
+    - motivoDecision: String
+  }
+
+  class AperturaDiaria {
+    - id: UUID
+    - recursoTipo: String <<ENLACE | PAGINA>>
+    - recursoId: UUID
+    - dia: Date <<hora de Bolivia>>
+    - tipo: String <<CLIC | ESCANEO | VISTA>>
+    - robot: Boolean
+    - total: Long
+  }
+}
+
+' ============================================================
 package "Entrega y facturacion" {
 
   class ImpresionAnuncio {
@@ -639,6 +729,28 @@ package "Entrega y facturacion" {
     - generadaEn: DateTime
     --
     + liquidar(): CuentaPorCobrar
+  }
+
+  class NotaCreditoPublicidad <<AR>> {
+    - id: UUID
+    - facturaPublicidadId: UUID
+    - motivo: String
+    - monto: Decimal
+    - moneda: String
+    - estado: String <<PENDIENTE | APROBADA | RECHAZADA>>
+    - solicitadaPor: UUID
+    - solicitadaEn: DateTime
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
+    --
+    + aprobar(otraPersona: UUID)
+    + rechazar(otraPersona: UUID)
+  }
+
+  class CobroDeFacturaPublicidad <<E>> {
+    - id: UUID
+    - facturaPublicidadId: UUID
+    - cobradoEn: DateTime
   }
 }
 
@@ -1139,6 +1251,89 @@ entity "fila_importacion_catalogo" as filimp {
   # publicacion_comercial_id : UUID <<FK, NULL>>
 }
 
+entity "enlace_corto" as enlcor {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(16) <<UQ>>
+  nombre : VARCHAR(80)
+  destino_vigente : VARCHAR(2048) <<NULL>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  vence_en : TIMESTAMPTZ <<NULL>>
+  sin_app : VARCHAR(8) <<NULL, CK>>
+  version : INTEGER <<CK: >= 1>>
+  creado_por : UUID <<M1>>
+  creado_en : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+}
+
+entity "propuesta_destino_enlace" as propdes {
+  * id : UUID <<PK>>
+  --
+  # enlace_corto_id : UUID <<FK, IDX>>
+  destino : VARCHAR(2048)
+  anfitrion : VARCHAR(253)
+  via : VARCHAR(16) <<CK>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  motivo : VARCHAR(300) <<NULL>>
+  propuesta_por : UUID <<M1>>
+  propuesta_en : TIMESTAMPTZ
+  resuelta_por : UUID <<NULL, M1>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_decision : VARCHAR(300) <<NULL>>
+}
+
+entity "historial_enlace" as histenl {
+  * id : UUID <<PK>>
+  --
+  # enlace_corto_id : UUID <<FK, IDX>>
+  accion : VARCHAR(20) <<CK>>
+  antes : VARCHAR(2048) <<NULL>>
+  despues : VARCHAR(2048) <<NULL>>
+  motivo : VARCHAR(300) <<NULL>>
+  hecho_por : UUID <<M1>>
+  hecho_en : TIMESTAMPTZ
+}
+
+entity "pagina_enlaces" as pagenl {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(16) <<UQ>>
+  nombre : VARCHAR(80)
+  borrador : JSONB
+  version : INTEGER <<CK: >= 1>>
+  version_publicada_id : UUID <<NULL>>
+  creado_por : UUID <<M1>>
+  creado_en : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+}
+
+entity "version_pagina_enlaces" as verpag {
+  * id : UUID <<PK>>
+  --
+  # pagina_enlaces_id : UUID <<FK, IDX>>
+  numero : INTEGER <<CK: >= 1>>
+  contenido : JSONB
+  estado : VARCHAR(12) <<CK, IDX>>
+  via : VARCHAR(16) <<CK>>
+  restaurada_de : INTEGER <<NULL>>
+  propuesta_por : UUID <<M1>>
+  propuesta_en : TIMESTAMPTZ
+  resuelta_por : UUID <<NULL, M1>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_decision : VARCHAR(300) <<NULL>>
+}
+
+entity "apertura_diaria" as apedia {
+  * id : UUID <<PK>>
+  --
+  recurso_tipo : VARCHAR(8) <<CK>>
+  recurso_id : UUID
+  dia : DATE
+  tipo : VARCHAR(8) <<CK>>
+  robot : BOOLEAN
+  total : BIGINT <<CK: >= 0>>
+}
+
 entity "termino_sentimiento" as termsen {
   * id : UUID <<PK>>
   --
@@ -1294,6 +1489,27 @@ entity "linea_factura_publicidad" as linfacpub {
   moneda : CHAR(3)
 }
 
+entity "nota_credito_publicidad" as ncpub {
+  * id : UUID <<PK>>
+  --
+  # factura_publicidad_id : UUID <<FK, IDX>>
+  motivo : VARCHAR(500)
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  estado : VARCHAR(10) <<CK, IDX>>
+  solicitada_por : UUID
+  solicitada_en : TIMESTAMPTZ
+  resuelta_por : UUID <<NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "cobro_de_factura_publicidad" as cobfacpub {
+  * id : UUID <<PK>>
+  --
+  # factura_publicidad_id : UUID <<FK, NULL, IDX>>
+  cobrado_en : TIMESTAMPTZ <<NULL>>
+}
+
 anunc ||--o| cuentapub : "opera"
 cuentapub ||--o{ campub : "financia"
 campub ||--|{ conjanun : "reparte en"
@@ -1308,6 +1524,8 @@ impanun ||--o| clicanun : "puede derivar en"
 clicanun ||--o| convanun : "puede derivar en"
 cuentapub ||--o{ facpub : "liquida"
 facpub ||--|{ linfacpub : "detalla"
+facpub ||--o{ ncpub : "se corrige con"
+facpub |o--o{ cobfacpub : "se cobra en"
 campub ||--o{ linfacpub : "se cobra en"
 
 sociocom ||--o{ pubcom : "ofrece"
@@ -1462,6 +1680,16 @@ note bottom of expkyb
   cumplimiento (sin FK entre servicios, ADR-017).
   Los documentos viven en MinIO (ADR-034); aca solo
   la clave del objeto y su huella.
+end note
+
+enlcor ||--o{ propdes : "destinos propuestos"
+pagenl ||--o{ verpag : "versiones"
+enlcor ||--o{ histenl : "quien cambio que"
+
+note bottom of enlcor
+  R-ENL-01/02 (ADR-088): el codigo no cambia; ACTIVO exige
+  un destino aprobado. Los *_por son usuario.id (M1) por
+  REFERENCIA LOGICA, sin clave foranea (regla 98.1.1).
 end note
 
 note bottom of impcat

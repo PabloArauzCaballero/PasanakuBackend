@@ -103,6 +103,16 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-27 · CU-11/CU-149: leer la cuenta de cobro de un negocio deja rastro con el negocio como afectado.
+    ("registro_acceso_datos", "socio_afectado_id"),
+    # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
+    ("movimiento_contable", "auxiliar_id"),
+    # 2026-12-27 · E13 (H1.S1.M3, H4.S1.M3): si el rol es raiz de la matriz o un duplicado. NULL en las especialidades,
+    # en los roles creados por la empresa y en las filas de antes hasta que corre la semilla.
+    ("rol", "clase_catalogo"),
+    # 2026-12-27 · CU-19: el caso desde el que se pidio el reembolso (R-BIL-58). NULL en los de antes: no se sabe.
+    ("reembolso", "origen_clase"),
+    ("reembolso", "origen_id"),
     # 2026-12-27 · CU-145: la version de un cambio de acceso que no se pudo aplicar. NULL en las filas de antes: no hay ninguna.
     ("miembro_socio_chat", "version_sin_aplicar"),
     # 2026-12-27 · R-GRP-24: el tope del recargo que fijo el grupo, en su moneda. NULL en los de antes y en los que no lo
@@ -697,6 +707,14 @@ VALORES = {
         ["PARTICIPACION_ACCIONARIA", "CONTROL_EFECTIVO", "REPRESENTACION_LEGAL", "OTRO"],
     ("capacitacion_cumplimiento", "modalidad"):
         ["PRESENCIAL", "VIRTUAL", "MIXTA", "AUTOESTUDIO"],
+    ("reembolso", "origen_clase"):
+        ["RECLAMO", "TICKET"],
+    ("tarea_de_reclamo", "origen_clase"):
+        ["COMISION", "REEMBOLSO"],
+    ("tarea_de_reclamo", "estado"):
+        ["PENDIENTE", "TOMADA", "RESUELTA"],
+    ("tarea_de_reclamo", "decision"):
+        ["SE_PIDIO_OTRA", "SE_VOLVIO_A_RESPONDER", "NO_CORRESPONDE"],
     ("instancia_reclamo", "estado"):
         ["PRESENTADA", "EN_TRAMITE", "RESUELTA", "DESISTIDA"],
     ("reclamo_cliente", "canal_ingreso"):
@@ -1086,7 +1104,9 @@ def generar():
              "-- saltear si ya está— es lo que hace que un ON DELETE cambiado en el",
              "-- modelo quede corregido al reaplicar.", ""]
         for tabla, col, destino, nulo in sorted(set(fks_mod)):
-            accion = "ON DELETE SET NULL" if nulo else "ON DELETE RESTRICT"
+            # El rastro de lectura es append-only: aunque el afectado pueda ser un negocio, borrar a la persona sigue prohibido.
+            fija = (tabla, col) == ("registro_acceso_datos", "usuario_afectado_id")
+            accion = "ON DELETE SET NULL" if nulo and not fija else "ON DELETE RESTRICT"
             L.append(f"ALTER TABLE {q(tabla)} "
                      f"DROP CONSTRAINT IF EXISTS {ident('fk', tabla, col)};")
             L.append(f"ALTER TABLE {q(tabla)}")
@@ -1520,6 +1540,8 @@ def escribir_permisos_finales():
           "--   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.",
           "REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;",
           "GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;",
+          "-- R-CTB-26 · los pasos de un caso los escribe la base (tg_caso_contable_paso); el servicio no puede inventar uno.",
+          "REVOKE INSERT ON nucleo_financiero.paso_caso_contable FROM svc_nucleo_financiero;",
           ""]
     L += _grants_de_borrado()
     L += _revocaciones_de_escritura()

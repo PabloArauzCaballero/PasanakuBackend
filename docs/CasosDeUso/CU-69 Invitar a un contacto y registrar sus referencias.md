@@ -101,7 +101,8 @@ anule.
    quedan sin uso), y la app se lo avisa a quien pide antes de tocar «Pedir unirme». Con las mismas
    precondiciones de [[CU-68 Postular a un grupo y ser emparejado]] (KYC, restricciones,
    reputación, cupos). El organizador la acepta o la rechaza (CU-68).
-5. Repetir el pedido devuelve la misma solicitud pendiente: no se crean dos.
+5. Repetir el pedido devuelve la misma solicitud pendiente: no se crean dos. Al abrir el enlace con un
+   pedido propio esperando (`yaPediste`), la app lo dice y no ofrece pedir de nuevo.
 
 | # | Situación | Resultado |
 | :-: | --- | --- |

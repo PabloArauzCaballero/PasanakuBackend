@@ -12,6 +12,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,42 +70,52 @@ public class CU58DescargarExportacion {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         datos.conContexto(ctx, dsl -> {
-            // La fila se toma para actualizar: dos descargas simultaneas contarian una
-            // sola y el tope dejaria de ser tope justo cuando mas importa.
-            var exportacion = reportes.exportacion(dsl, exportacionId)
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(58, 5), "Esa exportacion no existe."));
-
-            // H13.S1.M2 · la exportacion es de quien pidio el reporte. Otro auditor con el mismo
-            // permiso recibe EXACTAMENTE la respuesta de una exportacion que no existe: decirle
-            // «es de otro» ya seria contarle que existe.
-            UUID solicitante =
-                    reportes.solicitanteDe(dsl, exportacion.ejecucionId()).orElse(null);
-            if (!ctx.usuarioId().equals(solicitante)) {
-                throw new ErrorDeNegocio(CodigoError.de(58, 5), "Esa exportacion no existe.");
-            }
-
-            // AP-CU58-05
-            if (!exportacion.expiraEn().isAfter(ahora)) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(58, 5), "Esa exportacion vencio: hay que volver a pedir el reporte.");
-            }
-            // AP-CU58-06
-            if (exportacion.descargas() >= topeDeDescargas) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(58, 6),
-                        "Se agotaron las descargas de ese archivo: hay que pedirlo de nuevo, con justificacion.");
-            }
-
-            reportes.contarDescarga(dsl, exportacionId);
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "auditoria.reporte_descargado",
-                            "exportacion_reporte",
-                            exportacionId,
-                            Map.of("descargadoPor", ctx.usuarioId().toString()),
-                            UUID.fromString(ctx.traza().id())));
+            autorizar(dsl, exportacionId, ctx, ahora);
+            contar(dsl, exportacionId, ctx);
             return null;
         });
+    }
+
+    /** Las condiciones de una entrega: que exista, sea de quien la pide, no haya vencido y le queden descargas. */
+    ReporteRepositorio.Exportacion autorizar(
+            DSLContext dsl, UUID exportacionId, ContextoSesion ctx, OffsetDateTime ahora) {
+        // La fila se toma para actualizar: dos descargas simultaneas contarian una
+        // sola y el tope dejaria de ser tope justo cuando mas importa.
+        var exportacion = reportes.exportacion(dsl, exportacionId)
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(58, 5), "Esa exportacion no existe."));
+
+        // H13.S1.M2 · la exportacion es de quien pidio el reporte. Otro auditor con el mismo
+        // permiso recibe EXACTAMENTE la respuesta de una exportacion que no existe: decirle
+        // «es de otro» ya seria contarle que existe.
+        UUID solicitante =
+                reportes.solicitanteDe(dsl, exportacion.ejecucionId()).orElse(null);
+        if (!ctx.usuarioId().equals(solicitante)) {
+            throw new ErrorDeNegocio(CodigoError.de(58, 5), "Esa exportacion no existe.");
+        }
+
+        // AP-CU58-05
+        if (!exportacion.expiraEn().isAfter(ahora)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(58, 5), "Esa exportacion vencio: hay que volver a pedir el reporte.");
+        }
+        // AP-CU58-06
+        if (exportacion.descargas() >= topeDeDescargas) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(58, 6),
+                    "Se agotaron las descargas de ese archivo: hay que pedirlo de nuevo, con justificacion.");
+        }
+        return exportacion;
+    }
+
+    void contar(DSLContext dsl, UUID exportacionId, ContextoSesion ctx) {
+        reportes.contarDescarga(dsl, exportacionId);
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "auditoria.reporte_descargado",
+                        "exportacion_reporte",
+                        exportacionId,
+                        Map.of("descargadoPor", ctx.usuarioId().toString()),
+                        UUID.fromString(ctx.traza().id())));
     }
 }

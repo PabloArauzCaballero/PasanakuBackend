@@ -88,6 +88,7 @@ ESQUEMA = {
 LIBRO_CONTABLE = {
     "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario", "control_saldo_contable",
     "hecho_contable_recibido",
+    "control_contable", "resultado_control_contable", "caso_contable", "paso_caso_contable",
 }
 
 # ADR-029 · catalogo: parametros que TODO servicio LEE para denegar por omision
@@ -417,7 +418,7 @@ PREFIJOS = {
     # MKT Ola 2 (ADR-065): un prefijo propio por servicio para lo de los socios, asi el generador de OpenAPI
     # arma una interfaz aparte (UsuariosDeSocioApi, BilleterasDeSocioApi, CribadosApi, SociosApi) y los lotes de
     # la Ola 2 no comparten controladores con los de la Ola 1.
-    "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/cuenta", "/usuarios-de-socio"],
+    "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/recuperaciones-asistidas", "/cuenta", "/usuarios-de-socio"],
     "grupos":            ["/grupos", "/turnos", "/acuerdos"],
     "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba", "/extractos"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
@@ -431,7 +432,7 @@ PREFIJOS = {
     "tarifas":           ["/tarifas", "/comisiones", "/facturas"],
     "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
     "erp":               ["/erp"],
-    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios", "/anuncios"],
+    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios", "/anuncios", "/enlaces", "/paginas-de-enlaces"],
     "inversiones":       ["/inversiones"],
     # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
     # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de
@@ -483,6 +484,8 @@ RUTAS_SENSIBLES = {
     # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
     "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros",
                           "/plataforma/errores-de-cliente"],  # CU-189: recepcion publica
+    # CU-185 y CU-186: sin sesion, y cada apertura se cuenta: la tasa evita que una sola IP infle las cifras.
+    "publicidad":        ["/enlaces/ir", "/paginas-de-enlaces/publicas"],
 }
 
 # Tope propio por IP de una operacion publica, ademas del de RUTAS_SENSIBLES. CU-189: con 10 por segundo una sola IP
@@ -495,7 +498,8 @@ LIMITES_POR_IP = {
 # Los avisos firmados de la pasarela: sin sesion, los autentica la firma. El tope por IP y el tamano cortan antes de que el
 # servicio calcule nada. Son propios y no los de RUTAS_SENSIBLES por dos motivos: la pasarela llama siempre desde pocas IP y
 # en rafaga (10 por segundo la frenaria), y el conteo es del propio Kong, no de Redis: sin Redis los pagos tienen que seguir
-# entrando. El que recibe 429 no se pierde: la pasarela reintenta. Tamano: los dos contratos admiten 16384 letras, que en
+# entrando. Que la pasarela reintente tras un 429 NO esta confirmado: es condicion antes de contratarla; si no reintenta,
+# ese aviso se pierde y el pago se ve recien al consultar al banco. Tamano: los dos contratos admiten 16384 letras, que en
 # UTF-8 son 64 KB como mucho; el tope general del borde es 12 MB.
 AVISOS_DE_PASARELA = {"recibirWebhookPasarela", "recibirAvisoDeRecarga"}
 LIMITE_DE_AVISOS = {"second": 30, "minute": 900}
@@ -587,6 +591,8 @@ APPEND_ONLY = {
     "indicador_kpi",
     # ADR-098 · lo publicado a las areas no cambia: la diferencia delataria la operacion.
     "indicador_publicado",
+    # ADR-098 · el aviso de umbral ya enviado es un hecho: su unicidad por dia es el tope.
+    "aviso_emitido",
     # L6 (2026-12-12) · un despliegue o un respaldo registrado es un hecho de plataforma: se corrige con otra fila.
     "despliegue_registrado", "respaldo_registrado",
     "evento_reputacion", "registro_sellado", "bitacora_evento",
@@ -607,6 +613,10 @@ APPEND_ONLY = {
     "control_saldo_contable",
     # ALR-62 · la constancia de cada corrida del pago automatico: retocarla esconderia cuotas sin pedir.
     "corrida_pago_automatico",
+    # R-CTB-25 y 26 · que se comparo, que dio y quien miro cada caso.
+    "control_contable", "resultado_control_contable", "paso_caso_contable",
+    # R-GRP-25 · quien freno una votacion y por que: retocarlo taparia al responsable.
+    "freno_acuerdo",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # R-CTB-21 (ADR-097) · cada extracto entregado prueba que se entrego: corregirlo es emitir otro.
@@ -649,13 +659,16 @@ APPEND_ONLY = {
     # --- M14: publicidad y campañas ---
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",
     "linea_factura_publicidad",
+    # Quien cambio que en un enlace (CU-185): se corrige con otra fila, nunca reescribiendo.
+    "historial_enlace",
     # --- M17: conversaciones (ADR-071) ---
     # El feed de cambios de una conversacion es lo que se reanuda tras un corte: reescribirlo
     # haria que dos clientes reanuden historias distintas (R-CON-03).
     "evento_conversacion",
     # ADR-075: lo que se dijeron la persona y soporte, las notas internas y el historial del ticket son
     # evidencia de atencion. No se editan ni se borran: se agrega (R-TKT-01).
-    "mensaje_ticket", "nota_ticket", "evento_ticket",
+    "mensaje_ticket", "nota_ticket", "evento_ticket", "encuesta_ticket",
+    "version_respuesta_guardada",
     # --- M15: inversiones voluntarias ---
     # Lo que la persona acepto, lo que se devengo, lo que se publico y lo que se
     # documento no se corrige: se agrega una fila nueva (contra-movimiento).
@@ -708,6 +721,8 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-27 · CU-241: se comparte con cualquiera de las areas por cargo; la base ya aplicada solo tenia tres.
+    "area_de_tablero": ["area"],
     # 2026-12-25 · CU-25 (condicion 261): el recargo de un descargo aceptado se devuelve. Sin esta entrada la base ya aplicada lo
     # rechaza.
     "reembolso": ["monto", "motivo"],

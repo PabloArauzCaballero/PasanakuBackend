@@ -108,6 +108,7 @@ public class CU93SancionarOrganizador {
                             sancionId,
                             Map.of(
                                     "organizadorId", organizador.id().toString(),
+                                    "usuarioId", organizador.usuarioId().toString(),
                                     "tipo", entrada.tipo(),
                                     "motivo", entrada.motivo(),
                                     "puedeApelarHasta",
@@ -216,9 +217,9 @@ public class CU93SancionarOrganizador {
             String estadoDeLaSancion = entrada.aceptada() ? "REVOCADA" : "VIGENTE";
             desempenos.cambiarEstadoDeSancion(dsl, sancion.id(), "APELADA", estadoDeLaSancion);
 
+            var organizador =
+                    organizadores.bloquear(dsl, sancion.organizadorId()).orElseThrow();
             if (entrada.aceptada()) {
-                var organizador =
-                        organizadores.bloquear(dsl, sancion.organizadorId()).orElseThrow();
                 organizadores.cambiarEstado(dsl, organizador.id(), "HABILITADO", organizador.version(), ahora);
             }
 
@@ -229,9 +230,14 @@ public class CU93SancionarOrganizador {
                             "apelacion_sancion_org",
                             apelacionId,
                             Map.of(
-                                    "sancionId", sancion.id().toString(),
-                                    "resultado", estadoDeLaApelacion,
-                                    "estadoDeLaSancion", estadoDeLaSancion),
+                                    "sancionId",
+                                    sancion.id().toString(),
+                                    "usuarioId",
+                                    organizador.usuarioId().toString(),
+                                    "resultado",
+                                    estadoDeLaApelacion,
+                                    "estadoDeLaSancion",
+                                    estadoDeLaSancion),
                             UUID.fromString(ctx.traza().id())));
 
             return new SalidaResolucion(apelacionId, estadoDeLaApelacion, estadoDeLaSancion);

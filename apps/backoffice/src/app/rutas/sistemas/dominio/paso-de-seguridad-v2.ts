@@ -53,6 +53,8 @@ export const AUDIENCIA_SIN_MONTO = {
   ROTAR_CUENTA_DE_SERVICIO: 'aportaya-identidad',
   REVOCAR_CUENTA_DE_SERVICIO: 'aportaya-identidad',
   APROBAR_RECUPERACION: 'aportaya-identidad',
+  VERIFICAR_RECUPERACION_DE_PERSONA: 'aportaya-identidad',
+  APROBAR_RECUPERACION_DE_PERSONA: 'aportaya-identidad',
   REVELAR_DATO_DE_PARTICIPANTE: 'aportaya-identidad',
   DECIDIR_MEDIDA: 'aportaya-identidad',
   RESOLVER_MEDIDA: 'aportaya-identidad',

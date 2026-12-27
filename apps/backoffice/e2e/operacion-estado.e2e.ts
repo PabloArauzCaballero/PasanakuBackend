@@ -25,7 +25,7 @@ import { permisosDeCargo } from './apoyo/cargos'
  */
 test.describe('operacion/estado — tabla canónica', () => {
   test.beforeEach(async ({ page }) => {
-    await iniciarSesionDePrueba(page, permisosDeCargo('TESORERIA'))
+    await iniciarSesionDePrueba(page, permisosDeCargo('ADMIN_PLATAFORMA'))
     await navegarSinRecargar(page, '/operacion/estado')
     // `navegarSinRecargar` no espera el render: a diferencia de un `expect(...).toBeVisible()`,
     // `.count()` (usado más abajo) no reintenta solo, así que sin este `await` explícito una
@@ -65,7 +65,7 @@ test('sin el permiso de operación, la ruta redirige a /tablero (canMatch real)'
   await expect(page).toHaveURL(/\/tablero$/)
 })
 
-// El servidor pide TABLERO_SISTEMAS_VER o AUDITORIA_LEER. Soporte entra a Operación pero no tiene ninguno de los dos.
+// El servidor pide TABLERO_SISTEMAS_VER. Soporte entra a Operación pero no lo tiene.
 test('Soporte abre Operación y no el estado de los servicios', async ({ page }) => {
   await iniciarSesionDePrueba(page, permisosDeCargo('SOPORTE'))
   await navegarSinRecargar(page, '/operacion/reclamos')
@@ -122,7 +122,8 @@ test.describe('operacion/estado — salud consultada', () => {
   })
 
   test('sin permiso (403): lo dice y ninguna fila inventa «arriba»', async ({ page }) => {
-    await conSalud(page, { estado: 403 }, permisosDeCargo('TESORERIA'))
+    // El 403 lo pone el doble: la sesión es de quien abre la pantalla (permiso retirado o servidor más estricto).
+    await conSalud(page, { estado: 403 }, permisosDeCargo('ADMIN_PLATAFORMA'))
     await expect(page.getByText(/Tu rol no puede ver la salud/)).toBeVisible()
     await expect(page.locator('table tbody')).not.toContainText('arriba')
     await capturar(page, 'estado', 'salud-sin-permiso', 'movil', 'light')
@@ -145,4 +146,14 @@ test.describe('operacion/estado — salud consultada', () => {
     await capturar(page, 'estado', 'salud-consultando', 'movil', 'light')
     await capturar(page, 'estado', 'salud-consultando', 'escritorio', 'dark')
   })
+})
+
+/** El estado de los servicios es de Sistemas: auditar el dinero no la abre, ni por la tarjeta ni por la dirección. */
+test('operacion/estado — Tesorería no la ve y la dirección directa la devuelve al tablero', async ({ page }) => {
+  await iniciarSesionDePrueba(page, permisosDeCargo('TESORERIA'))
+  await expect(page.locator('ul.accesos').getByRole('link', { name: /Operación/ }).first()).toBeVisible()
+  await expect(page.locator('ul.accesos').getByRole('link', { name: /Arquitectura y estado/ })).toHaveCount(0)
+  await navegarSinRecargar(page, '/operacion/estado')
+  await expect(page).toHaveURL(/\/tablero$/)
+  await expect(page.locator('table[role="table"]')).toHaveCount(0)
 })

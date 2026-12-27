@@ -1,0 +1,42 @@
+{
+ "productor": "garantia",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-27: restriccion por una deuda firme. Productor: CU27RestringirDeudor.",
+ "topico": "aportaya.garantia.usuario_restringido",
+ "tipo": "garantia.usuario_restringido",
+ "agregado": "lista_restriccion_interna",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "restriccionId": "uuid (aditivo): sin el no se avisa",
+  "usuarioId": "uuid de la persona",
+  "nivel": "OBSERVACION | LIMITADO | VETADO: NO se avisa",
+  "motivo": "texto del gestor: NO se avisa",
+  "montoAdeudado": "cadena decimal: NO se avisa",
+  "puedeSeguir": "lo que sigue abierto: PAGAR_DEUDA,VER_ESTADO",
+  "vigenteHasta": "ISO-8601 con zona, o INDEFINIDA"
+ },
+ "consumidorExige": [
+  "restriccionId",
+  "usuarioId",
+  "vigenteHasta"
+ ],
+ "ejemplo": {
+  "restriccionId": "ea000000-0000-4000-8000-000000000501",
+  "usuarioId": "ea000000-0000-4000-8000-000000000502",
+  "nivel": "LIMITADO",
+  "motivo": "sintetico",
+  "montoAdeudado": "800.00",
+  "puedeSeguir": "PAGAR_DEUDA,VER_ESTADO",
+  "vigenteHasta": "2027-06-08T12:00Z"
+ },
+ "garantias": [
+  "un aviso por restriccion; ni el motivo ni la deuda van en el aviso",
+  "si el levantamiento llego antes, este no sale",
+  "un evento anterior sin restriccionId no avisa a nadie"
+ ]
+}

@@ -38,16 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConsultarListadosDeErp {
 
-    static final List<String> ESTADOS_PRESUPUESTO = List.of("BORRADOR", "APROBADO", "CERRADO");
-    static final List<String> ESTADOS_PROVEEDOR = List.of("ACTIVO", "BLOQUEADO", "INACTIVO");
-    static final List<String> ESTADOS_ORDEN =
-            List.of("BORRADOR", "APROBADA", "RECIBIDA_PARCIAL", "RECIBIDA_TOTAL", "CANCELADA");
-    static final List<String> ESTADOS_FACTURA =
-            List.of("REGISTRADA", "APROBADA", "PAGADA_PARCIAL", "PAGADA", "ANULADA");
-    static final List<String> ESTADOS_CUENTA =
-            List.of("PENDIENTE", "COBRADA_PARCIAL", "COBRADA", "INCOBRABLE", "ANULADA", "ACREDITADA");
-    static final List<String> ESTADOS_ACTIVO = List.of("ACTIVO", "DADO_DE_BAJA", "VENDIDO");
-
     private final Datos datos;
     private final ListadosDeErpRepositorio listados;
     private final ListadosDeTercerosRepositorio terceros;
@@ -82,7 +72,7 @@ public class ConsultarListadosDeErp {
     @Transactional(readOnly = true)
     public Pagina<Partida, LocalDate> partidas(
             Optional<UUID> ejercicioId, Filtro<LocalDate> filtro, ContextoSesion ctx) {
-        var estados = exigir(filtro, ESTADOS_PRESUPUESTO, CodigoError.de(101, 4));
+        var estados = exigir(filtro, EstadosDeListado.ESTADOS_PRESUPUESTO, CodigoError.de(101, 4));
         var items = datos
                 .conContexto(
                         ctx,
@@ -111,7 +101,7 @@ public class ConsultarListadosDeErp {
     @Transactional(readOnly = true)
     public Pagina<Proveedor, OffsetDateTime> proveedores(
             Optional<String> buscar, Filtro<OffsetDateTime> filtro, ContextoSesion ctx) {
-        var estados = exigir(filtro, ESTADOS_PROVEEDOR, CodigoError.de(102, 4));
+        var estados = exigir(filtro, EstadosDeListado.ESTADOS_PROVEEDOR, CodigoError.de(102, 4));
         String texto = buscar.map(String::strip).filter(t -> !t.isEmpty()).orElse(null);
         var items = datos
                 .conContexto(
@@ -132,7 +122,7 @@ public class ConsultarListadosDeErp {
     /** CU-102 · AP-CU102-04 si el filtro no es valido. */
     @Transactional(readOnly = true)
     public Pagina<Orden, OffsetDateTime> ordenes(Filtro<OffsetDateTime> filtro, ContextoSesion ctx) {
-        var estados = exigir(filtro, ESTADOS_ORDEN, CodigoError.de(102, 4));
+        var estados = exigir(filtro, EstadosDeListado.ESTADOS_ORDEN, CodigoError.de(102, 4));
         var items = datos
                 .conContexto(
                         ctx,
@@ -158,12 +148,32 @@ public class ConsultarListadosDeErp {
     /** CU-103 · AP-CU103-06 si el filtro no es valido. Quien pregunta es el sujeto del token. */
     @Transactional(readOnly = true)
     public Pagina<Factura, LocalDate> facturas(Filtro<LocalDate> filtro, ContextoSesion ctx) {
-        var estados = exigir(filtro, ESTADOS_FACTURA, CodigoError.de(103, 6));
+        return facturas(filtro, ctx, false);
+    }
+
+    /** CU-211 · AP-CU103-03 si la factura no pide segunda firma: a quien solo firma no se le dice si existe. */
+    @Transactional(readOnly = true)
+    public void exigirQuePidaSegundaFirma(UUID facturaId, ContextoSesion ctx) {
+        if (!datos.conContexto(ctx, dsl -> terceros.pideSegundaFirma(dsl, facturaId))) {
+            throw new ErrorDeNegocio(CodigoError.de(103, 3), "Esa factura no existe.");
+        }
+    }
+
+    /** Con {@code soloSegunda}, solo las que piden segunda firma (CU-211). */
+    @Transactional(readOnly = true)
+    public Pagina<Factura, LocalDate> facturas(Filtro<LocalDate> filtro, ContextoSesion ctx, boolean soloSegunda) {
+        var estados = exigir(filtro, EstadosDeListado.ESTADOS_FACTURA, CodigoError.de(103, 6));
         var items = datos
                 .conContexto(
                         ctx,
                         dsl -> terceros.facturas(
-                                dsl, ctx.usuarioId(), estados, desde(filtro), hasta(filtro), filtro.limite()))
+                                dsl,
+                                ctx.usuarioId(),
+                                estados,
+                                desde(filtro),
+                                hasta(filtro),
+                                filtro.limite(),
+                                soloSegunda))
                 .stream()
                 .map(f -> new Factura(
                         f.id(),
@@ -196,7 +206,7 @@ public class ConsultarListadosDeErp {
     /** CU-104 · AP-CU104-04 si el filtro no es valido. */
     @Transactional(readOnly = true)
     public Pagina<CuentaPorCobrar, LocalDate> cuentasPorCobrar(Filtro<LocalDate> filtro, ContextoSesion ctx) {
-        var estados = exigir(filtro, ESTADOS_CUENTA, CodigoError.de(104, 4));
+        var estados = exigir(filtro, EstadosDeListado.ESTADOS_CUENTA, CodigoError.de(104, 4));
         var items = datos
                 .conContexto(
                         ctx,
@@ -227,7 +237,7 @@ public class ConsultarListadosDeErp {
     /** CU-105 · AP-CU105-04 si el filtro no es valido. "Vigente" es el periodo que contiene hoy en La Paz. */
     @Transactional(readOnly = true)
     public Pagina<Activo, LocalDate> activos(Filtro<LocalDate> filtro, ContextoSesion ctx) {
-        var estados = exigir(filtro, ESTADOS_ACTIVO, CodigoError.de(105, 4));
+        var estados = exigir(filtro, EstadosDeListado.ESTADOS_ACTIVO, CodigoError.de(105, 4));
         LocalDate hoy = reloj.hoy();
         var items = datos
                 .conContexto(

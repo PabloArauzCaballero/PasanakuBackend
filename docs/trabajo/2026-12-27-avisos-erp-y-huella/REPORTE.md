@@ -14,7 +14,7 @@
 | H1.S1.M3 | Cada pago guarda a qué cuenta del proveedor salió | `CU103PagoConCuentaNuevaTest` |
 | H1.S2.M1 | La pantalla pide el número, con el error junto al campo y lo escrito intacto | `cuentas-de-proveedor.spec.ts`; 6 capturas miradas |
 | H2.S1.M1 | kyc cuenta los documentos que no puede comparar y las comparaciones por resultado | `ControlDeHuellasTest` |
-| H2.S1.M2 | `ALR-73`, con su procedimiento | contratos de alarmas, `test_avisos.py` |
+| H2.S1.M2 | `ALR-78`, con su procedimiento | contratos de alarmas, `test_avisos.py` |
 | H2.S1.M3 | Propuesta de recálculo, entregada a quien coordina | — |
 | H3.S1.M3 | La pantalla de Cumplimiento ya no arrastra la descarga de otro cargo | `tareas-por-rol.spec.ts`, `documentos-para-cumplimiento.spec.ts`, `coincidencias.e2e.ts` 7/7 |
 
@@ -31,7 +31,7 @@ ninguna
 - `evidencia/01-pruebas.txt` y `evidencia/02-salida-de-plata.txt`. Capturas: no versionadas.
 
 ## No cubierto
-- Pantallas y ERP sin pila completa; `ALR-73` no se disparó contra un Prometheus real.
+- Pantallas y ERP sin pila completa; `ALR-78` no se disparó contra un Prometheus real.
 - La pantalla de Cumplimiento sobre negocios no tuvo captura nueva: usa el mismo componente que la de coincidencias.
 - No se corrió la regresión de los demás módulos.
 

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router'
 import { ShellFinanciero } from './layout/shell-financiero'
 import { requiereAlguno, requierePermiso, requiereSesion } from './nucleo/permisos'
 import { PERMISOS_DE_TABLERO } from './rutas/tablero/propios/permisos-de-tablero'
+import { AREAS_PROPIAS, PERMISO_DE_TODOS_LOS_TABLEROS } from './rutas/tablero/dominio/areas-propias'
 import { requiereAutenticador } from './rutas/ingreso/autenticador/requiere-autenticador'
 import { requiereCorreoConfirmado } from './rutas/ingreso/correo/requiere-correo'
 
@@ -64,6 +65,21 @@ export const routes: Routes = [
         loadComponent: () => import('./rutas/tablero/tablero-por-rol').then((m) => m.TableroPorRol),
         data: { tipo: 'financiero' },
         title: 'Tablero financiero · AportaYa',
+      },
+      // Los tableros de las demás áreas: una sola pantalla, con los indicadores que el servidor diga.
+      ...Object.entries(AREAS_PROPIAS).map(([area, a]) => ({
+        path: `tablero/${area}`,
+        canMatch: [requiereAlguno(a.permiso, PERMISO_DE_TODOS_LOS_TABLEROS)],
+        loadComponent: () => import('./rutas/tablero/tablero-de-area').then((m) => m.TableroDeArea),
+        data: { area },
+        title: `${a.titulo} · AportaYa`,
+      })),
+      {
+        // CU-98 · metas y umbrales propios; qué indicadores ve cada uno y quién propone o aprueba lo decide el servidor.
+        path: 'tablero/metas',
+        canMatch: [requiereAlguno(...PERMISOS_DE_TABLERO)],
+        loadComponent: () => import('./rutas/tablero/metas/metas-y-avisos').then((m) => m.MetasYAvisos),
+        title: 'Metas y avisos · AportaYa',
       },
       // CU-240 · los tableros que arma cada persona. `nuevo` va antes que `:id`.
       {
@@ -164,6 +180,12 @@ export const routes: Routes = [
         path: 'publicidad',
         canMatch: [requierePermiso('ver:publicidad')],
         loadChildren: () => import('./rutas/publicidad/publicidad.routes').then((m) => m.rutasPublicidad),
+      },
+      {
+        // CU-185 · enlaces cortos con QR: los administra comercial, sin ser de sistemas.
+        path: 'enlaces',
+        canMatch: [requierePermiso('ver:enlaces')],
+        loadChildren: () => import('./rutas/enlaces/enlaces.routes').then((m) => m.rutasEnlaces),
       },
       { path: 'acceso', loadChildren: () => import('./rutas/acceso/acceso.routes').then((m) => m.rutasAcceso) },
       { path: 'perfil', loadChildren: () => import('./rutas/perfil/perfil.routes').then((m) => m.rutasPerfil) },

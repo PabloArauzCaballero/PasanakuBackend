@@ -29,6 +29,17 @@ export const textosTablero = {
     ],
   },
   accesos: { titulo: 'Accesos' },
+  descarga: {
+    csv: 'Bajar en planilla (CSV)',
+    pdf: 'Bajar en PDF',
+    alcance: 'Trae todos los indicadores que podés ver en este período. Lo oculto sale sin número y con su motivo.',
+    fallo: 'No se pudo bajar el archivo. Probá de nuevo en unos segundos; si era un PDF, podés pedirlo en planilla.',
+  },
+  area: {
+    grupo: 'Indicadores del área',
+    falloLista: 'No se pudo saber qué indicadores tiene este tablero.',
+    reintentar: 'Reintentar',
+  },
   porRol: {
     financiero: {
       titulo: 'Tablero financiero',

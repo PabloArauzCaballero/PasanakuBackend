@@ -139,3 +139,49 @@ describe('Devoluciones por autorizar · CU-14, CU-19 y CU-33', () => {
     expect(boton(f, 'Ver más')).toBeUndefined()
   })
 })
+
+describe('Devoluciones por autorizar · la fecha límite del reclamo (CU-52)', () => {
+  let http: HttpTestingController
+  beforeEach(() => (http = configurar()))
+  const limites = () => http.expectOne((r) => r.url === `${GW}/reclamos/limites`)
+
+  async function conReclamo() {
+    const f = await montar(PantallaPorAutorizar, ['REVERSO_AUTORIZAR'])
+    pedido('comisiones').flush({ items: [comision({ reclamoId: ID(9) })] })
+    pedido('reversos').flush({ items: [] })
+    pedido('reembolsos').flush({ items: [] })
+    await asentar(f)
+    return f
+  }
+
+  it('correcto · lo que nació de un reclamo muestra hasta cuándo y avisa antes de vencer', async () => {
+    const f = await conReclamo()
+    const req = limites()
+    expect(req.request.params.get('reclamos')).toBe(ID(9))
+    req.flush([{ reclamoId: ID(9), limiteVigente: '2099-01-10T23:00:00Z', abierto: true, porVencer: true }])
+    await asentar(f)
+    expect(texto(f)).toContain('Hay que contestarlo antes del')
+    expect(texto(f)).toContain('Por vencer')
+    expect(await axe(f.nativeElement)).toHaveNoViolations()
+  })
+
+  it('límite · ya vencido lo dice; ya contestado no alarma', async () => {
+    const f = await conReclamo()
+    limites().flush([{ reclamoId: ID(9), limiteVigente: '2026-01-10T23:00:00Z', abierto: true, porVencer: true }])
+    await asentar(f)
+    expect(texto(f)).toContain('Plazo vencido')
+    const g = await conReclamo()
+    limites().flush([{ reclamoId: ID(9), limiteVigente: '2026-01-10T23:00:00Z', abierto: false, porVencer: false }])
+    await asentar(g)
+    expect(texto(g)).toContain('ya se contestó')
+    expect(texto(g)).not.toContain('Plazo vencido')
+  })
+
+  it('error · si no se puede consultar, la solicitud se ve y se puede firmar igual', async () => {
+    const f = await conReclamo()
+    limites().flush({}, { status: 503, statusText: 'x' })
+    await asentar(f)
+    expect(texto(f)).toContain('no pudimos consultar su fecha límite')
+    expect(boton(f, 'Autorizar')).toBeDefined()
+  })
+})

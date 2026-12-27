@@ -1,0 +1,9 @@
+section { display: grid; gap: var(--s4); min-width: 0; }
+h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+p:empty { display: none; }
+form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: var(--s4); align-items: start; }
+form > ap-boton { align-self: end; justify-self: start; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--s4); }
+li { display: grid; gap: var(--s2); justify-items: start; align-content: start; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+h3 { font-size: inherit; }
+li p { color: var(--text-2); }

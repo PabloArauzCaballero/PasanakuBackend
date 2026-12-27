@@ -1,0 +1,58 @@
+{
+  "servicio": "grupos",
+  "operacion": "buscarVotaciones",
+  "metodo": "get",
+  "ruta": "/acuerdos/votaciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "acuerdoId": "0784ba80-72d8-4792-855c-dd127a5d2212",
+          "grupoId": "285e3120-50dd-4d2c-8883-dc0c793c1e4c",
+          "grupoCodigo": "grupoCodigo",
+          "grupoNombre": "grupoNombre",
+          "tipo": "TRASPASO_CUPO",
+          "estado": "ABIERTO",
+          "descripcion": "descripcion",
+          "propuestoPor": "5bb6aa7a-b774-4c30-8cc2-664a132b76aa",
+          "votos": 0,
+          "abiertaEn": "2026-01-15T10:30:00Z",
+          "cierraEn": "2026-01-15T10:30:00Z",
+          "freno": {
+            "motivo": "motivo",
+            "frenadoPor": "d77d38e6-758b-4204-82f6-cae24d092aea",
+            "frenadoEn": "2026-01-15T10:30:00Z"
+          }
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "acuerdoId": "0784ba80-72d8-4792-855c-dd127a5d2212",
+          "grupoId": "285e3120-50dd-4d2c-8883-dc0c793c1e4c",
+          "grupoCodigo": "grupoCodigo",
+          "grupoNombre": "grupoNombre",
+          "tipo": "TRASPASO_CUPO",
+          "estado": "ABIERTO",
+          "descripcion": "descripcion",
+          "propuestoPor": "5bb6aa7a-b774-4c30-8cc2-664a132b76aa",
+          "votos": 0,
+          "abiertaEn": "2026-01-15T10:30:00Z",
+          "cierraEn": "2026-01-15T10:30:00Z",
+          "freno": {
+            "motivo": "motivo",
+            "frenadoPor": "d77d38e6-758b-4204-82f6-cae24d092aea",
+            "frenadoEn": "2026-01-15T10:30:00Z"
+          }
+        }
+      ]
+    }
+  }
+}

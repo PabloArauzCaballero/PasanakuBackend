@@ -1,0 +1,33 @@
+{
+ "productor": "aportes",
+ "consumidor": "cumplimiento y conversaciones",
+ "version": 1,
+ "descripcion": "Se rechazó o se retiró el reembolso de una cuota pedido desde un caso (CU-19, R-BIL-58). Productor: CU19RechazarReembolso por su outbox, solo si hubo caso. Consumidores: cumplimiento deja una tarea si el caso es un RECLAMO (ConsumidorDeReembolsosRechazadosKafka); conversaciones deja una nota interna y devuelve el caso si es un TICKET. Cada uno ignora el del otro. Lo comparten CU19CasoDeOrigenTest (productor) y las pruebas de los dos consumidores.",
+ "topico": "aportaya.aportes.reembolso_rechazado",
+ "tipo": "aportes.reembolso_rechazado",
+ "agregado": "reembolso",
+ "cabeceras": ["event_id", "correlation_id"],
+ "campos": {
+  "reembolsoId": "uuid del reembolso rechazado",
+  "origenClase": "RECLAMO o TICKET",
+  "origenId": "uuid del reclamo o del caso de soporte",
+  "motivo": "motivo codificado con el que se pidió; el texto del rechazo no viaja",
+  "retirada": "true si la retiró quien la pidió",
+  "rechazadaPor": "uuid de quien rechazó o retiró",
+  "rechazadaEn": "instante del rechazo, ISO-8601 con desfase"
+ },
+ "consumidorExige": ["reembolsoId", "origenClase", "origenId", "motivo", "retirada", "rechazadaPor", "rechazadaEn"],
+ "ejemplo": {
+  "reembolsoId": "f0000000-0000-4000-8000-000000000011",
+  "origenClase": "RECLAMO",
+  "origenId": "f0000000-0000-4000-8000-000000000002",
+  "motivo": "DUPLICADO",
+  "retirada": "false",
+  "rechazadaPor": "f0000000-0000-4000-8000-000000000003",
+  "rechazadaEn": "2026-12-27T15:00:00Z"
+ },
+ "garantias": [
+  "una tarea o una nota por reembolso, aunque el aviso llegue dos veces",
+  "sin importe, sin datos de la persona y sin el texto del rechazo"
+ ]
+}

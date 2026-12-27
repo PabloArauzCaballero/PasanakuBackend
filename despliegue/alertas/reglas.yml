@@ -42,6 +42,7 @@ parametros:
   sin_acreditar_minutos: 5  # minutos que puede esperar una plata cobrada y no sumada antes de avisar (provisorio)
   pendiente_horas: 24       # horas que un pendiente de Tesoreria puede seguir abierto antes de avisar (orquestadora, 2026-12-25)
   logro_dias: 30            # dias que un «Grupo perfecto» puede esperar que se cierre un expediente (provisorio)
+  reclamo_horas: 24         # horas antes del limite de un reclamo sin contestar para avisar (provisorio)
   compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
@@ -982,23 +983,6 @@ reglas:
     detector: |
       ceil(sum((aportaya_chat_accesos_sin_marcar_total - aportaya_chat_accesos_sin_marcar_total offset 15m) >= 0 or aportaya_chat_accesos_sin_marcar_total) > 0)
 
-  - id: ALR-73
-    nombre: huella_de_documento_sin_comparar
-    aviso: "Hay documentos que no se pueden comparar: la clave de las huellas no es la misma en identidad y en kyc."
-    enlace: /sistemas/servicios
-    descripcion: >-
-      kyc recibio del alta un documento sin huella o con la huella de otra clave. Mientras siga asi no se puede saber si ese
-      documento es de una persona parte de un negocio.
-    severidad: CRITICA
-    reservada: false
-    responsable_rol: SYSTEMS_ADMIN
-    escalamiento_rol: RESPONSABLE_SEGURIDAD
-    evento_notificable: OPERACION_SERVICIO_CON_ERRORES
-    runbook: docs/operacion/alarmas/ALR-73-huella-de-documento-sin-comparar.md
-    fuente: prometheus
-    detector: |
-      ceil(sum((aportaya_kyc_huella_sin_comparar_total - aportaya_kyc_huella_sin_comparar_total offset 15m) >= 0 or aportaya_kyc_huella_sin_comparar_total) > 0)
-
   - id: ALR-54
     nombre: caso_retenido
     aviso: "Hay operaciones o personas con avisos que no llegan al resto del sistema: uno falla y los que siguen lo esperan."
@@ -1077,6 +1061,84 @@ reglas:
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_devueltas_sin_saber_de_quien()
 
+  - id: ALR-73
+    nombre: diferencia_contable
+    aviso: "El libro contable no coincide con las billeteras o con el banco. Hay que explicar por qué en Contabilidad › Diferencias del libro."
+    enlace: /contabilidad/diferencias
+    descripcion: >-
+      El control de la madrugada encontro una diferencia y la volvio a encontrar en la corrida siguiente. Queda un caso por cada una, y
+      la alarma calla cuando estan todos cerrados: lo cierra una persona distinta de la que lo explica, con el control ya en cero.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: CONTABILIDAD
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_DIFERENCIA_CONTABLE
+    runbook: docs/operacion/alarmas/ALR-73-diferencia-contable.md
+    detector: |
+      SELECT casos_sin_cerrar FROM aportes.fn_ops_control_contable()
+    evidencia: |
+      SELECT casos_sin_cerrar, sin_explicar, desde, ultima_corrida FROM aportes.fn_ops_control_contable()
+
+  - id: ALR-74
+    nombre: control_contable_detenido
+    aviso: "El control diario del libro contable dejó de correr: si falta un asiento, no nos enteramos."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Pasaron mas de 26 horas desde el ultimo control del libro contra las billeteras y el banco, que corre a las 04:20 y a las 04:50 de
+      La Paz, o nunca corrio.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: CONTABILIDAD
+    evento_notificable: OPERACION_CONTROL_CONTABLE
+    runbook: docs/operacion/alarmas/ALR-74-control-contable-detenido.md
+    # Si nunca corrio, max() da NULL y tambien suena.
+    detector: |
+      SELECT CASE WHEN max(ultima_corrida) >= now() - make_interval(hours => 26) THEN 0 ELSE 1 END
+        FROM aportes.fn_ops_control_contable()
+    evidencia: |
+      SELECT ultima_corrida, sin_dato FROM aportes.fn_ops_control_contable()
+
+  # CU-52: lo que espera autorizacion muestra su fecha limite en el backoffice; esta avisa aunque nadie abra esa pantalla.
+  - id: ALR-77
+    nombre: reclamo_por_vencer
+    aviso: "Hay reclamos sin contestar con el plazo por vencer o vencido. Entrá a la bandeja; si alguno espera una devolución, pedí que la autoricen."
+    enlace: /operacion/reclamos
+    descripcion: >-
+      Reclamos ingresados o en analisis cuyo limite vigente ya paso o llega en las proximas horas. Incluye los que esperan que otra
+      persona autorice su devolucion. Cuenta reclamos.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: PUNTO_RECLAMO
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_RECLAMO_POR_VENCER
+    runbook: docs/operacion/alarmas/ALR-77-reclamo-por-vencer.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_reclamos_por_vencer(:reclamo_horas)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_reclamos_por_vencer(:reclamo_horas)
+
+# El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
+# un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
+outbox:
+  esquemas: [aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones,
+             kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia]
+  condicion: >-
+    (estado = 'PENDIENTE' AND ocurrido_en < now() - make_interval(mins => :cola_minutos))
+    OR (estado = 'TOMADO' AND tomado_en < now() - make_interval(mins => :cola_minutos))
+    OR estado = 'FALLIDO'
+  # ALR-54: el aviso `r` ya fallo, sigue sin salir, y hay otro posterior de su mismo agregado esperandolo. «Ya fallo» se mira
+  # por estado, intentos y proximo intento: rol_alarmas no lee el texto del error, y el rescate pone los intentos en cero.
+  retiene: >-
+    r.estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO')
+    AND (r.estado = 'FALLIDO' OR r.intentos > 0 OR r.proximo_intento_en IS NOT NULL)
+    AND r.ocurrido_en < now() - make_interval(mins => :cola_minutos)
+    AND EXISTS (SELECT 1 FROM {esquema}.evento_dominio p
+                 WHERE p.agregado_id = r.agregado_id AND p.estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO')
+                   AND (p.ocurrido_en, p.id) > (r.ocurrido_en, r.id))
+
   - id: ALR-50
     nombre: control_de_negocio_por_aclarar
     # Se enciende (borrando esta linea) cuando el proceso de E6 sepa callar fuera de Cumplimiento el codigo de una alarma reservada.
@@ -1117,3 +1179,20 @@ outbox:
     AND EXISTS (SELECT 1 FROM {esquema}.evento_dominio p
                  WHERE p.agregado_id = r.agregado_id AND p.estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO')
                    AND (p.ocurrido_en, p.id) > (r.ocurrido_en, r.id))
+
+  - id: ALR-78
+    nombre: huella_de_documento_sin_comparar
+    aviso: "Hay documentos que no se pueden comparar: la clave de las huellas no es la misma en identidad y en kyc."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      kyc recibio del alta un documento sin huella o con la huella de otra clave. Mientras siga asi no se puede saber si ese
+      documento es de una persona parte de un negocio.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_SERVICIO_CON_ERRORES
+    runbook: docs/operacion/alarmas/ALR-78-huella-de-documento-sin-comparar.md
+    fuente: prometheus
+    detector: |
+      ceil(sum((aportaya_kyc_huella_sin_comparar_total - aportaya_kyc_huella_sin_comparar_total offset 15m) >= 0 or aportaya_kyc_huella_sin_comparar_total) > 0)

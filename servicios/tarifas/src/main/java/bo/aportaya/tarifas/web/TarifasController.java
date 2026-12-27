@@ -239,7 +239,6 @@ public class TarifasController implements TarifasApi {
     /** Sistemas › Proveedores: el costo real de cada proveedor en un periodo, por moneda. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<List<CostoDeProveedor>> listarCostosDeProveedor(String periodo) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "tarifas/costos-de-proveedor");
         return ResponseEntity.ok(costos.delPeriodo(periodo, sesion.actual()).stream()

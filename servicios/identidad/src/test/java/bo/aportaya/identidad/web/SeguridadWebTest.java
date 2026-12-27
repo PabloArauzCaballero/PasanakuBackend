@@ -40,7 +40,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
-            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class,
+            bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente.class
         })
 @MockitoBean(
         types = {
@@ -54,6 +55,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             bo.aportaya.identidad.aplicacion.CU136GobernarCuentasDeServicio.class,
             bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante.class,
             bo.aportaya.identidad.aplicacion.CU134GestionarMedida.class,
+            bo.aportaya.identidad.aplicacion.CU134ExportarPadron.class,
             bo.aportaya.identidad.aplicacion.CU134LiberarEntrega.class,
             bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta.class,
             bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso.class,
@@ -156,6 +158,15 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     // CU-09 §4-§5: la persona que olvido su clave.
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU09PedirClaveOlvidada pedirClaveOlvidada;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09RecuperarConAyuda recuperarConAyuda;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09FrenarRecuperacionAsistida frenarRecuperacion;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09DecidirRecuperacionAsistida decidirRecuperacion;
 
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU09ConfirmarClaveOlvidada confirmarClaveOlvidada;

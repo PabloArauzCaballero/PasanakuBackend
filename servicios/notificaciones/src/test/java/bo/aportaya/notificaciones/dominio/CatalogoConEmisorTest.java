@@ -36,14 +36,12 @@ class CatalogoConEmisorTest {
             Map.entry("INICIO_SESION_NUEVO_DISPOSITIVO", EVENTO),
             Map.entry("INSIGNIA_OTORGADA", EVENTO),
             Map.entry("INVITACION_A_GRUPO", EVENTO),
-            Map.entry("MORA_APLICADA", EVENTO + " (aportes.recargo_generado)"),
             Map.entry("PLAN_REGULARIZACION_APROBADO", EVENTO),
             Map.entry("PROMESA_DE_PAGO_POR_VENCER", EVENTO),
             Map.entry("RECLAMO_RECIBIDO", EVENTO),
             Map.entry("RECLAMO_RESUELTO", EVENTO + " (cumplimiento.reclamo_respondido)"),
             Map.entry("REVERSO_APLICADO", "lo reemplazan APORTE_REVERTIDO y APORTE_ANULADO"),
             Map.entry("REVISION_KYC_REQUERIDA", CUMPLIMIENTO),
-            Map.entry("SANCION_NOTIFICADA", EVENTO + " (organizador.sancionado)"),
             Map.entry("SEGUNDO_FACTOR_SOLICITADO", "el codigo lo manda identidad directo"),
             Map.entry("SORTEO_REALIZADO", "retirado: nadie publica el sorteo y el turno se avisa con TURNO_ASIGNADO"),
             Map.entry("TARIFARIO_MODIFICADO", EVENTO + " (tarifas.tarifario_en_preaviso)"),
@@ -54,7 +52,8 @@ class CatalogoConEmisorTest {
     private static final Set<String> ARMADOS = Set.of("RETIRO_", "RETIRO_DEL_NEGOCIO_");
 
     /** Nombran los tipos sin mandarlos. */
-    private static final Set<String> NO_MANDAN = Set.of("AvisoEnPantallaBloqueada.java", "PrioridadDelCorreo.java");
+    private static final Set<String> NO_MANDAN =
+            Set.of("AvisoEnPantallaBloqueada.java", "AvisosDeCobranzaYGrupos.java", "PrioridadDelCorreo.java");
 
     @Test
     @DisplayName("cada aviso activo del catalogo tiene quien lo mande, o esta anotado con lo que le falta")

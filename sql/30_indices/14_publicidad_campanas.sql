@@ -218,6 +218,30 @@ CREATE INDEX IF NOT EXISTS ix_fila_importacion_catalogo_importacion_catalogo_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_fila_importacion_catalogo_importacion_catalogo_id_n_8bc80a
   ON publicidad.fila_importacion_catalogo (importacion_catalogo_id, numero_fila);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_enlace_corto_codigo
+  ON publicidad.enlace_corto (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_enlace_corto_estado
+  ON publicidad.enlace_corto (estado);
+
+CREATE INDEX IF NOT EXISTS ix_propuesta_destino_enlace_enlace_corto_id
+  ON publicidad.propuesta_destino_enlace (enlace_corto_id);
+
+CREATE INDEX IF NOT EXISTS ix_propuesta_destino_enlace_estado
+  ON publicidad.propuesta_destino_enlace (estado);
+
+CREATE INDEX IF NOT EXISTS ix_historial_enlace_enlace_corto_id
+  ON publicidad.historial_enlace (enlace_corto_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pagina_enlaces_codigo
+  ON publicidad.pagina_enlaces (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_version_pagina_enlaces_pagina_enlaces_id
+  ON publicidad.version_pagina_enlaces (pagina_enlaces_id);
+
+CREATE INDEX IF NOT EXISTS ix_version_pagina_enlaces_estado
+  ON publicidad.version_pagina_enlaces (estado);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_termino_sentimiento_termino
   ON publicidad.termino_sentimiento (termino);
 
@@ -327,3 +351,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_factura_publicidad_campana_publicitar
 
 CREATE INDEX IF NOT EXISTS ix_linea_factura_publicidad_campana_publicitaria_id
   ON publicidad.linea_factura_publicidad (campana_publicitaria_id);
+
+CREATE INDEX IF NOT EXISTS ix_nota_credito_publicidad_factura_publicidad_id
+  ON publicidad.nota_credito_publicidad (factura_publicidad_id);
+
+CREATE INDEX IF NOT EXISTS ix_nota_credito_publicidad_estado
+  ON publicidad.nota_credito_publicidad (estado);
+
+CREATE INDEX IF NOT EXISTS ix_cobro_de_factura_publicidad_factura_publicidad_id
+  ON publicidad.cobro_de_factura_publicidad (factura_publicidad_id);

@@ -48,7 +48,7 @@ class AlarmasPorMetricasContratoTest {
             "aportaya_erp_libro_control_ultimo_exito_epoch_segundos",
             // conversaciones: cambios de acceso que no se pudieron aplicar ni marcar (ALR-69).
             "aportaya_chat_accesos_sin_marcar_total",
-            // kyc: documentos sin huella o con la huella de otra clave (ALR-73).
+            // kyc: documentos sin huella o con la huella de otra clave (ALR-78).
             "aportaya_kyc_huella_sin_comparar_total");
 
     private static final Pattern METRICA =

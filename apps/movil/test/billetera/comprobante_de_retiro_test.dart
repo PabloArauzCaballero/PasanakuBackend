@@ -2,7 +2,7 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cu11_mis_retiros.dart';
 import 'package:aportaya_movil/pantallas/billetera/comprobante_de_retiro.dart';
-import 'package:aportaya_movil/pantallas/billetera/textos.dart';
+import 'package:aportaya_movil/pantallas/billetera/motivo_de_transferencia.dart';
 import 'package:aportaya_movil/pantallas/billetera/textos_de_retiro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,29 +85,22 @@ void main() {
   });
 
   test('inválido: el motivo de transferencia nombra lo primero que falta', () {
+    String? motivo(String? monto, String destino, String concepto) =>
+        motivoDeTransferencia(
+          monto: monto,
+          destino: destino,
+          concepto: concepto,
+        );
+    expect(motivo(null, '', ''), 'Escribí cuánto querés transferir.');
+    expect(motivo('5.00', '', 'Pan'), 'Indicá a quién le transferís.');
+    expect(motivo('5.00', 'ana', 'Pan'), isNull);
     expect(
-      TextosBilletera.motivoTransferencia(
-        hayMonto: false,
-        hayDestino: false,
-        hayConcepto: false,
-      ),
-      'Escribí cuánto querés transferir.',
+      motivo('0.00', 'ana', 'Pan'),
+      'El importe tiene que ser mayor que cero.',
     );
-    expect(
-      TextosBilletera.motivoTransferencia(
-        hayMonto: true,
-        hayDestino: false,
-        hayConcepto: true,
-      ),
-      'Indicá a quién le transferís.',
-    );
-    expect(
-      TextosBilletera.motivoTransferencia(
-        hayMonto: true,
-        hayDestino: true,
-        hayConcepto: true,
-      ),
-      isNull,
-    );
+    expect(motivo('5.00', 'ana', '  '), 'Escribí un concepto.');
+    expect(motivo('5.00', 'ana', 'a' * 140), isNull);
+    expect(motivo('5.00', 'ana', 'a' * 141), contains('hasta 140'));
+    expect(motivo('5.00', 'ana', 'Pan\u0007'), contains('no se puede mandar'));
   });
 }

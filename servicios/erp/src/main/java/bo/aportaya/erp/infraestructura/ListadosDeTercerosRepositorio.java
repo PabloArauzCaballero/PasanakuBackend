@@ -93,7 +93,13 @@ public class ListadosDeTercerosRepositorio {
      * {@code saldo_pendiente} no es una columna generada en el DDL. Leerlos tal cual mentiria.
      */
     public List<Factura> facturas(
-            DSLContext dsl, UUID sesion, List<String> estados, LocalDate antesDe, UUID antesDeId, int limite) {
+            DSLContext dsl,
+            UUID sesion,
+            List<String> estados,
+            LocalDate antesDe,
+            UUID antesDeId,
+            int limite,
+            boolean soloConSegundaFirma) {
         return dsl.fetch(
                         """
                 SELECT f.id, f.numero_factura, f.tercero_comercial_id, t.razon_social, f.orden_compra_id,
@@ -129,6 +135,7 @@ public class ListadosDeTercerosRepositorio {
                                                  ELSE f.estado END AS estado) e
                  WHERE e.estado = ANY (?::varchar[])
                    AND (?::date IS NULL OR (f.fecha_emision, f.id) < (?::date, ?::uuid))
+                   AND (NOT ?::boolean OR a.exige_segunda)
                  ORDER BY f.fecha_emision DESC, f.id DESC
                  LIMIT ?
                 """,
@@ -137,6 +144,7 @@ public class ListadosDeTercerosRepositorio {
                         antesDe,
                         antesDe,
                         antesDeId,
+                        soloConSegundaFirma,
                         limite)
                 .map(f -> new Factura(
                         f.get("id", UUID.class),
@@ -212,4 +220,15 @@ public class ListadosDeTercerosRepositorio {
             BigDecimal ivaDeclarado,
             boolean esperaSegunda,
             BigDecimal compraPartida) {}
+
+    /** CU-211 · Si la primera aprobacion de la factura pidio otra firma, ya dada o no. */
+    public boolean pideSegundaFirma(DSLContext dsl, UUID facturaId) {
+        return dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM erp.aprobacion_factura_proveedor
+                                        WHERE factura_proveedor_id = ? AND exige_segunda)
+                        """,
+                        facturaId)
+                .get(0, Boolean.class);
+    }
 }

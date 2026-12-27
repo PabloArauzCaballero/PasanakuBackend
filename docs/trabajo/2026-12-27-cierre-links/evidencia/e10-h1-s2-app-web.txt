@@ -1,0 +1,15 @@
+E10 H1.S2 · app web, medido en local (Chromium 390x844, nginx real, build de release)
+
+Sin canvaskit (viene de gstatic en el despliegue), bytes propios de la primera visita:
+  antes   43 pedidos   14.224.234 bytes
+  despues 13 pedidos    1.691.328 bytes
+Con canvaskit servido en local (solo para medir la cache), segunda visita:
+  antes   45 pedidos    7.279.679 bytes
+  despues  3 pedidos que llegan a nginx, los tres 304: /, canvaskit.js, canvaskit.wasm
+           (en el despliegue canvaskit no es un pedido propio: queda 1)
+Captura del primer cuadro antes y despues: identica byte a byte (cmp).
+Sin errores de pagina en ninguna de las dos.
+
+bash apps/movil/docker/probar-nginx.sh -> TODO PASS
+flutter test test/despliegue -> +1: All tests passed!
+dart docker/podar_fuentes.dart build/web -> 9 familias fuera, 6.376.240 bytes

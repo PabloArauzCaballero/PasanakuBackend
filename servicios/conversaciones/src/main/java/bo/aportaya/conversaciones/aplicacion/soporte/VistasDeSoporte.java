@@ -25,7 +25,46 @@ public final class VistasDeSoporte {
             OffsetDateTime ultimoMovimientoEn,
             OffsetDateTime resueltoEn,
             OffsetDateTime cerradoEn,
-            boolean repetido) {}
+            boolean repetido,
+            VistaReclamo reclamo,
+            VistaEncuesta encuesta,
+            boolean sePuedeCalificar) {}
+
+    /** Lo que contesto la persona; los dos lados ven lo mismo. */
+    public record VistaEncuesta(int puntaje, String comentario, OffsetDateTime creadaEn) {}
+
+    /** Un texto que el equipo reutiliza. {@code autor}: quien la cambio por ultima vez. */
+    public record VistaRespuesta(
+            UUID id,
+            String titulo,
+            String texto,
+            String categoria,
+            long version,
+            VistaOperador autor,
+            OffsetDateTime actualizadaEn) {}
+
+    /** El reclamo de entrega (CU-162). Los dos lados ven lo mismo; quien resolvio no sale. */
+    public record VistaReclamo(
+            UUID id,
+            UUID socioId,
+            String motivo,
+            String monto,
+            String moneda,
+            String estado,
+            OffsetDateTime venceRespuestaEn,
+            OffsetDateTime respondidoEn,
+            String resolucion,
+            OffsetDateTime terminadoEn) {}
+
+    /** Como quedo una respuesta guardada tras un cambio. {@code activa} falsa: esa version la archivo. */
+    public record VistaVersion(
+            long version,
+            String titulo,
+            String texto,
+            String categoria,
+            boolean activa,
+            VistaOperador autor,
+            OffsetDateTime ocurridoEn) {}
 
     public record VistaOperador(UUID id, String alias, boolean soyYo) {}
 

@@ -43,7 +43,7 @@ public class TableroRepositorio {
     public List<IndicadorDisponible> catalogo(DSLContext dsl, OffsetDateTime ahora) {
         return dsl.fetch(
                         """
-                        SELECT DISTINCT ON (codigo) codigo, familia, formula FROM auditoria.definicion_indicador
+                        SELECT DISTINCT ON (codigo) codigo, familia, dueno_familia, formula FROM auditoria.definicion_indicador
                          WHERE vigente_desde <= CAST(? AS timestamptz)
                            AND (vigente_hasta IS NULL OR vigente_hasta > CAST(? AS timestamptz))
                          ORDER BY codigo, vigente_desde DESC, length(version) DESC, version DESC
@@ -51,7 +51,10 @@ public class TableroRepositorio {
                         ahora,
                         ahora)
                 .map(r -> new IndicadorDisponible(
-                        r.get(0, String.class), r.get(1, String.class), r.get(2, String.class)));
+                        r.get(0, String.class),
+                        r.get(1, String.class),
+                        r.get(2, String.class),
+                        r.get(3, String.class)));
     }
 
     /** De a uno por persona: entre contar cuantos tiene y guardar otro no se mete un segundo pedido suyo. */
