@@ -64,6 +64,52 @@ class CU34ALaVezTest extends BaseDeTarifas {
         assertThat(estado(tres)).isEqualTo("EN_PREAVISO");
     }
 
+    @RepeatedTest(value = 10, name = "{displayName} · vez {currentRepetition}")
+    @DisplayName(
+            "concurrencia: dos relevos del mismo codigo a la vez terminan bien, o el de la vieja recibe AP-CU34-07")
+    void dosRelevosALaVez() {
+        UUID dos = publicada(uno, "REDUCCION", 0);
+        UUID tres = publicada(dos, "REDUCCION", 0);
+        var salida = new CountDownLatch(2);
+        var vieja = aLaPar(salida, () -> relevar(dos)).handle((v, e) -> e == null ? "entra" : codigoDe(e));
+        var nueva = aLaPar(salida, () -> relevar(tres)).handle((v, e) -> e == null ? "entra" : codigoDe(e));
+
+        assertThat(nueva.orTimeout(30, TimeUnit.SECONDS).join()).isEqualTo("entra");
+        String salioLaVieja = vieja.orTimeout(30, TimeUnit.SECONDS).join();
+        assertThat(salioLaVieja).isIn("entra", "AP-CU34-07");
+        assertThat(estado(tres)).isEqualTo("VIGENTE");
+        assertThat(estado(dos)).isEqualTo("entra".equals(salioLaVieja) ? "SUSTITUIDO" : "EN_PREAVISO");
+    }
+
+    @Test
+    @DisplayName("concurrencia: el relevo que espero a otro cierra con la hora de despues de esperar")
+    void laHoraEsLaDeDespuesDeEsperar() {
+        UUID dos = publicada(uno, "REDUCCION", 0);
+        UUID tres = publicada(dos, "REDUCCION", 0);
+        var segundo = transaccionDelDueno.execute(t -> {
+            dslFixtura.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended('tarifario-codigo:' || codigo, 0)) FROM catalogo.tarifario WHERE id = ?",
+                    uno);
+            var otro = CompletableFuture.supplyAsync(() -> relevar(tres), hilos);
+            esperarQueEspere();
+            dslFixtura.execute(
+                    "UPDATE catalogo.tarifario SET estado = 'SUSTITUIDO', vigente_hasta = clock_timestamp() WHERE id = ?",
+                    uno);
+            dslFixtura.execute("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ?", dos);
+            return otro;
+        });
+        segundo.orTimeout(30, TimeUnit.SECONDS).join();
+        // Sin el ajuste de la base: de los dos cierres, el segundo es posterior por la hora que tomo el servicio.
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM catalogo.tarifario a JOIN catalogo.tarifario b ON b.codigo = a.codigo
+                         WHERE a.id = ? AND b.id = ? AND b.vigente_hasta > a.vigente_hasta + interval '1 microsecond'
+                        """,
+                        uno,
+                        dos))
+                .isEqualTo(1);
+    }
+
     @Test
     @DisplayName("concurrencia: dos que corrigen y avisan la misma version van de a uno, y la segunda se entera")
     void corregirYAvisarDeADos() throws Exception {
@@ -77,17 +123,33 @@ class CU34ALaVezTest extends BaseDeTarifas {
             dslFixtura.execute("INSERT INTO tarifas.regla_tarifa %s".formatted(tramo(1, dos)));
             var otra = CompletableFuture.supplyAsync(() -> rechazaLaBase(
                     "INSERT INTO tarifas.regla_tarifa %s; %s; %s".formatted(tramo(2, dos), avisar[0], avisar[1])));
-            long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
-            while (contar("SELECT count(*)::int FROM pg_locks WHERE NOT granted") == 0) {
-                assertThat(System.nanoTime()).as("la segunda espera").isLessThan(limite);
-                java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(50));
-            }
+            esperarQueEspere();
             dslFixtura.execute(avisar[0]);
             dslFixtura.execute(avisar[1]);
             return otra;
         });
         assertThat(segunda.get(30, TimeUnit.SECONDS)).contains("R-TAR-02");
         assertThat(estado(dos)).isEqualTo("EN_PREAVISO");
+    }
+
+    private void esperarQueEspere() {
+        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+        while (contar("SELECT count(*)::int FROM pg_locks WHERE NOT granted") == 0) {
+            assertThat(System.nanoTime()).as("la segunda espera").isLessThan(limite);
+            java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(50));
+        }
+    }
+
+    private UUID relevar(UUID version) {
+        return transaccion.execute(t -> tarifarioCU.ponerVigente(version, ctx)).tarifarioId();
+    }
+
+    /** El codigo del error de negocio, o el mensaje si no era uno. */
+    private String codigoDe(Throwable e) {
+        Throwable causa = e instanceof java.util.concurrent.CompletionException ? e.getCause() : e;
+        return causa instanceof bo.aportaya.plataforma.dominio.ErrorDeNegocio n
+                ? n.codigo().valor()
+                : raizDe(causa);
     }
 
     private String tramo(int orden, UUID version) {

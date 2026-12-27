@@ -110,6 +110,34 @@ class CU34ReglasDeLaBaseTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName("rechaza un cierre en el futuro; hasta un minuto es diferencia de reloj, y queda despues del ultimo")
+    void elCierreEsAhora() {
+        String codigo = "FUT-" + corto();
+        String cierra =
+                "UPDATE catalogo.tarifario SET estado = 'SUSTITUIDO', vigente_hasta = now() + interval '%s' WHERE id = '%s'";
+        UUID primera = fixtura.tarifarioBorrador(codigo);
+        fixtura.activar(primera);
+        assertThat(rechazaLaBase(cierra.formatted("2 hours", primera)))
+                .contains("R-TAR-02")
+                .contains("futura");
+        dslFixtura.execute(cierra.formatted("30 seconds", primera));
+
+        UUID segunda = fixtura.tarifarioBorrador("X" + codigo);
+        dslFixtura.execute("UPDATE catalogo.tarifario SET codigo = ?, version = 2 WHERE id = ?", codigo, segunda);
+        fixtura.activar(segunda);
+        dslFixtura.execute(cierra.formatted("0 seconds", segunda));
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM catalogo.tarifario a JOIN catalogo.tarifario b ON b.codigo = a.codigo
+                         WHERE a.id = ? AND b.id = ? AND b.vigente_hasta > a.vigente_hasta
+                           AND b.vigente_hasta < a.vigente_hasta + interval '1 second'
+                        """,
+                        primera,
+                        segunda))
+                .isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("rechaza cambiar el codigo de un hecho que usa un tarifario publicado; el de un borrador si")
     void elHechoPublicadoNoCambiaDeNombre() {
         UUID version = fixtura.tarifarioBorrador("HEC-" + corto());

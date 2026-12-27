@@ -105,6 +105,14 @@
 | H1.S11.M3 | Cierre y código del hecho | El cierre no va antes que el último del mismo código; el código de un hecho publicado no cambia | `*CU34ReglasDeLaBaseTest` | HECHO |
 | H1.S11.M4 | Instructivo | Solo `confirmar=si` guarda; un `COMMIT` en el archivo de cambios no guarda nada; acepta una versión en `BORRADOR` | `evidencia/instructivo-de-preaviso.txt` | HECHO |
 
+### H1.S12 — Relevos seguidos (revisión de H1.S11)
+**CA:** Dados dos relevos del mismo código a la vez, cuando terminan, entonces los cierres quedan en orden y ninguno se rechaza por el reloj. **DoD:** los de la tabla. **Estado:** HECHO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S12.M1 | La hora se toma después de esperar | Dos `ponerVigente` del mismo código a la vez | `*CU34ALaVezTest` | HECHO |
+| H1.S12.M2 | El cierre no va al futuro | Un minuto de margen por el reloj, y el orden se conserva | `*CU34ReglasDeLaBaseTest` | HECHO |
+| H1.S12.M3 | Instructivo | Edición a mano: primero se toma la versión; frase sobre `BEGIN` | `docs/operacion/corregir-tarifario-en-preaviso.md` | HECHO |
+
 ### H1.S7 — Regresión
 **CA:** Dados los módulos tocados, cuando se corren, entonces 0 fallas. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |

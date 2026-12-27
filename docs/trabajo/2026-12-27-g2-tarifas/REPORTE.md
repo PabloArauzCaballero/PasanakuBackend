@@ -1,6 +1,6 @@
 # Reporte — Tarifas: nombres del catálogo, tarifa explícita, simulación pública y controles
 
-> **AVANCE: 35 / 35 — 100 %.**
+> **AVANCE: 38 / 38 — 100 %.**
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-g2-tarifas-20261227`, sobre `b192dbb85`, con `dev` `4d162bbba` unido
 - Peldaño: pruebas con PostgreSQL real en los módulos tocados. Nada de esto se probó en TEST.
@@ -23,6 +23,7 @@
 | H1.S10.M6 | Pruebas del impuesto simulado, del redondeo entre bordes y de los precios avisados | `*CU30SimulacionPublicaTest`, `*CU34MismaCuentaTest` | 0 fallas |
 | H1.S11.M1 a M3 | Publicar, poner en vigencia y corregir a la vez se esperan sin trabarse; el cierre no va para atrás y el código de un hecho publicado queda fijo | `*CU34ALaVezTest`, `*CU34ReglasDeLaBaseTest` | 0 fallas · `evidencia/pruebas.txt` |
 | H1.S11.M4 | El instructivo solo guarda con `confirmar=si`, y el archivo de cambios no puede guardar a medias | `psql -f docs/operacion/corregir-tarifario-en-preaviso.sql` | corrido con cada caso · `evidencia/instructivo-de-preaviso.txt` |
+| H1.S12.M1 a M3 | Dos relevos seguidos dejan sus cierres en orden; el cierre no va al futuro, con un minuto de margen entre réplicas; el instructivo dice cómo empezar una edición a mano | `*CU34ALaVezTest`, `*CU34ReglasDeLaBaseTest` | 0 fallas · `evidencia/pruebas.txt` |
 | H1.S7.M1 | Regresión de los módulos tocados | Gradle por partes, `verificar_*.py`, `test_controles_en_rojo.py` | `evidencia/pruebas.txt` |
 
 ## A medias
@@ -74,7 +75,7 @@ Para volver atrás: primero `tarifas`, después `nucleo-financiero`. La semilla 
 - Un ambiente donde rija otra versión que la 1: la semilla no la completa. La consulta previa lo dice y hay que publicar una versión con lo que falte.
 - Si cambia la moneda, quién paga o sobre qué se calcula, se pide preaviso aunque el importe baje. Donde el precio varía con el importe, también si el redondeo nuevo puede dar un centavo más.
 - Una versión avisada con preaviso antes de este esquema no tiene guardado qué se avisó: si sube, se avisa otra vez. La consulta previa las lista.
-- Si dos personas corrigen a mano el mismo concepto de la misma versión en el mismo momento, la base puede rechazar a una para no trabarse: no queda nada a medias y se repite. Conviene que lo haga una sola.
+- Si dos personas corrigen a mano el mismo concepto de la misma versión en el mismo momento, la base puede rechazar a una para no trabarse: no queda nada a medias y se repite. No pasa si la edición empieza tomando la versión, como dice el instructivo.
 - Para cargar o corregir los precios de una versión se sigue `docs/operacion/corregir-tarifario-en-preaviso.md`, con el rol dueño.
 
 ## Decisiones y ambigüedades

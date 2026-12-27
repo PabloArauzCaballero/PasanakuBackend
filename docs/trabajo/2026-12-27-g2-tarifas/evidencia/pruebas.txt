@@ -57,3 +57,15 @@ aportes integrationTest (contra tarifas real) -> 4, 0, 0
 testBarrido y spotlessCheck de tarifas -> BUILD SUCCESSFUL
 esquema y siembra dos veces sobre una base anterior, más las semillas de desarrollo y de volumen -> rc=0
 test_controles_en_rojo.py -> 46 fallas puestas, 0 sin ver; los diez verificar_*.py -> todos en 0
+
+Quinta vuelta (H1.S12):
+tarifas test -> 84, 0, 0
+tarifas webTest -> 116, 0, 0
+tarifas integrationTest -> 316, 0, 0
+grupos (*CU20*), cumplimiento (*CU05*, *CUCumplimiento*), nucleo-financiero y aportes (contra tarifas real); pruebas, fallas, errores, omitidas:
+grupos integrationTest -> 34 0 0 0
+cumplimiento integrationTest -> 27 0 0 0
+nucleo-financiero integrationTest -> 9 0 0 0
+aportes integrationTest -> 4 0 0 0
+testBarrido y spotlessCheck de tarifas -> BUILD SUCCESSFUL
+esquema y siembra dos veces sobre una base anterior -> rc=0

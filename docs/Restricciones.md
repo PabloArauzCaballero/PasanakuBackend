@@ -1868,6 +1868,7 @@ DROP FUNCTION IF EXISTS aportes.fn_tar_tarifario_inmutable();
 -- Lo que rigió no vuelve a editarse, y la moneda es parte del precio. El código y la versión dicen contra cuál se compara: se fijan
 -- en BORRADOR. Solo lo que rigió pasa a SUSTITUIDO, y la fecha hasta la que rigió no se mueve.
 CREATE OR REPLACE FUNCTION tarifas.fn_tar_tarifario_estados() RETURNS trigger AS $$
+DECLARE v_ultima TIMESTAMPTZ; v_margen CONSTANT INTERVAL := interval '1 minute';
 BEGIN
   IF OLD.estado IN ('VIGENTE', 'SUSTITUIDO', 'ARCHIVADO') AND NEW.estado IN ('BORRADOR', 'EN_PREAVISO') THEN
     RAISE EXCEPTION 'R-TAR-02: un tarifario % no vuelve a %; cree una versión nueva', OLD.estado, NEW.estado;
@@ -1885,12 +1886,19 @@ BEGIN
      AND NEW.vigente_hasta IS DISTINCT FROM OLD.vigente_hasta THEN
     RAISE EXCEPTION 'R-TAR-02: la fecha hasta la que rigió un tarifario % no se cambia', OLD.estado;
   END IF;
-  -- La que entra se compara con la ultima que rigio: la que se cierra ahora es esa.
-  IF OLD.estado = 'VIGENTE' AND NEW.estado IN ('SUSTITUIDO', 'ARCHIVADO')
-     AND EXISTS (SELECT 1 FROM catalogo.tarifario t
-                  WHERE t.codigo = OLD.codigo AND t.id <> OLD.id AND t.estado IN ('SUSTITUIDO', 'ARCHIVADO')
-                    AND t.vigente_hasta > NEW.vigente_hasta) THEN
-    RAISE EXCEPTION 'R-TAR-02: el tarifario que regía no se cierra antes que otro del mismo código que ya se cerró';
+  -- La que entra se compara con la ultima que rigio: la que se cierra ahora es esa. El cierre no va al futuro ni antes que el ultimo
+  -- del mismo codigo; hasta un minuto es diferencia de reloj entre replicas, y entonces queda justo despues del ultimo.
+  IF OLD.estado = 'VIGENTE' AND NEW.estado IN ('SUSTITUIDO', 'ARCHIVADO') THEN
+    IF NEW.vigente_hasta > clock_timestamp() + v_margen THEN
+      RAISE EXCEPTION 'R-TAR-02: el tarifario que regía se cierra ahora, no en una fecha futura';
+    END IF;
+    SELECT max(t.vigente_hasta) INTO v_ultima FROM catalogo.tarifario t
+     WHERE t.codigo = OLD.codigo AND t.id <> OLD.id AND t.estado IN ('SUSTITUIDO', 'ARCHIVADO');
+    IF v_ultima > NEW.vigente_hasta + v_margen THEN
+      RAISE EXCEPTION 'R-TAR-02: el tarifario que regía no se cierra antes que otro del mismo código que ya se cerró';
+    ELSIF v_ultima >= NEW.vigente_hasta THEN
+      NEW.vigente_hasta := v_ultima + interval '1 microsecond';
+    END IF;
   END IF;
   IF OLD.estado <> 'BORRADOR' AND (NEW.codigo, NEW.version) IS DISTINCT FROM (OLD.codigo, OLD.version) THEN
     RAISE EXCEPTION 'R-TAR-02: el código y la versión de un tarifario % son inmutables', OLD.estado;
