@@ -26,6 +26,7 @@ export 'package:aportaya_cliente_tarifas/src/model/entrada_rechazo_version_param
 export 'package:aportaya_cliente_tarifas/src/model/entrada_segmento.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_version_parametro.dart';
 export 'package:aportaya_cliente_tarifas/src/model/error.dart';
+export 'package:aportaya_cliente_tarifas/src/model/hecho_simulable.dart';
 export 'package:aportaya_cliente_tarifas/src/model/linea_desglose.dart';
 export 'package:aportaya_cliente_tarifas/src/model/pagina_de_devoluciones_pendientes.dart';
 export 'package:aportaya_cliente_tarifas/src/model/pagina_de_tarifarios.dart';
@@ -41,6 +42,7 @@ export 'package:aportaya_cliente_tarifas/src/model/salida_publicacion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/salida_segmento.dart';
 export 'package:aportaya_cliente_tarifas/src/model/salida_segmento_aplicado.dart';
 export 'package:aportaya_cliente_tarifas/src/model/salida_solicitud_devolucion.dart';
+export 'package:aportaya_cliente_tarifas/src/model/simulacion_de_costo.dart';
 export 'package:aportaya_cliente_tarifas/src/model/simulacion_de_tarifario.dart';
 export 'package:aportaya_cliente_tarifas/src/model/tarifario_en_lista.dart';
 export 'package:aportaya_cliente_tarifas/src/model/tarifario_vigente.dart';

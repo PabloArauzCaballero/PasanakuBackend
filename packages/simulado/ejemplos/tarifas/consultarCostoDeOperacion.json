@@ -1,0 +1,104 @@
+{
+  "servicio": "tarifas",
+  "operacion": "consultarCostoDeOperacion",
+  "metodo": "get",
+  "ruta": "/comisiones/costo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "hecho": "RECARGA_ACREDITADA",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoComision": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoImpuesto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoTotal": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "desglose": [
+          {
+            "concepto": "concepto",
+            "detalle": "detalle",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "hecho": "RECARGA_ACREDITADA",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "montoComision": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "montoImpuesto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "montoTotal": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "desglose": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "hecho": "RECARGA_ACREDITADA",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoComision": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoImpuesto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoTotal": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "desglose": [
+          {
+            "concepto": "concepto",
+            "detalle": "detalle",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU30-01",
+        "mensaje": "Sin concepto aplicable",
+        "detalle": {},
+        "trazaId": "traza-consultarCostoDeOperacion-rechazo"
+      }
+    }
+  }
+}
