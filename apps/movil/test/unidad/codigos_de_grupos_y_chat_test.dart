@@ -125,6 +125,9 @@ const _casosAjenos = <String, String>{
   'AP-CU168-': 'sucursales: $_delNegocio',
   'AP-CU175-': 'paquetes del negocio: operadores',
   'AP-CU183-': 'alta de anuncios: operadores, en el backoffice',
+  'AP-CU185-': 'enlaces cortos: operadores, en el backoffice',
+  'AP-CU186-': 'páginas de enlaces: operadores, en el backoffice',
+  'AP-CU187-': 'aperturas de enlaces: operadores, en el backoffice',
 };
 
 void main() {
