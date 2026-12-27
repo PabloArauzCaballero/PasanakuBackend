@@ -149,11 +149,16 @@ void main() {
           // como se abre): con el estado vacío de pasanakus de ADR-053 los movimientos ya
           // no entran en la primera pantalla y el `ListView` no los construye hasta que
           // se desplaza.
-          Future<void> verHasta(Finder f) => tester.dragUntilVisible(
-            f,
-            find.byType(CustomScrollView).first,
-            const Offset(0, -200),
-          );
+          Future<void> verHasta(Finder f) async {
+            await tester.dragUntilVisible(
+              f,
+              find.byType(CustomScrollView).first,
+              const Offset(0, -200),
+            );
+            // Al desplazar se pide el anuncio de Inicio: se espera su respuesta.
+            await asentar(tester);
+          }
+
           if (fixture == _Fixture.principal) {
             await verHasta(find.text('Recarga'));
             expect(find.text('Recarga'), findsOneWidget);

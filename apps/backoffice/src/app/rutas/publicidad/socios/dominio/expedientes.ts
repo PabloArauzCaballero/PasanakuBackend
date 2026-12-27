@@ -141,6 +141,13 @@ export function accionesDeExpediente() {
           ),
       ).then((r) => r.body as DocumentoDeSocio)
     },
+    descargarDocumento(socioId: string, documentoId: string): Promise<Blob> {
+      return firstValueFrom(http.get(`${base}/${socioId}/documentos/${documentoId}/contenido`, { responseType: 'blob' }))
+    },
+    /** Uno que puede traer datos de una persona: solo Cumplimiento, con el motivo en el cuerpo. */
+    abrirReservado(socioId: string, documentoId: string, motivo: string): Promise<Blob> {
+      return firstValueFrom(http.post(`${base}/${socioId}/documentos/${documentoId}/apertura`, { motivo: motivo.trim() }, { responseType: 'blob', context: contextoIdempotente() }))
+    },
     solicitarCribado(socioId: string): Promise<ExpedienteDeSocio> {
       return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/cribado`, {}, { context: contextoIdempotente() }))
     },

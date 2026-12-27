@@ -1,0 +1,53 @@
+{
+  "servicio": "auditoria",
+  "operacion": "listarIndicadoresDisponibles",
+  "metodo": "get",
+  "ruta": "/indicadores/disponibles",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "codigo",
+            "familia": "familia",
+            "areas": [
+              "FINANCIERO"
+            ],
+            "formula": "formula"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "codigo",
+            "familia": "familia",
+            "areas": [
+              "FINANCIERO"
+            ],
+            "formula": "formula"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU240-05",
+        "mensaje": "Ajeno",
+        "detalle": {},
+        "trazaId": "traza-listarIndicadoresDisponibles-rechazo"
+      }
+    }
+  }
+}

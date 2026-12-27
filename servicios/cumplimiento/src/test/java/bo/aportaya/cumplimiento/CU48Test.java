@@ -217,11 +217,17 @@ class CU48Test extends BaseDeCumplimiento {
                 .hasMessageContaining("ya fue cerrada");
         assertThat(contar(
                         """
-                        SELECT count(*)::int FROM cumplimiento.evento_dominio
-                         WHERE tipo = 'cumplimiento.alerta_triada' AND agregado_id = ?
+                        SELECT count(*)::int FROM cumplimiento.alerta_monitoreo_lft
+                         WHERE id = ? AND estado = 'DESCARTADA' AND conclusion = ?
                         """,
-                        alertaId))
+                        alertaId,
+                        FUNDAMENTO))
                 .isEqualTo(1);
+        // La conclusion es del expediente: no sale por la mensajeria.
+        assertThat(
+                        contar(
+                                "SELECT count(*)::int FROM cumplimiento.evento_dominio WHERE jsonb_exists(payload, 'conclusion')"))
+                .isZero();
     }
 
     @Test

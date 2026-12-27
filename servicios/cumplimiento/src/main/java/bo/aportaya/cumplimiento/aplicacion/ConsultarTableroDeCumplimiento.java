@@ -68,7 +68,10 @@ public class ConsultarTableroDeCumplimiento {
             Optional<UUID> usuarioAfectadoId,
             boolean conBloqueoDeSaldo,
             Optional<UUID> respondidoPor,
-            Optional<OffsetDateTime> respondidoEn) {}
+            Optional<OffsetDateTime> respondidoEn,
+            Optional<UUID> registradoPor,
+            Optional<UUID> preparadaPor,
+            Optional<OffsetDateTime> preparadaEn) {}
 
     public record EventoDeRiesgo(
             UUID eventoId,
@@ -166,7 +169,10 @@ public class ConsultarTableroDeCumplimiento {
                         Optional.ofNullable(r.usuarioAfectadoId()),
                         r.conBloqueo(),
                         Optional.ofNullable(r.respondidoPor()),
-                        Optional.ofNullable(r.respondidoEn())))
+                        Optional.ofNullable(r.respondidoEn()),
+                        Optional.ofNullable(r.registradoPor()),
+                        Optional.ofNullable(r.preparadaPor()),
+                        Optional.ofNullable(r.preparadaEn())))
                 .toList();
         return pagina(items, limite, Requerimiento::fechaRecepcion, Requerimiento::requerimientoId);
     }

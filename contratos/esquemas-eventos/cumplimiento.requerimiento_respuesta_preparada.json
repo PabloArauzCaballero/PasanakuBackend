@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.requerimiento_respuesta_preparada",
+  "description": "Carga de aportaya.cumplimiento.requerimiento_respuesta_preparada. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU45AtenderRequerimiento.java",
+  "type": "object",
+  "properties": {
+    "numeroOficio": {},
+    "plazoRespuesta": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "numeroOficio",
+    "plazoRespuesta"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,64 @@
+$ python3 sod.py   grupos de permisos que un mismo rol reune
+ACCESOS x RECUPERAR -> {'ADMIN_PLATAFORMA': (['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_GESTIONAR'], ['SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR']), 'SUPER_ADMIN': (['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_GESTIONAR'], ['SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR'])}
+ACCESOS x DINERO -> {'ADMIN_PLATAFORMA': (['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_GESTIONAR'], ['FONDO_ADMINISTRAR', 'INVERSION_OPERAR']), 'SUPER_ADMIN': (['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_GESTIONAR'], ['FONDO_ADMINISTRAR', 'INVERSION_OPERAR'])}
+ACCESOS x TARIFA -> {'ADMIN_PLATAFORMA': (['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_GESTIONAR'], ['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR']), 'SUPER_ADMIN': (['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_GESTIONAR'], ['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR'])}
+ACCESOS x TECNICO -> {'ADMIN_PLATAFORMA': (['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_GESTIONAR'], ['AUTOMATIZACION_ADMINISTRAR', 'CADENA_SELLAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR']), 'SUPER_ADMIN': (['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_GESTIONAR'], ['AUTOMATIZACION_ADMINISTRAR', 'CADENA_SELLAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR'])}
+ACCESOS x CONTAB -> ninguno
+ACCESOS x CUMPL -> ninguno
+ACCESOS x SENS -> ninguno
+RECUPERAR x DINERO -> {'ADMIN_PLATAFORMA': (['SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR'], ['FONDO_ADMINISTRAR', 'INVERSION_OPERAR']), 'SUPER_ADMIN': (['SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR'], ['FONDO_ADMINISTRAR', 'INVERSION_OPERAR'])}
+RECUPERAR x TARIFA -> {'ADMIN_PLATAFORMA': (['SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR'], ['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR']), 'SUPER_ADMIN': (['SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR'], ['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR'])}
+RECUPERAR x TECNICO -> {'ADMIN_PLATAFORMA': (['SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR'], ['AUTOMATIZACION_ADMINISTRAR', 'CADENA_SELLAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR']), 'SUPER_ADMIN': (['SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR'], ['AUTOMATIZACION_ADMINISTRAR', 'CADENA_SELLAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR'])}
+RECUPERAR x CONTAB -> ninguno
+RECUPERAR x CUMPL -> ninguno
+RECUPERAR x SENS -> ninguno
+DINERO x TARIFA -> {'ADMIN_PLATAFORMA': (['FONDO_ADMINISTRAR', 'INVERSION_OPERAR'], ['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR']), 'SUPER_ADMIN': (['FONDO_ADMINISTRAR', 'INVERSION_OPERAR'], ['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR'])}
+DINERO x TECNICO -> {'ADMIN_PLATAFORMA': (['FONDO_ADMINISTRAR', 'INVERSION_OPERAR'], ['AUTOMATIZACION_ADMINISTRAR', 'CADENA_SELLAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR']), 'SUPER_ADMIN': (['FONDO_ADMINISTRAR', 'INVERSION_OPERAR'], ['AUTOMATIZACION_ADMINISTRAR', 'CADENA_SELLAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR'])}
+DINERO x CONTAB -> ninguno
+DINERO x CUMPL -> ninguno
+DINERO x SENS -> ninguno
+TARIFA x TECNICO -> {'ADMIN_PLATAFORMA': (['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR'], ['AUTOMATIZACION_ADMINISTRAR', 'CADENA_SELLAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR']), 'SUPER_ADMIN': (['TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR'], ['AUTOMATIZACION_ADMINISTRAR', 'CADENA_SELLAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR'])}
+TARIFA x CONTAB -> ninguno
+TARIFA x CUMPL -> ninguno
+TARIFA x SENS -> ninguno
+TECNICO x CONTAB -> ninguno
+TECNICO x CUMPL -> ninguno
+TECNICO x SENS -> ninguno
+CONTAB x CUMPL -> ninguno
+CONTAB x SENS -> ninguno
+CUMPL x SENS -> {'OFICIAL_CUMPLIMIENTO': (['CUMPLIMIENTO_ADMINISTRAR', 'CUMPLIMIENTO_CASOS_DECIDIR', 'CUMPLIMIENTO_REGLAS', 'CUMPLIMIENTO_REPORTAR'], ['DATOS_SENSIBLES_LEER']), 'COMPLIANCE_MANAGER': (['CUMPLIMIENTO_ADMINISTRAR', 'CUMPLIMIENTO_CASOS_DECIDIR', 'CUMPLIMIENTO_REGLAS', 'CUMPLIMIENTO_REPORTAR'], ['DATOS_SENSIBLES_LEER'])}
+{'ADMIN_PLATAFORMA': ['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'USUARIOS_INTERNOS_GESTIONAR'], 'RESPONSABLE_SEGURIDAD': ['SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR'], 'INTERNAL_IDENTITY_ADMIN': ['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_GESTIONAR'], 'SUPER_ADMIN': ['ACCESOS_ADMINISTRAR', 'ROLES_INTERNOS_GESTIONAR', 'SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'USUARIOS_INTERNOS_GESTIONAR']}
+TARIFA ambos ['ADMIN_PLATAFORMA', 'SUPER_ADMIN']
+MEDIDA []
+faltan a SUPER_ADMIN ['BILLETERA_OPERAR', 'BILLETERA_VER', 'BILLETERA_VER_TERCEROS', 'BLOQUEO_AUTORIDAD_LEVANTAR', 'BLOQUEO_AUTORIDAD_REGISTRAR', 'COBRANZA_GESTIONAR', 'CONTABILIDAD_ERP_ACTIVOS_FIJOS', 'CONTABILIDAD_ERP_CERRAR', 'CONTABILIDAD_ERP_COBRAR', 'CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR', 'CONTABILIDAD_ERP_PRESUPUESTO', 'CONTABILIDAD_ERP_REPORTES', 'CONVERSACIONES_MODERAR', 'CUMPLIMIENTO_ADMINISTRAR', 'CUMPLIMIENTO_ALERTAS', 'CUMPLIMIENTO_CASOS', 'CUMPLIMIENTO_CASOS_DECIDIR', 'CUMPLIMIENTO_EVALUAR', 'CUMPLIMIENTO_REGLAS', 'CUMPLIMIENTO_REPORTAR', 'DATOS_SENSIBLES_LEER', 'DISPUTA_GESTIONAR', 'ENTREGA_AUTORIZAR', 'ENTREGA_EJECUTAR', 'GRUPO_ADMINISTRAR', 'GRUPO_CREAR', 'INCUMPLIMIENTO_RESOLVER', 'MODERACION', 'ORGANIZADORES_ADMINISTRAR', 'ORGANIZADORES_SANCIONAR', 'PAGO_REEMBOLSAR', 'PARTICIPANTES_APELACION_RESOLVER', 'PARTICIPANTES_LEER', 'PARTICIPANTES_MEDIDA_DECIDIR', 'PARTICIPANTES_MEDIDA_PROPONER', 'PARTICIPANTES_MEDIDA_VIGENTE_LEER', 'PORTAL_SOCIO', 'PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_CAMPANA_GESTIONAR', 'PUBLICIDAD_LIQUIDAR', 'PUBLICIDAD_MODERAR', 'PUNTO_OPERAR', 'RECLAMO_ATENDER', 'REPUTACION_ADMINISTRAR', 'REVERSO_AUTORIZAR', 'RIESGOS_GESTIONAR', 'TABLERO_COMERCIAL_VER', 'TABLERO_FINANCIERO_VER', 'TESORERIA_OPERAR']
+
+$ python3 puertas.py   @Permiso con un codigo de rol (lectura por expresion regular: aproximada)
+operaciones con @Permiso 521
+== CODIGO DE ROL COMO PERMISO
+ADMIN_PLATAFORMA 41 mutan 30 ['notificaciones.consultarAvisosInternos[get]', 'notificaciones.emitirAvisoInterno[post]', 'notificaciones.marcarAvisoLeido[post]', 'notificaciones.marcarTodosAvisosLeidos[post]', 'notificaciones.proponerPlantilla[post]', 'notificaciones.proponerVersionDePlantilla[post]', 'notificaciones.verVersionDePlantilla[get]', 'notificaciones.aprobarVersionDePlantilla[post]', 'notificaciones.rechazarVersionDePlantilla[post]', 'notificaciones.darDeAltaProveedorDeMensajeria[post]', 'aportes.emitirAvisoDePagoSimulado[post]', 'aportes.listarPagosSimuladosDelGrupo[get]', 'aportes.emitirAvisosSimuladosDelGrupo[post]', 'aportes.darDeAltaProveedor[post]', 'aportes.generarObligacionesDelPeriodo[post]', 'inversiones.sincronizarCatalogoDeInversion[post]', 'inversiones.sincronizarValoresDeCuota[post]', 'inversiones.correrDevengoDeDpf[post]', 'inversiones.listarCorridasDeInversiones[get]', 'inversiones.reintentarInstruccionesAlLibro[post]', 'organizador.aprobarPostulacion[post]', 'organizador.consultarExpedienteDeHabilitacion[get]', 'organizador.consultarHabilitacion[get]', 'organizador.consultarHabilitacionPersonal[get]', 'organizador.emitirContrato[post]', 'organizador.evaluarDesempeno[post]', 'organizador.habilitarOrganizador[post]', 'organizador.listarBandejaDeHabilitaciones[get]', 'organizador.rescindirContrato[post]', 'organizador.resolverHabilitacion[post]', 'organizador.revisarHabilitacion[post]', 'organizador.definirRegla[post]', 'organizador.activarRegla[post]', 'organizador.sancionarOrganizador[post]', 'organizador.resolverApelacion[post]', 'grupos.consultarCalendarioDeAportes[get]', 'grupos.decidirSolicitudDeIngreso[post]', 'grupos.listarGruposDeBackoffice[get]', 'grupos.consultarGrupoDeBackoffice[get]', 'grupos.resolverAdmision[post]', 'grupos.sustituirAdministrador[post]']
+ANALISTA_CUMPLIMIENTO 4 mutan 4 ['transparencia.evaluarRiesgo[post]', 'transparencia.cerrarAlertaRiesgo[post]', 'cumplimiento.elevarDiligencia[post]', 'cumplimiento.confirmarSegundaRevisionDiligencia[post]']
+CONTABILIDAD 4 mutan 3 ['nucleo-financiero.ejecutarCierreDiario[post]', 'aportes.consultarRecaudoDiario[get]', 'tarifas.emitirFactura[post]', 'tarifas.cerrarLiquidacion[post]']
+MODERADOR_CONTENIDO 1 mutan 1 ['transparencia.moderarResena[post]']
+OFICIAL_CUMPLIMIENTO 6 mutan 3 ['cumplimiento.listarActasDeComite[get]', 'cumplimiento.consultarCribado[get]', 'cumplimiento.resolverCribado[post]', 'cumplimiento.registrarRequerimientoDeAutoridad[post]', 'cumplimiento.responderRequerimientoDeAutoridad[post]', 'cumplimiento.listarRequerimientosDeAutoridad[get]']
+ORGANIZADOR 5
+PARTICIPANTE 113
+RESPONSABLE_RIESGOS 4 mutan 2 ['cumplimiento.registrarPruebaDeContinuidad[post]', 'cumplimiento.listarEventosDeRiesgo[get]', 'cumplimiento.listarPruebasDeContinuidad[get]', 'cumplimiento.registrarRiesgoOperativo[post]']
+RESPONSABLE_SEGURIDAD 4 mutan 3 ['cumplimiento.listarIncidentesDeSeguridad[get]', 'cumplimiento.registrarIncidente[post]', 'cumplimiento.reportarIncidente[post]', 'cumplimiento.notificarTitulares[post]']
+SERVICIO_APORTES 1
+SERVICIO_CUMPLIMIENTO 1
+SERVICIO_ENTREGAS 5
+SERVICIO_ERP 2
+SERVICIO_GARANTIA 9
+SERVICIO_GRUPOS 8
+SERVICIO_IDENTIDAD 4
+SERVICIO_INVERSIONES 2
+SERVICIO_KYC 2
+SERVICIO_NUCLEO_FINANCIERO 1
+SERVICIO_ORGANIZADOR 1
+SERVICIO_PUBLICIDAD 10
+SERVICIO_TRANSPARENCIA 4
+SOPORTE 9 mutan 8 ['notificaciones.emitirNotificacion[post]', 'aportes.registrarDisputa[post]', 'transparencia.listarEtapas[get]', 'transparencia.registrarEventoReputacion[post]', 'transparencia.compensarEventoReputacion[post]', 'transparencia.recalcularPuntaje[post]', 'transparencia.tomarSnapshotReputacion[post]', 'transparencia.evaluarInsignias[post]', 'transparencia.revocarInsignia[post]']
+TESORERIA 2 mutan 2 ['nucleo-financiero.conciliarCustodia[post]', 'nucleo-financiero.acreditarRecarga[post]']
+== CODIGO QUE NO ES ROL NI PERMISO
+AUDITORIA_GESTIONAR 4 ['auditoria.actualizarEstadoElementoCatalogo[patch]', 'auditoria.crearElementoCatalogo[post]', 'auditoria.editarElementoCatalogo[put]', 'auditoria.darDeBajaElementoCatalogo[post]']
+SISTEMAS_ADMIN 4 ['auditoria.actualizarEstadoElementoCatalogo[patch]', 'auditoria.crearElementoCatalogo[post]', 'auditoria.editarElementoCatalogo[put]', 'auditoria.darDeBajaElementoCatalogo[post]']

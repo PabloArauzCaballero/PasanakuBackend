@@ -1,3 +1,5 @@
+import type { CambioDeProveedor } from 'clientes/angular/notificaciones/model/cambioDeProveedor'
+import type { OperacionDeProveedores } from 'clientes/angular/notificaciones/model/operacionDeProveedores'
 import { InjectionToken } from '@angular/core'
 
 /**
@@ -58,7 +60,9 @@ export type Respaldo = {
 }
 
 /** Un proveedor externo. Sin costo registrado en el período, `costoRealUltimoPeriodo` y `moneda` quedan vacíos (la vista dice «—»). */
-export type Proveedor = { id: string; nombre: string; categoria: string; costoRealUltimoPeriodo: string; moneda: string; activo?: string; periodo?: string }
+export type Proveedor = { id: string; nombre: string; categoria: string; costoRealUltimoPeriodo: string; moneda: string; activo?: string; periodo?: string; mensajeria?: DatosDeMensajeria; prioridad?: number }
+/** E6 · Lo propio de un proveedor de mensajería. Los de dinero no lo traen: acá son de solo lectura. */
+export type DatosDeMensajeria = { codigo: string; canales: string[]; salud: string }
 
 /** Un webhook recibido. `detalle` es el estado tal como lo registró el servicio dueño (procesado, duplicado, rechazado…). */
 export type Webhook = { id: string; direccion: 'entrante' | 'saliente'; origen: string; ultimoEstado: 'ok' | 'error'; ultimaEntregaEl: string; detalle?: string; ultimaEntregaIso?: string }
@@ -105,6 +109,10 @@ export const PUERTO_RESPALDOS = new InjectionToken<PuertoRespaldos>('aportaya.si
 
 export interface PuertoProveedores {
   obtener(): Promise<Proveedor[]>
+  /** E6 · Adaptador, latencia, error, envíos y costo de la mensajería. Sin este método, o si falla, se lee «Sin medición». */
+  operacion?(): Promise<OperacionDeProveedores>
+  /** E6 · Los cambios pedidos: primero los que esperan a otra persona. */
+  cambios?(): Promise<CambioDeProveedor[]>
 }
 export const PUERTO_PROVEEDORES = new InjectionToken<PuertoProveedores>('aportaya.sistemas.puertoProveedores')
 

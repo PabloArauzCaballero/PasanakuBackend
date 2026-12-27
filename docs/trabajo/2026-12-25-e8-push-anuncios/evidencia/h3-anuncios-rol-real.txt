@@ -1,0 +1,18 @@
+H3.S1.M5 · P0 · entregar, medir y liquidar anuncios con svc_publicidad (regla 91.6)
+
+Antes del arreglo (4 de 4 en rojo):
+  ERROR: new row violates row-level security policy for table "impresion_anuncio"
+  CU-114 sin su propio arreglo: expected 0.02 but was 0.00
+Después:
+  $ ./gradlew :servicios:publicidad:integrationTest --tests '*CU113*' --tests '*CU114*'   -> BUILD SUCCESSFUL
+  Suite de publicidad antes de sumar la prueba de liquidación: test 106, webTest 183, integrationTest 248, 0 fallas
+
+1. Asientos: publicidad no genera asientos. Registra impresion_anuncio, clic_anuncio y factura_publicidad (solo se
+   agregan) y emite publicidad.factura_publicidad_generada. No se encontró quién consuma ese evento: la cuenta por
+   cobrar llega como dato de entrada. Queda para confirmar con E11 / contabilidad.
+2. Idempotencia: la misma clave devuelve la misma impresión y un solo cargo (entrega); liquidar dos veces el período da
+   «ya esta liquidado» y queda una sola factura (liquidacion).
+3. Cuadre: 3 impresiones de 0,02 = 0,06 facturado, comparado en SQL contra la suma de impresion_anuncio (liquidacion).
+4. Reversa: NO EXISTE una operación que anule una factura de publicidad ni un cargo. No se ejercitó; es un hueco previo.
+5. Redondeo: cada cargo lleva 4 decimales; la factura redondea el total del mes una sola vez, HALF_UP a 2 decimales.
+   El residuo no se asigna a ninguna cuenta: queda la diferencia entre el consumo y la factura. Hueco previo, declarado.

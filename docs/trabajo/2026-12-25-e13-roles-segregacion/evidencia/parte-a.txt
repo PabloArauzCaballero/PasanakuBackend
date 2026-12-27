@@ -1,0 +1,45 @@
+Salidas recortadas del 2026-12-25. PostgreSQL 16 real; svc_identidad donde la prueba lo dice.
+
+-h2 f073f3cb3 (aprobado por R6): integrationTest 474, test 260, webTest 227 · 0 fallas. Las de segregacion, separadas en dos archivos: 12 de 12.
+-h3 e728b5237: integrationTest 494, test 267, webTest 234, contractTest 22, testBarrido 3 · 0 fallas.
+-h3 d32d9e38f (correccion): dirigidas CU-08, CU-134, CU-135, web de participantes y barrido · BUILD SUCCESSFUL.
+-h4 9f6095c51: contractTest de comun-pruebas · BUILD SUCCESSFUL. Ruta nueva por rol, sin --rerun: FAILED. Deshecha: verde.
+   Semillas: 96 permisos, 307 concesiones, 11 pares; la segunda corrida no agrega nada. prueba_humo OK=160 FALLA=0.
+-h5 6d7af26e2: integrationTest 503, test 267, webTest 235, contractTest 22, testBarrido 3 · 0 fallas.
+-h5: backoffice, rutas/sistemas: 73 archivos, 336 pruebas · 0 fallas. Playwright, roles internos: 6 de 6 (3 anchos, 2 temas).
+Dueno NOSUPERUSER BYPASSRLS: aplicar.sql rc=0, sembrar.sql rc=0 y el conflicto se rechaza.
+
+== -h5 corregida (576f65b6f, sobre -h6) ==
+BUILD SUCCESSFUL in 4m 37s   (comun-pruebas:contractTest + identidad completa)
+identidad (pruebas, fallas): integrationTest 522 0 | test 267 0 | webTest 235 0 | contractTest 22 0 | testBarrido 4 0
+backoffice rutas/sistemas: 73 archivos, 336 pruebas en verde
+
+== El dueno del control de accesos (-h2, 4cdd55acf) ==
+probar_duenio_del_esquema.sh: 9 OK, fallas: 0
+  sin BYPASSRLS: termina con error, dice que falta, no llega a aplicar, la base queda sin tocar
+ArranqueControlDeAccesosTest: 4 0
+identidad en -h2 (pruebas, fallas): integrationTest 478 0 | test 260 0 | webTest 227 0 | contractTest 22 0 | testBarrido 3 0
+-h5 integrada (badd06cff): comun-pruebas:contractTest + identidad completa, BUILD SUCCESSFUL in 4m 31s
+
+== Rutas convertidas (-h7 273f1cc80, -h8 d989af34a) ==
+RutasConvertidasContratoTest: PASS. Con un rol agregado a proposito: FAILED, but was: ["ADMIN_PLATAFORMA", "SOPORTE"]
+semilla dos veces: 107 permisos, 318 concesiones, 11 pares; la segunda corrida no agrega
+los 11 permisos nuevos, consultados en la base: los mismos roles que antes en los 11
+organizador (pruebas, fallas): integrationTest 59 0 | webTest 68 0
+cumplimiento: integrationTest 423 0 | test 48 0 | webTest 141 0 | testBarrido 2 0
+
+== Metrica por instancia (-h6 9e6462d82, -h5 86f5a577f), suite completa con --rerun ==
+-h5, tres veces, igual en las tres: integrationTest 527 0 | test 267 0 | webTest 235 0 | contractTest 22 0 | testBarrido 4 0
+-h6, una vez: integrationTest 513 0 | test 267 0 | webTest 235 0 | contractTest 22 0 | testBarrido 3 0
+
+== Quien aprueba ve quienes reciben (-h9) ==
+CU135QuienesRecibenTest: 6 0. Sin los dos frenos: 6 tests completed, 4 failed (incluye las dos carreras reales)
+suite completa de identidad con --rerun: BUILD SUCCESSFUL, 0 fallas
+backoffice rutas/sistemas: 73 archivos, 339 pruebas; lint y tipos sin errores; e2e visual 30 passed (servidor simulado), capturas miradas
+
+== -h7 y -h8: frenadas ==
+SegregacionDeFuncionesTest > D6 · SUPER_ADMIN | COMPLIANCE_MANAGER | COMPLIANCE_ANALYST hereda los permisos de su equivalente FAILED
+
+== -h7 d9c0e0bac y -h8 76f36c433: con la decision sobre D6 ==
+-h8, identidad completa con --rerun: integrationTest 533 0 | test 267 0 | webTest 236 0 | contractTest 22 0 | testBarrido 4 0
+semilla dos veces: 323 concesiones; la segunda corrida no agrega

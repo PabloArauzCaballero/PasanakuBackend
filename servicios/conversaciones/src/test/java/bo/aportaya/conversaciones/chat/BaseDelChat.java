@@ -48,7 +48,8 @@ import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 /**
  * El armado del chat contra PostgreSQL REAL (Testcontainers, esquema de {@code sql/}), con las piezas construidas a
  * mano. Publicidad es el DOBLE DECLARADO {@link SociosDeEnsayo}; los miembros del socio, la REPLICA real
- * {@code miembro_socio_chat} sembrada por la prueba (la Ola 2 todavia no publica su evento, L1-A6). Datos SINTETICOS.
+ * {@code miembro_socio_chat} sembrada por la prueba; la que la llena con el evento es {@link CU155MiembrosPorEventoTest}. Datos
+ * SINTETICOS.
  */
 abstract class BaseDelChat {
 
@@ -172,7 +173,7 @@ abstract class BaseDelChat {
         return id;
     }
 
-    /** Siembra la replica de miembros como lo haria el evento de la Ola 2. */
+    /** Siembra la replica de miembros como lo hace el evento de publicidad. */
     void miembro(UUID socio, UUID usuario, RolDeSocio rol, boolean activo) {
         dslFixtura.execute(
                 """

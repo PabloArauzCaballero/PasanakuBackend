@@ -23,28 +23,44 @@ const MENSAJES: Readonly<Record<string, string>> = {
 }
 
 export const SIN_CONEXION = 'Sin conexión con el servidor. Revisá tu conexión y volvé a intentar.'
+export const TIEMPO_AGOTADO = 'La respuesta tardó demasiado y no sabemos si quedó registrado. Revisá la conversación antes de repetir.'
 export const ERROR_GENERAL = 'No se pudo completar la acción. Volvé a intentar en unos minutos.'
 export const NO_DISPONIBLE = 'La conversación ya no está disponible para vos.'
 
+/**
+ * Qué contestó el servidor. Quien aloja el chat puede traducir los errores antes de que lleguen (el portal lo hace en su
+ * interceptor): entonces no es un `HttpErrorResponse` sino un objeto con `estado` y `codigo`, y un recurso lo envuelve en
+ * `cause`. Sin mirar las tres formas, todo se leía como «desconocido».
+ */
+export function respuestaDe(error: unknown): { estado?: number; codigo?: string; tiempoAgotado?: boolean } {
+  if (error instanceof HttpErrorResponse) return { estado: error.status, codigo: texto((error.error as { codigo?: unknown } | null)?.codigo) }
+  if (!error || typeof error !== 'object') return {}
+  const e = error as { estado?: unknown; codigo?: unknown; sinConexion?: unknown; tiempoAgotado?: unknown; cause?: unknown }
+  if (typeof e.estado === 'number' || e.sinConexion === true || e.tiempoAgotado === true) {
+    return { estado: typeof e.estado === 'number' ? e.estado : e.sinConexion === true ? 0 : undefined, codigo: texto(e.codigo), tiempoAgotado: e.tiempoAgotado === true }
+  }
+  return e.cause ? respuestaDe(e.cause) : {}
+}
+const texto = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined)
+
 /** Código estable del contrato, o un código propio de la vista cuando el servidor no lo manda. */
 export function codigoDe(error: unknown): string {
-  if (error instanceof HttpErrorResponse) {
-    const cuerpo: unknown = error.error
-    if (cuerpo && typeof cuerpo === 'object' && typeof (cuerpo as { codigo?: unknown }).codigo === 'string') return (cuerpo as { codigo: string }).codigo
-    if (error.status === 0) return 'SIN_CONEXION'
-    if (error.status === 404) return 'NO_ENCONTRADO'
-    return `HTTP_${error.status}`
-  }
-  return 'DESCONOCIDO'
+  const { estado, codigo, tiempoAgotado } = respuestaDe(error)
+  if (codigo) return codigo
+  if (tiempoAgotado) return 'TIEMPO_AGOTADO'
+  if (estado === undefined) return 'DESCONOCIDO'
+  if (estado === 0) return 'SIN_CONEXION'
+  return estado === 404 ? 'NO_ENCONTRADO' : `HTTP_${estado}`
 }
 
 export function mensajeDe(codigo: string): string {
   if (codigo === 'SIN_CONEXION') return SIN_CONEXION
   if (codigo === 'NO_ENCONTRADO') return NO_DISPONIBLE
+  if (codigo === 'TIEMPO_AGOTADO') return TIEMPO_AGOTADO
   return MENSAJES[codigo] ?? ERROR_GENERAL
 }
 
 /** Un 404 de la bandeja o de las carpetas es «no sos ADMIN/ATENCIÓN de este socio» (CU-155 1a): la vista lo muestra como sin permiso. */
 export function esSinPermiso(error: unknown): boolean {
-  return error instanceof HttpErrorResponse && error.status === 404
+  return respuestaDe(error).estado === 404
 }

@@ -1,6 +1,7 @@
 package bo.aportaya.auditoria.aplicacion;
 
 import bo.aportaya.auditoria.dominio.EtapaDeIncidente;
+import bo.aportaya.auditoria.dominio.HechoGrave;
 import bo.aportaya.auditoria.dominio.IncidenteOperativo;
 import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio;
 import bo.aportaya.auditoria.infraestructura.GestionDeIncidentesRepositorio;
@@ -68,9 +69,7 @@ public class CU159GestionarIncidente {
     @Transactional
     public IncidenteOperativo declarar(Declarar d, ContextoSesion ctx) {
         OffsetDateTime ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
-        // INC-YYYYMMDD-XXXX: readable on a call; the 4 hex chars only need to separate incidents of the same day.
-        String codigo = "INC-" + DIA.format(ahora) + "-"
-                + UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.ROOT);
+        String codigo = codigoNuevo(ahora);
         return datos.conContexto(ctx, dsl -> {
             IncidenteOperativo nuevo = incidentes.declarar(
                     dsl,
@@ -88,6 +87,46 @@ public class CU159GestionarIncidente {
                     ahora);
             return nuevo;
         });
+    }
+
+    /** Lo que detecto el sistema, en la transaccion de quien lo recibe. Vacio si ese hecho ya tiene uno sin resolver. */
+    Optional<IncidenteOperativo> declararDetectado(
+            org.jooq.DSLContext dsl, HechoGrave hecho, UUID agregadoId, ContextoSesion ctx) {
+        OffsetDateTime ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
+        String codigo = codigoNuevo(ahora);
+        var nuevo = incidentes.declararDetectado(
+                dsl,
+                new Declaracion(
+                        codigo,
+                        hecho.titulo(),
+                        hecho.severidad(),
+                        hecho.sistema(),
+                        hecho.descripcion() + " Registro: " + agregadoId + ".",
+                        0),
+                hecho.evento(),
+                agregadoId,
+                ahora);
+        // Lo abrio un proceso: la bitacora lo dice sin persona. El usuario del proceso no existe en identidad.
+        nuevo.ifPresent(i -> bitacora.registrarCambioDeAcceso(
+                dsl,
+                new BitacoraRepositorio.CambioDeAcceso(
+                        ENTIDAD,
+                        i.id(),
+                        "CREACION",
+                        null,
+                        ctx.rol(),
+                        "TAREA_PROGRAMADA",
+                        correlacion(ctx),
+                        json(Map.of("estado", i.estado(), "codigo", codigo, "origen", hecho.evento())),
+                        null,
+                        ahora)));
+        return nuevo;
+    }
+
+    /** INC-YYYYMMDD-XXXX: readable on a call; the 4 hex chars only need to separate incidents of the same day. */
+    private static String codigoNuevo(OffsetDateTime ahora) {
+        return "INC-" + DIA.format(ahora) + "-"
+                + UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.ROOT);
     }
 
     @Transactional

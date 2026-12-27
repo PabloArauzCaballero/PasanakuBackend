@@ -261,7 +261,8 @@ class TarifasControllerWebTest {
     }
 
     @Test
-    @DisplayName("CU-35 · cerrar la liquidación exige CONTABILIDAD: TARIFARIO_PUBLICAR no alcanza (403/401)")
+    @DisplayName(
+            "CU-35 · cerrar la liquidación exige LIQUIDACION_COMISIONES_CERRAR: TARIFARIO_PUBLICAR no alcanza (403/401)")
     void cerrarLiquidacionSinPermiso() throws Exception {
         mvc.perform(post("/tarifas/liquidaciones/{periodo}/cierre", "2026-10")
                         .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"))

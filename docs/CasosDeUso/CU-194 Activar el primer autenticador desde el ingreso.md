@@ -63,7 +63,8 @@ Los códigos pertenecen al caso de uso que publica la operación (CU-04, CU-08 y
 | Molécula | `CorreoDeAccesoRepositorio` | A qué correo se le confía el código |
 | Molécula | `TokensDeCuentaRepositorio` | Emite y consume el permiso |
 | Organismo | `AccesoDeOperador` · `InvitacionesDeCuenta` | Decide si corresponde y activa el factor |
-| Página | `SesionesController` · `CuentaController` | Traducen, sin token ni cookie |
+| Organismo | `ConfirmarMiCorreo` | El operador que ya entró confirma el correo de su cuenta |
+| Página | `SesionController` · `SesionesController` · `CuentaController` | Traducen, sin token ni cookie |
 
 ## Eventos, trabajos y permisos
 
@@ -74,7 +75,7 @@ Los códigos pertenecen al caso de uso que publica la operación (CU-04, CU-08 y
 ## Interfaz
 
 - **App:** Sin pantalla en la app.
-- **Backoffice:** Ingreso: código del correo, QR con clave a mano, primer código y códigos de respaldo.
+- **Backoffice:** Ingreso: código del correo, QR con clave a mano, primer código y códigos de respaldo. Quien ya entró sin haber confirmado nunca su correo lo confirma en `/ingreso/correo` antes de seguir; si el correo falla puede seguir y se le vuelve a pedir en el próximo ingreso.
 
 ## Restricciones aplicables
 
@@ -122,6 +123,27 @@ Y pasado el plazo sí
 Dado una cuenta de socio sin autenticador
 Cuando ingresa
 Entonces no recibe el permiso del personal interno
+
+# Confirmar el correo de la cuenta (2026-12-25): sin eso no le llega ningún aviso de seguridad y nadie lo nota
+Dado un operador con una cuenta vieja que nunca confirmó su correo
+Cuando entra, pide el código y lo escribe
+Entonces su correo queda confirmado y registrado para los avisos
+
+Dado un operador que confirma su correo
+Cuando escribe un código incorrecto varias veces
+Entonces cada uno cuenta y el código se bloquea, sin confirmar nada
+
+Dado un operador que pide el código de su correo
+Cuando el correo no sale o la cuenta no tiene correo
+Entonces se lo dice y puede volver a pedirlo
+
+Dado dos operadores
+Cuando uno presenta el código que le llegó al otro
+Entonces se rechaza y ninguno queda confirmado
+
+Dado un operador que ya pidió el código de su correo
+Cuando repite el mismo pedido o pide otro enseguida
+Entonces no sale un segundo correo
 ```
 
 ## Ver también

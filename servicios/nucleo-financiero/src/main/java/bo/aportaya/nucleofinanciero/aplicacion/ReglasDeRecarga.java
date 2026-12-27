@@ -1,13 +1,17 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.CostoDeOperacion;
+import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas.Confirmacion;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio.Instrumento;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio.Orden;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Lo que CU-10 comprueba antes de escribir, sin tocar la base: la misma solicitud y un
@@ -45,5 +49,31 @@ final class ReglasDeRecarga {
             throw new ErrorDeNegocio(
                     CodigoError.de(10, 3), "Ese medio de fondeo no esta verificado a nombre del titular.");
         }
+    }
+
+    /** El cobro lo cuenta el proveedor, sobre esta orden, con su referencia y su fecha. El importe lo decide quien llama. */
+    static void exigirConfirmacionAutentica(UUID ordenId, Confirmacion confirmacion, OffsetDateTime ahora) {
+        if (confirmacion == null
+                || !ordenId.equals(confirmacion.referencia())
+                || !"CONFIRMADO".equals(confirmacion.estado())
+                || confirmacion.monto() == null
+                || confirmacion.transaccionProveedor() == null
+                || confirmacion.liquidadaEn() == null
+                || confirmacion.liquidadaEn().isAfter(ahora.plusSeconds(30))) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(10, 5), "Falta la confirmacion autentica del proveedor para esta recarga.");
+        }
+    }
+
+    /**
+     * Cuando pago la persona: lo que dice el banco, nunca antes de pedir la recarga ni despues de ahora. Un reloj ajeno
+     * corrido no puede llevar el pago a otro mes.
+     */
+    static OffsetDateTime fechaDelPago(Orden orden, Confirmacion confirmacion, OffsetDateTime ahora) {
+        OffsetDateTime dicha = confirmacion.liquidadaEn().withOffsetSameInstant(ZoneOffset.UTC);
+        if (dicha.isAfter(ahora)) {
+            return ahora;
+        }
+        return dicha.isBefore(orden.solicitadaEn()) ? orden.solicitadaEn() : dicha;
     }
 }

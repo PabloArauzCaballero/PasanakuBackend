@@ -1,0 +1,64 @@
+{
+  "servicio": "entregas",
+  "operacion": "listarEntregasDetenidas",
+  "metodo": "get",
+  "ruta": "/entregas/automaticas/detenidas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "periodoId": "35b239b7-126e-44d5-87dc-1d6248205e8c",
+            "grupoId": "2a564e28-b4ae-4c8e-8ef8-f2a6df050ab6",
+            "situacion": "FALLIDA",
+            "motivo": "motivo",
+            "intentos": 0,
+            "desde": "2026-01-15T10:30:00Z",
+            "proximoIntentoEn": "2026-01-15T10:30:00Z",
+            "retomaPedidaPor": "858d478a-5c4b-4590-89c6-d21ae1d8dd1a",
+            "retomaPedidaEn": "2026-01-15T10:30:00Z",
+            "motivoDeLaRetoma": "motivoDeLaRetoma"
+          }
+        ],
+        "proximo": "371c09e8-cf81-4b90-889d-4278069d5578"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximo": "371c09e8-cf81-4b90-889d-4278069d5578"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "periodoId": "35b239b7-126e-44d5-87dc-1d6248205e8c",
+            "grupoId": "2a564e28-b4ae-4c8e-8ef8-f2a6df050ab6",
+            "situacion": "FALLIDA",
+            "motivo": "motivo",
+            "intentos": 0,
+            "desde": "2026-01-15T10:30:00Z",
+            "proximoIntentoEn": "2026-01-15T10:30:00Z",
+            "retomaPedidaPor": "858d478a-5c4b-4590-89c6-d21ae1d8dd1a",
+            "retomaPedidaEn": "2026-01-15T10:30:00Z",
+            "motivoDeLaRetoma": "motivoDeLaRetoma"
+          }
+        ],
+        "proximo": "371c09e8-cf81-4b90-889d-4278069d5578"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU22-22",
+        "mensaje": "Solo operador",
+        "detalle": {},
+        "trazaId": "traza-listarEntregasDetenidas-rechazo"
+      }
+    }
+  }
+}

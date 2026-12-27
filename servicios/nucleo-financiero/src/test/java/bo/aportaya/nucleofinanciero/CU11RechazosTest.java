@@ -244,7 +244,19 @@ class CU11RechazosTest extends BaseDeBilletera {
     @Test
     @DisplayName("rechaza por R-UIF-02")
     void rechazaRUIF02() {
-        assertThat(contar("SELECT count(*)::int FROM pg_proc WHERE proname = ?", "fn_uif_registrar_operacion"))
-                .isEqualTo(1);
+        // Solicitar un retiro aparta saldo pero todavia no es una operacion del libro: el aviso para el motor de
+        // umbrales
+        // sale recien con el pago confirmado (CU-11 paso 8), una sola vez.
+        fixtura.tipoDeCambioDeHoy();
+        fixtura.limite("RETIRO", ESTANDAR, "MES", new BigDecimal("100000.00"), null);
+        UUID usuario = fixtura.usuario();
+        UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
+        fixtura.acreditar(cuenta, new BigDecimal("500.00"));
+        UUID instrumento = custodia.instrumentoDestino(usuario, true, true, null);
+        int antes = AvisosDelLibro.total(dslFixtura);
+        transaccion.execute(t -> retiroCU.solicitar(
+                new EntradaRetiro("r-uif02", cuenta, bob("50.00"), bob("5.00"), instrumento, true, true),
+                contextoDe(usuario)));
+        assertThat(AvisosDelLibro.total(dslFixtura)).isEqualTo(antes);
     }
 }

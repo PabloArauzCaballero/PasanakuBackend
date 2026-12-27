@@ -84,6 +84,22 @@ class TextosDeLoQueSeConfirma {
     factorEnEspera:
         'Por seguridad, las compras se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.',
   );
+
+  static const cuentaDestino = TextosDeLoQueSeConfirma(
+    titulo: 'Confirmá dónde vas a cobrar',
+    explicacionMensaje:
+        'Te mandamos un código de 6 números. Escribilo para usar esta cuenta.',
+    explicacionGenerica:
+        'Escribí el código de 6 números de tu segundo factor para usar esta cuenta.',
+    confirmar: 'Confirmar esta cuenta',
+    cambiar: 'Volver sin guardar',
+    codigoVencido: 'El código venció. Pedí uno nuevo para seguir.',
+    codigoAgotado: 'Ya se usó o venció. Pedí uno nuevo; tu cuenta no cambió.',
+    sinFactor:
+        'Para elegir dónde cobrás necesitamos confirmar que sos vos. Activalo y volvé: no perdés lo que escribiste.',
+    factorEnEspera:
+        'Por seguridad, la cuenta donde cobrás se puede cambiar pasado un plazo después de cambiar tu segundo factor. Probá más tarde.',
+  );
 }
 
 /// Los textos del segundo factor de un retiro (CU-11).
@@ -137,6 +153,12 @@ abstract final class TextosSegundoFactorDeRetiro {
       'Por seguridad, los retiros se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.';
   static String habilitadoDesde(DateTime cuando) =>
       'Por seguridad hay que esperar después de cambiar tu segundo factor. Vas a poder confirmar desde el ${Fecha.formatear(cuando.toIso8601String())}.';
+  static const tituloSinCodigo = 'Todavía no se hizo nada';
+  static String detalleSinCodigo(DateTime? desde) =>
+      'Ahora no podemos mandarte el código por correo. '
+      '${desde == null ? 'Pedí otro en un rato' : 'Podés pedir otro desde el ${Fecha.formatear(desde.toIso8601String())}'}. '
+      'Con un autenticador en tu teléfono no hace falta esperar.';
+  static const activarAutenticador = 'Activar mi autenticador';
   static const tituloNoSePudoConfirmar = 'No pudimos confirmar tu código';
   static const detalleNoSePudoConfirmar =
       'Probá de nuevo en un momento. Si sigue igual, escribinos desde Ayuda.';

@@ -67,7 +67,17 @@ abstract class BaseDeAportes extends BaseDeBilletera {
     }
 
     /** Todo lo que un aporte necesita: el participante con su billetera, la obligacion real y la billetera de SU grupo. */
-    protected record Aporte(UUID usuario, UUID obligacion, UUID grupo, UUID billetera, UUID billeteraDelGrupo) {}
+    protected record Aporte(
+            UUID usuario, UUID obligacion, UUID grupo, UUID billetera, UUID billeteraDelGrupo, UUID participante) {
+        protected Aporte(UUID usuario, UUID obligacion, UUID grupo, UUID billetera, UUID billeteraDelGrupo) {
+            this(usuario, obligacion, grupo, billetera, billeteraDelGrupo, UUID.randomUUID());
+        }
+
+        /** La misma persona, que se fue y volvio al mismo grupo. */
+        protected Aporte deVuelta() {
+            return new Aporte(usuario, obligacion, grupo, billetera, billeteraDelGrupo);
+        }
+    }
 
     protected Aporte aporte(String saldoInicial) {
         UUID usuario = fixtura.usuario();
@@ -126,7 +136,9 @@ abstract class BaseDeAportes extends BaseDeBilletera {
                 a.usuario(),
                 Dinero.de(monto, Moneda.valueOf(moneda)),
                 canal,
-                Optional.empty());
+                Optional.empty(),
+                Optional.empty(),
+                Optional.of(a.participante()));
     }
 
     /** El mismo hecho (mismo pago) con OTRO id de evento: lo que pasa si el productor republica. */

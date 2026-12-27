@@ -5,10 +5,7 @@
   "bloques": [
     {
       "tabla": "impuesto",
-      "conflicto": [
-        "codigo",
-        "vigente_desde"
-      ],
+      "conflicto": [],
       "filas": [
         {
           "codigo": "IVA",
@@ -17,7 +14,7 @@
           "tipo_calculo": "INCLUIDO_EN_PRECIO",
           "base_legal": "Ley 843 — verificar vigencia con el área tributaria",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "cuenta_contable_id": {
             "$ref": "cuenta_contable",
@@ -31,14 +28,15 @@
           "tipo_calculo": "SOBRE_PRECIO",
           "base_legal": "Ley 843 — verificar vigencia con el área tributaria",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "cuenta_contable_id": {
             "$ref": "cuenta_contable",
             "codigo": "2.2.02"
           }
         }
-      ]
+      ],
+      "comentario": "Sin destino en el conflicto a propósito: si ya hay uno del mismo código que rige desde hoy en adelante, ex_impuesto_vigencia (R-TAR-32) lo frena y no se agrega otro, aunque se siembre otro día."
     }
   ]
 }

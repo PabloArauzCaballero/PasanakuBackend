@@ -1,9 +1,11 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -77,6 +79,8 @@ public class CU21CompensarAporte {
     private final DevolucionDeUnPago devolucion;
     private final Reloj reloj;
     private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
+    private final ReversaDePagoRepositorio reversas = new ReversaDePagoRepositorio();
+    private final CierreDeReembolsos reembolsos;
 
     public CU21CompensarAporte(
             Datos datos,
@@ -94,6 +98,8 @@ public class CU21CompensarAporte {
         this.outbox = outbox;
         this.auditoria = auditoria;
         this.devolucion = devolucion;
+        this.reembolsos =
+                new CierreDeReembolsos(pagos, obligaciones, new CierreDeAportesRepositorio(), auditoria, reloj);
         this.reloj = reloj;
     }
 
@@ -128,13 +134,14 @@ public class CU21CompensarAporte {
                     pagos.ver(dsl, e.pagoId()).orElseThrow().estado())) {
                 return rechazar(dsl, e, pago.get(), obligacion.estado(), ahora);
             }
-            boolean conReembolsos = !pagos.reembolsadoDe(
-                            dsl, pago.get().id(), pago.get().monto().moneda())
-                    .esCero();
-            if (conReembolsos || !pagos.reversar(dsl, pago.get().id())) {
+            // Solo frena un reembolso aprobado. Uno pedido se cierra: ese pago nunca se debito y no hay nada que
+            // devolver.
+            if (reversas.conReembolsoAprobado(dsl, pago.get().id())
+                    || !pagos.reversar(dsl, pago.get().id())) {
                 return sinEfecto(Resultado.NO_COMPENSABLE);
             }
 
+            reembolsos.cerrarPedidos(dsl, pago.get().id(), e.motivo(), e.correlationId());
             var monto = pago.get().monto();
             // R19-07 · vencida la gracia, queda EN_MORA por el unico punto que avisa (una vez por cuota).
             String estadoNuevo =

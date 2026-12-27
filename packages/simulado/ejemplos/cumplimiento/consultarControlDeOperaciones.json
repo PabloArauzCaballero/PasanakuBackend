@@ -1,0 +1,84 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarControlDeOperaciones",
+  "metodo": "get",
+  "ruta": "/uif/operaciones/control",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "vigenciaDesde": "2026-01-15",
+        "totalAnteriores": 0,
+        "totalSinFormulario": 0,
+        "totalSinMedir": 0,
+        "sinFormulario": [
+          {
+            "transaccionId": "524cd7e6-702f-4e1c-8263-c9fac27bf602",
+            "formulario": "formulario",
+            "fechaOperacion": "2026-01-15"
+          }
+        ],
+        "sinMedir": [
+          {
+            "transaccionId": "8fb10715-25d9-44e7-8a68-73f2b58a7bfc",
+            "motivo": "PENDIENTE_TIPO_CAMBIO",
+            "moneda": "BOB",
+            "fechaOperacion": "2026-01-15",
+            "recibidaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "vigenciaDesde": "2026-01-15",
+        "totalAnteriores": 0,
+        "totalSinFormulario": 0,
+        "totalSinMedir": 0,
+        "sinFormulario": [],
+        "sinMedir": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "vigenciaDesde": "2026-01-15",
+        "totalAnteriores": 0,
+        "totalSinFormulario": 0,
+        "totalSinMedir": 0,
+        "sinFormulario": [
+          {
+            "transaccionId": "524cd7e6-702f-4e1c-8263-c9fac27bf602",
+            "formulario": "formulario",
+            "fechaOperacion": "2026-01-15"
+          }
+        ],
+        "sinMedir": [
+          {
+            "transaccionId": "8fb10715-25d9-44e7-8a68-73f2b58a7bfc",
+            "motivo": "PENDIENTE_TIPO_CAMBIO",
+            "moneda": "BOB",
+            "fechaOperacion": "2026-01-15",
+            "recibidaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU41-01",
+        "mensaje": "Sin tipo de cambio",
+        "detalle": {},
+        "trazaId": "traza-consultarControlDeOperaciones-rechazo"
+      }
+    }
+  }
+}

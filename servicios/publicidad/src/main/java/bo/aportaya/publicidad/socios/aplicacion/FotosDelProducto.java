@@ -3,11 +3,11 @@ package bo.aportaya.publicidad.socios.aplicacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ImagenSinMetadatos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.FotoDelProducto;
-import bo.aportaya.publicidad.socios.dominio.ImagenSinMetadatos;
 import bo.aportaya.publicidad.socios.dominio.MedidasDeImagen;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
@@ -101,7 +101,7 @@ public class FotosDelProducto {
         try {
             objeto = almacen.guardar("socios/" + socioId + "/productos", archivo.datos(), archivo.tipo());
         } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
-            throw CU143AltaDeSocioConKyb.dependenciaCaida();
+            throw CU143AltaDeSocioConKyb.fotoNoGuardada();
         }
         return tx.en(ctx, dsl -> {
             exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_EDITAR);

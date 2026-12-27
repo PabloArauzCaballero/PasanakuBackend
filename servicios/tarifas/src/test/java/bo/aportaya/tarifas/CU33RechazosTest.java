@@ -233,7 +233,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         VALUES (gen_random_uuid(), '%s', '%s', 'ERROR_DE_TARIFA', 'saltando la app',
                                 18.01, 'ABONO_BILLETERA', 'EJECUTADA', now(), now(), 'rechazo-' || gen_random_uuid())
                         """
-                                .formatted(c.devengoId(), c.usuario())))
+                                .formatted(c.devengoId(), fixtura.usuario())))
                 .contains("R-TAR-11");
     }
 }

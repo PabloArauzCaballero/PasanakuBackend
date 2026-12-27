@@ -46,8 +46,16 @@ public class TurnoRepositorio {
                 .map(f -> f.get(0, String.class));
     }
 
-    public void cobrar(DSLContext dsl, UUID turnoId) {
-        dsl.execute("UPDATE grupos.turno SET estado = 'COBRADO' WHERE id = ? AND estado <> 'COBRADO'", turnoId);
+    /** Guarda con que entrega se cobro y quien: el reparto del cierre (CU-215) mira en el libro cuanto salio por esa entrega. */
+    public void cobrar(DSLContext dsl, UUID turnoId, UUID entregaId, UUID participanteId) {
+        dsl.execute(
+                """
+                UPDATE grupos.turno SET estado = 'COBRADO', entrega_id = ?, cobrado_por = ?
+                 WHERE id = ? AND estado <> 'COBRADO'
+                """,
+                entregaId,
+                participanteId,
+                turnoId);
     }
 
     /** Cierto si quedo {@code LIQUIDADO} (o ya lo estaba). Uno que no abrio o que se cancelo no se liquida. */

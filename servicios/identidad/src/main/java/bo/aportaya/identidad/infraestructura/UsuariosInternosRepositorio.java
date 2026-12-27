@@ -41,6 +41,25 @@ public class UsuariosInternosRepositorio {
 
     public UsuarioInternoDetalle crear(
             DSLContext dsl, EntradaAltaUsuarioInterno entrada, UUID operadorId, OffsetDateTime ahora) {
+        return crear(dsl, entrada, operadorId, ahora, true);
+    }
+
+    /** El rol con el que se pide el alta. */
+    public UUID rolDelAlta(DSLContext dsl, EntradaAltaUsuarioInterno entrada) {
+        return dsl.select(ROL.ID)
+                .from(ROL)
+                .where(ROL.CODIGO.eq(entrada.getRolCodigo()))
+                .fetchOptional(ROL.ID)
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(8, 1), "El rol especificado no existe."));
+    }
+
+    /** {@code darElRol = false}: el rol espera a una segunda persona y la cuenta nace sin ninguno (ADR-095). */
+    public UsuarioInternoDetalle crear(
+            DSLContext dsl,
+            EntradaAltaUsuarioInterno entrada,
+            UUID operadorId,
+            OffsetDateTime ahora,
+            boolean darElRol) {
         if (dsl.fetchExists(dsl.selectOne().from(USUARIO).where(USUARIO.CORREO.eq(entrada.getCorreo())))) {
             throw new ErrorDeNegocio(CodigoError.de(1, 2), "Ya existe un usuario registrado con ese correo.");
         }
@@ -48,11 +67,7 @@ public class UsuariosInternosRepositorio {
             throw new ErrorDeNegocio(CodigoError.de(1, 3), "Ya existe un usuario registrado con ese telefono.");
         }
 
-        UUID rolId = dsl.select(ROL.ID)
-                .from(ROL)
-                .where(ROL.CODIGO.eq(entrada.getRolCodigo()))
-                .fetchOptional(ROL.ID)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(8, 1), "El rol especificado no existe."));
+        UUID rolId = rolDelAlta(dsl, entrada);
 
         UUID usuarioId = UUID.randomUUID();
         String codigoPublico =
@@ -89,7 +104,9 @@ public class UsuariosInternosRepositorio {
         // que para una clave mala (CU04Autenticar paga el hash senuelo cuando no hay credencial).
 
         // Asignacion inicial del rol
-        accesos.asignar(dsl, usuarioId, rolId, "GLOBAL", Optional.empty(), operadorId, Optional.empty(), ahora);
+        if (darElRol) {
+            accesos.asignar(dsl, usuarioId, rolId, "GLOBAL", Optional.empty(), operadorId, Optional.empty(), ahora);
+        }
 
         return consultar(dsl, usuarioId, ahora).orElseThrow();
     }

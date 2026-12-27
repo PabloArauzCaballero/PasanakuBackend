@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas.CobroQr;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -70,6 +71,7 @@ public class OrdenRecargaRepositorio {
                         DSL.field("instrumento_fondeo_id", UUID.class),
                         DSL.field("medio", String.class),
                         DSL.field("cotizacion_id", UUID.class),
+                        DSL.field("solicitada_en", OffsetDateTime.class),
                         DSL.field("expira_en", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
                 .where(DSL.field("id", UUID.class).eq(ordenId));
@@ -82,6 +84,7 @@ public class OrdenRecargaRepositorio {
                     Dinero.de(f.get("monto_bruto", BigDecimal.class), moneda),
                     Dinero.de(f.get("monto_acreditado", BigDecimal.class), moneda),
                     f.get("estado", String.class),
+                    enUtc(f.get("solicitada_en", OffsetDateTime.class)),
                     enUtc(f.get("expira_en", OffsetDateTime.class)),
                     f.get("transaccion_id", UUID.class),
                     f.get("referencia_externa", String.class),
@@ -146,31 +149,6 @@ public class OrdenRecargaRepositorio {
                 .fetchOne(DSL.field("transaccion_id", UUID.class)));
     }
 
-    /**
-     * Reclama UNA orden pendiente y no vencida para consultarla al banco, con {@code FOR UPDATE SKIP LOCKED}: si otra
-     * replica (o tesoreria, o {@code acreditar}) ya tiene la fila tomada, esta la salta en vez de esperar, y el mismo
-     * pago no se consulta dos veces a la vez. El bloqueo dura lo que la transaccion de quien llama.
-     *
-     * @param excluidas ordenes que esta corrida ya vio o que estan en espera por un intento fallido
-     */
-    public Optional<UUID> reclamarPendiente(
-            DSLContext dsl, OffsetDateTime ahora, java.util.Collection<UUID> excluidas) {
-        var consulta = dsl.select(DSL.field("id", UUID.class))
-                .from(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
-                .where(DSL.field("estado").eq("PENDIENTE"))
-                .and(DSL.field("expira_en", OffsetDateTime.class)
-                        .isNull()
-                        .or(DSL.field("expira_en", OffsetDateTime.class).gt(ahora)));
-        var filtrada = excluidas.isEmpty()
-                ? consulta
-                : consulta.and(DSL.field("id", UUID.class).notIn(excluidas));
-        return Optional.ofNullable(filtrada.orderBy(DSL.field("solicitada_en"), DSL.field("id"))
-                .limit(1)
-                .forUpdate()
-                .skipLocked()
-                .fetchOne(DSL.field("id", UUID.class)));
-    }
-
     /** El proveedor rechazo en firme: la orden se cierra, el libro no se toca. */
     public boolean rechazar(DSLContext dsl, UUID ordenId) {
         return dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
@@ -192,9 +170,9 @@ public class OrdenRecargaRepositorio {
     }
 
     /**
-     * Acredita la orden, **solo si sigue pendiente**.
+     * Acredita la orden, **solo si nadie la acredito ni la cerro**. Vencida tambien vale: la persona pago (CU-174).
      *
-     * <p>El {@code WHERE estado = 'PENDIENTE'} es lo que impide acreditar dos veces
+     * <p>El estado en el {@code WHERE} es lo que impide acreditar dos veces
      * cuando el proveedor reenvia la confirmacion: sin el, el mismo pago sumaria saldo
      * dos veces y no habria forma de saber cual de los dos fue el bueno.
      */
@@ -206,9 +184,19 @@ public class OrdenRecargaRepositorio {
                         .set(DSL.field("referencia_externa", String.class), referenciaExterna)
                         .set(DSL.field("acreditada_en", OffsetDateTime.class), ahora)
                         .where(DSL.field("id", UUID.class).eq(ordenId))
-                        .and(DSL.field("estado").eq("PENDIENTE"))
+                        .and(DSL.field("estado", String.class).in("PENDIENTE", "EXPIRADA"))
                         .execute()
                 > 0;
+    }
+
+    /** Si ese cobro del banco ya acredito otra orden: el mismo dinero no se cuenta dos veces (R-BIL-10). */
+    public boolean yaAcreditoOtra(DSLContext dsl, String referenciaExterna, UUID ordenId) {
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.fetchExists(DSL.selectOne()
+                        .from(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
+                        .where(DSL.field("referencia_externa", String.class).eq(referenciaExterna))
+                        .and(DSL.field("id", UUID.class).ne(ordenId))));
     }
 
     /** Una orden que acaba de pasar a {@code EXPIRADA}: lo justo para avisar el hecho sin releerla. */
@@ -217,13 +205,16 @@ public class OrdenRecargaRepositorio {
     /**
      * Pasa a {@code EXPIRADA} las ordenes pendientes cuyo plazo ya vencio y devuelve cuales fueron. La precondicion
      * ({@code estado = 'PENDIENTE'}) va en el propio {@code UPDATE}: una orden que otra transaccion acredito en ese
-     * instante no coincide, y dos corridas a la vez no expiran (ni avisan) dos veces la misma.
+     * instante no coincide, y dos corridas a la vez no expiran (ni avisan) dos veces la misma. La que ya se cobro y espera
+     * a Tesoreria no vence: seria decirle «vencio» a quien pago.
      */
     public List<Expirada> expirarVencidas(DSLContext dsl, OffsetDateTime ahora) {
         return dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
                 .set(DSL.field("estado", String.class), "EXPIRADA")
                 .where(DSL.field("estado").eq("PENDIENTE"))
                 .and(DSL.field("expira_en", OffsetDateTime.class).lt(ahora))
+                .and("NOT EXISTS (SELECT 1 FROM nucleo_financiero.recarga_sin_acreditar s"
+                        + " WHERE s.orden_recarga_id = orden_recarga.id AND s.estado = 'PENDIENTE')")
                 .returning(
                         DSL.field("id", UUID.class),
                         DSL.field("cuenta_billetera_id", UUID.class),
@@ -287,12 +278,18 @@ public class OrdenRecargaRepositorio {
             Dinero bruto,
             Dinero acreditado,
             String estado,
+            OffsetDateTime solicitadaEn,
             OffsetDateTime expiraEn,
             UUID transaccionId,
             String referenciaExterna,
             Optional<UUID> instrumentoId,
             String medio,
-            Optional<UUID> cotizacionId) {}
+            Optional<UUID> cotizacionId) {
+        /** Vencida tambien: el plazo es para pagar, no para que el banco nos cuente que se pago. */
+        public boolean admitePago() {
+            return "PENDIENTE".equals(estado) || "EXPIRADA".equals(estado);
+        }
+    }
 
     public record Instrumento(
             UUID usuarioId, boolean verificado, boolean titularCoincide, Optional<OffsetDateTime> bloqueadoHasta) {}

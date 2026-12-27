@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.infraestructura;
 
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -139,7 +140,7 @@ public class VerificacionDeCuentaRepositorio {
                         (d.revisaA() == null
                                         ? "P-25 verificacion por operador: "
                                         : "P-25b revision por otro operador: ")
-                                + d.motivo())
+                                + TextoSinDatosPersonales.de(d.motivo()))
                 .set(DSL.field("fecha_hora", OffsetDateTime.class), d.decididaEn())
                 .execute();
     }

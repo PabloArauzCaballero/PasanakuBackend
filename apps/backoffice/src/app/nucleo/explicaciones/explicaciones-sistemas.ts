@@ -67,6 +67,12 @@ export const moduloSistemasExplicacion: ExplicacionDeModulo = {
       negocio:
         'Seguridad de acceso para el personal. Controla quién entra al panel de administración, desde qué lugar y a qué hora, bloqueando accesos no reconocidos y protegiendo la información sensible contra accesos no autorizados.',
     },
+    '/sistemas/errores': {
+      sistemas:
+        'Errores que ninguna pantalla atrapó en la app, el sitio y el backoffice, agrupados por clase, pantalla y archivo. Cada grupo dice cuántas veces ocurrió, en cuántas sesiones y desde qué versión, con los identificadores de los pedidos que fallaron. El mensaje del error no se guarda.',
+      negocio:
+        'La lista de lo que le está fallando a la gente, sin saber a quién. Permite arreglar un problema antes de que alguien reclame, y avisa si uno que se había dado por resuelto volvió.',
+    },
     '/sistemas/incidentes': {
       sistemas:
         'Gestión técnica de incidentes de disponibilidad o degradación: tiempos de detección (MTTD), tiempos de resolución (MTTR), enlaces a logs correlacionados con Trace ID y redacción del análisis de causa raíz (post-mortem).',

@@ -10,6 +10,7 @@
 DO $h4s5m6c$
 DECLARE
   t TEXT;
+  r RECORD;
   cols TEXT;
   n_sin_par BIGINT;
   n_distintas BIGINT;
@@ -66,6 +67,15 @@ BEGIN
       RAISE EXCEPTION 'H4.S5.M6 contract %: % filas de auditoria.% no estan iguales en cumplimiento.% '
         '(faltan o cambiaron despues del migrate); no se borra nada', t, n_distintas, t, t;
     END IF;
+  END LOOP;
+  -- Una base que viene de antes de la mudanza tiene claves foraneas de cumplimiento que todavia apuntan a la tabla vieja, y
+  -- con ellas el DROP falla. Se sueltan aca; 20_claves las vuelve a crear hacia la tabla nueva, en esta misma transaccion.
+  FOR r IN SELECT k.conrelid::regclass AS hija, k.conname FROM pg_constraint k
+            JOIN pg_class p ON p.oid = k.confrelid JOIN pg_namespace np ON np.oid = p.relnamespace
+            JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace nc ON nc.oid = c.relnamespace
+           WHERE k.contype = 'f' AND np.nspname = 'auditoria' AND nc.nspname = 'cumplimiento' AND p.relname = ANY (ARRAY['coincidencia_lista', 'alerta_cumplimiento', 'reporte_operacion_sospechosa', 'lista_restrictiva_externa', 'regla_cumplimiento']) LOOP
+    EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I', r.hija, r.conname);
+    RAISE NOTICE 'H4.S5.M6 contract: % de % se suelta y 20_claves la recrea', r.conname, r.hija;
   END LOOP;
   -- 2.a pasada: hijas antes que padres, sin CASCADE.
   FOREACH t IN ARRAY ARRAY['coincidencia_lista', 'alerta_cumplimiento', 'reporte_operacion_sospechosa', 'lista_restrictiva_externa', 'regla_cumplimiento'] LOOP

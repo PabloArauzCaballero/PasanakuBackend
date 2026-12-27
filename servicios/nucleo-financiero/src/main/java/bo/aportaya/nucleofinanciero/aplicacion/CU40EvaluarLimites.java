@@ -87,6 +87,11 @@ public class CU40EvaluarLimites {
         return salida.aplicados();
     }
 
+    /** Igual que {@link #exigirDentroDe}, pero contesta en vez de lanzar: quien llama tiene algo que escribir si no cabe. */
+    public boolean cabeDentroDe(DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx, Instant momento) {
+        return evaluar(dsl, entrada, ctx, true, momento).permitido();
+    }
+
     private SalidaLimites evaluar(
             DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx, boolean bloqueando, Instant momento) {
         // El dia y el mes son los de La Paz. Que limite rige se mira con la fecha de la base (UTC), que es la que pone

@@ -128,6 +128,39 @@ class CU33CuatroOjosTest extends BaseDeTarifas {
 
     @Test
     @DisplayName(
+            "Dado un devengo cobrado a una persona · Cuando esa persona pide o autoriza su devolución · Entonces se rechaza con AP-CU33-06 y no sale plata ni nota de crédito")
+    void quienPagoNoDecide() {
+        UUID devengo = devengoCobrado("18.00");
+        UUID pago = (UUID)
+                dslFixtura.fetchValue("SELECT usuario_obligado_id FROM tarifas.devengo_comision WHERE id = ?", devengo);
+
+        rechazaPorSuya(() -> solicitar(devengo, "18.00", contextoDe(pago)));
+        assertThat(contar("SELECT count(*)::int FROM tarifas.devolucion_comision WHERE devengo_id = ?", devengo))
+                .isZero();
+
+        UUID devolucion = solicitar(devengo, "18.00", contextoDe(fixtura.usuario()));
+        rechazaPorSuya(() -> transaccion.execute(t -> devolucionCU.autorizar(devolucion, contextoDe(pago))));
+        assertThat(estado(devolucion)).isEqualTo("SOLICITADA");
+        assertThat(notas(devolucion)).isZero();
+        assertThat(eventos(devolucion)).isZero();
+
+        // La base tambien, sea quien sea el que escribe.
+        assertThat(rechazaLaBase("UPDATE tarifas.devolucion_comision SET autorizada_por = '%s' WHERE id = '%s'"
+                        .formatted(pago, devolucion)))
+                .contains("R-TAR-24");
+        assertThat(rechazaLaBase("UPDATE tarifas.devolucion_comision SET solicitada_por = '%s' WHERE id = '%s'"
+                        .formatted(pago, devolucion)))
+                .contains("R-TAR-24");
+    }
+
+    private void rechazaPorSuya(org.assertj.core.api.ThrowableAssert.ThrowingCallable acto) {
+        assertThatThrownBy(acto).isInstanceOf(ErrorDeNegocio.class).satisfies(e -> assertThat(
+                        ((ErrorDeNegocio) e).codigo().valor())
+                .isEqualTo("AP-CU33-06"));
+    }
+
+    @Test
+    @DisplayName(
             "Dado una devolución SOLICITADA · Cuando otra persona la autoriza · Entonces queda EJECUTADA con una nota de crédito y un evento y con dos personas distintas")
     void otraPersonaAutoriza() {
         UUID devengo = devengoCobrado("18.00");

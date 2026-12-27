@@ -2,8 +2,13 @@ package bo.aportaya.grupos.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import bo.aportaya.grupos.aplicacion.CU69Enlace;
@@ -11,6 +16,7 @@ import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.EntradaAceptacionInvitacion;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -20,6 +26,8 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Interruptor {@code aportaya.grupos.admision.humana-obligatoria}, puerta 1: aceptar por enlace (heredada de TEST) crea al
@@ -49,7 +57,8 @@ class InvitacionesAdmisionHumanaWebTest {
     }
 
     @Test
-    @DisplayName("ENCENDIDO · aceptar por enlace se rechaza con AP-CU69-10 y no valida, consume ni crea nada")
+    @DisplayName(
+            "ENCENDIDO · aceptar por enlace se rechaza con AP-CU69-10 y no valida, consume ni crea nada: solo mira si ya integra el grupo")
     void encendidoCierraLaPuerta() {
         var web = web(true);
         var cuerpo = new EntradaAceptacionInvitacion(tokenId, SECRETO, "hash", true);
@@ -59,7 +68,29 @@ class InvitacionesAdmisionHumanaWebTest {
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-10"));
 
-        verifyNoInteractions(enlaces, afuera, invitar);
+        verify(enlaces).exigirQueNoIntegre(tokenId, ctx);
+        verifyNoMoreInteractions(enlaces);
+        verifyNoInteractions(afuera, invitar);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName(
+            "quien ya integra el grupo lee AP-CU69-03, con o sin admision humana, y no se valida ni gasta el enlace")
+    void quienYaLoIntegraLoLeeAsi(boolean humanaObligatoria) {
+        var web = web(humanaObligatoria);
+        doThrow(new ErrorDeNegocio(CodigoError.de(69, 3), "Ya sos participante de este grupo."))
+                .when(enlaces)
+                .exigirQueNoIntegre(tokenId, ctx);
+        var cuerpo = new EntradaAceptacionInvitacion(tokenId, SECRETO, "hash", true);
+
+        assertThatThrownBy(() -> web.aceptar(CLAVE, cuerpo))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-03"));
+
+        verify(enlaces, never()).aceptar(any(), any(), any(), any(), any(), any());
+        verifyNoInteractions(afuera, invitar);
     }
 
     @Test

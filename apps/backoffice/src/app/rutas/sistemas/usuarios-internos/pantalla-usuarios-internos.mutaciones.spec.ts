@@ -160,6 +160,8 @@ describe('PantallaUsuariosInternos · listado y operaciones del contrato (identi
     const rol = d.querySelector<HTMLSelectElement>('ap-lista-de-opciones select')!
     rol.value = 'r2'
     rol.dispatchEvent(new Event('change'))
+    await estabilizar(f)
+    expect(d.textContent).toContain('todavía no tiene ningún permiso')
     escribir(d, 'Justificación', 'Rota a auditoría por seis meses')
     escribirCodigoDePrueba(d)
     await estabilizar(f)

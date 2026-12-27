@@ -52,6 +52,9 @@ aportaya:
     # resolver con Contabilidad como entra el rendimiento (ADR-094). No frena rescates ni las ordenes que ya existen.
     ordenes:
       habilitadas: ${INVERSIONES_ORDENES_HABILITADAS:false}
+    # Pedir rescates NUEVOS (CU-124). Prendido: el usuario decidio que los rescates siguen (ADR-094).
+    rescates:
+      habilitados: ${INVERSIONES_RESCATES_HABILITADOS:true}
     # SINTETICO: el aliado es un simulador. `deshabilitado` es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion); `simulado` exige loopback y claves de 32 bytes.
     aliado:

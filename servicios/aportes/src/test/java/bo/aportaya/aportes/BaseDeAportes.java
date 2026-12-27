@@ -1,10 +1,13 @@
 package bo.aportaya.aportes;
 
 import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
+import bo.aportaya.aportes.aplicacion.CU19AprobarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
+import bo.aportaya.aportes.aplicacion.CanalesDeReembolso;
 import bo.aportaya.aportes.aplicacion.DevolucionDeUnPago;
+import bo.aportaya.aportes.aplicacion.InteresEnElReembolso;
 import bo.aportaya.aportes.dominio.ProveedorDeSecretoWebhook;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
@@ -47,7 +50,13 @@ abstract class BaseDeAportes {
 
     protected static CU21CobrarAporte cobroCU;
     protected static bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro acreditacionDeOrden;
+    protected static bo.aportaya.aportes.aplicacion.PagosSinAplicar sinAplicar;
     protected static CU19ReembolsarPago reembolsoCU;
+    protected static CU19AprobarReembolso aprobacionCU;
+    /** Como nace: solo lo pagado con la billetera. */
+    protected static final CanalesDeReembolso CANALES = new CanalesDeReembolso(false);
+
+    protected static InteresEnElReembolso interesCU;
     protected static CU99EnrutarProveedor proveedorCU;
     protected static CU100RecibirWebhookPasarela webhookCU;
 
@@ -74,6 +83,12 @@ abstract class BaseDeAportes {
                 datos, obligaciones, pagos, outbox, BaseDeCalendario.mora(Reloj.delSistema()), Reloj.delSistema());
         acreditacionDeOrden = new bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro(
                 new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio(), obligaciones, cobroCU, outbox);
+        sinAplicar = new bo.aportaya.aportes.aplicacion.PagosSinAplicar(
+                new bo.aportaya.aportes.infraestructura.PagoSinAplicarRepositorio(),
+                new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio(),
+                acreditacionDeOrden,
+                cobroCU,
+                outbox);
         reembolsoCU = new CU19ReembolsarPago(
                 datos,
                 pagos,
@@ -81,10 +96,25 @@ abstract class BaseDeAportes {
                 obligaciones,
                 consumidos,
                 outbox,
+                CANALES,
+                Reloj.delSistema(),
+                Duration.ofDays(7));
+        // `grupos` es un doble declarado: contesta con la fila que sembro la fixtura.
+        interesCU = new InteresEnElReembolso(
+                datos, transaccion.getTransactionManager(), pagos, obligaciones, participante -> dslFixtura
+                        .fetchOptional("SELECT usuario_id FROM grupos.participante WHERE id = ?", participante)
+                        .map(f -> f.get("usuario_id", java.util.UUID.class)));
+        aprobacionCU = new CU19AprobarReembolso(
+                datos,
+                pagos,
+                obligaciones,
+                interesCU,
+                CANALES,
+                outbox,
                 new AuditoriaRepositorio(),
                 new DevolucionDeUnPago(obligaciones, BaseDeCalendario.mora(Reloj.delSistema())),
                 Reloj.delSistema(),
-                Duration.ofDays(7));
+                transaccion.getTransactionManager());
         proveedorCU = new CU99EnrutarProveedor(
                 datos, new ProveedorPagoRepositorio(), outbox, Reloj.delSistema(), UMBRAL_DE_SALUD);
 
@@ -97,7 +127,8 @@ abstract class BaseDeAportes {
                 secretoFijo,
                 Reloj.delSistema(),
                 new InterpreteDeWebhookJson(new ObjectMapper()),
-                acreditacionDeOrden);
+                acreditacionDeOrden,
+                sinAplicar);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

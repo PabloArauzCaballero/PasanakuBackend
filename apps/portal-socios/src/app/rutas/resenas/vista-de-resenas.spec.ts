@@ -32,6 +32,11 @@ async function responder(el: HTMLElement, autor: string, texto: string) {
 }
 
 describe('Reseñas (CU-150)', () => {
+  it('dice que son de todo el negocio: la analítica puede contar solo algunas sucursales', async () => {
+    const { el } = await montar()
+    expect(el.textContent).toContain('Son de todo el negocio, no de una sucursal.')
+  })
+
   it('cargando → esqueleto', async () => {
     const { el } = await montar(null)
     expect(el.querySelector('ap-esqueleto')).not.toBeNull()

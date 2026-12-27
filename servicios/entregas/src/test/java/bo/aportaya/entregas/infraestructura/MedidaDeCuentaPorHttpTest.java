@@ -2,6 +2,7 @@ package bo.aportaya.entregas.infraestructura;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -124,5 +125,24 @@ class MedidaDeCuentaPorHttpTest {
 
         detener();
         assertThat(adaptador.retieneEntrega(BENEFICIARIO)).isTrue();
+    }
+
+    @Test
+    @DisplayName("limite: que identidad no conteste (sin credencial, 401, 403, 429, 500) no se confunde con una medida")
+    void noContestoNoEsUnaMedida() {
+        assertThat(adaptador(CredencialDeServicio.ninguna()).consultar(BENEFICIARIO))
+                .isEqualTo(MedidaDeCuenta.Respuesta.SIN_RESPUESTA);
+        for (int codigo : new int[] {401, 403, 429, 500}) {
+            estado = codigo;
+            assertThat(adaptador(CredencialDeServicio.fija(TOKEN_DE_SERVICIO)).consultar(BENEFICIARIO))
+                    .isEqualTo(MedidaDeCuenta.Respuesta.SIN_RESPUESTA);
+        }
+        estado = 200;
+        respuesta = "{\"retenerEntrega\":true}";
+        assertThat(adaptador(CredencialDeServicio.fija(TOKEN_DE_SERVICIO)).consultar(BENEFICIARIO))
+                .isEqualTo(MedidaDeCuenta.Respuesta.RETENIDA);
+        respuesta = "{\"retenerEntrega\":false}";
+        assertThat(adaptador(CredencialDeServicio.fija(TOKEN_DE_SERVICIO)).consultar(BENEFICIARIO))
+                .isEqualTo(MedidaDeCuenta.Respuesta.LIBRE);
     }
 }

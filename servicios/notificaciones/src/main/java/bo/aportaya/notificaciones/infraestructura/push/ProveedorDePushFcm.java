@@ -28,7 +28,8 @@ import org.slf4j.LoggerFactory;
  * doble HTTP local en {@code chat/}.
  *
  * <p>Respuestas: 200 → entregado; 404 ({@code UNREGISTERED}) o 400 que nombra el token → token invalido; el resto
- * (429, 5xx, tiempo agotado, red) → no disponible, para que CU-83 reintente con tope.
+ * segun {@link FallaDePush}, para que CU-83 reintente con tope. Un aviso con vencimiento lleva {@code ttl} (Android) y
+ * {@code apns-expiration} (iOS): pasada esa hora Firebase lo descarta en vez de guardarlo cuatro semanas.
  */
 public class ProveedorDePushFcm implements ProveedorDePush {
 
@@ -65,15 +66,23 @@ public class ProveedorDePushFcm implements ProveedorDePush {
 
     @Override
     public Entrega entregar(String token, String claveIdempotencia, AvisoPush aviso) {
+        HttpRequest pedido;
         try {
-            HttpResponse<String> r = http.send(
-                    HttpRequest.newBuilder(envio)
-                            .timeout(tiempoMaximo)
-                            .header("Authorization", "Bearer " + acceso())
-                            .header("Content-Type", "application/json; charset=UTF-8")
-                            .POST(HttpRequest.BodyPublishers.ofString(cuerpo(token, claveIdempotencia, aviso)))
-                            .build(),
-                    HttpResponse.BodyHandlers.ofString());
+            pedido = HttpRequest.newBuilder(envio)
+                    .timeout(tiempoMaximo)
+                    .header("Authorization", "Bearer " + acceso())
+                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .POST(HttpRequest.BodyPublishers.ofString(cuerpo(token, claveIdempotencia, aviso, reloj.instant())))
+                    .build();
+        } catch (IOException | RuntimeException sinAcceso) {
+            LOG.info("FCM no dio acceso: {}", sinAcceso.getClass().getSimpleName());
+            return Entrega.noDisponible();
+        } catch (InterruptedException interrumpido) {
+            Thread.currentThread().interrupt();
+            return Entrega.noDisponible();
+        }
+        try {
+            HttpResponse<String> r = http.send(pedido, HttpResponse.BodyHandlers.ofString());
             if (r.statusCode() == 200) {
                 return Entrega.entregado(JSON.readTree(r.body()).path("name").asText(null));
             }
@@ -81,24 +90,29 @@ public class ProveedorDePushFcm implements ProveedorDePush {
                 return Entrega.tokenInvalido();
             }
             LOG.info("FCM no acepto el push: HTTP {}", r.statusCode());
-            return Entrega.noDisponible();
+            return FallaDePush.porEstado(r.statusCode());
         } catch (IOException | RuntimeException caido) {
             LOG.info("FCM no respondio: {}", caido.getClass().getSimpleName());
-            return Entrega.noDisponible();
+            return FallaDePush.porExcepcion(caido);
         } catch (InterruptedException interrumpido) {
             Thread.currentThread().interrupt();
-            return Entrega.noDisponible();
+            return Entrega.sinRespuesta();
         }
     }
 
-    static String cuerpo(String token, String clave, AvisoPush aviso) {
+    static String cuerpo(String token, String clave, AvisoPush aviso, Instant ahora) {
         ObjectNode mensaje = JSON.createObjectNode();
         mensaje.put("token", token);
         mensaje.putObject("notification").put("title", aviso.titulo()).put("body", aviso.cuerpo());
         ObjectNode datos = mensaje.putObject("data");
         aviso.datos().forEach(datos::put);
-        mensaje.putObject("android").put("collapse_key", clave);
-        mensaje.putObject("apns").putObject("headers").put("apns-collapse-id", recortar(clave));
+        ObjectNode android = mensaje.putObject("android").put("collapse_key", clave);
+        ObjectNode ios = mensaje.putObject("apns").putObject("headers").put("apns-collapse-id", recortar(clave));
+        aviso.vence().ifPresent(hora -> {
+            long segundos = Math.max(0, Duration.between(ahora, hora).toSeconds());
+            android.put("ttl", segundos + "s");
+            ios.put("apns-expiration", Long.toString(hora.getEpochSecond()));
+        });
         ObjectNode raiz = JSON.createObjectNode();
         raiz.set("message", mensaje);
         return raiz.toString();

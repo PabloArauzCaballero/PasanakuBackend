@@ -174,6 +174,8 @@ donde resolverse con la precondición en el `UPDATE`, y el stock se devolvería 
 - `sucursal_socio_id`: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).
 - `entregada_en`: cuándo se confirmó la entrega con el código.
 - `entregada_por`: qué usuario del negocio la confirmó.
+- `pago_revertido_en`: cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.
+- `ultimo_error`: con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, `SIN_RESPUESTA` o `INESPERADO`). Nunca un mensaje.
 
 ### `sucursal_socio`
 
@@ -269,6 +271,12 @@ recibe 404.
 
 **Por qué debe existir**: el modelo no tenía cómo decir qué persona actúa por un comercio;
 confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.
+
+- `version`: sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa
+  regla: vale 0.
+- `version_difundida`: la última versión que se avisó a los demás servicios con
+  `publicidad.miembro_de_socio_actualizado`. El chat arma con ese aviso quién atiende a cada negocio
+  ([[ADR-070 Servicio conversaciones]]).
 
 ## Tienda: categorías, reseñas y sugerencias
 
@@ -386,6 +394,7 @@ Desde E7 el rol es una plantilla de permisos y se suman:
 - `rol = A_MEDIDA`: los permisos se eligen uno por uno ([[permiso_usuario_socio]]).
 - `alcance_sucursales`: `TODAS` o `ELEGIDAS` ([[sucursal_usuario_socio]]); `NULL` es `TODAS`, lo de siempre.
 - `version`: sube con cada cambio de acceso; quien guarda sobre una versión vieja recibe 409. `NULL` es 0.
+- `revocado_en`: cuándo dejó de ser parte del negocio, la última vez. Volver a darle acceso no la borra. `NULL` con estado `REVOCADO` es una baja anterior a esta columna: no se sabe cuándo fue.
 
 ### `expediente_kyb_socio`
 
@@ -403,6 +412,7 @@ contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo
 - `estado`: `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`.
 - `cribado_id`: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).
 - `resultado_cribado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `kyc_representante_aprobado`: si identidad informó el KYC del representante legal aprobado.
 - `motivo_decision`: por qué se observó o rechazó; sin datos personales.
 - `abierto_por`: el operador que abrió el expediente.
@@ -544,6 +554,7 @@ cargo gerencial. Una declaración nueva sustituye a la anterior, que se conserva
 - `expuesto_politicamente`: si declaró serlo.
 - `cribado_id`: el cribado de cumplimiento de esa persona, por valor.
 - `resultado_cribado`: su resultado; sin uno limpio no se aprueba (R-PUB-30).
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `declarado_por`: el operador que la cargó.
 - `declarado_en`: cuándo.
 - `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente.
@@ -626,6 +637,7 @@ sin topes, que es lo que ya podía cada negocio.
 | `clic_anuncio` | Un evento de clic, derivado de una impresión. |
 | `conversion_anuncio` | Un resultado atribuido (postulación a un grupo, registro, descarga). |
 | `factura_publicidad` | La liquidación periódica de gasto de una cuenta publicitaria. |
+| `linea_factura_publicidad` | Lo que esa factura cobra por cada campaña. |
 
 **Por qué son de alto volumen y qué se hizo al respecto**: `impresion_anuncio`
 y `clic_anuncio` pueden crecer mucho más rápido que cualquier otra tabla del
@@ -650,6 +662,11 @@ cuenta publicitaria en un período — y dispara dos caminos que ya existen:
 `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer
 sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya
 tiene para cobrarle a alguien que no es un participante del pasanaku.
+
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el
+`consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las
+campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La
+suma de las líneas es siempre el `monto_total`.
 
 ## Qué decisiones de diseño se descartaron
 

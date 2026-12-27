@@ -1,7 +1,9 @@
 package bo.aportaya.auditoria.consumo;
 
 import bo.aportaya.auditoria.aplicacion.RegistroDeCambiosDeAcceso;
+import bo.aportaya.auditoria.aplicacion.ValoresSinDatosPersonales;
 import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio.CambioDeAcceso;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -96,7 +98,7 @@ public class ConsumidorDeCambiosDeAccesoKafka {
             ObjectNode valor = JSON.createObjectNode();
             valor.put("evento", tipo);
             valor.put("eventoId", eventoId.toString());
-            valor.set("carga", sinSensibles((ObjectNode) carga));
+            valor.set("carga", ValoresSinDatosPersonales.de(sinSensibles((ObjectNode) carga)));
             return new CambioDeAcceso(
                     entidadDe(tipo),
                     agregado,
@@ -106,7 +108,7 @@ public class ConsumidorDeCambiosDeAccesoKafka {
                     origenDe(texto(carga, "origen")),
                     correlacion,
                     JSON.writeValueAsString(valor),
-                    recortado(texto(carga, "motivo"), LARGO_DEL_MOTIVO),
+                    recortado(TextoSinDatosPersonales.de(texto(carga, "motivo")), LARGO_DEL_MOTIVO),
                     ocurridoEn(mensaje));
         } catch (JsonProcessingException | IllegalArgumentException ilegible) {
             throw new IllegalArgumentException(

@@ -1,0 +1,54 @@
+{
+  "servicio": "garantia",
+  "operacion": "cancelarReemplazo",
+  "metodo": "post",
+  "ruta": "/garantia/reemplazos/{reemplazoId}/cancelacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "7edd6d0c-174a-402a-8997-9d2696285d36",
+        "estado": "CANCELADA"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "7edd6d0c-174a-402a-8997-9d2696285d36",
+        "estado": "CANCELADA"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "7edd6d0c-174a-402a-8997-9d2696285d36",
+        "estado": "CANCELADA"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "7edd6d0c-174a-402a-8997-9d2696285d36",
+        "estado": "CANCELADA"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU66-12",
+        "mensaje": "Reemplazo ya ejecutado",
+        "detalle": {},
+        "trazaId": "traza-cancelarReemplazo-rechazo"
+      }
+    }
+  }
+}

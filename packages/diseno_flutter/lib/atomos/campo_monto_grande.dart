@@ -22,6 +22,7 @@ class CampoMontoGrande extends StatefulWidget {
     this.error,
     this.sugeridos = const [],
     this.tecladoPropio = false,
+    this.accion = 'Vas a enviar',
   });
 
   final String etiqueta;
@@ -33,10 +34,11 @@ class CampoMontoGrande extends StatefulWidget {
   /// Atajos de importe, en enteros («50», «100»). Rellenan el campo; no cambian nada más.
   final List<int> sugeridos;
 
-  /// H6.S1: con `true` la cifra no abre el teclado del sistema (no tapa la pantalla): se
-  /// escribe con el [TecladoNumerico] de la marca, que queda debajo. El contrato de salida es
-  /// el mismo (`1240.00` o `null`).
+  /// H6.S1: con `true` se escribe con el [TecladoNumerico] de la marca, que queda debajo.
   final bool tecladoPropio;
+
+  /// Lo que la persona está por hacer, delante del importe escrito: «Vas a cargar Bs 50,00».
+  final String accion;
 
   @override
   State<CampoMontoGrande> createState() => _CampoMontoGrandeState();
@@ -78,7 +80,11 @@ class _CampoMontoGrandeState extends State<CampoMontoGrande> {
     final simbolo = widget.moneda == 'BOB' ? 'Bs' : widget.moneda;
     final cifra = Tipo.cifraGrande.copyWith(color: t.text);
     // F1.S4.M1: se muestra al vuelo lo que se va a enviar, o el error de formato.
-    final lectura = CampoMonto.lecturaDe(_controlador.text, widget.moneda);
+    final lectura = CampoMonto.lecturaDe(
+      _controlador.text,
+      widget.moneda,
+      accion: widget.accion,
+    );
     final error = widget.error ?? lectura.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

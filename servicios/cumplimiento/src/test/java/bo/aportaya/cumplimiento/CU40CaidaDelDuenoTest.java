@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
@@ -59,7 +58,7 @@ class CU40CaidaDelDuenoTest extends BaseDeCumplimiento {
                 new Datos(dsl),
                 new LimiteRepositorio(),
                 adaptador,
-                new Outbox("cumplimiento"),
+                new bo.aportaya.cumplimiento.infraestructura.RastroDeLimites(),
                 Reloj.delSistema(),
                 // El mismo gestor que usan las demas pruebas: el de la fuente detras de `dsl`.
                 transaccion.getTransactionManager());
@@ -69,8 +68,8 @@ class CU40CaidaDelDuenoTest extends BaseDeCumplimiento {
         return dslFixtura
                 .fetchOne(
                         """
-                        SELECT count(*)::int FROM cumplimiento.evento_dominio
-                         WHERE tipo = 'cumplimiento.limites_evaluados' AND agregado_id = ?
+                        SELECT count(*)::int FROM comun.bitacora_evento
+                         WHERE entidad = 'evaluacion_de_limites' AND entidad_id = ?
                         """,
                         cuenta)
                 .get(0, Integer.class);

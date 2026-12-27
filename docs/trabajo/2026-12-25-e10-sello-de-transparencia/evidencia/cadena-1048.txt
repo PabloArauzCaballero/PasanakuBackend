@@ -1,0 +1,110 @@
+# Cadena real de #1048 (517d9e5c5): 17 servicios, Kafka, PgBouncer. Datos sintéticos.
+
+## 1. Solo 517d9e5c5, --con-retiro: recorrido PASS (rc=0), y en las colas
+== colas con mensajes (acumulado)
+aportaya.aportes.periodo_recaudado.DLT:0:3
+aportaya.entregas.desembolso_acreditado.DLT:0:2
+      5 kafka_dlt-exception-cause-fqcn:bo.aportaya.plataforma.dominio.ServicioNoDisponible
+      2 kafka_dlt-original-consumer-group:transparencia-sello-por-entrega
+      3 kafka_dlt-original-consumer-group:transparencia-sello-por-periodo
+entregas.evento_consumido entregas.periodo-recaudado = 3 (entregas los procesó)
+
+nucleo-financiero, los siete intentos del primer aviso:
+09:17:37.303 09:17:38.356 09:17:40.392 09:17:44.424 09:17:52.463 09:18:08.515 09:18:38.584 AP-CU72-08: El periodo debe ser un intervalo positivo de a lo sumo 366 dias.
+transparencia: 09:18:38.599 cola muerta: topico=aportaya.aportes.periodo_recaudado offset=0 causa=ServicioNoDisponible
+total de AP-CU72-08: 35 = 5 avisos x 7 intentos
+
+## 2. Con #995 encima (12d6b24c3), sobre los mismos datos; primer reproceso: rc=0, 3 + 2 republicados
+== colas con mensajes (acumulado)
+aportaya.aportes.periodo_recaudado.DLT:0:3
+aportaya.entregas.desembolso_acreditado.DLT:0:2
+== bloques
+e486a4c9|2|2|2026-12-25 05:17:35.460758-04|2026-12-25 05:17:36.057126-04|c7db20057c2e
+e486a4c9|3|2|2026-12-25 05:17:36.057126-04|2026-12-25 05:19:05.735427-04|f4c98091568c
+e486a4c9|4|3|2026-12-25 05:19:05.735427-04|2026-12-25 05:22:02.499364-04|993a5f1977fa
+registros|7|asientos distintos|7
+transparencia.sello-por-entrega-acreditada|2
+transparencia.sello-por-periodo-recaudado|3
+asientos PAGO/ENTREGA/COBERTURA de grupo|21
+sin sellar|28982fc6-8a74-4cd2-80f1-abda6694383a|13
+sin sellar|e486a4c9-fa74-4e54-b639-1fa209cf1dde|1
+entregas|ENTREGADA|2
+entregas|CONFIRMADA|1
+ordenes|3|3589.50
+mayor|85|18750.00|18750.00
+
+## 3. Segundo reproceso, cola rebobinada: 5 DUPLICADO; diff de la base contra el paso 2: vacío
+
+## 4. Recorrido nuevo con #995, --con-retiro (rc=0, AP-CU72-0x en el núcleo: 0)
+RESULTADO: coincide con lo esperado (fallos conocidos: )
+== colas con mensajes (acumulado)
+aportaya.aportes.periodo_recaudado.DLT:0:3
+aportaya.entregas.desembolso_acreditado.DLT:0:2
+== bloques
+96f39f61|2|1|2026-12-25 05:53:45.048106-04|2026-12-25 05:53:45.977828-04|a0b79674110a
+96f39f61|3|2|2026-12-25 05:53:45.977828-04|2026-12-25 05:55:25.095827-04|e6a2778f6f57
+96f39f61|4|1|2026-12-25 05:55:25.095827-04|2026-12-25 05:56:04.920815-04|75b4a570ee5d
+96f39f61|5|2|2026-12-25 05:56:04.920815-04|2026-12-25 05:59:25.305552-04|71426c04c798
+96f39f61|6|1|2026-12-25 05:59:25.305552-04|2026-12-25 06:00:02.948997-04|12b97f7e9ed6
+b0d66301|2|2|2026-12-25 05:34:24.371534-04|2026-12-25 05:34:24.44379-04|27aee5dd51cb
+b0d66301|3|3|2026-12-25 05:34:24.44379-04|2026-12-25 05:45:03.764427-04|91133e6aa752
+b0d66301|4|1|2026-12-25 05:45:03.764427-04|2026-12-25 05:47:48.415687-04|536d7ccd7a27
+b0d66301|5|1|2026-12-25 05:47:48.415687-04|2026-12-25 05:48:02.736564-04|1abc4442f11f
+e486a4c9|2|2|2026-12-25 05:17:35.460758-04|2026-12-25 05:17:36.057126-04|c7db20057c2e
+e486a4c9|3|2|2026-12-25 05:17:36.057126-04|2026-12-25 05:19:05.735427-04|f4c98091568c
+e486a4c9|4|3|2026-12-25 05:19:05.735427-04|2026-12-25 05:22:02.499364-04|993a5f1977fa
+registros|21|asientos distintos|21
+transparencia.sello-por-entrega-acreditada|5
+transparencia.sello-por-periodo-recaudado|9
+asientos PAGO/ENTREGA/COBERTURA de grupo|37
+sin sellar|28982fc6-8a74-4cd2-80f1-abda6694383a|13
+sin sellar|96f39f61-4f10-4d1f-b2b4-b5239ead86ff|1
+sin sellar|b0d66301-e5c7-4d00-8473-e22340c175c0|1
+sin sellar|e486a4c9-fa74-4e54-b639-1fa209cf1dde|1
+entregas|PROGRAMADA|1
+entregas|ENTREGADA|5
+entregas|CONFIRMADA|1
+ordenes|6|4489.50
+mayor|149|22250.00|22250.00
+
+## 5. Con la configuración de TEST (CONSUMO_DE_ASIENTOS_HABILITADO=true), --ciclo-completo (rc=0)
+RESULTADO: coincide con lo esperado (fallos conocidos: )
+== colas con mensajes (acumulado)
+aportaya.aportes.periodo_recaudado.DLT:0:3
+aportaya.entregas.desembolso_acreditado.DLT:0:2
+== bloques
+96f39f61|2|1|2026-12-25 05:53:45.048106-04|2026-12-25 05:53:45.977828-04|a0b79674110a
+96f39f61|3|2|2026-12-25 05:53:45.977828-04|2026-12-25 05:55:25.095827-04|e6a2778f6f57
+96f39f61|4|1|2026-12-25 05:55:25.095827-04|2026-12-25 05:56:04.920815-04|75b4a570ee5d
+96f39f61|5|2|2026-12-25 05:56:04.920815-04|2026-12-25 05:59:25.305552-04|71426c04c798
+96f39f61|6|1|2026-12-25 05:59:25.305552-04|2026-12-25 06:00:02.948997-04|12b97f7e9ed6
+b0d66301|2|2|2026-12-25 05:34:24.371534-04|2026-12-25 05:34:24.44379-04|27aee5dd51cb
+b0d66301|3|3|2026-12-25 05:34:24.44379-04|2026-12-25 05:45:03.764427-04|91133e6aa752
+b0d66301|4|1|2026-12-25 05:45:03.764427-04|2026-12-25 05:47:48.415687-04|536d7ccd7a27
+b0d66301|5|1|2026-12-25 05:47:48.415687-04|2026-12-25 05:48:02.736564-04|1abc4442f11f
+e486a4c9|2|2|2026-12-25 05:17:35.460758-04|2026-12-25 05:17:36.057126-04|c7db20057c2e
+e486a4c9|3|2|2026-12-25 05:17:36.057126-04|2026-12-25 05:19:05.735427-04|f4c98091568c
+e486a4c9|4|3|2026-12-25 05:19:05.735427-04|2026-12-25 05:22:02.499364-04|993a5f1977fa
+fe8121e9|2|1|2026-12-25 06:03:17.114858-04|2026-12-25 06:03:17.888583-04|4c4dc79d5a06
+fe8121e9|3|2|2026-12-25 06:03:17.888583-04|2026-12-25 06:05:25.467267-04|833890fde379
+fe8121e9|4|3|2026-12-25 06:05:25.467267-04|2026-12-25 06:06:04.300384-04|686c5adccbf9
+fe8121e9|5|1|2026-12-25 06:06:04.300384-04|2026-12-25 06:07:25.530177-04|23a88ade62f7
+fe8121e9|6|3|2026-12-25 06:07:25.530177-04|2026-12-25 06:08:03.040864-04|ceb7c7a60311
+fe8121e9|7|1|2026-12-25 06:08:03.040864-04|2026-12-25 06:08:35.572222-04|0e855b79b3c6
+registros|32|asientos distintos|32
+transparencia.sello-por-entrega-acreditada|8
+transparencia.sello-por-periodo-recaudado|12
+asientos PAGO/ENTREGA/COBERTURA de grupo|54
+sin sellar|fe8121e9-f632-4b94-95ed-0950ad36fe03|1
+sin sellar|96f39f61-4f10-4d1f-b2b4-b5239ead86ff|3
+sin sellar|b0d66301-e5c7-4d00-8473-e22340c175c0|2
+sin sellar|e486a4c9-fa74-4e54-b639-1fa209cf1dde|3
+sin sellar|28982fc6-8a74-4cd2-80f1-abda6694383a|13
+entregas|PROGRAMADA|1
+entregas|ENTREGADA|8
+entregas|CONFIRMADA|1
+ordenes|9|5389.50
+mayor|201|26600.00|26600.00
+
+Descartada: una corrida en la que yo había reiniciado identidad (en local firma con una llave en memoria) sin reiniciar entregas; sus avisos (grupo b0d66301) también se sellaron.
+El grupo 28982fc6 es de la semilla de desarrollo: nunca emitió un aviso.

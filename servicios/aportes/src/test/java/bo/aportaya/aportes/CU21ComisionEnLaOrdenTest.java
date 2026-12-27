@@ -147,7 +147,7 @@ class CU21ComisionEnLaOrdenTest extends BaseDeComisionEnLaOrden {
 
     @Test
     @DisplayName(
-            "cuadre · límite: la orden no vive mas que la cotizacion (vence con ella); un instante antes se paga, en el exacto no")
+            "cuadre · límite: la orden no vive mas que la cotizacion (vence con ella); pagada tarde, la plata cuenta igual y la comision sale aparte")
     void ordenVenceConLaCotizacion() {
         UUID pagador = fixtura.usuario();
         var ob = fixtura.obligacion(pagador, "100.00", 10);
@@ -160,9 +160,11 @@ class CU21ComisionEnLaOrdenTest extends BaseDeComisionEnLaOrden {
         Instant vence = T0.plus(Duration.ofMinutes(10));
         assertThat(o.expiraEn().toInstant()).isEqualTo(vence);
 
-        assertThat(webhook("e-c-5", "ref-c-5", "103.00", vence).estado()).isEqualTo(Resultado.Estado.DESCARTADO);
-        assertThat(webhook("e-c-5b", "ref-c-5", "103.00", vence.minusMillis(1)).estado())
-                .isEqualTo(Resultado.Estado.PROCESADO);
+        assertThat(webhook("e-c-5", "ref-c-5", "103.00", vence).estado()).isEqualTo(Resultado.Estado.PROCESADO);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.comision_de_orden_cobrada' AND agregado_id = ?",
+                        o.id()))
+                .isEqualTo(1);
     }
 
     @Test

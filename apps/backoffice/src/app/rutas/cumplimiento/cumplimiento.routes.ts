@@ -48,6 +48,19 @@ export const rutasCumplimiento: Routes = [
     title: 'Cuenta destino · AportaYa',
   },
   {
+    path: 'negocios', // CU-143 · los documentos de un negocio, que solo abre Cumplimiento
+    pathMatch: 'full',
+    canMatch: [guardiaDe('negocios')],
+    loadComponent: () => import('./negocios/bandeja-de-negocios').then((m) => m.BandejaDeNegocios),
+    title: 'Negocios · AportaYa',
+  },
+  {
+    path: 'negocios/:socioId',
+    canMatch: [guardiaDe('negocios')],
+    loadComponent: () => import('./negocios/ficha-de-negocio').then((m) => m.FichaDeNegocio),
+    title: 'Documentos del negocio · AportaYa',
+  },
+  {
     // P-12 · Cumplimiento resuelve un descargo, leído el expediente (garantia 1.6.0). `full` por el mismo motivo que `casos`.
     path: 'descargos',
     pathMatch: 'full',
@@ -67,6 +80,20 @@ export const rutasCumplimiento: Routes = [
     canMatch: [guardiaDe('descargos')],
     loadComponent: () => import('./descargos/pantalla-de-descargo').then((m) => m.PantallaDeDescargo),
     title: 'Descargo del expediente · AportaYa',
+  },
+  {
+    // CU-25 · la apelación de un descargo rechazado la resuelve otra persona (garantia 5.3.0).
+    path: 'apelaciones',
+    pathMatch: 'full',
+    canMatch: [guardiaDe('apelaciones')],
+    loadComponent: () => import('./apelaciones/bandeja-de-apelaciones').then((m) => m.BandejaDeApelaciones),
+    title: 'Apelaciones por resolver · AportaYa',
+  },
+  {
+    path: 'apelaciones/:expedienteId',
+    canMatch: [guardiaDe('apelaciones')],
+    loadComponent: () => import('./apelaciones/pantalla-de-apelacion').then((m) => m.PantallaDeApelacion),
+    title: 'Apelación del expediente · AportaYa',
   },
   {
     path: 'alertas',
@@ -91,6 +118,7 @@ export const rutasCumplimiento: Routes = [
   },
   {
     path: 'casos/:casoId',
+    canMatch: [guardiaDe('casos')],
     loadComponent: () => import('./casos/pantalla-de-caso').then((m) => m.PantallaDeCaso),
     title: 'Caso de cumplimiento · AportaYa',
   },
@@ -120,6 +148,12 @@ export const rutasCumplimiento: Routes = [
     canMatch: [guardiaDe('uif/reportes')],
     loadComponent: () => import('./uif/bandeja-de-reportes').then((m) => m.BandejaDeReportes),
     title: 'Reportes a la UIF · AportaYa',
+  },
+  {
+    path: 'uif/operaciones',
+    canMatch: [guardiaDe('uif/operaciones')],
+    loadComponent: () => import('./uif/bandeja-de-operaciones').then((m) => m.BandejaDeOperaciones),
+    title: 'Formularios de operaciones · AportaYa',
   },
   {
     path: 'uif/requerimientos',

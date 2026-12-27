@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "notificaciones.alarmas_sin_revisar",
+  "description": "Carga de aportaya.notificaciones.alarmas_sin_revisar. Extraido de: servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/VigilarAlarmas.java",
+  "type": "object",
+  "properties": {
+    "codigo": {
+      "type": "string"
+    },
+    "situacion": {},
+    "ultimaSenalEn": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "codigo",
+    "situacion",
+    "ultimaSenalEn"
+  ],
+  "additionalProperties": false
+}

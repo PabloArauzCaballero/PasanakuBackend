@@ -1,9 +1,11 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.CandadoDePersona;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.CuentasDeServicioRepositorio;
 import bo.aportaya.identidad.infraestructura.CuentasDeServicioRepositorio.Fila;
@@ -153,6 +155,7 @@ public class CU136GobernarCuentasDeServicio {
         });
     }
 
+    @ConTurno
     @Transactional
     public Rotacion rotar(UUID cuentaId, PedidoDeRotacion p, ContextoSesion ctx) {
         ValidacionesDeCuentaDeServicio.validarMotivo(p.motivo());
@@ -164,6 +167,7 @@ public class CU136GobernarCuentasDeServicio {
             if (cuenta.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(NADIE_SE_GOBIERNA_A_SI_MISMO, "No podes gobernar tu propia cuenta.");
             }
+            CandadoDePersona.tomar(dsl, cuenta.usuarioId());
             String hashAnterior = cuentas.hashVigente(dsl, cuenta.usuarioId())
                     .orElseThrow(() -> new ErrorDeNegocio(SIN_CREDENCIAL, "Esa cuenta no tiene credencial que rotar."));
             OffsetDateTime vence = p.venceEn().orElse(cuenta.venceEn());
@@ -208,6 +212,7 @@ public class CU136GobernarCuentasDeServicio {
             if (cuenta.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(NADIE_SE_GOBIERNA_A_SI_MISMO, "No podes gobernar tu propia cuenta.");
             }
+            CandadoDePersona.tomar(dsl, cuenta.usuarioId());
             if (!cuentas.revocar(dsl, cuentaId, ctx.usuarioId(), motivo, ahora)) {
                 throw new ErrorDeNegocio(CUENTA_REVOCADA, "Esa cuenta ya esta revocada.");
             }

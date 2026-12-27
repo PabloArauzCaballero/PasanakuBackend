@@ -17,7 +17,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -30,7 +30,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -43,7 +43,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -56,7 +56,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -69,7 +69,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -82,7 +82,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -95,7 +95,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -108,7 +108,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -121,7 +121,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -134,7 +134,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -147,7 +147,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -160,7 +160,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -173,7 +173,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -186,7 +186,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -199,7 +199,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -212,7 +212,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -225,7 +225,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -238,7 +238,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -251,7 +251,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -264,7 +264,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -277,7 +277,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -290,7 +290,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -303,7 +303,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -316,7 +316,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -329,7 +329,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -342,7 +342,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -355,7 +355,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -368,7 +368,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -381,7 +381,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -394,7 +394,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -407,7 +407,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -420,7 +420,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -433,7 +433,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -446,7 +446,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -459,7 +459,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -472,7 +472,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -485,7 +485,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -498,7 +498,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -511,7 +511,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         },
@@ -524,7 +524,7 @@
           "moneda": "BOB",
           "base_normativa": "PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "activo": true
         }

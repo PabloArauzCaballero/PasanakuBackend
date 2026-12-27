@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · garantia",
-    "description": "# AportaYa · garantia\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**22 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · garantia\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**26 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -430,6 +430,86 @@
           ]
         },
         "description": "## Expedientes abiertos a los que no les consta el aviso\n\nExpedientes abiertos que ya cumplieron un dia habil sin que conste que la persona recibio el aviso. No quedan firmes ni se ejecutan solos: los revisa una persona (regla 91.4). `restringida` avisa que ya hay una restriccion vigente nacida de ese expediente; `frenadoDesde`, que su plazo esta frenado, y `frenadoPor` dice por que. Del mas antiguo al mas nuevo. Exige `INCUMPLIMIENTO_RESOLVER` y deja rastro de lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `listarExpedientesSinAviso` |\n| **Ruta** | `GET /api/v1/incumplimientos/sin-aviso` |\n| **Permiso** | `INCUMPLIMIENTO_RESOLVER` |\n| **Respuestas** | `200`, `400`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 400, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarApelacionesPendientes · Las apelaciones que esperan resolucion, de la mas antigua a la mas reciente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/incumplimientos/apelaciones",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "incumplimientos",
+            "apelaciones"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "pagina",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Las apelaciones que esperan resolucion, de la mas antigua a la mas reciente\n\nLa cola de quien resuelve apelaciones. `impedimento` dice si quien pregunta NO puede resolver esa apelacion (cuatro ojos): la regla la hace cumplir `resolverApelacion`, no este campo. No trae a la persona ni a quien resolvio el descargo. Exige `INCUMPLIMIENTO_RESOLVER`.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `listarApelacionesPendientes` |\n| **Ruta** | `GET /api/v1/incumplimientos/apelaciones` |\n| **Permiso** | `INCUMPLIMIENTO_RESOLVER` |\n| **Respuestas** | `200`, `400`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -916,7 +996,7 @@
         "description": "## Resolver la apelacion del descargo (cuatro ojos)\n\nLa resuelve OTRA persona: ni el imputado (AP-CU25-05) ni quien resolvio el descargo (AP-CU25-09); lo exige el caso de uso y, ademas, el trigger R-GAR-17 en la base. Aceptada cierra el expediente SUBSANADO; rechazada lo deja firme. Exige `INCUMPLIMIENTO_RESOLVER`. AP-CU25-10: no hay apelacion que resolver o ya se resolvio.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `resolverApelacion` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/descargo/apelacion/resolucion` |\n| **Permiso** | `INCUMPLIMIENTO_RESOLVER` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"aceptada\": true,\n  \"resolucion\": \"resolucion-de-prueba\"\n}",
+          "raw": "{\n  \"aceptada\": true,\n  \"resolucion\": \"aaa\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1333,7 +1413,7 @@
             }
           ]
         },
-        "description": "## Proponer el reemplazo de un participante moroso\n\nLa deuda del saliente NO se le traslada al entrante salvo que este la asuma expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo que no asume queda como deuda del saliente — perdonarla se la cobraria a los demas.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `proponerReemplazo` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/reemplazo` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Proponer el reemplazo de un participante moroso\n\nTodavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.\nLa deuda del saliente NO se le traslada al entrante salvo que este la asuma expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo que no asume queda como deuda del saliente — perdonarla se la cobraria a los demas.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `proponerReemplazo` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/reemplazo` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"cupoId\": \"{{cupoId}}\",\n  \"entranteId\": \"{{entranteId}}\",\n  \"deudaQueAsumeElEntrante\": \"deudaQueAsumeElEntrante-de-prueba\",\n  \"conservaOrdenDeTurno\": true\n}",
@@ -1416,7 +1496,7 @@
             }
           ]
         },
-        "description": "## Aprobar el reemplazo — lo decide el grupo\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `aprobarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/aprobacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Aprobar el reemplazo — lo decide el grupo\n\nTodavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `aprobarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/aprobacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1490,7 +1570,155 @@
             }
           ]
         },
-        "description": "## Ejecutar el reemplazo aprobado\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `ejecutarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/ejecucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Ejecutar el reemplazo aprobado\n\nTodavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `ejecutarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/ejecucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 404, 422, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancelarReemplazo · Cancelar un reemplazo que no se ejecuto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/garantia/reemplazos/:reemplazoId/cancelacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "garantia",
+            "reemplazos",
+            ":reemplazoId",
+            "cancelacion"
+          ],
+          "variable": [
+            {
+              "key": "reemplazoId",
+              "value": "{{reemplazoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Cancelar un reemplazo que no se ejecuto\n\nFunciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se ejecuto, AP-CU66-12.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `cancelarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/cancelacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 404, 422, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarReemplazoYDisolucion · Los reemplazos y la disolucion que el grupo ya inicio",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/garantia/grupos/:grupoId/reemplazo-y-disolucion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "garantia",
+            "grupos",
+            ":grupoId",
+            "reemplazo-y-disolucion"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Los reemplazos y la disolucion que el grupo ya inicio\n\nPara quien administra el grupo: que hay iniciado y si se puede cancelar. Sin personas ni importes.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `consultarReemplazoYDisolucion` |\n| **Ruta** | `GET /api/v1/garantia/grupos/{grupoId}/reemplazo-y-disolucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1568,7 +1796,7 @@
             }
           ]
         },
-        "description": "## Calcular la disolucion anticipada del grupo\n\nEs el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le devolveria a quien ya cobro lo mismo que a quien nunca cobro.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `iniciarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/grupos/{grupoId}/disolucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Calcular la disolucion anticipada del grupo\n\nTodavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.\nEs el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le devolveria a quien ya cobro lo mismo que a quien nunca cobro.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `iniciarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/grupos/{grupoId}/disolucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
@@ -1651,7 +1879,81 @@
             }
           ]
         },
-        "description": "## Cerrar la disolucion\n\nLa cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es plata de alguien que quedo sin dueno.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `cerrarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/disoluciones/{disolucionId}/cierre` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Cerrar la disolucion\n\nTodavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.\nLa cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es plata de alguien que quedo sin dueno.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `cerrarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/disoluciones/{disolucionId}/cierre` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 404, 422, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancelarDisolucion · Cancelar una disolucion que no se cerro",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/garantia/disoluciones/:disolucionId/cancelacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "garantia",
+            "disoluciones",
+            ":disolucionId",
+            "cancelacion"
+          ],
+          "variable": [
+            {
+              "key": "disolucionId",
+              "value": "{{disolucionId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Cancelar una disolucion que no se cerro\n\nFunciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se ejecuto, AP-CU67-09.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `cancelarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/disoluciones/{disolucionId}/cancelacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

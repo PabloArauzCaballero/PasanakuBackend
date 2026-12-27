@@ -5,11 +5,12 @@ import {
   inject,
   signal,
 } from '@angular/core'
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
 import { NavigationEnd, Router } from '@angular/router'
-import { filter } from 'rxjs'
+import { filter, map, startWith } from 'rxjs'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { ExplicadorDeVista } from './explicador-de-vista'
+import { resolverExplicacion } from './explicaciones'
 
 /**
  * Componente que presenta el explicador de la vista y del módulo en dos planos:
@@ -121,7 +122,15 @@ export class ExplicadorDeVistaComponent {
   private readonly router = inject(Router)
   protected readonly abierto = signal(false)
 
-  protected readonly explicacion = computed(() => this.servicio.explicacion())
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  )
+  protected readonly explicacion = computed(() => resolverExplicacion(this.url()))
 
   constructor() {
     this.router.events

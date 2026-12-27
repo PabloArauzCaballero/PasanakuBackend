@@ -103,11 +103,7 @@ class CU41RechazosTest extends BaseDeCumplimiento {
     @Test
     @DisplayName("rechaza por R-UIF-02")
     void rechazaRUIF02() {
-        // **El motor de la boveda no puede escribir un PCC-01.**
-        // `fn_uif_registrar_operacion` inserta con exento=false y sin origen ni destino,
-        // y `ck_operelev_declaracion` rechaza exactamente esa fila. Como el disparador
-        // es diferido sobre `movimiento_billetera`, aborta la recarga entera. Es el
-        // hueco H-1 del carril, y aca queda demostrado con el rechazo en la mano.
+        // Un PCC-01 no exento sin origen ni destino tiene que decir por que no los trae.
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO cumplimiento.registro_operacion_relevante
@@ -235,4 +231,39 @@ class CU41RechazosTest extends BaseDeCumplimiento {
                         umbralId))
                 .contains("ck_operelev_periodo");
     }
+
+    @Test
+    @DisplayName("rechaza por R-UIF-20")
+    void rechazaRUIF20() {
+        uif.transaccionAplicada(
+                uif.cuentaBilletera(fixtura.usuario(), "USD"),
+                "10.00",
+                "USD",
+                "RECARGA",
+                java.time.OffsetDateTime.now());
+        // Decir «evaluada» sin con que se midio, o «pendiente» con un importe medido, no entra.
+        assertThat(rechazaLaBase(OPERACION_EVALUADA, "EVALUADA", null)).contains("ck_opevaluif_estado_coherente");
+        assertThat(rechazaLaBase(OPERACION_EVALUADA, "PENDIENTE_TIPO_CAMBIO", new BigDecimal("1000.00")))
+                .contains("ck_opevaluif_estado_coherente");
+    }
+
+    @Test
+    @DisplayName("rechaza por R-UIF-21")
+    void rechazaRUIF21() {
+        // El control no da por completo lo que no tiene su formulario: lo cuenta sin usar el codigo del motor.
+        assertThat(
+                        contar(
+                                "SELECT count(*)::int FROM pg_proc WHERE proname = 'fn_uif_formularios_faltantes' AND provolatile = 's' AND NOT prosecdef"))
+                .isEqualTo(1);
+    }
+
+    private static final String OPERACION_EVALUADA =
+            """
+            INSERT INTO cumplimiento.operacion_evaluada_uif
+                (transaccion_id, secuencia, tipo_transaccion, concepto_operacion, monto, moneda, fecha_operacion,
+                 ocurrida_en, estado, monto_equivalente_usd, usuario_id)
+            SELECT t.id, t.secuencia, t.tipo, 'CARGA_BILLETERA', 1500, 'USD', current_date, now(), ?, ?::numeric,
+                   gen_random_uuid()
+              FROM nucleo_financiero.transaccion_billetera t ORDER BY t.secuencia DESC LIMIT 1
+            """;
 }

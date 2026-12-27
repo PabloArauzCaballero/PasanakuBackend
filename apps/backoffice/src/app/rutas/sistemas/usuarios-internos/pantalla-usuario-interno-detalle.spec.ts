@@ -102,6 +102,25 @@ describe('PantallaUsuarioInternoDetalle · acciones sin prompt()', () => {
   })
 })
 
+describe('PantallaUsuarioInternoDetalle · un rol que espera a otra persona (ADR-095)', () => {
+  it('dice que quedó pendiente y que todavía no lo tiene, sin recargar la ficha', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection(), provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: GATEWAY, useValue: 'http://gw/api/v1' }, { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => '00000000-0000-4000-8000-000000000001' } } } }],
+    })
+    const http = TestBed.inject(HttpTestingController)
+    const f = TestBed.createComponent(PantallaUsuarioInternoDetalle)
+    f.detectChanges()
+    http.expectOne('http://gw/api/v1/usuarios-internos/00000000-0000-4000-8000-000000000001').flush(USUARIO_DETALLE)
+    await estabilizar(f)
+    f.componentInstance['onRolAsignado']({ solicitudId: 'sol-1', rolCodigo: 'TESORERIA' })
+    const el = await estabilizar(f)
+    expect(el.textContent).toContain('El rol TESORERIA quedó pendiente')
+    expect(el.textContent).toContain('Todavía no lo tiene')
+    expect(el.textContent).not.toContain('Rol TESORERIA asignado')
+    http.verify()
+  })
+})
+
 describe('PantallaUsuarioInternoDetalle · operador sin dato de fecha (GU-17)', () => {
   const SIN_DATO: UsuarioInternoDetalle = { ...USUARIO_DETALLE, fechaNacimientoPendiente: true }
 

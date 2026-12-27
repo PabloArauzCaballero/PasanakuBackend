@@ -1,0 +1,10 @@
+Antes (a972924c4), entrando a la base como rol_alarmas:
+FALLA · ALR-01 evidencia: ERROR:  permission denied for table conciliacion_custodia
+FALLA · ALR-02 evidencia: ERROR:  permission denied for table obligacion_aporte
+FALLA · ALR-04 evidencia: ERROR:  permission denied for table cuenta_custodia
+FALLA · ALR-05 detector: ERROR:  permission denied for table envio_notificacion
+FALLA · ALR-05 evidencia: ERROR:  permission denied for table envio_notificacion
+36 consultas con rol_alarmas: 5 fallas
+
+Despues:
+36 consultas con rol_alarmas: 0 fallas

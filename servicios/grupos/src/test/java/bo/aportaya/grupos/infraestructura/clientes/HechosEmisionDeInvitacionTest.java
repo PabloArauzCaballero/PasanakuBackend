@@ -21,7 +21,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Carril P · emitir y validar el enlace de una invitacion contra {@code identidad}.
@@ -35,6 +34,8 @@ import org.springframework.web.client.RestClientResponseException;
  */
 class HechosEmisionDeInvitacionTest {
 
+    private static final UUID QUIEN = UUID.randomUUID();
+
     private static final UUID CLAVE = UUID.randomUUID();
     private static final UUID GRUPO = UUID.randomUUID();
     private static final UUID TOKEN = UUID.randomUUID();
@@ -42,6 +43,7 @@ class HechosEmisionDeInvitacionTest {
     private static final String SECRETO = "ab".repeat(32);
 
     private HttpServer servidor;
+    private final java.util.List<String> pedidos = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final ListAppender<ILoggingEvent> bitacora = new ListAppender<>();
     private final Logger logger = (Logger) LoggerFactory.getLogger(TokensDeInvitacionPorHttp.class);
 
@@ -62,6 +64,9 @@ class HechosEmisionDeInvitacionTest {
     private HechosPorHttp contra(int estado, String respuesta) throws IOException {
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         servidor.createContext("/", intercambio -> {
+            pedidos.add(intercambio.getRequestHeaders().getFirst("Authorization") + " "
+                    + intercambio.getRequestURI() + " "
+                    + new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             byte[] bytes = respuesta.getBytes(StandardCharsets.UTF_8);
             intercambio.getResponseHeaders().add("Content-Type", "application/json");
             intercambio.sendResponseHeaders(estado, bytes.length == 0 ? -1 : bytes.length);
@@ -75,10 +80,15 @@ class HechosEmisionDeInvitacionTest {
     }
 
     private HechosPorHttp conectado(String url) {
+        return conectado(url, bo.aportaya.plataforma.web.clientes.CredencialDeServicio.fija("token-de-servicio"));
+    }
+
+    private HechosPorHttp conectado(String url, bo.aportaya.plataforma.web.clientes.CredencialDeServicio credencial) {
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(300);
         fabrica.setReadTimeout(300);
-        return new HechosPorHttp(RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url);
+        return new HechosPorHttp(
+                RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url, credencial);
     }
 
     @Test
@@ -88,7 +98,7 @@ class HechosEmisionDeInvitacionTest {
                 201,
                 "{\"tokenId\":\"" + TOKEN + "\",\"token\":\"" + SECRETO + "\",\"expiraEn\":\"2031-01-01T00:00:00Z\"}");
 
-        var emitido = hechos.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO);
+        var emitido = hechos.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO, QUIEN);
 
         assertThat(emitido.tokenId()).isEqualTo(TOKEN);
         assertThat(emitido.token()).isEqualTo(SECRETO);
@@ -101,7 +111,7 @@ class HechosEmisionDeInvitacionTest {
                 422,
                 "{\"codigo\":\"AP-CU69-05\",\"mensaje\":\"No se pudo emitir esa invitacion.\",\"detalle\":{},\"trazaId\":\"x\"}");
 
-        assertThatThrownBy(() -> hechos.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO))
+        assertThatThrownBy(() -> hechos.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO, QUIEN))
                 .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
                     assertThat(e.codigo().valor()).isEqualTo("AP-CU69-05");
                     assertThat(e.getMessage()).contains("No se pudo emitir");
@@ -115,7 +125,7 @@ class HechosEmisionDeInvitacionTest {
                 422,
                 "{\"codigo\":\"AP-CU69-08\",\"mensaje\":\"Alcanzaste el limite diario de invitaciones. Proba manana.\"}");
 
-        assertThatThrownBy(() -> hechos.tokenDeInvitacion(CLAVE, GRUPO, "SMS", TELEFONO))
+        assertThatThrownBy(() -> hechos.tokenDeInvitacion(CLAVE, GRUPO, "SMS", TELEFONO, QUIEN))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-08"));
@@ -127,7 +137,7 @@ class HechosEmisionDeInvitacionTest {
         for (String cuerpo : new String[] {"no es json", "{\"mensaje\":\"sin codigo\"}", "{\"codigo\":\"XX-1\"}"}) {
             var hechos = contra(422, cuerpo);
 
-            assertThatThrownBy(() -> hechos.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO))
+            assertThatThrownBy(() -> hechos.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO, QUIEN))
                     .isInstanceOf(HttpClientErrorException.UnprocessableEntity.class);
             servidor.stop(0);
         }
@@ -139,8 +149,10 @@ class HechosEmisionDeInvitacionTest {
         for (int estado : new int[] {400, 403, 500}) {
             var hechos = contra(estado, "{\"codigo\":\"AP-CU69-05\",\"mensaje\":\"x\"}");
 
-            assertThatThrownBy(() -> hechos.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO))
-                    .isInstanceOf(RestClientResponseException.class)
+            assertThatThrownBy(() -> hechos.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO, QUIEN))
+                    .isInstanceOfSatisfying(
+                            bo.aportaya.plataforma.dominio.ServicioNoDisponible.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"))
                     .isNotInstanceOf(ErrorDeNegocio.class);
             servidor.stop(0);
         }
@@ -174,5 +186,42 @@ class HechosEmisionDeInvitacionTest {
         assertThat(hechos.enlaceDeInvitacionValido(TOKEN, SECRETO, TELEFONO, "NINGUNO"))
                 .isTrue();
         assertThat(bitacora.list).isEmpty();
+    }
+
+    @Test
+    @DisplayName("correcto: emitir y revocar van con la identidad de servicio y dicen quien invita")
+    void vaConLaIdentidadDeServicioYNombraAQuienInvita() throws Exception {
+        var hechos = contra(
+                201,
+                "{\"tokenId\":\"" + TOKEN + "\",\"token\":\"" + SECRETO + "\",\"expiraEn\":\"2031-01-01T00:00:00Z\"}");
+
+        hechos.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO, QUIEN);
+        assertThat(hechos.revocarTokenDeInvitacion(TOKEN, QUIEN)).isTrue();
+
+        assertThat(pedidos).hasSize(2).allSatisfy(p -> assertThat(p).startsWith("Bearer token-de-servicio "));
+        assertThat(pedidos.get(0)).contains("\"emisorId\":\"" + QUIEN + "\"");
+        assertThat(pedidos.get(1)).contains("/" + TOKEN + "/revocacion?emisorId=" + QUIEN);
+    }
+
+    @Test
+    @DisplayName("invalido: un 403 a la cuenta de servicio queda como ERROR; sin credencial no sale ninguna llamada")
+    void elRechazoAlServicioQuedaRegistrado() throws Exception {
+        var rechazado = contra(403, "{\"codigo\":\"AP-SEG-01\"}");
+        assertThat(rechazado.revocarTokenDeInvitacion(TOKEN, QUIEN)).isFalse();
+        assertThat(bitacora.list).anySatisfy(e -> {
+            assertThat(e.getLevel()).isEqualTo(ch.qos.logback.classic.Level.ERROR);
+            assertThat(e.getFormattedMessage()).contains("HTTP 403").doesNotContain(TELEFONO);
+        });
+
+        pedidos.clear();
+        var sinCredencial = conectado(
+                "http://127.0.0.1:" + servidor.getAddress().getPort(),
+                bo.aportaya.plataforma.web.clientes.CredencialDeServicio.ninguna());
+        assertThatThrownBy(() -> sinCredencial.tokenDeInvitacion(CLAVE, GRUPO, "ENLACE", TELEFONO, QUIEN))
+                .isInstanceOf(bo.aportaya.plataforma.dominio.ServicioNoDisponible.class);
+        assertThat(sinCredencial.revocarTokenDeInvitacion(TOKEN, QUIEN)).isFalse();
+        assertThat(sinCredencial.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO", QUIEN))
+                .isEmpty();
+        assertThat(pedidos).isEmpty();
     }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../tokens/tokens.dart';
 
 /// Los 14 requisitos como cumplidos y faltantes, con tu valor al lado del umbral y el
@@ -49,9 +51,7 @@ class ListaDeRequisitos extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    r.cumplido
-                        ? Icons.check_circle
-                        : Icons.radio_button_unchecked,
+                    r.cumplido ? IconosDeMarca.listo : IconosDeMarca.circulo,
                     color: r.cumplido ? t.okTexto : t.text3,
                   ),
                   const SizedBox(width: Espacio.s3),

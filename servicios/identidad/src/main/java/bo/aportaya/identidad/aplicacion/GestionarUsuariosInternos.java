@@ -1,8 +1,11 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
+import bo.aportaya.identidad.dominio.AmbitoDeRol;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.FechaDeNacimientoDelOperador;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
+import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio.Asignacion;
@@ -46,12 +49,14 @@ public class GestionarUsuariosInternos {
     private final UsuariosInternosRepositorio repositorio;
     private final RolesYPermisosRepositorio rolesYPermisos;
     private final GobiernoDeAccesosRepositorio gobierno;
+    private final AccesosRepositorio accesos;
     private final ReglasDeGobierno reglas;
     private final RetiroDeAccesos retiro;
     private final BitacoraDeAccesos bitacora;
     private final Reloj reloj;
     private final Outbox outbox;
     private final InvitadorDeOperador invitador;
+    private final AsignacionesPedidas pedidas;
 
     public GestionarUsuariosInternos(
             Datos datos,
@@ -61,28 +66,41 @@ public class GestionarUsuariosInternos {
             GobiernoDeAccesosRepositorio gobierno,
             ReglasDeGobierno reglas,
             Reloj reloj,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             InvitadorDeOperador invitador) {
         this.datos = datos;
         this.repositorio = repositorio;
         this.rolesYPermisos = rolesYPermisos;
         this.gobierno = gobierno;
+        this.accesos = accesos;
         this.reglas = reglas;
         this.retiro = new RetiroDeAccesos(accesos, gobierno);
-        this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
+        this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
-        this.outbox = outbox;
+        this.outbox = aviso.outbox();
         this.invitador = invitador;
+        this.pedidas = new AsignacionesPedidas(datos, accesos, aviso, reloj);
     }
 
+    @ConTurno
     @Transactional
     public UsuarioInternoDetalle crear(EntradaAltaUsuarioInterno entrada, ContextoSesion ctx) {
         String motivo = motivoExigido(entrada.getMotivo());
         reglas.exigirStepUp(ctx, entrada.getEvidenciaMfa(), ActoDeGobierno.CREAR_USUARIO_INTERNO, null);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), ahora.toLocalDate());
+        FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), reloj.hoy());
         return datos.conContexto(ctx, dsl -> {
-            UsuarioInternoDetalle detalle = repositorio.crear(dsl, entrada, ctx.usuarioId(), ahora);
+            UUID rolId = repositorio.rolDelAlta(dsl, entrada);
+            exigirRolDePersonalInterno(dsl, rolId, entrada.getRolCodigo());
+            // Un rol de riesgo alto no se da en el alta: la cuenta nace sin rol y lo aprueba otra persona (ADR-095).
+            boolean rolPendiente = pedidas.haceFalta(dsl, rolId);
+            UsuarioInternoDetalle detalle = repositorio.crear(dsl, entrada, ctx.usuarioId(), ahora, !rolPendiente);
+            if (rolPendiente) {
+                var pedida = new AsignacionPedida(detalle.getUsuarioId(), "GLOBAL", Optional.empty(), motivo);
+                pedidas.pedirSiHaceFalta(dsl, rolId, pedida, ctx, ahora);
+            } else {
+                pedidas.exigirQueSigaSinHacerFalta(dsl, rolId);
+            }
             registrar(
                     dsl,
                     HechoDeAcceso.Accion.OPERADOR_DADO_DE_ALTA,
@@ -90,6 +108,7 @@ public class GestionarUsuariosInternos {
                     motivo,
                     Map.of(
                             "rolCodigo", entrada.getRolCodigo(),
+                            "rolPendiente", rolPendiente,
                             "departamento", entrada.getDepartamento(),
                             "cargo", entrada.getCargo()),
                     ctx,
@@ -98,6 +117,15 @@ public class GestionarUsuariosInternos {
             invitador.invitar(dsl, detalle.getUsuarioId(), ctx, motivo);
             return detalle;
         });
+    }
+
+    /** La misma lista blanca que la asignacion: ni participantes, ni socios, ni identidades de servicio (F1.L4.M10). */
+    private void exigirRolDePersonalInterno(DSLContext dsl, UUID rolId, String codigo) {
+        String ambito = accesos.ambitoDelRol(dsl, rolId).orElse("");
+        if (!AmbitoDeRol.GLOBAL.name().equals(ambito) || !RolesParaPersonalInterno.admite(codigo, ambito)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "El rol " + codigo + " no esta en la lista de roles que se otorgan a personal interno");
+        }
     }
 
     /** F1.L4.M10: ¿ese id es de personal interno? Si no, la ruta responde 404 sin tocar nada. */
@@ -145,7 +173,7 @@ public class GestionarUsuariosInternos {
             }
 
             if (completaFecha) {
-                FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), ahora.toLocalDate());
+                FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), reloj.hoy());
                 if (!repositorio.completarFechaDeNacimiento(dsl, id, entrada.getFechaNacimiento())) {
                     throw new ErrorDeNegocio(
                             CodigoError.de(8, 15), "Esa persona ya tiene su fecha de nacimiento: no se reescribe.");

@@ -70,7 +70,7 @@ class CintaDeProducto extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    IconosDeMarca.siguiente,
+                    IconosDeMarca.seguir,
                     size: Espacio.s5 - Espacio.s1,
                     color: t.text2,
                   ),

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS erp.orden_compra (
   monto_total                        NUMERIC(14,2) DEFAULT 0 NOT NULL,
   moneda                             CHAR(3) NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
+  creada_por                         UUID,
   aprobada_por                       UUID,
   creada_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   CONSTRAINT pk_orden_compra PRIMARY KEY (id),

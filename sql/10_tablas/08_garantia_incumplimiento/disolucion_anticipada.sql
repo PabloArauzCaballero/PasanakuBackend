@@ -16,8 +16,12 @@ CREATE TABLE IF NOT EXISTS garantia.disolucion_anticipada (
   cerrada_en                         TIMESTAMPTZ,
   CONSTRAINT pk_disolucion_anticipada PRIMARY KEY (id),
   CONSTRAINT ck_disolucion_anticipada_causal CHECK (causal IN ('ACUERDO', 'CAUSA_GRAVE', 'MORA_GENERALIZADA', 'SIN_REEMPLAZO')),
-  CONSTRAINT ck_disolucion_anticipada_estado CHECK (estado IN ('CALCULADA', 'CERRADA', 'EJECUTADA', 'INICIADA'))
+  CONSTRAINT ck_disolucion_anticipada_estado CHECK (estado IN ('CALCULADA', 'CANCELADA', 'CERRADA', 'EJECUTADA', 'INICIADA'))
 );
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE garantia.disolucion_anticipada DROP CONSTRAINT IF EXISTS ck_disolucion_anticipada_estado;
+ALTER TABLE garantia.disolucion_anticipada ADD CONSTRAINT ck_disolucion_anticipada_estado CHECK (estado IN ('CALCULADA', 'CANCELADA', 'CERRADA', 'EJECUTADA', 'INICIADA'));
 
 COMMENT ON TABLE garantia.disolucion_anticipada IS 'Módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones. El cierre del grupo antes de completar el ciclo, con la liquidación de todos.';
 COMMENT ON COLUMN garantia.disolucion_anticipada.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

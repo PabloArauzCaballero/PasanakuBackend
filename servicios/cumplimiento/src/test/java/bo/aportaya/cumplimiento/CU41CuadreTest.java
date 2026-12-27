@@ -158,25 +158,28 @@ class CU41CuadreTest extends BaseDeCumplimiento {
                         ctx)))
                 .hasMessageContaining("operativa propia");
 
-        // Con todo en orden, la declaracion del titular hace nacer el registro COMPLETO.
+        // Detectado sin declaracion, el registro nace igual, con el motivo que lo dice.
         var pendiente = cargaSinDeclarar("1500.00", BigDecimal.ZERO);
         var deteccion = transaccion.execute(t -> pccCU.registrar(pendiente, ctx));
         assertThat(deteccion.requiereDeclaracion()).isTrue();
-        assertThat(deteccion.registros()).isEmpty();
+        assertThat(deteccion.registros()).hasSize(1);
 
         var conDeclaracion = transaccion.execute(t -> pccCU.declarar(
                 new bo.aportaya.cumplimiento.aplicacion.CU41RegistrarPcc01.EntradaDeclaracion(
                         pendiente, "SALARIO", "Compra de electrodomesticos", "Sueldo de agosto"),
                 ctx));
 
-        assertThat(conDeclaracion.registros()).hasSize(1);
+        // La declaracion que llega despues no edita el registro (R-AUD-01) ni crea otro: queda en su tabla.
+        assertThat(conDeclaracion.registros().get(0).registroId())
+                .isEqualTo(deteccion.registros().get(0).registroId());
         assertThat(contar(
                         """
-                        SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante
-                         WHERE transaccion_id = ? AND origen_declarado IS NOT NULL
-                           AND destino_declarado IS NOT NULL AND motivo_exencion IS NULL
+                        SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante r
+                          JOIN cumplimiento.declaracion_origen_fondos d ON d.transaccion_id = r.transaccion_id
+                         WHERE r.transaccion_id = ? AND d.origen = 'SALARIO' AND r.motivo_exencion = ?
                         """,
-                        pendiente.transaccionId()))
+                        pendiente.transaccionId(),
+                        bo.aportaya.cumplimiento.aplicacion.CU41RegistrarPcc01.DECLARACION_PENDIENTE))
                 .isEqualTo(1);
     }
 }

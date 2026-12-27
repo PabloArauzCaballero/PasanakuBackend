@@ -55,6 +55,12 @@ CABECERA = ("# GENERADO por scripts/generar_k8s.py desde despliegue/infra.yml y\
 
 # ── lectura ────────────────────────────────────────────────────────────────
 
+def tope_de_java(d):
+    """Lo mismo que en generar_compose.py: solo si el descriptor baja el tope de la imagen."""
+    p = d["recursos"].get("java_porcentaje")
+    return f'\n            - name: JDK_JAVA_OPTIONS\n              value: "-XX:MaxRAMPercentage={p}"' if p else ""
+
+
 def cargar():
     infra = yaml.safe_load(INFRA.read_text(encoding="utf-8"))
     servicios = []
@@ -215,7 +221,7 @@ spec:
             preStop: {{exec: {{command: ["sh", "-c", "sleep 10"]}}}}
           env:
             - name: APORTAYA_POOL_MAXIMO
-              value: "{d['pool']['hikari_por_replica']}"
+              value: "{d['pool']['hikari_por_replica']}"{tope_de_java(d)}
           envFrom:
             - configMapRef: {{name: {s}-config}}
             - secretRef: {{name: {s}-secretos}}

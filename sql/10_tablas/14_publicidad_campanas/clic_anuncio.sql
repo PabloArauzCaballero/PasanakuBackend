@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS publicidad.clic_anuncio (
   costo                              NUMERIC(10,4) NOT NULL,
   moneda                             CHAR(3) NOT NULL,
   clave_idempotencia                 VARCHAR(100),
+  vista_cobrada                      UUID,
   CONSTRAINT pk_clic_anuncio PRIMARY KEY (id)
 );
 

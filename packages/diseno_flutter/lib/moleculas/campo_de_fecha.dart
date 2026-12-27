@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../tokens/tokens.dart';
 import 'parte_de_fecha.dart';
 import 'selectores_de_fecha_responsivos.dart';
@@ -25,7 +27,7 @@ class CampoDeFecha extends StatefulWidget {
     this.ayuda,
     this.ejemplo = '',
     this.error,
-    this.icono = Icons.cake_outlined,
+    this.icono = IconosDeMarca.cumpleanos,
     this.foco,
   });
 
@@ -145,7 +147,7 @@ class _CampoDeFechaState extends State<CampoDeFecha> {
                 minHeight: Tactil.minimo,
               ),
               onPressed: _abrirCalendario,
-              icon: Icon(Icons.calendar_month_outlined, color: t.accentTexto),
+              icon: Icon(IconosDeMarca.fecha, color: t.accentTexto),
               tooltip: 'Elegir en el calendario',
             ),
           ],

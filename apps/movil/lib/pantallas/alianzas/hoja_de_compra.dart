@@ -1,8 +1,7 @@
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
-import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
-import 'package:aportaya_diseno/errores.dart';
+import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moviles/hoja_de_confirmacion.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
@@ -11,9 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'aviso_de_la_compra.dart';
 import 'compra_protegida.dart';
+import 'dominio/confirmacion_de_compra.dart';
 import 'dominio/cu139_comprar_a_aliado.dart';
+import 'dominio/mandar_compra.dart';
 import 'dominio/oferta.dart';
+import 'dominio/revisar_compra_en_duda.dart';
 import 'dominio/sucursal.dart';
 import 'mostrar_hoja.dart';
 import 'rutas_de_la_tienda.dart';
@@ -38,14 +41,40 @@ class HojaDeCompra extends ConsumerStatefulWidget {
 
 class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
   bool _faltaElegir = false;
+  bool _yendo = false;
+  final _aviso = GlobalKey();
+  final _falta = GlobalKey();
+
+  /// Lleva la hoja al aviso: el botón fijo no lo tapa, aunque la persona ya hubiera bajado.
+  void _mostrar(GlobalKey aviso) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final contexto = aviso.currentContext;
+        if (!mounted || contexto == null) return;
+        final cuanto = duracion(contexto, Movimiento.entrada);
+        Scrollable.ensureVisible(contexto, duration: cuanto);
+      });
+
+  Future<void> _verMisCompras() async {
+    setState(() => _yendo = true);
+    final rutas = GoRouter.of(context);
+    await revisarLaCompraEnDuda(ref, widget.oferta.id);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    rutas.push(rutaDeMisCompras);
+  }
 
   /// Compra en la sucursal elegida. Con varias hay que elegir una: no se adivina dónde quiere
   /// ir. Sin ninguna, la entrega se acuerda por mensaje.
-  void _comprar(AsyncValue<List<SucursalDeRetiro>> traidas, String? elegida) {
+  void _comprar(
+    AsyncValue<List<SucursalDeRetiro>> traidas,
+    String? elegida, {
+    bool otra = false,
+  }) {
     final sucursales = traidas.value ?? const <SucursalDeRetiro>[];
     // Sin saber qué sucursales hay no se compra: después no se puede cambiar dónde se retira.
     if (traidas.hasError || (sucursales.length > 1 && elegida == null)) {
-      return setState(() => _faltaElegir = true);
+      setState(() => _faltaElegir = true);
+      return _mostrar(_falta);
     }
     ref
         .read(comprarAAliadoProvider.notifier)
@@ -53,6 +82,13 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
           publicacionId: widget.oferta.id,
           monto: widget.oferta.precio,
           sucursalId: elegida ?? sucursales.firstOrNull?.id,
+          socioId: widget.oferta.socioId,
+          aunqueHayaOtra: otra,
+          confirmar: (operacion) => ref.read(confirmacionDeCompraProvider)(
+            context,
+            operacion,
+            widget.oferta.socioNombre,
+          ),
         );
   }
 
@@ -77,6 +113,7 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
     ref.listen(comprarAAliadoProvider, (_, ahora) {
       final hecha = ahora.asData?.value;
       if (hecha != null) _verla(hecha);
+      if (ahora.hasError && !ahora.isLoading) _mostrar(_aviso);
     });
     final t = Tokens.of(context);
     final error = compra.hasError ? compra.error : null;
@@ -89,6 +126,17 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
       detalle: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Arriba del detalle, y a la vista: se lee entero antes de volver a comprar.
+          if (error != null) ...[
+            AvisoDeLaCompra(
+              key: _aviso,
+              error: error,
+              yendo: _yendo,
+              alVerMisCompras: _verMisCompras,
+              alHacerOtra: () => _comprar(traidas, elegida, otra: true),
+            ),
+            const SizedBox(height: Espacio.s3),
+          ],
           Text(o.titulo, style: Tipo.cuerpo.copyWith(color: t.text)),
           Text(
             TextosDeLaTienda.de(o.socioNombre),
@@ -122,24 +170,14 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
                   },
           ),
           if (_faltaElegir && !traidas.isLoading)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                traidas.hasError
-                    ? TextosDeRetiro.faltanSucursales
-                    : TextosDeRetiro.faltaElegir,
-                key: const ValueKey('compra-falta-sucursal'),
-                style: Tipo.cuerpoChico.copyWith(color: t.errTexto),
-              ),
-            ),
+            FaltaLaSucursal(key: _falta, noCargaron: traidas.hasError),
           const SizedBox(height: Espacio.s3),
           RetencionEnBreve(importe: importe),
-          if (error != null) ...[
+          if (compra.isLoading && ref.watch(terminandoLaCompraProvider)) ...[
             const SizedBox(height: Espacio.s3),
-            Alerta(
-              key: const ValueKey('compra-error'),
-              titulo: _mensaje(error),
-              tono: Tono.error,
+            const Alerta(
+              key: ValueKey('compra-terminando'),
+              titulo: TextosDeLaTienda.terminando,
             ),
           ],
         ],
@@ -147,15 +185,9 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
       textoConfirmar: TextosDeLaTienda.confirmar(importe),
       cargando: compra.isLoading,
       // Mientras llegan las sucursales no se compra: podría haber que elegir una.
-      onConfirmar: compra.isLoading || traidas.isLoading
+      onConfirmar: compra.isLoading || traidas.isLoading || _yendo
           ? null
           : () => _comprar(traidas, elegida),
     );
   }
-
-  static String _mensaje(Object error) => switch (error) {
-    SinBilleteraActiva() => TextosDeLaTienda.sinBilletera,
-    ErrorPresentable(:final mensaje) => mensaje,
-    _ => 'No pudimos completar la compra. Probá de nuevo en un momento.',
-  };
 }

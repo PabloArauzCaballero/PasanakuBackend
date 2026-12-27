@@ -1,6 +1,8 @@
 package bo.aportaya.auditoria.web;
 
 import bo.aportaya.auditoria.aplicacion.CU159GestionarIncidente;
+import bo.aportaya.auditoria.aplicacion.CU189RegistrarErrorDeCliente;
+import bo.aportaya.auditoria.aplicacion.CU190AtenderErroresDeClientes;
 import bo.aportaya.auditoria.aplicacion.ConsultarOperacionDePlataforma;
 import bo.aportaya.auditoria.aplicacion.FirmaRechazada;
 import bo.aportaya.auditoria.aplicacion.RegistrarOperacionDePlataforma;
@@ -30,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  * before any query; a refusal is a bare 401 that does not say whether the signature, the secret or the clock failed.
  */
 @RestController
-public class PlataformaController extends RutasDeIncidentes {
+public class PlataformaController extends RutasDeErroresDeCliente {
 
     /** Fixed process id for the signed receivers, so the bitacora shows everything that came in through this door. */
     static final UUID PROCESO_DEL_REGISTRO = UUID.fromString("00000000-0000-0000-0000-00000000a6a6");
@@ -43,8 +45,10 @@ public class PlataformaController extends RutasDeIncidentes {
             RegistrarOperacionDePlataforma registrar,
             ConsultarOperacionDePlataforma consultar,
             CU159GestionarIncidente cu159,
+            CU189RegistrarErrorDeCliente cu189,
+            CU190AtenderErroresDeClientes cu190,
             SesionDeLaPeticion sesion) {
-        super(cu159, sesion);
+        super(cu189, cu190, cu159, sesion);
         this.registrar = registrar;
         this.consultar = consultar;
         this.sesion = sesion;

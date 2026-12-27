@@ -87,8 +87,9 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
     @Permiso("PUBLICIDAD_APROBAR_CAMPANA")
     @PermisoAlternativo({"PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_ADMINISTRAR"})
     public ResponseEntity<PaginaDeCampanas> listarCampanas(
-            List<String> estados, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
-        return ResponseEntity.ok(listados.campanas(estados, limite, despuesDeFecha, despuesDeId, sesion.actual()));
+            List<String> estados, Boolean sinAutor, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        return ResponseEntity.ok(
+                listados.campanas(estados, sinAutor, limite, despuesDeFecha, despuesDeId, sesion.actual()));
     }
 
     @Override
@@ -195,7 +196,7 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
 
         var salida = cu112.moderar(
                 new CU112ModerarPieza.EntradaRevision(
-                        piezaId, cuerpo.getDecision().getValue(), cuerpo.getMotivo()),
+                        piezaId, cuerpo.getVersionLeida(), cuerpo.getDecision().getValue(), cuerpo.getMotivo()),
                 sesion.actual());
 
         var respuesta = new SalidaRevision();

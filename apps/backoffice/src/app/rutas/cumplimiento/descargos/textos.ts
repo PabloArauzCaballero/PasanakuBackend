@@ -53,6 +53,10 @@ export const textosDescargos = {
     enviando: 'Resolviendo…',
     reintentar: 'Reintentar',
     pregunta: { aceptado: '¿Aceptar este descargo?', rechazado: '¿Rechazar este descargo?' },
+    alConfirmar: {
+      aceptado: 'El expediente queda cerrado como subsanado. Queda registrado con tu nombre y no se puede deshacer.',
+      rechazado: 'El expediente pasa a gestión de cobranza. Queda registrado con tu nombre y no se puede deshacer.',
+    },
     cancelar: 'Volver',
     hecho: { ACEPTADO: 'Descargo aceptado. El expediente quedó subsanado.', RECHAZADO: 'Descargo rechazado. El expediente pasó a gestión de cobranza.' },
   },

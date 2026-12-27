@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU51EjecutarCierreDiario.EntradaCierre;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -44,6 +45,11 @@ abstract class EscenarioDeCierreDiario extends BaseDeBilletera {
         return hoy().minusDays(desplazamiento);
     }
 
+    /** La medianoche de La Paz con la que empieza ese dia. */
+    protected static OffsetDateTime inicioDe(LocalDate dia) {
+        return dia.atStartOfDay(Reloj.ZONA).toOffsetDateTime();
+    }
+
     protected void borrarCierres() {
         dsl.execute("DELETE FROM nucleo_financiero.cierre_diario");
     }
@@ -74,10 +80,10 @@ abstract class EscenarioDeCierreDiario extends BaseDeBilletera {
                 """
                 INSERT INTO nucleo_financiero.asiento_contable
                     (id, fecha, glosa, origen_tipo, origen_id, estado)
-                VALUES (?, ?, 'sin confirmar', 'AJUSTE', gen_random_uuid(), 'BORRADOR')
+                VALUES (?, CAST(? AS timestamptz), 'sin confirmar', 'AJUSTE', gen_random_uuid(), 'BORRADOR')
                 """,
                 asientoId,
-                fecha);
+                inicioDe(fecha));
         dsl.execute(
                 """
                 INSERT INTO nucleo_financiero.movimiento_contable

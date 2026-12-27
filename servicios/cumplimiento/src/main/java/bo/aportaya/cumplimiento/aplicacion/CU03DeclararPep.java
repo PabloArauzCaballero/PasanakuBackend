@@ -15,14 +15,11 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -51,7 +48,6 @@ public class CU03DeclararPep {
     private final CalificacionRiesgoRepositorio calificaciones;
     private final DiligenciaRepositorio diligencias;
     private final CasoLftRepositorio casos;
-    private final Outbox outbox;
     private final Reloj reloj;
     private final int mesesRevisionRiesgoAlto;
     private final int diasPlazoCasoLft;
@@ -62,7 +58,6 @@ public class CU03DeclararPep {
             CalificacionRiesgoRepositorio calificaciones,
             DiligenciaRepositorio diligencias,
             CasoLftRepositorio casos,
-            Outbox outbox,
             Reloj reloj,
             // Periodicidad y plazo son politica, no constantes de codigo
             // (invariante 10): se declaran donde se ven y se auditan.
@@ -73,7 +68,6 @@ public class CU03DeclararPep {
         this.calificaciones = calificaciones;
         this.diligencias = diligencias;
         this.casos = casos;
-        this.outbox = outbox;
         this.reloj = reloj;
         this.mesesRevisionRiesgoAlto = mesesRevisionRiesgoAlto;
         this.diasPlazoCasoLft = diasPlazoCasoLft;
@@ -124,18 +118,6 @@ public class CU03DeclararPep {
             UUID declaracionId = comoSistemaSi(propia, dsl, () -> registrarDeclaracion(dsl, entrada, ahora));
             String nivelVigente =
                     comoSistemaSi(propia, dsl, () -> recalificarSinBajar(dsl, entrada.usuarioId(), resultado, ahora));
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.pep_declarado",
-                            "declaracion_pep",
-                            declaracionId,
-                            Map.of(
-                                    "usuarioId", entrada.usuarioId().toString(),
-                                    "esPep", Boolean.toString(entrada.esPep()),
-                                    "nivelRiesgo", nivelVigente),
-                            UUID.fromString(ctx.traza().id())));
 
             return new SalidaDeclaracion(declaracionId, resultado.exigeDiligenciaReforzada(), nivelVigente);
         });
@@ -269,14 +251,6 @@ public class CU03DeclararPep {
                     ahora,
                     ahora.plusDays(diasPlazoCasoLft));
 
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.caso_lft_abierto",
-                            "caso_investigacion_lft",
-                            casoId,
-                            Map.of("usuarioId", usuarioId.toString(), "origen", "ALERTA"),
-                            UUID.fromString(ctx.traza().id())));
             return Optional.of(casoId);
         });
     }

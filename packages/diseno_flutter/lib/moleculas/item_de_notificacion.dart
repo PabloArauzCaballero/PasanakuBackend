@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/punto.dart';
 import '../atomos/hundido_al_tocar.dart';
 import '../atomos/tono.dart';
@@ -14,6 +16,7 @@ class ItemDeNotificacion extends StatelessWidget {
     required this.cuando,
     this.tono = Tono.info,
     this.leida = false,
+    this.icono,
     this.onTap,
   });
   final String titulo;
@@ -21,6 +24,9 @@ class ItemDeNotificacion extends StatelessWidget {
   final String cuando;
   final Tono tono;
   final bool leida;
+
+  /// De qué trata el aviso (plata, grupo, compra). Sin él, la campana.
+  final IconData? icono;
   final VoidCallback? onTap;
 
   @override
@@ -46,7 +52,7 @@ class ItemDeNotificacion extends StatelessWidget {
                   radius: Espacio.s5,
                   backgroundColor: fondo,
                   child: Icon(
-                    Icons.notifications_outlined,
+                    icono ?? IconosDeMarca.avisos,
                     color: frente,
                     size: Espacio.s5,
                   ),

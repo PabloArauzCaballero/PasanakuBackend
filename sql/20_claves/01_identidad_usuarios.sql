@@ -99,6 +99,11 @@ ALTER TABLE identidad.dispositivo
   ADD CONSTRAINT fk_dispositivo_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE identidad.envio_de_correo DROP CONSTRAINT IF EXISTS fk_envio_de_correo_usuario_id;
+ALTER TABLE identidad.envio_de_correo
+  ADD CONSTRAINT fk_envio_de_correo_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE identidad.evidencia_medida_cuenta DROP CONSTRAINT IF EXISTS fk_evidencia_medida_cuenta_aportada_por;
 ALTER TABLE identidad.evidencia_medida_cuenta
   ADD CONSTRAINT fk_evidencia_medida_cuenta_aportada_por

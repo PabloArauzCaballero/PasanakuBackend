@@ -33,7 +33,41 @@ public record ExpedienteDeIdentidad(
         List<String> fotos,
         /** Hasta cuando vale el documento; {@code null} si el alta no la trajo. */
         LocalDate fechaExpiracionDocumento,
-        String correo) {
+        String correo,
+        /** La que declaro la persona, para compararla con el documento; la da identidad. */
+        LocalDate fechaNacimiento,
+        Integer edad) {
+
+    /** Lo que guarda kyc: los datos de la persona los pone identidad despues. */
+    public ExpedienteDeIdentidad(
+            UUID verificacionId,
+            UUID usuarioId,
+            String nombreCompleto,
+            String telefono,
+            String documento,
+            String estado,
+            OffsetDateTime iniciadaEn,
+            OffsetDateTime resueltaEn,
+            String motivoRechazo,
+            List<String> fotos,
+            LocalDate fechaExpiracionDocumento,
+            String correo) {
+        this(
+                verificacionId,
+                usuarioId,
+                nombreCompleto,
+                telefono,
+                documento,
+                estado,
+                iniciadaEn,
+                resueltaEn,
+                motivoRechazo,
+                fotos,
+                fechaExpiracionDocumento,
+                correo,
+                null,
+                null);
+    }
 
     /** Compatibilidad con expedientes anteriores al campo de contacto por correo. */
     public ExpedienteDeIdentidad(
@@ -131,6 +165,25 @@ public record ExpedienteDeIdentidad(
                 fotos,
                 fechaExpiracionDocumento,
                 correo);
+    }
+
+    /** El mismo expediente con la fecha de nacimiento y la edad que calculo identidad. */
+    public ExpedienteDeIdentidad conNacimiento(LocalDate fechaNacimiento, Integer edad) {
+        return new ExpedienteDeIdentidad(
+                verificacionId,
+                usuarioId,
+                nombreCompleto,
+                telefono,
+                documento,
+                estado,
+                iniciadaEn,
+                resueltaEn,
+                motivoRechazo,
+                fotos,
+                fechaExpiracionDocumento,
+                correo,
+                fechaNacimiento,
+                edad);
     }
 
     /** Las cinco caras que exige la verificacion (contrato: {@code CaraDelExpediente}). */

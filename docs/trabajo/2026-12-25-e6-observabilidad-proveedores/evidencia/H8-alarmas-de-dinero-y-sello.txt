@@ -1,0 +1,77 @@
+== en orden
+[ALR-11] dinero_sin_asentar: en orden
+[ALR-13] devoluciones_sin_resolver: en orden
+rol_alarmas ve ALR-11=0 ALR-13=0
+== inyectado: 1 desembolso de hace 20 min y 1 cobro de ayer (suenan); 1 desembolso de hace 5 min y 1 devengo exonerado (no)
+== y 2 devoluciones pendientes: una de hace 25 horas (suena) y una de hace 2 (no)
+[ALR-11] dinero_sin_asentar: DISPARADA (2) -> ninguno (0 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-11-dinero-sin-asentar.md
+[ALR-13] devoluciones_sin_resolver: DISPARADA (1) -> ninguno (0 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-13-devoluciones-sin-resolver.md
+rol_alarmas ve ALR-11=2 ALR-13=1
+== nucleo los proceso
+[ALR-11] dinero_sin_asentar: en orden
+[ALR-13] devoluciones_sin_resolver: DISPARADA (1) -> ninguno (0 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-13-devoluciones-sin-resolver.md
+rol_alarmas ve ALR-11=0 ALR-13=1
+== el contenido de un evento, con el rol de las alarmas
+ERROR:  permission denied for table evento_dominio
+== metricas (promtool, consultas reales de reglas.yml)
+OK · ALR-09 · publicidad se cae con 2 compras trabadas: no se da por resuelta
+OK · ALR-09 · se arreglan de verdad
+OK · ALR-10 · un solo cliente en bucle no quita lugar a nadie
+OK · ALR-10 · la replica llega a su tope total
+OK · ALR-10 · demasiados errores distintos, y despues para
+OK · ALR-12 · todo encendido
+OK · ALR-12 · una de dos replicas lo tiene apagado
+OK · ALR-12 · nucleo todavia no informa la medida
+OK · ALR-14 · hay 3 sin sellar; un reinicio pone NaN y no la calla; la corrida siguiente da 0
+OK · ALR-14 · recien desplegado: solo NaN
+OK · ALR-14 · transparencia sin esta version
+OK · ALR-15 · corre todos los dias (la ultima buena se mueve)
+OK · ALR-15 · dejo de correr despues del primer dia
+OK · ALR-15 · nunca corrio: NaN desde el despliegue
+OK · ALR-15 · un reinicio pone NaN despues de una corrida buena
+OK · ALR-15 · transparencia sin esta version
+OK · ALR-17 · nunca falto: el contador no existe
+OK · ALR-17 · falto una vez: suena un dia y se apaga
+OK · ALR-17 · un reinicio vuelve el contador a cero y falta otra vez
+== avisos de seguridad (base local, rol_alarmas): cuentan FALLIDA, SUPRIMIDA y EN_COLA de hace 30 min; no la de hace 2 min, la ENVIADA ni la de hace 2 dias
+EN_COLA 1 · FALLIDA 1 · SUPRIMIDA 1
+== python3 -m unittest test_avisos
+Ran 24 tests in 2.068s
+
+OK
+== ALR-18 (base local, rol_alarmas): 3 compras en PENDIENTE_RETENCION, de hace 2 h, 40 min y 5 min, y una RECHAZADA vieja; tiene que contar 2
+consulta del procedimiento: 2
+ALR-18=2
+
+== ALR-11 por par evento y consumidor (hallazgo de R3), como rol_alarmas
+-- con la marca del asiento y sin la de billeteras; un pago y una reversa de un socio; un retiro sin socio
+                   tipo                   |                 consumidor                  | cuantos 
+------------------------------------------+---------------------------------------------+---------
+ garantia.fondo_devuelto                  | nucleo-financiero.fondo-devuelto-billeteras |       1
+ nucleo_financiero.pago_a_aliado_asentado | nucleo-financiero.mayor-de-socios           |       1
+ nucleo_financiero.transaccion_reversada  | nucleo-financiero.mayor-de-socios           |       1
+(3 rows)
+
+-- con todas las marcas
+ total 
+-------
+     0
+(1 row)
+
+
+== AlarmaDineroSinAsentarRepositorioTest, PostgreSQL real, como rol_alarmas
+== con la funcion como estaba (sin los pares nuevos)
+AlarmaDineroSinAsentarRepositorioTest > una devolucion del fondo asentada cuenta mientras la plata no llegue a las billeteras FAILED
+    expected: 1
+     but was: 0
+AlarmaDineroSinAsentarRepositorioTest > una venta y un retiro reales de un negocio cuentan hasta que el libro los asienta FAILED
+    expected: 1
+     but was: 0
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+BUILD FAILED in 17s
+33 actionable tasks: 1 executed, 32 up-to-date
+tests="2" skipped="0" failures="2" errors="0"
+== con la corregida
+BUILD SUCCESSFUL in 16s
+33 actionable tasks: 2 executed, 31 up-to-date
+tests="2" skipped="0" failures="0" errors="0"

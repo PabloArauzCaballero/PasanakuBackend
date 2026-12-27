@@ -4,26 +4,26 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**329 con prueba negativa · 0 huecos** sobre 329 endpoints con identificador de recurso.
+**451 con prueba negativa · 0 huecos** sobre 451 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
-| aportes | 24 | 0 |
-| auditoria | 14 | 0 |
-| conversaciones | 21 | 0 |
-| cumplimiento | 14 | 0 |
-| entregas | 13 | 0 |
-| erp | 11 | 0 |
-| garantia | 16 | 0 |
-| grupos | 27 | 0 |
-| identidad | 38 | 0 |
+| aportes | 29 | 0 |
+| auditoria | 22 | 0 |
+| conversaciones | 42 | 0 |
+| cumplimiento | 17 | 0 |
+| entregas | 16 | 0 |
+| erp | 23 | 0 |
+| garantia | 21 | 0 |
+| grupos | 31 | 0 |
+| identidad | 40 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
-| notificaciones | 6 | 0 |
-| nucleo-financiero | 28 | 0 |
+| notificaciones | 23 | 0 |
+| nucleo-financiero | 45 | 0 |
 | organizador | 18 | 0 |
-| publicidad | 57 | 0 |
-| tarifas | 11 | 0 |
+| publicidad | 81 | 0 |
+| tarifas | 12 | 0 |
 | transparencia | 12 | 0 |
 
 ## Huecos
@@ -43,7 +43,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | auditoria | descargarExportacion | AutorizacionNegativaTest.java#rechazaDescargaDeOtroAuditor (declarado) |
 | conversaciones | enviarMensaje | CU152EnviarMensajeTest.java#ajena (cu152.enviarComo) |
 | conversaciones | reaccionarAMensaje | CU154ReaccionarTest.java#unicidadEnLaBase (cu154.reaccionar) |
-| conversaciones | quitarReaccion | CU155CarpetasAjenasTest.java#reaccionYBloqueoDeConversacionAjena (cu154.quitar) |
+| conversaciones | quitarReaccion | CU154ReaccionarTest.java#nadieQuitaLaAjena (cu154.quitar) |
 | conversaciones | borrarMensaje | CU157BorrarMensajeTest.java#ajenosNoBorran (cu157.borrar) |
 | conversaciones | marcarLectura | TiempoRealWebTest.java#lecturaDeAjena (declarado) |
 | conversaciones | listarEventosDeConversacion | TiempoRealWebTest.java#eventosDeAjena (declarado) |
@@ -51,7 +51,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | bloquearConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.bloquear) |
 | conversaciones | desbloquearConversacion | CU155CarpetasAjenasTest.java#reaccionYBloqueoDeConversacionAjena (cu156.desbloquear) |
 | conversaciones | cambiarPreferenciasDeConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.preferencias) |
-| conversaciones | listarBandejaDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.bandeja) |
+| conversaciones | listarBandejaDelSocio | CU155MiembrosPorEventoTest.java#otroNegocioYBaja (cu155.bandeja) |
 | conversaciones | listarCarpetasDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.carpetas) |
 | conversaciones | crearCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.crear) |
 | conversaciones | editarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.editar) |
@@ -93,6 +93,8 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | Servicio | Operación | Motivo |
 |---|---|---|
 | aportes | cobroDeCuotaRetirado | retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion |
+| aportes | proponerResolucionDePago | pago por QR sin aplicar, tarea de Tesoreria; ningun participante la invoca: lo acota TESORERIA_OPERAR |
+| aportes | rechazarResolucionDePago | pago por QR sin aplicar, tarea de Tesoreria; ningun participante la invoca: lo acota TESORERIA_OPERAR |
 | auditoria | consultarCatalogoOperativo | catalogo operativo por codigo: sin datos de personas; lo acota el permiso |
 | auditoria | listarElementosCatalogo | elementos de un catalogo operativo: sin datos de personas; lo acota el permiso |
 | auditoria | crearElementoCatalogo | catalogo operativo comun; CATALOGO_EDITAR, sin titular personal |
@@ -106,7 +108,7 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | auditoria | revisarColumna | revision de una columna del catalogo de datos: lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |
 | cumplimiento | reportarIncidente | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD; el incidente no es de una persona |
 | cumplimiento | notificarTitulares | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD (el incidente no es de una persona) |
-| cumplimiento | responderRequerimientoDeAutoridad | requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO |
+| cumplimiento | prepararRespuestaDeRequerimiento | requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO |
 | cumplimiento | consultarCribado | cribado de una contraparte comercial (sin nombres ni NIT); lo acota SERVICIO_PUBLICIDAD u OFICIAL_CUMPLIMIENTO |
 | cumplimiento | resolverCribado | cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4) |
 | erp | aprobarPresupuesto | ERP de la empresa: lo acota CONTABILIDAD_ERP_PRESUPUESTO; el presupuesto no es de una persona |

@@ -10,11 +10,13 @@ import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.MotivoDeApertura;
 import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
 import bo.aportaya.publicidad.socios.web.MapeoDeExpedientes;
 import bo.aportaya.publicidad.socios.web.MapeoDeImportaciones;
 import bo.aportaya.publicidad.socios.web.RutasDeKypDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.DocumentoDeSocio;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaAperturaDeDocumento;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDecisionDeExpediente;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaExpedienteDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
@@ -117,7 +119,30 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
     public ResponseEntity<org.springframework.core.io.Resource> descargarDocumentoDeSocio(
             UUID socioId, UUID documentoId) {
         Traza.marcarCasoDeUso("CU-143", "documento");
-        var contenido = documentos.getObject().descargar(socioId, documentoId, ipDeOrigen(), sesion.actual());
+        return adjunto(
+                documentoId, documentos.getObject().descargar(socioId, documentoId, ipDeOrigen(), sesion.actual()));
+    }
+
+    /** Los que pueden traer la cedula de una persona: los cargos de Cumplimiento, los mismos que abren las fotos de la verificacion. */
+    @Override
+    @Permiso("DOCUMENTO_IDENTIDAD_VER")
+    public ResponseEntity<org.springframework.core.io.Resource> abrirDocumentoReservadoDeSocio(
+            UUID socioId, UUID documentoId, EntradaAperturaDeDocumento e) {
+        Traza.marcarCasoDeUso("CU-143", "documento-reservado");
+        return adjunto(
+                documentoId,
+                documentos
+                        .getObject()
+                        .abrirReservado(
+                                socioId,
+                                documentoId,
+                                new MotivoDeApertura(e.getMotivo()),
+                                ipDeOrigen(),
+                                sesion.actual()));
+    }
+
+    private static ResponseEntity<org.springframework.core.io.Resource> adjunto(
+            UUID documentoId, DocumentosDelExpediente.Contenido contenido) {
         String extension =
                 switch (contenido.tipoContenido()) {
                     case "application/pdf" -> "pdf";
@@ -164,8 +189,10 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
                 cu144.getObject().descartar(socioId, importacionId, sesion.actual(), operador())));
     }
 
+    /** Cumplimiento tambien la ve: llega desde aca al documento que solo el abre. */
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("DOCUMENTO_IDENTIDAD_VER")
     public ResponseEntity<PaginaDeExpedientes> listarExpedientesDeSocio(String estado, Integer limite, String cursor) {
         return ResponseEntity.ok(
                 MapeoDeExpedientes.pagina(expedientes.getObject().listar(estado, limite, cursor, sesion.actual())));
@@ -197,10 +224,11 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("DOCUMENTO_IDENTIDAD_VER")
     public ResponseEntity<ExpedienteDeSocio> verExpedienteDeSocio(UUID socioId) {
         Traza.marcarCasoDeUso("CU-143", socioId.toString());
         return ResponseEntity.ok(MapeoDeExpedientes.expediente(
-                expedientes.getObject().consultar(socioId, sesion.actual(), ipDeOrigen())));
+                expedientes.getObject().consultar(socioId, permisoConElQueEntra(), sesion.actual(), ipDeOrigen())));
     }
 
     @Override
@@ -218,6 +246,13 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
                         cursor,
                         sesion.actual(),
                         operador())));
+    }
+
+    /** El que va al rastro de lectura: el de quien administra el alta o el de Cumplimiento, nunca uno que no tiene. */
+    private String permisoConElQueEntra() {
+        return sesion.permisos().contains("PUBLICIDAD_ANUNCIANTES")
+                ? "PUBLICIDAD_ANUNCIANTES"
+                : "DOCUMENTO_IDENTIDAD_VER";
     }
 
     /** Los bytes del archivo subido; si el contenedor no los entrega, 400 (nunca un 500). */

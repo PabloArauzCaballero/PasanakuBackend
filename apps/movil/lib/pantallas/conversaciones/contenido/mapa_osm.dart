@@ -71,7 +71,8 @@ class MapaOsm extends StatelessWidget {
                   alignment: Alignment.topCenter,
                   child: Icon(
                     IconosDeMarca.ubicacion,
-                    color: t.errTexto,
+                    // Las teselas son claras en los dos temas: el rosa del oscuro se perdía.
+                    color: t.rojoSolido,
                     size: Espacio.s6,
                   ),
                 ),

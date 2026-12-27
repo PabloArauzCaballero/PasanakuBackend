@@ -2,7 +2,6 @@ package bo.aportaya.cumplimiento.dominio;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 
 /**
  * Si una operacion alcanza un umbral, y con que monto.
@@ -42,24 +41,6 @@ public final class UmbralAlcanzado {
             throw new IllegalArgumentException("Sin tipo de cambio no hay conversion reproducible (R-UIF-04)");
         }
         return monto.multiply(tipoDeCambio).setScale(2, RoundingMode.HALF_EVEN);
-    }
-
-    /**
-     * Desde cuando corre la ventana.
-     *
-     * <p>Empieza al dia siguiente de la ultima operacion que supero el umbral, o hace
-     * {@code ventanaDias - 1} dias, lo que sea mas reciente. **El reinicio es la parte
-     * que importa** (R-UIF-03): sin el, quien cruzo el umbral una vez lo cruzaria todos
-     * los dias por arrastre y el formulario dejaria de señalar el hecho para señalar a
-     * la persona.
-     */
-    public static LocalDate ventanaDesde(LocalDate hoy, int ventanaDias, LocalDate ultimaQueSupero) {
-        LocalDate porVentana = hoy.minusDays(ventanaDias - 1L);
-        if (ultimaQueSupero == null) {
-            return porVentana;
-        }
-        LocalDate porReinicio = ultimaQueSupero.plusDays(1);
-        return porReinicio.isAfter(porVentana) ? porReinicio : porVentana;
     }
 
     public record Medicion(boolean alcanza, BigDecimal montoMedido) {}

@@ -1,0 +1,6 @@
+PostgreSQL 16, con el esquema y las semillas de la rama.
+A. Base nueva, sembrada hoy y otra vez diez dias despues: esquema rc=0, siembras rc=0; 60 filas y 60 filas; IT x1, IVA x1.
+B. Base ya sembrada, esquema aplicado dos veces y siembra: rc=0 las tres; IT x1, IVA x1; mismas filas que antes.
+C. Valores distintos para un mismo codigo: «ERROR: R-TAR-32 (...)», rc=3; no cambia nada.
+D. Un segundo vigente: «conflicting key value violates exclusion constraint "ex_impuesto_vigencia"».
+CU30SemillasSinRepetidosTest: 3 pruebas, 0 fallas. tarifas 448 y cumplimiento 711: 0 fallas.

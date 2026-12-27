@@ -1,0 +1,29 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "exportarAsientos",
+  "metodo": "get",
+  "ruta": "/contabilidad/asientos/exportacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU193-01",
+        "mensaje": "Exportacion demasiado grande",
+        "detalle": {},
+        "trazaId": "traza-exportarAsientos-rechazo"
+      }
+    }
+  }
+}

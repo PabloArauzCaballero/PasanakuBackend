@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS grupos.solicitud_retiro (
   requiere_reemplazo                 BOOLEAN DEFAULT FALSE NOT NULL,
   liquidacion_calculada              NUMERIC(14,2) NOT NULL,
   moneda                             CHAR(3),
+  deuda_al_irse                      NUMERIC(14,2),
+  clave_idempotencia                 VARCHAR(100),
   CONSTRAINT pk_solicitud_retiro PRIMARY KEY (id),
   CONSTRAINT ck_solicitud_retiro_estado CHECK (estado IN ('APROBADA', 'PENDIENTE', 'RECHAZADA')),
   CONSTRAINT ck_solicitud_retiro_posicion CHECK (posicion IN ('ACREEDORA', 'DEUDORA', 'NEUTRA'))

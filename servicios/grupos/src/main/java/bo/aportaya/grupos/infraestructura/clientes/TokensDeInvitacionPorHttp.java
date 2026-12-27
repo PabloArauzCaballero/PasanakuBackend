@@ -4,8 +4,10 @@ import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.ConsumoInvitaci
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.TokenInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
@@ -13,6 +15,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
@@ -36,25 +39,50 @@ final class TokensDeInvitacionPorHttp {
 
     private final ClienteConCircuito identidad;
 
-    TokensDeInvitacionPorHttp(ClienteConCircuito identidad) {
+    private final CredencialDeServicio servicio;
+
+    TokensDeInvitacionPorHttp(ClienteConCircuito identidad, CredencialDeServicio servicio) {
         this.identidad = identidad;
+        this.servicio = servicio;
     }
 
-    TokenInvitacion emitir(UUID clave, UUID grupoId, String canal, String telefono) {
+    /** Emitir y revocar van con la identidad de servicio: quien crea un grupo es PARTICIPANTE. Sin ella no sale nada. */
+    private java.util.Optional<String> credencial() {
+        var vigente = servicio.vigente();
+        if (vigente.isEmpty()) {
+            BITACORA.error("grupos no tiene credencial de servicio: no puede emitir ni revocar invitaciones");
+        }
+        return vigente;
+    }
+
+    private static ServicioNoDisponible noDisponible() {
+        return new ServicioNoDisponible(
+                CodigoError.de(69, 20), "No pudimos crear la invitación ahora, probá en un minuto.", 30);
+    }
+
+    TokenInvitacion emitir(UUID clave, UUID grupoId, String canal, String telefono, UUID quienInvita) {
+        String credencial = credencial().orElseThrow(TokensDeInvitacionPorHttp::noDisponible);
         TokenInvitacion emitido;
         try {
             emitido = identidad.ejecutar(rest -> rest.post()
                     .uri("/usuarios/tokens/invitacion")
                     .header("Idempotency-Key", clave.toString())
-                    .headers(ClienteDeServicio::propagarElToken)
-                    .body(Map.of("canal", canal, "telefonoDestino", telefono, "grupoId", grupoId))
+                    .headers(ClienteDeServicio::propagarTraza)
+                    .header("Authorization", "Bearer " + credencial)
+                    .body(Map.of(
+                            "canal", canal, "telefonoDestino", telefono, "grupoId", grupoId, "emisorId", quienInvita))
                     .retrieve()
                     .body(TokenInvitacion.class));
         } catch (RestClientResponseException rechazo) {
             // Solo el 422 es una decision de negocio de identidad; un 400/401/403/5xx es una falla de integracion.
             var negocio = rechazoDeNegocio(rechazo);
             if (negocio.isPresent()) throw negocio.get();
-            throw rechazo;
+            RechazoAlServicio.registrar(BITACORA, "identidad", rechazo);
+            if (rechazo.getStatusCode().value() == 422) throw rechazo;
+            throw noDisponible();
+        } catch (RestClientException noContesto) {
+            RechazoAlServicio.registrar(BITACORA, "identidad", noContesto);
+            throw noDisponible();
         }
         if (emitido == null) {
             // Sin token no hay enlace, y sin enlace no hay invitacion que enviar.
@@ -98,16 +126,20 @@ final class TokensDeInvitacionPorHttp {
         }
     }
 
-    boolean revocar(UUID tokenId) {
+    boolean revocar(UUID tokenId, UUID quienInvita) {
+        var credencial = credencial();
+        if (credencial.isEmpty()) return false;
         try {
             identidad.ejecutar(rest -> rest.post()
-                    .uri("/usuarios/tokens/invitacion/{id}/revocacion", tokenId)
-                    .headers(ClienteDeServicio::propagarElToken)
+                    .uri("/usuarios/tokens/invitacion/{id}/revocacion?emisorId={emisor}", tokenId, quienInvita)
+                    .headers(ClienteDeServicio::propagarTraza)
+                    .header("Authorization", "Bearer " + credencial.get())
                     .retrieve()
                     .toBodilessEntity());
             return true;
         } catch (RestClientResponseException | ResourceAccessException noSePudo) {
             // 422 (no es suyo / ya consumido), caida, timeout o circuito abierto: no se da por revocada.
+            RechazoAlServicio.registrar(BITACORA, "identidad", noSePudo);
             BITACORA.warn("identidad no confirmo la revocacion del enlace {}: {}", tokenId, queFallo(noSePudo));
             return false;
         }

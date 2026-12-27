@@ -1,8 +1,10 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.TitularDeBilletera;
 import bo.aportaya.plataforma.dominio.Dinero;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -88,6 +90,22 @@ public class BloqueoRepositorio {
     }
 
     public record Vigente(Optional<UUID> registradoPor, Optional<UUID> retencionId) {}
+
+    /** R-BIL-46 · de quien es la billetera bloqueada. Vacio si el bloqueo no existe. */
+    public List<TitularDeBilletera> titulares(DSLContext dsl, UUID bloqueoId) {
+        return dsl.fetch(
+                        """
+                        SELECT c.id IS NOT NULL AS visible, c.usuario_id, c.socio_comercial_id, c.grupo_id
+                          FROM nucleo_financiero.bloqueo_saldo b
+                          LEFT JOIN nucleo_financiero.cuenta_billetera c ON c.id = b.cuenta_billetera_id
+                         WHERE b.id = ?""",
+                        bloqueoId)
+                .map(r -> new TitularDeBilletera(
+                        r.get("visible", Boolean.class),
+                        r.get("usuario_id", UUID.class),
+                        r.get("socio_comercial_id", UUID.class),
+                        r.get("grupo_id", UUID.class)));
+    }
 
     /** Levantar el bloqueo es decision de la misma autoridad que lo puso, nunca nuestra. */
     public boolean levantar(DSLContext dsl, UUID bloqueoId, UUID levantadaPor, OffsetDateTime ahora) {

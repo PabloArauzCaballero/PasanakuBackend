@@ -1,0 +1,106 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "cerrarMiTicket",
+  "metodo": "post",
+  "ruta": "/conversaciones/soporte/tickets/{ticketId}/cierre",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "a960745b-2956-4437-8036-f06cd2b6f892",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "160ec345-c797-4797-8199-74d2dda67adc"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "a960745b-2956-4437-8036-f06cd2b6f892",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "160ec345-c797-4797-8199-74d2dda67adc"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "a960745b-2956-4437-8036-f06cd2b6f892",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "160ec345-c797-4797-8199-74d2dda67adc"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ticketId": "a960745b-2956-4437-8036-f06cd2b6f892",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "160ec345-c797-4797-8199-74d2dda67adc"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU160-01",
+        "mensaje": "Demasiados tickets abiertos",
+        "detalle": {},
+        "trazaId": "traza-cerrarMiTicket-rechazo"
+      }
+    }
+  }
+}

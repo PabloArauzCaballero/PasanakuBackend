@@ -15,7 +15,6 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -132,11 +131,7 @@ class DeteccionDeFraccionamientoResilienciaTest extends BaseDeCumplimiento {
                 casoCU.abrirCaso(new EntradaCaso(List.of(alertaId), "Fraccionamiento detectado"), contexto(analista)));
         UUID ros = gobiernoFixtura.reporteSospechoso(titular);
         var decision = new CU44DecidirComoRevisor(
-                new Datos(dsl),
-                new CasoLftRepositorio(),
-                new MonitoreoLftRepositorio(),
-                new Outbox("cumplimiento"),
-                Reloj.delSistema());
+                new Datos(dsl), new CasoLftRepositorio(), new MonitoreoLftRepositorio(), Reloj.delSistema());
         transaccion.execute(t -> decision.decidir(
                 new CU44DecidirComoRevisor.Entrada(caso.casoId(), "REPORTAR", CONCLUSION, ros),
                 ContextoSesion.de(

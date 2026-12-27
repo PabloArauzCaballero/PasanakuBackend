@@ -24,5 +24,8 @@ abstract final class TextosDeDuda {
   static const transferenciaEnDuda = 'No sabemos si la transferencia salió';
   static const transferenciaEnDudaDetalle =
       'Se cortó la conexión. Comprobala acá: es la misma transferencia, no se manda dos veces.';
+  static const retiroEnDuda = 'No sabemos si el retiro se pidió';
+  static const retiroEnDudaDetalle =
+      'Se cortó la conexión. Volvé a intentar acá: es el mismo retiro, no se pide dos veces.';
   static const comprobarTransferencia = 'Comprobar la transferencia';
 }

@@ -35,7 +35,7 @@ describe('CU-112 · gate: la moderación es previa a la entrega', () => {
       providers: [provideZonelessChangeDetection(), provideHttpClient(withInterceptors([erroresInterceptor])), provideHttpClientTesting()],
     })
     const http = TestBed.inject(HttpTestingController)
-    const intento = moderarPieza(TestBed.inject(HttpClient), 'http://gw/api/v1', 'p-1', { decision: EntradaRevisionDecisionEnum.Aprobada }).catch((e: ErrorTraducido) => e)
+    const intento = moderarPieza(TestBed.inject(HttpClient), 'http://gw/api/v1', 'p-1', { versionLeida: 'a'.repeat(64), decision: EntradaRevisionDecisionEnum.Aprobada }).catch((e: ErrorTraducido) => e)
     const req = http.expectOne('http://gw/api/v1/publicidad/piezas-creativas/p-1/revision')
     req.flush({ codigo: MODERADOR_ES_EL_ANUNCIANTE, mensaje: 'x', trazaId: 'tz' }, { status: 422, statusText: 'x' })
     expect(await intento).toMatchObject({ estado: 422, codigo: 'AP-CU112-03' })
@@ -45,13 +45,13 @@ describe('CU-112 · gate: la moderación es previa a la entrega', () => {
     const archivos = archivosDe(RUTAS)
     const contenido = archivos.map((a) => readFileSync(a, 'utf8')).join('\n')
     // El único lugar que puede mover una pieza fuera de PENDIENTE es `moderarPieza` (este dominio).
-    const llamadasAPost = contenido.match(/\/publicidad\/(anuncios|piezas-creativas\/[^'"`]*\/revision)/g) ?? []
+    const llamadasAPost = contenido.match(/(?:gateway|GATEWAY\)|base)\}\/publicidad\/(anuncios|piezas-creativas\/[^'"`]*\/revision)/g) ?? []
     for (const llamada of llamadasAPost) {
       expect(llamada.includes('/revision')).toBe(true)
     }
-    // No hay ninguna ruta cargada en publicidad.routes.ts hacia una pantalla de "programar anuncio":
-    // el alcance del carril (ficha F14) es anunciantes, campañas, moderación, desempeño y liquidación.
-    const rutas = readFileSync(join(RUTAS, 'publicidad.routes.ts'), 'utf8')
-    expect(rutas).not.toMatch(/anuncios/)
+    // CU-183 arma anuncios desde `anuncios/`: la imagen se elige en un solo componente y pasa por el gate.
+    const queEligenImagen = archivos.filter((a) => /acciones\.imagenes\(/.test(readFileSync(a, 'utf8')))
+    expect(queEligenImagen).toHaveLength(1)
+    expect(readFileSync(queEligenImagen[0]!, 'utf8')).toContain('filter(puedeUsarseEnUnAnuncio)')
   })
 })

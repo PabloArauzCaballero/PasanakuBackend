@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.infraestructura.CuentasPorActivarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -21,7 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
  *       identidad es una PROYECCION del nivel que decide kyc (AMB-F7). La precondicion va en la escritura: un evento
  *       tardio no reactiva una cuenta bloqueada ni dada de baja;
  *   <li>asigna el rol {@code PARTICIPANTE} con quien decidio como otorgante ({@code ON CONFLICT DO NOTHING});
- *   <li>una RECHAZADA no cambia la cuenta (tampoco lo hacia antes).
+ *   <li>una RECHAZADA no cambia la cuenta (tampoco lo hacia antes);
+ *   <li>una APROBADA sobre una cuenta que sigue {@code INCOMPLETO_KYC} llego antes que su {@code verificacion_iniciada}
+ *       (son dos topicos, sin orden entre si): se RECHAZA para que se reintente, y no se marca. Darla por atendida dejaba a
+ *       la persona aprobada en revision para siempre. Agotados los reintentos va a la cola muerta, de donde se reprocesa, y
+ *       la alarma ALR-41 cuenta a quien quedo asi.
  * </ul>
  *
  * <p><b>Idempotente por evento</b> (regla 98.3.4): la marca en {@code identidad.evento_consumido} va en la MISMA
@@ -67,6 +72,7 @@ public class ActivacionPorVerificacionKyc {
     }
 
     private final Datos datos;
+    private final CuentasPorActivarRepositorio cuentas = new CuentasPorActivarRepositorio();
     private final Consumidos consumidos = new Consumidos("identidad");
 
     public ActivacionPorVerificacionKyc(Datos datos) {
@@ -84,30 +90,21 @@ public class ActivacionPorVerificacionKyc {
             if (!"APROBADA".equals(e.decision())) {
                 return Resultado.RECHAZADA;
             }
-            int activadas = Datos.comoSistema(
-                    dsl,
-                    () -> dsl.execute(
-                            """
-                            UPDATE identidad.usuario
-                               SET estado = 'ACTIVO', nivel_kyc = ?
-                             WHERE id = ? AND estado = 'PENDIENTE_VERIFICACION'
-                            """,
-                            e.nivelKyc(),
-                            e.usuarioId()));
-            Datos.comoSistema(
-                    dsl,
-                    () -> dsl.execute(
-                            """
-                            INSERT INTO identidad.asignacion_rol
-                              (usuario_id, rol_id, ambito, ambito_id, otorgada_por, otorgada_en)
-                            SELECT ?, r.id, 'GLOBAL', NULL, ?, now()
-                              FROM identidad.rol r
-                             WHERE r.codigo = 'PARTICIPANTE'
-                            ON CONFLICT DO NOTHING
-                            """,
-                            e.usuarioId(),
-                            e.revisadaPor()));
-            return activadas == 1 ? Resultado.ACTIVADA : Resultado.SIN_CAMBIO;
+            // Bajo candado: si la iniciada se esta aplicando a la vez, se la espera en vez de leer el estado de antes.
+            boolean sinIniciar = Datos.comoSistema(dsl, () -> dsl.fetchOptional(
+                            "SELECT estado FROM identidad.usuario WHERE id = ? FOR UPDATE", e.usuarioId())
+                    .map(fila -> "INCOMPLETO_KYC".equals(fila.get(0, String.class)))
+                    .orElse(false));
+            if (sinIniciar) {
+                throw new IllegalStateException("La verificacion " + e.verificacionId()
+                        + " llego aprobada antes que iniciada: se reintenta cuando la cuenta pase a revision.");
+            }
+            boolean activada = Datos.comoSistema(dsl, () -> {
+                boolean cambio = cuentas.activar(dsl, e.usuarioId(), e.nivelKyc());
+                cuentas.hacerParticipante(dsl, e.usuarioId(), e.revisadaPor());
+                return cambio;
+            });
+            return activada ? Resultado.ACTIVADA : Resultado.SIN_CAMBIO;
         });
     }
 }

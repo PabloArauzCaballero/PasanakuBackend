@@ -1,0 +1,33 @@
+aplicar.sql completo sobre una base descartable con las semillas de dev (datos sinteticos).
+--- 1. la entrega de demostracion ya tiene sus datos: no se toca
+NOTICE:  Condicion 304: 0 entregas pagadas completadas y 0 sin un pago confirmado que copiar
+salida 0
+   estado   | orden | fecha_de_la_orden | sin_fecha | entregado | de_la_orden | moneda 
+------------+-------+-------------------+-----------+-----------+-------------+--------
+ CONFIRMADA |       | f                 | f         |   2989.50 |             | BOB
+(1 row)
+
+--- 2. se le vacian los dos datos y no hay orden acreditada: queda vacia y contada
+NOTICE:  Condicion 304: 0 entregas pagadas completadas y 1 sin un pago confirmado que copiar
+salida 0
+   estado   | orden | fecha_de_la_orden | sin_fecha | entregado | de_la_orden | moneda 
+------------+-------+-------------------+-----------+-----------+-------------+--------
+ CONFIRMADA |       | f                 | t         |      0.00 |             | BOB
+(1 row)
+
+--- 3. su orden pasa a acreditada hace 29 dias: se completa
+NOTICE:  Condicion 304: 1 entregas pagadas completadas y 0 sin un pago confirmado que copiar
+salida 0
+   estado   |   orden    | fecha_de_la_orden | sin_fecha | entregado | de_la_orden | moneda 
+------------+------------+-------------------+-----------+-----------+-------------+--------
+ CONFIRMADA | ACREDITADA | t                 | f         |   2989.50 |     2989.50 | BOB
+(1 row)
+
+--- 4. otra vez: no completa ninguna
+NOTICE:  Condicion 304: 0 entregas pagadas completadas y 0 sin un pago confirmado que copiar
+salida 0
+   estado   |   orden    | fecha_de_la_orden | sin_fecha | entregado | de_la_orden | moneda 
+------------+------------+-------------------+-----------+-----------+-------------+--------
+ CONFIRMADA | ACREDITADA | t                 | f         |   2989.50 |     2989.50 | BOB
+(1 row)
+

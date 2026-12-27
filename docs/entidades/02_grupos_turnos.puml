@@ -485,7 +485,7 @@ package "Gobernanza del Grupo" {
     - votosAFavor: Integer
     - votosEnContra: Integer
     - abstenciones: Integer
-    - estado: String <<ABIERTO | APROBADO | RECHAZADO | EXPIRADO | EJECUTADO>>
+    - estado: String <<ABIERTO | APROBADO | RECHAZADO | EXPIRADO | EJECUTADO | CANCELADO>>
     - referenciaAfectadaId: UUID
     - abiertoEn: DateTime
     - cierraEn: DateTime
@@ -764,6 +764,8 @@ entity "solicitud_retiro" as retiro {
   requiere_reemplazo : BOOLEAN
   liquidacion_calculada : DECIMAL(14,2)
   moneda : CHAR(3) <<NULL>>
+  deuda_al_irse : DECIMAL(14,2) <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "solicitud_ingreso" as soling {
@@ -880,6 +882,8 @@ entity "turno" as turno {
   monto_estimado_cobro : DECIMAL(14,2) <<CK: >= 0>>
   moneda : CHAR(3) <<NULL>>
   confirmado_en : TIMESTAMPTZ <<NULL>>
+  entrega_id : UUID <<NULL, polimorfica>>
+  cobrado_por : UUID <<NULL, polimorfica>>
 }
 
 entity "sorteo_turnos" as sorteo {

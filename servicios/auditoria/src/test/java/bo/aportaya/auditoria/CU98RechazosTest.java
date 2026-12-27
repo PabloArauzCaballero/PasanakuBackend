@@ -26,7 +26,7 @@ class CU98RechazosTest extends BaseDeAuditoria {
 
         var indicador = tablero("2071-02").indicadores().get(0);
 
-        assertThat(indicador.suprimidoPorPrivacidad()).isTrue();
+        assertThat(indicador.oculto()).isPresent();
         assertThat(indicador.valor()).isEmpty();
         // La serie es la puerta de atrás más obvia: con dos puntos publicados, el valor
         // suprimido se lee igual. Por eso también se calla.
@@ -45,8 +45,7 @@ class CU98RechazosTest extends BaseDeAuditoria {
         UUID definicion = fixtura.definicion("PUNTUALIDAD_MEDIA_72", "RIESGO", "MAYOR_ES_MEJOR", 10, "v1");
         fixtura.indicador(definicion, "PUNTUALIDAD_MEDIA_72", "2072-02", "91.0000", null, null, false);
 
-        assertThat(tablero("2072-02").indicadores().get(0).suprimidoPorPrivacidad())
-                .isTrue();
+        assertThat(tablero("2072-02").indicadores().get(0).oculto()).isPresent();
     }
 
     @Test

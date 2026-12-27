@@ -25,8 +25,8 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.web.client.RestClient;
 
 /**
- * El estado de pagos de cada grupo se pregunta de a varios y con el token de la persona. {@code grupos} y {@code aportes}
- * son dobles HTTP locales (regla 65); no cubre los procesos reales.
+ * Con un {@code aportes} anterior a la 4.7.0, que contesta 404 a la pregunta unica (condicion 228), el estado de pagos de cada grupo
+ * se pregunta de a varios y con el token de la persona. {@code grupos} y {@code aportes} son dobles HTTP locales (regla 65); no cubre los procesos reales.
  */
 class HechosEnParaleloTest {
 
@@ -52,6 +52,9 @@ class HechosEnParaleloTest {
             if (x.getRequestURI().getPath().equals("/grupos/participaciones")) {
                 cuerpo = "[" + "{\"participanteId\":\"%s\"},".repeat(GRUPOS - 1) + "{\"participanteId\":\"%s\"}]";
                 cuerpo = cuerpo.formatted(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+            } else if (x.getRequestURI().getPath().equals("/aportes/mis-compromisos")) {
+                cuerpo = "{}";
+                estado = 404;
             } else {
                 cuerpo =
                         "{\"deudaVigente\":\"0.00\",\"porAportar\":\"25.00\",\"obligacionesAbiertas\":1,\"moneda\":\"BOB\"}";
@@ -89,7 +92,11 @@ class HechosEnParaleloTest {
     void aLaVezYConElToken() {
         assertThat(hechos.comprometidoEnPozos(usuario, Moneda.BOB).orElseThrow().toString())
                 .isEqualTo("100.00");
-        assertThat(credenciales).hasSize(GRUPOS + 1).containsOnly("Bearer token-de-la-persona");
+        // Seis y no cinco: antes se intenta la pregunta unica, que un aportes anterior contesta con 404.
+        assertThat(credenciales)
+                .as("la unica, los grupos y uno por grupo")
+                .hasSize(GRUPOS + 2)
+                .containsOnly("Bearer token-de-la-persona");
         assertThat(SecurityContextHolder.getContext().getAuthentication())
                 .as("la sesion de quien pregunto sigue en su hilo")
                 .isNotNull();

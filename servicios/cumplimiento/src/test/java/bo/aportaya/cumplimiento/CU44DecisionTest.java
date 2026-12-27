@@ -13,7 +13,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -44,11 +43,7 @@ class CU44DecisionTest extends BaseDeCumplimiento {
         regla = gobiernoFixtura.reglaDeMonitoreo(
                 "RM-" + UUID.randomUUID().toString().substring(0, 8), "ALTA", true);
         decisionCU = new CU44DecidirComoRevisor(
-                new Datos(dsl),
-                new CasoLftRepositorio(),
-                new MonitoreoLftRepositorio(),
-                new Outbox("cumplimiento"),
-                Reloj.delSistema());
+                new Datos(dsl), new CasoLftRepositorio(), new MonitoreoLftRepositorio(), Reloj.delSistema());
     }
 
     private static ContextoSesion sesionDe(UUID id) {
@@ -74,12 +69,17 @@ class CU44DecisionTest extends BaseDeCumplimiento {
                 t -> decisionCU.decidir(new Entrada(casoId, decision, CONCLUSION, null), sesionDe(oficial)));
     }
 
-    private int eventos(UUID casoId) {
+    /** 1 si el caso quedo cerrado. Y, decidido o no, ninguna decision sale por la mensajeria (deber de reserva). */
+    private int cerrados(UUID casoId) {
+        assertThat(
+                        contar(
+                                """
+                        SELECT count(*)::int FROM cumplimiento.evento_dominio
+                         WHERE tipo = 'cumplimiento.caso_decidido' OR jsonb_exists(payload, 'decision')
+                        """))
+                .isZero();
         return contar(
-                """
-                        SELECT count(*)::int FROM cumplimiento.evento_dominio WHERE tipo = 'cumplimiento.caso_decidido'
-                         AND agregado_id = ?
-                        """,
+                "SELECT count(*)::int FROM cumplimiento.caso_investigacion_lft WHERE id = ? AND estado = 'CERRADO'",
                 casoId);
     }
 
@@ -113,7 +113,7 @@ class CU44DecisionTest extends BaseDeCumplimiento {
                                 """,
                         e.casoId()))
                 .isEqualTo(2);
-        assertThat(eventos(e.casoId())).isEqualTo(1);
+        assertThat(cerrados(e.casoId())).isEqualTo(1);
     }
 
     @Test
@@ -133,7 +133,7 @@ class CU44DecisionTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName("Dado un caso ya decidido por un oficial · Cuando el mismo oficial repite la misma decision · Entonces"
-            + " recibe el mismo resultado y no hay un segundo evento")
+            + " recibe el mismo resultado y sigue cerrado una sola vez")
     void reintentoIdentico() {
         Expediente e = casoConDosAlertas();
         UUID oficial = fixtura.usuario();
@@ -144,7 +144,7 @@ class CU44DecisionTest extends BaseDeCumplimiento {
         assertThat(repetida.casoId()).isEqualTo(primera.casoId());
         assertThat(repetida.revisadoPor()).isEqualTo(oficial);
         assertThat(repetida.alertasCerradas()).isEqualTo(2);
-        assertThat(eventos(e.casoId())).isEqualTo(1);
+        assertThat(cerrados(e.casoId())).isEqualTo(1);
     }
 
     @Test
@@ -186,7 +186,7 @@ class CU44DecisionTest extends BaseDeCumplimiento {
         assertThatThrownBy(() -> decidir(e.casoId(), "DESCARTAR", e.analista()))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU44-02"));
-        assertThat(eventos(e.casoId())).isZero();
+        assertThat(cerrados(e.casoId())).isZero();
     }
 
     @Test
@@ -198,7 +198,7 @@ class CU44DecisionTest extends BaseDeCumplimiento {
         assertThatThrownBy(() -> decidir(e.casoId(), "MONITOREO_REFORZADO", fixtura.usuario()))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU44-07"));
-        assertThat(eventos(e.casoId())).isEqualTo(1);
+        assertThat(cerrados(e.casoId())).isEqualTo(1);
     }
 
     @Test
@@ -238,6 +238,6 @@ class CU44DecisionTest extends BaseDeCumplimiento {
 
         assertThat(errores).hasSize(1);
         assertThat(codigo(errores.get(0))).isEqualTo("AP-CU44-07");
-        assertThat(eventos(e.casoId())).isEqualTo(1);
+        assertThat(cerrados(e.casoId())).isEqualTo(1);
     }
 }

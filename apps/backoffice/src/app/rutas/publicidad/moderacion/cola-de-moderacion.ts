@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
@@ -12,7 +13,7 @@ import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { BarraDeLotes } from '../barra-de-lotes'
-import { lotesDePiezas, type EstadoModeracion, type PiezaCreativa } from '../dominio/cu112-moderacion'
+import { esArchivoPropio, lotesDePiezas, type EstadoModeracion, type PiezaCreativa } from '../dominio/cu112-moderacion'
 import { filtroEnElServidor } from '../dominio/lotes-por-cursor'
 import { textosPublicidad } from '../textos'
 import { DialogoDeModeracion, type DecisionDeModeracion } from './dialogo-de-moderacion'
@@ -29,10 +30,11 @@ const RECURSOS: Record<PiezaCreativa['tipoRecurso'], string> = { IMAGEN: 'Imagen
 @Component({
   selector: 'ap-cola-de-moderacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, BarraDeLotes, CabeceraDePagina, ChipEstado, DialogoDeModeracion, Fecha, Icono, ListadoDeDatos, TarjetaKPI],
+  imports: [AccionesDeFila, Alerta, BarraDeLotes, CabeceraDePagina, ChipEstado, DialogoDeModeracion, Fecha, Icono, ListadoDeDatos, TarjetaKPI],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
+      @if (cambio(); as aviso) { <ap-alerta tono="aviso">{{ aviso }}</ap-alerta> }
       <!-- Las cifras cuentan lo cargado: sin carga (error o cargando) no se muestran, un «0» afirmaría algo que no se midió. -->
       @if (lotes.carga().tipo === 'lista') {
         <div class="cifras">
@@ -55,7 +57,7 @@ const RECURSOS: Record<PiezaCreativa['tipoRecurso'], string> = { IMAGEN: 'Imagen
         </ng-template>
         <ng-template #acciones let-p>
           <ap-acciones-de-fila [fila]="p.titulo">
-            <a apAccionDeFila [href]="p.urlRecurso" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t.verPieza(p.titulo)"><ap-icono nombre="externo" tamano="s4" /><span>Ver pieza</span></a>
+            @if (!esArchivoPropio(p)) { <a apAccionDeFila [href]="p.urlRecurso" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t.verPieza(p.titulo)"><ap-icono nombre="externo" tamano="s4" /><span>Ver pieza</span></a> }
             @if (estadoDe(p) === 'PENDIENTE' && puedeModerar()) {
               <button type="button" apAccionDeFila [attr.aria-label]="t.aprobar + ' ' + p.titulo" (click)="dialogo().abrir(p, 'APROBADA')"><ap-icono nombre="aprobar" tamano="s4" /><span>Aprobar</span></button>
               <button type="button" apAccionDeFila class="peligro" [attr.aria-label]="t.rechazar + ' ' + p.titulo" (click)="dialogo().abrir(p, 'RECHAZADA')"><ap-icono nombre="rechazar" tamano="s4" /><span>Rechazar</span></button>
@@ -64,7 +66,7 @@ const RECURSOS: Record<PiezaCreativa['tipoRecurso'], string> = { IMAGEN: 'Imagen
         </ng-template>
       </ap-listado>
     </section>
-    <ap-dialogo-de-moderacion (resuelta)="alResolver($event.pieza, $event.decision)" />
+    <ap-dialogo-de-moderacion (resuelta)="alResolver($event.pieza, $event.decision)" (cambio)="alCambiar($event)" />
   `,
   styles: `
     /* El host de ap-listado es una grilla de columna automática: sin esto, una tabla ancha lo ensancha (pedido al dueño del kit). */
@@ -80,10 +82,14 @@ const RECURSOS: Record<PiezaCreativa['tipoRecurso'], string> = { IMAGEN: 'Imagen
 export class ColaDeModeracion {
   private readonly sesion = inject(Sesion)
   protected readonly t = t
+  /** La de un archivo propio se ve al aprobar o rechazar: no hay una dirección que abrir. */
+  protected readonly esArchivoPropio = esArchivoPropio
   protected readonly dialogo = viewChild.required(DialogoDeModeracion)
   protected readonly lotes = lotesDePiezas()
   /** Lo que el servidor ya confirmó (2xx), por pieza: la fila cambia de estado sin esperar a recargar. */
   protected readonly resueltas = signal<Readonly<Record<string, DecisionDeModeracion>>>({})
+  /** El aviso de que una pieza cambió mientras se revisaba: queda hasta la próxima decisión. */
+  protected readonly cambio = signal<string | null>(null)
   private readonly filas = computed(() => this.lotes.filas().map((p) => ({ ...p, estadoModeracion: this.resueltas()[p.piezaCreativaId] ?? p.estadoModeracion })))
   protected readonly porId = (p: PiezaCreativa) => p.piezaCreativaId
   protected readonly puedeModerar = () => this.sesion.puede('PUBLICIDAD_MODERAR')
@@ -132,6 +138,12 @@ export class ColaDeModeracion {
   }
 
   protected alResolver(p: PiezaCreativa, decision: DecisionDeModeracion): void {
+    this.cambio.set(null)
     this.resueltas.update((r) => ({ ...r, [p.piezaCreativaId]: decision }))
+  }
+
+  protected alCambiar(aviso: string): void {
+    this.cambio.set(aviso)
+    this.lotes.recargar()
   }
 }

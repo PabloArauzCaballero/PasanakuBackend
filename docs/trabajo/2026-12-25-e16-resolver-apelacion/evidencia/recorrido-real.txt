@@ -1,0 +1,49 @@
+Recorrido con servicios reales en local, 2026-12-25 (UTC). Datos sintéticos.
+Reales: 17 servicios, PostgreSQL, Kafka y Kong (despliegue/ensayos/ciclo_central_stack.sh), el portal en Chromium y su ingreso con segundo factor.
+DOBLES del propio guion: almacén de archivos y buzón de correo del alta.
+
+== El portal, con dos oficiales de Cumplimiento distintos
+oficial 1 (rechazó los descargos) · filas «Otra persona»: 2
+oficial 1 · abre el caso: aviso visible, botones de decidir = 0
+red oficial 1: 401 POST /api/v1/sesion/refrescar | 422 POST /api/v1/sesiones | 200 GET /api/v1/incumplimientos/apelaciones | 200 GET /api/v1/incumplimientos/4603c9c9-030f-4316-9e5b-016f0af66f11
+oficial 2 · filas «Podés resolverla»: 2
+oficial 2 · EXP-REAL-6B9D-1 → Apelación aceptada. El expediente quedó subsanado.
+  en la lista sigue: 0
+oficial 2 · EXP-REAL-6B9D-2 → Apelación rechazada. El incumplimiento quedó confirmado.
+  en la lista sigue: 0
+lista vacía: orienta
+garantía apagada → «No se pudo cargar la bandeja», con reintento
+garantía de vuelta → reintentar carga: 1
+red oficial 2: 401 POST /api/v1/sesion/refrescar | 422 POST /api/v1/sesiones | 200 GET /api/v1/incumplimientos/apelaciones | 200 GET /api/v1/incumplimientos/4603c9c9-030f-4316-9e5b-016f0af66f11 | 200 POST /api/v1/incumplimientos/4603c9c9-030f-4316-9e5b-016f0af66f11/descargo/apelacion/resolucion | 200 GET /api/v1/incumplimientos/4603c9c9-030f-4316-9e5b-016f0af66f11 | 200 GET /api/v1/incumplimientos/apelaciones | 200 GET /api/v1/incumplimientos/3c925ebc-e193-4179-a071-959f2283baae | 200 POST /api/v1/incumplimientos/3c925ebc-e193-4179-a071-959f2283baae/descargo/apelacion/resolucion | 200 GET /api/v1/incumplimientos/3c925ebc-e193-4179-a071-959f2283baae | 200 GET /api/v1/incumplimientos/apelaciones | 503 GET /api/v1/incumplimientos | 503 GET /api/v1/incumplimientos/apelaciones | 200 GET /api/v1/incumplimientos/apelaciones
+
+== Lo que el servidor rechaza, por HTTP, sobre otra apelación abierta
+lista sin sesión -> 401 
+lista, participante imputado -> 403 AP-SEG-01
+lista, organizadora del grupo -> 403 AP-SEG-01
+expediente, organizadora del grupo -> 403 AP-SEG-01
+resolver sin sesión -> 401 
+resolver, el propio imputado -> 403 AP-SEG-01
+resolver, quien rechazó el descargo -> 422 AP-CU25-09
+resolver con motivo de solo espacios -> 400 AP-VAL-01
+en la base sigue PRESENTADA
+resolver, otra persona -> 200 RECHAZADA
+resolver otra vez -> 422 AP-CU25-10
+la persona ve: RECHAZADA · Sin prueba nueva. · situación FIRME
+
+== Lo que quedó en la base
+   expediente    | apelacion  |   sancion    | rechazo_descargo | resolvio_apelacion 
+-----------------+------------+--------------+------------------+--------------------
+ EXP-REAL-6B9D-1 | ACEPTADA   | REVOCADA     | OPCICLOCUM       | OPCICLOCU2
+ EXP-REAL-6B9D-2 | RECHAZADA  | FIRME        | OPCICLOCUM       | OPCICLOCU2
+ EXP-REAL-6353-1 | RECHAZADA  | FIRME        | OPCICLOCUM       | OPCICLOCU2
+ EXP-REAL-6353-2 | PRESENTADA | EN_APELACION | OPCICLOCUM       | 
+(4 rows)
+
+== Rastro de lectura (una fila por persona leída)
+                          justificacion                          | filas | quienes_leyeron 
+-----------------------------------------------------------------+-------+-----------------
+ CU-25: cola de apelaciones pendientes (INCUMPLIMIENTO_RESOLVER) |     5 |               2
+ CU-25: expediente de incumplimiento (INCUMPLIMIENTO_RESOLVER)   |     5 |               2
+(2 rows)
+
+Registros de garantía y del gateway que contienen el alegato o el motivo: 0 y 0.

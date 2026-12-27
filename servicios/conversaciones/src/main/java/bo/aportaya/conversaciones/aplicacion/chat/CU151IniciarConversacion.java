@@ -36,7 +36,7 @@ public class CU151IniciarConversacion {
 
     static final String FILTRO_MIAS = "mias";
     /** Brecha L1-B1: el puerto congelado no da el titulo del producto, asi que el contexto no lo nombra. */
-    static final String TEXTO_DE_CONTEXTO = "Consulta sobre un producto del catalogo";
+    static final String TEXTO_DE_CONTEXTO = "Consulta sobre un producto del catálogo";
 
     private final TransaccionDelChat tx;
     private final AccesoPorBase acceso;

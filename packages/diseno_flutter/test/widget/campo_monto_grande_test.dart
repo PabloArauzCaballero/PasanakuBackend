@@ -8,12 +8,14 @@ Widget _campo(
   ValueChanged<String?> onChanged, {
   List<int> sugeridos = const [],
   double escala = 1,
+  String accion = 'Vas a enviar',
 }) => conTema(
   Scaffold(
     body: CampoMontoGrande(
       etiqueta: 'Monto a recargar',
       onChanged: onChanged,
       sugeridos: sugeridos,
+      accion: accion,
     ),
   ),
   escala: escala,
@@ -32,6 +34,16 @@ void main() {
     await tester.enterText(find.byType(TextField), 'abc');
     // El formateador solo deja pasar dígitos, puntos y comas: lo escrito queda vacío.
     expect(ultimo, isNull);
+  });
+
+  testWidgets('dice lo que la persona está por hacer: cargar no es enviar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_campo((_) {}, accion: 'Vas a cargar'));
+    await tester.enterText(find.byType(TextField), '50');
+    await tester.pump();
+    expect(find.text('Vas a cargar Bs 50,00'), findsOneWidget);
+    expect(find.textContaining('Vas a enviar'), findsNothing);
   });
 
   testWidgets('«12.50» viaja como 12.50 y se muestra lo que se va a enviar', (

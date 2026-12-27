@@ -1,4 +1,5 @@
-import { computed, Injectable, signal } from '@angular/core'
+import { computed, inject, Injectable, signal } from '@angular/core'
+import { RecuerdoDeBusqueda } from '@aportaya/ui/barra-de-filtros/recuerdo-de-busqueda'
 import { olvidarIntentos } from './idempotencia.interceptor'
 import { alcanza } from './secciones'
 
@@ -27,6 +28,7 @@ const TRANSICIONES_DE_ARRANQUE: Readonly<Record<EstadoSesion, ReadonlySet<Estado
  */
 @Injectable({ providedIn: 'root' })
 export class Sesion {
+  private readonly recuerdo = inject(RecuerdoDeBusqueda)
   private readonly acceso = signal<string | null>(null)
   readonly permisos = signal<readonly string[]>([])
   readonly rol = signal<string | null>(null)
@@ -36,6 +38,9 @@ export class Sesion {
    * de los tutoriales, y viaja siempre por una huella, nunca en claro.
    */
   readonly sujeto = signal<string | null>(null)
+
+  /** Lo que el servidor confirmó que existe en este ambiente (`SimuladorDePagos`). Vacío hasta que conteste, y al salir. */
+  readonly simulables = signal<readonly string[]>([])
 
   private readonly estadoInterno = signal<EstadoSesion>('UNKNOWN')
   readonly estado = this.estadoInterno.asReadonly()
@@ -54,15 +59,18 @@ export class Sesion {
     this.rol.set(rol)
     this.sujeto.set(sujeto)
     this.estadoInterno.set('AUTHENTICATED')
+    this.recuerdo.permitir()
   }
 
   /** Logout: vale desde cualquier estado. */
   cerrar(): void {
     olvidarIntentos()
+    this.recuerdo.olvidar()
     this.acceso.set(null)
     this.permisos.set([])
     this.rol.set(null)
     this.sujeto.set(null)
+    this.simulables.set([])
     this.estadoInterno.set('ANONYMOUS')
   }
 
@@ -100,6 +108,10 @@ export class Sesion {
     const rol = typeof claims['rol'] === 'string' ? claims['rol'] : ''
     const sujeto = typeof claims['sub'] === 'string' ? claims['sub'] : null
     this.abrir(tokenAcceso, permisos, rol, sujeto)
+  }
+
+  haySimulador(): boolean {
+    return this.simulables().length > 0
   }
 
   puede(permiso: string): boolean {

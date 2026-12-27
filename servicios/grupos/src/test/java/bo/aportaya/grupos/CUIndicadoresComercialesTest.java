@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.aplicacion.IndicadoresComerciales;
 import bo.aportaya.grupos.infraestructura.IndicadoresComercialesRepositorio;
+import bo.aportaya.grupos.infraestructura.PersonasDeGruposRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Indicador.Motivo;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 class CUIndicadoresComercialesTest extends BaseDeCU60 {
 
     private final IndicadoresComercialesRepositorio repositorio = new IndicadoresComercialesRepositorio();
+    private final PersonasDeGruposRepositorio personas = new PersonasDeGruposRepositorio();
 
     private static ContextoSesion sistema() {
         return ContextoSesion.deSistema(
@@ -96,7 +98,7 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
     @Test
     @DisplayName("límite: un período viejo no publica activos ni volumen (SIN_HISTORIA); sin hechos, nada tiene valor")
     void sinHistoria() {
-        var c = leer(x -> new IndicadoresComerciales(repositorio, Reloj.delSistema())
+        var c = leer(x -> new IndicadoresComerciales(repositorio, personas, Reloj.delSistema())
                 .calcular(x, PeriodoDeTablero.de("1970-01-01")));
 
         assertThat(c)
@@ -135,5 +137,76 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
 
         assertThat(r.numerador()).isZero();
         assertThat(r.denominador()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("privacidad: la retención cuenta personas y los días de llenado, grupos")
+    void personas() {
+        LocalDate d = dia();
+        UUID grupo = fixtura.grupoConformado(3);
+        fixtura.participantesConCupo(grupo, 3);
+        transicion(grupo, "BORRADOR", "ABIERTO_A_INSCRIPCION", d);
+        transicion(grupo, "ABIERTO_A_INSCRIPCION", "CONFORMADO", d.plusDays(1));
+        transicion(grupo, "EN_CURSO", "FINALIZADO", d.plusDays(2));
+
+        assertThat(leer(x -> personas.gruposConformados(x, d.plusDays(1), d.plusDays(1)))
+                        .total())
+                .isEqualTo(1);
+        assertThat(leer(x -> personas.deLaRetencion(x, d.plusDays(2), d.plusDays(2)))
+                        .total())
+                .as("nadie volvió: «0 % de retención» hablaría de los tres")
+                .isZero();
+        var volumen = leer(x -> personas.delVolumenComprometido(x, d, d, "BOB"));
+        assertThat(volumen.esSaldo()).isTrue();
+        assertThat(volumen.total()).isLessThanOrEqualTo(3);
+    }
+
+    @Test
+    @DisplayName(
+            "volumen: cuentan los de un grupo que arrancó en el mes; no los que toman un cupo ni lo del primer día")
+    void quienesEntranAlVolumen() {
+        LocalDate d = dia();
+        UUID grupo = fixtura.grupoConformado(3);
+        fixtura.participantesConCupo(grupo, 3);
+        fixtura.periodo(grupo, 1, new java.math.BigDecimal("300.00"));
+        transicion(grupo, "CONFORMADO", "EN_CURSO", d);
+        dsl.execute("UPDATE grupos.grupo SET estado = 'EN_CURSO' WHERE id = ?", grupo);
+
+        assertThat(volumen(d.minusDays(5), d)).as("el grupo arrancó en el mes").isEqualTo(3);
+        assertThat(leer(x -> personas.delVolumenComprometido(x, d.minusDays(5), d, "BOB"))
+                        .margen())
+                .as("tres que comprometen lo mismo, y nadie más")
+                .isEqualByComparingTo("100");
+        assertThat(volumen(d.plusDays(1), d.plusDays(20)))
+                .as("ingresaron hoy, pero su grupo ya estaba en el total del mes anterior")
+                .isZero();
+        assertThat(volumen(d, d.plusDays(20)))
+                .as("el primer día pudo entrar en la foto del mes anterior")
+                .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "volumen: un grupo iniciado que sigue en CONFORMADO cuenta a sus personas; uno completo que no empezó, no")
+    void unGrupoIniciadoCuentaASusPersonas() {
+        LocalDate d = dia();
+        UUID grupo = fixtura.grupoConformado(3);
+        fixtura.participantesConCupo(grupo, 3);
+        fixtura.periodo(grupo, 1, new java.math.BigDecimal("300.00"));
+        transicion(grupo, "ABIERTO_A_INSCRIPCION", "CONFORMADO", d);
+        dslFixtura.execute("UPDATE grupos.periodo SET estado = 'PROGRAMADO' WHERE grupo_id = ?", grupo);
+        assertThat(volumen(d.minusDays(5), d)).as("completo, sin empezar").isZero();
+
+        dslFixtura.execute("UPDATE grupos.periodo SET estado = 'ABIERTO' WHERE grupo_id = ?", grupo);
+
+        assertThat(volumen(d.minusDays(5), d)).isEqualTo(3);
+        assertThat(volumen(d.plusDays(1), d.plusDays(20)))
+                .as("ya estaba en el total anterior")
+                .isZero();
+    }
+
+    private long volumen(LocalDate desde, LocalDate hasta) {
+        return leer(x -> personas.delVolumenComprometido(x, desde, hasta, "BOB"))
+                .total();
     }
 }

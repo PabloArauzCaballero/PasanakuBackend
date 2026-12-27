@@ -1,10 +1,12 @@
 package bo.aportaya.identidad;
 
 import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
+import bo.aportaya.identidad.dominio.puertos.AprobadasEnKyc;
 import bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -28,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li><b>invalido</b>: {@link #caerse} y {@link #caerseAlRegistrar} simulan a kyc caido ({@code AP-CU01-13}).
  * </ul>
  */
-public final class KycEnMemoria implements ExpedienteEnKyc {
+public final class KycEnMemoria implements ExpedienteEnKyc, AprobadasEnKyc {
 
     private record Clave(String hashNumero, String lugarExpedicion) {}
 
@@ -148,5 +150,11 @@ public final class KycEnMemoria implements ExpedienteEnKyc {
 
     private static ErrorDeNegocio noDisponible() {
         return new ErrorDeNegocio(CodigoError.de(1, 13), "kyc no responde (doble)");
+    }
+
+    /** El alta no pregunta esto: aca nadie esta aprobado. La puesta al dia tiene su propio doble. */
+    @Override
+    public List<Aprobada> aprobadasVigentes(Collection<UUID> usuarioIds) {
+        return List.of();
     }
 }

@@ -1,6 +1,10 @@
 package bo.aportaya.publicidad.socios.dominio;
 
+import bo.aportaya.plataforma.dominio.ImagenSinMetadatos;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Fila;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,8 +12,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * CU-144 paso 3 · la vista previa de una carga, sin base ni almacen: el formato REAL de la planilla (CSV o XLSX por sus
@@ -29,7 +37,31 @@ public final class VistaPreviaDeCatalogo {
 
     /** {@code tipos}: nombre dentro del ZIP → tipo real, o null si no es una imagen admitida. */
     public record Preparada(
-            String formato, List<Fila> filas, int conError, Map<String, byte[]> imagenes, Map<String, String> tipos) {}
+            String formato, List<Fila> filas, int conError, Map<String, byte[]> imagenes, Map<String, String> tipos) {
+
+        public boolean hayImagenes() {
+            return tipos.values().stream().anyMatch(Objects::nonNull);
+        }
+
+        /**
+         * El ZIP que se guarda: solo las imagenes admitidas, ya sin metadatos. El que se subio trae la ubicacion de cada foto,
+         * y de una que no se pudo abrir no se sabe que lleva.
+         */
+        public byte[] zipSinRastro() {
+            var salida = new ByteArrayOutputStream();
+            try (var zip = new ZipOutputStream(salida)) {
+                for (var imagen : new TreeMap<>(imagenes).entrySet()) {
+                    if (tipos.get(imagen.getKey()) != null) {
+                        zip.putNextEntry(new ZipEntry(imagen.getKey()));
+                        zip.write(imagen.getValue());
+                    }
+                }
+            } catch (IOException imposible) {
+                throw new UncheckedIOException(imposible); // se escribe en memoria
+            }
+            return salida.toByteArray();
+        }
+    }
 
     public static Preparada preparar(byte[] planilla, byte[] zip, Set<String> categorias, LocalDate hoy) {
         String formato = TipoRealDeArchivo.de(planilla)

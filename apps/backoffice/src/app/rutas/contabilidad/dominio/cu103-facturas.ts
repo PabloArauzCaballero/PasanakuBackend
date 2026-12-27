@@ -5,7 +5,7 @@ import type { Observable } from 'rxjs'
 import { GATEWAY } from '../../../nucleo/gateway'
 import type { CargadorDePagina } from '../../../nucleo/tabla/tipos'
 import { aCentavos } from './cu101-presupuestos'
-import { cargadorErpPorCursor, contextoConClave, type Importe, type Moneda } from './contrato-erp'
+import { ANULACION_SIN_ASENTAR, cargadorErpPorCursor, contextoConClave, type Importe, type Moneda } from './contrato-erp'
 
 /**
  * CU-103 · Registrar y pagar una factura de proveedor.
@@ -19,7 +19,8 @@ import { cargadorErpPorCursor, contextoConClave, type Importe, type Moneda } fro
  * backend confirma la decisión, nunca es la primera línea de defensa.
  */
 export type EstadoFactura = 'REGISTRADA' | 'APROBADA' | 'PAGADA_PARCIAL' | 'PAGADA' | 'ANULADA'
-export type FormaDePago = 'TRANSFERENCIA' | 'CHEQUE' | 'EFECTIVO'
+/** El efectivo ya no se admite (R-CTB-16): el contrato lo conserva y el servidor lo rechaza. */
+export type FormaDePago = 'TRANSFERENCIA' | 'CHEQUE'
 
 /** `FacturaEnLista` de `erp.yaml`. El contrato NO expone quién aprobó: solo `aprobadaPorLaSesion`. */
 export type FacturaDeProveedor = {
@@ -40,6 +41,20 @@ export type FacturaDeProveedor = {
    * identidad con la que el servidor decide un control de cuatro ojos.
    */
   aprobadaPorLaSesion: boolean
+  /** Cierto si esta cuenta cargó la factura o dio de alta a su proveedor: no la aprueba ni la paga. También lo resuelve el servidor. */
+  cargadaPorLaSesion?: boolean
+  /** Cierto si esta cuenta pidió la orden de esta factura: no la aprueba. */
+  pedidaPorLaSesion?: boolean
+  /** Cierto si no consta quién cargó la factura, pidió su orden o dio de alta al proveedor: no se aprueba ni se paga (AP-CU103-11). */
+  sinAutor?: boolean
+  /** Cierto si alguien pidió anularla y falta que otra persona responda: no se aprueba ni se paga (AP-CU210-07). */
+  anulacionPendiente?: boolean
+  /** Cierto si su gasto no se sumó a ningún presupuesto (R-CTB-51). */
+  sinAsignar?: boolean
+  /** Se anuló y el libro todavía no hizo su contra-asiento. */
+  anulacionSinAsentar?: boolean
+  /** Falso si este ambiente todavía no registra pagos: lo dice el servidor, no se adivina por un 404. */
+  pagoHabilitado?: boolean
   /** El asiento lo escribe `nucleo-financiero` (invariante 12): viaja nulo hasta que responde. */
   asientoContableId: string | null
 }
@@ -50,7 +65,7 @@ export type FacturaDeProveedor = {
  * hecha a mano —quien aprobó la factura solo tendría que escribir otro identificador—. El servidor lo deriva del sujeto del token de la
  * sesión (`CU103FacturaDeProveedor.pagar`, `ctx.usuarioId()`) y es ese actor el que queda escrito en `pago_a_proveedor.autorizado_por`.
  */
-export type EntradaPago = { monto: string; moneda: Moneda; formaPago: FormaDePago }
+export type EntradaPago = { monto: string; moneda: Moneda; formaPago: FormaDePago; numeroComprobante: string }
 
 /** Una factura admite pago si está aprobada o pagada en parte, y no anulada (CU-103, 5). */
 export function admitePago(factura: FacturaDeProveedor): boolean {
@@ -66,14 +81,48 @@ export function mismoAprobadorYPagador(factura: FacturaDeProveedor): boolean {
   return factura.aprobadaPorLaSesion
 }
 
+const ANULACION_PEDIDA = 'Alguien pidió anular esta factura. No se aprueba ni se paga hasta que otra persona responda.'
+export const PAGOS_SIN_HABILITAR = 'En este ambiente todavía no se registran pagos. Podés cargar y aprobar facturas; el pago se registra acá cuando se habilite.'
+const SIN_AUTOR = 'No consta quién cargó esta compra. Otra persona la tiene que reconfirmar en «Por reconfirmar».'
+
 /** Por qué esta cuenta no puede pagar esta factura. `null` si sí puede. */
 export function motivoParaNoPagar(factura: FacturaDeProveedor, tienePermisoDePago: boolean): string | null {
+  // Primero lo que le pasa al documento: quien la cargó también tiene que ver que su pedido está en curso.
+  if (factura.anulacionPendiente) return ANULACION_PEDIDA
+  if (factura.pagoHabilitado === false && admitePago(factura)) return PAGOS_SIN_HABILITAR
   if (!tienePermisoDePago) return 'Registrar el pago es de Tesorería: esta cuenta no tiene CONTABILIDAD_ERP_PAGAR.'
   if (mismoAprobadorYPagador(factura)) return 'Quien aprobó la factura no puede autorizar su pago. Esta cuenta aprobó esta factura.'
+  if (factura.cargadaPorLaSesion) return 'Quien cargó la factura o dio de alta al proveedor no la paga. Tiene que pagarla otra persona.'
+  if (factura.sinAutor && factura.estado !== 'ANULADA' && factura.estado !== 'PAGADA') return SIN_AUTOR
   if (factura.estado === 'ANULADA') return 'La factura está anulada: no admite pagos.'
   if (factura.estado === 'REGISTRADA') return 'La factura todavía no está aprobada: se paga después de aprobarla.'
   if (!admitePago(factura)) return 'La factura no tiene saldo pendiente que pagar.'
   return null
+}
+
+/** Si la factura espera aprobación. */
+export function esperaAprobacion(factura: FacturaDeProveedor): boolean {
+  return factura.estado === 'REGISTRADA'
+}
+
+/** Por qué esta cuenta no puede aprobar una factura que espera aprobación (R-CTB-15). `null` si puede. */
+export function motivoParaNoAprobar(factura: FacturaDeProveedor): string | null {
+  if (factura.anulacionPendiente) return ANULACION_PEDIDA
+  if (factura.sinAutor) return SIN_AUTOR
+  if (factura.cargadaPorLaSesion) return 'Quien cargó la factura o dio de alta al proveedor no la aprueba. Tiene que aprobarla otra persona.'
+  if (factura.pedidaPorLaSesion) return 'Quien pidió la compra no aprueba su factura. Tiene que aprobarla otra persona.'
+  return null
+}
+
+/** Lo que el libro todavía no asentó, o `null`. La que espera aprobación no tiene por qué tener asiento. */
+export function facturaSinAsentar(factura: FacturaDeProveedor): string | null {
+  if (factura.anulacionSinAsentar) return ANULACION_SIN_ASENTAR
+  return !factura.asientoContableId && factura.estado !== 'REGISTRADA' && factura.estado !== 'ANULADA' ? 'Sin asentar' : null
+}
+
+/** Se pide anular una factura sin pagos vigentes y sin otra anulación en curso (AP-CU210-02 y 03). */
+export function admiteAnulacion(factura: FacturaDeProveedor): boolean {
+  return factura.estado !== 'ANULADA' && !factura.anulacionPendiente && aCentavos(factura.montoPagado.monto) === 0
 }
 
 /** Un pago no puede exceder el saldo pendiente (`AP-CU103-04`). */
@@ -86,7 +135,7 @@ export function pagoExcedeElSaldo(factura: FacturaDeProveedor, monto: string): b
  * de La Paz: en UTC cambia a las 20:00 y la marcaba cuatro horas antes.
  */
 export function vencida(factura: FacturaDeProveedor, hoyIso: string): boolean {
-  return factura.fechaVencimiento < hoyEnLaPaz(new Date(hoyIso)) && aCentavos(factura.saldoPendiente.monto) > 0
+  return factura.estado !== 'ANULADA' && factura.fechaVencimiento < hoyEnLaPaz(new Date(hoyIso)) && aCentavos(factura.saldoPendiente.monto) > 0
 }
 
 /** Las facturas de proveedor, para la tabla: `GET /erp/facturas-de-proveedor` por cursor, de la emisión más reciente. */
@@ -100,4 +149,11 @@ export function crearPagoDeFactura(): (facturaId: string, pago: EntradaPago) => 
   const gateway = inject(GATEWAY)
   return (facturaId, pago) =>
     http.post<FacturaDeProveedor>(`${gateway}/erp/facturas-de-proveedor/${facturaId}/pagos`, pago, { context: contextoConClave() })
+}
+
+/** `POST /erp/facturas-de-proveedor/{facturaId}/aprobacion`, sin cuerpo: aprueba el sujeto de la sesión. */
+export function crearAprobacionDeFactura(): (facturaId: string) => Observable<unknown> {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (facturaId) => http.post(`${gateway}/erp/facturas-de-proveedor/${facturaId}/aprobacion`, null, { context: contextoConClave() })
 }

@@ -1,0 +1,17 @@
+grupos, aportes y nucleo-financiero reales, datos sinteticos, 115 ms agregados por llamada, sin PgBouncer ni Kong.
+
+== Antes: dev, sin el arreglo de #1184
+ 1 grupos · pantalla de saldo 200 · mediana 458 ms, peor 466 · llamadas a grupos 2, a aportes 1 · gastable 4900.00
+ 4 grupos · pantalla de saldo 200 · mediana 1404 ms, peor 1448 · llamadas a grupos 5, a aportes 4 · gastable 4600.00
+ 4 grupos · pagar la cuota 201 en 2100 ms · repetido 200 · pagos en la base 1
+16 grupos · pantalla de saldo 200 · mediana 5049 ms, peor 5155 · llamadas a grupos 17, a aportes 16 · gastable 3400.00
+16 grupos · pagar la cuota 422 en 3315 ms AP-CU21-15 · repetido 422 · pagos en la base 0
+
+== Antes: con el arreglo de #1184
+ 1 grupos · pantalla de saldo 200 · mediana 467 ms, peor 504 · llamadas a grupos 2, a aportes 1 · gastable 4900.00
+ 4 grupos · pantalla de saldo 200 · mediana 1413 ms, peor 1429 · llamadas a grupos 5, a aportes 4 · gastable 4600.00
+ 4 grupos · pagar la cuota 201 en 713 ms · repetido 200 · pagos en la base 1
+16 grupos · pantalla de saldo 200 · mediana 5088 ms, peor 5188 · llamadas a grupos 17, a aportes 16 · gastable 3400.00
+16 grupos · pagar la cuota 201 en 484 ms · repetido 200 · pagos en la base 1
+32 grupos · pantalla de saldo 200 · mediana 9800 ms, peor 9851 · llamadas a grupos 33, a aportes 32 · gastable 1800.00
+32 grupos · pagar la cuota 201 en 483 ms · repetido 200 · pagos en la base 1

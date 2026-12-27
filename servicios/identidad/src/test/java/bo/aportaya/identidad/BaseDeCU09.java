@@ -4,9 +4,13 @@ import bo.aportaya.identidad.aplicacion.CU09CambiarCredencial;
 import bo.aportaya.identidad.aplicacion.CU09CambiarCredencial.EntradaCambio;
 import bo.aportaya.identidad.aplicacion.CU09CambiarCredencial.SalidaCambio;
 import bo.aportaya.identidad.aplicacion.CU09SolicitarBaja;
+import bo.aportaya.identidad.aplicacion.FrenoDelCambioDeClave;
+import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
+import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
+import bo.aportaya.identidad.infraestructura.IntentosDeIngresoRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -51,11 +55,32 @@ abstract class BaseDeCU09 {
         Datos datos = new Datos(dsl);
         Outbox outbox = new Outbox("identidad");
         cambiarCredencial = new CU09CambiarCredencial(
-                datos, new UsuarioRepositorio(), new CredencialRepositorio(), hasheador, outbox, Reloj.delSistema());
+                datos,
+                new UsuarioRepositorio(),
+                new CredencialRepositorio(),
+                hasheador,
+                new AccesoRepositorio(),
+                frenoDelCambio(),
+                outbox,
+                Reloj.delSistema());
         baja = new CU09SolicitarBaja(datos, new CredencialRepositorio(), outbox, Reloj.delSistema());
         fixtura = new FixturaDeIdentidad(dsl);
         consumidos = new Consumidos("identidad");
         politica = new PoliticaDeClave(10, 5);
+    }
+
+    /** De donde viene el pedido, en las pruebas. */
+    protected static final InvitacionesDeCuenta.Origen DESDE = new InvitacionesDeCuenta.Origen(
+            "127.0.0.1", "prueba", new Traza(UUID.randomUUID().toString()));
+
+    protected static FrenoDelCambioDeClave frenoDelCambio() {
+        return new FrenoDelCambioDeClave(
+                new AccesoRepositorio(),
+                new IntentosDeIngresoRepositorio(),
+                5,
+                Duration.ofMinutes(1),
+                Duration.ofHours(1),
+                Duration.ofHours(24));
     }
 
     protected ContextoSesion comoTitular(UUID usuario) {
@@ -75,7 +100,7 @@ abstract class BaseDeCU09 {
     }
 
     protected SalidaCambio cambiar(UUID usuario, Optional<UUID> sesion, String actual, String nueva) {
-        return transaccion.execute(e -> cambiarCredencial.ejecutar(
+        var salida = transaccion.execute(e -> cambiarCredencial.ejecutar(
                 new EntradaCambio(
                         actual.toCharArray(),
                         nueva.toCharArray(),
@@ -83,9 +108,14 @@ abstract class BaseDeCU09 {
                         Optional.empty(),
                         Optional.empty(),
                         false,
-                        Duration.ofHours(24)),
+                        Duration.ofHours(24),
+                        DESDE),
                 comoTitular(usuario),
                 politica));
+        if (salida.rechazo().isPresent()) {
+            throw salida.rechazo().get();
+        }
+        return salida;
     }
 
     protected SalidaCambio restablecerSinAprobacion(UUID usuario, String nueva) {
@@ -97,7 +127,8 @@ abstract class BaseDeCU09 {
                         Optional.empty(),
                         Optional.empty(),
                         true,
-                        Duration.ofHours(24)),
+                        Duration.ofHours(24),
+                        DESDE),
                 comoTitular(usuario),
                 politica));
     }

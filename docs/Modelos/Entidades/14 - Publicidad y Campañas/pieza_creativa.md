@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 8
 fk_salientes: 1
-fk_entrantes: 4
+fk_entrantes: 5
 append_only: false
 ---
 
@@ -49,13 +49,14 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[anuncio]] | `pieza_creativa_id` | 14 | [[anuncio.pieza_creativa_id → pieza_creativa]] |
+| [[compra_a_aliado]] | `pieza_creativa_id` | 14 | [[compra_a_aliado.pieza_creativa_id → pieza_creativa]] |
 | [[publicacion_comercial]] | `pieza_creativa_id` | 14 | [[publicacion_comercial.pieza_creativa_id → pieza_creativa]] |
 | [[publicacion_imagen]] | `pieza_creativa_id` | 14 | [[publicacion_imagen.pieza_creativa_id → pieza_creativa]] |
 | [[revision_creativa]] | `pieza_creativa_id` | 14 | [[revision_creativa.pieza_creativa_id → pieza_creativa]] |
 
 ## Entidades vecinas
 
-[[anunciante]] · [[anuncio]] · [[publicacion_comercial]] · [[publicacion_imagen]] · [[revision_creativa]]
+[[anunciante]] · [[anuncio]] · [[compra_a_aliado]] · [[publicacion_comercial]] · [[publicacion_imagen]] · [[revision_creativa]]
 
 ## Ver también
 

@@ -48,6 +48,7 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
         var desafio = new DesafioLocal(
                 correo,
                 new CodigosDeDesafioEnBase(dsl, new SecretoDeInvitacion("pepper-de-prueba-de-al-menos-32-caracteres")),
+                new CupoLibre(),
                 Reloj.delSistema());
         var correos = PiezasDeOperador.correos();
         encendido = new CU04Autenticar(

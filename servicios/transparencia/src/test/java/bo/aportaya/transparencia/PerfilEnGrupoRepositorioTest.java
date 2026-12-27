@@ -52,9 +52,11 @@ class PerfilEnGrupoRepositorioTest extends BaseDeTransparencia {
                 usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
+    /** Como la ruta: la prueba NO abre la transaccion. Abrirla aca escondio que en el servicio nadie la abria. */
     private PerfilDeReputacionEnGrupo consultar(boolean comparten, UUID quienPregunta, UUID otro) {
-        var caso = new ConsultarPerfilEnGrupo(new GruposDoble(comparten), repositorio);
-        return transaccion.execute(s -> caso.ejecutar(UUID.randomUUID(), otro, de(quienPregunta)));
+        var caso = new ConsultarPerfilEnGrupo(
+                new GruposDoble(comparten), repositorio, transaccion.getTransactionManager());
+        return caso.ejecutar(UUID.randomUUID(), otro, de(quienPregunta));
     }
 
     /**

@@ -1,0 +1,98 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "proponerCambioDeProveedor",
+  "metodo": "post",
+  "ruta": "/notificaciones/proveedores/{proveedorId}/cambios",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "b141ccf2-76d4-4c20-8795-40d228165912",
+        "proveedorId": "ea70e7ae-aef8-4c28-8488-4b86996993d6",
+        "proveedorCodigo": "proveedorCodigo",
+        "proveedorNombre": "proveedorNombre",
+        "accion": "ENCENDER",
+        "prioridadAnterior": 1,
+        "prioridadNueva": 1,
+        "motivo": "motivo",
+        "estado": "PENDIENTE",
+        "propuestoEn": "2026-01-15T10:30:00Z",
+        "propuestoPorMi": true,
+        "revisadoEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "b141ccf2-76d4-4c20-8795-40d228165912",
+        "proveedorId": "ea70e7ae-aef8-4c28-8488-4b86996993d6",
+        "proveedorCodigo": "proveedorCodigo",
+        "proveedorNombre": "proveedorNombre",
+        "accion": "ENCENDER",
+        "prioridadAnterior": 0,
+        "prioridadNueva": 0,
+        "motivo": "motivo",
+        "estado": "PENDIENTE",
+        "propuestoEn": "2026-01-15T10:30:00Z",
+        "propuestoPorMi": false,
+        "revisadoEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "b141ccf2-76d4-4c20-8795-40d228165912",
+        "proveedorId": "ea70e7ae-aef8-4c28-8488-4b86996993d6",
+        "proveedorCodigo": "proveedorCodigo",
+        "proveedorNombre": "proveedorNombre",
+        "accion": "ENCENDER",
+        "prioridadAnterior": 1,
+        "prioridadNueva": 1,
+        "motivo": "motivo",
+        "estado": "PENDIENTE",
+        "propuestoEn": "2026-01-15T10:30:00Z",
+        "propuestoPorMi": true,
+        "revisadoEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "b141ccf2-76d4-4c20-8795-40d228165912",
+        "proveedorId": "ea70e7ae-aef8-4c28-8488-4b86996993d6",
+        "proveedorCodigo": "proveedorCodigo",
+        "proveedorNombre": "proveedorNombre",
+        "accion": "ENCENDER",
+        "prioridadAnterior": 1,
+        "prioridadNueva": 1,
+        "motivo": "motivo",
+        "estado": "PENDIENTE",
+        "propuestoEn": "2026-01-15T10:30:00Z",
+        "propuestoPorMi": true,
+        "revisadoEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU83-09",
+        "mensaje": "No existe",
+        "detalle": {},
+        "trazaId": "traza-proponerCambioDeProveedor-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+Punta 7f2521afc
+./gradlew testClasses                                BUILD SUCCESSFUL in 27s
+scripts/regenerar.sh                                 Todo al dia: no cambio ningun archivo generado.
+yarn test:front                                      Tasks: 17 successful, 17 total · app: +2274: All tests passed!
+esquema desde dev 09133123a y desde test e0e600dbc, aplicado dos veces, contra una base nueva: 0 diferencias ordenando lineas
+scripts/verificar_boveda.py                          TODO OK
+scripts/verificar_seguridad.py                       TODO OK
+scripts/verificar_rol_real.py                        TOTAL operaciones=621 con_rol_real=534 huecos=87
+scripts/verificar_eventos_sin_oyente.py              sin revisar 142 (tope 142)
+
+Punta 1c4da0f13 (sin el tramo 2A) · integrationTest --rerun, pruebas/fallas/salteadas
+nucleo-financiero 984/0/0 · erp 155/0/0 · aportes 383/0/0 · auditoria 122/0/0 · conversaciones 157/0/0
+cumplimiento 431/0/0 · entregas 286/0/0 · garantia 278/0/0 · grupos 434/0/0 · inversiones 163/0/0
+kyc 75/0/0 · organizador 60/0/0 · tarifas 224/0/0 · transparencia 207/0/0
+total 3.959, 0 fallas
+check de nucleo-financiero y erp con su cobertura minima, y contractTest de todos: BUILD SUCCESSFUL in 1m 38s

@@ -88,6 +88,12 @@ class InversionesWebTest {
     private CU15EmitirExtracto cu15;
 
     @MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso rechazarReverso;
+
+    @MockitoBean
     private CU17BloquearPorAutoridad cu17;
 
     @MockitoBean

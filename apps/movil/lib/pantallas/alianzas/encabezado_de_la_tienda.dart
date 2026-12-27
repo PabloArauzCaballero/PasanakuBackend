@@ -13,7 +13,7 @@ import 'rutas_de_la_tienda.dart';
 import 'textos_de_la_tienda.dart';
 import 'textos_de_mis_compras.dart';
 
-/// El encabezado de la tienda: el nombre y sus tres accesos (mensajes, guardados y mis compras).
+/// El encabezado de la tienda: el nombre y sus tres accesos (guardados, mensajes y mis compras).
 /// Un renglón: lo que manda en esta pantalla son las fotos. Con letra grande, los accesos bajan
 /// en vez de partir el título.
 class EncabezadoDeLaTienda extends ConsumerWidget {
@@ -32,8 +32,8 @@ class EncabezadoDeLaTienda extends ConsumerWidget {
     final accesos = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const BotonDeMensajes(),
-        const SizedBox(width: Espacio.s2),
+        // Primero y contra la derecha: aparece recién con el catálogo y, así, no corre a los
+        // otros dos justo cuando se los está por tocar.
         if (ref.watch(hayGuardadosProvider)) ...[
           BotonIcono(
             key: const ValueKey('tienda-guardados'),
@@ -43,6 +43,8 @@ class EncabezadoDeLaTienda extends ConsumerWidget {
           ),
           const SizedBox(width: Espacio.s2),
         ],
+        const BotonDeMensajes(),
+        const SizedBox(width: Espacio.s2),
         BotonIcono(
           key: const ValueKey('tienda-mis-compras'),
           icono: IconosDeMarca.comprobante,
@@ -64,7 +66,7 @@ class EncabezadoDeLaTienda extends ConsumerWidget {
               children: [
                 titulo,
                 const SizedBox(height: Espacio.s2),
-                accesos,
+                Align(alignment: Alignment.centerRight, child: accesos),
               ],
             )
           : Row(

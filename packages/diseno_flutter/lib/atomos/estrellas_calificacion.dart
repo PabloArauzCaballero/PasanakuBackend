@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'iconos_de_marca.dart';
+
 import '../tokens/tokens.dart';
 
 /// Calificación de 1 a 5, tocable o solo de lectura.
@@ -22,7 +24,9 @@ class EstrellasCalificacion extends StatelessWidget {
               onPressed: onChanged == null ? null : () => onChanged!(i),
               tooltip: '$i de 5',
               icon: Icon(
-                i <= valor ? Icons.star : Icons.star_border,
+                i <= valor
+                    ? IconosDeMarca.estrellaLlena
+                    : IconosDeMarca.estrellaVacia,
                 color: i <= valor ? t.warn : t.text3,
               ),
               constraints: const BoxConstraints.tightFor(

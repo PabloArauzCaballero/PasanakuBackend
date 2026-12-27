@@ -3,7 +3,14 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
+import bo.aportaya.grupos.infraestructura.AcuerdoRepositorio;
+import bo.aportaya.grupos.infraestructura.TraspasoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.UUID;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
@@ -59,5 +66,41 @@ class CU64AcuerdoDelTitularTest extends BaseDeCU64 {
                 .isEqualTo(1);
         assertThat(dslFixtura.fetchValue("SELECT estado FROM grupos.acuerdo WHERE id = ?", ay))
                 .isEqualTo("APROBADO");
+    }
+
+    @Test
+    @DisplayName("rechaza un traspaso ya votado con el interruptor apagado: el cupo no cambia y el acuerdo no se gasta")
+    void apagadoNoSeTraspasa() {
+        Escenario e = escenarioConTurno();
+        UUID acuerdo = acuerdoAprobado(e.grupo(), e.cupo(), e.entrante());
+
+        assertThatThrownBy(() -> ejecutarConAcuerdo(apagado(), e, acuerdo))
+                .hasMessageContaining("Todavía no está disponible")
+                .extracting(error -> ((ErrorDeNegocio) error).codigo().toString())
+                .isEqualTo("AP-CU64-08");
+
+        assertThat(titularDelCupo(e.cupo())).isEqualTo(e.saliente());
+        assertThat(dslFixtura.fetchValue("SELECT estado FROM grupos.acuerdo WHERE id = ?", acuerdo))
+                .isEqualTo("APROBADO");
+    }
+
+    @Test
+    @DisplayName("reintento de un traspaso ya hecho: contesta el mismo aunque se haya apagado despues")
+    void apagadoElReintentoContesta() {
+        Escenario e = escenarioConTurno();
+        UUID acuerdo = acuerdoAprobado(e.grupo(), e.cupo(), e.entrante());
+        UUID hecho = ejecutarConAcuerdo(e, acuerdo);
+
+        assertThat(ejecutarConAcuerdo(apagado(), e, acuerdo)).isEqualTo(hecho);
+    }
+
+    private static CU64TraspasarCupo apagado() {
+        return new CU64TraspasarCupo(
+                new Datos(dsl),
+                new TraspasoRepositorio(),
+                new AcuerdoRepositorio(),
+                new Outbox("grupos"),
+                Reloj.delSistema(),
+                new InterruptoresDeGrupos("false", "false"));
     }
 }

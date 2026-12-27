@@ -23,7 +23,8 @@
     "grupoId",
     "periodoId",
     "turnoId",
-    "participanteId"
+    "participanteId",
+    "entregaId"
   ],
   "ejemplo": {
     "entregaId": "e2000000-0000-4000-8000-000000000001",

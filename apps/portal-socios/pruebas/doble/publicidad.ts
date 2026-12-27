@@ -40,6 +40,7 @@ export const ventas = {
     { compraId: 'b1a2c3d4-0000-4000-8000-000000000001', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente A.', monto: bob('450.00'), estado: 'RETENIDA', creadaEn: '2026-12-02T10:00:00Z', entregadaEn: null, venceEn: '2030-01-10T10:00:00Z', sucursal: 'Centro' },
     { compraId: 'b1a2c3d4-0000-4000-8000-000000000002', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente B.', monto: bob('450.00'), estado: 'PAGADA', creadaEn: '2026-11-25T10:00:00Z', entregadaEn: '2026-11-27T16:30:00Z' },
     { compraId: 'b1a2c3d4-0000-4000-8000-000000000003', publicacionId: PUB_3, titulo: 'Set de cuchillos', comprador: 'Cliente C.', monto: bob('120.50'), estado: 'CANCELADA', creadaEn: '2026-11-21T10:00:00Z', entregadaEn: null },
+    { compraId: 'b1a2c3d4-0000-4000-8000-000000000004', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente D.', monto: bob('450.00'), estado: 'PAGADA', creadaEn: '2026-11-20T10:00:00Z', entregadaEn: '2026-11-21T16:30:00Z', pagoRevertidoEn: '2026-12-01T10:00:00Z' },
   ], proximoCursor: null } satisfies P<PaginaDeVentasDelSocio>,
   vacio: { items: [], proximoCursor: null } satisfies P<PaginaDeVentasDelSocio>,
   get tituloLargo(): P<PaginaDeVentasDelSocio> { return { ...this.ok, items: this.ok.items.map((v) => ({ ...v, titulo: TITULO_SIN_ESPACIOS })) } },

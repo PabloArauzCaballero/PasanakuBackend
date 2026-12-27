@@ -31,7 +31,7 @@ public class FacturasController implements FacturasApi {
     }
 
     @Override
-    @Permiso("CONTABILIDAD")
+    @Permiso("FACTURA_EMITIR")
     public ResponseEntity<SalidaFactura> emitirFactura(EntradaFactura cuerpo) {
         Traza.marcarCasoDeUso("CU-32", cuerpo.getDevengoId().toString());
 

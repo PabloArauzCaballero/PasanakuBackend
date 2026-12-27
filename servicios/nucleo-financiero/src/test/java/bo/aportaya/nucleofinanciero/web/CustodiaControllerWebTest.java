@@ -75,7 +75,8 @@ class CustodiaControllerWebTest {
     }
 
     @Test
-    @DisplayName("201: TESORERIA concilia y el saldo emitido de la respuesta sale de custodia + transito - diferencia")
+    @DisplayName(
+            "201: con CUSTODIA_CONCILIAR se concilia y el saldo emitido de la respuesta sale de custodia + transito - diferencia")
     void concilia() throws Exception {
         when(cu50.conciliarDesdeTesoreria(eq(CUSTODIA), eq(FECHA), any(), any(), any()))
                 .thenReturn(new SalidaConciliacion(
@@ -85,7 +86,7 @@ class CustodiaControllerWebTest {
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO)
-                        .with(Sesiones.como("TESORERIA")))
+                        .with(Sesiones.como("CUSTODIA_CONCILIAR")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.conciliacionId").value(CONCILIACION.toString()))
                 .andExpect(jsonPath("$.saldoEmitido.monto").value("1000.00"))
@@ -113,7 +114,7 @@ class CustodiaControllerWebTest {
         mvc.perform(post("/custodia/conciliaciones")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO)
-                        .with(Sesiones.como("TESORERIA")))
+                        .with(Sesiones.como("CUSTODIA_CONCILIAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu50);
     }
@@ -128,7 +129,7 @@ class CustodiaControllerWebTest {
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO)
-                        .with(Sesiones.como("TESORERIA")))
+                        .with(Sesiones.como("CUSTODIA_CONCILIAR")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU50-03"));
     }

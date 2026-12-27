@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
@@ -43,18 +44,23 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
 
     @Override
     public ArchivoGuardado guardar(ContenidoEntrante contenido, AmbitoArchivo ambito, DestinoDeObjeto destino) {
-        byte[] datos = leerTodo(contenido.datos(), ambito);
-        ambito.exigirQueQuepa(datos.length);
-        String tipo = TipoPorContenido.detectar(datos);
+        byte[] recibido = leerTodo(contenido.datos(), ambito);
+        ambito.exigirQueQuepa(recibido.length);
+        String tipo = TipoPorContenido.detectar(recibido);
         ambito.exigirTipoAdmitido(tipo);
+        // El peso y la huella que se devuelven son los de lo guardado, no los de lo que se mando (condicion 111).
+        byte[] datos = ambito.quitaElRastro() ? sinRastro(recibido, tipo) : recibido;
 
         ClaveObjeto clave = nuevaClave(ambito, destino, tipo);
         try (InputStream flujo = new ByteArrayInputStream(datos)) {
             cliente.putObject(PutObjectArgs.builder().bucket(bucket).object(clave.nombreEnBucket()).stream(
                             flujo, datos.length, -1)
                     .contentType(tipo)
-                    // El nombre original va como metadato, nunca como ruta.
-                    .userMetadata(Map.of("nombre-original", seguro(contenido.nombreOriginal())))
+                    // El nombre original va como metadato, nunca como ruta; el de una foto de perfil no se guarda.
+                    .userMetadata(
+                            ambito == AmbitoArchivo.PERFIL
+                                    ? Map.of()
+                                    : Map.of("nombre-original", seguro(contenido.nombreOriginal())))
                     .build());
         } catch (Exception e) {
             throw new ErrorDeDominio("No pudimos guardar el archivo. Probá de nuevo.", e);
@@ -65,23 +71,33 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
     @Override
     public ContenidoAlmacenado leer(ClaveObjeto clave) {
         try {
+            if (quitaElRastro(clave)) {
+                // Lo nuevo ya se guarda limpio; lo de antes se limpia aca, sin tocar el original.
+                byte[] original = original(clave);
+                String tipo = TipoPorContenido.detectar(original);
+                byte[] limpio = sinRastro(original, tipo);
+                return new ContenidoAlmacenado(new ByteArrayInputStream(limpio), limpio.length, tipo);
+            }
             var info = cliente.statObject(StatObjectArgs.builder()
                     .bucket(bucket)
                     .object(clave.nombreEnBucket())
                     .build());
-            InputStream datos = cliente.getObject(GetObjectArgs.builder()
-                    .bucket(bucket)
-                    .object(clave.nombreEnBucket())
-                    .build());
-            return new ContenidoAlmacenado(datos, info.size(), info.contentType());
+            return new ContenidoAlmacenado(abrir(clave), info.size(), info.contentType());
         } catch (Exception e) {
             throw new ErrorDeDominio("No encontramos ese archivo", e);
         }
     }
 
+    /** El enlace entrega el objeto tal como esta: si es de los que ve otra persona, solo se da cuando ya esta limpio. */
     @Override
     public String urlTemporal(ClaveObjeto clave, Duration vigencia) {
         try {
+            if (quitaElRastro(clave)) {
+                byte[] original = original(clave);
+                if (!Arrays.equals(original, sinRastro(original, TipoPorContenido.detectar(original)))) {
+                    throw new IllegalStateException("lleva datos del telefono: se entrega por el servicio, limpio");
+                }
+            }
             return cliente.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                     .method(Method.GET)
                     .bucket(bucket)
@@ -158,6 +174,32 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         } catch (IOException e) {
             throw new ErrorDeDominio("Se corto la subida del archivo", e);
         }
+    }
+
+    private InputStream abrir(ClaveObjeto clave) throws Exception {
+        return cliente.getObject(GetObjectArgs.builder()
+                .bucket(bucket)
+                .object(clave.nombreEnBucket())
+                .build());
+    }
+
+    private byte[] original(ClaveObjeto clave) throws Exception {
+        try (InputStream datos = abrir(clave)) {
+            return datos.readAllBytes();
+        }
+    }
+
+    private static boolean quitaElRastro(ClaveObjeto clave) {
+        return Arrays.stream(AmbitoArchivo.values())
+                .filter(AmbitoArchivo::quitaElRastro)
+                .anyMatch(a -> clave.ruta().startsWith(a.prefijo() + "/"));
+    }
+
+    /** AAC y Ogg salen iguales: la app graba M4A. */
+    private static byte[] sinRastro(byte[] datos, String tipo) {
+        return FotoSinRastro.esFoto(tipo)
+                ? FotoSinRastro.limpiar(datos, tipo)
+                : "audio/mp4".equals(tipo) ? AudioSinRastro.limpiar(datos) : datos;
     }
 
     private static String sha256(byte[] datos) {

@@ -5,14 +5,19 @@ import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
+import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Consulta.Hallazgo;
 import bo.aportaya.publicidad.socios.dominio.SocioDeLaCompra;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,8 +39,8 @@ import org.springframework.web.client.RestClientResponseException;
  * una retencion de compra).
  *
  * <p>FALLBACK declarado (falla cerrado): red caida, timeout, circuito abierto, 5xx, sin credencial o cuerpo ilegible →
- * {@code NO_DISPONIBLE}; 422 AP-CU13-01 → {@code SALDO_INSUFICIENTE}; 422 AP-CU13-03 → {@code YA_CERRADA}; 422 AP-CU13-12 y
- * AP-CU13-13 → la compra no se confirmo con el segundo factor; cualquier otro 4xx → {@code RECHAZADA}. Solo identificadores en la bitacora (regla 90.2.1).
+ * {@code NO_DISPONIBLE}. Que 4xx es un rechazo lo dice {@link RechazoDeNucleo}. Solo identificadores en la bitacora
+ * (regla 90.2.1).
  */
 @Component
 public class BilleteraPorHttp implements BilleteraDeCompras {
@@ -46,6 +51,7 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
     private final ClienteConCircuito cliente;
     private final CredencialDeServicio servicio;
     private final SocioDeLaCompra socioDeLaCompra;
+    private final Counter credencialRechazada;
 
     /** Sin atribucion al socio (pruebas previas a la Ola 2). */
     public BilleteraPorHttp(
@@ -53,7 +59,7 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
             String urlDeNucleo,
             ConfiguracionDeCircuito circuito,
             CredencialDeServicio servicio) {
-        this(constructor, urlDeNucleo, circuito, servicio, SocioDeLaCompra.ninguno());
+        this(constructor, urlDeNucleo, circuito, servicio, SocioDeLaCompra.ninguno(), new SimpleMeterRegistry());
     }
 
     /**
@@ -67,10 +73,14 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
             @Value("${aportaya.servicios.nucleo-financiero}") String urlDeNucleo,
             ConfiguracionDeCircuito circuito,
             CredencialDeServicio servicio,
-            SocioDeLaCompra socioDeLaCompra) {
+            SocioDeLaCompra socioDeLaCompra,
+            MeterRegistry metricas) {
         this.cliente = new ClienteConCircuito(constructor, urlDeNucleo, "nucleo-financiero", circuito);
         this.servicio = servicio;
         this.socioDeLaCompra = socioDeLaCompra;
+        this.credencialRechazada = Counter.builder("aportaya.publicidad.billetera.credencial_rechazada")
+                .description("Nucleo no acepta la identidad de servicio de publicidad: nadie cobra hasta arreglarla")
+                .register(metricas);
     }
 
     @Override
@@ -133,7 +143,7 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
         if (token.isEmpty()) {
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
-        return llamar(
+        return comoServicio(
                 rest -> {
                     rest.post()
                             .uri("/billetera/retenciones/{id}/ejecucion-pendiente", retencionId)
@@ -152,7 +162,7 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
         if (token.isEmpty()) {
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
-        return llamar(
+        return comoServicio(
                 rest -> rest.post()
                         .uri("/billetera/retenciones/{id}/pago-a-aliado", retencionId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
@@ -173,7 +183,7 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
         if (token.isEmpty()) {
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
-        return llamar(
+        return comoServicio(
                 rest -> rest.post()
                         .uri("/billetera/retenciones/{id}/liberacion-de-compra", retencionId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
@@ -183,15 +193,77 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                 r -> Respuesta.hecho(retencionId, null));
     }
 
+    @Override
+    public Consulta consultar(UUID compraId) {
+        Optional<String> token = servicio.vigente();
+        if (token.isEmpty()) {
+            return Consulta.de(Hallazgo.NO_DISPONIBLE, "SIN_CREDENCIAL");
+        }
+        var leida = new AtomicReference<Consulta>();
+        Respuesta r = comoServicio(
+                rest -> rest.get()
+                        .uri("/billetera/retenciones-de-compra/{id}", compraId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
+                        .retrieve()
+                        .body(JsonNode.class),
+                cuerpo -> {
+                    leida.set(hallazgo(compraId, cuerpo));
+                    return Respuesta.hecho(null, null);
+                });
+        // Un 404 no es «no se aparto nada»: puede ser del gateway, o de un nucleo que todavia no tiene esta consulta.
+        return r.resultado() == Resultado.HECHO ? leida.get() : Consulta.de(Hallazgo.NO_DISPONIBLE, r.codigo());
+    }
+
+    private static Consulta hallazgo(UUID compraId, JsonNode cuerpo) {
+        if (!compraId.toString().equals(cuerpo.path("compraId").asText()) || !cuerpo.has("retencion")) {
+            return Consulta.de(Hallazgo.NO_DISPONIBLE, "ILEGIBLE");
+        }
+        JsonNode retencion = cuerpo.get("retencion");
+        if (retencion.isNull()) {
+            return Consulta.de(Hallazgo.NINGUNA, "");
+        }
+        String estado = retencion.path("estado").asText();
+        var id = Optional.of(UUID.fromString(retencion.path("retencionId").asText()));
+        return switch (estado) {
+            case "VIGENTE" ->
+                new Consulta(
+                        Hallazgo.APARTADA,
+                        id,
+                        Optional.of(
+                                OffsetDateTime.parse(retencion.path("expiraEn").asText())),
+                        "");
+            case "LIBERADA", "VENCIDA" -> new Consulta(Hallazgo.DEVUELTA, id, Optional.empty(), "");
+            default -> Consulta.de(Hallazgo.NO_DISPONIBLE, "EJECUTADA".equals(estado) ? estado : "ILEGIBLE");
+        };
+    }
+
+    /** Un 401 o un 403 aca no es de la persona: es la credencial o el permiso de publicidad, y tiene su alarma. */
+    private Respuesta comoServicio(Function<RestClient, JsonNode> llamada, Function<JsonNode, Respuesta> leer) {
+        return llamar(
+                rest -> {
+                    try {
+                        return llamada.apply(rest);
+                    } catch (RestClientResponseException respondio) {
+                        int estado = respondio.getStatusCode().value();
+                        if (estado == 401 || estado == 403) {
+                            credencialRechazada.increment();
+                            BITACORA.error("nucleo no acepta la credencial de servicio de publicidad: HTTP {}", estado);
+                        }
+                        throw respondio;
+                    }
+                },
+                leer);
+    }
+
     private Respuesta llamar(Function<RestClient, JsonNode> llamada, Function<JsonNode, Respuesta> leer) {
         JsonNode cuerpo;
         try {
             cuerpo = cliente.ejecutar(llamada);
         } catch (RestClientResponseException respondio) {
             if (respondio.getStatusCode().is4xxClientError()) {
-                return Respuesta.de(clasificar(respondio));
+                return Respuesta.de(RechazoDeNucleo.clasificar(respondio), RechazoDeNucleo.codigoDe(respondio));
             }
-            return Respuesta.de(Resultado.NO_DISPONIBLE);
+            return Respuesta.de(Resultado.NO_DISPONIBLE, RechazoDeNucleo.codigoDe(respondio));
         } catch (RuntimeException noSePudo) {
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
@@ -201,39 +273,5 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
             // Una respuesta 2xx que no se entiende no es un exito: no se sabe que paso.
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
-    }
-
-    /**
-     * No se sabe si se hizo. El 409 es la clave de idempotencia, en curso o con otra huella: la primera llamada pudo
-     * haber apartado el saldo, asi que nunca se cierra como rechazo (los de negocio de nucleo son 422).
-     */
-    private static boolean pasajero(RestClientResponseException respondio) {
-        int estado = respondio.getStatusCode().value();
-        return estado == 401 || estado == 408 || estado == 409 || estado == 429;
-    }
-
-    /** El codigo del contrato de errores de nucleo (AP-CU13-NN) decide; el texto nunca. */
-    static Resultado clasificar(RestClientResponseException respondio) {
-        String codigo = "";
-        try {
-            codigo = JSON.readTree(respondio.getResponseBodyAsString())
-                    .path("codigo")
-                    .asText("");
-        } catch (Exception ilegible) {
-            return pasajero(respondio) ? Resultado.NO_DISPONIBLE : Resultado.RECHAZADA;
-        }
-        if (pasajero(respondio)) {
-            return Resultado.NO_DISPONIBLE;
-        }
-        return switch (codigo) {
-            // Tarifas no contesto o tiene mal cargada la comision, falta una cuenta de sistema o el permiso de este
-            // servicio. Se arregla del otro lado y la misma operacion sale bien; como rechazo, el negocio no cobraba.
-            case "AP-CU13-06", "AP-CU13-07", "AP-CU13-11", "AP-CU13-09", "AP-SEG-01" -> Resultado.NO_DISPONIBLE;
-            case "AP-CU13-01" -> Resultado.SALDO_INSUFICIENTE;
-            case "AP-CU13-03" -> Resultado.YA_CERRADA;
-            case "AP-CU13-12" -> Resultado.SIN_CONFIRMACION;
-            case "AP-CU13-13" -> Resultado.CONFIRMACION_INVALIDA;
-            default -> Resultado.RECHAZADA;
-        };
     }
 }

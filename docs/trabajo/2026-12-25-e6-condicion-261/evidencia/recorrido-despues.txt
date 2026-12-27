@@ -1,0 +1,38 @@
+== 0 · actualizar con dos descargos YA aceptados y sus recargos pagados; garantia sube antes que aportes
+consulta de D1 antes: PARA_TESORERIA|BOB|2|20.00
+garantia los publico con aportes apagado: [['PUBLICADO', '2']]
+lista de Tesoreria: ['10.00', '10.00'] | consulta de D1: PARA_TESORERIA|BOB|2|20.00
+garantia reiniciada: eventos 2
+
+== A · descargo aceptado con el recargo impago
+cuota de Bs 500 vencida; recargo ['PENDIENTE', '10.00', '0.00'] ; expediente abierto; billetera Bs 1000.00
+debe: [('APORTE_PERIODICO', 'EN_MORA'), ('RECARGO_MORA', 'PENDIENTE')]
+descargo presentado 201 | resuelto 200 ACEPTADO
+recargo: ['ANULADO', '10.00', '0.00'] | debe: [('APORTE_PERIODICO', 'EN_MORA')] | aviso: ['aportes.recargo_anulado 10.00']
+intenta pagarlo igual -> AP-CU21-01 | billetera Bs 1000.00
+evento repetido y dos corridas diarias mas: recargos 1 | avisos ['aportes.recargo_anulado 10.00']
+
+
+== B · el recargo ya estaba pagado
+cuota de Bs 500 vencida; recargo ['PENDIENTE', '10.00', '0.00'] ; expediente abierto; billetera Bs 1000.00
+paga el recargo -> 201 {'pagoId': '5e636a85-bc51-42c5-b95c-093ff50bc64d', 'obligacionId': 'c42d1f0b-1fae-433c-bf2b-0820a926f5ce', 'estadoObligacion': 'PENDIENTE', 'pendiente': {'monto': '10.00', 'moneda': 'BOB'}, 'esNuevo': True, 'estadoPago': 'EN_PROCESO'}
+  billetera: Bs 1000.00 -> Bs 990.00
+descargo presentado 201 | resuelto 200 ACEPTADO
+en la lista: Bs 10.00 | aviso: ['aportes.recargo_por_devolver 10.00'] | billetera Bs 990.00
+Tesoreria la pide -> 201 SOLICITADO | billetera Bs 990.00
+la aprueba quien la pidio -> (422, {'codigo': 'AP-CU19-04', 'mensaje': 'Quien aprueba un reembolso no puede ser quien lo solicito.', 'detalle': {}, 'trazaId': 'a60fea59-1713-4a53-9814-0ac1b7690376'})
+la aprueba otra persona -> (200, {'reembolsoId': '93fb7574-40f3-41d3-8452-b7ed23143f87', 'estado': 'EJECUTADO', 'obligacionId': 'c42d1f0b-1fae-433c-bf2b-0820a926f5ce', 'estadoObligacion': 'ANULADO'})
+billetera Bs 1000.00 | recargo: ['ANULADO', '10.00', '0.00'] | sigue en la lista: False | debe: [('APORTE_PERIODICO', 'EN_MORA')]
+libro: descuadradas [] | asientos sin cuadrar 1
+fondo de garantia: []
+
+== C · descargo rechazado
+cuota de Bs 500 vencida; recargo ['PENDIENTE', '10.00', '0.00'] ; expediente abierto; billetera Bs 1000.00
+descargo presentado 201 | resuelto 200 RECHAZADO
+recargo: ['PENDIENTE', '10.00', '0.00'] | avisos []
+
+== D · aportes caido cuando se acepta el descargo
+cuota de Bs 500 vencida; recargo ['PENDIENTE', '10.00', '0.00'] ; expediente abierto; billetera Bs 1000.00
+descargo presentado 201 | resuelto 200 ACEPTADO
+con aportes abajo: ['PENDIENTE', '10.00', '0.00']
+al volver: ['ANULADO', '10.00', '0.00']

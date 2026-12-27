@@ -137,6 +137,7 @@ class LadoSocioPermisoWebTest {
                 op("enviarMensaje", () -> json(post(c + "/mensajes"), JSON)),
                 op("subirAdjunto", () -> multipart(c + "/adjuntos")),
                 op("verAdjunto", () -> get(c + "/adjuntos/" + x)),
+                op("verContenidoDeAdjunto", () -> get(c + "/adjuntos/" + x + "/contenido")),
                 op("reaccionarAMensaje", () -> json(put(m + "/reaccion"), "{\"reaccion\":\"GRACIAS\"}")),
                 op("quitarReaccion", () -> delete(m + "/reaccion")),
                 op("borrarMensaje", () -> json(post(m + "/borrado"), "{\"paraTodos\":false}")),

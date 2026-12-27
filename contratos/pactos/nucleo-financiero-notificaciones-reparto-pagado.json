@@ -1,0 +1,44 @@
+{
+  "productor": "nucleo-financiero",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E11, CU-215)",
+  "descripcion": "Se acredito un pago del reparto de un grupo que termino: lo que le faltaba a la bolsa de quien cobro, o la devolucion a quien se fue. Uno por pago acreditado; nunca antes de acreditarse.",
+  "topico": "aportaya.nucleo_financiero.reparto_pagado",
+  "tipo": "nucleo_financiero.reparto_pagado",
+  "agregado": "reparto_del_cierre",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "grupoId": "uuid del grupo que termino",
+    "tipo": "COMPLETA_BOLSA | DEVOLUCION",
+    "referenciaId": "la entrega que se completa, la solicitud de retiro que se devuelve, o el aporte que se debito tarde",
+    "usuarioId": "uuid de quien recibe",
+    "transaccionId": "uuid de la transaccion de billetera: es el comprobante",
+    "monto": "importe acreditado, decimal como cadena",
+    "moneda": "ISO-4217"
+  },
+  "consumidorExige": [
+    "grupoId",
+    "tipo",
+    "usuarioId",
+    "transaccionId",
+    "monto",
+    "moneda"
+  ],
+  "ejemplo": {
+    "grupoId": "ea000000-0000-4000-8000-000000000351",
+    "tipo": "COMPLETA_BOLSA",
+    "referenciaId": "ea000000-0000-4000-8000-000000000352",
+    "usuarioId": "ea000000-0000-4000-8000-000000000353",
+    "transaccionId": "ea000000-0000-4000-8000-000000000354",
+    "monto": "120.50",
+    "moneda": "BOB"
+  },
+  "garantias": [
+    "una persona puede recibir mas de uno por el mismo grupo: el monto no es el total",
+    "la plata ya esta en su saldo cuando sale el aviso"
+  ]
+}

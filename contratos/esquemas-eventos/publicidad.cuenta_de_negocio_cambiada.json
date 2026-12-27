@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.cuenta_de_negocio_cambiada",
+  "description": "Carga de aportaya.publicidad.cuenta_de_negocio_cambiada. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/consumo/ConsumidorDeCuentasDeNegocioKafka.java",
+  "type": "object",
+  "properties": {
+    "destinatariosDelNegocio": {},
+    "instrumentoId": {
+      "type": "string"
+    },
+    "motivo": {},
+    "ocurridoEn": {
+      "type": "string"
+    },
+    "socioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "destinatariosDelNegocio",
+    "instrumentoId",
+    "motivo",
+    "ocurridoEn",
+    "socioId"
+  ],
+  "additionalProperties": false
+}

@@ -65,6 +65,10 @@ normas: [Consumidor financiero, gobernanza del grupo]
 
 ## Contrato · `openapi/grupos.yaml`
 
+`GET /grupos/{grupoId}/retiros/previa` (`consultarPreviaDeRetiro`): cuánto se le devolvería y desde cuándo, antes de pedirlo. No escribe nada.
+
+`GET /grupos/mis-retiros` (`listarMisRetirosDeGrupos`): qué pasa con lo que aportó quien se fue y desde cuándo puede esperarlo.
+
 ```ts
 export const EntradaCU65 = z.object({
   claveIdempotencia: z.string().uuid(),
@@ -88,6 +92,9 @@ export const ErroresCU65 = {
   RETIRO_RECHAZADO_POR_GRUPO:'AP-CU65-03',
   TURNO_EN_CURSO:          'AP-CU65-04',
   CUOTAS_POR_CONFIRMAR:    'AP-CU65-05',
+  CUOTA_VENCIDA:           'AP-CU65-06',
+  CUOTAS_NO_DISPONIBLES:   'AP-CU65-07',
+  CUENTA_CAMBIO:           'AP-CU65-08',
 } as const
 ```
 
@@ -98,6 +105,9 @@ export const ErroresCU65 = {
 | `RETIRO_RECHAZADO_POR_GRUPO` | El acuerdo requerido por el reglamento fue rechazado |
 | `TURNO_EN_CURSO` | El período de su turno está abierto y todavía no se entregó: hasta saber si cobró no se sabe si le deben o si debe |
 | `CUOTAS_POR_CONFIRMAR` | Hay un período abierto cuyas cuotas aportes todavía no confirmó: no figuran en lo que debe. La confirmación corre cada hora |
+| `CUOTA_VENCIDA` | Todavía no cobró y tiene una cuota cuya fecha ya pasó, en mora o en gracia. Dice cuánto. Pagándola puede salir |
+| `CUENTA_CAMBIO` | Lo que se le devolvería ya no es lo que vio antes de confirmar: se le muestra de nuevo y vuelve a decidir |
+| `CUOTAS_NO_DISPONIBLES` | `aportes` no respondió (503): no se sabe qué debe y no se retira a nadie |
 
 **Cómo se sabe quién cobró y si el grupo arrancó (2026-12-25).** `entregas.turno_entregado` marca el turno `COBRADO` y el período
 `LIQUIDADO`. Un grupo arrancó cuando alguno de sus períodos abrió; el nombre de su estado no alcanza, porque iniciar lo deja
@@ -183,8 +193,40 @@ Entonces grupos contesta que de nadie, y con dueño lo nombra
 Dado quien se retiró y terminó cobrando su turno
 Cuando el grupo termina
 Entonces no se le anuncia además la devolución
+
+Dado alguien que se retira con plata a favor
+Cuando mira sus retiros
+Entonces ve que espera al cierre, cuánto y desde cuándo, y nadie más lo ve
+
+Dado un grupo que termina con alguien retirado
+Cuando corre el aviso del reparto
+Entonces sale una sola vez, con la bolsa completa, los turnos cobrados y quien se fue
+
+Dado un grupo que termina sin que nadie se vaya
+Cuando corre el aviso del reparto
+Entonces no lleva retirados
+
+Dado quien piensa en retirarse
+Cuando pregunta cómo quedaría
+Entonces ve cuánto se le devolvería y desde cuándo, sigue en el grupo, y al pedirlo recibe esa misma cuenta
+
+Dado quien confirma su retiro con una cuenta que ya cambió
+Cuando lo pide
+Entonces se rechaza con AP-CU65-08 y sigue en el grupo, y con la cuenta de ahora puede irse
+
+Dado quien tiene una cuota vencida, aunque esté en su plazo de gracia
+Cuando pide retirarse
+Entonces se rechaza con el importe que debe, sigue en el grupo con su cupo y, al pagarla, puede irse
+
+Dado quien mandó a pagar una cuota que todavía no se debitó
+Cuando pregunta cómo quedaría o pide su retiro
+Entonces espera con AP-CU65-05 y sigue en el grupo
+
+Dado alguien que se fue sin nada a favor
+Cuando el grupo termina
+Entonces el aviso también lo nombra, y el libro dice si se le debe algo
 ```
 
 ## Ver también
 
-[[CU-29 Devolver los aportes del fondo de garantía]] · [[CU-64 Traspasar un cupo]] · [[CU-66 Reemplazar a un participante moroso]] · [[CU-67 Disolver el grupo anticipadamente]]
+[[CU-29 Devolver los aportes del fondo de garantía]] · [[CU-64 Traspasar un cupo]] · [[CU-66 Reemplazar a un participante moroso]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-215 Repartir lo que queda al terminar el grupo]]

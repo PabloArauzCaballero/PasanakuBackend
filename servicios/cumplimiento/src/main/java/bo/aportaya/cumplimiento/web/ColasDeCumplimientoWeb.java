@@ -39,7 +39,7 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
 
     // CU-56: Riesgos registra la prueba que ejecuto TI; quien la ejecuto es el dato que se registra.
     @Override
-    @Permiso("RESPONSABLE_RIESGOS")
+    @Permiso("RIESGO_OPERATIVO_REGISTRAR")
     public ResponseEntity<SalidaPruebaDeContinuidad> registrarPruebaDeContinuidad(
             UUID idempotencyKey, EntradaPruebaDeContinuidad cuerpo) {
         return acciones.registrarPrueba(cuerpo);

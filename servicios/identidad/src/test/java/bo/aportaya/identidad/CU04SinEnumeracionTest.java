@@ -67,6 +67,7 @@ class CU04SinEnumeracionTest extends BaseDeCU04 {
                                 dsl,
                                 new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion(
                                         "pepper-de-prueba-de-al-menos-32-caracteres")),
+                        new CupoLibre(),
                         Reloj.delSistema()),
                 PiezasDeOperador.correos(),
                 new Outbox("identidad"),

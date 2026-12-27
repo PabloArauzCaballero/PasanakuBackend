@@ -1,0 +1,4 @@
+ANTES DEL ARREGLO (17 servicios)
+ReputacionController.consultarPerfilEnGrupo → ... → ConsultarPerfilEnGrupo.ejecutar → PerfilEnGrupoRepositorio.de → Datos: nadie abre la transaccion
+IdentidadController.consultarContactoEnGrupo → ... → ConsultarContactoEnGrupo.ejecutar → ContactoEnGrupoRepositorio.telefono → Datos: nadie abre la transaccion
+Los otros 15 servicios: sin hallazgos.

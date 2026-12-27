@@ -1,0 +1,50 @@
+{
+  "servicio": "aportes",
+  "operacion": "consultarMisCompromisos",
+  "metodo": "get",
+  "ruta": "/aportes/mis-compromisos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionesAbiertas": 0,
+        "porMoneda": [
+          {
+            "moneda": "BOB",
+            "deudaVigente": "4.44",
+            "porAportar": "4.44"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionesAbiertas": 0,
+        "porMoneda": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionesAbiertas": 0,
+        "porMoneda": [
+          {
+            "moneda": "BOB",
+            "deudaVigente": "4.44",
+            "porAportar": "4.44"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-CU21-07",
+        "mensaje": "No verificable",
+        "detalle": {},
+        "trazaId": "traza-consultarMisCompromisos-rechazo"
+      }
+    }
+  }
+}

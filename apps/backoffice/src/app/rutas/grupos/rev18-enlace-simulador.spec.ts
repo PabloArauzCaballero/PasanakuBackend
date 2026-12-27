@@ -34,7 +34,7 @@ describe('R18-01 · enlace al simulador según el servidor · [UI contra HTTP si
   })
 
   async function detalle(respuestaDeLaSonda: (r: ReturnType<HttpTestingController['expectOne']>) => void) {
-    TestBed.inject(Sesion).abrir('t', ['ver:grupos', 'ADMIN_PLATAFORMA'], 'r')
+    TestBed.inject(Sesion).abrir('t', ['ver:grupos', 'PAGO_SIMULAR'], 'r')
     const f = TestBed.createComponent(DetalleDeGrupo)
     f.componentRef.setInput('grupoId', ID)
     f.detectChanges()
@@ -61,7 +61,7 @@ describe('R18-01 · enlace al simulador según el servidor · [UI contra HTTP si
     expect(enlace?.getAttribute('href')).toBe(`/operacion/pagos-simulados?grupo=${ID}`)
   })
 
-  it('sin ADMIN_PLATAFORMA no se pregunta al simulador ni hay enlace', async () => {
+  it('sin PAGO_SIMULAR no se pregunta al simulador ni hay enlace', async () => {
     TestBed.inject(Sesion).abrir('t', ['ver:grupos'], 'r')
     const f = TestBed.createComponent(DetalleDeGrupo)
     f.componentRef.setInput('grupoId', ID)

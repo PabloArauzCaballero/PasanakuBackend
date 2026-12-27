@@ -18,4 +18,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_migracion') THEN
     CREATE ROLE rol_migracion NOLOGIN;
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    CREATE ROLE rol_alarmas NOLOGIN;
+  END IF;
 END $$;

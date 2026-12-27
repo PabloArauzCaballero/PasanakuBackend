@@ -20,10 +20,12 @@ public class InvitacionRepositorio {
         return dsl.fetchCount(CUPO, CUPO.GRUPO_ID.eq(grupoId).and(CUPO.ESTADO.eq("LIBRE"))) > 0;
     }
 
+    /** Invita quien administra ESE grupo: ser integrante, o administrar otro, no alcanza. */
     public boolean emisorHabilitado(DSLContext dsl, UUID grupoId, UUID emisorId) {
         return dsl.fetchExists(dsl.selectFrom(PARTICIPANTE)
                 .where(PARTICIPANTE.GRUPO_ID.eq(grupoId))
                 .and(PARTICIPANTE.USUARIO_ID.eq(emisorId))
+                .and(PARTICIPANTE.ES_ORGANIZADOR.isTrue())
                 .and(PARTICIPANTE.ESTADO.in("ACTIVO", "ACEPTADO_PENDIENTE_FIRMA")));
     }
 
@@ -139,8 +141,4 @@ public class InvitacionRepositorio {
                 .where(INVITACION.ID.eq(invitacionId))
                 .execute();
     }
-
-    // `yaEsParticipante` NO vive aca a proposito: resolver un telefono exige leer
-    // identidad.usuario, y este servicio no lee el esquema de otro (invariante 11).
-    // La respuesta llega resuelta desde afuera, como el resto de lo que no es suyo.
 }

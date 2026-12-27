@@ -25,6 +25,7 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU11-10',
   'AP-CU11-11',
   'AP-CU11-12',
+  'AP-CU11-25',
   'AP-CU24-02',
   // Transferir y pagar por QR.
   'AP-CU12-01', 'AP-CU12-02', 'AP-CU12-03', 'AP-CU12-04', 'AP-CU12-05',
@@ -47,8 +48,15 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU13-12', 'AP-CU13-13',
   'AP-CU141-01', 'AP-CU141-02', 'AP-CU141-03',
   'AP-CU142-01', 'AP-CU142-03',
+  // Invitar a un número: no se creó nada y el enlace emitido con esa clave se anuló, así que
+  // repetirla no sirve. Queda AFUERA -06: la clave ya es de otra invitación.
+  'AP-CU69-01', 'AP-CU69-03', 'AP-CU69-05', 'AP-CU69-07', 'AP-CU69-08',
+  'AP-CU69-09', 'AP-CU69-17',
   // Soporte: llegó al máximo de tickets sin cerrar.
   'AP-CU160-01',
+  // Vacío, ticket cerrado, foto que no sirve o ya usada, identificador de otro ticket. Quedan AFUERA -04 (muchos
+  // envíos seguidos) y -07 (el almacén no contestó): se repiten tal cual.
+  'AP-CU160-02', 'AP-CU160-03', 'AP-CU160-05', 'AP-CU160-06', 'AP-CU160-08',
 };
 
 /// «No pude verificarlo»: ese intento no hizo nada, pero algunos servicios lo dicen ANTES de mirar
@@ -75,4 +83,6 @@ const codigosDelDesafio = <String>{
   'AP-CU04-08',
   'AP-CU04-11',
   'AP-CU04-12',
+  'AP-CU04-16',
+  'AP-CU04-17',
 };

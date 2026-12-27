@@ -33,6 +33,9 @@ class CU14CargosTest extends BaseDeBilletera {
     private UUID cuenta;
     private ContextoSesion titular;
 
+    /** Quien pide los reversos: ajeno a la billetera (R-BIL-46). */
+    private ContextoSesion solicita;
+
     @BeforeEach
     void preparar() {
         fixtura.tipoDeCambioDeHoy();
@@ -40,6 +43,7 @@ class CU14CargosTest extends BaseDeBilletera {
         UUID usuario = fixtura.usuario();
         cuenta = fixtura.billetera(usuario, "ESTANDAR", BigDecimal.ZERO);
         titular = contextoDe(usuario);
+        solicita = contextoDe(fixtura.usuario());
     }
 
     @AfterEach
@@ -71,7 +75,7 @@ class CU14CargosTest extends BaseDeBilletera {
                 transaccion,
                 reversoCU,
                 new EntradaReverso(clave, r.transaccion(), "CONTRACARGO", MOTIVO),
-                titular,
+                solicita,
                 fixtura.usuario());
     }
 

@@ -32,6 +32,11 @@ const ESTADOS: Record<string, Explicado> = {
 export const estadoEnPalabras = (estado: string): string => ESTADOS[estado]?.texto ?? estado
 export const explicacionDelEstado = (estado: string): string => ESTADOS[estado]?.explicacion ?? 'Estado que este backoffice todavía no conoce: se muestra tal como lo manda el servidor.'
 
+/** Los años los calcula el servidor con la fecha de hoy en La Paz. Una edad negativa es una fecha futura mal cargada. */
+export const esMenor = (e: ExpedienteEnRevision): boolean => typeof e.edad === 'number' && e.edad < 18
+export const edadEnPalabras = (e: ExpedienteEnRevision): string | null =>
+  typeof e.edad !== 'number' ? null : e.edad < 0 ? 'Fecha imposible: todavía no llegó' : `${e.edad} ${e.edad === 1 ? 'año' : 'años'}${esMenor(e) ? ' · menor de edad' : ''}`
+
 /** Las opciones del filtro de estado, en el orden en que un expediente las recorre. */
 export const OPCIONES_DE_ESTADO = Object.values(ExpedienteEnRevisionEstadoEnum).map((valor) => ({ valor, texto: estadoEnPalabras(valor) }))
 

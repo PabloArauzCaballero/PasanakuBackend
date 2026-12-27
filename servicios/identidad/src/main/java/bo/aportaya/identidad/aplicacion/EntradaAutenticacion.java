@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -50,6 +51,15 @@ public record EntradaAutenticacion(
     /** El contrato ya valido el formato: un correo es lo unico que lleva arroba. */
     public boolean esCorreo() {
         return identificador.indexOf('@') >= 0;
+    }
+
+    /**
+     * Escrito de una sola forma, la misma con la que se busca la cuenta: los intentos se cuentan por lo que se escribio, y un
+     * correo en mayusculas es el mismo correo.
+     */
+    String identificadorQueCuenta() {
+        String limpio = identificador.strip();
+        return esCorreo() ? limpio.toLowerCase(Locale.ROOT) : limpio;
     }
 
     /** El «usuario» del contexto mientras todavia no hay usuario autenticado. */

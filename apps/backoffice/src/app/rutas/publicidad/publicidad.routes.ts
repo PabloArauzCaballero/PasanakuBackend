@@ -42,6 +42,25 @@ export const rutasPublicidad: Routes = [
     loadComponent: () => import('./campanas/panel-de-aprobacion').then((m) => m.PanelDeAprobacionDeCampana),
     title: 'Aprobar campaña · AportaYa',
   },
+  // CU-183 (ADR-087): anuncios en palabras. «nuevo» va antes que la ficha, o se leería como un identificador.
+  {
+    path: 'anuncios',
+    canMatch: [requiereAlguno('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_ADMINISTRAR')],
+    loadComponent: () => import('./anuncios/pantalla-de-anuncios').then((m) => m.PantallaDeAnuncios),
+    title: 'Anuncios · AportaYa',
+  },
+  {
+    path: 'anuncios/nuevo',
+    canMatch: [requiereAlguno('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_ADMINISTRAR')],
+    loadComponent: () => import('./anuncios/editor-de-anuncio').then((m) => m.EditorDeAnuncio),
+    title: 'Armar un anuncio · AportaYa',
+  },
+  {
+    path: 'anuncios/:anuncioId',
+    canMatch: [requiereAlguno('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_ADMINISTRAR')],
+    loadComponent: () => import('./anuncios/ficha-de-anuncio').then((m) => m.FichaDeAnuncio),
+    title: 'Anuncio · AportaYa',
+  },
   {
     path: 'moderacion',
     canMatch: [requierePermiso('PUBLICIDAD_MODERAR')],
@@ -93,6 +112,31 @@ export const rutasPublicidad: Routes = [
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
     loadComponent: () => import('./socios/pantalla-de-importacion').then((m) => m.PantallaDeImportacion),
     title: 'Importar catálogo · AportaYa',
+  },
+  // E8 (CU-180 a CU-182): los avisos comerciales al teléfono. Escribe quien gestiona; aprueba otra persona, desde la ficha.
+  {
+    path: 'avisos',
+    canMatch: [requiereAlguno('PUSH_CAMPANA_GESTIONAR', 'PUSH_CAMPANA_APROBAR')],
+    loadComponent: () => import('./avisos/pantalla-de-avisos').then((m) => m.PantallaDeAvisos),
+    title: 'Avisos al teléfono · AportaYa',
+  },
+  {
+    path: 'avisos/nuevo',
+    canMatch: [requierePermiso('PUSH_CAMPANA_GESTIONAR')],
+    loadComponent: () => import('./avisos/editor-de-aviso').then((m) => m.EditorDeAviso),
+    title: 'Escribir un aviso · AportaYa',
+  },
+  {
+    path: 'avisos/:avisoId/corregir',
+    canMatch: [requierePermiso('PUSH_CAMPANA_GESTIONAR')],
+    loadComponent: () => import('./avisos/editor-de-aviso').then((m) => m.EditorDeAviso),
+    title: 'Corregir un aviso · AportaYa',
+  },
+  {
+    path: 'avisos/:avisoId',
+    canMatch: [requiereAlguno('PUSH_CAMPANA_GESTIONAR', 'PUSH_CAMPANA_APROBAR')],
+    loadComponent: () => import('./avisos/ficha-de-aviso').then((m) => m.FichaDeAviso),
+    title: 'Aviso al teléfono · AportaYa',
   },
   {
     path: 'liquidacion',

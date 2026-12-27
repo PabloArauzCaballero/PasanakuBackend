@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../dominio/api_de_conversaciones.dart';
@@ -21,6 +23,19 @@ Future<Json> pedirJson(Future<Response<Object?>> Function() pedido) async {
   final d = (await pedir(pedido)).data;
   if (d is Map<String, Object?>) return d;
   throw const FormatException('Contrato roto: se esperaba un objeto');
+}
+
+/// Bytes, o JSON si es un rechazo: el Dio de la app pide solo JSON por omisión.
+Future<Uint8List> pedirBytes(
+  Future<Response<Object?>> Function(Options) pedido,
+) async {
+  final opciones = Options(
+    responseType: ResponseType.bytes,
+    headers: {'Accept': '*/*'},
+  );
+  final d = (await pedir(() => pedido(opciones))).data;
+  if (d is List<int> && d.isNotEmpty) return Uint8List.fromList(d);
+  throw const FormatException('Contrato roto: el archivo vino vacío');
 }
 
 FalloDelChat traducirFallo(DioException e) {

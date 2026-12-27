@@ -1,0 +1,16 @@
+Sin el arreglo (IngresoAlFondo de e60620a01), rol svc_garantia:
+CU29DevolucionSinSaldoTest > cuadre: con el saldo justo se descuenta entero; con un centavo menos, queda pendiente FAILED
+        org.postgresql.util.PSQLException: ERROR: new row for relation "movimiento_fondo" violates check constraint "ck_movimiento_fondo_saldo_resultante_no_negativo"
+CU29DevolucionSinSaldoTest > evento duplicado: repetido con otro eventoId, y aunque el fondo vuelva a tener saldo, no se descuenta solo FAILED
+        org.postgresql.util.PSQLException: ERROR: new row for relation "movimiento_fondo" violates check constraint "ck_movimiento_fondo_saldo_resultante_no_negativo"
+CU29DevolucionSinSaldoTest > rechaza descontar 25 de un fondo con 10: queda UN pendiente, el evento se cierra y el saldo no cambia FAILED
+        org.postgresql.util.PSQLException: ERROR: new row for relation "movimiento_fondo" violates check constraint "ck_movimiento_fondo_saldo_resultante_no_negativo"
+CU29DevolucionSinSaldoTest > concurrencia: dos reembolsos de 15 a la vez con 20 en el fondo; uno se descuenta y el otro queda pendiente FAILED
+            org.postgresql.util.PSQLException: ERROR: new row for relation "movimiento_fondo" violates check constraint "ck_movimiento_fondo_saldo_resultante_no_negativo"
+CU29DevolucionSinSaldoTest > evento duplicado: una devolucion que ya se desconto no crea un pendiente aunque despues falte saldo FAILED
+        org.postgresql.util.PSQLException: ERROR: new row for relation "movimiento_fondo" violates check constraint "ck_movimiento_fondo_saldo_resultante_no_negativo"
+CU29DevolucionSinSaldoTest > rechaza: R-GAR-20, el rol del servicio no edita ni borra un pendiente FAILED
+        org.postgresql.util.PSQLException: ERROR: new row for relation "movimiento_fondo" violates check constraint "ck_movimiento_fondo_saldo_resultante_no_negativo"
+BUILD FAILED in 56s
+
+Con el arreglo: RC=0

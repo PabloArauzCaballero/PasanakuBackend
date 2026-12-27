@@ -139,7 +139,8 @@ export const ErroresCU29 = {
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-AUD-01` · `R-AUD-05` · `R-GAR-06` ·
-`R-GRP-13` · `R-GAR-14` · `R-GAR-15` · `R-GAR-18` · `R-GAR-19`
+`R-GRP-13` · `R-GAR-14` · `R-GAR-15` · `R-GAR-18` · `R-GAR-19` ·
+`R-GAR-20`
 
 ## Evidencia que deja
 
@@ -178,4 +179,4 @@ Entonces el evento no propone ningún asiento
 
 ## Ver también
 
-[[CU-23 Cubrir un incumplimiento con el fondo]] · [[CU-26 Ejecutar el aval y subrogar la deuda]] · [[CU-65 Retirarse de un grupo]] · [[CU-67 Disolver el grupo anticipadamente]]
+[[CU-23 Cubrir un incumplimiento con el fondo]] · [[CU-26 Ejecutar el aval y subrogar la deuda]] · [[CU-65 Retirarse de un grupo]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-215 Repartir lo que queda al terminar el grupo]]

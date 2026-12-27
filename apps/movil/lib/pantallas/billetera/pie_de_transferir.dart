@@ -1,8 +1,12 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
+import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
+import '../../dominio/transferencia_igual.dart';
 import 'textos.dart';
 import 'textos_de_duda.dart';
 
@@ -41,4 +45,28 @@ class PieDeTransferir extends StatelessWidget {
           : null,
     ),
   );
+}
+
+/// Qué pasó con el último intento. Una igual a otra reciente no es un fallo: se pregunta aparte.
+class AvisoDeTransferencia extends StatelessWidget {
+  const AvisoDeTransferencia({
+    super.key,
+    required this.error,
+    required this.enDuda,
+    required this.alReintentar,
+  });
+  final Object? error;
+  final bool enDuda;
+  final VoidCallback alReintentar;
+
+  @override
+  Widget build(BuildContext context) => switch (error) {
+    null || TransferenciaIgual() => const SizedBox.shrink(),
+    _ when enDuda => const Alerta(
+      titulo: TextosDeDuda.transferenciaEnDuda,
+      detalle: TextosDeDuda.transferenciaEnDudaDetalle,
+      tono: Tono.aviso,
+    ),
+    final e => EstadoError(error: e, reintentar: alReintentar),
+  };
 }

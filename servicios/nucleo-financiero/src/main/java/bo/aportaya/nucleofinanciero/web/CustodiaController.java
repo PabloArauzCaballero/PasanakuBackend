@@ -48,9 +48,10 @@ public class CustodiaController implements CustodiaApi {
         return ResponseEntity.ok(salida);
     }
 
-    // Tesoreria por rol, como acreditarRecarga: el token lleva el codigo de cada rol vigente.
+    // Concilia quien no mueve la plata: CUSTODIA_CONCILIAR es incompatible con acreditar, pagar y desembolsar
+    // (R-SEG-21).
     @Override
-    @Permiso("TESORERIA")
+    @Permiso("CUSTODIA_CONCILIAR")
     public ResponseEntity<SalidaConciliacionCustodia> conciliarCustodia(
             UUID idempotencyKey, EntradaConciliacionCustodia cuerpo) {
         Traza.marcarCasoDeUso("CU-50", cuerpo.getCuentaCustodiaId().toString());

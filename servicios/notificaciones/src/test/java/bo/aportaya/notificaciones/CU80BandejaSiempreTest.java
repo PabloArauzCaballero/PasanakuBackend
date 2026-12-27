@@ -77,7 +77,7 @@ class CU80BandejaSiempreTest extends BaseDeNotificaciones {
         });
     }
 
-    /** Como lo hacen AvisosConsultados y RecordatoriosDeAportes: cada canal del hecho, en UNA transaccion. */
+    /** Como lo hace RecordatoriosDeAportes: cada canal del hecho, en UNA transaccion. */
     private List<SalidaDespacho> despacharHecho(UUID evento, UUID usuario, String hecho, List<String> canales) {
         ContextoSesion ctx = contextoDe(usuario);
         return transaccion.execute(e -> canales.stream()
@@ -161,7 +161,7 @@ class CU80BandejaSiempreTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "reintento · Dado un hecho despachado canal por canal (como AvisosConsultados) · Cuando el mismo hecho se procesa dos veces · Entonces sigue habiendo UNA fila y un envio por canal")
+            "reintento · Dado un hecho despachado canal por canal (como RecordatoriosDeAportes) · Cuando el mismo hecho se procesa dos veces · Entonces sigue habiendo UNA fila y un envio por canal")
     void elReintentoNoDuplica() {
         UUID usuario = fixtura.usuario();
         UUID evento = evento("PUSH>CORREO");

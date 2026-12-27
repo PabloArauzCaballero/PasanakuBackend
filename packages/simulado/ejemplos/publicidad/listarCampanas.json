@@ -9,7 +9,7 @@
       "cuerpo": {
         "items": [
           {
-            "campanaId": "7c863b12-81f7-4fc2-828e-db30fe7d5ad4",
+            "campanaId": "7c863b12-81f7-4fc2-8d71-24d0fe7d5ad4",
             "cuentaPublicitariaId": "c9515ac6-abdd-41ac-828c-7b6a752e7c72",
             "anuncianteId": "509415a7-4851-4cc3-88c5-d96498e5e26a",
             "nombre": "nombre",
@@ -25,11 +25,12 @@
             "fechaInicio": "2026-01-15T10:30:00Z",
             "fechaFin": "2026-01-15T10:30:00Z",
             "estado": "BORRADOR",
-            "aprobadaPor": "040cd67f-dac2-4c91-8213-1c512decfc31"
+            "aprobadaPor": "040cd67f-dac2-4c91-8ece-3aeedecfc310",
+            "sinAutor": true
           }
         ],
         "proximoFecha": "2026-01-15T10:30:00Z",
-        "proximoId": "4ad9958b-a307-4b1b-8162-18170ede180a"
+        "proximoId": "4ad9958b-a307-4b1b-89de-7e90ede180a6"
       }
     },
     "vacio": {
@@ -37,7 +38,7 @@
       "cuerpo": {
         "items": [],
         "proximoFecha": "2026-01-15T10:30:00Z",
-        "proximoId": "4ad9958b-a307-4b1b-8162-18170ede180a"
+        "proximoId": "4ad9958b-a307-4b1b-89de-7e90ede180a6"
       }
     },
     "adverso": {
@@ -45,7 +46,7 @@
       "cuerpo": {
         "items": [
           {
-            "campanaId": "7c863b12-81f7-4fc2-828e-db30fe7d5ad4",
+            "campanaId": "7c863b12-81f7-4fc2-8d71-24d0fe7d5ad4",
             "cuentaPublicitariaId": "c9515ac6-abdd-41ac-828c-7b6a752e7c72",
             "anuncianteId": "509415a7-4851-4cc3-88c5-d96498e5e26a",
             "nombre": "nombre",
@@ -61,11 +62,12 @@
             "fechaInicio": "2026-01-15T10:30:00Z",
             "fechaFin": "2026-01-15T10:30:00Z",
             "estado": "BORRADOR",
-            "aprobadaPor": "040cd67f-dac2-4c91-8213-1c512decfc31"
+            "aprobadaPor": "040cd67f-dac2-4c91-8ece-3aeedecfc310",
+            "sinAutor": true
           }
         ],
         "proximoFecha": "2026-01-15T10:30:00Z",
-        "proximoId": "4ad9958b-a307-4b1b-8162-18170ede180a"
+        "proximoId": "4ad9958b-a307-4b1b-89de-7e90ede180a6"
       }
     },
     "rechazo": {

@@ -1,0 +1,17 @@
+esquema de #998 rc=0
+filas viejas rc=0
+ANTES
+factura|aa7d302ecf4699c89d71ead28086ac13|3
+cuenta|e0712fe2a69273c85728de012163f1ca|2
+linea|1004c8fbac4ece2e264152ea5b066e07|1
+aplicacion 1 rc=0
+aplicacion 2 rc=0
+DESPUES
+factura|aa7d302ecf4699c89d71ead28086ac13|3
+cuenta|e0712fe2a69273c85728de012163f1ca|2
+linea|1004c8fbac4ece2e264152ea5b066e07|1
+filas que hoy no se aceptarian (siguen ahi):
+mes en curso facturado|1
+linea sin mes (vale el de su factura)|1
+cuenta que no coincide|2
+cobro sobre la que no coincide: entra

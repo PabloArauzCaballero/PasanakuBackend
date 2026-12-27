@@ -1,0 +1,30 @@
+Backoffice contra nucleo-financiero REAL: el jar, PostgreSQL 16 con las semillas y el rol svc_nucleo_financiero.
+Dobles declarados: identidad (firma de tokens y autenticador), entregas (cuenta de cobro), tarifas (retiro gratuito). Sin gateway ni Kafka.
+
+$ playwright test -c playwright.real.config.ts libro-de-asientos
+  ✓ un retiro real: de la operación a su asiento, con debe y haber (1.9s)
+  EXPORTADO Total BOB,Debe,311.70,Haber,311.70 Cantidad de asientos,6
+  ✓ filtrar por retiro y exportar: el archivo trae lo filtrado (2.3s)
+  ✓ control: la transferencia real figura como sin regla contable (2.1s)
+  ✓ sin permiso: la ruta no abre, y si el cliente se saltea la guardia el servidor real responde 403 (3.1s)
+  ✓ leer no alcanza para exportar (1.8s)
+  5 passed (12.2s)
+
+Asiento del retiro de 12,34: debe 2.1.01 «Dinero electrónico por pagar — usuarios» · haber 1.1.01 «Cuenta de custodia»
+
+Exportado contra el mayor (suma de movimiento_contable de los retiros)
+  debe 311.70 | haber 311.70 | asientos 6
+
+Rastro del operador en comun.registro_acceso_datos
+  EXPORTACION  Libro de asientos: exportacion (CU-193)               2 filas, 10 registros
+  LECTURA      listado, asiento, operacion, resumen, por revisar y asientos que no cuadran
+
+Corridas anteriores que fallaron, y por qué
+- El doble de identidad no contestaba si el autenticador está confirmado: el ingreso no terminaba.
+- La prueba del control usaba solo AUDITORIA_LEER. La sección Contabilidad pide además un permiso CONTABILIDAD_ERP_*. Los roles
+  CONTABILIDAD, FINANCE_MANAGER, TESORERIA, AUDITOR_INTERNO y AUDITOR_READONLY traen los dos en las semillas; la prueba usa ahora esos.
+- «Leer no alcanza para exportar» pasaba en vano por lo mismo: ahora exige ver primero el retiro en la tabla.
+
+Los asientos propuestos a Contabilidad para la transferencia, probados en la base y deshechos con ROLLBACK: la base acepta los dos
+  persona a persona | debe 2.1.01 35.00 | haber 2.1.01 35.00
+  persona a grupo   | debe 2.1.01 35.00 | haber 2.1.02 35.00

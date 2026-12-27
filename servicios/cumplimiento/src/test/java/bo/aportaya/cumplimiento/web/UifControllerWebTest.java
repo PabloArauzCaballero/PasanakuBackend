@@ -51,6 +51,9 @@ class UifControllerWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private OperacionesUifWeb operacionesUif;
+
+    @MockitoBean
     private ConsultarTableroDeCumplimiento tablero;
 
     @MockitoBean
@@ -96,11 +99,14 @@ class UifControllerWebTest {
                 Optional.empty(),
                 true,
                 Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
                 Optional.empty());
         when(tablero.requerimientos(any(), any(), any(), anyInt(), any()))
                 .thenReturn(new Pagina<>(List.of(fila), Optional.of(EN), Optional.of(ID)));
 
-        String cuerpo = mvc.perform(get("/uif/requerimientos").with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        String cuerpo = mvc.perform(get("/uif/requerimientos").with(Sesiones.como("REQUERIMIENTO_AUTORIDAD_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].autoridad").value("ASFI"))
                 .andExpect(jsonPath("$.items[0].conBloqueoDeSaldo").value(true))

@@ -1,0 +1,24 @@
+# ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU41*' — BUILD SUCCESSFUL (PostgreSQL 16, rol svc_nucleo_financiero)
+CU41EnElUmbralPorHttpTest pruebas 2 fallos 0
+   verde transferencia por HTTP: la que llega al umbral se ejecuta, queda registrada y responde con la misma forma
+   verde carga por HTTP: la que llega al umbral se acredita, queda registrada y responde con la misma forma
+CU41OperacionesEnElUmbralTest pruebas 19 fallos 0
+   verde la siguiente ventana cita el registro que cerro la anterior
+   verde dos RECARGA de 600 a la vez
+   verde dos RETIRO de 600 a la vez
+   verde dos TRANSFERENCIA_P2P de 600 a la vez
+   verde dos APORTE_A_GRUPO de 600 a la vez
+   verde concurrencia: desde sus dos billeteras a la vez, sin saldo ni destino en comun, tambien se ven
+   verde RECARGA de 600 + 399.99: registros PCC-01 = 0
+   verde RECARGA de 600 + 400.00: registros PCC-01 = 1
+   verde RECARGA de 600 + 400.01: registros PCC-01 = 1
+   verde RECARGA de 600 + 9000.00: registros PCC-01 = 1
+   verde RETIRO de 600 + 399.99: registros PCC-01 = 0
+   verde RETIRO de 600 + 400.00: registros PCC-01 = 1
+   verde RETIRO de 600 + 400.01: registros PCC-01 = 1
+   verde TRANSFERENCIA_P2P de 600 + 399.99: registros ROG-03 = 0
+   verde TRANSFERENCIA_P2P de 600 + 400.00: registros ROG-03 = 1
+   verde TRANSFERENCIA_P2P de 600 + 400.01: registros ROG-03 = 1
+   verde APORTE_A_GRUPO de 600 + 399.99: registros ROG-03 = 0
+   verde APORTE_A_GRUPO de 600 + 400.00: registros ROG-03 = 1
+   verde APORTE_A_GRUPO de 600 + 400.01: registros ROG-03 = 1

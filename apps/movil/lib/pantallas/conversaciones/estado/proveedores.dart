@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,12 +48,12 @@ final fabricaDeReproductorProvider = Provider<ReproductorDeAudios Function()>(
   (_) => ReproductorJustAudio.new,
 );
 
-/// URL temporal (5 min) de un adjunto. Se pide al verlo, nunca se guarda.
-final urlDeAdjuntoProvider = FutureProvider.autoDispose
-    .family<Uri, ({String conversacionId, String adjuntoId})>(
+/// Los bytes de una foto, pedidos con la sesión al verla. Viven mientras se la mira.
+final bytesDeAdjuntoProvider = FutureProvider.autoDispose
+    .family<Uint8List, ({String conversacionId, String adjuntoId})>(
       (ref, a) => ref
           .watch(apiDeConversacionesProvider)
-          .verAdjunto(a.conversacionId, a.adjuntoId),
+          .verContenidoDeAdjunto(a.conversacionId, a.adjuntoId),
     );
 
 /// El permiso de la cámara (plugin `permission_handler`); las pruebas dan un doble.
@@ -71,9 +73,7 @@ final abridorDeMapasProvider = Provider<AbridorDeMapas>(
 /// `false` en pruebas y capturas (sin red): el mapa se pinta sin teselas.
 final teselasDelMapaProvider = Provider<bool>((_) => true);
 
-/// Cómo se pinta la foto de una URL temporal; las capturas inyectan una imagen
-/// local para no depender de la red.
-final imagenDeAdjuntoProvider = Provider<ImageProvider Function(Uri)>(
-  (_) =>
-      (u) => NetworkImage(u.toString()),
+/// Cómo se pinta una foto; las capturas inyectan una imagen local.
+final imagenDeAdjuntoProvider = Provider<ImageProvider Function(Uint8List)>(
+  (_) => MemoryImage.new,
 );

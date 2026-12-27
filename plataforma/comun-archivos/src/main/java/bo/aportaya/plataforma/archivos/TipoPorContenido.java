@@ -1,6 +1,7 @@
 package bo.aportaya.plataforma.archivos;
 
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Decide el tipo mirando los **primeros bytes**, no la extension ni el
@@ -13,9 +14,10 @@ public final class TipoPorContenido {
 
     private TipoPorContenido() {}
 
-    /** Cuantos bytes hay que espiar para decidir. */
+    /** Cuantos bytes hay que espiar para decidir. Un audio en MP4 necesita el archivo entero. */
     public static final int BYTES_A_MIRAR = 12;
 
+    /** @param inicio los primeros bytes, o el archivo entero donde se admiten audios. */
     public static String detectar(byte[] inicio) {
         if (inicio == null || inicio.length < 4) {
             throw new ErrorDeDominio("El archivo es demasiado corto para ser una imagen");
@@ -33,8 +35,13 @@ public final class TipoPorContenido {
         if (empiezaCon(inicio, 0x52, 0x49, 0x46, 0x46) && tieneEn(inicio, 8, 0x57, 0x45, 0x42, 0x50)) {
             return "image/webp";
         }
-        // M4A: caja «ftyp» en el byte 4 con la marca «M4A ». Un MP4 de video (otra marca) NO es audio.
-        if (tieneEn(inicio, 4, 0x66, 0x74, 0x79, 0x70) && tieneEn(inicio, 8, 0x4D, 0x34, 0x41, 0x20)) {
+        // Audio de telefono en MP4: caja «ftyp» en el byte 4 con la marca «M4A » (iPhone) o «mp42» (Android). La marca
+        // no
+        // alcanza, porque un video tambien puede llevar «mp42»: hace falta el archivo entero, y que adentro solo haya
+        // sonido.
+        if (tieneEn(inicio, 4, 0x66, 0x74, 0x79, 0x70)
+                && (tieneEn(inicio, 8, 0x4D, 0x34, 0x41, 0x20) || tieneEn(inicio, 8, 0x6D, 0x70, 0x34, 0x32))
+                && soloSonido(inicio)) {
             return "audio/mp4";
         }
         // Ogg (Opus): «OggS».
@@ -46,6 +53,23 @@ public final class TipoPorContenido {
             return "audio/aac";
         }
         throw new ErrorDeDominio("No reconocemos ese archivo. Sacá la foto de nuevo.");
+    }
+
+    /** Al menos una pista, y todas de sonido. Falso tambien si el archivo esta cortado. */
+    private static boolean soloSonido(byte[] datos) {
+        var pistas = new AtomicInteger();
+        var sonoras = new AtomicInteger();
+        boolean cierra = CajasMp4.recorrer(datos, (tipo, inicio, cuerpo, fin) -> {
+            if ("trak".equals(tipo)) {
+                pistas.incrementAndGet();
+            }
+            // hdlr: 4 bytes de version, 4 reservados y los 4 que dicen de que es la pista.
+            if ("hdlr".equals(tipo) && fin - cuerpo >= 12 && tieneEn(datos, cuerpo + 8, 0x73, 0x6F, 0x75, 0x6E)) {
+                sonoras.incrementAndGet();
+            }
+            return "moov".equals(tipo) || "trak".equals(tipo) || "mdia".equals(tipo);
+        });
+        return cierra && pistas.get() > 0 && pistas.get() == sonoras.get();
     }
 
     private static boolean tieneEn(byte[] datos, int desde, int... firma) {

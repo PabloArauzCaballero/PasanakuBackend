@@ -61,7 +61,8 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
                                 new CuentaContableRepositorio(),
                                 new AsientoRepositorio(),
                                 new Outbox("nucleo_financiero"),
-                                Reloj.delSistema())));
+                                Reloj.delSistema()),
+                        new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio()));
         // Los dos son personal del backoffice, como pide el permiso de la ruta.
         var quienPide = ComoElServicio.operador(contextoDe(usuario()));
         var quienAutoriza = ComoElServicio.operador(contextoDe(usuario()));
@@ -71,8 +72,10 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
                         pago.transaccionId(),
                         "ERROR_OPERATIVO",
                         "Retiro pagado a una cuenta equivocada del negocio, se devuelve el importe al socio"),
+                reversoCU.porComprobar(pago.transaccionId(), quienPide),
                 quienPide));
-        var reverso = transaccion.execute(t -> reversoCU.autorizar(solicitud.solicitudId(), quienAutoriza));
+        var reverso = transaccion.execute(t -> reversoCU.autorizar(
+                solicitud.solicitudId(), reversoCU.porComprobar(pago.transaccionId(), quienAutoriza), quienAutoriza));
 
         assertThat(reverso.generaObligacionDeRestitucion()).isFalse();
         assertThat(saldoDelLibro(cuentaDelSocio)).isEqualByComparingTo("1000.00");

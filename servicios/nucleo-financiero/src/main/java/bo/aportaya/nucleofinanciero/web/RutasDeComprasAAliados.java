@@ -1,9 +1,12 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13PagarAlAliado;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetencionDeCompra;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaPagoAlAliado;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetencionDeCompra;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetencionDeCompraRetencion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -23,6 +26,7 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
 
     private SesionDeLaPeticion sesionDeCompras;
     private ObjectProvider<CU13PagarAlAliado> pagoAlAliado;
+    private ObjectProvider<ConsultarRetencionDeCompra> consultaDeCompras;
 
     /**
      * Por setter: el constructor de {@link BilleteraController} no cambia y Spring lo inyecta antes de atender. Por
@@ -33,6 +37,26 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
     void conPagoAlAliado(SesionDeLaPeticion sesion, ObjectProvider<CU13PagarAlAliado> pagoAlAliado) {
         this.sesionDeCompras = sesion;
         this.pagoAlAliado = pagoAlAliado;
+    }
+
+    @Autowired
+    void conConsultaDeCompras(ObjectProvider<ConsultarRetencionDeCompra> consulta) {
+        this.consultaDeCompras = consulta;
+    }
+
+    @Override
+    @Permiso("SERVICIO_PUBLICIDAD")
+    public ResponseEntity<SalidaRetencionDeCompra> consultarRetencionDeCompra(UUID compraId) {
+        Traza.marcarCasoDeUso("CU-13", compraId.toString());
+        var respuesta = new SalidaRetencionDeCompra().compraId(compraId);
+        consultaDeCompras
+                .getObject()
+                .de(compraId, IdentidadDeServicio.como(sesionDeCompras, SERVICIO))
+                .ifPresent(r -> respuesta.setRetencion(new SalidaRetencionDeCompraRetencion()
+                        .retencionId(r.id())
+                        .estado(SalidaRetencionDeCompraRetencion.EstadoEnum.fromValue(r.estado()))
+                        .expiraEn(r.expiraEn().orElse(null))));
+        return ResponseEntity.ok(respuesta);
     }
 
     @Override

@@ -7,11 +7,8 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,15 +36,13 @@ public class CU44DecidirComoRevisor {
     private final Datos datos;
     private final CasoLftRepositorio casos;
     private final MonitoreoLftRepositorio monitoreo;
-    private final Outbox outbox;
     private final Reloj reloj;
 
     public CU44DecidirComoRevisor(
-            Datos datos, CasoLftRepositorio casos, MonitoreoLftRepositorio monitoreo, Outbox outbox, Reloj reloj) {
+            Datos datos, CasoLftRepositorio casos, MonitoreoLftRepositorio monitoreo, Reloj reloj) {
         this.datos = datos;
         this.casos = casos;
         this.monitoreo = monitoreo;
-        this.outbox = outbox;
         this.reloj = reloj;
     }
 
@@ -92,19 +87,6 @@ public class CU44DecidirComoRevisor {
             for (UUID alertaId : alertas) {
                 monitoreo.cerrar(dsl, alertaId, estadoDeLasAlertas, entrada.conclusion(), entrada.casoId(), ahora);
             }
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.caso_decidido",
-                            "caso_investigacion_lft",
-                            entrada.casoId(),
-                            Map.of(
-                                    "decision", entrada.decision(),
-                                    "fueraDePlazo", Boolean.toString(vencido),
-                                    "alertasCerradas", Integer.toString(alertas.size()),
-                                    // NUNCA se notifica al titular: deber de reserva.
-                                    "notificarAlTitular", "false"),
-                            UUID.fromString(ctx.traza().id())));
             return new Decision(
                     entrada.casoId(),
                     entrada.decision(),

@@ -1,9 +1,11 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDelPeriodoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
@@ -26,10 +28,12 @@ public class ConsultarLibroDelPeriodo {
 
     private final Datos datos;
     private final LibroDelPeriodoRepositorio libro;
+    private final CuentaContableRepositorio plan;
 
-    public ConsultarLibroDelPeriodo(Datos datos, LibroDelPeriodoRepositorio libro) {
+    public ConsultarLibroDelPeriodo(Datos datos, LibroDelPeriodoRepositorio libro, CuentaContableRepositorio plan) {
         this.datos = datos;
         this.libro = libro;
+        this.plan = plan;
     }
 
     @Transactional(readOnly = true)
@@ -54,6 +58,17 @@ public class ConsultarLibroDelPeriodo {
                 .map(c -> new Cuenta(c.id(), c.codigo(), c.esCuentaDeMovimiento()))
                 .toList());
     }
+
+    /** Las cuentas a las que se puede asentar una compra del ERP (R-CTB-23): egreso, de movimiento y en esa moneda. */
+    @Transactional(readOnly = true)
+    public List<CuentaDeGasto> cuentasDeGasto(Moneda moneda, ContextoSesion ctx) {
+        ReglasDeEjecucion.exigirServicio(ctx, SERVICIO_ERP, CodigoError.de(100, 8));
+        return datos.conContexto(ctx, dsl -> plan.gastosDeMovimiento(dsl, moneda.name()).stream()
+                .map(g -> new CuentaDeGasto(g.id(), g.codigo(), g.nombre()))
+                .toList());
+    }
+
+    public record CuentaDeGasto(UUID id, String codigo, String nombre) {}
 
     public record Saldos(UUID periodoId, List<Total> totales, List<Saldo> saldos) {}
 

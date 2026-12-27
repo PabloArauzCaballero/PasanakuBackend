@@ -101,6 +101,7 @@ public class ConsultarExpediente {
                                     d.presentadoEn(),
                                     d.resolucion(),
                                     d.resueltoEn())),
+                    lecturas.apelacionDe(dsl, e.id()).map(a -> UnaApelacion.de(a, ctx.usuarioId())),
                     lecturas.evidenciasDe(dsl, e.id()).stream()
                             .map(x -> new Evidencia(
                                     x.id(), x.tipo(), x.descripcion(), x.urlArchivo(), x.hashArchivo(), x.fechaHora()))
@@ -139,6 +140,33 @@ public class ConsultarExpediente {
                     lecturas.contarDescargosPendientes(dsl));
         });
     }
+
+    /** H3.S6.M2 · las apelaciones que esperan resolucion. Con rastro por persona leida (D9), como la cola de descargos. */
+    @Transactional
+    public PaginaDeApelaciones apelaciones(int pagina, int limite, ContextoSesion ctx, String ipOrigen) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            var leidas = lecturas.apelacionesPendientes(dsl, limite, (pagina - 1) * limite);
+            leidas.stream()
+                    .map(a -> a.usuarioId())
+                    .distinct()
+                    .forEach(persona -> RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            persona,
+                            TIPO_DE_DATO,
+                            "CU-25: cola de apelaciones pendientes (INCUMPLIMIENTO_RESOLVER)",
+                            ipOrigen,
+                            ahora));
+            return new PaginaDeApelaciones(
+                    leidas.stream()
+                            .map(a -> UnaApelacion.de(a, ctx.usuarioId()))
+                            .toList(),
+                    lecturas.contarApelacionesPendientes(dsl));
+        });
+    }
+
+    public record PaginaDeApelaciones(List<UnaApelacion> items, long total) {}
 
     /**
      * R-GAR-21 · los que ya cumplieron un dia habil sin que conste el aviso: no se ejecutan solos, los revisa una
@@ -206,6 +234,7 @@ public class ConsultarExpediente {
             OffsetDateTime notificadoEn,
             OffsetDateTime fechaLimiteSubsanacion,
             Optional<Descargo> descargo,
+            Optional<UnaApelacion> apelacion,
             List<Evidencia> evidencias) {}
 
     public record Descargo(

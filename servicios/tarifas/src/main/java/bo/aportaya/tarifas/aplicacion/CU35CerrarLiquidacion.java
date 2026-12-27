@@ -44,7 +44,8 @@ public class CU35CerrarLiquidacion {
         this.reloj = reloj;
     }
 
-    @Transactional
+    /** Lanza AP-CU35-03 sin deshacer: hasta ahi solo se escribio el hallazgo, y deshacerlo lo borraba (CU-15 hace lo mismo). */
+    @Transactional(noRollbackFor = NoCuadraContraElMayor.class)
     public SalidaLiquidacion cerrar(EntradaLiquidacion entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         var periodo = new PeriodoContable(entrada.periodo());
@@ -138,10 +139,7 @@ public class CU35CerrarLiquidacion {
                                                                 .toPlainString()),
                                         consolidado.moneda()),
                                 UUID.fromString(ctx.traza().id())));
-                throw new ErrorDeNegocio(
-                        CodigoError.de(35, 3),
-                        "La liquidacion no cuadra contra el mayor: cobrado " + consolidado.cobrado() + " contra "
-                                + entrada.saldoDeLaCuentaDeIngresos() + ".");
+                throw new NoCuadraContraElMayor(consolidado.cobrado(), entrada.saldoDeLaCuentaDeIngresos());
             }
 
             // R7-33: dos cierres concurrentes del mismo (mes, moneda) leen los dos «no existe» arriba. La base decide
@@ -268,4 +266,15 @@ public class CU35CerrarLiquidacion {
             boolean cuadraContraMayor,
             boolean yaExistia,
             LiquidacionRepositorio.Consolidado consolidado) {}
+
+    /** AP-CU35-03. */
+    static final class NoCuadraContraElMayor extends ErrorDeNegocio {
+        private static final long serialVersionUID = 1L;
+
+        NoCuadraContraElMayor(BigDecimal cobrado, BigDecimal mayor) {
+            super(
+                    CodigoError.de(35, 3),
+                    "La liquidacion no cuadra contra el mayor: cobrado " + cobrado + " contra " + mayor + ".");
+        }
+    }
 }

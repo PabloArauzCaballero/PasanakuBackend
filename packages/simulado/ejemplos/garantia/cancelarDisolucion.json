@@ -1,0 +1,54 @@
+{
+  "servicio": "garantia",
+  "operacion": "cancelarDisolucion",
+  "metodo": "post",
+  "ruta": "/garantia/disoluciones/{disolucionId}/cancelacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "63a20e62-2199-418e-823b-cfec853bcff0",
+        "estado": "CANCELADA"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "63a20e62-2199-418e-823b-cfec853bcff0",
+        "estado": "CANCELADA"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "63a20e62-2199-418e-823b-cfec853bcff0",
+        "estado": "CANCELADA"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "63a20e62-2199-418e-823b-cfec853bcff0",
+        "estado": "CANCELADA"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU67-09",
+        "mensaje": "Disolucion ya ejecutada",
+        "detalle": {},
+        "trazaId": "traza-cancelarDisolucion-rechazo"
+      }
+    }
+  }
+}

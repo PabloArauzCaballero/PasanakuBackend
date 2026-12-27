@@ -91,7 +91,8 @@ public class ConsumidorDeAportesKafka {
                     // Opcional a proposito: los eventos publicados antes de 2026-10-16 no lo traen.
                     opcional(cuerpo, "tipo"),
                     // D34 (pacto v3): opcional; sin el, un recargo va al fondo del grupo.
-                    opcional(cuerpo, "fondoNoAlcanzo").map(Boolean::parseBoolean));
+                    opcional(cuerpo, "fondoNoAlcanzo").map(Boolean::parseBoolean),
+                    opcional(cuerpo, "participanteId").map(UUID::fromString));
         } catch (JsonProcessingException | IllegalArgumentException | ErrorDeDominio | ArithmeticException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }

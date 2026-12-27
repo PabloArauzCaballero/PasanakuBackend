@@ -117,6 +117,23 @@ error si el recargo se reprocesa tarde. Solo guarda identificadores, sin importe
 
 ---
 
+### `DevolucionSinSaldo` / `devolucion_sin_saldo` — **append-only**
+
+**Qué es.** Un recargo por mora que ya se le devolvió a la persona, pero que el fondo no pudo descontar porque ya lo
+había gastado.
+
+**Para qué sirve (negocio).** Es la lista de pendientes de Tesorería: a la persona se le devolvió todo, y falta decidir
+quién cubre la diferencia del fondo.
+
+**Por qué debe existir.** Sin esto, el aviso de la devolución fallaba en cada intento hasta perderse en la cola muerta, y
+nadie sabía que el fondo contaba con plata que no tiene.
+
+**A nivel de sistema.** Una fila por devolución (`R-GAR-20`). Nunca se descuenta una parte ni se aplica sola cuando vuelve
+a haber saldo: lo resuelve una persona. Está resuelto cuando existe el `movimiento_fondo` con ese camino y esa
+transacción: no hay un estado aparte que se pueda desincronizar. Retención: la misma que `movimiento_fondo`.
+
+---
+
 ### `DevolucionFondo` / `devolucion_fondo`
 
 **Qué es.** El cálculo de cuánto le toca devolver a cada participante del fondo

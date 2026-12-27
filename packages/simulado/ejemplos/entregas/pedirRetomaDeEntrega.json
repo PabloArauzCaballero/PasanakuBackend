@@ -1,0 +1,54 @@
+{
+  "servicio": "entregas",
+  "operacion": "pedirRetomaDeEntrega",
+  "metodo": "post",
+  "ruta": "/entregas/automaticas/{periodoId}/retoma",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "periodoId": "1574dc89-517e-460f-840a-ca8666f2f298",
+        "estado": "PEDIDA"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "periodoId": "1574dc89-517e-460f-840a-ca8666f2f298",
+        "estado": "PEDIDA"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "periodoId": "1574dc89-517e-460f-840a-ca8666f2f298",
+        "estado": "PEDIDA"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "periodoId": "1574dc89-517e-460f-840a-ca8666f2f298",
+        "estado": "PEDIDA"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU22-27",
+        "mensaje": "Entrega no fallida",
+        "detalle": {},
+        "trazaId": "traza-pedirRetomaDeEntrega-rechazo"
+      }
+    }
+  }
+}

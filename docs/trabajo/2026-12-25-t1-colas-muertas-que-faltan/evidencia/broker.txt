@@ -1,0 +1,34 @@
+Prueba temporal (no queda en el repo): apache/kafka:3.8.1 con KAFKA_AUTO_CREATE_TOPICS_ENABLE=false, como el de TEST;
+los topicos que da listar_topicos.py; los tres oyentes REALES con el manejador de errores de la plataforma; dos mensajes
+ilegibles a cada uno y 25 s de espera. Sin base de datos: un mensaje ilegible se rechaza antes de usarla.
+
+# Con la lista de dev (b95f22c96)
+verificador: faltan [conversaciones.evento_publicado.DLT]
+verificador: faltan [conversaciones.mensaje_recibido.DLT, identidad.aviso_de_acceso_solicitado.DLT]
+conversaciones.evento_publicado            procesados 0 de 2   fallos al mandar a la cola muerta: 8
+conversaciones.mensaje_recibido            sin avance          fallos al mandar a la cola muerta: 8
+identidad.aviso_de_acceso_solicitado       sin avance          fallos al mandar a la cola muerta: 8
+
+# Con la lista corregida
+verificador: faltan []
+conversaciones.evento_publicado            procesados 2 de 2   fallos: 0
+conversaciones.mensaje_recibido            procesados 2 de 2   fallos: 0
+identidad.aviso_de_acceso_solicitado       procesados 2 de 2   fallos: 0
+
+# Lo que cambia en la lista (368 -> 377)
+> aportaya.conversaciones.evento_publicado.DLT
+> aportaya.conversaciones.mensaje_recibido.DLT
+> aportaya.identidad.aviso_de_acceso_solicitado.DLT
+> aportaya.plan.vencido
+> aportaya.riesgo.evento_registrado
+> aportaya.seguridad.incidente_detectado
+> aportaya.seguridad.incidente_reportado
+> aportaya.seguridad.plazo_reporte_vencido
+> aportaya.seguridad.titulares_notificados
+
+# Publicar en uno de esos seis, mismo tipo de broker
+sin el topico:  TimeoutException: Topic aportaya.seguridad.incidente_detectado not present in metadata after 5000 ms.
+con el topico:  un mensaje guardado (offset 1)
+
+$ python3 -I scripts/test_listar_topicos.py      antes: 3 FALLAS, salida 1 (nadie la corria)   despues: OK, salida 0
+$ python3 scripts/listar_topicos.py              con un oyente `topics = tema()`: salida 2, lo nombra y no da lista

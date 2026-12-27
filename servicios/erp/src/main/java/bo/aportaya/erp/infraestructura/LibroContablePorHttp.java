@@ -82,6 +82,14 @@ public class LibroContablePorHttp implements LibroContable {
                 .flatMap(LibroContablePorHttp::leerCuentas);
     }
 
+    @Override
+    public Optional<List<CuentaDeGasto>> cuentasDeGasto(String moneda) {
+        return pedir(rest -> rest.get().uri(u -> u.path("/contabilidad/cuentas-de-gasto")
+                        .queryParam("moneda", moneda)
+                        .build()))
+                .flatMap(LibroContablePorHttp::leerCuentasDeGasto);
+    }
+
     private Optional<JsonNode> pedir(Function<RestClient, RestClient.RequestHeadersSpec<?>> peticion) {
         var token = servicio.vigente();
         if (token.isEmpty()) {
@@ -146,6 +154,28 @@ public class LibroContablePorHttp implements LibroContable {
                 cuentas.put(
                         UUID.fromString(c.path("id").asText()),
                         c.path("esCuentaDeMovimiento").asBoolean());
+            } catch (IllegalArgumentException noEsUuid) {
+                return Optional.empty();
+            }
+        }
+        return Optional.of(cuentas);
+    }
+
+    static Optional<List<CuentaDeGasto>> leerCuentasDeGasto(JsonNode cuerpo) {
+        if (!cuerpo.path("cuentas").isArray()) {
+            return Optional.empty();
+        }
+        List<CuentaDeGasto> cuentas = new ArrayList<>();
+        for (JsonNode c : cuerpo.path("cuentas")) {
+            if (c.path("codigo").asText("").isBlank()
+                    || c.path("nombre").asText("").isBlank()) {
+                return Optional.empty();
+            }
+            try {
+                cuentas.add(new CuentaDeGasto(
+                        UUID.fromString(c.path("id").asText()),
+                        c.path("codigo").asText(),
+                        c.path("nombre").asText()));
             } catch (IllegalArgumentException noEsUuid) {
                 return Optional.empty();
             }

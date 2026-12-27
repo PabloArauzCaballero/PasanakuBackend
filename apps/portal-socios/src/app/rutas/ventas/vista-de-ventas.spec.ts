@@ -27,10 +27,11 @@ describe('Ventas (CU-148)', () => {
     expect(req.request.url).toContain('limite=50')
     req.flush(ventas.ok)
     await estabilizar()
-    expect(el.querySelectorAll('tbody tr')).toHaveLength(3)
-    expect(el.querySelectorAll('ap-monto')).toHaveLength(3)
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(4)
+    expect(el.querySelectorAll('ap-monto')).toHaveLength(4)
     const chips = [...el.querySelectorAll('ap-chip-estado')]
-    expect(chips.map((c) => c.textContent?.trim())).toEqual(['Pago retenido', 'Liberada', 'Cancelada'])
+    expect(chips.map((c) => c.textContent?.trim())).toEqual(['Pago retenido', 'Liberada', 'Cancelada', 'Pago revertido'])
+    expect(el.querySelectorAll('tbody tr')[3]!.textContent).toContain('Se descontó de tu billetera')
     expect(chips.every((c) => c.querySelector('ap-icono'))).toBe(true)
   })
 
@@ -87,7 +88,7 @@ describe('Ventas (CU-148)', () => {
     expect(req.request.urlWithParams).toContain(`cursor=${CURSOR_2}`)
     req.flush(p.segunda)
     await estabilizar()
-    expect(el.querySelectorAll('tbody tr')).toHaveLength(4)
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(5)
     expect(verMas(el, 'Ver más ventas')).toBeUndefined()
   })
 
@@ -97,7 +98,7 @@ describe('Ventas (CU-148)', () => {
     await estabilizar()
     pedido(ctrl, 'GET', RUTA).flush(ventas.ok)
     await estabilizar()
-    expect(el.querySelectorAll('tbody tr')).toHaveLength(3)
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(4)
     expect(el.textContent).not.toContain('Confirmar entrega de')
   })
 })

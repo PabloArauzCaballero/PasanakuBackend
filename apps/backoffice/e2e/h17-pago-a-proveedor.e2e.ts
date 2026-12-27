@@ -5,7 +5,7 @@ import { todas } from './apoyo/capturas-f2'
 
 /**
  * H17 · pago a proveedor sin «QR» (carril R, ADR-052 DD-6): la base solo admite CHEQUE, EFECTIVO y TRANSFERENCIA
- * (`ck_pago_a_proveedor_forma_pago`), así que el formulario no ofrece una forma que el servidor rechazaría.
+ * (`ck_pago_a_proveedor_forma_pago`) y R-CTB-16 no deja pagar en efectivo, así que el formulario ofrece transferencia y cheque.
  *
  * `VERIFIED_FUNCTIONAL_ONLY` contra Prism (el mock de `@aportaya/simulado`): la sesión es un token de prueba y la lista de
  * facturas es el ejemplo del contrato. Capturas por viewport y tema en `evidencia/carril-H17/capturas-backoffice/`.
@@ -38,7 +38,8 @@ test.describe('H17 · pago a proveedor', () => {
     const dialogo = page.getByRole('dialog')
     await expect(dialogo).toBeVisible()
     const formas = dialogo.getByRole('radio')
-    await expect(formas).toHaveCount(3)
+    await expect(formas).toHaveCount(2)
+    await expect(dialogo.getByRole('radio', { name: /efectivo/i }), 'a un proveedor no se le paga en efectivo (R-CTB-16)').toHaveCount(0)
     await expect(dialogo.getByRole('radio', { name: /transferencia/i })).toBeChecked()
     await expect(dialogo.getByRole('radio', { name: /^QR$/i })).toHaveCount(0)
     await expect(dialogo.getByText(/QR/)).toHaveCount(0)

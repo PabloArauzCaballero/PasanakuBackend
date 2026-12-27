@@ -26,8 +26,10 @@ class LibroDelPeriodoRepositorioTest extends BaseDeBilletera {
 
     private static final AtomicLong NUMERO = new AtomicLong(System.nanoTime() % 1_000_000_000L);
 
-    private final ConsultarLibroDelPeriodo consulta =
-            new ConsultarLibroDelPeriodo(new Datos(dsl), new LibroDelPeriodoRepositorio());
+    private final ConsultarLibroDelPeriodo consulta = new ConsultarLibroDelPeriodo(
+            new Datos(dsl),
+            new LibroDelPeriodoRepositorio(),
+            new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio());
 
     private UUID periodo;
 

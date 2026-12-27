@@ -57,7 +57,7 @@ class CUPactosDelRecargoTest extends BaseDeRecargo {
                         original,
                         pacto.path("ejemplo").path("tipo").asText(),
                         "Prueba del pacto con garantia"),
-                contextoDe(a.usuario()),
+                contextoDe(fixtura.usuario()),
                 fixtura.usuario());
 
         JsonNode emitido = emitido(

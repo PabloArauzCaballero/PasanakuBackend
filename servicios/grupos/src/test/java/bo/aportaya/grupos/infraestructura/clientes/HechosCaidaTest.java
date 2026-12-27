@@ -7,15 +7,8 @@ import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
 import bo.aportaya.plataforma.pruebas.Espera;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-import com.sun.net.httpserver.HttpServer;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -29,6 +22,8 @@ import org.springframework.web.client.RestClient;
  * {@link DependidoDeEnsayo} se cae, vuelve y cuenta las peticiones que llegan.
  */
 class HechosCaidaTest {
+
+    private static final UUID QUIEN = UUID.randomUUID();
 
     private static final UUID USUARIO = UUID.fromString("c8200000-0000-4000-8000-000000000001");
     private static final UUID GRUPO = UUID.fromString("c8200000-0000-4000-8000-000000000002");
@@ -68,7 +63,7 @@ class HechosCaidaTest {
         hechos.morososDelGrupo(GRUPO);
         hechos.reputacion(USUARIO);
         hechos.restriccion(USUARIO);
-        hechos.contactoSuprimido("+59171234567", "INVITACION");
+        hechos.contactoSuprimido("+59171234567", "INVITACION", QUIEN);
         hechos.nivelDeKyc(USUARIO);
     }
 
@@ -105,10 +100,14 @@ class HechosCaidaTest {
             assertThat(hechos.tarifarioVigente("GENERAL")).isEmpty();
             assertThat(hechos.licenciaHabilita("GRUPO_PASANAKU")).isFalse();
             assertThat(hechos.estadoDePagos(USUARIO).alDia()).isFalse();
+            assertThat(hechos.estadoDePagosSiResponde(USUARIO))
+                    .as("no se sabe no es no debe")
+                    .isEmpty();
             assertThat(hechos.morososDelGrupo(GRUPO)).isEqualTo(HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS);
             assertThat(hechos.reputacion(USUARIO).tieneHistorial()).isFalse();
             assertThat(hechos.restriccion(USUARIO).vigente()).isTrue();
-            assertThat(hechos.contactoSuprimido("+59171234567", "INVITACION")).isTrue();
+            assertThat(hechos.contactoSuprimido("+59171234567", "INVITACION", QUIEN))
+                    .isTrue();
             assertThat(hechos.nivelDeKyc(USUARIO)).isEqualTo("NINGUNO");
             assertThat(todos.peticionesRecibidas()).isZero();
         }
@@ -116,27 +115,33 @@ class HechosCaidaTest {
 
     @Test
     @DisplayName(
-            "las operaciones de identidad que emiten o consumen un enlace FALLAN con la excepcion de red, sin crear nada")
+            "las operaciones de identidad que emiten o consumen un enlace FALLAN sin crear nada: emitir contesta 503 AP-CU69-20")
     void identidadCaidaNoEmiteNiConsume() {
         try (var identidad = new DependidoDeEnsayo().responder(200, "{}")) {
-            var hechos = contra(identidad.urlBase(), VENTANA);
+            var hechos = contra(
+                    identidad.urlBase(),
+                    VENTANA,
+                    bo.aportaya.plataforma.web.clientes.CredencialDeServicio.fija("token-de-servicio"));
             identidad.caer();
             for (int i = 0; i < VENTANA; i++) {
-                assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO))
-                        .isInstanceOf(ResourceAccessException.class);
+                assertThatThrownBy(
+                                () -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO, QUIEN))
+                        .isInstanceOfSatisfying(
+                                bo.aportaya.plataforma.dominio.ServicioNoDisponible.class,
+                                e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             }
             identidad.levantar();
 
-            // Circuito abierto: la misma falla de red, y la peticion no sale.
-            assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO))
-                    .isInstanceOf(ResourceAccessException.class)
-                    .hasMessageContaining("circuito abierto");
+            // Circuito abierto: la misma respuesta, y la peticion no sale (peticionesRecibidas en cero, abajo).
+            assertThatThrownBy(() -> hechos.tokenDeInvitacion(UUID.randomUUID(), GRUPO, "WHATSAPP", TELEFONO, QUIEN))
+                    .isInstanceOfSatisfying(
+                            bo.aportaya.plataforma.dominio.ServicioNoDisponible.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             assertThatThrownBy(() -> hechos.consumirInvitacion(TOKEN, GRUPO, UUID.randomUUID(), "secreto"))
                     .isInstanceOf(ResourceAccessException.class);
             assertThat(hechos.enlaceDeInvitacionValido(TOKEN, "secreto", TELEFONO, "BASICO"))
                     .isFalse();
-            assertThat(hechos.revocarTokenDeInvitacion(TOKEN)).isFalse();
-            assertThatThrownBy(() -> hechos.usuarioDelTelefono(TELEFONO)).isInstanceOf(IllegalStateException.class);
+            assertThat(hechos.revocarTokenDeInvitacion(TOKEN, QUIEN)).isFalse();
             assertThat(identidad.peticionesRecibidas()).isZero();
         }
     }
@@ -209,46 +214,6 @@ class HechosCaidaTest {
             }
 
             assertThat(kyc.peticionesRecibidas()).isEqualTo(3 * VENTANA);
-        }
-    }
-
-    @Test
-    @DisplayName(
-            "el telefono viaja en el CUERPO de POST /usuarios/busquedas/por-telefono y no en la URL (regla 90.2.2)")
-    void elTelefonoNoVaEnLaUrl() throws IOException {
-        List<String> uris = new CopyOnWriteArrayList<>();
-        List<String> metodos = new CopyOnWriteArrayList<>();
-        List<String> cuerpos = new CopyOnWriteArrayList<>();
-        List<String> autorizaciones = new CopyOnWriteArrayList<>();
-        HttpServer identidad = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        identidad.createContext("/", intercambio -> {
-            autorizaciones.add(String.valueOf(intercambio.getRequestHeaders().getFirst("Authorization")));
-            uris.add(intercambio.getRequestURI().toString());
-            metodos.add(intercambio.getRequestMethod());
-            cuerpos.add(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-            byte[] bytes = ("{\"existe\":true,\"usuarioId\":\"" + USUARIO + "\"}").getBytes(StandardCharsets.UTF_8);
-            intercambio.getResponseHeaders().add("Content-Type", "application/json");
-            intercambio.sendResponseHeaders(200, bytes.length);
-            intercambio.getResponseBody().write(bytes);
-            intercambio.close();
-        });
-        identidad.start();
-        try {
-            var hechos = contra(
-                    "http://127.0.0.1:" + identidad.getAddress().getPort(),
-                    VENTANA,
-                    bo.aportaya.plataforma.web.clientes.CredencialDeServicio.fija("token-de-servicio-grupos"));
-
-            assertThat(hechos.usuarioDelTelefono(TELEFONO)).contains(USUARIO);
-
-            // F1.L4.M19: con la identidad de SERVICIO de grupos, no con la sesion de quien organiza.
-            assertThat(autorizaciones).containsExactly("Bearer token-de-servicio-grupos");
-            assertThat(metodos).containsExactly("POST");
-            assertThat(uris).containsExactly("/usuarios/busquedas/por-telefono");
-            assertThat(uris.get(0)).doesNotContain("591").doesNotContain("?");
-            assertThat(cuerpos.get(0)).contains("\"telefono\"").contains(TELEFONO);
-        } finally {
-            identidad.stop(0);
         }
     }
 }

@@ -1,7 +1,7 @@
 -- Plan de cuentas mínimo. El saldo de los usuarios es pasivo exigible (2.1.x), nunca patrimonio.
 -- GENERADO desde infra/seeders/minimos/01-plan-de-cuentas.json — no editar a mano.
 
--- PROCEDENCIA de 2.3.02 «Cuentas por pagar — socios comerciales» (PASIVO, ACREEDORA, hija de 2.3): decisión de negocio de Pablo (contabilidad), 2026-12-06, MKT Ola 2 · L2. Es la cuenta del plan de la obligación con aliados que hereda SOCIO_COMERCIAL (billetera de sistema OBLIGACION_ALIADOS, 22-cuentas-de-sistema.json). No es dato oficial externo: es catálogo interno por decisión del responsable de negocio.
+-- PROCEDENCIA de 2.3.02 «Cuentas por pagar — socios comerciales» (PASIVO, ACREEDORA, hija de 2.3): decisión de negocio de Pablo (contabilidad), 2026-12-06, MKT Ola 2 · L2. Es la cuenta del plan de la obligación con aliados que hereda SOCIO_COMERCIAL (billetera de sistema OBLIGACION_ALIADOS, 22-cuentas-de-sistema.json). No es dato oficial externo: es catálogo interno por decisión del responsable de negocio. PROCEDENCIA de 1.1.04 «Bancos — recursos propios» (ACTIVO, DEUDORA, hija de 1.1): PROVISORIA, a confirmar por Contabilidad (código y banco), 2026-12-25, R-CTB-24. Ningún hecho la usa mientras CUENTA_LOGICA_BANCO_PROPIO_BOB esté vacía.
 -- Jerarquía en la propia tabla: una sentencia por fila para que cada
 -- hija vea a su madre ya insertada.
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
@@ -66,6 +66,9 @@ INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, 
 ON CONFLICT (codigo) DO NOTHING;
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
   ('1.1.03', 'Efectivo en puntos de atención', 'ACTIVO', 'DEUDORA', (SELECT id FROM cuenta_contable WHERE codigo = '1.1'), 3, TRUE, 0)
+ON CONFLICT (codigo) DO NOTHING;
+INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
+  ('1.1.04', 'Bancos — recursos propios', 'ACTIVO', 'DEUDORA', (SELECT id FROM cuenta_contable WHERE codigo = '1.1'), 3, TRUE, 0)
 ON CONFLICT (codigo) DO NOTHING;
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
   ('1.2.01', 'Cuentas por cobrar — comisiones', 'ACTIVO', 'DEUDORA', (SELECT id FROM cuenta_contable WHERE codigo = '1.2'), 3, TRUE, 0)

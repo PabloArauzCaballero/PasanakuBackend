@@ -23,6 +23,9 @@ un hallazgo NO hace fallar el script — se imprime como pendiente para su dueno
 `--estricto` (para cuando el resto de los carriles adopten el gate), cualquier
 hallazgo en cualquier servicio hace fallar.
 
+Ademas, en TODOS los servicios y en todo el contrato, un limite de texto sobre un formato
+que no se genera como texto hace fallar (ver FORMATOS_QUE_SON_TEXTO).
+
 Devuelve 1 si `aportes` (o, con `--estricto`, cualquier servicio) tiene hallazgos.
 """
 
@@ -42,7 +45,33 @@ SERVICIOS = RAIZ / "servicios"
 # `maxLength: 36` escrito a mano, y pedirselo solo agrega ruido que nadie lee.
 FORMATOS_YA_ACOTADOS = {"uuid", "date", "date-time", "duration"}
 
+# Con que `format` se puede escribir cada limite. Los demas (`date`, `uuid`, `date-time`, `byte`...) se generan como un
+# tipo de Java que no es texto: el limite no tiene validador y la ruta responde 500 a TODO pedido, tambien al correcto.
+# El largo de `uri` si lo tiene: `LargoDeUri`, en comun-web. Lista cerrada: un formato nuevo se agrega aca
+# despues de probarlo con un pedido valido.
+FORMATOS_QUE_SON_TEXTO = {None, "email", "password", "hostname", "ipv4", "ipv6"}
+FORMATOS_CON_LARGO = FORMATOS_QUE_SON_TEXTO | {"uri"}
+
 # Servicios cuyo contrato este carril corrige de verdad. El resto es hallazgo.
+# Lo que ya estaba en los servicios que no bloquean, uno por uno. Solo puede bajar: uno nuevo es rojo aunque otro servicio
+# haya corregido uno. Un servicio que no esta aca no puede tener ninguno.
+TOPE_PENDIENTES = {
+    "auditoria": 3,
+    "conversaciones": 1,
+    "cumplimiento": 11,
+    "entregas": 2,
+    "erp": 3,
+    "garantia": 3,
+    "grupos": 1,
+    "identidad": 4,
+    "kyc": 1,
+    "notificaciones": 8,
+    "nucleo-financiero": 1,
+    "organizador": 8,
+    "publicidad": 3,
+    "tarifas": 5,
+    "transparencia": 32,
+}
 CORRIGE_ESTE_CARRIL = {"aportes"}
 
 
@@ -86,6 +115,28 @@ def _schemas_de_request(spec: dict) -> set[str]:
             if cuerpo:
                 _schemas_referenciados_desde(cuerpo, spec, vistos)
     return vistos
+
+
+def _limites_sin_validador(servicio: str, nodo, ruta: str = "openapi/*.yaml#") -> list[Hallazgo]:
+    """Todo el contrato, no solo los cuerpos: los parametros se validan igual. Bloquea en todos los servicios."""
+    if isinstance(nodo, list):
+        return [h for i, x in enumerate(nodo) for h in _limites_sin_validador(servicio, x, f"{ruta}/{i}")]
+    if not isinstance(nodo, dict):
+        return []
+    hallazgos = []
+    tipos = nodo.get("type")
+    formato = nodo.get("format")
+    if "string" in (tipos if isinstance(tipos, list) else [tipos]) and (formato is None or isinstance(formato, str)):
+        malos = [k for k in ("minLength", "maxLength") if k in nodo and formato not in FORMATOS_CON_LARGO]
+        malos += ["pattern"] if "pattern" in nodo and formato not in FORMATOS_QUE_SON_TEXTO else []
+        if malos:
+            hallazgos.append(
+                Hallazgo(servicio, ruta, f"`format: {formato}` con {', '.join(malos)}: sin validador, responde 500")
+            )
+    for clave, valor in nodo.items():
+        if clave not in ("example", "examples", "default"):
+            hallazgos.extend(_limites_sin_validador(servicio, valor, f"{ruta}/{clave}"))
+    return hallazgos
 
 
 def _tiene_limite(propiedad: dict) -> bool:
@@ -164,6 +215,14 @@ def revisar_servicio(carpeta: Path) -> list[Hallazgo]:
     return hallazgos
 
 
+def revisar_limites_sin_validador() -> list[Hallazgo]:
+    return [
+        h
+        for y in sorted(SERVICIOS.glob("*/src/main/resources/openapi/*.yaml"))
+        for h in _limites_sin_validador(y.parts[-6], yaml.safe_load(y.read_text(encoding="utf-8")))
+    ]
+
+
 def relevar() -> dict[str, list[Hallazgo]]:
     por_servicio: dict[str, list[Hallazgo]] = {}
     for carpeta in sorted(p for p in SERVICIOS.iterdir() if (p / "build.gradle.kts").is_file()):
@@ -185,10 +244,13 @@ def main(argv: list[str] | None = None) -> int:
         return _self_test()
 
     por_servicio = relevar()
+    if not por_servicio:
+        print("FALLA no se encontro ningun contrato en servicios/: este control no miro nada.")
+        return 1
     total = sum(len(v) for v in por_servicio.values())
     print(f"servicios revisados con contrato OpenAPI · hallazgos totales: {total}")
 
-    bloquean = []
+    bloquean = revisar_limites_sin_validador()
     pendientes = []
     for servicio, hallazgos in por_servicio.items():
         destino = bloquean if (servicio in CORRIGE_ESTE_CARRIL or args.estricto) else pendientes
@@ -198,6 +260,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n{len(pendientes)} hallazgos en servicios sin dueño de este gate todavia (no bloquean):")
         for h in pendientes:
             print(f"  - {h}")
+
+    for servicio in sorted(set(por_servicio) | set(TOPE_PENDIENTES)):
+        hay, tope = len(por_servicio.get(servicio, [])), TOPE_PENDIENTES.get(servicio, 0)
+        if servicio in CORRIGE_ESTE_CARRIL or args.estricto:
+            continue
+        if hay > tope:
+            bloquean.append(f"{servicio}: {hay} pendientes y su tope es {tope}: hay uno nuevo, ponele limites")
+        elif hay < tope:
+            print(f"AVISO {servicio}: quedan {hay} pendientes, baja su tope de {tope}")
 
     if bloquean:
         print(f"\n{len(bloquean)} FALLAS (bloquean):")
@@ -260,12 +331,27 @@ def _self_test() -> int:
     if not h:
         fallas.append("no detecto parametro de paginacion sin maximum")
 
+    # un limite sobre un formato sin validador -> hallazgo; el largo de una uri y de un correo, no
+    for formato, limite, esperado in (
+        ("date", "maxLength", 1),
+        ("uuid", "pattern", 1),
+        ("date-time", "minLength", 1),
+        ("uri", "pattern", 1),
+        ("decimal", "pattern", 1),
+        ("uri", "maxLength", 0),
+        ("email", "maxLength", 0),
+        ("uuid", "description", 0),
+    ):
+        spec = {"components": {"schemas": {"P": {"properties": {"x": {"type": ["string", "null"], "format": formato, limite: "1"}}}}}}
+        if len(_limites_sin_validador("demo", spec)) != esperado:
+            fallas.append(f"limite sin validador: {formato} con {limite} debia dar {esperado}")
+
     if fallas:
         print(f"{len(fallas)} FALLAS en el self-test:")
         for f in fallas:
             print(f"  - {f}")
         return 1
-    print("self-test: 4 PASS (additionalProperties ausente; string sin limite; schema correcto; paginacion sin techo)")
+    print("self-test: 5 PASS (additionalProperties ausente; string sin limite; schema correcto; paginacion sin techo; limite sin validador)")
     return 0
 
 

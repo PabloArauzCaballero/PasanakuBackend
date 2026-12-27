@@ -59,11 +59,12 @@ class CU101RechazosTest extends BaseDeErp {
         // eligiendo cual mirar.
         assertThat(rechazaLaBase(
                         """
-                        INSERT INTO erp.presupuesto (centro_costo_id, ejercicio_fiscal_id, nombre, estado)
-                        VALUES (?, ?, 'Duplicado', 'BORRADOR')
+                        INSERT INTO erp.presupuesto (centro_costo_id, ejercicio_fiscal_id, nombre, estado, creado_por)
+                        VALUES (?, ?, 'Duplicado', 'BORRADOR', ?)
                         """,
                         centroId,
-                        ejercicioId))
+                        ejercicioId,
+                        ctx.usuarioId()))
                 .contains("uq_presupuesto_centro_ejercicio");
 
         // Una partida por presupuesto, cuenta y periodo: dos sumarian el doble sin que
@@ -71,12 +72,14 @@ class CU101RechazosTest extends BaseDeErp {
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO erp.partida_presupuestaria
-                            (presupuesto_id, cuenta_contable_id, periodo_contable_id, monto_presupuestado, moneda)
-                        VALUES (?, ?, ?, 500, 'BOB')
+                            (presupuesto_id, cuenta_contable_id, periodo_contable_id, monto_presupuestado, moneda,
+                             agregada_por)
+                        VALUES (?, ?, ?, 500, 'BOB', ?)
                         """,
                         presupuesto.presupuestoId(),
                         cuentaGasto,
-                        periodo(1)))
+                        periodo(1),
+                        ctx.usuarioId()))
                 .contains("uq_partida_presupuesto_cuenta_periodo");
 
         // Y aprobado exige firma y fecha: un presupuesto aprobado sin saber por quien no
@@ -89,12 +92,14 @@ class CU101RechazosTest extends BaseDeErp {
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO erp.partida_presupuestaria
-                            (presupuesto_id, cuenta_contable_id, periodo_contable_id, monto_presupuestado, moneda)
-                        VALUES (?, ?, ?, 0, 'BOB')
+                            (presupuesto_id, cuenta_contable_id, periodo_contable_id, monto_presupuestado, moneda,
+                             agregada_por)
+                        VALUES (?, ?, ?, 0, 'BOB', ?)
                         """,
                         presupuesto.presupuestoId(),
                         cuentaGasto,
-                        periodo(2)))
+                        periodo(2),
+                        ctx.usuarioId()))
                 .contains("ck_partida_presupuestaria_monto_presupuestado");
     }
 }

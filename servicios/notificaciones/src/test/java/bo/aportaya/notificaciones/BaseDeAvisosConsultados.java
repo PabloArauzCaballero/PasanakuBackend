@@ -1,39 +1,39 @@
 package bo.aportaya.notificaciones;
 
-import bo.aportaya.notificaciones.aplicacion.AvisosConsultados;
+import bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos;
 import bo.aportaya.notificaciones.aplicacion.RecordatoriosDeAportes;
+import bo.aportaya.notificaciones.infraestructura.AvisosPreviosRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.ProgramacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
+import java.time.Duration;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 
-/** D-16: {@link AvisosConsultados} y {@link RecordatoriosDeAportes} contra los DOBLES de los dueños, con base real. */
+/** D-16: {@link AvisosDeMovimientos}, y {@link RecordatoriosDeAportes} contra los DOBLES de los dueños, con base real. */
 abstract class BaseDeAvisosConsultados extends BaseDeAvisosDelCiclo {
 
     protected DoblesDeLosDuenos.Grupos grupos;
-    protected DoblesDeLosDuenos.Entregas entregas;
-    protected DoblesDeLosDuenos.Mayor mayor;
     protected DoblesDeLosDuenos.Aportes aportes;
-    protected AvisosConsultados avisos;
+    protected AvisosDeMovimientos avisos;
     protected RecordatoriosDeAportes recordatorios;
 
     @BeforeEach
     void armarConsultados() {
         grupos = new DoblesDeLosDuenos.Grupos();
-        entregas = new DoblesDeLosDuenos.Entregas();
-        mayor = new DoblesDeLosDuenos.Mayor();
         aportes = new DoblesDeLosDuenos.Aportes();
         var notificaciones = new NotificacionRepositorio();
-        avisos = new AvisosConsultados(
+        Reloj reloj = Reloj.delSistema();
+        avisos = new AvisosDeMovimientos(
                 new Datos(dsl),
                 notificaciones,
                 despachoCU,
-                grupos,
-                entregas,
-                mayor,
-                transaccion.getTransactionManager(),
-                "notificaciones");
+                new AvisosPreviosRepositorio(),
+                reloj,
+                "notificaciones",
+                Duration.ofHours(24),
+                40);
         recordatorios = new RecordatoriosDeAportes(
                 new Datos(dsl),
                 notificaciones,

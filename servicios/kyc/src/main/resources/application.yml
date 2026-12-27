@@ -79,6 +79,12 @@ aportaya:
     # CU-18: tope de verificaciones de titularidad (si/no) por actor y por minuto. SINTETICO: lo fija Seguridad con el
     # trafico real de entregas; con N replicas el tope efectivo es N veces este. Mismo valor que tenia identidad.
     consultas-por-minuto: 120
+  # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
+  # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
+  indicadores:
+    relleno:
+      meses: ${INDICADORES_RELLENO_MESES:0}
+      dias: ${INDICADORES_RELLENO_DIAS:0}
   resiliencia:
     # Circuit breaker del cliente hacia identidad (regla 98.2.3). Valores SINTETICOS del plan de resiliencia, los
     # mismos que entregas: no salen de medir trafico real.

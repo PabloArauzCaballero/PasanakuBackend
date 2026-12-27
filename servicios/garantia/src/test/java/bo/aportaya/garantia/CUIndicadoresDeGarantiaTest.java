@@ -2,93 +2,16 @@ package bo.aportaya.garantia;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
-import bo.aportaya.garantia.aplicacion.IndicadoresDeGarantia;
 import bo.aportaya.garantia.infraestructura.IndicadoresDeGarantiaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
-import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
-import java.util.List;
-import java.util.UUID;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * Tableros · H4.S1.M2 — impagos cubiertos, recuperado, recuperacion acumulada y cobertura del fondo. El contenedor se
- * comparte: se mide el DELTA de cada prueba sobre el dia de hoy.
- */
-class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
-
-    private final IndicadoresDeGarantiaRepositorio repositorio = new IndicadoresDeGarantiaRepositorio();
-    private final IndicadoresDeGarantia calculador = new IndicadoresDeGarantia(repositorio);
-
-    @AfterEach
-    void limpiar() {
-        fixtura.limpiar();
-    }
-
-    private static LocalDate hoy() {
-        return LocalDate.now(ZoneId.of("America/La_Paz"));
-    }
-
-    private static ContextoSesion sistema() {
-        return ContextoSesion.deSistema(
-                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
-    }
-
-    /** Lo cubierto hoy en bolivianos (los fondos de {@link #cubrir} son en BOB); cero si no hay nada. */
-    private IndicadoresDeGarantiaRepositorio.Suma cubiertoHoy() {
-        List<IndicadoresDeGarantiaRepositorio.Suma> sumas = transaccion.execute(
-                t -> new Datos(dsl).conContexto(sistema(), d -> repositorio.cubierto(d, hoy(), hoy())));
-        return sumas.stream()
-                .filter(s -> s.moneda() == Moneda.BOB)
-                .findFirst()
-                .orElse(new IndicadoresDeGarantiaRepositorio.Suma(Moneda.BOB, BigDecimal.ZERO, 0));
-    }
-
-    private List<bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores.Calculado> calcular(String periodo) {
-        return transaccion.execute(
-                t -> new Datos(dsl).conContexto(sistema(), d -> calculador.calcular(d, PeriodoDeTablero.de(periodo))));
-    }
-
-    /** Un expediente de Bs 500 y un fondo con saldo; la cobertura queda aplicada o solo como intento rechazado. */
-    private void cubrir(String saldo, boolean aplicada) {
-        UUID usuario = fixtura.usuario();
-        var escenario = fixtura.escenario(usuario);
-        ContextoSesion gestor = contextoDe(fixtura.usuario());
-        UUID fondo = fixtura.fondo(escenario.grupoId(), saldo);
-        fixtura.aportarAlFondo(fondo, escenario.participanteId(), saldo, saldo);
-        var expediente = transaccion.execute(t -> expedienteCU.declarar(
-                new EntradaDeclaracion(
-                        "EXP-" + UUID.randomUUID().toString().substring(0, 8),
-                        usuario,
-                        escenario.participanteId(),
-                        escenario.grupoId(),
-                        escenario.periodoId(),
-                        escenario.cupoId(),
-                        escenario.obligacionId(),
-                        "APORTE_IMPAGO",
-                        "GRAVE",
-                        "AUTOMATICO_VENCIMIENTO",
-                        Dinero.de("500.00", Moneda.BOB),
-                        30,
-                        true,
-                        "LOG_SISTEMA",
-                        "Vencido y sin pago",
-                        null,
-                        null),
-                ComoElServicio.operador(gestor)));
-        fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), "500.00", gestor.usuarioId(), aplicada);
-    }
+/** Tableros · H4.S1.M2 — impagos cubiertos, recuperado, recuperacion acumulada y cobertura del fondo. */
+class CUIndicadoresDeGarantiaTest extends BaseDeIndicadoresDeGarantia {
 
     @Test
     @DisplayName("cuadre: una cobertura aplicada de Bs 500 suma 500 y un caso a los impagos cubiertos del día")
@@ -139,67 +62,6 @@ class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
         cubrir("5000.00", false);
 
         assertThat(cubiertoHoy().total().subtract(antes.total())).isEqualByComparingTo("0.00");
-    }
-
-    /**
-     * R7-21 · una cobertura aplicada en {@code dia}, en un fondo de la moneda pedida, con su deuda y un abono que la
-     * recupera en parte. Todo en un dia futuro propio: los flujos del dia los mide solo esta prueba, y el acumulado de
-     * hoy, que miden las demas, no los ve. Datos sinteticos.
-     */
-    private void cubrirYRecuperarEn(Moneda moneda, String cubierto, String recuperado, LocalDate dia) {
-        OffsetDateTime instante =
-                dia.atTime(12, 0).atZone(ZoneId.of("America/La_Paz")).toOffsetDateTime();
-        UUID usuario = fixtura.usuario();
-        var escenario = fixtura.escenario(usuario);
-        ContextoSesion gestor = contextoDe(fixtura.usuario());
-        UUID fondo = fixtura.fondo(escenario.grupoId(), "5000.00", moneda);
-        dslFixtura.execute(
-                """
-                INSERT INTO garantia.movimiento_fondo
-                    (id, fondo_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id,
-                     descripcion, fecha, clave_idempotencia)
-                VALUES (gen_random_uuid(), ?, 'APORTE_PERIODICO', 5000.00, 5000.00, 'PARTICIPANTE', ?,
-                        'Aporte al fondo', ?::timestamptz, 'fixtura-aporte-' || gen_random_uuid())
-                """,
-                fondo,
-                escenario.participanteId(),
-                instante);
-        var expediente = transaccion.execute(t -> expedienteCU.declarar(
-                new EntradaDeclaracion(
-                        "EXP-" + UUID.randomUUID().toString().substring(0, 8),
-                        usuario,
-                        escenario.participanteId(),
-                        escenario.grupoId(),
-                        escenario.periodoId(),
-                        escenario.cupoId(),
-                        escenario.obligacionId(),
-                        "APORTE_IMPAGO",
-                        "GRAVE",
-                        "AUTOMATICO_VENCIMIENTO",
-                        Dinero.de(cubierto, moneda),
-                        30,
-                        true,
-                        "LOG_SISTEMA",
-                        "Vencido y sin pago",
-                        null,
-                        null),
-                ComoElServicio.operador(gestor)));
-        UUID cobertura = fixturaDeDeudor.cubiertoPorElFondo(
-                expediente.expedienteId(), cubierto, gestor.usuarioId(), true, instante);
-        dslFixtura.execute(
-                """
-                INSERT INTO garantia.abono_recuperacion
-                    (id, deuda_id, monto, origen, aplicado_a_capital, aplicado_a_recargos, saldo_resultante, fecha,
-                     clave_idempotencia)
-                SELECT gen_random_uuid(), d.id, ?, 'PAGO_VOLUNTARIO', ?, 0, d.saldo_actual - ?, ?::timestamptz,
-                       'fixtura-abono-' || gen_random_uuid()
-                  FROM garantia.deuda_participante d WHERE d.cobertura_id = ?
-                """,
-                new BigDecimal(recuperado),
-                new BigDecimal(recuperado),
-                new BigDecimal(recuperado),
-                instante,
-                cobertura);
     }
 
     @Test

@@ -91,7 +91,8 @@ abstract class BaseDeDespachoConRolReal extends BaseDeNotificaciones {
                 reserva.compareTo(Duration.ofSeconds(1)) <= 0 ? Duration.ofMillis(800) : Duration.ofSeconds(2),
                 proveedor,
                 new DataSourceTransactionManager(fuente),
-                CU83DespacharLote.RespaldoAlResolver.NINGUNO);
+                CU83DespacharLote.RespaldoAlResolver.NINGUNO,
+                MedicionDePrueba.nueva());
     }
 
     @AfterEach

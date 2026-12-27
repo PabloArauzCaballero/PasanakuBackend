@@ -9,7 +9,7 @@ import bo.aportaya.identidad.infraestructura.clientes.GruposPorHttp;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -18,10 +18,10 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * Perfil del integrante (2026-10-21): el telefono de alguien contra PostgreSQL real, detras de la respuesta de grupos.
@@ -31,23 +31,22 @@ import org.springframework.transaction.support.TransactionTemplate;
 class ContactoEnGrupoRepositorioTest {
 
     private static DSLContext dsl;
-    private static TransactionTemplate transaccion;
+    private static PlatformTransactionManager transacciones;
     private static FixturaDeIdentidad fixtura;
     private static ContactoEnGrupoRepositorio repositorio;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
-        dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
+        transacciones = new DataSourceTransactionManager(fuente);
+        repositorio = new ContactoEnGrupoRepositorio(
+                new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES)));
+        dsl = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         fixtura = new FixturaDeIdentidad(dsl);
-        repositorio = new ContactoEnGrupoRepositorio(new Datos(dsl));
     }
 
     /** Grupos como doble: responde lo que la prueba diga, sin red. */
-    private static final class GruposDoble extends GruposPorHttp {
+    private static class GruposDoble extends GruposPorHttp {
         private final boolean comparten;
 
         GruposDoble(boolean comparten) {
@@ -70,9 +69,18 @@ class ContactoEnGrupoRepositorioTest {
         return TelefonosDePrueba.unico();
     }
 
+    /** Como la ruta: la prueba NO abre la transaccion. Abrirla aca escondio que en el servicio nadie la abria. */
     private static String consultar(boolean comparten, UUID quienPregunta, UUID otro) {
-        var caso = new ConsultarContactoEnGrupo(new GruposDoble(comparten), repositorio);
-        return transaccion.execute(s -> caso.ejecutar(UUID.randomUUID(), otro, de(quienPregunta), "10.0.0.8"));
+        return caso(new GruposDoble(comparten), true).ejecutar(UUID.randomUUID(), otro, de(quienPregunta), "10.0.0.8");
+    }
+
+    private static ConsultarContactoEnGrupo caso(GruposPorHttp grupos, boolean habilitado) {
+        return new ConsultarContactoEnGrupo(grupos, repositorio, transacciones, habilitado);
+    }
+
+    private static long rastrosDe(UUID quien) {
+        return dsl.fetchOne("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", quien)
+                .get(0, Long.class);
     }
 
     @Test
@@ -104,34 +112,38 @@ class ContactoEnGrupoRepositorioTest {
 
     @Test
     @DisplayName(
-            "rechaza · D9 fila 1: con el rol real del servicio, leer el contacto de otra persona deja 1 fila de rastro; sin origen no se lee")
+            "rechaza · apagado (como nace) es 403 para cualquiera: no le pregunta a grupos ni deja rastro de lectura")
+    void apagadoNoPreguntaNiLee() {
+        UUID beto = fixtura.usuario(telefono());
+        UUID ana = fixtura.usuario(telefono());
+        var grupos = new GruposDoble(true) {
+            private boolean preguntado;
+
+            @Override
+            public boolean compartenGrupo(UUID grupoId, UUID usuarioId) {
+                preguntado = true;
+                return super.compartenGrupo(grupoId, usuarioId);
+            }
+        };
+
+        assertThatThrownBy(() -> caso(grupos, false).ejecutar(UUID.randomUUID(), beto, de(ana), "10.0.0.8"))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThat(grupos.preguntado).isFalse();
+        assertThat(rastrosDe(ana)).isZero();
+    }
+
+    @Test
+    @DisplayName("rechaza · D9 fila 1: leer el contacto de otra persona deja 1 fila de rastro; sin origen no se lee")
     void contactoDejaRastroConElRolReal() {
         UUID beto = fixtura.usuario(telefono());
         UUID ana = fixtura.usuario(telefono());
-        var caso = new ConsultarContactoEnGrupo(new GruposDoble(true), repositorio);
 
-        transaccion.execute(s -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
-            return caso.ejecutar(UUID.randomUUID(), beto, de(ana), "10.0.0.8");
-        });
+        consultar(true, ana, beto);
 
-        assertThat(((Number) dsl.fetchValue(
-                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ? AND tipo_dato = 'TELEFONO'",
-                                ana,
-                                beto))
-                        .longValue())
-                .isEqualTo(1);
-
+        assertThat(rastrosDe(ana)).isEqualTo(1);
         UUID carla = fixtura.usuario(telefono());
-        assertThatThrownBy(() -> transaccion.execute(s -> {
-                    dsl.execute("SET LOCAL ROLE svc_identidad");
-                    return caso.ejecutar(UUID.randomUUID(), beto, de(carla), null);
-                }))
+        assertThatThrownBy(() -> caso(new GruposDoble(true), true).ejecutar(UUID.randomUUID(), beto, de(carla), null))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(((Number) dsl.fetchValue(
-                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
-                                carla))
-                        .longValue())
-                .isZero();
+        assertThat(rastrosDe(carla)).isZero();
     }
 }

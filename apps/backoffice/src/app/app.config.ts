@@ -6,12 +6,15 @@ import { inicializarSesion } from './nucleo/auth-bootstrap'
 import { PrecargaSegunSesion } from './nucleo/precarga-segun-sesion'
 import { INTERCEPTORES_DE_RED } from './nucleo/interceptores'
 import { GATEWAY, gatewayPorDefecto } from './nucleo/gateway'
+import { proveerManejadorDeErrores } from './nucleo/manejador-de-errores'
 import { conRecargaPorVersionNueva } from './nucleo/version-nueva'
 import { proveerTutoriales } from './rutas/ayuda/catalogo/proveer'
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // CU-189: lo que ninguna pantalla atrapó se registra, sin el mensaje del error.
+    proveerManejadorDeErrores(),
     provideZonelessChangeDetection(),
     // Los query params son entradas del componente: el estado de una tabla vive en la URL. En reposo se precarga el
     // código de las secciones que la sesión puede abrir (y solo esas): el clic del menú ya no espera la descarga.

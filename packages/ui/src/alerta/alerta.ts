@@ -21,7 +21,7 @@ const ICONOS = { ok: 'verificado', aviso: 'alerta', error: 'alerta', info: 'info
   styles: `
     :host { display: flex; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--fondo); color: var(--text); border-left: var(--s1) solid var(--frente); }
     ap-icono { color: var(--frente); margin-top: var(--borde-desfase); }
-    .cuerpo { flex: 1; min-width: 0; }
+    .cuerpo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     p { margin: 0; }
     .titulo { font-weight: 600; margin-bottom: var(--s1); }
   `,

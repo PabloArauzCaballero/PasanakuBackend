@@ -47,6 +47,7 @@ const EXPORTABLES: ColumnaExportable<CierreDiarioEnLista>[] = [
           <ap-boton acciones variante="primario" icono="candado" (pulsado)="formularioAbierto.set(true)">{{ t.formulario.abrir }}</ap-boton>
         }
       </ap-cabecera-de-pagina>
+      <ap-alerta tono="aviso">{{ t.sinCompararConElBanco }}</ap-alerta>
       @if (!puedeCerrar()) {
         <ap-alerta tono="info">{{ t.formulario.soloContabilidad }}</ap-alerta>
       } @else if (formularioAbierto()) {
@@ -89,7 +90,7 @@ export class PantallaDeCierres {
   protected readonly COLUMNAS = COLUMNAS
   protected readonly EXPORTABLES = EXPORTABLES
   protected readonly identidad = (r: CierreDiarioEnLista) => r.cierreId
-  protected readonly puedeCerrar = computed(() => this.sesion.puede('CONTABILIDAD'))
+  protected readonly puedeCerrar = computed(() => this.sesion.puede('CIERRE_DIARIO_EJECUTAR'))
   protected readonly formularioAbierto = signal(false)
   protected readonly dia = formatearDia
   protected readonly l = crearListadoPorCursor({

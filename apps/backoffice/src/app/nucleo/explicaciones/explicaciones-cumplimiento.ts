@@ -24,6 +24,12 @@ export const moduloCumplimientoExplicacion: ExplicacionDeModulo = {
       negocio:
         'Verificación de que cada persona sea realmente quien dice ser. Protege a la comunidad contra la suplantación de identidad (que alguien use el carnet de otra persona para sacar dinero o estafar a un grupo). El usuario común tiene la certeza de que todos sus compañeros de ahorro son personas reales y verificadas.',
     },
+    '/cumplimiento/negocios': {
+      sistemas:
+        'Expedientes KYB de los negocios (CU-143) en solo lectura. Los documentos se abren con `DOCUMENTO_IDENTIDAD_VER` y un motivo obligatorio; cada apertura queda en el registro de accesos. Cargar y decidir el alta exige `PUBLICIDAD_ANUNCIANTES`.',
+      negocio:
+        'Los documentos de un negocio pueden traer la cédula de su representante. Por eso los abre solo Cumplimiento, diciendo para qué, y Publicidad ve nada más que están presentados.',
+    },
     '/cumplimiento/alertas': {
       sistemas:
         'Bandeja de alertas de monitoreo transaccional (CU-97). Se disparan cuando una cuenta supera los umbrales de acumulación mensual (PCC-01), realiza transacciones fraccionadas para eludir límites (pitufeo) o coincide con Personas Expuestas Políticamente (PEP). Exige permiso `CUMPLIMIENTO_ALERTAS`.',
@@ -53,6 +59,12 @@ export const moduloCumplimientoExplicacion: ExplicacionDeModulo = {
         'Generación, validación y remisión de reportes regulatorios periódicos a la UIF (CU-43): Registro de Operaciones en Efectivo o Equivalentes (PCC-01), Registro de Operaciones Grandes (ROG) y Reporte de Operaciones Sospechosas (ROS). Valida formato XML/JSON con firma digital.',
       negocio:
         'Envío de informes oficiales a la Unidad de Investigaciones Financieras. Cumple el mandato de la ley de informar mensualmente las operaciones que superan los topes legales, manteniendo a AportaYa como una entidad financiera tecnológica transparente y regulada.',
+    },
+    '/cumplimiento/uif/operaciones': {
+      sistemas:
+        'Formularios generados por operación (CU-41 y CU-42) y control independiente de los que faltan. Las operaciones llegan del libro de billetera por evento y una puesta al día recupera las que no llegaron. Cada página deja rastro de lectura por persona.',
+      negocio:
+        'Muestra qué operaciones alcanzaron un umbral de la norma y si falta algún formulario o alguna medición antes de armar el reporte del mes. Es información reservada: nunca se le comenta a la persona.',
     },
     '/cumplimiento/uif/requerimientos': {
       sistemas:

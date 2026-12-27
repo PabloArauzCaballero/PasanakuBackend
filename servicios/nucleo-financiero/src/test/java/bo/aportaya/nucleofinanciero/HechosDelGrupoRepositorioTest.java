@@ -9,13 +9,20 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * F4.L5.M52 · la lectura de servicio de los hechos de un grupo contra PostgreSQL real. Los asientos se escriben como los
@@ -31,8 +38,14 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
     private static final OffsetDateTime DESDE = OffsetDateTime.of(2026, 12, 1, 0, 0, 0, 0, ZoneOffset.UTC);
     private static final OffsetDateTime HASTA = DESDE.plusDays(30);
 
-    private final ConsultarHechosDelGrupo consulta =
-            new ConsultarHechosDelGrupo(new Datos(dsl), new HechosDelGrupoRepositorio());
+    /** El codigo bajo prueba entra con el rol de su servicio (ADR-093); las fixturas, como dueno. */
+    private static final javax.sql.DataSource SERVICIO = ComoElServicio.conRol("svc_nucleo_financiero");
+
+    private final TransactionTemplate comoServicio =
+            new TransactionTemplate(new DataSourceTransactionManager(SERVICIO));
+    private final ConsultarHechosDelGrupo consulta = new ConsultarHechosDelGrupo(
+            new Datos(DSL.using(new TransactionAwareDataSourceProxy(SERVICIO), SQLDialect.POSTGRES)),
+            new HechosDelGrupoRepositorio());
 
     private static ContextoSesion transparencia() {
         return ContextoSesion.de(
@@ -95,7 +108,7 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
             String origen, UUID grupo, OffsetDateTime fecha, String estado, UUID reversa, Pata... patas) {
         UUID id = UUID.randomUUID();
         dslFixtura.transaction(config -> {
-            var t = org.jooq.impl.DSL.using(config);
+            var t = DSL.using(config);
             t.execute(
                     """
                     INSERT INTO nucleo_financiero.asiento_contable
@@ -139,7 +152,7 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
         UUID primero = asiento(grupo, DESDE.plusDays(1), "CONFIRMADO", caja, pasivo, "500.00", "BOB");
         UUID segundo = asiento(grupo, DESDE.plusDays(2), "CONFIRMADO", caja, pasivo, "20.50", "BOB");
 
-        var hechos = transaccion.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
+        var hechos = comoServicio.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
 
         assertThat(hechos).extracting(ConsultarHechosDelGrupo.Asiento::id).containsExactly(primero, segundo);
         assertThat(hechos.get(0).porMoneda()).singleElement().satisfies(p -> {
@@ -167,7 +180,7 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
         asientoDe("COMISION", grupo, DESDE.plusDays(7), "CONFIRMADO", null, new Pata(caja, pasivo, "7.00", "BOB"));
         UUID reverso = asiento(grupo, DESDE.plusDays(4), "REVERSADO", contra, new Pata(caja, pasivo, "5.00", "BOB"));
 
-        var hechos = transaccion.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
+        var hechos = comoServicio.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
 
         assertThat(hechos).extracting(ConsultarHechosDelGrupo.Asiento::id).containsExactly(enElBordeInferior, reverso);
     }
@@ -177,7 +190,7 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
     void vacioYDosMonedas() {
         UUID grupo = grupo();
         List<ConsultarHechosDelGrupo.Asiento> ninguno =
-                transaccion.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
+                comoServicio.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
         assertThat(ninguno).isEmpty();
 
         UUID cajaBob = contable.cuentaDeMovimiento(codigo(), "ACTIVO", "DEUDORA", "BOB");
@@ -188,7 +201,7 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
         asiento(grupo, DESDE.plusDays(1), "CONFIRMADO", cajaBob, pasivoBob, "700.00", "BOB");
         asiento(grupo, DESDE.plusDays(2), "CONFIRMADO", cajaUsd, pasivoUsd, "100.00", "USD");
 
-        var hechos = transaccion.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
+        var hechos = comoServicio.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
 
         assertThat(hechos).hasSize(2);
         assertThat(hechos)
@@ -206,13 +219,63 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
         UUID grupo = UUID.randomUUID();
         var erp = ContextoSesion.de(
                 UUID.randomUUID(), "SERVICIO_ERP", new Traza(UUID.randomUUID().toString()));
-        assertThatThrownBy(() -> transaccion.execute(t -> consulta.de(grupo, DESDE, HASTA, erp)))
+        assertThatThrownBy(() -> comoServicio.execute(t -> consulta.de(grupo, DESDE, HASTA, erp)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("SERVICIO_TRANSPARENCIA");
-        assertThatThrownBy(() -> transaccion.execute(t -> consulta.de(grupo, HASTA, DESDE, transparencia())))
+        assertThatThrownBy(() -> comoServicio.execute(t -> consulta.de(grupo, HASTA, DESDE, transparencia())))
                 .isInstanceOf(ErrorDeNegocio.class);
-        assertThatThrownBy(
-                        () -> transaccion.execute(t -> consulta.de(grupo, DESDE, DESDE.plusDays(367), transparencia())))
+        assertThatThrownBy(() ->
+                        comoServicio.execute(t -> consulta.de(grupo, DESDE, DESDE.plusDays(367), transparencia())))
+                .isInstanceOf(ErrorDeNegocio.class);
+    }
+
+    @Test
+    @DisplayName("primer hecho: el mas viejo de los sellables; vacio sin asientos; otra identidad se rechaza")
+    void primero() {
+        UUID grupo = grupo();
+        Optional<OffsetDateTime> ninguno = comoServicio.execute(t -> consulta.primero(grupo, transparencia()));
+        assertThat(ninguno).isEmpty();
+        UUID caja = contable.cuentaDeMovimiento(codigo(), "ACTIVO", "DEUDORA");
+        UUID pasivo = contable.cuentaDeMovimiento(codigo(), "PASIVO", "ACREEDORA");
+        asiento(grupo, DESDE.plusDays(5), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE.plusDays(2), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE.plusDays(1), "BORRADOR", caja, pasivo, "1.00", "BOB");
+        asientoDe("AJUSTE", grupo, DESDE, "CONFIRMADO", null, new Pata(caja, pasivo, "1.00", "BOB"));
+        asiento(grupo(), DESDE.minusDays(9), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+
+        Optional<OffsetDateTime> primero = comoServicio.execute(t -> consulta.primero(grupo, transparencia()));
+        assertThat(primero).hasValueSatisfying(f -> assertThat(f.toInstant())
+                .isEqualTo(DESDE.plusDays(2).toInstant()));
+        var erp = ContextoSesion.de(
+                UUID.randomUUID(), "SERVICIO_ERP", new Traza(UUID.randomUUID().toString()));
+        assertThatThrownBy(() -> comoServicio.execute(t -> consulta.primero(grupo, erp)))
+                .isInstanceOf(ErrorDeNegocio.class);
+    }
+
+    @Test
+    @DisplayName("conteo por grupo: solo sellables anteriores al corte, por grupo ascendente y a partir del cursor")
+    void porGrupo() {
+        UUID grupo = grupo();
+        UUID caja = contable.cuentaDeMovimiento(codigo(), "ACTIVO", "DEUDORA");
+        UUID pasivo = contable.cuentaDeMovimiento(codigo(), "PASIVO", "ACREEDORA");
+        asiento(grupo, DESDE, "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE.plusDays(1), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE.plusDays(2), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE, "BORRADOR", caja, pasivo, "1.00", "BOB");
+        asientoDe("AJUSTE", grupo, DESDE, "CONFIRMADO", null, new Pata(caja, pasivo, "1.00", "BOB"));
+        var corte = DESDE.plusDays(2);
+
+        List<ConsultarHechosDelGrupo.Conteo> todos =
+                comoServicio.execute(t -> consulta.porGrupo(corte, Optional.empty(), 500, transparencia()));
+        assertThat(todos).contains(new ConsultarHechosDelGrupo.Conteo(grupo, 2));
+        assertThat(todos).extracting(c -> c.grupoId().toString()).isSorted();
+        List<ConsultarHechosDelGrupo.Conteo> despues =
+                comoServicio.execute(t -> consulta.porGrupo(corte, Optional.of(grupo), 500, transparencia()));
+        assertThat(despues).extracting(ConsultarHechosDelGrupo.Conteo::grupoId).allSatisfy(g -> assertThat(g.toString())
+                .isGreaterThan(grupo.toString()));
+        var erp = ContextoSesion.de(
+                UUID.randomUUID(), "SERVICIO_ERP", new Traza(UUID.randomUUID().toString()));
+        assertThatThrownBy(() -> comoServicio.execute(t -> consulta.porGrupo(corte, Optional.empty(), 1, erp)))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 }

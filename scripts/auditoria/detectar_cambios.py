@@ -34,7 +34,7 @@ TODAS = (
 
 def rutas_cambiadas(base: str, head: str) -> list[str]:
     salida = subprocess.check_output(
-        ["git", "-C", str(ROOT), "diff", "--name-only", f"{base}...{head}"],
+        ["git", "-C", str(ROOT), "-c", "core.quotePath=false", "diff", "--name-only", f"{base}...{head}"],
         text=True,
     )
     return [line.replace("\\", "/") for line in salida.splitlines() if line]

@@ -1,0 +1,77 @@
+$ scripts/probar_registro_nginx.sh
+PASS  movil (API 200): responde
+PASS  movil (API 200): el dato no queda escrito
+PASS  movil (API 200): la ruta y el estado si
+PASS  movil (API 200): la pagina tambien
+PASS  movil (API 200): el enlace mal armado se corta en el signo
+PASS  movil (API 200): el identificador sin forma no se copia
+PASS  movil (API 200): el identificador con forma si
+PASS  movil (API 502): responde
+PASS  movil (API 502): el dato no queda escrito
+PASS  movil (API 502): la ruta y el estado si
+PASS  movil (API 502): la pagina tambien
+PASS  movil (API 502): el enlace mal armado se corta en el signo
+PASS  movil (API 502): el identificador sin forma no se copia
+PASS  movil (API 502): el identificador con forma si
+PASS  backoffice (API 200): responde
+PASS  backoffice (API 200): el dato no queda escrito
+PASS  backoffice (API 200): la ruta y el estado si
+PASS  backoffice (API 200): la pagina tambien
+PASS  backoffice (API 200): el enlace mal armado se corta en el signo
+PASS  backoffice (API 200): el identificador sin forma no se copia
+PASS  backoffice (API 200): el identificador con forma si
+PASS  backoffice (API 502): responde
+PASS  backoffice (API 502): el dato no queda escrito
+PASS  backoffice (API 502): la ruta y el estado si
+PASS  backoffice (API 502): la pagina tambien
+PASS  backoffice (API 502): el enlace mal armado se corta en el signo
+PASS  backoffice (API 502): el identificador sin forma no se copia
+PASS  backoffice (API 502): el identificador con forma si
+PASS  portal-socios (API 200): responde
+PASS  portal-socios (API 200): el dato no queda escrito
+PASS  portal-socios (API 200): la ruta y el estado si
+PASS  portal-socios (API 200): la pagina tambien
+PASS  portal-socios (API 200): el enlace mal armado se corta en el signo
+PASS  portal-socios (API 200): el identificador sin forma no se copia
+PASS  portal-socios (API 200): el identificador con forma si
+PASS  portal-socios (API 502): responde
+PASS  portal-socios (API 502): el dato no queda escrito
+PASS  portal-socios (API 502): la ruta y el estado si
+PASS  portal-socios (API 502): la pagina tambien
+PASS  portal-socios (API 502): el enlace mal armado se corta en el signo
+PASS  portal-socios (API 502): el identificador sin forma no se copia
+PASS  portal-socios (API 502): el identificador con forma si
+TODO PASS
+
+$ despliegue/kong/probar_registro.sh <imagen de dev, y tres veces la nueva>
+== nuevo
+PASS  Kong arranca
+PASS  servicio caido: /api/v1/cumplimiento/contratos/vigentes
+PASS  servicio caido: /api/v1/grupos/sorteos/abc/paquete
+FAIL  el dato no queda escrito: esperaba «0», obtuve «10»
+PASS  la falla si, con a quien se llamo y el rid
+HAY FALLAS
+== d1-registro
+PASS  Kong arranca
+PASS  servicio caido: /api/v1/cumplimiento/contratos/vigentes
+PASS  servicio caido: /api/v1/grupos/sorteos/abc/paquete
+PASS  el dato no queda escrito
+PASS  la falla si, con a quien se llamo y el rid
+TODO PASS
+== d1-registro
+PASS  Kong arranca
+PASS  servicio caido: /api/v1/cumplimiento/contratos/vigentes
+PASS  servicio caido: /api/v1/grupos/sorteos/abc/paquete
+PASS  el dato no queda escrito
+PASS  la falla si, con a quien se llamo y el rid
+TODO PASS
+== d1-registro
+PASS  Kong arranca
+PASS  servicio caido: /api/v1/cumplimiento/contratos/vigentes
+PASS  servicio caido: /api/v1/grupos/sorteos/abc/paquete
+PASS  el dato no queda escrito
+PASS  la falla si, con a quien se llamo y el rid
+TODO PASS
+
+$ despliegue/kong/probar_guardia.sh <imagen nueva>   (última línea)
+GUARDIA OK: aportaya/kong:d1-registro no arranca con la pasarela simulada fuera de local/test

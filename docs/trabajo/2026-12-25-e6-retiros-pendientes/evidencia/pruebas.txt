@@ -1,0 +1,6 @@
+backoffice, con la rama de E1 unida (3461e1566) y los clientes regenerados
+yarn typecheck                                                    -> sin errores
+yarn lint                                                         -> TODO OK
+yarn test:front                                                   -> Tests  1855 passed (1855)
+yarn test:a11y                                                    -> Tests  110 passed (110)
+playwright test visual-retiros-pendientes tablero-y-permisos      -> 38 passed (1.5m)

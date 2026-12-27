@@ -1,0 +1,56 @@
+{
+ "productor": "publicidad",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "Lo que le pasó a una compra de la tienda (CU-139, CU-167): aviso a quien compró y a quienes atienden las ventas de esa sucursal. Productor: AvisosDeCompra por el outbox, en la misma transacción que cambia la compra; probado por CU139AvisosDeCompraTest. Consumidor: ConsumidorDeMovimientosKafka (E12). Un hecho que no se conoce no avisa a nadie.",
+ "topico": "aportaya.publicidad.compra_actualizada",
+ "tipo": "publicidad.compra_actualizada",
+ "agregado": "compra_a_aliado",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "compraId": "uuid de la compra",
+  "socioId": "uuid del negocio",
+  "compradorId": "uuid de usuario de quien compró",
+  "destinatariosDelNegocio": "uuid de usuario, de 0 a 20, sin repetidos; con más personas salen varios eventos iguales con otras personas",
+  "hecho": "uno de `hechos`",
+  "version": "entero de 1 a 10, creciente en la vida de una compra",
+  "ocurridoEn": "ISO-8601 con zona"
+ },
+ "hechos": {
+  "EN_CONFIRMACION": "hace entre 12 y 17 minutos que no se sabe si su saldo se apartó. A quien compró: «Tu compra está en confirmación. No compres de nuevo». Al negocio, nada",
+  "APARTADA": "venta nueva, al negocio",
+  "CONFIRMADA": "se supo sola que el saldo se apartó. A quien compró: «Tu compra quedó confirmada». Al negocio, nada (ya recibió APARTADA)",
+  "ENTREGADA": "el negocio confirmó la entrega con el código",
+  "PAGO_RECHAZADO": "núcleo no permitió pagarle al negocio: lo revisa el equipo",
+  "PAGO_ACREDITADO": "el negocio cobró",
+  "CANCELADA": "la canceló quien compró; su saldo volvió",
+  "VENCIDA": "venció sin entregarse; el saldo volvió",
+  "NO_REALIZADA": "se supo que no se apartó nada. A quien compró: «Tu compra no se hizo y no se te cobró». Al negocio, nada",
+  "PAGO_REVERTIDO": "se reversó el pago de una compra entregada"
+ },
+ "consumidorExige": [
+  "compraId",
+  "compradorId",
+  "destinatariosDelNegocio",
+  "hecho"
+ ],
+ "ejemplo": {
+  "compraId": "ea000000-0000-4000-8000-000000000061",
+  "socioId": "ea000000-0000-4000-8000-000000000062",
+  "compradorId": "ea000000-0000-4000-8000-000000000063",
+  "destinatariosDelNegocio": [
+   "ea000000-0000-4000-8000-000000000064"
+  ],
+  "hecho": "APARTADA",
+  "version": 2,
+  "ocurridoEn": "2026-12-25T12:00:00Z"
+ },
+ "garantias": [
+  "sin importes, producto, nombres ni código de entrega",
+  "se publica en la misma transacción que cambia la compra",
+  "sin nadie del negocio a quien avisar se publica igual, con la lista vacía"
+ ]
+}

@@ -79,7 +79,7 @@ class CU50ConciliacionesTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "Dada una custodia en BOB con cierres del día · Cuando Tesorería concilia desde el backoffice con el saldo del extracto y el tránsito · Entonces el saldo de dinero electrónico registrado es el que calcula el servidor, no uno enviado por el cliente")
+            "Dada una custodia en BOB con cierres del día · Cuando Contabilidad concilia desde el backoffice con el saldo del extracto y el tránsito · Entonces el saldo de dinero electrónico registrado es el que calcula el servidor, no uno enviado por el cliente")
     void elServidorCalculaElEmitido() {
         UUID cc = custodiaConCierres(hoy());
         ContextoSesion ctx = operador(fixtura.usuario());

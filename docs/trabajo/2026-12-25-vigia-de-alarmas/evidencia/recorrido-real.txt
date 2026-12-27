@@ -1,0 +1,43 @@
+Procesos reales: PostgreSQL 16, identidad, notificaciones, Prometheus y el servicio alarmas del compose. Cuentas sinteticas.
+Los numeros de alarma se escribieron con el reparto final: en la primera corrida la prueba se llamaba 41.
+
+== 15:50:31 alarma de prueba a pedido
+Pedida. En un minuto suena ALR-43 en la campana de Sistemas. Procedimiento: ALR-43.
+== 15:51:37 entra una operadora con rol SYSTEMS_ADMIN
+campana de SYSTEMS_ADMIN: 200
+  Alarma: prueba de alarmas | leido: False
+  Alarma: cotizacion por vencer | leido: False
+  Alarma: servicio sin senal | leido: False
+ mensaje: Esto es una prueba: no pasó nada. Marcá este aviso como leído para dejar constancia de que te llegó. Severidad: critica. Procedimiento: ALR-43. El límite que la dispara es provisorio.
+marcar leido: 200 lo vio la operadora que entro: True
+== 15:51:38 se apaga el contenedor alarmas
+ultima senal 15:50:49
+== 16:02:45 con el contenedor alarmas todavia apagado
+ultima senal 15:50:49
+16:01:25 ADMIN_PLATAFORMA · Las alarmas dejaron de revisarse
+16:01:25 SYSTEMS_ADMIN · Las alarmas dejaron de revisarse
+== 16:04:01 vuelve el contenedor alarmas
+16:01:25 ADMIN_PLATAFORMA · Las alarmas dejaron de revisarse
+16:01:25 SYSTEMS_ADMIN · Las alarmas dejaron de revisarse
+16:02:53 ADMIN_PLATAFORMA · Las alarmas volvieron a revisarse
+16:02:53 SYSTEMS_ADMIN · Las alarmas volvieron a revisarse
+== 16:12:12 con la operacion de correo de E13 (ec33ec3e7) y el correo encendido: otra prueba
+Pedida. En un minuto suena ALR-43 en la campana de Sistemas. Procedimiento: ALR-43.
+evento de identidad: identidad.aviso_a_superusuarios_solicitado [{"codigo": "ALR-43", "situacion": "DISPARADA"}] destinatarios 3
+pedidos contados hoy: 1
+
+Segunda corrida, con la punta aprobada de E13 (0816491d8), su contrato final y el evento de ALR-44.
+== 16:31:03 otra prueba a pedido
+Pedida. En un minuto suena ALR-43 en la campana de Sistemas. Procedimiento: ALR-43.
+identidad: [{"codigo": "ALR-43", "prueba": true, "situacion": "DISPARADA"}] a 3 personas
+== 16:32:14 se apaga el contenedor alarmas
+== 10 minutos y 22 segundos despues de la ultima senal (16:31:31). Lo que publica notificaciones:
+16:29:50 PUBLICADO {"codigo": "ALR-44", "situacion": "DISPARADA", "ultimaSenalEn": "2026-12-25T16:13:17.548789Z"}
+16:30:36 PUBLICADO {"codigo": "ALR-44", "situacion": "RESUELTA", "ultimaSenalEn": "2026-12-25T16:13:17.548789Z"}
+16:41:53 PUBLICADO {"codigo": "ALR-44", "situacion": "DISPARADA", "ultimaSenalEn": "2026-12-25T16:31:31.371225Z"}
+Lo que identidad pide mandar por correo (los topicos se crearon a las 16:44 en este Kafka local; hasta ahi los eventos esperaron):
+16:30:36 [{"codigo": "ALR-43", "prueba": true, "situacion": "RESUELTA"}] a 3 personas
+16:31:31 [{"codigo": "ALR-43", "prueba": true, "situacion": "DISPARADA"}] a 3 personas
+16:44:08 [{"codigo": "ALR-44", "prueba": false, "situacion": "DISPARADA"}] a 3 personas
+16:44:08 [{"codigo": "ALR-44", "prueba": false, "situacion": "RESUELTA"}] a 3 personas
+16:44:09 [{"codigo": "ALR-44", "prueba": false, "situacion": "DISPARADA"}] a 3 personas

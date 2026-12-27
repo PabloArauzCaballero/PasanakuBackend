@@ -1,0 +1,11 @@
+{
+ "estado": "DOBLE DECLARADO (regla 65): acordado entre E12 y E3 el 2026-12-25; todavia no esta en dev. Se borra cuando llegue contratos/pactos/publicidad-notificaciones-reclamo-de-entrega-abierto.json.",
+ "topico": "aportaya.publicidad.reclamo_de_entrega_abierto",
+ "ejemplo": {
+  "reclamoId": "ea000000-0000-4000-8000-000000000331",
+  "compraId": "ea000000-0000-4000-8000-000000000332",
+  "clienteId": "ea000000-0000-4000-8000-000000000333",
+  "responderHasta": "2026-12-30T23:59:59-04:00",
+  "ocurridoEn": "2026-12-25T12:00:00Z"
+ }
+}

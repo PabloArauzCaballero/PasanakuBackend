@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.transparencia.aplicacion.CU72SellarBloque.Hecho;
 import bo.aportaya.transparencia.dominio.puertos.HechosDelMayor;
+import bo.aportaya.transparencia.dominio.puertos.HechosRechazados;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -14,12 +15,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -33,13 +37,22 @@ import org.springframework.web.client.RestClient;
  * sesion (regla 98.6). Tiempo maximo y circuit breaker por dueno ({@link ClienteConCircuito}); sin reintento: sellar se
  * reintenta entero.
  *
- * <p>FALLBACK declarado (falla CERRADO): sin credencial, red caida, timeout, circuito abierto, cualquier 4xx o 5xx, cuerpo
- * ilegible, un hecho mal formado o la respuesta de OTRO grupo o periodo → vacio, y CU-72 no sella. Un grupo sin hechos
+ * <p>FALLBACK declarado (falla CERRADO): sin credencial, red caida, timeout, circuito abierto, 5xx, cuerpo ilegible, un
+ * hecho mal formado o la respuesta de OTRO grupo o periodo → vacio, y CU-72 no sella. Un pedido que el dueno RECHAZA (4xx,
+ * salvo los que se arreglan solos: ver {@link #PASAJEROS}) sale como {@link HechosRechazados} con su codigo. Un grupo sin hechos
  * es una respuesta VALIDA (lista vacia): quien sella decide que un bloque vacio no se firma. Nunca se supone «no hubo
  * nada» ni «no hay excepciones» porque el dueno no contesto.
  */
 @Component
 public class HechosDelMayorPorHttp implements HechosDelMayor {
+
+    /**
+     * 4xx que no hablan del pedido: el token se renueva (401), el dueno todavia no publico la ruta en este despliegue (404:
+     * un grupo sin hechos responde 200), tardo (408) o pidio esperar (429).
+     */
+    private static final Set<Integer> PASAJEROS = Set.of(401, 404, 408, 429);
+
+    private static final Pattern CODIGO = Pattern.compile("\"codigo\"\\s*:\\s*\"(AP-[A-Z0-9-]{1,20})\"");
 
     private final ClienteConCircuito mayor;
     private final ClienteConCircuito aportes;
@@ -87,6 +100,29 @@ public class HechosDelMayorPorHttp implements HechosDelMayor {
         return abiertas.map(n -> new HechosDelPeriodo(hechos.get(), n));
     }
 
+    @Override
+    public Optional<PrimerHecho> primero(UUID grupoId) {
+        return pedir(mayor, rest -> rest.get().uri(u -> u.path("/contabilidad/grupos/{grupoId}/hechos/primero")
+                        .build(grupoId)))
+                .flatMap(cuerpo -> leerPrimero(cuerpo, grupoId));
+    }
+
+    /** Sin {@code ocurridoEn} no hay hechos todavia; con uno que no es una fecha, no se pudo saber. */
+    static Optional<PrimerHecho> leerPrimero(JsonNode cuerpo, UUID grupoId) {
+        if (!grupoId.toString().equals(cuerpo.path("grupoId").asText(null))) {
+            return Optional.empty();
+        }
+        var cuando = cuerpo.path("ocurridoEn");
+        if (cuando.isMissingNode() || cuando.isNull()) {
+            return Optional.of(PrimerHecho.ninguno());
+        }
+        try {
+            return Optional.of(new PrimerHecho(Optional.of(OffsetDateTime.parse(cuando.asText()))));
+        } catch (DateTimeParseException ilegible) {
+            return Optional.empty();
+        }
+    }
+
     private Optional<JsonNode> pedir(
             ClienteConCircuito cliente, Function<RestClient, RestClient.RequestHeadersSpec<?>> peticion) {
         var token = servicio.vigente();
@@ -98,6 +134,18 @@ public class HechosDelMayorPorHttp implements HechosDelMayor {
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
                     .retrieve()
                     .body(JsonNode.class)));
+        } catch (HttpClientErrorException rechazo) {
+            if (PASAJEROS.contains(rechazo.getStatusCode().value())) {
+                return Optional.empty();
+            }
+            // Solo el codigo del contrato de errores: el resto del cuerpo ajeno no viaja a la bitacora (regla 90.2).
+            var codigo = CODIGO.matcher(rechazo.getResponseBodyAsString());
+            throw new HechosRechazados(
+                    cliente == mayor ? "nucleo-financiero" : "aportes",
+                    rechazo.getStatusCode().value(),
+                    codigo.find()
+                            ? codigo.group(1)
+                            : "HTTP " + rechazo.getStatusCode().value());
         } catch (RuntimeException noSePudo) {
             return Optional.empty();
         }

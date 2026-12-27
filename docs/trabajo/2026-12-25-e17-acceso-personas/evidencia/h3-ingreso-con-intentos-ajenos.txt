@@ -1,0 +1,21 @@
+# CU-04 §2a · las claves equivocadas de otro no dejan afuera a la persona
+# Kong 3.9 con la configuracion de IP real del despliegue, identidad y notificaciones reales, PostgreSQL 16 con los roles svc_*, Kafka 7.7.1.
+# Personas sinteticas; el correo fue un doble. Las redes se simularon con X-Forwarded-For desde una IP de confianza, como el proxy del despliegue.
+# Limite: Kong con una sola ruta y sin su limite de intentos, para que lo que se ve sea el freno de identidad. No paso por la app.
+PASS 0 la duena entra desde su telefono · (200, None)
+PASS 1 200 claves malas desde 200 redes: ninguna entra
+PASS 2 mientras tanto la duena entro las 10 veces que probo · 10
+PASS 3 la cuenta no quedo bloqueada
+PASS 4 una cuenta que no existe contesta lo mismo en los 200 · 0
+PASS 5 y tarda lo mismo (mediana) · (806, 806)
+PASS 6 la red que se guarda es la de la persona, no la del gateway
+PASS 7 no se puede fingir otra red
+PASS 8 pasado el techo, clave buena y clave mala contestan igual y tardan igual · (807, 807)
+PASS 9 el codigo sale solo con la clave buena · 12
+PASS 10 con clave y codigo entra desde un telefono nuevo · (200, None)
+PASS 11 y ese telefono ya es conocido · (200, None)
+PASS 12 el codigo sirve una vez · (422, 'AP-CU04-04')
+PASS 13 la duena recibe dos avisos por Kafka: al empezar y al llegar al techo
+PASS 14 la duena que se equivoca 5 veces espera, y nadie se lo confirma · AP-CU04-01
+PASS 15 pasado un minuto entra · (200, None)
+PASS 16 veinte a la vez desde un lugar: se miran cinco claves · [422]

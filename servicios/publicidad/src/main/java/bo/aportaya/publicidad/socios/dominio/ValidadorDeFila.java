@@ -19,6 +19,7 @@ public final class ValidadorDeFila {
 
     private static final Pattern PRECIO = Pattern.compile("^\\d{1,12}\\.\\d{2}$");
     private static final Pattern ENTERO = Pattern.compile("^\\d{1,9}$");
+    private static final int TITULO_MINIMO = 3; // como en el alta de a uno
     private static final int TITULO_MAXIMO = 120;
     /** Brecha L1-B1: {@code pieza_creativa.texto} es VARCHAR(300) aunque el contrato admita 1000. */
     public static final int TEXTO_MAXIMO = 300;
@@ -42,8 +43,8 @@ public final class ValidadorDeFila {
         String titulo = f.get("titulo");
         if (titulo == null) {
             e.add(new ErrorDeCelda("titulo", "OBLIGATORIO", "El titulo es obligatorio."));
-        } else if (titulo.length() > TITULO_MAXIMO) {
-            e.add(new ErrorDeCelda("titulo", "FUERA_DE_RANGO", "El titulo tiene mas de 120 caracteres."));
+        } else if (titulo.length() < TITULO_MINIMO || titulo.length() > TITULO_MAXIMO) {
+            e.add(new ErrorDeCelda("titulo", "FUERA_DE_RANGO", "El titulo va de 3 a 120 caracteres."));
         } else if (titulosPrevios.contains(titulo.toLowerCase(java.util.Locale.ROOT))) {
             e.add(new ErrorDeCelda("titulo", "DUPLICADO", "Ese titulo ya esta en otra fila de la planilla."));
         }

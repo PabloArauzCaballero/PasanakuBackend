@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../tokens/tokens.dart';
+import 'caja_de_burbuja.dart';
 import 'pie_de_burbuja.dart';
 import 'reacciones_de_burbuja.dart';
 
@@ -96,19 +97,11 @@ class BurbujaDeMensaje extends StatelessWidget {
               child: GestureDetector(
                 onLongPress: onAcciones,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: r != null
-                        ? Colors.transparent
-                        : (esMia ? t.brandBg : t.surface2),
-                    border: r != null ? Border.all(color: t.border) : null,
-                    borderRadius: BorderRadiusDirectional.only(
-                      topStart: const Radius.circular(Radios.lg),
-                      topEnd: const Radius.circular(Radios.lg),
-                      bottomStart: Radius.circular(
-                        esMia ? Radios.lg : Radios.sm,
-                      ),
-                      bottomEnd: Radius.circular(esMia ? Radios.sm : Radios.lg),
-                    ),
+                  decoration: cajaDeBurbuja(
+                    t,
+                    esMia: esMia,
+                    retirada: r != null,
+                    fallo: estado == EstadoDeEnvio.noSeEnvio,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(Espacio.s3),

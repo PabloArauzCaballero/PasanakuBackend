@@ -101,6 +101,32 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
     }
 
     @Test
+    @DisplayName(
+            "evento duplicado · el aviso de varios ingresos fallidos sale por todos sus canales, una vez, y dice que hacer")
+    void intentosDeIngreso() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID persona = fixtura.usuario();
+            UUID eventoId = UUID.randomUUID();
+            var aviso = Aviso.deV1(
+                    "1",
+                    "INTENTOS_DE_INGRESO",
+                    "IN_APP",
+                    "INGRESO_FALLIDO_REPETIDO",
+                    persona,
+                    List.of(persona),
+                    UUID.randomUUID());
+            assertThat(comoServicio(() -> avisos.registrar(eventoId, aviso))).isEqualTo(Resultado.DESPACHADO);
+            assertThat(comoServicio(() -> avisos.registrar(eventoId, aviso))).isEqualTo(Resultado.DUPLICADO);
+            assertThat(dsl.fetch("SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", persona)
+                            .getValues("resumen", String.class))
+                    .singleElement()
+                    .asString()
+                    .contains("25/12/2026 10:00", "Tu cuenta sigue funcionando")
+                    .doesNotContain("{{");
+        });
+    }
+
+    @Test
     @DisplayName("rechaza · el aviso de clave con el canal de otro aviso se rechaza sin consumir")
     void conCanalAjeno() {
         UUID persona = UUID.randomUUID();

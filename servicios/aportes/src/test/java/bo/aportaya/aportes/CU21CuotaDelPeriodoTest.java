@@ -29,7 +29,8 @@ class CU21CuotaDelPeriodoTest extends BaseDeCalendario {
     private static final LocalDate GRACIA = LocalDate.of(2026, 6, 15);
 
     private CU21AbrirCuotaDelPeriodo abridor() {
-        return new CU21AbrirCuotaDelPeriodo(new Datos(dsl), consumidos, generador(), mora(Reloj.delSistema()));
+        return new CU21AbrirCuotaDelPeriodo(
+                new Datos(dsl), consumidos, generador(), mora(Reloj.delSistema()), retirados(Reloj.delSistema()));
     }
 
     private CU21AbrirCuotaDelPeriodo.Salida procesarConRolReal(PeriodoAbierto e) {

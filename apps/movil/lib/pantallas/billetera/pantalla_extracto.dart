@@ -1,5 +1,3 @@
-import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart'
-    show SalidaExtracto;
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
@@ -12,11 +10,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/cu15_emitir_extracto.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
+import 'eleccion_de_periodo.dart';
 import 'recargable.dart';
-import 'boton_de_certificado.dart';
-import 'lista_del_extracto.dart';
-import 'tarjeta_de_extracto.dart';
+import 'resultado_del_extracto.dart';
 import 'textos.dart';
+import 'textos_del_extracto.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
 
 /// CU-15 — extracto y certificado de saldo del período elegido. El importe final se
@@ -44,7 +42,7 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
     final ahora = DateTime.now();
     final elegido = await showDateRangePicker(
       context: context,
-      firstDate: ahora.subtract(const Duration(days: 365)),
+      firstDate: ahora.subtract(const Duration(days: 365 * 5)),
       lastDate: ahora,
     );
     if (elegido != null) setState(() => _rango = elegido);
@@ -53,13 +51,11 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
   /// La acción de elegir fechas. Sin período es la única acción de la pantalla y va dentro
   /// del vacío que la explica; con período pasa arriba, en tono menor. La guía la señala
   /// en los dos casos.
-  Widget _botonDePeriodo({required bool primario}) => MarcaDeTutorial(
+  Widget _botonDePeriodo({String? texto}) => MarcaDeTutorial(
     id: 'billetera.extracto',
     hijo: Boton(
-      texto: primario
-          ? TextosBilletera.generarExtracto
-          : TextosBilletera.elegirOtroPeriodo,
-      variante: primario ? BotonVariante.primario : BotonVariante.secundario,
+      texto: texto ?? TextosBilletera.elegirOtroPeriodo,
+      variante: BotonVariante.secundario,
       expandido: true,
       onPressed: _elegirPeriodo,
     ),
@@ -78,7 +74,7 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
               const CabeceraDeSeccion(titulo: TextosBilletera.extracto),
               if (rango != null) ...[
                 const SizedBox(height: Espacio.s2),
-                _botonDePeriodo(primario: false),
+                _botonDePeriodo(),
               ],
               const SizedBox(height: Espacio.s4),
               // Deslizar hacia abajo vuelve a pedir el extracto elegido (2026-10-19).
@@ -106,7 +102,12 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
                           icono: IconosDeMarca.periodo,
                           titulo: TextosBilletera.elegiUnPeriodo,
                           mensaje: TextosBilletera.sinExtractoDetalle,
-                          accion: _botonDePeriodo(primario: true),
+                          accion: EleccionDePeriodo(
+                            alElegir: (r) => setState(() => _rango = r),
+                            otrasFechas: _botonDePeriodo(
+                              texto: TextosDelExtracto.elegirFechas,
+                            ),
+                          ),
                         )
                       : EstadoDePantalla(
                           valor: ref.watch(
@@ -119,9 +120,11 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
                             ),
                           ),
                           etiquetaDeCarga: TextosBilletera.generandoExtracto,
+                          // Un mes quieto también tiene su saldo y se puede bajar: lo vacío
+                          // es solo la lista, que ya lo dice.
                           mensajeVacio:
                               TextosBilletera.sinMovimientosEnElPeriodo,
-                          vacio: (e) => (e.cantidadMovimientos ?? 0) == 0,
+                          vacio: (_) => false,
                           reintentar: () => ref.invalidate(
                             extractoProvider(
                               ParametrosExtracto(
@@ -131,49 +134,23 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
                               ),
                             ),
                           ),
-                          exito: (e) =>
-                              _Extracto(cuentaId: widget.cuentaId, extracto: e),
+                          exito: (e) => e.emitido
+                              ? ResultadoDelExtracto(
+                                  cuentaId: widget.cuentaId,
+                                  rango: rango,
+                                  extracto: e,
+                                )
+                              : const EstadoVacio(
+                                  icono: IconosDeMarca.sinDatos,
+                                  mensaje:
+                                      TextosDelExtracto.extractoNoDisponible,
+                                ),
                         ),
                 ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Extracto extends StatelessWidget {
-  const _Extracto({required this.cuentaId, required this.extracto});
-  final String cuentaId;
-  final SalidaExtracto extracto;
-
-  @override
-  Widget build(BuildContext context) {
-    final e = extracto;
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TarjetaDeExtracto(
-            desde: e.desde,
-            hasta: e.hasta,
-            saldoFinal: e.saldoFinal.monto,
-            moneda: e.saldoFinal.moneda.value,
-            cantidadMovimientos: e.cantidadMovimientos,
-          ),
-          const SizedBox(height: Espacio.s3),
-          BotonDeCertificado(
-            periodo: TarjetaDeExtracto.textoDelPeriodo(e.desde, e.hasta),
-            moneda: e.saldoFinal.moneda.value,
-            saldo: e.saldoFinal.monto,
-          ),
-          const SizedBox(height: Espacio.s5),
-          ListaDelExtracto(cuentaId: cuentaId, desde: e.desde, hasta: e.hasta),
-          const SizedBox(height: Espacio.s5),
-        ],
       ),
     );
   }

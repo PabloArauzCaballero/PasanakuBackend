@@ -1,0 +1,30 @@
+Kong y un servicio caído. 2026-12-25. Kong 3.9.1 real, red de Docker. Datos inventados. Nada en TEST.
+
+1) bash despliegue/kong/probar_caida.sh (kong.test.yml). Salida 0
+1) tras seis 500 que contesta el servicio, el resto sigue atendiendo: 200 200 200 200 200
+1) tras seis 502 que contesta el servicio, el resto sigue atendiendo: 200 200 200 200 200
+1) tras seis 503 que contesta el servicio, el resto sigue atendiendo: 200 200 200 200 200
+1) tras seis 504 que contesta el servicio, el resto sigue atendiendo: 200 200 200 200 200
+2) se cae y vuelve; ms desde que esta sano hasta el primer 200:
+   docker kill y start, sin pedidos (caido 3, 12 y 25 s): 20 16 18
+   docker kill y start, con pedidos (caido 3, 12 y 25 s): 18 1353 2418
+   contenedor nuevo, con otra direccion (caido 3, 12 y 25 s): 826 284 1883
+3) caido de verdad: 504 en 3019 ms · {"codigo":"AP-BOR-03","mensaje":"El servicio tardó demasiado en responder. Antes 
+   siete segundos despues: 504 en 3019 ms · {"codigo":"AP-BOR-03","mensaje":"El servicio tardó demasiado en responder.
+4) colgado: 504 en 15017 ms · {"codigo":"AP-BOR-03","mensaje":"El servicio tardó demasiado en responder. Antes de repe
+   y enseguida un pedido normal: 200
+
+2) bash despliegue/kong/probar_caida.sh kong.yml: además, dos copias de aportes. Salida 0
+5) dos copias, tras doce 503 de negocio: 0 de 20 fallan
+   una copia se cae de verdad: 0 de 40 fallan
+   vuelve esa y se va la otra: 53279 ms hasta el primer 200      <- límite conocido, ver REPORTE
+
+3) Núcleo, publicidad, PostgreSQL y Redis reales detrás de Kong; un doble firma las sesiones.
+  publicidad encendido · saldo de otra persona: 200  · billetera del negocio: 503 AP-CU148-02
+  publicidad apagado · tres aperturas de la billetera del negocio: [503 AP-CU148-02] [503 AP-CU148-02] [503 AP-CU148-02]
+  saldo de otra persona, seis veces enseguida: [200 ] [200 ] [200 ] [200 ] [200 ] [200 ]
+  vuelta 1, seis aperturas a la vez · saldo de otra persona: [200 ] [200 ] [200 ]
+  vuelta 2, seis aperturas a la vez · saldo de otra persona: [200 ] [200 ] [200 ]
+  vuelta 3, seis aperturas a la vez · saldo de otra persona: [200 ] [200 ] [200 ]
+
+4) python3 -I scripts/test_generar_gateway.py: 40, OK · probar_guardia.sh: OK

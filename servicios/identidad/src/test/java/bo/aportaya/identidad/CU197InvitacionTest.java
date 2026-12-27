@@ -132,6 +132,7 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
                     throw new IllegalStateException("proveedor caido");
                 },
                 PiezasDeOperador.bitacora(),
+                new CupoLibre(),
                 Reloj.delSistema(),
                 PiezasDeOperador.envios(datos, transaccion.getTransactionManager()),
                 false,

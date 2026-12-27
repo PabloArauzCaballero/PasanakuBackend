@@ -44,7 +44,7 @@ public class CU25DeclararIncumplimiento {
     private final CalendarioHabil calendario;
     private final int diasDeDescargo;
     private final int diasDeApelacion;
-    private final RestriccionDelExpediente restriccion;
+    private final ResueltoAFavor aFavor;
     private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
 
     public CU25DeclararIncumplimiento(
@@ -62,7 +62,7 @@ public class CU25DeclararIncumplimiento {
         this.calendario = calendario;
         this.diasDeDescargo = diasDeDescargo;
         this.diasDeApelacion = diasDeApelacion;
-        this.restriccion = new RestriccionDelExpediente(outbox);
+        this.aFavor = new ResueltoAFavor(outbox);
     }
 
     @Transactional
@@ -249,7 +249,7 @@ public class CU25DeclararIncumplimiento {
                         ahora);
             }
             if (entrada.aceptado()) {
-                restriccion.levantar(dsl, expediente, "Se acepto el descargo del expediente", ctx, ahora);
+                aFavor.aplicar(dsl, expediente, ResueltoAFavor.Origen.DESCARGO, ctx, ahora);
             }
 
             outbox.emitir(

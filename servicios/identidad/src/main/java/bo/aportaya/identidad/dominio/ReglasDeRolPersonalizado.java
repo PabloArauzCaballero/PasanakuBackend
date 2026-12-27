@@ -1,9 +1,12 @@
 package bo.aportaya.identidad.dominio;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
+import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
@@ -32,6 +35,13 @@ public final class ReglasDeRolPersonalizado {
     public static final CodigoError APROBADOR_ES_EL_PROPONENTE = CodigoError.de(CU, 12);
     public static final CodigoError ASIGNADO_QUEDARIA_EN_CONFLICTO = CodigoError.de(CU, 13);
     public static final CodigoError SOLICITUD_YA_RESUELTA = CodigoError.de(CU, 14);
+    public static final CodigoError SOLICITUD_DESACTUALIZADA = CodigoError.de(CU, 15);
+    public static final CodigoError YA_HAY_OTRA_SOLICITUD = CodigoError.de(CU, 16);
+    public static final CodigoError TITULAR_DEL_ROL = CodigoError.de(CU, 17);
+    public static final CodigoError APROBADOR_SIN_CONFIRMAR = CodigoError.de(CU, 18);
+
+    /** Cuanto espera un pedido a la segunda persona. Pasado el plazo hay que pedirlo de nuevo (ADR-095, provisorio). */
+    public static final Duration VIGENCIA_DE_LA_SOLICITUD = Duration.ofDays(7);
 
     /** El ambito unico de un rol personalizado. */
     public static final String AMBITO = AmbitoDeRol.GLOBAL.name();
@@ -60,10 +70,18 @@ public final class ReglasDeRolPersonalizado {
 
     /** Cuatro ojos si algun permiso del conjunto es {@code ALTO} o {@code CRITICO} segun el catalogo. */
     public static boolean exigeCuatroOjos(Set<String> permisos, Map<String, String> riesgoPorPermiso) {
-        return permisos.stream()
-                .map(riesgoPorPermiso::get)
-                .filter(java.util.Objects::nonNull)
-                .anyMatch(RIESGO_DE_CUATRO_OJOS::contains);
+        return !deRiesgoAlto(permisos, riesgoPorPermiso).isEmpty();
+    }
+
+    /** Los permisos del conjunto que obligan a que decida otra persona. */
+    public static Set<String> deRiesgoAlto(Set<String> permisos, Map<String, String> riesgoPorPermiso) {
+        Set<String> altos = new TreeSet<>(permisos);
+        altos.removeIf(p -> !RIESGO_DE_CUATRO_OJOS.contains(riesgoPorPermiso.getOrDefault(p, "")));
+        return altos;
+    }
+
+    public static boolean solicitudVencida(OffsetDateTime pedidaEn, OffsetDateTime ahora) {
+        return pedidaEn.plus(VIGENCIA_DE_LA_SOLICITUD).isBefore(ahora);
     }
 
     public static boolean motivoValido(String motivo) {

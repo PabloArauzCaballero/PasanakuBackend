@@ -1,0 +1,73 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarMensajesDeMiTicket",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/tickets/{ticketId}/mensajes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "mensajeId": "99000d6b-3d3a-40a3-843a-1dc8d63a1e0e",
+            "ticketId": "30ca376c-5d1d-43ac-8dd7-94c08de7db18",
+            "secuencia": 1,
+            "lado": "PERSONA",
+            "esMio": true,
+            "idCliente": "9eebe612-4b81-48e2-856a-bef0ea6d3ef4",
+            "texto": "texto",
+            "adjunto": {
+              "adjuntoId": "e9cf856c-1267-4dbe-8ba8-b8d2fc36c32a",
+              "tipoDetectado": "image/jpeg",
+              "bytes": 1
+            },
+            "enviadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayAnteriores": true,
+        "hayPosteriores": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [],
+        "hayAnteriores": false,
+        "hayPosteriores": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "mensajeId": "99000d6b-3d3a-40a3-843a-1dc8d63a1e0e",
+            "ticketId": "30ca376c-5d1d-43ac-8dd7-94c08de7db18",
+            "secuencia": 1,
+            "lado": "PERSONA",
+            "esMio": true,
+            "idCliente": "9eebe612-4b81-48e2-856a-bef0ea6d3ef4",
+            "texto": "texto",
+            "adjunto": {
+              "adjuntoId": "e9cf856c-1267-4dbe-8ba8-b8d2fc36c32a",
+              "tipoDetectado": "image/jpeg",
+              "bytes": 1
+            },
+            "enviadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayAnteriores": true,
+        "hayPosteriores": true
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU160-01",
+        "mensaje": "Demasiados tickets abiertos",
+        "detalle": {},
+        "trazaId": "traza-listarMensajesDeMiTicket-rechazo"
+      }
+    }
+  }
+}

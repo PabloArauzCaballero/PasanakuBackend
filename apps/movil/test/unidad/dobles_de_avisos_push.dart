@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aportaya_movil/dominio/puertos/registro_de_dispositivo.dart';
 import 'package:aportaya_movil/infraestructura/avisos_push_firebase.dart';
+import 'package:aportaya_movil/infraestructura/pasarela_firebase.dart';
 
 /// DOBLES declarados de `AvisosPushFirebase` (regla 65): la pasarela de Firebase (en
 /// `flutter test` no hay SDK nativo) y el registro en el backend (el endpoint de alta

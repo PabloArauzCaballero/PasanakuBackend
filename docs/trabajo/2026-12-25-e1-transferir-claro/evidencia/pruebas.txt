@@ -1,0 +1,43 @@
+# Regresión final, cinco corredores (./gradlew :servicios:<s>:{check,webTest,integrationTest,contractTest,sagaTest})
+BUILD SUCCESSFUL in 7m 24s
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 894 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 120 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+
+# Dirigidas (dentro de esa corrida)
+  ResolverDestinoTest: 3 pruebas, 0 fallas
+  HechosPorHttpAliasTest: 4 pruebas, 0 fallas
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+  CU12ClaveCompartidaTest: 22 pruebas, 0 fallas
+  CU12ConcurrenciaTest: 1 pruebas, 0 fallas
+  CU12ConfirmacionCruzadaTest: 8 pruebas, 0 fallas
+  CU12ContraTarifasRealTest: 5 pruebas, 0 fallas
+  CU12DobleGastoTest: 3 pruebas, 0 fallas
+  CU12IdempotenciaTest: 5 pruebas, 0 fallas
+  CU12PactoTarifasTest: 7 pruebas, 0 fallas
+  CU12PagoANegocioPorQrTest: 5 pruebas, 0 fallas
+  CU12PagoPorQrRechazadoTest: 6 pruebas, 0 fallas
+  CU12ProyeccionTest: 4 pruebas, 0 fallas
+  CU12QrRechazosTest: 7 pruebas, 0 fallas
+  CU12QrTest: 5 pruebas, 0 fallas
+  CU12RechazosTest: 11 pruebas, 0 fallas
+  CU12RescateTest: 10 pruebas, 0 fallas
+  CU12SegundoFactorDelPagoTest: 9 pruebas, 0 fallas
+  CU12Test: 10 pruebas, 0 fallas
+  CU12TransferenciaConfirmadaTest: 9 pruebas, 0 fallas
+  CU149CuentaDelNegocioTest: 11 pruebas, 0 fallas
+  CU149CuentaDelNegocioVerificacionTest: 6 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 894 pruebas, 0 fallas, 0 omitidas
+
+# Verificadores del repositorio
+verificar_boveda.py rc=0
+verificar_seguridad.py rc=0
+verificar_criterios.py rc=0
+verificar_matriz_negativa.py rc=0
+verificar_rol_real.py rc=0

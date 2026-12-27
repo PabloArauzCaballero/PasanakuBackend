@@ -1,0 +1,39 @@
+{
+ "estado": "DOBLE DECLARADO (regla 65): acordado con E11 el 2026-12-25; todavia no trae los campos nuevos. Se borra cuando llegue contratos/pactos/grupos-notificaciones-grupo-iniciado.json.",
+ "topico": "aportaya.grupos.grupo_iniciado",
+ "ejemplo": {
+  "grupoId": "ea000000-0000-4000-8000-000000000402",
+  "grupoNombre": "Los Pinos",
+  "moneda": "BOB",
+  "cuposTotales": 3,
+  "iniciadoEn": "2026-12-25T12:00:00Z",
+  "periodo": {
+   "periodoId": "ea000000-0000-4000-8000-000000000410",
+   "numero": 1,
+   "fechaInicio": "2026-12-28"
+  },
+  "cupos": [
+   {
+    "cupoId": "ea000000-0000-4000-8000-000000000421",
+    "numero": 1,
+    "participanteId": "ea000000-0000-4000-8000-000000000431",
+    "usuarioId": "ea000000-0000-4000-8000-000000000403",
+    "montoAporte": "500.00"
+   },
+   {
+    "cupoId": "ea000000-0000-4000-8000-000000000422",
+    "numero": 2,
+    "participanteId": "ea000000-0000-4000-8000-000000000432",
+    "usuarioId": "ea000000-0000-4000-8000-000000000404",
+    "montoAporte": "500.00"
+   },
+   {
+    "cupoId": "ea000000-0000-4000-8000-000000000423",
+    "numero": 3,
+    "participanteId": "ea000000-0000-4000-8000-000000000431",
+    "usuarioId": "ea000000-0000-4000-8000-000000000403",
+    "montoAporte": "500.00"
+   }
+  ]
+ }
+}

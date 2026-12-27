@@ -91,7 +91,7 @@ describe('cadena de red · idempotencia por contenido (éxito no confirmado)', (
     const p2 = fallo(firstValueFrom(cobrar(http)))
     const r2 = backend.expectOne(COBRO)
     expect(r2.request.headers.get('Idempotency-Key')).toBe(clave)
-    r2.flush({ codigo: 'AP-CU13-01' }, { status: 422, statusText: 'Unprocessable Entity' })
+    r2.flush({ codigo: 'AP-CU104-02' }, { status: 422, statusText: 'Unprocessable Entity' })
     await p2
     const p3 = fallo(firstValueFrom(cobrar(http)))
     const r3 = backend.expectOne(COBRO)

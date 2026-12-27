@@ -54,7 +54,7 @@
 #
 # CU-29 · Devolver los aportes del fondo
 #   AP-CU29-01  COBERTURA_EN_CURSO    · el grupo no termino, o carrera perdida
-#   AP-CU29-02  OBLIGACIONES_VIVAS    · quedan deudas sin resolver
+#   AP-CU29-02  OBLIGACIONES_VIVAS    · quedan deudas sin resolver, o devoluciones que el fondo no pudo descontar (R-GAR-20)
 #   AP-CU29-03  FONDO_NO_CUADRA       · sin aportantes o total aportado en cero
 #   AP-CU29-04  FONDO_YA_CERRADO      · reservado (el reparto repetido devuelve cero)
 #   AP-CU29-05  SUBROGACION_ABIERTA   · reservado
@@ -66,12 +66,21 @@
 #   AP-CU66-02  SIN_ACUERDO_DE_EXPULSION · aca: el entrante asume mas de lo que hay
 #   AP-CU66-03  CANDIDATO_NO_ELEGIBLE · el entrante es el mismo que sale
 #   AP-CU66-04  MOROSO_REGULARIZADO   · aca: el reemplazo no estaba aprobado
+#   AP-CU66-07  AUN_SIN_FIRMEZA       · reservado
+#   AP-CU66-08  MISMA_PERSONA         · reservado
+#   AP-CU66-09  REEMPLAZO_APAGADO     · interruptor apagado: no se propone, aprueba ni ejecuta
+#   AP-CU66-10  REEMPLAZO_EN_CURSO    · reservado
+#   AP-CU66-11  CUPO_AJENO            · reservado
+#   AP-CU66-12  REEMPLAZO_YA_EJECUTADO · no se puede cancelar
 #
 # CU-67 · Disolver el grupo anticipadamente
 #   AP-CU67-01  SIN_ACUERDO_NI_CAUSAL · sin motivo escrito no se disuelve
 #   AP-CU67-02  ENTREGA_EN_CURSO      · aca: no hay participantes que liquidar
 #   AP-CU67-03  LIQUIDACION_NO_CUADRA · la masa no alcanza para lo que hay que devolver
 #   AP-CU67-04  GRUPO_YA_DISUELTO     · la disolucion no estaba lista para cerrarse
+#   AP-CU67-07  DISOLUCION_APAGADA    · interruptor apagado: no se inicia ni se cierra
+#   AP-CU67-08  TITULAR_SIN_CONFIRMAR · reservado
+#   AP-CU67-09  DISOLUCION_YA_EJECUTADA · no se puede cancelar
 #
 #
 # CU-23 (respaldo empresarial) · Reservar, cubrir y recuperar con la empresa (carril C, H7/H8)
@@ -91,7 +100,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.1.0
+  version: 5.3.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -130,6 +139,11 @@ info:
     llama (busqueda en apps/, packages/ y clientes/: solo el ejemplo del simulador, retirado en este cambio). La
     cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
     `devolverFondo` siguen `deprecated` con 410 (1.1.0).
+
+    5.3.0 (2026-12-25) · Cumplimiento resuelve la apelacion desde el portal: `listarApelacionesPendientes` es nueva y
+    `VistaDeExpediente` suma `apelacion` (null si no hay). `EntradaResolucionApelacion.resolucion` deja de admitir un texto
+    vacio o de solo espacios (400): una decision sin motivo no se puede apelar ni revisar (regla 91.4). Ningun cliente del
+    monorepo llamaba a `resolverApelacion` (busqueda en apps/ y packages/: solo el ejemplo del simulador, con motivo).
 
     5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; decision de Pablo de que cada cifra la afirma su dueno, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDeclaracion` pierde `montoInvolucrado` y `diasMora`. `garantia` los lee de
@@ -308,6 +322,33 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PaginaDeExpedientesSinAviso' }
+        '400': { description: pagina o limite fuera de su dominio }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+
+  /incumplimientos/apelaciones:
+    get:
+      operationId: listarApelacionesPendientes  # CU-25 (H3.S6.M2)
+      summary: Las apelaciones que esperan resolucion, de la mas antigua a la mas reciente
+      description: >-
+        La cola de quien resuelve apelaciones. `impedimento` dice si quien pregunta NO puede resolver esa apelacion
+        (cuatro ojos): la regla la hace cumplir `resolverApelacion`, no este campo. No trae a la persona ni a quien
+        resolvio el descargo. Exige `INCUMPLIMIENTO_RESOLVER`.
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 1 }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: Una pagina de apelaciones pendientes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeApelacionesPendientes' }
         '400': { description: pagina o limite fuera de su dominio }
         '401': { description: Sin sesion }
         '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
@@ -610,6 +651,8 @@ paths:
       operationId: proponerReemplazo            # CU-66
       summary: Proponer el reemplazo de un participante moroso
       description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.
+
         La deuda del saliente NO se le traslada al entrante salvo que este la asuma
         expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo
         que no asume queda como deuda del saliente — perdonarla se la cobraria a los
@@ -636,6 +679,8 @@ paths:
     post:
       operationId: aprobarReemplazo             # CU-66
       summary: Aprobar el reemplazo — lo decide el grupo
+      description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.
       parameters:
         - name: reemplazoId
           in: path
@@ -672,6 +717,8 @@ paths:
     post:
       operationId: ejecutarReemplazo            # CU-66
       summary: Ejecutar el reemplazo aprobado
+      description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.
       parameters:
         - name: reemplazoId
           in: path
@@ -699,11 +746,72 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /garantia/reemplazos/{reemplazoId}/cancelacion:
+    post:
+      operationId: cancelarReemplazo
+      summary: Cancelar un reemplazo que no se ejecuto
+      description: >-
+        Funciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se
+        ejecuto, AP-CU66-12.
+      parameters:
+        - name: reemplazoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Cancelado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCancelacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /garantia/grupos/{grupoId}/reemplazo-y-disolucion:
+    get:
+      operationId: consultarReemplazoYDisolucion
+      summary: Los reemplazos y la disolucion que el grupo ya inicio
+      description: >-
+        Para quien administra el grupo: que hay iniciado y si se puede cancelar. Sin personas ni importes.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Lo iniciado; los reemplazos mas nuevos primero, hasta 50
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReemplazoYDisolucion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /garantia/grupos/{grupoId}/disolucion:
     post:
       operationId: iniciarDisolucion            # CU-67
       summary: Calcular la disolucion anticipada del grupo
       description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.
+
         Es el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La
         posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le
         devolveria a quien ya cobro lo mismo que a quien nunca cobro.
@@ -744,6 +852,8 @@ paths:
       operationId: cerrarDisolucion             # CU-67
       summary: Cerrar la disolucion
       description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.
+
         La cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es
         plata de alguien que quedo sin dueno.
       parameters:
@@ -769,6 +879,36 @@ paths:
           description: >-
             `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06). Falla cerrado, nada
             cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /garantia/disoluciones/{disolucionId}/cancelacion:
+    post:
+      operationId: cancelarDisolucion
+      summary: Cancelar una disolucion que no se cerro
+      description: >-
+        Funciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se
+        ejecuto, AP-CU67-09.
+      parameters:
+        - name: disolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Cancelado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCancelacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -923,6 +1063,34 @@ components:
           type: array
           maxItems: 100
           items: { $ref: '#/components/schemas/ResumenDeDescargoPendiente' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total:  { type: integer, format: int64 }
+    ResumenDeApelacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, codigoExpediente, tipo, severidad, montoInvolucrado, presentadaEn, resolverAntesDe, impedimento]
+      properties:
+        expedienteId:     { type: string, format: uuid }
+        codigoExpediente: { type: string }
+        tipo:             { type: string }
+        severidad:        { type: string }
+        montoInvolucrado: { $ref: '#/components/schemas/Dinero' }
+        presentadaEn:     { type: string, format: date-time }
+        resolverAntesDe:  { type: string, format: date-time }
+        impedimento:
+          type: [string, 'null']
+          enum: [ES_EL_IMPUTADO, RESOLVIO_EL_DESCARGO, null]
+          description: Por que QUIEN PREGUNTA no puede resolver esta apelacion; null si puede. Nunca dice quien resolvio el descargo.
+    PaginaDeApelacionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ResumenDeApelacionPendiente' }
         pagina: { type: integer }
         limite: { type: integer }
         total:  { type: integer, format: int64 }
@@ -1082,6 +1250,24 @@ components:
         resolucion: { type: [string, 'null'] }
         resueltaEn: { type: [string, 'null'], format: date-time }
 
+    VistaDeApelacion:
+      type: object
+      additionalProperties: false
+      required: [estado, argumento, presentadaEn, resolverAntesDe, resolucion, resueltaEn, impedimento]
+      properties:
+        estado:
+          type: string
+          enum: [PRESENTADA, ADMITIDA, EN_REVISION, ACEPTADA, RECHAZADA, DESISTIDA]
+        argumento: { type: string }
+        presentadaEn: { type: string, format: date-time }
+        resolverAntesDe: { type: string, format: date-time }
+        resolucion: { type: [string, 'null'] }
+        resueltaEn: { type: [string, 'null'], format: date-time }
+        impedimento:
+          type: [string, 'null']
+          enum: [ES_EL_IMPUTADO, RESOLVIO_EL_DESCARGO, null]
+          description: Por que QUIEN PREGUNTA no puede resolver esta apelacion; null si puede. Nunca dice quien resolvio el descargo.
+
     VistaDeExpediente:
       type: object
       additionalProperties: false
@@ -1097,6 +1283,7 @@ components:
         - notificadoEn
         - fechaLimiteSubsanacion
         - descargo
+        - apelacion
         - evidencias
       properties:
         expedienteId:           { type: string, format: uuid }
@@ -1112,6 +1299,10 @@ components:
         descargo:
           oneOf:
             - { $ref: '#/components/schemas/VistaDeDescargo' }
+            - { type: 'null' }
+        apelacion:
+          oneOf:
+            - { $ref: '#/components/schemas/VistaDeApelacion' }
             - { type: 'null' }
         evidencias:
           type: array
@@ -1152,7 +1343,12 @@ components:
       required: [aceptada, resolucion]
       properties:
         aceptada:   { type: boolean }
-        resolucion: { type: string, maxLength: 400 }
+        resolucion:
+          type: string
+          minLength: 1
+          maxLength: 400
+          pattern: '^[\s\S]*\S[\s\S]*$'
+          description: El motivo. Obligatorio; solo espacios no es un motivo (400).
     SalidaResolucionApelacion:
       type: object
       additionalProperties: false
@@ -1307,6 +1503,33 @@ components:
           type: array
           items: { $ref: '#/components/schemas/LiquidacionDeParticipante' }
         esNueva: { type: boolean }
+    SalidaCancelacion:
+      type: object
+      additionalProperties: false
+      required: [id, estado]
+      properties:
+        id:     { type: string, format: uuid }
+        estado: { type: string, enum: [CANCELADA, FALLIDO], description: FALLIDO en un reemplazo; CANCELADA en una disolucion }
+    ReemplazoYDisolucion:
+      type: object
+      additionalProperties: false
+      required: [habilitado, iniciados]
+      properties:
+        habilitado: { type: boolean, description: Si hoy se puede pedir y ejecutar }
+        iniciados:
+          type: array
+          maxItems: 51
+          items: { $ref: '#/components/schemas/GestionIniciada' }
+    GestionIniciada:
+      type: object
+      additionalProperties: false
+      required: [id, tipo, estado, iniciadoEn, sePuedeCancelar]
+      properties:
+        id:              { type: string, format: uuid }
+        tipo:            { type: string, enum: [DISOLUCION, REEMPLAZO] }
+        estado:          { type: string }
+        iniciadoEn:      { type: string, format: date-time }
+        sePuedeCancelar: { type: boolean }
     SalidaCierreDisolucion:
       type: object
       additionalProperties: false

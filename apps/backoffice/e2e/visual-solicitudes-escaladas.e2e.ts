@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
+import { permisosDeCargo } from './apoyo/cargos'
 
 /**
  * D7 · prueba visual de Operación › Solicitudes escaladas en 3 viewports × 2 temas, con sus estados y las dos personas
@@ -19,12 +20,14 @@ const fila = (n: number, postulante: string, dia: string) => ({
   estado: 'PENDIENTE', fechaSolicitud: `2026-12-${dia}T12:00:00Z`, escaladaEn: '2026-12-22T12:00:00Z',
 })
 const FILAS = [fila(1, 'Persona de prueba A', '18'), fila(2, 'Persona de prueba B', '20')]
-const SOLO_VER = ['SOLICITUD_INGRESO_VER']
-const CON_ADMISIONES = [...SOLO_VER, 'ADMIN_PLATAFORMA']
+// Soporte las ve; resolverlas (`SOLICITUD_INGRESO_RESOLVER`) es del gerente de operaciones.
+const SOLO_VER = permisosDeCargo('SOPORTE')
+const CON_ADMISIONES = permisosDeCargo('OPERATIONS_MANAGER')
 
 const CASOS = [
   { nombre: 'datos', permisos: CON_ADMISIONES, status: 200, cuerpo: FILAS, espera: /Persona de prueba A/, enlaces: true },
   { nombre: 'solo-ver', permisos: SOLO_VER, status: 200, cuerpo: FILAS, espera: /es de quien tiene acceso a Admisiones/, enlaces: false },
+  { nombre: 'solo-codigo-admin', permisos: ['SOLICITUD_INGRESO_VER', 'ADMIN_PLATAFORMA'], status: 200, cuerpo: FILAS, espera: /es de quien tiene acceso a Admisiones/, enlaces: false },
   { nombre: 'vacio', permisos: CON_ADMISIONES, status: 200, cuerpo: [], espera: /No hay solicitudes escaladas/, enlaces: false },
   { nombre: 'error', permisos: CON_ADMISIONES, status: 500, cuerpo: { codigo: 'AP-GW-500', mensaje: 'crudo del backend', trazaId: 'traza-visual' }, espera: /Volver a intentar/, enlaces: false },
 ] as const

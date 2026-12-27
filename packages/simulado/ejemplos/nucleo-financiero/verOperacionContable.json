@@ -1,0 +1,92 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "verOperacionContable",
+  "metodo": "get",
+  "ruta": "/contabilidad/operaciones/{clase}/{operacionId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "clase": "RECARGA",
+        "operacionId": "e8214515-b428-47fd-8c09-02e89c498d12",
+        "situacion": "ASENTADA",
+        "asiento": {
+          "asientoId": "924777b9-6e21-45ad-8c66-d21400691d66",
+          "numero": 1
+        },
+        "movimientos": [
+          {
+            "transaccionId": "3c114326-41ef-464a-8dfe-f56c7e00f970",
+            "secuencia": 1,
+            "tipo": "RECARGA",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ocurridoEn": "2026-01-15T10:30:00Z",
+            "situacion": "ASENTADA",
+            "clase": "RECARGA",
+            "operacionId": "532bfab7-d90a-4469-8a21-cede2c362f20",
+            "asiento": {
+              "asientoId": "1dd05613-6d0f-43f9-80df-95ea8ae01a0c",
+              "numero": 1
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "clase": "RECARGA",
+        "operacionId": "e8214515-b428-47fd-8c09-02e89c498d12",
+        "situacion": "ASENTADA",
+        "asiento": {
+          "asientoId": "924777b9-6e21-45ad-8c66-d21400691d66",
+          "numero": 0
+        },
+        "movimientos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "clase": "RECARGA",
+        "operacionId": "e8214515-b428-47fd-8c09-02e89c498d12",
+        "situacion": "ASENTADA",
+        "asiento": {
+          "asientoId": "924777b9-6e21-45ad-8c66-d21400691d66",
+          "numero": 1
+        },
+        "movimientos": [
+          {
+            "transaccionId": "3c114326-41ef-464a-8dfe-f56c7e00f970",
+            "secuencia": 1,
+            "tipo": "RECARGA",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ocurridoEn": "2026-01-15T10:30:00Z",
+            "situacion": "ASENTADA",
+            "clase": "RECARGA",
+            "operacionId": "532bfab7-d90a-4469-8a21-cede2c362f20",
+            "asiento": {
+              "asientoId": "1dd05613-6d0f-43f9-80df-95ea8ae01a0c",
+              "numero": 1
+            }
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU192-01",
+        "mensaje": "Periodo no valido",
+        "detalle": {},
+        "trazaId": "traza-verOperacionContable-rechazo"
+      }
+    }
+  }
+}

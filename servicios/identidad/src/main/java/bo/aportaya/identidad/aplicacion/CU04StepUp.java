@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
@@ -70,6 +71,7 @@ public class CU04StepUp {
     private final CorreoDeAccesoRepositorio correos;
     private final FactorPorCorreoDeOperador correoDeOperador;
     private final UsuarioRepositorio usuarios = new UsuarioRepositorio();
+    private final CodigoDeConfirmacion codigos;
 
     public CU04StepUp(
             Datos datos,
@@ -121,6 +123,7 @@ public class CU04StepUp {
         this.datos = datos;
         this.accesos = accesos;
         this.desafio = desafio;
+        this.codigos = new CodigoDeConfirmacion(datos, accesos, correos, desafio);
         this.emisor = emisor;
         if (vigenciaDeLaEvidencia == null
                 || vigenciaDeLaEvidencia.isZero()
@@ -134,18 +137,21 @@ public class CU04StepUp {
     }
 
     /** v1: el desafio sin atadura (convivencia). */
+    @ConTurno
     @Transactional
     public Desafio abrir(String proposito, ContextoSesion ctx) {
         return abrir(proposito, Optional.empty(), Optional.empty(), ctx);
     }
 
     /** v2: con atadura, la evidencia que salga confirma ese acto, ese recurso y ese monto, y nada mas. */
+    @ConTurno
     @Transactional
     public Desafio abrir(String proposito, Optional<AtaduraDeEvidencia> atadura, ContextoSesion ctx) {
         return abrir(proposito, atadura, Optional.empty(), ctx);
     }
 
     /** F1.L4.M17: con ligadura, la evidencia de un retiro confirma ESE retiro (cuenta, destino, monto, moneda y clave). */
+    @ConTurno
     @Transactional
     public Desafio abrir(
             String proposito,
@@ -178,12 +184,8 @@ public class CU04StepUp {
         EsperaTrasReinscribir.exigirCumplida(datos, accesos, enfriamientoDelFactor, ahora, ctx);
         // F1.L4.M16: una sola resolucion de factor y de entrega para el login y el step-up. Antes el step-up llamaba la
         // sobrecarga SIN destino y el titular nunca recibia el codigo por correo.
-        String destino = "CORREO".equals(tipo)
-                ? datos.conContexto(ctx, dsl -> correos.correoVerificadoDe(dsl, ctx.usuarioId()))
-                        .orElse(null)
-                : null;
         UUID id = "CORREO".equals(tipo)
-                ? desafio.emitir(ctx.usuarioId(), tipo, destino)
+                ? codigos.mandar(ligadura.isPresent(), ctx)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
         // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo
@@ -228,6 +230,7 @@ public class CU04StepUp {
      * {@code noRollbackFor}: el desafio se consume en el PRIMER intento aunque el codigo sea malo. Si el rechazo deshiciera
      * esa escritura, un codigo equivocado dejaria el desafio vivo y la fuerza bruta podria reintentar sobre el mismo.
      */
+    @ConTurno
     @Transactional(noRollbackFor = ErrorDeNegocio.class)
     public Evidencia verificar(UUID desafioId, String valor, ContextoSesion ctx) {
         // Un solo uso, acierte o no: reintentar sobre el mismo desafio es lo que la fuerza bruta necesita. REV-13 B3:

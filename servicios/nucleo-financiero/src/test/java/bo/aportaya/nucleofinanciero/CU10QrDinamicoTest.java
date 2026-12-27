@@ -4,25 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
-import bo.aportaya.nucleofinanciero.aplicacion.CU10RechazarRecarga;
-import bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion;
 import bo.aportaya.nucleofinanciero.aplicacion.PagoDeRecargaDePrueba;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
-import bo.aportaya.nucleofinanciero.aplicacion.RegistrarDiscrepancia;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SimuladorDePagoDeRecarga;
-import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.DiscrepanciaRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RecargasProveedorLocal;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
@@ -163,29 +154,7 @@ class CU10QrDinamicoTest extends BaseDeBilletera {
     }
 
     private RecargasConProveedor flujoCon(ProveedorDeRecargas proveedorDeRecargas) {
-        var manager = transaccion.getTransactionManager();
-        var discrepancias = TransaccionalDePrueba.conTransaccion(
-                new RegistrarDiscrepancia(
-                        new Datos(dsl),
-                        new DiscrepanciaRepositorio(),
-                        new Outbox("nucleo_financiero"),
-                        Reloj.delSistema()),
-                manager);
-        var rechazos = TransaccionalDePrueba.conTransaccion(
-                new CU10RechazarRecarga(
-                        new Datos(dsl),
-                        new OrdenRecargaRepositorio(),
-                        new CuentaBilleteraRepositorio(),
-                        new Outbox("nucleo_financiero")),
-                manager);
-        return new RecargasConProveedor(
-                TransaccionalDePrueba.conTransaccion(recargaCU, manager),
-                rechazos,
-                proveedorDeRecargas,
-                new CotizarOperacion(new FlujosDePrueba.TarifaGratuita(), Reloj.delSistema(), false),
-                FlujosDePrueba.existentes(),
-                discrepancias,
-                FlujosDePrueba.qr());
+        return FlujosDePrueba.recargas(proveedorDeRecargas);
     }
 
     private static org.springframework.beans.factory.ObjectProvider<SimuladorDePagoDeRecarga> simulador(

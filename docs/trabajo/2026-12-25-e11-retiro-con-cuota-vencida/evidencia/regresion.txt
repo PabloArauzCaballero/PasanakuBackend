@@ -1,0 +1,58 @@
+$ ./gradlew :servicios:{grupos,aportes}:{check,webTest,testBarrido,integrationTest,contractTest}
+grupos contractTest 10 fallos 0 salteadas 0 2026-12-25T10:50:04.857Z
+grupos integrationTest 441 fallos 0 salteadas 0 2026-12-25T11:33:08Z
+grupos test 154 fallos 0 salteadas 0 2026-12-25T10:48:12.457Z
+grupos testBarrido 2 fallos 0 salteadas 0 2026-12-25T10:48:31.884Z
+grupos webTest 239 fallos 0 salteadas 0 2026-12-25T11:33:47Z
+aportes contractTest 6 fallos 0 salteadas 0 2026-12-25T10:51:40.886Z
+aportes integrationTest 380 fallos 0 salteadas 0 2026-12-25T10:53:19Z
+aportes test 130 fallos 0 salteadas 0 2026-12-25T10:53:38.334Z
+aportes testBarrido 4 fallos 0 salteadas 0 2026-12-25T10:53:45.527Z
+aportes webTest 154 fallos 0 salteadas 0 2026-12-25T10:47:29.138Z
+nucleo-financiero contractTest 16, integrationTest 927, test 172, testBarrido 4, webTest 186: 0 fallos, 0 salteadas (2026-12-25T11:41Z)
+BUILD SUCCESSFUL (los tres)
+
+Mutaciones, una por control, y qué prueba la detecta:
+CU21CuotasDelRetiradoTest > Dado quien tiene una cuota que venció ayer y otra que vence hoy · Cuando se pregunta qué tiene vencido · Entonces figura la de ayer, aunque esté en gracia, y no la de hoy FAILED
+CU65RetiroConCuotaVencidaTest > Dado quien tiene una cuota vencida, aunque esté en su plazo de gracia · Cuando pide retirarse · Entonces se rechaza con el importe que debe, sigue en el grupo con su cupo y, al pagarla, puede irse FAILED
+TraspasoKycDelEntranteWebTest > CU-64 · una cuota vencida que esta en gracia cuenta: el saliente no llega al dia al caso de uso FAILED
+
+Con el código repuesto: BUILD SUCCESSFUL
+verificar_{criterios,boveda,narrativas,matriz_negativa,seguridad,carriles,rol_real}: OK
+
+# 2026-12-25 · control unico de devoluciones (H3), suites completas con PostgreSQL y Kafka reales
+grupos              contractTest 10 · integrationTest 445 · test 154 · testBarrido 2 · webTest 240   = 851, 0 fallos, 0 salteadas
+aportes             contractTest 6 · integrationTest 384 · test 132 · testBarrido 4 · webTest 154    = 680, 0 fallos, 0 salteadas
+nucleo-financiero   contractTest 16 · integrationTest 955 · test 175 · testBarrido 4 · webTest 195   = 1345, 0 fallos, 0 salteadas
+entregas            contractTest 8 · integrationTest 269 · test 89 · testBarrido 2 · webTest 117     = 485, 0 fallos, 0 salteadas
+packages/simulado   616 pruebas, 0 fallos
+Esquema: base nueva, desde test (e74ddb1b6) y desde dev (117c01ee7), aplicado dos veces: 0 diferencias.
+
+Mutacion: con fn_bil_devolvible devolviendo siempre el importe original, sin descontar lo ya devuelto:
+  *CU14UnaSola* y *CU215Invariante*: 9 pruebas, 9 fallan. Repuesto, las 9 pasan.
+
+# 2026-12-25 14:53 UTC · con lo aportado por participacion (H3.S1.M10), suites completas
+grupos 851 · aportes 680 · nucleo-financiero 1348 (contractTest 16, integrationTest 958, test 175, testBarrido 4, webTest 195) · entregas 485
+0 fallos, 0 salteadas. *CU14*, tres corridas seguidas con --rerun: verdes.
+Esquema: base nueva, desde test, desde dev: 0 diferencias. Desde 91cee974b y 6b53b8cf7 (puntas de esta rama): aplica dos veces sin error.
+Prueba de humo del esquema: 71 tablas selladas, sin FALLA.
+Mutacion: juntando los aportes por persona y no por participacion, fallan 5 de 8 (*CU215Invariante*, *CU215CierreQueSeRetoma*).
+
+# 2026-12-25 16:01 UTC · reembolso pedido y reversa (H4), suites completas
+aportes             contractTest 6 · integrationTest 400 · test 132 · testBarrido 4 · webTest 154    = 696, 0 fallos, 0 salteadas
+nucleo-financiero   contractTest 16 · integrationTest 959 · test 175 · testBarrido 4 · webTest 195   = 1349, 0 fallos, 0 salteadas
+comun-pruebas:testBarrido, spotlessCheck y verificar_{criterios,boveda,narrativas,matriz_negativa,seguridad,carriles,rol_real}: OK
+Mutaciones: contando un pedido como devuelto (lo que hay en dev) fallan 14 de 18 de *CU19ReversaDelPago*; ignorando que pago dice el
+aviso falla la de los dos pagos iguales. Repuesto, las 18 pasan.
+Cuadre (*CU14PactoConAportes*): entre el asiento del aporte y su contra-asiento, cada una de las dos cuentas queda con debe 100.00,
+haber 100.00, saldo 0.00; la persona pago dos cuotas de 100.00 sobre 1000.00 y con una reversada tiene 900.00.
+Consulta de cuotas pagadas con la plata devuelta: 0 sobre la base vacia; con un caso forzado, 1 y Bs 100.00, en el esquema de TEST
+(e74ddb1b6) y en el de esta rama. El caso se deshizo con ROLLBACK.
+
+# 2026-12-25 17:45 UTC · unida sobre 1cb2f064f (#1152)
+aportes 712 · grupos 857 · nucleo-financiero 1424 · entregas 514: 0 fallos, 0 salteadas. testClasses y testBarrido de todos los servicios: OK
+Esquema: desde test e74ddb1b6 y desde dev b5a47bbe8, 0 diferencias; aplica dos veces. Humo: 163 OK, 0 FALLA, 74 tablas selladas.
+Resuelto a mano: ReversaDePagoRepositorio (quedan los dos metodos nuevos, canalDe y conReembolsoAprobado; la eleccion del pago no cambia),
+el campo `pagos` de CU14RevertirAporte vuelve para saber quien pago, y su aviso pasa a AvisoDeAporteRevertido por el limite de 300 lineas.
+Sumado: motivo en palabras al cerrar un reembolso, y usuarioId en reembolso_atendido_por_reversa.
+Front (yarn test:front, 17 de 17 tareas): backoffice 1893, web 129, portal 156, chat 81, app y paquetes, 0 fallos. flutter analyze: sin observaciones.

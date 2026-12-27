@@ -17,7 +17,10 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
+import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -82,9 +85,17 @@ abstract class BaseDeAvisosPorKafka {
         }
     }
 
-    /** Comparten contenedor con las demas pruebas: deja el esquema vacio, como lo dejan ellas. */
+    /**
+     * Comparten contenedor con las demas pruebas: deja el esquema vacio, como lo dejan ellas. Antes apaga los oyentes:
+     * {@code @DirtiesContext} cierra el contexto DESPUES de este metodo, y un aviso que se guarda mientras se borra deja
+     * la limpieza a medias y le ensucia la cuenta a la clase siguiente.
+     */
     @AfterAll
-    static void limpiar() {
+    static void limpiar(@Autowired KafkaListenerEndpointRegistry oyentes) {
+        oyentes.stop();
+        assertThat(oyentes.getAllListenerContainers())
+                .as("un oyente sigue escribiendo")
+                .noneMatch(MessageListenerContainer::isChildRunning);
         var fuente = new org.springframework.jdbc.datasource.DriverManagerDataSource(
                 BaseDePrueba.contenedor().getJdbcUrl(),
                 BaseDePrueba.contenedor().getUsername(),

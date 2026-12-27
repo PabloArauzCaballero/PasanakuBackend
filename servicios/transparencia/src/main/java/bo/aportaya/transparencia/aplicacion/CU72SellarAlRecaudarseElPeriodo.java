@@ -2,13 +2,15 @@ package bo.aportaya.transparencia.aplicacion;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
-import java.time.Instant;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,8 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
  * CU72SellarDesdeElMayor}).
  *
  * <p><b>Ventana.</b> El bloque cubre {@code [fin del ultimo bloque del grupo, ocurridoEn)} (el primero arranca en el
- * inicio de los tiempos): las ventanas son contiguas y el intervalo del mayor es {@code [desde, hasta)}, asi que nada se
- * sella dos veces ni queda un hueco; un asiento que llega tarde cae en el bloque siguiente.
+ * primer hecho que el mayor tiene del grupo): las ventanas son contiguas y el intervalo del mayor es {@code [desde, hasta)}, asi que nada se
+ * sella dos veces ni queda un hueco; un asiento que llega tarde cae en el bloque siguiente, aunque su fecha sea de una ventana ya sellada.
  *
  * <p><b>Idempotente por periodo, no por evento.</b> La marca ({@code evento_consumido}) se toma con el id del
  * PERIODO: el mismo periodo avisado de nuevo (reenvio, o {@code GRACIA_VENCIDA} despues de {@code COMPLETO}) no abre otro
@@ -41,17 +43,25 @@ public class CU72SellarAlRecaudarseElPeriodo {
 
     static final String MOTIVO_DISOLUCION = "DISOLUCION";
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000a5e7");
-    private static final OffsetDateTime INICIO_DE_LOS_TIEMPOS = Instant.EPOCH.atOffset(ZoneOffset.UTC);
 
     private final Datos datos;
     private final CadenaRepositorio cadenas;
     private final CU72SellarDesdeElMayor sello;
+    private final Reloj reloj;
+    private final Duration esperaDeAsientos;
     private final Consumidos consumidos = new Consumidos("transparencia");
 
-    public CU72SellarAlRecaudarseElPeriodo(Datos datos, CadenaRepositorio cadenas, CU72SellarDesdeElMayor sello) {
+    public CU72SellarAlRecaudarseElPeriodo(
+            Datos datos,
+            CadenaRepositorio cadenas,
+            CU72SellarDesdeElMayor sello,
+            Reloj reloj,
+            @Value("${aportaya.sello-por-periodo.espera-de-asientos}") Duration esperaDeAsientos) {
         this.datos = datos;
         this.cadenas = cadenas;
         this.sello = sello;
+        this.reloj = reloj;
+        this.esperaDeAsientos = esperaDeAsientos;
     }
 
     @Transactional
@@ -89,14 +99,36 @@ public class CU72SellarAlRecaudarseElPeriodo {
         if (!nuevo) {
             return new Salida(Resultado.DUPLICADO, null);
         }
-        OffsetDateTime desde = datos.conContexto(ctx, dsl -> cadenas.hastaDelUltimoBloque(dsl, grupoId))
-                .orElse(INICIO_DE_LOS_TIEMPOS);
-        if (!hasta.isAfter(desde)) {
+        var ultimo = datos.conContexto(ctx, dsl -> cadenas.hastaDelUltimoBloque(dsl, grupoId));
+        if (ultimo.isPresent() && !hasta.isAfter(ultimo.get())) {
             // Ya cubierto por un bloque posterior (eventos fuera de orden): no hay ventana que sellar.
             return new Salida(Resultado.YA_CUBIERTO, null);
         }
-        var bloque = sello.sellar(grupoId, motivo, desde, hasta, ctx);
-        return new Salida(Resultado.SELLADO, bloque.bloqueId());
+        // Un bloque no cubre lo que todavia no paso: con la fecha adelantada de un aviso, lo que ocurriera despues
+        // dentro
+        // de esa ventana se daria por sellado.
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        boolean pasoLaEspera = !hasta.plus(esperaDeAsientos).isAfter(ahora);
+        // El primer aviso de un grupo puede salir antes que su primer asiento, y mirando solo hasta el aviso no
+        // apareceria nunca: pasada la espera, el primer bloque llega hasta ahora.
+        boolean primeroHastaAhora = ultimo.isEmpty() && pasoLaEspera && sello.empiezaDespuesDe(grupoId, hasta);
+        var bloque = sello.sellarAlDia(
+                grupoId,
+                motivo,
+                ultimo,
+                primeroHastaAhora || hasta.isAfter(ahora) ? ahora : hasta,
+                () -> datos.conContexto(ctx, dsl -> cadenas.asientosSellados(dsl, grupoId)),
+                ctx);
+        if (bloque.isPresent()) {
+            return new Salida(Resultado.SELLADO, bloque.get().bloqueId());
+        }
+        // Nada nuevo. Si el aviso es de recien, su asiento puede estar en camino: se reintenta. Si no, otro aviso ya
+        // sello
+        // lo suyo (dos a la vez) y esto termino bien; lo que apareciera despues lo recoge el sello siguiente.
+        if (!pasoLaEspera) {
+            throw CU72SellarDesdeElMayor.sinHechos();
+        }
+        return new Salida(Resultado.YA_SELLADO, null);
     }
 
     /** Lo que dice el pacto {@code aportes-transparencia-periodo-recaudado}: sin importes ni datos de personas. */
@@ -119,7 +151,8 @@ public class CU72SellarAlRecaudarseElPeriodo {
     public enum Resultado {
         SELLADO,
         DUPLICADO,
-        YA_CUBIERTO
+        YA_CUBIERTO,
+        YA_SELLADO
     }
 
     public record Salida(Resultado resultado, UUID bloqueId) {}

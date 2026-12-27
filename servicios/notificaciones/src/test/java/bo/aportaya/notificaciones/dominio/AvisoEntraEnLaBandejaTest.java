@@ -37,7 +37,8 @@ class AvisoEntraEnLaBandejaTest {
         for (String fecha : new String[] {"fecha", "fecha_hora", "fecha_limite"}) {
             MAS_LARGO.put(fecha, DIA_Y_HORA);
         }
-        for (String dia : new String[] {"fecha_primera", "fecha_sorteo", "fecha_turno", "vigente_desde"}) {
+        for (String dia :
+                new String[] {"fecha_primera", "fecha_inicio", "fecha_sorteo", "fecha_turno", "vigente_desde"}) {
             MAS_LARGO.put(dia, "31/12/2026");
         }
         for (String numero : new String[] {"periodo", "total", "cupos", "cuotas", "dias", "dias_habiles", "minutos"}) {
@@ -49,6 +50,7 @@ class AvisoEntraEnLaBandejaTest {
         MAS_LARGO.put("comprobante", "u".repeat(36));
         // LecturaDeExpedientes.asunto, el mas largo de sus casos.
         MAS_LARGO.put("asunto", "un hecho en tu pasanaku que tenemos que revisar, por " + IMPORTE);
+        MAS_LARGO.put("respuesta", "r".repeat(150)); // LecturaDeCompras: una frase fija por resultado
         MAS_LARGO.put("cuenta", "****" + "9".repeat(8));
         for (String texto : new String[] {
             "ciudad",

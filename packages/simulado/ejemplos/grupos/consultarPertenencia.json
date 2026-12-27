@@ -1,0 +1,41 @@
+{
+  "servicio": "grupos",
+  "operacion": "consultarPertenencia",
+  "metodo": "get",
+  "ruta": "/grupos/{grupoId}/personas/{usuarioId}/pertenencia",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "50eae37a-15ce-4984-8524-fafe66b8fcfe",
+        "usuarioId": "7d887c5f-61e6-44e7-8c6e-08b8df6ef146",
+        "pertenece": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "50eae37a-15ce-4984-8524-fafe66b8fcfe",
+        "usuarioId": "7d887c5f-61e6-44e7-8c6e-08b8df6ef146",
+        "pertenece": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "50eae37a-15ce-4984-8524-fafe66b8fcfe",
+        "usuarioId": "7d887c5f-61e6-44e7-8c6e-08b8df6ef146",
+        "pertenece": true
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU137-01",
+        "mensaje": "Calificaciones sin respuesta",
+        "detalle": {},
+        "trazaId": "traza-consultarPertenencia-rechazo"
+      }
+    }
+  }
+}

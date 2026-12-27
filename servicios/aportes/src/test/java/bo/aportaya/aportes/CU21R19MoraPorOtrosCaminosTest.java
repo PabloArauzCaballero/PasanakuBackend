@@ -53,7 +53,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
         var solicitud = transaccion.execute(t -> reembolsoCU.solicitar(
                 new EntradaReembolso(c.pago(), bob(monto), "DUPLICADO", "reemb-" + UUID.randomUUID()), soporte));
         ContextoSesion aprobador = contextoDe(fixtura.usuario());
-        var ejecucion = transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
+        var ejecucion = transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), aprobador));
         assertThat(ejecucion.estadoObligacion()).isEqualTo("EN_MORA");
     }
 

@@ -1,0 +1,62 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarNotasDeTicket",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/notas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "notaId": "4875fcc5-722d-4ba1-8a58-4764baa3b866",
+            "texto": "texto",
+            "autor": {
+              "operadorId": "79cd96e6-1f0e-4d88-86c3-cb6e98dbf46e",
+              "alias": "alias",
+              "soyYo": true
+            },
+            "esMia": true,
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "notaId": "4875fcc5-722d-4ba1-8a58-4764baa3b866",
+            "texto": "texto",
+            "autor": {
+              "operadorId": "79cd96e6-1f0e-4d88-86c3-cb6e98dbf46e",
+              "alias": "alias",
+              "soyYo": true
+            },
+            "esMia": true,
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU161-01",
+        "mensaje": "Ticket ya tomado",
+        "detalle": {},
+        "trazaId": "traza-listarNotasDeTicket-rechazo"
+      }
+    }
+  }
+}

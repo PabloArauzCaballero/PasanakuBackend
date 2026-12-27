@@ -59,26 +59,42 @@ enum ActoQueMuevePlata {
             glosa: m.glosa,
           ),
     ],
-    // Uno rechazado o devuelto ya devolvió la plata: repetirlo es lo esperable.
-    retiro => [
-      for (final r in (j['items'] as List<dynamic>).map(
-        (i) => RetiroPropio.desdeJson(i as Map<String, dynamic>),
-      ))
-        if (r.etapa != EtapaDeRetiro.rechazado &&
-            r.etapa != EtapaDeRetiro.devuelto)
-          (
-            monto: r.monto!,
-            moneda: r.moneda,
-            cuando: r.solicitadoEn!,
-            glosa: null,
-          ),
-    ],
+    retiro => _retiros(j, deshechos: false),
   };
+
+  /// Un retiro rechazado o devuelto ya devolvió la plata: repetirlo es lo esperable, y es OTRO.
+  Iterable<Salida> deshechas(Map<String, dynamic> j) =>
+      this == retiro ? _retiros(j, deshechos: true) : const [];
+
+  static Iterable<Salida> _retiros(
+    Map<String, dynamic> j, {
+    required bool deshechos,
+  }) => [
+    for (final r in (j['items'] as List<dynamic>).map(
+      (i) => RetiroPropio.desdeJson(i as Map<String, dynamic>),
+    ))
+      if (deshechos ==
+          (r.etapa == EtapaDeRetiro.rechazado ||
+              r.etapa == EtapaDeRetiro.devuelto))
+        (
+          monto: r.monto!,
+          moneda: r.moneda,
+          cuando: r.solicitadoEn!,
+          glosa: null,
+        ),
+  ];
 }
 
 /// Lo que dice el servidor AHORA, no lo que muestra Inicio. `ahora` es su hora; `completa` es
 /// `false` si la página vino llena y puede faltar algo más viejo que lo último que trae. Solo lee.
-Future<({List<Salida> salidas, DateTime ahora, bool completa})> leerSalidas(
+typedef LibroDeSalidas = ({
+  List<Salida> salidas,
+  List<Salida> deshechas,
+  DateTime ahora,
+  bool completa,
+});
+
+Future<LibroDeSalidas> leerSalidas(
   Dio dio, {
   required String cuentaId,
   required ActoQueMuevePlata acto,
@@ -91,6 +107,7 @@ Future<({List<Salida> salidas, DateTime ahora, bool completa})> leerSalidas(
   final lista = r.data!['movimientos'] ?? r.data!['items'];
   return (
     salidas: [...acto.salidas(r.data!)],
+    deshechas: [...acto.deshechas(r.data!)],
     ahora: horaDelServidor(r.headers.value('date')) ?? reloj(),
     completa: (lista as List<dynamic>).length < acto.limite,
   );

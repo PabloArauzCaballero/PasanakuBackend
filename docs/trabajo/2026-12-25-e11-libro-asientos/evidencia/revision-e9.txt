@@ -1,0 +1,17 @@
+Revision independiente (E9) sobre 315dec609, y lo que se corrigio despues
+
+nucleo-financiero: test 194/0 · webTest 191/0 · contractTest 16/0 · testBarrido 4/0 · integrationTest 939, 1 fallo (prueba vieja sin segundo factor)
+inversiones: sagaTest 8/0 · contractTest 23/0
+backoffice: typecheck, lint y build sin errores · 1866/0 · accesibilidad 111/0 · visual 42/42
+contra el servicio real: 11 combinaciones de filtros iguales al mayor por SQL; exportacion 17239.42 en debe y haber, igual al mayor;
+  reverso real con su contraasiento exacto; 403 en las 6 rutas sin el permiso, 401 sin sesion, 405 a POST, PUT, PATCH y DELETE
+esquema: sobre 6bbe43ddd, dos veces, sin errores; semillas dos veces, mismos conteos
+
+Despues de corregir
+  integrationTest --tests *CU13CU15CU16* --tests *LibroDeAsientos*   BUILD SUCCESSFUL
+  ng test: 1866 passed · accesibilidad: 111 passed · lint, typecheck y build sin errores
+  playwright visual-libro-de-asientos: 48 passed (se agrego «cargando»)
+  playwright real libro-de-asientos: 5 passed, exportado Debe 49.36 Haber 49.36
+
+La primera correccion de la tabla en movil cortaba los importes («Bs 1.235» por «Bs 1.235,50»). Se vio en la captura, se deshizo y
+ahora la prueba visual exige que cada importe entre completo.

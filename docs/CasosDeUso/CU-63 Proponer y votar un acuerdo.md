@@ -91,6 +91,9 @@ export const ErroresCU63 = {
   VOTACION_CERRADA:         'AP-CU63-04',
   PARTE_INTERESADA:         'AP-CU63-05',
   TRASPASO_SIN_ENTRANTE:    'AP-CU63-06',
+  DISOLUCION_NO_DISPONIBLE: 'AP-CU63-07',  // interruptor apagado: no se propone ni se vota
+  VOTACION_YA_TERMINADA:    'AP-CU63-08',  // no se puede cancelar
+  TRASPASO_NO_DISPONIBLE:   'AP-CU63-09',  // interruptor apagado: no se propone ni se vota
 } as const
 ```
 
@@ -102,6 +105,9 @@ export const ErroresCU63 = {
 | `VOTACION_CERRADA` | Se votó fuera de plazo o sobre un acuerdo ya resuelto |
 | `PARTE_INTERESADA` | El votante es el afectado directo: su voto se registra como `ABSTENCION_FORZADA` y no pondera |
 | `TRASPASO_SIN_ENTRANTE` | Un `TRASPASO_CUPO` sin el cupo, sin la persona que entra, o con alguien que no participa del grupo |
+| `DISOLUCION_NO_DISPONIBLE` | El interruptor `REEMPLAZO_Y_DISOLUCION_HABILITADO` está apagado (así viene): la disolución no se propone ni se vota |
+| `VOTACION_YA_TERMINADA` | Se quiso cancelar una votación que ya no está abierta |
+| `TRASPASO_NO_DISPONIBLE` | El interruptor `TRASPASO_DE_CUPO_HABILITADO` está apagado (así viene): el traspaso no se propone ni se vota |
 
 ## Descomposición atómica
 

@@ -11,6 +11,7 @@ abstract final class TextosDeMisCompras {
   static const irALaTienda = 'Ir a la tienda';
   static const cargandoMas = 'Cargando más compras';
   static const verMasFallo = 'No pudimos traer más compras.';
+  static const comoRetirarla = 'Ver cómo retirarla';
   static const calificar = 'Calificar';
   static const yaCalificaste = 'Ya la calificaste. ¡Gracias!';
 
@@ -25,6 +26,9 @@ abstract final class TextosDeMisCompras {
   static const pasoAPagar = 'Apartando tu plata';
   static const pasoAPagarDetalle =
       'Todavía no está confirmada. Deslizá hacia abajo para ver cómo sigue.';
+  static const retomar = 'Intentar de nuevo';
+  static const retomarDetalle =
+      'No terminó. Podés retomarla desde la oferta: es la misma compra y no se te cobra dos veces.';
   static const pasoApartada = 'Plata apartada';
   static const pasoApartadaDetalle =
       'Salió de tu saldo disponible, pero el comercio todavía no la cobró.';
@@ -37,7 +41,8 @@ abstract final class TextosDeMisCompras {
   static String entregadaEl(String fecha, {required bool pagada}) =>
       pagada ? 'El $fecha. El comercio ya cobró.' : 'El $fecha.';
   static String vuelve(String fecha) =>
-      'Si no hay entrega antes del $fecha, la plata vuelve sola a tu saldo.';
+      'Si no hay entrega antes del $fecha, la plata vuelve sola a tu saldo. '
+      'Puede tardar hasta un día más.';
   static const rechazadaDetalle =
       'No se movió plata: tu saldo está como antes. Podés volver a intentar desde la oferta.';
   static const liberadaDetalle =
@@ -70,12 +75,13 @@ abstract final class TextosDeMisCompras {
       'No pudimos cancelar la compra. Probá de nuevo en un momento.';
 
   static String estado(MiCompraEstadoEnum e) => switch (e) {
-    MiCompraEstadoEnum.PENDIENTE_RETENCION => 'Procesando',
+    MiCompraEstadoEnum.PENDIENTE_RETENCION => 'Sin terminar',
     MiCompraEstadoEnum.RETENIDA => 'Para retirar',
     MiCompraEstadoEnum.RECHAZADA => 'No se pudo comprar',
     MiCompraEstadoEnum.ENTREGA_CONFIRMADA => 'Entregada',
     MiCompraEstadoEnum.PAGADA => 'Entregada y pagada',
-    MiCompraEstadoEnum.LIBERADA => 'Cancelada, plata devuelta',
+    // Se canceló o venció: el contrato no dice cuál.
+    MiCompraEstadoEnum.LIBERADA => 'Sin entrega, plata devuelta',
     MiCompraEstadoEnum.PAGO_FALLIDO => 'Entregada, pago en revisión',
   };
 

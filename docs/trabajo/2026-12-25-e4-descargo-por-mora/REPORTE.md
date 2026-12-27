@@ -1,4 +1,4 @@
-> **AVANCE: 34 / 35 — 97,1 %.**
+> **AVANCE: 35 / 36 — 97,2 %.**
 
 # Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
 
@@ -19,6 +19,7 @@
 | H2.S2.M5 | Abrir el caso en la app prueba que la persona se enteró: desde ahí corre su plazo entero | `CU25MisExpedientesTest` | PASS |
 | H2.S2.M6 y M7 | La lista muestra el caso desde el primer día hábil; con dos constancias vale la fecha más tardía | suites de garantia, 518; backoffice 1832; E2E 1 | PASS |
 | H2.S4.M1 a M10 y H2.S2.M8 | Con la cuenta bloqueada o suspendida el plazo se frena y sigue al volver; Cumplimiento lo ve y el caso sale de la lista; si un aviso reabre el plazo, se levanta la restricción | garantia 544; backoffice 1837, a11y 107, E2E 1; servicios reales | PASS, `evidencia/freno-del-plazo.txt` |
+| H2.S4.M11 | Las pruebas con Kafka de `notificaciones` apagan los oyentes antes de limpiar; antes podían poner el CI en rojo de a ratos | carrera forzada, las dos clases juntas y la suite entera | PASS, 5 vueltas y 539 pruebas; `evidencia/limpieza-de-avisos.txt` |
 | H2.S3.M1 | Tocar el aviso abre «Tus casos», probado contra un doble de la unión con #978 | `ruta_del_aviso_test.dart` y `:servicios:notificaciones:test` | PASS, 43 y suite completa; `evidencia/destino-del-aviso.txt` |
 
 ## A medias

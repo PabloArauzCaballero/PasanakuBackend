@@ -148,7 +148,7 @@ class CU12PagoPorQrRechazadoTest extends BaseDeNegocioPorQr {
         assertThat(emitir(cajero, negocio, null).estado()).isEqualTo(403);
         representa(negocio, cajero, "ADMIN", "SUSPENDIDO");
         assertThat(emitir(cajero, negocio, null).codigo()).isEqualTo("AP-CU12-13");
-        otros.contesta("/socios/interno/" + negocio + "/representantes/" + persona, 404, "{}");
+        otros.contesta("/socios/interno/" + negocio + "/representantes/" + persona, 404, "{\"codigo\":\"AP-VAL-05\"}");
         assertThat(emitir(persona, negocio, null).estado()).isEqualTo(404);
         otros.contesta("/socios/interno/" + negocio + "/representantes/" + cajero, 500, "{}");
         assertThat(emitir(cajero, negocio, null).estado()).isEqualTo(503);

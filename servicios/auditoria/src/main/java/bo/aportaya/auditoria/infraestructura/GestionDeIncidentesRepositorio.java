@@ -43,6 +43,33 @@ public class GestionDeIncidentesRepositorio {
                 ahora));
     }
 
+    /** Vacio si ese hecho ya tiene un incidente sin resolver (R-AUD-17): lo decide el indice, no un SELECT previo. */
+    public Optional<IncidenteOperativo> declararDetectado(
+            DSLContext dsl, Declaracion d, String origenEvento, UUID origenId, OffsetDateTime ahora) {
+        return dsl.fetchOptional(
+                        """
+                        insert into auditoria.incidente_operativo
+                               (codigo, titulo, severidad, sistema_afectado, descripcion, impacto_usuarios, estado,
+                                detectado_en, origen_evento, origen_id)
+                        values (?, ?, ?, ?, ?, ?, ?, ?::timestamptz, ?, ?)
+                        on conflict (origen_evento, origen_id)
+                              where origen_evento is not null and estado <> 'RESUELTO' do nothing
+                        returning id, codigo, titulo, severidad, sistema_afectado, estado, detectado_en, resuelto_en,
+                                  impacto_usuarios
+                        """,
+                        d.codigo(),
+                        d.titulo(),
+                        d.severidad(),
+                        d.sistemaAfectado(),
+                        d.descripcion(),
+                        d.impacto(),
+                        EtapaDeIncidente.INICIAL,
+                        ahora,
+                        origenEvento,
+                        origenId)
+                .map(GestionDeIncidentesRepositorio::aIncidente);
+    }
+
     public Optional<Situacion> situacion(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(
                         "select estado, causa_raiz is not null as tiene from auditoria.incidente_operativo where id = ?",

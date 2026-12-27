@@ -15,7 +15,7 @@ export type { ConciliacionEnLista, EntradaConciliacionCustodia, SalidaConciliaci
 /**
  * CU-50 · conciliación de custodia (`nucleo-financiero.yaml`, carril A · H8):
  * - `listarConciliaciones` `GET /custodia/conciliaciones` (AUDITORIA_LEER): cursor `(antesDe, antesDeId)` descendente.
- * - `conciliarCustodia` `POST /custodia/conciliaciones` (rol TESORERIA, `Idempotency-Key`). El saldo emitido lo
+ * - `conciliarCustodia` `POST /custodia/conciliaciones` (permiso CUSTODIA_CONCILIAR, `Idempotency-Key`). El saldo emitido lo
  *   calcula el servidor: el cliente manda solo cuenta, día, saldo del extracto y tránsito. Reintentar con los mismos
  *   saldos devuelve la misma conciliación; otros saldos para el mismo día es `AP-CU50-03`.
  */

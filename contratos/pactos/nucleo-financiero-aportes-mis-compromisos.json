@@ -1,0 +1,71 @@
+{
+  "consumidor": "nucleo-financiero",
+  "productor": "aportes",
+  "version": 1,
+  "estado": "VIGENTE desde aportes 4.7.0. Consumidor: HechosPorHttp (nucleo-financiero), que lo usa en el saldo gastable y antes de cerrar una billetera. Pruebas: HechosPorHttpPorUsuarioTest (nucleo-financiero: el cliente real contra un servidor HTTP que responde estos ejemplos) y MisCompromisosWebTest (aportes: el controlador real responde estos ejemplos).",
+  "descripcion": "CU-13 y CU-16 · Cuanto debe y cuanto le falta aportar a la persona de la sesion en todos sus grupos. Una sola llamada, sea cual sea la cantidad de grupos (condicion 228). Quien pregunta sale del token: no hay forma de pedir lo de otra persona.",
+  "identidades": {
+    "PERSONA": "Authorization: Bearer <token del titular, reenviado por nucleo-financiero>; con BILLETERA_VER"
+  },
+  "interacciones": [
+    {
+      "id": "con-cuotas",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/mis-compromisos",
+        "identidad": "PERSONA",
+        "cabeceras": [
+          "Authorization"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "obligacionesAbiertas": 3,
+          "porMoneda": [
+            {
+              "moneda": "BOB",
+              "deudaVigente": "300.00",
+              "porAportar": "1200.00"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sin-grupos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/mis-compromisos",
+        "identidad": "PERSONA",
+        "cabeceras": [
+          "Authorization"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "obligacionesAbiertas": 0,
+          "porMoneda": []
+        },
+        "consecuencia": "comprometido cero: todo el disponible es gastable"
+      }
+    },
+    {
+      "id": "grupos-no-contesta",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/mis-compromisos",
+        "identidad": "PERSONA",
+        "cabeceras": [
+          "Authorization"
+        ]
+      },
+      "respuesta": {
+        "estado": 503,
+        "codigo": "AP-CU21-07",
+        "consecuencia": "nucleo-financiero omite comprometidoEnPozos y gastable, y no cierra la billetera"
+      }
+    }
+  ]
+}

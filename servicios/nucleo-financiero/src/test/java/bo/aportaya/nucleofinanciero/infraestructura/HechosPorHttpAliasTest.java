@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.infraestructura.clientes.HechosPorHttp;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -92,11 +93,19 @@ class HechosPorHttpAliasTest {
     }
 
     @Test
-    @DisplayName("invalido · grupos caido (500): se propaga el fallo, no se inventa un destino")
-    void gruposCaido() {
-        estado = 500;
+    @DisplayName(
+            "invalido · grupos no contesta (corte, 5xx, sin permiso, demasiados pedidos): no se sabe, y no es «no existe»")
+    void gruposNoContesta() {
         respuesta = "{}";
-
-        assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p")).isInstanceOf(RuntimeException.class);
+        for (int fallo : new int[] {500, 503, 401, 403, 429}) {
+            estado = fallo;
+            assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p"))
+                    .as("" + fallo)
+                    .isInstanceOfSatisfying(
+                            ServicioNoDisponible.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU12-19"));
+        }
+        server.stop(0);
+        assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p")).isInstanceOf(ServicioNoDisponible.class);
     }
 }

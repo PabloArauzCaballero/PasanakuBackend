@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/numero_que_sube.dart';
 import '../atomos/progreso.dart';
 import '../atomos/tono.dart';
@@ -83,7 +85,7 @@ class TarjetaPuntosMesa extends StatelessWidget {
           // Regla clave del sistema de juego
           Row(
             children: [
-              Icon(Icons.check_circle_outline, size: 14, color: t.brand),
+              Icon(IconosDeMarca.listo, size: 14, color: t.brand),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(

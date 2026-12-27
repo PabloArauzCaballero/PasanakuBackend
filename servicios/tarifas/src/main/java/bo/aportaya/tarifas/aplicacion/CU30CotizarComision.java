@@ -85,16 +85,7 @@ public class CU30CotizarComision {
             var repetida =
                     cotizaciones.porClave(dsl, ctx.usuarioId(), entrada.referenciaId(), entrada.claveIdempotencia());
             if (repetida.isPresent()) {
-                var previa = repetida.get();
-                exigirElMismoPedido(previa, entrada);
-                return new SalidaCotizacion(
-                        previa.id(),
-                        previa.montoComision(),
-                        previa.montoImpuesto(),
-                        previa.montoTotal(),
-                        List.of(),
-                        previa.validaHasta(),
-                        false);
+                return laDeAntes(repetida.get(), entrada);
             }
 
             // R-TAR-07: si el grupo tiene tarifa congelada manda el snapshot. Perder el
@@ -162,7 +153,7 @@ public class CU30CotizarComision {
             lineaDeConversion.ifPresent(desglose::add);
 
             var vigencia = VigenciaDeCotizacion.desde(ahora, vigenciaDeLaCotizacion);
-            UUID cotizacionId = cotizaciones.guardar(
+            var guardada = cotizaciones.guardar(
                     dsl,
                     elegido.id(),
                     tarifarioId,
@@ -175,6 +166,15 @@ public class CU30CotizarComision {
                     entrada.claveIdempotencia(),
                     ctx.usuarioId(),
                     HuellaDeCotizacion.de(entrada));
+            if (guardada.isEmpty()) {
+                // Otra igual a la vez: la operacion es retomable, asi que puede pasar. Vale la que entro primero.
+                return laDeAntes(
+                        cotizaciones
+                                .porClave(dsl, ctx.usuarioId(), entrada.referenciaId(), entrada.claveIdempotencia())
+                                .orElseThrow(),
+                        entrada);
+            }
+            UUID cotizacionId = guardada.get();
 
             outbox.emitir(
                     dsl,
@@ -197,6 +197,18 @@ public class CU30CotizarComision {
                     vigencia.validaHasta(),
                     true);
         });
+    }
+
+    private static SalidaCotizacion laDeAntes(CotizacionRepositorio.Cotizacion previa, EntradaCotizacion entrada) {
+        exigirElMismoPedido(previa, entrada);
+        return new SalidaCotizacion(
+                previa.id(),
+                previa.montoComision(),
+                previa.montoImpuesto(),
+                previa.montoTotal(),
+                List.of(),
+                previa.validaHasta(),
+                false);
     }
 
     /** R-TAR-23: nunca se devuelve el precio de otro importe, otro hecho u otro tarifario porque la clave se repitio. */

@@ -83,6 +83,7 @@ services:
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
     volumes:
       - ../observabilidad/grafana/aprovisionamiento:/etc/grafana/provisioning:ro
+      - ../observabilidad/grafana/tableros:/etc/grafana/tableros:ro
       - datos_grafana:/var/lib/grafana
     # 256m no alcanza: Grafana 13.3.1 murio por OOM al arrancar (OOMKilled=true, exit 137; evidencia H5.S2.M1).
     mem_limit: 512m

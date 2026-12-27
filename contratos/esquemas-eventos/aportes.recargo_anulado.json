@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.recargo_anulado",
+  "description": "Carga de aportaya.aportes.recargo_anulado. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/QuitarRecargoPorDescargo.java",
+  "type": "object",
+  "properties": {
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {},
+    "obligacionId": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "moneda",
+    "monto",
+    "obligacionId",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

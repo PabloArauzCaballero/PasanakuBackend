@@ -62,7 +62,8 @@ class CU83DespachoDeLaColaTest extends BaseDeNotificaciones {
                         Duration.ofSeconds(2),
                         adaptador,
                         new org.springframework.jdbc.support.JdbcTransactionManager(),
-                        bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.RespaldoAlResolver.NINGUNO))
+                        bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.RespaldoAlResolver.NINGUNO,
+                        MedicionDePrueba.nueva()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("debe superar");
     }

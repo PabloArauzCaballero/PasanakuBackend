@@ -101,6 +101,9 @@ export const ErroresCU67 = {
   GRUPO_YA_DISUELTO:       'AP-CU67-04',
   GRUPO_NO_ADMINISTRADO:   'AP-CU67-05',  // 404: el grupo no es de quien llama, o la disolucion no existe
   GRUPOS_NO_RESPONDE:      'AP-CU67-06',  // 503: no se pudo confirmar quien administra el grupo
+  DISOLUCION_APAGADA:      'AP-CU67-07',  // interruptor apagado: no se inicia ni se cierra
+  TITULAR_SIN_CONFIRMAR:   'AP-CU67-08',  // reservado
+  DISOLUCION_YA_EJECUTADA: 'AP-CU67-09',  // no se puede cancelar
 } as const
 ```
 
@@ -112,6 +115,9 @@ export const ErroresCU67 = {
 | `GRUPO_YA_DISUELTO` | Reintento sobre un grupo cerrado; se devuelve la liquidación existente |
 | `GRUPO_NO_ADMINISTRADO` | 404. Quien llama no administra el grupo, o la disolución no existe: misma respuesta (BOLA) |
 | `GRUPOS_NO_RESPONDE` | 503 reintentable. `grupos` no respondió y no se pudo confirmar quién administra el grupo; no se hizo nada |
+| `TITULAR_SIN_CONFIRMAR` | Reservado: lo usa la vista previa de la disolución que está en otra rama; hoy no se devuelve |
+| `DISOLUCION_APAGADA` | El interruptor `REEMPLAZO_Y_DISOLUCION_HABILITADO` está apagado (así viene): no se inicia ni se cierra. Lo ya iniciado se lee y se cancela |
+| `DISOLUCION_YA_EJECUTADA` | Se quiso cancelar una disolución que ya se ejecutó o se cerró |
 
 ## Descomposición atómica
 

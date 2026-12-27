@@ -10,6 +10,8 @@
         "alDia": true,
         "totalAportado": "4.44",
         "deudaVigente": "4.44",
+        "vencido": "4.44",
+        "pagoEnProceso": true,
         "porAportar": "4.44",
         "obligacionesAbiertas": 1,
         "moneda": "BOB"
@@ -21,6 +23,8 @@
         "alDia": false,
         "totalAportado": "0.00",
         "deudaVigente": "0.00",
+        "vencido": "0.00",
+        "pagoEnProceso": false,
         "porAportar": "0.00",
         "obligacionesAbiertas": 0,
         "moneda": "BOB"
@@ -32,9 +36,20 @@
         "alDia": true,
         "totalAportado": "4.44",
         "deudaVigente": "4.44",
+        "vencido": "4.44",
+        "pagoEnProceso": true,
         "porAportar": "4.44",
         "obligacionesAbiertas": 1,
         "moneda": "BOB"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU21-01",
+        "mensaje": "Obligacion no vigente",
+        "detalle": {},
+        "trazaId": "traza-consultarEstadoDelParticipante-rechazo"
       }
     }
   }

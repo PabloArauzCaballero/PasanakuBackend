@@ -62,9 +62,16 @@ final class ListadosDePublicidadWeb {
         return salida;
     }
 
-    PaginaDeCampanas campanas(List<String> estados, Integer limite, OffsetDateTime fecha, UUID id, ContextoSesion ctx) {
+    PaginaDeCampanas campanas(
+            List<String> estados, Boolean sinAutor, Integer limite, OffsetDateTime fecha, UUID id, ContextoSesion ctx) {
         Traza.marcarCasoDeUso("CU-111", "listado");
-        var pagina = listados.campanas(estados, Optional.ofNullable(fecha), Optional.ofNullable(id), limite, ctx);
+        var pagina = listados.campanas(
+                estados,
+                Boolean.TRUE.equals(sinAutor),
+                Optional.ofNullable(fecha),
+                Optional.ofNullable(id),
+                limite,
+                ctx);
         var salida = new PaginaDeCampanas();
         salida.setItems(pagina.items().stream()
                 .map(c -> {
@@ -80,6 +87,7 @@ final class ListadosDePublicidadWeb {
                     r.setFechaFin(c.fechaFin().orElse(null));
                     r.setEstado(CampanaEnLista.EstadoEnum.fromValue(c.estado()));
                     r.setAprobadaPor(c.aprobadaPor().orElse(null));
+                    r.setSinAutor(c.sinAutor());
                     return r;
                 })
                 .toList());
@@ -101,6 +109,7 @@ final class ListadosDePublicidadWeb {
                     r.setTexto(p.texto().orElse(null));
                     r.setUrlRecurso(p.urlRecurso());
                     r.setTipoRecurso(PiezaEnLista.TipoRecursoEnum.fromValue(p.tipoRecurso()));
+                    r.setVersion(p.version());
                     r.setEstadoModeracion(PiezaEnLista.EstadoModeracionEnum.fromValue(p.estadoModeracion()));
                     r.setCreadaEn(p.creadaEn());
                     return r;

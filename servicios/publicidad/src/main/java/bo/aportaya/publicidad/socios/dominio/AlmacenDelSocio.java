@@ -24,4 +24,13 @@ public interface AlmacenDelSocio {
             super(mensaje, causa);
         }
     }
+
+    /** El almacen contesto que ese objeto no esta: no es una caida, y reintentar no lo va a traer. */
+    class ArchivoInexistente extends AlmacenNoDisponible {
+        private static final long serialVersionUID = 1L;
+
+        public ArchivoInexistente(Throwable causa) {
+            super("el objeto no esta en el almacen", causa);
+        }
+    }
 }

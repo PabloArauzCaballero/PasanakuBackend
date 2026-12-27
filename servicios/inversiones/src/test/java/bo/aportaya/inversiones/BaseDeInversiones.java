@@ -155,7 +155,7 @@ public abstract class BaseDeInversiones {
                 outbox,
                 RELOJ);
         cu124 = new CU124SolicitarRescate(
-                datos, tx, posiciones, catalogo, rescates, cu125, aliado, CALENDARIO, outbox, RELOJ);
+                datos, tx, posiciones, catalogo, rescates, cu125, aliado, CALENDARIO, outbox, RELOJ, true);
 
         usuario = UUID.randomUUID();
         cuenta = UUID.randomUUID();

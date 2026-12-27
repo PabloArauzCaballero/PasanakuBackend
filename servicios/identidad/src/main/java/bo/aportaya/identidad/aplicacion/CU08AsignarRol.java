@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HashMap;
@@ -44,13 +43,13 @@ public class CU08AsignarRol {
     private final Reloj reloj;
 
     public CU08AsignarRol(
-            Datos datos, AccesosRepositorio accesos, AccesoRepositorio factores, Outbox outbox, Reloj reloj) {
+            Datos datos, AccesosRepositorio accesos, AccesoRepositorio factores, AvisoDeAcceso aviso, Reloj reloj) {
         this.datos = datos;
         this.accesos = accesos;
         this.factores = factores;
         // Repositorio sin estado: se arma aca para no cambiar la firma que usan las pruebas de CU-08.
         this.gobierno = new GobiernoDeAccesosRepositorio();
-        this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
+        this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
     }
 
@@ -70,26 +69,9 @@ public class CU08AsignarRol {
                 throw new ErrorDeNegocio(CodigoError.de(8, 2), "Un rol de grupo necesita decir de que grupo se trata.");
             }
 
-            Set<String> resultantes =
-                    new TreeSet<>(PermisosEfectivos.de(accesos.asignacionesDe(dsl, entrada.usuarioId()), ahora));
-            resultantes.addAll(accesos.permisosDelRol(dsl, entrada.rolId()));
-            SegregacionDeFunciones.conflicto(resultantes, accesos.paresIncompatibles(dsl))
-                    .ifPresent(par -> {
-                        throw new ErrorDeNegocio(
-                                CodigoError.de(8, 3),
-                                "Nadie autoriza y ejecuta la misma operacion.",
-                                Map.of("parIncompatible", par));
-                    });
+            Set<String> resultantes = exigirSinConflicto(dsl, entrada.usuarioId(), entrada.rolId(), ahora);
 
-            UUID asignacionId = accesos.asignar(
-                    dsl,
-                    entrada.usuarioId(),
-                    entrada.rolId(),
-                    entrada.ambito(),
-                    entrada.ambitoId(),
-                    ctx.usuarioId(),
-                    entrada.vigenteHasta(),
-                    ahora);
+            UUID asignacionId = escribir(dsl, entrada, ctx, ahora);
 
             // La asignacion QUEDA ESCRITA aunque falte el TOTP: asignacion_rol no
             // tiene columna de estado y no se inventa una. Lo que no va a poder es
@@ -102,6 +84,43 @@ public class CU08AsignarRol {
 
             return new SalidaAsignacion(asignacionId, Set.copyOf(resultantes), faltaMfa, entrada.vigenteHasta());
         });
+    }
+
+    /**
+     * Dos asignaciones a la vez pasan las dos la comprobacion de arriba: la segunda la rechaza la base (R-SEG-21). Es la
+     * misma regla y sale con el mismo codigo, no como una falla interna.
+     */
+    private UUID escribir(DSLContext dsl, EntradaAsignacion entrada, ContextoSesion ctx, OffsetDateTime ahora) {
+        try {
+            return accesos.asignar(
+                    dsl,
+                    entrada.usuarioId(),
+                    entrada.rolId(),
+                    entrada.ambito(),
+                    entrada.ambitoId(),
+                    ctx.usuarioId(),
+                    entrada.vigenteHasta(),
+                    ahora);
+        } catch (RuntimeException rechazo) {
+            if (SegregacionDeFunciones.laFrenoLaBase(rechazo)) {
+                throw new ErrorDeNegocio(CodigoError.de(8, 3), "Nadie autoriza y ejecuta la misma operacion.");
+            }
+            throw rechazo;
+        }
+    }
+
+    /** Los permisos que la persona reuniria con ese rol; rechaza si completan un par incompatible (R-SEG-04). */
+    Set<String> exigirSinConflicto(DSLContext dsl, UUID usuarioId, UUID rolId, OffsetDateTime ahora) {
+        Set<String> resultantes = new TreeSet<>(PermisosEfectivos.de(accesos.asignacionesDe(dsl, usuarioId), ahora));
+        resultantes.addAll(accesos.permisosDelRol(dsl, rolId));
+        SegregacionDeFunciones.conflicto(resultantes, accesos.paresIncompatibles(dsl))
+                .ifPresent(par -> {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(8, 3),
+                            "Nadie autoriza y ejecuta la misma operacion.",
+                            Map.of("parIncompatible", par));
+                });
+        return resultantes;
     }
 
     /** Quien otorgo que a quien, con que justificacion (CU-08 flujo 3, GU-07). */

@@ -73,6 +73,7 @@ class CU04TripleFactorTest extends BaseDeCU04 {
                         correo,
                         new CodigosDeDesafioEnBase(
                                 dsl, new SecretoDeInvitacion("pepper-de-prueba-de-al-menos-32-caracteres")),
+                        new CupoLibre(),
                         Reloj.delSistema()),
                 verificador);
         autenticar = new CU04Autenticar(

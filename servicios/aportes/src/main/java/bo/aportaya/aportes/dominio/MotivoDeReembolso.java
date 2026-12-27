@@ -19,8 +19,12 @@ import java.util.Set;
  */
 public final class MotivoDeReembolso {
 
-    /** Los cuatro que acepta {@code ck_reembolso_motivo}. */
-    public static final Set<String> ADMITIDOS = Set.of("DISPUTA", "DUPLICADO", "ERROR_MONTO", "GRUPO_CANCELADO");
+    /** Le aceptaron el descargo del atraso: lo pide Tesoreria, nunca quien pago (el contrato no se lo ofrece). */
+    public static final String DESCARGO_ACEPTADO = "DESCARGO_ACEPTADO";
+
+    /** Los que acepta {@code ck_reembolso_motivo}. */
+    public static final Set<String> ADMITIDOS =
+            Set.of(DESCARGO_ACEPTADO, "DISPUTA", "DUPLICADO", "ERROR_MONTO", "GRUPO_CANCELADO");
 
     private MotivoDeReembolso() {}
 

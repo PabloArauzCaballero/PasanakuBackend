@@ -14,7 +14,6 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -50,7 +49,7 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
                 datos,
                 new RecuperacionesRepositorio(),
                 emisor,
-                new BitacoraDeCuenta(new Outbox("identidad")),
+                new BitacoraDeCuenta(Avisos.deIdentidad()),
                 new ReglasDeGobierno(firmaDoble, datos),
                 Reloj.delSistema(),
                 new CredencialRepositorio(),

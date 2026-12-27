@@ -1,0 +1,54 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "simularDesembolsoAjeno",
+  "metodo": "post",
+  "ruta": "/pagos-de-prueba/operacion/retiros/{ordenId}/desembolso",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "d9d72857-b31c-40e7-8acb-a8b08cf3a93e",
+        "estado": "ACREDITADA"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "d9d72857-b31c-40e7-8acb-a8b08cf3a93e",
+        "estado": "ACREDITADA"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "d9d72857-b31c-40e7-8acb-a8b08cf3a93e",
+        "estado": "ACREDITADA"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ordenId": "d9d72857-b31c-40e7-8acb-a8b08cf3a93e",
+        "estado": "ACREDITADA"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU11-16",
+        "mensaje": "Retiro no encontrado",
+        "detalle": {},
+        "trazaId": "traza-simularDesembolsoAjeno-rechazo"
+      }
+    }
+  }
+}

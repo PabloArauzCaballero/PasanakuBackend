@@ -30,6 +30,7 @@ final class MapeoDeExpediente {
                 v.notificadoEn(),
                 v.fechaLimiteSubsanacion(),
                 v.descargo().map(MapeoDeExpediente::descargo).orElse(null),
+                v.apelacion().map(MapeoDeApelacion::vista).orElse(null),
                 v.evidencias().stream()
                         .map(x -> new VistaDeEvidencia(
                                 x.id(),

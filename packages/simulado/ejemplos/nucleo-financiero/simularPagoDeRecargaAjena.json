@@ -1,0 +1,54 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "simularPagoDeRecargaAjena",
+  "metodo": "post",
+  "ruta": "/pagos-de-prueba/operacion/recargas/{ordenId}/pago",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "319f3fbb-f8c7-4371-8958-2cca2a66532c",
+        "estado": "ACREDITADA"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "319f3fbb-f8c7-4371-8958-2cca2a66532c",
+        "estado": "ACREDITADA"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "319f3fbb-f8c7-4371-8958-2cca2a66532c",
+        "estado": "ACREDITADA"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ordenId": "319f3fbb-f8c7-4371-8958-2cca2a66532c",
+        "estado": "ACREDITADA"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU10-09",
+        "mensaje": "Recarga no encontrada",
+        "detalle": {},
+        "trazaId": "traza-simularPagoDeRecargaAjena-rechazo"
+      }
+    }
+  }
+}

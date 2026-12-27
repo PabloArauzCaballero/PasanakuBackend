@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.publicidad.dominio.VersionDePieza;
 import bo.aportaya.publicidad.infraestructura.ListadosDePublicidadRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -59,9 +60,14 @@ public class ConsultarListadosDePublicidad {
 
     @Transactional(readOnly = true)
     public Pagina<FilaCampana> campanas(
-            List<String> estados, Optional<OffsetDateTime> fecha, Optional<UUID> id, int limite, ContextoSesion ctx) {
+            List<String> estados,
+            boolean soloSinAutor,
+            Optional<OffsetDateTime> fecha,
+            Optional<UUID> id,
+            int limite,
+            ContextoSesion ctx) {
         List<String> filtro = validar(111, estados, ESTADOS_CAMPANA, List.of("EN_REVISION"), fecha, id);
-        var filas = datos.conContexto(ctx, dsl -> listados.campanas(dsl, filtro, fecha, id, limite));
+        var filas = datos.conContexto(ctx, dsl -> listados.campanas(dsl, filtro, soloSinAutor, fecha, id, limite));
         var items = filas.stream()
                 .map(c -> new FilaCampana(
                         c.id(),
@@ -75,7 +81,8 @@ public class ConsultarListadosDePublicidad {
                         c.fechaInicio(),
                         Optional.ofNullable(c.fechaFin()),
                         c.estado(),
-                        Optional.ofNullable(c.aprobadaPor())))
+                        Optional.ofNullable(c.aprobadaPor()),
+                        c.sinAutor()))
                 .toList();
         return pagina(items, limite, FilaCampana::fechaInicio, FilaCampana::campanaId);
     }
@@ -94,6 +101,7 @@ public class ConsultarListadosDePublicidad {
                         Optional.ofNullable(p.texto()),
                         p.urlRecurso(),
                         p.tipoRecurso(),
+                        VersionDePieza.de(p.titulo(), p.texto(), p.urlRecurso(), p.tipoRecurso()),
                         p.estadoModeracion(),
                         p.creadaEn()))
                 .toList();
@@ -147,7 +155,8 @@ public class ConsultarListadosDePublicidad {
             OffsetDateTime fechaInicio,
             Optional<OffsetDateTime> fechaFin,
             String estado,
-            Optional<UUID> aprobadaPor) {}
+            Optional<UUID> aprobadaPor,
+            boolean sinAutor) {}
 
     public record FilaPieza(
             UUID piezaCreativaId,
@@ -156,6 +165,7 @@ public class ConsultarListadosDePublicidad {
             Optional<String> texto,
             String urlRecurso,
             String tipoRecurso,
+            String version,
             String estadoModeracion,
             OffsetDateTime creadaEn) {}
 }

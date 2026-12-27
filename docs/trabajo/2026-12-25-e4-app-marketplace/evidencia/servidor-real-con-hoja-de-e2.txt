@@ -1,0 +1,42 @@
+Recorrido en Chromium con la app web de esta rama y la hoja de confirmación REAL de E2 (2026-12-25).
+Servidor local descartable: E3 3b9c6bf41 + E1 39b6c06ed + #991 885cf72e8 + E5 1ed53da2e.
+Cinco servicios más el gateway; S3 es un doble; cuentas, fotos y comisión (3,33 %) sintéticas. Sesión ya abierta.
+
+-- compra
+< 200 /billetera/compras/destino
+< 201 /sesiones/desafios  tipoDeFactor TOTP
+< 422 /sesiones/desafios/{id}/verificacion  AP-CU04-04   (código equivocado; la hoja ofrece «Pedir otro código»)
+< 201 /sesiones/desafios                                  (otro desafío, otra clave)
+< 200 /sesiones/desafios/{id}/verificacion  evidencia ***
+> /publicidad/compras  campos publicacionId,cuentaBilleteraId,montoEsperado,sucursalId,evidenciaMfa
+< 201 /publicidad/compras  RETENIDA 45.00 BOB
+«Volver sin comprar»: vuelve a la compra con lo elegido, no sale ningún POST de compra.
+
+-- se corta la respuesta, misma hoja (misma clave y misma evidencia)
+RETENIDA 1 -> 2 tras el corte; se toca «Comprar» de nuevo -> 201 con la misma compra; RETENIDA sigue en 2.
+-- nucleo apagado al comprar, misma hoja (misma clave y misma evidencia)
+503 AP-CU139-09; con nucleo arriba, 201 con la MISMA clave; una sola compra.
+
+-- se corta la respuesta, se cierra la hoja y se vuelve (misma clave, evidencia NUEVA)
+ANTES: 409 AP-CU00-01 en cada intento, sin salida mientras durara la clave guardada (7 días). Defecto propio.
+(Ya no es así: ver servidor-real-retomar.txt, con el servidor corregido.)
+EN 60363688e: 409 AP-CU00-01 -> «Hace poco intentaste comprar esto… Mirá «Mis compras»…». No se compra otra. Al insistir, pide otra
+confirmación. RETENIDA no cambia con el 409.
+
+-- entrega y cuadre
+código de ocho dígitos leído de la pantalla -> comercio 200 PAGADA
+26 | 2.1.01 Dinero electrónico por pagar — usuarios   | 45.00 | 0.00  | BOB
+26 | 2.3.02 Cuentas por pagar — socios comerciales    | 0.00  | 43.50 | BOB
+26 | 4.1.01 Ingresos por comisión de servicio         | 0.00  | 1.50  | BOB
+suma debe | haber: 45.00 | 45.00 · descuadrados en el mayor: 0 · comercio 43.50
+persona: 555.00 = 285.00 + 270.00 (seis compras apartadas de 45; las dos pendientes no apartaron nada)
+
+-- foto y audio del chat (servicio de E5)
+subir foto 13958 bytes y audio 20695 bytes; GET /adjuntos/{id}/contenido 200, no-store, nosniff; bytes idénticos (cmp)
+otra persona: 404 · sin sesión: 401
+en la app: la foto se ve; el audio suena y llega a 0:03 / 0:03.
+
+-- la hoja en 390, 768 y 1280 px, claro y oscuro: seis casillas, sin respuestas 4xx/5xx ni errores de consola en las seis.
+
+No cubierto: teléfono; una compra PENDIENTE que se cierra sola (seguían pendientes a los 14 minutos); insistir hasta terminar
+la segunda compra (se llegó a la nueva confirmación).

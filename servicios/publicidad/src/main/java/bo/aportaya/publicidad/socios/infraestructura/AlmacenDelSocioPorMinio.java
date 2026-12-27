@@ -5,6 +5,8 @@ import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
@@ -38,6 +40,7 @@ public class AlmacenDelSocioPorMinio implements AlmacenDelSocio {
     private final MinioClient cliente;
     private final String bucket;
     private final CircuitBreaker circuito;
+    private final Counter faltantes;
 
     public AlmacenDelSocioPorMinio(
             @Value("${aportaya.archivos.url:}") String url,
@@ -46,7 +49,11 @@ public class AlmacenDelSocioPorMinio implements AlmacenDelSocio {
             @Value("${aportaya.archivos.bucket:aportaya-archivos}") String bucket,
             @Value("${aportaya.socios.almacen.timeout-conexion:PT3S}") Duration conexion,
             @Value("${aportaya.socios.almacen.timeout-lectura:PT30S}") Duration lectura,
-            ConfiguracionDeCircuito configuracion) {
+            ConfiguracionDeCircuito configuracion,
+            MeterRegistry metricas) {
+        this.faltantes = Counter.builder("aportaya.publicidad.archivos.faltantes")
+                .description("Lecturas de un archivo que la base conoce y el almacen no tiene")
+                .register(metricas);
         if (url == null || url.isBlank()) {
             this.cliente = null;
         } else {
@@ -106,6 +113,12 @@ public class AlmacenDelSocioPorMinio implements AlmacenDelSocio {
             return circuito.executeCallable(llamada);
         } catch (CallNotPermittedException abierto) {
             throw new AlmacenNoDisponible("circuito abierto hacia el almacen", abierto);
+        } catch (ErrorResponseException respondio) {
+            if ("NoSuchKey".equals(respondio.errorResponse().code())) {
+                faltantes.increment();
+                throw new ArchivoInexistente(respondio);
+            }
+            throw new AlmacenNoDisponible(motivo, respondio);
         } catch (Exception e) {
             throw new AlmacenNoDisponible(motivo, e);
         }

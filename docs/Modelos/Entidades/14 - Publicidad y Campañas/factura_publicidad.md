@@ -10,7 +10,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 9
 fk_salientes: 3
-fk_entrantes: 0
+fk_entrantes: 1
 append_only: true
 ---
 
@@ -27,7 +27,7 @@ append_only: true
 | `periodo` | VARCHAR(7) | — | no | — |
 | `monto_total` | DECIMAL(14,2) | — | no | CK: > 0 |
 | `moneda` | CHAR(3) | — | no | — |
-| `factura_electronica_id` | UUID | FK | sí | FK, NULL, M11 |
+| `factura_electronica_id` | UUID | FK UQ | sí | FK, NULL, M11 |
 | `cuenta_por_cobrar_id` | UUID | FK | sí | FK, NULL, M13 |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `generada_en` | TIMESTAMPTZ | — | no | — |
@@ -38,6 +38,7 @@ append_only: true
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `uq_factura_publicidad_comprobante` | UNIQUE | `factura_electronica_id` |
 | `uq_factura_publicidad_cuenta_periodo` | UNIQUE | `cuenta_publicitaria_id`, `periodo` |
 
 ## Claves foráneas salientes
@@ -48,9 +49,15 @@ append_only: true
 | `cuenta_publicitaria_id` | [[cuenta_publicitaria]] | 14 | no | [[factura_publicidad.cuenta_publicitaria_id → cuenta_publicitaria]] |
 | `factura_electronica_id` | [[factura_electronica]] | ↗ 11 | sí | [[factura_publicidad.factura_electronica_id → factura_electronica]] |
 
+## Referenciada por
+
+| Entidad | Columna | Módulo | Relación |
+| --- | --- | :-: | --- |
+| [[linea_factura_publicidad]] | `factura_publicidad_id` | 14 | [[linea_factura_publicidad.factura_publicidad_id → factura_publicidad]] |
+
 ## Entidades vecinas
 
-[[cuenta_por_cobrar]] · [[cuenta_publicitaria]] · [[factura_electronica]]
+[[cuenta_por_cobrar]] · [[cuenta_publicitaria]] · [[factura_electronica]] · [[linea_factura_publicidad]]
 
 ## Notas del modelo
 

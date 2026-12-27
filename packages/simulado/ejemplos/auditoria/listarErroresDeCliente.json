@@ -1,0 +1,71 @@
+{
+  "servicio": "auditoria",
+  "operacion": "listarErroresDeCliente",
+  "metodo": "get",
+  "ruta": "/plataforma/errores-de-cliente",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "89599dd4-60b4-403e-89ed-7deaea0e7e12",
+            "superficie": "APP_ANDROID",
+            "tipo": "tipo",
+            "codigo": "codigo",
+            "pantalla": "pantalla",
+            "estado": "NUEVO",
+            "veces": 0,
+            "sesiones": 0,
+            "ultimaVersion": "ultimaVersion",
+            "primeraVezEn": "2026-01-15T10:30:00Z",
+            "ultimaVezEn": "2026-01-15T10:30:00Z",
+            "resueltoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "total": 0,
+        "descartadosUltimaHora": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "total": 0,
+        "descartadosUltimaHora": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "89599dd4-60b4-403e-89ed-7deaea0e7e12",
+            "superficie": "APP_ANDROID",
+            "tipo": "tipo",
+            "codigo": "codigo",
+            "pantalla": "pantalla",
+            "estado": "NUEVO",
+            "veces": 0,
+            "sesiones": 0,
+            "ultimaVersion": "ultimaVersion",
+            "primeraVezEn": "2026-01-15T10:30:00Z",
+            "ultimaVezEn": "2026-01-15T10:30:00Z",
+            "resueltoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "total": 0,
+        "descartadosUltimaHora": 3
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU190-03",
+        "mensaje": "Error inexistente",
+        "detalle": {},
+        "trazaId": "traza-listarErroresDeCliente-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "servicio": "grupos",
+  "operacion": "listarMisRetirosDeGrupos",
+  "metodo": "get",
+  "ruta": "/grupos/mis-retiros",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "solicitudId": "ae7a2f95-6388-4c93-8df2-030612025c28",
+            "grupoId": "c8b7c6c6-6975-4a1a-81c2-fcdc322d00e0",
+            "grupo": "grupo",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "estado": "ESPERA_AL_CIERRE",
+            "estimado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "desde": "2026-01-15"
+          }
+        ],
+        "proximo": "b0ddca6e-3b0f-41b4-8bd2-ebdaebecec22"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximo": "b0ddca6e-3b0f-41b4-8bd2-ebdaebecec22"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "solicitudId": "ae7a2f95-6388-4c93-8df2-030612025c28",
+            "grupoId": "c8b7c6c6-6975-4a1a-81c2-fcdc322d00e0",
+            "grupo": "grupo",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "estado": "ESPERA_AL_CIERRE",
+            "estimado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "desde": "2026-01-15"
+          }
+        ],
+        "proximo": "b0ddca6e-3b0f-41b4-8bd2-ebdaebecec22"
+      }
+    }
+  }
+}

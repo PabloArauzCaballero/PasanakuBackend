@@ -26,6 +26,9 @@ abstract class BaseDeBilleteraPorHttp {
     static final CredencialDeServicio SERVICIO = CredencialDeServicio.fija("token-de-servicio-publicidad");
     static final OffsetDateTime VENCE = OffsetDateTime.of(2026, 12, 11, 12, 0, 0, 0, ZoneOffset.UTC);
 
+    static final io.micrometer.core.instrument.simple.SimpleMeterRegistry METRICAS =
+            new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+
     HttpServer servidor;
     final AtomicReference<String> autorizacion = new AtomicReference<>();
     final AtomicReference<String> cuerpoRecibido = new AtomicReference<>();
@@ -68,7 +71,9 @@ abstract class BaseDeBilleteraPorHttp {
                 RestClient.builder().requestFactory(fabrica),
                 url,
                 new ConfiguracionDeCircuito(10, 50, Duration.ofSeconds(30), 1),
-                credencial);
+                credencial,
+                bo.aportaya.publicidad.socios.dominio.SocioDeLaCompra.ninguno(),
+                METRICAS);
     }
 
     static String error(String codigo) {

@@ -20,6 +20,21 @@
             "reversaDe": "265d5d7b-1f0b-45cd-8956-c8b64568f348",
             "reversadoPor": "7a4f470a-04c7-428e-8e88-95847f171998",
             "moneda": "BOB",
+            "situacion": "VIGENTE",
+            "cuadra": true,
+            "totales": [
+              {
+                "moneda": "BOB",
+                "debe": "4.44",
+                "haber": "4.44"
+              }
+            ],
+            "operacion": {
+              "clase": "RECARGA",
+              "operacionId": "8c2cfe85-3a01-4877-862d-66f2c62e96fc",
+              "transaccionId": "e7fb9414-b6c9-4468-8132-e07c9ec5087c",
+              "tipoDeMovimiento": "RECARGA"
+            },
             "totalDebe": "4.44",
             "totalHaber": "4.44",
             "lineas": [
@@ -27,7 +42,8 @@
                 "cuentaCodigo": "cuentaCodigo",
                 "cuentaNombre": "cuentaNombre",
                 "debe": "4.44",
-                "haber": "4.44"
+                "haber": "4.44",
+                "moneda": "BOB"
               }
             ]
           }
@@ -58,6 +74,21 @@
             "reversaDe": "265d5d7b-1f0b-45cd-8956-c8b64568f348",
             "reversadoPor": "7a4f470a-04c7-428e-8e88-95847f171998",
             "moneda": "BOB",
+            "situacion": "VIGENTE",
+            "cuadra": true,
+            "totales": [
+              {
+                "moneda": "BOB",
+                "debe": "4.44",
+                "haber": "4.44"
+              }
+            ],
+            "operacion": {
+              "clase": "RECARGA",
+              "operacionId": "8c2cfe85-3a01-4877-862d-66f2c62e96fc",
+              "transaccionId": "e7fb9414-b6c9-4468-8132-e07c9ec5087c",
+              "tipoDeMovimiento": "RECARGA"
+            },
             "totalDebe": "4.44",
             "totalHaber": "4.44",
             "lineas": [
@@ -65,7 +96,8 @@
                 "cuentaCodigo": "cuentaCodigo",
                 "cuentaNombre": "cuentaNombre",
                 "debe": "4.44",
-                "haber": "4.44"
+                "haber": "4.44",
+                "moneda": "BOB"
               }
             ]
           }

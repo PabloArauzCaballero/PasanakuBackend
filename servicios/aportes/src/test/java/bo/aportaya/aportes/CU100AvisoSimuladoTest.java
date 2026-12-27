@@ -135,7 +135,7 @@ class CU100AvisoSimuladoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("invalido: monto del pago distinto al de la orden queda DESCARTADO, no conciliado")
+    @DisplayName("invalido: monto del pago distinto al de la orden queda SIN_APLICAR, no conciliado")
     void montoDistinto() {
         UUID pagoId = pagoConOrden("ciclo-4");
         String referencia = referenciaDe(pagoId);
@@ -145,6 +145,6 @@ class CU100AvisoSimuladoTest extends BaseDeAportes {
                 t -> webhookCU.recibir(new bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela.Entrada(
                         aviso.proveedorCodigo(), aviso.cuerpoCrudo(), aviso.firma(), aviso.timestamp())));
 
-        assertThat(r.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(r.estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
     }
 }

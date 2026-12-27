@@ -31,6 +31,8 @@
 | H1.S2.M2 | Texto en `/tarifas`, preguntas, tutorial y descripción | sin importes, sin pedidos al tarifario | `playwright test tarifas` → verde | HECHO |
 | H1.S2.M3 | Volver a encender el simulador | un visitante ve un costo real | recorrido del simulador → verde | BLOQUEADO |
 
-H1.S2.M3 espera la simulación pública de solo lectura (E1, condición 146, PRODUCCIÓN). El componente ya se probó contra un doble en los tres niveles: correcto (con costo), límite (total cero, monto en el borde) e inválido (401, 422, 503, sin respuesta, monto mal escrito).
+H1.S2.M3 espera la consulta pública de solo lectura de E1 (condición 146). Está en #1131 y todavía no en `dev`; va a PRODUCCIÓN después de TEST.
+SIMULACION-65: aceptado|limite|invalido. El componente se probó contra un doble del contrato, en `apps/web/src/app/verificadores/simulador-de-costos.spec.ts` y `operaciones-cotizables.spec.ts`:
+**Aceptado:** «con costo: muestra lo que contestó el tarifario, sin recalcularlo». **Límite:** «solo dice que no tiene costo si el tarifario contestó un total de cero» y los montos 0.01 y 999999999999.99. **Inválido:** el tarifario responde 401, 422 o 503, «sin respuesta: dice que no pudo» y «monto inválido».
 
 Cambio de plan: el alcance inicial dejaba el simulador en la página. La orquestadora decidió el texto para TEST.

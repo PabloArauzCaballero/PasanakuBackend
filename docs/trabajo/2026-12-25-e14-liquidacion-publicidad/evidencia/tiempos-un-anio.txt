@@ -1,0 +1,11 @@
+Antes de cambiar la politica de fila: 12,4 s / 11,9 s / 11,9 s los meses por facturar; 1,1 s el consumo de una cuenta.
+Despues:
+2000005 vistas, 60000 clics, 201 cuentas, 2025-12-02 a 2026-12-01
+meses por facturar, todas las cuentas, pagina de 100: 2.602905s [200]
+meses por facturar, todas las cuentas, pagina de 100: 2.611015s [200]
+meses por facturar, todas las cuentas, pagina de 100: 2.532856s [200]
+consumo de una cuenta: 0.717271s [200]
+consumo de una cuenta: 0.713629s [200]
+consumo de una cuenta: 0.714194s [200]
+liquidar un mes de una cuenta: 0.744925s [201]
+{"facturaPublicidadId":"7a7fe44d-8995-449a-a923-801a7fd23e27","montoTotal":"56.60","moneda":"BOB","estado":"GENERADA","cuentaPorCobrarId":null}

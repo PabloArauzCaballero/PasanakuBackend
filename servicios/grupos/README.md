@@ -87,7 +87,7 @@ feriado; `catalogo.dia_no_habil` es de solo lectura (ADR-029), asi que nada lo e
   archivo dorado `src/test/resources/fixtures/calendario-de-aportes.json` es el cuerpo que ambos lados prueban.
 - **Circuit breaker** en `HechosPorHttp` (ocho dependidos, un circuito cada uno): `infraestructura/clientes/ClienteConCircuito`,
   parametros SINTETICOS en `aportaya.resiliencia.circuito.*`. Con el circuito abierto cada pregunta responde lo que no deja pasar.
-  `usuarioDelTelefono` usa `POST /usuarios/busquedas/por-telefono` (el telefono ya no va en la URL).
+  Al invitar por numero no se pregunta a `identidad` de quien es el telefono: la respuesta no depende de eso (CU-69).
 - **Interruptores** (decision pendiente de negocio y cumplimiento, ver `evidencia/carril-B3/DECISIONES-Y-ABIERTOS.md`):
   `aportaya.grupos.admision.humana-obligatoria` (`ADMISION_HUMANA_OBLIGATORIA`, true por omision) cierra las dos puertas que
   saltean la admision humana (`AP-CU69-10`, `AP-CU68-15`); `aportaya.grupos.sustitucion.automatica`

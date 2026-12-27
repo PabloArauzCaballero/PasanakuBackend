@@ -31,8 +31,9 @@ import type { SalidaInicioEnrolamientoTotp } from './dominio/acceso'
     </fieldset>
   `,
   styles: `
-    fieldset { display: grid; gap: var(--s3); min-width: 0; margin: 0; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface-2); }
-    legend { padding: 0 var(--s2); font-weight: 600; color: var(--text); }
+    fieldset { --boton-texto-ajuste: normal; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; margin: 0; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface-2); }
+    /* Flotada deja de dibujarse sobre el borde: en el teléfono ocupa dos renglones y lo pisaba. */
+    legend { float: left; width: 100%; padding: 0; font-weight: 600; color: var(--text); }
     .texto, .pasos { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
     .pasos { padding-left: var(--s5); display: grid; gap: var(--s1); }
     .qr { display: flex; justify-content: center; }

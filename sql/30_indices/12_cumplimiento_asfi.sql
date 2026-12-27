@@ -130,6 +130,21 @@ CREATE INDEX IF NOT EXISTS ix_registro_operacion_relevante_periodo_remision
 CREATE INDEX IF NOT EXISTS ix_registro_operacion_relevante_fecha_operacion
   ON cumplimiento.registro_operacion_relevante (fecha_operacion);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_operacion_evaluada_uif_transaccion_id
+  ON cumplimiento.operacion_evaluada_uif (transaccion_id);
+
+CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_secuencia
+  ON cumplimiento.operacion_evaluada_uif (secuencia);
+
+CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_usuario_id
+  ON cumplimiento.operacion_evaluada_uif (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_fecha_operacion
+  ON cumplimiento.operacion_evaluada_uif (fecha_operacion);
+
+CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_estado
+  ON cumplimiento.operacion_evaluada_uif (estado);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_catalogo_reporte_regulatorio_codigo
   ON cumplimiento.catalogo_reporte_regulatorio (codigo);
 

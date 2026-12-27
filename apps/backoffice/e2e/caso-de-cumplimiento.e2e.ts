@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { prepararArranque } from './apoyo/arranque-e2e'
+import { permisosDeCargo } from './apoyo/cargos'
 
 /**
  * PR6-SmartPresentational.Frontend, H4 — E2E dirigido de la pantalla piloto
@@ -33,14 +34,14 @@ function tokenConClaims(claims: Record<string, unknown>): string {
 const CASO = '66947425-f599-4f17-86cf-204ce5c2e033'
 const CONTRATO = '../../docs/trabajo/2026-11-23-continuar-traspaso/evidencia/contrato'
 
-const TOKEN_CUMPLIMIENTO = tokenConClaims({ sub: 'e2e-oficial', permisos: ['ver:cumplimiento'], rol: 'oficial' })
+const TOKEN_CUMPLIMIENTO = tokenConClaims({ sub: 'e2e-oficial', permisos: permisosDeCargo('OFICIAL_CUMPLIMIENTO'), rol: 'OFICIAL_CUMPLIMIENTO' })
 
-async function entrarConPermiso(page: Page): Promise<void> {
+async function entrar(page: Page, token: string): Promise<void> {
   // F4 (TEST_BUG heredado de la integración con el AuthBootstrap): el arranque restaura la sesión con `POST /sesion/refrescar`, que Prism no
   // tiene; sin este doble el 404 ensuciaba la consola. `prepararArranque` lo responde 401 limpio, como un navegador sin cookie.
   await prepararArranque(page)
   await page.route('**/sesiones', (route) =>
-    route.fulfill({ status: 200, json: { requiereFactorAdicional: false, dispositivoConfiable: true, tokenAcceso: TOKEN_CUMPLIMIENTO } }),
+    route.fulfill({ status: 200, json: { requiereFactorAdicional: false, dispositivoConfiable: true, tokenAcceso: token } }),
   )
   await page.goto('/ingreso')
   await page.getByRole('textbox', { name: 'Correo o teléfono' }).fill('71234567')
@@ -54,6 +55,10 @@ async function entrarConPermiso(page: Page): Promise<void> {
     history.pushState(null, '', ruta)
     window.dispatchEvent(new PopStateEvent('popstate'))
   }, `/cumplimiento/casos/${CASO}`)
+}
+
+async function entrarConPermiso(page: Page): Promise<void> {
+  await entrar(page, TOKEN_CUMPLIMIENTO)
   await expect(page).toHaveURL(new RegExp(`/cumplimiento/casos/${CASO}`))
   // La URL cambia con el `pushState` antes de que el Router pinte la ruta: sin esperar el título del caso, las
   // capturas «inicial» salían del tablero (TEST_BUG visto en las capturas del 2026-11-24).
@@ -61,6 +66,12 @@ async function entrarConPermiso(page: Page): Promise<void> {
 }
 
 test.describe('pantalla de caso — E2E dirigido', () => {
+  test('el administrador de la plataforma no abre un caso: el servidor pide CUMPLIMIENTO_CASOS', async ({ page }) => {
+    await entrar(page, tokenConClaims({ sub: 'e2e-admin', permisos: permisosDeCargo('ADMIN_PLATAFORMA'), rol: 'ADMIN_PLATAFORMA' }))
+    await expect(page.locator('h1')).toHaveText('Tablero')
+    await expect(page).toHaveURL(/\/tablero$/)
+  })
+
   test('carga con la escalera de etapas, el botón deshabilitado sin causal, y el título real', async ({ page }) => {
     await entrarConPermiso(page)
     await expect(page.locator('h1')).toHaveText('Caso de cumplimiento')

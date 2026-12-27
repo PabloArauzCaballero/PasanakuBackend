@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.reembolso_aplicado",
+  "description": "Carga de aportaya.nucleo_financiero.reembolso_aplicado. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/AvisoDeReembolsoAplicado.java",
+  "type": "object",
+  "properties": {
+    "destino": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "montoOriginal": {
+      "type": "string"
+    },
+    "pagoId": {
+      "type": "string"
+    },
+    "reembolsoId": {
+      "type": "string"
+    },
+    "transaccionDevolucionId": {
+      "type": "string"
+    },
+    "transaccionOriginalId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "destino",
+    "grupoId",
+    "moneda",
+    "monto",
+    "montoOriginal",
+    "pagoId",
+    "reembolsoId",
+    "transaccionDevolucionId",
+    "transaccionOriginalId"
+  ],
+  "additionalProperties": false
+}

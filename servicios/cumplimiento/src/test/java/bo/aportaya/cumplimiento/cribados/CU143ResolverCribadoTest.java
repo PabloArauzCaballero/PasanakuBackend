@@ -156,7 +156,9 @@ class CU143ResolverCribadoTest extends BaseDeCribados {
         FichaDeCribado ficha = coincidencia();
         UUID oficial = usuario();
         String marca = "homonimo R0FUNDAMENTO" + UUID.randomUUID();
-        resolverCon(ficha.cribadoId(), "DESCARTADA", marca, oficial).orElseThrow();
+        // Un documento escrito en el fundamento no llega a la bitacora, que leen cargos de fuera de Cumplimiento.
+        resolverCon(ficha.cribadoId(), "DESCARTADA", marca + " CI 1234567", oficial)
+                .orElseThrow();
         var fila = dslFixtura.fetchOne(
                 """
                 SELECT actor_usuario_id, actor_rol, origen, valor_nuevo->>'fundamento' AS fundamento,
@@ -169,7 +171,7 @@ class CU143ResolverCribadoTest extends BaseDeCribados {
         assertThat(fila.get("actor_usuario_id", UUID.class)).isEqualTo(oficial);
         assertThat(fila.get("actor_rol", String.class)).isEqualTo("BACKOFFICE");
         assertThat(fila.get("origen", String.class)).isEqualTo("PANEL_ADMIN");
-        assertThat(fila.get("fundamento", String.class)).isEqualTo(marca);
+        assertThat(fila.get("fundamento", String.class)).isEqualTo(marca + " CI •••");
         assertThat(fila.get("resultado", String.class)).isEqualTo("DESCARTADA");
         assertThat(fila.get("correlation_id", UUID.class)).isNotNull();
         assertThat(bitacora(ficha.cribadoId(), "CAMBIO_ESTADO")).isEqualTo(1);

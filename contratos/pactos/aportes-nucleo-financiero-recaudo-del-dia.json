@@ -1,0 +1,66 @@
+{
+  "consumidor": "nucleo-financiero",
+  "productor": "aportes",
+  "version": 1,
+  "estado": "VIGENTE. Consumidor: RecaudoDelDiaPorHttp (nucleo-financiero). Productor: consultarRecaudoDiario en aportes.yaml. Pruebas: RecaudoDiarioWebTest (aportes: el controlador real responde exactamente estos ejemplos) y RecaudoDelDiaContratoTest (nucleo-financiero: el cliente real los lee con el JSON estricto de produccion).",
+  "descripcion": "CU-51 · Al cerrar un dia, nucleo-financiero le pregunta a aportes lo recaudado, con el token de quien cierra. Si la respuesta no se puede leer, AP-CU51-08 y el dia no se cierra. Un campo que el consumidor no usa (zonaHoraria) no la vuelve ilegible: condicion 238.",
+  "identidades": {
+    "CONTABILIDAD": "Authorization: Bearer <token de quien cierra, reenviado por nucleo-financiero>"
+  },
+  "interacciones": [
+    {
+      "id": "con-recaudo",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/recaudo-diario",
+        "consulta": {
+          "fecha": "2026-03-10"
+        },
+        "identidad": "CONTABILIDAD",
+        "cabeceras": [
+          "Authorization"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "fecha": "2026-03-10",
+          "zonaHoraria": "America/La_Paz",
+          "porMoneda": [
+            {
+              "moneda": "BOB",
+              "totalRecaudado": "800.00",
+              "totalConciliado": "500.00",
+              "totalExcepciones": "20.00",
+              "cantidadPagos": 2
+            }
+          ],
+          "excepcionesAbiertas": 1
+        }
+      }
+    },
+    {
+      "id": "sin-recaudo",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/recaudo-diario",
+        "consulta": {
+          "fecha": "2026-03-10"
+        },
+        "identidad": "CONTABILIDAD",
+        "cabeceras": [
+          "Authorization"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "fecha": "2026-03-10",
+          "zonaHoraria": "America/La_Paz",
+          "porMoneda": [],
+          "excepcionesAbiertas": 0
+        }
+      }
+    }
+  ]
+}

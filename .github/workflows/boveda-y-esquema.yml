@@ -48,28 +48,16 @@ jobs:
       - name: Verificar los carriles — skills, alineación y balance
         run: python3 scripts/verificar_carriles.py
 
-      # H2.S6.M3: pasos de Marcelo (carril PR4, seguridad transversal). Su script
-      # todavía no existe en `dev` al momento de escribir esto (verificado: ningún
-      # `scripts/inventario_endpoints.py` ni `scripts/verificar_contratos_limites.py`
-      # en el árbol). El encargo pide dejarlos "preparados y declarado", no
-      # inventar su lógica (regla 00 §1): el guard de existencia deja el paso listo
-      # para activarse solo cuando su script aterrice, sin romper este workflow
-      # mientras tanto y sin taparlo en silencio (::warning:: visible, no `|| true`).
+      # H2.S6.M3. Sin guard de existencia: si alguien borra el guion, este paso es rojo, no un aviso en verde.
       - name: Inventario de endpoints — Marcelo, PR4 (H2.S6.M3)
         run: |
-          if [ -f scripts/inventario_endpoints.py ]; then
-            python3 scripts/inventario_endpoints.py --check
-          else
-            echo "::warning::scripts/inventario_endpoints.py no existe todavía en dev (carril PR4). Paso preparado, sin ejecutar."
-          fi
+          python3 scripts/inventario_endpoints.py --self-test
+          python3 scripts/inventario_endpoints.py --check
 
       - name: Verificar contratos y límites — Marcelo, PR4 (H2.S6.M3)
         run: |
-          if [ -f scripts/verificar_contratos_limites.py ]; then
-            python3 scripts/verificar_contratos_limites.py
-          else
-            echo "::warning::scripts/verificar_contratos_limites.py no existe todavía en dev (carril PR4). Paso preparado, sin ejecutar."
-          fi
+          python3 scripts/verificar_contratos_limites.py --self-test
+          python3 scripts/verificar_contratos_limites.py
 
       - name: Generar los manifiestos — valida las reglas de disponibilidad
         run: python3 scripts/generar_k8s.py
@@ -116,6 +104,22 @@ jobs:
       - name: Instalar cliente de PostgreSQL
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
+      # Todo lo de abajo arma una base NUEVA, y ahi un CREATE TABLE IF NOT EXISTS nunca tropieza con la tabla vieja.
+      # Esto actualiza una que ya existe y tiene filas: la de dev y la de test, que es la que corre en el servidor.
+      - name: El esquema se aplica sobre una base existente con datos, dos veces
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          bash scripts/ci/test_esquema_comparar.sh
+          git fetch --quiet --depth=1 origin test
+          de_test=$(git rev-parse FETCH_HEAD)
+          if [ -z "${BASE_SHA//0/}" ] || ! git fetch --quiet --depth=1 origin "$BASE_SHA"; then
+            git fetch --quiet --depth=1 origin dev
+            BASE_SHA=$(git rev-parse FETCH_HEAD)
+          fi
+          bash scripts/ci/esquema_sobre_base_existente.sh "$BASE_SHA"
+          bash scripts/ci/esquema_sobre_base_existente.sh "$de_test"
+
       - name: Aplicar el esquema en limpio
         run: psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql
 
@@ -139,16 +143,10 @@ jobs:
           psql -q -c "ALTER DATABASE aportaya SET app.entorno = 'dev'"
           psql -v ON_ERROR_STOP=1 -q -f sql/61_dev/sembrar_dev.sql
 
-      - name: Prueba de humo — cero FALLA
+      - name: Prueba de humo — cada comprobación declarada da OK
         run: |
-          psql -q -f sql/50_verificacion/prueba_humo.sql > /tmp/humo.txt
-          fallas=$(grep -c 'FALLA' /tmp/humo.txt || true)
-          oks=$(grep -c 'OK' /tmp/humo.txt || true)
-          echo "prueba de humo: $oks OK, $fallas FALLA"
-          if [ "$fallas" -ne 0 ]; then
-            grep 'FALLA' /tmp/humo.txt
-            exit 1
-          fi
+          psql -q -f sql/50_verificacion/prueba_humo.sql > /tmp/humo.txt 2> /tmp/humo.err || { cat /tmp/humo.err; exit 1; }
+          python3 scripts/ci/revisar_humo.py /tmp/humo.txt /tmp/humo.err
 
       - name: Las cuentas de dev existen y tienen hash real
         run: |

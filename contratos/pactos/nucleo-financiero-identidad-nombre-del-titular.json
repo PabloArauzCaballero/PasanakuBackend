@@ -1,0 +1,84 @@
+{
+  "consumidor": "nucleo-financiero",
+  "productor": "identidad",
+  "version": 1,
+  "estado": "VIGENTE. Consumidor: NombreDelTitularPorHttp (nucleo-financiero), llamado por CU15DescargarExtracto. Productor: consultarNombreDelTitular en identidad.yaml 2.9.0 (PerfilController, OperadorQueOrigina, ConsultarNombreDelTitular). Pruebas: NombreDelTitularPactoContratoTest (cliente real contra un servidor HTTP que responde este archivo, y el archivo comparado con el identidad.yaml real) y NombreDelTitularWebTest / CUConsultarNombreConRolRealTest (identidad).",
+  "descripcion": "El extracto de cuenta lleva el nombre del titular (CU-15). nucleo-financiero no lo guarda como dato de la persona: lo pide al emitir y lo deja escrito en el documento y en su constancia. Sin respuesta no se emite.",
+  "identidades": {
+    "SERVICIO_NUCLEO_FINANCIERO": "Authorization: Bearer <credencial de servicio de nucleo-financiero, firmada por identidad>; cualquier otro rol recibe 403",
+    "OPERADOR": "Token-Del-Operador: <token de acceso de quien pidio el extracto>; BACKOFFICE, CUMPLIMIENTO o AUDITOR leen a cualquiera, los demas solo a si mismos"
+  },
+  "interacciones": [
+    {
+      "id": "nombre",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/titulares/nombre",
+        "identidad": "SERVICIO_NUCLEO_FINANCIERO",
+        "cabeceras": [
+          "Authorization",
+          "Token-Del-Operador",
+          "X-Request-Id"
+        ],
+        "ejemplo": {
+          "usuarioId": "e1500000-0000-4000-8000-000000000011"
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "usuarioId": "e1500000-0000-4000-8000-000000000011",
+          "nombreCompleto": "Ana Sintética"
+        }
+      }
+    },
+    {
+      "id": "sin-cuenta",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/titulares/nombre",
+        "identidad": "SERVICIO_NUCLEO_FINANCIERO",
+        "cabeceras": [
+          "Authorization",
+          "Token-Del-Operador",
+          "X-Request-Id"
+        ],
+        "ejemplo": {
+          "usuarioId": "e1500000-0000-4000-8000-000000000099"
+        }
+      },
+      "respuesta": {
+        "estado": 404
+      }
+    },
+    {
+      "id": "no-acreditado",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/titulares/nombre",
+        "identidad": "SERVICIO_NUCLEO_FINANCIERO",
+        "cabeceras": [
+          "Authorization",
+          "Token-Del-Operador",
+          "X-Request-Id"
+        ],
+        "ejemplo": {
+          "usuarioId": "e1500000-0000-4000-8000-000000000012"
+        }
+      },
+      "respuesta": {
+        "estado": 403,
+        "ejemplo": {
+          "codigo": "AP-SEG-01",
+          "mensaje": "No tenes acceso a este recurso."
+        }
+      }
+    }
+  ],
+  "garantias": [
+    "la respuesta trae el identificador pedido y el nombre, y nada mas: ni documento, ni telefono, ni correo",
+    "el identificador viaja en el cuerpo, nunca en la URL",
+    "cada lectura queda en comun.registro_acceso_datos a nombre de quien pidio el extracto",
+    "nucleo trata 4xx, 5xx, red caida, timeout y un nombre de otra persona como «sin nombre»: 503 AP-CU15-08 y no emite"
+  ]
+}

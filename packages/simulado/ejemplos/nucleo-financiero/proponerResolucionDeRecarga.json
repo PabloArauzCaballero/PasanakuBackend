@@ -1,0 +1,66 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "proponerResolucionDeRecarga",
+  "metodo": "post",
+  "ruta": "/billetera/recargas-sin-acreditar/{recargaSinAcreditarId}/resoluciones",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "b47dc785-5346-49cd-873b-8e4807c41152",
+        "accion": "ACREDITAR",
+        "motivo": "motivo",
+        "propuestaPor": "666fb124-0d2c-4216-8b43-2332739c433a",
+        "propuestaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "b47dc785-5346-49cd-873b-8e4807c41152",
+        "accion": "ACREDITAR",
+        "motivo": "motivo",
+        "propuestaPor": "666fb124-0d2c-4216-8b43-2332739c433a",
+        "propuestaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "b47dc785-5346-49cd-873b-8e4807c41152",
+        "accion": "ACREDITAR",
+        "motivo": "motivo",
+        "propuestaPor": "666fb124-0d2c-4216-8b43-2332739c433a",
+        "propuestaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "b47dc785-5346-49cd-873b-8e4807c41152",
+        "accion": "ACREDITAR",
+        "motivo": "motivo",
+        "propuestaPor": "666fb124-0d2c-4216-8b43-2332739c433a",
+        "propuestaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU174-01",
+        "mensaje": "Recarga inexistente",
+        "detalle": {},
+        "trazaId": "traza-proponerResolucionDeRecarga-rechazo"
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.conversaciones.aplicacion.EnvioDeMensajes.MensajeAEnviar;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos.ArchivoSubido;
+import bo.aportaya.conversaciones.dominio.RolDeSocio;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.nio.charset.StandardCharsets;
@@ -140,6 +141,77 @@ class CU152AdjuntosTest extends BaseDelChat {
                         "UPDATE conversaciones.adjunto_chat SET mensaje_chat_id = gen_random_uuid() WHERE id = ?",
                         foto))
                 .hasMessageContaining("R-CHT-05");
+    }
+
+    @Test
+    @DisplayName("rechaza al extrano y al adjunto de otra conversacion; al participante le da los bytes, con rastro")
+    void contenido() {
+        UUID cliente = usuario();
+        UUID atencion = usuario();
+        UUID conversacion = conversacion(cliente, atencion);
+        UUID otra = conversacion(cliente, usuario());
+        byte[] original = jpeg(4096);
+        UUID foto = cuAdjuntos
+                .subir(conversacion, archivo(original), null, como(cliente))
+                .adjuntoId();
+        assertThatThrownBy(() -> cuAdjuntos.contenido(conversacion, foto, "203.0.113.7", como(atencion)))
+                .as("subida y todavia no enviada: solo la ve quien la subio")
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        cu152.enviarComo(
+                conversacion,
+                new MensajeAEnviar(UUID.randomUUID(), "IMAGEN", null, foto, null, null, null),
+                como(cliente));
+
+        var c = cuAdjuntos.contenido(conversacion, foto, "203.0.113.7", como(atencion));
+
+        assertThat(c.datos()).hasBinaryContent(original);
+        assertThat(c.tipo()).isEqualTo("image/jpeg");
+        assertThat(contar(
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND justificacion = ?",
+                        atencion,
+                        "verAdjunto " + foto))
+                .isEqualTo(1);
+        assertThatThrownBy(() -> cuAdjuntos.contenido(conversacion, foto, "203.0.113.8", como(usuario())))
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        assertThatThrownBy(() -> cuAdjuntos.contenido(otra, foto, "203.0.113.8", como(cliente)))
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        almacen.caer();
+        assertThatThrownBy(() -> cuAdjuntos.contenido(conversacion, foto, "203.0.113.8", como(cliente)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU152-07"));
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza con 404 a quien atiende OTRO negocio, tambien desde su propio chat, y a quien en este solo vende")
+    void contenidoDeOtroNegocio() {
+        UUID cliente = usuario();
+        UUID conversacion = conversacion(cliente, usuario());
+        UUID deOtroNegocio = usuario();
+        UUID suChat = conversacion(usuario(), deOtroNegocio);
+        UUID vendedor = usuario();
+        UUID socio = dslFixtura
+                .fetchOne("SELECT socio_comercial_id FROM conversaciones.conversacion WHERE id = ?", conversacion)
+                .get(0, UUID.class);
+        miembro(socio, vendedor, RolDeSocio.VENTAS, true);
+        UUID foto = cuAdjuntos
+                .subir(conversacion, archivo(jpeg(4096)), null, como(cliente))
+                .adjuntoId();
+        cu152.enviarComo(
+                conversacion,
+                new MensajeAEnviar(UUID.randomUUID(), "IMAGEN", null, foto, null, null, null),
+                como(cliente));
+
+        for (UUID ajeno : java.util.List.of(deOtroNegocio, vendedor)) {
+            assertThatThrownBy(() -> cuAdjuntos.contenido(conversacion, foto, "203.0.113.8", como(ajeno)))
+                    .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        }
+        assertThatThrownBy(() -> cuAdjuntos.contenido(suChat, foto, "203.0.113.8", como(deOtroNegocio)))
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        assertThat(contar(
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE justificacion = ?",
+                        "verAdjunto " + foto))
+                .as("nadie la leyo")
+                .isZero();
     }
 
     @Test

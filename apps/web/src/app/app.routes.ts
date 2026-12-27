@@ -152,6 +152,15 @@ const seoPlazos: MetaDeRuta = {
   ],
 }
 
+const seoComprobarExtracto: MetaDeRuta = {
+  titulo: 'Comprobar un extracto',
+  descripcion: 'Comprobá si un extracto de cuenta lo emitió AportaYa, con el código que trae al pie. Sin tener cuenta.',
+  jsonLd: [
+    paginaWeb({ titulo: 'Comprobar un extracto', descripcion: 'Comprobar la autenticidad de un extracto de AportaYa.', ruta: '/comprobar-extracto' }),
+    migaDePan([INICIO, { nombre: 'Comprobar un extracto', ruta: '/comprobar-extracto' }]),
+  ],
+}
+
 /**
  * Una carpeta por página en `paginas/`. Lo indexable se prerenderiza; lo vivo va en
  * servidor (`app.routes.server.ts`). Las quince rutas de `docs/planes/14` F9.1, más
@@ -182,4 +191,5 @@ export const routes: Routes = [
   },
   { path: 'catalogo', loadComponent: () => import('./paginas/catalogo/catalogo').then((m) => m.PaginaCatalogo), title: 'Catálogo de diseño · AportaYa' },
   { path: 'plazos', loadComponent: () => import('./paginas/plazos/plazos').then((m) => m.Plazos), title: 'Calcular un plazo hábil · AportaYa', data: { seo: seoPlazos } },
+  { path: 'comprobar-extracto', loadComponent: () => import('./paginas/comprobar-extracto/comprobar-extracto').then((m) => m.ComprobarExtracto), title: 'Comprobar un extracto · AportaYa', data: { seo: seoComprobarExtracto } },
 ]

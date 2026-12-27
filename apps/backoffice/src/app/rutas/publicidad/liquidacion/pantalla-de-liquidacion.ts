@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -14,6 +14,7 @@ import { ConsultaDeConsumo, type PedidoDeConsumo } from '../consulta-de-consumo'
 import { accionesDeLiquidacion, recursoDeConsumo } from '../dominio/cu113-cu114-consumo'
 import { traducirError } from '../dominio/lotes-por-cursor'
 import { textosPublicidad } from '../textos'
+import { MesesPorFacturar } from './meses-por-facturar'
 import type { SalidaLiquidacion } from 'clientes/angular/publicidad/model/salidaLiquidacion'
 import { importeSinMoneda } from '../../operacion/comun/importe-sin-moneda'
 
@@ -26,19 +27,24 @@ import { importeSinMoneda } from '../../operacion/comun/importe-sin-moneda'
 @Component({
   selector: 'ap-pantalla-de-liquidacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ConsultaDeConsumo, Dialogo, ErrorDeEnvio, EstadoDePantalla, Icono, RouterLink, TarjetaKPI],
+  imports: [Alerta, Boton, CabeceraDePagina, ConsultaDeConsumo, Dialogo, ErrorDeEnvio, EstadoDePantalla, Icono, MesesPorFacturar, RouterLink, TarjetaKPI],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
-      <ap-consulta-de-consumo textoAccion="Consultar consumo" (consulta)="consultar($event)" />
+      <ap-consulta-de-consumo #formulario textoAccion="Consultar consumo" (consulta)="consultar($event)" />
       <ap-estado-de-pantalla [recurso]="consumo" [mensajeVacio]="t.elegi" explicacionVacio="Elegí un socio y un período para ver su liquidación. Sin esa selección no hay nada que calcular." [etiquetaDeCarga]="t.cargando" (reintentar)="consumo.reload()">
         @if (valor(); as c) {
           <div class="resultado">
-            <ap-tarjeta-kpi [etiqueta]="t.totalAFacturar" [valor]="cifra(c.total)" icono="moneda" [pista]="'Moneda no registrada · ' + pedido()?.anunciante + ' · ' + c.periodo" />
+            <ap-tarjeta-kpi [etiqueta]="t.totalAFacturar" [valor]="cifra(c.aFacturar)" icono="moneda" [pista]="'Moneda no registrada · ' + pedido()?.anunciante + ' · ' + c.periodo" />
             <p class="nota">{{ t.sinMoneda }}</p>
+            @if (!c.liquidado && c.aFacturar !== c.total) { <p class="nota">{{ t.conAtraso(cifra(c.total)) }}</p> }
             @if (factura(); as f) {
               <ap-alerta tono="ok" [titulo]="t.liquidada">{{ textoDeFactura(f) }}</ap-alerta>
-            } @else if (c.total === '0.00') {
+            } @else if (c.cuentaFrenada) {
+              <ap-alerta tono="aviso" [titulo]="t.frenada">{{ t.porQueFrenada }}</ap-alerta>
+            } @else if (c.liquidado) {
+              <ap-alerta tono="info">{{ t.yaLiquidado }}</ap-alerta>
+            } @else if (c.aFacturar === '0.00') {
               <ap-alerta tono="info">{{ t.sinConsumo }}</ap-alerta>
             } @else {
               <ap-boton variante="primario" icono="recibo" (pulsado)="abrir()">{{ t.liquidar }}</ap-boton>
@@ -47,11 +53,12 @@ import { importeSinMoneda } from '../../operacion/comun/importe-sin-moneda'
           </div>
         }
       </ap-estado-de-pantalla>
+      <ap-meses-por-facturar (elegido)="formulario.elegir($event)" />
     </section>
 
     <ap-dialogo [titulo]="t.liquidar" [textoDeConfirmar]="t.liquidar" [(abierto)]="dialogoAbierto" [cargando]="liquidando()" (confirmar)="confirmarLiquidar()" (cancelar)="dialogoAbierto.set(false)">
       <p>{{ t.confirmarLiquidar(pedido()?.periodo ?? '') }}</p>
-      @if (valor(); as c) { <p><strong>{{ t.totalAFacturar }}: {{ cifra(c.total) }}</strong> · moneda sin especificar</p> }
+      @if (valor(); as c) { <p><strong>{{ t.totalAFacturar }}: {{ cifra(c.aFacturar) }}</strong> · moneda sin especificar</p> }
       <ap-error-de-envio [error]="error()" />
     </ap-dialogo>
   `,
@@ -67,6 +74,7 @@ import { importeSinMoneda } from '../../operacion/comun/importe-sin-moneda'
 export class PantallaDeLiquidacion {
   /** El consumo no trae moneda (A-F4): la cifra agrupada y la aclaración, nunca una moneda supuesta (regla 91.1.2). */
   protected readonly cifra = importeSinMoneda
+  private readonly porFacturar = viewChild.required(MesesPorFacturar)
   private readonly acciones = accionesDeLiquidacion()
   protected readonly t = textosPublicidad.liquidacion
   protected readonly pedido = signal<PedidoDeConsumo | null>(null)
@@ -104,6 +112,7 @@ export class PantallaDeLiquidacion {
     try {
       this.factura.set(await this.acciones.liquidar(p.cuenta, { periodo: p.periodo }))
       this.dialogoAbierto.set(false)
+      this.porFacturar().recargar()
     } catch (e) {
       this.error.set(traducirError(e))
     } finally {

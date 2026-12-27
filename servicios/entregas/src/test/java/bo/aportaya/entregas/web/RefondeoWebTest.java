@@ -31,6 +31,9 @@ class RefondeoWebTest {
     private bo.aportaya.entregas.aplicacion.ConsultarMiCobro consultarMiCobro;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RetomarEntregaFallida retomas;
+
+    @MockitoBean
     private CU22EntregarPozoCompleto pozo;
 
     @MockitoBean

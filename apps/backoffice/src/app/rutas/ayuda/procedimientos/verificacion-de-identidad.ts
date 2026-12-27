@@ -48,7 +48,8 @@ Cada decisión queda con el nombre de quien la tomó (revisada_por) y, si es un 
     id: 'privacidad',
     titulo: 'Datos personales: qué se ve y qué no',
     cuerpo: `- El número del documento nunca llega al backoffice: solo el tipo y el departamento de expedición. Se coteja mirando el anverso.
-- Las fotos no se cargan con la lista: se piden al pulsar «Ver las fotos», una por una, y cada lectura queda registrada con el nombre de quien miró.
+- Las fotos no se cargan con la lista: se piden al pulsar «Ver las fotos», una por una, y cada lectura queda registrada con el nombre de quien miró y para qué. Sobre un expediente ya resuelto hay que elegir el motivo.
+- Las fotos las abren los cargos de Cumplimiento (DOCUMENTO_IDENTIDAD_VER). La administración de la plataforma ve la cola con el nombre, el teléfono y el correo ocultos, y sin las fotos.
 - Las fotos se reciben como binario desde el servicio dueño, que valida sesión y permiso antes de leer un byte. Al salir de la ficha se borran de la memoria del navegador.
 - Descargar la cola en CSV o JSON exige un permiso aparte: el archivo lleva nombres, teléfonos y correos sin enmascarar.
 - Ocultar un botón no protege nada: el permiso de resolver (VERIFICACION_RESOLVER) lo vuelve a exigir el servidor en cada pedido.`,

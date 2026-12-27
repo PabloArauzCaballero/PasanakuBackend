@@ -76,15 +76,17 @@ describe('Grupos del backoffice · [UI contra HTTP simulado]', () => {
       expect(texto(f)).toContain('No hay grupos con este estado')
     })
 
-    it('búsqueda: filtra por nombre o código en el cliente, y sin coincidencias orienta', async () => {
-      await TestBed.inject(Router).navigateByUrl('/grupos?q=prueba1')
+    it('búsqueda: filtra por nombre o código en el cliente sin pasar por la dirección, y sin coincidencias orienta', async () => {
       const f = await listado([grupo(), grupo({ grupoId: 'otro', codigo: 'GR-OTRO', nombre: 'Otro' })])
+      const barra = f.debugElement.query((n) => n.name === 'ap-barra-de-filtros')
+      barra.triggerEventHandler('busquedaChange', 'prueba1')
+      f.detectChanges()
       expect(texto(f)).toContain('GR-PRUEBA1')
       expect(texto(f)).not.toContain('GR-OTRO')
-      f.destroy()
-      await TestBed.inject(Router).navigateByUrl('/grupos?q=nada')
-      const g = await listado([grupo()])
-      expect(texto(g)).toContain('Ningún grupo coincide')
+      barra.triggerEventHandler('busquedaChange', 'nada')
+      f.detectChanges()
+      expect(texto(f)).toContain('Ningún grupo coincide')
+      expect(TestBed.inject(Router).url).not.toMatch(/prueba1|nada/)
     })
 
     it('filtro: un estado del esquema viaja al servidor; uno desconocido no se manda', async () => {

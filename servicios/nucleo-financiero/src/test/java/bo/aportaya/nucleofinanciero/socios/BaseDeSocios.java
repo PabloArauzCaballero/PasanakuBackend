@@ -1,10 +1,15 @@
 package bo.aportaya.nucleofinanciero.socios;
 
+import bo.aportaya.nucleofinanciero.PlanDePrueba;
+import bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeSalida;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13PagarAlAliado;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
+import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
+import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
@@ -79,6 +84,34 @@ abstract class BaseDeSocios {
                 new RegistroDeIdempotencia());
     }
 
+    /** El asiento de una venta sin socio, con cuentas SINTETICAS. Con socio no se usa: lo escribe su consumidor. */
+    static AsientoEspejoDeSalida asientoDeSalida() {
+        PlanDePrueba.deAliados(dslFixtura);
+        dslFixtura.execute(
+                """
+                INSERT INTO nucleo_financiero.cuenta_contable
+                    (id, codigo, nombre, tipo, naturaleza, moneda, nivel, es_cuenta_de_movimiento, saldo)
+                VALUES (gen_random_uuid(), 'T270-USR', 'Cuenta sintetica de prueba', 'PASIVO', 'ACREEDORA', 'BOB', 1, true, 0),
+                       (gen_random_uuid(), 'T270-SIS', 'Cuenta sintetica de prueba', 'PASIVO', 'ACREEDORA', 'BOB', 1, true, 0)
+                ON CONFLICT (codigo) DO NOTHING
+                """);
+        dslFixtura.execute(
+                """
+                UPDATE nucleo_financiero.cuenta_billetera
+                   SET cuenta_contable_id = (SELECT id FROM nucleo_financiero.cuenta_contable WHERE codigo = 'T270-SIS')
+                 WHERE tipo = 'PLATAFORMA_INGRESOS' AND moneda = 'BOB' AND cuenta_contable_id IS NULL
+                """);
+        return new AsientoEspejoDeSalida(
+                new CU24RegistrarAsiento(
+                        new CuentaContableRepositorio(),
+                        new AsientoRepositorio(),
+                        new Outbox("nucleo_financiero"),
+                        Reloj.delSistema()),
+                new CuentaBilleteraRepositorio(),
+                new CuentaContableRepositorio(),
+                (logica, moneda) -> moneda == Moneda.BOB ? Optional.of("T270-USR") : Optional.empty());
+    }
+
     CU13PagarAlAliado pagoCU() {
         return new CU13PagarAlAliado(
                 new Datos(dsl),
@@ -87,6 +120,7 @@ abstract class BaseDeSocios {
                 new CuentasDeSistemaRepositorio(),
                 retencionCU,
                 new LibroDeBilletera(),
+                asientoDeSalida(),
                 new MovimientoBilleteraRepositorio(),
                 TARIFAS_DOBLE,
                 new Outbox("nucleo_financiero"),

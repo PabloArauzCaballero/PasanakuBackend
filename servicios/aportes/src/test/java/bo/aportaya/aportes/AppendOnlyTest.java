@@ -163,7 +163,7 @@ class AppendOnlyTest extends BaseDeAportes {
                 new EntradaReembolso(pago, Dinero.de("30.00", Moneda.BOB), "DUPLICADO", "inm-" + pago),
                 contextoDe(solicitante)));
 
-        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), contextoDe(aprobador)));
+        transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), contextoDe(aprobador)));
 
         assertThat(pagos.verReembolso(dsl, solicitud.reembolsoId())
                         .orElseThrow()

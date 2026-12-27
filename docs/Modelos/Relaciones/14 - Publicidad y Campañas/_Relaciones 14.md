@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-relaciones_fk: 79
+relaciones_fk: 82
 ---
 
 # 14 — Publicidad y Campañas · relaciones
 
-Las **79 claves foráneas** que salen de las tablas de este módulo.
+Las **82 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -28,6 +28,7 @@ Las **79 claves foráneas** que salen de las tablas de este módulo.
 | [[codigo_de_entrega.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
 | [[compra_a_aliado.comprada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[compra_a_aliado.entregada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[compra_a_aliado.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | sí |
 | [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
 | [[compra_a_aliado.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[compra_a_aliado.sucursal_socio_id → sucursal_socio]] | [[sucursal_socio]] | — | sí |
@@ -55,6 +56,8 @@ Las **79 claves foráneas** que salen de las tablas de este módulo.
 | [[importacion_catalogo.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[impresion_anuncio.anuncio_id → anuncio]] | [[anuncio]] | — | no |
 | [[impresion_anuncio.usuario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[linea_factura_publicidad.campana_publicitaria_id → campana_publicitaria]] | [[campana_publicitaria]] | — | no |
+| [[linea_factura_publicidad.factura_publicidad_id → factura_publicidad]] | [[factura_publicidad]] | — | no |
 | [[paquete_asignado_socio.asignado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[paquete_asignado_socio.paquete_socio_id → paquete_socio]] | [[paquete_socio]] | — | no |
 | [[paquete_asignado_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
@@ -83,7 +86,7 @@ Las **79 claves foráneas** que salen de las tablas de este módulo.
 | [[resena_compra.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[revision_creativa.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
 | [[revision_creativa.revisada_por → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[socio_comercial.representante_legal_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[socio_comercial.verificado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[sucursal_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |

@@ -107,7 +107,12 @@ de operar publicidad, no solo el ingreso que genera.
 | `tercero_comercial` | Un proveedor o cliente comercial: a quién la empresa le compra o le vende fuera del circuito del pasanaku. |
 | `orden_compra` | Una compra autorizada, previa a recibir la factura. |
 | `factura_proveedor` | La cuenta por pagar: una factura recibida. |
-| `pago_a_proveedor` | El egreso que la cancela, total o parcial. |
+| `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo. Una sola por factura. |
+| `anulacion_de_documento` | Quién pidió anular una factura, un pago, una cuenta por cobrar o un cobro, y por qué. El documento no se toca. |
+| `resolucion_de_anulacion` | Quién la confirmó o la descartó. Una sola por pedido, y la confirma otra persona. |
+| `ejecucion_presupuestaria` | Cuánto gastó cada factura en su partida, y la devolución si la factura se anula. Una vez cada una. |
+| `reconfirmacion_de_autor` | Quién responde por un proveedor, una orden o una factura de antes, que no decía quién la cargó. |
+| `pago_a_proveedor` | El egreso que la cancela, total o parcial, con el número de su comprobante. |
 
 **Por qué debe existir, y por qué no es lo mismo que lo que ya existe**:
 `tercero_comercial` **no es** `usuario` ni `proveedor_pago` (módulo 03).
@@ -126,8 +131,36 @@ misma persona sobre la misma factura**. Es el mismo principio que ya aplica
 verificación se hace al asignar el rol, no al momento de pagar. El par se
 agrega a la tabla de segregación de funciones en fase 4.
 
+`orden_compra.creada_por` guarda quién pidió la compra, porque quien la pide no la
+aprueba (`R-CTB-14`). Las facturas de una orden van en su misma moneda y todas juntas
+no superan lo aprobado (`R-CTB-13`).
+
+`aprobacion_factura_proveedor` es una fila aparte porque la factura no se edita: quien la
+carga no la aprueba (`R-CTB-15`). `factura_proveedor.aprobada_por` queda solo para las
+facturas anteriores a esa tabla.
+
+`reconfirmacion_de_autor` es la salida para lo que se cargó antes de guardar quién lo cargaba:
+una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo.
+
 `factura_proveedor` es **append-only** (mueve dinero): se anula con un
-registro de anulación, nunca se borra ni se edita el monto.
+registro de anulación (`anulacion_de_documento` y su `resolucion_de_anulacion`), nunca se borra ni se edita el monto.
+
+## Del documento a su asiento
+
+| Tabla | Qué es |
+| --- | --- |
+| `enlace_asiento_documento` | Qué asiento del libro corresponde a cada hecho de un documento del ERP. |
+
+**Para qué sirve (negocio)**: abrir una factura y ver el asiento que generó, o saber
+que todavía no lo tiene.
+
+**Por qué debe existir**: el asiento lo escribe `nucleo-financiero` un momento después,
+y la factura y el pago son append-only: su columna `asiento_contable_id` no se puede
+completar. El enlace es una fila nueva.
+
+**A nivel de sistema**: `enlace_asiento_documento` se escribe al consumir `nucleo_financiero.asiento_registrado` y
+`asiento_reversado`. Hay un solo enlace por documento y hecho (`origen_tipo`,
+`origen_id`, `hecho`), y un asiento pertenece a un solo hecho.
 
 ## Cuentas por cobrar
 
@@ -194,7 +227,9 @@ poder pasar en un período cerrado, pero la fotografía lo hace verificable).
 **A nivel de sistema**: `estado_financiero_generado` es append-only, con
 `hash_contenido` para poder demostrar que el balance que se mostró en una
 auditoría es exactamente el que se generó ese día — mismo patrón que
-`registro_sellado` (módulo 09).
+`registro_sellado` (módulo 09). Lo guardado en `datos` dice su situación: `PROVISORIO`
+si el mes estaba abierto, `DEFINITIVO` si ya había cerrado. Hay a lo sumo uno de cada uno
+por período y tipo, y el provisorio no se toca ni ocupa el lugar del definitivo (`R-CTB-08`).
 
 ## Qué decisiones de diseño se descartaron
 

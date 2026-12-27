@@ -5,7 +5,7 @@
 - Kill-test: cambiar un OpenAPI y correrlo. Si no nombra el cliente Dart, no sirve.
 
 ## Alcance
-- IN: `scripts/regenerar.sh`. OUT: los generadores y los pasos de CI.
+- IN: `scripts/regenerar.sh` y `scripts/antes_de_subir.sh`. OUT: los generadores y los pasos de CI.
 - Ambigüedades registradas: ninguna de negocio.
 
 ## H1 — Regenerar y decir qué cambió
@@ -19,6 +19,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Todo al día | No nombra nada y sale 0 | `bash scripts/regenerar.sh` sobre dev → 0 | HECHO |
 | H1.S1.M2 | Un OpenAPI cambiado | Nombra Postman, catálogos y cliente Dart, y sale 1 | lo mismo con `tarifas.yaml` cambiado → 1 | HECHO |
+| H1.S1.M3 | Un solo comando antes de subir: generados, formato y reglas sobre todo el código | Cada falla sale en una línea con su arreglo | `bash scripts/antes_de_subir.sh` limpio → 0; con tres roturas → 1 y las nombra | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

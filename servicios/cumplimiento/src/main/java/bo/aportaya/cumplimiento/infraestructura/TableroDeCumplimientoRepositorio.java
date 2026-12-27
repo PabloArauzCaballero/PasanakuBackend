@@ -58,7 +58,7 @@ public class TableroDeCumplimientoRepositorio {
                         """
                 SELECT id, autoridad, numero_oficio, fecha_recepcion, plazo_respuesta, estado,
                        usuario_afectado_id, bloqueo_saldo_id IS NOT NULL AS con_bloqueo, respondido_por,
-                       respondido_en
+                       respondido_en, registrado_por, preparada_por, preparada_en
                   FROM cumplimiento.requerimiento_autoridad
                  WHERE estado = ANY(?::varchar[])
                    AND (?::timestamptz IS NULL OR (fecha_recepcion, id) < (?::timestamptz, ?::uuid))
@@ -80,7 +80,10 @@ public class TableroDeCumplimientoRepositorio {
                         f.get("usuario_afectado_id", UUID.class),
                         f.get("con_bloqueo", Boolean.class),
                         f.get("respondido_por", UUID.class),
-                        f.get("respondido_en", OffsetDateTime.class)));
+                        f.get("respondido_en", OffsetDateTime.class),
+                        f.get("registrado_por", UUID.class),
+                        f.get("preparada_por", UUID.class),
+                        f.get("preparada_en", OffsetDateTime.class)));
     }
 
     public List<EventoDeRiesgo> eventos(
@@ -225,7 +228,10 @@ public class TableroDeCumplimientoRepositorio {
             UUID usuarioAfectadoId,
             boolean conBloqueo,
             UUID respondidoPor,
-            OffsetDateTime respondidoEn) {}
+            OffsetDateTime respondidoEn,
+            UUID registradoPor,
+            UUID preparadaPor,
+            OffsetDateTime preparadaEn) {}
 
     public record EventoDeRiesgo(
             UUID id,

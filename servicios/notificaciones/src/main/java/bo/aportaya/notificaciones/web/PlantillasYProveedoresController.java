@@ -1,14 +1,22 @@
 package bo.aportaya.notificaciones.web;
 
 import bo.aportaya.notificaciones.aplicacion.ConsultarEstadoDeLaMensajeria;
+import bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores;
 import bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria;
+import bo.aportaya.notificaciones.aplicacion.GobernarProveedores;
 import bo.aportaya.notificaciones.aplicacion.RevisarPlantillas;
+import bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.Accion;
 import bo.aportaya.notificaciones.web.generado.NotificacionesApi;
+import bo.aportaya.notificaciones.web.generado.modelo.CambioDeProveedor;
+import bo.aportaya.notificaciones.web.generado.modelo.EntradaAprobacionDeCambio;
+import bo.aportaya.notificaciones.web.generado.modelo.EntradaCambioDeProveedor;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaPlantillaNueva;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaProveedorDeMensajeria;
+import bo.aportaya.notificaciones.web.generado.modelo.EntradaRechazoDeCambio;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaRechazoDeVersion;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaVersionDePlantilla;
 import bo.aportaya.notificaciones.web.generado.modelo.EstadoDeLaMensajeria;
+import bo.aportaya.notificaciones.web.generado.modelo.OperacionDeProveedores;
 import bo.aportaya.notificaciones.web.generado.modelo.ProveedorDeMensajeriaResumen;
 import bo.aportaya.notificaciones.web.generado.modelo.VersionDePlantillaDetalle;
 import bo.aportaya.notificaciones.web.generado.modelo.VersionPropuesta;
@@ -16,6 +24,7 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,16 +47,22 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     private final RevisarPlantillas revision;
     private final ConsultarEstadoDeLaMensajeria estado;
     private final DarDeAltaProveedorDeMensajeria alta;
+    private final ConsultarOperacionDeProveedores operacion;
+    private final GobernarProveedores gobierno;
     private final SesionDeLaPeticion sesion;
 
     protected PlantillasYProveedoresController(
             RevisarPlantillas revision,
             ConsultarEstadoDeLaMensajeria estado,
             DarDeAltaProveedorDeMensajeria alta,
+            ConsultarOperacionDeProveedores operacion,
+            GobernarProveedores gobierno,
             SesionDeLaPeticion sesion) {
         this.revision = revision;
         this.estado = estado;
         this.alta = alta;
+        this.operacion = operacion;
+        this.gobierno = gobierno;
         this.sesion = sesion;
     }
 
@@ -130,5 +145,58 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
                         e.getPrioridad()),
                 sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDePlantillas.proveedor(creado));
+    }
+
+    @Override
+    @Permiso("AUDITORIA_LEER")
+    @PermisoAlternativo({"TABLERO_SISTEMAS_VER"})
+    public ResponseEntity<OperacionDeProveedores> consultarOperacionDeProveedores() {
+        Traza.marcarCasoDeUso("CU-83", "operacion-de-proveedores");
+        return ResponseEntity.ok(MapeoDeProveedores.operacion(operacion.consultar(sesion.actual())));
+    }
+
+    @Override
+    @Permiso("AUDITORIA_LEER")
+    @PermisoAlternativo({"TABLERO_SISTEMAS_VER"})
+    public ResponseEntity<List<CambioDeProveedor>> listarCambiosDeProveedor(Integer limite) {
+        Traza.marcarCasoDeUso("CU-83", "cambios-de-proveedor");
+        var ctx = sesion.actual();
+        return ResponseEntity.ok(gobierno.ultimos(limite, ctx).stream()
+                .map(c -> MapeoDeProveedores.cambio(c, ctx.usuarioId()))
+                .toList());
+    }
+
+    @Override
+    @Permiso("ADMIN_PLATAFORMA")
+    public ResponseEntity<CambioDeProveedor> proponerCambioDeProveedor(
+            UUID idempotencyKey, UUID proveedorId, EntradaCambioDeProveedor e) {
+        Traza.marcarCasoDeUso("CU-83", "proponer-cambio-de-proveedor");
+        var ctx = sesion.actual();
+        var pedido = new GobernarProveedores.Pedido(
+                proveedorId,
+                Accion.valueOf(e.getAccion().getValue()),
+                e.getPrioridad(),
+                e.getMotivo(),
+                e.getEvidenciaMfa());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(MapeoDeProveedores.cambio(gobierno.proponer(pedido, idempotencyKey, ctx), ctx.usuarioId()));
+    }
+
+    @Override
+    @Permiso("ADMIN_PLATAFORMA")
+    public ResponseEntity<CambioDeProveedor> aprobarCambioDeProveedor(UUID cambioId, EntradaAprobacionDeCambio e) {
+        Traza.marcarCasoDeUso("CU-83", "aprobar-cambio-de-proveedor");
+        var ctx = sesion.actual();
+        return ResponseEntity.ok(
+                MapeoDeProveedores.cambio(gobierno.aprobar(cambioId, e.getEvidenciaMfa(), ctx), ctx.usuarioId()));
+    }
+
+    @Override
+    @Permiso("ADMIN_PLATAFORMA")
+    public ResponseEntity<CambioDeProveedor> rechazarCambioDeProveedor(UUID cambioId, EntradaRechazoDeCambio e) {
+        Traza.marcarCasoDeUso("CU-83", "rechazar-cambio-de-proveedor");
+        var ctx = sesion.actual();
+        return ResponseEntity.ok(
+                MapeoDeProveedores.cambio(gobierno.rechazar(cambioId, e.getMotivo(), ctx), ctx.usuarioId()));
     }
 }

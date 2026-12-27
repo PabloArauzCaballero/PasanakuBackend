@@ -88,8 +88,12 @@ class Boton extends StatelessWidget {
       // ese relleno deja de ser aire y pasa a ser espacio que le falta a su propia
       // palabra: tres botones con ícono en una fila de teléfono cortaban «Recargar»
       // en «Recar…». Expandido, el relleno es apenas un mínimo de cortesía.
+      // Arriba y abajo solo se nota con dos renglones: sin él, el texto toca el borde.
       padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: expandido ? Espacio.s2 : Espacio.s4),
+        EdgeInsets.symmetric(
+          horizontal: expandido ? Espacio.s2 : Espacio.s4,
+          vertical: Espacio.s2,
+        ),
       ),
       // Píldora. El contorno va en `side` y no en la forma: Material le da prioridad al
       // `side` del tema sobre el de la forma. Apagado conserva el contorno aunque la

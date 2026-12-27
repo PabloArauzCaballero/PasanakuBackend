@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.grupos.aplicacion.CU63Acordar;
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo.EntradaTraspaso;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.grupos.infraestructura.AcuerdoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -130,8 +131,12 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
     void listadoDiceQuienEntra() {
         Escenario escenario = escenarioConTurno();
         UUID acuerdo = acuerdo(escenario.grupo(), escenario.cupo(), "APROBADO", escenario.entrante());
-        var acordar =
-                new CU63Acordar(new Datos(dsl), new AcuerdoRepositorio(), new Outbox("grupos"), Reloj.delSistema());
+        var acordar = new CU63Acordar(
+                new Datos(dsl),
+                new AcuerdoRepositorio(),
+                new Outbox("grupos"),
+                Reloj.delSistema(),
+                new InterruptoresDeGrupos("true", "true"));
 
         var filas = transaccion.execute(e -> acordar.delGrupo(
                 escenario.grupo(),

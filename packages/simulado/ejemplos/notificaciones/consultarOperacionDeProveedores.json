@@ -1,0 +1,85 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "consultarOperacionDeProveedores",
+  "metodo": "get",
+  "ruta": "/notificaciones/proveedores/operacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "metricasDisponibles": true,
+        "ventanaDeMedicionHoras": 1,
+        "consumoDesde": "2026-01-15T10:30:00Z",
+        "tablerosUrl": "tablerosUrl",
+        "proveedores": [
+          {
+            "proveedorId": "d2d78904-efec-41aa-8d3b-f8aec2c3faae",
+            "adaptador": "BANDEJA_INTERNA",
+            "adaptadorReal": true,
+            "encendido": true,
+            "encendidoPor": "OPERADORES",
+            "sePuedeEncender": true,
+            "latenciaP95Ms": 0,
+            "errorPorcentaje": "44.44",
+            "envios": 0,
+            "fallidos": 0,
+            "costos": [
+              {
+                "monto": "4.4444",
+                "moneda": "MMM"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "metricasDisponibles": false,
+        "ventanaDeMedicionHoras": 1,
+        "consumoDesde": "2026-01-15T10:30:00Z",
+        "tablerosUrl": "tablerosUrl",
+        "proveedores": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "metricasDisponibles": true,
+        "ventanaDeMedicionHoras": 1,
+        "consumoDesde": "2026-01-15T10:30:00Z",
+        "tablerosUrl": "tablerosUrl",
+        "proveedores": [
+          {
+            "proveedorId": "d2d78904-efec-41aa-8d3b-f8aec2c3faae",
+            "adaptador": "BANDEJA_INTERNA",
+            "adaptadorReal": true,
+            "encendido": true,
+            "encendidoPor": "OPERADORES",
+            "sePuedeEncender": true,
+            "latenciaP95Ms": 0,
+            "errorPorcentaje": "44.44",
+            "envios": 0,
+            "fallidos": 0,
+            "costos": [
+              {
+                "monto": "4.4444",
+                "moneda": "MMM"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU82-01",
+        "mensaje": "Firma invalida",
+        "detalle": {},
+        "trazaId": "traza-consultarOperacionDeProveedores-rechazo"
+      }
+    }
+  }
+}

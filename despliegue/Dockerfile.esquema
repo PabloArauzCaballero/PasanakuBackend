@@ -16,6 +16,12 @@ FROM postgres:16
 # siguiente falla con «No such image» (ver despliegue/TEST.md).
 LABEL coolify.managed=true
 
+# E6 (2026-12-25): la misma imagen corre el evaluador de alarmas (servicio `alarmas` del compose): ya trae psql y ya se
+# construye en el host, asi que no hace falta un guion nuevo ahi. El codigo de las alarmas NO viaja adentro: se monta desde el
+# clon, como las configuraciones de metricas.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-yaml \
+ && rm -rf /var/lib/apt/lists/* && install -d -o postgres -g postgres /estado
+
 COPY sql /sql
 COPY despliegue/aplicar-esquema.sh /aplicar-esquema.sh
 

@@ -11,30 +11,31 @@ const SECCIONES = ['ver:operacion', 'ver:cumplimiento', 'ver:admisiones', 'ver:s
 const seccionesDe = (rol: string) => SECCIONES.filter((s) => alcanza(s, tokenDe(rol), true)).map((s) => s.slice(4))
 
 /** Lo que cada rol debe ver. Escrito a mano desde las concesiones del catálogo, para que un cambio en cualquiera de los dos se note. */
+// 2026-12-25: AUDITORIA_LEER abre Configuración, por Reportes: once roles podían correrlos y no llegaban.
 const ESPERADO: Record<string, string[]> = {
   // D-2 (2026-12-25): el administrador administra Publicidad (PUBLICIDAD_ADMINISTRAR): no aprueba, no modera ni da de alta anunciantes o socios.
   ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'configuracion'],
   OFICIAL_CUMPLIMIENTO: ['operacion', 'cumplimiento', 'configuracion'],
   // P-3 (2026-11-24): el oficial registra los bloqueos por autoridad y el supervisor los levanta. Con
   // BLOQUEO_AUTORIDAD_LEVANTAR entra a Cumplimiento (la bandeja de bloqueos); AUDITORIA_LEER no abre otra sección.
-  SUPERVISOR_CUMPLIMIENTO: ['cumplimiento'],
+  SUPERVISOR_CUMPLIMIENTO: ['cumplimiento', 'configuracion'],
   ANALISTA_CUMPLIMIENTO: ['operacion', 'cumplimiento'],
   AUDITOR_INTERNO: ['operacion', 'cumplimiento', 'contabilidad', 'configuracion'],
   RESPONSABLE_RIESGOS: ['operacion', 'cumplimiento', 'configuracion'],
-  RESPONSABLE_SEGURIDAD: ['cumplimiento', 'sistemas'],
-  TESORERIA: ['operacion', 'contabilidad'],
-  CONTABILIDAD: ['operacion', 'contabilidad'],
+  RESPONSABLE_SEGURIDAD: ['cumplimiento', 'sistemas', 'configuracion'],
+  TESORERIA: ['operacion', 'contabilidad', 'configuracion'],
+  CONTABILIDAD: ['operacion', 'contabilidad', 'configuracion'],
   // CU-134 (2026-11-25): soporte busca participantes y abre su ficha justificada (PARTICIPANTES_LEER), que vive en Cumplimiento.
   SOPORTE: ['operacion', 'cumplimiento'],
-  PUNTO_RECLAMO: ['operacion'],
+  // 2026-12-25: quien puede revelar un dato puede abrir la ficha enmascarada donde se pide (PUNTO_RECLAMO, RISK_ANALYST y los analistas).
+  PUNTO_RECLAMO: ['operacion', 'cumplimiento'],
   OPERADOR_PUBLICIDAD: ['publicidad'],
   // P-3 (2026-11-24): publicidad son tres personas. El operador da de alta anunciantes y liquida; el aprobador aprueba
   // campañas (PUBLICIDAD_APROBAR_CAMPANA, que abre la cola de campañas); el moderador modera piezas.
   APROBADOR_PUBLICIDAD: ['publicidad'],
   MODERADOR_CONTENIDO: ['publicidad'],
-  // Tableros por rol (2026-10-16): COMERCIAL ve su tablero (`/tablero/comercial`, TABLERO_COMERCIAL_VER). Desde CU-132
-  // (2026-11-23) TARIFARIO_ADMINISTRAR —que COMERCIAL ya tenía por CU-36— propone y aprueba parámetros financieros
-  // (decisión de Pablo), así que abre Configuración, y en ella solo «Parámetros financieros». El servidor ya lo autorizaba.
+  // Tableros por rol (2026-10-16): COMERCIAL ve su tablero (`/tablero/comercial`). Desde CU-132 (2026-11-23) TARIFARIO_ADMINISTRAR
+  // propone y aprueba parámetros financieros (decisión de Pablo): abre Configuración, y en ella solo «Parámetros financieros».
   COMERCIAL: ['configuracion'],
   // Roles de la app: no son de backoffice. Un participante o un organizador que llegara con su token no abre NINGUNA sección.
   PARTICIPANTE: [],
@@ -45,15 +46,16 @@ const ESPERADO: Record<string, string[]> = {
   // COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA,
   // AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE. MERCHANT_OPERATIONS sigue sin permisos (comercios fuera de alcance):
   // deniega por omisión y no abre NINGUNA sección.
-  SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'publicidad', 'configuracion'],
-  RISK_MANAGER: ['operacion', 'cumplimiento'],
-  COMPLIANCE_MANAGER: ['operacion', 'cumplimiento'],
+  SUPER_ADMIN: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'configuracion'],
+  RISK_MANAGER: ['operacion', 'cumplimiento', 'configuracion'],
+  COMPLIANCE_MANAGER: ['operacion', 'cumplimiento', 'configuracion'],
   COMPLIANCE_ANALYST: ['operacion', 'cumplimiento'],
-  FINANCE_MANAGER: ['operacion', 'contabilidad'],
+  FINANCE_MANAGER: ['operacion', 'contabilidad', 'configuracion'],
   MERCHANT_OPERATIONS: [],
-  AUDITOR_READONLY: ['operacion', 'contabilidad'],
+  AUDITOR_READONLY: ['operacion', 'contabilidad', 'configuracion'],
   SUPPORT_AGENT: ['operacion', 'cumplimiento'],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
+  SERVICIO_ALARMAS: [],
   SERVICIO_APORTES: [],
   SERVICIO_CUMPLIMIENTO: [],
   SERVICIO_ENTREGAS: [],
@@ -64,17 +66,20 @@ const ESPERADO: Record<string, string[]> = {
   SERVICIO_INVERSIONES: [],
   SERVICIO_KYC: [],
   // MKT Ola 2 (ADR-065): identidad de servicio de nucleo-financiero para consultarRepresentacion; no es una persona.
+  SERVICIO_NOTIFICACIONES: [],
   SERVICIO_NUCLEO_FINANCIERO: [],
   SERVICIO_ORGANIZADOR: [],
   SERVICIO_PUBLICIDAD: [],
   SERVICIO_TRANSPARENCIA: [],
   // Roles internos de Atlas adaptados a Pasanaku (H6):
-  INTERNAL_IDENTITY_ADMIN: ['sistemas'],
-  SYSTEMS_ADMIN: [],
-  OPERATIONS_MANAGER: ['operacion'],
+  INTERNAL_IDENTITY_ADMIN: ['sistemas', 'configuracion'],
+  // 2026-12-25: gestiona incidentes de plataforma y ya podía leer toda la sección en el servidor.
+  SYSTEMS_ADMIN: ['sistemas', 'configuracion'],
+  // 2026-12-25: resuelve solicitudes de ingreso; el servidor ya acepta su permiso (antes, solo el cargo del administrador).
+  OPERATIONS_MANAGER: ['operacion', 'admisiones'],
   OPERATIONS_ANALYST: ['operacion'],
-  RISK_ANALYST: [],
-  FRAUD_ANALYST: ['cumplimiento'],
+  RISK_ANALYST: ['cumplimiento'],
+  FRAUD_ANALYST: ['cumplimiento', 'configuracion'],
   COLLECTIONS_MANAGER: ['operacion'],
   COLLECTIONS_AGENT: ['operacion'],
   DATA_GOVERNANCE_MANAGER: [],
@@ -84,8 +89,8 @@ const ESPERADO: Record<string, string[]> = {
 }
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
-  it('el catálogo parseado tiene los cincuenta y un roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
-    expect(CATALOGO.roles.size).toBe(51)
+  it('el catálogo parseado tiene los cincuenta y tres roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
+    expect(CATALOGO.roles.size).toBe(53)
     expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort())
   })
 
@@ -110,12 +115,12 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
     for (const rol of CATALOGO.roles) for (const s of [...SECCIONES, 'ver:tablero', 'ver:ayuda']) expect(alcanza(s, tokenDe(rol), false)).toBe(false)
   })
 
-  it('segregación de funciones: quien resuelve admisiones (ADMIN_PLATAFORMA) no atiende reclamos ni ve billeteras de terceros, y viceversa', () => {
+  it('segregación de funciones: el administrador de la plataforma resuelve admisiones y no atiende reclamos ni ve billeteras de terceros, y viceversa', () => {
     const admin = tokenDe('ADMIN_PLATAFORMA')
-    expect(alcanza('ADMIN_PLATAFORMA', admin, true)).toBe(true)
+    expect(alcanza('SOLICITUD_INGRESO_RESOLVER', admin, true)).toBe(true)
     expect(alcanza('RECLAMO_ATENDER', admin, true)).toBe(false)
     expect(alcanza('BILLETERA_VER_TERCEROS', admin, true)).toBe(false)
-    expect(alcanza('ADMIN_PLATAFORMA', tokenDe('SOPORTE'), true)).toBe(false)
+    expect(alcanza('SOLICITUD_INGRESO_RESOLVER', tokenDe('SOPORTE'), true)).toBe(false)
     expect(alcanza('ver:admisiones', tokenDe('SOPORTE'), true)).toBe(false)
     expect(alcanza('ver:grupos', admin, true)).toBe(true)
     expect(alcanza('ver:grupos', tokenDe('SOPORTE'), true)).toBe(false)
@@ -174,17 +179,8 @@ describe('contrato de permisos · lo que el backoffice pide existe en el catálo
     const quienes = (permiso: string) => [...CATALOGO.roles].filter((r) => tokenDe(r).includes(permiso)).sort()
     expect(CATALOGO.permisos.has('RECLAMO_VER')).toBe(true)
     expect(quienes('RECLAMO_VER')).toEqual([
-      'ADMIN_PLATAFORMA',
-      'COLLECTIONS_AGENT',
-      'COLLECTIONS_MANAGER',
-      'COMPLIANCE_MANAGER',
-      'OFICIAL_CUMPLIMIENTO',
-      'OPERATIONS_ANALYST',
-      'OPERATIONS_MANAGER',
-      'PUNTO_RECLAMO',
-      'SOPORTE',
-      'SUPER_ADMIN',
-      'SUPPORT_AGENT',
+      ...['ADMIN_PLATAFORMA', 'COLLECTIONS_AGENT', 'COLLECTIONS_MANAGER', 'COMPLIANCE_MANAGER', 'OFICIAL_CUMPLIMIENTO', 'OPERATIONS_ANALYST'],
+      ...['OPERATIONS_MANAGER', 'PUNTO_RECLAMO', 'SOPORTE', 'SUPER_ADMIN', 'SUPPORT_AGENT'],
     ])
     expect(quienes('SOLICITUD_INGRESO_VER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_ANALYST', 'OPERATIONS_MANAGER', 'SOPORTE', 'SUPER_ADMIN', 'SUPPORT_AGENT'])
     expect(quienes('SOLICITUD_INGRESO_RESOLVER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_MANAGER', 'SUPER_ADMIN'])

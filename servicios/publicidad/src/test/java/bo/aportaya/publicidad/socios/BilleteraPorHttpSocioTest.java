@@ -36,7 +36,8 @@ class BilleteraPorHttpSocioTest {
                 s.url(),
                 ConfiguracionDeCircuito.porOmision(),
                 CredencialDeServicio.fija("token-de-servicio-publicidad"),
-                socio);
+                socio,
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
     }
 
     static Apartado apartado(BigDecimal monto) {

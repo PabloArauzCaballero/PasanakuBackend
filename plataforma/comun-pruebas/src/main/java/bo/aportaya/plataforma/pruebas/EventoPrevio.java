@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -32,7 +33,8 @@ public final class EventoPrevio {
         registro.headers()
                 .add("event_id", evento.toString().getBytes(StandardCharsets.UTF_8))
                 .add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8))
-                .add("trace_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+                .add("trace_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8))
+                .add("occurred_at", Instant.now().toString().getBytes(StandardCharsets.UTF_8));
         try (var productor = new KafkaProducer<String, String>(
                 Map.of("bootstrap.servers", BaseDePrueba.kafka().getBootstrapServers()),
                 new StringSerializer(),

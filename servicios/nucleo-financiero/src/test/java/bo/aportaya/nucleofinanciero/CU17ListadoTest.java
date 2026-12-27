@@ -180,7 +180,8 @@ WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
         UUID oficial = fixtura.usuario();
         UUID jefe = fixtura.usuario();
         SalidaBloqueo bloqueo = bloquear(cuentaCon(fixtura.usuario(), "1000.00"), "100.00", contextoDe(oficial));
-        transaccion.execute(t -> bloqueoCU.levantar(bloqueo.bloqueoId(), contextoDe(jefe)));
+        transaccion.execute(t -> bloqueoCU.levantar(
+                bloqueo.bloqueoId(), bo.aportaya.nucleofinanciero.dominio.Ajenos.NINGUNO, contextoDe(jefe)));
 
         var levantados = listar(Optional.of("LEVANTADO"), Optional.empty(), Optional.empty(), 100, contextoDe(jefe));
         var vigentes = listar(Optional.of("VIGENTE"), Optional.empty(), Optional.empty(), 100, contextoDe(jefe));

@@ -1,0 +1,49 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "verResultadosDeCampanaPush",
+  "metodo": "get",
+  "ruta": "/campanas-push/{campanaId}/resultados",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "medidas": [
+          {
+            "codigo": "ELEGIDOS",
+            "nombre": "nombre",
+            "definicion": "definicion",
+            "valor": 0
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "medidas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "medidas": [
+          {
+            "codigo": "ELEGIDOS",
+            "nombre": "nombre",
+            "definicion": "definicion",
+            "valor": 0
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU180-01",
+        "mensaje": "La operación fue rechazada por la regla AP-CU180-01.",
+        "detalle": {},
+        "trazaId": "traza-verResultadosDeCampanaPush-rechazo"
+      }
+    }
+  }
+}

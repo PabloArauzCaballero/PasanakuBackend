@@ -1,0 +1,17 @@
+Entorno: PostgreSQL 16 en contenedor, rol svc_identidad salvo donde se dice. 2026-12-25.
+
+$ ./gradlew :servicios:identidad:integrationTest :servicios:identidad:test   (BUILD SUCCESSFUL in 3m 2s)
+integrationTest 469, fallas 0 · test 260, fallas 0
+
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CU08SegregacionEnLaBaseTest'   (version final de la prueba)
+tests=8 failures=0 errors=0 skipped=0
+
+Esquema, semillas minimas y de desarrollo, y esquema y semillas otra vez encima:
+aplicar.sql rc=0 · sembrar.sql rc=0 · sembrar_dev.sql rc=0 · aplicar.sql rc=0 · sembrar.sql rc=0
+prueba_humo.sql: OK=160 FALLA=0
+
+Reaplicar sobre una base que ya tenia un conflicto: aplicar=0 sembrar=0
+Consulta de diagnostico sobre esa base: 1 fila en S1, 0 en S2. Sobre la base de desarrollo: 0, 0 y 2 administradores de accesos.
+
+$ python3 scripts/verificar_boveda.py     TODO OK
+$ python3 scripts/verificar_seguridad.py  TODO OK · 19 aviso(s)

@@ -37,6 +37,7 @@ com.tngtech.archunit:archunit-junit5:1.4.0=testCompileClasspath,testRuntimeClass
 com.tngtech.archunit:archunit:1.4.0=testCompileClasspath,testRuntimeClasspath
 com.vaadin.external.google:android-json:0.0.20131108.vaadin1=testCompileClasspath,testRuntimeClasspath
 com.zaxxer:HikariCP:6.3.3=productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+commons-codec:commons-codec:1.18.0=testRuntimeClasspath
 commons-io:commons-io:2.15.1=testCompileClasspath,testRuntimeClasspath
 io.github.resilience4j:resilience4j-annotations:2.3.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 io.github.resilience4j:resilience4j-bulkhead:2.3.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath

@@ -266,7 +266,8 @@ class CuentaControllerWebTest {
     @Test
     @DisplayName("correcto: cambiar la clave usa el usuario del token y avisa si cierra la sesion actual")
     void cambiarClave() throws Exception {
-        when(cambioDeClave.cambiar(any(), any(), any(), any())).thenReturn(new CambiarClaveDeCuenta.Salida(3, true));
+        when(cambioDeClave.cambiar(any(), any(), any(), any(), any()))
+                .thenReturn(new CambiarClaveDeCuenta.Salida(3, true));
 
         mvc.perform(post("/cuenta/clave")
                         .with(token(TITULAR, "BACKOFFICE"))
@@ -280,6 +281,7 @@ class CuentaControllerWebTest {
                         eq("la-actual"),
                         eq("una-clave-larga-1"),
                         any(),
-                        argThat((ContextoSesion c) -> TITULAR.equals(c.usuarioId())));
+                        argThat((ContextoSesion c) -> TITULAR.equals(c.usuarioId())),
+                        argThat(o -> "127.0.0.1".equals(o.ip())));
     }
 }

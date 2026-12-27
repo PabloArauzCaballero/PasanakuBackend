@@ -56,7 +56,7 @@ normas: [BCB RD 079/2022, UIF art. 52 inc. i, encaje 100%]
 | :-: | --- | --- |
 | 3a | Webhook repetido (misma `clave_idempotencia`) | Se responde 200 sin efecto: **no se acredita dos veces** (`R-BIL-06`) |
 | 3b | Firma inválida | Se descarta y se registra el intento; alerta de seguridad |
-| 3c | La orden expiró | `estado='EXPIRADA'`; si el dinero igual llegó, va a `SUSPENSO_NO_IDENTIFICADO` y se investiga |
+| 3c | La orden expiró | `estado='EXPIRADA'`. Si la persona igual pagó, se acredita con la fecha y los topes de ese día; lo que no se pueda acreditar queda para Tesorería ([[CU-174 Resolver una recarga sin acreditar]]) |
 | 4a | Falla a mitad de la escritura | La transacción entera revierte: no existe saldo sin contrapartida |
 | 5a | Supera el umbral de la UIF | La acreditación **no se bloquea**, pero se exige el formulario y queda registrado |
 | — | La recarga dejaría el saldo por encima del máximo de la billetera | **Decisión C de Pablo (2026-12-10): se RECHAZA antes de cobrar** (`SALDO_MAXIMO_ALCANZADO`, `AP-CU10-02`, 422), sin acreditación parcial ni orden ni cobro; cuentan el disponible, lo retenido y lo que ya prometen otras órdenes pendientes y vigentes. El máximo es el parámetro `SALDO_MAXIMO_BILLETERA_<MONEDA>`: **el VALOR lo da Pablo y todavía no lo dio** (sin valor por defecto: sin él el servicio no arranca, regla 97.5.4). Se ofrece [[CU-02 Elevar nivel de debida diligencia]] |
@@ -100,7 +100,8 @@ export const ErroresCU10 = {
 | `SALDO_MAXIMO_ALCANZADO` | `AP-CU10-02` · el saldo resultante (con lo ya prometido por órdenes pendientes) excede el máximo de la billetera: se rechaza al solicitar, antes de cobrar |
 | `INSTRUMENTO_NO_VERIFICADO` | El medio de fondeo no está verificado |
 | `CUENTA_NO_OPERATIVA` | La cuenta está congelada o cerrada |
-| `ORDEN_EXPIRADA` | Se intentó acreditar sobre una orden vencida |
+| `ORDEN_EXPIRADA` | La orden está cerrada, o el banco no la confirma por el importe pedido |
+| `RECARGA_PROPIA` | (AP-CU10-11) Solo ambientes de prueba: un operador quiso simular el pago de una recarga de su propia billetera |
 
 > [!danger] `AGENTE` salió, y con él el efectivo
 > La recarga en efectivo por corresponsal **no existe en el producto**:
@@ -371,11 +372,11 @@ Entonces hay una discrepancia con alerta y no se acredita
 
 Dado un cobro del banco posterior al vencimiento de la orden
 Cuando corre la consulta
-Entonces hay una discrepancia y no se acredita
+Entonces se acredita: la persona pagó, aunque tarde
 
 Dada una orden ya expirada que el banco cobró
 Cuando tesorería fuerza la consulta
-Entonces hay una discrepancia y no se acredita
+Entonces se acredita una sola vez y no queda ninguna discrepancia
 
 Dado un cobro que pasa el límite de recarga del periodo
 Cuando corre la consulta
@@ -421,4 +422,4 @@ Entonces no contiene la clave de acceso, la clave de control ni la firma de la c
 
 ## Ver también
 
-[[CU-11 Retirar saldo]] · [[CU-40 Evaluar límites antes de una operación]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-57 Operar un punto de atención y arquear el efectivo]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]
+[[CU-11 Retirar saldo]] · [[CU-40 Evaluar límites antes de una operación]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-57 Operar un punto de atención y arquear el efectivo]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]] · [[CU-174 Resolver una recarga sin acreditar]]

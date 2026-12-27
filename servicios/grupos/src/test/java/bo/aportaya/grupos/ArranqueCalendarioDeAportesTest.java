@@ -142,7 +142,7 @@ class ArranqueCalendarioDeAportesTest {
         var titulares = new java.util.ArrayList<UUID>();
         UUID periodo = periodoConDosTitulares(titulares);
 
-        var respuesta = pedir(periodo, token("ADMIN_PLATAFORMA"));
+        var respuesta = pedir(periodo, token("OBLIGACIONES_GENERAR"));
 
         assertThat(respuesta.statusCode()).isEqualTo(200);
         ObjectMapper estricto = JsonMapper.builder()
@@ -174,7 +174,7 @@ class ArranqueCalendarioDeAportesTest {
 
         assertThat(pedir(periodo, token("PARTICIPANTE")).statusCode()).isEqualTo(403);
         assertThat(pedir(periodo, null).statusCode()).isEqualTo(401);
-        var inexistente = pedir(UUID.randomUUID(), token("ADMIN_PLATAFORMA"));
+        var inexistente = pedir(UUID.randomUUID(), token("OBLIGACIONES_GENERAR"));
         assertThat(inexistente.statusCode()).isEqualTo(422);
         assertThat(inexistente.body()).contains("AP-CU21-08");
     }

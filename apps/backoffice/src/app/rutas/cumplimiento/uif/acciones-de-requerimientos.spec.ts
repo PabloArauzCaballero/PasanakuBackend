@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { asentar, botonConfirmar, GW, montar, rechazar, textoDe } from '../compartido/pruebas.apoyo'
 import { RegistrarRequerimiento } from './registrar-requerimiento'
-import { ResponderRequerimiento } from './responder-requerimiento'
+import { AprobarRespuesta } from './aprobar-respuesta'
+import { PrepararRespuesta } from './preparar-respuesta'
 
 const HASH = 'a'.repeat(64)
 const REQ = { requerimientoId: '6b0c1d00-0000-4000-8000-000000000001', numeroOficio: 'OF-2026-114', estado: 'RECIBIDO' }
@@ -79,14 +80,14 @@ describe('RegistrarRequerimiento · CU-45 registrarRequerimientoDeAutoridad', ()
   })
 })
 
-describe('ResponderRequerimiento · CU-45 responderRequerimientoDeAutoridad', () => {
+describe('PrepararRespuesta · CU-45 prepararRespuestaDeRequerimiento', () => {
   function responder() {
-    const m = montar(ResponderRequerimiento, ['AUDITORIA_LEER'], 'OFICIAL_CUMPLIMIENTO', { requerimiento: REQ })
+    const m = montar(PrepararRespuesta, ['AUDITORIA_LEER'], 'OFICIAL_CUMPLIMIENTO', { requerimiento: REQ })
     const c = m.fixture.componentInstance
     c.abierto.set(true)
     m.fixture.detectChanges()
     const emitido = vi.fn()
-    c.respondio.subscribe(emitido)
+    c.preparo.subscribe(emitido)
     return { ...m, c, emitido }
   }
   const URL = `${GW}/uif/requerimientos/${REQ.requerimientoId}/respuesta`
@@ -114,6 +115,54 @@ describe('ResponderRequerimiento · CU-45 responderRequerimientoDeAutoridad', ()
     rechazar(http.expectOne(URL), 422, 'AP-CU45-01')
     await asentar(fixture)
     expect(emitido).not.toHaveBeenCalled()
-    expect(textoDe(fixture)).toContain('Ese número de oficio ya fue registrado.')
+    expect(textoDe(fixture)).toContain('Ese oficio ya fue registrado o ya se respondió.')
+  })
+})
+
+describe('AprobarRespuesta · CU-45 aprobarRespuestaDeRequerimiento', () => {
+  const URL = `${GW}/uif/requerimientos/${REQ.requerimientoId}/respuesta`
+  const PREPARADA = { requerimientoId: REQ.requerimientoId, autoridad: 'FISCALIA', numeroOficio: REQ.numeroOficio, plazoRespuesta: '2099-01-01T00:00:00Z', alcance: 'Movimientos de septiembre', documentoUrl: 'minio://oficios/of-114.pdf', respuestaUrl: 'https://respuestas.example/114', preparadaPor: 'usr-9', preparadaEn: '2026-12-25T10:00:00Z', laPreparoQuienConsulta: false }
+
+  async function abrir(preparada: object) {
+    const m = montar(AprobarRespuesta, [], 'OFICIAL_CUMPLIMIENTO', { requerimiento: REQ })
+    const c = m.fixture.componentInstance
+    c.abierto.set(true)
+    m.fixture.detectChanges()
+    const emitido = vi.fn()
+    c.aprobo.subscribe(emitido)
+    m.http.expectOne(URL).flush(preparada)
+    await asentar(m.fixture)
+    return { ...m, c, emitido }
+  }
+
+  it('correcto: muestra qué se pidió y qué se entrega, y aprueba exactamente esa respuesta', async () => {
+    const { fixture, http, c, emitido } = await abrir(PREPARADA)
+    expect(textoDe(fixture)).toContain('Movimientos de septiembre')
+    expect(fixture.nativeElement.querySelector('a')!.getAttribute('href')).toBe(PREPARADA.respuestaUrl)
+    void c.enviar()
+    fixture.detectChanges()
+    const pedido = http.expectOne(`${URL}/aprobacion`)
+    expect(pedido.request.body).toEqual({ respuestaUrl: PREPARADA.respuestaUrl })
+    expect(pedido.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
+    pedido.flush({ requerimientoId: REQ.requerimientoId }, { status: 201, statusText: 'Created' })
+    await asentar(fixture)
+    expect(emitido).toHaveBeenCalledTimes(1)
+  })
+
+  it('límite: quien la preparó la ve, pero no puede aprobarla', async () => {
+    const { fixture, http, c } = await abrir({ ...PREPARADA, laPreparoQuienConsulta: true })
+    expect(textoDe(fixture)).toContain('la tiene que aprobar otra persona')
+    expect(botonConfirmar(fixture).disabled).toBe(true)
+    await c.enviar()
+    http.expectNone(`${URL}/aprobacion`)
+  })
+
+  it('inválido: si la cambiaron mientras tanto lo dice y no hay éxito', async () => {
+    const { fixture, http, c, emitido } = await abrir(PREPARADA)
+    void c.enviar()
+    rechazar(http.expectOne(`${URL}/aprobacion`), 422, 'AP-CU45-08')
+    await asentar(fixture)
+    expect(emitido).not.toHaveBeenCalled()
+    expect(textoDe(fixture)).toContain('La respuesta cambió después de que la abriste')
   })
 })

@@ -62,11 +62,13 @@ public class ListadosDePublicidadRepositorio {
     public List<Campana> campanas(
             DSLContext dsl,
             List<String> estados,
+            boolean soloSinAutor,
             Optional<OffsetDateTime> despuesDe,
             Optional<UUID> despuesDeId,
             int limite) {
         var parametros = new ArrayList<Object>();
         parametros.add(estados.toArray(String[]::new));
+        parametros.add(soloSinAutor);
         String cursor = "";
         if (despuesDe.isPresent() && despuesDeId.isPresent()) {
             cursor = " AND (c.fecha_inicio, c.id) > (?::timestamptz, ?::uuid)";
@@ -77,10 +79,11 @@ public class ListadosDePublicidadRepositorio {
         return dsl.fetch(
                         """
                 SELECT c.id, c.cuenta_publicitaria_id, cu.anunciante_id, c.nombre, c.objetivo, c.presupuesto_total,
-                       c.presupuesto_consumido, c.moneda, c.fecha_inicio, c.fecha_fin, c.estado, c.aprobada_por
+                       c.presupuesto_consumido, c.moneda, c.fecha_inicio, c.fecha_fin, c.estado, c.aprobada_por,
+                       (c.creada_por IS NULL) AS sin_autor
                   FROM publicidad.campana_publicitaria c
                   JOIN publicidad.cuenta_publicitaria cu ON cu.id = c.cuenta_publicitaria_id
-                 WHERE c.estado = ANY(?::varchar[])"""
+                 WHERE c.estado = ANY(?::varchar[]) AND (NOT ?::boolean OR c.creada_por IS NULL)"""
                                 + cursor
                                 + " ORDER BY c.fecha_inicio, c.id LIMIT ?",
                         parametros.toArray())
@@ -96,10 +99,14 @@ public class ListadosDePublicidadRepositorio {
                         f.get("fecha_inicio", OffsetDateTime.class),
                         f.get("fecha_fin", OffsetDateTime.class),
                         f.get("estado", String.class),
-                        f.get("aprobada_por", UUID.class)));
+                        f.get("aprobada_por", UUID.class),
+                        f.get("sin_autor", Boolean.class)));
     }
 
-    /** Piezas en un estado de moderacion, la mas antigua primero (cola FIFO del moderador). */
+    /**
+     * Piezas en un estado de moderacion, la mas antigua primero (cola FIFO del moderador). Una PENDIENTE que ya tiene revision
+     * no se puede volver a decidir (AP-CU112-01): no va en la cola. Quedaron asi las que se corregian en el lugar.
+     */
     public List<Pieza> piezas(
             DSLContext dsl, String estado, Optional<OffsetDateTime> despuesDe, Optional<UUID> despuesDeId, int limite) {
         var parametros = new ArrayList<Object>();
@@ -118,7 +125,9 @@ public class ListadosDePublicidadRepositorio {
                   FROM publicidad.pieza_creativa p
                  WHERE NOT EXISTS (SELECT 1 FROM publicidad.publicacion_imagen i
                                     WHERE i.pieza_creativa_id = p.id AND i.quitada_en IS NOT NULL)
-                   AND p.estado_moderacion = ?"""
+                   AND p.estado_moderacion = ?
+                   AND (p.estado_moderacion <> 'PENDIENTE'
+                        OR NOT EXISTS (SELECT 1 FROM publicidad.revision_creativa r WHERE r.pieza_creativa_id = p.id))"""
                                 + cursor
                                 + " ORDER BY p.creada_en, p.id LIMIT ?",
                         parametros.toArray())
@@ -156,7 +165,8 @@ public class ListadosDePublicidadRepositorio {
             OffsetDateTime fechaInicio,
             OffsetDateTime fechaFin,
             String estado,
-            UUID aprobadaPor) {}
+            UUID aprobadaPor,
+            boolean sinAutor) {}
 
     public record Pieza(
             UUID id,

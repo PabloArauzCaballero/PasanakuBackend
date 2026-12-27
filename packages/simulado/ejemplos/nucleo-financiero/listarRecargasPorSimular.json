@@ -1,0 +1,59 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarRecargasPorSimular",
+  "metodo": "get",
+  "ruta": "/pagos-de-prueba/operacion/recargas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenId": "95ccc1b9-ebed-4fe7-8e21-de5e81b9e1a0",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "bb6f1fdd-d68d-4d7b-8de2-e2a691fd1d58"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "bb6f1fdd-d68d-4d7b-8de2-e2a691fd1d58"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenId": "95ccc1b9-ebed-4fe7-8e21-de5e81b9e1a0",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "bb6f1fdd-d68d-4d7b-8de2-e2a691fd1d58"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU10-10",
+        "mensaje": "Cursor incompleto",
+        "detalle": {},
+        "trazaId": "traza-listarRecargasPorSimular-rechazo"
+      }
+    }
+  }
+}

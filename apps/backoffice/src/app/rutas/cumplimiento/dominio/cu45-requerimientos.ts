@@ -6,6 +6,7 @@ import {
   type EntradaRequerimientoDeAutoridad,
   type EntradaRespuestaRequerimiento,
   type RequerimientoEnLista,
+  type RespuestaPreparada,
   type SalidaRequerimientoDeAutoridad,
 } from 'clientes/angular/cumplimiento'
 import { GATEWAY } from '../../../nucleo/gateway'
@@ -18,7 +19,8 @@ import { aIsoLaPaz, esUuid, type Errores } from './validacion'
 
 /**
  * CU-45 · requerimientos de autoridad (`listarRequerimientosDeAutoridad`,
- * `registrarRequerimientoDeAutoridad`, `responderRequerimientoDeAutoridad`). Sin el oficio y
+ * `registrarRequerimientoDeAutoridad`, `prepararRespuestaDeRequerimiento`,
+ * `aprobarRespuestaDeRequerimiento`). La respuesta la prepara una persona y la aprueba otra. Sin el oficio y
  * su hash no se actúa; se responde siempre, dentro o fuera de plazo; el plazo y el número de
  * oficio son los registrados, nunca los del cliente. La lista no trae alcance ni documento.
  */
@@ -26,6 +28,8 @@ export function cargadorDeRequerimientos(): CargadorDePagina<RequerimientoEnList
   const url = `${inject(GATEWAY)}/uif/requerimientos`
   return cargadorPorCursor(pedirPagina<RequerimientoEnLista>(inject(HttpClient), url, FORMA_H9, ['estados']))
 }
+
+const rutaDeRespuesta = (requerimientoId: string) => `/uif/requerimientos/${encodeURIComponent(requerimientoId)}/respuesta`
 
 export function accionesDeRequerimientos() {
   const http = inject(HttpClient)
@@ -36,8 +40,10 @@ export function accionesDeRequerimientos() {
   }
   return {
     registrar: (entrada: EntradaRequerimientoDeAutoridad) => enviar('/uif/requerimientos', entrada),
-    responder: (requerimientoId: string, entrada: EntradaRespuestaRequerimiento) =>
-      enviar(`/uif/requerimientos/${encodeURIComponent(requerimientoId)}/respuesta`, entrada),
+    preparar: (requerimientoId: string, entrada: EntradaRespuestaRequerimiento) => enviar(rutaDeRespuesta(requerimientoId), entrada),
+    /** Información reservada: el servidor anota en la bitácora cada vez que se abre. */
+    consultar: (requerimientoId: string) => firstValueFrom(http.get<RespuestaPreparada>(`${gateway}${rutaDeRespuesta(requerimientoId)}`)),
+    aprobar: (requerimientoId: string, entrada: EntradaRespuestaRequerimiento) => enviar(`${rutaDeRespuesta(requerimientoId)}/aprobacion`, entrada),
   }
 }
 
@@ -85,5 +91,19 @@ export function cuerpoDeRequerimiento(d: DatosDeRequerimiento): EntradaRequerimi
 export const validarRespuesta = (respuestaUrl: string): string | undefined =>
   !respuestaUrl.trim() || respuestaUrl.trim().length > 255 ? 'Pegá el enlace a la respuesta entregada (hasta 255 caracteres).' : undefined
 
-/** Un requerimiento respondido o archivado ya no se responde desde acá. */
-export const sePuedeResponder = (r: RequerimientoEnLista): boolean => !['RESPONDIDO', 'ARCHIVADO'].includes(r.estado)
+/** Un requerimiento respondido o archivado ya no se prepara ni se aprueba desde acá. */
+export const estaAbierto = (r: RequerimientoEnLista): boolean => !['RESPONDIDO', 'ARCHIVADO'].includes(r.estado)
+export const esperaAprobacion = (r: RequerimientoEnLista): boolean => estaAbierto(r) && !!r.preparadaPor
+
+const UN_DIA = 86_400_000
+export type AvisoDePlazo = { texto: string; tono: 'error' | 'aviso' }
+
+/** Lo que falta para el plazo legal, desde tres días antes. Lo cerrado y lo lejano no avisan. */
+export function avisoDePlazo(r: RequerimientoEnLista, ahora = Date.now()): AvisoDePlazo | null {
+  if (!estaAbierto(r)) return null
+  const falta = Date.parse(r.plazoRespuesta) - ahora
+  if (falta < 0) return { texto: 'Vencido', tono: 'error' }
+  if (falta < UN_DIA) return { texto: 'Vence en menos de un día', tono: 'error' }
+  const dias = Math.floor(falta / UN_DIA)
+  return dias <= 3 ? { texto: dias === 1 ? 'Vence en 1 día' : `Vence en ${dias} días`, tono: 'aviso' } : null
+}

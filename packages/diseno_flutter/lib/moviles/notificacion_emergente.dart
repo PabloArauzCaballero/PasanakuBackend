@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/boton_icono.dart';
 import '../atomos/hundido_al_tocar.dart';
 import '../tokens/tokens.dart';
@@ -46,7 +48,7 @@ class NotificacionEmergente extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.notifications_active_outlined, color: t.text2),
+                  Icon(IconosDeMarca.avisoNuevo, color: t.text2),
                   const SizedBox(width: Espacio.s3),
                   Expanded(
                     child: Column(
@@ -76,7 +78,7 @@ class NotificacionEmergente extends StatelessWidget {
                       ),
                     ),
                   BotonIcono(
-                    icono: Icons.close,
+                    icono: IconosDeMarca.cerrar,
                     etiqueta: 'Cerrar aviso',
                     onPressed: onCerrar,
                   ),

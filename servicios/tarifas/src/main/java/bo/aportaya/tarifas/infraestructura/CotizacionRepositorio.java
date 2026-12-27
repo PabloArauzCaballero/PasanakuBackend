@@ -62,7 +62,11 @@ public class CotizacionRepositorio {
                 .fetchOptional(this::aCotizacion);
     }
 
-    public UUID guardar(
+    /**
+     * Vacio si otra igual entro primero: la unica por cuenta, referencia y clave (R-TAR-23) decide, y esta espera a que la
+     * primera termine. Quien llama lee la que gano.
+     */
+    public Optional<UUID> guardar(
             DSLContext dsl,
             UUID conceptoId,
             UUID tarifarioId,
@@ -77,7 +81,7 @@ public class CotizacionRepositorio {
             String huellaPedido) {
 
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("tarifas", "cotizacion_comision")))
+        int guardadas = dsl.insertInto(DSL.table(DSL.name("tarifas", "cotizacion_comision")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("concepto_tarifa_id", UUID.class), conceptoId)
                 .set(DSL.field("tarifario_id", UUID.class), tarifarioId)
@@ -104,8 +108,9 @@ public class CotizacionRepositorio {
                 .set(DSL.field("clave_idempotencia", String.class), clave)
                 .set(DSL.field("cotizada_por", UUID.class), cotizadaPor)
                 .set(DSL.field("huella_pedido", String.class), huellaPedido)
+                .onConflictDoNothing()
                 .execute();
-        return id;
+        return guardadas == 1 ? Optional.of(id) : Optional.empty();
     }
 
     /** Marca que el usuario acepto. Sin esto no hay evidencia de consentimiento. */

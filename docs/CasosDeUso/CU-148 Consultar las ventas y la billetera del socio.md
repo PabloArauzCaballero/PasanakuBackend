@@ -149,7 +149,7 @@ Entonces cada hecho tiene un solo asiento cuadrado, el mayor cuadra con el libro
 
 Dada una venta sin socio y otra a un socio por 99.99 BOB con comisión 3.34
 Cuando el consumidor contable procesa sus eventos
-Entonces la venta sin socio no genera asiento y la del socio cuadra sin residuo
+Entonces la venta sin socio, que ya nació con el suyo, no recibe otro y la del socio cuadra sin residuo
 
 Dada una billetera de socio sin cuenta del plan de cuentas
 Cuando el consumidor contable procesa el pago al socio

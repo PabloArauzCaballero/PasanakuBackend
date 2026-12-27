@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router'
 import { ShellFinanciero } from './layout/shell-financiero'
-import { requierePermiso, requiereSesion } from './nucleo/permisos'
+import { requiereAlguno, requierePermiso, requiereSesion } from './nucleo/permisos'
+import { PERMISOS_DE_TABLERO } from './rutas/tablero/propios/permisos-de-tablero'
 import { requiereAutenticador } from './rutas/ingreso/autenticador/requiere-autenticador'
+import { requiereCorreoConfirmado } from './rutas/ingreso/correo/requiere-correo'
 
 /**
  * **El enchufe por dominio.** Lo escribe el shell (F6) UNA vez y se congela: cada
@@ -18,6 +20,12 @@ export const routes: Routes = [
     path: 'ingreso/autenticador',
     loadComponent: () => import('./rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio').then((m) => m.PantallaDeAutenticadorObligatorio),
     title: 'Activá tu autenticador · AportaYa',
+  },
+  // CU-194 · Con autenticador pero sin haber confirmado nunca el correo: se le pide antes de entrar, y si el correo falla puede seguir.
+  {
+    path: 'ingreso/correo',
+    loadComponent: () => import('./rutas/ingreso/correo/pantalla-de-mi-correo').then((m) => m.PantallaDeMiCorreo),
+    title: 'Confirmá tu correo · AportaYa',
   },
   // CU-04 · Fuera del shell: sin sesión no hay menú que mostrar.
   {
@@ -45,7 +53,7 @@ export const routes: Routes = [
   {
     path: '',
     component: ShellFinanciero,
-    canMatch: [requiereSesion(), requiereAutenticador()],
+    canMatch: [requiereSesion(), requiereCorreoConfirmado(requiereAutenticador())],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tablero' },
       { path: 'tablero', loadComponent: () => import('./rutas/tablero/tablero').then((m) => m.Tablero), title: 'Tablero · AportaYa' },
@@ -56,6 +64,17 @@ export const routes: Routes = [
         loadComponent: () => import('./rutas/tablero/tablero-por-rol').then((m) => m.TableroPorRol),
         data: { tipo: 'financiero' },
         title: 'Tablero financiero · AportaYa',
+      },
+      // CU-240 · los tableros que arma cada persona. `nuevo` va antes que `:id`.
+      {
+        path: 'tablero/mios',
+        canMatch: [requiereAlguno(...PERMISOS_DE_TABLERO)],
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./rutas/tablero/propios/mis-tableros').then((m) => m.MisTableros), title: 'Mis tableros · AportaYa' },
+          { path: 'nuevo', loadComponent: () => import('./rutas/tablero/propios/armador').then((m) => m.Armador), title: 'Armar un tablero · AportaYa' },
+          { path: ':id/editar', loadComponent: () => import('./rutas/tablero/propios/armador').then((m) => m.Armador), title: 'Cambiar el tablero · AportaYa' },
+          { path: ':id', loadComponent: () => import('./rutas/tablero/propios/ver-tablero').then((m) => m.VerTablero), title: 'Tablero propio · AportaYa' },
+        ],
       },
       {
         // Tablero de sistemas: NO bajo /sistemas, cuya guardia exige roles PLATAFORMA/SEGURIDAD que no existen en el
@@ -103,6 +122,12 @@ export const routes: Routes = [
         path: 'operacion',
         canMatch: [requierePermiso('ver:operacion')],
         loadChildren: () => import('./rutas/operacion/operacion.routes').then((m) => m.rutasOperacion),
+      },
+      {
+        // CU-161 (ADR-075): los tickets que las personas abren desde la app.
+        path: 'soporte',
+        canMatch: [requierePermiso('ver:soporte')],
+        loadChildren: () => import('./rutas/soporte/soporte.routes').then((m) => m.rutasSoporte),
       },
       {
         path: 'cumplimiento',

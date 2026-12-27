@@ -92,6 +92,12 @@ export const ErroresCU66 = {
   MOROSO_REGULARIZADO:     'AP-CU66-04',
   GRUPO_NO_ADMINISTRADO:   'AP-CU66-05',  // 404: el grupo del reemplazo no es de quien llama, o no existe
   GRUPOS_NO_RESPONDE:      'AP-CU66-06',  // 503: no se pudo confirmar quien administra el grupo
+  AUN_SIN_FIRMEZA:         'AP-CU66-07',  // reservado
+  MISMA_PERSONA:           'AP-CU66-08',  // reservado
+  REEMPLAZO_APAGADO:       'AP-CU66-09',  // interruptor apagado: no se propone, aprueba ni ejecuta
+  REEMPLAZO_EN_CURSO:      'AP-CU66-10',  // reservado
+  CUPO_AJENO:              'AP-CU66-11',  // reservado
+  REEMPLAZO_YA_EJECUTADO:  'AP-CU66-12',  // no se puede cancelar
 } as const
 ```
 
@@ -103,6 +109,12 @@ export const ErroresCU66 = {
 | `MOROSO_REGULARIZADO` | Se puso al día durante el proceso: conserva su cupo y el reemplazo se cierra |
 | `GRUPO_NO_ADMINISTRADO` | 404. Quien llama no administra el grupo del reemplazo, o el reemplazo no existe: misma respuesta (BOLA) |
 | `GRUPOS_NO_RESPONDE` | 503 reintentable. `grupos` no respondió y no se pudo confirmar quién administra el grupo; no se hizo nada |
+| `AUN_SIN_FIRMEZA` | Reservado: lo usa la propuesta de reemplazo que está en otra rama; hoy no se devuelve |
+| `MISMA_PERSONA` | Reservado: lo usa la propuesta de reemplazo que está en otra rama; hoy no se devuelve |
+| `REEMPLAZO_EN_CURSO` | Reservado: lo usa la propuesta de reemplazo que está en otra rama; hoy no se devuelve |
+| `CUPO_AJENO` | Reservado: lo usa la propuesta de reemplazo que está en otra rama; hoy no se devuelve |
+| `REEMPLAZO_APAGADO` | El interruptor `REEMPLAZO_Y_DISOLUCION_HABILITADO` está apagado (así viene): no se propone, aprueba ni ejecuta. Lo ya iniciado se lee y se cancela |
+| `REEMPLAZO_YA_EJECUTADO` | Se quiso cancelar un reemplazo que ya se ejecutó |
 
 ## Descomposición atómica
 

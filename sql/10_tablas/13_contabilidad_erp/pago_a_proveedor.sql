@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS erp.pago_a_proveedor (
   moneda                             CHAR(3) NOT NULL,
   fecha_pago                         TIMESTAMPTZ NOT NULL,
   forma_pago                         VARCHAR(20) NOT NULL,
+  numero_comprobante                 VARCHAR(40),
   autorizado_por                     UUID NOT NULL,
   clave_idempotencia                 UUID,
   asiento_contable_id                UUID,
@@ -18,7 +19,7 @@ CREATE TABLE IF NOT EXISTS erp.pago_a_proveedor (
   CONSTRAINT ck_pago_a_proveedor_forma_pago CHECK (forma_pago IN ('CHEQUE', 'EFECTIVO', 'TRANSFERENCIA'))
 );
 
-COMMENT ON TABLE erp.pago_a_proveedor IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] El egreso que la cancela, total o parcial.';
+COMMENT ON TABLE erp.pago_a_proveedor IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] El egreso que la cancela, total o parcial, con el número de su comprobante.';
 COMMENT ON COLUMN erp.pago_a_proveedor.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN erp.pago_a_proveedor.factura_proveedor_id IS 'FK, IDX';
 COMMENT ON COLUMN erp.pago_a_proveedor.monto IS 'CK: > 0';

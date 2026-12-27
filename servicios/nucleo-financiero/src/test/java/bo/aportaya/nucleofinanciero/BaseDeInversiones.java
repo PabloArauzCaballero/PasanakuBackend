@@ -39,6 +39,7 @@ abstract class BaseDeInversiones extends BaseDeBilletera {
                 new CuentasDeSistemaRepositorio(),
                 retencionCU,
                 new LibroDeBilletera(),
+                FixturaDeEspejo.actual().salida(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
         rescateCU = new CU12AcreditarRescate(
@@ -47,6 +48,7 @@ abstract class BaseDeInversiones extends BaseDeBilletera {
                 new CuentasDeSistemaRepositorio(),
                 new CapitalInvertidoRepositorio(),
                 new LibroDeBilletera(),
+                FixturaDeEspejo.actual().salida(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
     }

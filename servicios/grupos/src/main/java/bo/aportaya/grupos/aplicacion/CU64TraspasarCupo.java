@@ -42,14 +42,21 @@ public class CU64TraspasarCupo {
     private final AcuerdoRepositorio acuerdos;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final InterruptoresDeGrupos interruptores;
 
     public CU64TraspasarCupo(
-            Datos datos, TraspasoRepositorio traspasos, AcuerdoRepositorio acuerdos, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            TraspasoRepositorio traspasos,
+            AcuerdoRepositorio acuerdos,
+            Outbox outbox,
+            Reloj reloj,
+            InterruptoresDeGrupos interruptores) {
         this.datos = datos;
         this.traspasos = traspasos;
         this.acuerdos = acuerdos;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.interruptores = interruptores;
     }
 
     /**
@@ -63,6 +70,11 @@ public class CU64TraspasarCupo {
         return datos.conContexto(ctx, dsl -> traspasos
                 .yaTraspasado(dsl, cupoId, acuerdoId.get(), entranteId)
                 .isPresent());
+    }
+
+    /** La API lo pregunta antes de consultar a otros servicios. */
+    public void exigirHabilitado() {
+        interruptores.exigirTraspaso();
     }
 
     @Transactional
@@ -95,6 +107,8 @@ public class CU64TraspasarCupo {
                     return previo.get();
                 }
             }
+            // Apagado no se traspasa nada nuevo; el reintento de uno ya hecho, arriba, contesta igual.
+            interruptores.exigirTraspaso();
             // Traspasa quien tiene el cupo (decision de Pablo, 2026-10-30): el grupo ya aprobo el traspaso
             // por votacion, asi que no hace falta un organizador de intermediario. Nadie mas puede.
             if (entrada.titularQueLlama().isPresent() && !cupo.participanteId().equals(entrada.titularQueLlama())) {
@@ -158,11 +172,10 @@ public class CU64TraspasarCupo {
                 }
                 if (!bloqueado.participanteId().equals(Optional.of(saliente))
                         || traspasos.traspasadoDesdeQueSeVoto(dsl, entrada.cupoId(), entrada.acuerdoId())) {
-                    throw cupoCambioDeTitular(entrada);
+                    throw ErroresDelTraspaso.cupoCambioDeTitular(entrada);
                 }
                 if (!"OCUPADO".equals(bloqueado.estado()) || bloqueado.turnoCobrado()) {
-                    var motivo = TraspasoAdmisible.Motivo.CUPO_NO_TRASPASABLE;
-                    throw new ErrorDeNegocio(CodigoError.de(64, motivo.numero()), motivo.mensaje());
+                    throw ErroresDelTraspaso.de(TraspasoAdmisible.Motivo.CUPO_NO_TRASPASABLE);
                 }
 
                 // El acuerdo se usa una vez, y se gasta ANTES de mover nada: el UPDATE condicionado a
@@ -170,8 +183,7 @@ public class CU64TraspasarCupo {
                 // traspasan los dos. El segundo espera, no encuentra la fila APROBADA y se rechaza.
                 if (entrada.acuerdoId().isPresent()
                         && !acuerdos.marcarEjecutado(dsl, entrada.acuerdoId().get(), ahora)) {
-                    var motivo = TraspasoAdmisible.Motivo.ACUERDO_REQUERIDO;
-                    throw new ErrorDeNegocio(CodigoError.de(64, motivo.numero()), motivo.mensaje());
+                    throw ErroresDelTraspaso.de(TraspasoAdmisible.Motivo.ACUERDO_REQUERIDO);
                 }
 
                 UUID registrado = traspasos.registrar(
@@ -188,7 +200,7 @@ public class CU64TraspasarCupo {
                 // saliente. Con el bloqueo de arriba no deberia fallar; si falla, no se escribe nada a medias.
                 if (!traspasos.traspasar(
                         dsl, entrada.cupoId(), entrada.entranteId(), saliente, MOTIVO_CODIFICADO, ahora)) {
-                    throw cupoCambioDeTitular(entrada);
+                    throw ErroresDelTraspaso.cupoCambioDeTitular(entrada);
                 }
 
                 // P-17.2: el entrante hereda el turno; se republica con su titular (lectura de filas ajenas: sistema).
@@ -226,22 +238,9 @@ public class CU64TraspasarCupo {
         });
     }
 
-    /**
-     * Otro traspaso gano la carrera, o el cupo cambio de titular desde que se voto el acuerdo. Quien dijo ser titular
-     * ya no lo es: AP-CU64-06; sin titular que comprobar (CU-66): AP-CU64-01. Ambos codigos estan en el contrato.
-     */
-    private static ErrorDeNegocio cupoCambioDeTitular(EntradaTraspaso entrada) {
-        if (entrada.titularQueLlama().isPresent()) {
-            return noEsTitular();
-        }
-        var motivo = TraspasoAdmisible.Motivo.CUPO_NO_TRASPASABLE;
-        return new ErrorDeNegocio(CodigoError.de(64, motivo.numero()), motivo.mensaje());
-    }
-
     /** Quien llama no tiene el cupo: AP-CU64-06. */
     public static ErrorDeNegocio noEsTitular() {
-        var motivo = TraspasoAdmisible.Motivo.NO_ES_TITULAR;
-        return new ErrorDeNegocio(CodigoError.de(64, motivo.numero()), motivo.mensaje());
+        return ErroresDelTraspaso.de(TraspasoAdmisible.Motivo.NO_ES_TITULAR);
     }
 
     /**

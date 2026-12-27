@@ -1,0 +1,48 @@
+{
+  "productor": "aportes",
+  "consumidor": "nucleo-financiero",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E6)",
+  "descripcion": "Ese pago se acredito a su cuota (y sale aparte aportes.aporte_cobrado) o se anulo: el mayor escribe el contra-asiento. El sufijo «_reversada» es el que ConsumoDeAsientos reconoce.",
+  "topico": "aportaya.aportes.pago_por_aplicar_reversada",
+  "tipo": "aportes.pago_por_aplicar_reversada",
+  "agregado": "pago_sin_aplicar",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "pagoSinAplicarId": "uuid del pago sin aplicar",
+    "asiento": "origenTipo PAGO, origenId = pagoSinAplicarId, y partidas (cuenta logica, debe, haber, moneda)"
+  },
+  "consumidorExige": [
+    "asiento"
+  ],
+  "ejemplo": {
+    "pagoSinAplicarId": "e6000000-0000-4000-8000-000000000004",
+    "asiento": {
+      "origenTipo": "PAGO",
+      "origenId": "e6000000-0000-4000-8000-000000000004",
+      "partidas": [
+        {
+          "cuenta": "CUSTODIA_DE_PAGOS",
+          "debe": "0.00",
+          "haber": "500.00",
+          "moneda": "BOB"
+        },
+        {
+          "cuenta": "PAGOS_POR_APLICAR",
+          "debe": "500.00",
+          "haber": "0.00",
+          "moneda": "BOB"
+        }
+      ]
+    }
+  },
+  "garantias": [
+    "aportes lo publica en la misma transaccion que resuelve el pago (outbox)",
+    "puede llegar mas de una vez, con el mismo identificador",
+    "las partidas son el inverso exacto del registrado, con el mismo origen",
+    "si llega antes que el asiento que deshace, el mayor lo reintenta (AP-CU24-06)"
+  ]
+}

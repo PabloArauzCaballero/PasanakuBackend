@@ -7,8 +7,8 @@ clase: Presupuesto
 modulo: "13 — Contabilidad Financiera y ERP"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 7
-fk_salientes: 3
+columnas: 8
+fk_salientes: 4
 fk_entrantes: 1
 append_only: false
 ---
@@ -26,6 +26,7 @@ append_only: false
 | `ejercicio_fiscal_id` | UUID | FK IDX | no | FK, IDX |
 | `nombre` | VARCHAR(100) | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
+| `creado_por` | UUID | FK | sí | FK, NULL |
 | `aprobado_por` | UUID | FK | sí | FK, NULL |
 | `aprobado_en` | TIMESTAMPTZ | — | sí | NULL |
 
@@ -44,6 +45,7 @@ append_only: false
 | --- | --- | :-: | :-: | --- |
 | `aprobado_por` | [[usuario]] | ↗ 01 | sí | [[presupuesto.aprobado_por → usuario]] |
 | `centro_costo_id` | [[centro_costo]] | 13 | no | [[presupuesto.centro_costo_id → centro_costo]] |
+| `creado_por` | [[usuario]] | ↗ 01 | sí | [[presupuesto.creado_por → usuario]] |
 | `ejercicio_fiscal_id` | [[ejercicio_fiscal]] | 13 | no | [[presupuesto.ejercicio_fiscal_id → ejercicio_fiscal]] |
 
 ## Referenciada por

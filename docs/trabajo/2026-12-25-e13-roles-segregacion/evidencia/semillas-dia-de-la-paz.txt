@@ -1,0 +1,11 @@
+hora UTC 2026-12-26 01:33:50
+hora La Paz 2026-12-25 21:33:50
+== siembra vieja (dos corridas, rc=0): fechas de vigencia iguales al dia de mañana en La Paz
+catalogo.limite_operativo_billetera:vigente_desde 40
+catalogo.impuesto:vigente_desde 2
+cumplimiento.matriz_riesgo_lft:vigente_desde 6
+catalogo.umbral_reporte_uif:vigente_desde 18
+catalogo.licencia_regulatoria:fecha_solicitud 1
+filas de limites: 40 · umbrales: 18
+== siembra nueva (dos corridas, rc=0): fechas de vigencia iguales al dia de mañana en La Paz
+filas de limites: 40 · umbrales: 18

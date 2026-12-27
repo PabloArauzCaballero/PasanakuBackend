@@ -64,6 +64,7 @@ abstract class BaseDeAccesoDeOperador extends BaseDeCuentaDeOperador {
                 new DesafioLocal(
                         codigos,
                         new CodigosDeDesafioEnBase(dsl, new SecretoDeInvitacion(PiezasDeOperador.PEPPER)),
+                        cupo(),
                         Reloj.delSistema()),
                 verificador);
         ingreso = new CU04Autenticar(

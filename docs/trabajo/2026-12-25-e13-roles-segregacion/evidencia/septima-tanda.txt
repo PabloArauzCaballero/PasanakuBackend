@@ -1,0 +1,24 @@
+Séptima tanda · 2026-12-25 · conteos de los XML de Gradle: tarea, pruebas, fallas. Base PostgreSQL 16 real y rol del servicio.
+
+-h25  identidad  integrationTest 548 0 · test 300 0 · webTest 238 0
+      comun-pruebas  contractTest 74 0 · test 70 0 · testBarrido 11 0
+-h26  aportes  integrationTest 369 0 · test 126 0 · webTest 161 0 · contractTest 6 0 · testBarrido 4 0
+-h27  inversiones  177 · 36 · 39 · 23 · 8 · 2, 0 fallas
+-h28  grupos  integrationTest 450 0 · test 154 0 · webTest 234 0 · contractTest 10 0 · testBarrido 2 0
+      identidad  integrationTest 548 0 · test 300 0 · webTest 238 0 · contractTest 22 0 · testBarrido 4 0
+      backoffice  Test Files 324 passed (324) · Tests 2057 passed (2057)
+      Una pasada anterior dio dos fallas, ya corregidas: SUPER_ADMIN no heredaba los tres permisos nuevos (faltaba escribirlo
+      como excepción) y la lista de tareas sin pantalla estaba desactualizada (11 resueltas, 3 nuevas).
+-h29  aportes  integrationTest 370 0 · test 126 0 · webTest 165 0 · contractTest 6 0 · testBarrido 4 0
+
+Esquema: el de cada rama vieja más aplicar-esquema.sh de -h28 dos veces, comparado con una base nueva
+  origin/test   diferencias: 0
+  origin/dev    diferencias: 2  (GRANT DELETE en conversaciones.reaccion_chat, que dev tiene y estas ramas todavía no)
+
+Descripción de un permiso ya sembrado (-h23): UPDATE 1 en la primera pasada, UPDATE 0 en la segunda
+  CONTABILIDAD_ERP_REPORTES|Ver y descargar estados financieros
+
+La base sin pasar por el servicio (R-GRP-23), con svc_grupos: sin pedido, quien lo pidió, quien queda y otro entrante, los cuatro
+rechazados; la misma inserción con dos personas distintas entra.
+
+Controles estáticos del CI en -h28 y -h29: limpio.

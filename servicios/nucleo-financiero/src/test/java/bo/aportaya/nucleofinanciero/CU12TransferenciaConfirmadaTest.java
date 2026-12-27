@@ -11,67 +11,11 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-12 · transferir entre personas pide siempre segundo factor. Por HTTP, con el rol real y el validador real. */
-class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
-
-    private static final String ALIAS = "/grupos/participantes/resolver-alias";
-
-    private UUID suBilletera;
-
-    @BeforeEach
-    void destinatario() {
-        UUID recibe = fixtura.usuario();
-        suBilletera = fixtura.billetera(recibe, "ESTANDAR", BigDecimal.ZERO);
-        aliasDe(recibe);
-    }
-
-    private void aliasDe(UUID quien) {
-        otros.contesta(ALIAS, 200, "{\"existe\":true,\"usuarioId\":\"" + quien + "\"}");
-    }
-
-    private Http transferir(String monto, UUID clave, String evidencia) {
-        String mfa = evidencia == null ? "" : ",\"evidenciaMfa\":\"" + evidencia + "\"";
-        return enviar(
-                persona,
-                post("/billetera/transferencias"),
-                clave,
-                """
-                {"cuentaOrigenId":"%s","destino":{"tipo":"ALIAS","valor":"ana.qr"},
-                 "monto":{"monto":"%s","moneda":"BOB"},"concepto":"Almuerzo"%s}"""
-                        .formatted(billetera, monto, mfa));
-    }
-
-    private String evidencia(UUID destino, String monto, UUID clave, UUID jti) {
-        return identidad.ligada(
-                "TRANSFERENCIA",
-                persona,
-                jti,
-                new LigaduraDeRetiro(
-                                Proposito.TRANSFERENCIA,
-                                billetera,
-                                destino,
-                                EscenarioDeRetiro.bob(monto),
-                                clave.toString())
-                        .huella());
-    }
-
-    private UUID destino() {
-        var r = enviar(
-                persona, post("/billetera/transferencias/destino"), null, "{\"tipo\":\"ALIAS\",\"valor\":\"ana.qr\"}");
-        assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
-        assertThat(r.json().path("destinatario").asText()).startsWith("****").hasSize(8);
-        return UUID.fromString(r.json().path("destinoDeConfirmacion").asText());
-    }
-
-    private int consumidas() {
-        return contar(
-                "SELECT count(*)::int FROM nucleo_financiero.evidencia_mfa_consumida WHERE usuario_id = ? AND proposito = 'TRANSFERENCIA'",
-                persona);
-    }
+class CU12TransferenciaConfirmadaTest extends BaseDeTransferenciaConfirmada {
 
     @Test
     @DisplayName(
@@ -148,6 +92,23 @@ class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
     }
 
     @Test
+    @DisplayName(
+            "rechaza · entre ver a quien va y confirmar aparece otra persona con ese nombre: no se manda nada, y una app vieja tampoco elige")
+    void aliasQueDejaDeSerDeUna() {
+        UUID clave = UUID.randomUUID();
+        String confirmada = evidencia(destino(), "40.00", clave, UUID.randomUUID());
+        otros.contesta(ALIAS, 422, "{\"codigo\":\"AP-CU12-20\",\"mensaje\":\"Hay mas de una persona\"}");
+
+        for (String evidencia : new String[] {confirmada, null}) {
+            var r = transferir("40.00", clave, evidencia);
+            assertThat(r.codigo()).isEqualTo("AP-CU12-02");
+            assertThat(r.crudo()).contains("una sola persona con ese nombre");
+        }
+        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
+        assertThat(consumidas()).isZero();
+    }
+
+    @Test
     @DisplayName("compensa · sin saldo no se transfiere ni se gasta la evidencia; con saldo, la misma sirve")
     void noSeGasta() {
         UUID clave = UUID.randomUUID();
@@ -174,5 +135,110 @@ class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
         }
         assertThat(saldos(billetera)).isEqualTo("985.00/0.00");
         assertThat(consumidas()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · si grupos no contesta, dice que no se pudo comprobar (AP-CU12-19), no que el destino no existe")
+    void noSePudoComprobar() {
+        otros.contesta(ALIAS, 503, "{}");
+        assertThat(transferir("10.00", UUID.randomUUID(), null).codigo()).isEqualTo("AP-CU12-19");
+        assertThat(consultarDestino().codigo()).isEqualTo("AP-CU12-19");
+
+        otros.contesta(ALIAS, 200, "{\"existe\":false}");
+        assertThat(transferir("10.00", UUID.randomUUID(), null).codigo()).isEqualTo("AP-CU12-02");
+        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
+    }
+
+    @Test
+    @DisplayName("rechaza · transferirse a una misma (AP-CU12-21): ni se confirma ni queda una transaccion")
+    void aUnaMisma() {
+        aliasDe(persona);
+        assertThat(consultarDestino().codigo()).isEqualTo("AP-CU12-21");
+        assertThat(transferir("1.00", UUID.randomUUID(), null).codigo()).isEqualTo("AP-CU12-21");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'TRANSFERENCIA_P2P' AND iniciada_por = ?",
+                        persona))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("rechaza · importe cero (AP-CU12-22) y un concepto con caracteres de control (400 en ese campo)")
+    void importeCeroYTextoInvalido() {
+        assertThat(transferir("0.00", UUID.randomUUID(), null).codigo()).isEqualTo("AP-CU12-22");
+        var texto = enviar(
+                persona,
+                post("/billetera/transferencias"),
+                UUID.randomUUID(),
+                """
+                {"cuentaOrigenId":"%s","destino":{"tipo":"ALIAS","valor":"ana.qr"},
+                 "monto":{"monto":"1.00","moneda":"BOB"},"concepto":"Al\\u0000muerzo"}"""
+                        .formatted(billetera));
+        assertThat(texto.estado()).as(texto.crudo()).isEqualTo(400);
+        assertThat(texto.crudo()).contains("concepto");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una transferencia cuyo destino es un grupo · Cuando se consulta el destino o se envía · Entonces se rechaza con AP-CU12-24 y no se mueve saldo · Y repetir la clave de una hecha antes devuelve la original")
+    void aUnGrupo() {
+        UUID vieja = UUID.randomUUID();
+        var hecha = transferir("5.00", vieja, evidencia(destino(), "5.00", vieja, UUID.randomUUID()));
+        assertThat(hecha.estado()).as(hecha.crudo()).isEqualTo(201);
+        // La billetera que la recibio pasa a ser la de un grupo: asi quedo una transferencia de antes del corte.
+        UUID obligacion = obligaciones.obligacionDeAporte(persona);
+        dslFixtura.execute(
+                """
+                UPDATE nucleo_financiero.cuenta_billetera
+                   SET tipo = 'GRUPO', usuario_id = NULL,
+                       grupo_id = (SELECT grupo_id FROM aportes.obligacion_aporte WHERE id = ?)
+                 WHERE id = ?
+                """,
+                obligacion,
+                suBilletera);
+        String grupo = dslFixtura
+                .fetchOne("SELECT grupo_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?", suBilletera)
+                .get(0)
+                .toString();
+
+        var consulta = enviar(
+                persona,
+                post("/billetera/transferencias/destino"),
+                null,
+                "{\"tipo\":\"GRUPO\",\"valor\":\"" + grupo + "\"}");
+        assertThat(consulta.codigo()).isEqualTo("AP-CU12-24");
+        UUID nueva = UUID.randomUUID();
+        UUID destino = DestinoDeConfirmacion.deTransferencia(suBilletera);
+        String confirmada = evidencia(destino, "7.00", nueva, UUID.randomUUID());
+        assertThat(aGrupo(grupo, "7.00", nueva, null).codigo()).isEqualTo("AP-CU12-24");
+        assertThat(aGrupo(grupo, "7.00", nueva, confirmada).codigo()).isEqualTo("AP-CU12-24");
+        assertThat(aGrupo(UUID.randomUUID().toString(), "7.00", nueva, null).codigo())
+                .isEqualTo("AP-CU12-24");
+        assertThat(saldos(billetera)).isEqualTo("995.00/0.00");
+        assertThat(saldos(suBilletera)).isEqualTo("5.00/0.00");
+        assertThat(consumidas()).isEqualTo(1);
+
+        var repetida = aGrupo(grupo, "5.00", vieja, null);
+        assertThat(repetida.estado()).as(repetida.crudo()).isEqualTo(201);
+        assertThat(repetida.json().path("transaccionId").asText())
+                .isEqualTo(hecha.json().path("transaccionId").asText());
+        assertThat(saldos(billetera)).isEqualTo("995.00/0.00");
+    }
+
+    private Http aGrupo(String grupo, String monto, UUID clave, String evidencia) {
+        String mfa = evidencia == null ? "" : ",\"evidenciaMfa\":\"" + evidencia + "\"";
+        return enviar(
+                persona,
+                post("/billetera/transferencias"),
+                clave,
+                """
+                {"cuentaOrigenId":"%s","destino":{"tipo":"GRUPO","valor":"%s"},
+                 "monto":{"monto":"%s","moneda":"BOB"},"concepto":"Almuerzo"%s}"""
+                        .formatted(billetera, grupo, monto, mfa));
+    }
+
+    private Http consultarDestino() {
+        return enviar(
+                persona, post("/billetera/transferencias/destino"), null, "{\"tipo\":\"ALIAS\",\"valor\":\"ana.qr\"}");
     }
 }

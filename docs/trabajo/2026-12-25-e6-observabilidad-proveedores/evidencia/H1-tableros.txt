@@ -1,0 +1,57 @@
+# H1 · Tableros contra el stack del compose desplegado (identidad, notificaciones, grupos, auditoria y tarifas reales; datos sinteticos)
+$ python3 despliegue/observabilidad/grafana/verificar_tableros.py http://<prometheus>:9090
+ok     colas · Esperando salir [A]: 1 series
+ok     colas · El más viejo espera hace [A]: 1 series
+ok     colas · No se pudieron publicar [A]: 1 series
+ok     colas · Mensajes que no salieron [A]: 1 series
+ok     colas · Esperando salir, por servicio [A]: 5 series
+ok     colas · Antigüedad del más viejo, por servicio [A]: 5 series
+ok     colas · Publicaciones por minuto [A]: 2 series
+VACIA  colas · Eventos recibidos que no se pudieron procesar [A]: 0 series
+ok     java-y-base · Memoria en uso [A]: 5 series
+ok     java-y-base · Conexiones a la base en uso [A]: 5 series
+ok     java-y-base · Pedidos esperando una conexión a la base [A]: 5 series
+ok     java-y-base · Pedidos que se cansaron de esperar conexión [A]: 5 series
+ok     java-y-base · Uso de procesador (los 5 más altos) [A]: 5 series
+ok     java-y-base · Pausas para liberar memoria (los 5 más altos) [A]: 5 series
+ok     java-y-base · Series guardadas [A]: 1 series
+ok     java-y-base · Memoria de Prometheus [A]: 1 series
+ok     java-y-base · Disco de Prometheus [A]: 1 series
+ok     proveedores · Cómo está cada proveedor [A]: 3 series
+ok     proveedores · Cómo está cada proveedor [B]: 3 series
+ok     proveedores · Cómo está cada proveedor [C]: 3 series
+ok     proveedores · Cómo terminan las llamadas [A]: 4 series
+VACIA  proveedores · Llamadas falladas, por proveedor [A]: 0 series
+VACIA  proveedores · Cuánto tarda cada proveedor [A]: 0 series
+ok     proveedores · Mensajes que no salieron [A]: 1 series
+ok     servicios · Servicios con señal [A]: 1 series
+ok     servicios · Pedidos por minuto [A]: 1 series
+ok     servicios · Pedidos con error [A]: 1 series
+ok     servicios · Lo que espera la mayoría [A]: 1 series
+ok     servicios · Cómo está cada servicio [A]: 5 series
+ok     servicios · Cómo está cada servicio [B]: 5 series
+ok     servicios · Cómo está cada servicio [C]: 5 series
+ok     servicios · Cómo está cada servicio [D]: 5 series
+ok     servicios · Espera por servicio (los 5 más lentos) [A]: 5 series
+ok     servicios · Errores por servicio (los 5 peores) [A]: 4 series
+ok     servicios · Pedidos por resultado [A]: 1 series
+ok     servicios · Pedidos por resultado [B]: 1 series
+ok     servicios · Pedidos por resultado [C]: 1 series
+ok     servicios · Espera de los pedidos que salen bien y de los que fallan [A]: 1 series
+ok     servicios · Espera de los pedidos que salen bien y de los que fallan [B]: 1 series
+ok     servicios · Qué falla [A]: 3 series
+ok     servicios · Qué tarda [A]: 10 series
+consultas: 41 · rotas: 0 · sin series: 3
+exit=0
+
+# Acceso a Grafana
+GET /api/search [anonimo] -> 401
+GET /api/search [-u admin:admin] -> 401
+3000/tcp -> 127.0.0.1:3310
+
+# Memoria
+e6-grafana-1 166.8MiB / 512MiB
+e6-prometheus-1 56.21MiB / 512MiB
+e6-otel-collector-1 96.17MiB / 256MiB
+e6-alarmas-1 12.98MiB / 96MiB
+series activas: 5799

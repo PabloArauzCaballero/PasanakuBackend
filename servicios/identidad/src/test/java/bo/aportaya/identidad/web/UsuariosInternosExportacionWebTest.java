@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos;
@@ -88,5 +89,27 @@ class UsuariosInternosExportacionWebTest {
         mvc.perform(get("/usuarios-internos/exportacion").with(Sesiones.como("TESORERIA", "BILLETERA_VER")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(exportacion);
+    }
+
+    @Test
+    @DisplayName(
+            "tipo de respuesta: pedir JSON da el archivo igual, y un rechazo sale en JSON aunque solo se acepte el archivo")
+    void tipoDeRespuesta() throws Exception {
+        when(exportacion.exportar(any(), any(), any(), any(), any()))
+                .thenReturn("codigoPublico\n")
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(1, 1), "No se puede."));
+
+        mvc.perform(get("/usuarios-internos/exportacion")
+                        .header("Accept", "application/json")
+                        .with(Sesiones.como("INTERNAL_IDENTITY_ADMIN", "USUARIOS_INTERNOS_EXPORTAR")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/csv"));
+        mvc.perform(get("/usuarios-internos/exportacion")
+                        .header("Accept", "text/csv")
+                        .with(Sesiones.como("INTERNAL_IDENTITY_ADMIN", "USUARIOS_INTERNOS_EXPORTAR")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(content().contentTypeCompatibleWith("application/json"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU01-01"));
     }
 }

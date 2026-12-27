@@ -28,7 +28,7 @@ class CU04ConcurrenciaTest extends BaseDeCU04 {
 
     @Test
     @DisplayName(
-            "Dadas 12 peticiones paralelas con clave errónea y tope 5 · Cuando terminan · Entonces hay exactamente un bloqueo, 5 fallidos que cuentan y el resto ve la cuenta bloqueada")
+            "Dadas 12 peticiones paralelas con clave errónea y tope 5 · Cuando terminan · Entonces se miran 5 claves, el resto espera y la cuenta no se bloquea")
     void bloqueaTrasExactamenteElTope() throws Exception {
         String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
@@ -64,10 +64,9 @@ class CU04ConcurrenciaTest extends BaseDeCU04 {
                         org.jooq.impl.DSL.table("identidad.bloqueo_cuenta"),
                         org.jooq.impl.DSL.field("usuario_id").eq(usuario)))
                 .as("bloqueos creados")
-                .isEqualTo(1);
-        assertThat(contar(usuario, "DEMASIADOS_INTENTOS")).isEqualTo(1);
-        assertThat(contar(usuario, "CREDENCIAL_INVALIDA")).isEqualTo(TOPE - 1);
-        assertThat(contar(usuario, "CUENTA_BLOQUEADA")).isEqualTo(peticiones - TOPE);
+                .isZero();
+        assertThat(contar(usuario, "CREDENCIAL_INVALIDA")).isEqualTo(TOPE);
+        assertThat(contar(usuario, "EN_ESPERA")).isEqualTo(peticiones - TOPE);
     }
 
     private int contar(UUID usuario, String motivo) {

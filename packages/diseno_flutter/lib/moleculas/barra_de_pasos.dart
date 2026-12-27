@@ -44,7 +44,7 @@ class BarraDePasos extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: Espacio.s2),
+          const SizedBox(height: Espacio.s1),
           Text(
             'Paso $actual de $total · $nombre',
             style: texto.labelLarge?.copyWith(color: t.text2),

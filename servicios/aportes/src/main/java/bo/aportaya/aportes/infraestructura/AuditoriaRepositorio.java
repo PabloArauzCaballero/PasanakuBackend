@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.infraestructura;
 
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -58,7 +59,7 @@ public class AuditoriaRepositorio {
                 .set(
                         DSL.field("valor_nuevo", JSONB.class),
                         valorNuevoJson == null ? null : JSONB.valueOf(valorNuevoJson))
-                .set(DSL.field("motivo", String.class), motivo)
+                .set(DSL.field("motivo", String.class), TextoSinDatosPersonales.de(motivo))
                 .set(DSL.field("fecha_hora", OffsetDateTime.class), ahora)
                 .execute();
         return id;

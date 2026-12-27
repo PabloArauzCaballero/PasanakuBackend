@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -70,7 +71,7 @@ class OrganizadorSancionesWebTest {
 
             mvc.perform(
                             post("/organizadores/{id}/sanciones", ORGANIZADOR)
-                                    .with(Sesiones.como("ADMIN_PLATAFORMA"))
+                                    .with(Sesiones.como("ORGANIZADOR_SANCION_APLICAR"))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
                                             """
@@ -88,7 +89,7 @@ class OrganizadorSancionesWebTest {
         @DisplayName("CU-93 · 400: una sanción sin motivo escrito")
         void sancionSinMotivo() throws Exception {
             mvc.perform(post("/organizadores/{id}/sanciones", ORGANIZADOR)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA"))
+                            .with(Sesiones.como("ORGANIZADOR_SANCION_APLICAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"tipo\":\"SUSPENSION\"}"))
                     .andExpect(status().isBadRequest());
@@ -99,7 +100,7 @@ class OrganizadorSancionesWebTest {
         @DisplayName("CU-93 · 400: un tipo de sanción que el contrato no enumera")
         void tipoDeSancionFueraDelContrato() throws Exception {
             mvc.perform(post("/organizadores/{id}/sanciones", ORGANIZADOR)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA"))
+                            .with(Sesiones.como("ORGANIZADOR_SANCION_APLICAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"tipo\":\"MULTA\",\"motivo\":\"por las dudas\"}"))
                     .andExpect(status().isBadRequest());
@@ -110,7 +111,7 @@ class OrganizadorSancionesWebTest {
         @DisplayName("CU-93 · apelar es del ORGANIZADOR sancionado, no de quien sancionó")
         void quienSancionaNoApela() throws Exception {
             mvc.perform(post("/organizadores/sanciones/{id}/apelacion", SANCION)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA"))
+                            .with(Sesiones.como("ADMIN_PLATAFORMA", "ORGANIZADOR_SANCION_APLICAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"argumento\":\"me equivoque\",\"evidenciasJson\":\"[]\"}"))
                     .andExpect(status().isForbidden());
@@ -149,14 +150,33 @@ class OrganizadorSancionesWebTest {
         }
 
         @Test
-        @DisplayName("CU-93 · resolver la apelación es de la plataforma, no del que apeló")
-        void elQueApelaNoResuelve() throws Exception {
-            mvc.perform(post("/organizadores/sanciones/{id}/resolucion", SANCION)
-                            .with(Sesiones.como("ORGANIZADOR"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isForbidden());
+        @DisplayName(
+                "CU-93 · resolver la apelación pide su permiso: no alcanza con haber apelado, con el rol ni con poder sancionar")
+        void soloResuelveQuienTieneElPermiso() throws Exception {
+            for (String ajeno : List.of("ORGANIZADOR", "ADMIN_PLATAFORMA", "ORGANIZADOR_SANCION_APLICAR")) {
+                mvc.perform(post("/organizadores/sanciones/{id}/resolucion", SANCION)
+                                .with(Sesiones.como(ajeno))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{}"))
+                        .andExpect(status().isForbidden());
+            }
             verifyNoInteractions(cu93);
+        }
+
+        @Test
+        @DisplayName("CU-93 · con el permiso, la resolución llega al caso de uso")
+        void resuelveConElPermiso() throws Exception {
+            when(cu93.resolver(any(), any()))
+                    .thenReturn(
+                            new CU93SancionarOrganizador.SalidaResolucion(UUID.randomUUID(), "ACEPTADA", "REVOCADA"));
+
+            mvc.perform(
+                            post("/organizadores/sanciones/{id}/resolucion", SANCION)
+                                    .with(Sesiones.como("ORGANIZADOR_APELACION_RESOLVER"))
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(
+                                            "{\"aceptada\":true,\"argumento\":\"rindio tarde\",\"evidenciasJson\":\"[]\",\"resolucion\":\"se revoca\"}"))
+                    .andExpect(status().isOk());
         }
     }
 
@@ -174,7 +194,7 @@ class OrganizadorSancionesWebTest {
                     .exigirQueNoFrene(any(), any());
 
             mvc.perform(post("/organizadores/{id}/sanciones", ORGANIZADOR)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA"))
+                            .with(Sesiones.como("ORGANIZADOR_SANCION_APLICAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"tipo\":\"SUSPENSION\",\"motivo\":\"No rindio la entrega del turno 4\"}"))
                     .andExpect(status().isUnprocessableEntity())

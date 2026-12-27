@@ -115,6 +115,30 @@ class TitularDelParticipanteWebTest {
     }
 
     @Test
+    @DisplayName("pacto · aportes, con su identidad de servicio, recibe exactamente el ejemplo de su pacto")
+    void aportes() throws Exception {
+        var p = java.nio.file.Path.of("").toAbsolutePath();
+        while (!java.nio.file.Files.isDirectory(p.resolve("contratos/pactos"))) {
+            p = p.getParent();
+        }
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var i = json.readTree(p.resolve("contratos/pactos/aportes-grupos-titular-de-la-cuota.json")
+                        .toFile())
+                .path("interacciones")
+                .path(0);
+        when(consultas.usuarioDelParticipante(any(), any()))
+                .thenReturn(Optional.of(
+                        UUID.fromString(i.at("/respuesta/ejemplo/usuarioId").asText())));
+        var cuerpo = mvc.perform(
+                        get(i.at("/peticion/ruta").asText()).with(Sesiones.como("PARTICIPANTE", "SERVICIO_APORTES")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(json.readTree(cuerpo)).isEqualTo(i.at("/respuesta/ejemplo"));
+    }
+
+    @Test
     @DisplayName("limite · un participante que no existe es 404 sin cuerpo: no se inventa un titular")
     void inexistente() throws Exception {
         when(consultas.usuarioDelParticipante(eq(PARTICIPANTE), any())).thenReturn(Optional.empty());

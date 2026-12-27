@@ -121,4 +121,20 @@ class IndicadorTest {
         assertThatThrownBy(() -> new Definicion("X", Unidad.CONTEO, -1, false)).isInstanceOf(ErrorDeDominio.class);
         assertThatThrownBy(() -> new Medicion(BigDecimal.ONE, null, null, -1)).isInstanceOf(ErrorDeDominio.class);
     }
+
+    @Test
+    @DisplayName("límite: una razón dice 1 solo si alcanza justo; un centavo de menos o de más se nota")
+    void razonJuntoAlUno() {
+        assertThat(cobertura("999.99", "999.99")).isEqualByComparingTo("1");
+        assertThat(cobertura("999999.98", "999999.99")).isEqualByComparingTo("0.9999");
+        assertThat(cobertura("1000000.00", "999999.99")).isEqualByComparingTo("1.0001");
+        assertThat(cobertura("2", "3"))
+                .as("lejos del uno redondea como siempre")
+                .isEqualByComparingTo("0.6667");
+    }
+
+    private static BigDecimal cobertura(String hay, String debe) {
+        return Indicador.publicar(COBERTURA, new Medicion(new BigDecimal(hay), new BigDecimal(debe), null, 1), null)
+                .valor();
+    }
 }

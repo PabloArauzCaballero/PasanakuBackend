@@ -25,14 +25,14 @@ append_only: false
 | `nombre` | VARCHAR(100) | — | no | — |
 | `criterios` | JSONB | — | no | — |
 | `reutilizable` | BOOLEAN | — | no | — |
-| `creado_por` | UUID | FK | no | FK |
+| `creado_por` | UUID | FK | sí | FK, NULL |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
 
 ## Claves foráneas salientes
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
-| `creado_por` | [[usuario]] | ↗ 01 | no | [[segmento_audiencia.creado_por → usuario]] |
+| `creado_por` | [[usuario]] | ↗ 01 | sí | [[segmento_audiencia.creado_por → usuario]] |
 
 ## Referenciada por
 

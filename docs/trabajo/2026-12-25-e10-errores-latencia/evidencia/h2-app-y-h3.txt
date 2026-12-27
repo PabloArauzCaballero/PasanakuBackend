@@ -1,0 +1,5 @@
+yarn workspace @aportaya/movil test:front -> 1630 pruebas, All tests passed · lint 0 · flutter analyze sin observaciones
+auditoria: test 108/108 · webTest 115/115 · integrationTest 128/128 (CU189 y CU190 con el rol svc_auditoria)
+backoffice: 264 archivos, 1829/1829
+Playwright e2e/sistemas-errores.e2e.ts: 1 passed (390, 768 y 1280 px; claro y oscuro; sin errores de consola; foco vuelve a la fila)
+sql/aplicar.sql dos veces: 0 y 0

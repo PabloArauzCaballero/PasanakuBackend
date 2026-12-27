@@ -56,7 +56,7 @@ class ResolucionDeAcuerdoTest {
         var datos = mock(Datos.class);
         when(datos.conContexto(any(), any()))
                 .thenAnswer(i -> ((Function<Object, Object>) i.getArgument(1)).apply(null));
-        cu63 = new CU63Acordar(datos, acuerdos, outbox, Reloj.fijo(AHORA));
+        cu63 = new CU63Acordar(datos, acuerdos, outbox, Reloj.fijo(AHORA), new InterruptoresDeGrupos("true", "true"));
         // Dos de tres a favor con quorum 0.50: la votacion alcanza.
         when(acuerdos.votosDe(any(), eq(ACUERDO)))
                 .thenReturn(List.of(

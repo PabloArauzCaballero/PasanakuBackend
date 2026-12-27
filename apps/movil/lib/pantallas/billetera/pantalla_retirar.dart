@@ -1,11 +1,8 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo_monto_grande.dart';
-import 'package:aportaya_diseno/dinero/formatear.dart';
-import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
-import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,21 +19,24 @@ import '../../proveedores/sesion.dart';
 import '../pasanaku/cobro/dominio/proveedores_del_cobro.dart';
 import '../pasanaku/cobro/pantalla_mi_cuenta_de_cobro.dart';
 import 'a_la_vista.dart';
+import 'aviso_de_retiro_igual.dart';
+import 'aviso_del_retiro.dart';
+import 'comprobar_duda_anterior.dart';
 import 'cuenta_para_retirar.dart';
 import 'desglose_de_cotizacion.dart';
+import 'fallo_del_pago.dart' show pagoEnDuda;
 import 'hoja_de_pago_igual.dart';
+import 'lo_que_se_retira.dart';
 import 'panel_del_segundo_factor.dart';
 import 'retiros_recientes.dart';
 import 'seguimiento_de_retiro.dart';
 import 'textos.dart';
 import 'textos_de_retiro.dart';
-import 'textos_del_segundo_factor_de_retiro.dart';
 
 part 'pantalla_retirar_flujo.dart';
 
 /// CU-11 — retirar saldo **a la cuenta guardada**, la misma donde se cobra. Nunca se pide un
 /// identificador: sin cuenta, se registra y se vuelve acá con el monto como estaba.
-///
 /// Los pasos: monto → cuánto recibís (lo cotiza el servidor) → el código del segundo factor,
 /// ligado a ESTE retiro → el seguimiento. Cambiar el monto o la cuenta descarta la cotización y el
 /// código. El botón se bloquea mientras viaja y todos los pasos llevan la misma clave de
@@ -51,6 +51,14 @@ class PantallaRetirar extends ConsumerStatefulWidget {
 
 class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
     with ConProteccionDePantalla<PantallaRetirar>, _FlujoDelRetiro {
+  /// Un código o una evidencia de una visita anterior no autorizan nada en esta.
+  @override
+  void initState() {
+    super.initState();
+    final factor = ref.read(segundoFactorDeRetiroProvider.notifier);
+    Future.microtask(factor.reiniciar);
+  }
+
   @override
   Widget build(BuildContext context) {
     final resultado = ref.watch(retirarSaldoProvider).value;
@@ -72,7 +80,7 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                         ),
                         recienPedido: RetiroPropio.recienPedido(resultado),
                       )
-                    : _formulario(),
+                    : ComprobarDudaAnterior(hijo: _formulario()),
               ),
             ],
           ),
@@ -95,24 +103,30 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
     final enCurso =
         !verificado &&
         (factor.fase != FaseDelSegundoFactor.reposo || factor.falla != null);
-    final error = envio.error ?? cotizando.error;
+    final enDuda = envio.hasError && pagoEnDuda(envio.error!);
     return CuerpoConPie(
       cuerpo: [
         const SizedBox(height: Espacio.s3),
-        CuentaParaRetirar(
-          cuenta: cuenta,
-          ahora: ahora(),
-          alIrAMiCuenta: _irAMiCuenta,
-          alReintentar: _releerCuenta,
-        ),
-        const SizedBox(height: Espacio.s4),
-        CampoMontoGrande(
-          etiqueta: TextosBilletera.montoARetirar,
-          tecladoPropio: true,
-          onChanged: (v) {
-            setState(() => _monto = v);
-            _cambioElRetiro();
-          },
+        // En duda no se cambia nada: con otros datos sería OTRO retiro.
+        IgnorePointer(
+          ignoring: enDuda || envio.isLoading,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CuentaParaRetirar(
+                cuenta: cuenta,
+                ahora: ahora(),
+                alIrAMiCuenta: _irAMiCuenta,
+                alReintentar: _releerCuenta,
+              ),
+              const SizedBox(height: Espacio.s4),
+              CampoMontoGrande(
+                etiqueta: TextosBilletera.montoARetirar,
+                tecladoPropio: true,
+                onChanged: _cambioElMonto,
+              ),
+            ],
+          ),
         ),
         if (_cotizada case final c?) ...[
           const SizedBox(height: Espacio.s4),
@@ -134,7 +148,7 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _loQueSeAutoriza(),
+                LoQueSeRetira(cotizada: _cotizada, cuenta: _cuenta),
                 const SizedBox(height: Espacio.s3),
                 PanelDelSegundoFactor(
                   estado: factor,
@@ -147,9 +161,7 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                         ahora: ahora(),
                       ),
                   alPedirOtroCodigo: _pedirCodigo,
-                  alCambiarElRetiro: ref
-                      .read(segundoFactorDeRetiroProvider.notifier)
-                      .reiniciar,
+                  alCambiarElRetiro: _desistir,
                   alActivarElFactor: () =>
                       context.push('/identidad/segundo-factor'),
                 ),
@@ -158,18 +170,12 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
           ),
           const SizedBox(height: Espacio.s4),
         ],
-        if (error != null)
-          EstadoError(
-            error: error,
-            reintentar: () => ref
-              ..invalidate(retirarSaldoProvider)
-              ..invalidate(cotizarRetiroProvider),
-          )
-        else
-          const Alerta(
-            titulo: TextosBilletera.comoSigueElRetiro,
-            detalle: TextosBilletera.comoSigueElRetiroDetalle,
-          ),
+        AvisoDelRetiro(
+          error: envio.error ?? cotizando.error,
+          alReintentar: () => ref
+            ..invalidate(retirarSaldoProvider)
+            ..invalidate(cotizarRetiroProvider),
+        ),
         RetirosRecientes(cuentaId: widget.cuentaId),
         const SizedBox(height: Espacio.s4),
       ],
@@ -181,7 +187,12 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                 bottom: Espacio.s4,
               ),
               child: verificado
-                  ? _reintentar(envio, factor.evidencia)
+                  ? ReintentarElRetiro(
+                      cargando: envio.isLoading,
+                      alReintentar: envio.hasError && factor.evidencia != null
+                          ? () => _enviarConEvidencia(factor.evidencia!)
+                          : null,
+                    )
                   : _continuar(cuenta, cotizando.isLoading, ahora()),
             ),
     );

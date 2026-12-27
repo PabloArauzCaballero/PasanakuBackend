@@ -64,6 +64,7 @@ class CU43Test extends BaseDeCU43 {
         // un olvido y el regulador la trata como tal.
         assertThat(salida.cantidadRegistros()).isZero();
         assertThat(salida.reporteEnCero()).isTrue();
+        assertThat(salida.sinDeclaracion()).isZero();
         assertThat(contar(
                         "SELECT count(*)::int FROM cumplimiento.reporte_regulatorio WHERE id = ? AND reporte_en_cero = true",
                         salida.reporteId()))

@@ -37,6 +37,25 @@ for (const t of TABLEROS) {
       await todas(page, P, `${t.tipo}-datos`)
     })
 
+    if (t.tipo === 'financiero') {
+      test('evolución: se recorre con el teclado, dice el hueco y la tabla trae lo mismo', async ({ page }) => {
+        await abrir(page, t.permiso, '/tablero/financiero', { '/indicadores': { cuerpo: t.datos } })
+        const tarjeta = page.locator('[data-indicador="SALDO_CARGADO"]').first()
+        const grafico = tarjeta.getByRole('slider', { name: 'Evolución de Saldo cargado (BOB)' })
+        await expect(tarjeta.getByText('Hay datos desde septiembre de 2025')).toBeVisible()
+        await expect(tarjeta.getByText('Mismo mes del año pasado: Bs 98.000,00')).toBeVisible()
+        await grafico.focus()
+        await expect(grafico).toHaveAttribute('aria-valuetext', /septiembre de 2026: Bs 184\.500,00/)
+        for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowLeft')
+        await expect(grafico).toHaveAttribute('aria-valuetext', 'marzo de 2026: Sin datos publicados')
+        await tarjeta.getByText('Ver en tabla').click()
+        await expect(tarjeta.getByRole('row')).toHaveCount(14)
+        await expect(tarjeta.getByRole('row', { name: 'marzo de 2026 Sin datos publicados' })).toBeVisible()
+        await capturar(page, P, 'financiero-evolucion', 'movil', 'light')
+        await capturar(page, P, 'financiero-evolucion', 'escritorio', 'dark')
+      })
+    }
+
     test('vacío: el período sin indicadores orienta, no muestra ceros', async ({ page }) => {
       await abrir(page, t.permiso, `/tablero/${t.tipo}`, { '/indicadores': { cuerpo: VACIO }, ...extra })
       await expect(page.getByText(/Todavía no hay indicadores de este período/)).toBeVisible()
@@ -61,6 +80,18 @@ for (const t of TABLEROS) {
   })
 }
 
+test('lo que no cierra va arriba, y con el teclado lleva a su tarjeta', async ({ page }) => {
+  await abrir(page, 'TABLERO_FINANCIERO_VER', '/tablero/financiero', { '/indicadores': { cuerpo: FINANCIERO } })
+  const primero = page.getByRole('region', { name: 'Para mirar primero' }).getByRole('button')
+  await expect(primero).toHaveCount(3)
+  await expect(primero.first()).toContainText('Falta plata')
+  await primero.first().focus()
+  await page.keyboard.press('Enter')
+  const tarjeta = page.locator('[data-indicador] .tarjeta:focus')
+  await expect(tarjeta).toContainText('Falta plata')
+  await expect(tarjeta).toBeInViewport()
+})
+
 test.describe('catálogo de datos', () => {
   test('lista con datos y ficha de una tabla, con su sensibilidad y relaciones', async ({ page }) => {
     await servirCatalogo(page, CATALOGO)
@@ -75,6 +106,19 @@ test.describe('catálogo de datos', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('obligacion_aporte')
     await expect(page.getByText(/Sí · \d+ columnas?/).first()).toBeVisible()
     await todas(page, P, 'catalogo-ficha')
+  })
+
+  test('buscar y tocar una fila enseguida abre la ficha, y al volver atrás la búsqueda está aplicada', async ({ page }) => {
+    await servirCatalogo(page, CATALOGO)
+    await abrir(page, 'TABLERO_SISTEMAS_VER', '/tablero/catalogo-de-datos', {})
+    const fila = page.getByRole('link', { name: 'obligacion_aporte', exact: true })
+    await expect(fila).toBeVisible()
+    await page.getByRole('searchbox').fill('obligación aporte')
+    await fila.click()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('obligacion_aporte')
+    await page.goBack()
+    await expect(page).toHaveURL(/catalogo-de-datos\?q=obligaci/)
+    await expect(page.getByRole('searchbox')).toHaveValue('obligación aporte')
   })
 
   test('vacío de búsqueda y error del catálogo', async ({ page }) => {
@@ -92,6 +136,30 @@ test.describe('catálogo de datos', () => {
     await expect(page.getByText('detalle interno')).toHaveCount(0)
     await capturar(page, P, 'catalogo-error', 'movil', 'light')
     await capturar(page, P, 'catalogo-error', 'escritorio', 'dark')
+  })
+})
+
+test.describe('del número a su lista', () => {
+  const tarjeta = (page: Page) => page.locator('[data-indicador="SALDO_CARGADO"]').first()
+
+  test('con permiso, el enlace abre la lista real', async ({ page }) => {
+    await servir(page, '/indicadores', { cuerpo: FINANCIERO })
+    await iniciarSesionDePrueba(page, ['TABLERO_FINANCIERO_VER', 'ver:operacion', 'RECARGA_VER'])
+    await navegarSinRecargar(page, '/tablero/financiero')
+    const enlace = tarjeta(page).getByRole('link', { name: 'Ver recargas de saldo' })
+    await capturar(page, P, 'financiero-listas', 'movil', 'light')
+    await capturar(page, P, 'financiero-listas', 'escritorio', 'dark')
+    await enlace.focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/operacion\/recargas$/)
+  })
+
+  test('sin permiso no hay enlace, y escribir la dirección no abre la lista', async ({ page }) => {
+    await abrir(page, 'TABLERO_FINANCIERO_VER', '/tablero/financiero', { '/indicadores': { cuerpo: FINANCIERO } })
+    await expect(tarjeta(page).getByText('184.500,00').first()).toBeVisible()
+    await expect(page.locator('[data-indicador]').getByRole('link')).toHaveCount(0)
+    await navegarSinRecargar(page, '/operacion/recargas')
+    await expect(page).toHaveURL(/\/tablero$/)
   })
 })
 

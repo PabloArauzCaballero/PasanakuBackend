@@ -16,7 +16,7 @@ export type { CierreDiarioEnLista, EntradaCierreDiario, SalidaCierreDiario }
  * CU-51 · cierre diario (`nucleo-financiero.yaml`, carril A · H8):
  * - `listarCierresDiarios` `GET /contabilidad/cierres-diarios` (AUDITORIA_LEER): cursor `(antesDe, antesDeId)` descendente.
  *   Los importes son cadena SIN moneda (A-7).
- * - `ejecutarCierreDiario` `POST /contabilidad/cierres-diarios` (rol CONTABILIDAD, `Idempotency-Key`): el cliente manda
+ * - `ejecutarCierreDiario` `POST /contabilidad/cierres-diarios` (permiso CIERRE_DIARIO_EJECUTAR, `Idempotency-Key`): el cliente manda
  *   solo `{ fecha }`; las cifras las informa aportes y el cuadre sale de las conciliaciones del día. Idempotente por
  *   fecha: un día ya cerrado devuelve 200 con `yaExistia = true`.
  */

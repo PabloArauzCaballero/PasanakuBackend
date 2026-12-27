@@ -1,0 +1,14 @@
+App en Chromium contra los 17 servicios reales, 2026-12-25. Persona sintetica.
+
+Antes del arreglo: cuatro toques en «Guardar contraseña nueva», 0 pedidos al servidor, ningun aviso.
+
+Actual equivocada          422 AP-CU09-01, en su campo; lo escrito se conserva
+Correcta                   200, 3 sesiones cerradas, la actual no; «Tu contraseña cambio»
+Otra sesion de la persona  antes 200; despues 401 en identidad y en nucleo-financiero
+Esta sesion                200
+Ingresar con la vieja      422 AP-CU04-01
+Ingresar con la nueva      entra
+Respuesta perdida          «No sabemos si se guardo»; al repetir, «No es tu contraseña actual. Si la cambiaste recien, proba con la nueva»
+
+flutter analyze: No issues found!
+flutter test identidad, widget, unidad y a11y: +1360 All tests passed!

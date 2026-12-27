@@ -68,6 +68,42 @@ void main() {
   }
 
   group('correcto', () {
+    // En el navegador, el enlace con el que se entra está en la barra hasta que se dibuja la
+    // apertura; después la barra queda en `/`.
+    testWidgets('en el navegador, el enlace de entrada llega al ingreso', (
+      tester,
+    ) async {
+      final almacen = _AlmacenLento();
+      tester.platformDispatcher.defaultRouteNameTestValue = '/g/$codigoA';
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      await tester.pumpWidget(app(almacen));
+      // Sin Navigator en la apertura, la web tira un error de foco al pasar a la app.
+      expect(find.byType(Navigator), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      tester.platformDispatcher.defaultRouteNameTestValue = '/';
+      almacen.listo.complete();
+      await tester.pumpAndSettle();
+      expect(
+        Uri.parse(rutaActual(tester)).queryParameters['volver'],
+        '/g/$codigoA',
+      );
+    });
+
+    for (final ilegible in ['::::', 'http://[mal']) {
+      testWidgets('en el navegador, «$ilegible» va a la portada', (
+        tester,
+      ) async {
+        tester.platformDispatcher.defaultRouteNameTestValue = ilegible;
+        addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+        final almacen = _AlmacenLento();
+        await tester.pumpWidget(app(almacen));
+        tester.platformDispatcher.defaultRouteNameTestValue = '/';
+        almacen.listo.complete();
+        await tester.pumpAndSettle();
+        expect(find.text(TextosIdentidad.portadaCrearCuenta), findsOneWidget);
+      });
+    }
+
     testWidgets('con la portada abierta, el enlace del SO abre la invitación', (
       tester,
     ) async {
@@ -170,6 +206,16 @@ class _AlmacenQueEspera extends AlmacenEnMemoria {
   @override
   Future<String?> leer(String clave) async {
     await _puerta.future;
+    return super.leer(clave);
+  }
+}
+
+/// La sesión tarda en leerse: mientras tanto se ve la apertura.
+class _AlmacenLento extends AlmacenEnMemoria {
+  final listo = Completer<void>();
+  @override
+  Future<String?> leer(String clave) async {
+    await listo.future;
     return super.leer(clave);
   }
 }

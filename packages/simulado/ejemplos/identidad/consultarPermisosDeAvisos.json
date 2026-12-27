@@ -1,0 +1,39 @@
+{
+  "servicio": "identidad",
+  "operacion": "consultarPermisosDeAvisos",
+  "metodo": "get",
+  "ruta": "/identidad/permiso-de-avisos/vigentes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "vigentes": [
+          "9f41efbb-0404-4915-8b45-96aea34668d0"
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "vigentes": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "vigentes": [
+          "9f41efbb-0404-4915-8b45-96aea34668d0"
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU181-02",
+        "mensaje": "El texto cambio",
+        "detalle": {},
+        "trazaId": "traza-consultarPermisosDeAvisos-rechazo"
+      }
+    }
+  }
+}

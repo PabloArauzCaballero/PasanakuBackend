@@ -252,16 +252,20 @@ NO_PASAJERAS=0
 # Fallos que se arreglan solos: el lock de la cache de Gradle (otra construccion o un daemon colgado)
 # y la red. Se esperan y reintentan aca mismo; un error de compilacion no.
 PASAJERO='Timeout waiting to lock|Could not (GET|HEAD)|Connection (reset|timed out)|Read timed out|TLS handshake timeout|toomanyrequests|429 Too Many Requests|Temporary failure in name resolution|i/o timeout'
+# Solo para el esquema: el cambio de la base puede chocar con un servicio viejo que todavia consulta. PostgreSQL deshace la
+# transaccion entera, asi que la base queda como estaba y se puede repetir.
+CHOQUE_DEL_ESQUEMA='ERROR: +deadlock detected'
 TOPE_CONSTRUCCION=${APORTAYA_TOPE_CONSTRUCCION:-3}
 ESPERA_CONSTRUCCION=${APORTAYA_ESPERA_CONSTRUCCION:-60}
 construir() {
-  local que="$*" n desde
+  local que="$*" n desde pasajero=$PASAJERO
+  [ "$1" != aplicar_esquema ] || pasajero="$PASAJERO|$CHOQUE_DEL_ESQUEMA"
   for ((n = 1; n <= TOPE_CONSTRUCCION; n++)); do
     marca "construyendo $que"
     desde=$(($(stat -c %s "$REG") + 1))
     "$@" >> "$REG" 2>&1 && return 0
     # `< <(...)` y no tuberia: con `pipefail`, `grep -q` rompe la tuberia y da «no» con coincidencia.
-    if ! grep -qE "$PASAJERO" < <(tail -c "+$desde" "$REG"); then
+    if ! grep -qE "$pasajero" < <(tail -c "+$desde" "$REG"); then
       NO_PASAJERAS=$((NO_PASAJERAS + 1))
       break
     fi
@@ -335,6 +339,16 @@ fi
 { TODO_O "$PORTAL" || [ $FALTA_PORTAL = 1 ]; } && \
   construir docker build -f apps/portal-socios/docker/Dockerfile.portal-socios --build-arg CONF_NGINX=apps/portal-socios/docker/nginx.desplegado.conf --label "aportaya.commit=$REMOTO" --label coolify.managed=true -t aportaya/portal-socios:test .
 
+# TEST tiene que ofrecer «Simular carga». Este guion solo mira la rama `test`, asi que la bandera no puede
+# llegar a produccion desde aca; ademas la app no arranca con ella contra un host de produccion
+# (`validarGateway`). `construir-movil-web.sh` no esta en el repositorio: si no se la pasa
+# al Dockerfile, la imagen sale sin el boton y nadie se entera. Se mira la imagen y se
+# avisa; no frena el despliegue, porque la app funciona igual.
+avisar_sin_pagos_de_prueba() {
+  docker run --rm --network none --entrypoint sh aportaya/movil-web:test \
+    -c 'grep -q "Simular carga" /usr/share/nginx/html/main.dart*.js' >/dev/null 2>&1 \
+    || marca "AVISO: la app web quedo SIN «Simular carga»; construir-movil-web.sh tiene que pasarle PAGOS_DE_PRUEBA al Dockerfile (despliegue/TEST.md)"
+}
 # El movil va por su guion, NO por `docker build` pelado: el Dockerfile trae los clientes
 # con `COPY clientes/dart clientes/dart` desde el clon, y esa carpeta no esta versionada
 # —la genera Gradle sin cache, que es lo que hace construir-movil-web.sh antes de
@@ -344,7 +358,7 @@ fi
 # Tambien lo dispara un cambio de contrato, que es lo que deja viejo al cliente generado.
 { TODO_O '^(apps/movil/|packages/diseno_flutter/|packages/tokens/|servicios/[^/]+/src/main/resources/openapi/)' \
     || falta aportaya/movil-web:test; } && \
-  construir "$BIN/construir-movil-web.sh"
+  construir env PAGOS_DE_PRUEBA=true "$BIN/construir-movil-web.sh" && avisar_sin_pagos_de_prueba
 
 # Lo troncal (plataforma, esquema, gradle) obliga a rehacer los quince servicios.
 TRONCAL='^(plataforma/(comun-|$)|buildSrc/|gradle|settings.gradle|build.gradle|despliegue/Dockerfile$)'

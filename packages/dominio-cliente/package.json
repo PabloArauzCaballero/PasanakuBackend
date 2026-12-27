@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./configuracion": "./src/configuracion.ts",
     "./posiciones": "./src/posiciones.ts",
+    "./registro-de-errores": "./src/registro-de-errores.ts",
     "./version-nueva": "./src/version-nueva.ts"
   },
   "scripts": {

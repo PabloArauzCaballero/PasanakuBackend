@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'atomos/borde_con_halo.dart';
+import 'atomos/contorno_de_control.dart';
 import 'tokens/tokens.dart';
 
 /// Cómo se ve un campo en toda la app: relleno suave, y el foco con borde grueso **y**
@@ -25,8 +26,8 @@ InputDecorationTheme campoDesde(Tokens t) {
       horizontal: Espacio.s3,
       vertical: Espacio.s3,
     ),
-    border: borde(t.fieldBorder, Borde.fino),
-    enabledBorder: borde(t.fieldBorder, Borde.fino),
+    border: borde(t.contornoDeControl, Borde.fino),
+    enabledBorder: borde(t.contornoDeControl, Borde.fino),
     focusedBorder: halo(t.brand, t.halo),
     errorBorder: borde(t.err, Borde.fino),
     focusedErrorBorder: halo(t.err, t.errBg),

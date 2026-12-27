@@ -118,7 +118,7 @@ class GruposDeBackofficeWebTest {
     void lista() throws Exception {
         when(consultasDeBackoffice.listar(any(), any(), any())).thenReturn(List.of(grupo()));
 
-        mvc.perform(get("/grupos/backoffice").with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA")))
+        mvc.perform(get("/grupos/backoffice").with(Sesiones.como("BACKOFFICE", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].grupoId").value(GRUPO.toString()))
@@ -159,7 +159,7 @@ class GruposDeBackofficeWebTest {
                                 new ConsultarGruposDeBackoffice.Cupo(1, "OCUPADO", "Ana", "ACTIVO", true),
                                 new ConsultarGruposDeBackoffice.Cupo(2, "LIBRE", null, null, false))));
 
-        mvc.perform(get("/grupos/backoffice/{id}", GRUPO).with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA")))
+        mvc.perform(get("/grupos/backoffice/{id}", GRUPO).with(Sesiones.como("BACKOFFICE", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.grupo.codigo").value("PASA-0001"))
                 .andExpect(jsonPath("$.cupos.length()").value(2))
@@ -176,7 +176,7 @@ class GruposDeBackofficeWebTest {
         when(consultasDeBackoffice.detalle(eq(GRUPO), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(64, 1), "Ese grupo no existe."));
 
-        mvc.perform(get("/grupos/backoffice/{id}", GRUPO).with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA")))
+        mvc.perform(get("/grupos/backoffice/{id}", GRUPO).with(Sesiones.como("BACKOFFICE", "AUDITORIA_LEER")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU64-01"));
     }
@@ -221,7 +221,7 @@ class GruposDeBackofficeWebTest {
         for (var limite : new String[] {"0", "201"}) {
             mvc.perform(get("/grupos/backoffice")
                             .param("limite", limite)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA")))
+                            .with(Sesiones.como("BACKOFFICE", "AUDITORIA_LEER")))
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(consultasDeBackoffice);

@@ -22,6 +22,7 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -118,6 +119,15 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
         salida.setUrl(u.url());
         salida.setVenceEn(u.venceEn());
         return ResponseEntity.ok(salida);
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
+    public ResponseEntity<Resource> verContenidoDeAdjunto(UUID conversacionId, UUID adjuntoId) {
+        Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
+        var c = adjuntos.getObject().contenido(conversacionId, adjuntoId, ipDeLaPeticion(), sesion().actual());
+        return MapeoDeChat.binario(c.datos(), c.bytes(), c.tipo());
     }
 
     @Override

@@ -52,6 +52,30 @@ describe('ConversacionAbierta · cuatro estados contra el doble', () => {
     expect(doble.backend.llamadas.filter((l) => l.endsWith('/lectura'))).toHaveLength(1)
   })
 
+  it('correcto · foto y audio: pide los bytes al servicio una sola vez, los muestra desde el navegador y los suelta al cerrar', async () => {
+    const soltar = vi.spyOn(URL, 'revokeObjectURL')
+    const { raiz, doble, fixture } = await abrir()
+    const pedidos = () => doble.backend.llamadas.filter((l) => l.includes('/adjuntos/'))
+    expect(pedidos()).toHaveLength(2)
+    expect(pedidos().every((l) => l.endsWith('/contenido'))).toBe(true)
+    const foto = raiz.querySelector('img')!.src
+    expect(foto).toMatch(/^blob:/)
+    expect(raiz.querySelector('audio')!.src).toMatch(/^blob:/)
+    fixture.debugElement.injector.get(ConversacionDatos).recargar()
+    await estable()
+    expect(pedidos()).toHaveLength(2)
+    fixture.debugElement.injector.get(ConversacionDatos).abrir(null)
+    expect(soltar).toHaveBeenCalledWith(foto)
+  })
+
+  it('inválido · si el servicio no entrega un adjunto, lo dice; no se queda «cargando» ni insiste solo', async () => {
+    const { raiz, doble } = await abrir('correcto', (d) => d.backend.fallas.add('adjunto'))
+    expect(texto(raiz)).toContain('La foto no se pudo mostrar')
+    expect(texto(raiz)).toContain('El mensaje de voz no se pudo abrir')
+    expect(texto(raiz)).not.toContain('Cargando')
+    expect(doble.backend.llamadas.filter((l) => l.includes('/adjuntos/'))).toHaveLength(2)
+  })
+
   it('correcto · un aviso del sistema se anuncia como «Aviso», no como mensaje de la persona', async () => {
     const { raiz } = await abrir('correcto', (d) => {
       const id = d.backend.conversaciones[0]!.conversacionId

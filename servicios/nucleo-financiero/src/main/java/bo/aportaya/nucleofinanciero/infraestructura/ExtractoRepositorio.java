@@ -35,36 +35,6 @@ public class ExtractoRepositorio {
     }
 
     /**
-     * El saldo recalculado desde el libro hasta esa fecha.
-     *
-     * <p>Se recalcula a proposito en vez de leer la columna: comparar el cierre contra
-     * si mismo no detectaria nada. Lo que este metodo busca es justamente la
-     * diferencia entre lo que se cerro y lo que el libro dice hoy.
-     */
-    public Dinero saldoCalculadoHasta(DSLContext dsl, UUID cuentaId, LocalDate hasta) {
-        BigDecimal total = (BigDecimal) dsl.fetchOne(
-                        """
-                        SELECT COALESCE(SUM(CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END), 0)
-                          FROM nucleo_financiero.movimiento_billetera m
-                         WHERE m.cuenta_billetera_id = ?
-                           AND m.registrado_en < (CAST(? AS date) + 1)
-                        """,
-                        cuentaId,
-                        hasta)
-                .get(0);
-        // El retenido no se resta aca: el cierre guarda disponible y retenido por
-        // separado, y se comparan por separado.
-        BigDecimal retenido = (BigDecimal) dsl.fetchOne(
-                        """
-                        SELECT COALESCE(SUM(monto), 0) FROM nucleo_financiero.retencion_saldo
-                         WHERE cuenta_billetera_id = ? AND estado = 'VIGENTE'
-                        """,
-                        cuentaId)
-                .get(0);
-        return Dinero.de(total.subtract(retenido), Moneda.BOB);
-    }
-
-    /**
      * D9 · rastro de la lectura del extracto de OTRA persona en {@code comun.registro_acceso_datos} (R-SEG-02, regla
      * 90.2.7). Sin contenido: ni importes ni movimientos; la justificacion es fija. Sin IP no hay rastro valido, y sin
      * rastro no se lee.
@@ -95,21 +65,6 @@ public class ExtractoRepositorio {
                         DSL.field("cast({0} as inet)", String.class, DSL.val(ip)))
                 .set(DSL.field(DSL.name("fecha_hora"), OffsetDateTime.class), ahora)
                 .execute();
-    }
-
-    public int contarMovimientos(DSLContext dsl, UUID cuentaId, LocalDate desde, LocalDate hasta) {
-        Integer cuantos = (Integer) dsl.fetchOne(
-                        """
-                        SELECT count(*)::int FROM nucleo_financiero.movimiento_billetera
-                         WHERE cuenta_billetera_id = ?
-                           AND registrado_en >= CAST(? AS date)
-                           AND registrado_en < (CAST(? AS date) + 1)
-                        """,
-                        cuentaId,
-                        desde,
-                        hasta)
-                .get(0);
-        return cuantos == null ? 0 : cuantos;
     }
 
     /** Folio correlativo por año: es lo que un tercero cita al verificar. */

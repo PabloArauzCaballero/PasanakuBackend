@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.pago_sin_aplicar",
+  "description": "Carga de aportaya.aportes.pago_sin_aplicar. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/EventosDelPagoSinAplicar.java",
+  "type": "object",
+  "properties": {
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "obligacionId": {
+      "type": "string"
+    },
+    "ocurridoEn": {
+      "type": "string"
+    },
+    "ordenId": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "moneda",
+    "monto",
+    "obligacionId",
+    "ocurridoEn",
+    "ordenId",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

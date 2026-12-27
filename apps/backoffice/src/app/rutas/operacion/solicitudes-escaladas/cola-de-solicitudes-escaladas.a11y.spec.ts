@@ -23,7 +23,7 @@ describe('ColaDeSolicitudesEscaladas · accesibilidad', () => {
   }
 
   it('sin violaciones con filas y acceso al expediente', async () => {
-    expect(await axe(await mostrar([FILA], 'SOLICITUD_INGRESO_VER', 'ADMIN_PLATAFORMA'))).toHaveNoViolations()
+    expect(await axe(await mostrar([FILA], 'SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER'))).toHaveNoViolations()
   })
 
   it('sin violaciones con filas y sin acceso a Admisiones', async () => {

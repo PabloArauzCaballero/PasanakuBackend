@@ -1,6 +1,7 @@
 package bo.aportaya.plataforma.documentos;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -8,6 +9,7 @@ import java.util.concurrent.Semaphore;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
  * Dos cupos distintos. El del servicio dura solo la generacion, que es lo que pide memoria y procesador: una descarga lenta no
@@ -15,16 +17,18 @@ import java.util.function.Supplier;
  * eso, una sola podria juntar muchos sin bajar ninguno. Ninguno espera: se rechaza en el acto y se puede volver a pedir.
  *
  * <p>Si a la persona se le corta la señal, el servidor tarda en enterarse. Por eso su cupo se vence solo a los
- * {@link #MAXIMO_BAJANDO}: la descarga que siga viva no se corta, pero ya puede pedir otra.
+ * {@link #MAXIMO_BAJANDO}: la descarga que siga viva no se corta, pero ya puede pedir otra. Con {@link #VIVAS_POR_PERSONA} vivas no se le da ninguna
+ * mas hasta que termine una: cada una tiene su PDF en memoria.
  */
 final class TurnosDePdf {
 
     static final int A_LA_VEZ = 2;
     static final Duration MAXIMO_BAJANDO = Duration.ofSeconds(20);
+    static final int VIVAS_POR_PERSONA = 3;
     static final TurnosDePdf DEL_SERVICIO = new TurnosDePdf(System::nanoTime);
 
     private final Semaphore libres = new Semaphore(A_LA_VEZ);
-    private final Map<UUID, Turno> personas = new ConcurrentHashMap<>();
+    private final Map<UUID, List<Turno>> personas = new ConcurrentHashMap<>();
     private final LongSupplier reloj;
 
     /** Se compara por identidad: quien termina tarde no suelta el turno que otro pedido ya tomo. */
@@ -44,7 +48,14 @@ final class TurnosDePdf {
     /** @param generarYEntregar recibe lo que tiene que correr cuando termina de generar y empieza a entregar */
     <T> T unoPorPersona(UUID solicitante, Function<Runnable, T> generarYEntregar) {
         var mio = new Turno();
-        if (personas.merge(solicitante, mio, (previo, nuevo) -> vencido(previo) ? nuevo : previo) != mio) {
+        List<Turno> suyos = personas.compute(solicitante, (id, vivos) -> {
+            if (vivos == null) {
+                return List.of(mio);
+            }
+            boolean puede = vivos.size() < VIVAS_POR_PERSONA && vivos.stream().allMatch(this::vencido);
+            return puede ? Stream.concat(vivos.stream(), Stream.of(mio)).toList() : vivos;
+        });
+        if (!suyos.contains(mio)) {
             throw new DemasiadosDocumentosALaVez("Ya tenes un documento en curso: espera a que termine de bajar.");
         }
         try {
@@ -53,7 +64,10 @@ final class TurnosDePdf {
                 mio.bajando = true;
             });
         } finally {
-            personas.remove(solicitante, mio);
+            personas.computeIfPresent(solicitante, (id, vivos) -> {
+                List<Turno> quedan = vivos.stream().filter(t -> t != mio).toList();
+                return quedan.isEmpty() ? null : quedan;
+            });
         }
     }
 

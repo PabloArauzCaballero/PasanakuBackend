@@ -37,6 +37,9 @@ public class AvisoDeAccesoDeOperador {
     public static final String TIPO_DEL_EVENTO = "identidad.aviso_de_acceso_solicitado";
     static final String EVENTO_NOTIFICABLE = "ACCESO_DE_OPERADOR_CAMBIADO";
     static final String PLANTILLA = "ACCESO_DE_OPERADOR_CAMBIADO_CORREO";
+    /** A cumplimiento: que cambio el acceso de OTRA persona. Con el mismo texto creian que habian tocado el suyo. */
+    static final String PLANTILLA_DE_OTRO = "ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO";
+
     /**
      * F1.L4.M13: el mismo sobre v1 sirve para avisarle a una persona que alguien intento abrir una cuenta con sus datos
      * (sin variables en la plantilla: no se repite ningun dato). Un tipo notificable fuera de los conocidos se RECHAZA.
@@ -50,6 +53,9 @@ public class AvisoDeAccesoDeOperador {
      * primero que ande, porque quien tomo uno de ellos puede ser quien la cambio (NIST SP 800-63B-4 §4.6).
      */
     static final String EVENTO_CLAVE = "CONTRASENA_CAMBIADA";
+
+    /** CU-04 §2a: varias claves equivocadas. Tambien por todos los canales, y por el mismo motivo. */
+    static final String EVENTO_INTENTOS = "INTENTOS_DE_INGRESO";
 
     static final String CANAL_DE_LA_CLAVE = "IN_APP";
     private static final List<String> CANALES_DE_LA_CLAVE = List.of("IN_APP", "PUSH", "CORREO");
@@ -81,7 +87,7 @@ public class AvisoDeAccesoDeOperador {
             Objects.requireNonNull(correlacion, "correlacion");
             if (!EVENTO_NOTIFICABLE.equals(eventoNotificable)
                     && !EVENTO_ALTA_AJENA.equals(eventoNotificable)
-                    && !EVENTO_CLAVE.equals(eventoNotificable)) {
+                    && !porTodosLosCanales(eventoNotificable)) {
                 throw new IllegalArgumentException("evento notificable inesperado: " + eventoNotificable);
             }
             if (accion == null || !accion.matches("[A-Z][A-Z_]{0,59}")) {
@@ -105,7 +111,7 @@ public class AvisoDeAccesoDeOperador {
             if (!"1".equals(version)) {
                 throw new IllegalArgumentException("version del aviso no soportada: " + version);
             }
-            if (!(EVENTO_CLAVE.equals(eventoNotificable) ? CANAL_DE_LA_CLAVE : CANAL).equals(canal)) {
+            if (!(porTodosLosCanales(eventoNotificable) ? CANAL_DE_LA_CLAVE : CANAL).equals(canal)) {
                 throw new IllegalArgumentException("canal inesperado: " + canal);
             }
             return new Aviso(accion, afectadoId, destinatarios, correlacion, eventoNotificable);
@@ -144,8 +150,8 @@ public class AvisoDeAccesoDeOperador {
         if (evento == null) {
             return Resultado.DUPLICADO;
         }
-        if (EVENTO_CLAVE.equals(aviso.eventoNotificable())) {
-            avisarCambioDeClave(eventoId, evento, aviso, ctx);
+        if (porTodosLosCanales(aviso.eventoNotificable())) {
+            avisarPorTodosLosCanales(eventoId, evento, aviso, ctx);
             return Resultado.DESPACHADO;
         }
         for (UUID destinatario : aviso.destinatarios()) {
@@ -154,7 +160,7 @@ public class AvisoDeAccesoDeOperador {
                             evento,
                             destinatario,
                             CANAL,
-                            EVENTO_ALTA_AJENA.equals(aviso.eventoNotificable()) ? PLANTILLA_ALTA_AJENA : PLANTILLA,
+                            plantillaPara(aviso, destinatario),
                             EVENTO_ALTA_AJENA.equals(aviso.eventoNotificable())
                                     ? Map.of()
                                     : Map.of("accion", legible(aviso.accion())),
@@ -165,8 +171,22 @@ public class AvisoDeAccesoDeOperador {
         return Resultado.DESPACHADO;
     }
 
-    private void avisarCambioDeClave(UUID eventoId, UUID evento, Aviso aviso, ContextoSesion ctx) {
+    private static String plantillaPara(Aviso aviso, UUID destinatario) {
+        if (EVENTO_ALTA_AJENA.equals(aviso.eventoNotificable())) {
+            return PLANTILLA_ALTA_AJENA;
+        }
+        return aviso.afectadoId().equals(destinatario) ? PLANTILLA : PLANTILLA_DE_OTRO;
+    }
+
+    private static boolean porTodosLosCanales(String evento) {
+        return EVENTO_CLAVE.equals(evento) || EVENTO_INTENTOS.equals(evento);
+    }
+
+    private void avisarPorTodosLosCanales(UUID eventoId, UUID evento, Aviso aviso, ContextoSesion ctx) {
         String cuando = FECHA.format(reloj.ahora().atZone(Reloj.ZONA));
+        Map<String, String> variables = EVENTO_INTENTOS.equals(aviso.eventoNotificable())
+                ? Map.of("fecha_hora", cuando)
+                : Map.of("fecha_hora", cuando, "dispositivo", DESDE_DONDE.getOrDefault(aviso.accion(), "la app"));
         for (UUID destinatario : aviso.destinatarios()) {
             for (String canal : CANALES_DE_LA_CLAVE) {
                 despacho.ejecutar(
@@ -174,12 +194,8 @@ public class AvisoDeAccesoDeOperador {
                                 evento,
                                 destinatario,
                                 canal,
-                                EVENTO_CLAVE + "_" + canal,
-                                Map.of(
-                                        "fecha_hora",
-                                        cuando,
-                                        "dispositivo",
-                                        DESDE_DONDE.getOrDefault(aviso.accion(), "la app")),
+                                aviso.eventoNotificable() + "_" + canal,
+                                variables,
                                 true,
                                 eventoId + ":" + destinatario + ":" + canal),
                         ctx);

@@ -202,7 +202,8 @@ public class ObligacionRepositorio {
                            AND NOT EXISTS (SELECT 1 FROM aportes.obligacion_aporte r
                                             WHERE r.obligacion_origen_id = o.id AND r.tipo = 'RECARGO_MORA')
                         """
-                                + PagoEnProcesoRepositorio.SIN_PAGO_EN_PROCESO,
+                                + PagoEnProcesoRepositorio.SIN_PAGO_EN_PROCESO
+                                + RecargoPorDescargoRepositorio.SIN_DESESTIMAR,
                         hoy)
                 .map(f -> f.get(0, UUID.class));
     }

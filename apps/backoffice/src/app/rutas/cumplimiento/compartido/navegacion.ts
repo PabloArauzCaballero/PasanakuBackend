@@ -8,15 +8,20 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   { ruta: '/cumplimiento/verificaciones', texto: 'Identidad', codigos: ['VERIFICACION_RESOLVER'] },
   // P-25 (B-59): la cuenta destino la decide un operador con el mismo permiso de la cola de identidad.
   { ruta: '/cumplimiento/cuentas-destino', texto: 'Cuentas destino', codigos: ['VERIFICACION_RESOLVER'] },
+  // CU-143: los documentos de un negocio que pueden traer una cédula los abre el mismo permiso que las fotos de la verificación.
+  { ruta: '/cumplimiento/negocios', texto: 'Negocios', codigos: ['DOCUMENTO_IDENTIDAD_VER'] },
   { ruta: '/cumplimiento/alertas', texto: 'Alertas', codigos: ['CUMPLIMIENTO_ALERTAS'] },
   { ruta: '/cumplimiento/casos', texto: 'Casos', codigos: ['CUMPLIMIENTO_CASOS'] },
   // P-12: resolver un descargo es `INCUMPLIMIENTO_RESOLVER` (garantia 1.6.0); lo exige el servidor en cada lectura y escritura.
   { ruta: '/cumplimiento/descargos', texto: 'Descargos', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
   { ruta: '/cumplimiento/descargos/sin-aviso', texto: 'Expedientes sin aviso', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
+  { ruta: '/cumplimiento/apelaciones', texto: 'Apelaciones', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
   { ruta: '/cumplimiento/bloqueos', texto: 'Bloqueos de autoridad', codigos: ['BLOQUEO_AUTORIDAD_REGISTRAR', 'BLOQUEO_AUTORIDAD_LEVANTAR'] },
   { ruta: '/cumplimiento/participantes', texto: 'Participantes', codigos: ['PARTICIPANTES_LEER'] },
   { ruta: '/cumplimiento/uif/reportes', texto: 'Reportes UIF', codigos: ['CUMPLIMIENTO_REPORTAR', 'AUDITORIA_LEER'] },
-  { ruta: '/cumplimiento/uif/requerimientos', texto: 'Requerimientos', codigos: ['OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
+  // CU-41 y CU-42: permiso propio; reportar y auditar no lo abren.
+  { ruta: '/cumplimiento/uif/operaciones', texto: 'Formularios de operaciones', codigos: ['OPERACIONES_RELEVANTES_VER'] },
+  { ruta: '/cumplimiento/uif/requerimientos', texto: 'Requerimientos', codigos: ['REQUERIMIENTO_AUTORIDAD_VER', 'OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/continuidad', texto: 'Continuidad', codigos: ['RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/actas', texto: 'Actas de comité', codigos: ['OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/riesgos/eventos', texto: 'Eventos de riesgo', codigos: ['RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'] },

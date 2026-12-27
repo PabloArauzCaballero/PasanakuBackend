@@ -62,10 +62,8 @@ void main() {
       await montarTienda(t, dio, inicial: _ruta);
       await asentar(t);
       expect(find.text('Comercio sintético Uno'), findsWidgets);
-      expect(
-        find.text('Negocio verificado · Almacén y abarrotes'),
-        findsOneWidget,
-      );
+      expect(find.text('Negocio verificado'), findsOneWidget);
+      expect(find.text('Almacén y abarrotes'), findsOneWidget);
       expect(find.text('7 ventas entregadas'), findsOneWidget);
       expect(find.text('Yerba sintética'), findsOneWidget);
       expect(find.text('Enviar mensaje'), findsOneWidget);

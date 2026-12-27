@@ -12,6 +12,7 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.event.Level;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
@@ -43,8 +44,13 @@ public class ConsumidorDeReversosKafka {
         TransaccionReversada reverso = leer(registro);
         var resultado = ingreso.revertir(reverso);
         if (resultado != IngresoAlFondo.Resultado.NO_ES_DEL_FONDO) {
-            BITACORA.info(
-                    "reverso {} (original {}) -> {}", reverso.eventoId(), reverso.transaccionOriginalId(), resultado);
+            // Lo que quedo sin descontar necesita a una persona: que no se confunda con un caso normal.
+            BITACORA.atLevel(resultado == IngresoAlFondo.Resultado.PENDIENTE_DE_TESORERIA ? Level.WARN : Level.INFO)
+                    .log(
+                            "reverso {} (original {}) -> {}",
+                            reverso.eventoId(),
+                            reverso.transaccionOriginalId(),
+                            resultado);
         }
     }
 

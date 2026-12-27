@@ -42,7 +42,7 @@ public class ApelacionDelDescargo {
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration plazoDeResolucion;
-    private final RestriccionDelExpediente restriccion;
+    private final ResueltoAFavor aFavor;
 
     public ApelacionDelDescargo(
             Datos datos,
@@ -59,7 +59,7 @@ public class ApelacionDelDescargo {
         this.outbox = outbox;
         this.reloj = reloj;
         this.plazoDeResolucion = plazoDeResolucion;
-        this.restriccion = new RestriccionDelExpediente(outbox);
+        this.aFavor = new ResueltoAFavor(outbox);
     }
 
     public record EntradaApelacion(UUID expedienteId, String argumento) {}
@@ -173,7 +173,7 @@ public class ApelacionDelDescargo {
                         false,
                         ahora);
                 siguiente = EstadoDelExpediente.SUBSANADO;
-                restriccion.levantar(dsl, expediente, "Se acepto la apelacion del expediente", ctx, ahora);
+                aFavor.aplicar(dsl, expediente, ResueltoAFavor.Origen.APELACION, ctx, ahora);
             }
             outbox.emitir(
                     dsl,

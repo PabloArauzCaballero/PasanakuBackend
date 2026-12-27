@@ -1,0 +1,10 @@
+Antes de subir sin [skip ci] (2026-12-25, local, sobre 1a4604824b)
+
+Trabajo «La boveda y el esquema no divergen»: sus 20 pasos, uno por uno, tomados de ci.yml: todos en verde.
+Trabajo «Base efimera, semillas y permisos», sobre un PostgreSQL 16 nuevo: aplicar, humo (173 OK de 173, 0 problemas), semillas minimas
+  dos veces, semillas de prueba dos veces, rechazo en produccion y permisos: verde.
+Gradle: spotlessCheck, erroresCatalogo, compileJava, testClasses y testBarrido de todo el repo: rc=0. test_entradas_de_pruebas.py: 97 tareas, OK.
+Frontend: clientes regenerados, formato de Dart, yarn lint, yarn typecheck y sin_capturas.sh: rc=0.
+
+El esquema local tenia clases jOOQ viejas (generateJooq queda UP-TO-DATE aunque cambie la base): se regeneraron todas con --rerun-tasks. El
+CI parte de cero y no tiene ese problema.

@@ -16,7 +16,9 @@ import org.springframework.stereotype.Component;
 /**
  * Persistencia de {@code notificaciones.aviso_interno}.
  *
- * <p>Avisos dirigidos a operadores internos o a roles funcionales en el backoffice.
+ * <p>Avisos dirigidos a un operador o a todos los que traen un codigo en su token: el de un rol o el de un permiso
+ * ({@code rol_destinatario} guarda cualquiera de los dos; el catalogo no repite un codigo entre ambos). Un aviso compartido
+ * es una sola fila: el primero que lo marca lo da por leido para todos, y queda en {@code leido_por}.
  */
 @Component
 public class AvisoInternoRepositorio {
@@ -61,6 +63,7 @@ public class AvisoInternoRepositorio {
         Condition suyo = AVISO_INTERNO.ID.eq(id).and(condicionDestinatario(usuarioId, roles));
         dsl.update(AVISO_INTERNO)
                 .set(AVISO_INTERNO.LEIDO_EN, ahora)
+                .set(AVISO_INTERNO.LEIDO_POR, usuarioId)
                 .where(suyo)
                 .and(AVISO_INTERNO.LEIDO_EN.isNull())
                 .execute();
@@ -71,6 +74,7 @@ public class AvisoInternoRepositorio {
         Condition filtro = condicionDestinatario(usuarioId, roles).and(AVISO_INTERNO.LEIDO_EN.isNull());
         return dsl.update(AVISO_INTERNO)
                 .set(AVISO_INTERNO.LEIDO_EN, ahora)
+                .set(AVISO_INTERNO.LEIDO_POR, usuarioId)
                 .where(filtro)
                 .execute();
     }
@@ -134,5 +138,9 @@ public class AvisoInternoRepositorio {
         return dsl.selectFrom(AVISO_INTERNO)
                 .where(AVISO_INTERNO.CLAVE_IDEMPOTENCIA.eq(clave))
                 .fetchOne();
+    }
+
+    public boolean existe(DSLContext dsl, String clave) {
+        return dsl.fetchExists(AVISO_INTERNO, AVISO_INTERNO.CLAVE_IDEMPOTENCIA.eq(clave));
     }
 }

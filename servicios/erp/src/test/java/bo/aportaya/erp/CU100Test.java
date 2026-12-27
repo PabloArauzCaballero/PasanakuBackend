@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class CU100Test extends BaseDeErp {
 
     /** Un ejercicio distinto por prueba: los periodos son unicos por ejercicio y mes. */
-    private static final AtomicInteger ANIO = new AtomicInteger(2100);
+    private static final AtomicInteger ANIO = new AtomicInteger(1700);
 
     private int anio;
     private UUID ejercicioId;

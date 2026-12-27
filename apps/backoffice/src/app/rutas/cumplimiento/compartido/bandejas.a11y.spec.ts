@@ -4,6 +4,7 @@ import { BandejaDeAlertas } from '../alertas/bandeja-de-alertas'
 import { BandejaDeCasos } from '../casos/bandeja-de-casos'
 import { PantallaDeContinuidad } from '../colas/pantalla-de-continuidad'
 import { PantallaDeEventos } from '../colas/pantalla-de-eventos'
+import { BandejaDeOperaciones } from '../uif/bandeja-de-operaciones'
 import { BandejaDeReportes } from '../uif/bandeja-de-reportes'
 import { ContenedorDeAlerta } from '../alertas/contenedor-de-alerta'
 import { RegistrarRequerimiento } from '../uif/registrar-requerimiento'
@@ -50,6 +51,15 @@ describe('bandejas de cumplimiento · accesibilidad', () => {
   it('reportes UIF con acción de fila «Aprobar y enviar», sin violaciones', async () => {
     const { fixture, http } = montar(BandejaDeReportes, ['CUMPLIMIENTO_REPORTAR'])
     http.expectOne((r) => r.url === `${GW}/uif/reportes`).flush({ items: [{ reporteId: 'r-1', catalogoReporteId: 'c', periodo: '2026-09', fechaCorte: '2026-09-30', fechaLimite: '2026-10-10', estado: 'GENERADO', cantidadRegistros: 3, reporteEnCero: false, montoTotal: '10.00' }] })
+    await asentar(fixture)
+    expect(await axe(fixture.nativeElement)).toHaveNoViolations()
+  })
+
+  it('formularios de operaciones con el control incompleto, sin violaciones', async () => {
+    const { fixture, http } = montar(BandejaDeOperaciones, ['OPERACIONES_RELEVANTES_VER'])
+    const usd = { monto: '1005.75', moneda: 'USD' }
+    http.expectOne((r) => r.url === `${GW}/uif/operaciones/formularios`).flush({ items: [{ registroId: 'r-1', titularEnmascarado: '****beef', transaccionId: 't-1', formulario: 'PCC-01', inciso: 'i', concepto: 'CARGA_BILLETERA', baseNormativa: 'b', acumulada: true, monto: usd, montoUsd: usd, acumuladoUsd: usd, umbralUsd: usd, periodo: '2026-12', fechaOperacion: '2026-12-01T16:00:00Z', registradaEn: '2026-12-01T16:00:00Z', declaracion: 'PENDIENTE' }] })
+    http.expectOne(`${GW}/uif/operaciones/control`).flush({ desde: '2026-11-20', hasta: '2026-12-25', vigenciaDesde: '2026-11-25', totalAnteriores: 3, totalSinFormulario: 1, totalSinMedir: 1, sinFormulario: [{ transaccionId: 't-2', formulario: 'ROG-03', fechaOperacion: '2026-12-02' }], sinMedir: [{ transaccionId: 't-3', motivo: 'PENDIENTE_UMBRAL', moneda: 'BOB', fechaOperacion: '2026-12-03', recibidaEn: '2026-12-03T12:00:00Z' }] })
     await asentar(fixture)
     expect(await axe(fixture.nativeElement)).toHaveNoViolations()
   })

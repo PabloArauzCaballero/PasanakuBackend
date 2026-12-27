@@ -12,6 +12,7 @@ import {
 } from 'clientes/angular/auditoria'
 import type { Tono } from '@aportaya/ui/tono/tono'
 import { GATEWAY } from '../../../nucleo/gateway'
+import { BASE } from './lista-de-tablas'
 import { ESTADOS, REVISIONES, POR_OMISION, tonoDeEstado, tonoDeRevision } from './gobierno'
 
 /**
@@ -22,31 +23,13 @@ import { ESTADOS, REVISIONES, POR_OMISION, tonoDeEstado, tonoDeRevision } from '
  */
 export type { ColumnaDelCatalogo, EsquemaDelCatalogo, FilaDelCatalogo, PaginaDeTablasDelCatalogo, RelacionDelCatalogo, ResumenDelCatalogo, TablaDelCatalogo }
 
-const BASE = '/indicadores/catalogo-de-datos'
+export { normalizar, SIN_FILTROS, urlDeTablas, type FiltrosDeLista } from './lista-de-tablas'
 
 /** El resumen se pide una vez por sesión de la pantalla: cifras, esquemas, módulos y políticas de retención. */
 @Injectable({ providedIn: 'root' })
 export class ResumenDelCatalogoRemoto {
   private readonly gateway = inject(GATEWAY)
   readonly recurso = httpResource<ResumenDelCatalogo>(() => `${this.gateway}${BASE}/resumen`)
-}
-
-/** Los filtros de la lista, tal como viven en la URL. Vacío es «todos». */
-export type FiltrosDeLista = { q: string; esquema: string; tipo: string; estado: string; revision: string; sensibilidad: string }
-
-export const SIN_FILTROS: FiltrosDeLista = { q: '', esquema: '', tipo: '', estado: '', revision: '', sensibilidad: '' }
-
-/** La URL de una página: solo los filtros con valor, en orden fijo (la misma vista pide siempre la misma URL). */
-export function urlDeTablas(gateway: string, f: FiltrosDeLista, pagina: number, limite: number): string {
-  const params = new URLSearchParams()
-  const q = f.q.trim()
-  if (q) params.set('q', q.slice(0, 80))
-  for (const clave of ['esquema', 'tipo', 'estado', 'revision', 'sensibilidad'] as const) {
-    if (f[clave]) params.set(clave, f[clave])
-  }
-  params.set('pagina', String(Math.max(1, pagina)))
-  params.set('limite', String(limite))
-  return `${gateway}${BASE}/tablas?${params.toString()}`
 }
 
 export const urlDeFicha = (gateway: string, esquema: string, tabla: string): string =>
@@ -56,15 +39,6 @@ export const urlDeFicha = (gateway: string, esquema: string, tabla: string): str
 export function fichaRemota(esquema: () => string, tabla: () => string): HttpResourceRef<TablaDelCatalogo | undefined> {
   const gateway = inject(GATEWAY)
   return httpResource<TablaDelCatalogo>(() => urlDeFicha(gateway, esquema(), tabla()))
-}
-
-/** Sin acentos ni mayúsculas: «Obligación» encuentra «obligacion_aporte». */
-export function normalizar(valor: string): string {
-  return valor
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLocaleLowerCase('es')
-    .trim()
 }
 
 /** Una fila de la lista, ya en texto (la tabla no formatea). */

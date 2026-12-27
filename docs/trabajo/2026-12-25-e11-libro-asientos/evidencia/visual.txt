@@ -1,0 +1,6 @@
+$ playwright test visual-libro-de-asientos (backend simulado, datos sintéticos)
+  42 passed (1.8m)
+7 pantallas o estados × 3 anchos (390, 834, 1440) × 2 temas; consola sin errores y sin desborde horizontal
+Miradas las 42, ya con los arreglos (detalle partido en tablet, filtros desalineados, «Faltan 1 de 2», cuarto indicador).
+En tablet la tabla del libro se desplaza dentro de su marco: Haber y Situación quedan a la derecha.
+Visto y sin corregir: en «Operación en el libro» el menú resalta «Períodos contables» (menu.ts es de E5).

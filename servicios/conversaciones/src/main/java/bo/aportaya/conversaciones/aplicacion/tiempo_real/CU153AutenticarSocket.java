@@ -1,5 +1,6 @@
 package bo.aportaya.conversaciones.aplicacion.tiempo_real;
 
+import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
 import bo.aportaya.conversaciones.dominio.tiempo_real.Boleto;
 import bo.aportaya.conversaciones.infraestructura.tiempo_real.BoletoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -52,7 +53,7 @@ public class CU153AutenticarSocket {
         ContextoSesion sistema = ContextoSesion.deSistema(PROCESO, new Traza(correlacion));
         return datos.conContexto(sistema, dsl -> boletos.consumir(dsl, Boleto.hashDe(boleto), ahora))
                 .filter(t -> sesionVigente(t.sesionId()))
-                .map(t -> new Identidad(t.usuarioId(), t.sesionId()));
+                .map(t -> new Identidad(t.usuarioId(), t.sesionId(), t.ambito()));
     }
 
     /** Revalidacion (cada {@code revalidar-sesion-cada} y antes de cada {@code enviar}): sesion revocada → 4401. */
@@ -61,5 +62,5 @@ public class CU153AutenticarSocket {
         return lista == null || !lista.estaRevocada(sesionId, reloj.ahora());
     }
 
-    public record Identidad(UUID usuarioId, UUID sesionId) {}
+    public record Identidad(UUID usuarioId, UUID sesionId, AmbitoDeBoleto ambito) {}
 }

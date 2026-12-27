@@ -36,6 +36,7 @@ class InvitacionCreada extends ConsumerStatefulWidget {
     required this.alInvitarOtra,
     this.canal = 'ENLACE',
     this.appWeb,
+    this.anular,
   });
 
   final SalidaInvitacion resultado;
@@ -49,6 +50,9 @@ class InvitacionCreada extends ConsumerStatefulWidget {
 
   /// La dirección de la app web; sin ella se deriva de la API (`enlace_para_compartir`).
   final String? appWeb;
+
+  /// «Anular la invitación», al final (312).
+  final Widget? anular;
 
   @override
   ConsumerState<InvitacionCreada> createState() => _InvitacionCreadaState();
@@ -176,6 +180,7 @@ class _InvitacionCreadaState extends ConsumerState<InvitacionCreada> {
           expandido: true,
           onPressed: widget.alInvitarOtra,
         ),
+        ?widget.anular,
       ],
     );
   }

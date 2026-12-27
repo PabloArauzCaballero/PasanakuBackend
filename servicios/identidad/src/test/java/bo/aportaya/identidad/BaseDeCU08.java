@@ -1,5 +1,6 @@
 package bo.aportaya.identidad;
 
+import bo.aportaya.identidad.aplicacion.AvisoDeAcceso;
 import bo.aportaya.identidad.aplicacion.CU08AsignarRol;
 import bo.aportaya.identidad.aplicacion.CU08RevocarRol;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
@@ -9,7 +10,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -42,9 +42,9 @@ abstract class BaseDeCU08 {
 
         Datos datos = new Datos(dsl);
         accesos = new AccesosRepositorio();
-        Outbox outbox = new Outbox("identidad");
-        asignar = new CU08AsignarRol(datos, accesos, new AccesoRepositorio(), outbox, Reloj.delSistema());
-        revocar = new CU08RevocarRol(datos, accesos, outbox, Reloj.delSistema());
+        AvisoDeAcceso aviso = Avisos.deIdentidad();
+        asignar = new CU08AsignarRol(datos, accesos, new AccesoRepositorio(), aviso, Reloj.delSistema());
+        revocar = new CU08RevocarRol(datos, accesos, aviso, Reloj.delSistema());
         fixtura = new FixturaDeIdentidad(dsl);
         consumidos = new Consumidos("identidad");
     }

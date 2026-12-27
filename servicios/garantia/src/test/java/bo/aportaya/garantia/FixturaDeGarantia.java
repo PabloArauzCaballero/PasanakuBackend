@@ -183,6 +183,38 @@ class FixturaDeGarantia {
                 participanteId);
     }
 
+    /** Un reemplazo ya iniciado, en el estado que la prueba necesita. */
+    UUID reemplazo(Escenario e, String estado) {
+        UUID id = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO garantia.reemplazo_participante
+                    (id, grupo_id, cupo_id, participante_saliente_id, deuda_asumida_por_entrante,
+                     deuda_retenida_por_saliente, conserva_orden_de_turno, estado, fecha)
+                VALUES (?, ?, ?, ?, 0, 0, true, ?, now())
+                """,
+                id,
+                e.grupoId(),
+                e.cupoId(),
+                e.participanteId(),
+                estado);
+        return id;
+    }
+
+    /** Una disolucion ya iniciada, en el estado que la prueba necesita. */
+    UUID disolucion(UUID grupoId, String estado) {
+        UUID id = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO garantia.disolucion_anticipada (id, grupo_id, causal, motivo, estado, iniciada_en)
+                VALUES (?, ?, 'CAUSA_GRAVE', 'prueba', ?, now())
+                """,
+                id,
+                grupoId,
+                estado);
+        return id;
+    }
+
     void limpiar() {
         // El nombre de la tabla va como IDENTIFICADOR de jOOQ, no concatenado.
         //

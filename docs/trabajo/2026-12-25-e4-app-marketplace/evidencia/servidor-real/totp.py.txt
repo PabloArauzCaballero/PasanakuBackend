@@ -1,0 +1,6 @@
+# código TOTP de la persona sintética; espera al paso siguiente si ya se usó
+import os,sys,time,pathlib;sys.path.insert(0,''+os.environ['TRABAJO']+'/dev/scripts');import ciclo_central_recorrido as r
+X=pathlib.Path(os.environ['TRABAJO'])/'ciclo_central/secretos';m=X/'paso-persona'
+u=int(m.read_text()) if m.exists() else 0
+while int(time.time()//30)<=u: time.sleep(.3)
+p=int(time.time()//30);m.write_text(str(p));print(r.totp((X/'persona-totp').read_text().strip(),p))

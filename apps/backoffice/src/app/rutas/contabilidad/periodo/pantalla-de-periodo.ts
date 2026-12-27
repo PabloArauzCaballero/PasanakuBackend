@@ -4,6 +4,7 @@ import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pa
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
+import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Icono } from '@aportaya/ui/icono/icono'
@@ -16,7 +17,7 @@ import {
   periodosDelEjercicio,
   periodoVigente,
   puedeAsentarEn,
-  puedeCerrar,
+  puedeCerrar, yaTermino,
   sinPeriodos,
   type PeriodoContable,
 } from '../dominio/cu100-periodos'
@@ -36,7 +37,7 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
 @Component({
   selector: 'ap-pantalla-de-periodo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ErrorDeEnvio, Boton, Icono, CabeceraDePagina, ChipEstado, Dialogo, EstadoDePantalla, Fecha, PeriodoDeHoy, SelectorDeEjercicios],
+  imports: [ErrorDeEnvio, Boton, Icono, CabeceraDePagina, ChipEstado, Dialogo, EstadoDeError, EstadoDePantalla, Fecha, PeriodoDeHoy, SelectorDeEjercicios],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina data-tutorial-id="contabilidad-periodo" eyebrow="Contabilidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -57,8 +58,7 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
           (reintentar)="periodos.reload()"
         >
           <ng-template #plantillaError let-error>
-            <p class="mensaje">{{ error.codigo === EJERCICIO_INEXISTENTE ? t.ejercicioInexistente : error.mensaje }}</p>
-            @if (error.trazaId) { <p class="traza">Código de seguimiento: {{ error.trazaId }}</p> }
+            <ap-estado-de-error [anunciar]="false" [titulo]="error.codigo === EJERCICIO_INEXISTENTE ? t.ejercicioInexistente : error.mensaje" [trazaId]="error.trazaId" [conReintento]="error.codigo !== EJERCICIO_INEXISTENTE" (reintentar)="periodos.reload()" />
           </ng-template>
           <ul class="meses">
             @for (p of lista(); track p.periodoId) {
@@ -75,13 +75,16 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
                 } @else {
                   <p class="nota">{{ t.sinCierre }}</p>
                 }
+                @if (p.facturasSinAprobar) { <p class="nota">{{ sinAprobar(p.facturasSinAprobar) }}</p> }
                 @if (p.cerradoEn) { <p class="nota">{{ t.cerradoEl }} <ap-fecha [iso]="p.cerradoEn" /></p> }
                 @if (puedeAsentar(p)) {
                   <p class="admite"><ap-icono nombre="verificado" tamano="s4" />{{ t.admiteAsientos }}</p>
                 } @else {
                   <p class="motivo">{{ motivo(p) }}</p>
                 }
-                @if (puedeCerrarlo(p) && puedeOperarElCierre()) {
+                @if (puedeCerrarlo(p) && puedeOperarElCierre() && !termino(p)) {
+                  <p class="motivo">{{ t.motivoSinTerminar }}</p>
+                } @else if (puedeCerrarlo(p) && puedeOperarElCierre()) {
                   <ap-boton variante="primario" icono="candado" (pulsado)="abrirConfirmacion(p)">{{ t.cerrar }}</ap-boton>
                 }
               </li>
@@ -104,7 +107,7 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
         (confirmar)="confirmarCierre(p)"
         (cancelar)="cerrarConfirmacion()"
       >
-        <p>{{ t.confirmarCierre(p.nombre) }}</p>
+        <p>{{ t.confirmarCierre(p.nombre) }} @if (p.facturasSinAprobar) { {{ sinAprobar(p.facturasSinAprobar) }} Si las aprueban después, se asientan en el mes abierto. }</p>
         <ap-error-de-envio [error]="errorDeEnvio()" />
       </ap-dialogo>
     }
@@ -119,7 +122,6 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
     h2 { font-size: 1.05em; }
     h3 { font-size: 1em; }
     .aviso, .nota, .motivo { color: var(--text-2); margin: 0; }
-    .traza { display: block; margin-top: var(--s1); color: var(--text-2); font-size: .85em; }
     .meses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--s3); }
     .mes { border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); padding: var(--s4); display: grid; gap: var(--s3); align-content: start; }
     .mes.cerrado { background: var(--surface-2); }
@@ -127,7 +129,6 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
     .chips { display: inline-flex; gap: var(--s2); }
     .cuadre { margin: 0; }
     .cuadre.descuadre { color: var(--err-texto); }
-    .mensaje { color: var(--text); margin: 0 0 var(--s2); }
   `,
 })
 export class PantallaDePeriodo {
@@ -160,9 +161,11 @@ export class PantallaDePeriodo {
   protected readonly errorDeEnvio = signal<ErrorTraducido | null>(null)
   private readonly enviarCierre = crearCierreDePeriodo()
 
+  protected readonly sinAprobar = textosContabilidad.compras.sinAprobarAlCerrar
   protected puedeAsentar = puedeAsentarEn
   protected motivo = motivoParaNoAsentar
   protected cuadraElCierre = cuadra
+  protected termino = (p: PeriodoContable) => yaTermino(p, this.valorVigente())
   protected puedeCerrarlo = (p: PeriodoContable) => puedeCerrar(p, this.lista())
   protected etiqueta = (p: PeriodoContable) => this.t.estados[p.estado]
 

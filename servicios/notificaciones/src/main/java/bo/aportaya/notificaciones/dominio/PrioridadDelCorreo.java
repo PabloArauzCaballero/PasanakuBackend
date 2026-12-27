@@ -9,6 +9,8 @@ import java.util.Set;
 public enum PrioridadDelCorreo {
     /** Seguridad de la cuenta. Sale siempre, con una parte del tope que nadie mas usa. */
     SEGURIDAD,
+    /** Las alarmas del sistema a sus superusuarios: su propia parte del tope. No la usa nadie mas, ni ellas usan otra. */
+    ALARMA,
     /** Lo que la persona tiene que saber: plazos, mora, un movimiento que no llego o se devolvio. Con el tope lleno, espera. */
     OBLIGATORIO,
     /** Queda en la app y en el telefono. */
@@ -30,6 +32,9 @@ public enum PrioridadDelCorreo {
     public static PrioridadDelCorreo de(String tipo, String categoria, boolean obligatorio) {
         if ("SEGURIDAD".equals(categoria)) {
             return SEGURIDAD;
+        }
+        if ("ALARMA_CRITICA_DEL_SISTEMA".equals(tipo)) {
+            return ALARMA;
         }
         return obligatorio && !CONFIRMACIONES.contains(tipo) ? OBLIGATORIO : SOLO_EN_LA_APP;
     }

@@ -27,7 +27,7 @@ DIR=${VIGIA_DIR:-$RAIZ_HOST/vigia}
 REG=${VIGIA_LOG:-$RAIZ_HOST/logs/vigia.log}
 INFRA_DIR=${VIGIA_INFRA_DIR:-$RAIZ_HOST/infra}
 read -r -a INFRA <<<"${VIGIA_INFRA:-aportaya-postgres aportaya-pgbouncer aportaya-minio aportaya-redis aportaya-kafka}"
-SERVICIOS=${VIGIA_SERVICIOS:-identidad aportes auditoria conversaciones cumplimiento entregas erp garantia grupos inversiones kyc notificaciones nucleo-financiero organizador publicidad tarifas transparencia otel-collector prometheus gateway}
+SERVICIOS=${VIGIA_SERVICIOS:-identidad aportes auditoria conversaciones cumplimiento entregas erp garantia grupos inversiones kyc notificaciones nucleo-financiero organizador publicidad tarifas transparencia otel-collector prometheus alarmas grafana gateway}
 PROYECTO=${VIGIA_PROYECTO:-}
 # Los fronts son aplicaciones de Coolify aparte: `servicio:imagen`, y solo vale si las dos coinciden.
 FRONTS=${VIGIA_FRONTS:-backoffice:aportaya/backoffice web:aportaya/web movil:aportaya/movil-web}

@@ -6,8 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -19,33 +17,30 @@ import org.junit.jupiter.api.Test;
 /** CU-114 · Liquidar y facturar el gasto publicitario. */
 class CU114Test extends EscenarioDeCampana {
 
-    private static final DateTimeFormatter MES = DateTimeFormatter.ofPattern("yyyy-MM");
-
-    private String mesVigente() {
-        return OffsetDateTime.now().format(MES);
+    private String mesTerminado() {
+        return MES_TERMINADO.toString();
     }
 
     /** Un mes con consumo: una impresion CPC gratis y un clic que si cuesta. */
     private BigDecimal consumir(String puja) {
-        campanaEnAire("500.00", "50.00", puja, "CPC");
-        var impresion = transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));
-        var clic = transaccion.execute(t -> entregaCU.registrarClic(impresion.impresionId(), operaciones));
+        campanaEnAire("500.00", "200.00", puja, "CPC"); // el dia alcanza para el clic mas caro
+        var impresion = transaccion.execute(t -> entregaDelMesCU.entregar(new Entrada(espacioId, null), operaciones));
+        var clic = transaccion.execute(t -> entregaDelMesCU.registrarClic(impresion.impresionId(), operaciones));
         return clic.costo();
     }
 
-    private CU114LiquidarPublicidad.Entrada liquidacion(UUID facturaElectronicaId, UUID cuentaPorCobrarId) {
-        return new CU114LiquidarPublicidad.Entrada(cuentaId, mesVigente(), facturaElectronicaId, cuentaPorCobrarId);
+    private CU114LiquidarPublicidad.Entrada liquidacion(UUID facturaElectronicaId) {
+        return new CU114LiquidarPublicidad.Entrada(cuentaId, mesTerminado(), facturaElectronicaId, null);
     }
 
     @Test
     @DisplayName(
-            "Dada una cuenta_publicitaria con impresiones y clics con costo en el mes vigente · Cuando corre la liquidación mensual · Entonces se crea factura_publicidad con el monto total y su cuenta_por_cobrar enlazada")
+            "Dada una cuenta_publicitaria con impresiones y clics con costo en un mes ya terminado · Cuando corre la liquidación mensual · Entonces se crea factura_publicidad con el monto total y se avisa a erp para que abra su cuenta_por_cobrar")
     void criterio1() {
         consumir("125.50");
-        UUID cxc = fixtura.cuentaPorCobrar("125.50");
         UUID fiscal = fixtura.facturaElectronica(operaciones.usuarioId(), "125.50");
 
-        var salida = transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(fiscal, cxc), operaciones));
+        var salida = transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(fiscal), operaciones));
 
         assertThat(salida.montoTotal()).isEqualByComparingTo("125.50");
         assertThat(salida.estado()).isEqualTo("FACTURADA");
@@ -53,14 +48,21 @@ class CU114Test extends EscenarioDeCampana {
                         """
                         SELECT count(*)::int FROM publicidad.factura_publicidad
                          WHERE id = ? AND cuenta_publicitaria_id = ? AND periodo = ?
-                           AND monto_total = 125.50 AND cuenta_por_cobrar_id = ?
+                           AND monto_total = 125.50 AND cuenta_por_cobrar_id IS NULL
                            AND factura_electronica_id = ? AND estado = 'FACTURADA'
                         """,
                         salida.facturaPublicidadId(),
                         cuentaId,
-                        mesVigente(),
-                        cxc,
+                        mesTerminado(),
                         fiscal))
+                .isEqualTo(1);
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM publicidad.evento_dominio
+                         WHERE tipo = 'publicidad.factura_publicidad_generada' AND agregado_id = ?
+                           AND payload->>'montoTotal' = '125.50' AND payload->>'moneda' = 'BOB'
+                        """,
+                        salida.facturaPublicidadId()))
                 .isEqualTo(1);
     }
 
@@ -69,7 +71,7 @@ class CU114Test extends EscenarioDeCampana {
             "Dada una cuenta_publicitaria sin ningún consumo en el mes · Cuando corre la liquidación mensual · Entonces no se genera ninguna factura_publicidad para esa cuenta")
     void criterio2() {
         // La cuenta existe y esta activa, pero nadie vio ni un anuncio suyo.
-        assertThatThrownBy(() -> transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null, null), operaciones)))
+        assertThatThrownBy(() -> transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null), operaciones)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("no se factura cero"));
 
         assertThat(contar(
@@ -83,15 +85,15 @@ class CU114Test extends EscenarioDeCampana {
             "Dada una factura_publicidad ya generada para una cuenta y un período · Cuando se intenta liquidar ese mismo período de nuevo · Entonces el sistema devuelve PERIODO_YA_LIQUIDADO")
     void criterio3() {
         consumir("80.00");
-        transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null, null), operaciones));
+        transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null), operaciones));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null, null), operaciones)))
+        assertThatThrownBy(() -> transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null), operaciones)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("ya esta liquidado"));
 
         assertThat(contar(
                         "SELECT count(*)::int FROM publicidad.factura_publicidad WHERE cuenta_publicitaria_id = ? AND periodo = ?",
                         cuentaId,
-                        mesVigente()))
+                        mesTerminado()))
                 .isEqualTo(1);
     }
 
@@ -99,10 +101,10 @@ class CU114Test extends EscenarioDeCampana {
     @DisplayName("reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto")
     void reintento() {
         consumir("45.00");
-        var primera = transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null, null), operaciones));
+        var primera = transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null), operaciones));
 
         // El reintento no crea una segunda factura y devuelve cual es la que hay.
-        assertThatThrownBy(() -> transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null, null), operaciones)))
+        assertThatThrownBy(() -> transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null), operaciones)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("ya esta liquidado"));
 
         assertThat(contar(
@@ -123,7 +125,7 @@ class CU114Test extends EscenarioDeCampana {
                 piscina.submit(() -> {
                     try {
                         barrera.await();
-                        transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null, null), operaciones));
+                        transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null), operaciones));
                         exitos.incrementAndGet();
                     } catch (RuntimeException | InterruptedException ignorada) {
                         // La que pierde no factura dos veces el mismo mes.
@@ -139,7 +141,7 @@ class CU114Test extends EscenarioDeCampana {
         assertThat(contar(
                         "SELECT count(*)::int FROM publicidad.factura_publicidad WHERE cuenta_publicitaria_id = ? AND periodo = ?",
                         cuentaId,
-                        mesVigente()))
+                        mesTerminado()))
                 .isEqualTo(1);
     }
 
@@ -151,14 +153,13 @@ class CU114Test extends EscenarioDeCampana {
         // 0,02 cada una y 0,06 en total: el redondeo se hace UNA vez, sobre el total.
         campanaEnAire("500.00", "50.00", "15.00", "CPM");
         for (int i = 0; i < 3; i++) {
-            transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));
+            transaccion.execute(t -> entregaDelMesCU.entregar(new Entrada(espacioId, null), operaciones));
         }
 
-        BigDecimal consumo =
-                transaccion.execute(t -> liquidacionCU.consumoDelPeriodo(cuentaId, mesVigente(), operaciones));
-        var salida = transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null, null), operaciones));
+        var consumo = transaccion.execute(t -> liquidacionCU.consumoDelPeriodo(cuentaId, mesTerminado(), operaciones));
+        var salida = transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null), operaciones));
 
-        assertThat(consumo).isEqualByComparingTo("0.05");
+        assertThat(consumo.total()).isEqualByComparingTo("0.05");
         assertThat(salida.montoTotal()).isEqualByComparingTo("0.05");
         assertThat(contar(
                         """
@@ -181,7 +182,7 @@ class CU114Test extends EscenarioDeCampana {
     @DisplayName("evento duplicado y fuera de orden: un solo efecto")
     void eventoDuplicadoYFueraDeOrden() {
         consumir("70.00");
-        var salida = transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null, null), operaciones));
+        var salida = transaccion.execute(t -> liquidacionCU.liquidar(liquidacion(null), operaciones));
 
         assertThat(contar(
                         """
@@ -193,7 +194,7 @@ class CU114Test extends EscenarioDeCampana {
         // Fuera de orden: liquidar un mes anterior sin consumo no genera nada.
         assertThatThrownBy(() -> transaccion.execute(t -> liquidacionCU.liquidar(
                         new CU114LiquidarPublicidad.Entrada(
-                                cuentaId, OffsetDateTime.now().minusYears(1).format(MES), null, null),
+                                cuentaId, MES_TERMINADO.minusYears(1).toString(), null, null),
                         operaciones)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("no se factura cero"));
     }
@@ -205,7 +206,8 @@ class CU114Test extends EscenarioDeCampana {
         int antes = contar("SELECT count(*)::int FROM publicidad.factura_publicidad", new Object[0]);
 
         assertThatThrownBy(() -> transaccion.execute(t -> liquidacionCU.liquidar(
-                        new CU114LiquidarPublicidad.Entrada(UUID.randomUUID(), mesVigente(), null, null), operaciones)))
+                        new CU114LiquidarPublicidad.Entrada(UUID.randomUUID(), mesTerminado(), null, null),
+                        operaciones)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("cuenta publicitaria no existe"));
 
         assertThat(contar("SELECT count(*)::int FROM publicidad.factura_publicidad", new Object[0]))

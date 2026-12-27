@@ -21,6 +21,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class AcuerdoRepositorio {
 
+    public static final String CANCELADO = "CANCELADO";
+
     public boolean hayAcuerdoAbierto(DSLContext dsl, UUID grupoId, String tipo, Optional<UUID> afectado) {
         var condicion = ACUERDO.GRUPO_ID.eq(grupoId).and(ACUERDO.TIPO.eq(tipo)).and(ACUERDO.ESTADO.eq("ABIERTO"));
         if (afectado.isPresent()) {
@@ -142,6 +144,22 @@ public class AcuerdoRepositorio {
                         .set(ACUERDO.VOTOS_A_FAVOR, resumen.aFavor())
                         .set(ACUERDO.VOTOS_EN_CONTRA, resumen.enContra())
                         .set(ACUERDO.ABSTENCIONES, resumen.abstenciones())
+                        .set(ACUERDO.RESUELTO_EN, ahora)
+                        .where(ACUERDO.ID.eq(acuerdoId))
+                        .and(ACUERDO.ESTADO.eq("ABIERTO"))
+                        .execute()
+                == 1;
+    }
+
+    public boolean loPropuso(DSLContext dsl, UUID acuerdoId, UUID usuarioId) {
+        return dsl.fetchExists(
+                dsl.selectFrom(ACUERDO).where(ACUERDO.ID.eq(acuerdoId)).and(ACUERDO.PROPUESTO_POR.eq(usuarioId)));
+    }
+
+    /** Solo si sigue {@code ABIERTO}: la precondicion va en la escritura. */
+    public boolean cancelar(DSLContext dsl, UUID acuerdoId, OffsetDateTime ahora) {
+        return dsl.update(ACUERDO)
+                        .set(ACUERDO.ESTADO, CANCELADO)
                         .set(ACUERDO.RESUELTO_EN, ahora)
                         .where(ACUERDO.ID.eq(acuerdoId))
                         .and(ACUERDO.ESTADO.eq("ABIERTO"))

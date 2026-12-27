@@ -2,8 +2,8 @@ package bo.aportaya.plataforma.pruebas.seguridad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.pruebas.seguridad.PoliticaDeAcceso.Ambito;
-import bo.aportaya.plataforma.pruebas.seguridad.PoliticaDeAcceso.Estado;
+import bo.aportaya.plataforma.pruebas.seguridad.PoliticaDeAmbito.Ambito;
+import bo.aportaya.plataforma.pruebas.seguridad.PoliticaDeAmbito.Estado;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -162,7 +162,7 @@ class MatrizDeAutorizacionContratoTest {
                     decision.tipo() == Decision.Tipo.PERMISO && DE_PARTICIPANTE.contains(decision.valor());
             if (operacion.nombraAUnaPersona() && deParticipante) {
                 vistas.add(operacion.id());
-                if (!PoliticaDeAcceso.AMBITO.containsKey(operacion.id())) {
+                if (!PoliticaDeAmbito.AMBITO.containsKey(operacion.id())) {
                     sinDeclarar.add("%s (%s) exige %s y nombra a una persona; sin ambito declarado"
                             .formatted(operacion, decision.ubicacion(mapa.raiz()), decision.valor()));
                 }
@@ -171,8 +171,8 @@ class MatrizDeAutorizacionContratoTest {
         assertThat(sinDeclarar)
                 .as("el rol correcto sobre el recurso ajeno sigue siendo acceso indebido (regla 90.1.2-3)")
                 .isEmpty();
-        assertThat(PoliticaDeAcceso.AMBITO.keySet())
-                .as("entradas de PoliticaDeAcceso.AMBITO que ya no corresponden a ninguna operacion")
+        assertThat(PoliticaDeAmbito.AMBITO.keySet())
+                .as("entradas de PoliticaDeAmbito.AMBITO que ya no corresponden a ninguna operacion")
                 .isSubsetOf(vistas);
     }
 
@@ -181,7 +181,7 @@ class MatrizDeAutorizacionContratoTest {
             "rechaza: el control de ambito declarado esta de verdad en el codigo, o la politica de fila que lo sostiene")
     void elControlDeAmbitoExiste() {
         List<String> ausentes = new ArrayList<>();
-        for (Map.Entry<String, Ambito> e : PoliticaDeAcceso.AMBITO.entrySet()) {
+        for (Map.Entry<String, Ambito> e : PoliticaDeAmbito.AMBITO.entrySet()) {
             Ambito ambito = e.getValue();
             if (ambito.estado() != Estado.ABIERTO && !contiene(ambito.archivo(), ambito.patron())) {
                 ausentes.add("%s declara %s pero «%s» no esta en %s"

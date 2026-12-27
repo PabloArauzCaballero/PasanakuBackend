@@ -216,7 +216,8 @@ Valores especiales dentro de una fila:
 | --- | --- |
 | `{"$ref": "tarifario", "codigo": "GENERAL", "version": 1}` | `(SELECT id FROM tarifario WHERE codigo=… AND version=…)` |
 | `{"$sql": "now()"}` | se emite tal cual |
-| `{"$fecha": "30 days"}` | `(current_date + interval '30 days')` |
+| `{"$fecha": "30 days"}` | `(current_date + interval '30 days')`; solo en `dev/` |
+| `{"$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"}` | el día de Bolivia. En `minimos/` es obligatorio: `current_date` es el día UTC y de noche ya es mañana |
 | objetos y listas comunes | literal `jsonb` |
 
 Las referencias pueden anidarse: `{"$ref":"participante","grupo_id":{"$ref":"grupo",...}}`.

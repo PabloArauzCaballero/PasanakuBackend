@@ -5,9 +5,11 @@ import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
@@ -38,6 +40,38 @@ public class VinculosDelSocioRepositorio {
                         socioId,
                         usuarioId))
                 .flatMap(f -> accesoDe(dsl, f));
+    }
+
+    /**
+     * Quienes ven la billetera del negocio entero, en orden estable. Quien esta limitado a algunas sucursales no: la plata es
+     * de todo el negocio.
+     */
+    public List<UUID> quienesManejanLaCaja(DSLContext dsl, UUID socioId) {
+        return activosQue(dsl, socioId, a -> a.todasLasSucursales() && a.puede(PermisoDelSocio.BILLETERA_VER));
+    }
+
+    /** Quienes ven las ventas de esa sucursal. Una compra sin sucursal es de todo el negocio. */
+    public List<UUID> quienesAtiendenVentas(DSLContext dsl, UUID socioId, Optional<UUID> sucursalId) {
+        return activosQue(
+                dsl,
+                socioId,
+                a -> a.puede(PermisoDelSocio.VENTAS_VER)
+                        && sucursalId.map(a::alcanza).orElse(a.todasLasSucursales()));
+    }
+
+    private static List<UUID> activosQue(DSLContext dsl, UUID socioId, Predicate<AccesoDelSocio> regla) {
+        return dsl
+                .fetch(
+                        """
+                        SELECT r.id, r.usuario_id, r.rol, r.alcance_sucursales FROM publicidad.representante_socio_comercial r
+                         WHERE r.socio_comercial_id = ?::uuid AND r.estado = 'ACTIVO' ORDER BY r.usuario_id
+                        """,
+                        socioId)
+                .stream()
+                .filter(f -> accesoDe(dsl, f).filter(regla).isPresent())
+                .map(f -> f.get("usuario_id", UUID.class))
+                .distinct()
+                .toList();
     }
 
     /** De una fila con {@code id}, {@code rol} y {@code alcance_sucursales}. */

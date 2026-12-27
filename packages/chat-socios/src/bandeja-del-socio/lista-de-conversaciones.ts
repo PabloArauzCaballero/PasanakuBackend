@@ -7,7 +7,7 @@ import { cuando, textoDeNoLeidos, vistaPrevia } from './formato'
 
 /**
  * Lista de conversaciones de la bandeja (CU-155). Cada fila abre la conversación y tiene su propio
- * «Mover a…» — un botón, no un arrastre: se usa igual con teclado, mouse o lector (regla 95.4).
+ * «Mover a…» — un botón con ícono (el texto tapaba el nombre del cliente), no un arrastre: se usa igual con teclado, mouse o lector (regla 95.4).
  * Presentacional: recibe las conversaciones ya filtradas y emite la intención.
  */
 @Component({
@@ -36,7 +36,7 @@ import { cuando, textoDeNoLeidos, vistaPrevia } from './formato'
               </span>
             </span>
           </button>
-          <ap-boton variante="fantasma" tamano="sm" (pulsado)="mover.emit(c)"><span aria-hidden="true">Mover a…</span><span class="sr">Mover la conversación con {{ c.nombreCliente }} a otra carpeta</span></ap-boton>
+          <ap-boton variante="fantasma" tamano="sm" icono="carpeta" title="Mover a otra carpeta" (pulsado)="mover.emit(c)"><span class="sr">Mover la conversación con {{ c.nombreCliente }} a otra carpeta</span></ap-boton>
         </li>
       }
     </ul>

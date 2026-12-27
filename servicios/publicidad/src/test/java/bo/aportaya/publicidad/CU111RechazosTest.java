@@ -15,11 +15,13 @@ class CU111RechazosTest extends EscenarioDeCampana {
     void rechazaRPUB02() {
         // La cuenta tiene limite de 9.000 y ya consumio 8.900: quedan 100, y una
         // campana de 500 no cabe. El limite es del mes, no de la campana.
-        dsl.execute("UPDATE publicidad.cuenta_publicitaria SET saldo_consumido_mes = 8900.00 WHERE id = ?", cuentaId);
+        dsl.execute(
+                "UPDATE publicidad.cuenta_publicitaria SET saldo_consumido_mes = 8900.00, mes_consumido = to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM') WHERE id = ?",
+                cuentaId);
         var creada = transaccion.execute(t -> campanaCU.crear(campana("500.00", "50.00", "10.00", "CPM"), operaciones));
 
         assertThatThrownBy(
-                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones)))
+                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("excede lo disponible del mes"));
 
         // Y una cuenta que no esta ACTIVA no toma campanas: denegar por omision.
@@ -69,5 +71,84 @@ class CU111RechazosTest extends EscenarioDeCampana {
                         """,
                         "ESP-CERO-" + UUID.randomUUID().toString().substring(0, 6)))
                 .contains("ck_espacio_pub_capacidad");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · AP-CU111-05 · una campana en una moneda distinta a la de su cuenta no se crea ni se aprueba")
+    void monedaDeOtraCuenta() {
+        var enBob = campana("500.00", "50.00", "20.00", "CPM");
+        var enUsd = new bo.aportaya.publicidad.aplicacion.CU111CrearCampana.Entrada(
+                enBob.cuentaPublicitariaId(),
+                enBob.nombre(),
+                enBob.objetivo(),
+                enBob.presupuestoTotal(),
+                "USD",
+                enBob.fechaInicio(),
+                enBob.fechaFin(),
+                enBob.conjuntos());
+        assertThatThrownBy(() -> transaccion.execute(t -> campanaCU.crear(enUsd, operaciones)))
+                .hasMessageContaining("es en BOB");
+
+        var creada = transaccion.execute(t -> campanaCU.crear(enBob, operaciones));
+        dslFixtura.execute(
+                "UPDATE publicidad.campana_publicitaria SET moneda = 'USD' WHERE id = ?",
+                creada.campanaPublicitariaId());
+        assertThatThrownBy(
+                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), aprobadora)))
+                .hasMessageContaining("es en BOB");
+    }
+
+    @Test
+    @DisplayName("Dada una campaña en revisión · Cuando intenta aprobarla la misma persona que la creó"
+            + " · Entonces responde 422 APROBADOR_ES_QUIEN_LA_CREO y sigue en revisión")
+    void quienLaCreaNoLaAprueba() {
+        var creada = transaccion.execute(t -> campanaCU.crear(campana("500.00", "50.00", "10.00", "CPM"), operaciones));
+        UUID id = creada.campanaPublicitariaId();
+
+        assertThatThrownBy(() -> transaccion.execute(t -> campanaCU.aprobar(id, operaciones)))
+                .satisfies(e -> assertThat(raizDe(e)).contains("R-PUB-43"));
+        assertThat(dsl.fetchOne("SELECT estado FROM publicidad.campana_publicitaria WHERE id = ?", id)
+                        .get(0, String.class))
+                .isEqualTo("EN_REVISION");
+
+        // Otra persona si.
+        assertThat(transaccion.execute(t -> campanaCU.aprobar(id, aprobadora)).estado())
+                .isEqualTo("ACTIVA");
+    }
+
+    @Test
+    @DisplayName("rechaza por R-PUB-43")
+    void rechazaRPUB43() {
+        var creada = transaccion.execute(t -> campanaCU.crear(campana("500.00", "50.00", "10.00", "CPM"), operaciones));
+
+        assertThat(rechazaLaBase(
+                        "UPDATE publicidad.campana_publicitaria SET estado = 'ACTIVA', aprobada_por = creada_por WHERE id = ?",
+                        creada.campanaPublicitariaId()))
+                .contains("ck_campana_pub_cuatro_ojos");
+    }
+
+    @Test
+    @DisplayName("Dada una campaña de antes, sin autor registrado · Cuando alguien la aprueba"
+            + " · Entonces responde 422 CAMPANA_SIN_AUTOR, sigue en revisión y se puede rechazar")
+    void sinAutorNoSeAprueba() {
+        UUID id = transaccion
+                .execute(t -> campanaCU.crear(campana("500.00", "50.00", "10.00", "CPM"), operaciones))
+                .campanaPublicitariaId();
+        borrarElAutor(id);
+
+        assertThatThrownBy(() -> transaccion.execute(t -> campanaCU.aprobar(id, aprobadora)))
+                .satisfies(e -> assertThat(raizDe(e)).contains("no tiene autor registrado"));
+        assertThat(rechazaLaBase(
+                        "UPDATE publicidad.campana_publicitaria SET estado = 'ACTIVA', aprobada_por = gen_random_uuid() WHERE id = ?",
+                        id))
+                .contains("no tiene autor registrado");
+        assertThat(rechazaLaBase(
+                        "UPDATE publicidad.campana_publicitaria SET creada_por = gen_random_uuid() WHERE id = ?", id))
+                .contains("no se cambia");
+        assertThat(transaccion
+                        .execute(t -> campanaCU.rechazar(id, "Es de antes", aprobadora))
+                        .estado())
+                .isEqualTo("RECHAZADA");
     }
 }

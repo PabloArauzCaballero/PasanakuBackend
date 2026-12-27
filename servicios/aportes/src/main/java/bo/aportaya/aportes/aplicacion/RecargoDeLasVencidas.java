@@ -2,6 +2,7 @@ package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.RecargoDeMora;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.RecargoPorDescargoRepositorio;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -24,6 +25,7 @@ final class RecargoDeLasVencidas {
 
     private final ObligacionRepositorio obligaciones;
     private final Outbox outbox;
+    private final RecargoPorDescargoRepositorio desestimados = new RecargoPorDescargoRepositorio();
 
     RecargoDeLasVencidas(ObligacionRepositorio obligaciones, Outbox outbox) {
         this.obligaciones = obligaciones;
@@ -33,6 +35,7 @@ final class RecargoDeLasVencidas {
     /** Los recargos creados hoy; ninguno para la obligacion sin politica o con recargo cero. */
     List<UUID> generar(DSLContext dsl, LocalDate hoy, UUID traza) {
         List<UUID> generados = new ArrayList<>();
+        desestimados.turno(dsl);
         for (UUID obligacionId : obligaciones.vencidasSinRecargo(dsl, hoy)) {
             var obligacion = obligaciones.ver(dsl, obligacionId).orElseThrow();
             var politica = obligaciones.politicaDe(dsl, Optional.of(obligacion.grupoId()));

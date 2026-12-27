@@ -1,8 +1,10 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
+import bo.aportaya.aportes.infraestructura.CuotasDelRetiradoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio.Obligacion;
+import bo.aportaya.aportes.infraestructura.RecargoPorDescargoRepositorio;
 import bo.aportaya.plataforma.dominio.Dinero;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -20,6 +22,8 @@ public class DevolucionDeUnPago {
 
     private final ObligacionRepositorio obligaciones;
     private final MoraDeCuotasVencidas mora;
+    private final CuotasDelRetiradoRepositorio retirados = new CuotasDelRetiradoRepositorio();
+    private final RecargoPorDescargoRepositorio desestimados = new RecargoPorDescargoRepositorio();
 
     public DevolucionDeUnPago(ObligacionRepositorio obligaciones, MoraDeCuotasVencidas mora) {
         this.obligaciones = obligaciones;
@@ -35,6 +39,22 @@ public class DevolucionDeUnPago {
                 obligacion.saldo().cubiertoPorGarantia());
         String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
         obligaciones.revertirPago(dsl, obligacion.id(), monto, estadoSinMora);
-        return mora.alMoverElSaldo(dsl, obligacion.id(), estadoSinMora, disparador, correlationId);
+        return yaRestado(dsl, obligacion.id(), estadoSinMora, disparador, correlationId);
+    }
+
+    /** Lo que sigue a restar el pago, para quien ya lo resto con su propia precondicion. */
+    String yaRestado(DSLContext dsl, UUID obligacionId, String estadoSinMora, String disparador, UUID correlationId) {
+        // El recargo de un atraso desestimado: devuelto o sin debitar, no se vuelve a cobrar.
+        if (desestimados.improcedente(dsl, obligacionId) && retirados.anular(dsl, obligacionId)) {
+            return obligaciones.ver(dsl, obligacionId).orElseThrow().estado();
+        }
+        // Se fue del grupo y se le devolvio: esa cuota no se le vuelve a cobrar. La compensacion no entra: ahi el pago
+        // nunca se hizo.
+        if (!MoraDeCuotasVencidas.POR_COMPENSACION.equals(disparador)
+                && retirados.seRetiro(dsl, obligacionId, AnularCuotasDelRetirado.MARCA_DE_RETIRO)
+                && retirados.anular(dsl, obligacionId)) {
+            return obligaciones.ver(dsl, obligacionId).orElseThrow().estado();
+        }
+        return mora.alMoverElSaldo(dsl, obligacionId, estadoSinMora, disparador, correlationId);
     }
 }

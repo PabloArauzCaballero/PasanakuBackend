@@ -140,6 +140,11 @@ class AvisoInternoRepositorioTest extends BaseDeNotificaciones {
         Optional<AvisoInterno> marcado =
                 transaccion.execute(s -> avisos.marcarLeido(delRol.getId(), Set.of(rol), contextoDe(operadorDelRol)));
         assertThat(marcado).isPresent();
+        assertThat(marcado.get().getLeidoPor()).isEqualTo(operadorDelRol);
+
+        // Otra persona del mismo rol lo abre despues: queda quien lo vio primero.
+        var segunda = transaccion.execute(s -> avisos.marcarLeido(delRol.getId(), Set.of(rol), ctx));
+        assertThat(segunda.orElseThrow().getLeidoPor()).isEqualTo(operadorDelRol);
     }
 
     @Test

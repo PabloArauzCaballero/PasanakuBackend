@@ -1,9 +1,11 @@
 package bo.aportaya.plataforma.datos;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -21,6 +23,13 @@ class DatosTest {
         assertThatThrownBy(() -> datos.conContexto(ctx, dsl -> "no deberia llegar"))
                 .isInstanceOf(SinTransaccion.class)
                 .hasMessageContaining("transaccion abierta");
+    }
+
+    @Test
+    @DisplayName(
+            "Es un defecto del servicio y no una regla: si fuera ErrorDeDominio, su mensaje le llegaria a la persona")
+    void sinTransaccionNoEsUnaReglaDelDominio() {
+        assertThat(new SinTransaccion()).isNotInstanceOf(ErrorDeDominio.class);
     }
 
     @Test

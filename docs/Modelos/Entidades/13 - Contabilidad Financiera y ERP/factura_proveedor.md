@@ -8,9 +8,9 @@ clase: FacturaProveedor
 modulo: "13 — Contabilidad Financiera y ERP"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 14
-fk_salientes: 5
-fk_entrantes: 2
+columnas: 17
+fk_salientes: 7
+fk_entrantes: 4
 append_only: true
 ---
 
@@ -34,8 +34,11 @@ append_only: true
 | `monto_pagado` | DECIMAL(14,2) | — | no | — |
 | `saldo_pendiente` | DECIMAL(14,2) | — | no | GENERATED |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
+| `registrada_por` | UUID | FK | sí | FK, NULL |
 | `aprobada_por` | UUID | FK | sí | FK, NULL |
 | `asiento_contable_id` | UUID | FK | sí | FK, NULL, M3 |
+| `correccion_de` | UUID | — | sí | NULL |
+| `cuenta_gasto_id` | UUID | FK | sí | FK, NULL, M3 |
 
 ## Reglas del catálogo
 
@@ -46,7 +49,7 @@ append_only: true
 | `ck_factura_proveedor_aprobacion` | CHECK | `aprobada_por`, `estado` |
 | `ck_factura_proveedor_pagado` | CHECK | `monto`, `monto_pagado` |
 | `ck_factura_proveedor_vencimiento` | CHECK | `fecha_emision`, `fecha_vencimiento` |
-| `uq_factura_proveedor_numero` | UNIQUE | `tercero_comercial_id`, `numero_factura` |
+| `uq_factura_proveedor_numero` | UNIQUE | expresión |
 
 ## Claves foráneas salientes
 
@@ -55,7 +58,9 @@ append_only: true
 | `aprobada_por` | [[usuario]] | ↗ 01 | sí | [[factura_proveedor.aprobada_por → usuario]] |
 | `asiento_contable_id` | [[asiento_contable]] | ↗ 03 | sí | [[factura_proveedor.asiento_contable_id → asiento_contable]] |
 | `centro_costo_id` | [[centro_costo]] | 13 | sí | [[factura_proveedor.centro_costo_id → centro_costo]] |
+| `cuenta_gasto_id` | [[cuenta_contable]] | ↗ 03 | sí | [[factura_proveedor.cuenta_gasto_id → cuenta_contable]] |
 | `orden_compra_id` | [[orden_compra]] | 13 | sí | [[factura_proveedor.orden_compra_id → orden_compra]] |
+| `registrada_por` | [[usuario]] | ↗ 01 | sí | [[factura_proveedor.registrada_por → usuario]] |
 | `tercero_comercial_id` | [[tercero_comercial]] | 13 | no | [[factura_proveedor.tercero_comercial_id → tercero_comercial]] |
 
 ## Referenciada por
@@ -63,11 +68,13 @@ append_only: true
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[activo_fijo]] | `factura_proveedor_id` | 13 | [[activo_fijo.factura_proveedor_id → factura_proveedor]] |
+| [[aprobacion_factura_proveedor]] | `factura_proveedor_id` | 13 | [[aprobacion_factura_proveedor.factura_proveedor_id → factura_proveedor]] |
+| [[ejecucion_presupuestaria]] | `factura_proveedor_id` | 13 | [[ejecucion_presupuestaria.factura_proveedor_id → factura_proveedor]] |
 | [[pago_a_proveedor]] | `factura_proveedor_id` | 13 | [[pago_a_proveedor.factura_proveedor_id → factura_proveedor]] |
 
 ## Entidades vecinas
 
-[[activo_fijo]] · [[asiento_contable]] · [[centro_costo]] · [[orden_compra]] · [[pago_a_proveedor]] · [[tercero_comercial]] · [[usuario]]
+[[activo_fijo]] · [[aprobacion_factura_proveedor]] · [[asiento_contable]] · [[centro_costo]] · [[cuenta_contable]] · [[ejecucion_presupuestaria]] · [[orden_compra]] · [[pago_a_proveedor]] · [[tercero_comercial]] · [[usuario]]
 
 ## Ver también
 

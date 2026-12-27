@@ -1,0 +1,13 @@
+$ grep "todavia no disponible" en el contrato y en el catalogo del backoffice
+ico de la cuota esta encendido en una participacion propia (todavia no disponible)
+      summary: Pago automatico de la cuota (todavia no disponible; solo se puede apagar)
+        TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se
+ico de la cuota esta encendido en una participacion propia (todavia no disponible)",
+    "proposito": "Pago automatico de la cuota (todavia no disponible; solo se puede apagar)",
+    "explicacionNegocio": "TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se
+verificar_boveda rc=0
+verificar_seguridad rc=0
+verificar_criterios rc=0
+verificar_matriz_negativa rc=0
+verificar_narrativas rc=0
+verificar_rol_real rc=0

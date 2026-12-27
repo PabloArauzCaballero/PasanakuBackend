@@ -42,6 +42,22 @@ final class MapeoDeGrupos {
                 .toList();
     }
 
+    /** El pedido de retiro de esa persona, con la clave que ampara el reintento. */
+    static bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro pedidoDeRetiro(
+            java.util.UUID participanteId,
+            bo.aportaya.grupos.web.generado.modelo.EntradaRetiro cuerpo,
+            java.util.UUID clave,
+            bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.EstadoDePagos pagos,
+            java.time.OffsetDateTime aportesLeidosEn) {
+        return entradaDeRetiro(
+                        participanteId,
+                        cuerpo.getMotivo(),
+                        java.util.Optional.ofNullable(cuerpo.getMontoQueVio()),
+                        pagos,
+                        aportesLeidosEn)
+                .conClave(clave);
+    }
+
     /**
      * El retiro, con la plata que ya puso y la que debe.
      *
@@ -51,17 +67,33 @@ final class MapeoDeGrupos {
      */
     static bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro entradaDeRetiro(
             java.util.UUID participanteId,
-            bo.aportaya.grupos.web.generado.modelo.EntradaRetiro cuerpo,
+            String motivo,
+            java.util.Optional<bo.aportaya.grupos.web.generado.modelo.Dinero> loQueVio,
             bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.EstadoDePagos pagos,
             java.time.OffsetDateTime aportesLeidosEn) {
         var moneda = bo.aportaya.plataforma.dominio.Moneda.valueOf(pagos.moneda());
         return new bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro(
                 participanteId,
-                cuerpo.getMotivo(),
+                motivo,
                 aportesLeidosEn,
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.totalAportado(), moneda),
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.deudaVigente(), moneda),
-                bo.aportaya.plataforma.dominio.Dinero.de(pagos.porAportar(), moneda));
+                bo.aportaya.plataforma.dominio.Dinero.de(pagos.vencido(), moneda),
+                bo.aportaya.plataforma.dominio.Dinero.de(pagos.porAportar(), moneda),
+                pagos.pagoEnProceso(),
+                loQueVio.map(d -> bo.aportaya.plataforma.dominio.Dinero.de(
+                        d.getMonto(),
+                        bo.aportaya.plataforma.dominio.Moneda.valueOf(
+                                d.getMoneda().getValue()))));
+    }
+
+    static org.springframework.http.ResponseEntity<bo.aportaya.grupos.web.generado.modelo.SalidaRetiro> retirado(
+            java.util.UUID solicitudId, String posicion) {
+        var respuesta = new bo.aportaya.grupos.web.generado.modelo.SalidaRetiro();
+        respuesta.setSolicitudId(solicitudId);
+        respuesta.setPosicion(bo.aportaya.grupos.web.generado.modelo.SalidaRetiro.PosicionEnum.fromValue(posicion));
+        return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
+                .body(respuesta);
     }
 
     /** Lee el campo deprecado solo para rechazarlo si nombra a otro; se borra con el campo (2027-02-28). */

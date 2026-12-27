@@ -38,18 +38,22 @@ public class CU63Acordar {
     private final AcuerdoRepositorio acuerdos;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final InterruptoresDeGrupos interruptores;
 
-    public CU63Acordar(Datos datos, AcuerdoRepositorio acuerdos, Outbox outbox, Reloj reloj) {
+    public CU63Acordar(
+            Datos datos, AcuerdoRepositorio acuerdos, Outbox outbox, Reloj reloj, InterruptoresDeGrupos interruptores) {
         this.datos = datos;
         this.acuerdos = acuerdos;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.interruptores = interruptores;
     }
 
     @Transactional
     public UUID proponer(EntradaPropuesta entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         TipoDeAcuerdo tipo = TipoDeAcuerdo.deContrato(entrada.tipo());
+        interruptores.exigir(tipo);
 
         return datos.conContexto(ctx, dsl -> {
             // No se vota dos veces lo mismo en paralelo: dos votaciones abiertas
@@ -89,6 +93,8 @@ public class CU63Acordar {
         return datos.conContexto(ctx, dsl -> {
             var acuerdo = acuerdos.porId(dsl, acuerdoId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(63, 1), "Ese acuerdo no existe."));
+
+            interruptores.exigir(TipoDeAcuerdo.valueOf(acuerdo.tipo()));
 
             if (!"ABIERTO".equals(acuerdo.estado()) || ahora.isAfter(acuerdo.cierraEn())) {
                 throw new ErrorDeNegocio(CodigoError.de(63, 4), "La votacion ya esta cerrada.");
@@ -155,6 +161,43 @@ public class CU63Acordar {
                                     TipoDeAcuerdo.valueOf(acuerdo.tipo()).aContrato()),
                             UUID.fromString(ctx.traza().id())));
             return estado;
+        });
+    }
+
+    /**
+     * Cancela una votacion abierta; anda tambien con los interruptores apagados. Solo quien la propuso o quien
+     * administra el grupo. Repetirlo devuelve lo mismo sin volver a emitir.
+     */
+    @Transactional
+    public String cancelar(UUID acuerdoId, boolean administra, ContextoSesion ctx) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+
+        return datos.conContexto(ctx, dsl -> {
+            var acuerdo = acuerdos.porId(dsl, acuerdoId)
+                    .filter(a -> administra || acuerdos.loPropuso(dsl, acuerdoId, ctx.usuarioId()))
+                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(63, 1), "Ese acuerdo no existe."));
+            if (!acuerdos.cancelar(dsl, acuerdoId, ahora)) {
+                return acuerdos.porId(dsl, acuerdoId)
+                        .map(AcuerdoRepositorio.Acuerdo::estado)
+                        .filter(AcuerdoRepositorio.CANCELADO::equals)
+                        .orElseThrow(() -> new ErrorDeNegocio(
+                                CodigoError.de(63, 8), "Esa votación ya terminó: no se puede cancelar."));
+            }
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            "grupos.acuerdo_resuelto",
+                            "acuerdo",
+                            acuerdoId,
+                            Map.of(
+                                    "grupoId",
+                                    acuerdo.grupoId().toString(),
+                                    "estado",
+                                    AcuerdoRepositorio.CANCELADO,
+                                    "tipo",
+                                    TipoDeAcuerdo.valueOf(acuerdo.tipo()).aContrato()),
+                            UUID.fromString(ctx.traza().id())));
+            return AcuerdoRepositorio.CANCELADO;
         });
     }
 

@@ -7,6 +7,8 @@ import bo.aportaya.transparencia.infraestructura.clientes.GruposPorHttp;
 import java.util.UUID;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Perfil del integrante (2026-10-21): la reputacion de una persona, solo para quien esta en el mismo grupo (decision
@@ -22,17 +24,22 @@ public class ConsultarPerfilEnGrupo {
 
     private final GruposPorHttp grupos;
     private final PerfilEnGrupoRepositorio perfiles;
+    private final TransactionTemplate lectura;
 
-    public ConsultarPerfilEnGrupo(GruposPorHttp grupos, PerfilEnGrupoRepositorio perfiles) {
+    public ConsultarPerfilEnGrupo(
+            GruposPorHttp grupos, PerfilEnGrupoRepositorio perfiles, PlatformTransactionManager transacciones) {
         this.grupos = grupos;
         this.perfiles = perfiles;
+        this.lectura = new TransactionTemplate(transacciones);
+        this.lectura.setReadOnly(true);
     }
 
     public PerfilDeReputacionEnGrupo ejecutar(UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
         if (!grupos.compartenGrupo(grupoId, usuarioId)) {
             throw new AccessDeniedException("no comparte el grupo");
         }
-        PerfilDeReputacionEnGrupo perfil = perfiles.de(usuarioId, ctx);
+        // Se abre recien aca: la pregunta a grupos ya termino y no retiene una conexion.
+        PerfilDeReputacionEnGrupo perfil = lectura.execute(t -> perfiles.de(usuarioId, ctx));
         return usuarioId.equals(ctx.usuarioId()) ? perfil : perfil.sinPuntaje();
     }
 }

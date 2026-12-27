@@ -82,3 +82,10 @@ El adaptador real **no** debe devolver `registraOrdenPorCobro() = true` hasta qu
 - El doble conserva los estados `PENDIENTE`/`PAGADO`; no hay proveedor real del que copiar más estados ni errores.
 - El aviso concilia el pago ya registrado; no acredita saldo (eso es de `nucleo-financiero`).
 - El doble guarda sus órdenes en memoria: un reinicio las olvida.
+
+## Recargas de saldo (`nucleo-financiero`)
+
+- El puerto es `dominio/puertos/ProveedorDeRecargas`. A una recarga vencida se le sigue preguntando al banco cada 15 minutos durante 72 horas (`RECARGA_VENCIDAS_CADA`, `RECARGA_VENCIDAS_PLAZO`). Al elegir la
+  pasarela, el plazo tiene que ser mayor que lo que ella tarde como máximo en confirmar un cobro.
+- `transaccionProveedor` identifica el cobro: tiene que ser distinta en cada pago, aunque sean de la misma recarga. Con ella se evita sumar dos veces la misma plata.
+- `liquidadaEn` es la fecha en que la persona pagó: decide los topes y el mes que se informa a la UIF.

@@ -48,8 +48,9 @@ y toma la version nueva en la corrida siguiente.
 | 3 | Una falla marcaba el log y **desplegaba igual** | Con una falla no se despliega, y el log dice cuales fueron |
 | 4 | Los fronts no conocian `packages/tutoriales` | Entra en el disparador, junto con `ui` y `tokens` |
 | 5 | Un cambio de contrato no tocaba el movil | Un cambio en `servicios/*/openapi/` lo reconstruye |
+| 6 | La app web de TEST salia sin «Simular carga» y nadie se enteraba | Se le pasa `PAGOS_DE_PRUEBA=true` a `construir-movil-web.sh` y, si la imagen sale sin el boton, el log lo avisa. **Paso a mano:** ese guion no esta en el repositorio; a su `docker build` hay que agregarle `--build-arg PAGOS_DE_PRUEBA=true` |
 
-Los cinco salen de fallas medidas, no de prolijidad. El detalle de cada una esta en
+Los cinco primeros salen de fallas medidas, no de prolijidad. El detalle de cada una esta en
 `despliegue/TEST.md` y en los comentarios del propio guion.
 
 ## Lo que sigue sin estar cubierto

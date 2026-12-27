@@ -103,7 +103,7 @@ public class InversionesController implements InversionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("INVERSIONES_SINCRONIZAR")
     public ResponseEntity<SalidaSincronizacion> sincronizarCatalogoDeInversion(UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-120", "sincronizacion");
         return ResponseEntity.ok(operaciones.catalogo(idempotencyKey, sesion.actual()));
@@ -162,21 +162,21 @@ public class InversionesController implements InversionesApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("INVERSIONES_SINCRONIZAR")
     public ResponseEntity<SalidaSincronizacion> sincronizarValoresDeCuota(UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-123", "valores-cuota");
         return ResponseEntity.ok(operaciones.valores(idempotencyKey, sesion.actual()));
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("INVERSIONES_PROCESAR")
     public ResponseEntity<SalidaDevengo> correrDevengoDeDpf(UUID idempotencyKey, EntradaDevengo cuerpo) {
         Traza.marcarCasoDeUso("CU-123", cuerpo.getFecha().toString());
         return ResponseEntity.ok(operaciones.devengo(idempotencyKey, cuerpo.getFecha(), sesion.actual()));
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("INVERSIONES_PROCESAR")
     public ResponseEntity<ListaDeCorridas> listarCorridasDeInversiones(String operacion, Integer limite) {
         Traza.marcarCasoDeUso("CU-123", "corridas");
         return ResponseEntity.ok(operaciones.corridas(operacion, limite, sesion.actual()));
@@ -215,7 +215,7 @@ public class InversionesController implements InversionesApi {
 
     // ------------------------------------------------------------------ CU-122 / 126 / 127 / 129 --
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("INVERSIONES_PROCESAR")
     public ResponseEntity<SalidaReintento> reintentarInstruccionesAlLibro(
             UUID idempotencyKey, EntradaReintento cuerpo) {
         Traza.marcarCasoDeUso("CU-122", "reintento");

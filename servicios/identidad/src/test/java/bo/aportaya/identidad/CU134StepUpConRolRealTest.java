@@ -47,7 +47,14 @@ class CU134StepUpConRolRealTest extends EscenarioDeCU134 {
                 OffsetDateTime.now().plusMinutes(5));
         var repo = new MedidasDeCuentaRepositorio();
         consultaReal = new CU134ConsultarParticipante(
-                datos, new ParticipantesRepositorio(), repo, firmaDoble, Reloj.delSistema());
+                datos,
+                new ParticipantesRepositorio(),
+                repo,
+                firmaDoble,
+                Reloj.delSistema(),
+                Avisos.deIdentidad(),
+                120,
+                30);
         medidasReales = new CU134GestionarMedida(
                 datos, repo, new AccesosRepositorio(), firmaDoble, new Outbox("identidad"), Reloj.delSistema());
     }

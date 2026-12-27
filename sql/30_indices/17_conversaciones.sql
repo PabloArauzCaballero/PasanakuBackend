@@ -125,3 +125,77 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_boleto_tiempo_real_hash_boleto
 
 CREATE INDEX IF NOT EXISTS ix_boleto_tiempo_real_vence_en
   ON conversaciones.boleto_tiempo_real (vence_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ticket_atencion_codigo
+  ON conversaciones.ticket_atencion (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_ticket_atencion_persona_id
+  ON conversaciones.ticket_atencion (persona_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ticket_atencion_persona_id_id_cliente
+  ON conversaciones.ticket_atencion (persona_id, id_cliente);
+
+CREATE INDEX IF NOT EXISTS ix_ticket_atencion_estado
+  ON conversaciones.ticket_atencion (estado);
+
+CREATE INDEX IF NOT EXISTS ix_ticket_atencion_asignado_a
+  ON conversaciones.ticket_atencion (asignado_a);
+
+CREATE INDEX IF NOT EXISTS ix_ticket_atencion_ultimo_movimiento_en
+  ON conversaciones.ticket_atencion (ultimo_movimiento_en);
+
+CREATE INDEX IF NOT EXISTS ix_ticket_atencion_proximo_vencimiento_en
+  ON conversaciones.ticket_atencion (proximo_vencimiento_en);
+
+CREATE INDEX IF NOT EXISTS ix_ticket_atencion_resuelto_en
+  ON conversaciones.ticket_atencion (resuelto_en);
+
+CREATE INDEX IF NOT EXISTS ix_mensaje_ticket_ticket_atencion_id
+  ON conversaciones.mensaje_ticket (ticket_atencion_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_mensaje_ticket_ticket_atencion_id_secuencia
+  ON conversaciones.mensaje_ticket (ticket_atencion_id, secuencia);
+
+CREATE INDEX IF NOT EXISTS ix_mensaje_ticket_autor_id
+  ON conversaciones.mensaje_ticket (autor_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_mensaje_ticket_autor_id_id_cliente
+  ON conversaciones.mensaje_ticket (autor_id, id_cliente);
+
+CREATE INDEX IF NOT EXISTS ix_nota_ticket_ticket_atencion_id
+  ON conversaciones.nota_ticket (ticket_atencion_id);
+
+CREATE INDEX IF NOT EXISTS ix_nota_ticket_autor_id
+  ON conversaciones.nota_ticket (autor_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_nota_ticket_autor_id_id_cliente
+  ON conversaciones.nota_ticket (autor_id, id_cliente);
+
+CREATE INDEX IF NOT EXISTS ix_evento_ticket_ticket_atencion_id
+  ON conversaciones.evento_ticket (ticket_atencion_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_ticket_ticket_atencion_id_version
+  ON conversaciones.evento_ticket (ticket_atencion_id, version);
+
+CREATE INDEX IF NOT EXISTS ix_adjunto_ticket_ticket_atencion_id
+  ON conversaciones.adjunto_ticket (ticket_atencion_id);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'conversaciones' AND c.relname = 'uq_adjunto_ticket_mensaje_ticket_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX conversaciones.uq_adjunto_ticket_mensaje_ticket_id;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_adjunto_ticket_mensaje_ticket_id
+  ON conversaciones.adjunto_ticket (mensaje_ticket_id);
+
+CREATE INDEX IF NOT EXISTS ix_adjunto_ticket_subido_por
+  ON conversaciones.adjunto_ticket (subido_por);
+
+CREATE INDEX IF NOT EXISTS ix_adjunto_ticket_estado
+  ON conversaciones.adjunto_ticket (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_operador_soporte_operador_id
+  ON conversaciones.operador_soporte (operador_id);

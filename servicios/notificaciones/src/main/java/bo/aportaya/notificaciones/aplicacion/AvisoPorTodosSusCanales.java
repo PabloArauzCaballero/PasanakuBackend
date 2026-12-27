@@ -17,6 +17,9 @@ final class AvisoPorTodosSusCanales {
     /** Salen por fuera aunque lleguen tarde: enterarse tarde de un acceso ajeno o de un plazo para defenderse sigue sirviendo. */
     private static final Set<String> SALEN_SIEMPRE = Set.of("SEGURIDAD", "REGULATORIA");
 
+    /** Siguen siendo ciertos y evitan una mora aunque lleguen dias despues: quien no lo lee cree que su cuota se paga sola. */
+    private static final Set<String> VALEN_AUNQUE_TARDEN = Set.of("PAGO_AUTOMATICO_APAGADO");
+
     /** Los canales encendidos por omision, en orden estable. */
     private static final List<Canal> CANALES = Canal.encendidosPorOmision().stream()
             .sorted(Comparator.comparing(Canal::name))
@@ -46,9 +49,10 @@ final class AvisoPorTodosSusCanales {
                 .orElseThrow(() -> new IllegalStateException(
                         "El catalogo no tiene el evento notificable " + aviso.tipo() + " activo"));
         var politica = notificaciones.evento(dsl, evento).orElseThrow();
-        List<String> permitidos = viejo && !SALEN_SIEMPRE.contains(politica.categoria())
-                ? List.of(Canal.IN_APP.name())
-                : politica.canalesPermitidos();
+        List<String> permitidos =
+                viejo && !SALEN_SIEMPRE.contains(politica.categoria()) && !VALEN_AUNQUE_TARDEN.contains(aviso.tipo())
+                        ? List.of(Canal.IN_APP.name())
+                        : politica.canalesPermitidos();
         for (Canal canal : CANALES) {
             if (permitidos.contains(canal.name())) {
                 cu80.prepararEn(

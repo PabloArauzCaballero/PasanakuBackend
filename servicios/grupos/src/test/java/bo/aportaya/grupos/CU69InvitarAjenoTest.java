@@ -27,14 +27,42 @@ class CU69InvitarAjenoTest extends BaseDeCU69 {
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-07"));
-        assertThatThrownBy(() -> invitar(grupo, ajeno, "+59176000099", false, false))
+        assertThatThrownBy(() -> invitar(grupo, ajeno, "+59176000099", false))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-07"));
 
         assertThat(invitacionesDe(grupo)).as("la invitacion ajena no existe").isEqualTo(antes);
         // Limite: quien SI es del grupo invita (la negativa no es un 422 para todos).
-        assertThat(invitar(grupo, miembro, "+59176000098", false, false).invitacionId())
-                .isPresent();
+        assertThat(invitar(grupo, miembro, "+59176000098", false).invitacionId())
+                .isNotNull();
+    }
+
+    @Test
+    @DisplayName("rechaza a un integrante que no administra el grupo: no invita ni pasa la comprobacion para revocar")
+    void integranteQueNoAdministraNoInvita() {
+        UUID grupo = grupoConCupoLibre();
+        UUID administra = participanteActivo(grupo);
+        UUID integrante = (UUID) dslFixtura
+                .fetchOne(
+                        "SELECT usuario_id FROM grupos.participante WHERE grupo_id = ? AND estado = 'ACTIVO' AND NOT es_organizador LIMIT 1",
+                        grupo)
+                .get(0);
+        int antes = invitacionesDe(grupo);
+
+        for (org.assertj.core.api.ThrowableAssert.ThrowingCallable intento :
+                java.util.List.<org.assertj.core.api.ThrowableAssert.ThrowingCallable>of(
+                        () -> transaccion.executeWithoutResult(
+                                t -> invitar.comprobarEmisor(grupo, contexto(integrante))),
+                        () -> transaccion.executeWithoutResult(
+                                t -> invitar.comprobarAdministrador(grupo, contexto(integrante))),
+                        () -> invitar(grupo, integrante, "+59176000097", false))) {
+            assertThatThrownBy(intento).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                            e.codigo().valor())
+                    .isEqualTo("AP-CU69-07"));
+        }
+
+        assertThat(invitacionesDe(grupo)).isEqualTo(antes);
+        transaccion.executeWithoutResult(t -> invitar.comprobarAdministrador(grupo, contexto(administra)));
     }
 }

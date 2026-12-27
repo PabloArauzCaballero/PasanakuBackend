@@ -18,7 +18,7 @@ export type Escenario = 'correcto' | 'vacia' | 'tope' | 'ventas' | 'caida'
  * `leerBandeja` responde 503 a `listarBandejaDelSocio` (relectura que falla); `enviarPersisteYCae` GUARDA el
  * mensaje y después corta la respuesta (status 0): el caso «el servidor guardó y la respuesta se perdió».
  */
-export type Falla = 'leerMensajes' | 'enviar' | 'enviarPersisteYCae' | 'preferencias' | 'leerBandeja'
+export type Falla = 'adjunto' | 'leerMensajes' | 'enviar' | 'enviarPersisteYCae' | 'preferencias' | 'leerBandeja'
 
 export interface BackendDoble {
   readonly interceptor: HttpInterceptorFn
@@ -126,7 +126,8 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
       return ok(conv.silencio)
     }
     if (resto === '/lectura') return ok({ conversacionId: conv.conversacionId, ultimaSecuenciaEntregada: conv.ultimaSecuencia, ultimaSecuenciaLeida: Number(cuerpo['hastaSecuencia']) })
-    if (resto.startsWith('/adjuntos/')) return ok({ url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="silver"/><path d="M40 170l70-80 50 55 40-35 80 60z" fill="gray"/></svg>', venceEn: new Date(Date.now() + 300_000).toISOString() })
+    if (resto.startsWith('/adjuntos/') && fallas.has('adjunto')) return error(503, 'AP-CU152-07')
+    if (/^\/adjuntos\/[^/]+\/contenido$/.test(resto)) return ok(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="silver"/><path d="M40 170l70-80 50 55 40-35 80 60z" fill="gray"/></svg>'], { type: 'image/svg+xml' }))
     if (resto === '/eventos') {
       // Feed del doble: un MENSAJE_NUEVO por cada mensaje con versión posterior a `desdeVersion`.
       const desde = Number(req.params.get('desdeVersion') ?? 0)

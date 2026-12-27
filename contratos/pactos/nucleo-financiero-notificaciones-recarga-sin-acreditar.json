@@ -1,0 +1,41 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-174: el banco cobro una recarga y no se pudo sumar al saldo (tope superado, otro importe, billetera cerrada, orden cerrada, segundo pago). La plata quedo registrada y la resuelve Tesoreria. Productor: RecibirPagoDeRecarga.",
+ "topico": "aportaya.nucleo_financiero.recarga_sin_acreditar",
+ "tipo": "nucleo_financiero.recarga_sin_acreditar",
+ "agregado": "recarga_sin_acreditar",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "ordenId": "uuid de la orden de recarga",
+  "cuentaBilleteraId": "uuid",
+  "usuarioId": "uuid de quien pago",
+  "monto": "lo que cobro el banco, cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (regla 91.1.2)"
+ },
+ "consumidorExige": [
+  "ordenId",
+  "usuarioId",
+  "monto",
+  "moneda"
+ ],
+ "ejemplo": {
+  "ordenId": "e6000000-0000-4000-8000-000000000011",
+  "cuentaBilleteraId": "e6000000-0000-4000-8000-000000000012",
+  "usuarioId": "e6000000-0000-4000-8000-000000000013",
+  "monto": "100.00",
+  "moneda": "BOB"
+ },
+ "garantias": [
+  "sale en la misma transaccion que registra la recarga (outbox)",
+  "puede llegar mas de una vez, con el mismo identificador",
+  "uno por cada cobro del banco: el agregado es el registro y no la orden, que puede recibir un segundo pago",
+  "si despues se acredita, sale nucleo_financiero.recarga_acreditada",
+  "no dice el motivo: es un dato de la persona que el aviso no necesita"
+ ]
+}

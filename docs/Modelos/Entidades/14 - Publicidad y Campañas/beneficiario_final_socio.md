@@ -6,7 +6,7 @@ tabla: beneficiario_final_socio
 clase: BeneficiarioFinalSocio
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 12
+columnas: 13
 fk_salientes: 2
 fk_entrantes: 0
 append_only: false
@@ -29,6 +29,7 @@ append_only: false
 | `expuesto_politicamente` | BOOLEAN | — | no | — |
 | `cribado_id` | UUID | — | sí | NULL, polimorfica |
 | `resultado_cribado` | VARCHAR(25) | — | sí | CK, NULL |
+| `listas_simuladas` | BOOLEAN | — | sí | NULL |
 | `declarado_por` | UUID | FK | no | FK |
 | `declarado_en` | TIMESTAMPTZ | — | no | — |
 | `sustituido_en` | TIMESTAMPTZ | — | sí | NULL |

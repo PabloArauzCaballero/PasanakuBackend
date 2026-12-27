@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  */
 class CU144CargarCatalogoTest extends BaseDeSocios {
 
-    static final byte[] JPEG = ImagenSinMetadatosTest.jpeg(false);
+    static final byte[] JPEG = FotoConMetadatos.jpeg(false);
 
     static byte[] tresImagenes() {
         return zip(Map.of("a.jpg", JPEG, "b.jpg", JPEG, "c.png", png()));
@@ -151,8 +151,7 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
             salidas.add(f.get());
         }
         hilos.shutdown();
-        assertThat(salidas).contains("CONFIRMADA");
-        assertThat(salidas).allMatch(s -> s.equals("CONFIRMADA") || s.equals("AP-CU144-03"));
+        assertThat(salidas).as("las dos reciben la misma respuesta").containsExactly("CONFIRMADA", "CONFIRMADA");
         assertThat(contar("SELECT count(*) FROM publicidad.publicacion_comercial WHERE socio_comercial_id = ?", socio))
                 .isEqualTo(3);
         System.out.println("CONCURRENCIA | confirmarImportacionDeCatalogo x2 en paralelo -> " + salidas
@@ -178,6 +177,28 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         assertThatThrownBy(() ->
                         fixtura.execute("UPDATE publicidad.importacion_catalogo SET estado = 'LISTA' WHERE id = ?", id))
                 .hasMessageContaining("R-PUB-14");
+    }
+
+    @Test
+    @DisplayName("cuadre: el ZIP y las fotos se guardan sin metadatos, y la que no es una foto no se guarda")
+    void elZipSeGuardaSinRastro() throws Exception {
+        UUID socio = socioNuevo();
+        byte[] conRastro = FotoConMetadatos.jpeg(true);
+        byte[] zip = zip(Map.of("a.jpg", conRastro, "b.jpg", conRastro, "c.png", png(), "nota.jpg", new byte[] {1}));
+        cu144.cargar(socio, tresFilas(), zip, UUID.randomUUID().toString(), portal(vinculado(socio, "ADMIN")), false);
+        String guardado = uno(
+                "SELECT clave_objeto_imagenes FROM publicidad.importacion_catalogo WHERE socio_comercial_id = ?",
+                socio);
+        var nombres = new ArrayList<String>();
+        try (var entradas =
+                new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(almacen.objetos.get(guardado)))) {
+            for (var e = entradas.getNextEntry(); e != null; e = entradas.getNextEntry()) {
+                nombres.add(e.getName());
+                assertThat(new String(entradas.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1))
+                        .doesNotContain("GPS-16.4955");
+            }
+        }
+        assertThat(nombres).containsExactly("a.jpg", "b.jpg", "c.png");
     }
 
     @Test

@@ -148,6 +148,30 @@ CREATE INDEX IF NOT EXISTS ix_excepcion_conciliacion_conciliacion_id
 CREATE INDEX IF NOT EXISTS ix_excepcion_conciliacion_estado
   ON aportes.excepcion_conciliacion (estado);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_sin_aplicar_webhook_id
+  ON aportes.pago_sin_aplicar (webhook_id);
+
+CREATE INDEX IF NOT EXISTS ix_pago_sin_aplicar_proveedor_id
+  ON aportes.pago_sin_aplicar (proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_pago_sin_aplicar_orden_cobro_id
+  ON aportes.pago_sin_aplicar (orden_cobro_id);
+
+CREATE INDEX IF NOT EXISTS ix_pago_sin_aplicar_obligacion_id
+  ON aportes.pago_sin_aplicar (obligacion_id);
+
+CREATE INDEX IF NOT EXISTS ix_pago_sin_aplicar_estado
+  ON aportes.pago_sin_aplicar (estado);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_pago_sin_aplicar_pago_sin_aplicar_id
+  ON aportes.resolucion_pago_sin_aplicar (pago_sin_aplicar_id);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_pago_sin_aplicar_estado
+  ON aportes.resolucion_pago_sin_aplicar (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_pago_sin_aplicar_clave_idempotencia
+  ON aportes.resolucion_pago_sin_aplicar (clave_idempotencia);
+
 CREATE INDEX IF NOT EXISTS ix_webhook_pasarela_proveedor_id
   ON aportes.webhook_pasarela (proveedor_id);
 
@@ -195,6 +219,15 @@ CREATE INDEX IF NOT EXISTS ix_movimiento_contable_asiento_id
 
 CREATE INDEX IF NOT EXISTS ix_movimiento_contable_cuenta_id
   ON nucleo_financiero.movimiento_contable (cuenta_id);
+
+CREATE INDEX IF NOT EXISTS ix_hecho_contable_recibido_origen_id
+  ON nucleo_financiero.hecho_contable_recibido (origen_id);
+
+CREATE INDEX IF NOT EXISTS ix_hecho_contable_recibido_recibido_en
+  ON nucleo_financiero.hecho_contable_recibido (recibido_en);
+
+CREATE INDEX IF NOT EXISTS ix_control_saldo_contable_corrido_en
+  ON nucleo_financiero.control_saldo_contable (corrido_en);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_diario_fecha
   ON nucleo_financiero.cierre_diario (fecha);

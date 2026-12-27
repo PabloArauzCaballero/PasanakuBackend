@@ -214,12 +214,17 @@ class CU41Test extends BaseDeCumplimiento {
                         "SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante WHERE transaccion_id = ?",
                         entrada.transaccionId()))
                 .isEqualTo(1);
+        // Un registro y ningun evento: que exista lo sabe solo cumplimiento.
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante WHERE usuario_id = ?",
+                        usuario))
+                .isEqualTo(1);
         assertThat(contar(
                         """
                         SELECT count(*)::int FROM cumplimiento.evento_dominio
-                         WHERE tipo = 'cumplimiento.uif_umbral_alcanzado' AND payload->>'usuarioId' = ?
+                         WHERE tipo LIKE 'cumplimiento.uif%' OR payload::text LIKE '%' || ? || '%'
                         """,
                         usuario.toString()))
-                .isEqualTo(1);
+                .isZero();
     }
 }

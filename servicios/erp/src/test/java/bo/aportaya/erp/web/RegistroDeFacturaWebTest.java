@@ -67,6 +67,15 @@ class RegistroDeFacturaWebTest {
     private CU103FacturaDeProveedor cu103;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104;
 
     @MockitoBean
@@ -77,6 +86,12 @@ class RegistroDeFacturaWebTest {
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero descarga;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto opciones;
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.ConsultarListadosDeErp listados;
@@ -166,5 +181,29 @@ class RegistroDeFacturaWebTest {
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(cu103);
+    }
+
+    @Test
+    @DisplayName(
+            "GET /erp/opciones-de-gasto: 200 con COMPRAS o CUENTAS_POR_PAGAR, 403 con otro permiso, 401 sin sesion")
+    void opcionesDeGasto() throws Exception {
+        var centro = new bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto.Opcion(
+                java.util.UUID.fromString("f0000000-0000-4000-8000-0000000000c1"), "CC-1", "Operaciones");
+        org.mockito.Mockito.when(opciones.consultar(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto.Opciones(
+                        java.util.List.of(centro), java.util.List.of(), false));
+        for (String permiso : new String[] {"CONTABILIDAD_ERP_COMPRAS", "CONTABILIDAD_ERP_CUENTAS_POR_PAGAR"}) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                                    "/erp/opciones-de-gasto")
+                            .with(Sesiones.como("CONTABILIDAD", permiso)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.centros[0].nombre").value("Operaciones"))
+                    .andExpect(jsonPath("$.cuentasDisponibles").value(false));
+        }
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/erp/opciones-de-gasto")
+                        .with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/erp/opciones-de-gasto"))
+                .andExpect(status().isUnauthorized());
     }
 }

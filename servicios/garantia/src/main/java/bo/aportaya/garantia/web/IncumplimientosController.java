@@ -21,6 +21,7 @@ import bo.aportaya.garantia.web.generado.modelo.EntradaResolucionApelacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaResolucionDescargo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaRestriccion;
 import bo.aportaya.garantia.web.generado.modelo.MiExpediente;
+import bo.aportaya.garantia.web.generado.modelo.PaginaDeApelacionesPendientes;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeDescargosPendientes;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeExpedientesSinAviso;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeMisExpedientes;
@@ -107,15 +108,13 @@ public class IncumplimientosController implements IncumplimientosApi {
         // cliente.
         var salida = declarador.declarar(MapeoDeDeclaracion.de(cuerpo), sesion.actual());
 
-        var respuesta = new SalidaDeclaracion();
-        respuesta.setExpedienteId(salida.expedienteId());
-        respuesta.setCodigoExpediente(salida.codigoExpediente());
-        respuesta.setEstado(salida.estado());
-        respuesta.setPuedeDescargarHasta(salida.puedeDescargarHasta());
-        respuesta.setEsNuevo(salida.esNuevo());
-
-        var estado = salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(estado).body(respuesta);
+        return ResponseEntity.status(salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(new SalidaDeclaracion(
+                        salida.expedienteId(),
+                        salida.codigoExpediente(),
+                        salida.estado(),
+                        salida.puedeDescargarHasta(),
+                        salida.esNuevo()));
     }
 
     /** Condicion 66 · lo que se le imputa a quien pregunta. Una cuenta suspendida tambien se defiende (CU-134). */
@@ -148,13 +147,8 @@ public class IncumplimientosController implements IncumplimientosApi {
                         expedienteId, cuerpo.getArgumento(), cuerpo.getEvidenciasJson()),
                 sesion.actual());
 
-        var respuesta = new SalidaDescargo();
-        respuesta.setDescargoId(salida.descargoId());
-        respuesta.setEstado(salida.estado());
-        respuesta.setEsNuevo(salida.esNuevo());
-
-        var estado = salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(estado).body(respuesta);
+        return ResponseEntity.status(salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(new SalidaDescargo(salida.descargoId(), salida.estado(), salida.esNuevo()));
     }
 
     /** P-12 · la cola de Cumplimiento: descargos presentados que nadie resolvio. Paginado, del mas antiguo al mas nuevo. */
@@ -164,6 +158,15 @@ public class IncumplimientosController implements IncumplimientosApi {
         Traza.marcarCasoDeUso("CU-25", "descargos-pendientes");
         var resultado = lectura.pendientes(pagina, limite, sesion.actual(), OrigenDeLaPeticion.ip());
         return ResponseEntity.ok(MapeoDeExpediente.pendientes(resultado, pagina, limite));
+    }
+
+    /** H3.S6.M2 · las apelaciones que esperan respuesta: la mas antigua primero. */
+    @Override
+    @Permiso("INCUMPLIMIENTO_RESOLVER")
+    public ResponseEntity<PaginaDeApelacionesPendientes> listarApelacionesPendientes(Integer pagina, Integer limite) {
+        Traza.marcarCasoDeUso("CU-25", "apelaciones-pendientes");
+        var resultado = lectura.apelaciones(pagina, limite, sesion.actual(), OrigenDeLaPeticion.ip());
+        return ResponseEntity.ok(MapeoDeApelacion.pendientes(resultado, pagina, limite));
     }
 
     /** R-GAR-21 · los abiertos sin constancia del aviso: los revisa una persona. */
@@ -210,12 +213,10 @@ public class IncumplimientosController implements IncumplimientosApi {
                         expedienteId, Boolean.TRUE.equals(cuerpo.getAceptado()), cuerpo.getResolucion()),
                 sesion.actual());
 
-        var respuesta = new SalidaResolucionDescargo();
-        respuesta.setDescargoId(salida.descargoId());
-        respuesta.setEstadoDelDescargo(
-                SalidaResolucionDescargo.EstadoDelDescargoEnum.fromValue(salida.estadoDelDescargo()));
-        respuesta.setEstadoDelExpediente(salida.estadoDelExpediente());
-        return ResponseEntity.ok(respuesta);
+        return ResponseEntity.ok(new SalidaResolucionDescargo(
+                salida.descargoId(),
+                SalidaResolucionDescargo.EstadoDelDescargoEnum.fromValue(salida.estadoDelDescargo()),
+                salida.estadoDelExpediente()));
     }
 
     /** H3.S6.M2 · el imputado apela el rechazo de su descargo. */

@@ -1,14 +1,17 @@
 package bo.aportaya.aportes;
 
+import bo.aportaya.aportes.aplicacion.AnularCuotasDelRetirado;
 import bo.aportaya.aportes.aplicacion.CalendarioDelPeriodo;
 import bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo;
 import bo.aportaya.aportes.aplicacion.MoraDeCuotasVencidas;
 import bo.aportaya.aportes.aplicacion.RegistroDelCalendario;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CalendarioDeObligacionesRepositorio;
+import bo.aportaya.aportes.infraestructura.CuotasDelRetiradoRepositorio;
 import bo.aportaya.aportes.infraestructura.FeriadosRepositorio;
 import bo.aportaya.aportes.infraestructura.MoraAlAbrirRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -57,6 +60,18 @@ abstract class BaseDeCalendario extends BaseDeAportes {
     protected static MoraDeCuotasVencidas mora(Reloj reloj) {
         return new MoraDeCuotasVencidas(
                 new MoraAlAbrirRepositorio(),
+                new AuditoriaRepositorio(),
+                new Outbox("aportes"),
+                new bo.aportaya.plataforma.mensajeria.Consumidos("aportes"),
+                reloj);
+    }
+
+    protected static AnularCuotasDelRetirado retirados(Reloj reloj) {
+        return new AnularCuotasDelRetirado(
+                new Datos(dsl),
+                new CuotasDelRetiradoRepositorio(),
+                new ObligacionRepositorio(),
+                new RecaudoRepositorio(),
                 new AuditoriaRepositorio(),
                 new Outbox("aportes"),
                 new bo.aportaya.plataforma.mensajeria.Consumidos("aportes"),

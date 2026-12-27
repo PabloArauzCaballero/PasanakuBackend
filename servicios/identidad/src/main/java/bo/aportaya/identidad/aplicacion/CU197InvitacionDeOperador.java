@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.InvitacionEmitida;
 import bo.aportaya.identidad.infraestructura.InvitacionesDeOperadorRepositorio;
 import bo.aportaya.identidad.infraestructura.InvitacionesDeOperadorRepositorio.Operador;
@@ -59,6 +60,7 @@ public class CU197InvitacionDeOperador {
     }
 
     /** {@code false} si el id no es de personal interno. */
+    @ConTurno
     @Transactional
     public boolean reenviar(UUID id, String motivo, ContextoSesion ctx, String ip, String agente) {
         OffsetDateTime ahora = ahora();

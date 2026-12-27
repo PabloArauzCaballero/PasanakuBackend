@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 /** CU-105 · Depreciar un activo fijo. */
 class CU105Test extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(2400);
+    private static final AtomicInteger ANIO = new AtomicInteger(1750);
 
     private int anio;
     private UUID ejercicioId;

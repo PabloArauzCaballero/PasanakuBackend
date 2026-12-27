@@ -28,7 +28,7 @@ class _CabeceraDePuntos extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: colorOro.withValues(alpha: 0.18),
                 ),
-                child: Icon(Icons.casino_outlined, size: 18, color: colorOro),
+                child: Icon(IconosDeMarca.juego, size: 18, color: colorOro),
               ),
               const SizedBox(width: Espacio.s2),
               Expanded(
@@ -67,7 +67,11 @@ class _CabeceraDePuntos extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.stars_rounded, size: 14, color: Paleta.white),
+              const Icon(
+                IconosDeMarca.reputacion,
+                size: 14,
+                color: Paleta.white,
+              ),
               const SizedBox(width: 4),
               Text(
                 '$rango · Nivel $nivel',

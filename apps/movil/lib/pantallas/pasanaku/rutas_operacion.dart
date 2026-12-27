@@ -35,6 +35,11 @@ final List<RouteBase> _rutasDeOperacion = [
         PantallaTransparencia(grupoId: state.pathParameters['grupoId']!),
   ),
   GoRoute(
+    path: rutaDeRepartos,
+    name: 'pasanaku.repartos',
+    builder: (context, state) => const PantallaLoQueMeCorresponde(),
+  ),
+  GoRoute(
     path: '/pasanaku/mi-estado',
     name: 'pasanaku.miEstado',
     builder: (context, state) => PantallaMiEstadoDeLaSesion(
@@ -75,8 +80,7 @@ final List<RouteBase> _rutasDeOperacion = [
   GoRoute(
     path: '/pasanaku/reclamos/nuevo',
     name: 'pasanaku.reclamo',
-    // CU-52/53: hueco de contrato declarado en el informe — `cumplimiento`
-    // reserva /reclamos pero no publica ninguna operación bajo ese prefijo.
-    builder: (context, state) => const PantallaReclamoPendiente(),
+    // CU-52 · `POST /reclamos/propios` (cumplimiento). Se llega desde Ayuda.
+    builder: (context, state) => const PantallaReclamo(),
   ),
 ];

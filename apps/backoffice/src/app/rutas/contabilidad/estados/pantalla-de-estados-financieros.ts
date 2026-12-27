@@ -65,7 +65,7 @@ import { guardarArchivo } from './guardar-archivo'
   `,
   styles: `
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
-    .tarjeta { display: grid; gap: var(--s4); justify-items: start; width: 100%; max-width: 56rem; margin-inline: auto; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
+    .tarjeta { --boton-texto-ajuste: normal; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); justify-items: start; width: 100%; max-width: 56rem; margin-inline: auto; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
     .tarjeta > ap-alerta, .tarjeta > ap-seccion-de-expediente, .tarjeta > ap-grupo-radio { justify-self: stretch; }
     h2, .periodo, .listo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0; }
     h2 { font-size: 1.05em; }
@@ -114,6 +114,7 @@ export class PantallaDeEstadosFinancieros {
   /** El hash viaja tal cual llegó del backend: acá solo se lo nombra y se lo muestra. */
   protected datosDe(g: EstadoFinancieroGenerado) {
     return [
+      { nombre: 'Situación', valor: this.t.generados.situacion[g.provisorio ? 'PROVISORIO' : 'DEFINITIVO'] },
       { nombre: this.t.hash, valor: g.hashContenido },
       { nombre: 'Identificador', valor: g.estadoFinancieroId },
       { nombre: 'Cuadre', valor: g.cuadra ? this.t.cuadra : this.t.noCuadra },

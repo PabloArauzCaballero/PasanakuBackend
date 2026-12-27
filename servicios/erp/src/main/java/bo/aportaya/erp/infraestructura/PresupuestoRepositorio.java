@@ -1,5 +1,6 @@
 package bo.aportaya.erp.infraestructura;
 
+import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero.Situacion;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -32,7 +33,7 @@ public class PresupuestoRepositorio {
         return id;
     }
 
-    public UUID crearPresupuesto(DSLContext dsl, UUID centroId, UUID ejercicioId, String nombre) {
+    public UUID crearPresupuesto(DSLContext dsl, UUID centroId, UUID ejercicioId, String nombre, UUID creadoPor) {
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "presupuesto")))
                 .set(DSL.field("id", UUID.class), id)
@@ -40,12 +41,19 @@ public class PresupuestoRepositorio {
                 .set(DSL.field("ejercicio_fiscal_id", UUID.class), ejercicioId)
                 .set(DSL.field("nombre", String.class), nombre)
                 .set(DSL.field("estado", String.class), "BORRADOR")
+                .set(DSL.field("creado_por", UUID.class), creadoPor)
                 .execute();
         return id;
     }
 
     public UUID agregarPartida(
-            DSLContext dsl, UUID presupuestoId, UUID cuentaId, UUID periodoId, BigDecimal monto, String moneda) {
+            DSLContext dsl,
+            UUID presupuestoId,
+            UUID cuentaId,
+            UUID periodoId,
+            BigDecimal monto,
+            String moneda,
+            UUID agregadaPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "partida_presupuestaria")))
@@ -56,6 +64,7 @@ public class PresupuestoRepositorio {
                 .set(DSL.field("monto_presupuestado", BigDecimal.class), monto)
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("monto_ejecutado", BigDecimal.class), BigDecimal.ZERO)
+                .set(DSL.field("agregada_por", UUID.class), agregadaPor)
                 .execute();
         return id;
     }
@@ -73,6 +82,28 @@ public class PresupuestoRepositorio {
                 == 1;
     }
 
+    /**
+     * Si esa persona puede aprobarlo (R-CTB-50): ni lo creo, ni lo reconfirmo, ni le agrego partidas. Sin autor conocido no
+     * se puede probar que sean dos personas. La fila queda tomada, y las partidas nuevas esperan.
+     */
+    public Optional<Autoria> autoriaBloqueada(DSLContext dsl, UUID presupuestoId, UUID persona) {
+        return dsl
+                .fetch(
+                        """
+                SELECT erp.fn_ctb_autor('PRESUPUESTO', p.id) AS autor,
+                       EXISTS (SELECT 1 FROM erp.partida_presupuestaria a
+                                WHERE a.presupuesto_id = p.id AND a.agregada_por = ?) AS agrego
+                  FROM erp.presupuesto p WHERE p.id = ? FOR UPDATE OF p
+                """,
+                        persona,
+                        presupuestoId)
+                .map(f -> new Autoria(f.get("autor", UUID.class), f.get("agrego", Boolean.class)))
+                .stream()
+                .findFirst();
+    }
+
+    public record Autoria(UUID autor, boolean agregoPartidas) {}
+
     public Optional<String> estadoDelPresupuesto(DSLContext dsl, UUID presupuestoId) {
         return dsl.select(DSL.field("estado", String.class))
                 .from(DSL.table(DSL.name("erp", "presupuesto")))
@@ -81,24 +112,61 @@ public class PresupuestoRepositorio {
     }
 
     /**
-     * Suma lo ejecutado en la partida de esa cuenta y ese periodo.
+     * Imputa la factura a la partida de su centro, esa cuenta, ese periodo y esa moneda (R-CTB-51), y deja escrito cuanto y donde: es lo que
+     * despues permite devolverlo si la factura se anula.
      *
      * <p>Devuelve false si no hay partida: **gastar en una cuenta sin presupuestar no se
      * bloquea**, se registra sin partida. Bloquearlo pararia la operacion por un olvido
      * del area de planificacion, y el control de ejecucion existe para informar, no para
      * frenar el negocio.
      */
-    public boolean ejecutar(DSLContext dsl, UUID cuentaId, UUID periodoId, BigDecimal monto) {
-        return dsl.update(DSL.table(DSL.name("erp", "partida_presupuestaria")))
-                        .set(
-                                DSL.field("monto_ejecutado", BigDecimal.class),
-                                DSL.field("monto_ejecutado", BigDecimal.class).plus(monto))
-                        .where(DSL.field("cuenta_contable_id", UUID.class)
-                                .eq(cuentaId)
-                                .and(DSL.field("periodo_contable_id", UUID.class)
-                                        .eq(periodoId)))
-                        .execute()
+    public boolean imputar(
+            DSLContext dsl,
+            UUID facturaId,
+            UUID centroId,
+            UUID cuentaId,
+            UUID periodoId,
+            BigDecimal monto,
+            String moneda) {
+        return dsl.execute(
+                        """
+                WITH p AS (
+                  UPDATE erp.partida_presupuestaria SET monto_ejecutado = monto_ejecutado + ?
+                   WHERE cuenta_contable_id = ? AND periodo_contable_id = ? AND moneda = ?
+                     AND presupuesto_id IN (SELECT id FROM erp.presupuesto WHERE centro_costo_id = ?)
+                  RETURNING id)
+                INSERT INTO erp.ejecucion_presupuestaria
+                    (factura_proveedor_id, partida_presupuestaria_id, movimiento, monto, moneda, registrada_en)
+                SELECT ?, p.id, 'IMPUTACION', ?, ?, now() FROM p
+                """,
+                        monto,
+                        cuentaId,
+                        periodoId,
+                        moneda,
+                        centroId,
+                        facturaId,
+                        monto,
+                        moneda)
                 > 0;
+    }
+
+    /**
+     * Devuelve a cada partida lo que esta factura le habia gastado, aunque su mes ya haya cerrado: el presupuesto es de
+     * planificacion, no del libro. Una sola vez: la segunda devolucion choca con el unico de la tabla.
+     */
+    public void devolver(DSLContext dsl, UUID facturaId) {
+        dsl.execute(
+                """
+                WITH d AS (
+                  INSERT INTO erp.ejecucion_presupuestaria
+                      (factura_proveedor_id, partida_presupuestaria_id, movimiento, monto, moneda, registrada_en)
+                  SELECT factura_proveedor_id, partida_presupuestaria_id, 'DEVOLUCION', monto, moneda, now()
+                    FROM erp.ejecucion_presupuestaria WHERE factura_proveedor_id = ? AND movimiento = 'IMPUTACION'
+                  RETURNING partida_presupuestaria_id, monto)
+                UPDATE erp.partida_presupuestaria p SET monto_ejecutado = p.monto_ejecutado - d.monto
+                  FROM d WHERE p.id = d.partida_presupuestaria_id
+                """,
+                facturaId);
     }
 
     public List<Partida> partidas(DSLContext dsl, UUID presupuestoId) {
@@ -118,13 +186,22 @@ public class PresupuestoRepositorio {
                         f.get("monto_ejecutado", BigDecimal.class)));
     }
 
-    public Optional<UUID> estadoDe(DSLContext dsl, UUID periodoId, String tipo) {
-        return dsl.select(DSL.field("id", UUID.class))
-                .from(DSL.table(DSL.name("erp", "estado_financiero_generado")))
-                .where(DSL.field("periodo_contable_id", UUID.class)
-                        .eq(periodoId)
-                        .and(DSL.field("tipo", String.class).eq(tipo)))
-                .fetchOptional(f -> f.get("id", UUID.class));
+    /** El ya generado de ese mes, tipo y situacion. Los de antes de sellar la situacion cuentan por la fecha del cierre. */
+    public Optional<UUID> estadoDe(DSLContext dsl, UUID periodoId, String tipo, Situacion situacion) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                SELECT g.id FROM erp.estado_financiero_generado g
+                 WHERE g.periodo_contable_id = ? AND g.tipo = ?
+                   AND COALESCE(g.datos ->> 'situacion',
+                                CASE WHEN EXISTS (SELECT 1 FROM erp.cierre_periodo_contable c
+                                                   WHERE c.periodo_contable_id = g.periodo_contable_id
+                                                     AND c.cerrado_en <= g.generado_en)
+                                     THEN 'DEFINITIVO' ELSE 'PROVISORIO' END) = ?
+                """,
+                        periodoId,
+                        tipo,
+                        situacion.name()))
+                .map(f -> f.get("id", UUID.class));
     }
 
     public UUID guardarEstado(

@@ -9,16 +9,23 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision;
+import bo.aportaya.tarifas.aplicacion.CU33RechazarDevolucion;
+import bo.aportaya.tarifas.aplicacion.DevolucionesPendientes;
 import bo.aportaya.tarifas.web.generado.ComisionesApi;
 import bo.aportaya.tarifas.web.generado.modelo.AceptarCotizacion200Response;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaDevolucion;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazo;
 import bo.aportaya.tarifas.web.generado.modelo.LineaDesglose;
+import bo.aportaya.tarifas.web.generado.modelo.PaginaDeDevolucionesPendientes;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaCotizacion;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaDevolucion;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaSolicitudDevolucion;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -159,5 +166,38 @@ public class ComisionesController implements ComisionesApi {
         respuesta.setDevolucionTotal(salida.devolucionTotal());
         respuesta.setDisponibleRestante(MapeoDeTarifas.dinero(salida.disponibleRestante()));
         return ResponseEntity.ok(respuesta);
+    }
+
+    private ObjectProvider<DevolucionesPendientes> pendientes;
+    private ObjectProvider<CU33RechazarDevolucion> rechazo;
+
+    /** Por setter: el constructor no cambia. */
+    @Autowired
+    void conPendientes(
+            ObjectProvider<DevolucionesPendientes> pendientes, ObjectProvider<CU33RechazarDevolucion> rechazo) {
+        this.pendientes = pendientes;
+        this.rechazo = rechazo;
+    }
+
+    @Override
+    @Permiso("REVERSO_AUTORIZAR")
+    public ResponseEntity<Void> rechazarDevolucionDeComision(UUID devolucionId, EntradaRechazo cuerpo) {
+        Traza.marcarCasoDeUso("CU-33", devolucionId.toString());
+        cuatroOjos.actor();
+        rechazo.getObject().rechazar(devolucionId, cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    @Permiso("REVERSO_AUTORIZAR")
+    public ResponseEntity<PaginaDeDevolucionesPendientes> listarDevolucionesPendientes(
+            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-33", "pendientes");
+        // Un cursor a medias es entrada mal formada (400 AP-VAL-02), no una regla del caso de uso.
+        if ((despuesDe == null) != (despuesDeId == null)) {
+            throw new jakarta.validation.ConstraintViolationException("cursor a medias", java.util.Set.of());
+        }
+        return ResponseEntity.ok(MapeoDeDevolucionesPendientes.pagina(
+                pendientes.getObject().listar(despuesDe, despuesDeId, limite, sesion.actual())));
     }
 }

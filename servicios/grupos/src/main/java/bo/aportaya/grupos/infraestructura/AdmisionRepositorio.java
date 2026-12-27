@@ -45,6 +45,15 @@ public class AdmisionRepositorio {
                 != null;
     }
 
+    /** ¿Participa u organiza este grupo, hoy o esperando firmar? Quien resuelve por la plataforma no puede ser parte. */
+    public static boolean perteneceAlGrupo(DSLContext dsl, UUID grupo, UUID usuario) {
+        return dsl.fetchOne(
+                        "SELECT 1 FROM grupos.participante WHERE grupo_id=? AND usuario_id=? AND estado NOT IN ('RETIRADO','EXPULSADO','REEMPLAZADO') LIMIT 1",
+                        grupo,
+                        usuario)
+                != null;
+    }
+
     public Optional<DecisionDeIngreso> porClave(DSLContext dsl, UUID clave) {
         return Optional.ofNullable(
                         dsl.fetchOne("SELECT * FROM grupos.decision_ingreso WHERE clave_idempotencia=?", clave))

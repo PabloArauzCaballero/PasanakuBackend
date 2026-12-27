@@ -5,6 +5,7 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsid
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import bo.aportaya.plataforma.pruebas.arquitectura.TransaccionAbierta;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
@@ -98,4 +99,8 @@ class ArquitecturaTest {
             .dependOnClassesThat()
             .haveFullyQualifiedName("bo.aportaya.plataforma.dominio.InterruptorDeDineroReal")
             .allowEmptyShould(true);
+
+    // Quien llega a Datos sin transaccion falla para todos, y una prueba que abre la suya no lo ve.
+    @ArchTest
+    static final ArchRule todoCaminoALosDatosAbreSuTransaccion = TransaccionAbierta.EN_TODO_CAMINO_A_LOS_DATOS;
 }

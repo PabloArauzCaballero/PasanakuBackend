@@ -1,7 +1,9 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -36,9 +38,17 @@ public class ResolverDestino {
      */
     public Optional<UUID> cuenta(String tipo, String valor, ContextoSesion ctx) {
         if ("GRUPO".equals(tipo)) {
-            return identificador(valor).flatMap(grupoId -> cuentas.deGrupo(grupoId, ctx));
+            // Solo se resuelve para poder devolver una ya hecha: a un grupo no se le transfiere (AP-CU12-24).
+            return Optional.of(identificador(valor)
+                    .flatMap(grupoId -> cuentas.deGrupo(grupoId, ctx))
+                    .orElseThrow(CU12TransferirSaldo::aUnGrupoNo));
         }
-        return afuera.usuarioDelAlias(valor).flatMap(usuario -> cuentas.deUsuario(usuario, ctx));
+        return afuera.usuarioDelAlias(valor).flatMap(usuario -> {
+            if (usuario.equals(ctx.usuarioId())) {
+                throw new ErrorDeNegocio(CodigoError.de(12, 21), "Ese alias es tuyo: elegi a otra persona.");
+            }
+            return cuentas.deUsuario(usuario, ctx);
+        });
     }
 
     private static Optional<UUID> identificador(String valor) {

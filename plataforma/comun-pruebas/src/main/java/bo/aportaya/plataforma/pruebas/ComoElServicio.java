@@ -3,6 +3,7 @@ package bo.aportaya.plataforma.pruebas;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.util.regex.Pattern;
 import javax.sql.DataSource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 /**
@@ -36,7 +37,28 @@ public final class ComoElServicio {
         }
         String url = url();
         String union = url.contains("?") ? "&" : "?";
-        return new DriverManagerDataSource(url + union + "options=-c%20role=" + rol, usuario(), clave());
+        String opciones = "options=-c%20role=" + rol + "%20-c%20search_path=" + rutaDe(rol);
+        return new DriverManagerDataSource(url + union + opciones, usuario(), clave());
+    }
+
+    /**
+     * Los esquemas que ve ese rol, leidos de la base ({@code ALTER ROLE ... SET search_path}). PostgreSQL los aplica al
+     * INICIAR SESION con el rol, no al tomarlo: sin esto la prueba veia todos los esquemas, y una funcion o una tabla ajena
+     * sin calificar pasaba aca y fallaba desplegada (lo encontro E14).
+     */
+    private static String rutaDe(String rol) {
+        String ruta = new JdbcTemplate(dueno())
+                .query(
+                        """
+                        SELECT o.option_value FROM pg_roles r, pg_options_to_table(r.rolconfig) o
+                         WHERE r.rolname = ? AND o.option_name = 'search_path'
+                        """,
+                        fila -> fila.next() ? fila.getString(1) : null,
+                        rol);
+        if (ruta == null) {
+            throw new IllegalStateException("El rol " + rol + " no tiene search_path propio en la base de prueba");
+        }
+        return ruta.replace(" ", "");
     }
 
     /** La conexion del dueno: fixturas y verificacion, nunca el codigo bajo prueba. */

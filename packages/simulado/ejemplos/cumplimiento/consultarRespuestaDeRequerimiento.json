@@ -1,0 +1,62 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarRespuestaDeRequerimiento",
+  "metodo": "get",
+  "ruta": "/uif/requerimientos/{requerimientoId}/respuesta",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "requerimientoId": "2dc47bf4-e424-4cea-89e0-271e11e8d8de",
+        "autoridad": "ASFI",
+        "numeroOficio": "numeroOficio",
+        "plazoRespuesta": "2026-01-15T10:30:00Z",
+        "alcance": "alcance",
+        "documentoUrl": "documentoUrl",
+        "respuestaUrl": "respuestaUrl",
+        "preparadaPor": "1ffd2d33-69f1-4bdf-860c-d6ec89ef2912",
+        "preparadaEn": "2026-01-15T10:30:00Z",
+        "laPreparoQuienConsulta": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "requerimientoId": "2dc47bf4-e424-4cea-89e0-271e11e8d8de",
+        "autoridad": "ASFI",
+        "numeroOficio": "numeroOficio",
+        "plazoRespuesta": "2026-01-15T10:30:00Z",
+        "alcance": "alcance",
+        "documentoUrl": "documentoUrl",
+        "respuestaUrl": "respuestaUrl",
+        "preparadaPor": "1ffd2d33-69f1-4bdf-860c-d6ec89ef2912",
+        "preparadaEn": "2026-01-15T10:30:00Z",
+        "laPreparoQuienConsulta": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "requerimientoId": "2dc47bf4-e424-4cea-89e0-271e11e8d8de",
+        "autoridad": "ASFI",
+        "numeroOficio": "numeroOficio",
+        "plazoRespuesta": "2026-01-15T10:30:00Z",
+        "alcance": "alcance",
+        "documentoUrl": "documentoUrl",
+        "respuestaUrl": "respuestaUrl",
+        "preparadaPor": "1ffd2d33-69f1-4bdf-860c-d6ec89ef2912",
+        "preparadaEn": "2026-01-15T10:30:00Z",
+        "laPreparoQuienConsulta": true
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU45-01",
+        "mensaje": "Oficio duplicado",
+        "detalle": {},
+        "trazaId": "traza-consultarRespuestaDeRequerimiento-rechazo"
+      }
+    }
+  }
+}

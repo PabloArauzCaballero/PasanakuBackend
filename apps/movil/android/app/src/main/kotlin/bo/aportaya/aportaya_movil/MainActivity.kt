@@ -55,6 +55,12 @@ class MainActivity : FlutterFragmentActivity() {
                     "whatsapp" -> result.success(compartir.porWhatsApp(telefono, texto))
                     "sms" -> result.success(compartir.porSms(telefono, texto))
                     "otra" -> result.success(compartir.conOtraApp(texto))
+                    "archivo" -> result.success(
+                        compartir.archivo(
+                            call.argument<String>("ruta") ?: "",
+                            call.argument<String>("tipo") ?: "",
+                        ),
+                    )
                     "imagen" -> result.success(
                         compartir.imagen(
                             call.argument<String>("ruta") ?: "",

@@ -1,0 +1,49 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "listarPublicosDeCampana",
+  "metodo": "get",
+  "ruta": "/campanas-push/publicos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "TODOS",
+            "nombre": "nombre",
+            "descripcion": "descripcion",
+            "personas": 0
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "TODOS",
+            "nombre": "nombre",
+            "descripcion": "descripcion",
+            "personas": 0
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU180-06",
+        "mensaje": "La operación fue rechazada por la regla AP-CU180-06.",
+        "detalle": {},
+        "trazaId": "traza-listarPublicosDeCampana-rechazo"
+      }
+    }
+  }
+}

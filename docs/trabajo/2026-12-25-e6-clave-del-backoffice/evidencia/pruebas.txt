@@ -1,0 +1,36 @@
+$ yarn test:front
+ Test Files  266 passed (266)
+      Tests  1859 passed (1859)
+
+$ yarn typecheck → 0 · yarn lint → 0
+
+TODO OK
+
+$ ng test cadena-de-red*, con la regla vieja puesta a propósito
+      Tests  9 failed | 25 passed (34)
+     × 403 undefined conserva la clave 24ms
+     × 409 AP-BD-01 conserva la clave 4ms
+     × 409 undefined conserva la clave 3ms
+     × 422 AP-CU100-06 conserva la clave 3ms
+     × 422 AP-DOM-01 conserva la clave 3ms
+     × 422 undefined conserva la clave 3ms
+     × el reintento tras refrescar la sesión por un 401 lleva la MISMA clave 3ms
+     × si no termina, para tras tres consultas, lo dice, y el próximo clic conserva la clave 6ms
+     × vuelve a consultar con la misma clave y entrega la respuesta de la primera 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+$ ng test cadena-de-red*, con el cambio
+ Test Files  4 passed (4)
+      Tests  34 passed (34)
+
+Segunda vuelta, con la espera que se corta al salir
+$ yarn test:front
+ Test Files  266 passed (266)
+      Tests  1860 passed (1860)
+$ yarn typecheck -> 0 · yarn lint -> 0
+
+Tercera vuelta: la respuesta que llega despues de salir (R6)
+Con el codigo anterior fallan las 4 pruebas nuevas.
+$ yarn test:front
+      Tests  1864 passed (1864)
+$ yarn typecheck -> 0 · yarn lint -> 0
