@@ -3,6 +3,7 @@ import type { Seccion as NombreDeSeccion } from '../layout/icono-de-seccion'
 import { PERMISO_DE_PARTE } from '../rutas/operacion/pagos-simulados/dominio/partes'
 import { PERMISOS_DE_PERSONAL } from '../rutas/sistemas/personal-y-accesos'
 import { ENTRADA_DE_CUMPLIMIENTO } from './menu-cumplimiento'
+import { ENTRADA_DE_CONTABILIDAD, ENTRADA_DE_PUBLICIDAD } from './menu-contabilidad-y-publicidad'
 
 /** Una condición de acceso: alcanza con **uno** de sus permisos (`Sesion.puede`) o con que el rol sea uno de sus `roles`.
  * La misma forma que las guardias (`requierePermiso`, `requiereAlguno`, `soloRolesDeSistemas`), como dato: el menú pregunta sin navegar. */
@@ -41,8 +42,6 @@ export type Grupo = { titulo: string | null; icono: NombreDeSeccion; entradas: r
 // el router real y falla si una pestaña visible rebota o una oculta abre: así esta copia no puede divergir en silencio.
 const p = (...permisos: string[]): Requisito => ({ permisos })
 const OPERACION = p('ver:operacion')
-const CONTABILIDAD = p('ver:contabilidad')
-const PUBLICIDAD = p('ver:publicidad')
 const CONFIGURACION = p('ver:configuracion')
 /** `ver:sistemas` y rol PLATAFORMA o SEGURIDAD, o el de catálogo que identidad agrega a `permisos` (`guardia-rol-sistemas.ts`: el `rol` del token real es siempre `OPERADOR`). */
 const SISTEMAS = [p('ver:sistemas'), { roles: ['PLATAFORMA', 'SEGURIDAD'], permisos: ['ADMIN_PLATAFORMA', 'RESPONSABLE_SEGURIDAD', 'SYSTEMS_ADMIN'] }] as const
@@ -99,35 +98,8 @@ export const MENU: readonly Grupo[] = [
           { ruta: '/soporte/respuestas', texto: 'Respuestas guardadas', icono: 'documento', requiere: [p('ver:soporte'), p('TICKET_ATENDER')] },
         ] },
       ENTRADA_DE_CUMPLIMIENTO,
-      {
-        ruta: 'contabilidad',
-        texto: 'Contabilidad',
-        prefijos: ['/contabilidad'],
-        pantallas: [
-          { ruta: '/contabilidad', texto: 'Períodos contables', icono: 'calendario', requiere: [CONTABILIDAD] },
-          { ruta: '/contabilidad/asientos', texto: 'Libro de asientos', icono: 'libro', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
-          { ruta: '/contabilidad/control', texto: 'Control de asientos', icono: 'balanza', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
-          { ruta: '/contabilidad/presupuesto', texto: 'Presupuesto', icono: 'grafico', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_PRESUPUESTO')] },
-          { ruta: '/contabilidad/compras', texto: 'Compras y cuentas por pagar', icono: 'recibo', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR')] },
-          { ruta: '/contabilidad/cobros', texto: 'Cuentas por cobrar', icono: 'moneda', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COBRAR')] },
-          { ruta: '/contabilidad/estados', texto: 'Estados financieros', icono: 'balanza', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_REPORTES')] },
-        ],
-      },
-      {
-        ruta: 'publicidad',
-        texto: 'Publicidad',
-        prefijos: ['/publicidad'],
-        pantallas: [
-          { ruta: '/publicidad/anunciantes', texto: 'Anunciantes', icono: 'megafono', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_ADMINISTRAR')] },
-          { ruta: '/publicidad/socios', texto: 'Socios', icono: 'banco', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES')] },
-          { ruta: '/publicidad/anuncios', texto: 'Anuncios', icono: 'imagen', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_ADMINISTRAR')] },
-          { ruta: '/publicidad/campanas', texto: 'Campañas', icono: 'bandera', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_ADMINISTRAR')] },
-          { ruta: '/publicidad/moderacion', texto: 'Moderación', icono: 'imagen', requiere: [PUBLICIDAD, p('PUBLICIDAD_MODERAR')] },
-          { ruta: '/publicidad/chat', texto: 'Denuncias del chat', icono: 'mensaje', requiere: [PUBLICIDAD, p('CONVERSACIONES_MODERAR')] },
-          { ruta: '/publicidad/avisos', texto: 'Avisos al teléfono', icono: 'campana', requiere: [PUBLICIDAD, p('PUSH_CAMPANA_GESTIONAR', 'PUSH_CAMPANA_APROBAR')] },
-          { ruta: '/publicidad/liquidacion', texto: 'Liquidación', icono: 'recibo', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES')] },
-        ],
-      },
+      ENTRADA_DE_CONTABILIDAD,
+      ENTRADA_DE_PUBLICIDAD,
     ],
   },
   // Última a propósito: es la sección a la que se vuelve, no por la que se empieza.
