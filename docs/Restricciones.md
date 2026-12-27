@@ -1775,7 +1775,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-06 | Una deducción de entrega respalda un solo cargo | Trazabilidad | [[CU-22 Liquidar y entregar el fondo]] |
 | R-TAR-07 | Un grupo tiene una sola tarifa congelada | Precio pactado | [[CU-20 Crear grupo y congelar tarifario]] |
 | R-TAR-08 | Un incremento no entra en vigencia sin preaviso cumplido. Es incremento si cobra más, o algo nuevo, respecto de la versión que rige, sea cual sea la anterior de la cadena, o si cobra más de lo que se avisó. Un preaviso de cero días no cuenta | ASFI Consumidor Financiero | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
-| R-TAR-09 | CUF y numeración de factura únicos | SIN | [[CU-32 Emitir factura electrónica]] |
+| R-TAR-09 | CUF y numeración de factura únicos, y un devengo tiene a lo sumo una factura sin anular | SIN | [[CU-32 Emitir factura electrónica]] |
 | R-TAR-10 | Una factura validada no se modifica | SIN | [[CU-32 Emitir factura electrónica]] |
 | R-TAR-11 | No se devuelve más de lo cobrado | Contabilidad | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-12 | El precio publicado incluye impuestos cuando corresponde | ASFI transparencia | [[CU-30 Cotizar la comisión antes de operar]] |
@@ -2303,6 +2303,18 @@ ALTER TABLE factura_electronica
   ADD CONSTRAINT uq_factura_correlativo
     UNIQUE (nit_emisor, sucursal, punto_venta, numero_factura);
 ALTER TABLE nota_credito_debito ADD CONSTRAINT uq_nota_cuf UNIQUE (cuf);
+
+-- R-TAR-09 · un devengo, una factura viva. Aditivo y repetible: no borra nada; si ya hubiera dos, se detiene y lo dice.
+DO $unica$
+BEGIN
+  IF EXISTS (SELECT 1 FROM tarifas.factura_electronica
+              WHERE devengo_id IS NOT NULL AND estado_fiscal <> 'ANULADA'
+              GROUP BY devengo_id HAVING count(*) > 1) THEN
+    RAISE EXCEPTION 'R-TAR-09: hay devengos con mas de una factura sin anular; anule las sobrantes con su nota de credito y vuelva a aplicar (no se borro nada)';
+  END IF;
+END $unica$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_devengo_viva ON tarifas.factura_electronica (devengo_id)
+  WHERE devengo_id IS NOT NULL AND estado_fiscal <> 'ANULADA';
 
 -- R-TAR-10 · factura validada inmutable
 CREATE OR REPLACE FUNCTION fn_tar_factura_inmutable() RETURNS trigger AS $$

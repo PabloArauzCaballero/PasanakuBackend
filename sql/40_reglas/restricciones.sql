@@ -2270,6 +2270,18 @@ ALTER TABLE factura_electronica
 ALTER TABLE nota_credito_debito DROP CONSTRAINT IF EXISTS uq_nota_cuf;
 ALTER TABLE nota_credito_debito ADD CONSTRAINT uq_nota_cuf UNIQUE (cuf);
 
+-- R-TAR-09 · un devengo, una factura viva. Aditivo y repetible: no borra nada; si ya hubiera dos, se detiene y lo dice.
+DO $unica$
+BEGIN
+  IF EXISTS (SELECT 1 FROM tarifas.factura_electronica
+              WHERE devengo_id IS NOT NULL AND estado_fiscal <> 'ANULADA'
+              GROUP BY devengo_id HAVING count(*) > 1) THEN
+    RAISE EXCEPTION 'R-TAR-09: hay devengos con mas de una factura sin anular; anule las sobrantes con su nota de credito y vuelva a aplicar (no se borro nada)';
+  END IF;
+END $unica$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_devengo_viva ON tarifas.factura_electronica (devengo_id)
+  WHERE devengo_id IS NOT NULL AND estado_fiscal <> 'ANULADA';
+
 -- R-TAR-10 · factura validada inmutable
 CREATE OR REPLACE FUNCTION fn_tar_factura_inmutable() RETURNS trigger AS $$
 BEGIN
