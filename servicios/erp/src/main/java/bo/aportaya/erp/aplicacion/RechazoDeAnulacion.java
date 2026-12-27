@@ -10,7 +10,9 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 enum RechazoDeAnulacion {
     NO_EXISTE(1, "Ese documento no existe, o ya nacio anulado."),
     YA_PEDIDA(2, "Ese documento ya tiene una anulacion pedida o confirmada."),
-    CON_MOVIMIENTOS(3, "Tiene pagos o cobros vigentes, o un pago que falta volver a cargar: asi no se anula."),
+    CON_MOVIMIENTOS(
+            3,
+            "Tiene pagos o cobros vigentes, una nota de credito, o un pago que falta volver a cargar: asi no se anula."),
     MISMA_PERSONA(4, "La confirma otra persona que quien la pidio o intervino en el documento."),
     FALTAN_DATOS(
             5,

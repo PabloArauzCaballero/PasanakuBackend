@@ -189,6 +189,11 @@ ALTER TABLE erp.linea_plantilla_asiento
   ADD CONSTRAINT fk_linea_plantilla_asiento_plantilla_id
   FOREIGN KEY (plantilla_id) REFERENCES erp.asiento_plantilla (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.nota_de_credito DROP CONSTRAINT IF EXISTS fk_nota_de_credito_cuenta_por_cobrar_id;
+ALTER TABLE erp.nota_de_credito
+  ADD CONSTRAINT fk_nota_de_credito_cuenta_por_cobrar_id
+  FOREIGN KEY (cuenta_por_cobrar_id) REFERENCES erp.cuenta_por_cobrar (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.orden_compra DROP CONSTRAINT IF EXISTS fk_orden_compra_aprobada_por;
 ALTER TABLE erp.orden_compra
   ADD CONSTRAINT fk_orden_compra_aprobada_por

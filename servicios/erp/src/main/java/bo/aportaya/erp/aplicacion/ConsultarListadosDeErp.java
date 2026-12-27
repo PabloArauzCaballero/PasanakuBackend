@@ -44,7 +44,7 @@ public class ConsultarListadosDeErp {
     static final List<String> ESTADOS_FACTURA =
             List.of("REGISTRADA", "APROBADA", "PAGADA_PARCIAL", "PAGADA", "ANULADA");
     static final List<String> ESTADOS_CUENTA =
-            List.of("PENDIENTE", "COBRADA_PARCIAL", "COBRADA", "INCOBRABLE", "ANULADA");
+            List.of("PENDIENTE", "COBRADA_PARCIAL", "COBRADA", "INCOBRABLE", "ANULADA", "ACREDITADA");
     static final List<String> ESTADOS_ACTIVO = List.of("ACTIVO", "DADO_DE_BAJA", "VENDIDO");
 
     private final Datos datos;
@@ -209,6 +209,7 @@ public class ConsultarListadosDeErp {
                         c.estado(),
                         dinero(c.monto(), c.moneda()),
                         dinero(c.cobrado(), c.moneda()),
+                        dinero(c.acreditado(), c.moneda()),
                         dinero(c.saldo(), c.moneda()),
                         c.anulacionPendiente(),
                         c.abiertaPorLaSesion(),

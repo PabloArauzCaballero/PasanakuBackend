@@ -17,7 +17,7 @@ import { ANULACION_SIN_ASENTAR, cargadorErpPorCursor, contextoConClave, type Imp
  * incobrable**: la tabla es append-only y el estado se decide al insertar. La pantalla
  * por lo tanto muestra `INCOBRABLE` pero no ofrece declararlo.
  */
-export type EstadoCuentaPorCobrar = 'PENDIENTE' | 'COBRADA_PARCIAL' | 'COBRADA' | 'INCOBRABLE' | 'ANULADA'
+export type EstadoCuentaPorCobrar = 'PENDIENTE' | 'COBRADA_PARCIAL' | 'COBRADA' | 'INCOBRABLE' | 'ANULADA' | 'ACREDITADA'
 export type FormaDeCobro = 'TRANSFERENCIA' | 'QR' | 'TARJETA' | 'EFECTIVO'
 
 export type OrigenCuentaPorCobrar = 'FACTURA_PUBLICIDAD' | 'OTRO' | 'VENTA_SERVICIO'
@@ -33,6 +33,8 @@ export type CuentaPorCobrar = {
   estado: EstadoCuentaPorCobrar
   monto: Importe
   cobrado: Importe
+  /** Lo que le bajaron sus notas de crédito (R-CTB-59): no es plata que entró. */
+  acreditado?: Importe
   saldoPendiente: Importe
   /** Cierto si alguien pidió anularla y falta que otra persona responda: no se cobra (AP-CU210-07). */
   anulacionPendiente?: boolean
@@ -40,7 +42,7 @@ export type CuentaPorCobrar = {
   abiertaPorLaSesion?: boolean
   /** Cierto si no consta quién la abrió: no se cobra hasta que alguien la reconfirme. */
   sinAutor?: boolean
-  /** Cuántos asientos le faltan en el libro: el de la cuenta y uno por cobro. */
+  /** Cuántos asientos le faltan en el libro: el de la cuenta y uno por cobro o nota de crédito. */
   sinAsentar?: number
   /** Se anuló y el libro todavía no hizo su contra-asiento. */
   anulacionSinAsentar?: boolean
@@ -56,9 +58,12 @@ export function faltaAsentar(cuenta: CuentaPorCobrar): string | null {
   return faltan === 1 ? 'Sin asentar' : `Sin asentar: ${faltan} movimientos`
 }
 
-/** `calcularSaldoPendiente` (átomo de CU-104): `monto - monto_cobrado`, en centavos enteros. */
+/** Lo acreditado, en centavos: cero si la cuenta no tiene notas de crédito. */
+const acreditadoDe = (cuenta: CuentaPorCobrar) => aCentavos(cuenta.acreditado?.monto ?? '0.00')
+
+/** `calcularSaldoPendiente` (átomo de CU-104): `monto - monto_cobrado - acreditado`, en centavos enteros. */
 export function saldoPendienteDe(cuenta: CuentaPorCobrar): Importe {
-  return { monto: deCentavos(aCentavos(cuenta.monto.monto) - aCentavos(cuenta.cobrado.monto)), moneda: cuenta.monto.moneda }
+  return { monto: deCentavos(aCentavos(cuenta.monto.monto) - aCentavos(cuenta.cobrado.monto) - acreditadoDe(cuenta)), moneda: cuenta.monto.moneda }
 }
 
 /** Una cuenta incobrable no se cobra (`AP-CU104-03`); una ya cobrada tampoco tiene qué cobrar. */
@@ -72,15 +77,16 @@ export function motivoParaNoCobrar(cuenta: CuentaPorCobrar, tienePermiso: boolea
   if (cuenta.estado === 'ANULADA') return 'Cuenta anulada: no se cobra.'
   if (cuenta.anulacionPendiente) return 'Alguien pidió anular esta cuenta. No se cobra hasta que otra persona responda.'
   if (cuenta.estado === 'INCOBRABLE') return 'Cuenta declarada incobrable: no admite cobros.'
+  if (cuenta.estado === 'ACREDITADA') return 'Una nota de crédito dejó esta cuenta sin saldo: no hay nada que cobrar.'
   if (!admiteCobro(cuenta)) return 'La cuenta no tiene saldo pendiente que cobrar.'
   if (cuenta.sinAutor) return 'No consta quién abrió esta cuenta. Alguien la tiene que reconfirmar en Compras, «Por reconfirmar».'
   if (cuenta.abiertaPorLaSesion) return 'Quien abrió la cuenta no registra su cobro. Lo tiene que registrar otra persona.'
   return null
 }
 
-/** Se pide anular una cuenta sin cobros vigentes y sin otra anulación en curso (AP-CU210-02 y 03). */
+/** Se pide anular una cuenta sin cobros vigentes, sin notas de crédito y sin otra anulación en curso (AP-CU210-02 y 03). */
 export function admiteAnulacion(cuenta: CuentaPorCobrar): boolean {
-  return cuenta.estado !== 'ANULADA' && !cuenta.anulacionPendiente && aCentavos(cuenta.cobrado.monto) === 0
+  return cuenta.estado !== 'ANULADA' && !cuenta.anulacionPendiente && aCentavos(cuenta.cobrado.monto) === 0 && acreditadoDe(cuenta) === 0
 }
 
 /** El cobro no puede exceder el saldo: el excedente no se acredita a otra cuenta (`AP-CU104-02`). */

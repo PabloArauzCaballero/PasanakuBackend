@@ -56,7 +56,13 @@ public class HechosPorInformarRepositorio {
                        c.origen_tipo, c.origen_id
                   FROM erp.cobro_cuenta_por_cobrar k
                   JOIN erp.cuenta_por_cobrar c ON c.id = k.cuenta_por_cobrar_id
-                 WHERE k.asiento_contable_id IS NULL AND NOT erp.fn_ctb_anulado('COBRO', k.id)) t
+                 WHERE k.asiento_contable_id IS NULL AND NOT erp.fn_ctb_anulado('COBRO', k.id)
+                UNION ALL
+                SELECT 'NOTA_DE_CREDITO_EMITIDA', n.id, 'cuenta_por_cobrar|' || c.id,
+                       (n.emitida_en AT TIME ZONE 'America/La_Paz')::date, n.moneda, n.monto, NULL, NULL,
+                       c.origen_tipo, c.origen_id
+                  FROM erp.nota_de_credito n
+                  JOIN erp.cuenta_por_cobrar c ON c.id = n.cuenta_por_cobrar_id) t
              WHERE NOT EXISTS (SELECT 1 FROM erp.evento_dominio e
                                 WHERE e.tipo = 'erp.hecho_contable' AND e.agregado_id = t.id
                                   AND e.payload->>'hecho' = t.hecho)) d

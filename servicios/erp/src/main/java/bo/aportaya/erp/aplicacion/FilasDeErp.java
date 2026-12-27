@@ -87,6 +87,7 @@ public final class FilasDeErp {
             String estado,
             Dinero monto,
             Dinero cobrado,
+            Dinero acreditado,
             Dinero saldoPendiente,
             boolean anulacionPendiente,
             boolean abiertaPorLaSesion,

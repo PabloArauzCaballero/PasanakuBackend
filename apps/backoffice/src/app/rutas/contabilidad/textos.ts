@@ -155,7 +155,7 @@ export const textosContabilidad = {
     saldoPendiente: 'Saldo pendiente',
     incobrable: 'Cuenta declarada incobrable: no admite cobros.',
     confirmarCobro: (origen: string) => `Vas a registrar un cobro contra la cuenta de origen ${origen}. El cobro no puede exceder el saldo pendiente.`,
-    estados: { PENDIENTE: 'Pendiente', COBRADA_PARCIAL: 'Cobrada en parte', COBRADA: 'Cobrada', INCOBRABLE: 'Incobrable', ANULADA: 'Anulada' } as const,
+    estados: { PENDIENTE: 'Pendiente', COBRADA_PARCIAL: 'Cobrada en parte', COBRADA: 'Cobrada', INCOBRABLE: 'Incobrable', ANULADA: 'Anulada', ACREDITADA: 'Acreditada' } as const,
     origenes: { FACTURA_PUBLICIDAD: 'Factura de publicidad', VENTA_SERVICIO: 'Venta de servicio', OTRO: 'Otro' } as const,
     sinTercero: 'Sin tercero registrado',
   },

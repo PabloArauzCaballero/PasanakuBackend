@@ -391,6 +391,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/13_contabilidad_erp/pago_a_proveedor.sql
 \ir 10_tablas/13_contabilidad_erp/cuenta_por_cobrar.sql
 \ir 10_tablas/13_contabilidad_erp/cobro_cuenta_por_cobrar.sql
+\ir 10_tablas/13_contabilidad_erp/nota_de_credito.sql
 \ir 10_tablas/13_contabilidad_erp/categoria_activo_fijo.sql
 \ir 10_tablas/13_contabilidad_erp/activo_fijo.sql
 \ir 10_tablas/13_contabilidad_erp/depreciacion_activo.sql

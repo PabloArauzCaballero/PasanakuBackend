@@ -99,11 +99,11 @@
   {
    "nombre": "erp",
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
-   "tablas": 33,
-   "tablasDeNegocio": 28,
-   "columnas": 268,
-   "relaciones": 62,
-   "appendOnly": 17,
+   "tablas": 34,
+   "tablasDeNegocio": 29,
+   "columnas": 273,
+   "relaciones": 63,
+   "appendOnly": 18,
    "conDatosPersonales": 4,
    "servicio": "erp"
   },
@@ -36409,6 +36409,16 @@
      },
      {
       "columna": "cuenta_por_cobrar_id",
+      "tabla": "nota_de_credito",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_nota_de_credito_cuenta_por_cobrar_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "cuenta_por_cobrar_id",
       "tabla": "factura_publicidad",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -36419,7 +36429,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de tercero_comercial. La referencian cobro_cuenta_por_cobrar, publicidad.factura_publicidad. Reglas nombradas: ck_cxc_cobrado, uq_cuenta_por_cobrar_factura_publicidad.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de tercero_comercial. La referencian cobro_cuenta_por_cobrar, nota_de_credito, publicidad.factura_publicidad. Reglas nombradas: ck_cxc_cobrado, uq_cuenta_por_cobrar_factura_publicidad.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -38239,6 +38249,98 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "nota_de_credito",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Lo que se le baja a una cuenta por cobrar porque se facturó de más. Su identificador es el de la corrección que la pidió: la misma no entra dos veces. La cuenta no se toca.",
+    "porQue": "hasta este módulo, todo lo que la plataforma cobra pasa por la billetera de un participante (módulo 03/10). Pero la facturación de publicidad (módulo 14) es a un anunciante — que puede ser un socio_comercial externo sin billetera en la plataforma. cuenta_por_cobrar es el puente: origen_tipo = 'FACTURA_PUBLICIDAD' apunta a factura_publicidad.id (M14), y desde ahí todo el seguimiento de cobro es igual de riguroso que el de cualquier otra plata que entra: pendiente, cobrada parcial, cobrada, o declarada incobrable con motivo."
+   },
+   "notaDeSistema": "origen_tipo/origen_id es polimórfica, igual que asiento_contable.origen_id en M3 — mismo patrón, no uno nuevo. Es la única tabla de M13 que M14 conoce: la publicidad no inventa su propio circuito de cobro.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuenta_por_cobrar_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "cuenta_por_cobrar",
+     "negocio": "Referencia por clave foránea a la entidad cuenta_por_cobrar.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a cuenta_por_cobrar, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "erp"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "emitida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de emitida en nota_de_credito.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "cuenta_por_cobrar_id",
+      "tabla": "cuenta_por_cobrar",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_nota_de_credito_cuenta_por_cobrar_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de cuenta_por_cobrar.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "orden_compra",
@@ -84394,12 +84496,12 @@
     },
     {
      "nombre": "hecho",
-     "tipo": "VARCHAR(20)",
+     "tipo": "VARCHAR(30)",
      "nulable": false,
      "pk": false,
      "negocio": "Atributo que representa hecho en el modelo de hecho_contable_recibido.",
      "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), obligatoria.",
+     "sistema": "VARCHAR(30), obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {

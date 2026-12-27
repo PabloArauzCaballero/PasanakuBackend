@@ -202,9 +202,9 @@ $q$);
 -- 91 → 92 al sellar aportes.corrida_pago_automatico (ALR-62, 2026-12-27).
 -- 92 → 93 al sellar publicidad.representante_legal_anterior (R-PUB-35, 2026-12-27).
 -- 93 → 97 al sellar las cuatro del ERP: archivo_de_factura, segunda_aprobacion_factura, tope_de_compra y resolucion_de_tope.
-SELECT CASE WHEN count(*) = 97
-            THEN 'OK    · R-AUD-01 las 97 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 97 tablas selladas' END
+SELECT CASE WHEN count(*) = 98
+            THEN 'OK    · R-AUD-01 las 98 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 98 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

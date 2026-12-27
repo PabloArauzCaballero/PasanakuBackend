@@ -44,12 +44,14 @@ normas: [Ley 393 (libros y conservación), NIIF]
 | 2a | Cobro parcial | `estado = 'COBRADA_PARCIAL'`; admite más de un `cobro_cuenta_por_cobrar` |
 | — | El tercero no paga después de vencido el plazo razonable (política comercial) | Contabilidad puede marcar `estado = 'INCOBRABLE'` con motivo, sin borrar el registro |
 | — | Se registra un cobro mayor al `saldo_pendiente` | Se rechaza: el excedente no se acredita automáticamente a otra cuenta |
+| — | Publicidad corrige una factura todavía no cobrada, con dos personas ([[CU-114 Liquidar y facturar el gasto publicitario]]) | Entra una `nota_de_credito`: baja el saldo sin tocar la cuenta, y el libro hace el asiento inverso. Si cubre toda la cuenta, `estado = 'ACREDITADA'` |
+| — | La nota de crédito dejaría un saldo a favor porque ya hay un cobro | No entra: va a la cola muerta y decide Contabilidad (`docs/operacion/facturacion-de-publicidad.md`) |
 | — | El período contable vigente está cerrado al momento del cobro | El asiento del cobro se registra en el período abierto actual, nunca retroactivo |
 
 ## Postcondiciones
 
 - Toda plata que un tercero externo le debe a la empresa queda con estado
-  verificable: pendiente, cobrada parcial, cobrada, o declarada incobrable con
+  verificable: pendiente, cobrada parcial, cobrada, acreditada, o declarada incobrable con
   motivo — nunca "se perdió de vista".
 
 ## Contrato · `openapi/erp.yaml`
@@ -64,7 +66,7 @@ export const EntradaCU104 = z.object({
 export const SalidaCU104 = z.object({
   cobroId: z.string().uuid(),
   saldoPendiente: MontoSchema,
-  estado: z.enum(['PENDIENTE', 'COBRADA_PARCIAL', 'COBRADA', 'INCOBRABLE']),
+  estado: z.enum(['PENDIENTE', 'COBRADA_PARCIAL', 'COBRADA', 'INCOBRABLE', 'ACREDITADA']),
 }).strict()
 
 export const ErroresCU104 = {
@@ -93,13 +95,13 @@ export const ErroresCU104 = {
 | `COBRA_QUIEN_ABRIO` | Registra el cobro quien abrió la cuenta, o no consta quién la abrió y falta reconfirmarla (`R-CTB-52`) |
 | `CLAVE_DE_OTRO_COBRO` | La clave ya se usó para otro cobro de esa cuenta (R-CTB-54) |
 
-**Listado del backoffice (carril A).** `GET /erp/cuentas-por-cobrar` (`listarCuentasPorCobrar`) devuelve las cuentas con cursor `(fechaVencimiento, id)` descendente: origen, tercero por razón social si tiene, monto, cobrado y saldo con su moneda. Lo cobrado, el saldo y el estado se **derivan de `cobro_cuenta_por_cobrar`**, igual que al cobrar; `INCOBRABLE` se conserva tal como nació. Exige `CONTABILIDAD_ERP_COBRAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU104-04` y no una lista vacía.
+**Listado del backoffice (carril A).** `GET /erp/cuentas-por-cobrar` (`listarCuentasPorCobrar`) devuelve las cuentas con cursor `(fechaVencimiento, id)` descendente: origen, tercero por razón social si tiene, monto, cobrado y saldo con su moneda. Lo cobrado, el saldo y el estado se **derivan de `cobro_cuenta_por_cobrar` y de `nota_de_credito`**, igual que al cobrar; `INCOBRABLE` se conserva tal como nació. Exige `CONTABILIDAD_ERP_COBRAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU104-04` y no una lista vacía.
 
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
 | --- | --- | --- |
-| Átomo | `calcularSaldoPendiente` | `monto - monto_cobrado`; puro |
+| Átomo | `calcularSaldoPendiente` | `monto - monto_cobrado - acreditado`; puro |
 | Molécula | `CuentaPorCobrarRepositorio` | Alta y actualización de saldo |
 | Molécula | `CobroCuentaPorCobrarRepositorio` | Alta append-only del cobro |
 | Organismo | `CU104RegistrarCobro` | Transacción de cobro + asiento |
@@ -112,6 +114,7 @@ export const ErroresCU104 = {
 | `cuenta_por_cobrar.creada` | Aparece en el panel de cuentas por cobrar | Interno |
 | `cuenta_por_cobrar.cobrada` | Genera el asiento del ingreso | `CONTABILIDAD_ERP_COBRAR` |
 | — (trabajo diario `erp-control-libro`) | Informa al libro lo aprobado, pagado, abierto y cobrado que no se informó, vuelve a mandar lo que quedó sin asiento y cuenta cuánto falta | — |
+| — (oye `publicidad.factura_publicidad_corregida`) | Emite la nota de crédito, una por corrección, y `erp.hecho_contable` con `NOTA_DE_CREDITO_EMITIDA` | — |
 | — (listado `listarCuentasPorCobrar`) | — | `CONTABILIDAD_ERP_COBRAR` o `CONTABILIDAD_ERP_REPORTES` |
 
 ## Interfaz
@@ -126,11 +129,11 @@ export const ErroresCU104 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-06` · `R-CTB-30` · `R-CTB-52` · `R-CTB-53` · `R-CTB-54`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-06` · `R-CTB-30` · `R-CTB-52` · `R-CTB-53` · `R-CTB-54` · `R-CTB-59`
 
 ## Evidencia que deja
 
-[[cuenta_por_cobrar]] · [[cobro_cuenta_por_cobrar]] · [[asiento_contable]]
+[[cuenta_por_cobrar]] · [[cobro_cuenta_por_cobrar]] · `nota_de_credito` · [[asiento_contable]]
 
 ## Criterios de aceptación
 
@@ -150,6 +153,14 @@ Entonces el sistema devuelve CUENTA_YA_INCOBRABLE
 Dada una cuenta por cobrar pendiente
 Cuando Tesorería registra un cobro de cero, negativo o con tres decimales
 Entonces el sistema devuelve IMPORTE_NO_ADMITIDO y no queda cobro
+
+Dada una cuenta de una factura de publicidad que otra persona aprobó corregir
+Cuando llega la corrección
+Entonces la cuenta queda ACREDITADA sin saldo, no se toca, y el libro recibe su hecho una vez
+
+Dada una cuenta ya cobrada en parte
+Cuando la nota dejaría un saldo a favor
+Entonces no entra hasta que Contabilidad decida, y entra si el cobro se anula
 
 # Listado del backoffice (backoffice carril A)
 Dada una cuenta por cobrar cobrada en parte y otra incobrable

@@ -131,6 +131,7 @@ vuelve a avisarle con el mismo asiento, por si el primer aviso se perdió.
 | `PAGO_REGISTRADO` | 2.3.01 Proveedores | Banco propio |
 | `CUENTA_ABIERTA` de publicidad | 1.2.03 Por cobrar, publicidad | 4.2.01 Ingresos por publicidad |
 | `COBRO_REGISTRADO` de publicidad | Banco propio | 1.2.03 Por cobrar, publicidad |
+| `NOTA_DE_CREDITO_EMITIDA` de publicidad | 4.2.01 Ingresos por publicidad | 1.2.03 Por cobrar, publicidad |
 
 Las cuentas son **provisorias, a confirmar por Contabilidad**. El banco propio (1.1.04) no se usa hasta que alguien lo ponga en
 `CUENTA_LOGICA_BANCO_PROPIO_BOB`: mientras tanto los pagos y los cobros esperan, se reintentan solos cada diez minutos, y a los treinta avisa la alarma `ALR-59`. Lo mismo

@@ -1,0 +1,26 @@
+{
+ "productor": "publicidad",
+ "consumidor": "erp",
+ "version": 1,
+ "descripcion": "CU-114 → CU-104. Cuando una segunda persona aprueba la correccion de una factura de publicidad no cobrada (R-PUB-53), publicidad publica el hecho por su outbox y erp baja la cuenta por cobrar con una nota de credito, una sola por ajusteId, e informa el asiento inverso al libro (R-CTB-59). El importe viaja con su moneda, como texto. Si dejaria un saldo a favor, erp la rechaza a la cola muerta y decide Contabilidad.",
+ "topico": "aportaya.publicidad.factura_publicidad_corregida",
+ "tipo": "publicidad.factura_publicidad_corregida",
+ "agregado": "nota_credito_publicidad",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "consumidorExige": [
+  "ajusteId",
+  "facturaPublicidadId",
+  "monto",
+  "moneda"
+ ],
+ "ejemplo": {
+  "ajusteId": "e8000000-0000-4000-8000-0000000000a1",
+  "facturaPublicidadId": "e8000000-0000-4000-8000-0000000000f1",
+  "monto": "125.50",
+  "moneda": "BOB"
+ }
+}

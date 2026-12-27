@@ -442,6 +442,10 @@ TIPOS_AMPLIADOS = {
     ("campana_publicitaria", "presupuesto_consumido"): (16, 4),
     ("cuenta_publicitaria", "saldo_consumido_mes"): (16, 4),
 }
+# Textos que se alargan: (tabla, columna) -> largo nuevo. Alargar un VARCHAR no reescribe la tabla ni pierde nada.
+LARGOS_AMPLIADOS = {
+    ("hecho_contable_recibido", "hecho"): 30,
+}
 COMENTARIO_AGREGADA = {}
 # (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.
 CK_AGREGADA = {}
@@ -1013,6 +1017,16 @@ def generar():
                             f"              WHERE table_schema = '{TABLA_ESQUEMA[tabla]}' AND table_name = '{tabla}'",
                             f"                AND column_name = '{col_amp}' AND numeric_scale < {esc}) THEN",
                             f"    ALTER TABLE {q(tabla)} ALTER COLUMN {col_amp} TYPE NUMERIC({prec},{esc});",
+                            "  END IF;",
+                            "END $$;", ""]
+            for (t_amp, col_amp), largo in LARGOS_AMPLIADOS.items():
+                if t_amp == tabla:
+                    sql += [f"-- Evolucion: texto mas largo (ver LARGOS_AMPLIADOS en generar_ddl.py).",
+                            "DO $$ BEGIN",
+                            "  IF EXISTS (SELECT 1 FROM information_schema.columns",
+                            f"              WHERE table_schema = '{TABLA_ESQUEMA[tabla]}' AND table_name = '{tabla}'",
+                            f"                AND column_name = '{col_amp}' AND character_maximum_length < {largo}) THEN",
+                            f"    ALTER TABLE {q(tabla)} ALTER COLUMN {col_amp} TYPE VARCHAR({largo});",
                             "  END IF;",
                             "END $$;", ""]
             ampliadas = {ident("ck", tabla, c) for c in CK_AMPLIADOS.get(tabla, [])}

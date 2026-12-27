@@ -40,6 +40,7 @@ const EXPORTABLES = [
   { clave: 'fechaVencimiento', titulo: 'Vence' },
   { clave: 'monto', titulo: 'Monto', valor: (c: CuentaPorCobrar) => textoDeImporte(c.monto) },
   { clave: 'cobrado', titulo: 'Cobrado', valor: (c: CuentaPorCobrar) => textoDeImporte(c.cobrado) },
+  { clave: 'acreditado', titulo: 'Acreditado', valor: (c: CuentaPorCobrar) => (c.acreditado ? textoDeImporte(c.acreditado) : '') },
   { clave: 'saldoPendiente', titulo: 'Saldo pendiente', valor: (c: CuentaPorCobrar) => textoDeImporte(c.saldoPendiente) },
   { clave: 'estado', titulo: 'Estado', valor: (c: CuentaPorCobrar) => t.estados[c.estado] },
   { clave: 'libro', titulo: 'Libro', valor: (c: CuentaPorCobrar) => faltaAsentar(c) ?? '' },
@@ -81,7 +82,7 @@ const EXPORTABLES = [
             @case ('fechaVencimiento') { <time [attr.datetime]="c.fechaVencimiento">{{ dia(c.fechaVencimiento) }}</time> }
             @case ('monto') { <ap-monto [monto]="c.monto.monto" [moneda]="c.monto.moneda" etiqueta="Monto de la cuenta" /> }
             @case ('saldoPendiente') { <ap-monto [monto]="c.saldoPendiente.monto" [moneda]="c.saldoPendiente.moneda" [etiqueta]="t.saldoPendiente" /> }
-            @case ('estado') { <ap-chip-estado [tono]="c.estado === 'COBRADA' ? 'ok' : c.estado === 'INCOBRABLE' || c.estado === 'ANULADA' ? 'error' : 'aviso'">{{ etiqueta(c) }}</ap-chip-estado>@if (falta(c); as texto) { <small class="sin-asentar">{{ texto }}</small> } }
+            @case ('estado') { <ap-chip-estado [tono]="c.estado === 'COBRADA' || c.estado === 'ACREDITADA' ? 'ok' : c.estado === 'INCOBRABLE' || c.estado === 'ANULADA' ? 'error' : 'aviso'">{{ etiqueta(c) }}</ap-chip-estado>@if (falta(c); as texto) { <small class="sin-asentar">{{ texto }}</small> } }
             @default { {{ c[columna.clave] }} }
           }
         </ng-template>

@@ -103,6 +103,7 @@ final class MapeoDeListados {
                 .estado(CuentaPorCobrarEnLista.EstadoEnum.fromValue(c.estado()))
                 .monto(dinero(c.monto()))
                 .cobrado(dinero(c.cobrado()))
+                .acreditado(dinero(c.acreditado()))
                 .anulacionPendiente(c.anulacionPendiente())
                 .abiertaPorLaSesion(c.abiertaPorLaSesion())
                 .sinAutor(c.sinAutor())

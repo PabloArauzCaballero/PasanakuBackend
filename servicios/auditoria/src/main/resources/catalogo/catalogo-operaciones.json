@@ -32201,6 +32201,14 @@
     "tablasImpactadas": [
       {
         "esquema": "erp",
+        "tabla": "nota_de_credito",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_de_credito` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
         "tabla": "tope_de_compra",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
@@ -32212,14 +32220,6 @@
         "tabla": "resolucion_de_tope",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `resolucion_de_tope` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "erp",
-        "tabla": "archivo_de_factura",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `archivo_de_factura` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -32421,9 +32421,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `pedirAnulacionDeFactura`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `pedirAnulacionDeFactura`.",
         "principal": true,
         "auditoria": false
       },
@@ -32602,9 +32602,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `resolverAnulacionDeFactura`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `resolverAnulacionDeFactura`.",
         "principal": true,
         "auditoria": false
       },
@@ -34311,17 +34311,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "nota_de_credito",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `nota_de_credito` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "resolucion_de_tope",
+        "tabla": "tope_de_compra",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `resolucion_de_tope` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -34466,17 +34466,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `crearOrdenDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `crearOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "resolucion_de_tope",
+        "tabla": "tope_de_compra",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `crearOrdenDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `crearOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -34679,17 +34679,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarOrdenDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `aprobarOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "segunda_aprobacion_factura",
+        "tabla": "aprobacion_factura_proveedor",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `segunda_aprobacion_factura` al invocar `aprobarOrdenDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -34867,9 +34867,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `aprobacion_factura_proveedor` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `nota_de_credito` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -35022,9 +35022,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `registrarFacturaDeProveedor`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `registrarFacturaDeProveedor`.",
         "principal": true,
         "auditoria": false
       },
@@ -35349,9 +35349,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarFacturaDeProveedor`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `aprobarFacturaDeProveedor`.",
         "principal": true,
         "auditoria": false
       },
@@ -35603,9 +35603,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarOtraVezFacturaDeProveedor`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `aprobarOtraVezFacturaDeProveedor`.",
         "principal": true,
         "auditoria": false
       },
@@ -35857,9 +35857,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `aprobacion_factura_proveedor` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `nota_de_credito` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -35984,9 +35984,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `subirArchivoDeFactura`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `subirArchivoDeFactura`.",
         "principal": true,
         "auditoria": false
       },
@@ -36115,9 +36115,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `aprobacion_factura_proveedor` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `nota_de_credito` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -36236,17 +36236,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "nota_de_credito",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `nota_de_credito` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "resolucion_de_tope",
+        "tabla": "tope_de_compra",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `resolucion_de_tope` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -36363,17 +36363,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `proponerTopeDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `proponerTopeDeCompra`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "resolucion_de_tope",
+        "tabla": "tope_de_compra",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `proponerTopeDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `proponerTopeDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -36520,17 +36520,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `resolverTopeDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `resolverTopeDeCompra`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "resolucion_de_tope",
+        "tabla": "tope_de_compra",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `resolverTopeDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `resolverTopeDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -36648,9 +36648,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `aprobacion_factura_proveedor` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `nota_de_credito` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -36835,9 +36835,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "nota_de_credito",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `pagarFacturaDeProveedor`.",
+        "impacto": "Afecta el estado de negocio de `nota_de_credito` al invocar `pagarFacturaDeProveedor`.",
         "principal": true,
         "auditoria": false
       },
@@ -38649,6 +38649,14 @@
     "tablasImpactadas": [
       {
         "esquema": "erp",
+        "tabla": "nota_de_credito",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_de_credito` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
         "tabla": "asiento_plantilla",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `asiento_plantilla` para obtener datos vigentes.",
@@ -38660,14 +38668,6 @@
         "tabla": "linea_plantilla_asiento",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_plantilla_asiento` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "erp",
-        "tabla": "tope_de_compra",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
