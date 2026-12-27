@@ -171,6 +171,14 @@ Entonces el primero recibe 409 AP-CU161-06 y queda el cambio del segundo
 Dada una respuesta guardada que se cambió y se archivó
 Cuando la jefatura pide sus versiones
 Entonces ve cada texto con quien lo escribió, y ningún reintento agrega otra
+
+Dado un ticket resuelto desde el que se pidió un reembolso
+Cuando llega el aviso de que se rechazó
+Entonces queda una nota, vuelve a quien lo atendía y la persona no recibe mensaje
+
+Dado un ticket cerrado desde el que se pidió un reembolso
+Cuando llega el aviso de que se rechazó
+Entonces solo se le agrega la nota y sigue cerrado
 ```
 
 ## Ver también
