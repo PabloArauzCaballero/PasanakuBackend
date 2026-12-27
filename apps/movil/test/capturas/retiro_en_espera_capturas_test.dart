@@ -4,7 +4,6 @@ library;
 import 'package:aportaya_movil/pantallas/billetera/pantalla_retirar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
 import '../comun_retiro.dart';
