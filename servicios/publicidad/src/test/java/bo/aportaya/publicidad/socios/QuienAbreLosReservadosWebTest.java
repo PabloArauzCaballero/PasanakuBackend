@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -102,18 +104,16 @@ class QuienAbreLosReservadosWebTest {
     @Test
     @DisplayName("abrir la ficha deja en el rastro el permiso con el que se entro, no siempre el mismo")
     void elPermisoDelRastro() throws Exception {
+        String publicidad =
+                SesionDeCargo.cargosCon("PUBLICIDAD_ANUNCIANTES").iterator().next();
         for (var caso : java.util.Map.of(
-                        "ANALISTA_CUMPLIMIENTO",
-                        "DOCUMENTO_IDENTIDAD_VER",
-                        SesionDeCargo.cargosCon("PUBLICIDAD_ANUNCIANTES")
-                                .iterator()
-                                .next(),
-                        "PUBLICIDAD_ANUNCIANTES")
+                        "ANALISTA_CUMPLIMIENTO", "DOCUMENTO_IDENTIDAD_VER", publicidad, "PUBLICIDAD_ANUNCIANTES")
                 .entrySet()) {
-            when(expedientes.consultar(eq(SOCIO), eq(caso.getValue()), any(), anyString()))
-                    .thenThrow(ErrorDeSocio.conflicto("AP-PRUEBA", caso.getValue()));
+            reset(expedientes);
+            when(expedientes.consultar(any(), anyString(), any(), anyString())).thenThrow(ErrorDeSocio.noEncontrado());
             mvc.perform(get("/socios/expedientes/" + SOCIO).with(SesionDeCargo.de(caso.getKey())))
-                    .andExpect(status().isConflict());
+                    .andExpect(status().isNotFound());
+            verify(expedientes).consultar(eq(SOCIO), eq(caso.getValue()), any(), anyString());
         }
     }
 
