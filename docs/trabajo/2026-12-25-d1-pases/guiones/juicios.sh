@@ -141,10 +141,11 @@ j_topes() {
   elif [ -n "$bajo$vistos" ]; then echo "AVISAR: ${vistos:+reinicios desde «desplegar»: $vistos. }$(sed 's/^AVISAR: //' <<< "$bajo" | paste -sd';')"; else echo SEGUIR; fi
 }
 reinicios_nuevos() { # antes · ahora: cada contenedor contra su cuenta anterior, por su identificador; uno recreado empieza de cero
-  awk -F'|' -v p="^/(aportaya|gateway|alarmas|prometheus|otel-collector|grafana|backoffice|web|movil|portal-socios|$(ls repo/servicios | paste -sd'|'))-" '
+  awk -F'|' -v p="^/(aportaya|gateway|alarmas|prometheus|otel-collector|grafana|backoffice|web|movil|portal-socios|$(ls repo/servicios | paste -sd'|'))-" \
+    -v viejos="$(awk -F'|' '$4 ~ /^(exited|dead|created)$/ {printf " %s ", $1}' respaldos/reinicios-antes.txt 2> /dev/null)" ' # los que ya estaban detenidos antes del pase no cuentan
     FILENAME==ARGV[1] {b[$1]=$3; next} {mio=($2 ~ p); n=$3-b[$1]; c=substr($2, 2)}
     n>0 {print (mio ? "PARAR" : "AVISAR") ": " c " se reinicio " n " veces"}
-    {s=c; sub(/-[a-z0-9]+-[0-9]+$/, "", s)} $4 ~ /^(exited|dead|created)$/ {if (mio) {q[s]=c " (" $4 ", salida " $5 ")"; if ($5!="0" || s !~ /^aportaya-/) m[s]=1}; next} {anda[s]=1}
+    {s=c; sub(/-[a-z0-9]+-[0-9]+$/, "", s)} $4 ~ /^(exited|dead|created)$/ {if (mio && !index(viejos, " " $1 " ")) {q[s]=c " (" $4 ", salida " $5 ")"; if ($5!="0" || s !~ /^aportaya-/) m[s]=1}; next} {anda[s]=1}
     mio && $4!="healthy" && $4!="running" {print "PARAR: " c " no esta sano (" $4 ")"}
     END {for (s in m) if (!(s in anda)) print "PARAR: esta detenido " q[s]}' "$([ -s "$1" ] && echo "$1" || echo /dev/null)" "$2"
 }

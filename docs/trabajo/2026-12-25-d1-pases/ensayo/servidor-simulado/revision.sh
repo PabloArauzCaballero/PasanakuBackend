@@ -54,7 +54,8 @@ cp sim/vi $V; cp sim/ba respaldos/reinicios-base.txt; sed -i -E 's/^([a-z-]+-[a-
 T "una vez antes del Redeploy y otra despues" 'PARAR: un servicio se reinicio dos veces.*2 grupos'; cp sim/c1 sim/contenedores; sed -i /^grupos/d sim/reinicios; rm -f $V; cp sim/ba respaldos/reinicios-base.txt
 sed -i 's/kafka 3/kafka 4/' sim/reinicios; T "Kafka se reinicia ahora" 'PARAR: aportaya-kafka se reinicio 1 veces'; rm -f $V
 echo grupos > sim/sin-salud; T "grupos sin salud" 'PARAR: grupos-.* no esta sano'; T "repetir, sigue sin salud" 'PARAR: grupos-.* no esta sano'; rm sim/sin-salud
-echo "grafana-abcdefghijklmnopqrstuvwx-111111111111 no" >> sim/contenedores; T "un servicio detenido" 'PARAR: esta detenido grafana-'
+echo "grafana-abcdefghijklmnopqrstuvwx-111111111111 no" >> sim/contenedores; T "un servicio detenido" 'PARAR: esta detenido grafana-'; T "repetir, sigue detenido" 'PARAR: esta detenido grafana-'
+cp respaldos/reinicios-antes.txt sim/an; echo "id-grafana-abcdefghijklmnopqrstuvwx-111111111111|/grafana-abcdefghijklmnopqrstuvwx-111111111111|0|exited|137" >> respaldos/reinicios-antes.txt; T "ya estaba detenido antes del pase" '^SEGUIR$'; cp sim/an respaldos/reinicios-antes.txt
 echo "grafana-abcdefghijklmnopqrstuvwx-222222222222 si" >> sim/contenedores; T "detenido, con otro igual andando" '^SEGUIR$'; sed -i /^grafana/d sim/contenedores
 sed -i 's/otroproyecto 5/otroproyecto 6/' sim/reinicios; T "se reinicia otro proyecto de la maquina: avisa y sigue" 'AVISAR.*otroproyecto'; grep -q '^SEGUIR$' sim/v.log || echo "MAL  no siguio"
 sed -i -E 's/^([a-z-]+-[a-z]{24})-[0-9]+ si/\1-999999999999 si/' sim/contenedores; T "despues del Redeploy, contenedores nuevos" '^SEGUIR$'
