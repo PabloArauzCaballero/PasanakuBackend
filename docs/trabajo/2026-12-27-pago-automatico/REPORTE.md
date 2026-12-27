@@ -1,9 +1,10 @@
-> **AVANCE: 21 / 21 — 100 %.**
+> **AVANCE: 36 / 36 — 100 %.**
 
 # Reporte — El pago automático de la cuota, sobre la tercera tanda
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-pago-automatico-20261227`, desde `59570f1f7`
 - Peldaño de evidencia (regla 30): `TESTED`, con PostgreSQL y los roles reales, y con `grupos` corriendo de verdad. No es más alto porque el recorrido entero, con Kafka y todos los servicios juntos, no se corrió.
+- La versión revisada es `47b0cdfa5`. El hito 3 va después, en commits aparte.
 - **El interruptor sigue apagado** (`PAGO_AUTOMATICO_HABILITADO=false`). Antes de encenderlo, el dueño tiene que decidir si activar el pago automático pide un código.
 
 ## Completado
@@ -30,6 +31,21 @@
 | H2.S1.M5 | El pago automático contra el proceso real de `grupos`, incluida su caída | `integrationTest --tests '*ContraGruposReal*'` | PASS · 4 pruebas |
 | H2.S2.M1 | Derivados y verificadores | `scripts/regenerar.sh`, `scripts/verificar_*.py` | PASS · `evidencia/verificadores-hito2.txt` |
 | H2.S2.M2 | Regresión sobre dev unido | `./gradlew` de cada suite y `check` | PASS · 3562 pruebas, 0 fallas (abajo) |
+| H3.S1.M1 | Lo que `grupos` no contestó se pide el mismo día, tres horas después, una sola vez. Con cinco 503 y el circuito abierto, las 40 cuotas terminan pedidas | `integrationTest --tests '*PagoAutomatico*'` | PASS |
+| H3.S1.M2 | Más de 50 cuotas van por lotes y el candado se renueva antes de cada uno; si ya no es suyo, la corrida se corta | idem | PASS |
+| H3.S1.M3 | Cada corrida deja una fila con día, hora y resultado, también la que se corta | idem | PASS · `evidencia/esquema-hito3.txt` |
+| H3.S1.M4 | ALR-62 suena si quedó algo sin pedir, si se cortó o si falta la de hoy; un reinicio no la apaga | idem, y `probar_con_el_rol.py` | PASS · `evidencia/alertas-hito3.txt` |
+| H3.S1.M5 | Quien ya no participa cuenta como «no corresponde»; una ruta que no existe, como «sin datos» | `'*TitularParaCobroPorHttp*'` y `'*ContraGruposReal*'` | PASS |
+| H3.S1.M6 | ALR-61 cuenta desde la base el débito rechazado y el que no tiene pago, hasta que la plata vuelve | `'*PagoAutomaticoAlarmas*'` | PASS |
+| H3.S1.M7 | Encender y apagar queda en la bitácora: quién, cuándo y qué, en la misma transacción | `'*PagoAutomaticoBitacora*'` | PASS |
+| H3.S1.M8 | El último aviso se decide por el día del rechazo, y va una sola vez | `'*UltimoAviso*'` | PASS |
+| H3.S1.M9 | Con la cuenta suspendida se consulta y se apaga; encender es 403 AP-SEG-02 | `webTest --tests '*PagoAutomaticoWeb*'` | PASS |
+| H3.S1.M10 | Un grupo cancelado con el período abierto no se cobra solo; a mano sigue igual | `:servicios:grupos:integrationTest --tests '*TitularParaCobro*'` | PASS |
+| H3.S1.M11 | `pedidas` no cuenta la que ya pidió otra réplica | `'*PagoAutomaticoRepetido*'` | PASS |
+| H3.S1.M12 | Los procedimientos usan el último estado del pago | `psql` de las ocho consultas | PASS, rc 0 |
+| H3.S2.M1 | Derivados y verificadores | `scripts/regenerar.sh`, `scripts/verificar_*.py` | PASS · `evidencia/verificadores-hito3.txt` |
+| H3.S2.M2 | Regresión de los seis módulos y cobertura mínima | `./gradlew` de cada suite y `check` | PASS · 3587 pruebas, 0 fallas (abajo) |
+| H3.S2.M3 | Se quitó cada arreglo, de a uno: las 18 veces falló alguna prueba | `evidencia/cuidados-hito3.txt` | PASS |
 
 ## A medias
 ninguna
@@ -42,14 +58,16 @@ Ninguna microtarea del plan. Para encender el interruptor falta la decisión del
 - `evidencia/cuidados.txt`: se quitó cada cuidado del código, de a uno, para ver qué prueba falla.
 - `evidencia/esquema.txt` y `evidencia/verificadores.txt`.
 - Del hito 2: `pruebas-hito2.txt`, `cuidados-hito2.txt`, `alertas.txt`, `semillas-hito2.txt` y `verificadores-hito2.txt`.
+- Del hito 3: `pruebas-hito3.txt`, `cuidados-hito3.txt`, `esquema-hito3.txt`, `alertas-hito3.txt` y `verificadores-hito3.txt`.
 - Capturas: ninguna, no hay cambio visual.
 
 ```text
 aportes contractTest: 8 pruebas, 0 fallas, 0 errores, 0 salteadas
-aportes integrationTest: 517 pruebas, 0 fallas, 0 errores, 0 salteadas
-aportes test: 144 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes integrationTest: 538 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes test: 145 pruebas, 0 fallas, 0 errores, 0 salteadas
 aportes testBarrido: 4 pruebas, 0 fallas, 0 errores, 0 salteadas
-aportes webTest: 177 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes webTest: 178 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria contractTest: 1 pruebas, 0 fallas, 0 errores, 0 salteadas
 auditoria integrationTest: 209 pruebas, 0 fallas, 0 errores, 0 salteadas
 auditoria test: 140 pruebas, 0 fallas, 0 errores, 0 salteadas
 auditoria testBarrido: 2 pruebas, 0 fallas, 0 errores, 0 salteadas
@@ -59,7 +77,7 @@ comun-pruebas integrationTest: 23 pruebas, 0 fallas, 0 errores, 0 salteadas
 comun-pruebas test: 72 pruebas, 0 fallas, 0 errores, 0 salteadas
 comun-pruebas testBarrido: 11 pruebas, 0 fallas, 0 errores, 0 salteadas
 grupos contractTest: 13 pruebas, 0 fallas, 0 errores, 0 salteadas
-grupos integrationTest: 506 pruebas, 0 fallas, 0 errores, 0 salteadas
+grupos integrationTest: 507 pruebas, 0 fallas, 0 errores, 0 salteadas
 grupos test: 160 pruebas, 0 fallas, 0 errores, 0 salteadas
 grupos testBarrido: 2 pruebas, 0 fallas, 0 errores, 0 salteadas
 grupos webTest: 273 pruebas, 0 fallas, 0 errores, 0 salteadas
@@ -70,12 +88,12 @@ notificaciones testBarrido: 2 pruebas, 0 fallas, 0 errores, 0 salteadas
 notificaciones webTest: 109 pruebas, 0 fallas, 0 errores, 0 salteadas
 nucleo-financiero integrationTest: 31 pruebas, 0 fallas, 0 errores, 0 salteadas
 nucleo-financiero test: 293 pruebas, 0 fallas, 0 errores, 0 salteadas
-TOTAL [3562, 0, 0, 0]
+TOTAL [3587, 0, 0, 0]
 ```
 
-Es la suma de varias corridas del 27/12 sobre el mismo código, no de una sola. En el camino hubo tres rojos, ya corregidos: la capa web de `grupos` usaba un tipo de infraestructura, dos avisos tenían el mismo título en la pantalla bloqueada y faltaba declarar las dos métricas nuevas en la lista de las alarmas.
+Son las corridas del hito 3. En los hitos anteriores hubo tres rojos, ya corregidos: la capa web de `grupos` usaba un tipo de infraestructura, dos avisos tenían el mismo título en la pantalla bloqueada y faltaba declarar las dos métricas nuevas en la lista de las alarmas. En el hito 3, la regresión mostró que la prueba de las alarmas no corría en integración por su nombre; se renombró y pasa.
 
-Se quitó cada cuidado nuevo, de a uno, y las 7 veces falló alguna prueba (`evidencia/cuidados-hito2.txt`).
+Se quitó cada cuidado nuevo, de a uno, y siempre falló alguna prueba: las 7 veces en el hito 2 (`evidencia/cuidados-hito2.txt`) y las 18 en el hito 3 (`evidencia/cuidados-hito3.txt`).
 
 ### Dinero (regla 91.6)
 1. **Asientos.** `aportes` no asienta: pide el débito y `nucleo-financiero` lo hace. No se tocó ese código. Sus pruebas comprueban, para una cuota de BOB 500,00: DEBE saldo de usuarios 500,00 / HABER saldo de grupos 500,00. No se pegó un volcado del asiento.
@@ -92,6 +110,8 @@ Se quitó cada cuidado nuevo, de a uno, y las 7 veces falló alguna prueba (`evi
 | Cobrar después de apagarlo | La preferencia se toma con `FOR UPDATE` en la transacción del cobro | "apagarlo y cobrar a la vez" | — |
 | Averiguar de quién es una participación | La ruta exige `SERVICIO_APORTES` | 403 para otros cinco permisos, 401 sin sesión, sin leer nada | El token de la prueba no lo emite `identidad` |
 | Que otra persona lo encienda con la sesión abierta | Aviso a la persona en cada cambio; apagarlo es un solo paso y se puede siempre | "cada cambio se avisa una vez" | El aviso llega después del cambio: no lo impide |
+| Cobrarle a alguien con la cuenta suspendida que lo quiere apagar | `RutasDelPagoAutomatico`: apagar se puede, encender no | `sesionRestringida` | — |
+| No poder explicar quién autorizó un cobro | Bitácora en la misma transacción | "quién, cuándo y qué" | — |
 | Datos de personas en el registro | Se anota solo la clase del error y los conteos | Revisión del código | — |
 
 ### Entre servicios (regla 98.8)
@@ -102,7 +122,8 @@ Se quitó cada cuidado nuevo, de a uno, y las 7 veces falló alguna prueba (`evi
 
 ## No cubierto
 - El token de la cuenta de servicio emitido por `identidad`: en la prueba con `grupos` real lo firma la propia prueba.
-- Las dos alarmas en un Prometheus con datos reales: se ensayaron con series inventadas y las consultas verdaderas.
+- Las dos alarmas en el evaluador desplegado: se probaron sus consultas en una base real, con el rol que las corre.
+- Dos réplicas del servicio completo a la vez: el candado se prueba con uno que se pierde, y la segunda réplica, corriendo la tanda dentro de la primera.
 - Los servicios corriendo juntos con Kafka: cada uno se probó por separado, con la misma forma de evento. Tampoco se siguió un `correlationId` de punta a punta.
 - La caída se prueba cortando entre los dos pasos, no matando el proceso.
 - La app: ninguna pantalla usa todavía el pago automático.
@@ -116,8 +137,8 @@ Se quitó cada cuidado nuevo, de a uno, y las 7 veces falló alguna prueba (`evi
 - `noSeHereda` se volvió a escribir sin el segundo factor, por lo mismo. Sigue comprobando que la persona nueva lo ve apagado.
 
 ## Riesgos residuales
-- Con cero días de gracia hay un solo intento. Si esa noche la corrida no ocurre, la cuota pasa a mora como cualquier otra.
-- La medida de ALR-62 vuelve a cero si `aportes` se reinicia. El procedimiento pide mirar la corrida siguiente.
+- Con cero días de gracia hay un solo intento. Si ninguna de las ocho corridas de ese día puede pedirla, la cuota pasa a mora como cualquier otra.
+- ALR-62 puede sonar y apagarse sola a las tres horas: es lo que tarda la corrida siguiente.
 - Al unir con `claude/f1-g1-banco-20261227` va a haber que resolver a mano `grupos.yaml`, las rutas de servicio de `grupos` y la lectura de avisos: los dos agregan en los mismos lugares. Con `claude/f1-g4-avisos-20261227`, las alertas y sus pruebas.
 - Las preferencias guardadas antes de esta columna no dicen quién las encendió: no se cobran hasta que la persona lo encienda de nuevo.
 
@@ -130,9 +151,16 @@ Se quitó cada cuidado nuevo, de a uno, y las 7 veces falló alguna prueba (`evi
 - Evento `aportes.aporte_compensado`: suma `automatico` y `avisar`, opcionales. `notificaciones` ya los entiende.
 - El pacto con `grupos` pasa a vigente.
 
+Del hito 3, todo compatible hacia atrás:
+- Base: tabla `aportes.corrida_pago_automatico`, solo de agregar, y las funciones `fn_ops_pago_automatico` y `fn_ops_debitos_sin_cuota`, solo para `rol_alarmas`. La base va antes que las alertas y que `aportes`.
+- `aportes.yaml` 4.13.1 (403 al encender con la sesión restringida) y `grupos.yaml` 3.15.1 (grupo cancelado). Ningún campo cambia.
+- ALR-61 y ALR-62 pasan de métricas a consultas sobre la base.
+
 ## Decisiones y ambigüedades
 | Pregunta | Qué se hizo mientras tanto | A quién |
 |---|---|---|
 | ¿Encenderlo pide un código? En #1061 lo pedía con #1060, que no se trae | No lo pide: alcanza la sesión y ser titular. Queda guardado quién lo encendió y se le avisa | Dueño, por la coordinadora, **antes de habilitarlo** |
 | Un intento por día hasta la mora, con dos avisos | Así quedó, indicado por la coordinadora | Dueño |
+| Un grupo disuelto antes de tiempo o suspendido, con la cuota todavía pendiente, ¿se cobra solo? | Sí, como estaba. Solo se excluyó el cancelado, que fue lo pedido | Dueño, **antes de habilitarlo** |
+| ¿Cada cuánto se repite la corrida? | Cada tres horas, de 00:30 a 21:30. Se cambia con una variable | Dueño, si quisiera otra cosa |
 | ¿Se cobra una cuota de un período ya cerrado o liquidado, si sigue en gracia? | Sí, con la misma regla del pago a mano | Dueño, si quisiera otra cosa |

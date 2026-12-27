@@ -98,34 +98,34 @@ Versiones de contrato: `grupos.yaml` pasa a 3.15.0, porque `claude/f1-g1-banco-2
 ## H3 — Lo que pidió la revisión de `47b0cdfa5`
 La revisión lo dio apto para entrar apagado. Esto es lo que falta para poder encenderlo; va en commits aparte, así `47b0cdfa5` sigue siendo una versión válida. El interruptor sigue apagado.
 
-**CA:** Dada una corrida con problemas, cuando `grupos` vuelve, entonces cada cuota se pide el mismo día una sola vez, y Operación se entera si algo quedó sin pedir o la corrida no se hizo, aunque `aportes` se reinicie. **DoD:** los de abajo, cada uno con una prueba que falla sin el arreglo. **Estado:** TODO
+**CA:** Dada una corrida con problemas, cuando `grupos` vuelve, entonces cada cuota se pide el mismo día una sola vez, y Operación se entera si algo quedó sin pedir o la corrida no se hizo, aunque `aportes` se reinicie. **DoD:** los de abajo, cada uno con una prueba que falla sin el arreglo. **Estado:** HECHO
 
 ### H3.S1 — Los once puntos
-**CA:** uno por fila. **DoD:** los comandos. **Estado:** TODO
+**CA:** uno por fila. **DoD:** los comandos. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Repetir la corrida durante el día | Lo que `grupos` no contestó se pide en la corrida siguiente del mismo día; lo ya intentado hoy no se vuelve a pedir | `:servicios:aportes:integrationTest --tests '*CU21PagoAutomatico*'` | TODO |
-| H3.S1.M2 | Cuotas por lotes y candado que se renueva | Más cuotas que un lote: todas pedidas, y el candado se renueva entre lotes | idem | TODO |
-| H3.S1.M3 | Constancia de cada corrida en la base (`corrida_pago_automatico`, solo de agregar) | Queda día, hora y resultado; si no terminó, también | idem, y `psql -f sql/aplicar.sql` dos veces | TODO |
-| H3.S1.M4 | ALR-62 lee la constancia | Suena si quedó algo sin pedir o si falta la corrida de hoy; calla apagado o sin nadie encendido | `integrationTest --tests '*CU21PagoAutomaticoAlarmas*'` y `AlarmasContratoTest` | TODO |
-| H3.S1.M5 | El 404 de quien ya no participa es «no corresponde» | No suena la alarma; un 404 de una ruta que no existe sigue siendo «sin datos» | `test --tests '*TitularParaCobroPorHttp*'` y `'*ContraGruposReal*'` | TODO |
-| H3.S1.M6 | ALR-61 lee la base | Cuenta el débito rechazado y el que no tiene pago, aunque `aportes` se caiga; se apaga al revertirlo | `integrationTest --tests '*CU21PagoAutomaticoAlarmas*'` | TODO |
-| H3.S1.M7 | Encender y apagar en la bitácora | Quién, cuándo y qué, en la misma transacción; repetir no agrega | `integrationTest --tests '*PagoAutomaticoBitacora*'` | TODO |
-| H3.S1.M8 | El último aviso, por la fecha del rechazo | Un rechazo que llega terminada la gracia se avisa; en el último día se avisa una sola vez | `'*CU21PagoAutomatico*'` | TODO |
-| H3.S1.M9 | Apagar con sesión restringida | Apagar y consultar, 200; encender, 403 AP-SEG-02 | `webTest --tests '*PagoAutomaticoWeb*'` | TODO |
-| H3.S1.M10 | Grupo cancelado con el período abierto | No se cobra solo; el pago a mano no cambia | `:servicios:grupos:integrationTest --tests '*TitularParaCobro*'` | TODO |
-| H3.S1.M11 | `pedidas` cuenta solo las nuevas, y el comentario de `apagarTodas` dice lo que hace | Una cuota que ya pidió otra réplica no se cuenta | `'*CU21PagoAutomatico*'` | TODO |
-| H3.S1.M12 | Procedimientos de ALR-61 y ALR-62 y guía | Las consultas usan el último estado del pago y corren sobre la base | `psql` de cada consulta → rc 0 | TODO |
+| H3.S1.M1 | Repetir la corrida durante el día | Lo que `grupos` no contestó se pide en la corrida siguiente del mismo día; lo ya intentado hoy no se vuelve a pedir | `:servicios:aportes:integrationTest --tests '*CU21PagoAutomatico*'` | HECHO |
+| H3.S1.M2 | Cuotas por lotes y candado que se renueva | Más cuotas que un lote: todas pedidas, y el candado se renueva entre lotes | idem | HECHO |
+| H3.S1.M3 | Constancia de cada corrida en la base (`corrida_pago_automatico`, solo de agregar) | Queda día, hora y resultado; si no terminó, también | idem, y `psql -f sql/aplicar.sql` dos veces | HECHO |
+| H3.S1.M4 | ALR-62 lee la constancia | Suena si quedó algo sin pedir o si falta la corrida de hoy; calla apagado o sin nadie encendido | `integrationTest --tests '*CU21PagoAutomaticoAlarmas*'` y `AlarmasContratoTest` | HECHO |
+| H3.S1.M5 | El 404 de quien ya no participa es «no corresponde» | No suena la alarma; un 404 de una ruta que no existe sigue siendo «sin datos» | `test --tests '*TitularParaCobroPorHttp*'` y `'*ContraGruposReal*'` | HECHO |
+| H3.S1.M6 | ALR-61 lee la base | Cuenta el débito rechazado y el que no tiene pago, aunque `aportes` se caiga; se apaga al revertirlo | `integrationTest --tests '*CU21PagoAutomaticoAlarmas*'` | HECHO |
+| H3.S1.M7 | Encender y apagar en la bitácora | Quién, cuándo y qué, en la misma transacción; repetir no agrega | `integrationTest --tests '*PagoAutomaticoBitacora*'` | HECHO |
+| H3.S1.M8 | El último aviso, por la fecha del rechazo | Un rechazo que llega terminada la gracia se avisa; en el último día se avisa una sola vez | `'*CU21PagoAutomatico*'` | HECHO |
+| H3.S1.M9 | Apagar con sesión restringida | Apagar y consultar, 200; encender, 403 AP-SEG-02 | `webTest --tests '*PagoAutomaticoWeb*'` | HECHO |
+| H3.S1.M10 | Grupo cancelado con el período abierto | No se cobra solo; el pago a mano no cambia | `:servicios:grupos:integrationTest --tests '*TitularParaCobro*'` | HECHO |
+| H3.S1.M11 | `pedidas` cuenta solo las nuevas, y el comentario de `apagarTodas` dice lo que hace | Una cuota que ya pidió otra réplica no se cuenta | `'*CU21PagoAutomatico*'` | HECHO |
+| H3.S1.M12 | Procedimientos de ALR-61 y ALR-62 y guía | Las consultas usan el último estado del pago y corren sobre la base | `psql` de cada consulta → rc 0 | HECHO |
 
 ### H3.S2 — Cierre
-**CA:** nada se rompe. **DoD:** los comandos. **Estado:** TODO
+**CA:** nada se rompe. **DoD:** los comandos. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S2.M1 | Derivados y verificadores | La segunda corrida no cambia nada; todos en verde | `scripts/regenerar.sh`, `scripts/verificar_*.py` | TODO |
-| H3.S2.M2 | Regresión de los cinco módulos | 0 fallas, cobertura mínima | `./gradlew` de cada suite y `check` | TODO |
-| H3.S2.M3 | Quitar cada arreglo, de a uno | Cada uno lo detecta una prueba | `evidencia/cuidados-hito3.txt` | TODO |
+| H3.S2.M1 | Derivados y verificadores | La segunda corrida no cambia nada; todos en verde | `scripts/regenerar.sh`, `scripts/verificar_*.py` | HECHO |
+| H3.S2.M2 | Regresión de los cinco módulos | 0 fallas, cobertura mínima | `./gradlew` de cada suite y `check` | HECHO |
+| H3.S2.M3 | Quitar cada arreglo, de a uno | Cada uno lo detecta una prueba | `evidencia/cuidados-hito3.txt` | HECHO |
 
 Decisiones: se repite cada tres horas (00:30 a 21:30) en vez de esperar al circuito dentro de la corrida; la clave del día impide el segundo cobro y el segundo intento. Las dos alarmas pasan a leer la base: la métrica vivía en la memoria de cada réplica.
 
