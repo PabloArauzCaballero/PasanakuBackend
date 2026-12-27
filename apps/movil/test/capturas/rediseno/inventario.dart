@@ -384,5 +384,7 @@ const rutasExcluidas = <String, String>{
   // ADR-075: soporte tiene su propia matriz (anchos × temas × estados) en test/capturas/soporte_capturas_test.dart.
   '/soporte/tickets': 'Capturada en soporte_capturas_test (mis tickets)',
   '/soporte/tickets/nuevo': 'Capturada en soporte_capturas_test (pedir ayuda)',
+  '/soporte/tickets/nuevo/seguridad':
+      'El mismo formulario de /soporte/tickets/nuevo con el tema elegido',
   '/soporte/tickets/:ticketId': 'Capturada en soporte_capturas_test (el hilo)',
 };

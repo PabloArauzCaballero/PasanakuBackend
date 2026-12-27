@@ -163,7 +163,7 @@ public class CU134ConsultarParticipante {
         });
     }
 
-    private void contarBusqueda(DSLContext dsl, Busqueda b, ContextoSesion ctx, OffsetDateTime ahora) {
+    void contarBusqueda(DSLContext dsl, Busqueda b, ContextoSesion ctx, OffsetDateTime ahora) {
         boolean dentro = TopeDeConsultas.contar(dsl, ctx.usuarioId(), "BUSQUEDA_PARTICIPANTE", topes.porHora(), ahora)
                 && (b.telefonoE164().isEmpty()
                         || TopeDeConsultas.contar(
@@ -203,9 +203,15 @@ public class CU134ConsultarParticipante {
                 }));
     }
 
+    /** D-3 (provisional, a confirmar con el usuario): cuanto se ve un dato revelado antes de tener que pedirlo de nuevo. */
+    public static final Duration VIGENCIA_DE_LA_REVELACION = Duration.ofMinutes(15);
+
+    /** El dato completo y hasta cuando se puede mostrar. */
+    public record DatoCompleto(String valor, OffsetDateTime venceEn) {}
+
     /** Un campo por vez, con segundo factor de quien lee y su propia fila de rastro. */
     @Transactional
-    public Optional<String> revelar(
+    public Optional<DatoCompleto> revelar(
             UUID usuarioId, String campo, String justificacion, String evidenciaMfa, String ip, ContextoSesion ctx) {
         exigirJustificacion(justificacion);
         noSobreSiMismo(ctx, usuarioId);
@@ -233,7 +239,8 @@ public class CU134ConsultarParticipante {
                             Optional.empty(),
                             BitacoraDeAccesos.correlacionDe(ctx),
                             ahora);
-                    return "CORREO".equals(campo) ? f.correo() : f.telefonoE164();
+                    String valor = "CORREO".equals(campo) ? f.correo() : f.telefonoE164();
+                    return valor == null ? null : new DatoCompleto(valor, ahora.plus(VIGENCIA_DE_LA_REVELACION));
                 }));
     }
 

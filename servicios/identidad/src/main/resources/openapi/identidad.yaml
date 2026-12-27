@@ -2621,6 +2621,33 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU134-01 JUSTIFICACION_INSUFICIENTE
 
+  /identidad/participantes/exportaciones:
+    post:
+      tags: [Participantes]
+      operationId: exportarParticipantes
+      summary: Descarga enmascarada del padron, armada por el servidor, con rastro por persona (CU-134)
+      description: >-
+        Columnas: codigoPublico, nombreAbreviado, estado, nivelKyc, fechaRegistro y las tres marcas. No lleva
+        telefono, correo ni apellido completo. Deja una fila en registro_acceso_datos (EXPORTACION) por cada persona
+        del archivo, en la misma transaccion, y cuenta para el tope de busquedas por hora. Como mucho 5000 filas.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaExportacionParticipantes' }
+      responses:
+        '200':
+          description: El archivo CSV (UTF-8, encabezado incluido)
+          content:
+            text/csv:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '429': { description: Supero el tope de busquedas por hora; `Retry-After` dice cuando volver a intentar }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-01 JUSTIFICACION_INSUFICIENTE
+
   /identidad/participantes/{usuarioId}/ficha:
     post:
       tags: [Participantes]
@@ -4508,6 +4535,14 @@ components:
         antesDe:         { type: string, format: date-time }
         antesDeId:       { type: string, format: uuid }
         limite:          { type: integer, minimum: 1, maximum: 50, default: 20 }
+    EntradaExportacionParticipantes:
+      type: object
+      additionalProperties: false
+      required: [justificacion]
+      properties:
+        estado:          { type: string, enum: [ACTIVO, BAJA_VOLUNTARIA, BLOQUEADO_SEGURIDAD, ELIMINADO, INCOMPLETO_KYC, PENDIENTE_VERIFICACION, PRE_REGISTRO, SUSPENDIDO] }
+        justificacion:   { type: string, minLength: 10, maxLength: 300 }
+        ticketSoporteId: { type: string, maxLength: 30 }
     ParticipanteResumen:
       type: object
       additionalProperties: false
@@ -4566,10 +4601,12 @@ components:
     DatoRevelado:
       type: object
       additionalProperties: false
-      required: [campo, valor]
+      required: [campo, valor, venceEn, vigenciaSegundos]
       properties:
         campo: { type: string, enum: [TELEFONO, CORREO] }
         valor: { type: string, maxLength: 150 }
+        venceEn: { type: string, format: date-time, description: 'Desde ese momento hay que volver a pedirlo' }
+        vigenciaSegundos: { type: integer, minimum: 1, description: 'Cuanto mostrarlo, contado desde que llega (no depende del reloj del navegador)' }
     EvidenciaDeMedida:
       type: object
       additionalProperties: false

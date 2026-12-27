@@ -3009,6 +3009,38 @@ ALTER TABLE estado_cuenta_billetera
       saldo_final = saldo_inicial + total_creditos - total_debitos
   );
 
+-- R-CON-09 · la tarea que deja en un reclamo su devolución rechazada (condición 160). Una por devolución. Quien reclama no la ve ni
+-- la toma aunque sea del cargo: su propio reclamo lo atienden otros. Una tarea resuelta no cambia.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tarea_de_reclamo_origen ON tarea_de_reclamo (origen_clase, origen_id);
+CREATE INDEX IF NOT EXISTS ix_tarea_de_reclamo_abiertas ON tarea_de_reclamo (vence_en, id) WHERE estado <> 'RESUELTA';
+ALTER TABLE tarea_de_reclamo DROP CONSTRAINT IF EXISTS ck_tarea_de_reclamo_tomada;
+ALTER TABLE tarea_de_reclamo DROP CONSTRAINT IF EXISTS ck_tarea_de_reclamo_resuelta;
+ALTER TABLE tarea_de_reclamo
+  ADD CONSTRAINT ck_tarea_de_reclamo_tomada CHECK (
+      (estado = 'PENDIENTE') = (tomada_por IS NULL) AND (tomada_por IS NULL) = (tomada_en IS NULL)
+  ),
+  ADD CONSTRAINT ck_tarea_de_reclamo_resuelta CHECK (
+      (estado = 'RESUELTA') = (resuelta_por IS NOT NULL)
+      AND (estado <> 'RESUELTA' OR (resuelta_en IS NOT NULL AND decision IS NOT NULL
+                                    AND length(btrim(nota)) >= 20 AND resuelta_por <> rechazada_por))
+  );
+
+-- R-CON-10 · una devolución repara un solo reclamo. El resto (de quién es, por cuánto y si está autorizada) lo sabe tarifas y lo
+-- comprueba CU-52 antes de cerrar: esta base no lee la ajena.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_cliente_devolucion
+  ON reclamo_cliente (devolucion_comision_id) WHERE devolucion_comision_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION cumplimiento.fn_con_tarea_resuelta_final() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-CON-09: la tarea % ya se resolvio y no cambia', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_tarea_de_reclamo_resuelta_final ON tarea_de_reclamo;
+CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
+  BEFORE UPDATE ON tarea_de_reclamo
+  FOR EACH ROW WHEN (OLD.estado = 'RESUELTA')
+  EXECUTE FUNCTION cumplimiento.fn_con_tarea_resuelta_final();
+
 
 -- ---------------------------------------------------------------------
 -- R-SEG — Seguridad y datos personales
@@ -5018,6 +5050,19 @@ BEGIN
       ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
   END IF;
 END $$;
+
+-- R-CON-09 · quién ve la tarea de un reclamo: el sistema y el cargo, salvo que sea quien reclama.
+ALTER TABLE tarea_de_reclamo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tarea_de_reclamo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_tarea_de_reclamo_reservada ON tarea_de_reclamo;
+CREATE POLICY pol_tarea_de_reclamo_reservada ON tarea_de_reclamo
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_es_sistema() OR (fn_seg_rol_privilegiado() AND EXISTS (
+           SELECT 1 FROM cumplimiento.reclamo_cliente r
+            WHERE r.id = tarea_de_reclamo.reclamo_id AND r.usuario_id <> fn_seg_usuario_actual())))
+  WITH CHECK (fn_seg_es_sistema() OR (fn_seg_rol_privilegiado() AND EXISTS (
+           SELECT 1 FROM cumplimiento.reclamo_cliente r
+            WHERE r.id = tarea_de_reclamo.reclamo_id AND r.usuario_id <> fn_seg_usuario_actual())));
 
 -- R-GAR-19 · el reverso que llegó antes que su recargo. Solo lo escribe y lo lee el sistema (el consumidor de eventos): ni
 -- una persona ni el backoffice tienen nada que hacer acá. Append-only: ver scripts/modelo.py.
@@ -9102,6 +9147,96 @@ ALTER TABLE conversaciones.ticket_atencion
   AND (estado <> 'RESUELTO' OR resuelto_en IS NOT NULL)
   AND ((estado = 'CERRADO') = (cerrado_en IS NOT NULL))
   AND ((referencia_tipo IS NULL) = (referencia_id IS NULL)));
+
+-- R-TKT-05 · una sola resolucion, de alguien que no es parte, y el ticket espera al reclamo.
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_coherente;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_coherente CHECK (
+      ((estado = 'RESUELTO') = (resolucion IS NOT NULL))
+  AND ((resolucion IS NULL) = (motivo_resolucion IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_por IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_en IS NULL))
+  AND ((estado = 'CERRADO') = (causa_cierre IS NOT NULL))
+  AND ((causa_cierre IS NULL) = (cerrado_en IS NULL))
+  AND (estado <> 'EN_REVISION' OR respondido_en IS NOT NULL));
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_no_es_parte;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
+      cliente_id <> abierto_por
+  AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado IN ('RESUELTO', 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % ya termino y no se reescribe', OLD.id;
+  END IF;
+  IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id
+     OR NEW.compra_id IS DISTINCT FROM OLD.compra_id OR NEW.cliente_id IS DISTINCT FROM OLD.cliente_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.abierto_por IS DISTINCT FROM OLD.abierto_por OR NEW.motivo IS DISTINCT FROM OLD.motivo
+     OR NEW.monto IS DISTINCT FROM OLD.monto OR NEW.moneda IS DISTINCT FROM OLD.moneda
+     OR NEW.vence_respuesta_en IS DISTINCT FROM OLD.vence_respuesta_en
+     OR NEW.abierto_en IS DISTINCT FROM OLD.abierto_en THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % no cambia de partes, importe ni plazo', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_reclamo_entrega_guardas ON conversaciones.reclamo_entrega;
+CREATE TRIGGER tg_reclamo_entrega_guardas
+  BEFORE UPDATE ON conversaciones.reclamo_entrega
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_reclamo_guardas();
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_espera_al_reclamo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado IN ('RESUELTO', 'CERRADO') AND NEW.estado IS DISTINCT FROM OLD.estado
+     AND EXISTS (SELECT 1 FROM conversaciones.reclamo_entrega r
+                  WHERE r.ticket_atencion_id = NEW.id AND r.estado IN ('ESPERANDO_CLIENTE', 'EN_REVISION')) THEN
+    RAISE EXCEPTION 'R-TKT-05: el ticket % tiene un reclamo de entrega sin resolver', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_ticket_atencion_espera_al_reclamo ON conversaciones.ticket_atencion;
+CREATE TRIGGER tg_ticket_atencion_espera_al_reclamo
+  BEFORE UPDATE OF estado ON conversaciones.ticket_atencion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_espera_al_reclamo();
+
+-- R-TKT-06 · una encuesta de 1 a 5, y solo de un ticket cerrado (que no se reabre: R-TKT-02).
+ALTER TABLE conversaciones.encuesta_ticket DROP CONSTRAINT IF EXISTS ck_encuesta_ticket_escala;
+ALTER TABLE conversaciones.encuesta_ticket
+  ADD CONSTRAINT ck_encuesta_ticket_escala CHECK (puntaje BETWEEN 1 AND 5);
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM conversaciones.ticket_atencion t
+                  WHERE t.id = NEW.ticket_atencion_id AND t.estado = 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-06: el ticket % todavia no esta cerrado', NEW.ticket_atencion_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_encuesta_ticket_de_cerrado ON conversaciones.encuesta_ticket;
+CREATE TRIGGER tg_encuesta_ticket_de_cerrado
+  BEFORE INSERT ON conversaciones.encuesta_ticket
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado();
+
+-- R-TKT-07 · el titulo encuentra una sola respuesta activa, y nadie pisa el cambio de otro.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_respuesta_guardada_titulo_activa
+  ON conversaciones.respuesta_guardada (lower(titulo)) WHERE activa;
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_respuesta_version() RETURNS trigger AS $$
+BEGIN
+  IF NEW.version <> OLD.version + 1 THEN
+    RAISE EXCEPTION 'R-TKT-07: la respuesta guardada % avanza de a una version', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_respuesta_guardada_version ON conversaciones.respuesta_guardada;
+CREATE TRIGGER tg_respuesta_guardada_version
+  BEFORE UPDATE ON conversaciones.respuesta_guardada
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_respuesta_version();
 
 
 -- ---------------------------------------------------------------------

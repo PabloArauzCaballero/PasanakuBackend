@@ -272,8 +272,13 @@ exige un comando ejecutado o un informe con evidencia. La skill
 
 ### Funcionalidad
 - [ ] **94 de los 99 casos del alcance original** implementados (todos salvo la fase 19, publicidad), cada uno con sus criterios de aceptación como pruebas nombradas
-- [ ] Las **304 restricciones** con prueba de rechazo
-- [ ] Las **442 tablas** tienen código que las escribe — verificable recién con las fases 18 y 19 cerradas; el verificador vive en `verificar_criterios.py` sobre las clases jOOQ usadas
+<<<<<<< HEAD
+- [ ] Las **309 restricciones** con prueba de rechazo
+- [ ] Las **447 tablas** tienen código que las escribe — verificable recién con las fases 18 y 19 cerradas; el verificador vive en `verificar_criterios.py` sobre las clases jOOQ usadas
+=======
+- [ ] Las **309 restricciones** con prueba de rechazo
+- [ ] Las **447 tablas** tienen código que las escribe — verificable recién con las fases 18 y 19 cerradas; el verificador vive en `verificar_criterios.py` sobre las clases jOOQ usadas
+>>>>>>> b94998bc5a9a470e76ae3ea03dd3afa171f4f7c8
 - [ ] Los seis recorridos E2E en verde
 
 ### Calidad

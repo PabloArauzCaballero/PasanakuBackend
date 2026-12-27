@@ -353,6 +353,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/punto_reclamo.sql
 \ir 10_tablas/12_cumplimiento_asfi/reclamo_cliente.sql
 \ir 10_tablas/12_cumplimiento_asfi/instancia_reclamo.sql
+\ir 10_tablas/12_cumplimiento_asfi/tarea_de_reclamo.sql
 \ir 10_tablas/12_cumplimiento_asfi/evento_riesgo_operativo.sql
 \ir 10_tablas/12_cumplimiento_asfi/control_interno.sql
 \ir 10_tablas/12_cumplimiento_asfi/prueba_control.sql
@@ -481,6 +482,10 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/17_conversaciones/nota_ticket.sql
 \ir 10_tablas/17_conversaciones/evento_ticket.sql
 \ir 10_tablas/17_conversaciones/adjunto_ticket.sql
+\ir 10_tablas/17_conversaciones/encuesta_ticket.sql
+\ir 10_tablas/17_conversaciones/respuesta_guardada.sql
+\ir 10_tablas/17_conversaciones/version_respuesta_guardada.sql
+\ir 10_tablas/17_conversaciones/reclamo_entrega.sql
 \ir 10_tablas/17_conversaciones/operador_soporte.sql
 
 -- 2b) Infraestructura de mensajería por esquema (ADR-027)

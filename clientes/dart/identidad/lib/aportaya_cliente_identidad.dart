@@ -65,6 +65,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_decision_de_recuper
 export 'package:aportaya_cliente_identidad/src/model/entrada_desafio_de_step_up.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_desbloqueo_usuario_interno.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_descargo_de_medida.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_exportacion_participantes.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_invitacion_de_socio.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_justificacion_de_lectura.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_liberacion_de_entrega.dart';

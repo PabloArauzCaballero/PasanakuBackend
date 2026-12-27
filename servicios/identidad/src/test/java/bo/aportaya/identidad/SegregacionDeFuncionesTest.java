@@ -37,7 +37,10 @@ class SegregacionDeFuncionesTest {
             new Par("PUBLICIDAD_ADMINISTRAR", "PUBLICIDAD_APROBAR_CAMPANA"),
             new Par("PUBLICIDAD_ADMINISTRAR", "PUBLICIDAD_MODERAR"),
             new Par("PUBLICIDAD_APROBAR_CAMPANA", "PUBLICIDAD_MODERAR"),
-            new Par("PUSH_CAMPANA_GESTIONAR", "PUSH_CAMPANA_APROBAR"));
+            new Par("PUSH_CAMPANA_GESTIONAR", "PUSH_CAMPANA_APROBAR"),
+            new Par("CONTABILIDAD_ERP_CERRAR", "ENTREGA_EJECUTAR"),
+            new Par("CONTABILIDAD_ERP_CERRAR", "CONTABILIDAD_ERP_PAGAR"),
+            new Par("REVERSO_AUTORIZAR", "ENTREGA_EJECUTAR"));
 
     private static final Path SEMILLA = Path.of("infra", "seeders", "minimos", "10-roles-y-permisos.json");
 
@@ -51,7 +54,10 @@ class SegregacionDeFuncionesTest {
         "PUBLICIDAD_ADMINISTRAR, PUBLICIDAD_APROBAR_CAMPANA",
         "PUBLICIDAD_ADMINISTRAR, PUBLICIDAD_MODERAR",
         "PUBLICIDAD_APROBAR_CAMPANA, PUBLICIDAD_MODERAR",
-        "PUSH_CAMPANA_GESTIONAR, PUSH_CAMPANA_APROBAR"
+        "PUSH_CAMPANA_GESTIONAR, PUSH_CAMPANA_APROBAR",
+        "CONTABILIDAD_ERP_CERRAR, ENTREGA_EJECUTAR",
+        "CONTABILIDAD_ERP_CERRAR, CONTABILIDAD_ERP_PAGAR",
+        "REVERSO_AUTORIZAR, ENTREGA_EJECUTAR"
     })
     void cadaParDecididoSeDetecta(String uno, String otro) {
         assertThat(SegregacionDeFunciones.viola(Set.of(uno, otro, "AUDITORIA_LEER"), PARES))

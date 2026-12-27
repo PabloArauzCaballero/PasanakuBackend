@@ -190,7 +190,11 @@ python3 scripts/generar_ddl.py      # esquema SQL completo desde los .puml + el 
 ./gradlew bd:humo                   # 165 comprobaciones, sobre una base DESECHABLE
 ```
 
-El esquema son **442 tablas en un archivo cada una**, con las claves foráneas y los
+<<<<<<< HEAD
+El esquema son **447 tablas en un archivo cada una**, con las claves foráneas y los
+=======
+El esquema son **447 tablas en un archivo cada una**, con las claves foráneas y los
+>>>>>>> b94998bc5a9a470e76ae3ea03dd3afa171f4f7c8
 índices en pasadas aparte —el orden que necesita la introspección de tipos— más el
 sellado de las tablas append-only y el catálogo de restricciones. Verificado sobre
 PostgreSQL 16: aplica sin errores **las veces que haga falta** —cada objeto se borra
