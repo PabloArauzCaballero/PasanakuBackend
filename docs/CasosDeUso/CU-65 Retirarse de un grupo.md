@@ -262,9 +262,17 @@ Dado quien cobró y después se fue, sin deuda o con ella
 Cuando el banco devuelve su pago una vez y otra
 Entonces el turno sigue siendo suyo y el grupo lo espera
 
+Dado quien cobró y después se fue, sin el dato guardado
+Cuando su pago nuevo llega antes que la devolución del anterior
+Entonces no se olvida que ya había cobrado, y si vuelve también el nuevo el turno sigue siendo suyo
+
 Dado un retiro de antes del que no se puede saber si ya había cobrado
 Cuando el banco devuelve su pago
 Entonces no se paga, no se anula ni se reparte, queda contado y sigue cuando una persona lo aclara
+
+Dado un pago devuelto que no se sabe de quién es
+Cuando corre la alarma
+Entonces cuenta el grupo con la misma regla que lo frena, y desde cuándo, sin decir cuál ni quién
 
 Dado un aviso de cierre que recibió una versión anterior
 Cuando se pide volver a mandar los de antes de un momento

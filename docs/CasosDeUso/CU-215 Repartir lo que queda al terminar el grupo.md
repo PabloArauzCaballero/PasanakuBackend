@@ -45,7 +45,7 @@ normas: [ASFI Consumidor Financiero, contabilidad, transparencia]
 | — | El banco devolvió una entrega y se paga de nuevo | Su plata queda apartada para esa entrega: no completa la bolsa de otros ni figura sin dueño |
 | — | El banco devolvió una entrega y ya no se hace, porque quien la cobró se había retirado sin haber cobrado antes | Lo dice `grupos` (`sinNuevaEntrega`): su plata entra al reparto cuando el libro la muestra de vuelta, y esa persona recupera lo que aportó, menos lo que haya recibido para completar esa bolsa |
 | — | El banco devolvió una entrega, no se pagó de nuevo y `grupos` no dijo que ya no se haga | Los demás esperan. Tesorería lo ve en los cierres por revisar (`FALTA_PAGAR_UNA_ENTREGA_DEVUELTA`): hay que pagarla de nuevo o confirmar de quién es. Si `entregas` contesta `AP-CU28-26`, el turno hoy no tiene dueño y no se insiste |
-| — | No se sabe si quien se retiró ya había cobrado (retiros de antes) | No se paga ni se reparte: `grupos` lo cuenta en cada vuelta y sigue cuando una persona lo aclara |
+| — | No se sabe si quien se retiró ya había cobrado (retiros de antes) | No se paga ni se reparte: suena `ALR-72`, y sigue cuando dos personas lo aclaran |
 | — | El aviso lo recibió una versión que no lee `sinNuevaEntrega` | `grupos` lo vuelve a mandar con `aportaya.grupos.trabajos.reparto-del-cierre.reemitir-desde` |
 | — | Eso pasa con el grupo ya repartido | `grupos` avisa otra vez y se suma solo lo nuevo |
 | — | El aviso llega dos veces | No se anota ni se paga nada nuevo |
@@ -184,6 +184,10 @@ Entonces esa cuota vuelve entera, una sola vez, sin descontar de nuevo la deuda
 Dado un grupo que terminó con el pago de un turno devuelto por el banco
 Cuando Tesorería mira los cierres
 Entonces ve que hay que pagarlo de nuevo o confirmar de quién es, y al pagarlo todos cobran
+
+Dado un cierre que espera que se resuelva una entrega devuelta
+Cuando grupos avisa que esa entrega no se hace de nuevo
+Entonces Tesorería deja de verla como por pagar, y lo que sobre figura sin dueño
 ```
 
 ## Ver también
