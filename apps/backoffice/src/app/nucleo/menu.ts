@@ -129,7 +129,10 @@ export const MENU: readonly Grupo[] = [
         ruta: 'enlaces',
         texto: 'Enlaces y QR',
         prefijos: ['/enlaces'],
-        pantallas: [{ ruta: '/enlaces', texto: 'Enlaces cortos', icono: 'enlace', requiere: [p('ver:enlaces')] }],
+        pantallas: [
+          { ruta: '/enlaces', texto: 'Enlaces cortos', icono: 'enlace', requiere: [p('ver:enlaces')] },
+          { ruta: '/enlaces/paginas', texto: 'Páginas de enlaces', icono: 'enlace', requiere: [p('ver:enlaces')] },
+        ],
       },
     ],
   },

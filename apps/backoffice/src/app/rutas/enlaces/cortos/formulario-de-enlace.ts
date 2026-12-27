@@ -3,6 +3,8 @@ import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
+import { GrupoRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
+import { EntradaEnlaceSinAppEnum as SinApp } from 'clientes/angular/publicidad/model/entradaEnlace'
 import { accionesDeEnlace, finDelDia, repartirRechazo, type Enlace, type RechazoDeEnlace } from '../dominio/cu185-enlaces'
 import { textosEnlaces } from '../textos'
 
@@ -12,13 +14,14 @@ const t = textosEnlaces
 @Component({
   selector: 'ap-formulario-de-enlace',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AreaDeTexto, Campo, Dialogo, ErrorDeEnvio],
+  imports: [AreaDeTexto, Campo, Dialogo, ErrorDeEnvio, GrupoRadio],
   template: `
     <ap-dialogo [titulo]="t.nuevo" [textoDeConfirmar]="t.crear" [(abierto)]="abierto" [cargando]="guardando()" [hayCambiosSinGuardar]="sucio()" (confirmar)="guardar()" (cancelar)="abierto.set(false)">
       <div class="formulario">
         <ap-campo [etiqueta]="t.nombre" [ayuda]="t.ayudaNombre" [(valor)]="nombre" [error]="errorDeNombre()" />
         <ap-campo [etiqueta]="t.destino" [ayuda]="t.ayudaDestino" marcador="https://" modoDeEntrada="url" autocompletar="off" [(valor)]="destino" [error]="rechazo().destino" />
         <ap-campo tipo="date" [etiqueta]="t.ultimoDia" [ayuda]="t.ayudaUltimoDia" [(valor)]="dia" [error]="rechazo().vence" />
+        <ap-grupo-radio [etiqueta]="t.sinApp" [opciones]="t.opcionesSinApp" [(elegido)]="sinApp" />
         <ap-area-de-texto [etiqueta]="t.motivo" [ayuda]="t.ayudaMotivoDestino" [maximo]="300" [(valor)]="motivo" />
         <ap-error-de-envio [error]="rechazo().general ?? null" />
       </div>
@@ -36,6 +39,7 @@ export class FormularioDeEnlace {
   protected readonly destino = signal('')
   protected readonly dia = signal('')
   protected readonly motivo = signal('')
+  protected readonly sinApp = signal<string | null>(SinApp.Web)
   protected readonly intentado = signal(false)
   protected readonly guardando = signal(false)
   protected readonly rechazo = signal<RechazoDeEnlace>({})
@@ -44,6 +48,7 @@ export class FormularioDeEnlace {
 
   abrir(): void {
     for (const s of [this.nombre, this.destino, this.dia, this.motivo]) s.set('')
+    this.sinApp.set(SinApp.Web)
     this.intentado.set(false)
     this.rechazo.set({})
     this.abierto.set(true)
@@ -60,6 +65,7 @@ export class FormularioDeEnlace {
         nombre: this.nombre().trim(),
         destino: this.destino().trim(),
         venceEn: finDelDia(this.dia()),
+        ...(this.sinApp() === SinApp.Tienda ? { sinApp: SinApp.Tienda } : {}),
         ...(this.motivo().trim() ? { motivo: this.motivo().trim() } : {}),
       })
       this.abierto.set(false)

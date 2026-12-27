@@ -1,10 +1,10 @@
+import { moduloEnlacesExplicacion } from './explicaciones-enlaces'
 import { moduloTableroExplicacion } from './explicaciones-tablero'
 import { moduloOperacionExplicacion } from './explicaciones-operacion'
 import { moduloCumplimientoExplicacion } from './explicaciones-cumplimiento'
 import { moduloSistemasExplicacion } from './explicaciones-sistemas'
 import {
   moduloContabilidadExplicacion,
-  moduloEnlacesExplicacion,
   moduloPublicidadExplicacion,
 } from './explicaciones-finanzas-publicidad'
 import {

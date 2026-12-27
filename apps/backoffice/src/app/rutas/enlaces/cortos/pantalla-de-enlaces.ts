@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked, viewChild } from '@angular/core'
-import { Router } from '@angular/router'
+import { Router, RouterLink } from '@angular/router'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -25,12 +25,13 @@ export const TONO_DE_SITUACION: Record<Enlace['situacion'], Tono> = { ACTIVO: 'o
 @Component({
   selector: 'ap-pantalla-de-enlaces',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, BarraDeLotes, Boton, CabeceraDePagina, ChipEstado, Fecha, FormularioDeEnlace, ListadoDeDatos],
+  imports: [AccionesDeFila, Alerta, BarraDeLotes, Boton, CabeceraDePagina, ChipEstado, Fecha, FormularioDeEnlace, ListadoDeDatos, RouterLink],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Enlaces y QR" [titulo]="t.titulo" [descripcion]="t.proposito">
         @if (puedeGestionar) { <ap-boton acciones icono="mas" variante="primario" (pulsado)="formulario().abrir()">{{ t.nuevo }}</ap-boton> }
       </ap-cabecera-de-pagina>
+      <a class="paginas" routerLink="/enlaces/paginas">{{ t.irAPaginas }} →</a>
       @if (sinDominio()) { <ap-alerta tono="aviso">{{ t.sinDominio }}</ap-alerta> }
       <ap-listado [titulo]="t.lista" [columnas]="columnas" [listado]="listado" [carga]="lotes.carga()" [identidad]="porId" [exportables]="exportables" nombreDeRegistros="enlaces" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" (reintentar)="lotes.recargar()">
         <ap-barra-de-lotes accionesDeListado [hayMas]="lotes.hayMas()" [cargando]="lotes.cargandoMas()" [error]="lotes.errorDeMas()" (cargarMas)="lotes.cargarMas()" />
@@ -56,6 +57,8 @@ export const TONO_DE_SITUACION: Record<Enlace['situacion'], Tono> = { ACTIVO: 'o
   styles: `
     ap-listado { grid-template-columns: minmax(0, 1fr); }
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+    .paginas { color: var(--brand-texto); font: var(--t-cuerpo-fuerte); min-height: var(--area-tactil); display: inline-flex; align-items: center; justify-self: start; }
+    .paginas:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .nombre { display: inline-block; min-width: 14ch; max-width: 30ch; font-weight: 600; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
     .destino { display: inline-block; max-width: 36ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
     .chips { display: inline-flex; flex-wrap: wrap; gap: var(--s1); }

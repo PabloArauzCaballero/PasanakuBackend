@@ -12,12 +12,16 @@ const RAZONES: Readonly<Record<string, string>> = {
   CON_PUERTO: 'No puede llevar un número de puerto (los dos puntos después del dominio).',
   DOMINIO_NO_PUBLICO: 'Tiene que ser un sitio público de internet, no una máquina interna ni un número de IP.',
   ES_OTRO_ENLACE_CORTO: 'Ya es un enlace corto nuestro. Poné la dirección final.',
+  TEXTO_VACIO: 'Escribí el texto de este bloque, o quitalo.',
+  TEXTO_LARGO: 'El texto de este bloque es demasiado largo.',
+  DESTINO_SOBRA: 'Solo los botones llevan a algún lado.',
 }
 
 export const textosEnlaces = {
   titulo: 'Enlaces cortos',
   proposito: 'Una dirección corta con su QR. Podés cambiar a dónde lleva sin volver a imprimir.',
   nuevo: 'Nuevo enlace',
+  irAPaginas: 'Páginas de enlaces',
   crear: 'Crear enlace',
   lista: 'Enlaces',
   vacio: 'Todavía no hay enlaces.',
@@ -34,6 +38,12 @@ export const textosEnlaces = {
   ultimoDia: 'Último día que funciona (opcional)',
   ayudaUltimoDia: 'Al terminar ese día, hora de La Paz, deja de abrir. Vacío: no vence.',
   diaPasado: 'Elegí hoy o un día futuro.',
+  sinApp: 'Si abren el enlace desde un teléfono sin la app',
+  opcionesSinApp: [
+    { valor: 'WEB', texto: 'Ir a la página web' },
+    { valor: 'TIENDA', texto: 'Ir a la tienda para bajar la app' },
+  ] as { valor: string; texto: string }[],
+
   motivo: 'Motivo',
   ayudaMotivoDestino: 'Si el sitio no está en la lista permitida, lo va a leer quien lo apruebe.',
   motivoObligatorio: 'Contá por qué. Queda en el historial.',
@@ -47,6 +57,7 @@ export const textosEnlaces = {
     vence: 'Último día',
     noVence: 'No vence',
     editar: 'Editar nombre y vencimiento',
+    sinApp: 'Sin la app',
     cambiarDestino: 'Cambiar destino',
     pausar: 'Pausar',
     reanudar: 'Reanudar',

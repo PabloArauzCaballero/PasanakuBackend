@@ -14,6 +14,7 @@ import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
 import { traducirError } from '../../publicidad/dominio/lotes-por-cursor'
 import { accionesDeEnlace, recursoDeEnlace, ultimoDia, type Enlace } from '../dominio/cu185-enlaces'
+import { AperturasPorDia } from '../aperturas-por-dia'
 import { textosEnlaces } from '../textos'
 import { AprobacionDeDestino } from './aprobacion-de-destino'
 import { DialogoDeCambio, type Cambio } from './dialogo-de-cambio'
@@ -27,7 +28,7 @@ const t = textosEnlaces
 @Component({
   selector: 'ap-ficha-de-enlace',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AprobacionDeDestino, Boton, CabeceraDePagina, ChipEstado, DialogoDeCambio, ErrorDeEnvio, Esqueleto, EstadoDeError, EstadoVacio, HistorialDeEnlace, RouterLink, TarjetaDeQr],
+  imports: [Alerta, AperturasPorDia, AprobacionDeDestino, Boton, CabeceraDePagina, ChipEstado, DialogoDeCambio, ErrorDeEnvio, Esqueleto, EstadoDeError, EstadoVacio, HistorialDeEnlace, RouterLink, TarjetaDeQr],
   template: `
     <section class="pantalla">
       <a class="volver" routerLink="/enlaces">← {{ t.ficha.volver }}</a>
@@ -43,6 +44,7 @@ const t = textosEnlaces
               <dl>
                 <dt>{{ t.ficha.destinoVigente }}</dt><dd>{{ e.destinoVigente ?? t.ficha.sinDestino }}</dd>
                 <dt>{{ t.ficha.vence }}</dt><dd>{{ vence() }}</dd>
+                <dt>{{ t.ficha.sinApp }}</dt><dd>{{ e.sinApp === 'TIENDA' ? t.opcionesSinApp[1]!.texto : t.opcionesSinApp[0]!.texto }}</dd>
               </dl>
               @if (puedeGestionar) {
                 <div class="acciones">
@@ -55,6 +57,7 @@ const t = textosEnlaces
               }
             </div>
             @if (e.propuestaPendiente; as p) { <ap-aprobacion-de-destino class="tarjeta" [enlace]="e" [propuesta]="p" (decidido)="poner($event, t.ficha.guardado)" /> }
+            <ap-aperturas-por-dia class="tarjeta" recurso="enlaces" [id]="e.enlaceId" />
             <ap-historial-de-enlace class="tarjeta" [enlaceId]="e.enlaceId" [version]="e.version" />
           </div>
           <ap-tarjeta-de-qr class="tarjeta" [enlace]="e" />

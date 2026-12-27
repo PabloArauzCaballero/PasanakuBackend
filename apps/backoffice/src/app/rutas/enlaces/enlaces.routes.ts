@@ -9,6 +9,16 @@ export const rutasEnlaces: Routes = [
     title: 'Enlaces cortos · AportaYa',
   },
   {
+    path: 'paginas',
+    loadComponent: () => import('./paginas/pantalla-de-paginas').then((m) => m.PantallaDePaginas),
+    title: 'Páginas de enlaces · AportaYa',
+  },
+  {
+    path: 'paginas/:paginaId',
+    loadComponent: () => import('./paginas/ficha-de-pagina').then((m) => m.FichaDePagina),
+    title: 'Página de enlaces · AportaYa',
+  },
+  {
     path: ':enlaceId',
     loadComponent: () => import('./cortos/ficha-de-enlace').then((m) => m.FichaDeEnlace),
     title: 'Enlace · AportaYa',
