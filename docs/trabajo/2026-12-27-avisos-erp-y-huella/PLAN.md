@@ -38,8 +38,8 @@ y contratos de alarmas. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Nota sobre la segunda aprobación en el reporte de cierre-erp | la decide quien coordina | mensaje enviado | BLOQUEADO: DECISION_REQUIRED, quien coordina decide dónde va la nota |
-| H3.S1.M2 | Recorrido de la salida de plata en pila desechable | cada paso con su respuesta | salida pegada | BLOQUEADO: DECISION_REQUIRED, quien coordina decide si se encienden retiros en la pila desechable; contrato simulado en tres niveles (abajo) |
+| H3.S1.M1 | Nota sobre la segunda aprobación en el reporte de cierre-erp | — | — | DESCARTADO: quien coordina decidió que no hace falta; se resuelve cargando el tope |
+| H3.S1.M2 | Recorrido de la salida de plata en pila desechable | cada paso con su respuesta | salida pegada | BLOQUEADO: DECISION_REQUIRED, quien coordina confirma si en la pila desechable se declara también el dictamen que exige el arranque; contrato simulado en tres niveles (abajo) |
 | H3.S1.M3 | (agregada) La pantalla de Cumplimiento no arrastra la descarga de otro cargo | sale la línea de «tareas por rol» | `ng test` | HECHO |
 
 ### H3.S1.M2 · contrato simulado mientras se decide
@@ -48,6 +48,16 @@ Contrato: nucleo pregunta a publicidad si el negocio está frenado antes de cada
 - Aceptado: `FrenoPorHttpTest` «correcto: frenado y libre, con su version y el token de servicio».
 - Límite: `FrenoPorHttpTest` «sin credencial de servicio no se pregunta y no se sabe» y `CU149NegocioFrenadoTest` «el freno y el despacho a la vez».
 - Inválido: `FrenoPorHttpTest` «404, 403, 500, otro negocio, un campo que falta o una demora no son una respuesta».
+
+## H4 — Tope de compra de Bs 10.000 (agregado: decisión del dueño)
+**CA:** Dada la base recién sembrada, cuando se aprueba una compra de Bs 10.000 o más, entonces espera la segunda aprobación.
+**DoD:** pruebas de `erp` y verificadores. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Tope cargado por la semilla mínima, sin pisar uno confirmado | sembrar dos veces no duplica ni pisa | `CU103TopeSembradoTest` | HECHO |
+| H4.S1.M2 | El monto exacto ya exige la segunda | 9.999,99 una; 10.000,00 dos | `CU103TopeSembradoTest` | HECHO |
+| H4.S1.M3 | Partir la compra también exige la segunda | dos chicas en siete días que juntas llegan | `CU103SegundaAprobacionTest` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
