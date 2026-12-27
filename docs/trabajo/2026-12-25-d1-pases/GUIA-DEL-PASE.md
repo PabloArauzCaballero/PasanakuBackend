@@ -258,7 +258,9 @@ piezas() {
   mira "invitacion que no corresponde (309)" apps/movil/lib/pantallas/pasanaku/pantalla_unirse.dart 309
   mira "invitar a otro numero con otra clave (311)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_invitar_al_grupo.dart 'claveDe\('
   mira "anular una invitacion en la app (312)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_anular_invitacion.dart revocarInvitacionDelGrupo
-  # La tercera tanda, del 27/12. La 127 y las cuentas rechazadas no se miran: pueden estar o no
+  sin "permiso y peso antes de leer un archivo (127, queda afuera)" plataforma/comun-dominio/src/main/java/bo/aportaya/plataforma/dominio/CupoDeMemoria.java 'class CupoDeMemoria'
+  sin "corregir una cuenta rechazada (queda afuera)" servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CuentaYaRegistrada.java 'boolean rechazada'
+  # La tercera tanda, del 27/12
   mira "transferencia igual, servidor (286)" servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml 'AP-CU12-25 +TRANSFERENCIA_IGUAL_RECIENTE'
   mira "transferencia igual, app (286)" apps/movil/lib/dominio/transferencia_igual.dart AP-CU12-25
   mira "invitar por numero responde igual a todos (307)" servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/QuienYaIntegra.java 'class|record|interface'

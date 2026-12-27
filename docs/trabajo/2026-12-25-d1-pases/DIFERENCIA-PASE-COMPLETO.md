@@ -61,4 +61,4 @@ Con datos sintéticos, en PostgreSQL 16 ([evidencia](../2026-12-26-s2-guia-pase-
 
 ## Lo que sigue sin entrar
 
-La cuota con código (#1197). La 127 y las cuentas rechazadas pueden entrar o no: se decide el 27/12.
+La cuota con código (#1197), la 127 (permiso y peso antes de leer un archivo) y corregir una cuenta de cobro rechazada.
