@@ -31,7 +31,10 @@ No se cambió ningún límite de hora: `cerrar` se niega desde las 16:00 de Boli
 - `dos_arriba` acepta lo desplegado con el código del pase.
 - Contenedores borrados: `cuentas` lee de un contenedor prestado con lo cargado en Coolify, y lo borra.
 - `mirar` es además un bloque suelto (`MIRAR.md`, lo genera `fijar.sh`).
-- Simulador: borrados 19/19, caído 14/14, revisión 56/56, frenos 29/29, fallas 34/34, cortes repetidos en `SEGUIR`. El ingreso de las cuentas se probó contra un **doble** de `identidad`, no contra el servicio real.
+- Simulador: borrados 18/18 (antes anotado 19/19 por error de conteo), caído 14/14, revisión 56/56, frenos 29/29, fallas 34/34, cortes repetidos en `SEGUIR`. El ingreso de las cuentas se probó contra un **doble** de `identidad`, no contra el servicio real.
+
+## Veredicto de la revisión
+Revisora 2: **APTO** sobre `d750d32af`. Se sumaron sus recomendaciones: pausar el despliegue automático antes de cargar variables; `restaurar` para el vigía y el despliegue y revisa el disco; el contenedor prestado se borra solo (`--rm`); `URL_COMPROBAR_EXTRACTO` en la lista. Repetido en el simulador: borrados 18/18, caído 14/14, revisión 56/56, frenos 29/29, fallas 34/34. No se repitieron los cortes de `cerrar`/`desplegar`: esos pasos no cambiaron.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
