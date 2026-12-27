@@ -31,9 +31,9 @@
 |---|---|---|---|---|
 | H1.S2.M1 | Retirar (a1 H4.S2.M1) | feliz, peor y límite con veredicto | guion de retiro → 0 MAL | HECHO |
 | H1.S2.M2 | Pagar a un negocio (a1 H4.S2.M2) | feliz, peor y límite con veredicto | guion de compra → 0 MAL | HECHO |
-| H1.S2.M3 | Umbral de reporte por HTTP (a1 H4.S3.M2) | la operación que cruza se completa y queda registrada | guion de umbral → 0 MAL | TODO |
-| H1.S2.M4 | Ciclo de grupo iniciado con QR externo (a1 H4.S3.M11) | registro al sumar y pozo entero | guion de grupo → 0 MAL | TODO |
-| H1.S2.M5 | Devolución del fondo (a1 H4.S4.M6) | con el interruptor apagado nada, encendido una vez | guion de fondo → 0 MAL | TODO |
+| H1.S2.M3 | Umbral de reporte por HTTP (a1 H4.S3.M2) | la operación que cruza se completa y queda registrada | guion de umbral → 0 MAL | HECHO |
+| H1.S2.M4 | Ciclo de grupo iniciado con QR externo (a1 H4.S3.M11) | registro al sumar y pozo entero | guion de grupo → 0 MAL | A MEDIAS (registro y entrega completa corrieron; la cuota por QR externo no tiene emisión en dev) |
+| H1.S2.M5 | Devolución del fondo (a1 H4.S4.M6) | con el interruptor apagado nada, encendido una vez | guion de fondo → 0 MAL | HECHO |
 | H1.S2.M6 | Comisión devuelta (a1 H4.S4.M7) | un asiento por devolución, a cuenta de movimiento | guion de comisión → 0 MAL | TODO |
 | H1.S2.M7 | Sello de un grupo de más de un año (t2 H3.S3.M7) | se sella y la cola muerta queda vacía | guion de sello → 0 MAL | HECHO |
 | H1.S2.M8 | App contra el stack (t2 H3.S3.M8) | ingresa y paga | navegador contra el gateway | TODO |
