@@ -73,7 +73,7 @@ Future<List<String?>> _montar(
   await tester.pumpWidget(conApp(pantalla, dio: dio, extra: extra));
   await asentar(tester);
   if (pantalla is _Antes) await _entrar(tester);
-  await _llenarYCrear(tester);
+  await _llenarYCrear(tester, enCurso: espera != null);
   return claves;
 }
 
@@ -106,11 +106,11 @@ Future<void> _salir(WidgetTester tester) async {
   expect(find.byType(PantallaCrearGrupo), findsNothing);
 }
 
-Future<void> _llenarYCrear(WidgetTester tester) async {
+Future<void> _llenarYCrear(WidgetTester tester, {bool enCurso = false}) async {
   await _escribir(tester, 0, 'Grupo de prueba');
   await _escribir(tester, 1, '200,00');
   await siguientePaso(tester, veces: 2);
-  await _crear(tester);
+  await _crear(tester, enCurso: enCurso);
 }
 
 Future<void> _escribir(WidgetTester tester, int campo, String texto) async {
@@ -118,8 +118,10 @@ Future<void> _escribir(WidgetTester tester, int campo, String texto) async {
   await tester.pump();
 }
 
-Future<void> _crear(WidgetTester tester) async {
+/// Con [enCurso] no espera a que se quede quieta: el botón gira hasta que llega la respuesta.
+Future<void> _crear(WidgetTester tester, {bool enCurso = false}) async {
   await tester.tap(find.widgetWithText(Boton, 'Crear grupo'));
+  if (enCurso) return tester.pump(const Duration(milliseconds: 250));
   await asentar(tester);
 }
 
