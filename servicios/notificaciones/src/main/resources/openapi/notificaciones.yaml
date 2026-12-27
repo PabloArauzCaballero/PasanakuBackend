@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: notificaciones
-  version: 1.7.1
+  version: 1.8.0
   description: >-
     Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -40,6 +40,10 @@ info:
     tambien se abre con TICKET_ATENDER, y `rolDestinatario` puede traer el codigo de un permiso.
 
     1.7.1 (2026-12-26) · une 1.6.1 y 1.7.0, sin operaciones ni campos nuevos.
+
+    1.8.0 (2026-12-27) · CU-83, sin cambio de forma: en `proponerCambioDeProveedor` el segundo factor firma el pedido entero
+    (proveedor, accion y prioridad) y no solo el proveedor. Nadie lo usaba todavia: identidad firma el acto desde 2.40.0.
+    `verificarSupresion` cuenta las bajas de todos los canales, tambien SMS y WHATSAPP.
 
 servers:
   - url: /api/v1
@@ -233,7 +237,8 @@ paths:
       description: >-
         Deja el cambio PENDIENTE: no se aplica hasta que OTRO operador lo apruebe. Exige ADMIN_PLATAFORMA y el segundo factor
         de quien propone (`evidenciaMfa`: step-up v2, audiencia aportaya-notificaciones, acto
-        CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = el proveedor). Solo mensajeria: los proveedores de dinero y de identidad
+        CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = la huella del pedido: los primeros 16 bytes de
+        SHA-256("cambio-de-proveedor-v1|<proveedorId>|<accion>|<prioridad o vacio>") como UUID version 8). Solo mensajeria: los proveedores de dinero y de identidad
         no se cambian por aca.
         AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) -
         AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) -

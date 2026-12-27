@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26 y 29) con series inventadas, usando las consultas REALES de reglas.yml.
+"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26, 29 y 67) con series inventadas, usando las consultas REALES de reglas.yml.
 
     python3 despliegue/ensayos/alarmas/ensayo_metricas.py            (usa promtool dentro de prom/prometheus, con Docker)
 
@@ -23,6 +23,7 @@ COMPRAS, ERRORES = "aportaya_publicidad_compras_trabadas", "aportaya_errores_cli
 SUPER = "identidad_avisos_sin_superusuario_total"
 NEGOCIO, CADENAS = "aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total", "aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos"
 LIBRO, SELLO = "aportaya_mayor_consumo_encendido", "aportaya_transparencia_control_del_sello_"
+ERP = "aportaya_erp_libro_control_"
 TITULAR = "entregas_titularidad_sin_comprobar_total"
 # Una muestra cada 5 minutos: 12 por hora. El control del sello corre a diario; `exito` es la hora (en segundos) del ultimo bueno.
 DIA = 288
@@ -65,6 +66,29 @@ CASOS = [
     ("ALR-29", "la credencial no sirve: suena al primer caso", "1m", {TITULAR + '{causa="http_401"}': "_x20 1x60"}, {18: CALLA, 22: SUENA, 50: CALLA}),
     ("ALR-29", "un corte de un minuto no despierta a nadie", "1m", {TITULAR + '{causa="red"}': "_x20 3x60"}, {22: CALLA, 40: CALLA}),
     ("ALR-29", "sigue sin contestar: suena, y calla cuando se arregla", "1m", {TITULAR + '{causa="red"}': "_x20 1+1x20 21x40"}, {22: CALLA, 28: SUENA, 40: SUENA, 60: CALLA}),
+    ("ALR-67", "corre todos los dias y no falta nada", "5m",
+     {ERP + "ultimo_exito_epoch_segundos": f"0x{DIA} 86400x{DIA} 172800x{DIA} 259200x{DIA}"}, {1700: CALLA, 3000: CALLA, 5000: CALLA}),
+    ("ALR-67", "falla una noche: suena, y calla despues de la buena", "5m",
+     {ERP + "ultimo_exito_epoch_segundos": f"0x{DIA} 86400x{DIA * 2}", ERP + 'total{hallazgo="fallos",hecho=""}': f"0x20 1x{DIA * 2}"},
+     {90: CALLA, 110: SUENA, 1400: SUENA, 1700: CALLA}),
+    ("ALR-67", "quedaron documentos sin informar dos noches seguidas", "5m",
+     {ERP + "ultimo_exito_epoch_segundos": f"0x{DIA} 86400x{DIA} 172800x{DIA}",
+      ERP + 'total{hallazgo="sin_informar",hecho="PAGO_PROVEEDOR"}': f"0x20 2x{DIA - 1} 4x{DIA}"}, {110: SUENA, 1600: SUENA, 2500: SUENA, 3100: CALLA}),
+    ("ALR-67", "informado y sin asiento: de eso avisa ALR-59, aca calla", "5m",
+     {ERP + "ultimo_exito_epoch_segundos": f"0x{DIA * 2}", ERP + 'total{hallazgo="sin_asiento",hecho="PAGO_PROVEEDOR"}': f"0x20 3x{DIA}"}, {110: CALLA, 600: CALLA}),
+    ("ALR-67", "dejo de correr despues del primer dia", "5m", {ERP + "ultimo_exito_epoch_segundos": f"3600x{DIA * 4}"},
+     {1500: CALLA, 1700: SUENA, 5000: SUENA}),
+    ("ALR-67", "un reinicio pone cero despues de una corrida buena", "5m",
+     {ERP + "ultimo_exito_epoch_segundos": f"86400x{DIA + 100} 0x{DIA}"}, {2000: CALLA, 2600: CALLA}),
+    ("ALR-67", "un documento fallo al informarse, y nada mas", "5m",
+     {ERP + "ultimo_exito_epoch_segundos": f"0x{DIA * 2}", ERP + 'total{hallazgo="no_informado",hecho="PAGO_REGISTRADO"}': f"0x20 1x{DIA * 2}"},
+     {90: CALLA, 110: SUENA, 1400: SUENA}),
+    ("ALR-67", "falla, y erp se reinicia entre dos noches: sigue sonando hasta la siguiente", "5m",
+     {ERP + "ultimo_exito_epoch_segundos": f"0x{DIA} 86400x{DIA}", ERP + 'total{hallazgo="fallos",hecho=""}': f"0x20 1x100 0x{DIA * 2}"},
+     {110: SUENA, 600: SUENA, 620: SUENA, 900: SUENA, 1300: SUENA, 1700: CALLA}),
+    ("ALR-67", "recien desplegado: en cero y sin corrida todavia, 26 horas de gracia", "5m",
+     {ERP + "ultimo_exito_epoch_segundos": f"_x{DIA * 3} 0x{DIA * 3}"}, {4400: CALLA, 5000: CALLA, 5800: CALLA, 6000: SUENA}),
+    ("ALR-67", "erp sin esta version", "5m", {}, {3000: CALLA}),
     ("ALR-26", "siempre falla algun grupo: NaN desde el despliegue", "5m", {CADENAS: f"NaNx{DIA * 3}"}, {1200: CALLA, 1700: SUENA}),
 ]
 

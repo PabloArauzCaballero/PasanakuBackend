@@ -1,0 +1,18 @@
+# #1180 · con el texto y el dato como antes (ROJO = la prueba que lo ve)
+  ROJO bo.aportaya.nucleofinanciero.dominio.EvaluacionDeTopeTest limite · agotada o ya pasada queda 0.00, nunca un negativo; un centavo es un centavo
+  ROJO bo.aportaya.nucleofinanciero.dominio.EvaluacionDeTopeTest correcto · con varias ventanas queda la menor, aunque la que frena primero sea otra
+  ROJO bo.aportaya.nucleofinanciero.dominio.EvaluacionDeTopeTest limite · sin operaciones por hacer en otra ventana queda 0.00, aunque sobre importe
+servicios/nucleo-financiero test casos 10 fallas 3 salteadas 0
+  ROJO bo.aportaya.nucleofinanciero.CU40Test Dado un límite mensual de retiro y un consumo acumulado cercano al tope · Cuando el usuario intenta retirar un monto que lo supera · Entonces la opera
+  ROJO bo.aportaya.nucleofinanciero.CU40CuantoQuedaTest rechaza · el importe no queda en la bitacora ni en el evento, y el texto tampoco lo dice
+  ROJO bo.aportaya.nucleofinanciero.CU40CuantoQuedaTest rechaza · dice cuanto queda como dato, decimal exacto en cadena y con su moneda; pedir justo eso entra, y despues queda 0.00
+  ROJO bo.aportaya.nucleofinanciero.CU40CuantoQuedaTest rechaza · es el limite de quien paga: el de quien recibe no frena ni se cuenta
+servicios/nucleo-financiero integrationTest casos 22 fallas 4 salteadas 0
+
+# #1180 · con el cambio (integracion en tandas: limites y retiro; transferencia y socio)
+servicios/nucleo-financiero test casos 297 fallas 0 salteadas 0
+servicios/nucleo-financiero webTest casos 246 fallas 0 salteadas 0
+servicios/nucleo-financiero contractTest casos 30 fallas 0 salteadas 0
+servicios/nucleo-financiero integrationTest casos 143 fallas 0 salteadas 0
+servicios/nucleo-financiero integrationTest casos 197 fallas 0 salteadas 0
+servicios/nucleo-financiero integrationTest casos 21 fallas 0 salteadas 0

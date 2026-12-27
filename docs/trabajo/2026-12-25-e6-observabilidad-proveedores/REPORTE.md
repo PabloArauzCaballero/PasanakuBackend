@@ -1,13 +1,13 @@
-> **AVANCE: 37 / 40 — 92,5 %.**
+> **AVANCE: 38 / 40 — 95 %.**
 
 # Reporte — E6 · Observabilidad (Grafana, alertas) y control de proveedores
 
 - PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/979 (a `dev`, sin fusionar)
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e6-observabilidad-proveedores-20261225`
 - Peldaño: servidor, alarmas y tableros `VERIFIED` en un stack levantado en el contenedor; pantalla `VERIFIED` contra dobles; el cambio de
-  proveedor de punta a punta queda en `TESTED` hasta que `identidad` acepte el acto.
-- **Falta algo para usarlo:** pedir cambios de proveedor sale **apagado** y la pantalla lo dice. `identidad` rechaza el acto
-  (400 `AP-VAL-02`) porque su lista es cerrada. Va en un PR propio, después del de E1.
+  proveedor de punta a punta queda en `TESTED`: falta repetir el ciclo por HTTP con los dos servicios de hoy.
+- **Desde el 2026-12-27** pedir y aprobar cambios de proveedor sale **encendido**: `identidad` 2.40.0 firma el acto. El primer cambio en un
+  servidor desplegado con las dos versiones todavía no se probó.
 - **No había selector de entorno dev/test/prod en Proveedores.** Se buscó en la pantalla, en su dominio y en sus textos. No se
   sacó nada ni se inventó uno.
 
@@ -18,27 +18,21 @@
 | H2.S1.M1–M4 | Ocho alarmas que se evalúan solas cada minuto y avisan en la campana | stack con incidentes inyectados · `AlarmasContratoTest` 9/9 · `test_avisos.py` 18/18 | PASS: sonaron ALR-03, 05, 06, 07 y 08 · [H2-alarmas.txt](./evidencia/H2-alarmas.txt) |
 | H3.S1.M1–M3 | Proponer, aprobar y rechazar un cambio con dos personas; la base también lo impide | `:servicios:notificaciones:test webTest integrationTest` | PASS: 411 pruebas, 0 fallas · ciclo HTTP en [H3-ciclo-http.txt](./evidencia/H3-ciclo-http.txt) |
 | H4.S1.M1, M3, M4 | Salud, prioridad, conexión en uso, demora, fallas, mensajes y costo; enlace a los tableros | Vitest + Playwright con axe | PASS: 7/7 E2E con la pantalla como sale (cambios apagados), 3 anchos × 2 temas; los diálogos se miraron antes con 13/13 y vuelven con su PR |
+| H4.S1.M2 | `identidad` 2.40.0 firma el acto y la pantalla ofrece los cambios (2026-12-27) | `StepUpV2ContratoCambiarProveedorTest` + Vitest de la pantalla | PASS · [REPORTE](../2026-12-27-g4-avisos/REPORTE.md) |
 | H6.S1.M1–M7 | Correcciones de la revisión de R3 y de la orquestadora (tabla abajo) | `test_avisos.py` · `:servicios:notificaciones` · `promtool` | PASS |
 | H5.S1.M1–M3 | Variables documentadas, guardias en verde, PR abierto | [H5-guardias.txt](./evidencia/H5-guardias.txt) | PASS |
 | H8.S1.M1–M7, M9 | Ocho alarmas nuevas (ALR-11 a ALR-18), los dos ajustes de R3 y las críticas también por correo, contra un doble | `evidencia/H8-alarmas-de-dinero-y-sello.txt` | PASS |
 | H8.S1.M10 | ALR-11 mira cada par evento y consumidor: ve la devolución que no llegó a las billeteras y lo que pidieron los socios. «Sin medición» va en gris | `AlarmasDeDineroContratoTest`; `AlarmaDineroSinAsentarRepositorioTest` con base real, que falla con la función anterior; Grafana real | PASS |
 
 ## A medias
-### H4.S1.M2 — Proponer y resolver cambios desde la pantalla
-- **Qué anda:** los diálogos, el motivo, el segundo factor y la aprobación de otra persona, contra dobles. El servidor real completó el
-  ciclo por HTTP con sesiones reales de `identidad` y la evidencia firmada por un doble (regla 65: correcto, límite e inválido).
-- **Qué no anda:** `identidad` contesta 400 `AP-VAL-02`. Por eso la pantalla no ofrece la acción (`CAMBIOS_DE_PROVEEDOR_HABILITADOS`).
-- **Qué falta exactamente:** en `identidad`, agregar `CAMBIAR_PROVEEDOR_DE_MENSAJERIA` a los actos sin dinero y a los valores
-  permitidos de `acto`, y `aportaya-notificaciones` a los de `audiencia`, con su prueba de contrato. Es un agregado, no rompe a nadie.
-- **Dónde quedó:** esta rama; compila y sus pruebas pasan. El espejo de la pantalla está en `sistemas/dominio/paso-de-seguridad-v2.ts`.
+### H4.S1.M5 — El acto en `identidad` y encender los cambios
+- **Qué anda:** `identidad` firma el acto y solo ese para `aportaya-notificaciones`; la evidencia pasa por el verificador de referencia del
+  consumidor (prueba de contrato) y la pantalla ofrece los cambios.
+- **Qué falta exactamente:** repetir el ciclo por HTTP, dos personas y sin dobles, con las versiones de hoy de los dos servicios.
 
 ## Pendiente
 **H8.S1.M8 — BLOQUEADO:** el correo de las críticas contra `identidad` real. Lo destraba la operación `POST /interno/avisos/superusuarios` (E13). Mientras
 tanto nace apagado y las críticas llegan solo a la campana.
-
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H4.S1.M5 · el acto en `identidad` y encender los cambios | BLOQUEADO | Que entre el PR 2 de E1, que toca los mismos archivos; el contrato ya se simuló en sus tres niveles |
 
 ## Evidencia
 ```text
@@ -85,8 +79,7 @@ aplicar=0 · 159 ok, 0 falla · 53|86|279 → 53|86|279 (roles, permisos, asigna
 | El evaluador como puerta a los datos | Rol propio que lee solo las columnas de las reglas, y cuenta que solo emite alertas | `permission denied` y `read-only transaction` en H2 |
 | Datos personales en métricas | Etiquetas: proveedor, canal, adaptador y resultado | `MedicionDeProveedoresTest` |
 
-Riesgo residual: la evidencia se ata al proveedor o al cambio, no a la acción (encender, apagar, prioridad); la acción la controla la
-segunda persona, que la ve antes de firmar.
+Desde el 2026-12-27 la firma de quien propone lleva también la acción y la prioridad (notificaciones 1.8.0). Riesgo residual: el motivo no se firma.
 
 ## No cubierto
 - **ALR-09 con servicios reales: verificada por T2** (dispara, avisa a los dos roles y un reinicio no la apaga). Falta ver el aviso de «resuelta» y el tablero.

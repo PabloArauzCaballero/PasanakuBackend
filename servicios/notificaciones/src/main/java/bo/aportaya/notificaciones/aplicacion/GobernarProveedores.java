@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class GobernarProveedores {
 
-    /** El acto que firma {@code identidad}. Recurso: el proveedor al proponer, el cambio al aprobar. */
+    /** El acto que firma {@code identidad}. Recurso: la huella del pedido al proponer, el cambio al aprobar. */
     public static final String ACTO = "CAMBIAR_PROVEEDOR_DE_MENSAJERIA";
 
     private final Datos datos;
@@ -76,7 +76,10 @@ public class GobernarProveedores {
                         CodigoError.de(83, 11), "El proveedor ya está así: no hay nada que cambiar.");
             }
             exigirConexionReal(p, pedido.accion());
-            var evidencia = exigir(ctx, pedido.evidenciaMfa(), p.id());
+            var evidencia = exigir(
+                    ctx,
+                    pedido.evidenciaMfa(),
+                    GobiernoDeProveedor.recursoDelPedido(p.id(), pedido.accion(), pedido.prioridad()));
             OffsetDateTime ahora = ahora();
             UUID id = repo.proponer(
                             dsl,

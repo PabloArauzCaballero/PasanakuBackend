@@ -40,15 +40,12 @@
   "operaciones": [
    "abrirFichaDeParticipante",
    "actualizarUsuarioInterno",
-   "apelarMedidaDeCuenta",
    "aprobarSolicitudDeRol",
    "asignarRolDeOperador",
-   "buscarParticipantes",
    "cambiarMiFotoDePerfil",
    "cerrarSesion",
    "comprobarVerificacionDeCorreo",
    "confirmarVerificacionCorreo",
-   "consultarExpedienteDeMedida",
    "consultarMedidaVigente",
    "consultarMiPerfil",
    "consultarNivelKyc",
@@ -63,7 +60,6 @@
    "listarPermisos",
    "listarRoles",
    "listarSolicitudesDeRol",
-   "proponerMedidaDeCuenta",
    "rechazarRecuperacion",
    "rechazarSolicitudDeRol",
    "registrarCuentaDeServicio",
@@ -100,7 +96,6 @@
    "CUActivacionPorKycTest",
    "CUConsultarTitularesConRolRealTest",
    "CUSelladoAppendOnlyRolRealTest",
-   "ContactoEnGrupoRepositorioTest",
    "EscenarioDeCU134",
    "EsquemaAlDiaRepositorioTest",
    "EvidenciaStepUpConsumidaRepositorioTest",
@@ -120,32 +115,8 @@
   ]
  },
  "notificaciones": {
-  "operaciones": [
-   "aprobarVersionDePlantilla",
-   "consultarAvisosInternos",
-   "consultarEstadoDeLaMensajeria",
-   "darDeAltaProveedorDeMensajeria",
-   "emitirAvisoInterno",
-   "emitirNotificacion",
-   "listarEnvios",
-   "listarEventosDeEntregaRecibidos",
-   "listarPlantillas",
-   "listarProveedoresDeMensajeria",
-   "marcarAvisoLeido",
-   "marcarTodosAvisosLeidos",
-   "procesarRespuestaEntrante",
-   "proponerPlantilla",
-   "proponerVersionDePlantilla",
-   "rechazarVersionDePlantilla",
-   "verVersionDePlantilla",
-   "verificarSupresion"
-  ],
-  "conexiones": [
-   "BaseDeCanalPush",
-   "BaseDeDespachoConRolReal",
-   "BaseDeNotificaciones",
-   "BaseDePushDelChat"
-  ]
+  "operaciones": [],
+  "conexiones": []
  },
  "nucleo-financiero": {
   "operaciones": [
@@ -154,16 +125,13 @@
    "consultarConsumoDeLimites",
    "consultarCuentaPropia",
    "consultarCuentasContables",
-   "consultarHechosDelGrupo",
    "consultarMasaDelGrupo",
    "consultarSaldo",
    "consultarSaldoDelPozo",
    "consultarSaldosDelPeriodo",
    "cotizarOperacion",
-   "ejecutarCierreDiario",
    "emitirQr",
    "leerQr",
-   "levantarBloqueoPorAutoridad",
    "liberarRetencionDeCompra",
    "liberarRetencionDelMercado",
    "listarBloqueosPorAutoridad",
@@ -173,8 +141,6 @@
    "listarReversos",
    "marcarEjecucionPendiente",
    "pagarQr",
-   "pagarRecargaDePrueba",
-   "solicitarRecarga",
    "verRecarga"
   ],
   "conexiones": [

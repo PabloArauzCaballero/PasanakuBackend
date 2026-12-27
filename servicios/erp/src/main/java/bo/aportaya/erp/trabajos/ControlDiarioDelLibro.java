@@ -1,6 +1,7 @@
 package bo.aportaya.erp.trabajos;
 
 import bo.aportaya.erp.aplicacion.PonerAlDiaElLibro;
+import bo.aportaya.erp.dominio.HechoContable;
 import bo.aportaya.erp.infraestructura.HechosPorInformarRepositorio.Falta;
 import bo.aportaya.erp.infraestructura.HechosPorInformarRepositorio.Pendiente;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -53,6 +54,12 @@ public class ControlDiarioDelLibro {
         this.metricas = metricas;
         this.reenviarTrasDias = reenviarTrasDias;
         this.reloj = reloj;
+        // En cero desde el arranque: el primer hallazgo se ve como un aumento, tambien despues de un reinicio.
+        contar("fallos", "", 0);
+        for (var hecho : HechoContable.Tipo.values()) {
+            contar("sin_informar", hecho.name(), 0);
+            contar("no_informado", hecho.name(), 0);
+        }
         metricas.gauge(METRICA + ".ultimo_exito_epoch_segundos", ultimoExito);
     }
 

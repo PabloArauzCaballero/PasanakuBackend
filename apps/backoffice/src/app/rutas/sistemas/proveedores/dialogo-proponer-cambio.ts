@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import type { CambioDeProveedor } from 'clientes/angular/notificaciones/model/cambioDeProveedor'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
+import type { AtaduraSinMonto } from '../dominio/paso-de-seguridad-v2'
 import { accionesDeCambio } from './dominio/cambios-de-proveedor'
+import { recursoDelPedido } from './dominio/recurso-del-pedido'
 import { efectoDe, NOMBRE_DE_ACCION, type AccionDeProveedor, type ProveedorConOperacion } from './dominio/operacion-de-proveedor'
 
 /**
@@ -14,7 +16,7 @@ import { efectoDe, NOMBRE_DE_ACCION, type AccionDeProveedor, type ProveedorConOp
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Campo, DialogoDeActo],
   template: `
-    <ap-dialogo-de-acto [atadura]="{ acto: 'CAMBIAR_PROVEEDOR_DE_MENSAJERIA', recurso: proveedor().id }" [titulo]="titulo()" textoDeConfirmar="Pedir el cambio" [destructivo]="accion() === 'APAGAR'" [efecto]="efecto()" [maximoDeMotivo]="300" [valido]="valido()" [accion]="enviar" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" (completado)="alCompletar($event)">
+    <ap-dialogo-de-acto [atadura]="atadura()" [titulo]="titulo()" textoDeConfirmar="Pedir el cambio" [destructivo]="accion() === 'APAGAR'" [efecto]="efecto()" [maximoDeMotivo]="300" [valido]="valido()" [accion]="enviar" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" (completado)="alCompletar($event)">
       @if (accion() === 'PRIORIDAD') {
         <ap-campo etiqueta="Prioridad nueva" tipo="number" modoDeEntrada="numeric" [(valor)]="prioridad" [ayuda]="'Ahora es ' + proveedor().prioridad + '. Un entero entre 1 y 100.'" [error]="errorDePrioridad()" />
       }
@@ -40,6 +42,12 @@ export class DialogoProponerCambio {
     return +v === this.proveedor().prioridad ? 'Es la prioridad que ya tiene.' : undefined
   })
   protected readonly valido = computed(() => this.accion() !== 'PRIORIDAD' || (this.prioridad().trim() !== '' && !this.errorDePrioridad()))
+  /** El segundo factor firma ESTE pedido: proveedor, acción y prioridad. Sin una prioridad válida todavía no hay qué firmar. */
+  protected readonly atadura = computed<AtaduraSinMonto>(() => {
+    const acto = 'CAMBIAR_PROVEEDOR_DE_MENSAJERIA'
+    if (!this.valido()) return { acto }
+    return { acto, recurso: recursoDelPedido(this.proveedor().id, this.accion(), this.accion() === 'PRIORIDAD' ? Number(this.prioridad()) : undefined) }
+  })
   protected readonly enviar = (evidenciaMfa: string, motivo: string) =>
     this.cambios.proponer(this.proveedor().id, { accion: this.accion(), ...(this.accion() === 'PRIORIDAD' ? { prioridad: Number(this.prioridad()) } : {}), motivo, evidenciaMfa })
   protected alCompletar(cambio: unknown): void {

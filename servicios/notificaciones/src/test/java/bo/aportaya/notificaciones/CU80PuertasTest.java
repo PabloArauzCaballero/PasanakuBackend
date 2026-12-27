@@ -48,7 +48,6 @@ class CU80PuertasTest extends BaseDeNotificaciones {
 
         // Con el rol y los privilegios de produccion (svc_notificaciones): de ahi el prefijo «rls».
         SalidaDespacho salida = transaccion.execute(e -> {
-            dsl.execute("SET LOCAL ROLE svc_notificaciones");
             return despachoCU.ejecutar(
                     new EntradaDespacho(
                             evento, usuario, "PUSH", "PL-PUSH", Map.of("nombre", "Ana"), false, "clave-push"),
@@ -120,12 +119,12 @@ class CU80PuertasTest extends BaseDeNotificaciones {
         UUID usuario = fixtura.usuario();
         UUID evento = fixtura.evento("aporte.prueba", "TRANSACCIONAL", true, "ALTA");
         fixtura.plantilla("PL-CORREO", evento, "CORREO", CUERPO);
-        ContextoSesion ctx = contextoDe(usuario);
+        ContextoSesion ctx = delSistema();
         var entrada = new EntradaDespacho(
                 evento, usuario, "CORREO", "PL-CORREO", Map.of("nombre", "Ana"), false, "H:1:CORREO");
 
-        transaccion.execute(e -> despachoCU.prepararEn(dsl, entrada, ctx));
-        var salidas = transaccion.execute(e -> despachoCU.confirmarEn(dsl, "H:1:", ctx));
+        enSesion(ctx, d -> despachoCU.prepararEn(d, entrada, ctx));
+        var salidas = enSesion(ctx, d -> despachoCU.confirmarEn(d, "H:1:", ctx));
 
         assertThat(salidas).singleElement().satisfies(s -> assertThat(s.estado())
                 .isEqualTo("SUPRIMIDA"));
@@ -150,7 +149,7 @@ class CU80PuertasTest extends BaseDeNotificaciones {
                 """);
         var entrada = new EntradaDespacho(evento, usuario, "IN_APP", "PL", Map.of(), false, "H:2:IN_APP");
 
-        Optional<UUID> preparado = transaccion.execute(e -> despachoCU.prepararEn(dsl, entrada, contextoDe(usuario)));
+        Optional<UUID> preparado = enSesion(delSistema(), d -> despachoCU.prepararEn(d, entrada, delSistema()));
 
         assertThat(preparado).isEmpty();
         assertThat(contar("SELECT count(*)::int FROM notificaciones.notificacion"))

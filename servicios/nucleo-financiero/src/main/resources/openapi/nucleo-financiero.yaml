@@ -67,10 +67,15 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.46.0
+  version: 3.47.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.47.0 (2026-12-27) · ADITIVO. AP-CU40-02 (supera un limite) dice en `detalle` cuanto se puede todavia: `disponible`, cadena con dos
+    decimales, y `moneda`. Es el menor entre las ventanas; "0.00" si ya se uso todo o no quedan operaciones. Es el limite de quien paga.
+    El importe deja de venir en `mensaje`.
 
 
     3.46.0 (2026-12-26) · COMPATIBLE (condicion 286). `transferirSaldo`: si ya se mando el mismo importe, en la misma moneda, de la
@@ -1040,7 +1045,8 @@ paths:
   # CU-40 Evaluar limites NO tiene endpoint propio: corre DENTRO de la transaccion
   # de la operacion que evalua. Exponerlo dejaria que alguien consulte el limite,
   # vea que entra, y opere despues contra un acumulado ya cambiado.
-  #   AP-CU40-01 SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO
+  #   AP-CU40-01 SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO: `detalle` trae `disponible` (cadena, dos decimales) y
+  #   `moneda`, lo que todavia se puede mover; "0.00" si ya se uso todo
   #   AP-CU40-03 CANTIDAD_EXCEDIDA
   #
   # CU-57 Operar un punto de atencion quedo OBSOLETO con su numero reservado:
