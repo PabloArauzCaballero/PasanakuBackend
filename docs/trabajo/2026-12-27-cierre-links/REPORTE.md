@@ -4,7 +4,7 @@
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
 - De las filas de PENDIENTES.txt del área: **19 hechas de 21**; 1 a medias, 1 bloqueada y 2 ya descartadas en su plan.
-- Peldaño de evidencia: ver «Evidencia». Pantallas y servicios se ejercitaron con dobles en el borde; nada se probó desplegado.
+- Peldaño de evidencia: `TESTED` (regla 30). Las pantallas se ejercitaron con respuestas dobles; nada se probó desplegado.
 
 ## Completado
 
@@ -12,7 +12,7 @@ El commit y la prueba de cada fila están en [PLAN.md](./PLAN.md) y en el plan d
 
 | IDs | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H0 | El enlace corto (E9 H1, PR #985) unido a la rama | `:servicios:publicidad` test, webTest, integrationTest | ver Evidencia |
+| H0 | El enlace corto (E9 H1, PR #985) unido a la rama | `:servicios:publicidad` test, webTest, integrationTest | PASS |
 | H1.S1 | Páginas de enlaces: versiones inmutables, aprobación por otra persona, editor y página pública | `CU186Test`, `ficha-de-pagina.spec.ts`, `pagina-de-enlaces.spec.ts` | PASS |
 | H1.S2 | Aperturas por día, robots aparte, sin IP; contar no falla la redirección | `CU187Test`, `ContadorDeAperturasTest` | PASS |
 | H1.S3.M2-M4 | La app resuelve el código, sin la app va a la web o a la tienda, asociación por configuración | `flutter test test/enlaces`, `probar-nginx.sh` | PASS |
@@ -43,7 +43,17 @@ Todo es configuración; sin ella los archivos de asociación responden 404 y el 
 ## Evidencia
 
 ```text
-@@EVIDENCIA@@
+./gradlew :servicios:{publicidad,auditoria,erp}:{test,webTest,integrationTest} + :plataforma:comun-mensajeria:test
+  2081 pruebas, 0 fallas (publicidad repetida tras el último cambio)
+yarn ng test (backoffice)            397 archivos, 2631 pruebas, 0 fallas; typecheck y lint OK
+yarn test:front (apps/web)           25 archivos, 148 pruebas, 0 fallas; typecheck OK
+flutter test (pruebas de enlaces y relacionadas)   329 pruebas, 0 fallas
+playwright                           publicidad-facturas-y-paginas 2 de 2; web-pagina-de-enlaces 1 de 1
+esquema en PostgreSQL 16             aplicar ×2 y semillas OK; prueba de humo: 197 OK de 197, 0 problemas
+esquema sobre una base de `test` con datos   dos veces por los dos caminos, sin perder filas, igual que una nueva
+apps/movil/docker/probar-nginx.sh    TODO PASS
+scripts/verificar_*.py               todos en 0
+scripts/regenerar.sh                 sin diferencias después de lo guardado
 ```
 - Capturas: miradas en la sesión (móvil, tablet y escritorio, claro y oscuro) de facturas, ficha de página, página pública,
   mensajes sin procesar y la pantalla de enlace de la app. No se versionan (regla 40) y no hay PR, así que no hay artifact.
@@ -61,8 +71,7 @@ Todo es configuración; sin ella los archivos de asociación responden 404 y el 
 
 `erp` abre la cuenta por cobrar y avisa a `publicidad`; `erp` registra cobros y avisa; `publicidad` corrige y emite su evento.
 Cada aviso se probó dos veces y en los dos órdenes contra el consumidor. No se hizo: prueba de contrato con Kafka real entre los
-dos, caída de `erp`, ni traza de punta a punta. Si el aviso de un cobro todavía no llegó, `publicidad` puede dejar aprobar una
-nota sobre una factura recién cobrada: es la ventana de consistencia eventual.
+dos, caída de `erp`, ni traza de punta a punta. `publicidad` decide con los avisos que ya recibió (consistencia eventual).
 
 ## No cubierto
 
