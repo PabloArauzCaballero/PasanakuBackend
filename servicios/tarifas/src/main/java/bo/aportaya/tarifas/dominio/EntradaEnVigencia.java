@@ -16,6 +16,11 @@ public record EntradaEnVigencia(OffsetDateTime fechaAviso, int diasPreaviso, boo
         return "INCREMENTO".equals(tipoCambio) || "NUEVO_CONCEPTO".equals(tipoCambio);
     }
 
+    /** Si hubo un preaviso de verdad: con cero dias nadie tuvo tiempo de enterarse. */
+    public boolean avisado() {
+        return requierePreaviso && diasPreaviso > 0;
+    }
+
     public OffsetDateTime momento() {
         return requierePreaviso ? fechaAviso.plusDays(diasPreaviso) : fechaAviso;
     }

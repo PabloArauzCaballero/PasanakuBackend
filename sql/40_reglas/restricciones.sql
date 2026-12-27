@@ -1812,15 +1812,122 @@ ALTER TABLE tarifa_congelada_grupo
   ADD CONSTRAINT uq_tarifa_congelada_grupo UNIQUE (grupo_id);
 
 -- R-TAR-08 · preaviso cumplido antes de entrar en vigencia
+-- Cuánto se cobra por un hecho y un importe con un tarifario: la misma cuenta de PrecioDeUnaOperacion, sin redondear. NULL si
+-- ese importe no tiene precio.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_precio(p_tarifario UUID, p_hecho UUID, p_monto NUMERIC, p_momento TIMESTAMPTZ)
+RETURNS NUMERIC AS $$
+  SELECT CASE WHEN t.bruto IS NULL THEN NULL ELSE LEAST(GREATEST(t.bruto, t.piso), t.techo) * t.factor END
+    FROM (
+      SELECT CASE c.metodo_calculo
+               WHEN 'GRATUITO' THEN 0
+               WHEN 'FIJO' THEN v.fijo
+               WHEN 'PORCENTUAL' THEN p_monto * v.porcentual
+               WHEN 'MIXTO' THEN v.fijo + p_monto * v.porcentual
+               ELSE CASE WHEN v.fijo IS NULL THEN p_monto * v.porcentual
+                         ELSE v.fijo + p_monto * COALESCE(v.porcentual, 0) END
+             END AS bruto,
+             v.piso, v.techo,
+             CASE WHEN c.precio_incluye_impuesto THEN 1 ELSE 1 + COALESCE((
+               SELECT sum(i.alicuota) FROM catalogo.impuesto i
+                WHERE ((i.codigo = 'IVA' AND c.gravado_iva) OR (i.codigo = 'IT' AND c.gravado_it))
+                  AND i.vigente_desde <= (p_momento AT TIME ZONE 'UTC')::date
+                  AND (i.vigente_hasta IS NULL OR i.vigente_hasta >= (p_momento AT TIME ZONE 'UTC')::date)), 0) END AS factor
+        FROM tarifas.concepto_tarifa c
+        LEFT JOIN LATERAL (
+          SELECT r.* FROM tarifas.regla_tarifa r
+           WHERE r.concepto_tarifa_id = c.id
+             AND r.vigente_desde <= p_momento AND (r.vigente_hasta IS NULL OR r.vigente_hasta > p_momento)
+             AND (r.monto_base_desde IS NULL OR r.monto_base_desde <= p_monto)
+             AND (r.monto_base_hasta IS NULL OR r.monto_base_hasta > p_monto)
+           ORDER BY r.orden LIMIT 1) r ON true
+        CROSS JOIN LATERAL (SELECT COALESCE(r.valor_porcentual, c.valor_porcentual) AS porcentual,
+                                   COALESCE(r.valor_fijo, c.valor_fijo) AS fijo,
+                                   COALESCE(r.monto_minimo, c.monto_minimo) AS piso,
+                                   COALESCE(r.monto_maximo, c.monto_maximo) AS techo) v
+       WHERE c.tarifario_id = p_tarifario AND c.hecho_generador_id = p_hecho AND c.activo
+       ORDER BY c.orden_aplicacion LIMIT 1) t;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- ¿La versión nueva cobra más que la que rige, en algún importe, o cobra algo que hoy no existe? El precio es lineal por
+-- tramos: alcanza con mirar los bordes de cada tramo, donde empiezan el piso y el techo, y los dos extremos, hoy y en
+-- cada fecha en que cambia un tramo o un impuesto. Si cambia quién
+-- paga, sobre qué se calcula o cómo se redondea, los importes no se comparan y se toma como suba.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_sube_precio(p_rige UUID, p_nuevo UUID, p_desde TIMESTAMPTZ)
+RETURNS BOOLEAN AS $$
+  WITH concepto AS (
+    SELECT DISTINCT ON (c.tarifario_id, c.hecho_generador_id) c.*,
+           COALESCE(p.unidad_minima, 0.01) AS unidad, COALESCE(p.modo, 'BANCARIO') AS modo
+      FROM tarifas.concepto_tarifa c
+      LEFT JOIN tarifas.politica_redondeo p ON p.id = c.politica_redondeo_id
+     WHERE c.tarifario_id IN (p_rige, p_nuevo) AND c.activo
+     ORDER BY c.tarifario_id, c.hecho_generador_id, c.orden_aplicacion
+  ), valor AS (
+    SELECT c.hecho_generador_id AS hecho, r.monto_base_desde AS desde, r.monto_base_hasta AS hasta,
+           r.vigente_desde, r.vigente_hasta,
+           COALESCE(r.valor_porcentual, c.valor_porcentual) AS porcentual,
+           CASE WHEN c.metodo_calculo = 'PORCENTUAL' THEN 0
+                ELSE COALESCE(r.valor_fijo, c.valor_fijo, 0) END AS fijo,
+           COALESCE(r.monto_minimo, c.monto_minimo) AS piso, COALESCE(r.monto_maximo, c.monto_maximo) AS techo
+      FROM concepto c
+      LEFT JOIN tarifas.regla_tarifa r ON r.concepto_tarifa_id = c.id
+    UNION ALL
+    SELECT hecho_generador_id, NULL, NULL, NULL, NULL, valor_porcentual,
+           CASE WHEN metodo_calculo = 'PORCENTUAL' THEN 0 ELSE COALESCE(valor_fijo, 0) END, monto_minimo, monto_maximo
+      FROM concepto
+  ), monto AS (
+    SELECT DISTINCT v.hecho, x.monto
+      FROM valor v
+      CROSS JOIN LATERAL (VALUES
+        (0.01), (999999999999.99), (v.desde - 0.01), (v.desde), (v.hasta - 0.01), (v.hasta),
+        (trunc((v.piso - v.fijo) / NULLIF(v.porcentual, 0), 2)), (trunc((v.piso - v.fijo) / NULLIF(v.porcentual, 0), 2) + 0.01),
+        (trunc((v.techo - v.fijo) / NULLIF(v.porcentual, 0), 2)), (trunc((v.techo - v.fijo) / NULLIF(v.porcentual, 0), 2) + 0.01)
+      ) AS x(monto)
+     WHERE x.monto > 0
+  ), momento AS (
+    SELECT p_desde AS cuando
+    UNION SELECT vigente_desde FROM valor WHERE vigente_desde > p_desde
+    UNION SELECT vigente_hasta FROM valor WHERE vigente_hasta > p_desde
+    -- Un impuesto rige por dia, en UTC como en el servicio: el dia en que empieza y el siguiente al ultimo.
+    UNION SELECT dia AT TIME ZONE 'UTC'
+            FROM catalogo.impuesto i
+           CROSS JOIN LATERAL (VALUES (i.vigente_desde::timestamp), ((i.vigente_hasta + 1)::timestamp)) AS b(dia)
+           WHERE i.codigo IN ('IVA', 'IT') AND dia AT TIME ZONE 'UTC' > p_desde
+  )
+  SELECT EXISTS (
+    SELECT 1 FROM concepto n
+      LEFT JOIN concepto a ON a.tarifario_id = p_rige AND a.hecho_generador_id = n.hecho_generador_id
+     WHERE n.tarifario_id = p_nuevo
+       AND (a.id IS NULL
+         OR EXISTS (
+              SELECT 1 FROM monto m CROSS JOIN momento t
+               CROSS JOIN LATERAL (
+                 SELECT COALESCE(tarifas.fn_tar_precio(p_nuevo, n.hecho_generador_id, m.monto, t.cuando), 0) AS nuevo,
+                        COALESCE(tarifas.fn_tar_precio(p_rige, n.hecho_generador_id, m.monto, t.cuando), 0) AS hoy) p
+               WHERE m.hecho = n.hecho_generador_id
+                 AND (p.nuevo > p.hoy
+                   OR (p.nuevo > 0 AND (n.sujeto_obligado, n.base_calculo, n.unidad, n.modo)
+                                       IS DISTINCT FROM (a.sujeto_obligado, a.base_calculo, a.unidad, a.modo))))));
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
 CREATE OR REPLACE FUNCTION fn_tar_validar_preaviso() RETURNS trigger AS $$
-DECLARE v_cambio RECORD;
+DECLARE v_cambio RECORD; v_rige UUID;
 BEGIN
   IF NEW.estado <> 'VIGENTE' OR OLD.estado = 'VIGENTE' THEN RETURN NEW; END IF;
   SELECT * INTO v_cambio FROM cambio_tarifario WHERE tarifario_nuevo_id = NEW.id;
-  IF v_cambio.requiere_preaviso THEN
+  -- Un preaviso de cero días no es un preaviso.
+  IF v_cambio.requiere_preaviso AND v_cambio.dias_preaviso > 0 THEN
     IF v_cambio.fecha_aviso IS NULL
        OR now() < v_cambio.fecha_aviso + (v_cambio.dias_preaviso || ' days')::interval THEN
       RAISE EXCEPTION 'R-TAR-08: preaviso de % días no cumplido', v_cambio.dias_preaviso;
+    END IF;
+  ELSE
+    -- Se mira contra la que se reemplaza, no contra la anterior de la cadena. Al llegar acá ya puede estar cerrada: es la
+    -- última que rigió.
+    SELECT t.id INTO v_rige FROM catalogo.tarifario t
+     WHERE t.codigo = NEW.codigo AND t.id <> NEW.id AND t.estado IN ('VIGENTE', 'SUSTITUIDO')
+     ORDER BY (t.estado = 'VIGENTE') DESC, t.vigente_hasta DESC NULLS FIRST, t.version DESC LIMIT 1;
+    IF v_rige IS NOT NULL AND tarifas.fn_tar_sube_precio(v_rige, NEW.id, now()) THEN
+      RAISE EXCEPTION 'R-TAR-08: cobra más que la versión que rige y se publicó sin preaviso';
     END IF;
   END IF;
   RETURN NEW;

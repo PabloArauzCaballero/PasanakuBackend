@@ -89,6 +89,8 @@ info:
     cuenta que se cobra.
     Poner en vigencia una version sin la tarifa de una operacion que hoy la tiene es 422 AP-CU34-08 y no cambia nada; lo gratuito
     tambien se carga. Se compara con la version que rige; una mas vieja que ella es AP-CU34-07.
+    El preaviso se mira contra esa misma version: si cobra mas o algo nuevo y se publico sin preaviso, es 422 AP-CU34-01.
+    Un INCREMENTO o NUEVO_CONCEPTO con diasPreaviso 0 tambien es AP-CU34-01, al publicar.
 
 
     5.5.0 (2026-12-25) · DEVOLUCIONES PENDIENTES (CU-33), aditivo: `listarDevolucionesPendientes` y `rechazarDevolucionDeComision`. Nada de lo existente cambia.

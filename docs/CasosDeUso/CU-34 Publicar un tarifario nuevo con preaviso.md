@@ -50,6 +50,7 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
 | :-: | --- | --- |
 | 4a | Se intenta activar sin cumplir el preaviso | La transición a `VIGENTE` se rechaza |
 | 4b | Reducción de comisiones | Puede entrar en vigencia sin preaviso, pero igual se publica y se registra |
+| 4c | Se publicó sin preaviso y cobra más, o algo nuevo, respecto de la versión que rige (por ejemplo, rebaja una versión que todavía no entró) | `AP-CU34-01`: se publica como `INCREMENTO`, con su preaviso, o espera a que entre la anterior |
 | 5a | El cambio habilita rescisión sin costo | `permite_rescision_sin_costo=true`; el usuario puede cerrar su cuenta sin cargos ([[CU-16 Cerrar billetera y devolver saldo]]) |
 | 7a | Se detecta un error después de publicar | No se edita: se emite la versión N+2 con la corrección |
 
@@ -198,6 +199,22 @@ Entonces AP-CU34-07
 Dado una version en preaviso sin la tarifa de una operacion que hoy se cobra
 Cuando se la quiere poner en vigencia
 Entonces AP-CU34-08, sigue rigiendo la de antes y dice cual falta
+
+Dado un incremento con el preaviso sin cumplir y encima una rebaja que sigue mas cara que la que rige
+Cuando se pone en vigencia la rebaja
+Entonces AP-CU34-01 y sigue rigiendo la de antes
+
+Dado un incremento con su preaviso cumplido y una rebaja publicada encima
+Cuando entran una despues de la otra
+Entonces rige la rebaja
+
+Dado una rebaja respecto de la version que rige con un incremento sin entrar en el medio
+Cuando se la pone en vigencia
+Entonces entra sin preaviso
+
+Dado un tarifario que no reemplaza a ninguno
+Cuando se lo pone en vigencia
+Entonces entra sin preaviso
 ```
 
 ## Ver también

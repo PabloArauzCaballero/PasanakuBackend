@@ -145,6 +145,13 @@ public class CambioTarifarioRepositorio {
                 .getValues(0, String.class);
     }
 
+    /** R-TAR-08: si la nueva cobra mas, o algo que hoy no existe. La cuenta es la misma funcion que usa el trigger de la base. */
+    public boolean subeElPrecio(DSLContext dsl, UUID vigenteId, UUID nuevoId, OffsetDateTime ahora) {
+        return dsl.fetchOne(
+                        "SELECT tarifas.fn_tar_sube_precio(?, ?, CAST(? AS timestamptz))", vigenteId, nuevoId, ahora)
+                .get(0, Boolean.class);
+    }
+
     /** Cierra la vigencia del anterior: sin esto, el EXCLUDE de R-TAR-01 rechaza el nuevo. */
     public void sustituir(DSLContext dsl, UUID id, OffsetDateTime hasta) {
         dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))

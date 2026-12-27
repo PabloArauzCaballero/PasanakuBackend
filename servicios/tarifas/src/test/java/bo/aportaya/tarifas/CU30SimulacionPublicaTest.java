@@ -44,7 +44,13 @@ class CU30SimulacionPublicaTest extends BaseDeTarifas {
     @AfterEach
     void limpiar() {
         dslFixtura.execute(
-                "UPDATE catalogo.tarifario SET estado = 'SUSTITUIDO', vigente_hasta = now() WHERE codigo = ?",
+                // Con otro codigo: cada caso arranca sin una version anterior con la cual comparar el precio
+                // (R-TAR-08).
+                """
+                UPDATE catalogo.tarifario
+                   SET estado = 'SUSTITUIDO', vigente_hasta = now(), codigo = 'P-' || left(id::text, 13)
+                 WHERE codigo = ?
+                """,
                 TARIFARIO);
         fixtura.limpiar();
     }

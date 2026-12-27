@@ -108,6 +108,11 @@ public class CU34PublicarTarifario {
             }
 
             boolean requierePreaviso = EntradaEnVigencia.exigePreaviso(entrada.tipoCambio());
+            // R-TAR-08: un preaviso de cero dias no avisa. El minimo en dias no esta definido: lo decide el dueno.
+            if (requierePreaviso && entrada.diasPreaviso() <= 0) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(34, 1), "Un incremento o un concepto nuevo lleva al menos un dia de preaviso.");
+            }
             // Una reduccion puede entrar sin preaviso, pero igual se publica y se
             // registra: bajar el precio sin decirlo tambien deja al usuario sin saber
             // que le cobran.
@@ -201,7 +206,9 @@ public class CU34PublicarTarifario {
 
             // Contra la que rige y no contra la anterior: entre las dos puede haber otra que nunca entro.
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + nuevo.codigo());
-            tarifarios.vigenteDe(dsl, nuevo.codigo()).ifPresent(rige -> relevo.hacer(dsl, rige, nuevo, ahora));
+            tarifarios
+                    .vigenteDe(dsl, nuevo.codigo())
+                    .ifPresent(rige -> relevo.hacer(dsl, rige, nuevo, vigencia.avisado(), ahora));
             if (!tarifarios.cambiarEstado(dsl, tarifarioNuevoId, nuevo.estado(), "VIGENTE")) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(34, 2), "Ese tarifario ya no estaba en " + nuevo.estado() + ".");
