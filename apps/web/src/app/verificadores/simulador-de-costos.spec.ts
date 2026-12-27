@@ -3,14 +3,16 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideZonelessChangeDetection } from '@angular/core'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { ejemploDe } from '@aportaya/simulado'
-import { DineroMonedaEnum, type SalidaCotizacion } from 'clientes/angular/tarifas'
+import { DineroMonedaEnum, type SimulacionDeCosto } from 'clientes/angular/tarifas'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { GATEWAY } from '../nucleo/gateway'
 import { erroresInterceptor } from '../nucleo/errores.interceptor'
 import { SimuladorDeCostos } from './simulador-de-costos'
 
 const bob = (monto: string) => ({ monto, moneda: DineroMonedaEnum.Bob })
-const con = (cambios: Partial<SalidaCotizacion>) => ({ ...(ejemploDe('tarifas', 'cotizarComision', 'ok').cuerpo as object), ...cambios })
+const con = (cambios: Partial<SimulacionDeCosto>) => ({ ...(ejemploDe('tarifas', 'consultarCostoDeOperacion', 'ok').cuerpo as object), ...cambios })
+
+const URL = 'http://gw/api/v1/comisiones/costo'
 
 describe('SimuladorDeCostos', () => {
   let http: HttpTestingController
@@ -42,15 +44,17 @@ describe('SimuladorDeCostos', () => {
   })
 
   it.each([
-    [0, 'ENTREGA_FONDO_ACREDITADA', 'ENTREGA_FONDO'],
-    [1, 'RECARGA_ACREDITADA', 'ORDEN_RECARGA'],
-    [2, 'RETIRO_EJECUTADO', 'ORDEN_RETIRO'],
-  ])('operación %i: cotiza el hecho %s con referencia %s', (operacion, hecho, referencia) => {
+    [0, 'RECARGA_ACREDITADA'],
+    [1, 'RETIRO_EJECUTADO'],
+  ])('operación %i: pregunta el costo del hecho %s, sin sesión y sin guardar nada', (operacion, hecho) => {
     pedir('1500,5', operacion)
-    const { request } = http.expectOne('http://gw/api/v1/comisiones/cotizaciones')
-    expect(request.method).toBe('POST')
-    expect(request.headers.get('Idempotency-Key')).toBeTruthy()
-    expect(request.body).toMatchObject({ codigoTarifario: 'GENERAL', hechoGenerador: hecho, referenciaTipo: referencia, montoBase: bob('1500.50') })
+    const { request } = http.expectOne((r) => r.url === URL)
+    expect(request.method).toBe('GET')
+    expect(request.headers.has('Authorization')).toBe(false)
+    expect(request.headers.has('Idempotency-Key')).toBe(false)
+    expect(request.params.get('hecho')).toBe(hecho)
+    expect(request.params.get('monto')).toBe('1500.50')
+    expect(request.params.get('moneda')).toBe('BOB')
   })
 
   it('cargando: lo anuncia y no deja enviar dos veces', () => {
@@ -67,7 +71,7 @@ describe('SimuladorDeCostos', () => {
   })
 
   it('solo dice que no tiene costo si el tarifario contestó un total de cero', async () => {
-    pedir('5000', 2)
+    pedir('5000', 1)
     http.expectOne(() => true).flush(con({ montoComision: bob('0.00'), montoImpuesto: bob('0.00'), montoTotal: bob('0.00'), desglose: [] }))
     await fixture.whenStable()
     expect(texto()).toContain('Retirar saldo no tiene costo')
@@ -75,8 +79,8 @@ describe('SimuladorDeCostos', () => {
 
   it.each([
     ['sin tarifa', 422, 'AP-CU30-01'],
-    ['sin sesión', 401, 'AP-SEG-01'],
-    ['sin permiso', 403, 'AP-SEG-02'],
+    ['pedido rechazado', 400, 'AP-VAL-01'],
+    ['sin tarifario', 422, 'AP-CU30-02'],
     ['demasiados pedidos', 429, undefined],
     ['servicio caído', 503, undefined],
   ])('%s: dice que no pudo y nunca que es gratis', async (_caso, status, codigo) => {
@@ -93,7 +97,7 @@ describe('SimuladorDeCostos', () => {
     noPudo()
     uno<HTMLButtonElement>('ap-estado-de-error button').click()
     fixture.detectChanges()
-    http.expectOne('http://gw/api/v1/comisiones/cotizaciones').flush(con({ montoTotal: bob('15.00') }))
+    http.expectOne((r) => r.url === URL).flush(con({ montoTotal: bob('15.00') }))
     await fixture.whenStable()
     expect(texto()).toContain('Bs 15.00')
     expect(texto()).not.toContain('No pudimos calcularlo ahora')
@@ -103,7 +107,7 @@ describe('SimuladorDeCostos', () => {
     pedir('5000')
     http.expectOne(() => true).flush(con({ montoTotal: bob('15.00') }))
     await fixture.whenStable()
-    uno<HTMLSelectElement>('#operacion').selectedIndex = 2
+    uno<HTMLSelectElement>('#operacion').selectedIndex = 1
     uno('#operacion').dispatchEvent(new Event('change'))
     await fixture.whenStable()
     expect(texto()).not.toContain('Bs 15.00')
