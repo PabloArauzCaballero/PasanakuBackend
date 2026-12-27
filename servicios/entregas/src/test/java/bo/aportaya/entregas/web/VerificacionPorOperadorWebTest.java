@@ -39,7 +39,8 @@ class VerificacionPorOperadorWebTest {
     private static final UUID DECISION = UUID.fromString("c1800000-0000-4000-8000-000000000002");
     private static final String CLAVE = "c1800000-0000-4000-8000-0000000000aa";
     private static final String CUERPO =
-            "{\"decision\":\"VERIFICADA\",\"motivo\":\"Comprobante bancario revisado\",\"evidenciaMfa\":\"jwt\"}";
+            "{\"decision\":\"VERIFICADA\",\"motivo\":\"Comprobante bancario revisado\",\"evidenciaMfa\":\"jwt\","
+                    + "\"huellaRevisada\":\"" + "a".repeat(64) + "\"}";
 
     @Autowired
     private MockMvc mvc;
@@ -62,6 +63,9 @@ class VerificacionPorOperadorWebTest {
 
     @MockitoBean
     private bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba verificacionDeCuentaDePrueba;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir porDecidir;
 
     private ResultActions decidir(String cuerpo, String clave, String rol, String... permisos) throws Exception {
         var pedido = post("/cuentas-bancarias/" + CUENTA + "/verificacion-operador")
@@ -92,18 +96,19 @@ class VerificacionPorOperadorWebTest {
     @DisplayName("rechaza · P-25: sin Idempotency-Key, decision fuera del enumerado o campos no declarados es 400")
     void cuerpoInvalido() throws Exception {
         decidir(CUERPO, null, "BACKOFFICE", "VERIFICACION_RESOLVER").andExpect(status().isBadRequest());
-        decidir(
-                        "{\"decision\":\"APROBADA\",\"motivo\":\"Comprobante bancario revisado\"}",
-                        CLAVE,
-                        "BACKOFFICE",
-                        "VERIFICACION_RESOLVER")
+        decidir(CUERPO.replace("VERIFICADA", "APROBADA"), CLAVE, "BACKOFFICE", "VERIFICACION_RESOLVER")
                 .andExpect(status().isBadRequest());
-        decidir(
-                        "{\"decision\":\"VERIFICADA\",\"motivo\":\"Comprobante bancario revisado\",\"bloqueadaHasta\":null}",
-                        CLAVE,
-                        "BACKOFFICE",
-                        "VERIFICACION_RESOLVER")
+        decidir(CUERPO.replace("}", ",\"bloqueadaHasta\":null}"), CLAVE, "BACKOFFICE", "VERIFICACION_RESOLVER")
                 .andExpect(status().isBadRequest());
+        // 7.0.0: sin decir que cuenta se miro, o con algo que no es una huella, no se decide.
+        for (String huella : new String[] {"", ",\"huellaRevisada\":null", ",\"huellaRevisada\":\"abc\""}) {
+            decidir(
+                            "{\"decision\":\"VERIFICADA\",\"motivo\":\"Comprobante bancario revisado\"" + huella + "}",
+                            CLAVE,
+                            "BACKOFFICE",
+                            "VERIFICACION_RESOLVER")
+                    .andExpect(status().isBadRequest());
+        }
         verifyNoInteractions(verificacion);
     }
 
@@ -127,7 +132,8 @@ class VerificacionPorOperadorWebTest {
         verify(verificacion, org.mockito.Mockito.times(2))
                 .decidir(
                         eq(CUENTA),
-                        eq(new CU18VerificarPorOperador.Entrada("VERIFICADA", "Comprobante bancario revisado", "jwt")),
+                        eq(new CU18VerificarPorOperador.Entrada(
+                                "VERIFICADA", "Comprobante bancario revisado", "jwt", "a".repeat(64))),
                         eq(CLAVE),
                         any());
     }

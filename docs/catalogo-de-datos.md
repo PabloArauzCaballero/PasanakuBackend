@@ -4319,6 +4319,9 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
 | `decidida_en` | TIMESTAMPTZ | Marca temporal o fecha de decidida en `verificacion_cuenta_destino`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `bloqueada_hasta` | TIMESTAMPTZ | Atributo que representa bloqueada hasta en el modelo de `verificacion_cuenta_destino`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `entidad_decidida` | VARCHAR(60) | Atributo que representa entidad decidida en el modelo de `verificacion_cuenta_destino`. | VARCHAR(60), opcional. | NINGUNA |
+| `tipo_decidido` | VARCHAR(15) | Atributo que representa tipo decidido en el modelo de `verificacion_cuenta_destino`. | VARCHAR(15), opcional. | NINGUNA |
+| `moneda_decidida` | CHAR(3) | Atributo que representa moneda decidida en el modelo de `verificacion_cuenta_destino`. | CHAR(3), opcional. | NINGUNA |
 
 ## Esquema `erp`
 

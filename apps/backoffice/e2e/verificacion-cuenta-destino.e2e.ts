@@ -8,8 +8,10 @@ import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
  * `VERIFICAR_CUENTA_DESTINO` del enum real de identidad 1.2.0 (integrada) (regla 65). Tres niveles.
  */
 const CUENTA = 'c0ffee00-1111-4222-8333-444455556666'
-const CAPTURAS = '../../docs/trabajo/2026-12-12-l1-stepup-dinero-recuperaciones/evidencia/capturas-cuenta-destino'
+const CAPTURAS = '../../docs/trabajo/2026-12-27-f1-cuentas-rechazadas/evidencia/capturas'
 const CODIGO = '123456'
+const HUELLA = 'a1'.repeat(32)
+const VISTA = { cuentaId: CUENTA, numeroEnmascarado: '****6677', entidadFinanciera: 'Banco de prueba', tipoCuenta: 'AHORRO', moneda: 'BOB', estado: 'PENDIENTE', huella: HUELLA }
 const EVIDENCIA = 'v2.'.padEnd(40, 'c')
 const MOTIVO = 'Extracto del banco a nombre del titular'
 // The field's label says where the code comes from: neutral before it is requested, then the factor's own wording.
@@ -30,10 +32,10 @@ async function capturar(page: Page, nombre: string): Promise<void> {
 }
 
 type Respuesta = { status: number; body: unknown }
-type Estado = { red: Vigilancia; desafios: unknown[]; verificaciones: unknown[]; cuerpos: unknown[]; claves: (string | undefined)[] }
+type Estado = { red: Vigilancia; desafios: unknown[]; verificaciones: unknown[]; cuerpos: unknown[]; claves: (string | undefined)[]; vista: object }
 
 async function abrir(page: Page, respuestas: Respuesta[], tipoDeFactor = 'TOTP'): Promise<Estado> {
-  const estado: Estado = { red: vigilarRed(page), desafios: [], verificaciones: [], cuerpos: [], claves: [] }
+  const estado: Estado = { red: vigilarRed(page), desafios: [], verificaciones: [], cuerpos: [], claves: [], vista: VISTA }
   await page.route(/\/sesiones\/desafios$/, (r) => {
     estado.desafios.push(r.request().postDataJSON())
     return r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ desafioId: 'd1', expiraEn: vence(), tipoDeFactor }) })
@@ -43,6 +45,7 @@ async function abrir(page: Page, respuestas: Respuesta[], tipoDeFactor = 'TOTP')
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ evidencia: EVIDENCIA, expiraEn: vence(), jti: 'j1' }) })
   })
   await page.route(/\/cuentas-bancarias\/[^/]+\/verificacion-operador$/, (r) => {
+    if (r.request().method() === 'GET') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(estado.vista) })
     estado.cuerpos.push(r.request().postDataJSON())
     estado.claves.push(r.request().headers()['idempotency-key'])
     const resp = respuestas[Math.min(estado.cuerpos.length, respuestas.length) - 1]!
@@ -61,6 +64,8 @@ const decidida = (estado: 'VERIFICADA' | 'RECHAZADA', esNueva: boolean, disponib
 
 async function llenar(page: Page, decision: 'Es del titular: verificar' | 'No es del titular: rechazar'): Promise<void> {
   await page.getByLabel('Identificador de la cuenta').fill(CUENTA)
+  await page.getByRole('button', { name: 'Ver la cuenta' }).click()
+  await expect(page.getByTestId('datos-de-la-cuenta')).toContainText('Banco de prueba')
   await page.getByRole('radio', { name: decision }).check()
   await page.getByLabel('Qué revisaste para decidir').fill(MOTIVO)
   await page.getByLabel(ETIQUETA_CODIGO).fill(CODIGO)
@@ -88,7 +93,7 @@ test('correcto: verifica con la firma atada a la cuenta, confirma antes de regis
   await dialogo.getByRole('button', { name: 'Verificar cuenta' }).click()
   await expect(page.getByText(/Cuenta verificada. Desde el .+ puede recibir un desembolso./)).toBeVisible()
   expect(estado.desafios).toEqual([{ proposito: 'ADMIN', audiencia: 'aportaya-entregas', acto: 'VERIFICAR_CUENTA_DESTINO', recurso: CUENTA }])
-  expect(estado.cuerpos).toEqual([{ decision: 'VERIFICADA', motivo: MOTIVO, evidenciaMfa: EVIDENCIA }])
+  expect(estado.cuerpos).toEqual([{ decision: 'VERIFICADA', motivo: MOTIVO, evidenciaMfa: EVIDENCIA, huellaRevisada: HUELLA }])
   expect(estado.claves[0]).toBeTruthy()
   await capturar(page, 'c4-verificada')
   await afirmarRed(estado.red, [])
@@ -131,6 +136,8 @@ test('correcto con correo (D39): pide el código para esa cuenta, el campo dice 
   await expect(page.getByText('Escribí el identificador completo de la cuenta')).toBeVisible()
   expect(estado.desafios).toEqual([])
   await page.getByLabel('Identificador de la cuenta').fill(CUENTA)
+  await page.getByRole('button', { name: 'Ver la cuenta' }).click()
+  await expect(page.getByTestId('datos-de-la-cuenta')).toContainText('Banco de prueba')
   await page.getByRole('radio', { name: 'Es del titular: verificar' }).check()
   await page.getByLabel('Qué revisaste para decidir').fill(MOTIVO)
   await page.getByRole('button', { name: 'Pedir el código' }).click()
@@ -143,6 +150,36 @@ test('correcto con correo (D39): pide el código para esa cuenta, el campo dice 
   await expect(page.getByText(/Cuenta verificada/)).toBeVisible()
   expect(estado.desafios).toHaveLength(1)
   expect(estado.verificaciones).toEqual([{ factor: { tipo: 'CORREO', valor: CODIGO } }])
-  expect(estado.cuerpos).toEqual([{ decision: 'VERIFICADA', motivo: MOTIVO, evidenciaMfa: EVIDENCIA }])
+  expect(estado.cuerpos).toEqual([{ decision: 'VERIFICADA', motivo: MOTIVO, evidenciaMfa: EVIDENCIA, huellaRevisada: HUELLA }])
   await afirmarRed(estado.red, [])
+})
+
+test('límite: la cuenta cambió desde que se miró (409 AP-CU18-20): lo dice y se decide con los datos nuevos', async ({ page }) => {
+  const estado = await abrir(page, [{ status: 409, body: { codigo: 'AP-CU18-20', mensaje: 'CRUDO', trazaId: 't' } }, { status: 201, body: decidida('RECHAZADA', true) }])
+  await page.setViewportSize({ width: 390, height: 700 })
+  await llenar(page, 'Es del titular: verificar')
+  await page.getByRole('button', { name: 'Verificar cuenta' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Verificar cuenta' }).click()
+  const aviso = page.locator('[data-foco=aviso]')
+  await expect(aviso).toContainText('La cuenta cambió desde que la miraste')
+  await expect(aviso).toBeFocused()
+  await expect(aviso).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: `${CAPTURAS}/c9-aviso-390x700.png`, animations: 'disabled' })
+  await expect(page.getByTestId('datos-de-la-cuenta')).toHaveCount(0)
+  await capturar(page, 'c10-cambio')
+  estado.vista = { ...VISTA, entidadFinanciera: 'Otro banco', tipoCuenta: 'CORRIENTE', moneda: 'USD', estado: 'EN_REVISION', huella: 'b2'.repeat(32), rechazoPrevio: { motivo: 'El extracto es de otro banco', entidadFinanciera: 'Banco de prueba', tipoCuenta: 'AHORRO', moneda: 'BOB' } }
+  await page.getByRole('button', { name: 'Ver la cuenta' }).click()
+  await expect(page.getByTestId('datos-de-la-cuenta')).toContainText('Otro banco')
+  await expect(page.getByTestId('datos-de-la-cuenta')).toBeFocused()
+  await expect(page.getByTestId('datos-de-la-cuenta').getByRole('heading', { name: 'La cuenta que vas a decidir' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByTestId('rechazo-previo')).toContainText('El extracto es de otro banco')
+  await expect(page.getByTestId('rechazo-previo').getByRole('listitem')).toHaveCount(3)
+  await capturar(page, 'c11-rechazo-que-se-revisa')
+  await page.getByRole('radio', { name: 'No es del titular: rechazar' }).check()
+  await page.getByLabel(ETIQUETA_CODIGO).fill(CODIGO)
+  await page.getByRole('button', { name: 'Rechazar cuenta' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Rechazar cuenta' }).click()
+  await expect(page.getByText('Cuenta rechazada')).toBeVisible()
+  expect(estado.cuerpos.map((c) => (c as { huellaRevisada: string }).huellaRevisada)).toEqual([HUELLA, 'b2'.repeat(32)])
+  await afirmarRed(estado.red, [{ estado: 409, metodo: 'POST', ruta: /\/cuentas-bancarias\/[^/]+\/verificacion-operador$/, codigo: 'AP-CU18-20', motivo: 'doble: la cuenta cambió (nivel límite, regla 65)' }])
 })

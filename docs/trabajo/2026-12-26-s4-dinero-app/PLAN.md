@@ -140,6 +140,22 @@ el arreglo.
 | H6.S1.M6 | M2: terminar compara la operación | Una respuesta de otra operación o de otra persona no borra la guardada | `flutter test test/dominio/operacion_que_termina_test.dart` → 3 en verde | HECHO |
 | H6.S1.M7 | B3: el DoD de la 286 corre sus pruebas | Usa `integrationTest` y dice cuántas | mismo comando de H6.S1.M5 → 8 | HECHO |
 
+## H7 — Corregir una cuenta rechazada
+**CA:** Dado que me rechazaron la cuenta por un dato mal cargado, cuando la registro de nuevo corregida y con mi código, entonces es la
+misma cuenta con los datos nuevos y va a revisión.
+**DoD:** pruebas de `entregas` con base real, suite de la app y controles
+**Estado:** A MEDIAS
+
+### H7.S1 — Servidor y app
+**CA:** solo cambia una RECHAZADA; las demás siguen con AP-CU18-19.
+**DoD:** los comandos de la tabla
+**Estado:** A MEDIAS: falta la suite completa de la app sobre este cambio
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Servidor: volver a registrar una RECHAZADA la corrige y pide revisión | Código nuevo, misma cuenta, enfriamiento intacto, una sola gana a la vez | `integrationTest --tests '*CorregirUnaRechazada*'` → 4, 0 fallos | HECHO |
+| H7.S1.M2 | App: textos que dicen qué se puede hacer | La rechazada se corrige ahí mismo; el aviso no se corta | suite completa de la app → verde | A MEDIAS: la suite se cortó antes de terminar |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

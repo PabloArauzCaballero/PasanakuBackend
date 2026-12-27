@@ -168,6 +168,19 @@
           "activo": true
         },
         {
+          "tipo": "CUENTA_DE_COBRO_EN_REVISION",
+          "descripcion": "Pediste que revisemos una cuenta para cobrar que habíamos rechazado",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "RETIRO_DEL_NEGOCIO_SOLICITADO",
           "descripcion": "Se pidió un retiro del saldo de un negocio",
           "categoria": "SEGURIDAD",
@@ -2885,6 +2898,45 @@
           },
           "canal": "CORREO",
           "descripcion": "Registraste una cuenta para retirar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_COBRO_EN_REVISION_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_COBRO_EN_REVISION"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Pediste revisar tu cuenta para cobrar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_COBRO_EN_REVISION_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_COBRO_EN_REVISION"
+          },
+          "canal": "PUSH",
+          "descripcion": "Pediste revisar tu cuenta para cobrar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_COBRO_EN_REVISION_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_COBRO_EN_REVISION"
+          },
+          "canal": "CORREO",
+          "descripcion": "Pediste revisar tu cuenta para cobrar",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -7534,6 +7586,69 @@
           "variables": {
             "cuenta": "string",
             "entidad": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_COBRO_EN_REVISION_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste revisar tu cuenta para cobrar",
+          "cuerpo": "{{fecha}} · Vamos a revisar tu cuenta para cobrar con los datos que mandaste. Hasta que la verifiquemos no recibe dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/ayuda"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_COBRO_EN_REVISION_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste revisar tu cuenta para cobrar",
+          "cuerpo": "{{fecha}} · Vamos a revisar tu cuenta para cobrar con los datos que mandaste. Hasta que la verifiquemos no recibe dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/ayuda"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_COBRO_EN_REVISION_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste revisar tu cuenta para cobrar",
+          "cuerpo": "{{fecha}} · Vamos a revisar tu cuenta para cobrar con los datos que mandaste. Hasta que la verifiquemos no recibe dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
             "fecha": "string"
           },
           "botones": null,

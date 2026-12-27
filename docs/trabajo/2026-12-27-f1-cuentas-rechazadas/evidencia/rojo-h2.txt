@@ -1,0 +1,27 @@
+Sin 'estado = RECHAZADA' en la escritura, y mirando sin la regla de decidir:
+CU18QueCambioDesdeElRechazoTest > rechaza · solo una RECHAZADA se vuelve a pedir: la escritura no toca una PENDIENTE, EN_REVISION ni VERIFICADA FAILED
+CU18RechazadaSinDecisionTest > rechaza · lo que la decisión no admite tampoco se muestra por decidir: quien la rechazó, y la que ya tiene decisión FAILED
+8 tests completed, 2 failed
+
+Conservando estado y referencia al corregir una rechazada sin decision:
+CU18RechazadaSinDecisionTest > rechazada sin decisión detrás: corregida, un operador la ve y la decide como la primera vez > referencia PRUEBA:c1800000-0000-4000-8000-000000000009 FAILED
+CU18RechazadaSinDecisionTest > rechazada sin decisión detrás: corregida, un operador la ve y la decide como la primera vez > referencia  FAILED
+CU18RechazadaSinDecisionTest > Dada una cuenta que rechazó el verificador de prueba · Cuando su titular la corrige con su código · Entonces vuelve a PENDIENTE y el verificador de prueba la toma de nuevo FAILED
+8 tests completed, 3 failed
+
+Avisando una sola vez por cuenta y no por pedido:
+AvisosDeMovimientosRepositorioTest > la cuenta rechazada que se vuelve a pedir avisa a su titular, y otra vez si la piden despues de otro rechazo FAILED
+27 tests completed, 1 failed
+
+Dejando pasar a PENDIENTE una rechazada con decisiones que no son la de su referencia:
+CU18RechazadaSinDecisionTest > rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba > referencia PRUEBA:c1800000-0000-4000-8000-000000000009 FAILED
+CU18RechazadaSinDecisionTest > rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba > referencia c1800000-0000-4000-8000-000000000009 FAILED
+CU18RechazadaSinDecisionTest > rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba > referencia  FAILED
+9 tests completed, 3 failed
+
+Sin mover el foco:
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   backoffice  src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.foco.spec.ts > PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se revisa > correcto: al traer la cuenta el foco queda en sus datos
+ FAIL   backoffice  src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.foco.spec.ts > PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se revisa > límite: la cuenta cambió (409 AP-CU18-20): el foco va al aviso
+ FAIL   backoffice  src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.foco.spec.ts > PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se revisa > inválido: el error de una cuenta recibe el foco y no queda debajo de otra
+      Tests  3 failed | 44 passed (47)

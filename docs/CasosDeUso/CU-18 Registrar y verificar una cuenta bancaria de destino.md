@@ -138,6 +138,8 @@ export const ErroresCU18 = {
   CLAVE_DE_OTRO_PEDIDO:  'AP-CU18-16',
   SEGUNDO_FACTOR_REQUERIDO: 'AP-CU18-17',
   SEGUNDO_FACTOR_INVALIDO:  'AP-CU18-18',
+  CUENTA_CON_OTROS_DATOS:   'AP-CU18-19',
+  CUENTA_CAMBIADA:          'AP-CU18-20',
 } as const
 ```
 
@@ -161,6 +163,8 @@ export const ErroresCU18 = {
 | `CLAVE_DE_OTRO_PEDIDO` | La clave ya se usó con otro operador u otra decisión |
 | `SEGUNDO_FACTOR_REQUERIDO` | Registrar la cuenta donde se cobra, o elegir la principal, sin confirmarlo |
 | `SEGUNDO_FACTOR_INVALIDO` | La confirmación venció, es de otra persona, de otra cuenta o de otro acto. No se cambia nada |
+| `CUENTA_CON_OTROS_DATOS` | Ese número ya está registrado con otro banco, tipo o moneda, y no está rechazado. No se cambia nada |
+| `CUENTA_CAMBIADA` | La cuenta cambió desde que el operador la miró. No se decide nada |
 
 ## Descomposición atómica
 
@@ -204,9 +208,21 @@ export const ErroresCU18 = {
   evento `entregas.cuenta_destino_verificada|rechazada`.
 - **Revisión de una RECHAZADA (P-25b, decisión de Pablo del 2026-12-02, R10-27; `entregas` 2.9.0).** El titular que
   vuelve a registrar la MISMA cuenta rechazada pide su revisión: la cuenta queda `EN_REVISION` (misma cuenta, bitácora y
-  evento `entregas.cuenta_destino_revision_pedida`). La decide un SEGUNDO operador, distinto del que rechazó (403
+  evento `entregas.cuenta_destino_revision_pedida`). Puede volver con el banco, el tipo o la moneda corregidos (`entregas`
+  6.4.0): se guardan en la misma cuenta y los anteriores quedan en la bitácora. La decide un SEGUNDO operador, distinto del que rechazó (403
   AP-CU18-15, también en la base por `R-DES-08`) y del titular, por la misma operación y con el mismo acto step-up. La
   decisión nueva es otra fila con `revisa_a_id` = la rechazada, que queda intacta; dos revisiones a la vez dejan una.
+- **Se decide lo que se vio (`entregas` 7.0.0).** El operador mira primero los datos de la cuenta
+  (`GET /cuentas-bancarias/{cuentaId}/verificacion-operador`: banco, tipo, moneda y número enmascarado; la lectura queda
+  registrada) y su decisión lleva la huella de lo que miró. Si la cuenta cambió desde entonces, 409 AP-CU18-20: no se decide
+  nada y la mira de nuevo. El código con que el titular pide una revisión vale para ese rechazo: después de otro, uno nuevo.
+  En una revisión ve además el motivo del rechazo y sobre qué banco, tipo y moneda fue, sin números completos. Lo que no puede
+  decidir tampoco se le muestra por decidir: recibe el mismo error que recibiría al decidir.
+- **Rechazada sin la decisión de un operador.** La que rechazó el verificador de prueba, o una anterior a guardar la decisión, no
+  tiene qué revisar: al volver a registrarla queda `PENDIENTE` y se verifica como la primera vez. Si tiene decisiones y su
+  referencia no es ninguna de ellas, queda `RECHAZADA` y la mira soporte: no se podría decidir de ninguna de las dos formas.
+- **Aviso al titular (paso 7).** Cada vez que una cuenta rechazada se vuelve a pedir, su titular recibe el aviso
+  `CUENTA_DE_COBRO_EN_REVISION`, sin datos de la cuenta y con la salida «¿No fuiste vos?».
 
 ## Restricciones aplicables
 
@@ -260,6 +276,34 @@ Dada una cuenta EN_REVISION que rechazó un operador
 Cuando otro operador la verifica con su segundo factor
 Entonces la cuenta queda VERIFICADA con enfriamiento
 Y la decisión anterior sigue intacta en otra fila
+
+Dada mi cuenta RECHAZADA con el banco mal escrito
+Cuando la registro de nuevo con los datos corregidos y mi código
+Entonces es la misma cuenta, con los datos nuevos y EN_REVISION
+Y lo de antes queda en la bitácora
+
+Dada una cuenta por decidir
+Cuando un operador la mira
+Entonces ve el banco, el tipo, la moneda y el número enmascarado
+Y la lectura queda registrada
+Y decide con lo que vio
+
+Dada una cuenta rechazada que su titular corrigió
+Cuando otro operador la mira
+Entonces ve el motivo del rechazo y los datos que se habían rechazado
+Y ningún número completo
+
+Dada una cuenta que rechazó el verificador de prueba
+Cuando su titular la corrige con su código
+Entonces vuelve a PENDIENTE y el verificador de prueba la toma de nuevo
+
+Dada una cuenta EN_REVISION sin decisión detrás
+Cuando un operador la decide
+Entonces es su primera decisión y, si la rechaza, el titular puede volver a pedirla
+
+Dada una cuenta VERIFICADA principal y otra RECHAZADA del mismo titular
+Cuando corrige la rechazada y otro operador la verifica
+Entonces la principal queda igual y la corregida espera su enfriamiento
 
 Dada una cuenta destino PENDIENTE en un ambiente de prueba
 Cuando su titular la valida de forma simulada

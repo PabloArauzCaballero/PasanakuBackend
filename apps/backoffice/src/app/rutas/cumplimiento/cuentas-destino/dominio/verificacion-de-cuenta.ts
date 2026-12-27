@@ -19,8 +19,22 @@ import { textosCuentaDestino } from '../textos'
  * integrar EJEC-10. El contrato no publica un listado de cuentas por verificar: la pantalla trabaja con el identificador.
  */
 export type DecisionDeCuenta = 'VERIFICADA' | 'RECHAZADA'
-export type EntradaVerificacionOperador = { decision: DecisionDeCuenta; motivo: string; evidenciaMfa?: string }
+export type EntradaVerificacionOperador = { decision: DecisionDeCuenta; motivo: string; evidenciaMfa?: string; huellaRevisada: string }
 export type SalidaVerificacionOperador = { cuentaId: string; verificacionId: string; estado: DecisionDeCuenta; disponibleDesde?: string | null; esNueva: boolean }
+
+/** Lo que se mira antes de decidir (`consultarCuentaPorVerificar`, entregas 7.0.0). La `huella` vuelve tal cual en `huellaRevisada`. */
+export type CuentaPorVerificar = {
+  cuentaId: string
+  numeroEnmascarado: string
+  entidadFinanciera: string
+  tipoCuenta: 'AHORRO' | 'CORRIENTE' | 'BILLETERA'
+  moneda: 'BOB' | 'USD'
+  estado: 'PENDIENTE' | 'EN_REVISION'
+  huella: string
+  rechazoPrevio?: RechazoQueSeRevisa
+}
+/** Solo en una revisión: por qué se rechazó y sobre qué datos. Sin los datos, si la decisión es anterior a guardarlos. */
+export type RechazoQueSeRevisa = { motivo: string; entidadFinanciera?: string; tipoCuenta?: string; moneda?: string }
 
 /** `motivo` del contrato: `minLength: 10`, `maxLength: 300`. */
 export const MOTIVO_MINIMO_CUENTA = 10
@@ -55,6 +69,15 @@ export function crearVerificarCuenta(): (cuentaId: string, entrada: EntradaVerif
     http.post<SalidaVerificacionOperador>(`${gateway}/cuentas-bancarias/${cuentaId.trim().toLowerCase()}/verificacion-operador`, entrada, { context: contextoIdempotente() })
 }
 
+export function crearMirarCuenta(): (cuentaId: string) => Observable<CuentaPorVerificar> {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (cuentaId) => http.get<CuentaPorVerificar>(`${gateway}/cuentas-bancarias/${cuentaId.trim().toLowerCase()}/verificacion-operador`)
+}
+
+/** La cuenta cambió desde que se miró: no se decidió nada y hay que mirarla de nuevo. */
+export const CUENTA_CAMBIADA = 'AP-CU18-20'
+
 export type RechazoDeCuenta = { mensaje: string; campo?: 'codigo' | 'cuentaId' | 'motivo' | 'decision' }
 
 const T = textosCuentaDestino.errores
@@ -70,6 +93,7 @@ const POR_CODIGO: Readonly<Record<string, RechazoDeCuenta>> = {
   'AP-CU18-14': { mensaje: T.claveUsada },
   'AP-CU18-15': { mensaje: T.quienRechazoNoRevisa },
   'AP-CU18-16': { mensaje: T.claveUsada },
+  [CUENTA_CAMBIADA]: { mensaje: T.cambio },
   'AP-SEG-01': { mensaje: T.sinSesionDeOperador },
 }
 

@@ -7,7 +7,7 @@ import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
 import { Sesion } from '../../../nucleo/sesion'
-import { boton, CODIGO, CUENTA, EVIDENCIA, firmarCuenta, GW, llenar, MOTIVO, URL } from './cuenta-destino.pruebas'
+import { boton, CODIGO, CUENTA, EVIDENCIA, firmarCuenta, GW, HUELLA, llenar, mirar, MOTIVO, URL, vista } from './cuenta-destino.pruebas'
 import { PantallaDeCuentaDestino } from './pantalla-de-cuenta-destino'
 import { textosCuentaDestino as T } from './textos'
 
@@ -42,11 +42,13 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
   it('correcto: verifica con la firma atada a la cuenta y la evidencia en el cuerpo; dice desde cuándo puede cobrar', async () => {
     const { f, el } = await abrir()
     expect(el.textContent).toContain(T.sinListado)
-    llenar(f, { cuenta: CUENTA.toUpperCase(), decision: 'VERIFICADA', motivo: MOTIVO, codigo: CODIGO })
+    await mirar(f, http, CUENTA.toUpperCase())
+    expect(el.querySelector('[data-testid=datos-de-la-cuenta]')?.textContent).toMatch(/Banco de prueba.*Caja de ahorro.*Bolivianos.*6677/)
+    llenar(f, { decision: 'VERIFICADA', motivo: MOTIVO, codigo: CODIGO })
     await confirmarYFirmar(f, el, T.confirmar.VERIFICADA)
     firmarCuenta(http)
     const req = http.expectOne(URL)
-    expect(req.request.body).toEqual({ decision: 'VERIFICADA', motivo: MOTIVO, evidenciaMfa: EVIDENCIA })
+    expect(req.request.body).toEqual({ decision: 'VERIFICADA', motivo: MOTIVO, evidenciaMfa: EVIDENCIA, huellaRevisada: HUELLA })
     expect(req.request.headers.get('Idempotency-Key')).toBeTruthy()
     expect(boton(el, T.enviando)?.disabled).toBe(true) // sin doble envío mientras viaja
     req.flush({ cuentaId: CUENTA, verificacionId: '9a000000-0000-4000-8000-000000000001', estado: 'VERIFICADA', disponibleDesde: '2026-12-04T10:00:00Z', esNueva: true }, { status: 201, statusText: 'Created' })
@@ -57,7 +59,8 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
 
   it('límite: sin respuesta conserva todo y la evidencia; el reintento no pide otro código y el servidor devuelve lo ya registrado', async () => {
     const { f, el } = await abrir()
-    llenar(f, { cuenta: CUENTA, decision: 'RECHAZADA', motivo: 'x'.repeat(300), codigo: CODIGO })
+    await mirar(f, http)
+    llenar(f, { decision: 'RECHAZADA', motivo: 'x'.repeat(300), codigo: CODIGO })
     await confirmarYFirmar(f, el, T.confirmar.RECHAZADA)
     firmarCuenta(http)
     http.expectOne(URL).flush(null, { status: 503, statusText: 'x' })
@@ -96,7 +99,8 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
     [403, 'AP-CU18-15', T.errores.quienRechazoNoRevisa, 'aviso'],
   ] as const)('inválido: %i %s se muestra traducido donde corresponde y conserva lo escrito', async (estado, codigo, mensaje, donde) => {
     const { f, el } = await abrir()
-    llenar(f, { cuenta: CUENTA, decision: 'RECHAZADA', motivo: MOTIVO, codigo: CODIGO })
+    await mirar(f, http)
+    llenar(f, { decision: 'RECHAZADA', motivo: MOTIVO, codigo: CODIGO })
     await confirmarYFirmar(f, el, T.confirmar.RECHAZADA)
     firmarCuenta(http)
     http.expectOne(URL).flush({ codigo, mensaje: 'texto crudo del servidor', trazaId: 't' }, { status: estado, statusText: 'x' })
@@ -115,7 +119,8 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
     f.detectChanges()
     expect(el.textContent).toContain(T.errores.cuentaId) // sin cuenta válida no se pide nada
     http.expectNone(`${GW}/sesiones/desafios`)
-    llenar(f, { cuenta: CUENTA, decision: 'VERIFICADA', motivo: MOTIVO })
+    await mirar(f, http)
+    llenar(f, { decision: 'VERIFICADA', motivo: MOTIVO })
     boton(el, 'Pedir el código')!.click()
     const desafio = http.expectOne(`${GW}/sesiones/desafios`)
     expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-entregas', acto: 'VERIFICAR_CUENTA_DESTINO', recurso: CUENTA })
@@ -130,6 +135,56 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
     expect(v.request.body).toEqual({ factor: { tipo: 'CORREO', valor: CODIGO } })
     v.flush({ evidencia: EVIDENCIA, expiraEn: '2999-01-01T00:00:00Z', jti: 'j1' })
     expect(http.expectOne(URL).request.body.evidenciaMfa).toBe(EVIDENCIA)
+  })
+
+  it('inválido: sin mirar la cuenta no decide, y mirar otra o cambiar el identificador no vale', async () => {
+    const { f, el } = await abrir()
+    llenar(f, { cuenta: CUENTA, decision: 'VERIFICADA', motivo: MOTIVO, codigo: CODIGO })
+    boton(el, T.confirmar.VERIFICADA)!.click()
+    f.detectChanges()
+    expect(el.textContent).toContain(T.errores.sinMirar)
+    await mirar(f, http)
+    llenar(f, { cuenta: CUENTA.replace('c0', 'd1') })
+    expect(el.querySelector('[data-testid=datos-de-la-cuenta]')).toBeNull()
+    boton(el, T.confirmar.VERIFICADA)!.click()
+    f.detectChanges()
+    expect(el.textContent).toContain(T.errores.sinMirar)
+    expect(el.querySelector('dialog[open]')).toBeNull()
+  })
+
+  it('límite: la cuenta cambió desde que se miró (409 AP-CU18-20): lo dice, borra lo visto y decide con la huella nueva', async () => {
+    const { f, el } = await abrir()
+    await mirar(f, http)
+    llenar(f, { decision: 'VERIFICADA', motivo: MOTIVO, codigo: CODIGO })
+    await confirmarYFirmar(f, el, T.confirmar.VERIFICADA)
+    firmarCuenta(http)
+    http.expectOne(URL).flush({ codigo: 'AP-CU18-20', mensaje: 'crudo', trazaId: 't' }, { status: 409, statusText: 'x' })
+    await f.whenStable()
+    f.detectChanges()
+    expect(el.textContent).toContain(T.errores.cambio)
+    expect(el.querySelector('[data-testid=datos-de-la-cuenta]')).toBeNull()
+    expect((el.querySelector('input[type=radio][value=VERIFICADA]') as HTMLInputElement).checked).toBe(false)
+    await mirar(f, http, CUENTA, { ...vista, entidadFinanciera: 'Otro banco', estado: 'EN_REVISION', huella: 'b2'.repeat(32) })
+    expect(el.textContent).toContain('Otro banco')
+    llenar(f, { decision: 'RECHAZADA', codigo: CODIGO })
+    await confirmarYFirmar(f, el, T.confirmar.RECHAZADA)
+    firmarCuenta(http)
+    expect(http.expectOne(URL).request.body).toMatchObject({ decision: 'RECHAZADA', huellaRevisada: 'b2'.repeat(32) })
+  })
+
+  it.each([
+    [404, 'AP-CU18-04', T.errores.noExiste],
+    [409, 'AP-CU18-12', T.errores.yaDecidida],
+    [503, 'AP-GW-503', T.errores.noSePudoVer],
+  ] as const)('inválido: al mirar, %i %s lo dice y no muestra datos', async (status, codigo, mensaje) => {
+    const { f, el } = await abrir()
+    llenar(f, { cuenta: CUENTA })
+    boton(el, T.mirar)!.click()
+    http.expectOne(URL).flush({ codigo, mensaje: 'crudo', trazaId: 't' }, { status, statusText: 'x' })
+    await f.whenStable()
+    f.detectChanges()
+    expect(el.textContent).toContain(mensaje)
+    expect(el.querySelector('[data-testid=datos-de-la-cuenta]')).toBeNull()
   })
 
   it('sin VERIFICACION_RESOLVER lo dice (el servidor igual decide)', async () => {

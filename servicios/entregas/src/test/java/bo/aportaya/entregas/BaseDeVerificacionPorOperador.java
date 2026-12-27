@@ -7,6 +7,8 @@ import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistr
 import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador;
 import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.Entrada;
 import bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp;
+import bo.aportaya.entregas.dominio.CuentaPorDecidir;
+import bo.aportaya.entregas.dominio.LigaduraDeCuenta;
 import bo.aportaya.entregas.infraestructura.EvidenciaDeStepUpJwt;
 import bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio;
 import bo.aportaya.entregas.infraestructura.VerificacionDeCuentaRepositorio;
@@ -79,6 +81,7 @@ abstract class BaseDeVerificacionPorOperador extends BaseDeStepUp {
                                 "Titular Sintetico",
                                 "6100200",
                                 "BOB"),
+                        LigaduraDeCuenta.claveDeRevision(ultimaDecision(c.cuentaId())),
                         contextoDe(c.titularId())))
                 .estado();
     }
@@ -137,8 +140,28 @@ abstract class BaseDeVerificacionPorOperador extends BaseDeStepUp {
 
     CU18VerificarPorOperador.Salida decidir(
             UUID cuenta, String decision, String evidencia, String clave, ContextoSesion quien) {
+        return decidirLoVisto(cuenta, huella(cuenta), decision, evidencia, clave, quien);
+    }
+
+    /** Decide con la huella de lo que el operador miro, que puede no ser lo que hay ahora. */
+    CU18VerificarPorOperador.Salida decidirLoVisto(
+            UUID cuenta, String huella, String decision, String evidencia, String clave, ContextoSesion quien) {
         return comoServicio(
-                () -> verificacionCU.decidir(cuenta, new Entrada(decision, MOTIVO, evidencia), clave, quien));
+                () -> verificacionCU.decidir(cuenta, new Entrada(decision, MOTIVO, evidencia, huella), clave, quien));
+    }
+
+    /** La huella de la cuenta como esta ahora; una inexistente no tiene, y se manda una bien formada. */
+    String huella(UUID cuenta) {
+        return new VerificacionDeCuentaRepositorio()
+                .ver(dslFixtura, cuenta)
+                .map(CuentaPorDecidir::huella)
+                .orElse("0".repeat(64));
+    }
+
+    String ultimaDecision(UUID cuenta) {
+        return dslFixtura
+                .fetchOne("SELECT verificacion_ref FROM entregas.cuenta_bancaria_beneficiario WHERE id = ?", cuenta)
+                .get(0, String.class);
     }
 
     void falla(Runnable acto, String codigo) {

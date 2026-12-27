@@ -1553,6 +1553,9 @@ COMMENT ON COLUMN entregas.verificacion_cuenta_destino.jti IS '[NEGOCIO] Atribut
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(80), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `verificacion_cuenta_destino`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.bloqueada_hasta IS '[NEGOCIO] Atributo que representa bloqueada hasta en el modelo de `verificacion_cuenta_destino`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.verificacion_cuenta_destino.entidad_decidida IS '[NEGOCIO] Atributo que representa entidad decidida en el modelo de `verificacion_cuenta_destino`. [SISTEMA] varchar(60), opcional.';
+COMMENT ON COLUMN entregas.verificacion_cuenta_destino.tipo_decidido IS '[NEGOCIO] Atributo que representa tipo decidido en el modelo de `verificacion_cuenta_destino`. [SISTEMA] varchar(15), opcional.';
+COMMENT ON COLUMN entregas.verificacion_cuenta_destino.moneda_decidida IS '[NEGOCIO] Atributo que representa moneda decidida en el modelo de `verificacion_cuenta_destino`. [SISTEMA] char(3), opcional.';
 
 -- ===========================================================================
 -- MÓDULO 05 — NOTIFICACIONES Y COMUNICACIONES

@@ -1,9 +1,12 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.LigaduraDeCuenta;
 import bo.aportaya.entregas.dominio.NumeroDeCuentaProtegido;
 import bo.aportaya.entregas.dominio.TitularidadDeCuenta;
 import bo.aportaya.entregas.dominio.puertos.EnfriamientoDeCuentas;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
+import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio.Cuenta;
+import bo.aportaya.entregas.infraestructura.PedidoDeRevision;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -97,8 +100,15 @@ public class CU18RegistrarCuentaDestino {
                 EnfriamientoDeCuentas.fijo(ventanaDeEnfriamiento));
     }
 
+    /** Sin confirmacion: registra una cuenta o devuelve la que ya esta, pero no pide la revision de una rechazada. */
     @Transactional
     public SalidaRegistro registrar(EntradaRegistro entrada, ContextoSesion ctx) {
+        return registrar(entrada, LigaduraDeCuenta.REGISTRAR, ctx);
+    }
+
+    /** @param claveConfirmada la {@code clave} de la ligadura que la persona confirmo ({@link CuentaDestinoConfirmada}) */
+    @Transactional
+    public SalidaRegistro registrar(EntradaRegistro entrada, String claveConfirmada, ContextoSesion ctx) {
         // El enmascarado y el hash se calculan ANTES de tocar la base: el numero en
         // claro no entra a ninguna consulta, ni siquiera a una que vaya a fallar.
         // SEG-007: enmascarado, hash y cifrado salen del mismo numero, en el servidor.
@@ -117,15 +127,15 @@ public class CU18RegistrarCuentaDestino {
 
         return datos.conContexto(ctx, dsl -> {
             cuentas.turnarRegistros(dsl, ctx.usuarioId());
-            // AP-CU18-02: la misma cuenta dos veces no es un error del usuario; se le
-            // devuelve la que ya tiene.
+            // AP-CU18-02: la misma cuenta dos veces no es un error del usuario; se le devuelve la que ya tiene.
             var repetida = cuentas.porHash(dsl, ctx.usuarioId(), enmascarada.hash());
             if (repetida.isPresent()) {
                 var previa = repetida.get();
-                CuentaYaRegistrada.exigirMismosDatos(previa, entrada);
-                if ("RECHAZADA".equals(previa.estadoVerificacion())) {
-                    return pedirRevision(dsl, previa, ctx);
+                if (CuentaYaRegistrada.rechazada(previa)) {
+                    CuentaYaRegistrada.exigirConfirmada(previa, claveConfirmada);
+                    return pedirRevision(dsl, previa, entrada, ctx);
                 }
+                CuentaYaRegistrada.exigirMismosDatos(previa, entrada);
                 return new SalidaRegistro(
                         previa.id(), previa.enmascarado(), previa.estadoVerificacion(), false, previa.entidad());
             }
@@ -150,8 +160,8 @@ public class CU18RegistrarCuentaDestino {
                             "entregas.cuenta_destino_registrada",
                             "cuenta_bancaria_beneficiario",
                             cuentaId,
-                            // El evento lleva el ENMASCARADO, nunca el numero: un evento
-                            // se replica, se archiva y se lee en veinte lugares.
+                            // El evento lleva el ENMASCARADO, nunca el numero: se replica, se archiva y se lee en
+                            // veinte lugares.
                             Map.of(
                                     "usuarioId", ctx.usuarioId().toString(),
                                     "numeroEnmascarado", enmascarada.enmascarado(),
@@ -172,22 +182,18 @@ public class CU18RegistrarCuentaDestino {
     }
 
     /**
-     * P-25b (decision de Pablo del 2026-12-02, R10-27) · el titular vuelve a registrar la MISMA cuenta real que un operador
-     * rechazo: es su pedido de revision. La cuenta pasa a {@code EN_REVISION} (sin cuenta nueva: el hash la identifica),
-     * queda en la bitacora y se anuncia, y la decide un segundo operador ({@link CU18VerificarPorOperador}). La decision
-     * RECHAZADA no se toca. Si dos pedidos llegan juntos, el {@code UPDATE ... WHERE estado = 'RECHAZADA'} deja pasar uno.
+     * P-25b (decision de Pablo del 2026-12-02, R10-27) · volver a registrar la MISMA cuenta rechazada, igual o corregida, es pedir su
+     * revision: {@link PedidoDeRevision#aplicar} dice en que estado queda. Queda en la bitacora y se anuncia; la decision RECHAZADA no
+     * se toca. Si dos pedidos llegan juntos, el {@code UPDATE ... WHERE estado = 'RECHAZADA'} deja pasar uno.
      */
     private SalidaRegistro pedirRevision(
-            org.jooq.DSLContext dsl, CuentaDestinoRepositorio.Cuenta previa, ContextoSesion ctx) {
-        if (cuentas.pedirRevision(dsl, previa.id())) {
+            org.jooq.DSLContext dsl, Cuenta previa, EntradaRegistro entrada, ContextoSesion ctx) {
+        var pedida = CuentaYaRegistrada.conQueDatos(previa, entrada);
+        var quedo = PedidoDeRevision.aplicar(dsl, previa.id(), pedida);
+        if (quedo.isPresent()) {
             UUID correlacion = UUID.fromString(ctx.traza().id());
-            cuentas.bitacoraRevisionPedida(
-                    dsl,
-                    previa.id(),
-                    ctx.usuarioId(),
-                    ctx.rol(),
-                    correlacion,
-                    reloj.ahora().atOffset(java.time.ZoneOffset.UTC));
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+            PedidoDeRevision.bitacora(dsl, previa, pedida, quedo.get(), ctx.rol(), correlacion, ahora);
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -197,8 +203,14 @@ public class CU18RegistrarCuentaDestino {
                             // Solo identificadores: ni numero ni titular (regla 90.2.1).
                             Map.of("titularId", ctx.usuarioId().toString()),
                             correlacion));
+            return new SalidaRegistro(previa.id(), previa.enmascarado(), quedo.get(), false, pedida.entidad());
         }
-        return new SalidaRegistro(previa.id(), previa.enmascarado(), "EN_REVISION", false, previa.entidad());
+        Cuenta actual = cuentas.ver(dsl, previa.id()).orElseThrow();
+        if (!CuentaYaRegistrada.rechazada(actual)) {
+            CuentaYaRegistrada.exigirMismosDatos(actual, entrada); // ya no estaba rechazada: nada se corrigio
+        }
+        return new SalidaRegistro(
+                actual.id(), actual.enmascarado(), actual.estadoVerificacion(), false, actual.entidad());
     }
 
     /** Los tres metodos de titularidad que define CU-18 (paso 4). Ningun otro, y ninguno lo cierra el titular. */

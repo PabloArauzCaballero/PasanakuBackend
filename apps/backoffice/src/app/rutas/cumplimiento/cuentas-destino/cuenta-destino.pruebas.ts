@@ -22,6 +22,20 @@ export function firmarCuenta(http: HttpTestingController): void {
   verificacion.flush({ evidencia: EVIDENCIA, expiraEn: '2026-12-03T10:05:00Z', jti: 'j1' })
 }
 
+export const HUELLA = 'a1'.repeat(32)
+export const vista = { cuentaId: CUENTA, numeroEnmascarado: '****6677', entidadFinanciera: 'Banco de prueba', tipoCuenta: 'AHORRO', moneda: 'BOB', estado: 'PENDIENTE', huella: HUELLA } as const
+
+/** Escribe la cuenta y mira sus datos, como la persona. */
+export async function mirar(f: ComponentFixture<unknown>, http: HttpTestingController, cuenta: string = CUENTA, datos: object = vista): Promise<void> {
+  llenar(f, { cuenta })
+  boton(f.nativeElement as HTMLElement, 'Ver la cuenta')!.click()
+  const r = http.expectOne(URL)
+  expect(r.request.method).toBe('GET')
+  r.flush(datos)
+  await f.whenStable()
+  f.detectChanges()
+}
+
 const escribirEn = (i: HTMLInputElement | HTMLTextAreaElement, v: string) => {
   i.value = v
   i.dispatchEvent(new Event('input'))

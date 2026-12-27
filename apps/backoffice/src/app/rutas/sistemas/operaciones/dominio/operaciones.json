@@ -26662,7 +26662,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba RECHAZADA, volver a registrarla es pedir su revision (P-25b, 2.9.0): queda EN_REVISION y la decide otro operador.",
+        "condicion": "La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba RECHAZADA, volver a registrarla, igual o con los datos corregidos (6.4.0), es pedir su revision (P-25b): queda EN_REVISION y la decide otro operador.",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -27403,13 +27403,183 @@
       {
         "codigo": "AP-CU18-19",
         "http": null,
-        "condicion": "CUENTA_CON_OTROS_DATOS · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada (6.3.0)",
+        "condicion": "CUENTA_CON_OTROS_DATOS · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada; una RECHAZADA se corrige (6.4.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU18-20",
+        "http": 409,
+        "condicion": "CUENTA_CAMBIADA · la cuenta cambio desde que el operador la miro: 409, no se decidio nada (7.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU18-18",
         "http": null,
         "condicion": "SEGUNDO_FACTOR_INVALIDO · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "entregas-consultarCuentaPorVerificar",
+    "servicio": "entregas",
+    "metodo": "GET",
+    "ruta": "/cuentas-bancarias/{cuentaId}/verificacion-operador",
+    "operationId": "consultarCuentaPorVerificar",
+    "modulo": "entregas",
+    "cu": null,
+    "proposito": "Los datos de una cuenta destino que un operador va a decidir",
+    "explicacionNegocio": "Lo que mira el operador antes de `verificarCuentaPorOperador`, con la `huella` que despues manda en `huellaRevisada`. Solo una cuenta que esa persona puede decidir. En una revision trae el motivo del rechazo y sobre que datos fue. Respuesta minima (96.5.3): el numero solo enmascarado, sin nombre ni documento del titular. Sesion BACKOFFICE con VERIFICACION_RESOLVER; el titular no mira aca la suya. La lectura queda en `comun.registro_acceso_datos` (90.2.7).",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `consultarCuentaPorVerificar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "verificacion_cuenta_destino",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `verificacion_cuenta_destino` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarCuentaPorVerificar",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cuentaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CuentaPorVerificar",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaId de la operación"
+        },
+        {
+          "nombre": "numeroEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "lo unico que se muestra del numero"
+        },
+        {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo entidadFinanciera de la operación"
+        },
+        {
+          "nombre": "tipoCuenta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: AHORRO, CORRIENTE, BILLETERA",
+          "descripcion": "Campo tipoCuenta de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, EN_REVISION",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "huella",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "Resume la cuenta como esta ahora. Se manda sin interpretar en `huellaRevisada`."
+        },
+        {
+          "nombre": "rechazoPrevio",
+          "tipo": "RechazoQueSeRevisa",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo en una revision (P-25b): por que se rechazo y sobre que datos, para ver que corrigio el titular. Lo que parezca un numero de cuenta o de documento va tapado. Sin los datos en las decisiones anteriores a 7.0.0, que no los guardaban."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cuentaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numeroEnmascarado": "Ejemplo de texto",
+      "entidadFinanciera": "Ejemplo de texto",
+      "tipoCuenta": "AHORRO",
+      "moneda": "BOB",
+      "estado": "PENDIENTE",
+      "huella": "Ejemplo de texto",
+      "rechazoPrevio": {
+        "motivo": {},
+        "entidadFinanciera": {},
+        "tipoCuenta": {},
+        "moneda": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La cuenta por decidir",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin VERIFICACION_RESOLVER, AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador) o AP-CU18-15 (quien rechazo no revisa su propia decision)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU18-04 la cuenta no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU18-12 la cuenta ya fue decidida y no tiene revision pedida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -27431,7 +27601,7 @@
     "modulo": "entregas",
     "cu": null,
     "proposito": "Un operador de backoffice decide la titularidad de una cuenta destino",
-    "explicacionNegocio": "Decision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision, 409 AP-CU18-16 (R10-30).",
+    "explicacionNegocio": "Decision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision, 409 AP-CU18-16 (R10-30). Se decide lo que se vio (7.0.0): `huellaRevisada` es la `huella` de `consultarCuentaPorVerificar`, y si la cuenta cambio desde entonces es 409 AP-CU18-20 sin efecto.",
     "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `verificarCuentaPorOperador`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -27459,6 +27629,13 @@
     "dtoEntrada": {
       "nombre": "EntradaVerificacionOperador",
       "campos": [
+        {
+          "nombre": "huellaRevisada",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "La `huella` de la cuenta que se miro para decidir (`consultarCuentaPorVerificar`, 7.0.0)."
+        },
         {
           "nombre": "decision",
           "tipo": "string",
@@ -27523,6 +27700,7 @@
       ]
     },
     "payloadEjemplo": {
+      "huellaRevisada": "Ejemplo de texto",
       "decision": "VERIFICADA",
       "motivo": "Ejemplo de texto",
       "evidenciaMfa": "Ejemplo de texto"
@@ -27568,7 +27746,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU18-12 la cuenta ya fue decidida (o no tiene revision pedida) · AP-CU18-14 la Idempotency-Key ya se uso en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision",
+        "condicion": "AP-CU18-12 la cuenta ya fue decidida (o no tiene revision pedida) · AP-CU18-14 la Idempotency-Key ya se uso en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision · AP-CU18-20 la cuenta cambio desde que se miro (7.0.0): no se decidio nada",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

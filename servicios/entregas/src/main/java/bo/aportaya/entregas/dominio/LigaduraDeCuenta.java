@@ -20,13 +20,28 @@ public record LigaduraDeCuenta(UUID usuarioId, UUID destinoId, String moneda, St
     public static final String PROPOSITO = "CUENTA_DESTINO";
     public static final String MONTO = "0.00";
 
+    /** La clave de un registro que no es la revision de una rechazada. */
+    public static final String REGISTRAR = "registrar";
+
     private static final String VERSION = "cuenta-destino-v1";
 
     /** Registrar esta cuenta: otro numero, banco, tipo o moneda es otro destino. {@code hashDelNumero} ya lleva la pimienta. */
     public static LigaduraDeCuenta deRegistro(
             UUID usuarioId, String hashDelNumero, String entidad, String tipo, String moneda) {
         String texto = String.join("|", "destino", VERSION, "registrar", hashDelNumero, tipo, moneda, entidad);
-        return new LigaduraDeCuenta(usuarioId, identificador(texto), moneda, "registrar");
+        return new LigaduraDeCuenta(usuarioId, identificador(texto), moneda, REGISTRAR);
+    }
+
+    /**
+     * Volver a pedir la cuenta que rechazo {@code decision}: un codigo vale para ESE rechazo. Si la rechazan otra vez, hay que
+     * confirmar de nuevo.
+     */
+    public LigaduraDeCuenta revisarTras(String decision) {
+        return new LigaduraDeCuenta(usuarioId, destinoId, moneda, claveDeRevision(decision));
+    }
+
+    public static String claveDeRevision(String decision) {
+        return "revisar-tras:" + (decision == null ? "ninguna" : decision);
     }
 
     /** Cobrar en esta cuenta en vez de {@code anterior}: si mientras tanto cambio la principal, hay que confirmar de nuevo. */

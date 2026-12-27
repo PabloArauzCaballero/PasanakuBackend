@@ -114,12 +114,13 @@ class ConflictosDeEntregas {
 
     /**
      * AP-CU18-12 / AP-CU18-14 / AP-CU18-16 · P-25: la cuenta ya fue decidida, la clave se uso en otra cuenta, o en otro
-     * pedido (R10-30).
+     * pedido (R10-30). AP-CU18-20: la cuenta no es la que se miro.
      */
     @ExceptionHandler({
         bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.YaDecidida.class,
         bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtraCuenta.class,
-        bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtroPedido.class
+        bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtroPedido.class,
+        bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir.CuentaCambiada.class
     })
     ResponseEntity<ErrorApi> verificacionEnConflicto(bo.aportaya.plataforma.dominio.ErrorDeNegocio e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

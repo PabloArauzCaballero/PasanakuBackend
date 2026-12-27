@@ -38,6 +38,7 @@ final class LecturaDeMovimientos {
     static final String ENTREGA_ACREDITADA = "aportaya.entregas.desembolso_acreditado";
     static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
+    static final String CUENTA_EN_REVISION = "aportaya.entregas.cuenta_destino_revision_pedida";
     static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
     static final String PAGO_PEDIDO = "aportaya.entregas.desembolso_ordenado";
     static final String COMPRA = "aportaya.publicidad.compra_actualizada";
@@ -89,6 +90,8 @@ final class LecturaDeMovimientos {
                                 Map.of(
                                         "cuenta", texto(cuerpo, "numeroEnmascarado"),
                                         "entidad", texto(cuerpo, "entidad"))));
+                    case CUENTA_EN_REVISION ->
+                        List.of(new Aviso("CUENTA_DE_COBRO_EN_REVISION", uuid(cuerpo, "titularId"), Map.of()));
                     case COMPRA -> LecturaDeCompras.compra(cuerpo);
                     case VENTA_EN_LOCAL -> LecturaDeCompras.ventaEnLocal(cuerpo);
                     case CUENTA_DEL_NEGOCIO -> LecturaDeCompras.cuentaDelNegocio(cuerpo);
@@ -128,7 +131,8 @@ final class LecturaDeMovimientos {
      */
     private static UUID hecho(ConsumerRecord<String, String> registro, JsonNode cuerpo, UUID evento) {
         return switch (registro.topic()) {
-            case CUENTA_DEL_NEGOCIO -> evento;
+            // La misma cuenta se puede volver a pedir despues de otro rechazo: cada pedido se avisa.
+            case CUENTA_DEL_NEGOCIO, CUENTA_EN_REVISION -> evento;
             // Llega uno por grupo: la corrida que los apago es la misma, y a la persona se le dice una vez.
             case PAGO_AUTOMATICO_APAGADO ->
                 UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "correlation_id"));

@@ -34,7 +34,7 @@ Map<String, dynamic> _bs(String m) => {'monto': m, 'moneda': 'BOB'};
 void main() {
   setUpAll(cargarFuentesReales);
 
-  Dio doble({String recarga = 'PENDIENTE'}) {
+  Dio doble({String recarga = 'PENDIENTE', bool rechazada = false}) {
     final (:dio, :adaptador) = dioSimulado();
     conRetiroDisponible(adaptador);
     conSegundoFactor(adaptador);
@@ -86,6 +86,16 @@ void main() {
                   'monto': '0.00',
                   'moneda': 'BOB',
                   'claveIdempotencia': 'registrar',
+                },
+              });
+            case '/cuentas-bancarias/mia' when rechazada:
+              ok({
+                'cuenta': {
+                  'cuentaId': _cuenta,
+                  'numeroEnmascarado': '****4821',
+                  'entidadFinanciera': 'Banco de prueba',
+                  'estado': 'RECHAZADA',
+                  'moneda': 'BOB',
                 },
               });
             case '/billetera/retiros' when o.method == 'POST':
@@ -197,6 +207,11 @@ void main() {
           const PantallaMiCuentaDeCobro(),
           () => doble(),
           (t) => cuenta(t, '99990019'),
+        ),
+        'cuenta-rechazada': (
+          const PantallaMiCuentaDeCobro(),
+          () => doble(rechazada: true),
+          null,
         ),
         'retiro-en-duda': (
           const PantallaRetirar(cuentaId: _cuenta),
