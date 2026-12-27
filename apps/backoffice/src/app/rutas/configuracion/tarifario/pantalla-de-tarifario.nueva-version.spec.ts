@@ -126,6 +126,16 @@ describe('PantallaDeTarifario · «Nueva versión» (L9, contra HTTP simulado)',
     expect(boton(raiz, 'Publicar versión')?.disabled).toBe(false)
   })
 
+  it('inválido (servidor): AP-CU34-01 al publicar se pega a los días de preaviso', async () => {
+    const { fixture, http, raiz } = await montar(['TARIFARIO_PUBLICAR'])
+    await completar(fixture, raiz)
+    enviar(raiz)
+    http.expectOne((r) => r.method === 'POST').flush({ codigo: 'AP-CU34-01', mensaje: 'crudo del backend', trazaId: 't' }, { status: 422, statusText: 'x' })
+    await pintar(fixture)
+    expect(raiz.textContent).toContain('lleva al menos un día de preaviso')
+    expect(raiz.textContent).not.toContain('crudo del backend')
+  })
+
   it('inválido (servidor): AP-VAL-01 de la moneda se pega al campo del delta', async () => {
     const { fixture, http, raiz } = await montar(['TARIFARIO_PUBLICAR'])
     await completar(fixture, raiz)

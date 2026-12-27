@@ -44,7 +44,7 @@
 #   AP-CU33-07  MOTIVO_INSUFICIENTE    · el rechazo no explica que paso
 #
 # CU-34 · Publicar un tarifario nuevo con preaviso
-#   AP-CU34-01  PREAVISO_NO_CUMPLIDO   · falta el plazo de aviso (R-TAR-08)
+#   AP-CU34-01  PREAVISO_NO_CUMPLIDO   · falta el plazo de aviso, o cobra mas que lo que rige sin aviso o que lo avisado (R-TAR-08)
 #   AP-CU34-02  TARIFARIO_VIGENTE_INMUTABLE · se publica la version siguiente (R-TAR-02)
 #   AP-CU34-03  SIN_ACTA_DE_APROBACION · falta el acta del comite (R-LIC-03)
 #   AP-CU34-04  VIGENCIAS_SOLAPADAS    · lo rechaza el EXCLUDE de la base (R-TAR-01)
@@ -89,7 +89,9 @@ info:
     cuenta que se cobra.
     Poner en vigencia una version sin la tarifa de una operacion que hoy la tiene es 422 AP-CU34-08 y no cambia nada; lo gratuito
     tambien se carga. Se compara con la version que rige; una mas vieja que ella es AP-CU34-07.
-    El preaviso se mira contra esa misma version: si cobra mas o algo nuevo y se publico sin preaviso, es 422 AP-CU34-01.
+    Tambien cuenta un importe que hoy se cotiza y en la nueva ningun tramo cubre; cotizar un importe asi es 422 AP-CU30-01.
+    El preaviso se mira contra esa misma version: si cobra mas o algo nuevo y se publico sin preaviso, es 422 AP-CU34-01. Otra
+    moneda cuenta como suba; un concepto nuevo gratuito, no. Tambien es AP-CU34-01 si cobra mas de lo que se aviso.
     Un INCREMENTO o NUEVO_CONCEPTO con diasPreaviso 0 tambien es AP-CU34-01, al publicar.
 
 

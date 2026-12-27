@@ -92,7 +92,7 @@
       }
     },
     "rechazo": {
-      "estado": 400,
+      "estado": 422,
       "cuerpo": {
         "codigo": "AP-CU30-01",
         "mensaje": "Sin concepto aplicable",
