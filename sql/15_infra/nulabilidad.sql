@@ -476,6 +476,7 @@ ALTER TABLE erp.orden_compra ALTER COLUMN centro_costo_id DROP NOT NULL;
 ALTER TABLE erp.orden_compra ALTER COLUMN creada_por DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN clave_idempotencia DROP NOT NULL;
+ALTER TABLE erp.pago_a_proveedor ALTER COLUMN cuenta_de_proveedor_id DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN numero_comprobante DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN reemplaza_a DROP NOT NULL;
 ALTER TABLE erp.partida_presupuestaria ALTER COLUMN agregada_por DROP NOT NULL;

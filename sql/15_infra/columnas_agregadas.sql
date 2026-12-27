@@ -151,6 +151,8 @@ ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS registrada_por UUID;
 COMMENT ON COLUMN erp.factura_proveedor.registrada_por IS 'FK, NULL';
 ALTER TABLE erp.orden_compra ADD COLUMN IF NOT EXISTS creada_por UUID;
 COMMENT ON COLUMN erp.orden_compra.creada_por IS 'FK, NULL';
+ALTER TABLE erp.pago_a_proveedor ADD COLUMN IF NOT EXISTS cuenta_de_proveedor_id UUID;
+COMMENT ON COLUMN erp.pago_a_proveedor.cuenta_de_proveedor_id IS 'FK, IDX, NULL';
 ALTER TABLE erp.pago_a_proveedor ADD COLUMN IF NOT EXISTS numero_comprobante VARCHAR(40);
 COMMENT ON COLUMN erp.pago_a_proveedor.numero_comprobante IS 'NULL';
 ALTER TABLE erp.pago_a_proveedor ADD COLUMN IF NOT EXISTS reemplaza_a UUID;

@@ -961,7 +961,7 @@
         "description": "## CU-102 · Confirma o descarta la cuenta propuesta\n\nExige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. No la confirma quien la propuso (422 AP-CU102-12). Confirmada, reemplaza a la anterior, y al proveedor no se le paga hasta `pagableDesde` (422 AP-CU103-17).\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `resolverCuentaDeProveedor` |\n| **Ruta** | `POST /api/v1/erp/terceros/{terceroId}/cuentas/{cuentaId}/resolucion` |\n| **Permiso** | `CONTABILIDAD_ERP_COMPRAS` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"resultado\": \"CONFIRMADA\"\n}",
+          "raw": "{\n  \"resultado\": \"CONFIRMADA\",\n  \"numeroCuenta\": \"111111\"\n}",
           "options": {
             "raw": {
               "language": "json"

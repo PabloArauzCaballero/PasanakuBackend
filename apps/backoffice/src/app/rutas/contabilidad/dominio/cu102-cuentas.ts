@@ -45,8 +45,9 @@ export function crearPropuestaDeCuenta(): (terceroId: string, cuenta: NuevaCuent
   return (terceroId, cuenta) => http.post(`${gateway}/erp/terceros/${terceroId}/cuentas`, cuenta, { context: contextoConClave() })
 }
 
-export function crearResolucionDeCuenta(): (terceroId: string, cuentaId: string, resultado: 'CONFIRMADA' | 'DESCARTADA') => Observable<unknown> {
+/** Confirmar lleva el número completo reescrito; descartar, nada. */
+export function crearResolucionDeCuenta(): (terceroId: string, cuentaId: string, resultado: 'CONFIRMADA' | 'DESCARTADA', numeroCuenta?: string) => Observable<unknown> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (terceroId, cuentaId, resultado) => http.post(`${gateway}/erp/terceros/${terceroId}/cuentas/${cuentaId}/resolucion`, { resultado }, { context: contextoConClave() })
+  return (terceroId, cuentaId, resultado, numeroCuenta) => http.post(`${gateway}/erp/terceros/${terceroId}/cuentas/${cuentaId}/resolucion`, { resultado, ...(numeroCuenta ? { numeroCuenta } : {}) }, { context: contextoConClave() })
 }

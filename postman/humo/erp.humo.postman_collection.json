@@ -2985,7 +2985,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"resultado\": \"CONFIRMADA\"\n}",
+              "raw": "{\n  \"resultado\": \"CONFIRMADA\",\n  \"numeroCuenta\": \"111111\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3097,7 +3097,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"resultado\": \"DESCARTADA\"\n}",
+              "raw": "{\n  \"resultado\": \"DESCARTADA\",\n  \"numeroCuenta\": \"111111\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3175,7 +3175,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"resultado\": \"CONFIRMADA\"\n}",
+              "raw": "{\n  \"resultado\": \"CONFIRMADA\",\n  \"numeroCuenta\": \"111111\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3257,7 +3257,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"numeroCuenta\": \"111111\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

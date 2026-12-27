@@ -232,6 +232,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - claveIdempotencia: UUID
     - asientoContableId: UUID
     - reemplazaA: UUID
+    - cuentaDeProveedorId: UUID
   }
 
   class AprobacionDeFactura {
@@ -702,6 +703,7 @@ entity "pago_a_proveedor" as pagprov {
   clave_idempotencia : UUID <<NULL>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
   reemplaza_a : UUID <<NULL>>
+  # cuenta_de_proveedor_id : UUID <<FK, IDX, NULL>>
 }
 
 entity "cuenta_por_cobrar" as cxc {
@@ -964,6 +966,7 @@ facprov ||--o| segapr : "y desde el tope, con otra"
 topcom ||--o| restop : "lo confirma"
 tercom ||--o{ ctaprov : "cobra en"
 ctaprov ||--o| resctaprov : "la confirma"
+ctaprov |o--o{ pagprov : "se pago en"
 facprov ||--o{ archfac : "respaldada por"
 tercom ||--o{ cxc : "debe"
 cxc ||--o{ cobrocxc : "se cobra con"

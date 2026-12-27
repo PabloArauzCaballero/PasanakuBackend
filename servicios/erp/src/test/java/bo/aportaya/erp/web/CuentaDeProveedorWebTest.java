@@ -130,9 +130,12 @@ class CuentaDeProveedorWebTest {
         var sesion = ArgumentCaptor.forClass(ContextoSesion.class);
         verify(cuentas).proponer(eq(DOCUMENTO), any(), eq("10009998887777"), sesion.capture());
         assertThat(sesion.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
-        enviar(post(RUTA + "/{cuenta}/resolucion", DOCUMENTO, DOCUMENTO), compras, "{\"resultado\":\"CONFIRMADA\"}")
+        enviar(
+                        post(RUTA + "/{cuenta}/resolucion", DOCUMENTO, DOCUMENTO),
+                        compras,
+                        "{\"resultado\":\"CONFIRMADA\",\"numeroCuenta\":\"10009998887777\"}")
                 .andExpect(status().isNoContent());
-        verify(cuentas).resolver(eq(DOCUMENTO), eq(DOCUMENTO), eq(true), any());
+        verify(cuentas).resolver(eq(DOCUMENTO), eq(DOCUMENTO), eq(true), eq("10009998887777"), any());
         mvc.perform(get(RUTA, DOCUMENTO).with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].numeroEnmascarado").value("****7777"))

@@ -62,7 +62,8 @@ class AlarmasEsperadasContratoTest {
             "entrega_devuelta_sin_saber_de_quien",
             "reclamo_por_vencer",
             "control_contable_detenido",
-            "diferencia_contable");
+            "diferencia_contable",
+            "huella_de_documento_sin_comparar");
 
     @Test
     @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")

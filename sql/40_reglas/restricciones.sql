@@ -8159,10 +8159,32 @@ CREATE TRIGGER tg_pago_proveedor_sin_espera
   BEFORE INSERT ON pago_a_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_sin_espera();
 
+-- A qué cuenta salió la transferencia lo pone la base, no quien escribe el pago. El pago que vuelve a cargar otro
+-- (R-CTB-57) es la misma plata: hereda la de aquel, aunque el proveedor haya cambiado de cuenta después.
+CREATE OR REPLACE FUNCTION fn_ctb_pago_cuenta_usada() RETURNS trigger AS $$
+DECLARE v_tercero UUID;
+BEGIN
+  SELECT tercero_comercial_id INTO v_tercero FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  PERFORM erp.fn_ctb_candado_de_cuentas(v_tercero);
+  NEW.cuenta_de_proveedor_id := CASE
+    WHEN NEW.forma_pago <> 'TRANSFERENCIA' THEN NULL
+    WHEN NEW.reemplaza_a IS NOT NULL THEN
+      (SELECT a.cuenta_de_proveedor_id FROM erp.pago_a_proveedor a WHERE a.id = NEW.reemplaza_a)
+    ELSE erp.fn_ctb_cuenta_vigente(v_tercero) END;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_pago_proveedor_cuenta_usada ON pago_a_proveedor;
+CREATE TRIGGER tg_pago_proveedor_cuenta_usada
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_cuenta_usada();
+
 -- R-CTB-55 · desde el tope, otra persona más
 CREATE OR REPLACE FUNCTION fn_ctb_exige_segunda() RETURNS trigger AS $$
 BEGIN
+  -- Partir la compra no la evita: tambien la pide la que, junto con las del mismo proveedor en siete dias, llega al tope.
   SELECT coalesce(f.monto >= erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date), FALSE)
+         OR erp.fn_ctb_compra_partida(f.id) IS NOT NULL
     INTO NEW.exige_segunda FROM factura_proveedor f WHERE f.id = NEW.factura_proveedor_id;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -8230,7 +8252,7 @@ CREATE TRIGGER tg_pago_proveedor_con_firmas
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_con_firmas();
 
 -- Partir una compra: lo que ese proveedor factura en siete días corridos que incluyen a esta, si junto llega al tope y sola
--- no. Avisa a quien aprueba; no frena.
+-- no. Avisa a quien aprueba y, al aprobarse, exige la segunda firma (R-CTB-55).
 CREATE OR REPLACE FUNCTION erp.fn_ctb_compra_partida(p_factura UUID) RETURNS NUMERIC AS $$
   SELECT max(x.suma) FROM erp.factura_proveedor f
    CROSS JOIN LATERAL generate_series(0, 6) d
@@ -8238,7 +8260,9 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_compra_partida(p_factura UUID) RETURNS NUM
      SELECT sum(o.monto) AS suma FROM erp.factura_proveedor o
       WHERE o.tercero_comercial_id = f.tercero_comercial_id AND o.moneda = f.moneda
         AND o.fecha_emision BETWEEN f.fecha_emision - d AND f.fecha_emision - d + 6
-        AND o.estado <> 'ANULADA' AND NOT erp.fn_ctb_anulado('FACTURA', o.id)) x
+        AND o.estado <> 'ANULADA' AND NOT erp.fn_ctb_anulado('FACTURA', o.id)
+        -- Las que solas llegan al tope ya llevan su segunda firma: no arrastran a las chicas de esa semana.
+        AND o.monto < erp.fn_ctb_tope_vigente(o.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)) x
    WHERE f.id = p_factura
      AND f.monto < erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
      AND x.suma >= erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)

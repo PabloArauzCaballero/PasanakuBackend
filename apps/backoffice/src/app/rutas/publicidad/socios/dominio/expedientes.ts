@@ -95,6 +95,17 @@ export function recursoDeExpediente(socioId: () => string | undefined) {
   return httpResource<ExpedienteDeSocio>(() => (socioId() ? `${gateway}/socios/expedientes/${socioId()}` : undefined))
 }
 
+/**
+ * Uno que puede traer datos de una persona: solo Cumplimiento, con el motivo en el cuerpo. Va aparte: quien lo usa no
+ * arrastra las acciones del operador, que son de otro cargo.
+ */
+export function aperturaDeDocumento() {
+  const http = inject(HttpClient)
+  const base = `${inject(GATEWAY)}/socios/expedientes`
+  return (socioId: string, documentoId: string, motivo: string): Promise<Blob> =>
+    firstValueFrom(http.post(`${base}/${socioId}/documentos/${documentoId}/apertura`, { motivo: motivo.trim() }, { responseType: 'blob', context: contextoIdempotente() }))
+}
+
 export function accionesDeExpediente() {
   const http = inject(HttpClient)
   const base = `${inject(GATEWAY)}/socios/expedientes`
@@ -143,10 +154,6 @@ export function accionesDeExpediente() {
     },
     descargarDocumento(socioId: string, documentoId: string): Promise<Blob> {
       return firstValueFrom(http.get(`${base}/${socioId}/documentos/${documentoId}/contenido`, { responseType: 'blob' }))
-    },
-    /** Uno que puede traer datos de una persona: solo Cumplimiento, con el motivo en el cuerpo. */
-    abrirReservado(socioId: string, documentoId: string, motivo: string): Promise<Blob> {
-      return firstValueFrom(http.post(`${base}/${socioId}/documentos/${documentoId}/apertura`, { motivo: motivo.trim() }, { responseType: 'blob', context: contextoIdempotente() }))
     },
     solicitarCribado(socioId: string): Promise<ExpedienteDeSocio> {
       return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/cribado`, {}, { context: contextoIdempotente() }))

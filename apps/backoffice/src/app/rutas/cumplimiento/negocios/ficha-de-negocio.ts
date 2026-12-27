@@ -9,7 +9,7 @@ import { TONO_DE_EXPEDIENTE } from '../../publicidad/socios/bandeja-de-socios'
 import { recursoDeExpediente } from '../../publicidad/socios/dominio/expedientes'
 import { traducirRechazo } from '../../publicidad/socios/dominio/rechazos'
 import { SeccionDeCribado } from '../../publicidad/socios/seccion-de-cribado'
-import { SeccionDeDocumentos } from '../../publicidad/socios/seccion-de-documentos'
+import { DocumentosParaCumplimiento } from '../../publicidad/socios/documentos-para-cumplimiento'
 import { textosSocios } from '../../publicidad/socios/textos'
 import { MarcoDeCumplimiento } from '../compartido/marco'
 import { textosNegocios } from './textos'
@@ -21,7 +21,7 @@ import { textosNegocios } from './textos'
 @Component({
   selector: 'ap-ficha-de-negocio',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChipEstado, Esqueleto, EstadoDeError, EstadoVacio, MarcoDeCumplimiento, RouterLink, SeccionDeCribado, SeccionDeDocumentos],
+  imports: [ChipEstado, Esqueleto, EstadoDeError, EstadoVacio, MarcoDeCumplimiento, RouterLink, SeccionDeCribado, DocumentosParaCumplimiento],
   template: `
     <a class="volver" routerLink="/cumplimiento/negocios">← {{ t.volver }}</a>
     @if (expediente.isLoading() && !expediente.hasValue()) {
@@ -33,7 +33,7 @@ import { textosNegocios } from './textos'
     } @else if (expediente.value(); as e) {
       <ap-marco-de-cumplimiento [titulo]="e.razonSocial" [proposito]="t.propositoDeLaFicha" icono="banco">
         <ap-chip-estado acciones [tono]="tono[e.estado]">{{ estados[e.estado] }}</ap-chip-estado>
-        <ap-seccion-de-documentos class="tarjeta" [socioId]="e.socioId" [documentos]="e.documentos" [editable]="false" [abreReservados]="true" />
+        <ap-documentos-para-cumplimiento class="tarjeta" [socioId]="e.socioId" [documentos]="e.documentos" />
         <ap-seccion-de-cribado class="tarjeta" [expediente]="e" [editable]="false" />
       </ap-marco-de-cumplimiento>
     }
