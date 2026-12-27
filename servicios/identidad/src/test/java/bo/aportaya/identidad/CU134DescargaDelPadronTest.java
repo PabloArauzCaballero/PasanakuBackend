@@ -27,7 +27,7 @@ class CU134DescargaDelPadronTest extends EscenarioDeCU134 {
 
     @Test
     @DisplayName(
-            "Dado un padron · Cuando se descarga · Entonces el archivo no trae contacto y hay una fila de rastro por persona")
+            "Dado un padrón · Cuando se descarga · Entonces el archivo no trae contacto y hay una fila de rastro por persona")
     void enmascaradaYConRastro() {
         UUID participante = persona();
         String telefono = telefonoDe(participante);

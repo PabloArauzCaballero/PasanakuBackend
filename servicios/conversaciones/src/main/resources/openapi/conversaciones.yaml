@@ -1936,7 +1936,7 @@ components:
         titulo: { type: string, minLength: 3, maxLength: 80 }
         texto: { type: string, minLength: 1, maxLength: 4000 }
         categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
-        version: { type: integer, format: int64, minimum: 0, description: La que se estaba viendo; 0 al crear }
+        version: { type: integer, format: int64, minimum: 0, maximum: 2147483647, description: La que se estaba viendo; 0 al crear }
     VersionDeRespuesta:
       type: object
       additionalProperties: false

@@ -12,7 +12,8 @@ import java.util.regex.Pattern;
  * CU-197 · La lista de a quien invitar por rol: {@code ROL=correo}, una por linea o separadas por coma. {@code #} abre un
  * comentario.
  *
- * <p>{@code *=persona@dominio} invita a un alias de esa casilla por cada rol interno que no tenga su propia linea:
+ * <p>{@code *=persona@dominio} invita a un alias de esa casilla por cada rol raiz ({@link RolesParaPersonalInterno#RAIZ})
+ * que no tenga su propia linea; las especialidades solo se siembran si tienen la suya:
  * {@code persona+super_admin@dominio}, {@code persona+tesoreria@dominio}, etc.
  *
  * <p>Los errores nombran la linea y nunca el correo: el mensaje termina en un log.
@@ -47,7 +48,8 @@ public final class ListaDeSiembra {
         String casilla = pedidos.remove(TODOS);
         Map<String, String> porRol = new LinkedHashMap<>();
         for (String rol : rolesInternos) {
-            String correo = pedidos.getOrDefault(rol, casilla == null ? null : alias(casilla, rol));
+            boolean conAlias = casilla != null && RolesParaPersonalInterno.RAIZ.contains(rol);
+            String correo = pedidos.getOrDefault(rol, conAlias ? alias(casilla, rol) : null);
             if (correo != null) {
                 porRol.put(rol, correo);
             }

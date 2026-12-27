@@ -26,7 +26,7 @@ public class SiembraDeOperadoresRepositorio {
                          WHERE es_sistema AND retirado_en IS NULL AND ambito = 'GLOBAL' ORDER BY codigo
                         """)
                 .stream()
-                .filter(f -> RolesParaPersonalInterno.admite(f.get("codigo", String.class), "GLOBAL"))
+                .filter(f -> RolesParaPersonalInterno.admiteAsignacionNueva(f.get("codigo", String.class), "GLOBAL"))
                 .map(f -> new Rol(
                         f.get("id", UUID.class),
                         f.get("codigo", String.class),
