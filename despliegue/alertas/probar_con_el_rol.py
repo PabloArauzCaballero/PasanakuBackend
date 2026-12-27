@@ -81,11 +81,25 @@ INSERT INTO nucleo_financiero.transaccion_billetera (tipo, estado, moneda, monto
        clave_idempotencia, hash_registro, registrada_en)
 SELECT 'RECARGA', 'APLICADA', 'BOB', 1, 'AJUSTE', gen_random_uuid(), 'APP', 'prueba-alr07', repeat('0', 64),
        now() - make_interval(mins => :uif_sin_recibir_minutos + ({minutos}));"""
+# ALR-72: un turno devuelto de alguien que se retiro. {sabe}: si quedo guardado que ya habia cobrado. {duenos}: cuantos tienen hoy el cupo.
+DEVUELTA = """
+INSERT INTO grupos.turno (id, grupo_id, periodo_id, cupo_id, orden_asignado, estado, criterio_asignacion, moneda, cobrado_por, devuelto_en)
+VALUES (md5('alr72:t')::uuid, md5('alr72:g')::uuid, md5('alr72:p')::uuid, md5('alr72:c')::uuid, 1, 'PROGRAMADO', 'SORTEO', 'BOB',
+       md5('alr72:s')::uuid, now() - interval '1 hour');
+INSERT INTO grupos.solicitud_retiro (participante_id, motivo, solicitado_en, estado, posicion, liquidacion_calculada, moneda, ya_habia_cobrado)
+VALUES (md5('alr72:s')::uuid, 'prueba', now() - interval '2 days', 'APROBADA', 'NEUTRA', 0, 'BOB', {sabe});
+INSERT INTO grupos.participante (id, grupo_id, usuario_id, estado, reputacion_al_ingresar, aportes_realizados, aportes_en_mora)
+SELECT md5('alr72:d')::uuid, md5('alr72:g')::uuid, md5('alr72:u')::uuid, 'ACTIVO', 0, 0, 0 FROM generate_series(1, {duenos});
+INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion)
+SELECT md5('alr72:c')::uuid, md5('alr72:g')::uuid, 1, md5('alr72:d')::uuid, 'OCUPADO', 1 FROM generate_series(1, {duenos});"""
 CASOS = [
     ("ALR-06", "un administrador que no confirmo su correo", ADMINISTRADOR.format(confirmado="NULL"), 1),
     ("ALR-06", "uno que si lo confirmo", ADMINISTRADOR.format(confirmado="now()"), 0),
     ("ALR-07", "una operacion que Cumplimiento nunca recibio", OPERACION.format(minutos=1), 1),
     ("ALR-07", "una que todavia esta a tiempo", OPERACION.format(minutos=-1), 0),
+    ("ALR-72", "un pago devuelto que no se sabe de quien es", DEVUELTA.format(sabe="NULL", duenos=0), 1),
+    ("ALR-72", "uno de quien se sabe que no habia cobrado", DEVUELTA.format(sabe="false", duenos=0), 0),
+    ("ALR-72", "uno cuyo cupo ya tiene otro dueño", DEVUELTA.format(sabe="NULL", duenos=1), 0),
 ]
 
 

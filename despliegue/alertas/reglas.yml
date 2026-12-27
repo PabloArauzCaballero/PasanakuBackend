@@ -881,6 +881,26 @@ reglas:
     evidencia: |
       SELECT cuantos FROM aportes.fn_ops_accesos_de_negocio_sin_avisar()
 
+  # CU-215: antes solo quedaba en el log de grupos. Mientras no se resuelva, nadie de ese grupo recibe lo que falta repartir.
+  - id: ALR-72
+    nombre: entrega_devuelta_sin_saber_de_quien
+    aviso: "El banco devolvió un pago y no se sabe de quién es: ese grupo no puede terminar de repartirse. Seguí el procedimiento."
+    enlace: /operacion/repartos
+    descripcion: >-
+      El banco devolvio el pago de un turno a alguien que se retiro, y no quedo guardado si ya habia cobrado al irse. No se paga, no se
+      anula ni se reparte hasta que dos personas lo aclaren con el libro. Cuenta grupos.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_ENTREGA_DEVUELTA_SIN_DUENO
+    runbook: docs/operacion/alarmas/ALR-72-entrega-devuelta-sin-saber-de-quien.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_devueltas_sin_saber_de_quien()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_devueltas_sin_saber_de_quien()
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:

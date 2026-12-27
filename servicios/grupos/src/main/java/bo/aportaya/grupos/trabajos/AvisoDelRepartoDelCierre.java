@@ -54,7 +54,7 @@ public class AvisoDelRepartoDelCierre {
             int sinSaber = repartos.sinSaberDeQuien(new Traza(UUID.randomUUID().toString()));
             if (sinSaber > 0) {
                 LOG.warn(
-                        "CU-215 · {} grupo(s) con un pago devuelto a alguien que se retiro: falta saber si ya habia cobrado",
+                        "CU-215 · {} grupo(s) con un pago devuelto a alguien que se retiro: falta saber si ya habia cobrado (ALR-72)",
                         sinSaber);
             }
         } catch (RuntimeException fallo) {
