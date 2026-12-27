@@ -34,6 +34,9 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
     private static final String DISPOSITIVOS = "/identidad/dispositivos";
     private static final String ACCESO = "/identidad/contrasena";
     private static final String AYUDA = "/soporte/ayuda";
+    /** Frenar una recuperacion que no se pidio: pide la sesion de la duena y no mueve dinero. */
+    private static final String RECUPERACION = "/identidad/recuperacion";
+
     private static final String MIS_COMPRAS = "/alianzas/tienda/mis-compras";
 
     /** Todo lo que un push puede abrir. Lo que no esta aca, no sale. */
@@ -49,7 +52,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             ACCESO,
             AYUDA,
             MIS_COMPRAS,
-            EXPEDIENTES);
+            EXPEDIENTES,
+            RECUPERACION);
 
     private static final Map<String, AvisoEnPantallaBloqueada> POR_HECHO = Map.ofEntries(
             // Seguridad
@@ -73,6 +77,16 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Probaron entrar a tu cuenta",
                     "No compartas ningún código. Si no fuiste vos, cambiá tu contraseña.",
                     ACCESO),
+            hecho(
+                    "RECUPERACION_ASISTIDA_EN_ESPERA",
+                    "Pidieron recuperar tu cuenta",
+                    "Si no fuiste vos, entrá a la app y frenalo ahora.",
+                    RECUPERACION),
+            hecho(
+                    "RECUPERACION_ASISTIDA_SIN_RESOLVER",
+                    "Hay un caso sin resolver",
+                    "Miralo en la bandeja del equipo.",
+                    BANDEJA),
             hecho("TELEFONO_CAMBIADO", "Tu teléfono cambió", "Si no lo cambiaste vos, avisanos ahora.", PERFIL),
             hecho(
                     "DISPOSITIVO_AUTORIZADO",

@@ -379,6 +379,11 @@ Entonces el beneficiario recibe una sola vez qué corregir y que su plata sigue 
 Dado un cobro devuelto y vuelto a pagar
 Cuando se acredita el segundo pago
 Entonces el beneficiario también recibe ese aviso
+
+# Recuperar la cuenta con ayuda (E17)
+Dada una persona a la que le están por devolver la cuenta a otro correo
+Cuando notificaciones recibe el aviso
+Entonces sale por todos sus canales con la fecha en que se habilita
 ```
 
 ## Ver también

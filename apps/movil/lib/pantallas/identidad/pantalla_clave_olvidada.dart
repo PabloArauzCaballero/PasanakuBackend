@@ -15,6 +15,7 @@ import 'clave_olvidada_lista.dart';
 import 'clave_olvidada_pasos.dart';
 import 'dominio/clave_del_alta.dart' show errorDeClaveRepetida;
 import 'dominio/estado_clave_olvidada.dart';
+import 'dominio/recuperacion_asistida.dart' show CodigoDeAsistida;
 import 'dominio/validaciones.dart';
 import 'textos_de_clave_olvidada.dart';
 
@@ -24,7 +25,10 @@ import 'textos_de_clave_olvidada.dart';
 /// a su correo junto con la clave nueva, y el cierre que dice qué cambió. Lo escrito no se pierde
 /// si el servidor rechaza o se corta la red.
 class PantallaDeClaveOlvidada extends ConsumerStatefulWidget {
-  const PantallaDeClaveOlvidada({super.key});
+  const PantallaDeClaveOlvidada({super.key, this.codigo});
+
+  /// El que ya salió por una recuperación con ayuda (CU-09 §4b): empieza en el paso del código.
+  final CodigoDeAsistida? codigo;
 
   @override
   ConsumerState<PantallaDeClaveOlvidada> createState() =>
@@ -38,6 +42,20 @@ class _PantallaDeClaveOlvidadaState
   final _codigo = TextEditingController();
   final _clave = TextEditingController();
   final _repetida = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.codigo case final codigo?) {
+      Future<void>.microtask(() {
+        if (!mounted) return;
+        ref.read(estadoClaveOlvidadaProvider.notifier).continuarCon(codigo);
+      });
+    }
+  }
+
+  /// Con ayuda, otro código o empezar de nuevo se piden en la pantalla de la que se vino.
+  bool get _conAyuda => widget.codigo != null;
 
   @override
   void dispose() {
@@ -54,7 +72,9 @@ class _PantallaDeClaveOlvidadaState
       errorDeClaveRepetida(_clave.text, _repetida.text) == null;
 
   void _atras(EstadoClaveOlvidada estado) {
-    if (estado.paso == PasoDeClaveOlvidada.codigo && !estado.enviando) {
+    if (!_conAyuda &&
+        estado.paso == PasoDeClaveOlvidada.codigo &&
+        !estado.enviando) {
       _codigo.clear();
       ref.read(estadoClaveOlvidadaProvider.notifier).volverAEmpezar();
       return;
@@ -98,6 +118,7 @@ class _PantallaDeClaveOlvidadaState
           repetida: _repetida,
           onChanged: redibujar,
           onReenviar: () {
+            if (_conAyuda) return _atras(estado);
             _codigo.clear();
             n.reenviar();
           },
@@ -131,7 +152,7 @@ class _PantallaDeClaveOlvidadaState
       ),
     };
     return PopScope(
-      canPop: estado.paso != PasoDeClaveOlvidada.codigo,
+      canPop: _conAyuda || estado.paso != PasoDeClaveOlvidada.codigo,
       onPopInvokedWithResult: (salio, _) {
         if (!salio) _atras(estado);
       },

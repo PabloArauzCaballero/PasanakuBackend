@@ -34,7 +34,14 @@ public final class PlantillaCorreoDeVerificacion {
                 "Elegi una clave nueva",
                 "Escribe estos ocho digitos en AportaYa para cambiar la clave de tu cuenta.",
                 "Recibiste este correo porque alguien pidio cambiar la clave de tu cuenta.<br>"
-                        + "Si no fuiste tu, no hagas nada: sin este codigo la clave no cambia.");
+                        + "Si no fuiste tu, no hagas nada: sin este codigo la clave no cambia."),
+        CORREO_NUEVO(
+                "Confirma tu correo para recuperar tu cuenta",
+                "Recuperar tu cuenta",
+                "Confirma este correo",
+                "Escribe estos ocho digitos en AportaYa para seguir con el pedido de recuperar tu cuenta.",
+                "Recibiste este correo porque alguien pidio recuperar una cuenta y puso esta direccion.<br>"
+                        + "Si no fuiste tu, puedes ignorarlo con seguridad.");
 
         private final String asunto;
         private final String etiqueta;
@@ -78,7 +85,8 @@ public final class PlantillaCorreoDeVerificacion {
     }
 
     public static String html(String codigo, Duration vigencia, Motivo motivo) {
-        int largo = motivo == Motivo.CLAVE_OLVIDADA ? DIGITOS_DE_CLAVE_OLVIDADA : DIGITOS;
+        int largo =
+                motivo == Motivo.CLAVE_OLVIDADA || motivo == Motivo.CORREO_NUEVO ? DIGITOS_DE_CLAVE_OLVIDADA : DIGITOS;
         if (codigo == null || !codigo.matches("\\d{" + largo + "}")) {
             throw new IllegalArgumentException("El codigo de correo debe tener " + largo + " digitos");
         }
