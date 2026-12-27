@@ -1,6 +1,7 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.HechoContable;
+import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -126,6 +127,11 @@ public class CU104CobrarCuenta {
             if (cuenta.autor().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(MISMA_PERSONA, "El cobro lo registra otra persona que quien abrio la cuenta.");
             }
+
+            // AP-CU104-09: un cobro de cero no cobra nada, y uno con tres decimales no existe.
+            ImporteDeCompra.motivoPorElImporte(entrada.monto()).ifPresent(motivo -> {
+                throw new ErrorDeNegocio(CodigoError.de(104, 9), motivo);
+            });
 
             BigDecimal cobradoNuevo = cuenta.montoCobrado().add(entrada.monto());
             // AP-CU104-02 · R-CTB-06.

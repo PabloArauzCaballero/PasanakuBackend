@@ -52,7 +52,7 @@
 #   AP-CU103-07  MONEDA_DISTINTA              · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden
 #   AP-CU103-08  APROBACION_NO_ADMITIDA       · R-CTB-15: aprueba otra persona, una sola vez
 #   AP-CU103-09  COMPROBANTE_NO_ADMITIDO      · R-CTB-16: falta, esta repetido, o el pago es en efectivo
-#   AP-CU103-10  IMPORTE_NO_ADMITIDO          · por ahora solo BOB, mayor que cero y hasta dos decimales
+#   AP-CU103-10  IMPORTE_NO_ADMITIDO          · mayor que cero y hasta dos decimales; al cargarla, por ahora solo BOB
 #   AP-CU103-11  SIN_AUTOR_CONOCIDO           · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta
 #   AP-CU103-12  SIN_PERIODO_DONDE_ASENTAR    · el mes de la factura cerro y no hay otro abierto
 #
@@ -78,6 +78,7 @@
 #   AP-CU104-06  CLAVE_DE_OTRO_COBRO          · R-CTB-54: la clave ya se uso para otro cobro de esa cuenta
 #   AP-CU104-07  CUENTA_YA_ABIERTA            · una factura de publicidad tiene una sola cuenta (R-CTB-30)
 #   AP-CU104-08  CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)
+#   AP-CU104-09  IMPORTE_NO_ADMITIDO          · mayor que cero y hasta dos decimales
 #
 # CU-105 · Depreciar un activo fijo
 #   AP-CU105-01  DEPRECIACION_YA_CALCULADA    · ya hay cuota de ese activo en ese mes
@@ -114,7 +115,7 @@
 openapi: 3.1.0
 info:
   title: erp
-  version: 1.3.0
+  version: 1.4.0
   description: >-
     Servicio erp. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.

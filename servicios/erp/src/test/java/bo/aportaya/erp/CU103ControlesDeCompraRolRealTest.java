@@ -96,6 +96,27 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
     }
 
     @Test
+    @DisplayName(
+            "una factura de antes en dolares se paga en dolares: al pagar se mira el importe y no la moneda del alta")
+    void unaViejaSePagaEnSuMoneda() {
+        UUID enDolares = facturaVieja("USD", cargador.usuarioId(), aprobador.usuarioId());
+        var pago = new EntradaPago(
+                enDolares, new BigDecimal("40.00"), "USD", "TRANSFERENCIA", comprobante(), UUID.randomUUID());
+
+        var salida = comoServicio(() -> facturaCU.pagar(pago, tesoreria));
+
+        assertThat(salida.montoPagado()).isEqualByComparingTo("40.00");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ? AND moneda = 'USD' AND monto = 40",
+                        enDolares))
+                .isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM erp.evento_dominio WHERE tipo = 'erp.hecho_contable' AND payload->>'moneda' = 'USD' AND agregado_id IN (SELECT id FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?)",
+                        enDolares))
+                .isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("rechaza por R-CTB-12: una factura en otra moneda que la de su orden no se compara ni se registra")
     void rechazaFacturaEnOtraMonedaQueLaOrden() {
         UUID orden = ordenAprobada("100.00", "BOB");

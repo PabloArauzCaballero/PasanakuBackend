@@ -59,8 +59,10 @@ final class ControlesDelPago {
                     "La factura es en %s: no se paga en %s.".formatted(factura.moneda(), entrada.moneda()));
         }
 
-        // AP-CU103-10: un pago de cero no paga nada, y uno con tres decimales no existe.
-        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
+        // AP-CU103-10: un pago de cero no paga nada, y uno con tres decimales no existe. La moneda ya es la de la
+        // factura:
+        // que hoy se cargue solo en bolivianos no impide pagar una de antes en la suya.
+        ImporteDeCompra.motivoPorElImporte(entrada.monto()).ifPresent(motivo -> {
             throw new ErrorDeNegocio(CodigoError.de(103, 10), motivo);
         });
 

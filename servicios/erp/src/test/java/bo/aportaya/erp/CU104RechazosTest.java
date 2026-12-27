@@ -6,8 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta.EntradaCobro;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta.EntradaCuenta;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -61,6 +63,28 @@ class CU104RechazosTest extends BaseDeErp {
                         """,
                         cuentaId))
                 .contains("uq_cobro_cuenta_por_cobrar_clave");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado una cuenta abierta, cuando se cobra cero, menos o con tres decimales, entonces AP-CU104-09 y no queda cobro")
+    void unCobroSinImporteSeRechaza() {
+        UUID cuentaId = cuenta("900.00");
+        for (String monto : List.of("0.00", "-1.00", "10.001")) {
+            assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(
+                            new EntradaCobro(cuentaId, new BigDecimal(monto), "TRANSFERENCIA", UUID.randomUUID()),
+                            ctx)))
+                    .isInstanceOfSatisfying(
+                            ErrorDeNegocio.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU104-09"));
+        }
+        // Limite: el centavo se cobra.
+        transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(cuentaId, new BigDecimal("0.01"), "TRANSFERENCIA", UUID.randomUUID()), ctx));
+        assertThat(contar(
+                        "SELECT count(*)::int FROM erp.cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = ?",
+                        cuentaId))
+                .isEqualTo(1);
     }
 
     @Test

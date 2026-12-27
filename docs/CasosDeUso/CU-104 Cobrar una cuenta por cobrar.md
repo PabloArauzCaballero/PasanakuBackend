@@ -76,6 +76,7 @@ export const ErroresCU104 = {
   CLAVE_DE_OTRO_COBRO: 'AP-CU104-06',
   CUENTA_YA_ABIERTA: 'AP-CU104-07',
   CUENTA_NO_COINCIDE_CON_LA_FACTURA: 'AP-CU104-08',
+  IMPORTE_NO_ADMITIDO: 'AP-CU104-09',
 } as const
 ```
 
@@ -88,6 +89,7 @@ export const ErroresCU104 = {
 | `CUENTA_NO_COINCIDE_CON_LA_FACTURA` | La factura de publicidad no existe, o es por otro importe u otra moneda |
 | — (evento, sin código HTTP) | La cuenta que ya tenía esa factura cobra otro importe u otra moneda: la factura **no** se da por atendida, va a la cola muerta y la resuelve Contabilidad (`docs/operacion/facturacion-de-publicidad.md`) |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
+| `IMPORTE_NO_ADMITIDO` | El cobro es de cero, negativo o tiene más de dos decimales |
 | `COBRA_QUIEN_ABRIO` | Registra el cobro quien abrió la cuenta, o no consta quién la abrió y falta reconfirmarla (`R-CTB-52`) |
 | `CLAVE_DE_OTRO_COBRO` | La clave ya se usó para otro cobro de esa cuenta (R-CTB-54) |
 

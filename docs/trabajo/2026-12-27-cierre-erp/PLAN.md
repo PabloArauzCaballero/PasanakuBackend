@@ -17,7 +17,7 @@
 |---|---|---|---|---|---|
 | H1.S1.M1 | H2.S2.M49 | La alarma de hechos sin asentar falla si le falta el parámetro de minutos | Con minutos vacíos da error | `integrationTest --tests '*AlarmaHechosSinAsentar*'` | HECHO |
 | H1.S1.M2 | H2.S2.M50 | El ensayo de alarmas provoca el incidente de `ALR-59` | Suena, y calla al asentarse | `ensayo_alarmas.sh` | HECHO |
-| H1.S1.M3 | H2.S2.M55 | Cobrar cero tiene su código; al pagar se mira el importe y no la moneda del alta | 422 con código propio; factura vieja en otra moneda se paga en la suya | `CU104*Test` y `CU103*Test` | TODO |
+| H1.S1.M3 | H2.S2.M55 | Cobrar cero tiene su código; al pagar se mira el importe y no la moneda del alta | 422 con código propio; factura vieja en otra moneda se paga en la suya | `CU104*Test` y `CU103*Test` | HECHO |
 | H1.S1.M4 | H2.S2.M54 | Los P3 del archivo de la factura | Repetir el quinto devuelve la lista; en una anulada no entra otro | `CU212ArchivoDeFacturaTest` | TODO |
 | H1.S1.M5 | H2.S3.M5 | Ficha de la factura con su asiento | «Todavía sin asiento» o el enlace | prueba de la pantalla | TODO |
 | H1.S1.M6 | H2.S2.M31 | Nota de crédito sobre una cuenta por cobrar, con su asiento inverso | Baja el saldo, una vez, entre dos personas | pruebas de `erp` y de `nucleo-financiero` | TODO |

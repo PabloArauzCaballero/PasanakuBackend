@@ -32317,7 +32317,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · mayor que cero y hasta dos decimales; al cargarla, por ahora solo BOB",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -35057,7 +35057,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · mayor que cero y hasta dos decimales; al cargarla, por ahora solo BOB",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -35279,7 +35279,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · mayor que cero y hasta dos decimales; al cargarla, por ahora solo BOB",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -35442,7 +35442,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · mayor que cero y hasta dos decimales; al cargarla, por ahora solo BOB",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -35681,7 +35681,7 @@
       {
         "codigo": "AP-CU103-10",
         "http": null,
-        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, mayor que cero y hasta dos decimales",
+        "condicion": "IMPORTE_NO_ADMITIDO · mayor que cero y hasta dos decimales; al cargarla, por ahora solo BOB",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -36025,6 +36025,12 @@
         "http": null,
         "condicion": "CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-09",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · mayor que cero y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -36155,6 +36161,12 @@
         "codigo": "AP-CU104-08",
         "http": null,
         "condicion": "CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-09",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · mayor que cero y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -36338,6 +36350,12 @@
         "codigo": "AP-CU104-08",
         "http": null,
         "condicion": "CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-09",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · mayor que cero y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

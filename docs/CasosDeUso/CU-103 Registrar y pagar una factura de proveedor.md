@@ -135,7 +135,7 @@ export const ErroresCU103 = {
 | `MONEDA_DISTINTA` | El pago no va en la moneda de la factura, o la factura no va en la de su orden (`R-CTB-12`) |
 | `APROBACION_NO_ADMITIDA` | Aprueba quien la cargó, pidió la orden o dio de alta al proveedor; ya no espera aprobación; o es anterior a guardar quién la cargó (`R-CTB-15`) |
 | `COMPROBANTE_NO_ADMITIDO` | Falta el número, ya respalda otro pago, o el pago es en efectivo (`R-CTB-16`) |
-| `IMPORTE_NO_ADMITIDO` | La factura no es en bolivianos, o su importe no es positivo con hasta dos decimales |
+| `IMPORTE_NO_ADMITIDO` | La factura no es en bolivianos al cargarla, o su importe o el del pago no es positivo con hasta dos decimales. Al pagar no se mira la moneda del alta: una factura de antes se paga en la suya |
 | `SIN_AUTOR_CONOCIDO` | No consta quién cargó la factura, pidió su orden o dio de alta al proveedor |
 | `SIN_PERIODO_DONDE_ASENTAR` | El mes de la factura cerró y no hay otro abierto después |
 
