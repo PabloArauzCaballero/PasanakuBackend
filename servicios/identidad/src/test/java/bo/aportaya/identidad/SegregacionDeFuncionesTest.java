@@ -161,7 +161,15 @@ class SegregacionDeFuncionesTest {
                     "PAGO_SIMULAR",
                     "INVERSIONES_PROCESAR",
                     "INVERSIONES_SINCRONIZAR",
-                    "GRUPO_ADMINISTRADOR_SUSTITUIR"));
+                    "GRUPO_ADMINISTRADOR_SUSTITUIR",
+                    "AVISO_INTERNO_EMITIR",
+                    "PLANTILLA_MENSAJE_PROPONER",
+                    "PLANTILLA_MENSAJE_DECIDIR",
+                    "PROVEEDOR_MENSAJERIA_PROPONER",
+                    "PROVEEDOR_MENSAJERIA_DECIDIR"),
+            // Calificar reputacion pedia el cargo SOPORTE por su nombre: el agente no lo gana.
+            "SUPPORT_AGENT",
+            Set.of("REPUTACION_CALCULAR"));
 
     /** Lo unico que un rol equivalente tiene de MAS (condicion 280): SUPER_ADMIN conserva la lectura del libro. Falla si sobra otro. */
     private static final Map<String, Set<String>> ADICIONES_A_D6 =
