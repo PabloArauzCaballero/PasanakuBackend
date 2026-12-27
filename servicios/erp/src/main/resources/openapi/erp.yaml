@@ -47,6 +47,8 @@
 #   AP-CU102-12  MISMA_PERSONA_EN_LA_CUENTA   · R-CTB-60: la confirma otra persona que quien la propuso
 #   AP-CU102-13  CUENTA_SIN_RESOLVER          · esa cuenta no existe o ya se respondio
 #   AP-CU102-14  CUENTAS_NO_DISPONIBLES       · 503: falta la llave que las cifra o la espera antes de pagarles
+#   AP-CU102-15  NUMERO_NO_COINCIDE           · quien confirma la cuenta no escribio el mismo numero
+#   AP-CU102-16  MOTIVO_CON_EL_NUMERO         · el motivo o la entidad traen el numero de la cuenta
 #
 # CU-103 · Registrar y pagar una factura de proveedor
 #   AP-CU103-01  PERIODO_CERRADO              · retirado: la factura de un mes cerrado se carga en el mes abierto

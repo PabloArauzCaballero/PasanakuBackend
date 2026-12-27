@@ -32499,6 +32499,18 @@
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -32657,6 +32669,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -32867,6 +32891,18 @@
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -33054,6 +33090,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -33285,6 +33333,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -35296,6 +35356,18 @@
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -35453,6 +35525,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -35852,6 +35936,18 @@
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -36061,6 +36157,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

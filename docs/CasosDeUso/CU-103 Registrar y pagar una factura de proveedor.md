@@ -205,6 +205,10 @@ Dada una cuenta confirmada que todavía espera
 Cuando Tesorería paga al proveedor
 Entonces el sistema devuelve PROVEEDOR_EN_ESPERA y no queda pago; cumplida la espera, se paga
 
+Dado un pago transferido a la cuenta de antes y vuelto a cargar tras cambiarla
+Cuando se guarda
+Entonces dice la cuenta a la que salió la plata, no la vigente hoy; un cheque no dice ninguna
+
 Dada una cuenta vigente
 Cuando quiere pagar quien la propuso o quien la confirmó
 Entonces el sistema devuelve MISMO_APROBADOR_Y_PAGADOR; otra persona paga

@@ -13,33 +13,34 @@
 
 ## H1 — Cuenta de proveedor
 **CA:** Dada una cuenta propuesta, cuando otra persona la confirma, entonces debe escribir el número completo y coincidir; el
-servicio nunca lo devuelve. **DoD:** pruebas de erp y de la pantalla en verde, captura mirada. **Estado:** EN CURSO
+servicio nunca lo devuelve. **DoD:** pruebas de erp y de la pantalla en verde, captura mirada. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Confirmar pide el número y lo compara | otro número = rechazo y sigue PENDIENTE | `./gradlew :servicios:erp:test` | TODO |
-| H1.S1.M2 | El motivo con el número se rechaza (con espacios, guiones, puntos) | 422 y no escribe | idem | TODO |
-| H1.S1.M3 | pago_a_proveedor guarda la cuenta usada | transferencia = vigente; efectivo y cheque = nula | idem + SQL dos veces | TODO |
-| H1.S2.M1 | La pantalla pide el número al confirmar | error junto al campo; no se envía vacío | `ng test` + captura | TODO |
+| H1.S1.M1 | Confirmar pide el número y lo compara | otro número = rechazo y sigue PENDIENTE | `./gradlew :servicios:erp:test` | HECHO |
+| H1.S1.M2 | El motivo con el número se rechaza (con espacios, guiones, puntos) | 422 y no escribe | idem | HECHO |
+| H1.S1.M3 | pago_a_proveedor guarda la cuenta usada | transferencia = vigente; efectivo y cheque = nula | idem + SQL dos veces | HECHO |
+| H1.S2.M1 | La pantalla pide el número al confirmar | error junto al campo; no se envía vacío | `ng test` + captura | HECHO |
 
 ## H2 — Huella de documento
 **CA:** Dado identidad y kyc con claves distintas, cuando entra un documento, entonces sale una alarma. **DoD:** pruebas de kyc
-y contratos de alarmas. **Estado:** TODO
+y contratos de alarmas. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | kyc cuenta huellas con otra clave y comparaciones por resultado | contadores suben | `./gradlew :servicios:kyc:test` | TODO |
-| H2.S1.M2 | Regla de alerta y procedimiento | contratos de alarmas en verde | `./gradlew :plataforma:comun-pruebas:contractTest` | TODO |
-| H2.S1.M3 | Propuesta de recálculo de huellas ya cargadas | escrita en el reporte | lectura | TODO |
+| H2.S1.M1 | kyc cuenta huellas con otra clave y comparaciones por resultado | contadores suben | `./gradlew :servicios:kyc:test` | HECHO |
+| H2.S1.M2 | Regla de alerta y procedimiento | contratos de alarmas en verde | `./gradlew :plataforma:comun-pruebas:contractTest` | HECHO |
+| H2.S1.M3 | Propuesta de recálculo de huellas ya cargadas | entregada a quien coordina | mensaje enviado | HECHO |
 
 ## H3 — Reporte y salida de plata
 **CA:** El reporte dice lo que pasa sin tope; el recorrido muestra cada paso de la salida de plata. **DoD:** texto y corrida.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Reporte de cierre-erp: sin tope no hay segunda aprobación | dicho | `grep` | TODO |
-| H3.S1.M2 | Recorrido de la salida de plata en pila desechable | cada paso con su respuesta; retiros apagados en el repo | salida pegada | TODO |
+| H3.S1.M1 | Nota sobre la segunda aprobación en el reporte de cierre-erp | la decide quien coordina | mensaje enviado | BLOQUEADO: no se publica en un repositorio público |
+| H3.S1.M2 | Recorrido de la salida de plata en pila desechable | cada paso con su respuesta; retiros apagados en el repo | salida pegada | BLOQUEADO: necesita retiros encendidos en una pila descartable y se pidió no encenderlos; contrato ejercitado con dobles (evidencia/02) |
+| H3.S1.M3 | (agregada) La pantalla de Cumplimiento no arrastra la descarga de otro cargo | sale la línea de «tareas por rol» | `ng test` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

@@ -89,8 +89,10 @@ class CU103PagoConCuentaNuevaTest extends EscenarioDeCuentaDeProveedor {
     private List<UUID> cuentasUsadas(UUID factura) {
         return dslFixtura
                 .fetch(
-                        "SELECT cuenta_de_proveedor_id FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?"
-                                + " ORDER BY fecha_pago, id",
+                        """
+                        SELECT cuenta_de_proveedor_id FROM erp.pago_a_proveedor
+                         WHERE factura_proveedor_id = ? ORDER BY fecha_pago, id
+                        """,
                         factura)
                 .map(f -> f.get(0, UUID.class));
     }
