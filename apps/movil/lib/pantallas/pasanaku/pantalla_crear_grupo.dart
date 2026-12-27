@@ -143,15 +143,17 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
           fechaDeInicio: fechaDeInicio!,
           topeRecargoMora: leerTope(tope.text).monto,
         );
-    // El grupo nuevo aparece en «Grupos» sin tener que recargar a mano.
+    if (!mounted) return;
+    // El grupo nuevo, o el que pudo crearse, aparece en «Grupos» sin tener que recargar a mano.
     final creado = ref.read(crearGrupoProvider);
-    if (!creado.hasError && creado.value != null) {
+    final fallo = creado.error;
+    if (fallo == null ? creado.value != null : puedeHaberseCreado(fallo)) {
       ref.invalidate(misGruposProvider);
     }
     // Un rechazo que señala un campo lleva al paso donde está ese campo (95.3.2).
-    if (creado.hasError && mounted) {
+    if (fallo != null) {
       final enCampo = erroresDeCampo(
-        creado.error,
+        fallo,
         monto: monto,
         cupos: cupos,
         tope: leerTope(tope.text).monto,

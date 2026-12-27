@@ -140,6 +140,12 @@ Object rechazoDeCrear(Object e, {String? tope}) {
 
 bool _esClaveYaUsada(Object e) => e is ErrorDeApi && e.codigo == 'AP-CU20-02';
 
+/// El grupo puede estar creado aunque el alta haya fallado: la clave ya creó uno, o no hubo respuesta del servicio.
+bool puedeHaberseCreado(Object error) {
+  final estado = respuestaDelRechazo(error)?.estado;
+  return estado == null || estado >= 500 || _esClaveYaUsada(error);
+}
+
 final _importe = RegExp(r'^\d+\.\d{2}$');
 
 /// `autoDispose` (2026-10-20): al salir de la pantalla el resultado se olvida. Antes era

@@ -92,6 +92,9 @@ la moneda del grupo. (3) El tope es mayor que cero: un grupo no se queda sin rec
 | H1.S5.M2 | El error del tope se lee entero a 320 px con letra al 200 % | ningún renglón cortado | `crear_grupo_tope_rechazo_test.dart` | HECHO |
 | H1.S5.M3 | El campo queda marcado aunque el máximo recibido no sea menor | hasta que cambia el valor | `crear_grupo_tope_rechazo_test.dart` | HECHO |
 | H1.S5.M4 | El aviso «Revisá lo marcado» se va al corregir | y si no se marcó nada, se explica | `crear_grupo_tope_rechazo_test.dart`, `crear_grupo_plan_test.dart`, `crear_grupo_tras_corte_test.dart` | HECHO |
+| H1.S5.M5 | La clave ya usada se suelta al salir de la pantalla | adentro es la misma; al volver a entrar, otra; tras un corte, la misma | `crear_grupo_tras_corte_test.dart` | HECHO |
+| H1.S5.M6 | «Grupos» se vuelve a pedir si el grupo pudo crearse | sí con AP-CU20-02, sin respuesta o con un 5xx; no con otro rechazo | `crear_grupo_tras_corte_test.dart` | HECHO |
+| H1.S5.M7 | Cambio de cuenta en el mismo teléfono con una clave pendiente | a definir en su propio plan: toca los pagos en duda | — | PENDIENTE |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

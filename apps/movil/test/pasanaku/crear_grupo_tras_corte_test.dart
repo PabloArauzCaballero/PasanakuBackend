@@ -48,6 +48,7 @@ const _yaUsada = {
   'mensaje': 'x',
   'trazaId': 'traza-02',
 };
+const _sinTarifa = {'codigo': 'AP-CU20-01', 'mensaje': 'x', 'trazaId': 't'};
 
 Future<List<String?>> _montar(
   WidgetTester tester,
@@ -211,4 +212,31 @@ void main() {
       expect(claves.last, claves.first);
     },
   );
+
+  for (final (caso, respuesta, pedidos) in [
+    ('AP-CU20-02', _yaUsada, 2),
+    ('un corte sin respuesta', null, 2),
+    ('un 503', {'estado': 503, 'codigo': 'AP-SYS-01', 'mensaje': 'x'}, 2),
+    ('un rechazo que no creó nada', _sinTarifa, 1),
+  ]) {
+    testWidgets(
+      'la lista de grupos tras $caso: ${pedidos > 1 ? 'se vuelve a pedir' : 'no se vuelve a pedir'}',
+      (tester) async {
+        var veces = 0;
+        await _montar(
+          tester,
+          [respuesta],
+          pantalla: const _Antes(),
+          extra: [
+            misGruposProvider.overrideWith((ref) async {
+              veces += 1;
+              return const <GrupoMio>[];
+            }),
+          ],
+        );
+        await _salir(tester);
+        expect(veces, pedidos);
+      },
+    );
+  }
 }

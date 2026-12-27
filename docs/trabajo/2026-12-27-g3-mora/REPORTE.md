@@ -1,4 +1,4 @@
-> **AVANCE: 23 / 23 — 100 %.**
+> **AVANCE: 25 / 26 — 96 %.**
 
 # Reporte — Mora, tope del recargo por grupo y grupo perfecto
 
@@ -39,12 +39,15 @@
 | H1.S5.M2 | El error del tope se lee entero a 320 px con letra al 200 % | `crear_grupo_tope_rechazo_test.dart` |
 | H1.S5.M3 | El campo queda marcado aunque el máximo recibido no sea menor que lo escrito, hasta que cambia | la misma prueba |
 | H1.S5.M4 | «Revisá lo marcado» se va al corregir; si no se marcó ningún campo, el motivo se explica abajo | las dos pruebas anteriores y `crear_grupo_plan_test.dart` |
+| H1.S5.M5 | Después de AP-CU20-02 se puede crear otro grupo al salir y volver a entrar; adentro no cambia la clave, y tras un corte tampoco al salir | `crear_grupo_tras_corte_test.dart`; [falla sin cada cambio](./evidencia/revision-app-clave.txt) |
+| H1.S5.M6 | «Grupos» se vuelve a pedir si el grupo pudo crearse: AP-CU20-02, sin respuesta o un 5xx | la misma prueba |
 
 ## A medias
 ninguna
 
 ## Pendiente
-ninguno
+- **H1.S5.M7 — Cambio de cuenta en el mismo teléfono con una clave pendiente.** No se tocó: la clave es la misma que protege los pagos en
+  duda, así que necesita su propio plan y sus propias pruebas.
 
 ## Evidencia
 Las pruebas corren con PostgreSQL real y el rol de cada servicio; la cola de avisos, con Kafka real.
@@ -61,7 +64,7 @@ transparencia          67   82          238      0
   de los avisos de CU-25, las de grupo perfecto y todos los contratos de `comun-pruebas`, sin rojos.
 - `prueba_humo.sql` en una base nueva: 198 OK, 0 fallas. `regenerar.sh` completo, con clientes y ejemplos: nada por cambiar.
 - `verificar_*.py`: 17 de 17 en verde.
-- App: `test_front.sh` 2678 y accesibilidad 36, 0 rojos; `dart format` y `dart analyze --fatal-infos` sin observaciones. El backend de esas pruebas es
+- App: `test_front.sh` 2685, accesibilidad 36 e imágenes (`test:goldens`) 546, 0 rojos; `dart format` y `dart analyze --fatal-infos` sin observaciones. El backend de esas pruebas es
   simulado. El campo se miró a 320 y 360 px con letra al 200 %.
 
 ## Dinero (regla 91.6)
