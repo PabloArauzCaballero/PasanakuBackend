@@ -90,7 +90,8 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
     }
 
     @Test
-    @DisplayName("la cuenta rechazada que se vuelve a pedir avisa a su titular, y otra vez si la piden despues de otro rechazo")
+    @DisplayName(
+            "la cuenta rechazada que se vuelve a pedir avisa a su titular, y otra vez si la piden despues de otro rechazo")
     void cuentaEnRevision() {
         UUID persona = fixtura.usuario();
         UUID cuenta = UUID.randomUUID();

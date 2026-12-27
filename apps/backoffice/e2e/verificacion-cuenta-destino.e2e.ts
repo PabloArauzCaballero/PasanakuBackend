@@ -32,7 +32,7 @@ async function capturar(page: Page, nombre: string): Promise<void> {
 }
 
 type Respuesta = { status: number; body: unknown }
-type Estado = { red: Vigilancia; desafios: unknown[]; verificaciones: unknown[]; cuerpos: unknown[]; claves: (string | undefined)[]; vista: typeof VISTA }
+type Estado = { red: Vigilancia; desafios: unknown[]; verificaciones: unknown[]; cuerpos: unknown[]; claves: (string | undefined)[]; vista: object }
 
 async function abrir(page: Page, respuestas: Respuesta[], tipoDeFactor = 'TOTP'): Promise<Estado> {
   const estado: Estado = { red: vigilarRed(page), desafios: [], verificaciones: [], cuerpos: [], claves: [], vista: VISTA }
@@ -156,16 +156,25 @@ test('correcto con correo (D39): pide el código para esa cuenta, el campo dice 
 
 test('límite: la cuenta cambió desde que se miró (409 AP-CU18-20): lo dice y se decide con los datos nuevos', async ({ page }) => {
   const estado = await abrir(page, [{ status: 409, body: { codigo: 'AP-CU18-20', mensaje: 'CRUDO', trazaId: 't' } }, { status: 201, body: decidida('RECHAZADA', true) }])
+  await page.setViewportSize({ width: 390, height: 700 })
   await llenar(page, 'Es del titular: verificar')
-  await capturar(page, 'c9-datos-mirados')
   await page.getByRole('button', { name: 'Verificar cuenta' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Verificar cuenta' }).click()
-  await expect(page.getByText('La cuenta cambió desde que la miraste')).toBeVisible()
+  const aviso = page.locator('[data-foco=aviso]')
+  await expect(aviso).toContainText('La cuenta cambió desde que la miraste')
+  await expect(aviso).toBeFocused()
+  await expect(aviso).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: `${CAPTURAS}/c9-aviso-390x700.png`, animations: 'disabled' })
   await expect(page.getByTestId('datos-de-la-cuenta')).toHaveCount(0)
   await capturar(page, 'c10-cambio')
-  estado.vista = { ...VISTA, entidadFinanciera: 'Otro banco', tipoCuenta: 'CORRIENTE', moneda: 'USD', estado: 'EN_REVISION', huella: 'b2'.repeat(32) }
+  estado.vista = { ...VISTA, entidadFinanciera: 'Otro banco', tipoCuenta: 'CORRIENTE', moneda: 'USD', estado: 'EN_REVISION', huella: 'b2'.repeat(32), rechazoPrevio: { motivo: 'El extracto es de otro banco', entidadFinanciera: 'Banco de prueba', tipoCuenta: 'AHORRO', moneda: 'BOB' } }
   await page.getByRole('button', { name: 'Ver la cuenta' }).click()
   await expect(page.getByTestId('datos-de-la-cuenta')).toContainText('Otro banco')
+  await expect(page.getByTestId('datos-de-la-cuenta')).toBeFocused()
+  await expect(page.getByTestId('datos-de-la-cuenta').getByRole('heading', { name: 'La cuenta que vas a decidir' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByTestId('rechazo-previo')).toContainText('El extracto es de otro banco')
+  await expect(page.getByTestId('rechazo-previo').getByRole('listitem')).toHaveCount(3)
+  await capturar(page, 'c11-rechazo-que-se-revisa')
   await page.getByRole('radio', { name: 'No es del titular: rechazar' }).check()
   await page.getByLabel(ETIQUETA_CODIGO).fill(CODIGO)
   await page.getByRole('button', { name: 'Rechazar cuenta' }).click()

@@ -31,7 +31,10 @@ export type CuentaPorVerificar = {
   moneda: 'BOB' | 'USD'
   estado: 'PENDIENTE' | 'EN_REVISION'
   huella: string
+  rechazoPrevio?: RechazoQueSeRevisa
 }
+/** Solo en una revisión: por qué se rechazó y sobre qué datos. Sin los datos, si la decisión es anterior a guardarlos. */
+export type RechazoQueSeRevisa = { motivo: string; entidadFinanciera?: string; tipoCuenta?: string; moneda?: string }
 
 /** `motivo` del contrato: `minLength: 10`, `maxLength: 300`. */
 export const MOTIVO_MINIMO_CUENTA = 10

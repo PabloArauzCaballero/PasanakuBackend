@@ -27,6 +27,15 @@ export const textosCuentaDestino = {
     monedas: { BOB: 'Bolivianos', USD: 'Dólares' },
     estados: { PENDIENTE: 'Pendiente de verificar', EN_REVISION: 'En revisión: el titular la volvió a pedir después de un rechazo' },
   },
+  rechazoPrevio: {
+    titulo: 'El rechazo que se revisa',
+    motivo: 'Motivo:',
+    cambio: 'El titular cambió estos datos después del rechazo:',
+    antes: (v: string) => `antes ${v},`,
+    ahora: (v: string) => `ahora ${v}.`,
+    igual: 'Los datos que ves son los mismos que se rechazaron.',
+    sinRegistro: 'No quedó registrado sobre qué datos se rechazó: no podemos decirte si cambiaron.',
+  },
   confirmar: { VERIFICADA: 'Verificar cuenta', RECHAZADA: 'Rechazar cuenta' },
   pregunta: { VERIFICADA: '¿Verificar esta cuenta?', RECHAZADA: '¿Rechazar esta cuenta?' },
   confirmacion: {

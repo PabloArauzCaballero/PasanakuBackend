@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -14,6 +14,7 @@ import { FirmaAtada } from '../../sistemas/dominio/firma-atada'
 import { DatosDeLaCuenta } from './datos-de-la-cuenta'
 import { CuentaMirada } from './dominio/cuenta-mirada'
 import { ataduraDeCuenta, CUENTA_CAMBIADA, crearVerificarCuenta, MOTIVO_MAXIMO_CUENTA, problemasDeEntrada, rechazoDeCuenta, rechazoParaFirma, type DecisionDeCuenta, type SalidaVerificacionOperador } from './dominio/verificacion-de-cuenta'
+import { crearEnfoque } from './enfoque'
 import { textosCuentaDestino } from './textos'
 
 type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazado'
@@ -41,16 +42,14 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
           @if (!puedeDecidir()) { <ap-alerta tono="info">{{ e.sinSesionDeOperador }}</ap-alerta> }
           @if (sinRed()) { <ap-alerta tono="aviso">{{ t.sinConexion }}</ap-alerta> }
           @if (envio() === 'sinConfirmar') { <ap-alerta tono="aviso">{{ e.sinConfirmar }}</ap-alerta> }
-          @if (aviso(); as mensaje) { <ap-alerta tono="error">{{ mensaje }}</ap-alerta> }
+          @if (aviso(); as mensaje) { <ap-alerta tono="error" class="destino" data-foco="aviso" tabindex="-1">{{ mensaje }}</ap-alerta> }
           <form (submit)="$event.preventDefault(); revisar()" novalidate>
             <ap-campo [etiqueta]="c.cuentaId" [ayuda]="c.cuentaIdAyuda" [error]="errores().cuentaId" [deshabilitado]="bloqueado() || firma.conEvidencia()" [(valor)]="cuentaId" />
             <div class="acciones">
-              <ap-boton variante="secundario" [cargando]="mirada.cargando()" [deshabilitado]="mirada.cargando() || bloqueado() || firma.conEvidencia()" (pulsado)="mirar()">{{ mirada.cargando() ? t.mirando : t.mirar }}</ap-boton>
+              <ap-boton data-pide-foco variante="secundario" [cargando]="mirada.cargando()" [deshabilitado]="mirada.cargando() || bloqueado() || firma.conEvidencia()" (pulsado)="mirar()">{{ mirada.cargando() ? t.mirando : t.mirar }}</ap-boton>
             </div>
-            @if (mirada.error(); as m) { <ap-alerta tono="error">{{ m }}</ap-alerta> }
-            <div aria-live="polite">
-              @if (mirada.de(cuentaId()); as v) { <ap-datos-de-la-cuenta [cuenta]="v" /> }
-            </div>
+            @if (mirada.errorDe(cuentaId()); as m) { <ap-alerta tono="error" class="destino" data-foco="mirada" tabindex="-1">{{ m }}</ap-alerta> }
+            @if (mirada.de(cuentaId()); as v) { <ap-datos-de-la-cuenta [cuenta]="v" /> }
             <fieldset class="bloque" [disabled]="bloqueado() || firma.conEvidencia()">
               <ap-grupo-radio [etiqueta]="c.decision" [opciones]="opciones" [(elegido)]="decision" />
             </fieldset>
@@ -71,12 +70,15 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
   styleUrl: './pantalla-de-cuenta-destino.css',
 })
 export class PantallaDeCuentaDestino {
+  /** The account chosen elsewhere (a row of the list to verify): it is looked at as if its identifier had been written. */
+  readonly elegida = input<string>()
   protected readonly t = textosCuentaDestino
   protected readonly c = textosCuentaDestino.campos
   protected readonly e = textosCuentaDestino.errores
   protected readonly maximo = MOTIVO_MAXIMO_CUENTA
   private readonly sesion = inject(Sesion)
   private readonly verificar = crearVerificarCuenta()
+  private readonly enfocar = crearEnfoque()
   protected readonly opciones: OpcionDeRadio[] = [
     { valor: 'VERIFICADA', texto: this.c.verificada },
     { valor: 'RECHAZADA', texto: this.c.rechazada },
@@ -99,6 +101,10 @@ export class PantallaDeCuentaDestino {
 
   constructor() {
     inject(ExplicadorDeVista).fijar(this.t.bajada)
+    effect(() => {
+      const elegida = this.elegida()
+      if (elegida) untracked(() => (this.otra(), this.cuentaId.set(elegida), this.mirar()))
+    })
   }
 
   protected desde(r: SalidaVerificacionOperador): string | null {
@@ -136,7 +142,7 @@ export class PantallaDeCuentaDestino {
     const valida = !problemasDeEntrada(cuenta, '', '').includes('cuentaId')
     this.errores.update((e) => ({ ...e, cuentaId: valida ? undefined : this.e.cuentaId }))
     this.aviso.set('')
-    if (valida) this.mirada.mirar(cuenta)
+    if (valida) this.mirada.mirar(cuenta, () => this.enfocar('[data-testid=datos-de-la-cuenta], [data-foco=mirada]', true))
   }
 
   /** The code is requested for THIS account: an invalid id is said on its field and nothing is sent. */
@@ -171,7 +177,10 @@ export class PantallaDeCuentaDestino {
     }
     const r = rechazoDeCuenta(x as Parameters<typeof rechazoDeCuenta>[0])
     if (r.campo && r.campo !== 'codigo') this.errores.set({ [r.campo]: r.mensaje })
-    else this.aviso.set(d.aviso)
+    else {
+      this.aviso.set(d.aviso)
+      this.enfocar('[data-foco=aviso]')
+    }
   }
 
   protected otra(): void {

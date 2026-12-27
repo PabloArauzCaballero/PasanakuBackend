@@ -36,8 +36,14 @@
         "entidadFinanciera": "entidadFinanciera",
         "tipoCuenta": "AHORRO",
         "moneda": "BOB",
-        "estado": "PENDIENTE",
-        "huella": "7777777777777777777777777777777777777777777777777777777777777777"
+        "estado": "EN_REVISION",
+        "huella": "7777777777777777777777777777777777777777777777777777777777777777",
+        "rechazoPrevio": {
+          "motivo": "El extracto es de otro banco",
+          "entidadFinanciera": "entidadAnterior",
+          "tipoCuenta": "CORRIENTE",
+          "moneda": "BOB"
+        }
       }
     },
     "rechazo": {
