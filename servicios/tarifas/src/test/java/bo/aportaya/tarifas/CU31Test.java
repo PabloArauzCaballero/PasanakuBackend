@@ -173,6 +173,24 @@ class CU31Test extends BaseDeTarifas {
 
     @Test
     @DisplayName(
+            "Dado un devengo cobrado con anotarCobro · Cuando lo leen la facturacion y la devolucion · Entonces lo ven COBRADO aunque la fila sea de solo agregar")
+    void elCobroSeVeEnElEstadoDelDevengo() {
+        Caso c = caso(true);
+        UUID cotizacion = cotizar(c, "6000.00", "cot-cobrado");
+        SalidaDevengo devengo = devengar(c, cotizacion, "dev-cobrado");
+
+        transaccion.execute(t -> devengoCU.anotarCobro(
+                new EntradaCobro(devengo.devengoId(), "DEBITO_DE_BILLETERA", true, null),
+                c.ctx().comoSistema()));
+
+        var leido = new bo.aportaya.tarifas.infraestructura.DevengoRepositorio()
+                .ver(dslFixtura, devengo.devengoId())
+                .orElseThrow();
+        assertThat(leido.estado()).isEqualTo("COBRADO");
+    }
+
+    @Test
+    @DisplayName(
             "Dado un cobro fallido tres veces · Cuando se agota el reintento · Entonces existe una cuenta_por_cobrar_comision para ese devengo")
     void criterio3() {
         Caso c = caso(true);

@@ -200,8 +200,21 @@ public class DevengoRepositorio {
                 DSL.field("monto_comision", BigDecimal.class),
                 DSL.field("monto_total", BigDecimal.class),
                 DSL.field("moneda", String.class),
-                DSL.field("estado", String.class),
+                estadoCorriente(),
                 DSL.field("periodo_contable", String.class));
+    }
+
+    /**
+     * La fila del devengo es de solo agregar: que se cobro lo dice su cargo {@code COBRADO}, no un {@code UPDATE}. Sin esto, lo
+     * cobrado con {@code anotarCobro} seguia leyendose {@code DEVENGADO} y no se podia facturar ni devolver.
+     */
+    private org.jooq.Field<String> estadoCorriente() {
+        return DSL.field(
+                        "CASE WHEN estado = 'DEVENGADO' AND EXISTS (SELECT 1 FROM tarifas.cargo_comision k"
+                                + " WHERE k.devengo_id = devengo_comision.id AND k.estado = 'COBRADO')"
+                                + " THEN 'COBRADO' ELSE estado END",
+                        String.class)
+                .as("estado");
     }
 
     private Devengo aDevengo(org.jooq.Record f) {
