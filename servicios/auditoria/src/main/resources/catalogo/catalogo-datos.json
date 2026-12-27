@@ -134,7 +134,7 @@
    "descripcion": "Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 428,
+   "columnas": 430,
    "relaciones": 62,
    "appendOnly": 4,
    "conDatosPersonales": 5,
@@ -49077,9 +49077,7 @@
     "porQue": "Sin acuerdos, la plataforma le entrega al organizador un poder que en el pasanaku real nunca tuvo, y reproduce digitalmente el abuso que promete evitar."
    },
    "notaDeSistema": "referencia_afectada_id es polimórfica según tipo: participante.id (el que sale en un reemplazo) o grupo.id (disolución). Muchas entidades de otros módulos exigen un acuerdo_id para poder ejecutarse.",
-   "reglas": [
-    "uq_acuerdo_abierto"
-   ],
+   "reglas": [],
    "columnas": [
     {
      "nombre": "id",
@@ -49297,7 +49295,7 @@
       "columnaDestino": "id",
       "restriccion": "fk_freno_acuerdo_acuerdo_id",
       "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
+      "cardinalidad": "1:1",
       "obligatoria": true
      },
      {
@@ -49352,7 +49350,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario. La referencian freno_acuerdo, garantia.acuerdo_quita, garantia.disolucion_anticipada, garantia.reemplazo_participante, garantia.sancion, tarifas.tarifa_congelada_grupo, traspaso_cupo, voto_participante. Reglas nombradas: uq_acuerdo_abierto.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario. La referencian freno_acuerdo, garantia.acuerdo_quita, garantia.disolucion_anticipada, garantia.reemplazo_participante, garantia.sancion, tarifas.tarifa_congelada_grupo, traspaso_cupo, voto_participante.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -51337,8 +51335,9 @@
      "referencia": "acuerdo",
      "negocio": "Referencia por clave foránea a la entidad acuerdo.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a acuerdo.",
+     "sistema": "UUID, obligatoria, referencia a acuerdo, restricción única.",
      "sensibilidad": "NINGUNA",
+     "unica": true,
      "esquemaReferencia": "grupos"
     },
     {
@@ -51381,7 +51380,7 @@
       "columnaDestino": "id",
       "restriccion": "fk_freno_acuerdo_acuerdo_id",
       "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
+      "cardinalidad": "1:1",
       "obligatoria": true
      }
     ],
@@ -57958,7 +57957,7 @@
     "negocio": "Que el titular pueda abrir el desafío en una réplica de identidad y presentar el código en otra, y que la evidencia confirme exactamente el retiro que se le mostró: ni otro monto, ni otro destino.",
     "porQue": "El estado vivía en un mapa en memoria: con varias réplicas, un desafío abierto en una no existía en la otra y el step-up fallaba al azar (F1.L4.M16). Ahora vive en la base, compartido por todas las instancias."
    },
-   "notaDeSistema": "id es el desafioId que recibe el cliente. Un solo uso, acierte o no: consumido_en se escribe con UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en token_verificacion (propósito SEGUNDO_FACTOR); esta fila nunca contiene un código ni una evidencia. Sin UPDATE más que consumido_en; svc_identidad no lo borra (no tiene DELETE): vence y se depura por mantenimiento con el resto del estado transitorio.\n\n*Fuente: F1.L4.M16/M17, CU-04; servicios/identidad/.../DesafiosDeStepUpRepositorio.java.*",
+   "notaDeSistema": "id es el desafioId que recibe el cliente. Un solo uso, acierte o no: consumido_en se escribe con UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en token_verificacion (propósito SEGUNDO_FACTOR); esta fila nunca contiene un código ni una evidencia. El código lleva en proposito_operacion y huella_operacion para qué se pidió, y confirma solo eso. Sin UPDATE más que consumido_en; svc_identidad no lo borra (no tiene DELETE): vence y se depura por mantenimiento con el resto del estado transitorio.\n\n*Fuente: F1.L4.M16/M17, CU-04; servicios/identidad/.../DesafiosDeStepUpRepositorio.java.*",
    "reglas": [],
    "columnas": [
     {
@@ -65012,6 +65011,26 @@
      "sistema": "UUID, opcional, referencia a token_verificacion.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "proposito_operacion",
+     "tipo": "VARCHAR(35)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa proposito operacion en el modelo de token_verificacion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(35), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "huella_operacion",
+     "tipo": "VARCHAR(64)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa huella operacion en el modelo de token_verificacion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {

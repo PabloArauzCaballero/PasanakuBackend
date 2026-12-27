@@ -193,6 +193,14 @@ Dada una votación frenada
 Cuando el evento sale hacia notificaciones
 Entonces lleva exactamente los campos del pacto
 
+Dadas dos propuestas sobre la misma persona a la vez
+Cuando ninguna ve a la otra
+Entonces queda una votación y la otra recibe AP-CU63-02
+
+Dada una votación abierta sobre una persona
+Cuando se propone otra
+Entonces se puede sobre otra persona, y sobre la misma recién cuando la anterior termina
+
 Dada una votación de un grupo
 Cuando Soporte la busca por nombre, código o identificador
 Entonces la encuentra, y ya frenada solo si pide todas

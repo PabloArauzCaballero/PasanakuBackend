@@ -512,7 +512,8 @@ void main() {
         await montar(
           tester,
           desafioRechazado: (422, 'AP-CU04-17'),
-          detalleDelRechazo: {'desde': '2026-12-11T13:05:00Z'},
+          // Con segundos: 13:04 todavía no se puede, así que se dice 13:05.
+          detalleDelRechazo: {'desde': '2026-12-11T13:04:20.123456Z'},
         );
         await pedirElCodigo(tester);
         expect(find.text('Todavía no se hizo nada'), findsOneWidget);

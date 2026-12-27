@@ -6341,7 +6341,7 @@ En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` 
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-62 Permutar turnos entre participantes · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`. La referencian `freno_acuerdo`, `garantia.acuerdo_quita`, `garantia.disolucion_anticipada`, `garantia.reemplazo_participante`, `garantia.sancion`, `tarifas.tarifa_congelada_grupo`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_acuerdo_abierto`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`. La referencian `freno_acuerdo`, `garantia.acuerdo_quita`, `garantia.disolucion_anticipada`, `garantia.reemplazo_participante`, `garantia.sancion`, `tarifas.tarifa_congelada_grupo`, `traspaso_cupo`, `voto_participante`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -6620,7 +6620,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `acuerdo_id` | UUID | Referencia por clave foránea a la entidad `acuerdo`. | UUID, obligatoria, referencia a `acuerdo`. | NINGUNA |
+| `acuerdo_id` | UUID | Referencia por clave foránea a la entidad `acuerdo`. | UUID, obligatoria, referencia a `acuerdo`, restricción única. | NINGUNA |
 | `motivo` | VARCHAR(500) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(500), obligatoria. | NINGUNA |
 | `frenado_por` | UUID | Atributo que representa frenado por en el modelo de `freno_acuerdo`. | UUID, obligatoria. | NINGUNA |
 | `frenado_en` | TIMESTAMPTZ | Marca temporal o fecha de frenado en `freno_acuerdo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
@@ -8165,6 +8165,8 @@ También sirve para separar la baja de la eliminación de datos: irse de la plat
 | `clicks` | SMALLINT | Atributo que representa clicks en el modelo de `token_verificacion`. | SMALLINT, opcional. | NINGUNA |
 | `familia_id` | UUID | Identificador de referencia para el concepto de familia en `token_verificacion`. | UUID, opcional. | NINGUNA |
 | `rotado_de_id` | UUID | Referencia por clave foránea a la entidad `token_verificacion`. | UUID, opcional, referencia a `token_verificacion`. | NINGUNA |
+| `proposito_operacion` | VARCHAR(35) | Atributo que representa proposito operacion en el modelo de `token_verificacion`. | VARCHAR(35), opcional. | NINGUNA |
+| `huella_operacion` | VARCHAR(64) | Atributo que representa huella operacion en el modelo de `token_verificacion`. | VARCHAR(64), opcional. | NINGUNA |
 
 ### `tope_de_consulta`
 

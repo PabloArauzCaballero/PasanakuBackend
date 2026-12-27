@@ -38,8 +38,10 @@ class CU63PropuestasALaVezTest extends BaseDeCU63 {
     private static void esperarQueLlegue(Future<String> otra) throws InterruptedException {
         Instant tope = Instant.now().plus(Duration.ofSeconds(20));
         while (!otra.isDone() && Instant.now().isBefore(tope)) {
-            boolean espera = dslFixtura.fetchExists(dslFixtura.resultQuery(
-                    "SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query ILIKE '%insert into%acuerdo%'"));
+            boolean espera = dslFixtura
+                    .fetchOne(
+                            "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query ILIKE '%insert into%acuerdo%')")
+                    .get(0, Boolean.class);
             if (espera) {
                 return;
             }
@@ -76,7 +78,8 @@ class CU63PropuestasALaVezTest extends BaseDeCU63 {
     }
 
     @Test
-    @DisplayName("límite: sobre otra persona se puede votar a la vez, y sobre la misma cuando la anterior terminó")
+    @DisplayName(
+            "Dada una votación abierta sobre una persona · Cuando se propone otra · Entonces se puede sobre otra persona, y sobre la misma recién cuando la anterior termina")
     void lasQueNoChocan() {
         UUID grupo = fixtura.grupoConformado(3);
         var participantes = fixtura.participantesConCupo(grupo, 3);
