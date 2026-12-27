@@ -4117,6 +4117,7 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-21 | El orden de cobro de un grupo iniciado desde 2026-12-02 sale de la calificación interna congelada al iniciar: una foto por cupo, con el puntaje usado (o sin historial) y sus factores, que no se reescribe | Transparencia · Decisión del usuario 2026-12-01/02 (ADR-059) | [[CU-137 Asignar el orden de cobro por calificación]] |
 | R-GRP-22 | El recargo por mora respeta el tope legal (D34, Código Civil arts. 409, 410, 412, 413 y 534): la política porcentual no pasa de 3 % mensual, el recargo no se capitaliza (no hay `DIARIO_COMPUESTO`) y todos los recargos de una cuota suman a lo sumo la cuota | Usura · Decisión de Pablo 2026-12-10 (D34), provisional hasta el asesor jurídico | [[CU-21 Cobrar el aporte del período]] · [[CU-132 Registrar, aprobar y congelar parámetros financieros]] |
 | R-GRP-24 | El tope del recargo por mora lo fija cada grupo al crearse, en la moneda del grupo, y nunca pasa de 100. Con el grupo en marcha no cambia. Quien no lo fija usa el de la política general, leído en la moneda de su grupo. Los días y la tasa de un grupo con tope propio son los de la política general cuando arrancó: si la general cambia después, ese grupo conserva los suyos | Transparencia del costo · Decisión del dueño 2026-12-27 | [[CU-20 Crear grupo y congelar tarifario]] · [[CU-21 Cobrar el aporte del período]] |
+| R-GRP-25 | Una votación frenada por la plataforma deja, una sola vez y para siempre, su motivo, quién la frenó y cuándo; las personas del grupo no leen esa constancia | Gobernanza · Evidencia oponible | [[CU-63 Proponer y votar un acuerdo]] |
 
 ```sql
 -- R-GRP-01 · una entrega por turno y por período
@@ -4226,6 +4227,16 @@ DROP TRIGGER IF EXISTS tg_politica_mora_tope_no_cambia ON politica_mora;
 CREATE TRIGGER tg_politica_mora_tope_no_cambia
   BEFORE UPDATE OF tope_recargo, grupo_id ON politica_mora
   FOR EACH ROW EXECUTE FUNCTION fn_grp_tope_de_politica_no_cambia();
+
+-- R-GRP-25 · la constancia del freno de una votación: con motivo escrito, una por acuerdo y solo para la plataforma. El motivo
+-- puede contar lo que alguien denunció, y por eso ninguna persona del grupo la lee.
+ALTER TABLE freno_acuerdo DROP CONSTRAINT IF EXISTS ck_freno_acuerdo_motivo;
+ALTER TABLE freno_acuerdo ADD CONSTRAINT ck_freno_acuerdo_motivo CHECK (length(btrim(motivo)) >= 10);
+ALTER TABLE freno_acuerdo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE freno_acuerdo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_freno_acuerdo_sistema ON freno_acuerdo;
+CREATE POLICY pol_freno_acuerdo_sistema ON freno_acuerdo FOR ALL TO rol_aplicacion
+  USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
 
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos

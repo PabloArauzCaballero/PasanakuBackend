@@ -244,6 +244,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             hecho("RECLAMO_DE_ENTREGA_RESUELTO", "Se resolvió un reclamo", "Mirá cómo terminó en la app.", BANDEJA),
             hecho("TURNO_PROXIMO", "Se acerca tu turno", "Mirá la fecha en la app.", GRUPOS),
             hecho("ACUERDO_EN_VOTACION", "Tu grupo está votando", "Tu voto cuenta: entrá a votar.", GRUPOS),
+            hecho(
+                    "VOTACION_FRENADA",
+                    "Hay novedades en tu grupo",
+                    "Se detuvo una votación. Mirala en la app.",
+                    BANDEJA),
             hecho("INSIGNIA_OTORGADA", "Ganaste una insignia", "Mirala en tu puntaje.", PUNTAJE),
             // Atencion
             hecho("TICKET_ACTUALIZADO", "Novedades en tu consulta", "Soporte actualizó tu caso.", BANDEJA),

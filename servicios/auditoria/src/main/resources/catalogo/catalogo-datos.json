@@ -121,11 +121,11 @@
   {
    "nombre": "grupos",
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
-   "tablas": 30,
-   "tablasDeNegocio": 26,
-   "columnas": 330,
-   "relaciones": 49,
-   "appendOnly": 5,
+   "tablas": 31,
+   "tablasDeNegocio": 27,
+   "columnas": 335,
+   "relaciones": 50,
+   "appendOnly": 6,
    "conDatosPersonales": 2,
    "servicio": "grupos"
   },
@@ -48913,6 +48913,16 @@
       "obligatoria": true
      },
      {
+      "columna": "acuerdo_id",
+      "tabla": "freno_acuerdo",
+      "esquema": "grupos",
+      "columnaDestino": "id",
+      "restriccion": "fk_freno_acuerdo_acuerdo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
       "columna": "acuerdo_grupo_id",
       "tabla": "acuerdo_quita",
       "esquema": "garantia",
@@ -48964,7 +48974,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario. La referencian garantia.acuerdo_quita, garantia.disolucion_anticipada, garantia.reemplazo_participante, garantia.sancion, tarifas.tarifa_congelada_grupo, traspaso_cupo, voto_participante. Reglas nombradas: uq_acuerdo_abierto.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario. La referencian freno_acuerdo, garantia.acuerdo_quita, garantia.disolucion_anticipada, garantia.reemplazo_participante, garantia.sancion, tarifas.tarifa_congelada_grupo, traspaso_cupo, voto_participante. Reglas nombradas: uq_acuerdo_abierto.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -50905,6 +50915,101 @@
     "entrantes": []
    },
    "sistema": "Infraestructura del servicio grupos, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "freno_acuerdo",
+   "esquema": "grupos",
+   "tipo": "NEGOCIO",
+   "modulo": "02",
+   "nombreModulo": "Grupos, Cupos, Turnos y Gobernanza",
+   "servicio": "grupos",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "La constancia de que Soporte o Riesgos frenaron una votación por abuso: cuál, por qué, quién y cuándo.",
+    "negocio": "Una votación con votos no la baja nadie del grupo, ni quien la propuso ni quien administra. Si se usa para presionar a alguien, tiene que haber una persona de la plataforma que la detenga, con motivo.",
+    "porQue": "El estado CANCELADO del acuerdo no distingue a quien se arrepintió de un freno. Sin esta fila, parar la decisión de un grupo no dejaría responsable."
+   },
+   "notaDeSistema": "Una fila por acuerdo, que no se edita ni se borra (R-GRP-25). El motivo es interno: la lee solo el servicio en nombre del backoffice, y el aviso al grupo no lo dice.",
+   "reglas": [
+    "ck_freno_acuerdo_motivo"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "acuerdo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "acuerdo",
+     "negocio": "Referencia por clave foránea a la entidad acuerdo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a acuerdo.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "grupos"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "frenado_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa frenado por en el modelo de freno_acuerdo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "frenado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de frenado en freno_acuerdo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "acuerdo_id",
+      "tabla": "acuerdo",
+      "esquema": "grupos",
+      "columnaDestino": "id",
+      "restriccion": "fk_freno_acuerdo_acuerdo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de acuerdo. Reglas nombradas: ck_freno_acuerdo_motivo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

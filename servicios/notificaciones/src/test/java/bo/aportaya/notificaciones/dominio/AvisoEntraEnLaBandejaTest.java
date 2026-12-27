@@ -46,6 +46,7 @@ class AvisoEntraEnLaBandejaTest {
         }
         MAS_LARGO.put("turno", "11, 12 y 13");
         MAS_LARGO.put("grupo", "g".repeat(120)); // grupo.nombre VARCHAR(120)
+        MAS_LARGO.put("que", "terminar el grupo antes de tiempo"); // LecturaDelGrupo.votacionFrenada
         MAS_LARGO.put("codigo", "c".repeat(20)); // registro_incumplimiento.codigo_expediente VARCHAR(20)
         MAS_LARGO.put("comprobante", "u".repeat(36));
         // LecturaDeExpedientes.asunto, el mas largo de sus casos.

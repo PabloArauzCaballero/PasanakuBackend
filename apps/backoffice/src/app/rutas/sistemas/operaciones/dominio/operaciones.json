@@ -42873,7 +42873,10 @@
         "descripcion": "Ejemplo de texto",
         "referenciaAfectadaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "usuarioEntranteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-        "cierraEn": "2026-10-20T14:30:00Z"
+        "cierraEn": "2026-10-20T14:30:00Z",
+        "loPropuse": true,
+        "yaVote": true,
+        "conVotos": true
       }
     ],
     "decisiones": [
@@ -43232,6 +43235,203 @@
         "codigo": "EXITO",
         "http": 200,
         "condicion": "Votación cancelada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-buscarVotaciones",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/acuerdos/votaciones",
+    "operationId": "buscarVotaciones",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Buscar votaciones desde el backoffice",
+    "explicacionNegocio": "Por el nombre o el código del grupo, o por el identificador del grupo o de la votación. Las abiertas primero y después las más nuevas, hasta 50. Dice quién la propuso solo con su identificador.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `buscarVotaciones`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "acuerdo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `acuerdo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_buscarVotaciones",
+      "campos": [
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro texto"
+        },
+        {
+          "nombre": "soloAbiertas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro soloAbiertas"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "texto": "1",
+      "soloAbiertas": "1"
+    },
+    "payloadRespuesta": [
+      {
+        "acuerdoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "grupoCodigo": "Ejemplo de texto",
+        "grupoNombre": "Ejemplo de texto",
+        "tipo": "TRASPASO_CUPO",
+        "estado": "ABIERTO",
+        "descripcion": "Ejemplo de texto",
+        "propuestoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "votos": 0,
+        "abiertaEn": "2026-10-20T14:30:00Z",
+        "cierraEn": "2026-10-20T14:30:00Z",
+        "freno": {}
+      }
+    ],
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Votaciones encontradas; vacía si no hay",
+        "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-frenarVotacion",
+    "servicio": "grupos",
+    "metodo": "POST",
+    "ruta": "/acuerdos/{acuerdoId}/freno",
+    "operationId": "frenarVotacion",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Frenar una votación por abuso",
+    "explicacionNegocio": "La usan Soporte o Riesgos, también con votos puestos. La votación queda CANCELADA sin aplicar nada, se guarda quién la frenó, cuándo y por qué, y se avisa a todo el grupo sin nombrar a nadie ni decir el motivo. Frenarla otra vez devuelve el primer freno, sin otro aviso.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `frenarVotacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "acuerdo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `acuerdo` al invocar `frenarVotacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "freno_acuerdo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `freno_acuerdo` al invocar `frenarVotacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaFreno",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\s*\\S[\\s\\S]{8,}\\S\\s*$; Máx: 500",
+          "descripcion": "Interno; no se le dice al grupo"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FrenoDeVotacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "frenadoPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo frenadoPor de la operación"
+        },
+        {
+          "nombre": "frenadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo frenadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "motivo": "Ejemplo de texto",
+      "frenadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "frenadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Votación frenada",
         "siguiente": "Respuesta de la operación"
       },
       {

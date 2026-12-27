@@ -55,6 +55,7 @@ final class LecturaDeMovimientos {
     static final String GRUPO_INICIADO = "aportaya.grupos.grupo_iniciado";
     static final String REPARTO = "aportaya.nucleo_financiero.reparto_pagado";
     static final String TURNOS = "aportaya.grupos.turnos_asignados";
+    static final String VOTACION_FRENADA = "aportaya.grupos.votacion_frenada";
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -120,6 +121,7 @@ final class LecturaDeMovimientos {
                     case PAGO_PEDIDO -> aSuPersona("ENTREGA_DESTRABADA", cuerpo);
                     case GRUPO_INICIADO -> LecturaDelGrupo.completo(cuerpo);
                     case TURNOS -> LecturaDelGrupo.turnos(cuerpo);
+                    case VOTACION_FRENADA -> LecturaDelGrupo.votacionFrenada(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
         Instant ocurridoEn = ocurridoEn(registro);

@@ -220,7 +220,9 @@ public class CU63Acordar {
         // Quien entra es OTRO participante, y la politica de fila deja ver solo la propia: la lectura va
         // con rol de sistema. Quien llama ya se comprobo que participa del grupo (AcuerdosController).
         return datos.conContexto(
-                ctx, dsl -> Datos.comoSistema(dsl, () -> acuerdos.delGrupo(dsl, grupoId, tipo, estado, afectado)));
+                ctx,
+                dsl -> Datos.comoSistema(
+                        dsl, () -> acuerdos.delGrupo(dsl, grupoId, tipo, estado, afectado, ctx.usuarioId())));
     }
 
     private ComputoResumen resumen(ComputoDeVotacion computo) {

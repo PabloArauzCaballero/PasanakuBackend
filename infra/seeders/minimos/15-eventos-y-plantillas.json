@@ -1177,6 +1177,19 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "VOTACION_FRENADA",
+          "descripcion": "La plataforma frenó una votación del grupo",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -4653,6 +4666,45 @@
           },
           "canal": "CORREO",
           "descripcion": "Aviso a cumplimiento de que cambió el acceso de otra persona del equipo (CU-08, GU-05)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VOTACION_FRENADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VOTACION_FRENADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Se detuvo una votación de tu grupo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VOTACION_FRENADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VOTACION_FRENADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Se detuvo una votación de tu grupo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VOTACION_FRENADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VOTACION_FRENADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Se detuvo una votación de tu grupo",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -10855,6 +10907,63 @@
           "cuerpo": "Cambió el acceso de otra persona del equipo: {{accion}}. Tu acceso sigue igual. Mirá quién y cuándo en el backoffice, en Sistemas → Bitácora de accesos. AportaYa nunca te va a pedir tu clave ni tu código.",
           "variables": {
             "accion": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VOTACION_FRENADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se detuvo una votación de tu grupo",
+          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada de lo que se votó y tu grupo sigue igual. Si tenés dudas, escribinos desde Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "que": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VOTACION_FRENADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se detuvo una votación de tu grupo",
+          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada de lo que se votó y tu grupo sigue igual. Si tenés dudas, escribinos desde Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "que": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VOTACION_FRENADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se detuvo una votación de tu grupo",
+          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada de lo que se votó y tu grupo sigue igual. Si tenés dudas, escribinos desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "que": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

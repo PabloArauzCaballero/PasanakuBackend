@@ -91,6 +91,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/02_grupos_turnos/propuesta_postulacion.sql
 \ir 10_tablas/02_grupos_turnos/acuerdo.sql
 \ir 10_tablas/02_grupos_turnos/voto_participante.sql
+\ir 10_tablas/02_grupos_turnos/freno_acuerdo.sql
 --    módulo 03 — Aportes, Pagos QR y Conciliación
 \ir 10_tablas/03_aportes_pagos_qr/politica_mora.sql
 \ir 10_tablas/03_aportes_pagos_qr/obligacion_aporte.sql

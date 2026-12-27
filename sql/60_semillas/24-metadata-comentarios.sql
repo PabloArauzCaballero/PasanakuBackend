@@ -886,6 +886,12 @@ COMMENT ON COLUMN grupos.voto_participante.sentido IS '[NEGOCIO] Atributo que re
 COMMENT ON COLUMN grupos.voto_participante.peso IS '[NEGOCIO] Atributo que representa peso en el modelo de `voto_participante`. [SISTEMA] decimal(4,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.voto_participante.comentario IS '[NEGOCIO] Atributo que representa comentario en el modelo de `voto_participante`. [SISTEMA] varchar(300), opcional.';
 COMMENT ON COLUMN grupos.voto_participante.emitido_en IS '[NEGOCIO] Marca temporal o fecha de emitido en `voto_participante`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE grupos.freno_acuerdo IS '[NEGOCIO] La constancia de que Soporte o Riesgos frenaron una votación por abuso: cuál, por qué, quién y cuándo.. Una votación con votos no la baja nadie del grupo, ni quien la propuso ni quien administra. Si se usa para presionar a alguien, tiene que haber una persona de la plataforma que la detenga, con motivo. [SISTEMA] Esquema `grupos`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `grupos`.';
+COMMENT ON COLUMN grupos.freno_acuerdo.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN grupos.freno_acuerdo.acuerdo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `acuerdo`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `acuerdo`.';
+COMMENT ON COLUMN grupos.freno_acuerdo.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(500), obligatoria (NOT NULL).';
+COMMENT ON COLUMN grupos.freno_acuerdo.frenado_por IS '[NEGOCIO] Atributo que representa frenado por en el modelo de `freno_acuerdo`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN grupos.freno_acuerdo.frenado_en IS '[NEGOCIO] Marca temporal o fecha de frenado en `freno_acuerdo`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 03 — APORTES, PAGOS QR Y CONCILIACIÓN

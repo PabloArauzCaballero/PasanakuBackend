@@ -105,7 +105,8 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('PAGO_APLICADO_DESPUES', 'El pago que estaba sin aplicar quedó en la cuota', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('PAGO_DEVUELTO', 'El pago que no se pudo aplicar se devolvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('REPARTO_COMPLETA_BOLSA', 'Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('REPARTO_DEVOLUCION', 'Se devolvió al saldo lo que aportó quien se retiró de un pasanaku', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('REPARTO_DEVOLUCION', 'Se devolvió al saldo lo que aportó quien se retiró de un pasanaku', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('VOTACION_FRENADA', 'La plataforma frenó una votación del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Una plantilla por (evento, canal). Las de canal externo nacen en BORRADOR: recién pasan a APROBADA cuando el proveedor devuelve su identificador, y sin `id_plantilla_proveedor` no se pueden enviar.
@@ -376,7 +377,10 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('REPARTO_DEVOLUCION_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'IN_APP', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('REPARTO_DEVOLUCION_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'PUSH', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('REPARTO_DEVOLUCION_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'CORREO', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'), 'CORREO', 'Aviso a cumplimiento de que cambió el acceso de otra persona del equipo (CU-08, GU-05)', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'), 'CORREO', 'Aviso a cumplimiento de que cambió el acceso de otra persona del equipo (CU-08, GU-05)', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('VOTACION_FRENADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'VOTACION_FRENADA'), 'IN_APP', 'Se detuvo una votación de tu grupo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('VOTACION_FRENADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'VOTACION_FRENADA'), 'PUSH', 'Se detuvo una votación de tu grupo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('VOTACION_FRENADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'VOTACION_FRENADA'), 'CORREO', 'Se detuvo una votación de tu grupo', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -891,5 +895,10 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ACCESO_DE_OPERADOR_CAMBIADO_CORREO'), 2, 'es-BO', 'Cambió tu acceso al backoffice de AportaYa', 'Cambió tu acceso al backoffice de AportaYa: {{accion}}. Si no fuiste vos ni lo pediste, avisale enseguida a quien administra los accesos. AportaYa nunca te va a pedir tu clave ni tu código.', '{"accion": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
-  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO'), 1, 'es-BO', 'Cambió el acceso de otra persona del equipo', 'Cambió el acceso de otra persona del equipo: {{accion}}. Tu acceso sigue igual. Mirá quién y cuándo en el backoffice, en Sistemas → Bitácora de accesos. AportaYa nunca te va a pedir tu clave ni tu código.', '{"accion": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO'), 1, 'es-BO', 'Cambió el acceso de otra persona del equipo', 'Cambió el acceso de otra persona del equipo: {{accion}}. Tu acceso sigue igual. Mirá quién y cuándo en el backoffice, en Sistemas → Bitácora de accesos. AportaYa nunca te va a pedir tu clave ni tu código.', '{"accion": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'VOTACION_FRENADA_IN_APP'), 1, 'es-BO', 'Se detuvo una votación de tu grupo', '{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada de lo que se votó y tu grupo sigue igual. Si tenés dudas, escribinos desde Ayuda.', '{"fecha": "string", "grupo": "string", "que": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'VOTACION_FRENADA_PUSH'), 1, 'es-BO', 'Se detuvo una votación de tu grupo', '{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada de lo que se votó y tu grupo sigue igual. Si tenés dudas, escribinos desde Ayuda.', '{"fecha": "string", "grupo": "string", "que": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'VOTACION_FRENADA_CORREO'), 1, 'es-BO', 'Se detuvo una votación de tu grupo', '{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada de lo que se votó y tu grupo sigue igual. Si tenés dudas, escribinos desde Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "grupo": "string", "que": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

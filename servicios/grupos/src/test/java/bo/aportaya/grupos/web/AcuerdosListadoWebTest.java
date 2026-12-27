@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.grupos.aplicacion.CU63Acordar;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.aplicacion.FrenarVotacion;
 import bo.aportaya.grupos.dominio.ResumenDeAcuerdo;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -56,6 +57,9 @@ class AcuerdosListadoWebTest {
     @MockitoBean
     private Consultas consultas;
 
+    @MockitoBean
+    private FrenarVotacion frenar;
+
     @Test
     @DisplayName("un participante ve la votacion de su cupo, con el tipo del contrato (TRASPASO_CUPO)")
     void participanteVeLosAcuerdos() throws Exception {
@@ -73,7 +77,10 @@ class AcuerdosListadoWebTest {
                         "Traspaso del cupo 2 a Ana",
                         Optional.of(CUPO),
                         Optional.of(ENTRANTE),
-                        OffsetDateTime.of(2026, 11, 5, 12, 0, 0, 0, ZoneOffset.UTC))));
+                        OffsetDateTime.of(2026, 11, 5, 12, 0, 0, 0, ZoneOffset.UTC),
+                        true,
+                        false,
+                        true)));
 
         mvc.perform(get("/acuerdos")
                         .with(Sesiones.como("PARTICIPANTE"))
@@ -86,7 +93,10 @@ class AcuerdosListadoWebTest {
                 .andExpect(jsonPath("$[0].tipo").value("TRASPASO_CUPO"))
                 .andExpect(jsonPath("$[0].estado").value("APROBADO"))
                 .andExpect(jsonPath("$[0].referenciaAfectadaId").value(CUPO.toString()))
-                .andExpect(jsonPath("$[0].usuarioEntranteId").value(ENTRANTE.toString()));
+                .andExpect(jsonPath("$[0].usuarioEntranteId").value(ENTRANTE.toString()))
+                .andExpect(jsonPath("$[0].loPropuse").value(true))
+                .andExpect(jsonPath("$[0].yaVote").value(false))
+                .andExpect(jsonPath("$[0].conVotos").value(true));
     }
 
     @Test

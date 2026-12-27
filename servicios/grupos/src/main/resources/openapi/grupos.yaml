@@ -15,6 +15,9 @@ info:
 
     3.18.0 (2026-12-27; condicion 195): `cancelarAcuerdo` la usa solo quien propuso y solo sin votos (422 AP-CU63-10); antes
     también quien administraba el grupo. Mismo cuerpo y misma ruta; ninguna app la llama todavía.
+    Se AGREGAN `buscarVotaciones` y `frenarVotacion` para el backoffice (permiso VOTACION_FRENAR): Soporte o Riesgos detienen
+    una votación por abuso, con motivo y aunque tenga votos (422 AP-CU63-11). `listarAcuerdos` suma `loPropuse`, `yaVote` y
+    `conVotos` en cada acuerdo.
 
     3.17.0 (2026-12-27, compatible; condicion 159): elegir a quien transferir cuando dos se llaman igual.
     `consultarDetalleDelGrupo` suma `participanteId` a cada integrante, salvo cupos libres, sin activar y uno mismo. Ruta entre
@@ -633,6 +636,60 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU63-01 NO_EXISTE (tampoco si es ajeno) · AP-CU63-08 VOTACION_YA_TERMINADA
           # AP-CU63-10 VOTACION_CON_VOTOS (sigue hasta terminar o vencer)
+
+  /acuerdos/votaciones:
+    get:
+      operationId: buscarVotaciones            # CU-63 · freno por abuso
+      summary: Buscar votaciones desde el backoffice
+      description: >-
+        Por el nombre o el código del grupo, o por el identificador del grupo o de la votación. Las abiertas primero y después
+        las más nuevas, hasta 50. Dice quién la propuso solo con su identificador.
+      parameters:
+        - name: texto
+          in: query
+          required: true
+          schema: { type: string, minLength: 3, maxLength: 120 }
+        - name: soloAbiertas
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+      responses:
+        '200':
+          description: Votaciones encontradas; vacía si no hay
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/VotacionDeBackoffice' }
+
+  /acuerdos/{acuerdoId}/freno:
+    post:
+      operationId: frenarVotacion              # CU-63 · freno por abuso
+      summary: Frenar una votación por abuso
+      description: >-
+        La usan Soporte o Riesgos, también con votos puestos. La votación queda CANCELADA sin aplicar nada, se guarda quién la
+        frenó, cuándo y por qué, y se avisa a todo el grupo sin nombrar a nadie ni decir el motivo. Frenarla otra vez devuelve
+        el primer freno, sin otro aviso.
+      parameters:
+        - name: acuerdoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaFreno' }
+      responses:
+        '200':
+          description: Votación frenada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrenoDeVotacion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU63-01 NO_EXISTE · AP-CU63-11 VOTACION_NO_SE_PUEDE_FRENAR (ya terminó)
 
   /grupos/{grupoId}/retiros:
     post:
@@ -1641,6 +1698,45 @@ components:
         referenciaAfectadaId: { type: [string, 'null'], format: uuid }
         usuarioEntranteId:    { type: [string, 'null'], format: uuid, description: En un traspaso, quien entra al cupo }
         cierraEn:             { type: string, format: date-time }
+        loPropuse:            { type: boolean, description: Si la propuso quien consulta }
+        yaVote:               { type: boolean, description: Si quien consulta ya votó en ella }
+        conVotos:             { type: boolean, description: 'Si alguien ya votó: desde ahí quien la propuso no puede cancelarla' }
+    EntradaFreno:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 500
+          pattern: '^\s*\S[\s\S]{8,}\S\s*$'
+          description: Interno; no se le dice al grupo
+    FrenoDeVotacion:
+      type: object
+      additionalProperties: false
+      required: [motivo, frenadoPor, frenadoEn]
+      properties:
+        motivo:     { type: string }
+        frenadoPor: { type: string, format: uuid }
+        frenadoEn:  { type: string, format: date-time }
+    VotacionDeBackoffice:
+      type: object
+      additionalProperties: false
+      required: [acuerdoId, grupoId, grupoCodigo, grupoNombre, tipo, estado, descripcion, propuestoPor, votos, abiertaEn, cierraEn]
+      properties:
+        acuerdoId:    { type: string, format: uuid }
+        grupoId:      { type: string, format: uuid }
+        grupoCodigo:  { type: string }
+        grupoNombre:  { type: string }
+        tipo:         { type: string, enum: [TRASPASO_CUPO, DISOLUCION] }
+        estado:       { type: string, enum: [ABIERTO, APROBADO, CANCELADO, EJECUTADO, EXPIRADO, RECHAZADO] }
+        descripcion:  { type: string }
+        propuestoPor: { type: string, format: uuid }
+        votos:        { type: integer, minimum: 0, description: Cuántas personas ya votaron }
+        abiertaEn:    { type: string, format: date-time }
+        cierraEn:     { type: string, format: date-time }
+        freno:        { $ref: '#/components/schemas/FrenoDeVotacion' }
     SalidaAcuerdo:
       type: object
       additionalProperties: false

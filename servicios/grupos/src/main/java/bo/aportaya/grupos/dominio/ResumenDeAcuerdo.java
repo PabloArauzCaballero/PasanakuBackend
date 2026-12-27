@@ -12,4 +12,7 @@ public record ResumenDeAcuerdo(
         String descripcion,
         Optional<UUID> afectado,
         Optional<UUID> usuarioEntrante,
-        OffsetDateTime cierraEn) {}
+        OffsetDateTime cierraEn,
+        boolean loPropuse,
+        boolean yaVote,
+        boolean conVotos) {}

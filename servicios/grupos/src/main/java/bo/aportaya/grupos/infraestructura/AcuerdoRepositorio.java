@@ -4,6 +4,9 @@ import static bo.aportaya.grupos.generado.Tables.ACUERDO;
 import static bo.aportaya.grupos.generado.Tables.CUPO;
 import static bo.aportaya.grupos.generado.Tables.PARTICIPANTE;
 import static bo.aportaya.grupos.generado.Tables.VOTO_PARTICIPANTE;
+import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.selectOne;
 
 import bo.aportaya.grupos.dominio.ComputoDeVotacion.Sentido;
 import bo.aportaya.grupos.dominio.ComputoDeVotacion.VotoPonderado;
@@ -194,9 +197,23 @@ public class AcuerdoRepositorio {
                 == 1;
     }
 
-    /** Los acuerdos del grupo, filtrados; los mas nuevos primero. */
+    /** Los acuerdos del grupo, filtrados y vistos por {@code usuarioId}; los mas nuevos primero. */
     public List<ResumenDeAcuerdo> delGrupo(
-            DSLContext dsl, UUID grupoId, Optional<String> tipo, Optional<String> estado, Optional<UUID> afectado) {
+            DSLContext dsl,
+            UUID grupoId,
+            Optional<String> tipo,
+            Optional<String> estado,
+            Optional<UUID> afectado,
+            UUID usuarioId) {
+        var votante = PARTICIPANTE.as("votante");
+        var conVotos =
+                field(exists(selectOne().from(VOTO_PARTICIPANTE).where(VOTO_PARTICIPANTE.ACUERDO_ID.eq(ACUERDO.ID))));
+        var yaVote = field(exists(selectOne()
+                .from(VOTO_PARTICIPANTE)
+                .join(votante)
+                .on(votante.ID.eq(VOTO_PARTICIPANTE.PARTICIPANTE_ID))
+                .where(VOTO_PARTICIPANTE.ACUERDO_ID.eq(ACUERDO.ID))
+                .and(votante.USUARIO_ID.eq(usuarioId))));
         var condicion = ACUERDO.GRUPO_ID.eq(grupoId);
         if (tipo.isPresent()) condicion = condicion.and(ACUERDO.TIPO.eq(tipo.get()));
         if (estado.isPresent()) condicion = condicion.and(ACUERDO.ESTADO.eq(estado.get()));
@@ -208,7 +225,10 @@ public class AcuerdoRepositorio {
                         ACUERDO.DESCRIPCION,
                         ACUERDO.REFERENCIA_AFECTADA_ID,
                         PARTICIPANTE.USUARIO_ID,
-                        ACUERDO.CIERRA_EN)
+                        ACUERDO.CIERRA_EN,
+                        ACUERDO.PROPUESTO_POR,
+                        yaVote,
+                        conVotos)
                 .from(ACUERDO)
                 // Quien entra, como usuario: es lo que la app conoce de cada integrante.
                 .leftJoin(PARTICIPANTE)
@@ -223,7 +243,10 @@ public class AcuerdoRepositorio {
                         r.get(ACUERDO.DESCRIPCION),
                         Optional.ofNullable(r.get(ACUERDO.REFERENCIA_AFECTADA_ID)),
                         Optional.ofNullable(r.get(PARTICIPANTE.USUARIO_ID)),
-                        r.get(ACUERDO.CIERRA_EN)));
+                        r.get(ACUERDO.CIERRA_EN),
+                        usuarioId.equals(r.get(ACUERDO.PROPUESTO_POR)),
+                        r.get(yaVote),
+                        r.get(conVotos)));
     }
 
     public record Acuerdo(
