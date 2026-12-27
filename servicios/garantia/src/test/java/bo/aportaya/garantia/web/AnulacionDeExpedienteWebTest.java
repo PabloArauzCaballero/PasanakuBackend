@@ -2,6 +2,8 @@ package bo.aportaya.garantia.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -21,6 +23,7 @@ import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -126,7 +129,7 @@ class AnulacionDeExpedienteWebTest {
                 null,
                 new Vigente(PROPUESTA, "Cuota equivocada", OffsetDateTime.parse("2026-12-27T10:00:00Z"), true));
         when(anulacion.proponer(eq(EXPEDIENTE), eq("Cuota equivocada"), any())).thenReturn(estado);
-        when(anulacion.confirmar(eq(EXPEDIENTE), eq(PROPUESTA), any()))
+        when(anulacion.confirmar(eq(EXPEDIENTE), eq(PROPUESTA), any(), any()))
                 .thenReturn(new Estado(EXPEDIENTE, true, null, null));
         when(anulacion.rechazar(eq(EXPEDIENTE), eq(PROPUESTA), any())).thenReturn(estado);
         when(anulacion.consultar(eq(EXPEDIENTE), any(), any())).thenReturn(estado);
@@ -145,7 +148,14 @@ class AnulacionDeExpedienteWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.anulado").value(true));
         mvc.perform(rutas().get(4).with(cumplimiento())).andExpect(status().isOk());
-        verify(anulacion).confirmar(eq(EXPEDIENTE), eq(PROPUESTA), any());
+        verify(anulacion).confirmar(eq(EXPEDIENTE), eq(PROPUESTA), isNull(), any());
+
+        mvc.perform(cuerpo(
+                                "/incumplimientos/{id}/anulacion/confirmacion",
+                                "{\"propuestaId\":\"" + PROPUESTA + "\",\"evidenciaMfa\":\"firma\"}")
+                        .with(cumplimiento()))
+                .andExpect(status().isOk());
+        verify(anulacion).confirmar(eq(EXPEDIENTE), eq(PROPUESTA), eq("firma"), any());
     }
 
     @Test
@@ -157,7 +167,20 @@ class AnulacionDeExpedienteWebTest {
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(anulacion);
-        when(anulacion.confirmar(any(), any(), any())).thenThrow(new ConsultarExpediente.ExpedienteNoEncontrado());
+        // El rechazo sigue sin aceptar evidencia: es un campo de mas.
+        mvc.perform(cuerpo(
+                                "/incumplimientos/{id}/anulacion/rechazo",
+                                "{\"propuestaId\":\"" + PROPUESTA + "\",\"evidenciaMfa\":\"x\"}")
+                        .with(cumplimiento()))
+                .andExpect(status().isBadRequest());
+        when(anulacion.confirmar(any(), any(), any(), any()))
+                .thenThrow(new ErrorDeNegocio(CodigoError.de(25, 28), "Falta el segundo factor."));
+        mvc.perform(rutas().get(3).with(cumplimiento()))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU25-28"));
+        reset(anulacion);
+        when(anulacion.confirmar(any(), any(), any(), any()))
+                .thenThrow(new ConsultarExpediente.ExpedienteNoEncontrado());
         mvc.perform(rutas().get(3).with(cumplimiento())).andExpect(status().isNotFound());
         when(anulacion.rechazar(any(), any(), any()))
                 .thenThrow(new ConflictoDeEstado(CodigoError.de(25, 26), "Ya se decidio."));

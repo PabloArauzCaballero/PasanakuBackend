@@ -114,6 +114,10 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
 > revoca su sanción, levanta la restricción y publica `garantia.atraso_desestimado` (`origen: ANULACION`), como un
 > descargo aceptado. No se anula lo que ya terminó ni (*supuesto conservador, a confirmar con Pablo*) aquello por lo que
 > ya hubo cobertura o deuda. Anulado así **no se reemplaza** (*a confirmar con Pablo*): no lleva motivo de lista cerrada.
+> **Confirmar pide segundo factor** (garantia 6.0.0): quien confirma manda en `evidenciaMfa` la evidencia step-up v2 que
+> firma `identidad` para el acto `CONFIRMAR_ANULACION_DE_EXPEDIENTE`, audiencia `aportaya-garantia`, atada a este
+> expediente y a su monto y moneda. Sin ella, o si es de otra persona, acto, expediente o importe, o venció:
+> `AP-CU25-28` y no cambia nada. Proponer y rechazar no la piden.
 > Rutas: `GET /incumplimientos/anulaciones`, `GET /incumplimientos/{id}/anulacion` y
 > `POST .../anulacion/{propuesta,confirmacion,rechazo}`.
 
@@ -173,6 +177,7 @@ Anular (`R-GAR-32`):
 | `AP-CU25-25` | Confirma quien propuso |
 | `AP-CU25-26` | La propuesta no existe o ya se decidió (409) |
 | `AP-CU25-27` | Ya hay otra propuesta sin decidir (409) |
+| `AP-CU25-28` | Confirmar sin segundo factor, o con uno que no es de ese acto, expediente e importe (422) |
 
 ## Descomposición atómica
 
@@ -193,7 +198,7 @@ Anular (`R-GAR-32`):
 | `incumplimiento.confirmado` | Cobertura del fondo, sanción, reputación y cobranza | `INCUMPLIMIENTO_RESOLVER` |
 | `incumplimiento.regularizado` | Cancela sanción y compensa la reputación | — |
 | `garantia.atraso_desestimado` | Al aceptarse el descargo o la apelación de un atraso: `aportes` anula el recargo impago o lo deja en la lista de Tesorería para devolverlo ([[CU-19 Reembolsar un pago y atender una disputa]]) | `INCUMPLIMIENTO_RESOLVER` |
-| `garantia.atraso_desestimado` · `garantia.restriccion_levantada` | Al confirmarse la anulación de un expediente | `INCUMPLIMIENTO_RESOLVER`, dos personas |
+| `garantia.atraso_desestimado` · `garantia.restriccion_levantada` | Al confirmarse la anulación de un expediente | `INCUMPLIMIENTO_RESOLVER`, dos personas y segundo factor de quien confirma |
 | — | Trabajo diario que cierra descargos vencidos y prescribe registros | — |
 
 ## Interfaz
@@ -479,6 +484,18 @@ Entonces la sancion queda revocada y la apelacion no se puede resolver
 Dado un descargo presentado sobre un expediente con anulacion propuesta
 Cuando otra persona confirma la anulacion
 Entonces sale de las colas y el descargo ya no se puede resolver
+
+Dada una anulacion propuesta
+Cuando se confirma sin firma o con la firma de otra cosa
+Entonces AP-CU25-28 y no cambia nada
+
+Dada una firma ya usada
+Cuando se repite
+Entonces no anula dos veces ni sirve para otro expediente
+
+Dada una anulacion por proponer
+Cuando se propone y se rechaza
+Entonces no se pide segundo factor
 ```
 
 ## Ver también

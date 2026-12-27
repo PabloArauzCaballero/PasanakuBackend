@@ -13,7 +13,7 @@ import { textosAnulacion } from './textos-anulacion'
     <ap-marco-del-expediente #marco [expedienteId]="expedienteId()" lista="/cumplimiento/descargos/anulaciones" [proposito]="t.proposito" [textos]="t">
       <ng-template let-expediente>
         <ap-ficha-del-expediente [expediente]="expediente" />
-        <ap-panel-de-anulacion [expedienteId]="expedienteId()" (decidido)="marco.decidido($event)" />
+        <ap-panel-de-anulacion [expedienteId]="expedienteId()" [monto]="expediente.montoInvolucrado" (decidido)="marco.decidido($event)" />
       </ng-template>
     </ap-marco-del-expediente>
   `,

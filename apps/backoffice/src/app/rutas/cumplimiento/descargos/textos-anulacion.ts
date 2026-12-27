@@ -12,6 +12,7 @@ export const textosAnulacion = {
     cargando: 'Cargando la anulación…',
     errorTitulo: 'No pudimos leer la anulación',
     consecuencia: 'Si se confirma, el expediente queda «anulado por error», se levanta la restricción que nació de él y deja de cobrarse el recargo por mora impago. No se puede deshacer.',
+    cuota: 'Anular no perdona la cuota: si está pendiente, sigue pendiente, y no se podrá abrir otro caso por ella.',
     anulado: 'Este expediente ya está anulado.',
     impedimentos: {
       ES_TU_EXPEDIENTE: 'Es tu propio expediente: la anulación la deciden otras personas.',
@@ -30,6 +31,7 @@ export const textosAnulacion = {
     confirmar: 'Confirmar anulación',
     pregunta: '¿Anular este expediente?',
     cancelar: 'Volver',
+    firmaAyuda: 'La firma queda atada a este expediente y su importe.',
     propuesto: 'Quedó propuesta. Todavía no cambió nada: falta que otra persona la confirme.',
     confirmado: 'El expediente quedó anulado.',
     rechazado: 'La propuesta quedó descartada. El expediente no cambió.',
@@ -45,6 +47,9 @@ export const textosAnulacion = {
     ajena: 'Vos',
   },
   errores: {
+    faltaCodigo: 'Escribí el código de 6 dígitos de tu segundo factor.',
+    segundoFactor: 'No pudimos comprobar tu segundo factor. Pedí o escribí un código nuevo y confirmá otra vez.',
+    firmaLocal: 'No se puede firmar este expediente desde acá. Actualizá la página.',
     terminado: 'Ese expediente ya terminó. Actualizamos lo que ves.',
     dinero: 'Ya se movió dinero por ese expediente: no se puede anular. Actualizamos lo que ves.',
     propio: 'La persona del expediente no decide sobre su anulación.',

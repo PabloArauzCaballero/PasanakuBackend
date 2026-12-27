@@ -827,10 +827,10 @@
             }
           ]
         },
-        "description": "## Confirmar la anulacion propuesta por otra persona\n\nAnula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma. Repetirlo no hace nada mas.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `confirmarAnulacion` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/anulacion/confirmacion` |\n| **Permiso** | `INCUMPLIMIENTO_RESOLVER` |\n| **Respuestas** | `200`, `400`, `401`, `403`, `404`, `409`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Confirmar la anulacion propuesta por otra persona\n\nAnula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma y `evidenciaMfa` su segundo factor (422 AP-CU25-28 si falta o no corresponde). Repetirlo no hace nada mas.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `confirmarAnulacion` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/anulacion/confirmacion` |\n| **Permiso** | `INCUMPLIMIENTO_RESOLVER` |\n| **Respuestas** | `200`, `400`, `401`, `403`, `404`, `409`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"propuestaId\": \"{{propuestaId}}\"\n}",
+          "raw": "{\n  \"propuestaId\": \"{{propuestaId}}\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"

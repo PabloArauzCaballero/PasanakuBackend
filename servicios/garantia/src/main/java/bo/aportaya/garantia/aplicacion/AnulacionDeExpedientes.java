@@ -2,6 +2,7 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.EstadoDelExpediente;
 import bo.aportaya.garantia.dominio.Firmeza.Situacion;
+import bo.aportaya.garantia.dominio.puertos.SegundoFactorDeAnulacion;
 import bo.aportaya.garantia.infraestructura.AnulacionRepositorio;
 import bo.aportaya.garantia.infraestructura.AnulacionRepositorio.Propuesta;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
@@ -28,6 +29,9 @@ import org.springframework.transaction.annotation.Transactional;
  * CU-25 · anular a mano un expediente, con dos personas (R-GAR-32): una propone con motivo y otra confirma. Proponer no
  * cambia el estado ni publica nada. Confirmar cierra a favor de la persona en una sola transaccion: ANULADO_POR_ERROR,
  * restriccion levantada y {@code garantia.atraso_desestimado}, igual que un descargo aceptado.
+ *
+ * <p>Confirmar exige ademas el segundo factor de quien confirma, atado a ese expediente y su importe; proponer y
+ * rechazar no.
  *
  * <p>Todo corre con el candado del expediente, el mismo de resolver, apelar y restringir. No se anula lo que ya termino
  * ni (supuesto a confirmar por el dueno) aquello por lo que ya se movio dinero.
@@ -65,11 +69,18 @@ public class AnulacionDeExpedientes {
     private final FirmezaDelExpediente firmeza;
     private final Reloj reloj;
     private final ResueltoAFavor aFavor;
+    private final SegundoFactorDeAnulacion segundoFactor;
     private final AnulacionRepositorio anulaciones = new AnulacionRepositorio();
     private final ReemplazoDeExpedientes reemplazos = new ReemplazoDeExpedientes();
 
     public AnulacionDeExpedientes(
-            Datos datos, ExpedienteRepositorio expedientes, FirmezaDelExpediente firmeza, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            ExpedienteRepositorio expedientes,
+            FirmezaDelExpediente firmeza,
+            Outbox outbox,
+            Reloj reloj,
+            SegundoFactorDeAnulacion segundoFactor) {
+        this.segundoFactor = segundoFactor;
         this.datos = datos;
         this.expedientes = expedientes;
         this.firmeza = firmeza;
@@ -147,7 +158,7 @@ public class AnulacionDeExpedientes {
 
     /** Otra persona confirma lo que vio ({@code propuestaId}). Repetirlo no hace nada mas. */
     @Transactional
-    public Estado confirmar(UUID expedienteId, UUID propuestaId, ContextoSesion ctx) {
+    public Estado confirmar(UUID expedienteId, UUID propuestaId, String evidenciaMfa, ContextoSesion ctx) {
         return conElExpediente(expedienteId, ctx, (dsl, e, ahora) -> {
             var p = propuesta(dsl, e, propuestaId);
             if (yaDecidida(p, "CONFIRMADA", ctx)) {
@@ -158,6 +169,10 @@ public class AnulacionDeExpedientes {
                         CodigoError.de(25, 25), "La anulacion la confirma una persona distinta de quien la propuso.");
             }
             exigirAnulable(dsl, e, ahora);
+            if (!segundoFactor.confirma(evidenciaMfa, ctx.usuarioId(), e.id(), e.montoInvolucrado())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(25, 28), "Confirma la anulacion con tu segundo factor y vuelve a intentar.");
+            }
             anulaciones.decidir(dsl, p, true, ctx.usuarioId(), ahora);
             reemplazos.anularAMano(
                     dsl, e, expedientes.estadoCorriente(dsl, e.id()), p.motivo(), ctx.usuarioId(), ahora);

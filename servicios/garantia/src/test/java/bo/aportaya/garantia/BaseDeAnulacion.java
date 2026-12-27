@@ -6,11 +6,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.garantia.aplicacion.AnulacionDeExpedientes;
 import bo.aportaya.garantia.aplicacion.AnulacionDeExpedientes.Estado;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.garantia.infraestructura.SegundoFactorDeAnulacionPorJwt;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -25,7 +27,27 @@ abstract class BaseDeAnulacion extends BaseDeExpediente {
     @BeforeEach
     void armarAnulacion() {
         anulacion = new AnulacionDeExpedientes(
-                new Datos(dsl), new ExpedienteRepositorio(), firmeza, new Outbox("garantia"), RELOJ);
+                new Datos(dsl),
+                new ExpedienteRepositorio(),
+                firmeza,
+                new Outbox("garantia"),
+                RELOJ,
+                new SegundoFactorDeAnulacionPorJwt(evidencias, "aportaya-garantia"));
+    }
+
+    /** Doble de identidad: cada evidencia es un token con sus reclamos; la firma la prueba el decodificador comun. */
+    protected final EvidenciasDePrueba evidencias = new EvidenciasDePrueba();
+
+    /** La evidencia buena de {@code quien} para confirmar la anulacion de ese expediente. */
+    protected String evidencia(Caso c, ContextoSesion quien) {
+        return evidencias.emitir(EvidenciasDePrueba.reclamos(quien.usuarioId(), c.expedienteId(), monto(c)));
+    }
+
+    protected BigDecimal monto(Caso c) {
+        return dslFixtura
+                .fetchOne(
+                        "SELECT monto_involucrado FROM garantia.registro_incumplimiento WHERE id = ?", c.expedienteId())
+                .get(0, BigDecimal.class);
     }
 
     protected ContextoSesion operador() {
@@ -37,7 +59,11 @@ abstract class BaseDeAnulacion extends BaseDeExpediente {
     }
 
     protected Estado confirmar(Caso c, UUID propuesta, ContextoSesion quien) {
-        return transaccion.execute(t -> anulacion.confirmar(c.expedienteId(), propuesta, quien));
+        return confirmarCon(c, propuesta, evidencia(c, quien), quien);
+    }
+
+    protected Estado confirmarCon(Caso c, UUID propuesta, String evidencia, ContextoSesion quien) {
+        return transaccion.execute(t -> anulacion.confirmar(c.expedienteId(), propuesta, evidencia, quien));
     }
 
     protected Estado rechazar(Caso c, UUID propuesta, ContextoSesion quien) {

@@ -47,7 +47,9 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
             // monto = el de la orden (entregas 2.8.0).
             "ANULAR_DESEMBOLSO", "aportaya-entregas",
             "APROBAR_RETIRO", "aportaya-nucleo-financiero",
-            "RECHAZAR_RETIRO", "aportaya-nucleo-financiero");
+            "RECHAZAR_RETIRO", "aportaya-nucleo-financiero",
+            // garantia (CU-25, dos personas): confirmar la anulacion; recurso = el expediente, con su monto y moneda.
+            "CONFIRMAR_ANULACION_DE_EXPEDIENTE", "aportaya-garantia");
 
     /**
      * R10-26 · lista blanca CERRADA de actos de un servicio de dinero que no mueven plata: se firman con recurso y SIN

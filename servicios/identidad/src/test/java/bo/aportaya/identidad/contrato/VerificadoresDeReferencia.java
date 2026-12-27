@@ -50,6 +50,8 @@ final class VerificadoresDeReferencia {
             "VERIFICAR_CUENTA_DESTINO", "aportaya-entregas",
             "APROBAR_RETIRO", "aportaya-nucleo-financiero",
             "RECHAZAR_RETIRO", "aportaya-nucleo-financiero",
+            // garantia · SegundoFactorDeAnulacionPorJwt.ACTO, con el monto del expediente.
+            "CONFIRMAR_ANULACION_DE_EXPEDIENTE", "aportaya-garantia",
             // E6 · notificaciones GobernarProveedores.ACTO, sin monto (EvidenciaDeStepUpJwt lo rechaza si lo trae).
             "CAMBIAR_PROVEEDOR_DE_MENSAJERIA", "aportaya-notificaciones");
 

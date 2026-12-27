@@ -44515,7 +44515,7 @@
     "modulo": "garantia",
     "cu": null,
     "proposito": "Confirmar la anulacion propuesta por otra persona",
-    "explicacionNegocio": "Anula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma. Repetirlo no hace nada mas.",
+    "explicacionNegocio": "Anula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma y `evidenciaMfa` su segundo factor (422 AP-CU25-28 si falta o no corresponde). Repetirlo no hace nada mas.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `confirmarAnulacion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -44549,7 +44549,7 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "EntradaDecisionDeAnulacion",
+      "nombre": "EntradaConfirmacionDeAnulacion",
       "campos": [
         {
           "nombre": "propuestaId",
@@ -44557,6 +44557,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo propuestaId de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "Obligatoria (422 AP-CU25-28): step-up v2 de identidad con audiencia aportaya-garantia, acto CONFIRMAR_ANULACION_DE_EXPEDIENTE, recurso = el expediente, y su monto involucrado y moneda."
         }
       ]
     },
@@ -44597,7 +44604,8 @@
       ]
     },
     "payloadEjemplo": {
-      "propuestaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "propuestaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -59107,7 +59115,7 @@
           "nombre": "audiencia",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad, aportaya-notificaciones",
+          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-garantia, aportaya-identidad",
           "descripcion": "El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15)."
         },
         {
@@ -59115,14 +59123,14 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, VERIFICAR_CUENTA_DESTINO",
-          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
+          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; CONFIRMAR_ANULACION_DE_EXPEDIENTE (recurso = el expediente) va con aportaya-garantia, con monto y moneda; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
         },
         {
           "nombre": "recurso",
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO) o el recurso del acto de gobierno."
+          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO), el expediente (CONFIRMAR_ANULACION_DE_EXPEDIENTE) o el recurso del acto de gobierno."
         },
         {
           "nombre": "monto",

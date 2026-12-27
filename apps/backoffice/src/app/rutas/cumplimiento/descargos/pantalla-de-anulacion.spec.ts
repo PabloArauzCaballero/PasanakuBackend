@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { ComponentFixture } from '@angular/core/testing'
+import type { HttpTestingController } from '@angular/common/http/testing'
+import { TestBed, type ComponentFixture } from '@angular/core/testing'
 import { asentar, botonConfirmar, GW, montar, rechazar, textoDe } from '../compartido/pruebas.apoyo'
 import { BandejaDeAnulaciones } from './bandeja-de-anulaciones'
 import { botonDe, expediente, ID } from './descargo.pruebas'
@@ -30,7 +31,23 @@ function escribir(f: ComponentFixture<unknown>, texto: string) {
   f.detectChanges()
 }
 
-/** R-GAR-32 **[UI contra HTTP simulado: contrato de garantía 5.9.0]**. */
+const EVIDENCIA = 'e'.repeat(40)
+
+/** Escribe el código y confirma: abre el desafío atado al expediente y lo verifica (identidad simulada). */
+async function firmar(f: ComponentFixture<unknown>, http: HttpTestingController) {
+  const codigo = el(f).querySelector('ap-campo-otp input') as HTMLInputElement
+  codigo.value = '123456'
+  codigo.dispatchEvent(new Event('input'))
+  f.detectChanges()
+  botonConfirmar(f).click()
+  const desafio = http.expectOne(`${GW}/sesiones/desafios`)
+  expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-garantia', acto: 'CONFIRMAR_ANULACION_DE_EXPEDIENTE', recurso: ID, monto: '500.00', moneda: 'BOB' })
+  desafio.flush({ desafioId: 'd1', expiraEn: new Date(Date.now() + 300_000).toISOString(), tipoDeFactor: 'TOTP' })
+  http.expectOne(`${GW}/sesiones/desafios/d1/verificacion`).flush({ evidencia: EVIDENCIA })
+  await asentar(f)
+}
+
+/** R-GAR-32 **[UI contra HTTP simulado: contratos de garantía 6.0.0 e identidad 2.43.0]**. */
 describe('PantallaDeAnulacion · dos personas', () => {
   it('sin propuesta: exige el motivo y lo manda recortado, sin confirmar nada', async () => {
     const { fixture, http } = await abrir(estado())
@@ -48,6 +65,17 @@ describe('PantallaDeAnulacion · dos personas', () => {
     expect(textoDe(fixture)).toContain(T.panel.propuesto)
   })
 
+  it('al proponer y al confirmar dice que anular no perdona la cuota', async () => {
+    const aviso = 'Anular no perdona la cuota: si está pendiente, sigue pendiente, y no se podrá abrir otro caso por ella.'
+    const proponer = await abrir(estado())
+    expect(textoDe(proponer.fixture)).toContain(aviso)
+    TestBed.resetTestingModule()
+    const confirmar = await abrir(estado({ propuesta: propuesta(false) }))
+    botonDe(el(confirmar.fixture), T.panel.confirmar)!.click()
+    confirmar.fixture.detectChanges()
+    expect(el(confirmar.fixture).querySelector('dialog[open]')?.textContent).toContain(aviso)
+  })
+
   it('propuesta mía: no se ofrece confirmar, solo retirarla', async () => {
     const { fixture, http } = await abrir(estado({ propuesta: propuesta(true) }))
     expect(botonDe(el(fixture), T.panel.confirmar)).toBeUndefined()
@@ -56,17 +84,47 @@ describe('PantallaDeAnulacion · dos personas', () => {
     expect(http.expectOne(`${ANULACION}/rechazo`).request.body).toEqual({ propuestaId: PROPUESTA })
   })
 
-  it('propuesta de otra persona: confirmar pide confirmación y manda la propuesta que se vio', async () => {
+  it('propuesta de otra persona: confirmar pide el segundo factor atado al expediente y manda la propuesta que se vio', async () => {
     const { fixture, http } = await abrir(estado({ propuesta: propuesta(false) }))
     botonDe(el(fixture), T.panel.confirmar)!.click()
     fixture.detectChanges()
     http.expectNone(`${ANULACION}/confirmacion`)
     botonConfirmar(fixture).click()
+    fixture.detectChanges()
+    expect(textoDe(fixture), 'sin código no se manda nada').toContain(T.errores.faltaCodigo)
+    http.expectNone(`${GW}/sesiones/desafios`)
+    await firmar(fixture, http)
     const req = http.expectOne(`${ANULACION}/confirmacion`)
-    expect(req.request.body).toEqual({ propuestaId: PROPUESTA })
+    expect(req.request.body).toEqual({ propuestaId: PROPUESTA, evidenciaMfa: EVIDENCIA })
     req.flush(estado({ anulado: true }))
     await asentar(fixture)
     expect(textoDe(fixture)).toContain(T.panel.confirmado)
+  })
+
+  it('segundo factor rechazado (AP-CU25-28): queda abierto, lo dice en el campo y no reusa la evidencia', async () => {
+    const { fixture, http } = await abrir(estado({ propuesta: propuesta(false) }))
+    botonDe(el(fixture), T.panel.confirmar)!.click()
+    fixture.detectChanges()
+    await firmar(fixture, http)
+    rechazar(http.expectOne(`${ANULACION}/confirmacion`), 422, 'AP-CU25-28')
+    await asentar(fixture)
+    expect(textoDe(fixture)).toContain(T.errores.segundoFactor)
+    expect((el(fixture).querySelector('dialog') as HTMLDialogElement).open).toBe(true)
+    await firmar(fixture, http)
+    http.expectOne(`${ANULACION}/confirmacion`)
+  })
+
+  it('confirmar sin respuesta: reintenta con la misma evidencia, sin pedir otro código', async () => {
+    const { fixture, http } = await abrir(estado({ propuesta: propuesta(false) }))
+    botonDe(el(fixture), T.panel.confirmar)!.click()
+    fixture.detectChanges()
+    await firmar(fixture, http)
+    http.expectOne(`${ANULACION}/confirmacion`).error(new ProgressEvent('error'))
+    await asentar(fixture)
+    expect(textoDe(fixture)).toContain(T.errores.sinConfirmar)
+    botonConfirmar(fixture).click()
+    http.expectNone(`${GW}/sesiones/desafios`)
+    expect(http.expectOne(`${ANULACION}/confirmacion`).request.body).toEqual({ propuestaId: PROPUESTA, evidenciaMfa: EVIDENCIA })
   })
 
   it('si ya se decidió (AP-CU25-26) lo dice y vuelve a leer', async () => {

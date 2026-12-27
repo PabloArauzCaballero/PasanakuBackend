@@ -40,6 +40,7 @@
 #   AP-CU25-25  MISMA_PERSONA         · anular: quien propuso no puede confirmar (422)
 #   AP-CU25-26  SIN_PROPUESTA         · anular: esa propuesta no existe o ya se decidio (409)
 #   AP-CU25-27  PROPUESTA_PENDIENTE   · anular: ya hay una propuesta sin decidir (409)
+#   AP-CU25-28  SIN_SEGUNDO_FACTOR    · anular: confirmar exige el segundo factor atado a ese expediente e importe (422)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -109,7 +110,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.9.0
+  version: 6.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -168,6 +169,11 @@ info:
     que ya se leia. Ningun campo cambia. `aportes` se publica antes que `garantia`: sin la fecha, 503 AP-CU25-12.
     Con un pago de esa cuota confirmandose, 409 AP-CU25-17: es temporal, y si el pago falla se puede declarar.
     Si el expediente anterior de esa cuota se anulo por error nuestro, se abre otro que lo reemplaza (`reemplazaA`).
+
+    6.0.0 (2026-12-27), INCOMPATIBLE (96.4.1): `confirmarAnulacion` exige el segundo factor de quien confirma. El cuerpo
+    pasa a `EntradaConfirmacionDeAnulacion` (`propuestaId` y `evidenciaMfa`): sin evidencia, o con una que no es de ese
+    acto, expediente e importe, responde 422 AP-CU25-28 y no cambia nada. Proponer y rechazar quedan igual. Sin periodo
+    de convivencia: la anulacion (5.9.0) no llego a ningun entorno desplegado y su unico cliente es el backoffice.
 
     5.9.0 (2026-12-27), aditivo · Cumplimiento anula un expediente de mora con dos personas: `consultarAnulacion`,
     `proponerAnulacion`, `confirmarAnulacion`, `rechazarAnulacion` y `listarAnulacionesPendientes` son nuevas. Confirmada,
@@ -458,7 +464,8 @@ paths:
       operationId: confirmarAnulacion   # CU-25
       summary: Confirmar la anulacion propuesta por otra persona
       description: >-
-        Anula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma. Repetirlo no hace nada mas.
+        Anula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma y `evidenciaMfa` su segundo
+        factor (422 AP-CU25-28 si falta o no corresponde). Repetirlo no hace nada mas.
       parameters:
         - name: expedienteId
           in: path
@@ -468,7 +475,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/EntradaDecisionDeAnulacion' }
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionDeAnulacion' }
       responses:
         '200':
           description: Como queda la anulacion de ese expediente para quien pregunta
@@ -1266,6 +1273,18 @@ components:
       required: [propuestaId]
       properties:
         propuestaId: { type: string, format: uuid }
+    EntradaConfirmacionDeAnulacion:
+      type: object
+      additionalProperties: false
+      required: [propuestaId]
+      properties:
+        propuestaId: { type: string, format: uuid }
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            Obligatoria (422 AP-CU25-28): step-up v2 de identidad con audiencia aportaya-garantia, acto
+            CONFIRMAR_ANULACION_DE_EXPEDIENTE, recurso = el expediente, y su monto involucrado y moneda.
     PropuestaDeAnulacion:
       type: object
       additionalProperties: false

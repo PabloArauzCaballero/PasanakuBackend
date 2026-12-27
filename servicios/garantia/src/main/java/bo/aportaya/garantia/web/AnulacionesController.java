@@ -2,6 +2,7 @@ package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.AnulacionDeExpedientes;
 import bo.aportaya.garantia.web.generado.IncumplimientosApi;
+import bo.aportaya.garantia.web.generado.modelo.EntradaConfirmacionDeAnulacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDecisionDeAnulacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaPropuestaDeAnulacion;
 import bo.aportaya.garantia.web.generado.modelo.EstadoDeAnulacion;
@@ -53,9 +54,12 @@ abstract class AnulacionesController implements IncumplimientosApi {
 
     @Override
     @Permiso("INCUMPLIMIENTO_RESOLVER")
-    public ResponseEntity<EstadoDeAnulacion> confirmarAnulacion(UUID expedienteId, EntradaDecisionDeAnulacion cuerpo) {
+    public ResponseEntity<EstadoDeAnulacion> confirmarAnulacion(
+            UUID expedienteId, EntradaConfirmacionDeAnulacion cuerpo) {
         Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
-        var estado = anulaciones.getObject().confirmar(expedienteId, cuerpo.getPropuestaId(), quien.actual());
+        var estado = anulaciones
+                .getObject()
+                .confirmar(expedienteId, cuerpo.getPropuestaId(), cuerpo.getEvidenciaMfa(), quien.actual());
         return ResponseEntity.ok(MapeoDeAnulacion.estado(estado));
     }
 

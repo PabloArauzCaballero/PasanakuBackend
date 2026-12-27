@@ -94,6 +94,8 @@ MiExpediente:
 | H2.S2.M6 | «Expedientes sin aviso» desde el primer día hábil, con antigüedad y foco | Abierto el lunes, aparece al terminar el martes | `PrimerDiaSinAvisoTest`, `CU25AvisarDeNuevoTest`, E2E del backoffice | HECHO |
 | H2.S2.M7 | Si constan el aviso y la app, vale la fecha más tardía (R5) | El descargo dentro de la fecha del aviso entra | `CU25MisExpedientesTest` | HECHO |
 | H2.S2.M8 | Repetir el recorrido hasta que el caso salga de la lista | Con el aviso guardado, no aparece más | recorrido con servicios reales | HECHO |
+| H2.S2.M9 | Confirmar la anulación pide segundo factor, atado al acto, el expediente y su importe | Sin firma, con firma de otra cosa o repetida en otro expediente: `AP-CU25-28` | `CU25AnulacionConSegundoFactorTest`, suites de garantia e identidad, `pantalla-de-anulacion.spec.ts` | HECHO |
+| H2.S2.M10 | Proponer y confirmar dicen que anular no perdona la cuota | El texto se ve en los dos pasos | `pantalla-de-anulacion.spec.ts` | HECHO |
 
 #### H2.S2.M4 — supuestos tomados (2026-12-27, R-GAR-32)
 

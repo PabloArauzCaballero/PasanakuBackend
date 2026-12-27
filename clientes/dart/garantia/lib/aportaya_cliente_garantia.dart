@@ -18,6 +18,7 @@ export 'package:aportaya_cliente_garantia/src/model/devolucion_de_participante.d
 export 'package:aportaya_cliente_garantia/src/model/dinero.dart';
 export 'package:aportaya_cliente_garantia/src/model/dinero_entrada.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_apelacion.dart';
+export 'package:aportaya_cliente_garantia/src/model/entrada_confirmacion_de_anulacion.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_decision_de_anulacion.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_declaracion.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_descargo.dart';
