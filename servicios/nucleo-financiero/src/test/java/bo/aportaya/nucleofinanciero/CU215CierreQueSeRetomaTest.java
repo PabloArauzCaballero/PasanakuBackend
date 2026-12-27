@@ -71,7 +71,7 @@ class CU215CierreQueSeRetomaTest extends BaseDeReparto {
 
     @Test
     @DisplayName(
-            "Dado un grupo que terminó con el pago de un turno devuelto por el banco · Cuando Tesorería mira los cierres · Entonces ve que falta pagarlo y que los demás esperan, y al pagarlo todos cobran")
+            "Dado un grupo que terminó con el pago de un turno devuelto por el banco · Cuando Tesorería mira los cierres · Entonces ve que hay que pagarlo de nuevo o confirmar de quién es, y al pagarlo todos cobran")
     void unaDevueltaConDuenoFrenaALosDemas() {
         var c = cicloConRetiro();
         UUID grupo = c.a().grupo();

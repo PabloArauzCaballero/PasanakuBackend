@@ -78,10 +78,21 @@ Para destrabarlo, con `nucleo-financiero` ya en esta versión:
 3. `nucleo-financiero` suma solo lo que no sabía: el que ya lo tenía no cambia nada, así que se puede repetir con otra hora.
 4. Comprobar en los cierres por revisar que esos grupos salieron. Después se puede quitar la variable.
 
-### Un pago devuelto con dueño frena a los demás
+### Una entrega devuelta frena a los demás
 
-Mientras no se le pague de nuevo a quien lo tenía que cobrar, los demás de ese grupo no reciben lo suyo aunque haya plata: su parte no se
-puede calcular sin ese asiento. Al pagarle, todo cierra. Ahora Tesorería lo ve con su motivo. Pagar a los demás antes es una regla nueva:
+En los cierres por revisar se lee «El banco devolvió una entrega: hay que pagarla de nuevo o confirmar de quién es». Se intenta pagar por
+`entregas` (quién lo ordena es la decisión 1), y su respuesta dice cuál de las dos es:
+
+- **La acepta**: el turno tiene dueño. Al asentarse el pago, el grupo sigue solo.
+- **La rechaza con `AP-CU28-26`**: hoy ese turno no tiene dueño. **No insistir ni pagar por otro lado.** Mirar en `grupos` por qué:
+  1. Suena `ALR-72`, o el grupo está en su consulta: no se sabe si quien se retiró ya había cobrado. Seguir ese procedimiento. Si había
+     cobrado, el turno es suyo y se paga; si no, `grupos` avisa que no se hace y su plata entra al reparto.
+  2. No está ahí: `grupos` ya sabe que no se hace, y `nucleo-financiero` no lo tiene. Esperar una vuelta (10 minutos). Si sigue, el aviso lo
+     recibió una versión anterior: volver a mandarlo con `GRUPOS_REPARTO_REEMITIR_DESDE` (arriba).
+- **La rechaza con otro código**: es una condición del pago (la cuenta, los topes, la doble autorización). Se resuelve esa y se vuelve a pedir.
+
+Mientras no se resuelva, los demás de ese grupo no reciben lo suyo aunque haya plata: su parte no se
+puede calcular sin ese asiento. Tesorería lo ve con su motivo. Pagar a los demás antes es una regla nueva:
 queda como decisión.
 
 ### Condiciones antes de encender el proveedor

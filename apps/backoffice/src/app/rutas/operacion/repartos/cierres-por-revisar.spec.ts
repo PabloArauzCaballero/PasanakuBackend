@@ -22,10 +22,10 @@ describe('CierresPorRevisar · [UI contra HTTP simulado] CU-215', () => {
   beforeEach(() => (http = configurar()))
   const pedido = () => http.expectOne((r) => r.url === `${GW}/contabilidad/cierres-de-grupos`)
 
-  it('aceptado: una entrega devuelta dice que hay que pagarla y que los demás esperan', async () => {
+  it('aceptado: una entrega devuelta dice que hay que pagarla de nuevo o confirmar de quién es', async () => {
     const f = await montar(CierresPorRevisar, ['TESORERIA_OPERAR'])
     await responder(f, pedido(), { items: [DEVUELTA] })
-    for (const t of ['Falta pagar una entrega que el banco devolvió: los demás esperan', 'Todavía no se sabe']) expect(texto(f)).toContain(t)
+    for (const t of ['El banco devolvió una entrega: hay que pagarla de nuevo o confirmar de quién es', 'Todavía no se sabe']) expect(texto(f)).toContain(t)
   })
 
   it('aceptado: motivo en palabras e importe con moneda; donde falta el asiento no se inventa un cero', async () => {
