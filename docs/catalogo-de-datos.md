@@ -55,6 +55,27 @@
 | `url_pdf` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a pdf. | VARCHAR(255), obligatoria. | NINGUNA |
 | `fecha_generacion` | TIMESTAMPTZ | Marca temporal o fecha de generacion en `constancia_pago`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `corrida_pago_automatico`
+
+**Qué es.** La constancia de cada corrida del pago automático: de qué día, a qué hora, si terminó y qué pasó con las cuotas que miró.
+
+**Para qué sirve.** Quien lo encendió cree que su cuota se paga sola. Si una corrida no se hizo o dejó cuotas sin pedir, Operación tiene que enterarse ese mismo día (ALR-62).
+
+**Por qué existe.** Un número en la memoria del servicio se pierde al reiniciar, y con dos réplicas cada una tiene el suyo. Sin constancia no se distingue «no había nada que pedir» de «no corrió».
+
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `dia` | DATE | Atributo que representa dia en el modelo de `corrida_pago_automatico`. | DATE, obligatoria, índice b-tree. | NINGUNA |
+| `corrida_en` | TIMESTAMPTZ | Marca temporal o fecha de corrida en `corrida_pago_automatico`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `terminada` | BOOLEAN | Atributo que representa terminada en el modelo de `corrida_pago_automatico`. | BOOLEAN, obligatoria. | NINGUNA |
+| `pedidas` | INTEGER | Atributo que representa pedidas en el modelo de `corrida_pago_automatico`. | INTEGER, obligatoria. | NINGUNA |
+| `no_corresponde` | INTEGER | Atributo que representa no corresponde en el modelo de `corrida_pago_automatico`. | INTEGER, obligatoria. | NINGUNA |
+| `sin_datos` | INTEGER | Atributo que representa sin datos en el modelo de `corrida_pago_automatico`. | INTEGER, obligatoria. | NINGUNA |
+| `fallidas` | INTEGER | Atributo que representa fallidas en el modelo de `corrida_pago_automatico`. | INTEGER, obligatoria. | NINGUNA |
+
 ### `disputa_pago`
 
 **Qué es.** El reclamo formal sobre un pago: contracargo, desconocimiento del cargo, monto incorrecto.
@@ -549,7 +570,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Qué es.** La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
 
-**Para qué sirve.** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El cobro se pide **al vencer** la fecha límite de pago, y cada día mientras la cuota no esté en mora, solo si el saldo cubre la cuota **completa**; si no alcanza no se cobra nada, se le avisa y la cuota sigue por el camino normal (pago manual y mora). Es opcional y nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo). `encendido_por` es quien lo encendió: si la participación cambia de manos, a la persona nueva no se le cobra hasta que lo encienda ella. Vacío cuando está apagado y en las filas anteriores a esa columna, que no se cobran.
+**Para qué sirve.** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El cobro se pide **al vencer** la fecha límite de pago, y cada día mientras la cuota no esté en mora, solo si el saldo cubre la cuota **completa**; si no alcanza no se cobra nada, se le avisa y la cuota sigue por el camino normal (pago manual y mora). Es opcional y nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo). `encendido_por` es quien lo encendió: si la participación cambia de manos, a la persona nueva no se le cobra hasta que lo encienda ella. Vacío cuando la persona lo apaga y en las filas anteriores a esa columna, que no se cobran.
 
 **Por qué existe.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo no cobra dos veces.
 

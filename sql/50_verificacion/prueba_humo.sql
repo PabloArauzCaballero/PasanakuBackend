@@ -199,9 +199,10 @@ $q$);
 -- nucleo_financiero.control_saldo_contable (R-CTB-22) y mensaje_ticket, nota_ticket y evento_ticket de conversaciones
 -- (ADR-075) (2026-12-25).
 -- 90 → 91 al sellar auditoria.indicador_publicado (ADR-098): lo publicado a las áreas no cambia.
-SELECT CASE WHEN count(*) = 91
-            THEN 'OK    · R-AUD-01 las 91 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 91 tablas selladas' END
+-- 91 → 92 al sellar aportes.corrida_pago_automatico (ALR-62, 2026-12-27).
+SELECT CASE WHEN count(*) = 92
+            THEN 'OK    · R-AUD-01 las 92 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 92 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

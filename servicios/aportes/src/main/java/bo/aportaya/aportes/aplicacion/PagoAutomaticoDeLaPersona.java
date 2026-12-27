@@ -1,12 +1,16 @@
 package bo.aportaya.aportes.aplicacion;
 
+import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio.Preferencia;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +37,8 @@ public class PagoAutomaticoDeLaPersona {
     private final PertenenciaDelParticipante pertenencia;
     private final DatosAjenosDelPagoAutomatico ajenos;
     private final Outbox outbox;
+    private final AuditoriaRepositorio auditoria;
+    private final Reloj reloj;
     private final TransactionTemplate escritura;
 
     public PagoAutomaticoDeLaPersona(
@@ -41,12 +47,16 @@ public class PagoAutomaticoDeLaPersona {
             PertenenciaDelParticipante pertenencia,
             DatosAjenosDelPagoAutomatico ajenos,
             Outbox outbox,
+            AuditoriaRepositorio auditoria,
+            Reloj reloj,
             PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.repositorio = repositorio;
         this.pertenencia = pertenencia;
         this.ajenos = ajenos;
         this.outbox = outbox;
+        this.auditoria = auditoria;
+        this.reloj = reloj;
         this.escritura = new TransactionTemplate(transacciones);
     }
 
@@ -76,14 +86,44 @@ public class PagoAutomaticoDeLaPersona {
                     "El pago automatico todavia no esta disponible. Tu cuota no se cobra sola: pagala antes de su fecha.");
         }
         escritura.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
-            // Con la fila tomada: si estaba encendido por OTRA persona, para esta ya figuraba apagado.
-            boolean antes = repositorio.tomarSiSigueEncendidaPor(dsl, participanteId, ctx.usuarioId());
-            if (repositorio.fijar(dsl, participanteId, activo, ctx.usuarioId()) && antes != activo) {
-                avisar(dsl, participanteId, activo, ctx);
+            var previa = repositorio.tomar(dsl, participanteId).orElse(new Preferencia(false, null));
+            if (repositorio.fijar(dsl, participanteId, activo, ctx.usuarioId())) {
+                var nueva = new Preferencia(activo, activo ? ctx.usuarioId() : null);
+                if (!nueva.equals(previa)) {
+                    anotar(dsl, participanteId, previa, nueva, ctx);
+                }
+                // Si estaba encendido por OTRA persona, para esta ya figuraba apagado.
+                boolean antes = previa.activo() && ctx.usuarioId().equals(previa.encendidoPor());
+                if (antes != activo) {
+                    avisar(dsl, participanteId, activo, ctx);
+                }
             }
             return null;
         }));
         return Optional.of(activo);
+    }
+
+    /** Quien, cuando y que, en la misma transaccion: si hay que explicar un cobro, esta es la prueba de que lo pidio. */
+    private void anotar(
+            DSLContext dsl, UUID participanteId, Preferencia previa, Preferencia nueva, ContextoSesion ctx) {
+        auditoria.registrar(
+                dsl,
+                "preferencia_pago_automatico",
+                participanteId,
+                "CAMBIO_ESTADO",
+                ctx.usuarioId(),
+                ctx.rol(),
+                UUID.fromString(ctx.traza().id()),
+                json(previa),
+                json(nueva),
+                nueva.activo() ? "La persona encendio el pago automatico" : "La persona apago el pago automatico",
+                reloj.ahora().atOffset(ZoneOffset.UTC));
+    }
+
+    private static String json(Preferencia p) {
+        return p.encendidoPor() == null
+                ? "{\"activo\":%s}".formatted(p.activo())
+                : "{\"activo\":%s,\"encendidoPor\":\"%s\"}".formatted(p.activo(), p.encendidoPor());
     }
 
     /** En la misma transaccion (outbox): si no se guardo, no se avisa. Lo lee {@code notificaciones}. */

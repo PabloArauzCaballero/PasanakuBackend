@@ -1,7 +1,9 @@
 package bo.aportaya.aportes.aplicacion;
 
+import bo.aportaya.aportes.infraestructura.CorridaPagoAutomaticoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio.Candidata;
+import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio.Cursor;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -9,6 +11,8 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -26,8 +30,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * hasta entonces la cuota no figura pagada. Si no alcanza, el pago queda {@code RECHAZADO}; se avisa el primer fallo y el del
  * ultimo dia ({@link PagoAutomaticoRepositorio#rechazo}).
  *
- * <p>Un intento por cuota y por dia ({@link #claveDe}): otra replica u otra corrida devuelven el mismo pago. Cada cuota va en
- * su transaccion y el fallo de una no frena a las demas.
+ * <p>Un intento por cuota y por dia ({@link #claveDe}). Corre varias veces por dia: las siguientes piden solo lo que ese dia no
+ * se pudo pedir, por ejemplo porque {@code grupos} no contestaba. Cada cuota va en su transaccion y el fallo de una no frena a las
+ * demas.
  */
 @Service
 public class PagoAutomaticoAlVencer {
@@ -42,11 +47,23 @@ public class PagoAutomaticoAlVencer {
         return PagoAutomaticoRepositorio.CLAVE + dia;
     }
 
+    /**
+     * Con {@code grupos} contestando siempre en el limite de su espera, un lote entra en los 10 minutos del candado, que se renueva
+     * antes de cada uno.
+     */
+    static final int LOTE = 50;
+
+    private static final int PEDIDA = 0;
+    private static final int NO_CORRESPONDE = 1;
+    private static final int SIN_DATOS = 2;
+    private static final int FALLIDA = 3;
+
     /** Que paso con cada cuota candidata: {@code pedidas} espera el debito, no es «cobradas». */
     public record Resultado(int pedidas, int noCorresponde, int sinDatos, int fallidas) {}
 
     private final Datos datos;
     private final PagoAutomaticoRepositorio repositorio;
+    private final CorridaPagoAutomaticoRepositorio corridas;
     private final CU21PagarConSaldo pagarConSaldo;
     private final DatosAjenosDelPagoAutomatico ajenos;
     private final Reloj reloj;
@@ -55,59 +72,92 @@ public class PagoAutomaticoAlVencer {
     public PagoAutomaticoAlVencer(
             Datos datos,
             PagoAutomaticoRepositorio repositorio,
+            CorridaPagoAutomaticoRepositorio corridas,
             CU21PagarConSaldo pagarConSaldo,
             DatosAjenosDelPagoAutomatico ajenos,
             Reloj reloj,
             PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.repositorio = repositorio;
+        this.corridas = corridas;
         this.pagarConSaldo = pagarConSaldo;
         this.ajenos = ajenos;
         this.reloj = reloj;
         this.transaccion = new TransactionTemplate(transacciones);
     }
 
-    public Resultado correr(ContextoSesion sistema) {
+    /**
+     * De a {@link #LOTE} cuotas. Cada corrida deja su constancia, tambien la que se corta: es lo que mira ALR-62.
+     *
+     * @param antesDeCadaLote para renovar el candado; si falla, la corrida se corta ahi
+     */
+    public Resultado correr(ContextoSesion sistema, Runnable antesDeCadaLote) {
         var hoy = reloj.hoy();
-        var candidatas = transaccion.execute(t -> datos.conContexto(sistema, dsl -> repositorio.vencidas(dsl, hoy)));
-        int pedidas = 0;
-        int noCorresponde = 0;
-        int sinDatos = 0;
-        int fallidas = 0;
-        for (Candidata c : candidatas) {
+        var cuenta = new int[4];
+        try {
+            var desde = Cursor.INICIO;
+            List<Candidata> lote;
+            do {
+                antesDeCadaLote.run();
+                var cursor = desde;
+                lote = transaccion.execute(
+                        t -> datos.conContexto(sistema, dsl -> repositorio.vencidas(dsl, hoy, cursor, LOTE)));
+                for (Candidata c : lote) {
+                    cuenta[intentar(c, hoy, sistema)]++;
+                    desde = c.lugar();
+                }
+            } while (lote.size() == LOTE);
+        } catch (RuntimeException seCorto) {
             try {
-                // Se pregunta FUERA de la transaccion del cobro (invariante 6).
-                var titular = ajenos.titular(c.participanteId(), c.periodoId());
-                if (titular.isEmpty()) {
-                    sinDatos++;
-                } else if (!titular.get().periodoAbierto()
-                        || !titular.get().usuarioId().equals(c.encendidoPor())) {
-                    // El periodo cerro, o la participacion cambio de manos: la persona de hoy no confirmo nada.
-                    noCorresponde++;
-                } else if (pedir(c, titular.get(), hoy, sistema)) {
-                    pedidas++;
-                } else {
-                    noCorresponde++;
-                }
-            } catch (RuntimeException e) {
-                if (e instanceof ErrorDeNegocio negocio && YA_SE_PAGA.contains(negocio.codigo())) {
-                    noCorresponde++;
-                    continue;
-                }
-                fallidas++;
-                // Solo la clase: nunca montos ni personas (regla 90.2.1).
-                LOG.warn(
-                        "pago automatico: una cuota no se pudo pedir ({})",
-                        e.getClass().getSimpleName());
+                dejarConstancia(sistema, hoy, false, cuenta);
+            } catch (RuntimeException tampoco) {
+                // Sin base no hay constancia: ALR-62 lo ve igual, porque falta la de hoy.
+                seCorto.addSuppressed(tampoco);
             }
+            throw seCorto;
         }
-        return new Resultado(pedidas, noCorresponde, sinDatos, fallidas);
+        return dejarConstancia(sistema, hoy, true, cuenta);
+    }
+
+    private Resultado dejarConstancia(ContextoSesion sistema, LocalDate hoy, boolean terminada, int[] cuenta) {
+        var r = new Resultado(cuenta[PEDIDA], cuenta[NO_CORRESPONDE], cuenta[SIN_DATOS], cuenta[FALLIDA]);
+        var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        transaccion.executeWithoutResult(t -> datos.conContexto(sistema, dsl -> {
+            corridas.registrar(dsl, hoy, ahora, terminada, r.pedidas(), r.noCorresponde(), r.sinDatos(), r.fallidas());
+            return null;
+        }));
+        return r;
+    }
+
+    private int intentar(Candidata c, LocalDate hoy, ContextoSesion sistema) {
+        try {
+            // Se pregunta FUERA de la transaccion del cobro (invariante 6).
+            var titular = ajenos.titular(c.participanteId(), c.periodoId());
+            if (titular.isEmpty()) {
+                return SIN_DATOS;
+            }
+            // El periodo cerro, ya no participa, o la participacion cambio de manos: la persona de hoy no confirmo
+            // nada.
+            if (!titular.get().periodoAbierto() || !titular.get().usuarioId().equals(c.encendidoPor())) {
+                return NO_CORRESPONDE;
+            }
+            return pedir(c, titular.get(), hoy, sistema) ? PEDIDA : NO_CORRESPONDE;
+        } catch (RuntimeException e) {
+            if (e instanceof ErrorDeNegocio negocio && YA_SE_PAGA.contains(negocio.codigo())) {
+                return NO_CORRESPONDE;
+            }
+            // Solo la clase: nunca montos ni personas (regla 90.2.1).
+            LOG.warn(
+                    "pago automatico: una cuota no se pudo pedir ({})",
+                    e.getClass().getSimpleName());
+            return FALLIDA;
+        }
     }
 
     /**
-     * El importe es el que se leyo al elegirla: si cambio en el medio, se rechaza y manana se vuelve a mirar.
+     * El importe es el que se leyo al elegirla: si cambio en el medio, se rechaza y la corrida siguiente lo vuelve a mirar.
      *
-     * @return falso si la persona lo apago, o termino de pagar a mano, despues de que empezo la tanda. Se mira en la misma
+     * @return falso si otra replica ya la habia pedido hoy, o si la persona lo apago o termino de pagar a mano despues de que empezo la tanda. Se mira en la misma
      *     transaccion del cobro y con la preferencia tomada: apagarlo espera a que este cobro termine, y despues de apagado no se pide nada mas.
      */
     private boolean pedir(
@@ -119,11 +169,16 @@ public class PagoAutomaticoAlVencer {
                     sistema,
                     dsl -> repositorio.tomarSiSigueEncendidaPor(dsl, c.participanteId(), titular.usuarioId())
                             && repositorio.siguePendiente(dsl, c.obligacionId()));
-            if (sigue) {
-                pagarConSaldo.pagarConSaldo(
-                        claveDe(hoy), c.obligacionId(), Optional.of(c.pendiente()), true, titular.rotulo(), persona);
-            }
-            return sigue;
+            return sigue
+                    && pagarConSaldo
+                            .pagarConSaldo(
+                                    claveDe(hoy),
+                                    c.obligacionId(),
+                                    Optional.of(c.pendiente()),
+                                    true,
+                                    titular.rotulo(),
+                                    persona)
+                            .esNuevo();
         }));
     }
 }

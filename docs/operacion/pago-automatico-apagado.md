@@ -18,7 +18,7 @@ SELECT b.entidad_id AS participante_id, b.fecha_hora AS apagado_el, o.id AS obli
   FROM comun.bitacora_evento b
   LEFT JOIN aportes.obligacion_aporte o
     ON o.participante_id = b.entidad_id AND o.tipo = 'APORTE_PERIODICO' AND o.saldo_pendiente > 0
- WHERE b.entidad = 'preferencia_pago_automatico'
+ WHERE b.entidad = 'preferencia_pago_automatico' AND b.actor_rol = 'SISTEMA'
  ORDER BY b.fecha_hora, b.entidad_id, o.fecha_vencimiento;
 ```
 

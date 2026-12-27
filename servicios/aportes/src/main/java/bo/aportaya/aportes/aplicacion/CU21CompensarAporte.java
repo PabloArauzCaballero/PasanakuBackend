@@ -192,7 +192,7 @@ public class CU21CompensarAporte {
                 "{\"estado\":\"%s\",\"obligacionId\":\"%s\"}".formatted(a, pago.obligacionId()),
                 e.motivo(),
                 ahora);
-        var rechazo = automaticos.rechazo(dsl, pago.id());
+        var rechazo = automaticos.rechazo(dsl, pago.id(), reloj.hoy());
         outbox.emitir(
                 dsl,
                 new EventoDominio(

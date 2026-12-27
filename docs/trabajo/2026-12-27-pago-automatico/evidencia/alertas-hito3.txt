@@ -1,0 +1,12 @@
+$ python3 despliegue/alertas/probar_con_el_rol.py   (base con las semillas, como en CI)
+54 consultas con rol_alarmas: 0 fallas
+
+$ python3 -m unittest despliegue/alertas/test_avisos.py
+Ran 53 tests in 3.348s
+
+OK
+
+$ python3 despliegue/ensayos/alarmas/ensayo_metricas.py
+     29 OK
+
+Consultas de los procedimientos de ALR-61 y ALR-62, de la guía y de pago-automatico-apagado.md, corridas en la base: rc 0 en las ocho.

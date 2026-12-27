@@ -3,7 +3,7 @@
   "productor": "grupos",
   "version": 1,
   "estado": "VIGENTE desde 2026-12-27. Probado de los dos lados: aportes (TitularParaCobroPorHttpTest) y grupos (TitularParaCobroWebTest, con la base en TitularParaCobroRepositorioTest).",
-  "descripcion": "consultarTitularParaCobro. De madrugada, sin la sesion de nadie, aportes cobra las cuotas de quienes encendieron el pago automatico. Necesita saber quien es HOY la persona de esa participacion (puede haber cambiado de manos) y si el periodo admite el pago, con la misma regla que consultarAdmisibilidadDePago: solo el CANCELADO no. Uno CERRADO o LIQUIDADO si, porque la cuota se sigue debiendo. grupoNombre y periodoNumero son los del aviso del cobro (opcionales).",
+  "descripcion": "consultarTitularParaCobro. De madrugada, sin la sesion de nadie, aportes cobra las cuotas de quienes encendieron el pago automatico. Necesita saber quien es HOY la persona de esa participacion (puede haber cambiado de manos) y si el periodo admite el pago, con la misma regla que consultarAdmisibilidadDePago: solo el CANCELADO no. Uno CERRADO o LIQUIDADO si, porque la cuota se sigue debiendo. Ademas, si el GRUPO esta CANCELADO, periodoAbierto es falso aunque el periodo haya quedado abierto: sola no se cobra; a mano sigue igual. grupoNombre y periodoNumero son los del aviso del cobro (opcionales).",
   "identidades": {
     "SERVICIO_APORTES": "Authorization: Bearer <credencial de servicio de aportes>; cualquier otro rol, incluida la propia persona, 403"
   },
@@ -55,7 +55,7 @@
       },
       "respuesta": {
         "estado": 404,
-        "nota": "no existe, no es de ese grupo, o la persona se retiro o fue removida: no se cobra"
+        "nota": "no existe, no es de ese grupo, o la persona se retiro o fue removida: no se cobra. Sin cuerpo; un 404 CON cuerpo es de una ruta que no existe y aportes lo toma como que no contesto"
       }
     },
     {

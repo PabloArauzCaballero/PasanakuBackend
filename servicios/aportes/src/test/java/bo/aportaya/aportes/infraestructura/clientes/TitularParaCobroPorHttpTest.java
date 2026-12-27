@@ -142,7 +142,7 @@ class TitularParaCobroPorHttpTest {
 
     @Test
     @DisplayName(
-            "INVALIDO · otra participación, otro período, sin persona, ilegible, 403, 404, 500, demora o sin credencial: vacío")
+            "INVALIDO · otra participación, otro período, sin persona, ilegible, 403, 404 de una ruta que no existe, 500, demora o sin credencial: vacío")
     void invalido() throws Exception {
         arrancar();
         cuerpo = ejemplo("periodo-abierto");
@@ -190,5 +190,18 @@ class TitularParaCobroPorHttpTest {
                         RestClient.builder(), "http://x", "", ConfiguracionDeCircuito.porOmision(), SERVICIO))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("APORTES_SERVICIO_TELEFONO");
+    }
+
+    @Test
+    @DisplayName("LIMITE · el 404 del pacto, sin cuerpo, es una respuesta: no hay a quien cobrarle")
+    void yaNoParticipa() throws Exception {
+        arrancar();
+        estado = 404;
+        cuerpo = "";
+
+        var titular = adaptador(SERVICIO).titular(PARTICIPANTE, PERIODO).orElseThrow();
+
+        assertThat(titular.periodoAbierto()).isFalse();
+        assertThat(titular.usuarioId()).isNull();
     }
 }
