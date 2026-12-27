@@ -117,6 +117,15 @@ class CU11SimulacionDeOperacionTest extends BaseDeSimulacionDeOperacion {
                     "/socios/interno/" + negocio + "/freno",
                     200,
                     "{\"socioId\":\"%s\",\"frenado\":false,\"version\":1}".formatted(negocio));
+            // Lo acumulado de un negocio no sale por ningun camino sin las dos firmas de Tesoreria, tampoco por este (condicion 133).
+            assertThat(terminar(operador, retiro, "RECHAZADO", RETIROS).codigo())
+                    .isEqualTo("AP-CU11-23");
+            assertThat(estadoDe(retiro)).isEqualTo("AUTORIZADA");
+            dslFixtura.execute(
+                    "UPDATE nucleo_financiero.orden_retiro SET liberacion_propuesta_por = ?, liberacion_propuesta_en = now(), liberada_por = ?, liberada_en = now() WHERE id = ?",
+                    fixtura.usuario(),
+                    fixtura.usuario(),
+                    retiro);
             var ajeno = terminar(operador, retiro, "RECHAZADO", RETIROS);
             assertThat(ajeno.estado()).as(ajeno.crudo()).isEqualTo(200);
             assertThat(estadoDe(retiro)).isEqualTo("RECHAZADA");

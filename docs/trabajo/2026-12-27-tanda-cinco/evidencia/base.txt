@@ -1,0 +1,5 @@
+Base con el esquema de af3986e70, semillas mínimas y de desarrollo; después, aplicar.sql y sembrar.sql de esta rama, dos veces.
+Rama en c65c138e4. PostgreSQL 16.
+filas antes: 2674 · después de la primera: 2674 · después de la segunda: 2674
+diff del esquema (pg_dump -s ordenado) entre la actualizada y una nueva: vacío
+prueba de humo: 197 OK de 197 declaradas · 0 problemas
