@@ -1,0 +1,53 @@
+{
+  "servicio": "entregas",
+  "operacion": "consultarCuentaPorVerificar",
+  "metodo": "get",
+  "ruta": "/cuentas-bancarias/{cuentaId}/verificacion-operador",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "8defe751-60e6-4c2f-8d09-fb7eeed60380",
+        "numeroEnmascarado": "numeroEnmascarado",
+        "entidadFinanciera": "entidadFinanciera",
+        "tipoCuenta": "AHORRO",
+        "moneda": "BOB",
+        "estado": "PENDIENTE",
+        "huella": "7777777777777777777777777777777777777777777777777777777777777777"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "8defe751-60e6-4c2f-8d09-fb7eeed60380",
+        "numeroEnmascarado": "numeroEnmascarado",
+        "entidadFinanciera": "entidadFinanciera",
+        "tipoCuenta": "AHORRO",
+        "moneda": "BOB",
+        "estado": "PENDIENTE",
+        "huella": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "8defe751-60e6-4c2f-8d09-fb7eeed60380",
+        "numeroEnmascarado": "numeroEnmascarado",
+        "entidadFinanciera": "entidadFinanciera",
+        "tipoCuenta": "AHORRO",
+        "moneda": "BOB",
+        "estado": "PENDIENTE",
+        "huella": "7777777777777777777777777777777777777777777777777777777777777777"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU18-04",
+        "mensaje": "Verificacion fallida",
+        "detalle": {},
+        "trazaId": "traza-consultarCuentaPorVerificar-rechazo"
+      }
+    }
+  }
+}

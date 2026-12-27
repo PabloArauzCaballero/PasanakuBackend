@@ -63,8 +63,8 @@ class CU18CorregirNoSaltaControlesTest extends BaseDeCorreccion {
     }
 
     @Test
-    @DisplayName(
-            "limite · corregir una rechazada no toca la VERIFICADA principal, y al verificarla empieza su enfriamiento")
+    @DisplayName("Dada una cuenta VERIFICADA principal y otra RECHAZADA del mismo titular · Cuando corrige la rechazada y otro"
+            + " operador la verifica · Entonces la principal queda igual y la corregida espera su enfriamiento")
     void ajenaALaVerificada() {
         Cuenta principal = pendiente();
         var titular = contextoDe(principal.titularId());

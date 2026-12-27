@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · entregas",
-    "description": "# AportaYa · entregas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**26 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · entregas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**27 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -462,6 +462,79 @@
       ]
     },
     {
+      "name": "consultarCuentaPorVerificar · Los datos de una cuenta destino que un operador va a decidir",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/cuentas-bancarias/:cuentaId/verificacion-operador",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "cuentas-bancarias",
+            ":cuentaId",
+            "verificacion-operador"
+          ],
+          "variable": [
+            {
+              "key": "cuentaId",
+              "value": "{{cuentaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Los datos de una cuenta destino que un operador va a decidir\n\nLo que mira el operador antes de `verificarCuentaPorOperador`, con la `huella` que despues manda en `huellaRevisada`. Solo una cuenta PENDIENTE o EN_REVISION. Respuesta minima (96.5.3): el numero solo enmascarado, sin nombre ni documento del titular. Sesion BACKOFFICE con VERIFICACION_RESOLVER; el titular no mira aca la suya. La lectura queda en `comun.registro_acceso_datos` (90.2.7).\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `consultarCuentaPorVerificar` |\n| **Ruta** | `GET /api/v1/cuentas-bancarias/{cuentaId}/verificacion-operador` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU18-11` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 404, 409, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "verificarCuentaPorOperador · Un operador de backoffice decide la titularidad de una cuenta destino",
       "request": {
         "method": "POST",
@@ -498,10 +571,10 @@
             }
           ]
         },
-        "description": "## Un operador de backoffice decide la titularidad de una cuenta destino\n\nDecision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision, 409 AP-CU18-16 (R10-30).\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `verificarCuentaPorOperador` |\n| **Ruta** | `POST /api/v1/cuentas-bancarias/{cuentaId}/verificacion-operador` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU18-11` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Un operador de backoffice decide la titularidad de una cuenta destino\n\nDecision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision, 409 AP-CU18-16 (R10-30). Se decide lo que se vio (7.0.0): `huellaRevisada` es la `huella` de `consultarCuentaPorVerificar`, y si la cuenta cambio desde entonces es 409 AP-CU18-20 sin efecto.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `verificarCuentaPorOperador` |\n| **Ruta** | `POST /api/v1/cuentas-bancarias/{cuentaId}/verificacion-operador` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU18-11` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"decision\": \"VERIFICADA\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "raw": "{\n  \"huellaRevisada\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"decision\": \"VERIFICADA\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"

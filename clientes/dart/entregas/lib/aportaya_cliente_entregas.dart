@@ -12,6 +12,7 @@ export 'package:aportaya_cliente_entregas/src/auth/oauth.dart';
 export 'package:aportaya_cliente_entregas/src/api/default_api.dart';
 
 export 'package:aportaya_cliente_entregas/src/model/cuenta_por_confirmar.dart';
+export 'package:aportaya_cliente_entregas/src/model/cuenta_por_verificar.dart';
 export 'package:aportaya_cliente_entregas/src/model/desembolso_en_lista.dart';
 export 'package:aportaya_cliente_entregas/src/model/designar_cuenta_principal200_response.dart';
 export 'package:aportaya_cliente_entregas/src/model/dinero.dart';

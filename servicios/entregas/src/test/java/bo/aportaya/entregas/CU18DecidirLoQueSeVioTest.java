@@ -123,7 +123,7 @@ class CU18DecidirLoQueSeVioTest extends BaseDeCorreccion {
 
     @Test
     @DisplayName(
-            "limite · corregida y vuelta a los datos del principio después de otro rechazo: tampoco es la que se miró")
+            "rechaza · corregida y vuelta a los datos del principio después de otro rechazo: tampoco es la que se miró")
     void vueltaALosMismosDatos() {
         Cuenta c = rechazada();
         UUID id = c.cuentaId();
