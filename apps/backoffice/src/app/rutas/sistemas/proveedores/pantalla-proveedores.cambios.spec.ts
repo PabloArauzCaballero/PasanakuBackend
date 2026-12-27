@@ -10,6 +10,7 @@ import { Sesion } from '../../../nucleo/sesion'
 import { botonDe, escribir, pintar, textoDe } from '../../configuracion/mensajeria/formulario.apoyo'
 import { PUERTO_PROVEEDORES, type Proveedor } from '../dominio/puertos'
 import { CAMBIOS_DE_PROVEEDOR_HABILITADOS } from './dominio/cambios-de-proveedor'
+import { recursoDelPedido } from './dominio/recurso-del-pedido'
 import { PantallaProveedores } from './pantalla-proveedores'
 
 const GW = 'http://gw/api/v1'
@@ -81,7 +82,7 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     await pintar(fixture)
     expect(textoDe(raiz)).toContain('Nadie más lleva SMS')
     const desafio = http.expectOne(`${GW}/sesiones/desafios`)
-    expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-notificaciones', acto: 'CAMBIAR_PROVEEDOR_DE_MENSAJERIA', recurso: SMS })
+    expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-notificaciones', acto: 'CAMBIAR_PROVEEDOR_DE_MENSAJERIA', recurso: recursoDelPedido(SMS, 'APAGAR') })
     desafio.flush({ desafioId: 'd1', expiraEn: new Date(Date.now() + 300_000).toISOString(), tipoDeFactor: 'TOTP' })
     await pintar(fixture)
     escribir(raiz, 'Motivo', 'Mantenimiento programado')
@@ -95,6 +96,21 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     pedido.flush(pendiente(true), { status: 201, statusText: 'Created' })
     await pintar(fixture)
     expect(textoDe(raiz.querySelector('[role="status"] ap-alerta'))).toContain('queda esperando a otra persona')
+  })
+
+  it('límite: la prioridad se firma con el número escrito, y el código se pide recién cuando lo hay', async () => {
+    const { fixture, raiz, http } = await abrir()
+    boton(raiz, 'Ver la ficha de SMS local').click()
+    await pintar(fixture)
+    botonDe(raiz, 'Cambiar prioridad').click()
+    await pintar(fixture)
+    http.expectNone(`${GW}/sesiones/desafios`)
+    expect(botonDe(raiz, 'Pedir el código').disabled).toBe(true)
+    escribir(raiz, 'Prioridad nueva', '3')
+    await pintar(fixture)
+    botonDe(raiz, 'Pedir el código').click()
+    await pintar(fixture)
+    expect(http.expectOne(`${GW}/sesiones/desafios`).request.body.recurso).toBe(recursoDelPedido(SMS, 'PRIORIDAD', 3))
   })
 
   it('correcto: la segunda persona aprueba firmando ESE cambio', async () => {

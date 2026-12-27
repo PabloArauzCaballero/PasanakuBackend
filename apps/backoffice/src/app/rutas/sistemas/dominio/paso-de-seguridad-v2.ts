@@ -66,7 +66,7 @@ export const AUDIENCIA_SIN_MONTO = {
 const ACTOS_DE_DINERO_SIN_MONTO = {
   VERIFICAR_CUENTA_DESTINO: 'aportaya-entregas',
 } as const satisfies Partial<Record<`${Acto}`, `${Audiencia}`>>
-/** E6 (identidad 2.40.0) · Cambiar un proveedor de mensajería: recurso = el proveedor al proponer, el cambio al aprobar. */
+/** E6 (identidad 2.40.0) · Cambiar un proveedor de mensajería: recurso = la huella del pedido al proponer, el cambio al aprobar. */
 const ACTOS_DE_MENSAJERIA = {
   CAMBIAR_PROVEEDOR_DE_MENSAJERIA: 'aportaya-notificaciones',
 } as const satisfies Partial<Record<`${Acto}`, `${Audiencia}`>>

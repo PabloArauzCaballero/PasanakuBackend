@@ -74,16 +74,39 @@ class CU80PedidosConRolRealTest extends BaseDeNotificaciones {
         assertThat(otra).isFalse();
     }
 
+    @Test
+    @DisplayName("rechaza · la baja de un telefono, guardada con SMS o WHATSAPP, vale aunque el canal este apagado")
+    void laBajaDeUnTelefono() {
+        var consulta = new ConsultarSupresion(new Datos(dsl), new SupresionRepositorio());
+        var organizador = contextoDe(fixtura.usuario());
+
+        for (String canal : List.of("SMS", "WHATSAPP")) {
+            String telefono = "+5910" + UUID.randomUUID().toString().substring(0, 8);
+            darDeBaja(telefono, canal, "TODAS");
+            Boolean suprimido =
+                    transaccion.execute(e -> consulta.estaSuprimido(telefono, "INVITACION_GRUPO", organizador));
+            Boolean otro =
+                    transaccion.execute(e -> consulta.estaSuprimido(telefono + "0", "INVITACION_GRUPO", organizador));
+            assertThat(suprimido).as(canal).isTrue();
+            assertThat(otro).as(canal).isFalse();
+        }
+    }
+
     private static String darDeBaja(String categoria) {
         String correo = "pedido-" + UUID.randomUUID() + "@ejemplo.invalid";
+        darDeBaja(correo, "CORREO", categoria);
+        return correo;
+    }
+
+    private static void darDeBaja(String identificador, String canal, String categoria) {
         dslFixtura.execute(
                 """
                 INSERT INTO notificaciones.lista_supresion
                     (id, identificador, canal, motivo, categoria, activa, agregado_en, permanente)
-                VALUES (gen_random_uuid(), ?, 'CORREO', 'QUEJA_SPAM', ?, true, now(), false)
+                VALUES (gen_random_uuid(), ?, ?, 'QUEJA_SPAM', ?, true, now(), false)
                 """,
-                correo,
+                identificador,
+                canal,
                 categoria);
-        return correo;
     }
 }

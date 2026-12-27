@@ -3213,8 +3213,8 @@ components:
           format: uuid
           description: >-
             Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso
-            (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), el proveedor al
-            proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO,
+            (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del
+            pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO,
             RECHAZAR_RETIRO) o el recurso del acto de gobierno.
         monto:
           type: string

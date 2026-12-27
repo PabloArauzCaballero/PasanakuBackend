@@ -22,7 +22,7 @@ Escala a: `CONTABILIDAD`. Los dos reciben el aviso en la campana del backoffice.
 
 ## Recuperación
 
-- Automática con la próxima corrida buena. Lo que se contó deja de sonar a las 25 horas.
+- Automática con la próxima corrida buena. Lo que se contó deja de sonar a las 25 horas, aunque `erp` se reinicie en el medio.
 
 ## Validación
 

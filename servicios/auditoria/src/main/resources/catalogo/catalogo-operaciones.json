@@ -49535,7 +49535,7 @@
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), el proveedor al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO) o el recurso del acto de gobierno."
+          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO) o el recurso del acto de gobierno."
         },
         {
           "nombre": "monto",
@@ -65832,7 +65832,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Propone encender, apagar o cambiar la prioridad de un proveedor de mensajeria",
-    "explicacionNegocio": "Deja el cambio PENDIENTE: no se aplica hasta que OTRO operador lo apruebe. Exige ADMIN_PLATAFORMA y el segundo factor de quien propone (`evidenciaMfa`: step-up v2, audiencia aportaya-notificaciones, acto CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = el proveedor). Solo mensajeria: los proveedores de dinero y de identidad no se cambian por aca. AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) - AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) - AP-CU83-17 SIN_CONEXION_REAL (422) - AP-CU83-18 CLAVE_YA_USADA (409)",
+    "explicacionNegocio": "Deja el cambio PENDIENTE: no se aplica hasta que OTRO operador lo apruebe. Exige ADMIN_PLATAFORMA y el segundo factor de quien propone (`evidenciaMfa`: step-up v2, audiencia aportaya-notificaciones, acto CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = la huella del pedido: los primeros 16 bytes de SHA-256(\"cambio-de-proveedor-v1|<proveedorId>|<accion>|<prioridad o vacio>\") como UUID version 8). Solo mensajeria: los proveedores de dinero y de identidad no se cambian por aca. AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) - AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) - AP-CU83-17 SIN_CONEXION_REAL (422) - AP-CU83-18 CLAVE_YA_USADA (409)",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `proponerCambioDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

@@ -119,8 +119,23 @@ class CU104PuestaAlDiaTest extends EscenarioDeAnulacion {
         assertThat(dato(cobroId, "documentoId")).isEqualTo(dato(cuentaId, "documentoId"));
         assertThat(metricas.find("aportaya.erp.libro.control")
                         .tag("hallazgo", "fallos")
-                        .counter())
-                .isNull();
+                        .counter()
+                        .count())
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("reintento · los hallazgos de la alarma estan en cero desde el arranque: tras un reinicio, el primero se ve subir")
+    void medidasDesdeElArranque() {
+        control();
+        for (String hallazgo : List.of("sin_informar", "no_informado")) {
+            assertThat(metricas.find("aportaya.erp.libro.control")
+                            .tag("hallazgo", hallazgo)
+                            .counters())
+                    .as(hallazgo)
+                    .hasSize(4)
+                    .allMatch(c -> c.count() == 0);
+        }
     }
 
     @Test

@@ -45,8 +45,9 @@ env:
   BD_USUARIO_ADMIN: pasanaku
   BD_CLAVE_ADMIN: pasanaku
 
-# Los `timeout-minutes` son cerca del doble de la corrida mas larga medida (2026-12-27, 90 corridas), con un piso de 10: cortan un
-# runner colgado, no un trabajo lento. `e2e` no tiene corridas para medir. `dependencias` llama a un flujo ajeno y no admite el suyo.
+# Los `timeout-minutes` cortan un runner colgado, no un trabajo lento: quedan por encima de la corrida buena mas larga medida (2026-12-27),
+# cerca del doble cuando no estira de mas (codigo 24,6 min -> 45; portal-socios 51 min -> 60), con un piso de 10. `e2e` no tiene corridas para
+# medir. `dependencias` llama a un flujo ajeno y no admite el suyo.
 jobs:
   detectar-cambios:
     name: Detectar impacto del cambio
@@ -108,7 +109,7 @@ jobs:
   codigo:
     name: Formato, reglas propias y compilacion
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     needs: [detectar-cambios]
     if: ${{ needs.detectar-cambios.outputs.backend == 'true' }}
     # Con base: `check` y `compileJava` generan las clases de jOOQ introspeccionando la
@@ -728,7 +729,7 @@ jobs:
   portal-socios:
     name: Portal del socio — lint, test, build, E2E y capturas
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     needs: [detectar-cambios]
     steps:
       - uses: actions/checkout@v4

@@ -58,7 +58,7 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
             // recurso = la cuenta destino.
             "VERIFICAR_CUENTA_DESTINO", "aportaya-entregas",
             // E6 · notificaciones (CU-83, R-NOT-05): encender, apagar o priorizar un proveedor de mensajeria con dos
-            // personas; recurso = el proveedor al proponer, el cambio (inmutable) al aprobar.
+            // personas; recurso = la huella del pedido al proponer, el cambio (inmutable) al aprobar.
             "CAMBIAR_PROVEEDOR_DE_MENSAJERIA", "aportaya-notificaciones");
 
     /** Los actos de dinero que identidad firma, con la audiencia de su servicio (para la prueba de contrato). */

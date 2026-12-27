@@ -898,10 +898,11 @@ reglas:
     runbook: docs/operacion/alarmas/ALR-67-control-del-erp-incompleto.md
     fuente: prometheus
     # Lo primero, lo que el contador subio en 25 horas: abarca la ultima corrida, y calla una hora despues de la siguiente si salio bien.
+    # `increase` cuenta tambien lo anterior a un reinicio: erp publica cada contador en cero al arrancar.
     # Lo segundo, igual que ALR-15; esta medida nace en cero y no en NaN.
     detector: |
       count(
-        (sum((aportaya_erp_libro_control_total{hallazgo=~"fallos|sin_informar|no_informado"} - aportaya_erp_libro_control_total{hallazgo=~"fallos|sin_informar|no_informado"} offset 25h) >= 0 or aportaya_erp_libro_control_total{hallazgo=~"fallos|sin_informar|no_informado"}) > 0)
+        (sum(increase(aportaya_erp_libro_control_total{hallazgo=~"fallos|sin_informar|no_informado"}[25h])) > 0)
         or
         (group(present_over_time(aportaya_erp_libro_control_ultimo_exito_epoch_segundos[6d] offset 26h))
           unless (max(max_over_time(aportaya_erp_libro_control_ultimo_exito_epoch_segundos[26h])) > time() - 26 * 3600)))

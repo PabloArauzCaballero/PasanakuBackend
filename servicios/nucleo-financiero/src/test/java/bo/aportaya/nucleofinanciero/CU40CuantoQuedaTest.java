@@ -63,7 +63,7 @@ class CU40CuantoQuedaTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
-    @DisplayName("rechaza · el importe no queda en la bitacora ni en el evento, y el texto tampoco lo dice")
+    @DisplayName("rechaza · el importe no queda en la bitacora, y el texto tampoco lo dice (el evento: CU40Test)")
     void sinRastroDelImporte(CapturedOutput salida) {
         fixtura.limite("RETIRO", "ESTANDAR", "DIA", new BigDecimal("437.29"), null);
 
@@ -72,9 +72,5 @@ class CU40CuantoQuedaTest extends BaseDeTransferenciaConfirmada {
         assertThat(pasado.json().at("/detalle/disponible").asText()).isEqualTo("437.29");
         assertThat(pasado.json().path("mensaje").asText()).doesNotContain("437");
         assertThat(salida.getAll()).contains("AP-CU40-02").doesNotContain("437.29", "438.31");
-        assertThat(
-                        contar(
-                                "SELECT count(*)::int FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.limite_rechazo' AND payload::text LIKE '%437%'"))
-                .isZero();
     }
 }

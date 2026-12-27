@@ -1,6 +1,5 @@
 package bo.aportaya.notificaciones.aplicacion;
 
-import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -14,9 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
  * de baja no se le escribe, aunque quien invita no lo sepa**. La lista de supresion es
  * de este servicio y nadie mas la puede leer (invariante 11).
  *
- * <p>Se pregunta por los tres canales encendidos y alcanza con que uno este suprimido
- * para responder que si: quien pidio no recibir por el canal que usariamos, pidio no
- * recibir.
+ * <p>Cuentan las bajas de todos los canales, tambien los apagados: quien pregunta puede traer un telefono, y las bajas de un
+ * telefono quedan con SMS o WHATSAPP. Quien pidio no recibir por uno, pidio no recibir.
  *
  * <p>Una baja de {@code TODAS} vale para cualquier categoria, igual que al despachar ({@link DespachoDeAviso}): es la que
  * deja quien contesta «BAJA» (CU-82).
@@ -34,8 +32,6 @@ public class ConsultarSupresion {
 
     @Transactional(readOnly = true)
     public boolean estaSuprimido(String identificador, String categoria, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> Canal.encendidosPorOmision().stream()
-                .anyMatch(canal -> supresiones.estaSuprimido(dsl, identificador, canal, categoria)
-                        || supresiones.estaSuprimido(dsl, identificador, canal, "TODAS")));
+        return datos.conContexto(ctx, dsl -> supresiones.estaSuprimidoEnAlguno(dsl, identificador, categoria));
     }
 }

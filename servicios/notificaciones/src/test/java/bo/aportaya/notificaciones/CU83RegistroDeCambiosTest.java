@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones;
 
+import static bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.recursoDelPedido;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.notificaciones.aplicacion.GobernarProveedores.Pedido;
@@ -18,14 +19,14 @@ class CU83RegistroDeCambiosTest extends BaseDeCambiosDeProveedor {
     @DisplayName("rechaza: la misma clave con otro pedido o de otra persona es AP-CU83-18, y no devuelve lo ajeno")
     void claveDeOtroPedido() {
         UUID clave = UUID.randomUUID();
-        proponer(ana, Accion.APAGAR, null, IDENTIDAD.correcta(ana.usuarioId(), proveedor), clave);
+        proponer(ana, Accion.APAGAR, null, firma(ana, Accion.APAGAR, null), clave);
 
         rechaza(
                 "AP-CU83-18",
-                () -> proponer(ana, Accion.PRIORIDAD, 2, IDENTIDAD.correcta(ana.usuarioId(), proveedor), clave));
+                () -> proponer(ana, Accion.PRIORIDAD, 2, firma(ana, Accion.PRIORIDAD, 2), clave));
         rechaza(
                 "AP-CU83-18",
-                () -> proponer(beto, Accion.APAGAR, null, IDENTIDAD.correcta(beto.usuarioId(), proveedor), clave));
+                () -> proponer(beto, Accion.APAGAR, null, firma(beto, Accion.APAGAR, null), clave));
         assertThat(contar("SELECT count(*) FROM notificaciones.cambio_proveedor"))
                 .isEqualTo(1);
     }
@@ -38,7 +39,7 @@ class CU83RegistroDeCambiosTest extends BaseDeCambiosDeProveedor {
         UUID otro = nuevo(codigo + "_B", "SMS");
         var produccion = gobierno(false);
         var pedido = new Pedido(
-                proveedor, Accion.ENCENDER, null, "Encender el canal", IDENTIDAD.correcta(ana.usuarioId(), proveedor));
+                proveedor, Accion.ENCENDER, null, "Encender el canal", firma(ana, Accion.ENCENDER, null));
         rechaza("AP-CU83-17", () -> COMO_SERVICIO.execute(t -> produccion.proponer(pedido, UUID.randomUUID(), ana)));
 
         Cambio deAntes = proponer(ana, Accion.ENCENDER, null);
@@ -50,7 +51,7 @@ class CU83RegistroDeCambiosTest extends BaseDeCambiosDeProveedor {
 
         dslFixtura.execute("UPDATE notificaciones.proveedor_mensajeria SET activo = true WHERE id = ?", otro);
         var apagar =
-                new Pedido(otro, Accion.APAGAR, null, "Apagar el simulador", IDENTIDAD.correcta(ana.usuarioId(), otro));
+                new Pedido(otro, Accion.APAGAR, null, "Apagar el simulador", IDENTIDAD.correcta(ana.usuarioId(), recursoDelPedido(otro, Accion.APAGAR, null)));
         assertThat(COMO_SERVICIO
                         .execute(t -> produccion.proponer(apagar, UUID.randomUUID(), ana))
                         .estado())
