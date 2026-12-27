@@ -132,12 +132,30 @@ class CUAvisosDeUmbralTest extends BaseDeRegistroDeIndicadores {
         configurar(codigo, "SOBRE", "20", true);
 
         assertThat(mios()).singleElement().satisfies(u -> assertThat(u.valor()).isEqualByComparingTo("20"));
-        assertThat(en(() -> umbrales().listar(de(fixtura.usuario()), RIESGOS, 1, 50))
-                        .items())
+        assertThat(en(() -> umbrales().listar(de(fixtura.usuario()), 1, 50)).items())
                 .isEmpty();
-        assertThat(en(() -> umbrales().listar(de(persona), Set.of("Comercial"), 1, 50))
-                        .items())
-                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("límite: quien perdio el area ve su aviso y lo apaga, pero no lo cambia ni lo vuelve a encender")
+    void sinAreaSoloApaga() {
+        configurar(codigo, "SOBRE", "10", true);
+        var comercial = Set.of("Comercial");
+
+        en(() -> umbrales()
+                .configurar(
+                        new Pedido(codigo, "BOB", Umbral.Sentido.BAJO, BigDecimal.ONE, false), de(persona), comercial));
+
+        assertThat(mios()).singleElement().satisfies(u -> {
+            assertThat(u.activo()).isFalse();
+            assertThat(u.valor()).isEqualByComparingTo("10");
+        });
+        assertThatThrownBy(() -> en(() -> umbrales()
+                        .configurar(
+                                new Pedido(codigo, "BOB", Umbral.Sentido.SOBRE, BigDecimal.ONE, true),
+                                de(persona),
+                                comercial)))
+                .isInstanceOf(ErrorDeNegocio.class);
     }
 
     private void llega(Instant cuando, String cual, String valor, String periodo, boolean reconstruible) {
@@ -150,8 +168,10 @@ class CUAvisosDeUmbralTest extends BaseDeRegistroDeIndicadores {
                 new EvaluarUmbrales(
                         new AvisoDeUmbralRepositorio(),
                         new IndicadorRepositorio(),
+                        new TableroRepositorio(),
                         new Outbox("auditoria"),
-                        Reloj.fijo(cuando)),
+                        Reloj.fijo(cuando),
+                        Set.of("AUDITOR_INTERNO")),
                 Reloj.fijo(cuando),
                 new bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio());
         transaccion.executeWithoutResult(
@@ -167,7 +187,7 @@ class CUAvisosDeUmbralTest extends BaseDeRegistroDeIndicadores {
     }
 
     private List<Umbral> mios() {
-        return en(() -> umbrales().listar(de(persona), RIESGOS, 1, 50)).items();
+        return en(() -> umbrales().listar(de(persona), 1, 50)).items();
     }
 
     private static CU98AvisosDeUmbral umbrales() {

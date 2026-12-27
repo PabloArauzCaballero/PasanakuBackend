@@ -17,7 +17,7 @@ public enum AreaDeTablero {
     COMERCIAL,
     SISTEMAS;
 
-    private String permiso() {
+    public String permiso() {
         return "TABLERO_" + name() + "_VER";
     }
 
@@ -33,7 +33,7 @@ public enum AreaDeTablero {
 
     /** Las areas de quien pregunta. Los cargos que ven todo ven lo compartido con cualquiera. */
     public static Set<AreaDeTablero> de(String rol, Set<String> permisos, Set<String> cargosQueVenTodo) {
-        if (cargosQueVenTodo.contains(rol)) {
+        if (AreasVisibles.veTodo(rol, permisos, cargosQueVenTodo)) {
             return EnumSet.allOf(AreaDeTablero.class);
         }
         var suyas = EnumSet.noneOf(AreaDeTablero.class);

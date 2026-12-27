@@ -2,7 +2,7 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.nucleofinanciero.aplicacion.IndicadoresFinancieros;
+import bo.aportaya.nucleofinanciero.aplicacion.IndicadoresDePublicidad;
 import bo.aportaya.nucleofinanciero.infraestructura.IndicadoresDelMayorRepositorio;
 import bo.aportaya.plataforma.dominio.Indicador.Motivo;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -15,10 +15,11 @@ import org.junit.jupiter.api.Test;
 /** Tableros · ingresos por publicidad contra el mayor, con asientos sinteticos que se deshacen al terminar. */
 class CU24IndicadoresTest extends BaseDeIndicadoresDeTesoreria {
 
-    private final IndicadoresFinancieros financieros = new IndicadoresFinancieros(new IndicadoresDelMayorRepositorio());
+    private final IndicadoresDePublicidad publicitarios =
+            new IndicadoresDePublicidad(new IndicadoresDelMayorRepositorio());
 
     private Calculado publicidad(String periodo) {
-        return calcular(financieros, periodo).stream()
+        return calcular(publicitarios, periodo).stream()
                 .filter(c -> c.indicador().codigo().equals("INGRESOS_PUBLICIDAD")
                         && c.indicador().moneda() == Moneda.BOB)
                 .findFirst()

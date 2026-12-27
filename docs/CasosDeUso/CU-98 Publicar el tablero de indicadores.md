@@ -136,14 +136,17 @@ export const ErroresCU98 = {
 | `META_YA_APROBADA` | Una meta aprobada no cambia (409) |
 | `META_CAMBIO` | La propuesta cambió después de leerla (409) |
 
-**Metas** (`/indicadores/metas`). Propone el dueño del área (`TABLERO_COMPARTIR`, sobre indicadores que ve); aprueba
+**Metas** (`/indicadores/metas`). Las aprueba **Dirección** (cargo `DIRECCION`, decisión del dueño del 2026-12-27).
+Propone el dueño del área (`TABLERO_COMPARTIR`, sobre indicadores que ve); aprueba
 otra persona (`TABLERO_META_APROBAR`, que también tiene que ver el indicador). Las dos cosas antes de que empiece el
 período. Aprobada no cambia. Se arranca sin metas y el tablero muestra solo la aprobada.
 
 **Umbrales** (`/indicadores/avisos`). Cada persona fija uno por indicador (`SOBRE` o `BAJO`, estricto). Al registrar un
 valor se compara con el último **mensual que ven las áreas**; lo no publicado no avisa. Como máximo un aviso por persona,
 indicador y día, y el mismo valor del mismo mes no se repite. Se ve en el backoffice y llega por correo con el código y
-el nombre del indicador, sin valores (`auditoria.umbral_cruzado`, consumido por `notificaciones`).
+el nombre del indicador, sin valores (`auditoria.umbral_cruzado`, consumido por `notificaciones`). Antes de mandar,
+`notificaciones` le pregunta a `identidad` si la persona todavía tiene un permiso o cargo que vea ese indicador: quien
+perdió el área o el cargo no lo recibe, y puede ver su aviso y apagarlo.
 
 **Descarga** (`GET /indicadores/archivo?periodo&formato=CSV|PDF`). Mismo permiso, mismas áreas y misma regla de
 publicación que la pantalla: lo oculto sale sin número y con su motivo. `NO_ENTRA_EN_PDF`: se ofrece CSV.

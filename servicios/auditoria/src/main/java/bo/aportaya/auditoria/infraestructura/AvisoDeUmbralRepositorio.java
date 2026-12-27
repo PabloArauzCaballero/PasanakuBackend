@@ -4,7 +4,6 @@ import bo.aportaya.auditoria.dominio.Pagina;
 import bo.aportaya.auditoria.dominio.Umbral;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -55,22 +54,23 @@ public class AvisoDeUmbralRepositorio {
                 .map(AvisoDeUmbralRepositorio::aUmbral);
     }
 
-    public Pagina<Umbral> deLaPersona(
-            DSLContext dsl, UUID persona, Collection<String> codigos, int pagina, int limite) {
-        String[] visibles = codigos.toArray(String[]::new);
-        int total = dsl.fetchOne(
-                        "SELECT count(*) FROM auditoria.aviso_de_umbral WHERE persona_id = ? AND codigo = ANY(?)",
-                        persona,
-                        visibles)
+    public Pagina<Umbral> deLaPersona(DSLContext dsl, UUID persona, int pagina, int limite) {
+        int total = dsl.fetchOne("SELECT count(*) FROM auditoria.aviso_de_umbral WHERE persona_id = ?", persona)
                 .get(0, Integer.class);
         List<Umbral> avisos = dsl.fetch(
-                        COLUMNAS + " WHERE a.persona_id = ? AND a.codigo = ANY(?) ORDER BY a.codigo LIMIT ? OFFSET ?",
+                        COLUMNAS + " WHERE a.persona_id = ? ORDER BY a.codigo LIMIT ? OFFSET ?",
                         persona,
-                        visibles,
                         limite,
                         (pagina - 1) * limite)
                 .map(AvisoDeUmbralRepositorio::aUmbral);
         return new Pagina<>(avisos, total);
+    }
+
+    public void apagar(DSLContext dsl, UUID persona, String codigo) {
+        dsl.execute(
+                "UPDATE auditoria.aviso_de_umbral SET activo = false WHERE persona_id = ? AND codigo = ?",
+                persona,
+                codigo);
     }
 
     public List<Umbral> activosDe(DSLContext dsl, String codigo) {
