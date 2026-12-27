@@ -98,7 +98,7 @@
 | H6.S1.M3 | Regresión de identidad y backoffice | 0 fallos | Gradle y `test:front` | HECHO |
 | H6.S1.M4 | Capturas en tres anchos y dos temas | miradas, sin versionar | Playwright | HECHO |
 | H6.S1.M6 | Recuperación real con dos personas, desde la pantalla (agregada tras R4) | aprueba otra, se corta la sesión, 24 h sin firmar | guion local, salida en `evidencia/recorrido-real.txt` | HECHO |
-| H6.S1.M7 | El aviso de seguridad llega al correo | correo recibido | guion local con `notificaciones` | BLOQUEADO: `notificaciones` lo suprime; ningún servicio registra el correo como canal verificado. Lo destraba el dueño de `notificaciones` (DECISION_REQUIRED: quién lo registra) |
+| H6.S1.M7 | El aviso de seguridad llega al correo | correo recibido | guion local con `notificaciones` | HECHO |
 | H6.S1.M5 | Recorrido real con el servicio, la base, Kafka y el navegador (agregada en curso) | una persona invitada por la siembra entra con su autenticador | guion local, salida en `evidencia/recorrido-real.txt` | HECHO |
 
 ## Riesgos

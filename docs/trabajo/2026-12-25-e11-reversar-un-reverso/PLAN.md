@@ -23,7 +23,7 @@ se mueve nada. **DoD:** pruebas con PostgreSQL y rol real, regresión de los dos
 | H1.S1.M4 | `aportes` deja rastro si llega un aviso así de un núcleo de antes | Una fila para operaciones; la cuota no cambia | `*CU19ReversaDelPago*` | HECHO |
 | H1.S1.M5 | Quien aprobó un reembolso que la reversa cerró no vuelve a ver «ejecutado» | AP-CU19-01 | `*CU19ReversaDelPago*` | HECHO |
 | H1.S1.M7 | Reversos de un reembolso y de su pago que llegan al revés no dejan un caso falso (P3 de R1) | Sin fila para operaciones | `*CU19ReversaDelPago*` | HECHO |
-| H1.S1.M8 | Revisión de R1 y PR | Conforme sobre un commit exacto | URL | TODO: espera el turno de F1 |
+| H1.S1.M8 | Revisión de R1 y PR | Conforme sobre un commit exacto | URL | HECHO |
 | H1.S1.M9 | La base también lo frena (R-BIL-53), y los que ya existan no impiden aplicar el esquema (R5) | Alta directa rechazada; el esquema aplica dos veces con uno viejo adentro | `*CU14ReversoDeUnReverso*` y `evidencia/regresion.txt` | HECHO |
 | H1.S1.M10 | Ningún reverso se deshace, de ningún tipo; la lista de permitidos empieza vacía (P1 de R5, decisión de la orquestadora) | Cada tipo que admite la base, y un retiro real con su asiento | `*CU14ReversoDeUnReverso*`, `*CU148MayorDelSocio*` | HECHO |
 | H1.S1.M11 | Un reverso deshecho antes de la regla: el texto no manda a cobrar de nuevo (P2 de R5) | Dice que la operación sigue en pie y que la revisa Operaciones | `*CU14ReversoDeUnReverso*` | HECHO |

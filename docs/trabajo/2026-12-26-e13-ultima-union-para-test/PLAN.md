@@ -24,7 +24,7 @@
 | H1.S1.M3 | Compilar y regenerar | Sin errores ni generados viejos | `scripts/regenerar.sh`, `gradlew testClasses` | HECHO |
 | H1.S1.M4 | Backoffice | Tipos, lint, unitarias y build de producción | `yarn workspace @aportaya/backoffice …` | HECHO |
 | H1.S1.M5 | Las pantallas que dieron rojo entran con la fuente del CI | 0 fallas sin la fuente Inter | `playwright test` con `FONTCONFIG_FILE` | HECHO |
-| H1.S1.M6 | CI completo | En verde | CI de #1196 | TODO |
+| H1.S1.M6 | CI completo | En verde | CI de #1196 | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -31,7 +31,7 @@
 | H1.S1.M2 | Cuándo avisa | Borde de los cinco minutos; otro importe u otra persona, no; reversada, no; misma clave, la original | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*TransferenciaIgual*'` → 8 pruebas | HECHO |
 | H1.S1.M3 | A la vez | Seis iguales con claves distintas: sale una | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*TransferenciaIgual*'` → 8 pruebas | HECHO |
 | H1.S1.M4 | El QR no cambia | Pagar dos veces el QR estático de una persona sigue saliendo | `*CU12PagoPorQrIgual*` | HECHO |
-| H1.S1.M5 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido`, `lint`, `test:front` | A MEDIAS: las dirigidas y `testBarrido` pasan; falta `nucleo-financiero` completo, `lint` y `test:front` |
+| H1.S1.M5 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido`, `lint`, `test:front` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

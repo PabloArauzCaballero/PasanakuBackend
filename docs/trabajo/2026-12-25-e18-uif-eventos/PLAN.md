@@ -116,7 +116,7 @@ uso con `svc_cumplimiento`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S2.M1 | Página de formularios UIF en el backoffice | Solo la ve quien tiene el permiso | pruebas de `apps/backoffice` del módulo → verde | HECHO |
-| H2.S2.M2 | Prueba visual | Capturas inspeccionadas, consola sin errores | observación de las capturas publicadas como artifact | A MEDIAS |
+| H2.S2.M2 | Prueba visual | Capturas inspeccionadas, consola sin errores | observación de las capturas publicadas como artifact | HECHO |
 
 ## H3 — Los eventos no llevan datos sensibles y nadie delata
 **CA:** ningún evento de estos temas lleva condición PEP, nivel de riesgo ni montos; la persona no se entera.

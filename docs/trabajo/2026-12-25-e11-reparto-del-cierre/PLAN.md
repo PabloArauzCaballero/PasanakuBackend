@@ -70,7 +70,7 @@ sola vez y la billetera del grupo queda en cero.
 | H1.S4.M1 | Recorrido real con alguien que se va | B recibe 100, C recibe 100, grupo en 0, mayor cuadrado | `ciclo_central_recorrido.py --con-retiro` | HECHO |
 | H1.S4.M2 | Regresión y controles | 0 fallos | suites | HECHO |
 | H1.S4.M3 | (agregada, revisión de R1 en #1048) Varios pedidos de retiro a la vez | Uno creado; los demás, AP-CU65-01 | `*CU65RetiroContraElCiclo*` | HECHO |
-| H1.S4.M4 | PR | Abierto | URL | A MEDIAS: rama subida; espera el turno de F1 y a sus predecesores |
+| H1.S4.M4 | PR | Abierto | URL | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

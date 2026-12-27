@@ -24,7 +24,7 @@
 | H1.S1.M4 | Controles del CI en Python | Exit 0 | `scripts/verificar_*.py` | HECHO |
 | H1.S1.M5 | Clientes, simulado y front | 17 de 17 tareas | `yarn test:front` | HECHO |
 | H1.S1.M6 | Integración de los servicios que no toca el 2A | 0 fallas | `integrationTest --rerun` | HECHO |
-| H1.S1.M7 | Integración de los ocho servicios que cambian | 0 fallas en la punta final | `integrationTest --rerun` | A MEDIAS |
+| H1.S1.M7 | Integración de los ocho servicios que cambian | 0 fallas en la punta final | `integrationTest --rerun` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

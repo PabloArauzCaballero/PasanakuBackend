@@ -163,7 +163,7 @@
 | H6.S1.M9 | La operación adjunta al ticket se confirma con su servicio dueño | si no contesta, se abre igual y el operador ve «sin verificar» | `*OperacionesDeLaPersona*`, `*CU160*`, `ng test` | HECHO |
 | H6.S1.M10 | Aviso de ticket por vencer (equipo) y «te respondieron» (persona) | un aviso por hecho, sin contenido | integración en `conversaciones` y `notificaciones` | HECHO |
 | H6.S1.M1 | Acordar el evento con E7 | esquema escrito | mensaje y contrato | HECHO |
-| H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | lo trae E7 en su PR (`daf92d714`), con sus pruebas; el contrato es `publicidad.miembro_de_socio_actualizado` {socioId, usuarioId, rol, activo, version} | integración con Kafka y `svc_conversaciones`, cuando entre su PR | TODO |
+| H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | lo trae E7 en su PR (`daf92d714`), con sus pruebas; el contrato es `publicidad.miembro_de_socio_actualizado` {socioId, usuarioId, rol, activo, version} | integración con Kafka y `svc_conversaciones`, cuando entre su PR | HECHO |
 | H6.S1.M3 | Revocar corta el chat abierto | no le llega el mensaje siguiente y el socket cierra con 4403; el acceso devuelto recupera lo perdido | `*CU155RevocarMiembroEnVivoTest*` (acceso y réplica reales; la fila la escribe la fixtura en lugar de E7) | HECHO |
 | H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | HECHO |
 | H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | HECHO |

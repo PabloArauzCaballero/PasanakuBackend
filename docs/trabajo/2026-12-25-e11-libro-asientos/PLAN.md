@@ -91,7 +91,7 @@
 | H3.S1.M9 | (agregada, revisión de E9) La situación del asiento se ve en tablet sin desplazar y en móvil no se corta ningún importe | Lo exige la prueba visual | `playwright test visual-libro-de-asientos` | HECHO |
 | H3.S1.M10 | (agregada, revisión de E9) Las dos pruebas viejas mandan el segundo factor | Verde sin apagar la exigencia | `*CU13CU15CU16*` y `playwright.real.config.ts` | HECHO |
 | H3.S1.M11 | (agregada, P2 de R5) Una cobertura sana no figura como asiento que no coincide, y la entrega se compara con su movimiento | Cada tipo de operación real y el reverso de una cuota y de una cobertura salen limpios; con otro importe, no | `*CU192OperacionesReales*` | HECHO |
-| H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | A MEDIAS: reporte escrito; el PR espera el turno de F1 |
+| H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

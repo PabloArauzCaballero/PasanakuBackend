@@ -36,10 +36,10 @@
 | H1.S2.M1 | Bóveda y controles | 21 pasos en 0 | `.github/workflows/ci.yml`, trabajo `boveda` | HECHO |
 | H1.S2.M2 | Base, semillas y permisos | 5 pasos en 0 | ídem, trabajo `base` | HECHO |
 | H1.S2.M3 | Esquema dos veces sobre dev y test | Diferencia 0 con una base nueva | `pg_dump` comparado | HECHO |
-| H1.S2.M4 | Java: identidad, grupos, notificaciones y plataforma | 0 fallos | `./gradlew build integrationTest` de cada uno; el resto lo cubre el CI | A MEDIAS |
+| H1.S2.M4 | Java: identidad, grupos, notificaciones y plataforma | 0 fallos | `./gradlew build integrationTest` de cada uno; el resto lo cubre el CI | HECHO |
 | H1.S2.M7 | Corregir lo que la unión dejó en rojo | Contrato de alarmas e imágenes en verde | `:plataforma:comun-pruebas:contractTest`, `flutter test` | HECHO |
 | H1.S2.M5 | Web y portal | 0 fallos | `yarn lint`, `typecheck`, `test:front`, `test:a11y`, builds | HECHO |
-| H1.S2.M6 | App | 0 fallos | `flutter test --exclude-tags capturas` | A MEDIAS |
+| H1.S2.M6 | App | 0 fallos | `flutter test --exclude-tags capturas` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

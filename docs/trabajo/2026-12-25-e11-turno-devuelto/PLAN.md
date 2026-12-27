@@ -37,7 +37,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Regresión de `grupos` y controles | 0 fallos | suites completas | HECHO |
-| H1.S2.M2 | PR | Abierto | URL | A MEDIAS: rama subida, espera el turno de F1 |
+| H1.S2.M2 | PR | Abierto | URL | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

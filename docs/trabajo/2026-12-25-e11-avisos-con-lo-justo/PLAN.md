@@ -22,7 +22,7 @@
 | H1.S1.M2 | `desembolso_acreditado` con la persona que cobró | Es la beneficiaria; si no se sabe, el campo no va | `*CU133DesembolsoAutomatico*` | HECHO |
 | H1.S1.M3 | Pactos y esquemas de eventos | Lo ya exigido no cambia | `verificar_*` | HECHO |
 | H1.S1.M5 | (agregada) `ciclo_cerrado` con las personas que seguían en el grupo | Sin retirados, expulsados ni repetidos; quien está en mora, sí | `*CUCierreDelCiclo*` | HECHO |
-| H1.S1.M4 | Regresión de `grupos` y `entregas`, y PR | 0 fallos | suites y URL | A MEDIAS: regresión sin fallos; el PR espera el turno de F1 |
+| H1.S1.M4 | Regresión de `grupos` y `entregas`, y PR | 0 fallos | suites y URL | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

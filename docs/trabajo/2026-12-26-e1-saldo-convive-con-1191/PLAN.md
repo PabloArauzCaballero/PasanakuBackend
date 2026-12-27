@@ -25,4 +25,4 @@
 | H1.S1.M1 | El orden | Solo el 404 lleva al respaldo; la misma suma por los dos caminos | `*HechosPorHttp*`, `*HechosEnParalelo*`, `*EstadoGrupoPorGrupo*` | HECHO |
 | H1.S1.M2 | El respaldo no se cuelga | Diez personas con `aportes` colgado: nadie espera más que el plazo, y después no queda fila | `*EstadoGrupoPorGrupo*` | HECHO |
 | H1.S1.M3 | Medidas | Las tres variantes con 1, 16 y 50 grupos, y con `grupos` lento y caído | ensayo con los tres servicios | HECHO |
-| H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | TODO |
+| H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | HECHO |
