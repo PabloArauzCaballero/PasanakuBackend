@@ -100,7 +100,8 @@ public class SociosController extends RutasDelExpedienteDeSocio {
                 socioId,
                 usuarioId,
                 vinculos.getObject()
-                        .vinculado(socioId, usuarioId, meses, RutasDelExpedienteDeSocio.ipDeOrigen(), sesion.actual())));
+                        .vinculado(
+                                socioId, usuarioId, meses, RutasDelExpedienteDeSocio.ipDeOrigen(), sesion.actual())));
     }
 
     @Override

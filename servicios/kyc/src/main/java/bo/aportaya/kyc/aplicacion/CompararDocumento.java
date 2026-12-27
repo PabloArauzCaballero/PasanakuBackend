@@ -70,7 +70,8 @@ public class CompararDocumento {
                 .map(huellas::de)
                 .flatMap(Optional::stream)
                 .toList();
-        // La politica de fila deja ver el documento a su titular; quien puede preguntar lo decide la guardia de la ruta.
+        // La politica de fila deja ver el documento a su titular; quien puede preguntar lo decide la guardia de la
+        // ruta.
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
@@ -101,8 +102,8 @@ public class CompararDocumento {
             }
         }
         boolean todasComparables = !tenidas.isEmpty()
-                && tenidas.stream()
-                        .allMatch(h -> h.filter(x -> x.claveId().equals(claveId)).isPresent());
+                && tenidas.stream().allMatch(h -> h.filter(x -> x.claveId().equals(claveId))
+                        .isPresent());
         return mejor == Resultado.DISTINTO && !todasComparables ? Resultado.SIN_COMPARAR : mejor;
     }
 }

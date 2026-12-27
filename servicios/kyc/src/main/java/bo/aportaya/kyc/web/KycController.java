@@ -153,7 +153,7 @@ public class KycController implements KycApi {
         Traza.marcarCasoDeUso("CU-145", "comparar-documento");
         var resultado = comparacion.comparar(
                 cuerpo.getUsuarioId(), cuerpo.getDocumentos(), OrigenDeLaPeticion.ip(), sesion.actual());
-        return ResponseEntity.ok(new ResultadoDeComparacion(
-                ResultadoDeComparacion.ResultadoEnum.fromValue(resultado.name())));
+        return ResponseEntity.ok(
+                new ResultadoDeComparacion(ResultadoDeComparacion.ResultadoEnum.fromValue(resultado.name())));
     }
 }
