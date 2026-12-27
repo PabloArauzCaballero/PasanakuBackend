@@ -166,6 +166,13 @@ MAPA_COLUMNAS_EXACTAS = {
     "fecha": "Fecha calendario correspondiente al devengo o ejecución de la operación.",
     "resultado": "Desenlace, dictamen o veredicto de la evaluación o proceso ejecutado.",
     "severidad": "Nivel de gravedad o criticidad asignado al incidente, alerta o evento.",
+    # La unidad de cada porcentaje (condicion 147): la base guarda dos y no se distinguen por el numero.
+    "valor_porcentual": "Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %.",
+    "alicuota": "Alícuota del impuesto, como FRACCIÓN: 0.1300 es 13 %.",
+    "alicuota_aplicada": "Alícuota que se usó en ese cálculo, como FRACCIÓN: 0.1300 es 13 %.",
+    "comision_porcentual": "Comisión del proveedor en PORCENTAJE, no en fracción: 0.350 es 0,35 %.",
+    "valor_recargo": "Recargo por mora: en PORCENTAJE si el tipo es PORCENTUAL (2.00 es 2 %), o un importe si es FIJO.",
+    "quita_maxima_porcentaje": "Quita máxima que se puede ofrecer, en PORCENTAJE: 20.00 es 20 %.",
 }
 
 
