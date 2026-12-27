@@ -110,7 +110,7 @@ public class CU18RegistrarCuentaDestino {
     /** @param claveConfirmada la {@code clave} de la ligadura que la persona confirmo ({@link CuentaDestinoConfirmada}) */
     @Transactional
     public SalidaRegistro registrar(EntradaRegistro entrada, String claveConfirmada, ContextoSesion ctx) {
-        // Se calculan ANTES de tocar la base: el numero en claro no entra a ninguna consulta, ni a una que vaya a fallar.
+        // Antes de tocar la base: el numero en claro no entra a ninguna consulta, ni a una que vaya a fallar.
         // SEG-007: enmascarado, hash y cifrado salen del mismo numero, en el servidor.
         var protegido = NumeroDeCuentaProtegido.de(entrada.numeroEnClaro(), pimienta, versionLlave, llaveDeCifrado);
         var enmascarada = protegido.enmascarada();

@@ -10,20 +10,20 @@
 
 ## H1 — Las tres piezas en una rama
 **CA:** Dadas las tres piezas aprobadas, cuando se unen, entonces ninguna pierde lo suyo y la base de `dev` se actualiza sin tocar sus datos.
-**DoD:** los comandos de abajo. **Estado:** EN CURSO
+**DoD:** los comandos de abajo. **Estado:** HECHO
 
 ### H1.S1 — Unión, ajustes y comprobación
-**CA:** cada choque resuelto con las dos partes. **DoD:** los comandos de abajo. **Estado:** EN CURSO
+**CA:** cada choque resuelto con las dos partes. **DoD:** los comandos de abajo. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Unir las tres, con commits de fusión | Las tres y `dev` son antecesores | `git merge-base --is-ancestor` | TODO |
-| H1.S1.M2 | Generados al día | La segunda corrida no cambia nada | `bash scripts/regenerar.sh`, dos veces | TODO |
-| H1.S1.M3 | Base de `dev` con datos | Dos vueltas; la segunda no cambia nada | `sql/aplicar.sql` y `sembrar.sql` | TODO |
-| H1.S1.M4 | Cuatro ajustes de la revisión | Los dos de código fallan sin el cambio | `CU18RechazadaSinDecisionTest`, `dialogo-de-acto-correo.spec.ts` | TODO |
-| H1.S1.M5 | Compilar todo y probar donde hubo choque | 0 fallas | `./gradlew testClasses` y las pruebas de esos archivos | TODO |
-| H1.S1.M6 | Los 17 verificadores | Todos en verde | `scripts/verificar_*.py` | TODO |
-| H1.S1.M7 | Un único orden de despliegue | Cada dependencia entre piezas está en un paso | REPORTE | TODO |
+| H1.S1.M1 | Unir las tres, con commits de fusión | Las tres y `dev` son antecesores | `git merge-base --is-ancestor` | HECHO |
+| H1.S1.M2 | Generados al día | La segunda corrida no cambia nada | `bash scripts/regenerar.sh`, dos veces | HECHO |
+| H1.S1.M3 | Base de `dev` con datos | Dos vueltas; la segunda no cambia nada | `sql/aplicar.sql` y `sembrar.sql` | HECHO |
+| H1.S1.M4 | Cuatro ajustes de la revisión | Los dos de código fallan sin el cambio | `CU18RechazadaSinDecisionTest`, `dialogo-de-acto-correo.spec.ts` | HECHO |
+| H1.S1.M5 | Compilar todo y probar donde hubo choque | 0 fallas | `./gradlew testClasses` y las pruebas de esos archivos | HECHO |
+| H1.S1.M6 | Los 17 verificadores | Todos en verde | `scripts/verificar_*.py` | HECHO |
+| H1.S1.M7 | Un único orden de despliegue | Cada dependencia entre piezas está en un paso | REPORTE | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

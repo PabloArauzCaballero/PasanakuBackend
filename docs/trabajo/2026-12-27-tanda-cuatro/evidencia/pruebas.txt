@@ -1,0 +1,22 @@
+# Sin el ajuste
+CU18RechazadaSinDecisionTest > rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba > referencia PRUEBA:c1800000-0000-4000-8000-000000000009 FAILED
+CU18RechazadaSinDecisionTest > rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba > referencia c1800000-0000-4000-8000-000000000009 FAILED
+CU18RechazadaSinDecisionTest > rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba > referencia  FAILED
+9 tests completed, 3 failed
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 11 passed (12)
+
+# Con todo unido
+./gradlew spotlessApply testClasses (todos los modulos): BUILD SUCCESSFUL in 1m 32s
+primera corrida, entregas, contratos de alarmas y avisos: BUILD SUCCESSFUL in 1m 28s
+segunda corrida, catalogo de avisos, plantillas, erp y contratos de alarmas: BUILD SUCCESSFUL in 1m 41s
+Conteos (en notificaciones, solo los de la segunda):
+servicios/entregas/integrationTest 17 pruebas, 0 fallas
+plataforma/comun-pruebas/contractTest 16 pruebas, 0 fallas
+servicios/notificaciones/test 92 pruebas, 0 fallas
+servicios/notificaciones/integrationTest 42 pruebas, 0 fallas
+servicios/erp/integrationTest 9 pruebas, 0 fallas
+ensayo_metricas.py: 45 casos, salida 0 · test_avisos.py: 53, 0 fallas
+Vitest, sistemas y cuentas de destino:
+      Tests  418 passed (418)
+typecheck del backoffice: 0
