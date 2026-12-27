@@ -56812,9 +56812,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `cambiarMiFotoDePerfil`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `cambiarMiFotoDePerfil`.",
         "principal": true,
         "auditoria": false
       },
@@ -56898,9 +56898,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_consulta` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -62496,6 +62496,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "decision_de_acceso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
@@ -62507,14 +62515,6 @@
         "tabla": "rol_permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `rol_permiso` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "tope_de_consulta",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_consulta` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -62608,6 +62608,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "decision_de_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `permitirAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `permiso` al invocar `permitirAvisos`.",
@@ -62619,14 +62627,6 @@
         "tabla": "rol_permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `rol_permiso` al invocar `permitirAvisos`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "tope_de_consulta",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `permitirAvisos`.",
         "principal": true,
         "auditoria": false
       },
@@ -62747,6 +62747,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "decision_de_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `retirarPermisoDeAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `permiso` al invocar `retirarPermisoDeAvisos`.",
@@ -62758,14 +62766,6 @@
         "tabla": "rol_permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `rol_permiso` al invocar `retirarPermisoDeAvisos`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "tope_de_consulta",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `retirarPermisoDeAvisos`.",
         "principal": true,
         "auditoria": false
       },
@@ -62867,6 +62867,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "decision_de_acceso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
@@ -62878,14 +62886,6 @@
         "tabla": "rol_permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `rol_permiso` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "tope_de_consulta",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_consulta` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -65125,17 +65125,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "cuenta_servicio",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `decidirMedidaDeCuenta`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `decidirMedidaDeCuenta`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "politica_medida_cuenta",
+        "tabla": "cuenta_servicio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `decidirMedidaDeCuenta`.",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `decidirMedidaDeCuenta`.",
         "principal": true,
         "auditoria": false
       },
@@ -66094,17 +66094,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "cuenta_servicio",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `liberarEntregaRetenidaPorMedida`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `liberarEntregaRetenidaPorMedida`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "politica_medida_cuenta",
+        "tabla": "cuenta_servicio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `liberarEntregaRetenidaPorMedida`.",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `liberarEntregaRetenidaPorMedida`.",
         "principal": true,
         "auditoria": false
       },
@@ -66576,17 +66576,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -66742,17 +66742,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -66908,17 +66908,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -67019,17 +67019,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -67158,17 +67158,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
