@@ -58,8 +58,9 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
                 .doesNotContain(marca)
                 .doesNotContain("Exif"));
         var contenido = comoServicio(() -> imagenes.contenidoDeLaPieza(subida.id(), operadora));
-        assertThat(texto(contenido.datos())).doesNotContain(marca);
-        var vista = ImagenDeAnuncio.de(contenido.datos());
+        byte[] servida = contenido.datos(); // se entrega de corrido: se lee una sola vez
+        assertThat(texto(servida)).doesNotContain(marca);
+        var vista = ImagenDeAnuncio.de(servida);
         assertThat(vista.ancho()).isEqualTo(1200);
         assertThat(vista.alto()).isEqualTo(600);
     }

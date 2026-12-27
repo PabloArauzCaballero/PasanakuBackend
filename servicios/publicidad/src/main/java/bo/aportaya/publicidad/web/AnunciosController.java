@@ -27,7 +27,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -230,7 +230,8 @@ public class AnunciosController implements AnunciosApi {
                 .contentType(MediaType.parseMediaType(contenido.tipoMime()))
                 .cacheControl(CacheControl.maxAge(LA_IMAGEN_NO_CAMBIA).cachePrivate())
                 .header("X-Content-Type-Options", "nosniff")
-                .body(new ByteArrayResource(contenido.datos()));
+                .contentLength(contenido.abierto().bytes())
+                .body(new InputStreamResource(contenido.abierto().datos()));
     }
 
     private static byte[] bytes(MultipartFile archivo) {

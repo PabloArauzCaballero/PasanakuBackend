@@ -1,13 +1,17 @@
 package bo.aportaya.plataforma.archivos;
 
+import bo.aportaya.plataforma.dominio.CupoDeMemoria;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.LecturaPorTramos;
+import bo.aportaya.plataforma.dominio.MedidasDeFoto;
 import bo.aportaya.plataforma.dominio.PlazosDeSubida;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.StatObjectArgs;
+import io.minio.StatObjectResponse;
 import io.minio.http.HttpUtils;
 import io.minio.http.Method;
 import java.io.ByteArrayInputStream;
@@ -43,7 +47,14 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
 
     private final String bucket;
 
+    private final CupoDeMemoria cupo;
+
     public AlmacenS3Adaptador(String url, String usuario, String clave, String bucket) {
+        this(url, usuario, clave, bucket, CupoDeMemoria.DE_SUBIDAS);
+    }
+
+    AlmacenS3Adaptador(String url, String usuario, String clave, String bucket, CupoDeMemoria cupo) {
+        this.cupo = cupo;
         long porPaso = PlazosDeSubida.GUARDADO.toMillis();
         var http = HttpUtils.newDefaultHttpClient(PlazosDeSubida.CONEXION.toMillis(), porPaso, porPaso);
         var conTope = http.newBuilder().callTimeout(PlazosDeSubida.GUARDADO).build();
@@ -71,17 +82,16 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         ambito.exigirTipoAdmitido(tipo);
         // El peso y la huella que se devuelven son los de lo guardado, no los de lo que se mando (condicion 111).
         byte[] datos = ambito.quitaElRastro() ? sinRastro(recibido, tipo) : recibido;
+        if (ambito.quitaElRastro() && FotoSinRastro.esFoto(tipo) && !MedidasDeFoto.admite(datos, tipo)) {
+            throw new ErrorDeDominio("La foto es demasiado grande: hasta 8000 de lado y 25 millones de pixeles.");
+        }
 
         ClaveObjeto clave = nuevaClave(ambito, destino, tipo);
         try (InputStream flujo = new ByteArrayInputStream(datos)) {
             paraGuardar.putObject(PutObjectArgs.builder().bucket(bucket).object(clave.nombreEnBucket()).stream(
                             flujo, datos.length, -1)
                     .contentType(tipo)
-                    // El nombre original va como metadato, nunca como ruta; el de una foto de perfil no se guarda.
-                    .userMetadata(
-                            ambito == AmbitoArchivo.PERFIL
-                                    ? Map.of()
-                                    : Map.of("nombre-original", seguro(contenido.nombreOriginal())))
+                    .userMetadata(metadatos(ambito, contenido.nombreOriginal()))
                     .build());
         } catch (Exception e) {
             throw new ErrorDeDominio("No pudimos guardar el archivo. Probá de nuevo.", e);
@@ -92,18 +102,16 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
     @Override
     public ContenidoAlmacenado leer(ClaveObjeto clave) {
         try {
-            if (quitaElRastro(clave)) {
-                // Lo nuevo ya se guarda limpio; lo de antes se limpia aca, sin tocar el original.
-                byte[] original = original(clave);
-                String tipo = TipoPorContenido.detectar(original);
-                byte[] limpio = sinRastro(original, tipo);
-                return new ContenidoAlmacenado(new ByteArrayInputStream(limpio), limpio.length, tipo);
-            }
             var info = cliente.statObject(StatObjectArgs.builder()
                     .bucket(bucket)
                     .object(clave.nombreEnBucket())
                     .build());
-            return new ContenidoAlmacenado(abrir(clave), info.size(), info.contentType());
+            // De corrido lo ya limpio; lo de antes se limpia al entregarlo, sin tocar el original.
+            return quitaElRastro(clave) && !guardadoLimpio(info)
+                    ? limpiadoAlEntregar(clave, info.size())
+                    : new ContenidoAlmacenado(abrir(clave), info.size(), info.contentType());
+        } catch (ServicioNoDisponible sinLugar) {
+            throw sinLugar;
         } catch (Exception e) {
             throw new ErrorDeDominio("No encontramos ese archivo", e);
         }
@@ -114,9 +122,12 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
     public String urlTemporal(ClaveObjeto clave, Duration vigencia) {
         try {
             if (quitaElRastro(clave)) {
-                byte[] original = original(clave);
-                if (!Arrays.equals(original, sinRastro(original, TipoPorContenido.detectar(original)))) {
-                    throw new IllegalStateException("lleva datos del telefono: se entrega por el servicio, limpio");
+                var info = cliente.statObject(StatObjectArgs.builder()
+                        .bucket(bucket)
+                        .object(clave.nombreEnBucket())
+                        .build());
+                if (!guardadoLimpio(info)) {
+                    exigirSinRastro(clave, info.size());
                 }
             }
             return cliente.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
@@ -125,14 +136,15 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
                     .object(clave.nombreEnBucket())
                     .expiry((int) vigencia.toSeconds())
                     .build());
+        } catch (ServicioNoDisponible sinLugar) {
+            throw sinLugar;
         } catch (Exception e) {
             throw new ErrorDeDominio("No pudimos preparar el enlace del archivo", e);
         }
     }
 
     /**
-     * Lo que hay en la carpeta de alguien. Sirve para comprobar que el expediente
-     * esta completo sin abrir ninguna foto — listar nombres no es mirar cedulas.
+     * Lo que hay en la carpeta de alguien: comprueba el expediente sin abrir fotos (listar no es mirar).
      */
     @Override
     public java.util.List<ClaveObjeto> listar(AmbitoArchivo ambito, String carpeta) {
@@ -154,8 +166,7 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
 
     @Override
     public void marcarDeBaja(ClaveObjeto clave, String motivo) {
-        // Baja LOGICA: el objeto no se borra. Se le pone una etiqueta y el barrido de
-        // retencion es el unico que borra bytes, cuando vence el plazo.
+        // Baja LOGICA: se etiqueta; solo el barrido de retencion borra bytes, al vencer el plazo.
         try {
             cliente.setObjectTags(io.minio.SetObjectTagsArgs.builder()
                     .bucket(bucket)
@@ -197,6 +208,51 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         }
     }
 
+    private static final String LIMPIO = "sin-rastro";
+
+    private static Map<String, String> metadatos(AmbitoArchivo ambito, String nombreOriginal) {
+        var datos = new java.util.HashMap<String, String>();
+        if (ambito.quitaElRastro()) {
+            datos.put(LIMPIO, "1");
+        }
+        // El nombre original va como metadato, nunca como ruta; el de una foto de perfil no se guarda.
+        if (ambito != AmbitoArchivo.PERFIL) {
+            datos.put("nombre-original", seguro(nombreOriginal));
+        }
+        return datos;
+    }
+
+    private static boolean guardadoLimpio(StatObjectResponse info) {
+        return info.userMetadata() != null && "1".equals(info.userMetadata().get(LIMPIO));
+    }
+
+    /** Limpiar es tenerlo entero en memoria: con lugar en el cupo hasta que se termine de entregar. */
+    private ContenidoAlmacenado limpiadoAlEntregar(ClaveObjeto clave, long bytes) throws Exception {
+        var lugar = cupo.tomar(bytes);
+        try {
+            byte[] original = original(clave);
+            String tipo = TipoPorContenido.detectar(original);
+            byte[] limpio = sinRastro(original, tipo);
+            return new ContenidoAlmacenado(
+                    new FlujoConLugar(new ByteArrayInputStream(limpio), lugar), limpio.length, tipo);
+        } catch (Exception fallo) {
+            lugar.close();
+            throw fallo;
+        }
+    }
+
+    private void exigirSinRastro(ClaveObjeto clave, long bytes) throws Exception {
+        var lugar = cupo.tomar(bytes);
+        try {
+            byte[] original = original(clave);
+            if (!Arrays.equals(original, sinRastro(original, TipoPorContenido.detectar(original)))) {
+                throw new IllegalStateException("lleva datos del telefono: se entrega por el servicio, limpio");
+            }
+        } finally {
+            lugar.close();
+        }
+    }
+
     private InputStream abrir(ClaveObjeto clave) throws Exception {
         return cliente.getObject(GetObjectArgs.builder()
                 .bucket(bucket)
@@ -231,7 +287,7 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         }
     }
 
-    /** Metadato de S3: solo ASCII imprimible, y corto. */
+    /** Metadato de S3: ASCII imprimible y corto. */
     private static String seguro(String texto) {
         if (texto == null) {
             return "";

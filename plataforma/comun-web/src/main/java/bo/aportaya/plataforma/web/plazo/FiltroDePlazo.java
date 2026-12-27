@@ -41,7 +41,8 @@ public class FiltroDePlazo extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest peticion) {
         String clave = peticion.getHeader(FiltroDeIdempotenciaPersistida.CABECERA);
-        return clave == null || clave.isBlank();
+        // Una lectura no se retiene: retenerla guardaria en memoria el archivo entero que entrega.
+        return clave == null || clave.isBlank() || "GET".equals(peticion.getMethod());
     }
 
     @Override

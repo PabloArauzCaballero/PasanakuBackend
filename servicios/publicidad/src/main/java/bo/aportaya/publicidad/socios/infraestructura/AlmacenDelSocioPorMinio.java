@@ -152,6 +152,15 @@ public class AlmacenDelSocioPorMinio implements AlmacenDelSocio {
         });
     }
 
+    @Override
+    public Abierto abrir(String claveObjeto) {
+        return protegida("no se pudo leer el objeto", () -> {
+            var flujo = cliente.getObject(
+                    GetObjectArgs.builder().bucket(bucket).object(claveObjeto).build());
+            return new Abierto(flujo, Long.parseLong(flujo.headers().get("Content-Length")));
+        });
+    }
+
     private <T> T protegida(String motivo, Callable<T> llamada) {
         if (cliente == null) {
             throw new AlmacenNoDisponible("almacen de archivos sin configurar", null);

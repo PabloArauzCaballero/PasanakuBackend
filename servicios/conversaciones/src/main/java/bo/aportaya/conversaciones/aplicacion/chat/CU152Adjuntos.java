@@ -18,6 +18,7 @@ import bo.aportaya.plataforma.archivos.TipoPorContenido;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.CupoDeMemoria;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import java.io.ByteArrayInputStream;
 import java.time.Duration;
 import java.util.UUID;
@@ -156,6 +157,8 @@ public class CU152Adjuntos {
         try {
             String url = almacenDisponible().urlTemporal(ClaveObjeto.de(a.claveObjeto()), vigenciaDeUrl);
             return new UrlDeAdjunto(url, tx.ahora().plus(vigenciaDeUrl));
+        } catch (ServicioNoDisponible sinLugar) {
+            throw sinLugar;
         } catch (RuntimeException caida) {
             throw ErroresDelChat.almacenNoDisponible();
         }
@@ -167,6 +170,8 @@ public class CU152Adjuntos {
         try {
             var c = almacenDisponible().leer(ClaveObjeto.de(a.claveObjeto()));
             return new Contenido(c.datos(), c.bytes(), a.tipoDetectado());
+        } catch (ServicioNoDisponible sinLugar) {
+            throw sinLugar;
         } catch (RuntimeException caida) {
             throw ErroresDelChat.almacenNoDisponible();
         }

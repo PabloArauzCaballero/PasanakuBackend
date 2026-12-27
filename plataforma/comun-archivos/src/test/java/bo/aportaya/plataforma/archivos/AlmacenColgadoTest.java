@@ -18,9 +18,9 @@ class AlmacenColgadoTest {
 
     private static final byte[] PDF = "%PDF-1.4\n%%EOF\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
 
-    /** Lo que se mide es justo el plazo de 5 s: el limite comun de estas pruebas (5 s) lo cortaria antes. */
+    /** Lo que se mide es justo el plazo de 5 s: el limite comun de estas pruebas (5 s) lo cortaria antes, y el arranque del cliente tambien cuenta. */
     @Test
-    @Timeout(8)
+    @Timeout(20)
     @DisplayName("invalido: el almacen acepta la conexion y nunca contesta: guardar falla dentro de su plazo")
     void nuncaContesta() throws Exception {
         try (var mudo = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {

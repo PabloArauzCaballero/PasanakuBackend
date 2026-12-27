@@ -6,7 +6,6 @@ import bo.aportaya.publicidad.dominio.ImagenDeLaTienda;
 import bo.aportaya.publicidad.infraestructura.ImagenesDeLaTiendaRepositorio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
-import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -18,7 +17,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class ImagenesDeLaTienda {
 
-    public record Imagen(byte[] datos, String tipo) {}
+    public record Imagen(AlmacenDelSocio.Abierto abierto, String tipo) {
+        public Imagen(byte[] datos, String tipo) {
+            this(AlmacenDelSocio.Abierto.de(datos), tipo);
+        }
+
+        /** La imagen entera, para quien la mira por dentro. Se puede pedir una sola vez. */
+        public byte[] datos() {
+            return abierto.todo();
+        }
+    }
 
     private final TransaccionDeSocios tx;
     private final ImagenesDeLaTiendaRepositorio imagenes;
@@ -46,7 +54,6 @@ public class ImagenesDeLaTienda {
         if (!ImagenDeLaTienda.servible(objeto)) {
             return Optional.empty();
         }
-        byte[] datos = almacen.leer(objeto);
-        return TipoRealDeArchivo.de(datos).filter(t -> t.startsWith("image/")).map(tipo -> new Imagen(datos, tipo));
+        return ImagenAbierta.de(almacen.abrir(objeto)).map(i -> new Imagen(i.abierto(), i.tipo()));
     }
 }

@@ -160,7 +160,9 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
                         HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"documento-" + documentoId + "." + extension + "\"")
                 .header("X-Content-Type-Options", "nosniff")
-                .body(new ByteArrayResource(contenido.datos()));
+                .contentLength(contenido.abierto().bytes())
+                .body(new org.springframework.core.io.InputStreamResource(
+                        contenido.abierto().datos()));
     }
 
     @Override

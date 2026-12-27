@@ -66,7 +66,16 @@ public class DocumentosDelExpediente {
         this.reloj = reloj;
     }
 
-    public record Contenido(byte[] datos, String tipoContenido) {}
+    public record Contenido(AlmacenDelSocio.Abierto abierto, String tipoContenido) {
+        public Contenido(byte[] datos, String tipoContenido) {
+            this(AlmacenDelSocio.Abierto.de(datos), tipoContenido);
+        }
+
+        /** El documento entero, para quien lo mira por dentro. Se puede pedir una sola vez. */
+        public byte[] datos() {
+            return abierto.todo();
+        }
+    }
 
     private record Guardado(String claveObjeto, String tipo, int bytes, String huella) {}
 
@@ -167,7 +176,7 @@ public class DocumentosDelExpediente {
         });
         try {
             return new Contenido(
-                    almacen.leer(guardado.documento().claveObjeto()),
+                    almacen.abrir(guardado.documento().claveObjeto()),
                     guardado.documento().tipoContenido());
         } catch (AlmacenDelSocio.ArchivoInexistente falta) {
             throw ErrorDeSocio.noEncontrado();

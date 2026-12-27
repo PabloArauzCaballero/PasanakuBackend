@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.dominio;
 
+import bo.aportaya.plataforma.dominio.MedidasDeFoto;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -19,10 +20,6 @@ import javax.imageio.stream.MemoryCacheImageInputStream;
  */
 public final class MedidasDeImagen {
 
-    /** 25 millones de pixeles: el doble de la foto de un telefono comun; la app las manda mucho mas chicas. */
-    private static final long PIXELES_ADMITIDOS = 25_000_000L;
-
-    private static final int LADO_ADMITIDO = 8_000;
     private static final int LADO_DE_LA_PRUEBA = 256;
 
     private MedidasDeImagen() {}
@@ -35,21 +32,13 @@ public final class MedidasDeImagen {
         }
     }
 
-    private static boolean cabe(long ancho, long alto) {
-        return ancho > 0
-                && alto > 0
-                && ancho <= LADO_ADMITIDO
-                && alto <= LADO_ADMITIDO
-                && ancho * alto <= PIXELES_ADMITIDOS;
-    }
-
     private static boolean decodifica(byte[] datos, String tipo) throws IOException {
         ImageReader lector = ImageIO.getImageReadersByMIMEType(tipo).next();
         try (var flujo = new MemoryCacheImageInputStream(new ByteArrayInputStream(datos))) {
             lector.setInput(flujo, true, true);
             int ancho = lector.getWidth(0);
             int alto = lector.getHeight(0);
-            if (!cabe(ancho, alto)) {
+            if (!MedidasDeFoto.caben(ancho, alto)) {
                 return false;
             }
             int salto = Math.max(1, Math.max(ancho, alto) / LADO_DE_LA_PRUEBA);
@@ -83,11 +72,13 @@ public final class MedidasDeImagen {
 
     private static boolean medidas(ByteBuffer b, String trozo, int en) {
         return switch (trozo) {
-            case "VP8X" -> cabe(1L + tresBytes(b, en + 4), 1L + tresBytes(b, en + 7));
-            case "VP8 " -> tresBytes(b, en + 3) == 0x2A019D && cabe(catorceBits(b, en + 6), catorceBits(b, en + 8));
+            case "VP8X" -> MedidasDeFoto.caben(1L + tresBytes(b, en + 4), 1L + tresBytes(b, en + 7));
+            case "VP8 " ->
+                tresBytes(b, en + 3) == 0x2A019D && MedidasDeFoto.caben(catorceBits(b, en + 6), catorceBits(b, en + 8));
             case "VP8L" -> {
                 int medidas = b.getInt(en + 1);
-                yield b.get(en) == 0x2F && cabe(1L + (medidas & 0x3FFF), 1L + ((medidas >> 14) & 0x3FFF));
+                yield b.get(en) == 0x2F
+                        && MedidasDeFoto.caben(1L + (medidas & 0x3FFF), 1L + ((medidas >> 14) & 0x3FFF));
             }
             default -> true;
         };

@@ -18,6 +18,7 @@ import bo.aportaya.plataforma.archivos.TipoPorContenido;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import java.io.ByteArrayInputStream;
 import java.util.Arrays;
 import java.util.UUID;
@@ -112,6 +113,8 @@ public class AdjuntosDelTicket {
         try {
             var contenido = disponible().leer(ClaveObjeto.de(a.getClaveObjeto()));
             return new FotoDelTicket(contenido.datos(), contenido.bytes(), a.getTipoDetectado());
+        } catch (ServicioNoDisponible sinLugar) {
+            throw sinLugar;
         } catch (RuntimeException caida) {
             throw ErroresDeSoporte.almacenNoDisponible();
         }

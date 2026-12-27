@@ -102,9 +102,8 @@ public abstract class PerfilController extends InvitacionesController {
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Void> cambiarMiFotoDePerfil(MultipartFile archivo) {
         Traza.marcarCasoDeUso("CU-07", "foto-de-perfil");
-        try {
-            fotoDePerfil.cambiar(
-                    sesion.actual(), archivo.getInputStream(), archivo.getSize(), archivo.getOriginalFilename());
+        try (var datos = archivo.getInputStream()) { // se cierra tambien ante un rechazo
+            fotoDePerfil.cambiar(sesion.actual(), datos, archivo.getSize(), archivo.getOriginalFilename());
         } catch (java.io.IOException e) {
             throw new bo.aportaya.plataforma.dominio.ErrorDeDominio(
                     "Se corto la subida de la foto. Probá de nuevo.", e);
