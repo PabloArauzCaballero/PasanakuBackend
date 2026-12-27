@@ -224,8 +224,10 @@ public class ListadosDeTercerosRepositorio {
     /** CU-211 · Si la primera aprobacion de la factura pidio otra firma, ya dada o no. */
     public boolean pideSegundaFirma(DSLContext dsl, UUID facturaId) {
         return dsl.fetchOne(
-                        "SELECT EXISTS (SELECT 1 FROM erp.aprobacion_factura_proveedor"
-                                + " WHERE factura_proveedor_id = ? AND exige_segunda)",
+                        """
+                        SELECT EXISTS (SELECT 1 FROM erp.aprobacion_factura_proveedor
+                                        WHERE factura_proveedor_id = ? AND exige_segunda)
+                        """,
                         facturaId)
                 .get(0, Boolean.class);
     }

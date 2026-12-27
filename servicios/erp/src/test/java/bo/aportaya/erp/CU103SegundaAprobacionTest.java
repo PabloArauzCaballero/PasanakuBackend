@@ -50,7 +50,9 @@ class CU103SegundaAprobacionTest extends EscenarioDeCompraGrande {
     }
 
     @Test
-    @DisplayName("quien solo firma ve las que piden segunda firma, antes y despues de darla, y ninguna otra")
+    @DisplayName(
+            "Dado quien solo da la segunda firma de las compras grandes · Cuando quien solo firma mira las facturas, sus"
+                    + " pagos o su archivo · Entonces ve las que piden segunda firma, antes y después de darla, y ninguna otra")
     void alcanceDeQuienFirma() {
         UUID grande = cargada("5000.00");
         UUID menor = cargada("4999.99");

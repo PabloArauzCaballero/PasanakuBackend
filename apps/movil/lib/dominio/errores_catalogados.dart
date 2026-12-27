@@ -1,6 +1,4 @@
-/// Textos de los errores que el backend cataloga desde 2026-10-15: el dato que ya
-/// tiene cuenta en CU-01 y las fallas de la base sin regla (`AP-BD-0n`). Aparte de
-/// `errores.dart` para que cada archivo siga legible de un vistazo.
+/// Textos de errores que el backend cataloga, aparte de `errores.dart`.
 library;
 
 import 'errores_de_grupos.dart';
