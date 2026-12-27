@@ -6668,6 +6668,35 @@ CREATE TRIGGER tg_movimiento_contable_sincroniza_saldo
   AFTER INSERT ON movimiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_sincronizar_saldo();
 
+-- R-CTB-61 · un mes no se cierra con una nota de crédito sin asentar: la corrección recibida ese mes que no tiene su nota, o la
+-- nota emitida ese mes que el libro no tiene. Solo mira el mes que se cierra.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_sin_notas_pendientes() RETURNS trigger AS $$
+DECLARE
+  v_desde TIMESTAMPTZ := NEW.fecha_inicio::timestamp AT TIME ZONE 'America/La_Paz';
+  v_hasta TIMESTAMPTZ := (NEW.fecha_fin + 1)::timestamp AT TIME ZONE 'America/La_Paz';
+  v_pendientes BIGINT;
+BEGIN
+  SELECT (SELECT count(*) FROM erp.correccion_de_publicidad k
+           WHERE k.recibida_en >= v_desde AND k.recibida_en < v_hasta
+             AND NOT EXISTS (SELECT 1 FROM erp.nota_de_credito n WHERE n.id = k.id))
+       + (SELECT count(*) FROM erp.nota_de_credito n
+           WHERE n.emitida_en >= v_desde AND n.emitida_en < v_hasta
+             AND NOT EXISTS (SELECT 1 FROM erp.enlace_asiento_documento e
+                              WHERE e.origen_tipo = 'NOTA_DE_CREDITO' AND e.origen_id = n.id))
+    INTO v_pendientes;
+  IF v_pendientes > 0 THEN
+    RAISE EXCEPTION 'R-CTB-61: % nota(s) de crédito de ese mes sin asentar', v_pendientes;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_periodo_cierre_sin_notas_pendientes ON periodo_contable;
+DROP TRIGGER IF EXISTS tg_periodo_cierre_sin_notas_pendientes ON periodo_contable;
+CREATE TRIGGER tg_periodo_cierre_sin_notas_pendientes
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_sin_notas_pendientes();
+
 -- Un mes no se cierra con un saldo distinto del mayor. Se mira en el momento, no la constancia de la noche anterior.
 CREATE OR REPLACE FUNCTION fn_ctb_cierre_con_saldos_del_mayor() RETURNS trigger AS $$
 DECLARE v_distintos BIGINT;
