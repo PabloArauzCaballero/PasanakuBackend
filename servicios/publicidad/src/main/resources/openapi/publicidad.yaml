@@ -3947,8 +3947,9 @@ components:
         siguiente: { type: string, format: uuid }
     FacturaDePublicidad:
       type: object
-      required: [facturaPublicidadId, razonSocial, periodo, montoTotal, moneda, generadaEn, conCobros]
+      required: [facturaPublicidadId, razonSocial, periodo, montoTotal, moneda, generadaEn, conCobros, acreditada]
       properties:
+        acreditada: { type: boolean, description: erp confirmo que la nota entro y el consumo se puede volver a facturar }
         facturaPublicidadId: { type: string, format: uuid }
         razonSocial: { type: string }
         periodo: { type: string }

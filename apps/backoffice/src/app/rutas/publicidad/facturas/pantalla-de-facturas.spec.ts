@@ -11,7 +11,7 @@ import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { filaDeFactura } from '../dominio/cu114-facturas'
 import { PantallaDeFacturas } from './pantalla-de-facturas'
 
-const base = { facturaPublicidadId: 'f1', razonSocial: 'Tienda Uno', periodo: '2026-01', montoTotal: '100.00', moneda: 'BOB', generadaEn: '2026-02-01T12:00:00Z', conCobros: false }
+const base = { facturaPublicidadId: 'f1', razonSocial: 'Tienda Uno', periodo: '2026-01', montoTotal: '100.00', moneda: 'BOB', generadaEn: '2026-02-01T12:00:00Z', conCobros: false, acreditada: false }
 const nota = { notaId: 'n1', facturaPublicidadId: 'f1', monto: '100.00', moneda: 'BOB', estado: 'PENDIENTE' as NotaDeCredito['estado'] }
 
 async function montar() {
@@ -32,7 +32,8 @@ describe('PantallaDeFacturas · CU-114', () => {
     expect(filaDeFactura({ ...base, conCobros: true }).situacion).toBe('con-cobros')
     expect(filaDeFactura({ ...base, correccion: nota, pedidaPorMi: true }).situacion).toBe('espera-a-otra')
     expect(filaDeFactura({ ...base, correccion: nota, pedidaPorMi: false }).situacion).toBe('por-resolver')
-    expect(filaDeFactura({ ...base, correccion: { ...nota, estado: 'APROBADA' as NotaDeCredito['estado'] } }).situacion).toBe('corregida')
+    expect(filaDeFactura({ ...base, correccion: { ...nota, estado: 'APROBADA' as NotaDeCredito['estado'] }, acreditada: true }).situacion).toBe('corregida')
+    expect(filaDeFactura({ ...base, correccion: { ...nota, estado: 'APROBADA' as NotaDeCredito['estado'] } }).situacion).toBe('sin-confirmar')
   })
 
   it('lista con la moneda, ofrece aprobar o rechazar lo que pidió otra persona y no tiene faltas de accesibilidad', async () => {

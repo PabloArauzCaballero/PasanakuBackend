@@ -6311,6 +6311,7 @@ COMMENT ON TABLE publicidad.cobro_de_factura_publicidad IS '[NEGOCIO] lo que pub
 COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.factura_publicidad_id IS '[NEGOCIO] la factura; vacío si el cobro llegó antes que el aviso de su cuenta. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `factura_publicidad`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.cobrado_en IS '[NEGOCIO] cuándo se supo del primer cobro; vacío si todavía no hubo. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.acreditada_en IS '[NEGOCIO] Marca temporal o fecha de acreditada en `cobro_de_factura_publicidad`. [SISTEMA] timestamptz, opcional.';
 
 -- ===========================================================================
 -- MÓDULO 15 — INVERSIONES VOLUNTARIAS

@@ -1063,6 +1063,7 @@ ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN pausada_por DROP NOT NU
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN vista_cobrada DROP NOT NULL;
+ALTER TABLE publicidad.cobro_de_factura_publicidad ALTER COLUMN acreditada_en DROP NOT NULL;
 ALTER TABLE publicidad.cobro_de_factura_publicidad ALTER COLUMN cobrado_en DROP NOT NULL;
 ALTER TABLE publicidad.cobro_de_factura_publicidad ALTER COLUMN factura_publicidad_id DROP NOT NULL;
 ALTER TABLE publicidad.codigo_de_entrega ALTER COLUMN anulado_en DROP NOT NULL;

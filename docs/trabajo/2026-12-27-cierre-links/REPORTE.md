@@ -145,6 +145,18 @@ El tope de la bandeja de colas muertas sale de `aportaya.kafka.colas-muertas.ult
 `erp` ya consume la corrección en `claude/f1-cierre-erp-20261227` (`66fc06065`): encender
 `PUBLICIDAD_APROBAR_CORRECCIONES` solo cuando ese commit esté desplegado.
 
+## Séptima tanda
+
+- **Nota de una factura ya cobrada con el aviso atrasado:** publicidad solo vuelve a facturar cuando `erp` confirma que la
+  nota entró (`erp.nota_de_publicidad_emitida`, contrato nuevo). Si `erp` la rechaza, no se factura de nuevo y la pantalla
+  dice «Aprobada, espera a Contabilidad». Base: columna `publicidad.cobro_de_factura_publicidad.acreditada_en` (nula).
+  Orden: base → `erp` → `publicidad` → backoffice; recién después encender `PUBLICIDAD_APROBAR_CORRECCIONES`.
+- **E9 H4.S1.M1:** marcada HECHO; no funciona en un iPhone hasta firmar con `RunnerConEnlaces`.
+- **Probado:** `publicidad` y `erp` (test, webTest, integrationTest), `contractTest`, `testBarrido` de esos módulos,
+  `spotlessCheck`, facturas en navegador 3 de 3, `verificar_*.py`. Backoffice 2770 de 2771: falla `tareas-por-rol` por
+  `PUT /indicadores/avisos/{codigo}`, que no es de links. `conversaciones`, `grupos`, `kyc` y `nucleo-financiero` no se
+  recompilaron (clases de jOOQ viejas en este contenedor tras la unión).
+
 ## Unión con `dev`
 
 Unida `dev` en `01862b914`, sin conflictos; trajo documentos y una prueba de `nucleo-financiero`. Después de unir:
