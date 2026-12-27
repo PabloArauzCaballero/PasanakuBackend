@@ -703,7 +703,7 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 
 **Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`)
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `pago`. La referencian `historial_estado_reembolso`. Reglas nombradas: `uq_reembolso_clave`, `ck_reembolso_moneda`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `pago`. La referencian `historial_estado_reembolso`. Reglas nombradas: `uq_reembolso_clave`, `ck_reembolso_moneda`, `ck_reembolso_origen_entero`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -719,6 +719,8 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
 | `fecha_solicitud` | TIMESTAMPTZ | Marca temporal o fecha de solicitud en `reembolso`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `fecha_ejecucion` | TIMESTAMPTZ | Marca temporal o fecha de ejecucion en `reembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `origen_clase` | VARCHAR(10) | Atributo que representa origen clase en el modelo de `reembolso`. | VARCHAR(10), opcional. | NINGUNA |
+| `origen_id` | UUID | Identificador de referencia para el concepto de origen en `reembolso`. | UUID, opcional. | NINGUNA |
 
 ### `resolucion_pago_sin_aplicar`
 

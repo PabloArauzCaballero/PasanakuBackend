@@ -22,7 +22,7 @@ public class TareasAbiertasRepositorio {
     /** SQL-SEGURO: literales de texto, sin entrada interpolada. «Urgente» se calcula al leer: a la persona ya se le contesto. */
     private static final String TAREA =
             """
-            SELECT t.id, t.reclamo_id, r.codigo, t.origen_id, t.motivo, t.retirada, t.rechazada_por, t.rechazada_en, t.vence_en,
+            SELECT t.id, t.reclamo_id, r.codigo, t.origen_clase, t.origen_id, t.motivo, t.retirada, t.rechazada_por, t.rechazada_en, t.vence_en,
                    t.estado, t.tomada_por, t.tomada_en, t.decision, t.nota, r.fecha_respuesta IS NOT NULL AS urgente
               FROM cumplimiento.tarea_de_reclamo t
               JOIN cumplimiento.reclamo_cliente r ON r.id = t.reclamo_id
@@ -125,18 +125,22 @@ public class TareasAbiertasRepositorio {
     }
 
     /** El limite vigente de esos reclamos; los que no existen, o no se pueden ver, no vienen. */
-    public List<Limite> limites(DSLContext dsl, List<UUID> reclamos) {
+    public List<Limite> limites(DSLContext dsl, List<UUID> reclamos, OffsetDateTime hasta) {
         return dsl.fetch(
                         """
                         SELECT id, coalesce(plazo_prorrogado_hasta, plazo_respuesta) AS limite,
-                               estado IN ('INGRESADO', 'EN_ANALISIS') AS abierto
+                               estado IN ('INGRESADO', 'EN_ANALISIS') AS abierto,
+                               estado IN ('INGRESADO', 'EN_ANALISIS')
+                                   AND coalesce(plazo_prorrogado_hasta, plazo_respuesta) < ?::timestamptz AS por_vencer
                           FROM cumplimiento.reclamo_cliente WHERE id = ANY (?::uuid[]) ORDER BY id
                         """,
-                        (Object) reclamos.toArray(UUID[]::new))
+                        hasta,
+                        reclamos.toArray(UUID[]::new))
                 .map(f -> new Limite(
                         f.get("id", UUID.class),
                         f.get("limite", OffsetDateTime.class),
-                        f.get("abierto", Boolean.class)));
+                        f.get("abierto", Boolean.class),
+                        f.get("por_vencer", Boolean.class)));
     }
 
     private static TareaAbierta tarea(Record f) {
@@ -144,6 +148,7 @@ public class TareasAbiertasRepositorio {
                 f.get("id", UUID.class),
                 f.get("reclamo_id", UUID.class),
                 f.get("codigo", String.class),
+                f.get("origen_clase", String.class),
                 f.get("origen_id", UUID.class),
                 f.get("motivo", String.class),
                 f.get("retirada", Boolean.class),

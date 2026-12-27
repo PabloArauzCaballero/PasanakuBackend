@@ -8,6 +8,7 @@ public record TareaAbierta(
         UUID id,
         UUID reclamoId,
         String codigo,
+        String origenClase,
         UUID devolucionId,
         String motivo,
         boolean retirada,
@@ -26,5 +27,5 @@ public record TareaAbierta(
 
     public record Cuentas(int tareasVencidas, int reclamosPorVencer) {}
 
-    public record Limite(UUID reclamoId, OffsetDateTime limiteVigente, boolean abierto) {}
+    public record Limite(UUID reclamoId, OffsetDateTime limiteVigente, boolean abierto, boolean porVencer) {}
 }

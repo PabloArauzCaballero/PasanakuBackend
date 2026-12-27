@@ -94,7 +94,7 @@
 openapi: 3.1.0
 info:
   title: conversaciones
-  version: 0.5.0
+  version: 0.6.0
   description: >-
     Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace.
     Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.
@@ -1769,6 +1769,31 @@ paths:
         '401':
           description: Sin sesion
 
+  /conversaciones/tickets-de-soporte/{ticketId}/titular/{usuarioId}:
+    get:
+      operationId: consultarTitularDelTicket    # R-BIL-58, entre servicios
+      summary: Si ese caso es de esa persona
+      description: >-
+        La lee `aportes` al pedirse un reembolso desde un caso. Un caso ajeno y uno que no existe contestan `propio: false`.
+        Exige la identidad de SERVICIO `SERVICIO_APORTES`; ningun rol de persona abre esta ruta.
+      parameters:
+        - { name: ticketId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, exista o no el caso
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [propio]
+                properties:
+                  propio: { type: boolean }
+        '401':
+          description: Sin token valido
+        '403':
+          description: Sin identidad de servicio
+
 components:
   parameters:
     TicketId:
@@ -1911,7 +1936,7 @@ components:
         titulo: { type: string, minLength: 3, maxLength: 80 }
         texto: { type: string, minLength: 1, maxLength: 4000 }
         categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
-        version: { type: integer, format: int64, minimum: 0, description: La que se estaba viendo; 0 al crear }
+        version: { type: integer, format: int64, minimum: 0, maximum: 2147483647, description: La que se estaba viendo; 0 al crear }
     VersionDeRespuesta:
       type: object
       additionalProperties: false

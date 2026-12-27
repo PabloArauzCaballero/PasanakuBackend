@@ -11,12 +11,14 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,13 +36,19 @@ public class AtenderTareasDeReclamo {
     private final TareasAbiertasRepositorio tareas;
     private final BandejaDeReclamosRepositorio reclamos;
     private final Reloj reloj;
+    private final Duration antesDeVencer;
 
     public AtenderTareasDeReclamo(
-            Datos datos, TareasAbiertasRepositorio tareas, BandejaDeReclamosRepositorio reclamos, Reloj reloj) {
+            Datos datos,
+            TareasAbiertasRepositorio tareas,
+            BandejaDeReclamosRepositorio reclamos,
+            Reloj reloj,
+            @Value("${aportaya.reclamos.aviso-antes-de-vencer}") Duration antesDeVencer) {
         this.datos = datos;
         this.tareas = tareas;
         this.reclamos = reclamos;
         this.reloj = reloj;
+        this.antesDeVencer = antesDeVencer;
     }
 
     /** Las urgentes primero y despues por fecha limite. Una fila de rastro por persona cuyo reclamo se listo (regla 90.2.7). */
@@ -117,7 +125,8 @@ public class AtenderTareasDeReclamo {
     /** Hasta cuando hay para contestar esos reclamos: lo mira quien autoriza la devolucion que esperan (R-CON-10). */
     @Transactional(readOnly = true)
     public List<Limite> limites(List<UUID> pedidos, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> tareas.limites(dsl, pedidos));
+        var hasta = reloj.ahora().atOffset(ZoneOffset.UTC).plus(antesDeVencer);
+        return datos.conContexto(ctx, dsl -> tareas.limites(dsl, pedidos, hasta));
     }
 
     private static ErrorDeNegocio inexistente() {

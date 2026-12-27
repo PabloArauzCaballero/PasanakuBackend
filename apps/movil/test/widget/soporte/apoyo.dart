@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/dominio/error_de_red.dart';
 import 'package:aportaya_movil/dominio/puertos/camara.dart';
 import 'package:aportaya_movil/pantallas/identidad/dominio/camara_identidad.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mis_reclamos.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_reclamo.dart';
 import 'package:aportaya_movil/pantallas/soporte/rutas.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/api_de_soporte.dart';
@@ -25,10 +27,8 @@ import '../../comun.dart';
 
 const idTicket = '00000000-0000-4000-8000-0000000000a1';
 const idMovimiento = '00000000-0000-4000-8000-0000000000c1';
-const sinRed = FalloDeSoporte(
-  'Sin conexión. Probá de nuevo.',
-  sinConexion: true,
-);
+/// Lo que la app dice de verdad sin señal: el doble no inventa otro texto.
+final sinRed = FalloDeSoporte(ErrorDeRed().mensaje, sinConexion: true);
 
 Ticket ticketDePrueba({
   String id = idTicket,
@@ -278,6 +278,10 @@ Widget montarSoporte(
         GoRoute(
           path: '/pasanaku/reclamos/nuevo',
           builder: (_, _) => const PantallaReclamo(),
+        ),
+        GoRoute(
+          path: '/pasanaku/reclamos',
+          builder: (_, _) => const PantallaMisReclamos(),
         ),
       ],
     ),

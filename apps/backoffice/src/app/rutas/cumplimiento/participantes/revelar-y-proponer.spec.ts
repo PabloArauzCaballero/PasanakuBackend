@@ -1,6 +1,6 @@
 import type { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Sesion } from '../../../nucleo/sesion';
 import { estabilizar, pulsar, texto } from '../../sistemas/compartido/pruebas.apoyo';
 import {
@@ -39,9 +39,23 @@ describe('CU-134 · revelar un dato y proponer una medida', () => {
       justificacion: 'Ticket SOP-0001 de prueba',
       evidenciaMfa: EVIDENCIA_DE_PRUEBA,
     });
-    req.flush({ campo: 'TELEFONO', valor: '+59170000001' });
-    await estabilizar(f);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    req.flush({
+      campo: 'TELEFONO',
+      valor: '+59170000001',
+      venceEn: '2026-12-27T14:15:00Z',
+      vigenciaSegundos: 900,
+    });
+    TestBed.tick();
     expect(texto(el.querySelector('ap-alerta'))).toContain('+59170000001');
+    vi.advanceTimersByTime(899_000);
+    TestBed.tick();
+    expect(el.textContent).toContain('+59170000001');
+    vi.advanceTimersByTime(1_000);
+    TestBed.tick();
+    vi.useRealTimers();
+    expect(el.textContent).not.toContain('+59170000001');
+    expect(el.textContent).toContain('La revelación venció');
   });
 
   it('revelar: sin DATOS_SENSIBLES_LEER no hay botón', async () => {

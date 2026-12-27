@@ -25,6 +25,8 @@ export const textosReclamos = {
     cargandoFicha: 'Cargando el reclamo…',
     fichaSinAcceso: 'Leer y responder el reclamo es de quien tiene el permiso de atenderlo.',
     queReclamo: 'Qué reclamó la persona',
+    devolucionRechazada: 'Una devolución pedida por este reclamo se rechazó y su tarea sigue abierta. Revisala antes de contestar.',
+    sinComprobarRechazos: 'No pudimos comprobar si este reclamo tiene una devolución rechazada.',
     consecuencia: 'Al confirmar, la respuesta queda en el expediente con tu nombre y el reclamo se cierra. No se puede deshacer desde acá.',
     resultadoEtiqueta: 'Resultado',
     resultados: { FAVORABLE: 'Favorable', DESFAVORABLE: 'Desfavorable', PARCIAL: 'Parcial', DESISTIDO: 'Desistido' },

@@ -42,6 +42,9 @@ class TareasDeReclamoWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.TitularDelReclamo titulares;
+
+    @MockitoBean
     private AtenderTareasDeReclamo tareas;
 
     // Los demas del controlador: aca no se usan.
@@ -62,6 +65,7 @@ class TareasDeReclamoWebTest {
                 ID,
                 ID,
                 "REC-1",
+                "COMISION",
                 ID,
                 "ERROR_DE_TARIFA",
                 false,
@@ -132,7 +136,7 @@ class TareasDeReclamoWebTest {
     @Test
     @DisplayName("la fecha límite la lee quien autoriza reversos o ve reclamos; rechaza al resto y una lista vacía")
     void limites() throws Exception {
-        when(tareas.limites(any(), any())).thenReturn(List.of(new Limite(ID, DIA, true)));
+        when(tareas.limites(any(), any())).thenReturn(List.of(new Limite(ID, DIA, true, false)));
         for (String permiso : new String[] {"REVERSO_AUTORIZAR", "RECLAMO_VER"}) {
             mvc.perform(get("/reclamos/limites?reclamos=" + ID + "," + ID).with(Sesiones.como("BACKOFFICE", permiso)))
                     .andExpect(status().isOk())
@@ -144,5 +148,22 @@ class TareasDeReclamoWebTest {
                 .andExpect(status().isForbidden());
         mvc.perform(get("/reclamos/limites").with(Sesiones.como("BACKOFFICE", "RECLAMO_VER")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("R-BIL-58 · de quien es un reclamo solo lo pregunta el servicio de aportes")
+    void titularSoloElServicio() throws Exception {
+        var persona = UUID.randomUUID();
+        when(titulares.esDe(eq(persona), eq(persona), any())).thenReturn(true);
+        var ruta = get("/reclamos/{id}/titular/{u}", persona, persona);
+        mvc.perform(ruta).andExpect(status().isUnauthorized());
+        mvc.perform(get("/reclamos/{id}/titular/{u}", persona, persona)
+                        .with(bo.aportaya.plataforma.pruebas.web.Sesiones.como("PARTICIPANTE", "RECLAMO_ATENDER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/reclamos/{id}/titular/{u}", persona, persona)
+                        .with(bo.aportaya.plataforma.pruebas.web.Sesiones.como("SERVICIO_APORTES", "SERVICIO_APORTES")))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.propio")
+                        .value(true));
     }
 }

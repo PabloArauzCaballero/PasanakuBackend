@@ -64,6 +64,8 @@ ALTER TABLE aportes.reembolso ALTER COLUMN aprobado_por DROP NOT NULL;
 ALTER TABLE aportes.reembolso ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE aportes.reembolso ALTER COLUMN fecha_ejecucion DROP NOT NULL;
 ALTER TABLE aportes.reembolso ALTER COLUMN moneda DROP NOT NULL;
+ALTER TABLE aportes.reembolso ALTER COLUMN origen_clase DROP NOT NULL;
+ALTER TABLE aportes.reembolso ALTER COLUMN origen_id DROP NOT NULL;
 ALTER TABLE aportes.reembolso ALTER COLUMN referencia_proveedor DROP NOT NULL;
 ALTER TABLE aportes.resolucion_pago_sin_aplicar ALTER COLUMN motivo_rechazo DROP NOT NULL;
 ALTER TABLE aportes.resolucion_pago_sin_aplicar ALTER COLUMN revisada_en DROP NOT NULL;

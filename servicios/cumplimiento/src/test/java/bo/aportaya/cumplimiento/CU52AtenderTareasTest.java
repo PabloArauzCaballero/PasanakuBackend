@@ -37,7 +37,7 @@ class CU52AtenderTareasTest extends BaseDeCumplimiento {
 
     private final TareasAbiertasRepositorio repositorio = new TareasAbiertasRepositorio();
     private final AtenderTareasDeReclamo atender = new AtenderTareasDeReclamo(
-            new Datos(dsl), repositorio, new BandejaDeReclamosRepositorio(), Reloj.delSistema());
+            new Datos(dsl), repositorio, new BandejaDeReclamosRepositorio(), Reloj.delSistema(), Duration.ofDays(1));
 
     private String punto;
     private UUID reclama;
@@ -261,6 +261,30 @@ class CU52AtenderTareasTest extends BaseDeCumplimiento {
             assertThat(l.reclamoId()).isEqualTo(id);
             assertThat(l.abierto()).isTrue();
             assertThat(l.limiteVigente()).isAfter(OffsetDateTime.now());
+            assertThat(l.porVencer()).isFalse();
         });
+    }
+
+    @Test
+    @DisplayName(
+            "un reclamo sin contestar al que le queda menos de un dia esta por vencer, y la alarma ALR-77 lo cuenta")
+    void porVencer() {
+        var id = reclamo();
+        int antes = porVencerSegunLaAlarma();
+        dslFixtura.execute(
+                "UPDATE cumplimiento.reclamo_cliente SET plazo_respuesta = now() + interval '2 hours' WHERE id = ?",
+                id);
+
+        var limites = transaccion.execute(t -> atender.limites(List.of(id), como(ana)));
+
+        assertThat(limites).singleElement().satisfies(l -> assertThat(l.porVencer())
+                .isTrue());
+        assertThat(porVencerSegunLaAlarma()).isEqualTo(antes + 1);
+    }
+
+    private int porVencerSegunLaAlarma() {
+        return dslFixtura
+                .fetchSingle("SELECT cuantos::int FROM aportes.fn_ops_reclamos_por_vencer(24)")
+                .get(0, Integer.class);
     }
 }

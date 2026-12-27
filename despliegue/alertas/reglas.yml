@@ -42,6 +42,7 @@ parametros:
   sin_acreditar_minutos: 5  # minutos que puede esperar una plata cobrada y no sumada antes de avisar (provisorio)
   pendiente_horas: 24       # horas que un pendiente de Tesoreria puede seguir abierto antes de avisar (orquestadora, 2026-12-25)
   logro_dias: 30            # dias que un «Grupo perfecto» puede esperar que se cierre un expediente (provisorio)
+  reclamo_horas: 24         # horas antes del limite de un reclamo sin contestar para avisar (provisorio)
   compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
@@ -1096,6 +1097,26 @@ reglas:
         FROM aportes.fn_ops_control_contable()
     evidencia: |
       SELECT ultima_corrida, sin_dato FROM aportes.fn_ops_control_contable()
+
+  # CU-52: lo que espera autorizacion muestra su fecha limite en el backoffice; esta avisa aunque nadie abra esa pantalla.
+  - id: ALR-77
+    nombre: reclamo_por_vencer
+    aviso: "Hay reclamos sin contestar con el plazo por vencer o vencido. Entrá a la bandeja; si alguno espera una devolución, pedí que la autoricen."
+    enlace: /operacion/reclamos
+    descripcion: >-
+      Reclamos ingresados o en analisis cuyo limite vigente ya paso o llega en las proximas horas. Incluye los que esperan que otra
+      persona autorice su devolucion. Cuenta reclamos.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: PUNTO_RECLAMO
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_RECLAMO_POR_VENCER
+    runbook: docs/operacion/alarmas/ALR-77-reclamo-por-vencer.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_reclamos_por_vencer(:reclamo_horas)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_reclamos_por_vencer(:reclamo_horas)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

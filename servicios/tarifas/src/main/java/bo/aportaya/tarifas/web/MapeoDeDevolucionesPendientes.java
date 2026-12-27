@@ -43,6 +43,7 @@ final class MapeoDeDevolucionesPendientes {
         r.setDetalle(p.detalle());
         r.setForma(DevolucionPendiente.FormaEnum.fromValue(p.forma()));
         r.setSolicitadaPor(p.solicitadaPor());
+        r.setReclamoId(p.reclamoId());
         r.setSolicitadaEn(p.solicitadaEn());
         r.setMonto(p.monto().toString());
         r.setMoneda(DevolucionPendiente.MonedaEnum.fromValue(p.monto().moneda().name()));

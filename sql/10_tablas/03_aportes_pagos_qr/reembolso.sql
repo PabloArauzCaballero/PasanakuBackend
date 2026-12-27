@@ -16,10 +16,13 @@ CREATE TABLE IF NOT EXISTS aportes.reembolso (
   clave_idempotencia                 VARCHAR(100),
   fecha_solicitud                    TIMESTAMPTZ NOT NULL,
   fecha_ejecucion                    TIMESTAMPTZ,
+  origen_clase                       VARCHAR(10),
+  origen_id                          UUID,
   CONSTRAINT pk_reembolso PRIMARY KEY (id),
   CONSTRAINT ck_reembolso_monto CHECK (monto > 0),
   CONSTRAINT ck_reembolso_motivo CHECK (motivo IN ('DESCARGO_ACEPTADO', 'DISPUTA', 'DUPLICADO', 'ERROR_MONTO', 'GRUPO_CANCELADO')),
-  CONSTRAINT ck_reembolso_estado CHECK (estado IN ('APROBADO', 'EJECUTADO', 'RECHAZADO', 'SOLICITADO'))
+  CONSTRAINT ck_reembolso_estado CHECK (estado IN ('APROBADO', 'EJECUTADO', 'RECHAZADO', 'SOLICITADO')),
+  CONSTRAINT ck_reembolso_origen_clase CHECK (origen_clase IN ('RECLAMO', 'TICKET'))
 );
 
 -- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).

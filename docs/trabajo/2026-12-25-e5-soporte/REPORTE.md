@@ -5,6 +5,21 @@
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225`
 - Peldaño: servidor `REGRESSION_VERIFIED` · backoffice y app `TESTED` + prueba visual (contra dobles declarados)
 
+## Lote B · 2026-12-27 (unión en la base de cierre de roles)
+
+Entraron H7 (reclamo de entrega, **contra dobles** de `publicidad` y del núcleo), H8 (respuestas guardadas y encuesta), el rol
+`SUPPORT_MANAGER` con `RESPUESTA_SOPORTE_EDITAR` sembrado (H8.S1.M6, E13 H1.S3.M18) y H6.S1.M2 marcada con sus pruebas.
+
+- Pruebas: `:servicios:{conversaciones,notificaciones}:{integrationTest,check}` en verde; `flutter test` de soporte, unidad y
+  conversaciones 967/967; `ng test` 338 de 339 archivos (el rojo son dos rutas de `cumplimiento` sin pantalla, de otro lote);
+  Playwright de soporte; capturas miradas (tres anchos, dos temas).
+- **No está:** «Mis reclamos» (H6.S1.M7) y H7.S2.M5 (BLOQUEADO, ver el plan).
+- **Por decidir:** quien tiene `TICKET_ATENDER` (también la jefatura) puede resolver un reclamo de entrega, que libera o paga
+  dinero retenido; si la jefatura no debe tocar dinero, hace falta un permiso aparte.
+- **Contrato por alinear con E3:** `notificaciones` espera `publicidad.reclamo_de_entrega_terminado` y `conversaciones`,
+  `_cerrado` y `_respondido`.
+- No probado en TEST ni en un teléfono.
+
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|

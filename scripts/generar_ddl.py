@@ -107,6 +107,9 @@ COLUMNAS_AGREGADAS = {
     ("registro_acceso_datos", "socio_afectado_id"),
     # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
     ("movimiento_contable", "auxiliar_id"),
+    # 2026-12-27 · CU-19: el caso desde el que se pidio el reembolso (R-BIL-58). NULL en los de antes: no se sabe.
+    ("reembolso", "origen_clase"),
+    ("reembolso", "origen_id"),
     # 2026-12-27 · CU-145: la version de un cambio de acceso que no se pudo aplicar. NULL en las filas de antes: no hay ninguna.
     ("miembro_socio_chat", "version_sin_aplicar"),
     # 2026-12-27 · R-GRP-24: el tope del recargo que fijo el grupo, en su moneda. NULL en los de antes y en los que no lo
@@ -678,6 +681,8 @@ VALORES = {
         ["PARTICIPACION_ACCIONARIA", "CONTROL_EFECTIVO", "REPRESENTACION_LEGAL", "OTRO"],
     ("capacitacion_cumplimiento", "modalidad"):
         ["PRESENCIAL", "VIRTUAL", "MIXTA", "AUTOESTUDIO"],
+    ("reembolso", "origen_clase"):
+        ["RECLAMO", "TICKET"],
     ("tarea_de_reclamo", "origen_clase"):
         ["COMISION", "REEMBOLSO"],
     ("tarea_de_reclamo", "estado"):

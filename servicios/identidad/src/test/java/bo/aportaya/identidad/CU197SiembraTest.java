@@ -45,11 +45,11 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
 
     @Test
     @DisplayName(
-            "Dado una casilla para todos los roles · Cuando corre la siembra · Entonces cada rol interno tiene una persona invitada con su alias · Y nadie tiene contraseña guardada")
+            "Dado una casilla para todos los roles · Cuando corre la siembra · Entonces cada rol raíz tiene una persona invitada con su alias · Y nadie tiene contraseña guardada")
     void invitaUnaPersonaPorRol() {
         Map<Resultado, Integer> cuentas = sembrador(emisor).ejecutar("*=" + casilla);
 
-        int roles = rolesInternos();
+        int roles = rolesRaiz();
         assertThat(cuentas).containsExactlyEntriesOf(Map.of(Resultado.INVITADO, roles));
         assertThat(sembrados()).isEqualTo(roles);
         assertThat(correo.enlaces).hasSize(roles).doesNotHaveDuplicates();
@@ -183,11 +183,9 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
         return contar("SELECT count(*) FROM identidad.usuario WHERE correo LIKE ?", "%@" + dominio);
     }
 
-    private int rolesInternos() {
+    private int rolesRaiz() {
         return contar(
-                """
-                SELECT count(*) FROM identidad.rol WHERE es_sistema AND ambito = 'GLOBAL' AND retirado_en IS NULL
-                AND codigo NOT IN ('PARTICIPANTE','ORGANIZADOR','ANUNCIANTE') AND codigo NOT LIKE 'SERVICIO\\_%'
-                """);
+                "SELECT count(*) FROM identidad.rol WHERE es_sistema AND ambito = 'GLOBAL' AND retirado_en IS NULL AND codigo = ANY (?)",
+                (Object) bo.aportaya.identidad.dominio.RolesParaPersonalInterno.RAIZ.toArray(String[]::new));
     }
 }
