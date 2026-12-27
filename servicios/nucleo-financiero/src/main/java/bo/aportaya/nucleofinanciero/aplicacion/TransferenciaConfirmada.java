@@ -34,6 +34,7 @@ public class TransferenciaConfirmada {
     private final LibroDeBilletera libro;
     private final QrRepositorio cuentas;
     private final AutorizacionDePago autorizacion;
+    private final AvisoDeTransferenciaIgual avisos;
     private final TransferenciaRepositorio hechas = new TransferenciaRepositorio();
 
     public TransferenciaConfirmada(
@@ -42,13 +43,15 @@ public class TransferenciaConfirmada {
             CU12TransferirSaldo transferencias,
             LibroDeBilletera libro,
             QrRepositorio cuentas,
-            AutorizacionDePago autorizacion) {
+            AutorizacionDePago autorizacion,
+            AvisoDeTransferenciaIgual avisos) {
         this.datos = datos;
         this.transaccion = new TransactionTemplate(transacciones);
         this.transferencias = transferencias;
         this.libro = libro;
         this.cuentas = cuentas;
         this.autorizacion = autorizacion;
+        this.avisos = avisos;
     }
 
     /** Lo que se muestra y se confirma antes de transferir. {@code cuentaDestino} ya viene resuelta. */
@@ -80,7 +83,9 @@ public class TransferenciaConfirmada {
                 .map(TransferenciaRepositorio.Transferencia::destinoId);
     }
 
-    public SalidaTransferencia ejecutar(EntradaTransferencia entrada, Optional<String> evidencia, ContextoSesion ctx) {
+    /** {@code esOtra}: la persona vio el aviso de esta misma clave y confirma que es distinta. Sin aviso previo no cuenta. */
+    public SalidaTransferencia ejecutar(
+            EntradaTransferencia entrada, Optional<String> evidencia, boolean esOtra, ContextoSesion ctx) {
         if (entrada.monto().esCero()) {
             throw new ErrorDeNegocio(CodigoError.de(12, 22), "El importe tiene que ser mayor que cero.");
         }
@@ -103,14 +108,27 @@ public class TransferenciaConfirmada {
             CU12TransferirSaldo.rechazarSiDicePagarUnaCuota(entrada);
         }
         var permiso = hecha ? null : autorizacion.exigir(acto, evidencia, ctx);
-        return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+        var paso = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, entrada.claveIdempotencia());
             if (!yaExiste(dsl, entrada, ctx)) {
+                // Va antes de gastar la evidencia: confirmar que es otra no pide otro codigo.
+                var aviso = avisos.antesDeHacer(dsl, entrada, esOtra, ctx);
+                if (aviso.isPresent()) {
+                    return new Paso(aviso, null);
+                }
                 autorizacion.gastar(dsl, permiso, acto, ctx);
             }
-            return transferencias.ejecutar(entrada, ctx);
+            return new Paso(Optional.empty(), transferencias.ejecutar(entrada, ctx));
         }));
+        // Fuera de la transaccion: el aviso tiene que quedar guardado.
+        paso.aviso().ifPresent(aviso -> {
+            throw aviso.comoRechazo();
+        });
+        return paso.hecha();
     }
+
+    /** Se aviso y no se movio nada, o se hizo. */
+    private record Paso(Optional<AvisoDeTransferenciaIgual.Aviso> aviso, SalidaTransferencia hecha) {}
 
     private void rechazarGrupo(DSLContext dsl, UUID cuentaDestino) {
         if (cuentas.esDeGrupo(dsl, cuentaDestino)) {

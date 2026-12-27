@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../dominio/cliente.dart';
 import 'cobro_desde_contrato.dart';
+import 'cuenta_segun_contrato.dart';
 import 'errores_del_cobro.dart';
 import 'mi_cobro.dart';
 import 'puerto_del_cobro.dart';
@@ -35,32 +36,59 @@ class CobroPorApi implements PuertoDelCobro {
   }
 
   @override
-  Future<CuentaDestino> registrarCuenta(DatosDeCuenta d) async {
+  Future<CuentaPorConfirmar> prepararCuenta(DatosDeCuenta d) async {
+    try {
+      final r = await _api.prepararCuentaDestino(
+        entradaRegistroCuenta: registroDesde(d),
+      );
+      return cuentaPorConfirmarDesde(r.data!);
+    } catch (falla) {
+      throw errorDeDominio(falla);
+    }
+  }
+
+  @override
+  Future<CuentaPorConfirmar> prepararPrincipal(String cuentaId) async {
+    try {
+      final r = await _api.prepararCuentaPrincipal(cuentaId: cuentaId);
+      return cuentaPorConfirmarDesde(r.data!);
+    } catch (falla) {
+      throw errorDeDominio(falla);
+    }
+  }
+
+  @override
+  Future<void> designarPrincipal(
+    String cuentaId, {
+    String? evidenciaMfa,
+  }) async {
+    try {
+      await _api.designarCuentaPrincipal(
+        cuentaId: cuentaId,
+        entradaCuentaPrincipal: e.EntradaCuentaPrincipal(
+          evidenciaMfa: evidenciaMfa,
+        ),
+      );
+    } catch (falla) {
+      throw errorDeDominio(falla);
+    }
+  }
+
+  @override
+  Future<CuentaDestino> registrarCuenta(
+    DatosDeCuenta d, {
+    String? evidenciaMfa,
+  }) async {
     try {
       final r = await _api.registrarCuentaDestino(
-        entradaRegistroCuenta: e.EntradaRegistroCuenta(
-          tipoCuenta: switch (d.tipo) {
-            TipoDeCuenta.ahorro => e.EntradaRegistroCuentaTipoCuentaEnum.AHORRO,
-            TipoDeCuenta.corriente =>
-              e.EntradaRegistroCuentaTipoCuentaEnum.CORRIENTE,
-            TipoDeCuenta.billetera =>
-              e.EntradaRegistroCuentaTipoCuentaEnum.BILLETERA,
-          },
-          entidadFinanciera: d.entidadFinanciera.trim(),
-          numeroCuenta: d.numeroCuenta.replaceAll(RegExp(r'\s'), ''),
-          titularNombre: d.titularNombre.trim(),
-          titularDocumento: d.titularDocumento.trim(),
-          moneda: d.moneda == 'USD'
-              ? e.EntradaRegistroCuentaMonedaEnum.USD
-              : e.EntradaRegistroCuentaMonedaEnum.BOB,
-        ),
+        entradaRegistroCuenta: registroDesde(d, evidenciaMfa: evidenciaMfa),
       );
       final s = r.data!;
       return CuentaDestino(
         cuentaId: s.cuentaId,
         numeroEnmascarado: s.numeroEnmascarado,
         estado: estadoDeCuentaDesde(s.estado.name),
-        entidadFinanciera: d.entidadFinanciera.trim(),
+        entidadFinanciera: s.entidadFinanciera,
       );
     } catch (falla) {
       throw errorDeDominio(falla);

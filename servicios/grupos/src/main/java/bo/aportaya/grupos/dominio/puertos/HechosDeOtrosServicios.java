@@ -152,9 +152,6 @@ public interface HechosDeOtrosServicios {
     record ConsumoInvitacion(
             UUID tokenId, UUID grupoId, UUID usuarioId, UUID clave, java.time.OffsetDateTime consumidoEn) {}
 
-    /** Si ese telefono ya tiene cuenta. Lo dice {@code identidad}. */
-    java.util.Optional<UUID> usuarioDelTelefono(String telefonoE164);
-
     /**
      * Como viene de pagos alguien.
      *

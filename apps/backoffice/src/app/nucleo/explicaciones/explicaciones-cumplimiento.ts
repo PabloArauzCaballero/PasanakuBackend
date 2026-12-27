@@ -24,6 +24,12 @@ export const moduloCumplimientoExplicacion: ExplicacionDeModulo = {
       negocio:
         'Verificación de que cada persona sea realmente quien dice ser. Protege a la comunidad contra la suplantación de identidad (que alguien use el carnet de otra persona para sacar dinero o estafar a un grupo). El usuario común tiene la certeza de que todos sus compañeros de ahorro son personas reales y verificadas.',
     },
+    '/cumplimiento/negocios': {
+      sistemas:
+        'Expedientes KYB de los negocios (CU-143) en solo lectura. Los documentos se abren con `DOCUMENTO_IDENTIDAD_VER` y un motivo obligatorio; cada apertura queda en el registro de accesos. Cargar y decidir el alta exige `PUBLICIDAD_ANUNCIANTES`.',
+      negocio:
+        'Los documentos de un negocio pueden traer la cédula de su representante. Por eso los abre solo Cumplimiento, diciendo para qué, y Publicidad ve nada más que están presentados.',
+    },
     '/cumplimiento/alertas': {
       sistemas:
         'Bandeja de alertas de monitoreo transaccional (CU-97). Se disparan cuando una cuenta supera los umbrales de acumulación mensual (PCC-01), realiza transacciones fraccionadas para eludir límites (pitufeo) o coincide con Personas Expuestas Políticamente (PEP). Exige permiso `CUMPLIMIENTO_ALERTAS`.',

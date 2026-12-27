@@ -109,7 +109,7 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
                     assertThat(x.estado()).isEqualTo(403);
                     assertThat(x.codigo()).isEqualTo("AP-CU145-03");
                 });
-        assertThatThrownBy(() -> cambios.editar(socio, vinculo(socio, ventas), rol("ADMIN"), 0, portal(ventas), false))
+        assertThatThrownBy(() -> cambios.editar(socio, vinculo(socio, ventas), rol("ADMIN"), 1, portal(ventas), false))
                 .as("R-SEG-08: VENTAS no se sube a ADMIN")
                 .isInstanceOf(ErrorDeSocio.class);
     }
@@ -124,7 +124,7 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         assertThatThrownBy(() -> cambios.revocar(socio, rep, UUID.randomUUID().toString(), portal(admin), false))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU145-04"));
-        assertThatThrownBy(() -> cambios.editar(socio, rep, rol("VENTAS"), 0, portal(admin), false))
+        assertThatThrownBy(() -> cambios.editar(socio, rep, rol("VENTAS"), 1, portal(admin), false))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU145-04"));
         assertThat(uno("SELECT rol || '/' || estado FROM publicidad.representante_socio_comercial WHERE id = ?", rep))
@@ -143,7 +143,7 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
             tareas.add(() -> {
                 largada.await();
                 try {
-                    return cambios.editar(socio, vinculo(socio, u), rol("VENTAS"), 0, portal(u), false)
+                    return cambios.editar(socio, vinculo(socio, u), rol("VENTAS"), 1, portal(u), false)
                             .vinculo()
                             .rol();
                 } catch (ErrorDeSocio e) {

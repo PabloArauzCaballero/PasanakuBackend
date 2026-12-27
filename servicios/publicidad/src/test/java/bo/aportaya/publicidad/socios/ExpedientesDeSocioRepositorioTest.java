@@ -74,7 +74,8 @@ class ExpedientesDeSocioRepositorioTest extends BaseDeSocios {
     @DisplayName("un socio inexistente es 404 y un cursor o un estado ilegibles son 400")
     void inexistenteYEntradaMala() {
         UUID operador = usuario();
-        assertThatThrownBy(() -> expedientes.consultar(UUID.randomUUID(), sesionDe(operador), "10.0.0.8"))
+        assertThatThrownBy(() -> expedientes.consultar(
+                        UUID.randomUUID(), "PUBLICIDAD_ANUNCIANTES", sesionDe(operador), "10.0.0.8"))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         assertThatThrownBy(() -> expedientes.listar(null, 10, "no-es-un-cursor", sesionDe(operador)))
@@ -96,22 +97,24 @@ class ExpedientesDeSocioRepositorioTest extends BaseDeSocios {
         UUID lector = usuario();
 
         // limite: sin representante designado la ficha se ve y no hay a quien atribuir el rastro
-        expedientes.consultar(socio, sesionDe(lector), "10.0.0.8");
+        expedientes.consultar(socio, "DOCUMENTO_IDENTIDAD_VER", sesionDe(lector), "10.0.0.8");
         assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", lector))
                 .isZero();
 
         dsl.execute(
                 "UPDATE publicidad.socio_comercial SET representante_legal_id = ? WHERE id = ?", representante, socio);
-        expedientes.consultar(socio, sesionDe(lector), "10.0.0.8");
+        expedientes.consultar(socio, "DOCUMENTO_IDENTIDAD_VER", sesionDe(lector), "10.0.0.8");
         assertThat(contar(
                         "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                         lector,
                         representante))
                 .isEqualTo(1);
+        assertThat(uno("SELECT justificacion FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", lector))
+                .contains("(DOCUMENTO_IDENTIDAD_VER)");
 
         // invalido: sin origen de la peticion no se lee
         UUID otro = usuario();
-        assertThatThrownBy(() -> expedientes.consultar(socio, sesionDe(otro), null))
+        assertThatThrownBy(() -> expedientes.consultar(socio, "DOCUMENTO_IDENTIDAD_VER", sesionDe(otro), null))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", otro))
                 .isZero();

@@ -18,6 +18,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 class ImagenSinMetadatosBordesTest {
 
     private static final byte[] SOI = {(byte) 0xFF, (byte) 0xD8};
+    /** Las medidas (SOF0): sin ellas no hay imagen que mostrar. */
+    private static final byte[] CUADRO = segmento(0xC0, new byte[] {8, 0, 1, 0, 1, 1, 1, 0x11, 0});
     /** Barrido con un 0xFF de datos (FF00), un reinicio (FFD0) y relleno (FFFF) antes del fin. */
     private static final byte[] BARRIDO = {
         (byte) 0xFF,
@@ -94,6 +96,7 @@ class ImagenSinMetadatosBordesTest {
                 segmento(0xEE, ascii("Adobe")),
                 new byte[] {(byte) 0xFF}, // relleno antes de una marca
                 segmento(0xE5, ascii("fabricante")),
+                CUADRO,
                 BARRIDO);
         assertThat(r).contains("JFIF", "ICC_PROFILE", "Adobe").doesNotContain("MPF", "fabricante");
         assertThat(ascii(r)).endsWith(BARRIDO);
@@ -114,7 +117,7 @@ class ImagenSinMetadatosBordesTest {
     @MethodSource("orientaciones")
     @DisplayName("JPEG: solo una orientacion valida vuelve; un EXIF ilegible no invalida la foto")
     void orientacion(String caso, byte[] exif, boolean vuelve) {
-        assertThat(limpio(SOI, exif, BARRIDO).contains("Exif")).isEqualTo(vuelve);
+        assertThat(limpio(SOI, exif, CUADRO, BARRIDO).contains("Exif")).isEqualTo(vuelve);
     }
 
     static Stream<Arguments> rotas() {

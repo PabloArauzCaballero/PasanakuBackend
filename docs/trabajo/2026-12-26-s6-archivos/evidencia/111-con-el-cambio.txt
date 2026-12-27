@@ -1,0 +1,28 @@
+$ ./gradlew :plataforma:comun-archivos:test :servicios:conversaciones:integrationTest (FotosSinRastro, Adjunto, CU160, CU153) :servicios:publicidad:integrationTest (Cargar, Foto, Catalogo)
+BUILD SUCCESSFUL in 2m 32s
+AmbitoChatTest: tests=3 omitidas=0 fallas=0 errores=0
+AudioDeTelefonoTest: tests=4 omitidas=0 fallas=0 errores=0
+AudioSinRastroTest: tests=3 omitidas=0 fallas=0 errores=0
+DestinoDeObjetoTest: tests=7 omitidas=0 fallas=0 errores=0
+CU152AdjuntoGrandePorHttpTest: tests=2 omitidas=0 fallas=0 errores=0
+CU152AdjuntosMinioRealTest: tests=7 omitidas=0 fallas=0 errores=0
+CU152AdjuntosTest: tests=7 omitidas=0 fallas=0 errores=0
+CU152FotosSinRastroAlSubirMinioRealTest: tests=6 omitidas=0 fallas=0 errores=0
+CU160CuentaSuspendidaTest: tests=5 omitidas=0 fallas=0 errores=0
+CU160PedirAyudaTest: tests=9 omitidas=0 fallas=0 errores=0
+CU153AccesoRealRepositorioTest: tests=15 omitidas=0 fallas=0 errores=0
+CU153ArranqueDelSocketTest: tests=1 omitidas=0 fallas=0 errores=0
+CU153BoletoTest: tests=10 omitidas=0 fallas=0 errores=0
+CU153DosReplicasTest: tests=3 omitidas=0 fallas=0 errores=0
+CU153LecturaTest: tests=8 omitidas=0 fallas=0 errores=0
+CU153ReanudacionTest: tests=9 omitidas=0 fallas=0 errores=0
+CU153SocketEnvioTest: tests=11 omitidas=0 fallas=0 errores=0
+CU153SocketLimitesTest: tests=7 omitidas=0 fallas=0 errores=0
+CU153SocketRevalidacionTest: tests=4 omitidas=0 fallas=0 errores=0
+CU153SocketTest: tests=7 omitidas=0 fallas=0 errores=0
+CU138CatalogoDeAliadosTest: tests=7 omitidas=0 fallas=0 errores=0
+CU143CargarExpedienteTest: tests=9 omitidas=0 fallas=0 errores=0
+CU144CargarCatalogoTest: tests=9 omitidas=0 fallas=0 errores=0
+CU147FotosDelProductoTest: tests=9 omitidas=0 fallas=0 errores=0
+CU147TopeDelPaqueteTest: tests=1 omitidas=0 fallas=0 errores=0
+total 163

@@ -94,6 +94,7 @@ public class CribarExpediente {
                             f.representanteLegalId(),
                             resultado.cribadoId(),
                             resultado.resultado(),
+                            resultado.listasSimuladas(),
                             ahora())
                     : 0;
             if (n == 1) {
@@ -137,7 +138,7 @@ public class CribarExpediente {
         tx.en(ctx, dsl -> {
             Ficha actual = expedientes.fichaParaDecidir(dsl, f.socioId()).orElseThrow(ErrorDeSocio::noEncontrado);
             if (mismaEmpresa(f, actual) && !CU143AltaDeSocioConKyb.yaResuelto(actual)) {
-                carga.guardarCribado(dsl, b.id(), r.cribadoId(), r.resultado());
+                carga.guardarCribado(dsl, b.id(), r.cribadoId(), r.resultado(), r.listasSimuladas());
             }
             return null;
         });

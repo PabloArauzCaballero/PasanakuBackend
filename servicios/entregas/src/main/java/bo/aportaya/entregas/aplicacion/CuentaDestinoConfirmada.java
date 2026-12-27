@@ -34,7 +34,8 @@ public class CuentaDestinoConfirmada {
     private static final Logger BITACORA = LoggerFactory.getLogger(CuentaDestinoConfirmada.class);
 
     /** Lo que hay que confirmar, y si hace falta: repetir lo que ya esta no cambia nada. */
-    public record PorConfirmar(String numeroEnmascarado, boolean hayQueConfirmar, LigaduraDeCuenta ligadura) {}
+    public record PorConfirmar(
+            String numeroEnmascarado, String entidad, boolean hayQueConfirmar, LigaduraDeCuenta ligadura) {}
 
     private final Datos datos;
     private final TransactionTemplate transaccion;
@@ -75,18 +76,22 @@ public class CuentaDestinoConfirmada {
 
     public PorConfirmar prepararRegistro(EntradaRegistro entrada, ContextoSesion ctx) {
         var numero = CuentaEnmascarada.de(entrada.numeroEnClaro(), pimienta, versionLlave);
-        // Una rechazada se puede volver a pedir: cambia de estado, asi que tambien se confirma.
-        boolean yaEsta = Boolean.TRUE.equals(transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+        Optional<Cuenta> registrada = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             var previa = cuentas.porHash(dsl, ctx.usuarioId(), numero.hash());
+            previa.ifPresent(c -> CuentaYaRegistrada.exigirMismosDatos(c, entrada));
             if (previa.isEmpty()) {
                 // Se dice ahora: despues de escribir el codigo seria tarde.
                 cu18.exigirLugar(dsl, ctx.usuarioId());
             }
-            return previa.filter(c -> !"RECHAZADA".equals(c.estadoVerificacion()))
-                    .isPresent();
-        })));
+            return previa;
+        }));
+        // Una rechazada se puede volver a pedir: cambia de estado, asi que tambien se confirma.
+        boolean yaEsta = registrada
+                .filter(c -> !"RECHAZADA".equals(c.estadoVerificacion()))
+                .isPresent();
         return new PorConfirmar(
                 numero.enmascarado(),
+                registrada.map(Cuenta::entidad).orElse(entrada.entidadFinanciera()),
                 !yaEsta,
                 LigaduraDeCuenta.deRegistro(
                         ctx.usuarioId(),
@@ -110,6 +115,7 @@ public class CuentaDestinoConfirmada {
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(18, 4), "Esa cuenta no existe."));
             return new PorConfirmar(
                     cuenta.enmascarado(),
+                    cuenta.entidad(),
                     !cuenta.esPrincipal(),
                     LigaduraDeCuenta.dePrincipal(
                             ctx.usuarioId(), cuentaId, cuentas.principalDe(dsl, ctx.usuarioId()), cuenta.moneda()));

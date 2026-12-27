@@ -19,14 +19,18 @@ class CU150AnaliticaDelSocioTest extends BaseDeSocios {
 
     /** Una compra ENTREGA_CONFIRMADA de un comprador sintetico; devuelve {compra, comprador}. */
     static UUID[] compraEntregada(UUID socio, UUID publicacion) {
+        return compraEntregada(socio, publicacion, null);
+    }
+
+    static UUID[] compraEntregada(UUID socio, UUID publicacion, UUID sucursal) {
         UUID comprador = usuario();
         UUID compra = UUID.randomUUID();
         fixtura.execute(
                 """
                 INSERT INTO publicidad.compra_a_aliado
                     (id, publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, retencion_id,
-                     monto, moneda, estado, clave_idempotencia, actualizada_en)
-                VALUES (?, ?, ?, ?, ?, ?, 40.00, 'BOB', 'ENTREGA_CONFIRMADA', ?, now())
+                     monto, moneda, estado, clave_idempotencia, actualizada_en, sucursal_socio_id)
+                VALUES (?, ?, ?, ?, ?, ?, 40.00, 'BOB', 'ENTREGA_CONFIRMADA', ?, now(), ?)
                 """,
                 compra,
                 publicacion,
@@ -34,12 +38,17 @@ class CU150AnaliticaDelSocioTest extends BaseDeSocios {
                 comprador,
                 UUID.randomUUID(),
                 UUID.randomUUID(),
-                UUID.randomUUID().toString());
+                UUID.randomUUID().toString(),
+                sucursal);
         return new UUID[] {compra, comprador};
     }
 
     static UUID resena(UUID socio, UUID publicacion, int estrellas, String texto, String estado) {
-        UUID[] c = compraEntregada(socio, publicacion);
+        return resena(socio, publicacion, estrellas, texto, estado, null);
+    }
+
+    static UUID resena(UUID socio, UUID publicacion, int estrellas, String texto, String estado, UUID sucursal) {
+        UUID[] c = compraEntregada(socio, publicacion, sucursal);
         UUID id = UUID.randomUUID();
         fixtura.execute(
                 """
@@ -62,7 +71,11 @@ class CU150AnaliticaDelSocioTest extends BaseDeSocios {
     }
 
     static UUID sugerencia(UUID socio, UUID publicacion) {
-        UUID[] c = compraEntregada(socio, publicacion);
+        return sugerencia(socio, publicacion, null);
+    }
+
+    static UUID sugerencia(UUID socio, UUID publicacion, UUID sucursal) {
+        UUID[] c = compraEntregada(socio, publicacion, sucursal);
         UUID id = UUID.randomUUID();
         fixtura.execute(
                 """

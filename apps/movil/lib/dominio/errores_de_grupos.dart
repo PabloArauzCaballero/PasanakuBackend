@@ -63,6 +63,9 @@ const Map<String, String> erroresDeGrupos = {
   'AP-CU69-18':
       'El aporte o el tamaño de este grupo pide una etapa de confianza más alta. '
       'Probá con un grupo más chico o de menor aporte.',
+  // El tope es por persona y cuenta las últimas 24 horas (`max_emisiones_por_dia`, identidad).
+  'AP-CU69-08':
+      'Llegaste al límite de invitaciones por número en 24 horas. Esta no se creó: probá más tarde.',
   'AP-CU69-20':
       'No pudimos crear la invitación y no se envió nada. Esperá un minuto y volvé a intentar.',
 };

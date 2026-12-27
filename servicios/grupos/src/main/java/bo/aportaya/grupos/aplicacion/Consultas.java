@@ -178,13 +178,6 @@ public class Consultas {
     }
 
     @Transactional(readOnly = true)
-    public boolean yaEsParticipante(UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
-        // El organizador no ve las filas ajenas de participante por RLS.
-        // Esta consulta sólo devuelve un booleano a la emisión de invitaciones.
-        return datos.conContexto(sistema(ctx), dsl -> consultas.yaEsParticipante(dsl, grupoId, usuarioId));
-    }
-
-    @Transactional(readOnly = true)
     public Optional<UUID> participanteDe(UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> consultas.participanteDe(dsl, grupoId, usuarioId));
     }

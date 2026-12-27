@@ -861,6 +861,26 @@ reglas:
     evidencia: |
       SELECT motivo, hecho, cuantos, desde FROM aportes.fn_ops_hechos_sin_asentar(:hecho_minutos) ORDER BY desde
 
+  # Condicion 120: el trabajo que avisa corre cada pocos segundos; cinco vueltas seguidas con pendientes es que se detuvo.
+  - id: ALR-60
+    nombre: accesos_de_negocio_sin_avisar
+    aviso: "Hay cambios en quién atiende un negocio que todavía no llegaron a los chats. Seguí el procedimiento."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Publicidad guardo un alta, un cambio o una baja de alguien que atiende un negocio y hace al menos cinco minutos que no logra
+      avisarlo a los chats. Hasta que salga, los chats siguen con el acceso anterior.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_COLA_DETENIDA
+    runbook: docs/operacion/alarmas/ALR-60-accesos-de-negocio-sin-avisar.md
+    avisos: {vueltas_positivas: 5, de_las_ultimas: 5}
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_accesos_de_negocio_sin_avisar()
+    evidencia: |
+      SELECT cuantos FROM aportes.fn_ops_accesos_de_negocio_sin_avisar()
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:

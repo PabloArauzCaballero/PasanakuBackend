@@ -60,8 +60,8 @@ public enum AmbitoArchivo {
     }
 
     /**
-     * Los que ve otra persona: salen sin la ubicacion ni los datos del telefono (condicion 285). La cedula y los comprobantes
-     * no se tocan: son evidencia.
+     * Los que ve otra persona: se guardan (condicion 111) y salen (285) sin la ubicacion ni los datos del telefono. La cedula y
+     * los comprobantes no se tocan: son evidencia.
      */
     public boolean quitaElRastro() {
         return this == CHAT || this == PERFIL;

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import path from 'node:path'
 import { billetera, desafio, evidencia, retiro } from '../pruebas/doble/nucleo'
-import { importacion } from '../pruebas/doble/publicidad'
+import { aMedida, importacion } from '../pruebas/doble/publicidad'
 import { esperarAnimaciones, esperarVista, json, prepararPortal, type Nivel } from './apoyo/doble'
 
 /**
@@ -57,6 +57,18 @@ test.describe('capturas · backend simulado', () => {
     await cadaCombinacion(page, 'sin-negocio', async () => {
       await page.goto('/ventas')
       await expect(page.getByText('Todavía no tenés acceso a ningún negocio.')).toBeVisible()
+    })
+    vigia.verificar()
+  })
+
+  // CU-150: quien tiene sucursales asignadas lee que los números son solo de esas.
+  test('analítica de quien atiende una sucursal', async ({ page }) => {
+    const vigia = await prepararPortal(page)
+    await page.route('**/api/v1/socios/mios', (r) => json(r, aMedida(['ANALITICA_VER'], ['00000000-0000-4000-8000-0000000000f1'])))
+    await cadaCombinacion(page, 'analitica-por-sucursal', async () => {
+      await page.goto('/analitica')
+      await esperarVista(page, 'Analítica y sentimiento')
+      await expect(page.getByText('Estos números cuentan solo las compras de las sucursales que tenés asignadas.')).toBeVisible()
     })
     vigia.verificar()
   })

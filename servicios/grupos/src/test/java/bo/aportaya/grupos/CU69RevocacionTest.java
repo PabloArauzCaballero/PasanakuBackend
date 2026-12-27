@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class CU69RevocacionTest extends BaseDeCU69 {
 
     private UUID invitar(UUID grupo, UUID emisor, String telefono) {
-        return invitar(grupo, emisor, telefono, false, false).invitacionId().orElseThrow();
+        return invitar(grupo, emisor, telefono, false).invitacionId();
     }
 
     private void revocar(UUID invitacion, UUID usuario) {
@@ -184,7 +184,6 @@ class CU69RevocacionTest extends BaseDeCU69 {
                             "+59176100008",
                             "Contacto",
                             "ENLACE",
-                            false,
                             false,
                             3,
                             fixtura.tokenDeInvitacion(),

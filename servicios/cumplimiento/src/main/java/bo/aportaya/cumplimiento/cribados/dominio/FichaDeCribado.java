@@ -13,5 +13,6 @@ public record FichaDeCribado(
         String resultado,
         int coincidencias,
         String versionesListas,
+        boolean listasSimuladas,
         OffsetDateTime resueltoEn,
         OffsetDateTime creadoEn) {}

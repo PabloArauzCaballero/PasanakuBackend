@@ -24,9 +24,8 @@ class CU69AceptacionIdempotenteTest extends BaseDeCU69 {
 
     private Aceptacion invitacionLista(String telefono) {
         UUID grupo = grupoConCupoLibre();
-        UUID invitacion = invitar(grupo, participanteActivo(grupo), telefono, false, false)
-                .invitacionId()
-                .orElseThrow();
+        UUID invitacion =
+                invitar(grupo, participanteActivo(grupo), telefono, false).invitacionId();
         UUID invitado = fixtura.usuario();
         UUID token = tokenDe(invitacion);
         String hash = transaccion.execute(

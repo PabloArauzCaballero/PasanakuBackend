@@ -115,10 +115,15 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.4.0
+  version: 5.6.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.5.0 (2026-12-26) · condicion 116 (CU-143): `abrirDocumentoReservadoDeSocio` es nueva y `DocumentoDeSocio` suma `reservado`.
+    `descargarDocumentoDeSocio` ya no entrega al operador el poder ni los sueltos (403 AP-CU143-15): los abre Cumplimiento.
+    Servidor y backoffice se despliegan juntos: es el unico consumidor.
 
 
     5.4.0 (2026-12-26) · une 5.2.0, ADITIVO (vinculo de una persona con su negocio y `categoriaCodigo` del producto), con 5.3.0.
@@ -1707,6 +1712,7 @@ paths:
   #   AP-CU143-12  REPRESENTANTE_SIN_NOMBRE       · lo emite cumplimiento si le llega una persona sin nombre (publicidad siempre lo manda, E7)
   #   AP-CU143-13  VERSION_DESACTUALIZADA         · otra persona cambio el expediente mientras se editaba (E7)
   #   AP-CU143-14  BENEFICIARIOS_INVALIDOS        · la declaracion no cumple la cascada del D.S. 4904, art. 17 (E7)
+  #   AP-CU143-15  DOCUMENTO_RESERVADO            · puede traer la cedula de una persona: lo abre Cumplimiento, con motivo
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -1999,8 +2005,11 @@ paths:
   /socios/expedientes/{socioId}/documentos/{documentoId}/contenido:
     get:
       operationId: descargarDocumentoDeSocio       # CU-143 (1.4.0)
-      summary: El contenido de un documento del expediente, solo para el operador (lectura auditada)
-      description: Deja rastro de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.
+      summary: El contenido de un documento del negocio, para el operador (lectura auditada)
+      description: >-
+        Solo NIT y MATRICULA_SEPREC. El poder y los sueltos pueden traer la cedula de una persona (`reservado`): 403
+        AP-CU143-15, tambien para Cumplimiento, que los abre con motivo por `abrirDocumentoReservadoDeSocio`. Deja rastro
+        de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: documentoId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -2012,7 +2021,38 @@ paths:
             image/jpeg: { schema: { type: string, format: binary } }
             image/png: { schema: { type: string, format: binary } }
         '404': { description: No existe o no es de ese socio }
-        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '403':
+          description: Sin PUBLICIDAD_ANUNCIANTES · AP-CU143-15 DOCUMENTO_RESERVADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: 'Sin sesion' }
+
+  /socios/expedientes/{socioId}/documentos/{documentoId}/apertura:
+    post:
+      operationId: abrirDocumentoReservadoDeSocio  # CU-143 (5.5.0)
+      summary: Cumplimiento abre un documento del expediente, con motivo
+      description: >-
+        Exige `DOCUMENTO_IDENTIDAD_VER`, que tienen solo los cargos de Cumplimiento. El motivo va en el cuerpo y queda en el
+        registro de accesos con quien, cuando y que documento. No cambia nada del expediente.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: documentoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAperturaDeDocumento' }
+      responses:
+        '200':
+          description: El archivo
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+        '400': { description: 'AP-VAL-01 · falta el motivo' }
+        '404': { description: No existe o no es de ese socio }
+        '403': { description: Sin DOCUMENTO_IDENTIDAD_VER }
         '401': { description: 'Sin sesion' }
 
   /socios/expedientes/{socioId}/representante-legal:
@@ -2988,7 +3028,8 @@ paths:
       description: >-
         Cuenta solo resenas PUBLICADAS y sugerencias no OCULTAS del rango. Sentimiento: terminos de
         `termino_sentimiento` sobre el texto normalizado, con negacion simple; el texto no sale del sistema. Rango por
-        defecto: ultimos 90 dias; maximo 366 (AP-CU150-01). ADMIN, VENTAS y ATENCION.
+        defecto: ultimos 90 dias; maximo 366 (AP-CU150-01). ADMIN, VENTAS y ATENCION. Quien trabaja en algunas
+        sucursales recibe los numeros de las compras de esas; las que no dicen sucursal las cuenta solo quien las tiene todas.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: desde, in: query, required: false, schema: { type: string, format: date } }
@@ -4471,7 +4512,7 @@ components:
     DocumentoDeSocio:
       type: object
       additionalProperties: false
-      required: [documentoId, tipo, tipoContenido, tamanoBytes, huellaSha256, estado, creadoEn]
+      required: [documentoId, tipo, tipoContenido, tamanoBytes, huellaSha256, estado, creadoEn, reservado]
       properties:
         documentoId: { type: string, format: uuid }
         tipo: { type: string, enum: [NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO] }
@@ -4480,6 +4521,13 @@ components:
         huellaSha256: { type: string, pattern: '^[0-9a-f]{64}$' }
         estado: { type: string, enum: [VIGENTE, REEMPLAZADO] }
         creadoEn: { type: string, format: date-time }
+        reservado: { type: boolean, description: 'Puede traer datos de una persona: se ve que esta y su estado; lo abre solo Cumplimiento, con motivo' }
+    EntradaAperturaDeDocumento:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 200 }
     ExpedienteDeSocio:
       type: object
       additionalProperties: false
@@ -4537,6 +4585,7 @@ components:
             paqueteId: { type: string, format: uuid }
             nombre: { type: string }
         usuariosActivos: { type: integer, minimum: 0 }
+        listasSimuladas: { type: boolean, description: 'true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa' }
         pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }

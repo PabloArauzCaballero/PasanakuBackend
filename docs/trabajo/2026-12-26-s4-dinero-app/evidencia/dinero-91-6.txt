@@ -1,0 +1,21 @@
+Salida literal de integrationTest con base real. Datos sinteticos.
+
+La 286: la primera de 40.00, avisada la segunda, confirmada y repetida. Cada una tiene un solo asiento, debe = haber.
+286 ASIENTO | transaccion=2f34fbde-571c-4c60-acb7-30c0c106ee1d | cuenta debe haber: [RC-2-75275857 40.00 0.00, RC-2-75275857 0.00 40.00]
+286 ASIENTO | transaccion=58feef86-3433-49df-b95c-3f09078819c5 | cuenta debe haber: [RC-2-75275857 40.00 0.00, RC-2-75275857 0.00 40.00]
+ASIENTO | entre personas | [RC-2-f605c9dc 120.50 0.00, RC-2-f605c9dc 0.00 120.50]
+
+Saldo de quien envia: 1000.00 -> 960.00 (primera) -> 960.00 (avisada, sin asiento) -> 920.00 (confirmada) -> 920.00 (repetida).
+Cuadre: cada asiento suma cero en el pasivo con las personas; el libro y el saldo guardado coinciden (Asentado.exigir, en
+CU12AsientoDeTransferenciaTest).
+
+REVERSA | contra-asiento 5952c859-671b-483d-beb8-28814a832d24 del asiento a3ed203c-ab33-4331-acbc-731d77551d65 | reverso del libro a8e9d45b-5cee-4c1a-9ea2-dac94026eea8
+
+Idempotencia (pruebas en verde, base real):
+- la clave avisada, sin decir que es otra, no se ejecuta nunca: ni pasados los cinco minutos ni si la primera se reverso
+- la clave confirmada se ejecuta una vez; repetirla, tambien a la vez, devuelve la misma transaccion
+- transferencia: ocho envios a la vez con la misma clave dejan una transferencia y un asiento (CU12AsientoDeTransferenciaTest)
+- cuenta destino: seis registros a la vez, una sola cuenta (CU18CuentaConfirmadaTest)
+
+Reversa: CU12AsientoDeTransferenciaTest "el reverso escribe el contra-asiento".
+Redondeo: este trabajo no divide importes. Entran y se comparan con dos decimales; no hay residuo.
