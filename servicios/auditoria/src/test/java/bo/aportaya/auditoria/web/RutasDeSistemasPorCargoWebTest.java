@@ -117,11 +117,12 @@ class RutasDeSistemasPorCargoWebTest {
     }
 
     @Test
-    @DisplayName("Sistemas · Contabilidad conserva la auditoria pero no entra; auditoria entra con el permiso propio")
+    @DisplayName(
+            "Sistemas · Contabilidad conserva la auditoria pero no entra; auditoria y seguridad entran con el permiso propio")
     void contabilidadNo() throws Exception {
         var cargos = permisosPorCargo();
         assertThat(cargos.get("CONTABILIDAD")).contains("AUDITORIA_LEER").doesNotContain("TABLERO_SISTEMAS_VER");
-        for (String rol : List.of("AUDITOR_INTERNO", "AUDITOR_READONLY")) {
+        for (String rol : List.of("AUDITOR_INTERNO", "AUDITOR_READONLY", "RESPONSABLE_SEGURIDAD")) {
             assertThat(cargos.get(rol)).contains("AUDITORIA_LEER", "TABLERO_SISTEMAS_VER");
         }
     }

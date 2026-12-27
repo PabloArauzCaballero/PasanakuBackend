@@ -21,6 +21,10 @@ Pedido durante la sesión (no son filas de la lista):
 - Las rutas de Sistemas piden `TABLERO_SISTEMAS_VER`; `AUDITORIA_LEER` sola ya no las abre. `RutasDeSistemasPorCargoWebTest`.
 - Cargo `DIRECCION`, decidido por el dueño: ver tableros y `TABLERO_META_APROBAR` (riesgo ALTO), sin nadie asignado. `CargoDireccionRepositorioTest`.
 
+- La pantalla «Recuperar cuentas de personas» se movió de «Configuración» a «Cumplimiento»: soporte la usa y no tiene Configuración. Sin cambio de permisos. `f2-posiciones-y-roles.e2e.ts` 12 de 12 y backoffice 2517 de 2517.
+
+Rutas de Sistemas, quién las pierde por API (buscado a propósito): Cumplimiento, Contabilidad, Finanzas, Riesgos, Fraude, Tesorería, administración de identidad y cualquier cargo personalizado que solo tenga `AUDITORIA_LEER`. Ninguna pantalla de esos cargos las llama (`tareas-por-rol.spec.ts`). `RESPONSABLE_SEGURIDAD` las conserva (`RutasDeSistemasPorCargoWebTest`, por HTTP con la semilla real). A un cargo personalizado que las necesite hay que sumarle `TABLERO_SISTEMAS_VER`.
+
 ## A medias
 ### e13 H1.S1.M2 — Pares incompatibles
 - Qué anda: filas 7 y 8 sembradas (17 pares), con prueba.
@@ -70,7 +74,7 @@ Orden: `sql/aplicar.sql` → `sql/60_semillas/sembrar.sql` → `identidad` → `
 - Consumidores encendidos por defecto, con interruptor `aportaya.cumplimiento.consumo-de-devoluciones-rechazadas.habilitado`, `aportaya.cumplimiento.consumo-de-reembolsos-rechazados.habilitado`, `aportaya.conversaciones.consumo-de-reembolsos-rechazados.habilitado`.
 - Parámetro `aportaya.acceso.recuperacion.memoria-del-freno` (P90D).
 
-Al unir con la rama de tableros: la fila de `TABLERO_META_APROBAR` queda la de esta rama (ALTO); tableros suma `DIRECCION` a `TABLEROS_CARGOS_QUE_VEN_TODO`; `IndicadoresController` cambia en las dos ramas. La rama de ERP le suma a `DIRECCION` `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE`.
+Al unir con la rama de tableros: la fila de `TABLERO_META_APROBAR` queda la de esta rama (ALTO); tableros suma `DIRECCION` a `TABLEROS_CARGOS_QUE_VEN_TODO`; `IndicadoresController` cambia en las dos ramas; al unirlas hay que borrar de `tareas-que-no-cierran.txt` la línea de la aprobación de metas. La rama de ERP le suma a `DIRECCION` `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE`.
 
 ## Evidencia
 ```text
@@ -108,6 +112,6 @@ El lote E (H1.S1.M5) no entró antes del corte. Se sumaron H1.S1.M8 y M9 por ped
 
 ## Decisiones y ambigüedades
 - D-1 a D-8 de E13 siguen provisorias (dueño).
-- Dueño: hoy cualquier agente de soporte, incluida la jefatura, puede resolver un reclamo de entrega que libera o paga dinero retenido.
+- Dueño: en esta rama (no en `dev`) cualquier agente de soporte, incluida la jefatura, puede resolver un reclamo de entrega que libera o paga dinero retenido.
 - Dueño: `RESPONSABLE_SEGURIDAD` recibió `TABLERO_SISTEMAS_VER` para no perder pantallas que ya usaba.
 - Legal: el plazo de 2 días hábiles de la tarea de reclamo es valor de prueba; el umbral de ALR-77 (24 h) es provisorio.
