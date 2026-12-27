@@ -60,6 +60,8 @@ scripts/regenerar.sh                 sin diferencias después de lo guardado
 
 ### Cambio con dinero (regla 91.6): la nota de crédito
 
+- **Aprobar está apagado por defecto** (hallazgo de la revisión): sin `erp`, aprobar volvería a facturar el consumo y la
+  cuenta anterior seguiría cobrable. Probado en `CU114CorreccionDeFacturaTest` (no toca nada) y en el backoffice.
 - Asientos: ninguno en este cambio. La nota no escribe el mayor; emite `publicidad.factura_publicidad_corregida` y `erp`
   todavía no la consume (queda en `eventos-sin-oyente.json`, E14 H2.S2.M31). **Hasta entonces el mayor y la cuenta por cobrar
   de `erp` no reflejan la corrección.** El cuadre contra el mayor no se pudo hacer.
@@ -113,6 +115,7 @@ Ninguna variable es un secreto. Todas pueden quedar vacías: la función se apag
 | `ENLACES_DOMINIOS_PERMITIDOS` | `publicidad` | todo destino lo aprueba otra persona |
 | `ANDROID_HUELLAS_SHA256` | contenedor `movil` | queda la huella de TEST de la imagen |
 | `APPLE_TEAM_ID` | contenedor `movil` | el archivo de Apple responde 404 |
+| `PUBLICIDAD_APROBAR_CORRECCIONES` | `publicidad` | **`false` por defecto:** aprobar una corrección responde AP-CU114-18. Encender solo cuando `erp` cierre la cuenta anterior |
 
 SQL: no hay guion aparte. `sql/aplicar.sql` (o el guion del despliegue) agrega las tablas de enlaces, páginas, aperturas y
 nota de crédito, con sus reglas R-ENL y R-PUB-53; después `sql/60_semillas/sembrar.sql` (permisos `ENLACES_*`). Se probó dos
@@ -123,6 +126,12 @@ Orden:
 2. `erp` (evento nuevo `erp.cuenta_de_publicidad_abierta`), después `publicidad` y `auditoria`.
 3. Gateway (`/e/`, `/q/`), compose (una conexión ociosa por servicio) y nginx.
 4. Backoffice, sitio y app.
+
+## Revisión
+
+Dos bloqueos sobre `9e3beabf8`, corregidos: la aprobación queda apagada, y `verPaginaPublica` y `abrirBloqueDePagina` se
+declaran en `PoliticaDeAcceso` (`contractTest` en verde). Después: `publicidad` (test, webTest, integrationTest) y
+`contractTest` sin fallas, backoffice 2632 pruebas, `publicidad-facturas-y-paginas` 3 de 3.
 
 ## Unión con `dev`
 

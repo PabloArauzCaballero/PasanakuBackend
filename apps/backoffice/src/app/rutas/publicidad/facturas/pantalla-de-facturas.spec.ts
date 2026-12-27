@@ -37,16 +37,25 @@ describe('PantallaDeFacturas · CU-114', () => {
 
   it('lista con la moneda, ofrece aprobar o rechazar lo que pidió otra persona y no tiene faltas de accesibilidad', async () => {
     const { f, nodo, http } = await montar()
-    http.expectOne('https://gw/publicidad/facturas?limite=100').flush({ items: [{ ...base, correccion: nota, pedidaPorMi: false, motivo: 'se cobró dos veces' }] })
+    http.expectOne('https://gw/publicidad/facturas?limite=100').flush({ aprobacionHabilitada: true, items: [{ ...base, correccion: nota, pedidaPorMi: false, motivo: 'se cobró dos veces' }] })
     await f.whenStable()
     expect(nodo.textContent).toContain('BOB 100.00')
     expect(botones(nodo).join(' ')).toMatch(/Aprobar.*Rechazar/)
     expect(await axe(nodo)).toHaveNoViolations()
   })
 
+  it('con la aprobación apagada lo dice y no ofrece aprobar, pero sí rechazar', async () => {
+    const { f, nodo, http } = await montar()
+    http.expectOne(() => true).flush({ aprobacionHabilitada: false, items: [{ ...base, correccion: nota, pedidaPorMi: false, motivo: 'se cobró dos veces' }] })
+    await f.whenStable()
+    expect(nodo.textContent).toContain('no se puede aprobar ninguna corrección')
+    expect(botones(nodo).join(' ')).not.toMatch(/Aprobar/)
+    expect(botones(nodo).join(' ')).toMatch(/Rechazar/)
+  })
+
   it('sin facturas orienta, y con error no muestra el mensaje crudo', async () => {
     const vacia = await montar()
-    vacia.http.expectOne(() => true).flush({ items: [] })
+    vacia.http.expectOne(() => true).flush({ aprobacionHabilitada: true, items: [] })
     await vacia.f.whenStable()
     expect(vacia.nodo.textContent).toContain('Todavía no hay facturas')
     TestBed.resetTestingModule()

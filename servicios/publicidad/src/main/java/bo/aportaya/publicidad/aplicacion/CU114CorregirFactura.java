@@ -17,14 +17,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-114 · corregir una factura de publicidad NO cobrada. La factura es append-only: se emite una nota de credito por su
  * total, que una persona pide y otra aprueba. Aprobada, la factura deja de contar como cobrada y el consumo que si
- * correspondia entra en la factura siguiente. {@code erp} baja la cuenta por cobrar al recibir
- * {@code publicidad.factura_publicidad_corregida}; el asiento es suyo.
+ * correspondia entra en la factura siguiente. La cuenta por cobrar de la factura es de {@code erp}, que todavia no consume
+ * {@code publicidad.factura_publicidad_corregida}: por eso aprobar nace apagado (se cobraria dos veces).
  */
 @Service
 public class CU114CorregirFactura {
@@ -34,18 +35,26 @@ public class CU114CorregirFactura {
     private final AnuncianteRepositorio anunciantes;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final boolean aprobacionHabilitada;
 
     public CU114CorregirFactura(
             Datos datos,
             NotaDeCreditoRepositorio notas,
             AnuncianteRepositorio anunciantes,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            @Value("${aportaya.publicidad.correccion-de-facturas.aprobacion-habilitada:false}")
+                    boolean aprobacionHabilitada) {
+        this.aprobacionHabilitada = aprobacionHabilitada;
         this.datos = datos;
         this.notas = notas;
         this.anunciantes = anunciantes;
         this.outbox = outbox;
         this.reloj = reloj;
+    }
+
+    public boolean aprobacionHabilitada() {
+        return aprobacionHabilitada;
     }
 
     @Transactional(readOnly = true)
@@ -83,6 +92,11 @@ public class CU114CorregirFactura {
     /** La segunda persona. Aprobar la hace valer; rechazar la deja como registro y admite pedir otra. */
     @Transactional
     public NotaDeCredito resolver(UUID notaId, boolean aprobar, ContextoSesion ctx) {
+        if (aprobar && !aprobacionHabilitada) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(114, 18),
+                    "Aprobar correcciones esta apagado hasta que Contabilidad pueda cerrar la cuenta anterior.");
+        }
         return datos.conContexto(CU114LiquidarPublicidad.comoProceso(ctx), dsl -> {
             var nota = notas.nota(dsl, notaId).orElseThrow(CU114CorregirFactura::sinPendiente);
             if (nota.solicitadaPor().equals(ctx.usuarioId())) {

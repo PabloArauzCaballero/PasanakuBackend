@@ -33,6 +33,7 @@ abstract class RutasDeCorreccionDeFacturas extends RutasDeLaEntregaYLaLiquidacio
         var yo = sesionDeCorreccion.actual();
         var filas = correccion.facturas(despuesDe, limite + 1, yo);
         var pagina = new PaginaDeFacturas();
+        pagina.setAprobacionHabilitada(correccion.aprobacionHabilitada());
         var visibles = filas.size() > limite ? filas.subList(0, limite) : filas;
         pagina.setItems(visibles.stream()
                 .map(f -> {

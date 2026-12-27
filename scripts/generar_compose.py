@@ -268,6 +268,7 @@ DE_DESARROLLO = {
     "ENLACES_URL_TIENDA_ANDROID": "",
     "ENLACES_URL_TIENDA_IOS": "",
     "ENLACES_DOMINIOS_PERMITIDOS": "",
+    "PUBLICIDAD_APROBAR_CORRECCIONES": "false",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     # H4.S1.M1: el arbol 9 sintetico se retiro; las tres cuentas logicas del fondo, el pozo y el desembolso mapean al plan MINIMO
     # real (mismos defaults que el application.yml de nucleo-financiero). El plan no tiene cuentas en USD: vacio = se rechaza.
@@ -785,6 +786,8 @@ DE_ENTORNO = {
     "ENLACES_URL_TIENDA_ANDROID": "${ENLACES_URL_TIENDA_ANDROID:-}",
     "ENLACES_URL_TIENDA_IOS": "${ENLACES_URL_TIENDA_IOS:-}",
     "ENLACES_DOMINIOS_PERMITIDOS": "${ENLACES_DOMINIOS_PERMITIDOS:-}",
+    # CU-114: APAGADO hasta que erp cierre la cuenta por cobrar de la factura corregida.
+    "PUBLICIDAD_APROBAR_CORRECCIONES": "${PUBLICIDAD_APROBAR_CORRECCIONES:-false}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",

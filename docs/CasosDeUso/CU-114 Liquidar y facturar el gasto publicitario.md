@@ -87,6 +87,10 @@ llegó no frena la nota: en ese caso el saldo a favor lo resuelve `erp` con Cont
 Si `erp` no avisó la cuenta por cobrar de la factura, no se sabe si se cobró y la corrección se rechaza
 (AP-CU114-17). Las facturas cuya cuenta se abrió antes de este cambio quedan así y las resuelve Contabilidad.
 
+**Aprobar nace apagado** (`PUBLICIDAD_APROBAR_CORRECCIONES=false`, AP-CU114-18). `erp` todavía no consume el evento de la
+corrección: la cuenta anterior seguiría cobrable y el consumo volvería a facturarse. Se enciende cuando `erp` la cierre.
+Pedir y rechazar funcionan igual.
+
 ## Control diario
 
 Cada madrugada un proceso compara, sin corregir nada: consumo contra facturado más pendiente por cuenta y mes, y el

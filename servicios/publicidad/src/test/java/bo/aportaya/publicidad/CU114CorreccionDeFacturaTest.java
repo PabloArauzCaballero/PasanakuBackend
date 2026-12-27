@@ -29,7 +29,7 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     void preparar() {
         var notas = new NotaDeCreditoRepositorio();
         correccion = new CU114CorregirFactura(
-                new Datos(dsl), notas, new AnuncianteRepositorio(), new Outbox("publicidad"), Reloj.delSistema());
+                new Datos(dsl), notas, new AnuncianteRepositorio(), new Outbox("publicidad"), Reloj.delSistema(), true);
         cobros = new ConsumidorDeCobrosDeErpKafka(
                 new Datos(dsl), notas, Reloj.delSistema(), transaccion.getTransactionManager());
         quienPide = contextoDe(UUID.randomUUID());
@@ -155,6 +155,35 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
                             .formatted(cuentaPorCobrar, factura));
             return null;
         });
+    }
+
+    @Test
+    @DisplayName("rechaza · con la aprobacion apagada no aprueba ni toca nada, y rechazar sigue andando")
+    void apagada() {
+        consumir(ENERO, "10", "BOB");
+        UUID factura = liquidar(ENERO).facturaPublicidadId();
+        cuentaAbierta(factura, UUID.randomUUID());
+        var apagada = new CU114CorregirFactura(
+                new Datos(dsl),
+                new NotaDeCreditoRepositorio(),
+                new AnuncianteRepositorio(),
+                new Outbox("publicidad"),
+                Reloj.delSistema(),
+                false);
+        var nota = comoServicio(() -> apagada.solicitar(factura, MOTIVO, quienPide));
+
+        assertThatThrownBy(() -> comoServicio(() -> apagada.resolver(nota.id(), true, quienAprueba)))
+                .hasMessageContaining("apagado");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM publicidad.nota_credito_publicidad WHERE id = ? AND estado = 'PENDIENTE'",
+                        nota.id()))
+                .isEqualTo(1);
+        assertThat(contar("SELECT count(*)::int FROM publicidad.evento_dominio WHERE agregado_id = ?", nota.id()))
+                .isZero();
+        assertThat(pendientes()).as("no vuelve a facturarse nada").isEmpty();
+        assertThat(comoServicio(() -> apagada.resolver(nota.id(), false, quienAprueba))
+                        .estado())
+                .isEqualTo("RECHAZADA");
     }
 
     /** Los dos avisos de erp, dos veces cada uno: la entrega es al menos una vez y sin orden entre topicos. */

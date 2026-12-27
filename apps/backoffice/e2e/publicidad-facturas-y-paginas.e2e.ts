@@ -46,7 +46,7 @@ const recorrer = async (page: Page, cu: string, nombre: string) => {
 
 test('facturas de publicidad: lista y aprobación de una corrección', async ({ page }) => {
   const errores = vigilar(page)
-  await page.route(fin('/publicidad/facturas'), (r) => r.fulfill(json({ items: FACTURAS })))
+  await page.route(fin('/publicidad/facturas'), (r) => r.fulfill(json({ aprobacionHabilitada: true, items: FACTURAS })))
   await page.route((u) => u.pathname.endsWith('/resolucion'), (r) => r.fulfill(json({ ...NOTA, estado: 'APROBADA' })))
   await abrirSesionDePruebaYNavegar(page, ['PUBLICIDAD_LIQUIDAR', 'PUBLICIDAD_ANUNCIANTES'], 'OPERADOR', '/publicidad/facturas')
   await expect(page.getByText('Comercio sintético 2').first()).toBeVisible()
@@ -58,6 +58,16 @@ test('facturas de publicidad: lista y aprobación de una corrección', async ({ 
   await dialogo.getByRole('button', { name: 'Aprobar' }).click()
   await expect(dialogo).toBeHidden()
   await expect(page.getByText('Corrección aprobada.')).toBeVisible()
+  expect(errores).toEqual([])
+})
+
+test('facturas de publicidad: con la aprobación apagada se explica y no se ofrece aprobar', async ({ page }) => {
+  const errores = vigilar(page)
+  await page.route(fin('/publicidad/facturas'), (r) => r.fulfill(json({ aprobacionHabilitada: false, items: FACTURAS })))
+  await abrirSesionDePruebaYNavegar(page, ['PUBLICIDAD_LIQUIDAR', 'PUBLICIDAD_ANUNCIANTES'], 'OPERADOR', '/publicidad/facturas')
+  await expect(page.getByText('no se puede aprobar ninguna corrección')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Aprobar la corrección/ })).toHaveCount(0)
+  await recorrer(page, 'cu114', 'facturas-apagada')
   expect(errores).toEqual([])
 })
 
