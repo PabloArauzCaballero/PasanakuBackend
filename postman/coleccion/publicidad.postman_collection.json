@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · publicidad",
-    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**134 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**138 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -4934,7 +4934,7 @@
             }
           ]
         },
-        "description": "## CU-113 · La persona toco el anuncio\n\nUno por vista, aunque llegue repetido o con otra clave. Solo sobre una vista propia.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `tocarAnuncio` |\n| **Ruta** | `POST /api/v1/anuncios/vistas/{impresionId}/toque` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `404`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU113-05` | Anuncio sin destino |\n| `AP-CU143-01` | Documento del socio repetido |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU143-03` | Archivo no admitido |\n| `AP-CU143-04` | Representante sin kyc |\n| `AP-CU143-05` | Expediente incompleto |\n| `AP-CU143-06` | Aprueba quien abrio |\n| `AP-CU143-07` | Expediente ya resuelto |\n| `AP-CU143-08` | Dependencia no disponible |\n| `AP-CU143-12` | Representante sin nombre |\n| `AP-CU143-13` | Version desactualizada |\n| `AP-CU143-14` | Beneficiarios invalidos |\n| `AP-CU143-15` | Documento reservado |\n| `AP-CU143-09` | Solo servicio |\n| `AP-CU143-10` | Cribado ya resuelto |\n| `AP-CU143-11` | Nada que resolver |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-02` | Importacion con errores |\n| `AP-CU144-03` | Importacion cerrada |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU145-01` | Usuario ya vinculado |\n| `AP-CU145-02` | Version inicial no lista |\n| `AP-CU145-03` | Rol insuficiente |\n| `AP-CU145-04` | Ultimo admin |\n| `AP-CU145-05` | Identidad no disponible |\n| `AP-CU145-06` | Solo servicio |\n| `AP-CU145-07` | Correo de personal interno |\n| `AP-CU145-08` | Clave de otra operacion |\n| `AP-CU145-09` | Faltan datos de la persona |\n| `AP-CU145-10` | Datos no aceptados |\n| `AP-CU145-11` | Permiso no otorgable |\n| `AP-CU145-12` | Version desactualizada |\n| `AP-CU145-13` | Tope de usuarios |\n| `AP-CU145-14` | Sucursal desconocida |\n| `AP-CU145-15` | Demasiados envios |\n| `AP-CU145-16` | Sin rol asignado |\n| `AP-CU175-01` | Paquete no disponible |\n| `AP-CU175-02` | Version desactualizada |\n| `AP-CU175-03` | Codigo repetido |\n| `AP-CU175-04` | Socio no aprobado |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU146-01` | Campo protegido |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU147-02` | Pieza sin aprobar |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n| `AP-CU147-05` | Imagen no admitida |\n| `AP-CU147-08` | Foto no disponible |\n| `AP-CU147-09` | Foto no guardada |\n| `AP-CU150-01` | Rango invalido |\n| `AP-CU150-02` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## CU-113 · La persona toco el anuncio\n\nUno por vista, aunque llegue repetido o con otra clave. Solo sobre una vista propia.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `tocarAnuncio` |\n| **Ruta** | `POST /api/v1/anuncios/vistas/{impresionId}/toque` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `404`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU113-05` | Anuncio sin destino |\n| `AP-CU143-01` | Documento del socio repetido |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU143-03` | Archivo no admitido |\n| `AP-CU143-04` | Representante sin kyc |\n| `AP-CU143-05` | Expediente incompleto |\n| `AP-CU143-06` | Aprueba quien abrio |\n| `AP-CU143-07` | Expediente ya resuelto |\n| `AP-CU143-08` | Dependencia no disponible |\n| `AP-CU143-12` | Representante sin nombre |\n| `AP-CU143-13` | Version desactualizada |\n| `AP-CU143-14` | Beneficiarios invalidos |\n| `AP-CU143-15` | Documento reservado |\n| `AP-CU143-16` | Nada que liberar |\n| `AP-CU143-17` | Comparacion no disponible |\n| `AP-CU143-18` | Intervino en el expediente |\n| `AP-CU143-09` | Solo servicio |\n| `AP-CU143-10` | Cribado ya resuelto |\n| `AP-CU143-11` | Nada que resolver |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-02` | Importacion con errores |\n| `AP-CU144-03` | Importacion cerrada |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU145-01` | Usuario ya vinculado |\n| `AP-CU145-02` | Version inicial no lista |\n| `AP-CU145-03` | Rol insuficiente |\n| `AP-CU145-04` | Ultimo admin |\n| `AP-CU145-05` | Identidad no disponible |\n| `AP-CU145-06` | Solo servicio |\n| `AP-CU145-07` | Correo de personal interno |\n| `AP-CU145-08` | Clave de otra operacion |\n| `AP-CU145-09` | Faltan datos de la persona |\n| `AP-CU145-10` | Datos no aceptados |\n| `AP-CU145-11` | Permiso no otorgable |\n| `AP-CU145-12` | Version desactualizada |\n| `AP-CU145-13` | Tope de usuarios |\n| `AP-CU145-14` | Sucursal desconocida |\n| `AP-CU145-15` | Demasiados envios |\n| `AP-CU145-16` | Sin rol asignado |\n| `AP-CU175-01` | Paquete no disponible |\n| `AP-CU175-02` | Version desactualizada |\n| `AP-CU175-03` | Codigo repetido |\n| `AP-CU175-04` | Socio no aprobado |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU146-01` | Campo protegido |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU147-02` | Pieza sin aprobar |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n| `AP-CU147-05` | Imagen no admitida |\n| `AP-CU147-08` | Foto no disponible |\n| `AP-CU147-09` | Foto no guardada |\n| `AP-CU150-01` | Rango invalido |\n| `AP-CU150-02` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -5249,6 +5249,313 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 400, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarCoincidenciasDeSocios · Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/socios/coincidencias",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "socios",
+            "coincidencias"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "frenan",
+              "value": "True",
+              "description": "true = las confirmadas sin liberar",
+              "disabled": true
+            },
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero\n\nCon `CRIBADO_VER`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`, `liberarCribado`). `intervine` = esa persona cargo o envio el expediente, o es representante o usuaria del negocio, y no puede decidir. A un dueno se lo reconoce por el documento recien al decidir.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarCoincidenciasDeSocios` |\n| **Ruta** | `GET /api/v1/socios/coincidencias` |\n| **Permiso** | `CRIBADO_VER` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 400, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "verCoincidenciaDeSocio · Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/socios/coincidencias/:cribadoId",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "socios",
+            "coincidencias",
+            ":cribadoId"
+          ],
+          "variable": [
+            {
+              "key": "cribadoId",
+              "value": "{{cribadoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla\n\nCon `CRIBADO_VER`. Descartada, liberada o de un expediente rechazado → 404.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `verCoincidenciaDeSocio` |\n| **Ruta** | `GET /api/v1/socios/coincidencias/{cribadoId}` |\n| **Permiso** | `CRIBADO_VER` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 404];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarParticipacionEnExpediente · [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/socios/interno/:socioId/participacion/:usuarioId",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "socios",
+            "interno",
+            ":socioId",
+            "participacion",
+            ":usuarioId"
+          ],
+          "variable": [
+            {
+              "key": "socioId",
+              "value": "{{socioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            },
+            {
+              "key": "usuarioId",
+              "value": "{{usuarioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio\n\nSolo `SERVICIO_CUMPLIMIENTO`, antes de decidir una coincidencia. Parte del negocio (R-PUB-35) = lo que contesta `consultarVinculoConElNegocio`: dueno declarado, representante legal o usuario, tambien los que dejaron de serlo. Sin expediente → 404; si kyc o identidad no contestan → 503. Queda en el rastro de lecturas.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consultarParticipacionEnExpediente` |\n| **Ruta** | `GET /api/v1/socios/interno/{socioId}/participacion/{usuarioId}` |\n| **Permiso** | `SERVICIO_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 404, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarFrenoDelSocio · [CONTRATO · SOLO SERVICIO] Si cumplimiento tiene frenado al negocio",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/socios/interno/:socioId/freno",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "socios",
+            "interno",
+            ":socioId",
+            "freno"
+          ],
+          "variable": [
+            {
+              "key": "socioId",
+              "value": "{{socioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## [CONTRATO · SOLO SERVICIO] Si cumplimiento tiene frenado al negocio\n\nSolo `SERVICIO_NUCLEO_FINANCIERO`, justo antes de cada salida de plata. «Libre» se confirma con cumplimiento en el momento. Los avisos son `publicidad.socio_frenado` y `publicidad.socio_liberado` {socioId, version}; se queda con la `version` mas alta. No dice por que: es reservado y no se le muestra al negocio.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consultarFrenoDelSocio` |\n| **Ruta** | `GET /api/v1/socios/interno/{socioId}/freno` |\n| **Permiso** | `SERVICIO_NUCLEO_FINANCIERO` |\n| **Respuestas** | `200`, `503`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-08` | Dependencia no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 404, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -11310,6 +11617,10 @@
     },
     {
       "key": "conjuntoAnunciosId",
+      "value": ""
+    },
+    {
+      "key": "cribadoId",
       "value": ""
     },
     {

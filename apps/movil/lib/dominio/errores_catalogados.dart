@@ -38,8 +38,7 @@ String? campoDelDetalle(Object? detalle) => switch (detalle) {
   _ => null,
 };
 
-/// El día en que se abrió la cuenta (AP-CU15-10), tal como lo dice el servidor: ya viene en
-/// hora de Bolivia y no se convierte.
+/// La apertura de la cuenta (AP-CU15-10): ya viene en hora de Bolivia, no se convierte.
 DateTime? fechaDelDetalle(Object? detalle) => switch (detalle) {
   {'abiertaEl': final String dia} => DateTime.tryParse(dia),
   _ => null,
@@ -160,7 +159,6 @@ const Map<String, String> claveDeLaCuenta = {
   'AP-CU09-15': 'Ese pedido ya no sirve. Empezá uno nuevo.',
   'AP-CU09-16': 'Faltan fotos: tu carnet por los dos lados y tu cara.',
 };
-
 const Map<String, String> catalogadosPorCaso = {
   ...claveDeLaCuenta,
   'AP-CU01-17': 'Esa fecha de nacimiento no puede ser. Revisala.',

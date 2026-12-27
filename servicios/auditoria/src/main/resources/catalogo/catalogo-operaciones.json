@@ -30242,9 +30242,9 @@
     "tablasImpactadas": [
       {
         "esquema": "cumplimiento",
-        "tabla": "matriz_riesgo_lft",
+        "tabla": "tarea_de_reclamo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `matriz_riesgo_lft` al invocar `pedirDatosDeCribado`.",
+        "impacto": "Afecta el estado de negocio de `tarea_de_reclamo` al invocar `pedirDatosDeCribado`.",
         "principal": true,
         "auditoria": false
       },
@@ -108594,17 +108594,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "factura_publicidad",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `resolverCorreccionDeFactura`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `resolverCorreccionDeFactura`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "linea_factura_publicidad",
+        "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `resolverCorreccionDeFactura`.",
+        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `resolverCorreccionDeFactura`.",
         "principal": true,
         "auditoria": false
       },
@@ -124570,17 +124570,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -124731,17 +124731,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `crearPaginaDeEnlaces`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `crearPaginaDeEnlaces`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `crearPaginaDeEnlaces`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `crearPaginaDeEnlaces`.",
         "principal": true,
         "auditoria": false
       },
@@ -124943,17 +124943,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -125147,17 +125147,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `guardarBorradorDePagina`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `guardarBorradorDePagina`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `guardarBorradorDePagina`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `guardarBorradorDePagina`.",
         "principal": true,
         "auditoria": false
       },
@@ -125589,17 +125589,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -125737,17 +125737,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `decidirVersionDePagina`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `decidirVersionDePagina`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `decidirVersionDePagina`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `decidirVersionDePagina`.",
         "principal": true,
         "auditoria": false
       },
@@ -125960,17 +125960,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `restaurarVersionDePagina`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `restaurarVersionDePagina`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `restaurarVersionDePagina`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `restaurarVersionDePagina`.",
         "principal": true,
         "auditoria": false
       },
@@ -126172,17 +126172,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -126269,17 +126269,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -126498,17 +126498,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
