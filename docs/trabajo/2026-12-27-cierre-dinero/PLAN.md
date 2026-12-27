@@ -28,7 +28,7 @@
 | H1.S1.M4 | Buscar y frenar en el backoffice (e12y H2.S2.M1) | Cuatro estados, sin doble envío | specs del backoffice y capturas miradas | HECHO |
 | H1.S1.M5 | La app avisa antes de votar (e12y H2.S2.M2) | Antes de confirmar y solo a quien propuso | `flutter test` y capturas miradas | HECHO |
 | H1.S1.M6 | Mensajes al transferir (e1 H4.S2.M18) | «No se pudo comprobar» ≠ «no existe»; a una misma se rechaza; importe cero y texto inválido, claros | pruebas de `nucleo-financiero` y de la app → verde | HECHO |
-| H1.S1.M7 | El correo del código dice qué se autoriza (e1 H4.S2.M7) | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` → verde | TODO |
+| H1.S1.M7 | El correo del código dice qué se autoriza (e1 H4.S2.M7) | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` → verde | HECHO |
 | H1.S1.M8 | «Ver cómo va» en una cuota en proceso (e4 suspendida H1.S2.M5) | No se ofrece un segundo pago | `flutter test test/cuenta_suspendida` → verde | TODO |
 | H1.S1.M9 | Botón de soporte según el servidor (e4 suspendida H1.S2.M6) | 403 `AP-SEG-02`: sin botón; encendido: abre, lee y contesta | `flutter test test/cuenta_suspendida` → verde | TODO |
 | H1.S1.M10 | El enlace avisa si ya hay un pedido tuyo (e4 288 H1.S1.M6) | Se ve al abrirlo | pruebas de `grupos` y de la app → verde | TODO |

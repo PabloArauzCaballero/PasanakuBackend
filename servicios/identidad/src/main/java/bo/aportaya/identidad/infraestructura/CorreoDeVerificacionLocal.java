@@ -27,6 +27,11 @@ public class CorreoDeVerificacionLocal implements CorreoDeVerificacion, CorreoDe
     }
 
     @Override
+    public void enviarCodigoParaConfirmar(String destino, String codigo, Duration vigencia, String proposito) {
+        BITACORA.info("correo para confirmar {} preparado ({} digitos)", proposito, codigo.length());
+    }
+
+    @Override
     public void enviarCodigoDeClaveOlvidada(String destino, String codigo, Duration vigencia) {
         BITACORA.info("correo de clave olvidada preparado para un destino local ({} digitos)", codigo.length());
     }

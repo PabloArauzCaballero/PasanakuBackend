@@ -12,7 +12,7 @@ import java.util.List;
  */
 final class CorreoEnMemoria implements CorreoDeVerificacion {
 
-    record Enviado(String destino, String codigo, Duration vigencia, boolean deAcceso) {}
+    record Enviado(String destino, String codigo, Duration vigencia, boolean deAcceso, String paraConfirmar) {}
 
     final List<Enviado> enviados = new ArrayList<>();
     private RuntimeException fallaAlEnviar;
@@ -29,17 +29,22 @@ final class CorreoEnMemoria implements CorreoDeVerificacion {
 
     @Override
     public void enviarCodigo(String destino, String codigo, Duration vigencia) {
-        registrar(new Enviado(destino, codigo, vigencia, false));
+        registrar(new Enviado(destino, codigo, vigencia, false, null));
     }
 
     @Override
     public void enviarCodigoDeAcceso(String destino, String codigo, Duration vigencia) {
-        registrar(new Enviado(destino, codigo, vigencia, true));
+        registrar(new Enviado(destino, codigo, vigencia, true, null));
     }
 
     @Override
     public void enviarCodigoDeClaveOlvidada(String destino, String codigo, Duration vigencia) {
-        registrar(new Enviado(destino, codigo, vigencia, false));
+        registrar(new Enviado(destino, codigo, vigencia, false, null));
+    }
+
+    @Override
+    public void enviarCodigoParaConfirmar(String destino, String codigo, Duration vigencia, String proposito) {
+        registrar(new Enviado(destino, codigo, vigencia, false, proposito));
     }
 
     private void registrar(Enviado enviado) {

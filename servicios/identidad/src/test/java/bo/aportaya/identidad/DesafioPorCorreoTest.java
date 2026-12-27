@@ -38,6 +38,16 @@ class DesafioPorCorreoTest {
     }
 
     @Test
+    @DisplayName("correcto: el codigo para confirmar un acto sale diciendo cual, no como codigo para entrar")
+    void elDeConfirmarDiceElActo() {
+        desafio.emitirPorCorreo(usuario, DESTINO, "RETIRO", true);
+
+        assertThat(correo.enviados).hasSize(1);
+        assertThat(correo.ultimo().paraConfirmar()).isEqualTo("RETIRO");
+        assertThat(correo.ultimo().deAcceso()).isFalse();
+    }
+
+    @Test
     @DisplayName("limite: pedirlo de nuevo antes del minuto no manda otro y el que llego sirve")
     void dentroDelMinutoSirveElMismo() {
         desafio.emitir(usuario, "CORREO", DESTINO);

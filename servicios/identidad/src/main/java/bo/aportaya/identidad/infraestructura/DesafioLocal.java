@@ -11,6 +11,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -75,20 +76,25 @@ public class DesafioLocal implements DesafioDeFactor {
             return emitir(usuarioId, tipoDeFactor);
         }
         // El ingreso no dice si el codigo salio: lo pregunta aparte (entregaPorCorreoConfirmada).
-        return Optional.ofNullable(mandar(usuarioId, destino, () -> cupo.paraIngresar(usuarioId))
+        return Optional.ofNullable(mandar(
+                                usuarioId,
+                                () -> cupo.paraIngresar(usuarioId),
+                                destino,
+                                codigo -> correo.enviarCodigoDeAcceso(destino, codigo, VIGENCIA))
                         .id())
                 .orElseGet(UUID::randomUUID);
     }
 
     @Override
-    public Emision emitirPorCorreo(UUID usuarioId, String destino, boolean deDinero) {
+    public Emision emitirPorCorreo(UUID usuarioId, String destino, String proposito, boolean deDinero) {
         return mandar(
                 usuarioId,
+                () -> deDinero ? cupo.paraConfirmarDinero(usuarioId) : cupo.paraIngresar(usuarioId),
                 destino,
-                () -> deDinero ? cupo.paraConfirmarDinero(usuarioId) : cupo.paraIngresar(usuarioId));
+                codigo -> correo.enviarCodigoParaConfirmar(destino, codigo, VIGENCIA, proposito));
     }
 
-    private Emision mandar(UUID usuarioId, String destino, Supplier<Lugar> pedirLugar) {
+    private Emision mandar(UUID usuarioId, Supplier<Lugar> pedirLugar, String destino, Consumer<String> entregar) {
         Instant ahora = reloj.ahora();
         if (destino == null || destino.isBlank()) {
             BITACORA.warn("codigo por correo sin destino para el usuario {}: no se envio", usuarioId);
@@ -110,7 +116,7 @@ public class DesafioLocal implements DesafioDeFactor {
         String codigo = "%06d".formatted(azar.nextInt(1_000_000));
         UUID id = guardar(usuarioId, codigo);
         try {
-            correo.enviarCodigoDeAcceso(destino, codigo, VIGENCIA);
+            entregar.accept(codigo);
         } catch (RuntimeException fallo) {
             // Solo el tipo de la falla: el mensaje del proveedor puede traer el destino.
             cupo.devolver(lugar.reserva(), fallo);
