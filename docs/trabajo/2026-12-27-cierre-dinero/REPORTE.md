@@ -21,9 +21,9 @@
 
 ## A medias
 ### H1.S1.M13 — Cierre
-- Qué anda: los 18 `scripts/verificar_*.py`, la base desde cero con 197 comprobaciones de humo, las semillas dos veces, los generados al día y las unitarias y web de los ocho servicios.
-- Qué no anda: nada conocido en rojo.
-- Qué falta exactamente: las pruebas de base sobre la unión con `dev`, que están corriendo, y la suite entera de la app y del backoffice.
+- Qué anda, con `dev` 84c61c883 unido (`m13-cierre.txt`): `garantia` y `aportes` enteros; unitarias, web y contratos de los servicios tocados; la base de los avisos y de los reclamos; los `scripts/verificar_*.py`; la base desde cero con 197 comprobaciones de humo; semillas dos veces.
+- Qué no anda: `CU83TopeDeCorreoTest` («cupo de los avisos lleno») falló una vez en cinco corridas y no se encontró la causa. Este trabajo no toca el despacho de correo.
+- Qué falta exactamente: después de la unión, las pruebas de base de `grupos`, `identidad` y `organizador`, y las suites enteras de la app y del backoffice. Antes de la unión pasaron las de `grupos` y las carpetas tocadas de la app y del backoffice.
 - Dónde quedó: esta rama, compila.
 
 ## Pendiente

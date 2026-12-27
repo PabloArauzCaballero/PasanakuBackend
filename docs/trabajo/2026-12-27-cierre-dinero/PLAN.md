@@ -14,10 +14,10 @@
 ## H1 — Lo pedido para hoy
 **CA:** Dado cada caso del plan de origen, cuando ocurre, entonces la persona ve lo que ese plan pide.
 **DoD:** la prueba de cada fila en verde, y en rojo sin su cambio; al final el módulo entero de lo tocado y los `scripts/verificar_*.py`.
-**Estado:** EN CURSO: por orden de la tabla
+**Estado:** A MEDIAS: falta terminar M13
 
 ### H1.S1 — Tareas, en orden
-**CA:** los de origen. **DoD:** la tabla. **Estado:** EN CURSO: por orden de la tabla
+**CA:** los de origen. **DoD:** la tabla. **Estado:** A MEDIAS: falta terminar M13
 
 | ID | Microtarea (origen) | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@
 | H1.S1.M10 | El enlace avisa si ya hay un pedido tuyo (e4 288 H1.S1.M6) | Se ve al abrirlo | pruebas de `grupos` y de la app → verde | HECHO |
 | H1.S1.M11 | Avisos de restricción y levantada (e12q H2.S1.M1) | Un aviso por restricción | prueba con el pacto → verde | HECHO |
 | H1.S1.M12 | Aviso de recargo (e12q H2.S1.M2) | Uno por recargo; importe solo en la app y el correo | prueba con el pacto → verde | HECHO |
-| H1.S1.M13 | Cierre | 0 fallos nuevos | módulos enteros y `scripts/verificar_*.py` | TODO |
+| H1.S1.M13 | Cierre | 0 fallos nuevos | módulos enteros y `scripts/verificar_*.py` | A MEDIAS: ver el REPORTE |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
