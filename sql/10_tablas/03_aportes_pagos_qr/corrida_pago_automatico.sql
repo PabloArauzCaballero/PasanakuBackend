@@ -5,6 +5,7 @@
 
 CREATE TABLE IF NOT EXISTS aportes.corrida_pago_automatico (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
+  inicio_id                          UUID,
   dia                                DATE NOT NULL,
   corrida_en                         TIMESTAMPTZ NOT NULL,
   terminada                          BOOLEAN DEFAULT FALSE NOT NULL,

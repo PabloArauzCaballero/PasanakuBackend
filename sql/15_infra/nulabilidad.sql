@@ -19,6 +19,7 @@ ALTER TABLE aportes.conciliacion ALTER COLUMN conciliado_por DROP NOT NULL;
 ALTER TABLE aportes.conciliacion ALTER COLUMN fecha_conciliacion DROP NOT NULL;
 ALTER TABLE aportes.conciliacion ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE aportes.conciliacion ALTER COLUMN movimiento_bancario_id DROP NOT NULL;
+ALTER TABLE aportes.corrida_pago_automatico ALTER COLUMN inicio_id DROP NOT NULL;
 ALTER TABLE aportes.disputa_pago ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE aportes.disputa_pago ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE aportes.excepcion_conciliacion ALTER COLUMN asignada_a DROP NOT NULL;

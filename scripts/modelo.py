@@ -874,6 +874,7 @@ OVERRIDES = {
     "usuario_obligado_id": "usuario", "responsable_usuario_id": "usuario",
     # --- M13: contabilidad financiera y ERP ---
     "cuenta_padre_id": "cuenta_contable",
+    "inicio_id": "corrida_pago_automatico",
     "cuenta_activo_id": "cuenta_contable",
     "cuenta_depreciacion_id": "cuenta_contable",
     "cuenta_gasto_depreciacion_id": "cuenta_contable",

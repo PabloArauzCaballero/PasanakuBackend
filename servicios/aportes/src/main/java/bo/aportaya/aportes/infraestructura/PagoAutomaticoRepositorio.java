@@ -89,6 +89,18 @@ public class PagoAutomaticoRepositorio {
                 .map(f -> new Preferencia(f.get("activo", Boolean.class), f.get("encendido_por", UUID.class)));
     }
 
+    /** {@link #tomar}, tambien la primera vez: si no hay fila la crea apagada. Dos primeras veces juntas esperan una a la otra. */
+    public Preferencia tomarOCrear(DSLContext dsl, UUID participanteId) {
+        dsl.execute(
+                """
+                INSERT INTO aportes.preferencia_pago_automatico (id, participante_id, activo, actualizado_en)
+                VALUES (?, ?, false, now()) ON CONFLICT (participante_id) DO NOTHING
+                """,
+                UUID.randomUUID(),
+                participanteId);
+        return tomar(dsl, participanteId).orElseThrow();
+    }
+
     /** Si ESA persona lo tiene encendido, con la fila tomada ({@link #tomar}). */
     public boolean tomarSiSigueEncendidaPor(DSLContext dsl, UUID participanteId, UUID persona) {
         return tomar(dsl, participanteId)

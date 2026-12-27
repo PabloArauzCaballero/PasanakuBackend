@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
@@ -94,6 +95,8 @@ public class PagoAutomaticoAlVencer {
     public Resultado correr(ContextoSesion sistema, Runnable antesDeCadaLote) {
         var hoy = reloj.hoy();
         var cuenta = new int[4];
+        // En su propia transaccion, antes de trabajar: ALR-62 no la da por faltante mientras corre.
+        var inicio = transaccion.execute(t -> datos.conContexto(sistema, dsl -> corridas.empezar(dsl, hoy, ahora())));
         try {
             var desde = Cursor.INICIO;
             List<Candidata> lote;
@@ -109,24 +112,28 @@ public class PagoAutomaticoAlVencer {
             } while (lote.size() == LOTE);
         } catch (RuntimeException seCorto) {
             try {
-                dejarConstancia(sistema, hoy, false, cuenta);
+                cerrar(sistema, inicio, hoy, false, cuenta);
             } catch (RuntimeException tampoco) {
-                // Sin base no hay constancia: ALR-62 lo ve igual, porque falta la de hoy.
+                // Sin base no hay cierre: ALR-62 lo ve igual, porque empezo y no cerro.
                 seCorto.addSuppressed(tampoco);
             }
             throw seCorto;
         }
-        return dejarConstancia(sistema, hoy, true, cuenta);
+        return cerrar(sistema, inicio, hoy, true, cuenta);
     }
 
-    private Resultado dejarConstancia(ContextoSesion sistema, LocalDate hoy, boolean terminada, int[] cuenta) {
+    private Resultado cerrar(ContextoSesion sistema, UUID inicio, LocalDate hoy, boolean terminada, int[] cuenta) {
         var r = new Resultado(cuenta[PEDIDA], cuenta[NO_CORRESPONDE], cuenta[SIN_DATOS], cuenta[FALLIDA]);
-        var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         transaccion.executeWithoutResult(t -> datos.conContexto(sistema, dsl -> {
-            corridas.registrar(dsl, hoy, ahora, terminada, r.pedidas(), r.noCorresponde(), r.sinDatos(), r.fallidas());
+            corridas.cerrar(
+                    dsl, inicio, hoy, ahora(), terminada, r.pedidas(), r.noCorresponde(), r.sinDatos(), r.fallidas());
             return null;
         }));
         return r;
+    }
+
+    private OffsetDateTime ahora() {
+        return reloj.ahora().atOffset(ZoneOffset.UTC);
     }
 
     private int intentar(Candidata c, LocalDate hoy, ContextoSesion sistema) {

@@ -811,6 +811,7 @@ entity "preferencia_pago_automatico" as prefpa {
 entity "corrida_pago_automatico" as corridapa {
   * id : UUID <<PK>>
   --
+  # inicio_id : UUID <<FK, NULL, IDX>>
   dia : DATE <<IDX>>
   corrida_en : TIMESTAMPTZ
   terminada : BOOLEAN

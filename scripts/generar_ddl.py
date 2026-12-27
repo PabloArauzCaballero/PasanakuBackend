@@ -226,6 +226,8 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-27 · quien encendio el pago automatico: si la participacion cambia de manos, a la persona nueva no se le cobra.
     # NULL en las de antes (que nunca cobraron): no se cobran hasta que alguien lo encienda de nuevo.
     ("preferencia_pago_automatico", "encendido_por"),
+    # 2026-12-27 · la constancia que cierra una corrida apunta a la que la abrio. NULL en la que abre.
+    ("corrida_pago_automatico", "inicio_id"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),

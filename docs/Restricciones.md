@@ -6812,29 +6812,41 @@ RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
    GROUP BY s.motivo
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
--- ALR-62 · el pago automatico, segun la ultima constancia. Cada corrida deja una fila; la del dia es a las 00:30 de La Paz y se le da
--- hasta la 01:00. SIN_CORRIDA: falta la de hoy, y cuenta a quienes ya lo tenian encendido a esa hora. SIN_TERMINAR: la ultima se
--- corto. SIN_PEDIR: cuotas que la ultima no pudo pedir. Con la funcion apagada no hay nadie encendido ni corridas: no cuenta nada.
+-- ALR-62 · el pago automatico, segun las constancias. Cada corrida deja una fila al empezar y otra al cerrar, que apunta a la primera;
+-- la del dia es a las 00:30 de La Paz y se le da hasta la 01:00. SIN_CORRIDA: hoy no empezo ninguna, y cuenta a quienes ya lo tenian
+-- encendido a esa hora. SIN_TERMINAR: la ultima se corto, o empezo hace mas de una hora y no cerro. SIN_PEDIR: cuotas que la ultima
+-- no pudo pedir. Una cortada no cuenta si otra termino despues de que esa empezo: miro las mismas cuotas. Sin nadie encendido no
+-- cuenta nada, y con la funcion apagada aportes no deja a nadie encendido.
 CREATE OR REPLACE FUNCTION fn_ops_pago_automatico(p_ahora TIMESTAMPTZ)
 RETURNS TABLE (motivo TEXT, cuantas BIGINT, ultima_corrida TIMESTAMPTZ) AS $$
   WITH reloj AS (
     SELECT (p_ahora AT TIME ZONE 'America/La_Paz')::date AS hoy,
            (p_ahora AT TIME ZONE 'America/La_Paz')::time >= TIME '01:00' AS ya_debia_correr
-  ), ultima AS (
+  ), encendidas AS (
+    SELECT p.actualizado_en FROM aportes.preferencia_pago_automatico p WHERE p.activo AND p.encendido_por IS NOT NULL
+  ), filas AS (
     SELECT c.* FROM aportes.corrida_pago_automatico c, reloj r
      WHERE c.corrida_en <= p_ahora AND c.dia >= CASE WHEN r.ya_debia_correr THEN r.hoy ELSE r.hoy - 1 END
-     ORDER BY c.corrida_en DESC, c.id DESC LIMIT 1
+  ), corridas AS (
+    SELECT i.corrida_en AS empezo, coalesce(f.corrida_en, i.corrida_en) AS cerro, coalesce(f.terminada, false) AS terminada,
+           coalesce(f.sin_datos + f.fallidas, 0) AS sin_pedir
+      FROM filas i LEFT JOIN filas f ON f.inicio_id = i.id
+     WHERE i.inicio_id IS NULL AND (f.id IS NOT NULL OR i.corrida_en < p_ahora - interval '1 hour')
+  ), ultima AS (
+    SELECT c.* FROM corridas c
+     WHERE EXISTS (SELECT 1 FROM encendidas)
+       AND (c.terminada OR NOT EXISTS (SELECT 1 FROM corridas o WHERE o.terminada AND o.cerro > c.empezo))
+     ORDER BY c.cerro DESC, c.empezo DESC LIMIT 1
   )
   SELECT 'SIN_CORRIDA', count(*), (SELECT max(c.corrida_en) FROM aportes.corrida_pago_automatico c)
-    FROM aportes.preferencia_pago_automatico p, reloj r
-   WHERE p.activo AND p.encendido_por IS NOT NULL AND r.ya_debia_correr
-     AND p.actualizado_en < (r.hoy + TIME '00:30') AT TIME ZONE 'America/La_Paz'
-     AND NOT EXISTS (SELECT 1 FROM ultima)
+    FROM encendidas e, reloj r
+   WHERE r.ya_debia_correr AND e.actualizado_en < (r.hoy + TIME '00:30') AT TIME ZONE 'America/La_Paz'
+     AND NOT EXISTS (SELECT 1 FROM filas)
   HAVING count(*) > 0
   UNION ALL
-  SELECT 'SIN_TERMINAR', 1, u.corrida_en FROM ultima u WHERE NOT u.terminada
+  SELECT 'SIN_TERMINAR', 1, u.cerro FROM ultima u WHERE NOT u.terminada
   UNION ALL
-  SELECT 'SIN_PEDIR', u.sin_datos + u.fallidas, u.corrida_en FROM ultima u WHERE u.sin_datos + u.fallidas > 0
+  SELECT 'SIN_PEDIR', u.sin_pedir, u.cerro FROM ultima u WHERE u.sin_pedir > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-68 · accesos de un negocio negados porque un cambio no se pudo aplicar en el chat. Solo cuantos: ni de quien ni de que negocio.
@@ -6955,6 +6967,9 @@ CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_dinero ON entregas.evento_dominio 
   WHERE tipo = 'entregas.desembolso_acreditado';
 CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.evento_dominio (ocurrido_en)
   WHERE tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado', 'nucleo_financiero.transaccion_reversada');
+-- ALR-61: los debitos de cuotas, que se miran todos.
+CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero.evento_dominio (ocurrido_en)
+  WHERE tipo = 'nucleo_financiero.aporte_aplicado';
 ```
 
 ## R-PUB — Publicidad y campañas

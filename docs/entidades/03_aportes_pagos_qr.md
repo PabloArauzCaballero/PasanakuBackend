@@ -141,9 +141,10 @@ dejó cuotas sin pedir, Operación tiene que enterarse ese mismo día (ALR-62).
 **Por qué debe existir.** Un número en la memoria del servicio se pierde al reiniciar, y con dos réplicas
 cada una tiene el suyo. Sin constancia no se distingue «no había nada que pedir» de «no corrió».
 
-**A nivel de sistema.** Una fila por corrida, que no se edita ni se borra. Solo cantidades: ni personas, ni
-cuotas, ni importes. `terminada` es falso cuando la corrida se cortó; en ese caso las cantidades son las de lo que
-alcanzó a mirar.
+**A nivel de sistema.** Dos filas por corrida, que no se editan ni se borran: una al empezar, en cero, y otra al
+cerrar, que apunta a la primera con `inicio_id`. Una que empezó y no tiene cierre sigue trabajando, o el proceso
+murió. Solo cantidades: ni personas, ni cuotas, ni importes. En el cierre, `terminada` es falso cuando la corrida se
+cortó; las cantidades son las de lo que alcanzó a mirar.
 
 ---
 

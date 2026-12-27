@@ -1,10 +1,10 @@
-> **AVANCE: 36 / 36 — 100 %.**
+> **AVANCE: 42 / 42 — 100 %.**
 
 # Reporte — El pago automático de la cuota, sobre la tercera tanda
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-pago-automatico-20261227`, desde `59570f1f7`
 - Peldaño de evidencia (regla 30): `TESTED`, con PostgreSQL y los roles reales, y con `grupos` corriendo de verdad. No es más alto porque el recorrido entero, con Kafka y todos los servicios juntos, no se corrió.
-- La versión revisada es `47b0cdfa5`. El hito 3 va después, en commits aparte.
+- La versión revisada es `47b0cdfa5`. El hito 3 va después, en commits aparte. El hito 4 va después de `c210b37d7`.
 - **El interruptor sigue apagado** (`PAGO_AUTOMATICO_HABILITADO=false`). Antes de encenderlo, el dueño tiene que decidir si activar el pago automático pide un código.
 
 ## Completado
@@ -46,6 +46,12 @@
 | H3.S2.M1 | Derivados y verificadores | `scripts/regenerar.sh`, `scripts/verificar_*.py` | PASS · `evidencia/verificadores-hito3.txt` |
 | H3.S2.M2 | Regresión de los seis módulos y cobertura mínima | `./gradlew` de cada suite y `check` | PASS · 3587 pruebas, 0 fallas (abajo) |
 | H3.S2.M3 | Se quitó cada arreglo, de a uno: las 18 veces falló alguna prueba | `evidencia/cuidados-hito3.txt` | PASS |
+| H4.S1.M1 | La primera vez, encender y apagar a la vez deja los dos cambios en la bitácora | `integrationTest --tests '*PagoAutomatico*'` | PASS · 15 rondas |
+| H4.S1.M2 | ALR-62 no cuenta la corrida que perdió el candado si otra terminó después de que esa empezó | idem | PASS |
+| H4.S1.M3 | Al arrancar apagado se apaga a quien lo tuviera, y ALR-62 deja de contar enseguida | idem | PASS |
+| H4.S1.M4 | Cada corrida deja constancia al empezar: no figura como faltante mientras trabaja. Si en una hora no cerró, suena | idem | PASS |
+| H4.S1.M5 | Índice parcial para los débitos de cuotas | `EXPLAIN` | PASS · `evidencia/esquema-hito4.txt` |
+| H4.S1.M6 | Regresión, derivados y verificadores | `./gradlew` de cada suite y `check`; `scripts/verificar_*.py` | PASS · 1613 pruebas, 0 fallas (abajo) |
 
 ## A medias
 ninguna
@@ -59,6 +65,7 @@ Ninguna microtarea del plan. Para encender el interruptor falta la decisión del
 - `evidencia/esquema.txt` y `evidencia/verificadores.txt`.
 - Del hito 2: `pruebas-hito2.txt`, `cuidados-hito2.txt`, `alertas.txt`, `semillas-hito2.txt` y `verificadores-hito2.txt`.
 - Del hito 3: `pruebas-hito3.txt`, `cuidados-hito3.txt`, `esquema-hito3.txt`, `alertas-hito3.txt` y `verificadores-hito3.txt`.
+- Del hito 4: `pruebas-hito4.txt`, `cuidados-hito4.txt` y `esquema-hito4.txt`.
 - Capturas: ninguna, no hay cambio visual.
 
 ```text
@@ -94,6 +101,29 @@ TOTAL [3587, 0, 0, 0]
 Son las corridas del hito 3. En los hitos anteriores hubo tres rojos, ya corregidos: la capa web de `grupos` usaba un tipo de infraestructura, dos avisos tenían el mismo título en la pantalla bloqueada y faltaba declarar las dos métricas nuevas en la lista de las alarmas. En el hito 3, la regresión mostró que la prueba de las alarmas no corría en integración por su nombre; se renombró y pasa.
 
 Se quitó cada cuidado nuevo, de a uno, y siempre falló alguna prueba: las 7 veces en el hito 2 (`evidencia/cuidados-hito2.txt`) y las 18 en el hito 3 (`evidencia/cuidados-hito3.txt`).
+
+Hito 4, corridas de los módulos que cambiaron. `grupos` y `notificaciones` no se tocaron desde el hito 3 y no se volvieron a correr:
+
+```text
+aportes contractTest: 8 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes integrationTest: 544 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes test: 145 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes testBarrido: 4 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes webTest: 178 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria contractTest: 1 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria integrationTest: 209 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria test: 140 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria testBarrido: 2 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria webTest: 167 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas contractTest: 78 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas integrationTest: 23 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas test: 72 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas testBarrido: 11 pruebas, 0 fallas, 0 errores, 0 salteadas
+nucleo-financiero integrationTest: 31 pruebas, 0 fallas, 0 errores, 0 salteadas
+TOTAL [1613, 0, 0, 0]
+```
+
+Se quitaron sus 8 cuidados, de a uno, y siempre falló alguna prueba (`evidencia/cuidados-hito4.txt`).
 
 ### Dinero (regla 91.6)
 1. **Asientos.** `aportes` no asienta: pide el débito y `nucleo-financiero` lo hace. No se tocó ese código. Sus pruebas comprueban, para una cuota de BOB 500,00: DEBE saldo de usuarios 500,00 / HABER saldo de grupos 500,00. No se pegó un volcado del asiento.
@@ -156,11 +186,17 @@ Del hito 3, todo compatible hacia atrás:
 - `aportes.yaml` 4.13.1 (403 al encender con la sesión restringida) y `grupos.yaml` 3.15.1 (grupo cancelado). Ningún campo cambia.
 - ALR-61 y ALR-62 pasan de métricas a consultas sobre la base.
 
+Del hito 4, también compatible hacia atrás:
+- Base: columna `corrida_pago_automatico.inicio_id`, admite vacío; índice `ix_nucleo_evtdom_aporte_aplicado`; y `fn_ops_pago_automatico` cambia por dentro. Se aplicó sobre el esquema de `c210b37d7` y dos veces seguidas.
+- El índice se crea como los demás del archivo, sin `CONCURRENTLY`: mientras se crea, frena las escrituras de esa tabla.
+- `aportes` apaga las preferencias al arrancar con el interruptor en `false`, en vez de esperar a la corrida.
+
 ## Decisiones y ambigüedades
 | Pregunta | Qué se hizo mientras tanto | A quién |
 |---|---|---|
 | ¿Encenderlo pide un código? En #1061 lo pedía con #1060, que no se trae | No lo pide: alcanza la sesión y ser titular. Queda guardado quién lo encendió y se le avisa | Dueño, por la coordinadora, **antes de habilitarlo** |
 | Un intento por día hasta la mora, con dos avisos | Así quedó, indicado por la coordinadora | Dueño |
 | Un grupo disuelto antes de tiempo o suspendido, con la cuota todavía pendiente, ¿se cobra solo? | Sí, como estaba. Solo se excluyó el cancelado, que fue lo pedido | Dueño, **antes de habilitarlo** |
+| ¿Cuánto puede tardar una corrida antes de darla por muerta? | Una hora | Coordinadora, si quisiera otra cosa |
 | ¿Cada cuánto se repite la corrida? | Cada tres horas, de 00:30 a 21:30. Se cambia con una variable | Dueño, si quisiera otra cosa |
 | ¿Se cobra una cuota de un período ya cerrado o liquidado, si sigue en gracia? | Sí, con la misma regla del pago a mano | Dueño, si quisiera otra cosa |

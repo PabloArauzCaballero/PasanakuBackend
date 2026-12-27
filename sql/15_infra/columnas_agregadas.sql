@@ -7,6 +7,8 @@
 
 ALTER TABLE aportes.conciliacion ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN aportes.conciliacion.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE aportes.corrida_pago_automatico ADD COLUMN IF NOT EXISTS inicio_id UUID;
+COMMENT ON COLUMN aportes.corrida_pago_automatico.inicio_id IS 'FK, NULL, IDX';
 ALTER TABLE aportes.disputa_pago ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN aportes.disputa_pago.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE aportes.excepcion_conciliacion ADD COLUMN IF NOT EXISTS moneda CHAR(3);

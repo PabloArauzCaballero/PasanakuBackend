@@ -10,16 +10,17 @@ Escala a: `TESORERIA`. Los dos reciben el aviso en la campana del backoffice. Co
 
 ## Diagnóstico
 
-1. Ver el motivo y las últimas corridas. Cada una deja una fila, aunque `aportes` se reinicie:
+1. Ver el motivo y las últimas corridas. Cada una deja una fila al empezar y otra al cerrar, aunque `aportes` se reinicie:
 
    ```sql
    SELECT motivo, cuantas, ultima_corrida FROM aportes.fn_ops_pago_automatico(now());
 
-   SELECT dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas
-     FROM aportes.corrida_pago_automatico ORDER BY corrida_en DESC LIMIT 10;
+   SELECT i.dia, i.corrida_en AS empezo, f.corrida_en AS cerro, f.terminada, f.pedidas, f.no_corresponde, f.sin_datos, f.fallidas
+     FROM aportes.corrida_pago_automatico i LEFT JOIN aportes.corrida_pago_automatico f ON f.inicio_id = i.id
+    WHERE i.inicio_id IS NULL ORDER BY i.corrida_en DESC LIMIT 10;
    ```
 2. **`SIN_CORRIDA`:** falta la de hoy. `aportes` estaba caído a las 00:30, o su base no contestaba.
-3. **`SIN_TERMINAR`:** se cortó. En los registros de `aportes`, «la corrida fallo» dice la clase del error.
+3. **`SIN_TERMINAR`:** se cortó, o empezó hace más de una hora y no cerró (`cerro` vacío: el proceso murió en el medio). En los registros de `aportes`, «la corrida fallo» dice la clase del error. No suena por una que se cortó si otra terminó después de que esa empezó.
 4. **`SIN_PEDIR`, con `sin_datos` mayor que cero:** `grupos` no contestó. Mirar si estaba caído, y si la cuenta de servicio de `aportes` puede entrar (`APORTES_SERVICIO_*`).
 5. **`SIN_PEDIR`, con `fallidas` mayor que cero:** el pedido falló. La línea «una cuota no se pudo pedir» dice la clase del error.
 

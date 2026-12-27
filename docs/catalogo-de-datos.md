@@ -63,11 +63,12 @@
 
 **Por qué existe.** Un número en la memoria del servicio se pierde al reiniciar, y con dos réplicas cada una tiene el suyo. Sin constancia no se distingue «no había nada que pedir» de «no corrió».
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `corrida_pago_automatico`. La referencian `corrida_pago_automatico`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `inicio_id` | UUID | La constancia con la que empezó esa corrida. Vacía en la que abre: una sin cierre sigue trabajando o se murió. | UUID, opcional, referencia a `corrida_pago_automatico`, índice b-tree. | NINGUNA |
 | `dia` | DATE | Atributo que representa dia en el modelo de `corrida_pago_automatico`. | DATE, obligatoria, índice b-tree. | NINGUNA |
 | `corrida_en` | TIMESTAMPTZ | Marca temporal o fecha de corrida en `corrida_pago_automatico`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `terminada` | BOOLEAN | Atributo que representa terminada en el modelo de `corrida_pago_automatico`. | BOOLEAN, obligatoria. | NINGUNA |

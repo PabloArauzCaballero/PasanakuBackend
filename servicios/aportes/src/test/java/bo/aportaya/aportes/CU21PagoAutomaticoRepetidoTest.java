@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import net.javacrumbs.shedlock.core.DefaultLockingTaskExecutor;
 import net.javacrumbs.shedlock.core.LockConfiguration;
 import net.javacrumbs.shedlock.core.SimpleLock;
@@ -227,6 +228,28 @@ class CU21PagoAutomaticoRepetidoTest extends BaseDePagoAutomatico {
         assertThat(delDia).hasSize(8).startsWith(dia.atTime(0, 30)).endsWith(dia.atTime(21, 30));
     }
 
+    @Test
+    @DisplayName("cuadre · mientras trabaja ya está la constancia de que empezó, y el cierre apunta a ella")
+    void constanciaAlEmpezar() {
+        encendida(fixtura.usuario(), 0);
+        var abierta = new AtomicReference<UUID>();
+        grupos.mientras = () -> abierta.set(dslFixtura
+                .fetchOne(
+                        """
+                        SELECT i.id FROM aportes.corrida_pago_automatico i WHERE i.inicio_id IS NULL
+                           AND NOT EXISTS (SELECT 1 FROM aportes.corrida_pago_automatico f WHERE f.inicio_id = i.id)
+                         ORDER BY i.ctid DESC LIMIT 1
+                        """)
+                .get(0, UUID.class));
+
+        correr();
+
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.corrida_pago_automatico WHERE inicio_id = ? AND terminada",
+                        abierta.get()))
+                .isEqualTo(1);
+    }
+
     /** El trabajo como corre de verdad, con el candado tomado. Devuelve cuantas veces se renovo; {@code alcanza}: hasta cuando es suyo. */
     private int conCandado(AtomicInteger alcanza) {
         var renovado = new AtomicInteger();
@@ -258,7 +281,7 @@ class CU21PagoAutomaticoRepetidoTest extends BaseDePagoAutomatico {
                 .fetchOne(
                         """
                         SELECT concat_ws('/', terminada::text, pedidas, no_corresponde, sin_datos, fallidas)
-                          FROM aportes.corrida_pago_automatico ORDER BY ctid DESC LIMIT 1
+                          FROM aportes.corrida_pago_automatico WHERE inicio_id IS NOT NULL ORDER BY ctid DESC LIMIT 1
                         """)
                 .get(0, String.class);
     }

@@ -129,6 +129,21 @@ La revisión lo dio apto para entrar apagado. Esto es lo que falta para poder en
 
 Decisiones: se repite cada tres horas (00:30 a 21:30) en vez de esperar al circuito dentro de la corrida; la clave del día impide el segundo cobro y el segundo intento. Las dos alarmas pasan a leer la base: la métrica vivía en la memoria de cada réplica.
 
+## H4 — El último retoque de la revisión de `c210b37d7`
+**CA:** Dada una corrida que trabaja, se corta o pierde el candado, cuando Operación mira ALR-62, entonces suena solo si quedó algo por resolver. **DoD:** los de abajo, cada uno con una prueba que falla sin el arreglo. **Estado:** HECHO
+
+### H4.S1 — Los cuatro puntos y el cierre
+**CA:** uno por fila. **DoD:** los comandos. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Bitácora de la primera vez | Encender y apagar a la vez, sin fila previa: la bitácora cuenta los dos cambios | `integrationTest --tests '*PagoAutomaticoBitacora*'` | HECHO |
+| H4.S1.M2 | La que perdió el candado no cuenta | Calla si otra terminó después de que esa empezó; si no, suena | `'*PagoAutomaticoAlarmas*'` | HECHO |
+| H4.S1.M3 | Apagado no cuenta nada | Al arrancar apagado no queda nadie encendido, y ALR-62 calla enseguida | `'*PagoAutomaticoApagado*'` y `'*PagoAutomaticoAlarmas*'` | HECHO |
+| H4.S1.M4 | Constancia al empezar | No suena SIN_CORRIDA mientras trabaja; si no cierra en una hora, suena | `'*PagoAutomaticoRepetido*'` y `'*PagoAutomaticoAlarmas*'` | HECHO |
+| H4.S1.M5 | Índice parcial para `fn_ops_debitos_sin_cuota` | La consulta por tipo lo puede usar | `EXPLAIN` | HECHO |
+| H4.S1.M6 | Regresión, derivados y verificadores | 0 fallas; todos en verde | `./gradlew` de cada suite y `check`, `scripts/verificar_*.py` | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

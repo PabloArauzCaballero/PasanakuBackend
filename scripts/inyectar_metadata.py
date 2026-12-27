@@ -131,6 +131,7 @@ ESQUEMAS_METADATA = {
 }
 
 MAPA_COLUMNAS_EXACTAS = {
+    "inicio_id": "La constancia con la que empezó esa corrida. Vacía en la que abre: una sin cierre sigue trabajando o se murió.",
     "encendido_por": "Quién encendió el pago automático: si la participación pasa a otra persona, no se le cobra. Vacía mientras está apagado y en las filas de antes: no se cobran hasta que alguien lo encienda de nuevo.",
     "id": "Identificador estable y único de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
     "moneda": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
