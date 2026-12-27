@@ -13,6 +13,8 @@ rol dueño de la base y con el acta que los aprueba.
 UPDATE tarifas.concepto_tarifa SET metodo_calculo = 'FIJO', valor_fijo = 1.50 WHERE tarifario_id = :'nueva' AND codigo = 'COM_RETIRO';
 ```
 
+El archivo no lleva `BEGIN`, `COMMIT` ni `ROLLBACK`: el instructivo ya abre y cierra la transacción, y con uno de esos corta sin guardar nada.
+
 Un escalonado cubre todos los importes: el «hasta» de un tramo no se incluye y es el «desde» del que sigue.
 
 ## El ensayo y el cambio
@@ -23,7 +25,7 @@ psql -X -v version=2 -v cambios=/ruta/cambios.sql -v tipo=INCREMENTO -v dias=30 
 ```
 
 Así muestra los precios que quedarían y deshace todo. Si está bien, se avisa a las personas con esos precios y se corre lo mismo con
-`-v confirmar=si`: el plazo empieza en ese momento.
+`-v confirmar=si`: el plazo empieza en ese momento. Con cualquier otro valor de `confirmar` no corre.
 
 | Dato | Qué va |
 |---|---|
@@ -32,7 +34,7 @@ Así muestra los precios que quedarían y deshace todo. Si está bien, se avisa 
 | `canal`, `notificados` | Por dónde se avisó y a cuántas personas |
 | `aprobado_por` | Opcional: el identificador de quien aprobó, si es otra persona |
 
-Corta sin guardar nada si no hay una versión en preaviso con ese número, si le falta un precio que hoy existe, si sube y va sin preaviso, o si
+Corta sin guardar nada si no hay una versión en preaviso o en borrador con ese número, si le falta un precio que hoy existe, si sube y va sin preaviso, o si
 el tipo y los días no coinciden. El sistema no manda otro aviso por este cambio: lo manda quien lo hace.
 
 ## Después

@@ -67,3 +67,39 @@ ERROR:  R-TAR-08: el preaviso de 30 días todavía no se cumple
 == cumplido el plazo
 1|SUSTITUIDO
 2|VIGENTE
+
+== H1.S11, sobre una versión en preaviso
+== confirmar='no'
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:12: ERROR:  confirmar solo admite «si»; para ensayar, sin confirmar
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== confirmar='SI'
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:12: ERROR:  confirmar solo admite «si»; para ensayar, sin confirmar
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== confirmar='1'
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:12: ERROR:  confirmar solo admite «si»; para ensayar, sin confirmar
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== confirmar=''
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:12: ERROR:  confirmar solo admite «si»; para ensayar, sin confirmar
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== ensayo
+Era un ensayo: no se guardo nada. Para guardarlo, el mismo comando con -v confirmar=si.
+salida=0 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (commit), confirmado
+psql:c-commit.sql:1: ERROR:  insert or update on table "tarifario_pendiente" violates foreign key constraint "tarifario_pendiente_cambio_sin_begin_ni_commit_fkey"
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (begin), confirmado
+psql:c-begin.sql:1: ERROR:  insert or update on table "tarifario_pendiente" violates foreign key constraint "tarifario_pendiente_cambio_sin_begin_ni_commit_fkey"
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (nueva), confirmado
+psql:c-nueva.sql:1: ERROR:  insert or update on table "tarifario_pendiente" violates foreign key constraint "tarifario_pendiente_cambio_sin_begin_ni_commit_fkey"
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (off), confirmado
+psql:c-off.sql:2: ERROR:  insert or update on table "tarifario_pendiente" violates foreign key constraint "tarifario_pendiente_cambio_sin_begin_ni_commit_fkey"
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:53: ERROR:  El archivo de cambios cortó la transacción: sáquele BEGIN, COMMIT y ROLLBACK
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (rollback), confirmado
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:53: ERROR:  El archivo de cambios cortó la transacción: sáquele BEGIN, COMMIT y ROLLBACK
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== una versión que quedó en BORRADOR, confirmado
+Hecho.
+salida=0 · queda EN_PREAVISO ACTA-NUEVA, retiro FIJO 1.50

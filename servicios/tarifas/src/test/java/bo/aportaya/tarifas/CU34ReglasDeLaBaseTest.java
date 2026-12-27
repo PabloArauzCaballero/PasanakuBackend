@@ -87,6 +87,44 @@ class CU34ReglasDeLaBaseTest extends BaseDeTarifas {
                 .contains("R-TAR-02");
     }
 
+    @Test
+    @DisplayName("rechaza cerrar la que rige con una fecha anterior a la de otra que ya se cerro")
+    void elCierreNoVaParaAtras() {
+        String codigo = "CIE-" + corto();
+        String cierra =
+                "UPDATE catalogo.tarifario SET estado = '%s', vigente_hasta = now() - interval '%s' WHERE id = '%s'";
+        UUID primera = fixtura.tarifarioBorrador(codigo);
+        fixtura.activar(primera);
+        dslFixtura.execute(cierra.formatted("SUSTITUIDO", "2 days", primera));
+        UUID segunda = fixtura.tarifarioBorrador("X" + codigo);
+        dslFixtura.execute("UPDATE catalogo.tarifario SET codigo = ?, version = 2 WHERE id = ?", codigo, segunda);
+        fixtura.activar(segunda);
+        for (String estado : new String[] {"SUSTITUIDO", "ARCHIVADO"}) {
+            assertThat(rechazaLaBase(cierra.formatted(estado, "3 days", segunda)))
+                    .as(estado)
+                    .contains("R-TAR-02");
+            assertThat(rechazaLaBase(cierra.formatted(estado, "1 day", segunda)))
+                    .as(estado)
+                    .isEmpty();
+        }
+    }
+
+    @Test
+    @DisplayName("rechaza cambiar el codigo de un hecho que usa un tarifario publicado; el de un borrador si")
+    void elHechoPublicadoNoCambiaDeNombre() {
+        UUID version = fixtura.tarifarioBorrador("HEC-" + corto());
+        UUID hecho = fixtura.hechoGenerador("HECHO-" + corto());
+        fixtura.conceptoPorcentual(
+                version, hecho, null, facturacion.cuentaDeIngreso(), "COM-UNO", "0.0010", null, null, false, false);
+        String cambio = "UPDATE tarifas.catalogo_hecho_generador SET %s WHERE id = '%s'";
+        String codigo = cambio.formatted("codigo = 'OTRO-" + corto() + "'", hecho);
+        assertThat(rechazaLaBase(codigo)).isEmpty();
+        fixtura.activar(version);
+        assertThat(rechazaLaBase("SET LOCAL ROLE svc_tarifas; " + codigo)).contains("R-TAR-02");
+        assertThat(rechazaLaBase(cambio.formatted("descripcion = 'Otra'", hecho)))
+                .isEmpty();
+    }
+
     private String corto() {
         return UUID.randomUUID().toString().substring(0, 8);
     }

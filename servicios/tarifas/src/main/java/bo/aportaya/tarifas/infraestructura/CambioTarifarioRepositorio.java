@@ -43,9 +43,13 @@ public class CambioTarifarioRepositorio {
                         f.get("vigente_desde", OffsetDateTime.class)));
     }
 
-    /** Toma la version hasta el fin de la transaccion: quien edite sus precios espera, y lo que se decide es lo que entra. */
+    /**
+     * Toma la version hasta el fin de la transaccion: quien edite sus precios espera, y lo que se decide es lo que entra.
+     * Sin tomar la clave: publicar la que sigue la referencia ({@code tarifario_anterior_id}), y con {@code FOR UPDATE}
+     * las dos operaciones se esperarian una a la otra.
+     */
     public void tomar(DSLContext dsl, UUID id) {
-        dsl.fetch("SELECT 1 FROM catalogo.tarifario WHERE id = ? FOR UPDATE", id);
+        dsl.fetch("SELECT 1 FROM catalogo.tarifario WHERE id = ? FOR NO KEY UPDATE", id);
     }
 
     /** La version que ya publico esa clave (regla 91.1.4), si la hay. */

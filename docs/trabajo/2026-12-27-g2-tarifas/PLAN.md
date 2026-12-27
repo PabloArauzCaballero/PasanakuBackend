@@ -96,6 +96,15 @@
 | H1.S10.M5 | Consulta previa e instructivo | Frena solo por la que rige; el código incluye redondeo e impuestos; el instructivo se ensaya y corta solo | `evidencia/diagnosticos.txt`, `evidencia/instructivo-de-preaviso.txt` | HECHO |
 | H1.S10.M6 | Pruebas que faltaban | Impuesto en la simulación, suba que solo da el redondeo, precios avisados escritos a mano | `*CU30SimulacionPublicaTest`, `*CU34MismaCuentaTest` | HECHO |
 
+### H1.S11 — Dos personas a la vez (revisión de H1.S10)
+**CA:** Dadas dos operaciones sobre el mismo tarifario, cuando corren a la vez, entonces ninguna se cae por la otra. **DoD:** los de la tabla. **Estado:** HECHO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S11.M1 | Publicar la que sigue y poner en vigencia su base | Las dos terminan, con los casos de uso reales | `*CU34ALaVezTest` | HECHO |
+| H1.S11.M2 | Corregir y avisar la misma versión de a dos | Van de a una; la segunda recibe R-TAR-02 | la misma clase | HECHO |
+| H1.S11.M3 | Cierre y código del hecho | El cierre no va antes que el último del mismo código; el código de un hecho publicado no cambia | `*CU34ReglasDeLaBaseTest` | HECHO |
+| H1.S11.M4 | Instructivo | Solo `confirmar=si` guarda; un `COMMIT` en el archivo de cambios no guarda nada; acepta una versión en `BORRADOR` | `evidencia/instructivo-de-preaviso.txt` | HECHO |
+
 ### H1.S7 — Regresión
 **CA:** Dados los módulos tocados, cuando se corren, entonces 0 fallas. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |

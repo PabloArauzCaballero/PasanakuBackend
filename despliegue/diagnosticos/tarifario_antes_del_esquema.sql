@@ -2,7 +2,7 @@
 -- con las que una version en preaviso no va a poder entrar sin otro aviso.
 --   SUSTITUIDA_SIN_FECHA     no dice hasta cuando rigio: `ck_tarifario_sustituido_cerrado` no se puede crear.
 --   CONCEPTO_REPETIDO        dos conceptos activos con el mismo hecho y orden: `uq_concepto_tarifa_hecho_orden` no se puede crear.
---   SUSTITUIDA_CON_FUTURO    dice que rige hasta una fecha que no llego: confunde cual fue la ultima que rigio.
+--   SUSTITUIDA_CON_FUTURO    dice que rige hasta una fecha que no llego: confunde cual fue la ultima que rigio, y la que rige no se podria cerrar.
 --   REDONDEO_SIN_CENTAVO     menor que un centavo o no cae en centavos justos: `ck_politica_redondeo_centavo` no se puede crear.
 --   AVISO_SIN_PRECIOS        ya se aviso con un preaviso, antes de que se guardaran los precios: si sube, se avisa otra vez. No frena.
 --
@@ -17,7 +17,7 @@ SELECT 'SUSTITUIDA_SIN_FECHA' AS caso, codigo, version, NULL AS detalle
   FROM catalogo.tarifario WHERE estado = 'SUSTITUIDO' AND vigente_hasta IS NULL
 UNION ALL
 SELECT 'SUSTITUIDA_CON_FUTURO', codigo, version, vigente_hasta::text
-  FROM catalogo.tarifario WHERE estado = 'SUSTITUIDO' AND vigente_hasta > now()
+  FROM catalogo.tarifario WHERE estado IN ('SUSTITUIDO', 'ARCHIVADO') AND vigente_hasta > now()
 UNION ALL
 SELECT 'CONCEPTO_REPETIDO', t.codigo, t.version, h.codigo || ' orden ' || c.orden_aplicacion || ': ' || string_agg(c.codigo, ', ' ORDER BY c.codigo)
   FROM tarifas.concepto_tarifa c
