@@ -113,7 +113,7 @@ superadministradores sin el sí del usuario.
 | H2.S1.M8 | La bitácora de eventos no muestra ni guarda documentos, cuentas, teléfonos ni correos | Se tapan al leer y al escribir; la fila guardada no cambia | `CUBitacoraDeAccesosTest` y corrida real de los que escriben | HECHO |
 | H2.S1.M9 | No decide una identidad quien no puede ver el documento | `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben 403 al decidir | `QuienVeElDocumentoWebTest` en -h19 | BLOQUEADO (DECISION_REQUIRED: lo confirma el usuario; código listo en -h19, sin integrar) |
 | H2.S1.M10 | Al unir #1098 de E17: fecha de nacimiento y edad se omiten sin `DOCUMENTO_IDENTIDAD_VER`; la ficha dice «no tenés permiso», no «no consta», y la decisión avisa que no se puede ver si es menor | Con los permisos sembrados, los demás cargos no las reciben | `QuienVeElDocumentoWebTest` y prueba de pantalla | HECHO |
-| H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | TODO |
+| H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | HECHO (2026-12-27: `POST /identidad/participantes/exportaciones`, mismo permiso y mismo tope horario que la búsqueda; `CU134DescargaDelPadronTest` con `svc_identidad` y `DescargaDelPadronWebTest` PASS en la corrida completa de `identidad`) |
 | H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
 | H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | TODO |
 
@@ -122,7 +122,7 @@ superadministradores sin el sí del usuario.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Vencimiento de la revelación | Vencida, hay que volver a pedirla | `integrationTest` con reloj fijo | TODO |
+| H2.S2.M1 | Vencimiento de la revelación | Vencida, hay que volver a pedirla | `integrationTest` con reloj fijo | A MEDIAS (2026-12-27: el servidor da `venceEn` a los 15 min, D-3 provisorio; `CU134VencimientoDeRevelacionTest` con reloj fijo PASS. Falta verificar la pantalla) |
 
 ## H3 — Sistemas se entera siempre
 **CA:** Dado un cambio de acceso o una revelación, cuando ocurre, entonces cada superusuario recibe un correo, o aparece una alarma visible.

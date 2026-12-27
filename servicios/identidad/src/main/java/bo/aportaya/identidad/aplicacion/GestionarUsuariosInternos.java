@@ -122,7 +122,8 @@ public class GestionarUsuariosInternos {
     /** La misma lista blanca que la asignacion: ni participantes, ni socios, ni identidades de servicio (F1.L4.M10). */
     private void exigirRolDePersonalInterno(DSLContext dsl, UUID rolId, String codigo) {
         String ambito = accesos.ambitoDelRol(dsl, rolId).orElse("");
-        if (!AmbitoDeRol.GLOBAL.name().equals(ambito) || !RolesParaPersonalInterno.admiteAsignacionNueva(codigo, ambito)) {
+        if (!AmbitoDeRol.GLOBAL.name().equals(ambito)
+                || !RolesParaPersonalInterno.admiteAsignacionNueva(codigo, ambito)) {
             throw new org.springframework.security.access.AccessDeniedException(
                     "El rol " + codigo + " no esta en la lista de roles que se otorgan a personal interno");
         }

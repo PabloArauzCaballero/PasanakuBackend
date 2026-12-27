@@ -16,13 +16,7 @@ class CU08DuplicadosSinAsignarTest extends BaseDeGobiernoCU08 {
 
     @ParameterizedTest
     @ValueSource(
-            strings = {
-                "RISK_MANAGER",
-                "COMPLIANCE_MANAGER",
-                "COMPLIANCE_ANALYST",
-                "AUDITOR_READONLY",
-                "SUPPORT_AGENT"
-            })
+            strings = {"RISK_MANAGER", "COMPLIANCE_MANAGER", "COMPLIANCE_ANALYST", "AUDITOR_READONLY", "SUPPORT_AGENT"})
     @DisplayName("Dado un rol duplicado · Cuando alguien lo asigna · Entonces 403 y no se escribe nada")
     void unDuplicadoNoSeAsigna(String codigo) {
         enTransaccionQueSeDeshace(() -> {

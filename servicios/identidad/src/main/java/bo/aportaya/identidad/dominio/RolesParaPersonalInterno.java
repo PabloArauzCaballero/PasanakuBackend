@@ -28,8 +28,8 @@ public final class RolesParaPersonalInterno {
      * valiendo (E13 H1.S1.M3). {@code FINANCE_MANAGER} queda afuera de la lista por D-8 y {@code ADMIN_PLATAFORMA} porque
      * tiene permisos que {@code SUPER_ADMIN} no (D-1, sin decidir).
      */
-    private static final Set<String> DUPLICADOS = Set.of(
-            "RISK_MANAGER", "COMPLIANCE_MANAGER", "COMPLIANCE_ANALYST", "AUDITOR_READONLY", "SUPPORT_AGENT");
+    private static final Set<String> DUPLICADOS =
+            Set.of("RISK_MANAGER", "COMPLIANCE_MANAGER", "COMPLIANCE_ANALYST", "AUDITOR_READONLY", "SUPPORT_AGENT");
 
     private RolesParaPersonalInterno() {}
 
