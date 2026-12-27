@@ -54,7 +54,7 @@ export async function huellaDe(archivo: Blob): Promise<string> {
               <h2 id="titulo-del-archivo">¿Los importes son los originales?</h2>
               <p>El código no lo asegura: alguien pudo cambiar un número y dejar el código. Elegí el archivo que te mandaron y lo comparamos con el que emitimos. No sale de tu equipo.</p>
               <label for="archivo-del-extracto">Archivo del extracto (PDF o CSV)</label>
-              <input id="archivo-del-extracto" type="file" accept=".pdf,.csv" (change)="cotejar(($any($event.target)).files?.[0], r.huellaDelArchivo!)" />
+              <input id="archivo-del-extracto" type="file" accept=".pdf,.csv" (change)="cotejar(($any($event.target)).files?.[0], r.huellaDelArchivo!); $any($event.target).value = ''" />
               <div aria-live="polite">
                 @switch (cotejo()) {
                   @case ('leyendo') { <p>Comparando el archivo…</p> }

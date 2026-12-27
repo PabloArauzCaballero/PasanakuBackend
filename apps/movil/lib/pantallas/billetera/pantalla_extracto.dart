@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/cu13_consultar_saldo.dart';
 import '../../dominio/cu15_emitir_extracto.dart';
+import '../../dominio/errores.dart';
 import '../../dominio/dia_boliviano.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import 'eleccion_de_periodo.dart';
@@ -71,6 +72,21 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
     ),
   );
 
+  bool _soloPorSoporte(DateTimeRange rango) {
+    final error = ref
+        .watch(
+          extractoProvider(
+            ParametrosExtracto(
+              cuentaId: widget.cuentaId,
+              desde: rango.start,
+              hasta: rango.end,
+            ),
+          ),
+        )
+        .error;
+    return error is ErrorDeApi && error.codigo == 'AP-SEG-02';
+  }
+
   @override
   Widget build(BuildContext context) {
     final rango = _rango;
@@ -122,6 +138,12 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
                               texto: TextosDelExtracto.elegirFechas,
                             ),
                           ),
+                        )
+                      // Cuenta suspendida (AP-SEG-02): reintentar no sirve; lo da Soporte.
+                      : _soloPorSoporte(rango)
+                      ? const EstadoVacio(
+                          icono: IconosDeMarca.sinDatos,
+                          mensaje: TextosDelExtracto.extractoPorSoporte,
                         )
                       : EstadoDePantalla(
                           valor: ref.watch(
