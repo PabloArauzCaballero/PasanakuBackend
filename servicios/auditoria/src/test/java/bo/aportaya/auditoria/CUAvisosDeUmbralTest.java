@@ -192,8 +192,9 @@ class CUAvisosDeUmbralTest extends BaseDeRegistroDeIndicadores {
         List<JsonNode> cargas = new ArrayList<>();
         dslFixtura
                 .fetch(
-                        "SELECT payload::text FROM auditoria.evento_dominio"
-                                + " WHERE tipo = 'auditoria.umbral_cruzado' AND payload->>'codigo' = ?",
+                        """
+                SELECT payload::text FROM auditoria.evento_dominio WHERE tipo = 'auditoria.umbral_cruzado' AND
+                payload->>'codigo' = ?""",
                         cual)
                 .forEach(f -> {
                     try {

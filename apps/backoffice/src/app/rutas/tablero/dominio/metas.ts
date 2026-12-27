@@ -42,17 +42,17 @@ export function recursoUmbrales(pagina: Signal<number>) {
 @Injectable({ providedIn: 'root' })
 export class MetasYUmbrales {
   private readonly http = inject(HttpClient)
-  private readonly base = `${inject(GATEWAY)}/indicadores`
+  private readonly gateway = inject(GATEWAY)
 
   proponer(e: EntradaMeta): Promise<Meta> {
-    return firstValueFrom(this.http.post<Meta>(`${this.base}/metas`, e, { context: contextoIdempotente() }))
+    return firstValueFrom(this.http.post<Meta>(`${this.gateway}/indicadores/metas`, e, { context: contextoIdempotente() }))
   }
 
   aprobar(m: Meta): Promise<Meta> {
-    return firstValueFrom(this.http.post<Meta>(`${this.base}/metas/${m.id}/aprobacion`, { version: m.version }, { context: contextoIdempotente() }))
+    return firstValueFrom(this.http.post<Meta>(`${this.gateway}/indicadores/metas/${m.id}/aprobacion`, { version: m.version }, { context: contextoIdempotente() }))
   }
 
   configurar(codigo: string, e: EntradaAvisoDeUmbral): Promise<AvisoDeUmbral> {
-    return firstValueFrom(this.http.put<AvisoDeUmbral>(`${this.base}/avisos/${encodeURIComponent(codigo)}`, e, { context: contextoIdempotente() }))
+    return firstValueFrom(this.http.put<AvisoDeUmbral>(`${this.gateway}/indicadores/avisos/${encodeURIComponent(codigo)}`, e, { context: contextoIdempotente() }))
   }
 }

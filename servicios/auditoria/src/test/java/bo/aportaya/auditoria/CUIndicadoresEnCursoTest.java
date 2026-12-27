@@ -72,7 +72,11 @@ class CUIndicadoresEnCursoTest extends BaseDeRegistroDeIndicadores {
 
     private static int enLaTabla(String tabla, String codigo) {
         return ((Number) dslFixtura
-                        .fetchOne("SELECT count(*) FROM auditoria." + tabla + " WHERE codigo = ?", codigo)
+                        .fetchOne(
+                                """
+                SELECT count(*) FROM auditoria.%s WHERE codigo = ?"""
+                                        .formatted(tabla),
+                                codigo)
                         .get(0))
                 .intValue();
     }

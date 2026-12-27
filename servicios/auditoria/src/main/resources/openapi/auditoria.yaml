@@ -781,7 +781,7 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU58-05 · -06 · -08 ARCHIVO_NO_DISPONIBLE · -09 RESULTADO_CAMBIADO
+          # AP-CU58-05 · AP-CU58-06 · AP-CU58-08 ARCHIVO_NO_DISPONIBLE · AP-CU58-09 RESULTADO_CAMBIADO
         '503':
           description: Ya se esta generando otro PDF (AP-CU58-10); reintentar en unos segundos
 
@@ -816,7 +816,7 @@ paths:
           description: La sesion no tiene permiso de ningun tablero
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU98-01 PERIODO_INVALIDO
+          # AP-CU98-01 PERIODO_INVALIDO · AP-CU98-07 NO_ENTRA_EN_PDF
         '503':
           description: Ya se esta generando otro PDF (AP-CU98-06); reintentar en unos segundos
 

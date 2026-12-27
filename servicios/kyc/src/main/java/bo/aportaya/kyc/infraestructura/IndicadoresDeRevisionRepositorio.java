@@ -40,8 +40,10 @@ public class IndicadoresDeRevisionRepositorio {
 
     public Promedio tiempoDeRevision(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         Record r = dsl.fetchSingle(
-                "SELECT COALESCE(ROUND(AVG(EXTRACT(EPOCH FROM (resuelta_en - iniciada_en)) / 3600)::numeric, 2), 0),"
-                        + " count(*) FROM (" + RESUELTAS + ") r",
+                """
+                SELECT COALESCE(ROUND(AVG(EXTRACT(EPOCH FROM (resuelta_en - iniciada_en)) / 3600)::numeric, 2), 0),
+                count(*) FROM (%s) r"""
+                        .formatted(RESUELTAS),
                 desde,
                 hasta);
         return new Promedio(r.get(0, BigDecimal.class), r.get(1, Long.class));
@@ -49,7 +51,9 @@ public class IndicadoresDeRevisionRepositorio {
 
     public Rechazos rechazos(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         Record r = dsl.fetchSingle(
-                "SELECT count(*) FILTER (WHERE estado = 'RECHAZADA'), count(*) FROM (" + RESUELTAS + ") r",
+                """
+                SELECT count(*) FILTER (WHERE estado = 'RECHAZADA'), count(*) FROM (%s) r"""
+                        .formatted(RESUELTAS),
                 desde,
                 hasta);
         return new Rechazos(r.get(0, Long.class), r.get(1, Long.class));
@@ -57,7 +61,10 @@ public class IndicadoresDeRevisionRepositorio {
 
     public PersonasDetras personasResueltas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         return PersonasDetras.contar(
-                dsl, DSL.resultQuery("SELECT usuario_id FROM (" + RESUELTAS + ") r", desde, hasta));
+                dsl,
+                DSL.resultQuery(
+                        """
+                SELECT usuario_id FROM (%s) r""".formatted(RESUELTAS), desde, hasta));
     }
 
     /** Los dos grupos tienen que ser bastantes: quienes tuvieron un rechazo y quienes no. */
@@ -65,7 +72,11 @@ public class IndicadoresDeRevisionRepositorio {
         PersonasDetras rechazadas = PersonasDetras.contar(
                 dsl,
                 DSL.resultQuery(
-                        "SELECT usuario_id FROM (" + RESUELTAS + ") r WHERE estado = 'RECHAZADA'", desde, hasta));
+                        """
+                SELECT usuario_id FROM (%s) r WHERE estado = 'RECHAZADA'"""
+                                .formatted(RESUELTAS),
+                        desde,
+                        hasta));
         return PersonasDetras.deTasa(rechazadas, personasResueltas(dsl, desde, hasta));
     }
 }

@@ -64,7 +64,8 @@ class CU58EntregarArchivoTest extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("el archivo trae las filas de la ejecucion y la descarga se cuenta")
+    @DisplayName(
+            "Dada una ejecución exportada en CSV · Cuando se pide su archivo · Entonces trae las filas de la ejecución y la descarga se cuenta")
     void entregaLoEjecutado() {
         UUID exportacion = exportar("SELECT 'fila-uno' AS a, 12.50 AS b", false);
 
@@ -78,7 +79,7 @@ class CU58EntregarArchivoTest extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("vencida no se entrega")
+    @DisplayName("rechaza entregar una exportacion vencida")
     void vencidaNo() {
         UUID exportacion = exportar("SELECT 'x' AS a", false);
         reportes.vencerExportacion(exportacion);
@@ -89,7 +90,7 @@ class CU58EntregarArchivoTest extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("sin el permiso de la definicion no se entrega")
+    @DisplayName("rechaza entregar sin el permiso de la definicion")
     void sinPermisoNo() {
         UUID exportacion = exportar("SELECT 'x' AS a", false);
 
@@ -100,7 +101,7 @@ class CU58EntregarArchivoTest extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("un reporte sensible va cifrado y no se entrega en claro")
+    @DisplayName("rechaza entregar en claro un reporte sensible, que va cifrado")
     void sensibleNo() {
         UUID exportacion = exportar("SELECT 'x' AS a", true);
 
@@ -111,7 +112,7 @@ class CU58EntregarArchivoTest extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("si los datos cambiaron desde la ejecucion, no se entrega otra cosa")
+    @DisplayName("rechaza entregar otra cosa si los datos cambiaron desde la ejecucion")
     void cambiadoNo() {
         UUID exportacion = exportar("SELECT clock_timestamp() AS a", false);
 

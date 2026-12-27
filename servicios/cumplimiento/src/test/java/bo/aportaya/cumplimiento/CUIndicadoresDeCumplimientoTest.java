@@ -130,9 +130,13 @@ class CUIndicadoresDeCumplimientoTest extends BaseDeIndicadoresDeCumplimiento {
         var despues = valor(calcular(calculador, ayer), "COINCIDENCIAS_SIN_REVISAR");
         assertThat(despues.subtract(antes)).isEqualByComparingTo("1");
         assertThat(despues)
-                .isEqualByComparingTo(directo(
-                        "SELECT count(*)::numeric FROM cumplimiento.coincidencia_lista WHERE revisada_en IS NULL"
-                                + " AND estado NOT IN ('CONFIRMADA', 'FALSO_POSITIVO')"));
+                .isEqualByComparingTo(
+                        directo(
+                                """
+                SELECT count(*)::numeric FROM cumplimiento.coincidencia_lista
+                WHERE revisada_en IS NULL
+                AND estado NOT IN ('CONFIRMADA', 'FALSO_POSITIVO')
+                """));
         var viejo = de(calcular(calculador, "2001-01"), "COINCIDENCIAS_SIN_REVISAR");
         assertThat(viejo.indicador().valor()).isNull();
         assertThat(viejo.indicador().motivo()).isEqualTo(Motivo.SIN_HISTORIA);
@@ -214,8 +218,14 @@ class CUIndicadoresDeCumplimientoTest extends BaseDeIndicadoresDeCumplimiento {
 
         assertThat(valor(calcular(calculador, "2174-03"), "CAPACITACIONES_APROBADAS"))
                 .isEqualByComparingTo("2")
-                .isEqualByComparingTo(directo("SELECT count(*)::numeric FROM cumplimiento.capacitacion_cumplimiento"
-                        + " WHERE aprobada IS TRUE AND fecha >= '2174-03-01' AND fecha < '2174-04-01'"));
+                .isEqualByComparingTo(
+                        directo(
+                                """
+                SELECT count(*)::numeric FROM cumplimiento.capacitacion_cumplimiento
+                WHERE aprobada IS TRUE
+                AND fecha >= '2174-03-01'
+                AND fecha < '2174-04-01'
+                """));
         assertThat(de(calcular(calculador, "1980-01"), "CAPACITACIONES_APROBADAS")
                         .indicador()
                         .motivo())

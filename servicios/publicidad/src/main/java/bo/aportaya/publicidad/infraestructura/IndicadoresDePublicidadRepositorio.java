@@ -30,8 +30,9 @@ public class IndicadoresDePublicidadRepositorio {
 
     public Ventas ventas(DSLContext dsl, Periodo p) {
         Record r = dsl.fetchSingle(
-                "SELECT count(*), count(DISTINCT c.socio_comercial_id) FROM publicidad.compra_a_aliado c WHERE "
-                        + VENTA,
+                """
+                SELECT count(*), count(DISTINCT c.socio_comercial_id) FROM publicidad.compra_a_aliado c WHERE %s"""
+                        .formatted(VENTA),
                 p.inicio(),
                 p.fin());
         return new Ventas(r.get(0, Long.class), r.get(1, Long.class));
@@ -41,19 +42,41 @@ public class IndicadoresDePublicidadRepositorio {
         return PersonasDetras.contar(
                 dsl,
                 DSL.resultQuery(
-                        "SELECT c.comprada_por FROM publicidad.compra_a_aliado c WHERE " + VENTA, p.inicio(), p.fin()));
+                        """
+                SELECT c.comprada_por FROM publicidad.compra_a_aliado c WHERE %s"""
+                                .formatted(VENTA),
+                        p.inicio(),
+                        p.fin()));
     }
 
+    private static final String VISTAS =
+            """
+            SELECT count(*) FROM publicidad.impresion_anuncio
+             WHERE (mostrada_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+            """;
+
+    private static final String TOQUES =
+            """
+            SELECT count(*) FROM publicidad.clic_anuncio
+             WHERE (clic_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+            """;
+
+    private static final String CONVERSIONES =
+            """
+            SELECT count(*) FROM publicidad.conversion_anuncio
+             WHERE (ocurrida_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+            """;
+
     public long vistas(DSLContext dsl, Periodo p) {
-        return contar(dsl, "publicidad.impresion_anuncio", "mostrada_en", p);
+        return contar(dsl, VISTAS, p);
     }
 
     public long toques(DSLContext dsl, Periodo p) {
-        return contar(dsl, "publicidad.clic_anuncio", "clic_en", p);
+        return contar(dsl, TOQUES, p);
     }
 
     public long conversiones(DSLContext dsl, Periodo p) {
-        return contar(dsl, "publicidad.conversion_anuncio", "ocurrida_en", p);
+        return contar(dsl, CONVERSIONES, p);
     }
 
     /** Si alguna vez se registro una conversion: hoy nada las escribe. */
@@ -73,9 +96,10 @@ public class IndicadoresDePublicidadRepositorio {
         var quienesTocaron = PersonasDetras.contar(
                 dsl,
                 DSL.resultQuery(
-                        "SELECT cl.usuario_id FROM publicidad.clic_anuncio cl"
-                                + " WHERE (cl.clic_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?"
-                                + " AND cl.usuario_id IN (" + vieron + ")",
+                        """
+                SELECT cl.usuario_id FROM publicidad.clic_anuncio cl WHERE (cl.clic_en AT TIME ZONE
+                'America/La_Paz')::date BETWEEN ? AND ? AND cl.usuario_id IN (%s)"""
+                                .formatted(vieron),
                         p.inicio(),
                         p.fin(),
                         p.inicio(),
@@ -89,7 +113,9 @@ public class IndicadoresDePublicidadRepositorio {
      */
     public Consumido consumido(DSLContext dsl, Periodo p, String moneda) {
         Record r = dsl.fetchSingle(
-                "SELECT COALESCE(round(SUM(x.costo), 2), 0), count(*) FROM (" + CARGOS + ") x",
+                """
+                SELECT COALESCE(round(SUM(x.costo), 2), 0), count(*) FROM (%s) x"""
+                        .formatted(CARGOS),
                 p.inicio(),
                 p.fin(),
                 moneda,
@@ -131,12 +157,7 @@ public class IndicadoresDePublicidadRepositorio {
              WHERE cl.costo > 0 AND (cl.clic_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ? AND cl.moneda = ?
             """;
 
-    private static long contar(DSLContext dsl, String tabla, String instante, Periodo p) {
-        return dsl.fetchSingle(
-                        "SELECT count(*) FROM " + tabla + " WHERE (" + instante
-                                + " AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?",
-                        p.inicio(),
-                        p.fin())
-                .get(0, Long.class);
+    private static long contar(DSLContext dsl, String consulta, Periodo p) {
+        return dsl.fetchSingle(consulta, p.inicio(), p.fin()).get(0, Long.class);
     }
 }

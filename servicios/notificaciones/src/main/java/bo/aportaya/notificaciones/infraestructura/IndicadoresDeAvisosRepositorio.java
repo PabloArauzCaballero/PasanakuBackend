@@ -29,7 +29,9 @@ public class IndicadoresDeAvisosRepositorio {
 
     public Envios envios(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         Record r = dsl.fetchSingle(
-                "SELECT count(*) FILTER (WHERE estado IN " + FALLIDOS + "), count(*) FROM (" + RESUELTOS + ") e",
+                """
+                SELECT count(*) FILTER (WHERE estado IN %s), count(*) FROM (%s) e"""
+                        .formatted(FALLIDOS, RESUELTOS),
                 desde,
                 hasta);
         return new Envios(r.get(0, Long.class), r.get(1, Long.class));
@@ -38,11 +40,18 @@ public class IndicadoresDeAvisosRepositorio {
     /** Los dos grupos tienen que ser bastantes: a quienes no les llego alguno y a quienes si. */
     public PersonasDetras personas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         PersonasDetras todas = PersonasDetras.contar(
-                dsl, DSL.resultQuery("SELECT usuario_id FROM (" + RESUELTOS + ") e", desde, hasta));
+                dsl,
+                DSL.resultQuery(
+                        """
+                SELECT usuario_id FROM (%s) e""".formatted(RESUELTOS), desde, hasta));
         PersonasDetras sinAviso = PersonasDetras.contar(
                 dsl,
                 DSL.resultQuery(
-                        "SELECT usuario_id FROM (" + RESUELTOS + ") e WHERE estado IN " + FALLIDOS, desde, hasta));
+                        """
+                SELECT usuario_id FROM (%s) e WHERE estado IN %s"""
+                                .formatted(RESUELTOS, FALLIDOS),
+                        desde,
+                        hasta));
         return PersonasDetras.deTasa(sinAviso, todas);
     }
 }

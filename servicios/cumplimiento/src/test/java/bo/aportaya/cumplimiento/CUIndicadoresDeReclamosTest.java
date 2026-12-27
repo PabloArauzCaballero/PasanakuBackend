@@ -54,8 +54,10 @@ class CUIndicadoresDeReclamosTest extends BaseDeIndicadoresDeCumplimiento {
         assertThat(valor(c, "RECLAMOS_INGRESADOS"))
                 .isEqualByComparingTo("4")
                 .isEqualByComparingTo(
-                        directo("SELECT count(*)::numeric FROM cumplimiento.reclamo_cliente WHERE fecha_ingreso >="
-                                + " '2175-01-01T00:00:00-04:00' AND fecha_ingreso < '2175-02-01T00:00:00-04:00'"));
+                        directo(
+                                """
+                SELECT count(*)::numeric FROM cumplimiento.reclamo_cliente WHERE fecha_ingreso >=
+                '2175-01-01T00:00:00-04:00' AND fecha_ingreso < '2175-02-01T00:00:00-04:00'"""));
         assertThat(valor(c, "RECLAMOS_ABIERTOS").subtract(antes)).isEqualByComparingTo("2");
         assertThat(valor(c, "RECLAMOS_ABIERTOS"))
                 .isEqualByComparingTo(

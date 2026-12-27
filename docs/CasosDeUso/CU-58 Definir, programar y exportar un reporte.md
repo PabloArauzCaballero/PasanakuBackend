@@ -230,6 +230,10 @@ Entonces se lista sin parámetros y el catálogo no falla
 Dado un indicador con menos casos que su mínimo
 Cuando se corre el reporte de indicadores sembrado
 Entonces el valor sale vacío y dice por qué
+
+Dada una ejecución exportada en CSV
+Cuando se pide su archivo
+Entonces trae las filas de la ejecución y la descarga se cuenta
 ```
 
 ## Ver también

@@ -109,8 +109,8 @@ export const ErroresCU98 = {
   SIN_META_DEL_PERIODO: 'AP-CU98-03',
   MUESTRA_INSUFICIENTE: 'AP-CU98-04',
   INDICADOR_DUPLICADO:  'AP-CU98-05',
-  NO_ENTRA_EN_PDF:      'AP-CU98-07',
   GENERACION_OCUPADA:   'AP-CU98-06',
+  NO_ENTRA_EN_PDF:      'AP-CU98-07',
   PERIODO_YA_EMPEZADO:  'AP-CU98-08',
   INDICADOR_NO_DISPONIBLE: 'AP-CU98-09',
   META_INEXISTENTE:     'AP-CU98-10',
@@ -127,6 +127,8 @@ export const ErroresCU98 = {
 | `SIN_META_DEL_PERIODO` | No hay meta fijada; se calcula el valor pero sin semáforo |
 | `MUESTRA_INSUFICIENTE` | La muestra no alcanza el mínimo para publicar sin identificar personas |
 | `INDICADOR_DUPLICADO` | Ya existe ese código, dimensión, identificador y período |
+| `GENERACION_OCUPADA` | Ya se está generando otro PDF |
+| `NO_ENTRA_EN_PDF` | El tablero supera el máximo de páginas: se ofrece CSV |
 | `PERIODO_YA_EMPEZADO` | Se propone o aprueba una meta de un período que ya empezó (422) |
 | `INDICADOR_NO_DISPONIBLE` | Meta o umbral sobre un indicador que no existe o no se puede ver (422) |
 | `META_INEXISTENTE` | La meta no existe o es de un indicador que no se puede ver (404) |
@@ -229,6 +231,14 @@ Entonces no hay variación contra la vieja y cada punto dice su versión
 Dado un período recalculado con la fórmula nueva
 Cuando se pide la serie
 Entonces sale un solo punto de ese período, el de la versión del valor publicado
+
+Dado un indicador que la pantalla oculta
+Cuando se baja el tablero en archivo
+Entonces sale sin número y con su motivo
+
+Dado el tablero de un período
+Cuando se pide en PDF
+Entonces el archivo es un PDF
 ```
 
 ## Ver también
