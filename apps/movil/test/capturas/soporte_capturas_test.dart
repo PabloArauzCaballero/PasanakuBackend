@@ -187,7 +187,10 @@ void main() {
               ),
             )
             ..mensajes = [
-              mensajeDePrueba(1, texto: 'Nunca vino. Lo esperé todo el martes.'),
+              mensajeDePrueba(
+                1,
+                texto: 'Nunca vino. Lo esperé todo el martes.',
+              ),
               mensajeDePrueba(
                 2,
                 mio: false,

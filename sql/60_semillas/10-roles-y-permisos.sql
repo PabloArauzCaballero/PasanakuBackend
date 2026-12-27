@@ -54,7 +54,8 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) 
   ('FINANCE_MANAGER', 'Jefatura financiera', 'GLOBAL', TRUE, 'FINANZAS', 'Consulta y administra conciliación, liquidaciones y reportes financieros internos'),
   ('MERCHANT_OPERATIONS', 'Operaciones de comercios', 'GLOBAL', TRUE, 'OPERACIONES', 'Gestiona onboarding, soporte y operación diaria de comercios'),
   ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación'),
-  ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios')
+  ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios'),
+  ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero')
 ON CONFLICT (codigo) DO NOTHING;
 
 -- `requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros.
@@ -97,6 +98,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PUBLICIDAD_MODERAR', 'Aprobar o rechazar piezas creativas', 'pieza_creativa', 'MODERAR', FALSE, 'MEDIO', FALSE),
   ('CONVERSACIONES_MODERAR', 'Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU-158, ADR-070)', 'mensaje_chat', 'MODERAR', FALSE, 'ALTO', TRUE),
   ('TICKET_ATENDER', 'Atender tickets de soporte: ver la bandeja, conversar con la persona y dejar notas internas (CU-161, ADR-075)', 'ticket_atencion', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('RESPUESTA_SOPORTE_EDITAR', 'Crear, cambiar y archivar las respuestas guardadas de soporte (CU-161)', 'respuesta_guardada', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('RECLAMO_ATENDER', 'Atender y responder reclamos', 'reclamo_cliente', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('REVERSO_AUTORIZAR', 'Autorizar el reverso de una transacción', 'transaccion_billetera', 'REVERSAR', TRUE, 'CRITICO', TRUE),
   ('SEGURIDAD_ACCESO_RESTABLECER', 'Aprobar el restablecimiento de la credencial de un operador (ADR-038, R-SEG-11)', 'acceso_operador', 'APROBAR', TRUE, 'CRITICO', TRUE),
@@ -564,7 +566,9 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'PUNTO_RECLAMO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
-  ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER'))
+  ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TICKET_ATENDER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RESPUESTA_SOPORTE_EDITAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).

@@ -431,6 +431,14 @@
           "es_sistema": true,
           "departamento": "SOPORTE",
           "descripcion": "Consulta información mínima para soporte a clientes y comercios"
+        },
+        {
+          "codigo": "SUPPORT_MANAGER",
+          "nombre": "Jefatura de soporte",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SOPORTE",
+          "descripcion": "Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero"
         }
       ]
     },
@@ -784,6 +792,15 @@
           "codigo": "TICKET_ATENDER",
           "descripcion": "Atender tickets de soporte: ver la bandeja, conversar con la persona y dejar notas internas (CU-161, ADR-075)",
           "recurso": "ticket_atencion",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "RESPUESTA_SOPORTE_EDITAR",
+          "descripcion": "Crear, cambiar y archivar las respuestas guardadas de soporte (CU-161)",
+          "recurso": "respuesta_guardada",
           "accion": "GESTIONAR",
           "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
@@ -5335,6 +5352,26 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RESPUESTA_SOPORTE_EDITAR"
           }
         }
       ]
