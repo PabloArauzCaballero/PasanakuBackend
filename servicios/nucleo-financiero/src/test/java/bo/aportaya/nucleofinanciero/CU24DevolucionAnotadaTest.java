@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -31,10 +30,9 @@ class CU24DevolucionAnotadaTest extends BaseDeEntregas {
                 UUID.randomUUID().toString(), original, "ERROR_OPERATIVO", "se hizo por error y se devuelve completo");
         var pide = operador();
         var autoriza = operador();
-        var pedida = conRolReal(
-                () -> reversoCU.solicitar(entrada, reversoCU.porComprobar(original, pide), pide));
-        conRolReal(() -> reversoCU.autorizar(
-                pedida.solicitudId(), reversoCU.porComprobar(original, autoriza), autoriza));
+        var pedida = conRolReal(() -> reversoCU.solicitar(entrada, reversoCU.porComprobar(original, pide), pide));
+        conRolReal(
+                () -> reversoCU.autorizar(pedida.solicitudId(), reversoCU.porComprobar(original, autoriza), autoriza));
     }
 
     private int anotadas(UUID original) {
@@ -53,12 +51,17 @@ class CU24DevolucionAnotadaTest extends BaseDeEntregas {
     void cu14NoLaDevuelveOtraVez() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();
-        UUID movimiento = entregar(pago(id, a.grupo(), 1, "500.00", "0.00")).transaccionId().orElseThrow();
+        UUID movimiento = entregar(pago(id, a.grupo(), 1, "500.00", "0.00"))
+                .transaccionId()
+                .orElseThrow();
 
-        UUID espejo = devolver(devolucion(id, a.grupo(), 1, "500.00", "0.00")).transaccionId().orElseThrow();
+        UUID espejo = devolver(devolucion(id, a.grupo(), 1, "500.00", "0.00"))
+                .transaccionId()
+                .orElseThrow();
 
         assertThat(anotadas(movimiento)).isEqualTo(1);
-        assertThat(codigo(catchThrowable(() -> reversarConPersonas(movimiento)))).isEqualTo("AP-CU14-01");
+        assertThat(codigo(catchThrowable(() -> reversarConPersonas(movimiento))))
+                .isEqualTo("AP-CU14-01");
         assertThat(codigo(catchThrowable(() -> reversarConPersonas(espejo)))).isEqualTo("AP-CU14-01");
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("500.00");
     }
@@ -69,7 +72,9 @@ class CU24DevolucionAnotadaTest extends BaseDeEntregas {
     void elBancoNoLaDevuelveOtraVez() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();
-        UUID movimiento = entregar(pago(id, a.grupo(), 1, "500.00", "0.00")).transaccionId().orElseThrow();
+        UUID movimiento = entregar(pago(id, a.grupo(), 1, "500.00", "0.00"))
+                .transaccionId()
+                .orElseThrow();
         reversarConPersonas(movimiento);
 
         assertThat(devolver(devolucion(id, a.grupo(), 1, "500.00", "0.00")).resultado())
@@ -78,8 +83,35 @@ class CU24DevolucionAnotadaTest extends BaseDeEntregas {
         assertThat(anotadas(movimiento)).isEqualTo(1);
         assertThat(asientosDe(id)).isEqualTo(2);
 
-        assertThat(entregar(pago(id, a.grupo(), 2, "500.00", "0.00")).resultado()).isEqualTo(Resultado.APLICADA);
+        assertThat(entregar(pago(id, a.grupo(), 2, "500.00", "0.00")).resultado())
+                .isEqualTo(Resultado.APLICADA);
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un reverso pedido y todavía sin autorizar · Cuando el banco devuelve la entrega · Entonces la plata vuelve por el banco y autorizarlo después se rechaza")
+    void conUnReversoSinAutorizar() {
+        var a = conPozo("500.00");
+        UUID id = UUID.randomUUID();
+        UUID movimiento =
+                entregar(pago(id, a.grupo(), 1, "500.00", "0.00")).transaccionId().orElseThrow();
+        var pide = operador();
+        var autoriza = operador();
+        var pedida = conRolReal(() -> reversoCU.solicitar(
+                new EntradaReverso(
+                        UUID.randomUUID().toString(), movimiento, "ERROR_OPERATIVO", "se hizo por error y se devuelve"),
+                reversoCU.porComprobar(movimiento, pide),
+                pide));
+
+        assertThat(devolver(devolucion(id, a.grupo(), 1, "500.00", "0.00")).resultado())
+                .isEqualTo(Resultado.APLICADA);
+
+        assertThat(codigo(catchThrowable(() -> conRolReal(() -> reversoCU.autorizar(
+                        pedida.solicitudId(), reversoCU.porComprobar(movimiento, autoriza), autoriza)))))
+                .isEqualTo("AP-CU14-01");
+        assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("500.00");
+        assertThat(anotadas(movimiento)).isEqualTo(1);
     }
 
     @Test
@@ -88,7 +120,9 @@ class CU24DevolucionAnotadaTest extends BaseDeEntregas {
     void yaVolvioPorOtraVia() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();
-        UUID movimiento = entregar(pago(id, a.grupo(), 1, "500.00", "0.00")).transaccionId().orElseThrow();
+        UUID movimiento = entregar(pago(id, a.grupo(), 1, "500.00", "0.00"))
+                .transaccionId()
+                .orElseThrow();
         dslFixtura.execute(
                 """
                 INSERT INTO nucleo_financiero.devolucion_de_movimiento
@@ -109,18 +143,19 @@ class CU24DevolucionAnotadaTest extends BaseDeEntregas {
         for (int i = 0; i < 5; i++) {
             var a = conPozo("500.00");
             UUID id = UUID.randomUUID();
-            UUID movimiento =
-                    entregar(pago(id, a.grupo(), 1, "500.00", "0.00")).transaccionId().orElseThrow();
+            UUID movimiento = entregar(pago(id, a.grupo(), 1, "500.00", "0.00"))
+                    .transaccionId()
+                    .orElseThrow();
 
-            List<Supplier<Object>> actos = List.of(
-                    () -> devolver(devolucion(id, a.grupo(), 1, "500.00", "0.00")), () -> {
+            List<Supplier<Object>> actos =
+                    List.of(() -> devolver(devolucion(id, a.grupo(), 1, "500.00", "0.00")), () -> {
                         reversarConPersonas(movimiento);
                         return null;
                     });
             var hechos = actos.stream()
                     .map(acto -> CompletableFuture.runAsync(() -> catchThrowable(acto::get)))
                     .toList();
-            Stream.of(hechos.toArray(CompletableFuture[]::new)).forEach(CompletableFuture::join);
+            hechos.forEach(CompletableFuture::join);
             // El aviso del banco se reintenta hasta que entra; repetirlo no cambia nada.
             devolver(devolucion(id, a.grupo(), 1, "500.00", "0.00"));
 

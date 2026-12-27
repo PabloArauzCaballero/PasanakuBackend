@@ -85,8 +85,7 @@ class AvisoDeEntregaDevueltaRepositorioTest extends BaseDeMovimientos {
         for (String campo : new String[] {"motivo", "monto", "moneda"}) {
             var roto = delPacto(persona);
             roto.remove(campo);
-            assertThatThrownBy(() -> llega(
-                            DEVUELTA, UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, roto.toString()))
+            assertThatThrownBy(() -> llega(DEVUELTA, UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, roto.toString()))
                     .as("sin " + campo)
                     .isInstanceOf(RuntimeException.class);
         }

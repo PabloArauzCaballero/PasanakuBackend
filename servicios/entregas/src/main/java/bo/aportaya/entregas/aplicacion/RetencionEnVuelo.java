@@ -9,7 +9,7 @@ import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.function.IntFunction;
 import org.jooq.DSLContext;
 
 /**
@@ -135,9 +135,12 @@ final class RetencionEnVuelo {
             Orden orden,
             EntradaRespuesta entrada,
             OffsetDateTime ahora,
-            Supplier<SalidaIntento> acreditar) {
-        cerrarIntento(dsl, orden, entrada, ahora);
-        var salida = acreditar.get();
+            IntFunction<SalidaIntento> acreditar) {
+        // El pago ya informado cerro su intento: repetido, no aclara ningun otro.
+        int numero = retenciones.pagoInformado(dsl, orden.id()).isPresent()
+                ? desembolsos.intentosDe(dsl, orden.id())
+                : cerrarIntento(dsl, orden, entrada, ahora);
+        var salida = acreditar.apply(numero);
         String resolucion = "R10-37: el proveedor confirmo el pago (referencia " + entrada.referenciaProveedor()
                 + "); la orden quedo ACREDITADA."
                 + (CU28AnularOrden.PENDIENTE.equals(orden.estado())
@@ -241,22 +244,24 @@ final class RetencionEnVuelo {
         String resultado =
                 entrada.exitoso() ? "EXITOSO" : ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError());
         String codigo = entrada.exitoso() ? null : entrada.codigoError();
-        return desembolsos
-                .cerrarIntentoPendiente(dsl, orden.id(), ahora, resultado, codigo, entrada.mensajeProveedor(), null)
-                .orElseGet(() -> {
-                    int numero = desembolsos.intentosDe(dsl, orden.id()) + 1;
-                    desembolsos.registrarIntento(
-                            dsl,
-                            orden.id(),
-                            numero,
-                            entrada.iniciado(),
-                            ahora,
-                            resultado,
-                            codigo,
-                            entrada.mensajeProveedor(),
-                            null);
-                    return numero;
-                });
+        var cerrado = entrada.exitoso()
+                ? desembolsos.cerrarIntentoAclarado(dsl, orden.id(), ahora, resultado, null, entrada.mensajeProveedor())
+                : desembolsos.cerrarIntentoPendiente(
+                        dsl, orden.id(), ahora, resultado, codigo, entrada.mensajeProveedor(), null);
+        return cerrado.orElseGet(() -> {
+            int numero = desembolsos.intentosDe(dsl, orden.id()) + 1;
+            desembolsos.registrarIntento(
+                    dsl,
+                    orden.id(),
+                    numero,
+                    entrada.iniciado(),
+                    ahora,
+                    resultado,
+                    codigo,
+                    entrada.mensajeProveedor(),
+                    null);
+            return numero;
+        });
     }
 
     private void abrir(DSLContext dsl, Orden orden, String severidad, String que, OffsetDateTime ahora) {

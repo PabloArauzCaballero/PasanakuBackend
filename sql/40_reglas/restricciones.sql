@@ -5192,6 +5192,16 @@ END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
 -- llego al proveedor (intento PENDIENTE o TIMEOUT) no pasa a CANCELADA sin la referencia de la cancelacion que el
 -- proveedor confirmo, ni con un pago informado: nunca dos pagos. R10-33: tampoco pasa a RECHAZADA (que libera la
 -- entrega y deja emitir otra orden): con un intento PENDIENTE o TIMEOUT la orden queda RETENIDA hasta conciliar.
+-- R-DES-10 · lo que volvio explica UN pago: el ya informado o, si ninguno se informo, el del unico intento abierto. Con otro del
+-- que no se sabe, liberar la entrega podria pagarla dos veces.
+CREATE OR REPLACE FUNCTION entregas.fn_des_queda_otro_sin_desenlace(p_orden UUID) RETURNS BOOLEAN AS $$
+  SELECT count(*) FILTER (WHERE i.resultado IN ('PENDIENTE', 'TIMEOUT')) >
+         CASE WHEN bool_or(i.resultado = 'EXITOSO')
+                OR EXISTS (SELECT 1 FROM entregas.orden_desembolso o WHERE o.id = p_orden AND o.referencia_proveedor IS NOT NULL)
+              THEN 0 ELSE 1 END
+    FROM entregas.intento_desembolso i WHERE i.orden_desembolso_id = p_orden
+$$ LANGUAGE sql STABLE;
+
 CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
 DECLARE v_motivo TEXT; v_ejecutor UUID;
 BEGIN
@@ -5200,6 +5210,9 @@ BEGIN
   END IF;
   IF TG_OP = 'UPDATE' AND OLD.estado = 'DEVUELTA_POR_BANCO' THEN
     RAISE EXCEPTION 'R-DES-10: el banco devolvio la orden %: se paga con otra orden', NEW.id;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.estado = 'DEVUELTA_POR_BANCO' AND entregas.fn_des_queda_otro_sin_desenlace(NEW.id) THEN
+    RAISE EXCEPTION 'R-DES-10: la orden % tiene otro intento con desenlace desconocido: no se libera sin conciliar', NEW.id;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
      AND EXISTS (SELECT 1 FROM intento_desembolso i

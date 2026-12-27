@@ -75,7 +75,8 @@ public class TurnoRepositorio {
      * devolucion puede llegar primero. {@code confirmado_en} guarda la ultima entrega: asi una devolucion vieja no la deshace.
      * Guarda tambien con que entrega se cobro: el reparto del cierre (CU-215) mira en el libro cuanto salio por ella.
      */
-    public boolean cobrar(DSLContext dsl, UUID turnoId, UUID entregaId, UUID participanteId, OffsetDateTime entregadoEn) {
+    public boolean cobrar(
+            DSLContext dsl, UUID turnoId, UUID entregaId, UUID participanteId, OffsetDateTime entregadoEn) {
         return dsl.execute(
                         """
                         UPDATE grupos.turno

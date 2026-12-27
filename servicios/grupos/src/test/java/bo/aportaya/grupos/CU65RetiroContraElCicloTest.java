@@ -68,7 +68,6 @@ class CU65RetiroContraElCicloTest extends BaseDeCicloCompleto {
                         primero.id(),
                         primero.participanteId(),
                         entregaDe(primero),
-
                         java.time.OffsetDateTime.now()));
                 tomado.countDown();
                 esperar(pedido);

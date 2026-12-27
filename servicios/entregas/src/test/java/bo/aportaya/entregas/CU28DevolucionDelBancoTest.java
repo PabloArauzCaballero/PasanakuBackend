@@ -28,7 +28,9 @@ class CU28DevolucionDelBancoTest extends EscenarioDeDevolucion {
         assertThat(salida.resultado()).isEqualTo(Resultado.PROCESADO);
         assertThat(estadoDeLaOrden(orden)).isEqualTo("DEVUELTA_POR_BANCO");
         assertThat(estadoDeLaEntrega(c)).isEqualTo("AUTORIZADA");
-        assertThat(pagada(c)).as("esa plata volvio: ya no dice cuando ni cuanto se pago").isEqualTo("sin pago");
+        assertThat(pagada(c))
+                .as("esa plata volvio: ya no dice cuando ni cuanto se pago")
+                .isEqualTo("sin pago");
         assertThat(contar(
                         "SELECT count(*)::int FROM entregas.historial_estado_entrega WHERE entrega_id = ? AND estado_anterior = 'ENTREGADA' AND estado_nuevo = 'AUTORIZADA'",
                         c.entregaId()))

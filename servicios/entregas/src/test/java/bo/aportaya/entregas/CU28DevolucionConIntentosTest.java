@@ -221,8 +221,7 @@ class CU28DevolucionConIntentosTest extends EscenarioDeDevolucion {
             String n = "-I8-" + i;
             Stream.of(
                             CompletableFuture.runAsync(() -> pago(orden, "PAGO" + n)),
-                            CompletableFuture.runAsync(
-                                    () -> devolucion(orden, "DEV" + n, "CUENTA_CERRADA", "6000.00")))
+                            CompletableFuture.runAsync(() -> devolucion(orden, "DEV" + n, "CUENTA_CERRADA", "6000.00")))
                     .toList()
                     .forEach(CompletableFuture::join);
 

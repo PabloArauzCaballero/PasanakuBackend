@@ -169,7 +169,8 @@ public class CU28EmitirDesembolso {
                         orden,
                         entrada,
                         ahora,
-                        () -> acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.CONCILIABLES));
+                        cerrado -> acreditacion.acreditar(
+                                dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.CONCILIABLES, cerrado));
             }
             // R10-18: una orden detenida no se mueve, y la cuenta se vuelve a mirar antes de acreditar o reintentar.
             if (RetencionEnVuelo.detenida(orden.estado())) {
@@ -180,7 +181,10 @@ public class CU28EmitirDesembolso {
                 return retencion.pagoRetenido(dsl, orden, entrada, noApta.get(), ahora);
             }
             if (entrada.exitoso()) {
-                return acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.VIVAS);
+                int cerrado = desembolsos
+                        .cerrarIntentoAclarado(dsl, orden.id(), ahora, "EXITOSO", null, entrada.mensajeProveedor())
+                        .orElseGet(() -> desembolsos.intentosDe(dsl, orden.id()));
+                return acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.VIVAS, cerrado);
             }
 
             // AP-CU28-06: un error definitivo no se reintenta. La cuenta cerrada no se

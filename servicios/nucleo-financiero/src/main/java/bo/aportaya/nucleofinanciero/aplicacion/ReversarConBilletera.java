@@ -7,6 +7,8 @@ import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientosSinBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio.Via;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
@@ -36,7 +38,8 @@ import org.springframework.transaction.annotation.Transactional;
  * anterior a {@link AsentarConBilletera}), la plata nunca salio de ahi: queda solo el contra-asiento.
  *
  * <p>No deja {@code reverso_transaccion}: ese expediente exige una persona que autorice (R-SEG-04) y aca nadie decide, el banco
- * informa un hecho. El enlace es el del mayor: el espejo apunta al contra-asiento, y este al asiento original.
+ * informa un hecho. El enlace es el del mayor: el espejo apunta al contra-asiento, y este al asiento original. Si queda anotado
+ * como devolucion de su movimiento (R-BIL-51): ni CU-14 lo devuelve otra vez, ni esto lo que ya volvio por otra via.
  */
 @Service
 public class ReversarConBilletera {
@@ -53,6 +56,7 @@ public class ReversarConBilletera {
     private final BilleterasDelHecho billeteras;
     private final AsientosSinBilleteraRepositorio movimientos;
     private final ReversoRepositorio reversos;
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
     private final LibroDeBilletera libro;
     private final Reloj reloj;
 
@@ -112,9 +116,18 @@ public class ReversarConBilletera {
         Optional<UUID> sinTitular = Optional.empty();
         libro.bloquearIdempotencia(dsl, sinTitular, "AJUSTE", clave);
         var previa = libro.porClaveIdempotencia(dsl, sinTitular, "AJUSTE", clave);
-        // La segunda condicion: una persona ya reverso ese movimiento con CU-14, que deja su propio espejo.
-        if (previa.isPresent() || reversos.yaFueReversada(dsl, movimiento.id())) {
+        var queda = devoluciones.devolvible(dsl, movimiento.id());
+        boolean yaReversada = reversos.yaFueReversada(dsl, movimiento.id());
+        // La segunda condicion: una persona ya reverso ese movimiento con CU-14 y la plata volvio. Si el reverso dejo una
+        // restitucion pendiente, la plata no volvio: eso no se da por hecho.
+        if (previa.isPresent() || (yaReversada && queda.signum() == 0)) {
             return new Salida(Resultado.YA_APLICADA, previa, Optional.of(contra));
+        }
+        if (yaReversada || movimiento.montoTotal().monto().compareTo(queda) > 0) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 1),
+                    "Esa entrega ya volvio, entera o en parte, por otra via: no se devuelve otra vez.",
+                    Map.of("origenId", movimiento.origenId().toString()));
         }
         List<Pata> espejo = movimiento.patas().stream()
                 .map(p -> new Pata(p.cuentaId(), p.sentidoInverso(), p.monto(), "Devuelta por el banco: " + p.glosa()))
@@ -148,6 +161,7 @@ public class ReversarConBilletera {
                 espejo,
                 new Vinculos(Optional.ofNullable(grupo), Optional.of(contra)),
                 OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC));
+        devoluciones.anotar(dsl, movimiento.id(), Via.REVERSO, movimiento.montoTotal(), transaccionId);
         return new Salida(Resultado.APLICADA, Optional.of(transaccionId), Optional.of(contra));
     }
 }

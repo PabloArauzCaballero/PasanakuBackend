@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera.Resultado;
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera.Salida;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
 import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
 import java.math.BigDecimal;
 import java.util.List;

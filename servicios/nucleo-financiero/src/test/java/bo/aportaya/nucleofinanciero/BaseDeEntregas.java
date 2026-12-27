@@ -123,10 +123,13 @@ abstract class BaseDeEntregas extends BaseDeAportes {
 
     /** Las partidas del pago con debe y haber intercambiados, como {@code AsientoDeEntrega.inverso()} de entregas. */
     protected static EventoRecibido devolucion(UUID entrega, UUID grupo, int numero, String neto, String alFondo) {
-        com.fasterxml.jackson.databind.node.ObjectNode carga = pago(entrega, grupo, numero, neto, alFondo).carga().deepCopy();
+        com.fasterxml.jackson.databind.node.ObjectNode carga =
+                pago(entrega, grupo, numero, neto, alFondo).carga().deepCopy();
         carga.at("/asiento/partidas").forEach(p -> {
             String debe = p.get("debe").asText();
-            ((com.fasterxml.jackson.databind.node.ObjectNode) p).put("debe", p.get("haber").asText()).put("haber", debe);
+            ((com.fasterxml.jackson.databind.node.ObjectNode) p)
+                    .put("debe", p.get("haber").asText())
+                    .put("haber", debe);
         });
         return new EventoRecibido(UUID.randomUUID(), ReversarConBilletera.EVENTO, UUID.randomUUID(), carga);
     }

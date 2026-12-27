@@ -29,6 +29,22 @@ public class DevolucionRepositorio {
     }
 
     /**
+     * Condicion 304 · la entrega se queda con cuando y cuanto se pago, copiado de su orden ya ACREDITADA (nunca de lo
+     * prometido) y en la misma moneda. No pisa una fecha guardada.
+     */
+    public boolean guardarPagoEnLaEntrega(DSLContext dsl, UUID ordenId) {
+        return dsl.execute(
+                        """
+                        UPDATE entregas.entrega_fondo e
+                           SET fecha_entrega = o.acreditada_en, monto_efectivamente_entregado = o.monto
+                          FROM entregas.orden_desembolso o
+                         WHERE o.id = ? AND o.entrega_id = e.id AND o.estado = 'ACREDITADA' AND o.moneda = e.moneda
+                           AND e.estado = 'ENTREGADA' AND e.fecha_entrega IS NULL""",
+                        ordenId)
+                == 1;
+    }
+
+    /**
      * La entrega deja de decir cuando y cuanto se pago (condicion 304): esa plata volvio, y el pago nuevo escribe lo suyo. Lo que
      * paso queda en la orden devuelta. Va con la entrega ya fuera de {@code ENTREGADA} y en la misma transaccion.
      */
@@ -74,11 +90,12 @@ public class DevolucionRepositorio {
                         DSL.field("acreditada_en").isNotNull());
     }
 
-    /** Intentos de los que no se sabe si pagaron. */
-    public int intentosSinDesenlace(DSLContext dsl, UUID ordenId) {
-        return dsl.fetchCount(
-                DSL.table(DSL.name("entregas", "intento_desembolso")),
-                DSL.field("orden_desembolso_id", UUID.class).eq(ordenId),
-                DSL.field("resultado", String.class).in("PENDIENTE", "TIMEOUT"));
+    /**
+     * ¿Queda otro intento de la orden del que no se sepa si pago? Lo que volvio explica UN pago: el ya informado o, si ninguno se
+     * informo, el del unico intento abierto. Liberar la entrega con otro sin aclarar permitiria pagarla dos veces (R-DES-10).
+     */
+    public boolean quedaOtroSinDesenlace(DSLContext dsl, UUID ordenId) {
+        return dsl.fetchSingle("SELECT entregas.fn_des_queda_otro_sin_desenlace(?)", ordenId)
+                .get(0, Boolean.class);
     }
 }

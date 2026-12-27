@@ -46,6 +46,8 @@ public class DevolucionDelBanco {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(DevolucionDelBanco.class);
 
+    private static final String CON_OTRO_INTENTO = "devolvio la plata y hay otro intento del que no se sabe si pago";
+
     public enum Resultado {
         DEVUELTA,
         YA_DEVUELTA,
@@ -132,6 +134,10 @@ public class DevolucionDelBanco {
 
     private Salida deshacer(
             DSLContext dsl, Orden orden, Entrega entrega, Entrada entrada, ContextoSesion ctx, OffsetDateTime ahora) {
+        if (devoluciones.quedaOtroSinDesenlace(dsl, orden.id())) {
+            return conciliar(
+                    dsl, orden, entrada, RetencionDeOrdenRepositorio.TIPO_CONTRADICCION, CON_OTRO_INTENTO, ahora);
+        }
         String motivo = marcar(dsl, orden, entrada, ahora);
         boolean movida = entregas.cambiarEstado(
                 dsl,
@@ -169,19 +175,18 @@ public class DevolucionDelBanco {
 
     private Salida antesDeLaConfirmacion(
             DSLContext dsl, Orden orden, Entrega entrega, Entrada entrada, ContextoSesion ctx, OffsetDateTime ahora) {
-        if (devoluciones.intentosSinDesenlace(dsl, orden.id()) > 1) {
-            // Volvio la plata de UNO de los intentos; de otro no se sabe. Liberar la entrega podria pagar dos veces.
+        if (devoluciones.quedaOtroSinDesenlace(dsl, orden.id())) {
             retenciones.retener(dsl, orden.id(), RetencionEnVuelo.VIVAS, null);
             return conciliar(
                     dsl,
                     desembolsos.bloquear(dsl, orden.id()).orElseThrow(),
                     entrada,
                     RetencionDeOrdenRepositorio.TIPO_CONTRADICCION,
-                    "devolvio la plata y hay mas de un intento sin desenlace conocido",
+                    CON_OTRO_INTENTO,
                     ahora);
         }
         String motivo = marcar(dsl, orden, entrada, ahora);
-        desembolsos.cerrarIntentoPendiente(dsl, orden.id(), ahora, "FALLIDO", motivo, null, null);
+        desembolsos.cerrarIntentoAclarado(dsl, orden.id(), ahora, "FALLIDO", motivo, null);
         String resolucion = "El banco devolvio la plata de la orden (" + motivo + "): ya no hay pago que conciliar.";
         retenciones.resolverIncidenciaDeDesenlace(dsl, orden.id(), resolucion, ahora);
         retenciones.resolverIncidenciasDeCuentaDeOrden(dsl, orden.id(), resolucion, ahora);

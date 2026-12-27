@@ -168,27 +168,10 @@ public class DesembolsoRepositorio {
     }
 
     /**
-     * Condicion 304 · la entrega se queda con cuando y cuanto se pago, copiado de su orden ya ACREDITADA (nunca de lo
-     * prometido) y en la misma moneda. No pisa una fecha guardada.
-     */
-    public boolean guardarPagoEnLaEntrega(DSLContext dsl, UUID ordenId) {
-        return dsl.execute(
-                        """
-                        UPDATE entregas.entrega_fondo e
-                           SET fecha_entrega = o.acreditada_en, monto_efectivamente_entregado = o.monto
-                          FROM entregas.orden_desembolso o
-                         WHERE o.id = ? AND o.entrega_id = e.id AND o.estado = 'ACREDITADA' AND o.moneda = e.moneda
-                           AND e.estado = 'ENTREGADA' AND e.fecha_entrega IS NULL""",
-                        ordenId)
-                == 1;
-    }
-
-    /**
      * Cierra el intento que estaba en curso con lo que contesto el proveedor.
      *
-     * <p>Un intento es **una fila**: la que se abre al enviar la orden es la misma que
-     * se cierra al recibir la respuesta. Agregar otra al contestar convertiria un
-     * intento en dos, y el conteo que decide si se reintenta dejaria de significar algo.
+     * <p>Un intento es **una fila**: la que se abre al enviar la orden es la que se cierra al recibir la respuesta. Agregar otra
+     * convertiria un intento en dos, y el conteo que decide si se reintenta dejaria de significar algo.
      */
     public Optional<Integer> cerrarIntentoPendiente(
             DSLContext dsl,
@@ -219,6 +202,29 @@ public class DesembolsoRepositorio {
                 .where(DSL.field("id", UUID.class).eq(pendiente.get().get("id", UUID.class)))
                 .execute();
         return Optional.of((int) pendiente.get().get("numero_intento", Short.class));
+    }
+
+    /**
+     * Como {@link #cerrarIntentoPendiente}, cuando el banco dice que paso con la plata: sin uno en curso, eso aclara el ultimo que
+     * quedo {@code TIMEOUT}. Se cierra ESE, uno solo; agregar otra fila lo dejaria desconocido para siempre.
+     */
+    public Optional<Integer> cerrarIntentoAclarado(
+            DSLContext dsl, UUID ordenId, OffsetDateTime ahora, String resultado, String codigo, String mensaje) {
+        return cerrarIntentoPendiente(dsl, ordenId, ahora, resultado, codigo, mensaje, null)
+                .or(() -> dsl.fetchOptional(
+                                """
+                        UPDATE entregas.intento_desembolso
+                           SET resultado = ?, finalizado_en = ?::timestamptz, codigo_error = ?, mensaje_proveedor = ?, reintentable_en = NULL
+                         WHERE id = (SELECT i.id FROM entregas.intento_desembolso i
+                                      WHERE i.orden_desembolso_id = ? AND i.resultado = 'TIMEOUT'
+                                      ORDER BY i.numero_intento DESC LIMIT 1)
+                        RETURNING numero_intento""",
+                                resultado,
+                                ahora,
+                                codigo,
+                                mensaje,
+                                ordenId)
+                        .map(r -> r.get(0, Integer.class)));
     }
 
     public int intentosDe(DSLContext dsl, UUID ordenId) {

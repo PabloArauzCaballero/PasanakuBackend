@@ -219,8 +219,8 @@ public class RetencionDeOrdenRepositorio {
     }
 
     /**
-     * R10-37 · la RETENIDA lo esta por desenlace desconocido (R10-33 le abrio su incidencia) y no tiene un monto en
-     * discusion: solo esa se concilia sola cuando el proveedor confirma el pago.
+     * R10-37 · la RETENIDA lo esta por desenlace desconocido (R10-33) y sin un monto en discusion ni una devolucion por conciliar:
+     * solo esa se concilia sola cuando el proveedor confirma el pago.
      */
     public boolean retenidaPorDesenlace(DSLContext dsl, UUID ordenId) {
         var deLaOrden = DSL.condition("evidencias @> ?::jsonb", JSONB.valueOf("[{\"ordenId\":\"" + ordenId + "\"}]"));
@@ -231,7 +231,10 @@ public class RetencionDeOrdenRepositorio {
                         .and(deLaOrden))
                 && !dsl.fetchExists(DSL.selectOne()
                         .from(incidencias)
-                        .where(DSL.field("tipo", String.class).eq(TIPO_MONTO))
+                        .where(
+                                "tipo = ? OR (tipo = ? AND estado NOT IN ('RESUELTA', 'CERRADA'))",
+                                TIPO_MONTO,
+                                TIPO_CONTRADICCION)
                         .and(deLaOrden));
     }
 

@@ -69,8 +69,7 @@ public class MarcarTurnoCobrado {
                     .orElseThrow(() -> new IllegalStateException(
                             "El turno " + aviso.turnoId() + " no es de ese periodo y grupo: no se marca nada"));
             // Tambien si ya figuraba cobrado: es la entrega nueva, y la devolucion de la anterior no la puede deshacer.
-            if (!turnos.cobrar(
-                    dsl, aviso.turnoId(), aviso.entregaId(), aviso.participanteId(), aviso.entregadoEn())) {
+            if (!turnos.cobrar(dsl, aviso.turnoId(), aviso.entregaId(), aviso.participanteId(), aviso.entregadoEn())) {
                 return Resultado.YA_DEVUELTO;
             }
             // Queda anotado QUIEN cobro: si ya se habia retirado, no recibe ademas la devolucion de lo que aporto.

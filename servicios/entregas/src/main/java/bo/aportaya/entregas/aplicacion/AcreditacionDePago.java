@@ -40,19 +40,15 @@ final class AcreditacionDePago {
         this.outbox = outbox;
     }
 
+    /** {@code numero}: el intento que pago, que quien llama ya cerro. Un intento es una fila: aca no se cierra ni agrega otro. */
     SalidaIntento acreditar(
             DSLContext dsl,
             Orden orden,
             EntradaRespuesta entrada,
             ContextoSesion ctx,
             OffsetDateTime ahora,
-            List<String> desde) {
-        // Se CIERRA el intento en curso, no se agrega otro: un intento es una
-        // fila. Agregar una al contestar convertiria un intento en dos, y el
-        // conteo que decide si se reintenta dejaria de significar algo.
-        int numero = desembolsos
-                .cerrarIntentoPendiente(dsl, orden.id(), ahora, "EXITOSO", null, entrada.mensajeProveedor(), null)
-                .orElseGet(() -> desembolsos.intentosDe(dsl, orden.id()));
+            List<String> desde,
+            int numero) {
         if (!desembolsos.acreditar(dsl, orden.id(), entrada.referenciaProveedor(), ahora, desde)) {
             // REV-10 Info (9.ª): la orden esta bloqueada, asi que no deberia pasar; si pasa, nada se mueve (rollback).
             throw new IllegalStateException(
@@ -70,7 +66,7 @@ final class AcreditacionDePago {
                 "El proveedor acredito el desembolso: referencia " + entrada.referenciaProveedor(),
                 RegistroDelFondeo.autorDe(ctx),
                 ahora);
-        if (!desembolsos.guardarPagoEnLaEntrega(dsl, orden.id())) {
+        if (!devoluciones.guardarPagoEnLaEntrega(dsl, orden.id())) {
             // Con la orden y la entrega bloqueadas no deberia pasar; si pasa, nada se mueve (rollback).
             throw new IllegalStateException(
                     "CU-28 · la entrega " + entrega.id() + " no quedo con la fecha y el monto de su pago");
