@@ -109951,7 +109951,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Valores: WEB, TIENDA",
-          "descripcion": "A donde va quien tiene un telefono sin la app"
+          "descripcion": "A donde va quien tiene un telefono sin la app. Ausente = WEB"
         }
       ]
     },

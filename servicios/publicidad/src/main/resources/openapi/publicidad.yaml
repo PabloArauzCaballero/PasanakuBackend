@@ -3991,7 +3991,7 @@ components:
         destino: { type: string, minLength: 1, maxLength: 2048 }
         venceEn: { type: [string, 'null'], format: date-time }
         motivo: { type: string, maxLength: 300, description: Para quien tenga que aprobar el destino }
-        sinApp: { type: string, enum: [WEB, TIENDA], default: WEB, description: A donde va quien tiene un telefono sin la app }
+        sinApp: { type: string, enum: [WEB, TIENDA], description: A donde va quien tiene un telefono sin la app. Ausente = WEB }
     EntradaDatosDeEnlace:
       type: object
       additionalProperties: false
