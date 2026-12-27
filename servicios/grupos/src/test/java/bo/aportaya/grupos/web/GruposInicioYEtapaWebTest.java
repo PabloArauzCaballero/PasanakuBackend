@@ -185,11 +185,7 @@ class GruposInicioYEtapaWebTest {
             when(cu20.ejecutar(any(), any())).thenReturn(new CU20CrearGrupo.SalidaCreacion(GRUPO, "0.00"));
         }
 
-        private ResultActions crear(String etapaMinima, int cupos, String aporte) throws Exception {
-            return crear(etapaMinima, cupos, aporte, "");
-        }
-
-        private ResultActions crear(String etapaMinima, int cupos, String aporte, String masCampos) throws Exception {
+        private ResultActions crear(String etapaMinima, int cupos, String aporte, String... masCampos) throws Exception {
             String etapa = etapaMinima == null ? "" : ",\"etapaMinima\":\"" + etapaMinima + "\"";
             return mvc.perform(post("/grupos")
                     .with(Sesiones.como("ORGANIZADOR", "GRUPO_CREAR"))
@@ -201,7 +197,7 @@ class GruposInicioYEtapaWebTest {
                              "periodicidad":"MENSUAL","cupos":%d,"diaCobro":5,
                              "fechaDeInicio":"2026-12-01"%s%s}
                             """
-                                    .formatted(aporte, cupos, etapa, masCampos)));
+                                    .formatted(aporte, cupos, etapa, String.join("", masCampos))));
         }
 
         private CU20CrearGrupo.EntradaCreacion enviada() {
@@ -284,13 +280,12 @@ class GruposInicioYEtapaWebTest {
         }
 
         @Test
-        @DisplayName("el tope del recargo que fija el grupo llega al caso de uso con su moneda; omitido, no llega ninguno")
+        @DisplayName(
+                "el tope del recargo que fija el grupo llega al caso de uso con su moneda; omitido, no llega ninguno")
         void topeDelRecargo() throws Exception {
             crear("BAJA", 10, "500.00", ",\"topeRecargoMora\":{\"monto\":\"35.50\",\"moneda\":\"USD\"}")
                     .andExpect(status().isAccepted());
-            assertThat(enviada().topeDelRecargo())
-                    .contains(bo.aportaya.plataforma.dominio.Dinero.de(
-                            "35.50", bo.aportaya.plataforma.dominio.Moneda.USD));
+            assertThat(enviada().topeDelRecargo().map(t -> t.moneda() + " " + t)).contains("USD 35.50");
             org.mockito.Mockito.clearInvocations(cu20);
             crear("BAJA", 10, "500.00").andExpect(status().isAccepted());
             assertThat(enviada().topeDelRecargo()).isEmpty();
