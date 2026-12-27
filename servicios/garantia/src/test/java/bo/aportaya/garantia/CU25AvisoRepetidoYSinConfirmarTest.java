@@ -144,15 +144,13 @@ class CU25AvisoRepetidoYSinConfirmarTest extends BaseDeAvisoDeMora {
         var cuota = seAbreSinAccesoYRecupera(AvisosDeMoraRepositorio.POR_CONFIRMAR, c);
         assertThat(avisos(c.usuario())).isZero();
 
+        var confirmado = caso();
+        seAbreSinAccesoYRecupera(AvisosDeMoraRepositorio.AVISADO, confirmado);
+        assertThat(avisos(confirmado.usuario()))
+                .as("el confirmado si, de nuevo")
+                .isEqualTo(2);
+
         retomarEn(3, c, seDebe(cuota));
         assertThat(avisos(c.usuario())).isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("correcto: con el expediente confirmado, al recuperar la cuenta si se avisa de nuevo")
-    void recuperaLaCuentaConfirmado() {
-        var c = caso();
-        seAbreSinAccesoYRecupera(AvisosDeMoraRepositorio.AVISADO, c);
-        assertThat(avisos(c.usuario())).isEqualTo(2);
     }
 }
