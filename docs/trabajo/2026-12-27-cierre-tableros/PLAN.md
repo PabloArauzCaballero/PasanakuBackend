@@ -10,25 +10,27 @@
 - OUT: roles y permisos (`claude/f1-cierre-roles-20261227`), metas con números, `dev`/`test`/`main`, PR de otros.
 
 ## Ambigüedades
-- D1 (quién fija metas): se carga con `TABLERO_META_APROBAR`, permiso que hoy no tiene ningún cargo. Lo asigna la sesión de roles.
+- D1 (quién fija metas): propone la jefatura del área y aprueba otra persona con `TABLERO_META_APROBAR`, permiso que hoy no tiene ningún cargo. Lo asigna la sesión de roles.
 - «Dirección y Auditoría ven todo» (CATALOGO): por cargo, configurable. `AUDITORIA_LEER` deja de abrir todas las áreas.
 
 ## H1 — Lo pendiente
 | ID | Tarea (ID original) | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Áreas por cargo (E16 H1.S1.M4) | Contabilidad no recibe Sistemas; Dirección todo | pruebas de `auditoria` | TODO |
-| H1.S1.M2 | Portal: a cuál expediente reemplaza (DECL H1.S1.M17) | El nuevo enlaza al anulado | spec del backoffice | TODO |
-| H1.S1.M3 | Descarga CSV y PDF (H3.S1.M8) | Lo oculto sale oculto | prueba del archivo | TODO |
-| H1.S1.M4 | CU-58 genera y entrega el archivo (H3.S1.M9) | Permiso, rastro, vencimiento | integración | TODO |
-| H1.S1.M5 | Metas antes del período (H2.S1.M4) | Período empezado se rechaza | prueba de API | TODO |
-| H1.S1.M6 | Avisos de umbral (H2.S1.M5) | Dos cruces el mismo día, un aviso | integración | TODO |
+| H1.S1.M1 | Áreas por cargo (E16 H1.S1.M4) | Contabilidad no recibe Sistemas; Dirección todo | pruebas de `auditoria` | A MEDIAS |
+| H1.S1.M2 | Portal: a cuál expediente reemplaza (DECL H1.S1.M17) | El nuevo enlaza al anulado | spec del backoffice | HECHO |
+| H1.S1.M3 | Descarga CSV y PDF (H3.S1.M8) | Lo oculto sale oculto | prueba del archivo | A MEDIAS |
+| H1.S1.M4 | CU-58 genera y entrega el archivo (H3.S1.M9) | Permiso, rastro, vencimiento | integración | A MEDIAS |
+| H1.S1.M5 | Metas antes del período (H2.S1.M4) | Período empezado se rechaza | prueba de API | A MEDIAS |
+| H1.S1.M6 | Avisos de umbral (H2.S1.M5) | Dos cruces el mismo día, un aviso | integración | A MEDIAS |
 | H1.S1.M7 | Valor en curso (H1.S2.M6) | Un importe en curso no se publica | integración | TODO |
-| H1.S1.M8 | Retención y comisiones (H1.S2.M9) | Versión nueva, lo publicado no cambia | pruebas de `grupos` | TODO |
-| H1.S1.M9 | Desgloses (H1.S3.M15) | — | se escribe con el primer desglose | TODO |
-| H1.S1.M10 | Contabilidad (H3.S1.M1) | Coincide con el mayor | `nucleo-financiero`, `erp` | TODO |
-| H1.S1.M11 | Riesgos y mora (H3.S1.M2) | Coincide con consulta directa | `aportes`, `garantia` | TODO |
-| H1.S1.M12 | Cumplimiento y Soporte (H3.S1.M3) | Sin reportes reservados | `cumplimiento` | TODO |
-| H1.S1.M13 | Operaciones (H3.S1.M4) | Coincide | `kyc`, `notificaciones` | TODO |
-| H1.S1.M14 | Marketing (H3.S1.M5) | Coincide | `publicidad` | TODO |
-| H1.S1.M15 | Comercial (H3.S1.M6) | Coincide | `grupos` | TODO |
-| H1.S1.M16 | Sistemas y Dirección (H3.S1.M7) | Dirección ve todo | prueba web | TODO |
+| H1.S1.M8 | Retención y comisiones (H1.S2.M9) | Versión nueva, lo publicado no cambia | pruebas de `grupos` | A MEDIAS |
+| H1.S1.M9 | Desgloses (H1.S3.M15) | — | se escribe con el primer desglose | DESCARTADO |
+| H1.S1.M10 | Contabilidad (H3.S1.M1) | Coincide con el mayor | `nucleo-financiero`, `erp` | A MEDIAS |
+| H1.S1.M11 | Riesgos y mora (H3.S1.M2) | Coincide con consulta directa | `aportes`, `garantia` | HECHO |
+| H1.S1.M12 | Cumplimiento y Soporte (H3.S1.M3) | Sin reportes reservados | `cumplimiento` | A MEDIAS |
+| H1.S1.M13 | Operaciones (H3.S1.M4) | Coincide | `kyc`, `notificaciones` | A MEDIAS |
+| H1.S1.M14 | Marketing (H3.S1.M5) | Coincide | `publicidad` | A MEDIAS |
+| H1.S1.M15 | Comercial (H3.S1.M6) | Coincide | `grupos` | A MEDIAS |
+| H1.S1.M16 | Sistemas y Dirección (H3.S1.M7) | Dirección ve todo | prueba web | A MEDIAS |
+
+`H1.S1.M9` (desgloses) queda descartado en este cierre: no hay ningún desglose sobre el que probarlo; la regla se aplica con el primero. Decisión de la ejecutora, a confirmar.
