@@ -106,6 +106,25 @@ Cada punto lleva su prueba, que tiene que fallar antes del ajuste.
    mueve nada y queda un caso para una persona. La que no entra en la columna no cuenta como devolución.
 6. **Órdenes `DEVUELTA_POR_BANCO` de antes, sin datos**: consulta de solo lectura para contarlas y qué hacer con ellas, en el REPORTE.
 
+## Tercera revisión: lo que se ajusta
+
+1. **De quién es un turno devuelto lo decide si esa persona ya había cobrado al irse, no cómo quedó su cuenta.** Se puede quedar en cero sin
+   haber cobrado. `solicitud_retiro` suma `ya_habia_cobrado`: lo que el ciclo decía en ese momento (`ciclo.yaCobro()`).
+   - **Retiros de antes, sin el dato:** se completa cuando llega el primer aviso sobre un turno suyo, antes de que ese aviso cambie nada.
+     `ACREEDORA` es siempre «no» (así la calculó el retiro). Las demás salen de dos hechos: cuándo se entregó algún turno suyo y cuándo
+     `grupos` anotó que cobró. Los dos antes del retiro: «sí». Los dos después: «no».
+   - **Si los dos hechos no coinciden o falta uno, queda sin dato.** El turno no tiene dueño, no se anula, no entra al reparto y el grupo
+     espera; el trabajo de cada vuelta lo cuenta para que lo resuelva una persona.
+   - Pruebas: neutra que no aportó, neutra que aportó lo que debe y deudora, cada una con y sin haber cobrado; y lo mismo sin el dato.
+2. **Volver a mandar el aviso del cierre.** `nucleo-financiero` va antes que `grupos`. Si recibió un aviso con una versión que no lee
+   `sinNuevaEntrega`, ese grupo espera hasta que se le mande otro. Un ajuste de `grupos` con fecha y hora vuelve a mandar, una sola vez,
+   los avisos con `sinNuevaEntrega` anteriores a ese momento. Repetirlo no cambia nada: `nucleo-financiero` suma solo lo que no sabía.
+3. **Tesorería ve los cierres que esperan un pago devuelto.** `listarCierresPorRevisar` suma el motivo `FALTA_PAGAR_UNA_ENTREGA_DEVUELTA`, y
+   la pantalla lo muestra. El orden de pago no cambia: los demás siguen esperando.
+4. **Prueba de un segundo aviso** con alguien ya liquidado, con deuda, y una cuota que llega después.
+5. **La restricción de `ANULADO`** se quita una sola vez: el generador ya lo hace.
+6. Al REPORTE, como condición antes de encender el proveedor: pedirle el número de intento en cada aviso.
+
 ## Verificación
 
 Pruebas con PostgreSQL y rol de servicio reales, y Kafka real en la unión entre servicios; que fallen sin el cambio. Esquema aplicado dos
