@@ -3736,23 +3736,6 @@ CREATE TRIGGER tg_usuario_seguridad_con_relevo
   BEFORE UPDATE OF estado ON usuario
   FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_seguridad_con_relevo();
 
--- Cargos bajo su minimo despues de aplicada D-1 (alarma ALR-78).
-CREATE OR REPLACE FUNCTION identidad.fn_ops_cargos_bajo_minimo()
-RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
-  SELECT count(*)::int, min(d.aplicada_en)
-    FROM identidad.decision_de_acceso d
-    CROSS JOIN (VALUES (ARRAY['RESPONSABLE_SEGURIDAD'], 2), (ARRAY['TESORERIA'], 1)) AS m(cargos, minimo)
-   WHERE d.codigo = 'D-1'
-     AND (SELECT count(DISTINCT a.usuario_id)
-            FROM identidad.asignacion_rol a
-            JOIN identidad.rol r ON r.id = a.rol_id
-            JOIN identidad.usuario u ON u.id = a.usuario_id
-           WHERE r.codigo = ANY (m.cargos) AND a.revocada_en IS NULL
-             AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < m.minimo
-$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
-REVOKE ALL ON FUNCTION identidad.fn_ops_cargos_bajo_minimo() FROM PUBLIC;
-GRANT USAGE ON SCHEMA identidad TO rol_alarmas;
-GRANT EXECUTE ON FUNCTION identidad.fn_ops_cargos_bajo_minimo() TO rol_alarmas;
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio DROP CONSTRAINT IF EXISTS ck_cuenta_servicio_revocacion;
 ALTER TABLE cuenta_servicio
@@ -7687,6 +7670,23 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
    WHERE r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
      AND r.ejecutada_en < now() - make_interval(hours => p_horas)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- Cargos bajo su minimo despues de aplicada D-1 (alarma ALR-78).
+CREATE OR REPLACE FUNCTION fn_ops_cargos_bajo_minimo()
+RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
+  SELECT count(*)::int, min(d.aplicada_en)
+    FROM identidad.decision_de_acceso d
+    CROSS JOIN (VALUES (ARRAY['RESPONSABLE_SEGURIDAD'], 2), (ARRAY['TESORERIA'], 1)) AS m(cargos, minimo)
+   WHERE d.codigo = 'D-1'
+     AND (SELECT count(DISTINCT a.usuario_id)
+            FROM identidad.asignacion_rol a
+            JOIN identidad.rol r ON r.id = a.rol_id
+            JOIN identidad.usuario u ON u.id = a.usuario_id
+           WHERE r.codigo = ANY (m.cargos) AND a.revocada_en IS NULL
+             AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < m.minimo
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_cargos_bajo_minimo() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_cargos_bajo_minimo() TO rol_alarmas;
 
 -- ALR-06 · personal con cargo de administracion o seguridad que nunca confirmo su correo, por cargo. Solo cuenta: no dice quien.
 CREATE OR REPLACE FUNCTION fn_ops_administradores_sin_correo()
