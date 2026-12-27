@@ -126,3 +126,14 @@ producción el servicio no arranca con ellas. **DoD:** integración, arranque y 
 |---|---|---|---|---|
 | H6.S2.M1 | Reseñas y Sugerencias dicen que son de todo el negocio | Lo lee quien tiene solo algunas sucursales | suite del portal → 0 fallas | HECHO |
 | H6.S2.M2 | Documentos: botones distintos, título y aviso correctos | Dos del mismo tipo se distinguen y el aviso nombra cuál falló | suite del backoffice → 0 fallas | HECHO |
+
+### H6.S3 — Segunda revisión
+**CA:** Dado lo que pidió la segunda revisión, cuando se quita cada corrección, entonces una prueba falla.
+**DoD:** suites de `publicidad` y `conversaciones`, `spotlessCheck` y `testBarrido` → 0 fallas sobre la versión final.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S3.M1 | Prueba del permiso que queda en el rastro, y motivo sin letras invisibles | Falla si el permiso es siempre el mismo | `*QuienAbreLosReservadosWebTest`, `*MotivoDeAperturaTest` → 0 fallas | HECHO |
+| H6.S3.M2 | Paquetes y accesos toman los vínculos en el mismo orden | Falla sin el orden o sin tomar la asignación | `*CU175VinculosEnOrdenTest` → 0 fallas | HECHO |
+| H6.S3.M3 | Reintento sin tope solo si la base no está disponible | Lo demás sigue con el tope común | `*ReintentoDeMiembrosTest`, `*ConexionCortadaRepositorioTest`, `*CU155AccesoQueSeQuitaKafkaTest` → 0 fallas | HECHO |

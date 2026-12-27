@@ -18,6 +18,6 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Unir los SHA aprobados | Sin conflictos | `git log --merges` | HECHO |
 | H1.S1.M2 | Generados al día | Ningún archivo cambia | `bash scripts/regenerar.sh --rapido` | HECHO |
-| H1.S1.M3 | Pruebas pedidas de 116 y 120 | Fallan con la mutación | SHA de negocios y su revisión | TODO |
+| H1.S1.M3 | Pruebas pedidas de 116 y 120 | Fallan con la mutación | SHA de negocios y su revisión | HECHO |
 | H1.S1.M4 | CI del PR en verde | Agregado de ADR-044 en verde | CI del PR | TODO |
 | H1.S1.M5 | Fusionar y comprobar | Ascendencia y CI de `dev` | los dos comandos del DoD | TODO |
