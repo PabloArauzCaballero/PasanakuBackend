@@ -75,5 +75,6 @@ LABEL coolify.managed=true
 COPY apps/movil/docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=construccion /construccion/apps/movil/build/web /usr/share/nginx/html
 COPY apps/movil/docker/assetlinks.json /usr/share/nginx/html/assetlinks.json
+COPY --chmod=755 apps/movil/docker/asociacion-de-enlaces.sh /docker-entrypoint.d/40-asociacion-de-enlaces.sh
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/ > /dev/null || exit 1

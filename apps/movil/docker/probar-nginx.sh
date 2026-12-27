@@ -16,6 +16,8 @@ echo 'console.log(1)' > "$tmp/web/main.dart.js"
 printf '%s' '_flutter.buildConfig = {"builds":[{"compileTarget":"dart2js","mainJsPath":"main.dart.js"}]};' \
   > "$tmp/web/flutter_bootstrap.js"
 echo '{}' > "$tmp/web/assets/FontManifest.json"
+cp "$aca/assetlinks.json" "$tmp/web/assetlinks.json"
+ASOCIACION_DIR="$tmp/asociacion" WEB_DIR="$tmp/web" APPLE_TEAM_ID=ABCDE12345 sh "$aca/asociacion-de-enlaces.sh"
 bash "$aca/huella-web.sh" "$tmp/web"
 conhuella="$(basename "$tmp"/web/main.dart.*.js)"
 
@@ -41,7 +43,7 @@ node "$tmp/gateway.mjs" & pids+=($!)
 
 # Lo único que cambia respecto del archivo real es DÓNDE está cada cosa: carpeta, puerto, el
 # nombre `gateway` y el resolver de Docker, que acá no existe.
-sed -e "s#/usr/share/nginx/html#$tmp/web#; s#listen 8080#listen 127.0.0.1:18080#; s#http://gateway:8080#http://127.0.0.1:18081#; s#/dev/stdout#$tmp/accesos.log#; s#/dev/stderr#$tmp/errores.log#; /^resolver /d" \
+sed -e "s#/usr/share/nginx/html#$tmp/web#; s#/tmp/asociacion#$tmp/asociacion#; s#listen 8080#listen 127.0.0.1:18080#; s#http://gateway:8080#http://127.0.0.1:18081#; s#/dev/stdout#$tmp/accesos.log#; s#/dev/stderr#$tmp/errores.log#; /^resolver /d" \
   "$aca/nginx.conf" > "$tmp/sitio.conf"
 cat > "$tmp/nginx.conf" <<NG
 daemon off; pid $tmp/pid; error_log $tmp/error.log;
@@ -99,6 +101,18 @@ ver 'enlace corto /e/: llega sin marca' '"ruta":"/api/v1/enlaces/ir/'$cod'"' \
 ver 'enlace corto /q/: llega marcado como QR' '"ruta":"/api/v1/enlaces/ir/'$cod'?via=qr"' \
   "$(curl -s "$base/q/$cod?via=otra" | grep -o '"ruta":"[^"]*"')"
 ver 'enlace corto: un HEAD se sabe' '"metodo":"GET"' "$(curl -s "$base/e/$cod" | grep -o '"metodo":"[^"]*"')"
+aasa="$base/.well-known/apple-app-site-association"
+ver 'asociación de Apple: con equipo, 200' 200 "$(estado "$aasa")"
+ver 'asociación de Apple: es JSON' 'application/json' "$(cabecera content-type "$aasa")"
+ver 'asociación de Apple: nombra la app' 1 "$(curl -s "$aasa" | grep -c 'ABCDE12345.bo.aportaya.aportayaMovil')"
+huella="$(printf 'ab:%.0s' $(seq 31))cd"
+ASOCIACION_DIR="$tmp/asociacion" WEB_DIR="$tmp/web" ANDROID_HUELLAS_SHA256="$huella" sh "$aca/asociacion-de-enlaces.sh"
+chmod -R a+rX "$tmp/asociacion"
+ver 'asociación de Apple: sin equipo, 404' 404 "$(estado "$aasa")"
+ver 'asociación de Android: la huella del entorno' 1 "$(curl -s "$base/.well-known/assetlinks.json" | grep -ic "$huella")"
+mala() { ASOCIACION_DIR="$tmp/mala" WEB_DIR="$tmp/web" env "$1" sh "$aca/asociacion-de-enlaces.sh" 2>/dev/null && echo acepta || echo corta; }
+ver 'huella mal escrita: corta el arranque' corta "$(mala ANDROID_HUELLAS_SHA256='x"}]')"
+ver 'equipo mal escrito: corta el arranque' corta "$(mala APPLE_TEAM_ID=corto)"
 ver 'enlace grupo: sigue igual' 302 "$(estado "$base/g")"
 
 [ "$fallas" -eq 0 ] && echo "TODO PASS" || { echo "$fallas FALLAS"; exit 1; }

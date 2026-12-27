@@ -1379,6 +1379,10 @@ TEXTO_DE_LOS_FRONTS = """
       interval: 15s
       timeout: 3s
       retries: 5
+    # CU-188: con qué firmas puede abrir la app los enlaces de este dominio. Vacías, queda lo de TEST y Apple no responde.
+    environment:
+      ANDROID_HUELLAS_SHA256: ${ANDROID_HUELLAS_SHA256:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
     networks: [interna, publica]
 
 """
