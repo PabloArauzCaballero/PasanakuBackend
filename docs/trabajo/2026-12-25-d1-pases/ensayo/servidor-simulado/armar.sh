@@ -28,7 +28,7 @@ docker exec $P bash -c 'ln -sfn /t/antes/sql /sql && PGUSER=pasanaku PGPASSWORD=
 docker exec $P psql -U pasanaku -qc "ALTER DATABASE pasanaku SET app.entorno='dev'"
 docker exec -e PGPASSWORD=ensayo $P sh -c 'cd /t/antes/sql && psql -U pasanaku -v ON_ERROR_STOP=1 -q -d pasanaku -f 61_dev/sembrar_dev.sql' > logs/semillas.log 2>&1
 # GitHub local: «test» arranca en la version vieja, y se mueve con sim/fusionar y sim/deshacer
-git init -q --bare gh.git; G=$(git -C "$REPO" rev-parse --absolute-git-dir); echo "$G/objects" > gh.git/objects/info/alternates; [ ! -f "$G/shallow" ] || cp "$G/shallow" gh.git/
+git init -q --bare gh.git; G=$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir); echo "$G/objects" > gh.git/objects/info/alternates; [ ! -f "$G/shallow" ] || cp "$G/shallow" gh.git/
 git -C gh.git config uploadpack.allowAnySHA1InWant true; git -C gh.git update-ref refs/heads/test "$ANTES"; git -C gh.git update-ref refs/heads/guia "$GUIA"
 git init -q repo; echo "$G/objects" > repo/.git/objects/info/alternates; [ ! -f "$G/shallow" ] || cp "$G/shallow" repo/.git/
 git -C repo remote add origin "$R/gh.git"; git -C repo checkout -q "$ANTES"
