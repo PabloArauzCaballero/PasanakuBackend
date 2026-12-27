@@ -110,7 +110,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Revisá tu cuenta de cobro",
                     "Un envío no se completó. Mirá qué corregir.",
                     BANDEJA),
-            hecho("ENTREGA_DEVUELTA", "Corregí tu cuenta de cobro", "Hay algo que corregir. Miralo en la app.", BANDEJA),
+            hecho(
+                    "ENTREGA_DEVUELTA",
+                    "Corregí tu cuenta de cobro",
+                    "Hay algo que corregir. Miralo en la app.",
+                    BANDEJA),
             hecho(
                     "RECARGA_SIN_ACREDITAR",
                     "Recibimos tu recarga",
