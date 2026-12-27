@@ -15538,6 +15538,27 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
+        },
+        {
+          "nombre": "sePuedeCalificar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cerrado"
         }
       ]
     },
@@ -15566,7 +15587,25 @@
       "abiertoEn": "2026-10-20T14:30:00Z",
       "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      },
+      "sePuedeCalificar": true
     },
     "decisiones": [
       {
@@ -15855,6 +15894,27 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
+        },
+        {
+          "nombre": "sePuedeCalificar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cerrado"
         }
       ]
     },
@@ -15876,7 +15936,25 @@
       "abiertoEn": "2026-10-20T14:30:00Z",
       "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      },
+      "sePuedeCalificar": true
     },
     "decisiones": [
       {
@@ -16705,6 +16783,27 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
+        },
+        {
+          "nombre": "sePuedeCalificar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cerrado"
         }
       ]
     },
@@ -16726,7 +16825,25 @@
       "abiertoEn": "2026-10-20T14:30:00Z",
       "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      },
+      "sePuedeCalificar": true
     },
     "decisiones": [
       {
@@ -16751,6 +16868,264 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-calificarMiTicket",
+    "servicio": "conversaciones",
+    "metodo": "PUT",
+    "ruta": "/conversaciones/soporte/tickets/{ticketId}/encuesta",
+    "operationId": "calificarMiTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Como la atendieron, una sola vez y con el ticket cerrado",
+    "explicacionNegocio": "Repetir la misma calificacion devuelve la que quedo. El comentario lo lee el equipo de soporte.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `calificarMiTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `calificarMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "encuesta_ticket",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `encuesta_ticket` al invocar `calificarMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `calificarMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaEncuesta",
+      "campos": [
+        {
+          "nombre": "puntaje",
+          "tipo": "integer (int32)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo puntaje de la operación"
+        },
+        {
+          "nombre": "comentario",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "Campo comentario de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Ticket",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
+        },
+        {
+          "nombre": "sePuedeCalificar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cerrado"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "puntaje": 1,
+      "comentario": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "estado": "ABIERTO",
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      },
+      "sePuedeCalificar": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Calificado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · puntaje fuera de 1 a 5 o comentario demasiado largo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU160-10 o AP-CU160-11",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -17256,6 +17631,20 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
         }
       ]
     },
@@ -17293,7 +17682,24 @@
       "cuentaSuspendida": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      }
     },
     "decisiones": [
       {
@@ -18254,6 +18660,20 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
         }
       ]
     },
@@ -18291,7 +18711,24 @@
       "cuentaSuspendida": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      }
     },
     "decisiones": [
       {
@@ -18566,6 +19003,20 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
         }
       ]
     },
@@ -18604,7 +19055,24 @@
       "cuentaSuspendida": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      }
     },
     "decisiones": [
       {
@@ -18885,6 +19353,20 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
         }
       ]
     },
@@ -18923,7 +19405,24 @@
       "cuentaSuspendida": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      }
     },
     "decisiones": [
       {
@@ -19198,6 +19697,20 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
         }
       ]
     },
@@ -19236,7 +19749,24 @@
       "cuentaSuspendida": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      }
     },
     "decisiones": [
       {
@@ -19266,7 +19796,357 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA",
+        "condicion": "AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA · AP-CU162-04 RECLAMO_SIN_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-resolverReclamoDeEntrega",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/reclamo-de-entrega/resolucion",
+    "operationId": "resolverReclamoDeEntrega",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Decide a quien le corresponde el dinero retenido de una compra",
+    "explicacionNegocio": "Solo si el ticket tiene un reclamo de entrega. Una vez: repetir la misma decision devuelve la que quedo. El motivo va al hilo y lo lee el cliente. No mueve dinero: publica la decision.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `resolverReclamoDeEntrega`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `resolverReclamoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `resolverReclamoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "reclamo_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reclamo_entrega` al invocar `resolverReclamoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionDeEntrega",
+      "campos": [
+        {
+          "nombre": "resolucion",
+          "tipo": "ResolucionDeEntrega",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NEGOCIO, CLIENTE",
+          "descripcion": "Campo resolucion de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Lo lee el cliente en el hilo"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TicketEnAtencion",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "personaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para abrir su ficha en Participantes; aca no viaja ningun otro dato suyo"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "PrioridadDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJA, MEDIA, ALTA, URGENTE",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "asignadoAMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignadoAMi de la operación"
+        },
+        {
+          "nombre": "operador",
+          "tipo": "OperadorDeSoporte",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo operador de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "vencePrimeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencePrimeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "primeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo primeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "venceResolucionEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceResolucionEn de la operación"
+        },
+        {
+          "nombre": "proximoVencimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente en pausa"
+        },
+        {
+          "nombre": "vencido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencido de la operación"
+        },
+        {
+          "nombre": "cuentaSuspendida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
+        },
+        {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "resolucion": "NEGOCIO",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "personaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "prioridad": "BAJA",
+      "estado": "ABIERTO",
+      "asignadoAMi": true,
+      "operador": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "version": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "vencePrimeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "primeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "venceResolucionEn": "2026-10-20T14:30:00Z",
+      "proximoVencimientoEn": "2026-10-20T14:30:00Z",
+      "vencido": true,
+      "cuentaSuspendida": true,
+      "referenciaVerificada": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Resuelto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe, es de quien pide o no tiene un reclamo de entrega",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU162-01 CLIENTE_EN_PLAZO · AP-CU162-02 RECLAMO_YA_TERMINADO · AP-CU162-03 RESUELVE_UNA_PARTE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -19898,6 +20778,499 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarRespuestasGuardadas",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/respuestas",
+    "operationId": "listarRespuestasGuardadas",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Las respuestas guardadas activas del equipo, por titulo",
+    "explicacionNegocio": "Sin paginar. El total de activas tiene un tope por configuracion (AP-CU161-07).",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarRespuestasGuardadas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ListaDeRespuestas",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Respuestas guardadas",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-guardarRespuesta",
+    "servicio": "conversaciones",
+    "metodo": "PUT",
+    "ruta": "/conversaciones/soporte/atencion/respuestas/{respuestaId}",
+    "operationId": "guardarRespuesta",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Crea o cambia una respuesta guardada",
+    "explicacionNegocio": "El id lo elige quien crea. `version` es la que se estaba viendo; 0 al crear. Repetir el mismo contenido devuelve lo que quedo, sin otra version.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `guardarRespuesta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `guardarRespuesta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `guardarRespuesta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `guardarRespuesta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRespuesta",
+      "campos": [
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": false,
+          "validacion": "Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "La que se estaba viendo; 0 al crear"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RespuestaGuardada",
+      "campos": [
+        {
+          "nombre": "respuestaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo respuestaId de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": false,
+          "validacion": "Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "actualizadaPor",
+          "tipo": "OperadorDeSoporte",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadaPor de la operación"
+        },
+        {
+          "nombre": "actualizadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "titulo": "Ejemplo de texto",
+      "texto": "Ejemplo de texto",
+      "categoria": "ACCESO",
+      "version": 0
+    },
+    "payloadRespuesta": {
+      "respuestaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "titulo": "Ejemplo de texto",
+      "texto": "Ejemplo de texto",
+      "categoria": "ACCESO",
+      "version": 1,
+      "actualizadaPor": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "actualizadaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Vigente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso RESPUESTA_SOPORTE_EDITAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU161-05, AP-CU161-06 o AP-CU161-07",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-archivarRespuesta",
+    "servicio": "conversaciones",
+    "metodo": "DELETE",
+    "ruta": "/conversaciones/soporte/atencion/respuestas/{respuestaId}",
+    "operationId": "archivarRespuesta",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "La saca de la lista del equipo; no borra nada y es idempotente",
+    "explicacionNegocio": "La saca de la lista del equipo; no borra nada y es idempotente",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `archivarRespuesta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `archivarRespuesta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `archivarRespuesta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `archivarRespuesta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_archivarRespuesta",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Archivada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso RESPUESTA_SOPORTE_EDITAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarVersionesDeRespuesta",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/respuestas/{respuestaId}/versiones",
+    "operationId": "listarVersionesDeRespuesta",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Quien cambio que en una respuesta guardada, lo ultimo primero",
+    "explicacionNegocio": "Quien cambio que en una respuesta guardada, lo ultimo primero",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarVersionesDeRespuesta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarVersionesDeRespuesta",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "antesDeVersion",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeVersion"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeVersiones",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "hayMas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayMas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "antesDeVersion": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "hayMas": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Versiones",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso RESPUESTA_SOPORTE_EDITAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

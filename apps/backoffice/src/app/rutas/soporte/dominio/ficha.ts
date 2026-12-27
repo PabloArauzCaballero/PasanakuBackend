@@ -4,9 +4,10 @@ import { firstValueFrom, type Observable } from 'rxjs'
 import { DefaultService } from 'clientes/angular/conversaciones/api/default.service'
 import { EntradaEstadoEstadoEnum } from 'clientes/angular/conversaciones/model/entradaEstado'
 import { PrioridadDeTicket } from 'clientes/angular/conversaciones/model/prioridadDeTicket'
+import { ResolucionDeEntrega } from 'clientes/angular/conversaciones/model/resolucionDeEntrega'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { GATEWAY } from '../../../nucleo/gateway'
-import { FICHA_VIEJA, traducir, type Evento, type Mensaje, type Nota, type Prioridad, type Ticket } from './cu161-tickets'
+import { FICHA_VIEJA, traducir, type Evento, type Mensaje, type Nota, type Prioridad, type Resolucion, type Ticket } from './cu161-tickets'
 
 const LOTE = 50
 const HISTORIAL = 20
@@ -156,6 +157,7 @@ export function fichaDeTicket(id: () => string) {
     tomar: () => acto(api.tomarTicket(id())),
     reasignar: (operadorId: string, motivo: string) => acto(api.reasignarTicket(id(), { operadorId, motivo })),
     priorizar: (p: Prioridad, motivo: string) => acto(api.cambiarPrioridadDeTicket(id(), { prioridad: Object.values(PrioridadDeTicket).find((x) => x === p)!, motivo })),
+    resolverReclamo: (r: Resolucion, motivo: string) => acto(api.resolverReclamoDeEntrega(id(), { resolucion: Object.values(ResolucionDeEntrega).find((x) => x === r)!, motivo })),
     cambiarEstado: (e: DestinoDeEstado, mensaje?: string) =>
       acto(api.cambiarEstadoDeTicket(id(), { estado: Object.values(EntradaEstadoEstadoEnum).find((x) => x === e)!, ...(mensaje ? { mensaje } : {}) })),
   }

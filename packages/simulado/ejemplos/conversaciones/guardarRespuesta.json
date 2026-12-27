@@ -1,0 +1,90 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "guardarRespuesta",
+  "metodo": "put",
+  "ruta": "/conversaciones/soporte/atencion/respuestas/{respuestaId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "respuestaId": "ed00ffd8-0cc8-4fb0-81c8-9068f9c96f88",
+        "titulo": "titulo",
+        "texto": "texto",
+        "categoria": "ACCESO",
+        "version": 1,
+        "actualizadaPor": {
+          "operadorId": "9272293c-635d-4322-812f-ea1ef5cfec5e",
+          "alias": "alias",
+          "soyYo": true
+        },
+        "actualizadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "respuestaId": "ed00ffd8-0cc8-4fb0-81c8-9068f9c96f88",
+        "titulo": "titulo",
+        "texto": "texto",
+        "categoria": "ACCESO",
+        "version": 1,
+        "actualizadaPor": {
+          "operadorId": "9272293c-635d-4322-812f-ea1ef5cfec5e",
+          "alias": "alias",
+          "soyYo": false
+        },
+        "actualizadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "respuestaId": "ed00ffd8-0cc8-4fb0-81c8-9068f9c96f88",
+        "titulo": "titulo",
+        "texto": "texto",
+        "categoria": "ACCESO",
+        "version": 1,
+        "actualizadaPor": {
+          "operadorId": "9272293c-635d-4322-812f-ea1ef5cfec5e",
+          "alias": "alias",
+          "soyYo": true
+        },
+        "actualizadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "respuestaId": "ed00ffd8-0cc8-4fb0-81c8-9068f9c96f88",
+        "titulo": "titulo",
+        "texto": "texto",
+        "categoria": "ACCESO",
+        "version": 1,
+        "actualizadaPor": {
+          "operadorId": "9272293c-635d-4322-812f-ea1ef5cfec5e",
+          "alias": "alias",
+          "soyYo": true
+        },
+        "actualizadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 409,
+      "cuerpo": {
+        "codigo": "AP-CU161-05",
+        "mensaje": "La operación fue rechazada por la regla AP-CU161-05.",
+        "detalle": {},
+        "trazaId": "traza-guardarRespuesta-rechazo"
+      }
+    }
+  }
+}

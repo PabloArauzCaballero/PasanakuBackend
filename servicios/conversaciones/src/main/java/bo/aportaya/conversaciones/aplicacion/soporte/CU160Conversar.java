@@ -41,6 +41,7 @@ public class CU160Conversar {
     private final ArmadoDeTickets vistas;
     private final RastroDeLecturas rastro;
     private final SoporteConCuentaSuspendida suspension;
+    private final ReclamoDelTicket reclamo;
 
     public CU160Conversar(
             TransaccionDelChat tx,
@@ -51,7 +52,8 @@ public class CU160Conversar {
             AvanceDelTicket avance,
             ArmadoDeTickets vistas,
             RastroDeLecturas rastro,
-            SoporteConCuentaSuspendida suspension) {
+            SoporteConCuentaSuspendida suspension,
+            ReclamoDelTicket reclamo) {
         this.tx = tx;
         this.tickets = tickets;
         this.hilo = hilo;
@@ -61,6 +63,7 @@ public class CU160Conversar {
         this.vistas = vistas;
         this.rastro = rastro;
         this.suspension = suspension;
+        this.reclamo = reclamo;
     }
 
     public VistaMensaje escribir(
@@ -83,20 +86,48 @@ public class CU160Conversar {
             }
             exigirQuePuedaEscribir(t, lado, autor);
             limites.exigirMensaje(dsl, autor, ahora);
-            var m = agregar(
+            var m = anotar(
                     dsl, t, lado, autor, idCliente, limpio, adjuntoId, ahora, TransaccionDelChat.correlacion(ctx));
-            alEscribir(t, lado, ahora);
-            avance.registrar(
-                    dsl,
-                    t,
-                    "MENSAJE",
-                    autor,
-                    Map.of("secuencia", String.valueOf(m.getSecuencia())),
-                    true,
-                    ahora,
-                    TransaccionDelChat.correlacion(ctx));
             return vistas.mensajes(dsl, List.of(m), autor, false).getFirst();
         });
+    }
+
+    /** Lo que la persona contesto por otra pantalla (CU-162), con las mismas consecuencias que escribirlo aca. */
+    void escribioLaPersona(
+            DSLContext dsl,
+            TicketAtencionRecord t,
+            UUID idCliente,
+            String texto,
+            OffsetDateTime ahora,
+            UUID correlacion) {
+        anotar(dsl, t, Lado.PERSONA, t.getPersonaId(), idCliente, texto, null, ahora, correlacion);
+    }
+
+    private MensajeTicketRecord anotar(
+            DSLContext dsl,
+            TicketAtencionRecord t,
+            Lado lado,
+            UUID autor,
+            UUID idCliente,
+            String texto,
+            UUID adjuntoId,
+            OffsetDateTime ahora,
+            UUID correlacion) {
+        var m = agregar(dsl, t, lado, autor, idCliente, texto, adjuntoId, ahora, correlacion);
+        alEscribir(t, lado, ahora);
+        if (lado == Lado.PERSONA) {
+            reclamo.contestado(dsl, t, ahora);
+        }
+        avance.registrar(
+                dsl,
+                t,
+                "MENSAJE",
+                autor,
+                Map.of("secuencia", String.valueOf(m.getSecuencia())),
+                true,
+                ahora,
+                correlacion);
+        return m;
     }
 
     public PaginaDeMensajes listar(

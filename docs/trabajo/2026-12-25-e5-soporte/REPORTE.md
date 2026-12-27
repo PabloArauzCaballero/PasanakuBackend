@@ -27,6 +27,14 @@
 | H5.S3 | Suite del servicio y recorrido real repetidos | `:servicios:conversaciones:{test,webTest,integrationTest}`; guion | 22 + 133 + 166, 0 fallas; TODO OK; con `dev` integrado, `ng test` completo 1950 de 1950 y 788 de la app (soporte, conversaciones y unidad) · `evidencia/h5-recorrido-real.txt` |
 | H5.S4 | Todo el servicio probado con su rol real. Aparecieron **dos defectos más que ya estaban en `dev`**, tapados por pruebas que entraban como dueño: marcar leído y quitar una reacción en el chat con negocios. Corregidos | `:servicios:conversaciones:{test,webTest,integrationTest}`; `verificar_rol_real.py` | 22 + 133 + 167, 0 fallas; 55 de 55 operaciones |
 
+| H6.S1.M3 | A quien le quitan el acceso no le llega el mensaje siguiente y el chat se le corta. Ya estaba en `dev`; faltaba probarlo con la réplica real | `*CU155RevocarMiembroEnVivoTest*` | 3 de 3 |
+| H7.S1 | **Reclamo de entrega de un negocio (CU-162).** Abre un ticket a nombre del cliente con el plazo que fija publicidad; el cliente contesta; una persona decide una sola vez, con motivo y sin ser parte; no se decide contra el cliente antes de escucharlo o de que venza su plazo; nunca se resuelve solo. **Contra dobles** de los eventos de `publicidad` | `:servicios:conversaciones:{test,webTest,integrationTest}`, `:servicios:notificaciones:…` | 26 + 138 + 185 y 116 + 63 + 212, 0 fallas; humo en base limpia 159 OK, 0 FALLA |
+| H7.S2 | Backoffice: tarjeta del reclamo y las dos salidas. App: el hilo explica qué se reclama, cuánto, hasta cuándo y que no se puede cancelar | `ng test` · `test:front` · Playwright | 1955 · 1961 en verde y 1 rojo ajeno · 10; 30 capturas nuevas miradas en parte: los dos temas y los tres anchos |
+
+| H8 · encuesta | Al cerrarse un ticket contestado, la persona puede calificar de 1 a 5 y comentar, una vez. El operador lo ve en la ficha. A quien nadie le contestó no se le pregunta | `:servicios:conversaciones:{test,webTest,integrationTest}`; `flutter test test/widget/soporte` | 26 + 142 + 194, 0 fallas; 79 en verde |
+| H8 · respuestas guardadas | El equipo comparte textos con título y tema, con búsqueda. Elegir una la suma al borrador y no envía nada. Dos que editan a la vez no se pisan. Las cambia solo quien tiene `RESPUESTA_SOPORTE_EDITAR`, y queda cada versión con su autor | `ng test`; Playwright de soporte | 1963 y 10 en verde |
+| H8 · base | Dos tablas y dos restricciones nuevas | `aplicar.sql` ×2 en base limpia y humo | EXIT 0; 159 OK, 0 FALLA |
+
 ## A medias
 ninguna
 
@@ -63,6 +71,9 @@ OK    · con Kafka y almacen caidos se sigue conversando
 - El recorrido real no pasó por Kong ni por el nginx a la vez; cada pieza se probó por separado.
 - En la web de escritorio la tabla de movimientos no ofrece «Pedir ayuda con este movimiento» (archivo de otro carril); se llega por Ayuda.
 
+- H8: la encuesta y las respuestas guardadas se probaron contra PostgreSQL real en el servidor y contra dobles en las pantallas. No hubo un recorrido con el servicio levantado.
+- H8: `evento_ticket` no registra la calificación.
+
 ## Desvíos del plan
 - Toqué archivos fuera de mi lista, lo mínimo: `billetera/lista_de_movimientos.dart` (tocar abre el detalle), `pasanaku/{rutas,rutas_operacion,textos*}.dart` (el reclamo ya no es un aviso), `backoffice/{nucleo/secciones,layout/icono-de-seccion}.ts` (el menú los exige), y generados que el CI compara, entre ellos los catálogos de `servicios/auditoria`.
 - `pantalla_reclamo_pendiente.dart` pasó a llamarse `pantalla_reclamo.dart`.
@@ -73,6 +84,7 @@ OK    · con Kafka y almacen caidos se sigue conversando
 - Skills de móvil: leí enteras las 4 de D4 y `flutter-development`, `flutter-state-architecture`, `flutter-testing`, `flutter-theming`, `mobile-ux-design`, `frontend-forms-ux`, `frontend-ux-states`, `frontend-accessibility`, `ux-writing-microcopy`, `file-uploads-media`, `mobile-native`, `error-handling-contract`, `data-privacy-financial`, `smart-dumb-components`, `frontend-navigation-ia`, `visual-proof`, `ui-quality-review`, `accessibility-testing`, `qa-evidence-reporting` y `break-ui`. **No leí las demás de la lista de AGENTS.md**: cargué las que la fase necesitaba (regla 70.5.3).
 
 ## Riesgos residuales
+- Si el cierre o la respuesta de un reclamo llegan antes que su apertura y se agotan los reintentos, quedan en la cola muerta y hay que reprocesarlos.
 - Los E1–E4 tocan la app a la vez; el PR de E2 rehace Inicio y puede chocar en `lista_de_movimientos.dart`.
 - Dos oyentes de `notificaciones` siguen sin cola muerta en el listado de tópicos (`test_listar_topicos.py`: 2 FALLAS que ya venían de `dev`). Es de otro carril.
 - Un cliente que pida la foto con `Accept` solo binario recibe un error sin su código si es rechazada (el manejador común responde JSON). La app y el backoffice aceptan los dos. `kyc` tiene el mismo borde.
@@ -80,8 +92,11 @@ OK    · con Kafka y almacen caidos se sigue conversando
 - El CI de la app no corre `test/conversaciones` (`package.json`, `test:front`).
 
 ## Decisiones y ambigüedades
+- H8: el máximo de 200 respuestas activas es un valor de prueba, por configuración; a confirmar con Pablo.
 | Tema | Qué supuse | Quién decide |
 |---|---|---|
+| A favor del cliente se puede decidir sin esperar su respuesta | Esperarla solo protege al cliente | Pablo |
+| Quién decide un reclamo de entrega | Cualquier operador con `TICKET_ATENDER` que tenga el ticket y no sea parte; no exige una segunda persona | Pablo |
 | Horario y SLA | Valores **de prueba** en `application.yml` (`aportaya.conversaciones.soporte`) | Pablo |
 | Quién puede reasignar | Cualquier operador con `TICKET_ATENDER`, con motivo | Pablo |
 | Retención de tickets | No se borra ninguno | Legal |
