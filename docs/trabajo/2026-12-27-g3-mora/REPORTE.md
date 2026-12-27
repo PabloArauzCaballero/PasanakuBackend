@@ -40,7 +40,11 @@ ninguna
 Las pruebas corren con PostgreSQL real y el rol de cada servicio; la cola de avisos, con Kafka real.
 
 ```text
-@@CONTEOS@@
+modulo          unitarias  web  integracion  rojos
+aportes               140  177          521      0
+garantia              185  110          356      0   (158 de CU-25 y 198 del resto, en dos corridas)
+grupos                160  265          506      0
+transparencia          67   82          238      0
 ```
 - Sin el cambio, las pruebas nuevas fallan: [sin-el-cambio.txt](./evidencia/sin-el-cambio.txt).
 - `prueba_humo.sql` en una base nueva: 198 OK, 0 fallas. `regenerar.sh --rapido`: nada por cambiar.
