@@ -45,7 +45,7 @@ public class CasoDeOrigenPorHttp implements CasoDeOrigen {
         var cliente = "RECLAMO".equals(origen.clase()) ? cumplimiento : conversaciones;
         String ruta = "RECLAMO".equals(origen.clase())
                 ? "/reclamos/{id}/titular/{usuarioId}"
-                : "/soporte/tickets/{id}/titular/{usuarioId}";
+                : "/conversaciones/soporte/tickets/{id}/titular/{usuarioId}";
         try {
             JsonNode cuerpo = cliente.ejecutar(rest -> rest.get()
                     .uri(ruta, origen.id(), usuarioId)

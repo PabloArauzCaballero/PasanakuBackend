@@ -25,8 +25,7 @@ class ConsumidorDeReembolsosRechazadosKafkaTest {
             p = p.getParent();
         }
         return new ObjectMapper()
-                .readTree(
-                        Files.readString(p.resolve("contratos/pactos/aportes-casos-reembolso-rechazado.json")));
+                .readTree(Files.readString(p.resolve("contratos/pactos/aportes-casos-reembolso-rechazado.json")));
     }
 
     private static ConsumerRecord<String, String> registro(String cuerpo) {

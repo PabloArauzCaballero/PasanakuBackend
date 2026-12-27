@@ -104,7 +104,9 @@ public class CU19ReembolsarPago {
     public void exigirCasoPropio(CasoDeOrigen.Origen origen, ContextoSesion ctx) {
         boolean propio = casos.esDe(origen, ctx.usuarioId())
                 .orElseThrow(() -> new ServicioNoDisponible(
-                        "No pudimos comprobar el caso del que viene el pedido. Probá de nuevo en un momento."));
+                        CodigoError.de(19, 11),
+                        "No pudimos comprobar el caso del que viene el pedido. Probá de nuevo en un momento.",
+                        30));
         if (!propio) {
             throw new ErrorDeNegocio(CodigoError.de(19, 10), "No encontramos ese caso entre los tuyos.");
         }
@@ -195,8 +197,7 @@ public class CU19ReembolsarPago {
      */
     private SalidaSolicitud repetido(
             org.jooq.DSLContext dsl, PagoRepositorio.Reembolso previo, EntradaReembolso entrada, ContextoSesion ctx) {
-        var origen =
-                origenes.casoDe(dsl, previo.id()).map(c -> c.origen()).orElse(null);
+        var origen = origenes.casoDe(dsl, previo.id()).map(c -> c.origen()).orElse(null);
         if (!previo.monto().equals(entrada.monto())
                 || !previo.solicitadoPor().equals(ctx.usuarioId())
                 || !Objects.equals(origen, entrada.origen())) {

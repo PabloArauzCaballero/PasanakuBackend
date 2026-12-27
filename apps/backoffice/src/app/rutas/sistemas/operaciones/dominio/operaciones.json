@@ -20037,7 +20037,7 @@
     "id": "conversaciones-consultarTitularDelTicket",
     "servicio": "conversaciones",
     "metodo": "GET",
-    "ruta": "/soporte/tickets/{ticketId}/titular/{usuarioId}",
+    "ruta": "/conversaciones/soporte/tickets/{ticketId}/titular/{usuarioId}",
     "operationId": "consultarTitularDelTicket",
     "modulo": "conversaciones",
     "cu": null,
@@ -20050,6 +20050,14 @@
     "pideSesion": true,
     "idempotencia": false,
     "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "conversaciones",
         "tabla": "operador_soporte",

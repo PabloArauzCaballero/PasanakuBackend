@@ -56,8 +56,11 @@ public class AnotarReembolsoRechazado {
                     // Sin marcar nada: el mensaje termina en la cola de los que no se pudieron procesar.
                     .orElseThrow(() -> new IllegalArgumentException(
                             "El reembolso " + r.reembolsoId() + " nombra un caso que no existe"));
-            // La nota la firma quien rechazo (la columna exige una persona) y el reembolso es su identificador de cliente.
-            if (historial.notaPorIdCliente(dsl, r.rechazadoPor(), r.reembolsoId()).isPresent()) {
+            // La nota la firma quien rechazo (la columna exige una persona) y el reembolso es su identificador de
+            // cliente.
+            if (historial
+                    .notaPorIdCliente(dsl, r.rechazadoPor(), r.reembolsoId())
+                    .isPresent()) {
                 return false;
             }
             var ahora = tx.ahora();
@@ -91,10 +94,5 @@ public class AnotarReembolsoRechazado {
     }
 
     public record Rechazo(
-            UUID eventoId,
-            UUID correlationId,
-            UUID reembolsoId,
-            UUID ticketId,
-            boolean retirado,
-            UUID rechazadoPor) {}
+            UUID eventoId, UUID correlationId, UUID reembolsoId, UUID ticketId, boolean retirado, UUID rechazadoPor) {}
 }

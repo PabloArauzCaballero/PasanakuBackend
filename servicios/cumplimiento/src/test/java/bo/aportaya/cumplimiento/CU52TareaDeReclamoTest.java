@@ -168,7 +168,8 @@ class CU52TareaDeReclamoTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("R-BIL-58 · el reembolso rechazado usa la misma tarea, unica por reembolso; el titular no revela lo ajeno")
+    @DisplayName(
+            "R-BIL-58 · el reembolso rechazado usa la misma tarea, unica por reembolso; el titular no revela lo ajeno")
     void deUnReembolso() {
         UUID reembolso = UUID.randomUUID();
         var aviso = new DevolucionRechazada(
@@ -189,7 +190,8 @@ class CU52TareaDeReclamoTest extends BaseDeCumplimiento {
                         reembolso))
                 .isEqualTo(1);
 
-        var titular = new bo.aportaya.cumplimiento.aplicacion.TitularDelReclamo(new Datos(dsl), new ReclamoRepositorio());
+        var titular =
+                new bo.aportaya.cumplimiento.aplicacion.TitularDelReclamo(new Datos(dsl), new ReclamoRepositorio());
         var servicio = como(UUID.randomUUID(), "SERVICIO_APORTES");
         assertThat(transaccion.<Boolean>execute(t -> {
                     dsl.execute("SET LOCAL ROLE svc_cumplimiento");

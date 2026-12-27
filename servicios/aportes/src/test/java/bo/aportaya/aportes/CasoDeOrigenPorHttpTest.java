@@ -70,12 +70,11 @@ class CasoDeOrigenPorHttpTest {
     void cadaDueno() throws IOException {
         assertThat(contra(200, "{\"propio\":true}", 0).esDe(new Origen("RECLAMO", CASO), PERSONA))
                 .contains(true);
-        assertThat(pedido.get())
-                .isEqualTo("/reclamos/" + CASO + "/titular/" + PERSONA + " Bearer token-de-servicio");
+        assertThat(pedido.get()).isEqualTo("/reclamos/" + CASO + "/titular/" + PERSONA + " Bearer token-de-servicio");
         assertThat(contra(200, "{\"propio\":false}", 0).esDe(new Origen("TICKET", CASO), PERSONA))
                 .contains(false);
         assertThat(pedido.get())
-                .isEqualTo("/soporte/tickets/" + CASO + "/titular/" + PERSONA + " Bearer token-de-servicio");
+                .isEqualTo("/conversaciones/soporte/tickets/" + CASO + "/titular/" + PERSONA + " Bearer token-de-servicio");
     }
 
     @Test

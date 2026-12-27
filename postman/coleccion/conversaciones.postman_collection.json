@@ -4537,11 +4537,12 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/soporte/tickets/:ticketId/titular/:usuarioId",
+          "raw": "{{base_url}}{{prefijo_api}}/conversaciones/soporte/tickets/:ticketId/titular/:usuarioId",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
           "path": [
+            "conversaciones",
             "soporte",
             "tickets",
             ":ticketId",
@@ -4561,7 +4562,7 @@
             }
           ]
         },
-        "description": "## Si ese caso es de esa persona\n\nLa lee `aportes` al pedirse un reembolso desde un caso. Un caso ajeno y uno que no existe contestan `propio: false`. Exige la identidad de SERVICIO `SERVICIO_APORTES`; ningun rol de persona abre esta ruta.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `consultarTitularDelTicket` |\n| **Ruta** | `GET /api/v1/soporte/tickets/{ticketId}/titular/{usuarioId}` |\n| **Permiso** | `SERVICIO_APORTES` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU152-05` | Limite de envio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si ese caso es de esa persona\n\nLa lee `aportes` al pedirse un reembolso desde un caso. Un caso ajeno y uno que no existe contestan `propio: false`. Exige la identidad de SERVICIO `SERVICIO_APORTES`; ningun rol de persona abre esta ruta.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `consultarTitularDelTicket` |\n| **Ruta** | `GET /api/v1/conversaciones/soporte/tickets/{ticketId}/titular/{usuarioId}` |\n| **Permiso** | `SERVICIO_APORTES` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU152-05` | Limite de envio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

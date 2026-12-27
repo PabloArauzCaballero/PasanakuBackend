@@ -94,7 +94,8 @@ class CU19CasoDeOrigenTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("correcto · el rechazo de uno pedido desde un caso avisa una vez, con los campos del pacto y sin importe")
+    @DisplayName(
+            "correcto · el rechazo de uno pedido desde un caso avisa una vez, con los campos del pacto y sin importe")
     void avisaConElPacto() throws Exception {
         UUID duena = fixtura.usuario();
         UUID reembolso = pide(duena, pagoDe(duena), "c-1", reclamo);
@@ -114,8 +115,8 @@ class CU19CasoDeOrigenTest extends BaseDeAportes {
         }
         var pacto = new ObjectMapper()
                 .readTree(Files.readString(p.resolve("contratos/pactos/aportes-casos-reembolso-rechazado.json")));
-        assertThat(carga.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(
-                () -> pacto.path("campos").fieldNames());
+        assertThat(carga.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
+                .fieldNames());
         assertThat(carga.path("origenClase").asText()).isEqualTo("RECLAMO");
         assertThat(carga.path("origenId").asText()).isEqualTo(reclamo.id().toString());
         assertThat(carga.path("retirada").asText()).isEqualTo("true");
@@ -152,9 +153,9 @@ class CU19CasoDeOrigenTest extends BaseDeAportes {
         reembolsoCU.exigirCasoPropio(reclamo, ctx);
         respuesta.set(Optional.of(false));
         assertThatThrownBy(() -> reembolsoCU.exigirCasoPropio(reclamo, ctx))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
-                                e.codigo().valor())
-                        .isEqualTo("AP-CU19-10"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU19-10"));
         respuesta.set(Optional.empty());
         assertThatThrownBy(() -> reembolsoCU.exigirCasoPropio(reclamo, ctx)).isInstanceOf(ServicioNoDisponible.class);
     }

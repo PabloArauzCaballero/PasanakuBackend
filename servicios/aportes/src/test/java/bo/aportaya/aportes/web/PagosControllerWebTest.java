@@ -117,8 +117,7 @@ class PagosControllerWebTest {
 
             var orden = org.mockito.Mockito.inOrder(cu19);
             orden.verify(cu19).exigirCasoPropio(eq(caso), any());
-            orden.verify(cu19)
-                    .solicitar(org.mockito.ArgumentMatchers.argThat(e -> caso.equals(e.origen())), any());
+            orden.verify(cu19).solicitar(org.mockito.ArgumentMatchers.argThat(e -> caso.equals(e.origen())), any());
             org.mockito.Mockito.clearInvocations(cu19);
 
             pedirCon("{\"clase\":\"RECLAMO\"}").andExpect(status().isBadRequest());
@@ -132,8 +131,8 @@ class PagosControllerWebTest {
                     .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                     .header("Idempotency-Key", CLAVE)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"monto\":{\"monto\":\"350.00\",\"moneda\":\"BOB\"},\"motivo\":\"DUPLICADO\",\"origen\":" + origen
-                            + "}"));
+                    .content("{\"monto\":{\"monto\":\"350.00\",\"moneda\":\"BOB\"},\"motivo\":\"DUPLICADO\",\"origen\":"
+                            + origen + "}"));
         }
 
         @Test

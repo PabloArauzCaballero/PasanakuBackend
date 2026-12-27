@@ -54,6 +54,8 @@ class ReclamoPropioWebTest {
 
     @MockitoBean
     private CU52ResponderReclamo respuestas;
+
+    @MockitoBean
     private ConsultarMisReclamos mios;
 
     private org.springframework.test.web.servlet.ResultActions pedir(String cuerpo) throws Exception {

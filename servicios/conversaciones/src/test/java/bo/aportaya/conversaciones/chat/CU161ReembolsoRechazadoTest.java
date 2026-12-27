@@ -42,19 +42,26 @@ class CU161ReembolsoRechazadoTest extends BaseDeSoporte {
     }
 
     @Test
-    @DisplayName("correcto · deja una nota y devuelve el caso resuelto a quien lo atendia; la persona no recibe mensaje")
+    @DisplayName(
+            "correcto · deja una nota y devuelve el caso resuelto a quien lo atendia; la persona no recibe mensaje")
     void devuelveElResuelto() {
         UUID persona = usuario();
         UUID operador = usuario();
         UUID ticket = tomadoPor(persona, operador);
         atender.cambiarEstado(ticket, "RESUELTO", "Pedimos la devolucion.", como(operador));
-        int mensajes = contar("SELECT count(*)::int FROM conversaciones.mensaje_ticket WHERE ticket_atencion_id = ?", ticket);
+        int mensajes =
+                contar("SELECT count(*)::int FROM conversaciones.mensaje_ticket WHERE ticket_atencion_id = ?", ticket);
         var aviso = rechazo(ticket, usuario());
 
         assertThat(notas.anotar(aviso)).isTrue();
         assertThat(notas.anotar(aviso)).isFalse(); // el mismo mensaje otra vez
         assertThat(notas.anotar(new Rechazo(
-                        UUID.randomUUID(), aviso.correlationId(), aviso.reembolsoId(), ticket, false, aviso.rechazadoPor())))
+                        UUID.randomUUID(),
+                        aviso.correlationId(),
+                        aviso.reembolsoId(),
+                        ticket,
+                        false,
+                        aviso.rechazadoPor())))
                 .isFalse(); // el mismo reembolso en otro mensaje
 
         assertThat(contar("SELECT count(*)::int FROM conversaciones.nota_ticket WHERE ticket_atencion_id = ?", ticket))
@@ -65,7 +72,8 @@ class CU161ReembolsoRechazadoTest extends BaseDeSoporte {
                         ticket,
                         operador))
                 .isEqualTo(1);
-        assertThat(contar("SELECT count(*)::int FROM conversaciones.mensaje_ticket WHERE ticket_atencion_id = ?", ticket))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM conversaciones.mensaje_ticket WHERE ticket_atencion_id = ?", ticket))
                 .isEqualTo(mensajes);
     }
 
@@ -97,7 +105,9 @@ class CU161ReembolsoRechazadoTest extends BaseDeSoporte {
         assertThat(titular.esDe(UUID.randomUUID(), persona, como(persona))).isFalse();
         var perdido = rechazo(UUID.randomUUID(), persona);
         assertThatThrownBy(() -> notas.anotar(perdido)).isInstanceOf(IllegalArgumentException.class);
-        assertThat(contar("SELECT count(*)::int FROM conversaciones.evento_consumido WHERE id_evento = ?", perdido.eventoId()))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM conversaciones.evento_consumido WHERE id_evento = ?",
+                        perdido.eventoId()))
                 .isZero();
     }
 }

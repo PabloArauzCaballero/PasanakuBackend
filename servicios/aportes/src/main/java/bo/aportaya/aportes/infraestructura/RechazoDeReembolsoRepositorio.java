@@ -31,8 +31,7 @@ public class RechazoDeReembolsoRepositorio {
 
     /** El caso desde el que se pidio (R-BIL-58) y el motivo codificado; vacio si no vino de ningun caso. */
     public Optional<ConCaso> casoDe(DSLContext dsl, UUID reembolsoId) {
-        return dsl
-                .fetchOptional(
+        return dsl.fetchOptional(
                         "SELECT origen_clase, origen_id, motivo FROM aportes.reembolso WHERE id = ? AND origen_id IS NOT NULL",
                         reembolsoId)
                 .map(f -> new ConCaso(
