@@ -56,7 +56,7 @@ abstract class BaseDeReenvio {
 
     @BeforeAll
     static void levantar() throws Exception {
-        broker = new KafkaDePrueba(BaseDePrueba.kafka().getDockerImageName());
+        broker = new KafkaDePrueba("apache/kafka:3.8.1");
         broker.withEnv("KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS", "500");
         broker.withEnv("KAFKA_LOG_INITIAL_TASK_DELAY_MS", "500");
         broker.start();
