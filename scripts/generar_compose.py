@@ -1635,9 +1635,7 @@ def main():
             # TEST mantiene una réplica y un pool pequeño por servicio. Las réplicas
             # de producción y sus pools siguen definidos por descriptor.yml/Kubernetes.
             lineas.append("      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: \"5\"")
-            # E10 H5: con 0, el primer pedido tras el reposo paga abrir la conexion (p50 4,8 ms contra 0,3 ms medidos
-            # contra PgBouncer). Una ociosa por servicio es un cliente del pooler, no una conexion de la base.
-            lineas.append("      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: \"1\"")
+            lineas.append("      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: \"0\"")
             if tope_de_java(servicio):
                 lineas.append(f"      JDK_JAVA_OPTIONS: \"{tope_de_java(servicio)}\"")
             cpus, memoria = recursos_de(servicio)

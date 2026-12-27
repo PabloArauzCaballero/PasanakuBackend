@@ -97,7 +97,7 @@ ALTER TABLE auditoria.programacion_reporte
 ALTER TABLE comun.registro_acceso_datos DROP CONSTRAINT IF EXISTS fk_registro_acceso_datos_usuario_afectado_id;
 ALTER TABLE comun.registro_acceso_datos
   ADD CONSTRAINT fk_registro_acceso_datos_usuario_afectado_id
-  FOREIGN KEY (usuario_afectado_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+  FOREIGN KEY (usuario_afectado_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE comun.registro_acceso_datos DROP CONSTRAINT IF EXISTS fk_registro_acceso_datos_usuario_consultor_id;
 ALTER TABLE comun.registro_acceso_datos

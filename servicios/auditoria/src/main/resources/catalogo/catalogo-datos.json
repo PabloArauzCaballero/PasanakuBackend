@@ -14716,7 +14716,7 @@
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_registro_acceso_datos_usuario_afectado_id",
-      "alBorrar": "SET NULL",
+      "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": false
      }
@@ -70563,7 +70563,7 @@
       "esquema": "comun",
       "columnaDestino": "id",
       "restriccion": "fk_registro_acceso_datos_usuario_afectado_id",
-      "alBorrar": "SET NULL",
+      "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": false
      },

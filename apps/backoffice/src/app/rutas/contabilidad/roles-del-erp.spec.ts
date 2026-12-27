@@ -19,6 +19,8 @@ const PESTANAS: Record<string, string[]> = {
   CONTABILIDAD: ['Proveedores', 'Órdenes de compra', 'Facturas de proveedor', 'Anulaciones', 'Por reconfirmar', 'Compras grandes'],
   TESORERIA: ['Facturas de proveedor', 'Anulaciones', 'Compras grandes'],
   FINANCE_MANAGER: ['Facturas de proveedor', 'Anulaciones', 'Compras grandes'],
+  // Quien solo da la segunda firma (CU-211): las facturas que la piden y el tope.
+  DIRECCION: ['Facturas de proveedor', 'Compras grandes'],
 }
 
 describe('Compras · con los permisos de cada rol sembrado', () => {

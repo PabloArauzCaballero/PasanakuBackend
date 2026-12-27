@@ -27,14 +27,16 @@
             "pedidaPorMi": true
           }
         ],
-        "siguiente": "b639572c-c04a-437c-8673-945076841aa8"
+        "siguiente": "b639572c-c04a-437c-8673-945076841aa8",
+        "aprobacionHabilitada": false
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "items": [],
-        "siguiente": "b639572c-c04a-437c-8673-945076841aa8"
+        "siguiente": "b639572c-c04a-437c-8673-945076841aa8",
+        "aprobacionHabilitada": false
       }
     },
     "adverso": {
@@ -60,7 +62,8 @@
             "pedidaPorMi": true
           }
         ],
-        "siguiente": "b639572c-c04a-437c-8673-945076841aa8"
+        "siguiente": "b639572c-c04a-437c-8673-945076841aa8",
+        "aprobacionHabilitada": false
       }
     }
   }

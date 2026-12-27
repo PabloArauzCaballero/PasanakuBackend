@@ -46,7 +46,9 @@ class CatalogoDeDatosTest(unittest.TestCase):
     def test_al_borrar_sigue_la_nulabilidad(self):
         for t in self.catalogo["tablas"]:
             for r in t["relaciones"]["salientes"]:
-                self.assertEqual(r["alBorrar"], "RESTRICT" if r["obligatoria"] else "SET NULL", r["restriccion"])
+                # La bitacora de lectura es append-only y exige un afectado (usuario o negocio): borrar al usuario se frena.
+                fija = r["restriccion"] == "fk_registro_acceso_datos_usuario_afectado_id"
+                self.assertEqual(r["alBorrar"], "RESTRICT" if r["obligatoria"] or fija else "SET NULL", r["restriccion"])
 
     def test_entrante_es_la_saliente_vista_desde_el_otro_lado(self):
         pago = self.por_nombre[("aportes", "pago")]

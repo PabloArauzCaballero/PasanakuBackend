@@ -25,7 +25,9 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
 
   it('Soporte lo abren quienes atienden; las respuestas guardadas las cambia solo la jefatura', () => {
     const quienes = (permiso: string) => [...CATALOGO.roles].filter((r) => alcanza(permiso, tokenDe(r), true)).sort()
-    expect(quienes('ver:soporte')).toEqual(['SOPORTE', 'SUPPORT_AGENT', 'SUPPORT_MANAGER'])
+    // Riesgos entra por las votaciones (CU-63); los tickets siguen pidiendo TICKET_ATENDER.
+    expect(quienes('ver:soporte')).toEqual(['RESPONSABLE_RIESGOS', 'RISK_MANAGER', 'SOPORTE', 'SUPPORT_AGENT', 'SUPPORT_MANAGER'])
+    expect(quienes('TICKET_ATENDER').filter((r) => alcanza('ver:soporte', tokenDe(r), true))).toEqual(['SOPORTE', 'SUPPORT_AGENT', 'SUPPORT_MANAGER'])
     expect(quienes('RESPUESTA_SOPORTE_EDITAR')).toEqual(['SUPPORT_MANAGER'])
   })
 

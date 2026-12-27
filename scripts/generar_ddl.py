@@ -1098,7 +1098,9 @@ def generar():
              "-- saltear si ya está— es lo que hace que un ON DELETE cambiado en el",
              "-- modelo quede corregido al reaplicar.", ""]
         for tabla, col, destino, nulo in sorted(set(fks_mod)):
-            accion = "ON DELETE SET NULL" if nulo else "ON DELETE RESTRICT"
+            # El rastro de lectura es append-only: aunque el afectado pueda ser un negocio, borrar a la persona sigue prohibido.
+            fija = (tabla, col) == ("registro_acceso_datos", "usuario_afectado_id")
+            accion = "ON DELETE SET NULL" if nulo and not fija else "ON DELETE RESTRICT"
             L.append(f"ALTER TABLE {q(tabla)} "
                      f"DROP CONSTRAINT IF EXISTS {ident('fk', tabla, col)};")
             L.append(f"ALTER TABLE {q(tabla)}")

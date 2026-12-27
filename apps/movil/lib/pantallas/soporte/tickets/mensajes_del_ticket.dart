@@ -26,6 +26,7 @@ class MensajesDelTicket extends ConsumerWidget {
   });
   final EstadoDelHiloDeSoporte estado;
   final VoidCallback alPedirAnteriores;
+
   /// Nulo con la cuenta suspendida (CU-160): se lee y se contesta, no se cierra.
   final VoidCallback? alCerrar;
   final Future<void> Function(int, String) alCalificar;
