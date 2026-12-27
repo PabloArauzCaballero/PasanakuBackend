@@ -5,8 +5,12 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -22,10 +26,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class PagoAutomaticoDeLaPersona {
 
+    static final String TIPO = "aportes.pago_automatico_cambiado";
+
     private final Datos datos;
     private final PagoAutomaticoRepositorio repositorio;
     private final PertenenciaDelParticipante pertenencia;
     private final DatosAjenosDelPagoAutomatico ajenos;
+    private final Outbox outbox;
     private final TransactionTemplate escritura;
 
     public PagoAutomaticoDeLaPersona(
@@ -33,11 +40,13 @@ public class PagoAutomaticoDeLaPersona {
             PagoAutomaticoRepositorio repositorio,
             PertenenciaDelParticipante pertenencia,
             DatosAjenosDelPagoAutomatico ajenos,
+            Outbox outbox,
             PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.repositorio = repositorio;
         this.pertenencia = pertenencia;
         this.ajenos = ajenos;
+        this.outbox = outbox;
         this.escritura = new TransactionTemplate(transacciones);
     }
 
@@ -67,9 +76,28 @@ public class PagoAutomaticoDeLaPersona {
                     "El pago automatico todavia no esta disponible. Tu cuota no se cobra sola: pagala antes de su fecha.");
         }
         escritura.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
-            repositorio.fijar(dsl, participanteId, activo, ctx.usuarioId());
+            // Con la fila tomada: si estaba encendido por OTRA persona, para esta ya figuraba apagado.
+            boolean antes = repositorio.tomarSiSigueEncendidaPor(dsl, participanteId, ctx.usuarioId());
+            if (repositorio.fijar(dsl, participanteId, activo, ctx.usuarioId()) && antes != activo) {
+                avisar(dsl, participanteId, activo, ctx);
+            }
             return null;
         }));
         return Optional.of(activo);
+    }
+
+    /** En la misma transaccion (outbox): si no se guardo, no se avisa. Lo lee {@code notificaciones}. */
+    private void avisar(DSLContext dsl, UUID participanteId, boolean activo, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        TIPO,
+                        "preferencia_pago_automatico",
+                        participanteId,
+                        Map.of(
+                                "participanteId", participanteId.toString(),
+                                "usuarioId", ctx.usuarioId().toString(),
+                                "activo", activo),
+                        UUID.fromString(ctx.traza().id())));
     }
 }

@@ -34,6 +34,7 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
                 new PagoAutomaticoRepositorio(),
                 pertenenciaDelServicio,
                 ajenos,
+                new bo.aportaya.plataforma.mensajeria.Outbox("aportes"),
                 transaccionesDelServicio);
     }
 
@@ -159,6 +160,91 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
         assertThat(encendidoPor(participante)).isEqualTo(nueva);
         preferencia.fijar(participante, false, como(nueva));
         assertThat(encendidoPor(participante)).as("apagado, no queda nadie").isNull();
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre · cada cambio se avisa una vez a quien lo hizo; repetir lo mismo, apagarlo sin tenerlo o un intento ajeno, no")
+    void avisaCadaCambio() {
+        Caso c = caso();
+        UUID participante = c.primera().participanteId();
+        preferencia.fijar(participante, false, como(c.usuario()));
+        preferencia.fijar(participante, true, como(fixtura.usuario()));
+        assertThat(avisos(participante)).isEmpty();
+
+        preferencia.fijar(participante, true, como(c.usuario()));
+        preferencia.fijar(participante, true, como(c.usuario()));
+        preferencia.fijar(participante, false, como(c.usuario()));
+        preferencia.fijar(participante, false, como(c.usuario()));
+        preferencia.fijar(participante, true, como(c.usuario()));
+        assertThat(avisos(participante))
+                .containsExactly(c.usuario() + "/true", c.usuario() + "/false", c.usuario() + "/true");
+
+        // Cambia de manos: a la persona nueva ya le figuraba apagado, asi que apagarlo no es noticia y encenderlo si.
+        UUID nueva = fixtura.usuario();
+        grupos.duenoDe.put(participante, nueva);
+        preferencia.fijar(participante, false, como(nueva));
+        assertThat(avisos(participante)).hasSize(3);
+        assertThat(encendidoPor(participante)).isNull();
+        preferencia.fijar(participante, true, como(nueva));
+        assertThat(avisos(participante)).hasSize(4).last().isEqualTo(nueva + "/true");
+    }
+
+    @Test
+    @DisplayName("concurrencia · dos toques a la vez para encenderlo: un solo cambio y un solo aviso")
+    void dosToquesALaVez() throws Exception {
+        for (int ronda = 0; ronda < 10; ronda++) {
+            Caso c = caso();
+            UUID participante = c.primera().participanteId();
+            var juntos = new java.util.concurrent.CyclicBarrier(2);
+            try (var hilos = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+                java.util.concurrent.Callable<Optional<Boolean>> toque = () -> {
+                    juntos.await();
+                    return preferencia.fijar(participante, true, como(c.usuario()));
+                };
+                for (var r : hilos.invokeAll(java.util.List.of(toque, toque))) {
+                    assertThat(r.get()).contains(true);
+                }
+            }
+            assertThat(avisos(participante)).containsExactly(c.usuario() + "/true");
+            assertThat(filas(participante)).isEqualTo(1);
+        }
+    }
+
+    @Test
+    @DisplayName("cuadre · pacto: el aviso trae exactamente los campos que lee notificaciones")
+    void pactoDelAviso() throws Exception {
+        Caso c = caso();
+        preferencia.fijar(c.primera().participanteId(), true, como(c.usuario()));
+
+        var raiz = java.nio.file.Path.of("").toAbsolutePath();
+        while (!java.nio.file.Files.isDirectory(raiz.resolve("contratos/pactos"))) {
+            raiz = raiz.getParent();
+        }
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var pacto = json.readTree(raiz.resolve("contratos/pactos/aportes-notificaciones-pago-automatico-cambiado.json")
+                .toFile());
+        var fila = dslFixtura.fetchSingle(
+                "SELECT agregado, payload::text AS cuerpo FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?",
+                pacto.path("tipo").asText(),
+                c.primera().participanteId());
+        var esperado = (com.fasterxml.jackson.databind.node.ObjectNode) pacto.path("ejemplo");
+        esperado.put("participanteId", c.primera().participanteId().toString())
+                .put("usuarioId", c.usuario().toString());
+        assertThat(fila.get("agregado", String.class))
+                .isEqualTo(pacto.path("agregado").asText());
+        assertThat(json.readTree(fila.get("cuerpo", String.class))).isEqualTo(esperado);
+    }
+
+    private java.util.List<String> avisos(UUID participante) {
+        return dslFixtura
+                .fetch(
+                        """
+                        SELECT (payload->>'usuarioId') || '/' || (payload->>'activo') FROM aportes.evento_dominio
+                         WHERE tipo = 'aportes.pago_automatico_cambiado' AND agregado_id = ? ORDER BY ocurrido_en
+                        """,
+                        participante)
+                .getValues(0, String.class);
     }
 
     private UUID encendidoPor(UUID participante) {

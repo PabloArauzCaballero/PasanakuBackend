@@ -23,19 +23,25 @@ public class PagoAutomaticoRepositorio {
     public record Candidata(
             UUID obligacionId, UUID participanteId, UUID periodoId, Dinero pendiente, UUID encendidoPor) {}
 
-    /** Enciende o apaga la preferencia; idempotente (la fila es unica por participante). Encendida, queda quien la confirmo. */
-    public void fijar(DSLContext dsl, UUID participanteId, boolean activo, UUID persona) {
-        dsl.execute(
-                """
-                INSERT INTO aportes.preferencia_pago_automatico (id, participante_id, activo, encendido_por, actualizado_en)
+    /**
+     * Enciende o apaga la preferencia; idempotente (la fila es unica por participante). Encendida, queda quien la encendio.
+     *
+     * @return si cambio algo. Dos veces lo mismo, seguidas o a la vez, es un solo cambio.
+     */
+    public boolean fijar(DSLContext dsl, UUID participanteId, boolean activo, UUID persona) {
+        return dsl.execute(
+                        """
+                INSERT INTO aportes.preferencia_pago_automatico AS p (id, participante_id, activo, encendido_por, actualizado_en)
                 VALUES (?, ?, ?, ?, now())
                 ON CONFLICT (participante_id)
                 DO UPDATE SET activo = EXCLUDED.activo, encendido_por = EXCLUDED.encendido_por, actualizado_en = now()
+                 WHERE (p.activo, p.encendido_por) IS DISTINCT FROM (EXCLUDED.activo, EXCLUDED.encendido_por)
                 """,
-                UUID.randomUUID(),
-                participanteId,
-                activo,
-                activo ? persona : null);
+                        UUID.randomUUID(),
+                        participanteId,
+                        activo,
+                        activo ? persona : null)
+                > 0;
     }
 
     /** Si ESA persona lo tiene encendido: lo que encendio quien tenia antes la participacion no vale para ella. */

@@ -51,6 +51,7 @@ public class ConsumidorDeMovimientosKafka {
                 "aportaya.grupos.ciclo_cerrado",
                 "aportaya.nucleo_financiero.reparto_pagado",
                 "aportaya.aportes.pago_automatico_apagado",
+                "aportaya.aportes.pago_automatico_cambiado",
                 "aportaya.aportes.pago_sin_aplicar",
                 "aportaya.aportes.pago_sin_aplicar_resuelto",
                 "aportaya.publicidad.reclamo_de_entrega_abierto",
