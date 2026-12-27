@@ -12,6 +12,8 @@ import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -68,6 +70,17 @@ public class PagoAutomaticoDiario {
         } catch (RuntimeException fallo) {
             // Quedo la constancia de que se corto, o falta la de hoy: las dos suenan (ALR-62).
             LOG.warn("pago automatico · la corrida fallo: {}", fallo.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * Al arrancar con la funcion apagada se apaga enseguida a quien la tuviera, sin esperar a la corrida: nadie sigue creyendo que se
+     * cobra solo, y ALR-62 no cuenta nada. Va sin candado: con dos replicas a la vez, cada uno se apaga y se avisa una vez.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void alArrancar() {
+        if (!ajenos.conectado()) {
+            correr();
         }
     }
 

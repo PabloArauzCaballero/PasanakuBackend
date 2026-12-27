@@ -86,7 +86,7 @@ public class PagoAutomaticoDeLaPersona {
                     "El pago automatico todavia no esta disponible. Tu cuota no se cobra sola: pagala antes de su fecha.");
         }
         escritura.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
-            var previa = repositorio.tomar(dsl, participanteId).orElse(new Preferencia(false, null));
+            var previa = repositorio.tomarOCrear(dsl, participanteId);
             if (repositorio.fijar(dsl, participanteId, activo, ctx.usuarioId())) {
                 var nueva = new Preferencia(activo, activo ? ctx.usuarioId() : null);
                 if (!nueva.equals(previa)) {

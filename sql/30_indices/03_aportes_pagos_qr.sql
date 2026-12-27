@@ -22,6 +22,9 @@ CREATE INDEX IF NOT EXISTS ix_obligacion_aporte_fecha_vencimiento
 CREATE UNIQUE INDEX IF NOT EXISTS uq_preferencia_pago_automatico_participante_id
   ON aportes.preferencia_pago_automatico (participante_id);
 
+CREATE INDEX IF NOT EXISTS ix_corrida_pago_automatico_inicio_id
+  ON aportes.corrida_pago_automatico (inicio_id);
+
 CREATE INDEX IF NOT EXISTS ix_corrida_pago_automatico_dia
   ON aportes.corrida_pago_automatico (dia);
 

@@ -15,11 +15,12 @@ Antes de empezar, el dueño decide si encenderlo pide un código. Hoy no lo pide
 
 ## Cómo comprobar que cobra
 
-La corrida del día es a las 00:30 (La Paz) y se repite cada tres horas, para pedir lo que ese día no se pudo. Cada una deja una fila:
+La corrida del día es a las 00:30 (La Paz) y se repite cada tres horas, para pedir lo que ese día no se pudo. Cada una deja una fila al empezar y otra al cerrar:
 
 ```sql
-SELECT dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas
-  FROM aportes.corrida_pago_automatico ORDER BY corrida_en DESC LIMIT 10;
+SELECT i.dia, i.corrida_en AS empezo, f.corrida_en AS cerro, f.terminada, f.pedidas, f.no_corresponde, f.sin_datos, f.fallidas
+  FROM aportes.corrida_pago_automatico i LEFT JOIN aportes.corrida_pago_automatico f ON f.inicio_id = i.id
+ WHERE i.inicio_id IS NULL ORDER BY i.corrida_en DESC LIMIT 10;
 ```
 
 - **`terminada` tiene que ser verdadero, y `sin_datos` y `fallidas`, 0.** Si no, o si falta la de hoy, suena la alarma ALR-62 y hay que mirarla el mismo día: esas personas creen que su cuota se paga sola.
@@ -28,6 +29,6 @@ SELECT dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas
 
 ## Apagarlo
 
-Con el interruptor en `false`, la corrida siguiente apaga todas las preferencias y avisa. Volver a habilitarlo **no** las enciende: cada persona lo enciende otra vez.
+Con el interruptor en `false`, `aportes` apaga todas las preferencias al arrancar y avisa. Volver a habilitarlo **no** las enciende: cada persona lo enciende otra vez.
 
 Una persona puede apagar el suyo cuando quiera, también con la cuenta suspendida. Con la cuenta suspendida no lo puede encender. Cada cambio queda en `comun.bitacora_evento`, con la entidad `preferencia_pago_automatico`: quién, cuándo y qué.

@@ -69,6 +69,53 @@ class CU21PagoAutomaticoAlarmasTest extends BaseDePagoAutomatico {
     }
 
     @Test
+    @DisplayName("cuadre · ALR-62 · calla mientras la corrida trabaja; si pasa una hora y no cerró, suena")
+    void trabajando() {
+        encendidaDesde(dia.minusDays(1));
+        UUID larga = empieza(dia, "00:30");
+        assertThat(alarma(dia, "01:00")).as("no falta: esta trabajando").isEmpty();
+        assertThat(alarma(dia, "01:31")).containsExactly("SIN_TERMINAR 1");
+
+        cierra(larga, dia, "01:40", true, 0, 0);
+        assertThat(alarma(dia, "01:41")).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre · ALR-62 · la que perdió el candado no cuenta si otra terminó después de que esa empezó; si no, sí")
+    void perdioElCandado() {
+        encendidaDesde(dia.minusDays(1));
+        corrida(dia, "00:20", true, 0, 0);
+        UUID perdio = empieza(dia, "00:30");
+        UUID otra = empieza(dia, "00:41");
+        cierra(perdio, dia, "00:45", false, 2, 0);
+        assertThat(alarma(dia, "00:46")).as("la otra todavia no termino").contains("SIN_TERMINAR 1", "SIN_PEDIR 2");
+
+        cierra(otra, dia, "00:50", true, 0, 0);
+        assertThat(alarma(dia, "00:51")).isEmpty();
+
+        // Tambien si la que perdio el candado se entera despues de que la otra termino.
+        UUID segunda = empieza(dia, "03:30");
+        corrida(dia, "03:41", true, 0, 0);
+        cierra(segunda, dia, "03:45", false, 1, 0);
+        assertThat(alarma(dia, "03:46")).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre · ALR-62 · con la función apagada no queda nadie encendido, y lo que quedó sin pedir deja de contar enseguida")
+    void seApaga() {
+        UUID participante = encendidaDesde(dia.minusDays(1));
+        corrida(dia, "00:30", false, 1, 0);
+        assertThat(alarma(dia, "02:00")).containsExactlyInAnyOrder("SIN_TERMINAR 1", "SIN_PEDIR 1");
+
+        dslFixtura.execute(
+                "UPDATE aportes.preferencia_pago_automatico SET activo = false WHERE participante_id = ?",
+                participante);
+        assertThat(alarma(dia, "02:00")).isEmpty();
+    }
+
+    @Test
     @DisplayName(
             "cuadre · ALR-62 · calla apagado, sin nadie encendido, o si lo encendieron después de la hora de la corrida")
     void calla() {
@@ -151,17 +198,35 @@ class CU21PagoAutomaticoAlarmasTest extends BaseDePagoAutomatico {
         return o.participanteId();
     }
 
+    /** Una corrida que empieza y cierra a la misma hora. */
     private void corrida(LocalDate dia, String hora, boolean terminada, int sinDatos, int fallidas) {
+        cierra(empieza(dia, hora), dia, hora, terminada, sinDatos, fallidas);
+    }
+
+    private UUID empieza(LocalDate dia, String hora) {
+        return constancia(null, dia, hora, false, 0, 0);
+    }
+
+    private void cierra(UUID inicio, LocalDate dia, String hora, boolean terminada, int sinDatos, int fallidas) {
+        constancia(inicio, dia, hora, terminada, sinDatos, fallidas);
+    }
+
+    private UUID constancia(UUID inicio, LocalDate dia, String hora, boolean terminada, int sinDatos, int fallidas) {
+        UUID id = UUID.randomUUID();
         dslFixtura.execute(
                 """
                 INSERT INTO aportes.corrida_pago_automatico
-                    (dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas) VALUES (?, ?::timestamptz, ?, 0, 0, ?, ?)
+                    (id, inicio_id, dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas)
+                VALUES (?, ?, ?, ?::timestamptz, ?, 0, 0, ?, ?)
                 """,
+                id,
+                inicio,
                 dia,
                 aLas(dia, hora),
                 terminada,
                 sinDatos,
                 fallidas);
+        return id;
     }
 
     private static OffsetDateTime aLas(LocalDate dia, String horaDeLaPaz) {

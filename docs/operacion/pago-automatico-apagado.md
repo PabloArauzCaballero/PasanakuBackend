@@ -1,8 +1,8 @@
 # Pago automático de la cuota: a quién se le apagó
 
-El pago automático todavía no cobra ninguna cuota. Encenderlo se rechaza con `AP-CU21-16`. A quien ya lo tenía encendido, el trabajo de las 00:30 (La Paz) se lo apaga y le avisa una sola vez.
+El pago automático todavía no cobra ninguna cuota. Encenderlo se rechaza con `AP-CU21-16`. A quien ya lo tenía encendido, `aportes` se lo apaga al arrancar y le avisa una sola vez.
 
-## Antes de la primera corrida: quién lo tiene encendido
+## Antes de desplegarlo apagado: quién lo tiene encendido
 
 ```sql
 SELECT p.participante_id, p.actualizado_en AS encendido_el

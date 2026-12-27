@@ -54,6 +54,11 @@ ALTER TABLE aportes.constancia_pago
   ADD CONSTRAINT fk_constancia_pago_pago_id
   FOREIGN KEY (pago_id) REFERENCES aportes.pago (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE aportes.corrida_pago_automatico DROP CONSTRAINT IF EXISTS fk_corrida_pago_automatico_inicio_id;
+ALTER TABLE aportes.corrida_pago_automatico
+  ADD CONSTRAINT fk_corrida_pago_automatico_inicio_id
+  FOREIGN KEY (inicio_id) REFERENCES aportes.corrida_pago_automatico (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.cuenta_contable DROP CONSTRAINT IF EXISTS fk_cuenta_contable_cuenta_padre_id;
 ALTER TABLE nucleo_financiero.cuenta_contable
   ADD CONSTRAINT fk_cuenta_contable_cuenta_padre_id

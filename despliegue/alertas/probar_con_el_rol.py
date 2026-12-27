@@ -86,8 +86,13 @@ INSERT INTO nucleo_financiero.evento_dominio (id, tipo, agregado, agregado_id, p
 VALUES (gen_random_uuid(), 'nucleo_financiero.aporte_aplicado', 'obligacion_aporte', gen_random_uuid(),
         jsonb_build_object('pagoId', gen_random_uuid(), 'transaccionId', gen_random_uuid()), gen_random_uuid());"""
 CORRIDA = """
-INSERT INTO aportes.corrida_pago_automatico (dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas)
-VALUES ((now() AT TIME ZONE 'America/La_Paz')::date, now(), true, 5, 1, {sin_datos}, 0);"""
+INSERT INTO aportes.preferencia_pago_automatico (participante_id, activo, actualizado_en, encendido_por)
+VALUES (gen_random_uuid(), true, now(), gen_random_uuid());
+WITH empezo AS (
+  INSERT INTO aportes.corrida_pago_automatico (dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas)
+  VALUES ((now() AT TIME ZONE 'America/La_Paz')::date, now(), false, 0, 0, 0, 0) RETURNING id, dia)
+INSERT INTO aportes.corrida_pago_automatico (inicio_id, dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas)
+SELECT id, dia, now(), true, 5, 1, {sin_datos}, 0 FROM empezo;"""
 CASOS = [
     ("ALR-06", "un administrador que no confirmo su correo", ADMINISTRADOR.format(confirmado="NULL"), 1),
     ("ALR-06", "uno que si lo confirmo", ADMINISTRADOR.format(confirmado="now()"), 0),
