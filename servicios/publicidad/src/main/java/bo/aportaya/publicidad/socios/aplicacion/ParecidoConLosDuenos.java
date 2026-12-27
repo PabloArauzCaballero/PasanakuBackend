@@ -11,6 +11,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.slf4j.MDC;
@@ -28,7 +29,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class ParecidoConLosDuenos {
 
-    private static final Executor HILOS = tarea -> Thread.ofVirtual().start(tarea);
+    /** Hilos de plataforma, sin hilos virtuales (deuda cerrada en el barrido); daemon para no frenar el apagado. */
+    private static final Executor HILOS = Executors.newCachedThreadPool(tarea -> {
+        var hilo = new Thread(tarea, "parecido-duenos");
+        hilo.setDaemon(true);
+        return hilo;
+    });
 
     private final DocumentosEnKyc kyc;
     private final AccesosDeIdentidad identidad;
