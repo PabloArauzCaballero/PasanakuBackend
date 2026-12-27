@@ -300,10 +300,6 @@ Dada una transferencia recién hecha
 Cuando se manda otra igual con otra clave
 Entonces AP-CU12-25 con cuál es, y no se mueve nada ni se gasta el código
 Y si la persona dice que es otra, sale con esa misma clave y el mismo código
-
-Dado dos transferencias entre personas y el reverso de una
-Cuando se calcula lo transferido del día
-Entonces suma solo la que sigue en pie, leída del mayor
 ```
 
 ## Ver también

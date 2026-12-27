@@ -16,23 +16,6 @@ public class IndicadoresDeAvisosRepositorio {
 
     public record Envios(long fallidos, long enviados) {}
 
-    public record Lecturas(long leidos, long entregados) {}
-
-    /**
-     * Los avisos comerciales que quedaron en la bandeja, creados en el rango (parametros 2 y 3). Leido es haberlo sido hasta
-     * el cierre (parametro 1): {@code leida_en} no se reescribe, asi que lo leido despues no cambia el periodo.
-     */
-    private static final String COMERCIALES =
-            """
-            SELECT b.usuario_id,
-                   COALESCE((b.leida_en AT TIME ZONE 'America/La_Paz')::date <= ?, FALSE) AS leido
-              FROM notificaciones.bandeja_entrada b
-              JOIN notificaciones.notificacion n ON n.id = b.notificacion_id
-              JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
-             WHERE e.tipo = 'AVISO_COMERCIAL'
-               AND (n.creada_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
-            """;
-
     private static final String FALLIDOS = "('FALLIDO', 'RECHAZADO', 'EXPIRADO')";
 
     private static final String RESUELTOS =
@@ -70,37 +53,5 @@ public class IndicadoresDeAvisosRepositorio {
                         desde,
                         hasta));
         return PersonasDetras.deTasa(sinAviso, todas);
-    }
-
-    public Lecturas lecturas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        Record r = dsl.fetchSingle(
-                """
-                SELECT count(*) FILTER (WHERE leido), count(*) FROM (%s) a"""
-                        .formatted(COMERCIALES),
-                hasta,
-                desde,
-                hasta);
-        return new Lecturas(r.get(0, Long.class), r.get(1, Long.class));
-    }
-
-    /** Los dos grupos tienen que ser bastantes: quienes leyeron alguno y quienes no. */
-    public PersonasDetras personasDeLasLecturas(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        PersonasDetras todas = PersonasDetras.contar(
-                dsl,
-                DSL.resultQuery(
-                        """
-                SELECT usuario_id FROM (%s) a""".formatted(COMERCIALES),
-                        hasta,
-                        desde,
-                        hasta));
-        PersonasDetras lectoras = PersonasDetras.contar(
-                dsl,
-                DSL.resultQuery(
-                        """
-                SELECT usuario_id FROM (%s) a WHERE leido""".formatted(COMERCIALES),
-                        hasta,
-                        desde,
-                        hasta));
-        return PersonasDetras.deTasa(lectoras, todas);
     }
 }

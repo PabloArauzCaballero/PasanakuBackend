@@ -563,28 +563,6 @@
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
-          "codigo": "TRANSFERIDO_ENTRE_PERSONAS",
-          "version": "v1",
-          "familia": "FINANZAS",
-          "dueno_familia": "Tesorería",
-          "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Suma del DEBE de los asientos de las transferencias entre personas (TRANSFERENCIA_P2P) en el período, menos lo reversado, el día del reverso. Solo las que tienen asiento en el mayor",
-          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por transaccion_billetera.tipo",
-          "minimo_casos": 5,
-          "vigente_desde": "2025-01-01T00:00:00-04:00"
-        },
-        {
-          "codigo": "INGRESOS_PUBLICIDAD",
-          "version": "v1",
-          "familia": "FINANZAS",
-          "dueno_familia": "Contabilidad",
-          "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "HABER menos DEBE de las cuentas 4.2 en el período, contra-asientos incluidos. Un reverso resta el día en que ocurre",
-          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
-          "minimo_casos": 5,
-          "vigente_desde": "2025-01-01T00:00:00-04:00"
-        },
-        {
           "codigo": "INGRESOS_TOTALES",
           "version": "v1",
           "familia": "FINANZAS",
@@ -1022,17 +1000,6 @@
           "formula": "Pagado a comercios desde la billetera: compras en la tienda y cobros por QR en el local; un reverso resta el día en que ocurre. Por moneda",
           "fuente": "nucleo_financiero.transaccion_billetera + asiento_contable + movimiento_contable (mayor)",
           "minimo_casos": 5,
-          "vigente_desde": "2025-01-01T00:00:00-04:00"
-        },
-        {
-          "codigo": "AVISOS_COMERCIALES_ABIERTOS",
-          "version": "v1",
-          "familia": "NEGOCIO",
-          "dueno_familia": "Marketing",
-          "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Avisos comerciales leídos al cierre sobre los que quedaron en la bandeja de la app, creados en el período, en porcentaje. Solo bandeja (sin push ni correo); «leída» incluye marcar todas",
-          "fuente": "notificaciones.bandeja_entrada",
-          "minimo_casos": 20,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
