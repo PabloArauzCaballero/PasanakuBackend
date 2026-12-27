@@ -3,7 +3,14 @@ package bo.aportaya.conversaciones.infraestructura.chat;
 import java.sql.SQLException;
 import java.sql.SQLRecoverableException;
 import java.sql.SQLTransientException;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.listener.CommonErrorHandler;
 import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.util.backoff.BackOff;
 import org.springframework.util.backoff.FixedBackOff;
 
@@ -42,19 +50,44 @@ public class ReintentoDeMiembros {
 
     /**
      * La base no esta o no puede ahora: conexion (08), sin recursos (53), apagado o cancelado (57), choque (40), bloqueo (55),
-     * sistema (58) o en solo lectura tras un cambio de base (25006). Todo lo demas (un permiso, una columna, un defecto nuestro)
-     * no se arregla esperando, y sin tope trabaria a los que siguen.
+     * sistema (58) o en solo lectura tras un cambio de base (25006). Tambien una falla sin codigo: es la del grupo de
+     * conexiones cuando la suya ya se cerro. Todo lo demas (un permiso, una columna, un defecto nuestro) no se arregla
+     * esperando, y sin tope trabaria a los que siguen; por eso un solo codigo de esos, en cualquier lugar, manda.
      */
     private static boolean porqueLaBaseNoEsta(Throwable falla) {
-        for (Throwable t = falla; t != null; t = t.getCause()) {
+        boolean pasajera = false;
+        Set<Throwable> vistas = Collections.newSetFromMap(new IdentityHashMap<>());
+        Deque<Throwable> porVer = new ArrayDeque<>(List.of(falla));
+        while (!porVer.isEmpty()) {
+            Throwable t = porVer.pop();
+            if (!vistas.add(t)) {
+                continue;
+            }
             if (t instanceof SQLTransientException || t instanceof SQLRecoverableException) {
-                return true;
+                // Su causa es por que no se conecto, no lo que la base respondio a la consulta.
+                pasajera = true;
+                continue;
             }
-            if (t instanceof SQLException sql && sql.getSQLState() != null) {
-                String estado = sql.getSQLState();
-                return estado.equals("25006") || (estado.length() == 5 && PASAJERAS.contains(estado.substring(0, 2)));
+            if (t instanceof SQLException sql) {
+                if (!esPasajero(sql.getSQLState())) {
+                    return false;
+                }
+                pasajera = true;
             }
+            porVer.addAll(List.of(t.getSuppressed()));
+            Stream.of(t.getCause(), laQueTapoElRollback(t)).filter(Objects::nonNull).forEach(porVer::add);
         }
-        return false;
+        return pasajera;
+    }
+
+    private static boolean esPasajero(String estado) {
+        return estado == null
+                || estado.equals("25006")
+                || (estado.length() == 5 && PASAJERAS.contains(estado.substring(0, 2)));
+    }
+
+    /** Si el rollback tambien falla, Spring entrega esa falla y guarda aparte la original. */
+    private static Throwable laQueTapoElRollback(Throwable t) {
+        return t instanceof TransactionSystemException tx ? tx.getApplicationException() : null;
     }
 }

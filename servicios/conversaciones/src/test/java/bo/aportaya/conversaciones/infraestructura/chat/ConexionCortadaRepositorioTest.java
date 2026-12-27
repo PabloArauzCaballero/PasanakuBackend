@@ -1,0 +1,105 @@
+package bo.aportaya.conversaciones.infraestructura.chat;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
+import bo.aportaya.conversaciones.dominio.RolDeSocio;
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import com.zaxxer.hikari.HikariDataSource;
+import java.sql.Connection;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.transaction.TransactionSystemException;
+
+/** CU-145 · la base corta la conexion con la baja a medio aplicar, con el grupo de conexiones que usa el servicio. */
+class ConexionCortadaRepositorioTest {
+
+    private static final OffsetDateTime AHORA = OffsetDateTime.of(2026, 12, 27, 12, 0, 0, 0, ZoneOffset.UTC);
+
+    @Test
+    @DisplayName("la baja cortada en medio de la transaccion se reintenta sin tope, y al repetirla se aplica")
+    void cortadaEnMedio() throws Exception {
+        UUID socio = UUID.randomUUID();
+        UUID usuario = usuario();
+        try (var grupo = new HikariDataSource()) {
+            grupo.setDataSource(ComoElServicio.conRol("svc_conversaciones"));
+            grupo.setMaximumPoolSize(2);
+            var miembros = new MiembrosDelSocioPorReplica(
+                    DSL.using(new TransactionAwareDataSourceProxy(grupo), SQLDialect.POSTGRES),
+                    new DataSourceTransactionManager(grupo));
+            assertThat(miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, true, 1, AHORA))
+                    .isTrue();
+
+            CompletableFuture<Boolean> baja;
+            try (Connection retiene = BaseDePrueba.conexion()) {
+                retiene.setAutoCommit(false);
+                try (var s = retiene.prepareStatement(
+                        "SELECT 1 FROM conversaciones.miembro_socio_chat WHERE socio_comercial_id = ? FOR UPDATE")) {
+                    s.setObject(1, socio);
+                    assertThat(s.executeQuery().next()).isTrue();
+                }
+                baja = CompletableFuture.supplyAsync(
+                        () -> miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, false, 2, AHORA));
+                cortarAlQueEspera(baja);
+                retiene.rollback();
+            }
+
+            var falla = catchThrowableOfType(ExecutionException.class, () -> baja.get(20, TimeUnit.SECONDS));
+            assertThat(falla).hasCauseInstanceOf(TransactionSystemException.class);
+            assertThat(ReintentoDeMiembros.espera(
+                            new ConsumerRecord<>(ConsumidorDeMiembrosKafka.TEMA, 0, 0, "k", "v"),
+                            (Exception) falla.getCause(),
+                            7))
+                    .as("sin tope")
+                    .isNotNull();
+            assertThat(miembros.rolActivo(socio, usuario)).contains(RolDeSocio.ATENCION);
+
+            assertThat(miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, false, 2, AHORA))
+                    .isTrue();
+            assertThat(miembros.rolActivo(socio, usuario)).isEmpty();
+        }
+    }
+
+    private static UUID usuario() {
+        UUID id = UUID.randomUUID();
+        new JdbcTemplate(ComoElServicio.dueno())
+                .update(
+                        """
+                        INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, fecha_nacimiento,
+                        estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Corte', 'Prueba', ?,
+                        DATE '1990-01-01', 'ACTIVO', 'COMPLETO', 'es', 'America/La_Paz', now())
+                        """,
+                        id,
+                        "COR-" + id.toString().substring(0, 8),
+                        "+59169" + (100_000 + Math.floorMod(id.hashCode(), 900_000)));
+        return id;
+    }
+
+    private static void cortarAlQueEspera(CompletableFuture<?> curso) {
+        var dueno = new JdbcTemplate(ComoElServicio.dueno());
+        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+        while (dueno.queryForList(
+                        """
+                        SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+                         WHERE cardinality(pg_blocking_pids(pid)) > 0 AND query LIKE '%miembro_socio_chat%'
+                        """)
+                .isEmpty()) {
+            assertThat(curso).as("termino sin esperar").isNotDone();
+            assertThat(System.nanoTime()).as("nunca quedo esperando").isLessThan(limite);
+            Thread.onSpinWait();
+        }
+    }
+}

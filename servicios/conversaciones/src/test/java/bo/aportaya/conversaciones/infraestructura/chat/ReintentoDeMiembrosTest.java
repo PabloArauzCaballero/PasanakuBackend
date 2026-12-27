@@ -9,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.util.backoff.BackOff;
 import org.springframework.util.backoff.BackOffExecution;
 
@@ -23,7 +24,7 @@ class ReintentoDeMiembrosTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"08006", "08001", "40P01", "53300", "55P03", "57P01", "58030", "25006"})
+    @ValueSource(strings = {"08006", "08001", "40001", "40P01", "53300", "55P03", "57014", "57P01", "57P03", "58030", "25006"})
     @DisplayName("con la base caida, los avisos de quien atiende se reintentan sin fin")
     void sinTope(String estado) {
         var turnos = espera(ConsumidorDeMiembrosKafka.TEMA, estado).start();
@@ -50,6 +51,35 @@ class ReintentoDeMiembrosTest {
     void ajenoALaBase() {
         assertThat(de(new NullPointerException())).isNull();
         assertThat(espera("aportaya.otro.tema", "08006")).isNull();
+    }
+
+    @Test
+    @DisplayName("la conexion cortada con la transaccion abierta se reintenta sin fin, aunque el rollback tape la causa")
+    void cortadaEnMedio() {
+        assertThat(de(rollbackFallido())).isNotNull();
+
+        var conCausa = rollbackFallido();
+        conCausa.initApplicationException(new IllegalStateException(new SQLException("sintetico", "57P01")));
+        assertThat(de(conCausa)).isNotNull();
+    }
+
+    @Test
+    @DisplayName("rechaza reintentar sin fin si lo que tapo el rollback, o una falla suprimida, no se arregla esperando")
+    void loPermanenteManda() {
+        var tapada = rollbackFallido();
+        tapada.initApplicationException(new IllegalStateException(new SQLException("sintetico", "42501")));
+        assertThat(de(tapada)).isNull();
+
+        var suprimida = rollbackFallido();
+        suprimida.addSuppressed(new SQLException("sintetico", "42501"));
+        assertThat(de(suprimida)).isNull();
+
+        var debajo = new SQLException("sin codigo", new SQLException("sintetico", "42501"));
+        assertThat(de(debajo)).isNull();
+    }
+
+    private static TransactionSystemException rollbackFallido() {
+        return new TransactionSystemException("sintetico", new SQLException("Connection is closed"));
     }
 
     private static BackOff de(Exception causa) {
