@@ -18,11 +18,9 @@ public final class RecargoDeMora {
 
     private RecargoDeMora() {}
 
-    /** R-GRP-24: el tope que fija un grupo nunca pasa de esto, en la moneda del grupo. La base sostiene lo mismo. */
-    public static final BigDecimal TOPE_MAXIMO = new BigDecimal("100.00");
-
-    public static boolean topeAdmisible(Dinero tope) {
-        return tope.monto().signum() > 0 && tope.monto().compareTo(TOPE_MAXIMO) <= 0;
+    /** R-GRP-24: el tope que fija un grupo nunca pasa del maximo, en la moneda del grupo. La base sostiene lo mismo. */
+    public static boolean topeAdmisible(Dinero tope, BigDecimal maximo) {
+        return tope.monto().signum() > 0 && tope.monto().compareTo(maximo) <= 0;
     }
 
     public enum Tipo {

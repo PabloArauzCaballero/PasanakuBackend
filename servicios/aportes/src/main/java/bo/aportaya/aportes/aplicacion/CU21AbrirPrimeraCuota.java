@@ -7,10 +7,12 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,9 +92,15 @@ public class CU21AbrirPrimeraCuota {
     private final Datos datos;
     private final Consumidos consumidos;
     private final RegistroDelCalendario registro;
+    private final BigDecimal topeDelRecargoMaximo;
     private final PoliticaDelGrupoRepositorio politicas = new PoliticaDelGrupoRepositorio();
 
-    public CU21AbrirPrimeraCuota(Datos datos, Consumidos consumidos, RegistroDelCalendario registro) {
+    public CU21AbrirPrimeraCuota(
+            Datos datos,
+            Consumidos consumidos,
+            RegistroDelCalendario registro,
+            @Value("${aportaya.grupo-iniciado.tope-recargo-mora-maximo}") BigDecimal topeDelRecargoMaximo) {
+        this.topeDelRecargoMaximo = topeDelRecargoMaximo;
         this.datos = datos;
         this.consumidos = consumidos;
         this.registro = registro;
@@ -129,7 +137,7 @@ public class CU21AbrirPrimeraCuota {
     }
 
     /** Lo que el contrato del evento promete y, si no se cumple, no se procesa. */
-    static void validar(GrupoIniciado e) {
+    private void validar(GrupoIniciado e) {
         if (e.numeroDePeriodo() != 1) {
             throw new IllegalArgumentException("El inicio del grupo abre el periodo 1, no el " + e.numeroDePeriodo());
         }
@@ -139,7 +147,9 @@ public class CU21AbrirPrimeraCuota {
         if (e.fechaFinGracia().isBefore(e.fechaLimitePago())) {
             throw new IllegalArgumentException("El fin de gracia es anterior al vencimiento");
         }
-        if (e.topeDelRecargo().filter(t -> !RecargoDeMora.topeAdmisible(t)).isPresent()) {
+        if (e.topeDelRecargo()
+                .filter(t -> !RecargoDeMora.topeAdmisible(t, topeDelRecargoMaximo))
+                .isPresent()) {
             throw new IllegalArgumentException("El tope del recargo del grupo no es valido (R-GRP-24)");
         }
         for (Cupo c : e.cupos()) {

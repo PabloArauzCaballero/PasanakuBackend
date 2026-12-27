@@ -42,7 +42,8 @@ class CU21TopeDelGrupoTest extends BaseDeCalendario {
                         new FeriadosRepositorio(),
                         new CalendarioDeObligacionesRepositorio(),
                         new ObligacionRepositorio(),
-                        new Outbox("aportes")));
+                        new Outbox("aportes")),
+                new java.math.BigDecimal("100.00"));
     }
 
     private GrupoIniciado inicio(FixturaDeAportes.PeriodoDePrueba p, String cuota, Moneda moneda, String tope) {

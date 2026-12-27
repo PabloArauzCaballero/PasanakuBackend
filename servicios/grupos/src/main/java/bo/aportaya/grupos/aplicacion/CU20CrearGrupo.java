@@ -60,6 +60,9 @@ public class CU20CrearGrupo {
     /** Tope del piloto (D31): grupos vivos en toda la plataforma. 0 = pausa de altas. */
     private final int maximoDeGruposDelPiloto;
 
+    /** Hasta cuanto puede fijar un grupo su tope del recargo (R-GRP-24), en su moneda. */
+    private final BigDecimal topeDelRecargoMaximo;
+
     public CU20CrearGrupo(
             Datos datos,
             CreacionRepositorio creacion,
@@ -69,7 +72,9 @@ public class CU20CrearGrupo {
             @org.springframework.beans.factory.annotation.Value("${aportaya.grupos.quorum-por-omision}")
                     BigDecimal quorumPorOmision,
             @org.springframework.beans.factory.annotation.Value("${aportaya.piloto.max-grupos-vivos}")
-                    int maximoDeGruposDelPiloto) {
+                    int maximoDeGruposDelPiloto,
+            @org.springframework.beans.factory.annotation.Value("${aportaya.grupos.tope-recargo-mora-maximo}")
+                    BigDecimal topeDelRecargoMaximo) {
         if (maximoDeGruposDelPiloto < 0) {
             throw new IllegalStateException("aportaya.piloto.max-grupos-vivos no puede ser negativo");
         }
@@ -80,6 +85,7 @@ public class CU20CrearGrupo {
         this.reloj = reloj;
         this.ids = ids;
         this.quorumPorOmision = quorumPorOmision;
+        this.topeDelRecargoMaximo = topeDelRecargoMaximo;
     }
 
     @Transactional
@@ -98,7 +104,7 @@ public class CU20CrearGrupo {
             throw new ErrorDeNegocio(CodigoError.de(20, 4), "El servicio no esta habilitado en este momento.");
         }
 
-        TopeDelRecargo.exigirValido(entrada.topeDelRecargo(), entrada.datos().montoDelAporte());
+        TopeDelRecargo.exigirValido(entrada.topeDelRecargo(), entrada.datos().montoDelAporte(), topeDelRecargoMaximo);
 
         return datos.conContexto(ctx, dsl -> {
             // En la huella entra la etapa PEDIDA, no la minima derivada: omitida, la minima sale de la etapa actual del
