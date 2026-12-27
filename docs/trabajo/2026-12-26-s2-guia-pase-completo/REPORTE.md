@@ -11,7 +11,7 @@
 > - **Falta:** la corrida del CI de ese código, que a las 05:12 UTC no había terminado; construir la imagen del ensayo 3-B, que sin red no se puede; y el servidor real.
 
 > **CORRECCIONES del 27/12, tras la revisión independiente de `a678cb2f9`.**
-> -**Guiones: `1744ed7e091a9ca135cee0823e29d36d3d6fc73f`.** `guiones/PASE` sigue en `33248b721`: falta el código final.
+> - **Guiones: `1744ed7e091a9ca135cee0823e29d36d3d6fc73f`.** `guiones/PASE` sigue en `33248b721`: falta el código final.
 > - **Reinicios:** `confirmar` compara con la cuenta tomada al terminar `desplegar`, contenedor por contenedor. Frena si sube o si no está sano; los viejos los avisa `preparar`.
 > - **Dinero que no cuadra:** `preparar` lo avisa y `cerrar` lo anota fila por fila. `confirmar` frena solo por filas nuevas, aunque la cantidad sea la misma, y muestra las viejas como `AVISAR`.
 > - **Un cargo cambiado después de `preparar`:** `desplegar` dice la salida, y `preparar` se puede repetir con TEST cerrado y la fusión hecha.
