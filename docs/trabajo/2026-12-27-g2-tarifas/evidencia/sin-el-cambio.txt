@@ -23,3 +23,24 @@ FALLA CU12PactoTarifasTest | reintento · pacto del retiro con costo: el precio 
 FALLA CU12PactoTarifasTest | cuadre · pacto de la recarga: cotiza ORDEN_RECARGA y muestra el costo que tarifas contesto | 00.00","moneda":"BOB"}} but was: {"codigoTarifario":"GENERAL","hechoGenerador":"RECARGA","referenciaTipo":"TRANSACCION_BILLETERA","referenciaId":"<id>
 FALLA CU12PagoANegocioPorQrTest | Dado un pago a un negocio por QR y una tarifa cargada para la compra en la tienda · Cuando se paga · Entonces el negocio recibe el importe entero, por
 50 pruebas corridas
+
+=== M5 sin congelar, sin comparar con lo avisado, la fila sin fecha primero, sin mirar la moneda, sin redondear, sin indice ni nacimiento controlado, y en el servicio sin AP-CU30-01 de tramo, sin AP-CU34-08 y sin traducir el error
+FALLA CU34LoAvisadoTest | rechaza dos conceptos activos con el mismo hecho y orden: cual cotiza dependeria del azar | java.lang.AssertionError: Expecting actual: "" to contain: "uq_concepto_tarifa_hecho_orden"
+FALLA CU34LoAvisadoTest | rechaza con AP-CU34-01, y no con el error de la base, lo que solo el trigger alcanza a ver | ebug(Unknown Source) at org.jooq.impl.Tools.translate(Tools.java:3681) at org.jooq.impl.Tools.translate(Tools.java:3654) ...(99 remaining lin
+FALLA CU34LoAvisadoTest | rechaza como rebaja el mismo numero en otra moneda; un concepto nuevo que no cobra no es una suba | org.opentest4j.AssertionFailedError: expected: "AP-CU34-01" but was: "entra"
+FALLA CU34LoAvisadoTest | Dado un escalonado al que la version nueva le saca un tramo · Cuando se la pone en vigencia · Entonces AP-CU34-08 y sigue rigiendo la de antes | org.opentest4j.AssertionFailedError: [desde 100,00 no tiene precio] expected: "AP-CU34-08
+FALLA CU34LoAvisadoTest | rechaza un incremento del que no quedo guardado que se aviso; uno que no sube entra | org.opentest4j.AssertionFailedError: expected: "AP-CU34-01" but was: "entra"
+FALLA CU34LoAvisadoTest | rechaza lo que cobra mas de lo que se aviso, aunque el plazo este cumplido; si cobra menos entra | org.opentest4j.AssertionFailedError: expected: "AP-CU34-01" but was: "entra"
+FALLA CU34LoAvisadoTest | rechaza agregar, editar o borrar conceptos y tramos de lo que rige, y tocar su moneda o su redondeo | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-02"
+FALLA CU34LoAvisadoTest | rechaza una sustituida sin fecha de cierre, y compara con la ultima que rigio aunque haya otra sin fecha | java.lang.AssertionError: Expecting actual: "" to contain: "ck_tarifario_sustituido_cerrado"
+FALLA CU34LoAvisadoTest | rechaza que una version nazca rigiendo; la siembra puede y un servicio que se haga pasar por ella no | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-08"
+FALLA CU34LoAvisadoTest | Dado un incremento ya avisado · Cuando se cambian sus precios durante el preaviso · Entonces la base lo rechaza, y corregirlo pide un aviso nuevo con  | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-02"
+FALLA CU34MismaCuentaTest | cuadre: el redondeo de la base es el del servicio en los cuatro modos, tambien en la mitad justa | org.opentest4j.AssertionFailedError: [ARRIBA de 0.01 sobre 0.005] expected: 0.01 but was: 0.00
+FALLA CU34MismaCuentaTest | cuadre: una suba que el redondeo se come no es suba, y un redondeo que da mas si | org.opentest4j.AssertionFailedError: [5,01 se paga 6,00] Expecting value to be true but was false
+FALLA CU34MismaCuentaTest | rechaza cotizar un importe que ningun tramo cubre: AP-CU30-01, y la base tampoco le ve precio | org.opentest4j.AssertionFailedError: expected: "AP-CU30-01" but was: "AP-CU30-02"
+FALLA CU34MismaCuentaTest | cuadre: con IVA e IT de verdad, el total que calcula la base es al centavo el que cotiza el servicio | org.opentest4j.AssertionFailedError: [ARRIBA de 0.01, incluye true, sobre 99.99] expected: 1.37 but was: 1.3600
+FALLA CU34RechazosTest | rechaza saltear el control publicando otra encima: se compara con la que rige, y no se vuelve a una vieja | java.lang.NullPointerException: Cannot invoke "bo.aportaya.plataforma.dominio.ErrorDeNegocio.codigo()" because "error" is null
+FALLA CU34RechazosTest | Dado una version en preaviso sin la tarifa de una operacion que hoy se cobra · Cuando se la quiere poner en vigencia · Entonces AP-CU34-08, sigue rigi | java.lang.AssertionError: Expecting code to raise a throwable.
+FALLA CU34RechazosTest | rechaza por R-TAR-02 | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-02"
+23 pruebas corridas
+(las dos de R-TAR-03 y de la version que nace rigiendo pasaron despues a CU34ReglasDeLaBaseTest)

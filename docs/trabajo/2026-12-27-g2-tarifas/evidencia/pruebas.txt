@@ -16,3 +16,18 @@ spotlessCheck de tarifas y nucleo-financiero -> BUILD SUCCESSFUL
 test_controles_en_rojo.py -> 46 fallas puestas, 0 sin ver
 verificar_{tarifas,criterios,boveda,seguridad,narrativas,contratos_limites,porcentajes,matriz_negativa,rol_real,eventos_sin_oyente}.py -> todos en 0
 regenerar.sh --rapido, después de unir dev 4d162bbba -> «Todo al dia: no cambio ningun archivo generado.»
+
+Segunda vuelta (H1.S9), sobre los módulos que toca:
+tarifas test -> 84, 0, 0
+tarifas webTest -> 116, 0, 0
+tarifas integrationTest -> 281, 0, 0
+grupos integrationTest (*CU20*) -> 34, 0, 0
+cumplimiento integrationTest (*CU05*, *CUCumplimiento*) -> 27, 0, 0
+nucleo-financiero integrationTest (contra tarifas real) -> 9, 0, 0
+aportes integrationTest (contra tarifas real) -> 4, 0, 0
+auditoria integrationTest (*Catalogo*) -> BUILD SUCCESSFUL
+testBarrido y spotlessCheck -> BUILD SUCCESSFUL
+backoffice ng test (tarifario y nucleo) -> 385, 0 fallas; typecheck y lint sin fallas
+simulado vitest run -> sin fallas
+generateOpenApiClients, simulado build y regenerar.sh --rapido -> ningún archivo generado cambia
+test_controles_en_rojo.py -> 46 fallas puestas, 0 sin ver

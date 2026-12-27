@@ -78,10 +78,10 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S9.M1 | Guardar lo avisado y compararlo al entrar | Precios, tramos, impuestos, moneda y redondeo; si sube, aviso nuevo | `*CU34LoAvisadoTest` | HECHO |
-| H1.S9.M2 | Lo publicado no se edita | Conceptos, tramos, moneda y redondeo en uso; una versión no nace rigiendo, salvo en la siembra | la misma clase | HECHO |
+| H1.S9.M2 | Lo publicado no se edita | Conceptos, tramos, moneda y redondeo en uso; una versión no nace rigiendo, salvo en la siembra | la misma clase y `*CU34ReglasDeLaBaseTest` | HECHO |
 | H1.S9.M3 | La misma cuenta que se cobra | Total con IVA e IT y los cuatro redondeos, iguales al centavo en el servicio y en la base | `*CU34MismaCuentaTest` | HECHO |
 | H1.S9.M4 | Importe sin tramo | Cotizar: AP-CU30-01. Poner en vigencia: AP-CU34-08 | las dos clases | HECHO |
-| H1.S9.M5 | Moneda, concepto nuevo gratuito, última que rigió y un concepto por hecho y orden | Otra moneda es suba; gratuito no; una sustituida lleva fecha; índice único | `*CU34LoAvisadoTest` | HECHO |
+| H1.S9.M5 | Moneda, concepto nuevo gratuito, última que rigió y un concepto por hecho y orden | Otra moneda es suba; gratuito no; una sustituida lleva fecha; índice único | `*CU34LoAvisadoTest`, `*CU34ReglasDeLaBaseTest` | HECHO |
 | H1.S9.M6 | Controles previos | Lista lo que se empieza a cobrar y pide confirmarlo; cuenta las filas que las reglas nuevas no admiten | `evidencia/diagnosticos.txt` | HECHO |
 | H1.S9.M7 | Textos y ejemplo | AP-CU34-01, 07 y 08 en el backoffice; AP-CU30-01 con 422 en el simulado; instructivo para corregir una versión en preaviso | pruebas del backoffice y del simulado | HECHO |
 

@@ -126,23 +126,6 @@ class CU34LoAvisadoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza que una version nazca rigiendo; la siembra puede y un servicio que se haga pasar por ella no")
-    void nadieNaceRigiendo() {
-        String nace =
-                """
-                INSERT INTO catalogo.tarifario (codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso,
-                                                publicado_en, url_publicacion, hash_documento)
-                VALUES ('NACE-%s', 1, 'Directa', 'VIGENTE', 'BOB', now(), 0, now(), 'https://x.test', repeat('d', 64));
-                """
-                        .formatted(corto());
-        assertThat(rechazaLaBase(nace)).contains("R-TAR-08");
-        assertThat(rechazaLaBase("SET LOCAL aportaya.semilla = 'si'; %s".formatted(nace)))
-                .isEmpty();
-        assertThat(rechazaLaBase("SET LOCAL aportaya.semilla = 'si'; SET LOCAL ROLE svc_tarifas; %s".formatted(nace)))
-                .contains("R-TAR-08");
-    }
-
-    @Test
     @DisplayName("rechaza como rebaja el mismo numero en otra moneda; un concepto nuevo que no cobra no es una suba")
     void laMonedaYLoGratuito() {
         UUID dos = publicada("REDUCCION", 0);
@@ -193,23 +176,6 @@ class CU34LoAvisadoTest extends BaseDeTarifas {
                 () -> transaccion.execute(
                         t -> new CambioTarifarioRepositorio().cambiarEstado(dsl, dos, "EN_PREAVISO", "VIGENTE")));
         assertThat(error.codigo().valor()).isEqualTo("AP-CU34-01");
-    }
-
-    @Test
-    @DisplayName("rechaza dos conceptos activos con el mismo hecho y orden: cual cotiza dependeria del azar")
-    void unSoloConceptoPorHechoYOrden() {
-        UUID borrador = fixtura.tarifarioBorrador("DOS-" + corto());
-        concepto(borrador, hecho, "COM-UNO");
-        String otro =
-                """
-                INSERT INTO tarifas.concepto_tarifa
-                    (tarifario_id, hecho_generador_id, codigo, nombre_comercial, descripcion_usuario, metodo_calculo,
-                     base_calculo, valor_fijo, sujeto_obligado, forma_cobro, momento_cobro, orden_aplicacion, activo)
-                VALUES ('%s', '%s', 'COM-DOS', 'Otro', 'Otro', 'FIJO', 'SIN_BASE', 70, 'ORGANIZADOR', 'COMPENSACION',
-                        'AL_DEVENGAR', 1, %s)
-                """;
-        assertThat(rechazaLaBase(otro.formatted(borrador, hecho, true))).contains("uq_concepto_tarifa_hecho_orden");
-        assertThat(rechazaLaBase(otro.formatted(borrador, hecho, false))).isEmpty();
     }
 
     @Test
