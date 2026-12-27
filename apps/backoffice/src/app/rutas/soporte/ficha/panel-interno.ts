@@ -15,7 +15,7 @@ import { Redactor } from './redactor'
   template: `
     <ap-tarjeta [titulo]="n.titulo">
       <ap-alerta tono="aviso">{{ n.aviso }}</ap-alerta>
-      <ap-redactor-de-soporte [etiqueta]="n.etiqueta" [textoDelBoton]="n.guardar" [falta]="n.falta" [maximo]="maximo" variante="secundario" [enviar]="anotar()" />
+      @if (puedeAnotar()) { <ap-redactor-de-soporte [etiqueta]="n.etiqueta" [textoDelBoton]="n.guardar" [falta]="n.falta" [maximo]="maximo" variante="secundario" [enviar]="anotar()" /> }
       @if (notas().length === 0) { <p class="suave">{{ n.vacio }}</p> }
       <ul>
         @for (x of notas(); track x.notaId) {
@@ -54,6 +54,7 @@ export class PanelInterno {
   readonly notas = input.required<readonly Nota[]>()
   readonly historial = input.required<readonly Evento[]>()
   readonly hayMas = input(false)
+  readonly puedeAnotar = input(true)
   readonly anotar = input.required<(texto: string, idCliente: string) => Promise<unknown>>()
   readonly mas = output<void>()
   protected quien = (e: Evento): string => (e.porLaPersona ? this.h.persona : e.actor ? (e.actor.soyYo ? 'Vos' : e.actor.alias) : this.h.sistema)

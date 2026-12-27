@@ -1581,7 +1581,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin permiso REVERSO_AUTORIZAR
+          description: Sin permiso RECLAMO_DE_ENTREGA_CONFIRMAR
         '401':
           description: Sin sesion
 

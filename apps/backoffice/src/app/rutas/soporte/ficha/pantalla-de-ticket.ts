@@ -62,12 +62,15 @@ export class PantallaDeTicket {
   protected readonly referencia = computed(() => REFERENCIAS[this.ficha.ticket()?.referencia?.tipo ?? 'MOVIMIENTO'])
   /** La ficha de la persona vive en Cumplimiento y pide su propio permiso y su justificación (CU-134). */
   /** CU-162: confirma quien ya autoriza devoluciones; el servidor lo vuelve a exigir. */
-  protected readonly puedeConfirmar = computed(() => this.sesion.puede('REVERSO_AUTORIZAR'))
+  protected readonly puedeConfirmar = computed(() => this.sesion.puede('RECLAMO_DE_ENTREGA_CONFIRMAR'))
+  /** Sin TICKET_ATENDER la ficha es de lectura: quien solo confirma un reclamo no actúa sobre el ticket. */
+  protected readonly atiende = computed(() => this.sesion.puede('TICKET_ATENDER'))
   protected readonly puedeVerPersona = computed(() => this.sesion.puede('PARTICIPANTES_LEER'))
   /** Por qué no se puede responder; vacío si se puede. */
   protected readonly impedimento = computed(() => {
     const t = this.ficha.ticket()
     if (!t || t.estado === 'CERRADO') return this.t.cerrado
+    if (!this.atiende()) return this.t.soloLectura
     if (t.asignadoAMi) return ''
     return t.operador ? this.t.deOtro(t.operador.alias) : this.t.sinTomar
   })
@@ -116,7 +119,8 @@ export class PantallaDeTicket {
       if (n.ticketId === this.ticketId() && n.version > this.ficha.version()) void this.ficha.refrescar()
     })
     this.avisos.conectado.pipe(takeUntilDestroyed()).subscribe(() => void this.ficha.refrescar())
-    this.avisos.iniciar()
+    // El aviso en vivo es de quien atiende: sin ese permiso el servidor no da el boleto.
+    if (this.sesion.puede('TICKET_ATENDER')) this.avisos.iniciar()
     const reloj = setInterval(() => this.ahora.set(Date.now()), MINUTO)
     inject(DestroyRef).onDestroy(() => clearInterval(reloj))
   }

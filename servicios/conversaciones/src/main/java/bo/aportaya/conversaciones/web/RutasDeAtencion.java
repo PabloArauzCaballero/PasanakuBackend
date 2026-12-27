@@ -39,6 +39,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.TicketEnAtencion;
 import bo.aportaya.conversaciones.web.soporte.MapeoDeSoporte;
 import bo.aportaya.conversaciones.web.soporte.RespuestasDelTicket;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.List;
 import java.util.Objects;
@@ -51,7 +52,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * CU-161 · la atencion en el backoffice. TODAS exigen TICKET_ATENDER, en cada pedido: quitarle el permiso a un operador
+ * CU-161 · la atencion en el backoffice. Exigen TICKET_ATENDER (quien confirma un reclamo lee la ficha), en cada pedido: quitarle el permiso a un operador
  * le cierra la bandeja aunque tenga el socket abierto. Su propio ticket responde 404 (R-TKT-04).
  */
 abstract class RutasDeAtencion extends RutasDeSoporte {
@@ -121,17 +122,21 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
 
     @Override
     @Permiso("TICKET_ATENDER")
+    @PermisoAlternativo("RECLAMO_DE_ENTREGA_CONFIRMAR")
     public ResponseEntity<TicketEnAtencion> verTicketEnAtencion(UUID ticketId) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
+        soloConReclamo(ticketId);
         return ResponseEntity.ok(
                 MapeoDeSoporte.enAtencion(bandeja.getObject().ver(ticketId, ipDeLaPeticion(), sesion().actual())));
     }
 
     @Override
     @Permiso("TICKET_ATENDER")
+    @PermisoAlternativo("RECLAMO_DE_ENTREGA_CONFIRMAR")
     public ResponseEntity<PaginaDeMensajesDeTicket> listarMensajesEnAtencion(
             UUID ticketId, Long antesDeSecuencia, Long despuesDeSecuencia, Integer limite) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
+        soloConReclamo(ticketId);
         return hilo.mensajes(ticketId, Lado.SOPORTE, antesDeSecuencia, despuesDeSecuencia, limite);
     }
 
@@ -151,8 +156,10 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
 
     @Override
     @Permiso("TICKET_ATENDER")
+    @PermisoAlternativo("RECLAMO_DE_ENTREGA_CONFIRMAR")
     public ResponseEntity<Resource> verAdjuntoEnAtencion(UUID ticketId, UUID adjuntoId) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
+        soloConReclamo(ticketId);
         return hilo.verAdjunto(ticketId, adjuntoId, Lado.SOPORTE);
     }
 
@@ -204,9 +211,9 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
                 resolver.getObject().proponer(ticketId, salida, e.getMotivo(), sesion().actual())));
     }
 
-    // Confirmar libera o paga dinero: lo hace quien ya autoriza devoluciones, nunca cualquier agente.
+    // Confirmar libera o paga dinero: permiso propio, que no abre ninguna otra autorizacion.
     @Override
-    @Permiso("REVERSO_AUTORIZAR")
+    @Permiso("RECLAMO_DE_ENTREGA_CONFIRMAR")
     public ResponseEntity<TicketEnAtencion> confirmarResolucionDeEntrega(
             UUID ticketId, EntradaConfirmacionDeEntrega e) {
         Traza.marcarCasoDeUso("CU-162", ticketId.toString());
@@ -222,8 +229,10 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
 
     @Override
     @Permiso("TICKET_ATENDER")
+    @PermisoAlternativo("RECLAMO_DE_ENTREGA_CONFIRMAR")
     public ResponseEntity<PaginaDeNotas> listarNotasDeTicket(UUID ticketId, Integer limite, String cursor) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
+        soloConReclamo(ticketId);
         return ResponseEntity.ok(MapeoDeSoporte.notas(
                 bandeja.getObject().notas(ticketId, limite, cursor, ipDeLaPeticion(), sesion().actual())));
     }
@@ -239,8 +248,10 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
 
     @Override
     @Permiso("TICKET_ATENDER")
+    @PermisoAlternativo("RECLAMO_DE_ENTREGA_CONFIRMAR")
     public ResponseEntity<PaginaDeHistorial> listarHistorialDeTicket(UUID ticketId, Integer limite, String cursor) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
+        soloConReclamo(ticketId);
         return ResponseEntity.ok(MapeoDeSoporte.historial(
                 bandeja.getObject().historial(ticketId, limite, cursor, ipDeLaPeticion(), sesion().actual())));
     }
@@ -265,5 +276,13 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
     public ResponseEntity<BoletoDeTiempoReal> emitirBoletoDeAtencion() {
         Traza.marcarCasoDeUso("CU-161", "boleto");
         return hilo.boleto(AmbitoDeBoleto.SOPORTE_OPERADOR);
+    }
+
+    /** Quien solo confirma reclamos lee la ficha de los tickets que tienen uno: los demas, 404. */
+    private void soloConReclamo(UUID ticketId) {
+        var ctx = sesion().actual();
+        if (!"TICKET_ATENDER".equals(ctx.rol()) && !sesion().permisos().contains("TICKET_ATENDER")) {
+            confirmar.getObject().exigirReclamo(ticketId, ctx);
+        }
     }
 }

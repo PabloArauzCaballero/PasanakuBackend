@@ -20608,7 +20608,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin permiso REVERSO_AUTORIZAR",
+        "condicion": "Sin permiso RECLAMO_DE_ENTREGA_CONFIRMAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
