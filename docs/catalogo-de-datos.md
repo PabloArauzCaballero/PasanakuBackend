@@ -7364,6 +7364,22 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `revocada_en` | TIMESTAMPTZ | Marca temporal o fecha de revocada en `cuenta_servicio`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `motivo_revocacion` | VARCHAR(160) | Atributo que representa motivo revocacion en el modelo de `cuenta_servicio`. | VARCHAR(160), opcional. | NINGUNA |
 
+### `decision_de_acceso`
+
+**Qué es.** La marca de que una decisión del dueño sobre quién hace qué ya se aplicó en esta base.
+
+**Para qué sirve.** Que una tarea quitada a un cargo no vuelva sola con la siguiente siembra, aunque después falte gente en el cargo que la recibió.
+
+**Por qué existe.** La siembra vuelve a declarar las concesiones en cada corrida; sin recordar que la decisión se aplicó, las devolvería.
+
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `codigo` | VARCHAR(10) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(10), obligatoria, restricción única. | NINGUNA |
+| `aplicada_en` | TIMESTAMPTZ | Marca temporal o fecha de aplicada en `decision_de_acceso`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `desafio_step_up`
 
 **Qué es.** El desafío de segundo factor abierto para UNA operación sensible (retiro, cambio de cuenta o acto de operador), con lo que la evidencia que salga de él va a confirmar: el acto, el recurso y el monto atados (step-up v2) y, en un retiro, la huella de la cuenta, el destino, el monto, la moneda y la clave de idempotencia (la ligadura).
