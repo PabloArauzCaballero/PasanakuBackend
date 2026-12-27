@@ -186,6 +186,9 @@ export const ErroresCU08 = {
 | `ESPERAR_PARA_REENVIAR` | `AP-CU08-18` · se pide otra invitación antes de la espera o pasado el tope del día (CU-197) |
 | `SIN_SUPERUSUARIOS` | `AP-CU08-19` · el evaluador de alarmas pide avisar por correo y nadie tiene hoy un cargo de superusuario de sistemas con la cuenta activa: no se da por entregado (condición 173, [[CU-80 Despachar una notificación]]) |
 | `CLAVE_DE_OTRAS_ALARMAS` | `AP-CU08-20` · el evaluador repite la clave de un aviso con otras alarmas: contestar «aceptado» sería decir que se avisaron |
+| `EXCEPCION_NO_ADMITIDA` | `AP-CU08-21` · no hay conflicto que cubrir o esas funciones no se juntan nunca (ADR-095) |
+| `EXCEPCION_NO_VIGENTE` | `AP-CU08-22` · la excepción ya se resolvió o venció |
+| `PLAZO_DE_EXCEPCION_INVALIDO` | `AP-CU08-23` · el vencimiento no es futuro o pasa de 24 horas (valor provisorio, D-4) |
 
 ### Contrato de eventos (bitácora y aviso) · forma v1
 

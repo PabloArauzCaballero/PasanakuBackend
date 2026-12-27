@@ -197,6 +197,8 @@ ALTER TABLE identidad.consentimiento ADD COLUMN IF NOT EXISTS canal VARCHAR(15);
 ALTER TABLE identidad.consentimiento DROP CONSTRAINT IF EXISTS ck_consentimiento_canal;
 ALTER TABLE identidad.consentimiento ADD CONSTRAINT ck_consentimiento_canal CHECK (canal IN ('CORREO', 'IN_APP', 'LLAMADA_VOZ', 'PUSH', 'SMS', 'WHATSAPP'));
 COMMENT ON COLUMN identidad.consentimiento.canal IS 'CK, NULL';
+ALTER TABLE identidad.par_incompatible ADD COLUMN IF NOT EXISTS admite_excepcion BOOLEAN DEFAULT FALSE NOT NULL;
+COMMENT ON COLUMN identidad.par_incompatible.admite_excepcion IS 'DEFAULT FALSE';
 ALTER TABLE identidad.rol ADD COLUMN IF NOT EXISTS clase_catalogo VARCHAR(12);
 ALTER TABLE identidad.rol DROP CONSTRAINT IF EXISTS ck_rol_clase_catalogo;
 ALTER TABLE identidad.rol ADD CONSTRAINT ck_rol_clase_catalogo CHECK (clase_catalogo IN ('RAIZ', 'DUPLICADO'));
