@@ -1,4 +1,4 @@
-> **AVANCE: 12 / 13 — 92 %.**
+> **AVANCE: 13 / 13 — 100 %.**
 
 # Reporte — Mora, tope del recargo por grupo y grupo perfecto
 
@@ -26,15 +26,14 @@
 | H1.S2.M1 | `grupos` recibe, valida y guarda el tope; queda en el reglamento | `CU20TopeDelRecargoTest` |
 | H1.S2.M2 | El tope viaja en `grupo_iniciado`; en marcha no cambia | `CU69TopeDelRecargoAlIniciarTest`, `PactoGrupoIniciadoTest` |
 | H1.S2.M3 | `aportes` crea la política del grupo y calcula con ella | `CU21TopeDelGrupoTest` |
+| H1.S2.M4 | La app pide el tope al crear el grupo (opcional), lo muestra al revisar y en el reglamento antes de unirse, y explica AP-CU20-11 en su campo | `crear_grupo_tope_test.dart`, `crear_grupo_tope_rechazo_test.dart`, `reglamento_con_tope_test.dart` |
 | H1.S3.M1 | El logro queda pendiente y se retoma | `GrupoPerfectoPendienteResilienciaTest` |
 
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Por qué | Siguiente acción |
-|---|---|---|
-| H1.S2.M4 | Este entorno no tiene Flutter | Regenerar el cliente Dart de `grupos` y sumar al alta el campo del tope, con «hasta 100» visible y el error AP-CU20-11 |
+ninguno
 
 ## Evidencia
 Las pruebas corren con PostgreSQL real y el rol de cada servicio; la cola de avisos, con Kafka real.
@@ -47,8 +46,10 @@ grupos                160  265          506      0
 transparencia          67   82          238      0
 ```
 - Sin el cambio, las pruebas nuevas fallan: [sin-el-cambio.txt](./evidencia/sin-el-cambio.txt).
-- `prueba_humo.sql` en una base nueva: 198 OK, 0 fallas. `regenerar.sh --rapido`: nada por cambiar.
-- `verificar_*.py`: 16 de 17 en verde. `verificar_frontend.py` pide `packages/tokens/generado/tokens.css`, un archivo que este entorno no genera.
+- `prueba_humo.sql` en una base nueva: 198 OK, 0 fallas. `regenerar.sh` completo, con clientes y ejemplos: nada por cambiar.
+- `verificar_*.py`: 17 de 17 en verde.
+- App: `test_front.sh` 2674 y accesibilidad 36, 0 rojos; `dart format` y `dart analyze --fatal-infos` sin observaciones. El backend de esas pruebas es
+  simulado. El campo se miró a 360 px, con letra normal y al 200 %.
 
 ## Dinero (regla 91.6)
 Ninguna pieza cambia un asiento. **Idempotencia:** una política por grupo y una fila por cuota, con índice único. **Cuadre:** topes
@@ -68,7 +69,7 @@ distintos, dólares y cuota menor que el tope. **Redondeo:** el de siempre. **Re
 3. `garantia`, `grupos` y `transparencia`, en cualquier orden.
 
 ## No cubierto
-- Los servicios levantados juntos, y la app.
+- Los servicios levantados juntos, y la app contra ellos o en un teléfono.
 - `RecargoPorMora` de `garantia` (modelo A) calcula con su propio tope. Hoy nada lo llama; antes de encenderlo tiene que leer el del grupo.
 
 ## Desvíos del plan
@@ -79,4 +80,7 @@ Un grupo que arranca con `aportes` todavía en la versión anterior pierde su to
 
 ## Decisiones y ambigüedades
 - Supuestos a confirmar: el tope se fija al crear el grupo; en marcha no cambia; tiene que ser mayor que cero.
+- El reglamento nombra el tope solo si el grupo lo fijó. El resumen al crear lo dice siempre.
+- El portal no muestra el reglamento en ninguna pantalla, así que no cambia.
+- La app crea los grupos en bolivianos; el tope va en esa misma moneda.
 - Quien no fija tope usa 100 en la moneda de su grupo: en un grupo en dólares son 100 dólares.
