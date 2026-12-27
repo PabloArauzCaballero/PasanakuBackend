@@ -43,7 +43,7 @@ class CU80PedidosConRolRealTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado alguien que pidio no recibir una categoria · Cuando quien administra un grupo consulta · Entonces se le dice que si"
+            "Dado alguien que pidió no recibir una categoría · Cuando quien administra un grupo consulta · Entonces se le dice que sí"
                     + " para esa y que no para otra")
     void laBajaSeVeSinSerElTitular() {
         String correo = darDeBaja("COMERCIAL");
@@ -59,8 +59,8 @@ class CU80PedidosConRolRealTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado alguien que pidio no recibir nada · Cuando quien administra un grupo consulta por cualquier categoria · Entonces"
-                    + " se le dice que si")
+            "Dado alguien que pidió no recibir nada · Cuando quien administra un grupo consulta por cualquier categoría · Entonces"
+                    + " se le dice que sí")
     void laBajaDeTodasValeParaCualquierCategoria() {
         String correo = darDeBaja("TODAS");
         var consulta = new ConsultarSupresion(new Datos(dsl), new SupresionRepositorio());
