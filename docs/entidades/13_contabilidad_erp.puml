@@ -741,6 +741,13 @@ entity "nota_de_credito" as notacred {
   emitida_en : TIMESTAMPTZ
 }
 
+entity "correccion_de_publicidad" as corrpub {
+  * id : UUID <<PK, polimorfica>>
+  --
+  # factura_publicidad_id : UUID <<IDX>>
+  recibida_en : TIMESTAMPTZ
+}
+
 entity "categoria_activo_fijo" as catact {
   * id : UUID <<PK>>
   --

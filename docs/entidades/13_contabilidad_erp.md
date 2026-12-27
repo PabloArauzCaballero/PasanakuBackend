@@ -179,6 +179,7 @@ completar. El enlace es una fila nueva.
 | `cuenta_por_cobrar` | Un cobro pendiente a un tercero, de origen polimórfico. |
 | `cobro_cuenta_por_cobrar` | El ingreso que la cancela. |
 | `nota_de_credito` | Lo que se le baja a una cuenta por cobrar porque se facturó de más. Su identificador es el de la corrección que la pidió: la misma no entra dos veces. La cuenta no se toca. |
+| `correccion_de_publicidad` | Que publicidad corrigió una factura, anotado apenas llega. Mientras no tenga su `nota_de_credito`, la cuenta de esa factura no se cobra. |
 
 **Por qué debe existir**: hasta este módulo, todo lo que la plataforma cobra
 pasa por la billetera de un `participante` (módulo 03/10). Pero la

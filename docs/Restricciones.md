@@ -6001,7 +6001,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-56 | El tope de compra se cambia entre dos personas y rige desde su fecha, nunca hacia atrás. La última decisión confirmada cancela la que estaba programada y no había empezado | Control interno | [[CU-211 Fijar el tope de la segunda aprobación]] |
 | R-CTB-57 | Un pago cargado con un dato equivocado se vuelve a cargar una sola vez, en la misma factura; el nuevo dice a cuál reemplaza y es el único que puede repetir su comprobante. Lo pide otra persona que quien lo registró, salvo que deje dicho que no hay otra | Control interno · segregación | [[CU-210 Anular un documento de compra o de cobro]] |
 | R-CTB-58 | El archivo de una factura no se cambia ni se borra: guarda su huella, quién lo subió y cuándo, y sólo en la carpeta de esa factura. Hasta cinco por factura, y ninguno más si está anulada | Código de Comercio · respaldo de la compra | [[CU-212 Guardar el archivo de una factura]] |
-| R-CTB-59 | Una nota de crédito baja el saldo de una cuenta por cobrar una sola vez, en su moneda y sin pasarse de lo que falta cobrar; si dejaría un saldo a favor, no entra hasta que Contabilidad decida | Código de Comercio · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
+| R-CTB-59 | Una nota de crédito baja el saldo de una cuenta por cobrar una sola vez, en su moneda y sin pasarse de lo que falta cobrar; si dejaría un saldo a favor, no entra hasta que Contabilidad decida. Mientras una corrección recibida no tenga su nota, esa cuenta no se cobra | Código de Comercio · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-60 | La cuenta bancaria de un proveedor la propone una persona y la confirma otra; después hay una espera antes de pagarle, y ninguna de las dos autoriza esos pagos. El número se guarda cifrado y sólo se ven sus últimos cuatro dígitos | Control interno (fraude por cambio de cuenta) | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
@@ -7264,6 +7264,14 @@ CREATE TRIGGER tg_cobro_sin_anulacion
 
 -- R-CTB-04 y R-CTB-06 · no se paga ni se cobra más que el saldo
 -- Lo que las notas de crédito ya le bajaron a una cuenta por cobrar (R-CTB-59).
+-- R-CTB-59 · publicidad corrigió la factura de esa cuenta y ya puede volver a facturar: hasta que entre su nota, no se cobra.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_por_corregir(p_id UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.cuenta_por_cobrar c
+                   JOIN erp.correccion_de_publicidad k ON k.factura_publicidad_id = c.origen_id
+                  WHERE c.id = p_id AND c.origen_tipo = 'FACTURA_PUBLICIDAD'
+                    AND NOT EXISTS (SELECT 1 FROM erp.nota_de_credito n WHERE n.id = k.id))
+$$ LANGUAGE sql STABLE;
+
 CREATE OR REPLACE FUNCTION erp.fn_ctb_acreditado(p_id UUID) RETURNS NUMERIC AS $$
   SELECT coalesce(sum(n.monto), 0) FROM erp.nota_de_credito n WHERE n.cuenta_por_cobrar_id = p_id
 $$ LANGUAGE sql STABLE;
@@ -7296,6 +7304,9 @@ BEGIN
     SELECT monto, moneda INTO v_monto, v_moneda FROM factura_proveedor WHERE id = v_id;
   ELSE
     SELECT monto, moneda INTO v_monto, v_moneda FROM cuenta_por_cobrar WHERE id = v_id;
+    IF erp.fn_ctb_por_corregir(v_id) THEN
+      RAISE EXCEPTION 'R-CTB-59: la factura de publicidad de la cuenta % se corrigió y su nota todavía no entró', v_id;
+    END IF;
     IF NEW.moneda IS DISTINCT FROM v_moneda THEN
       RAISE EXCEPTION 'R-CTB-06: la cuenta % es en % y el cobro en %', v_id, v_moneda, NEW.moneda;
     END IF;

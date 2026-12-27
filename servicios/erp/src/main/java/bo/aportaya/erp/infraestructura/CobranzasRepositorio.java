@@ -99,6 +99,7 @@ public class CobranzasRepositorio {
                                         "erp.fn_ctb_anulado('CUENTA_POR_COBRAR', id) OR erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', id)",
                                         Boolean.class)
                                 .as("con_anulacion"),
+                        DSL.field("erp.fn_ctb_por_corregir(id)", Boolean.class).as("por_corregir"),
                         DSL.field("erp.fn_ctb_autor('CUENTA_POR_COBRAR', id)", UUID.class)
                                 .as("autor"))
                 .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
@@ -121,6 +122,7 @@ public class CobranzasRepositorio {
                 cuenta.get("moneda", String.class),
                 cuenta.get("estado", String.class),
                 cuenta.get("con_anulacion", Boolean.class),
+                cuenta.get("por_corregir", Boolean.class),
                 cuenta.get("autor", UUID.class),
                 new HechoContable.Procedencia(
                         cuenta.get("origen_tipo", String.class), cuenta.get("origen_id", UUID.class))));
@@ -193,6 +195,7 @@ public class CobranzasRepositorio {
             String moneda,
             String estado,
             boolean conAnulacion,
+            boolean porCorregir,
             UUID autor,
             HechoContable.Procedencia procedencia) {
 

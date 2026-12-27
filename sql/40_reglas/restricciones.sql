@@ -7360,6 +7360,14 @@ CREATE TRIGGER tg_cobro_sin_anulacion
 
 -- R-CTB-04 y R-CTB-06 · no se paga ni se cobra más que el saldo
 -- Lo que las notas de crédito ya le bajaron a una cuenta por cobrar (R-CTB-59).
+-- R-CTB-59 · publicidad corrigió la factura de esa cuenta y ya puede volver a facturar: hasta que entre su nota, no se cobra.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_por_corregir(p_id UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.cuenta_por_cobrar c
+                   JOIN erp.correccion_de_publicidad k ON k.factura_publicidad_id = c.origen_id
+                  WHERE c.id = p_id AND c.origen_tipo = 'FACTURA_PUBLICIDAD'
+                    AND NOT EXISTS (SELECT 1 FROM erp.nota_de_credito n WHERE n.id = k.id))
+$$ LANGUAGE sql STABLE;
+
 CREATE OR REPLACE FUNCTION erp.fn_ctb_acreditado(p_id UUID) RETURNS NUMERIC AS $$
   SELECT coalesce(sum(n.monto), 0) FROM erp.nota_de_credito n WHERE n.cuenta_por_cobrar_id = p_id
 $$ LANGUAGE sql STABLE;
@@ -7392,6 +7400,9 @@ BEGIN
     SELECT monto, moneda INTO v_monto, v_moneda FROM factura_proveedor WHERE id = v_id;
   ELSE
     SELECT monto, moneda INTO v_monto, v_moneda FROM cuenta_por_cobrar WHERE id = v_id;
+    IF erp.fn_ctb_por_corregir(v_id) THEN
+      RAISE EXCEPTION 'R-CTB-59: la factura de publicidad de la cuenta % se corrigió y su nota todavía no entró', v_id;
+    END IF;
     IF NEW.moneda IS DISTINCT FROM v_moneda THEN
       RAISE EXCEPTION 'R-CTB-06: la cuenta % es en % y el cobro en %', v_id, v_moneda, NEW.moneda;
     END IF;

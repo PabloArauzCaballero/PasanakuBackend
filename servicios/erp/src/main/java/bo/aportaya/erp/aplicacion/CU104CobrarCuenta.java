@@ -114,6 +114,12 @@ public class CU104CobrarCuenta {
             if (cuenta.conAnulacion()) {
                 throw RechazoDeAnulacion.ANULADO.error();
             }
+            // AP-CU104-10 · R-CTB-59: publicidad vuelve a facturar ese consumo; cobrar esta seria cobrarlo dos veces.
+            if (cuenta.porCorregir()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(104, 10),
+                        "La factura de publicidad de esta cuenta se corrigio y su nota de credito todavia no entro.");
+            }
             if ("INCOBRABLE".equals(cuenta.estado())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(104, 3), "Esa cuenta esta dada por incobrable: primero se rehabilita.");

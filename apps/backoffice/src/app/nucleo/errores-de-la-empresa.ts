@@ -64,6 +64,7 @@ export const ERRORES_DE_LA_EMPRESA: Readonly<Record<string, string>> = {
   'AP-CU104-05': 'El cobro lo registra otra persona que quien abrió la cuenta. Si no consta quién la abrió, primero hay que reconfirmarla en Compras, «Por reconfirmar».',
   'AP-CU104-07': 'Esa factura de publicidad ya tiene su cuenta por cobrar. Buscala en la lista de cobros.',
   'AP-CU104-08': 'La cuenta no coincide con su factura de publicidad. Revisá la factura, el importe y la moneda.',
+  'AP-CU104-10': 'La factura de publicidad de esta cuenta se corrigió y falta aplicar su nota de crédito. No la cobres: avisale a Contabilidad.',
   'AP-CU104-09': 'El cobro tiene que ser mayor que cero y con hasta dos decimales.',
   'AP-CU105-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU110-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',

@@ -21,6 +21,18 @@ public class NotasDeCreditoRepositorio {
                         f.get("moneda", String.class)));
     }
 
+    /** La correccion, apenas llega: desde aca la cuenta de esa factura no se cobra hasta que entre su nota. */
+    public void anotarCorreccion(DSLContext dsl, UUID ajusteId, UUID facturaId, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO erp.correccion_de_publicidad (id, factura_publicidad_id, recibida_en)
+                VALUES (?, ?, ?::timestamptz) ON CONFLICT (id) DO NOTHING
+                """,
+                ajusteId,
+                facturaId,
+                ahora);
+    }
+
     public void emitir(DSLContext dsl, Nota nota, OffsetDateTime ahora) {
         dsl.execute(
                 """
