@@ -62,7 +62,8 @@ class CU191WebTest {
     }
 
     @Test
-    @DisplayName("Dado un mensaje en la cola muerta · Cuando se lista la bandeja · Entonces aparece con su motivo en palabras y sin su contenido")
+    @DisplayName(
+            "Dado un mensaje en la cola muerta · Cuando se lista la bandeja · Entonces aparece con su motivo en palabras y sin su contenido")
     void atiende() throws Exception {
         when(cu191.listar())
                 .thenReturn(new CU191AtenderColasMuertas.Bandeja(

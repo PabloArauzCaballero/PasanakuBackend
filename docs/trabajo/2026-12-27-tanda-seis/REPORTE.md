@@ -4,7 +4,7 @@
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-ensayo-sexta-20261227` (local `union-seis`), sobre `dev` `84c61c883`. Sin PR.
 - Peldaño: `TESTED` en el backoffice salvo una prueba; `RUNS` en el resto: compila y el esquema aplica sobre datos. La integración entera no corrió.
-- Unidas: contabilidad `fc4dc57cd`, links `a3c9df22e`, tableros `9d5c52659`, roles `ed74a9484`. Faltan dinero y erp. El corte es a las 19:00 de Bolivia.
+- Unidas: contabilidad `e5610c4fd`, links `a3c9df22e`, tableros `9d5c52659`, roles `ed74a9484`. Faltan dinero y erp. El corte es a las 19:00 de Bolivia.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
