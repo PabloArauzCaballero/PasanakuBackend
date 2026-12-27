@@ -23,6 +23,7 @@ import java.util.concurrent.CompletableFuture;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
@@ -84,6 +85,8 @@ class CU186Test extends BaseDeEnlaces {
     }
 
     @Test
+    @DisplayName(
+            "Dado un destino fuera de la lista permitida · Cuando se publica la página · Entonces sigue visible lo anterior hasta que otra persona la aprueba")
     void cu186_un_destino_ajeno_espera_a_otra_persona_y_mientras_se_ve_lo_anterior() {
         PaginaDeEnlaces p = conBorrador(titulo("Antes"));
         p = cu186.publicar(p.id(), p.version(), operador);
@@ -138,6 +141,8 @@ class CU186Test extends BaseDeEnlaces {
     }
 
     @Test
+    @DisplayName(
+            "Dada una versión publicada · Cuando alguien intenta editarla en la base · Entonces la base lo rechaza")
     void cu186_la_base_no_deja_editar_ni_borrar_una_version_publicada() {
         PaginaDeEnlaces p = conBorrador(titulo("Fija"));
         UUID version = cu186.publicar(p.id(), p.version(), operador)
@@ -166,6 +171,8 @@ class CU186Test extends BaseDeEnlaces {
     }
 
     @Test
+    @DisplayName(
+            "Dado un título con marcas de HTML · Cuando se ve la página · Entonces se lee como texto")
     void cu186_los_bloques_se_validan_y_un_script_en_un_titulo_queda_como_texto() {
         PaginaDeEnlaces p = cu186.crear("Bloques", operador);
         for (Bloque malo : List.of(
@@ -218,5 +225,23 @@ class CU186Test extends BaseDeEnlaces {
         } catch (bo.aportaya.plataforma.dominio.ErrorDeNegocio perdio) {
             return false;
         }
+    }
+
+    @Test
+    @DisplayName("rechaza · R-ENL-06 el código no cambia, y R-ENL-07 quien propone no aprueba")
+    void cu186_la_base_cuida_el_codigo_y_los_cuatro_ojos() {
+        PaginaDeEnlaces p = conBorrador(enlace(AJENO));
+        cu186.publicar(p.id(), p.version(), operador);
+
+        assertThatThrownBy(() -> dsl.execute(
+                        "update publicidad.pagina_enlaces set codigo = 'OtroCodigo1' where id = ?", p.id()))
+                .hasMessageContaining("R-ENL-06");
+        assertThatThrownBy(() -> dsl.execute(
+                        """
+                        update publicidad.version_pagina_enlaces
+                        set estado = 'PUBLICADA', resuelta_por = propuesta_por, resuelta_en = now()
+                        where pagina_enlaces_id = ? and estado = 'PENDIENTE'""",
+                        p.id()))
+                .hasMessageContaining("ck_version_pagina_enlaces_cuatro_ojos");
     }
 }

@@ -202,6 +202,22 @@ Entonces la factura nueva lo cobra en una línea con su mes y la anterior queda 
 Dada una factura_publicidad sin líneas y más consumo que su total
 Cuando se consultan las liquidaciones pendientes
 Entonces aparece ese mes con la diferencia y la factura siguiente la cobra
+
+Dada una factura sin cobros con una corrección pedida
+Cuando la aprueba otra persona
+Entonces la factura no cambia y su consumo vuelve a entrar en la siguiente
+
+Dada una factura con una corrección pendiente
+Cuando se pide otra o se resuelve dos veces
+Entonces se rechaza, y solo tras un rechazo se puede pedir de nuevo
+
+Dada una corrección pedida
+Cuando quien la pidió intenta aprobarla
+Entonces la aplicación y la base la rechazan
+
+Dada una factura con un cobro registrado
+Cuando se pide o se aprueba su corrección
+Entonces se rechaza porque ya tiene cobros
 ```
 
 ## Ver también

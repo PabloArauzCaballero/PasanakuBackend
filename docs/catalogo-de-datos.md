@@ -11216,13 +11216,22 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 ### `cobro_de_factura_publicidad`
 
+**Qué es.** lo que publicidad sabe del cobro de cada factura, a partir de los avisos de erp.
+
+**Para qué sirve**: no dejar corregir una factura que ya tiene un cobro.
+
+**Por qué existe.** publicidad no lee la base de erp; guarda el dato mínimo que le llega por evento (regla 98.1).
+
+- `factura_publicidad_id`: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.
+- `cobrado_en`: cuándo se supo del primer cobro; vacío si todavía no hubo.
+
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `factura_publicidad`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `factura_publicidad_id` | UUID | Referencia por clave foránea a la entidad `factura_publicidad`. | UUID, opcional, referencia a `factura_publicidad`, índice b-tree. | NINGUNA |
-| `cobrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cobrado en `cobro_de_factura_publicidad`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `factura_publicidad_id` | UUID | la factura; vacío si el cobro llegó antes que el aviso de su cuenta. | UUID, opcional, referencia a `factura_publicidad`, índice b-tree. | NINGUNA |
+| `cobrado_en` | TIMESTAMPTZ | cuándo se supo del primer cobro; vacío si todavía no hubo. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `codigo_de_entrega`
 
@@ -11805,20 +11814,35 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 ### `nota_credito_publicidad`
 
+**Qué es.** la nota de crédito que anula por el total una factura de publicidad que todavía no se cobró.
+
+**Para qué sirve**: corregir una liquidación equivocada sin editar ni borrar la factura.
+
+**Por qué existe.** la factura es inmutable; la corrección es otro documento, pedido por una persona y aprobado por otra (R-PUB-53).
+
+- `factura_publicidad_id`: la factura que corrige.
+- `motivo`: por qué se corrige, escrito por quien la pide.
+- `monto`: el total de la factura; no se corrige en parte.
+- `estado`: `PENDIENTE`, `APROBADA` o `RECHAZADA`.
+- `solicitada_por`: quién la pidió.
+- `solicitada_en`: cuándo.
+- `resuelta_por`: quién la aprobó o rechazó; nunca quien la pidió.
+- `resuelta_en`: cuándo.
+
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `factura_publicidad`. Reglas nombradas: `ck_nota_credito_publicidad_segregacion`, `ck_nota_credito_publicidad_resolucion`, `uq_nota_credito_publicidad_vigente`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `factura_publicidad_id` | UUID | Referencia por clave foránea a la entidad `factura_publicidad`. | UUID, obligatoria, referencia a `factura_publicidad`, índice b-tree. | NINGUNA |
-| `motivo` | VARCHAR(500) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(500), obligatoria. | NINGUNA |
-| `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `factura_publicidad_id` | UUID | la factura que corrige. | UUID, obligatoria, referencia a `factura_publicidad`, índice b-tree. | NINGUNA |
+| `motivo` | VARCHAR(500) | por qué se corrige, escrito por quien la pide. | VARCHAR(500), obligatoria. | NINGUNA |
+| `monto` | DECIMAL(14,2) | el total de la factura; no se corrige en parte. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
-| `solicitada_por` | UUID | Atributo que representa solicitada por en el modelo de `nota_credito_publicidad`. | UUID, obligatoria. | NINGUNA |
-| `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `nota_credito_publicidad`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `resuelta_por` | UUID | Atributo que representa resuelta por en el modelo de `nota_credito_publicidad`. | UUID, opcional. | NINGUNA |
-| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `nota_credito_publicidad`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `estado` | VARCHAR(10) | `PENDIENTE`, `APROBADA` o `RECHAZADA`. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `solicitada_por` | UUID | quién la pidió. | UUID, obligatoria. | NINGUNA |
+| `solicitada_en` | TIMESTAMPTZ | cuándo. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelta_por` | UUID | quién la aprobó o rechazó; nunca quien la pidió. | UUID, opcional. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | cuándo. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `pagina_enlaces`
 

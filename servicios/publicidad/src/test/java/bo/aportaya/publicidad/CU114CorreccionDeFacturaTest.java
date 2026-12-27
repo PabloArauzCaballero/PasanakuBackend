@@ -37,7 +37,7 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     }
 
     @Test
-    @DisplayName("correcto · aprobada por otra persona, la original no cambia y su consumo vuelve a la siguiente")
+    @DisplayName("Dada una factura sin cobros con una corrección pedida · Cuando la aprueba otra persona · Entonces la factura no cambia y su consumo vuelve a entrar en la siguiente")
     void aprobada() {
         consumir(ENERO, "100", "BOB");
         UUID factura = liquidar(ENERO).facturaPublicidadId();
@@ -64,8 +64,7 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     }
 
     @Test
-    @DisplayName(
-            "limite · pedir dos veces no duplica; rechazada, se puede pedir otra; resuelta no se resuelve de nuevo")
+    @DisplayName("Dada una factura con una corrección pendiente · Cuando se pide otra o se resuelve dos veces · Entonces se rechaza, y solo tras un rechazo se puede pedir de nuevo")
     void sinDuplicar() {
         consumir(ENERO, "10", "BOB");
         UUID factura = liquidar(ENERO).facturaPublicidadId();
@@ -82,7 +81,7 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     }
 
     @Test
-    @DisplayName("invalido · quien la pide no la resuelve, ni por la aplicacion ni en la base")
+    @DisplayName("Dada una corrección pedida · Cuando quien la pidió intenta aprobarla · Entonces la aplicación y la base la rechazan")
     void mismaPersona() {
         consumir(ENERO, "10", "BOB");
         UUID factura = liquidar(ENERO).facturaPublicidadId();
@@ -100,7 +99,7 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     }
 
     @Test
-    @DisplayName("invalido · con un cobro no se corrige, llegue el aviso de la cuenta antes o despues del cobro")
+    @DisplayName("Dada una factura con un cobro registrado · Cuando se pide o se aprueba su corrección · Entonces se rechaza porque ya tiene cobros")
     void cobrada() {
         consumir(ENERO, "10", "BOB");
         consumir(FEBRERO, "20", "BOB");
@@ -117,6 +116,21 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
                 .hasMessageContaining("ya tiene cobros");
         assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(UUID.randomUUID(), MOTIVO, quienPide)))
                 .hasMessageContaining("no existe");
+    }
+
+    @Test
+    @DisplayName("rechaza · la lista no muestra como corregible una factura con cobros, y pagina por cursor")
+    void lista() {
+        consumir(ENERO, "10", "BOB");
+        UUID factura = liquidar(ENERO).facturaPublicidadId();
+        aviso(factura, UUID.randomUUID(), true);
+
+        var pagina = comoServicio(() -> correccion.facturas(null, 100));
+        var fila = pagina.stream().filter(f -> f.id().equals(factura)).findFirst().orElseThrow();
+        assertThat(fila.tieneCobros()).isTrue();
+        assertThat(fila.monto()).isEqualByComparingTo("10.00");
+        assertThat(comoServicio(() -> correccion.facturas(factura, 100)))
+                .noneMatch(f -> f.id().equals(factura));
     }
 
     /** Los dos avisos de erp, dos veces cada uno: la entrega es al menos una vez y sin orden entre topicos. */
