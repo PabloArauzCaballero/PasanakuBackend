@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AvisoDePagoDeRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.CU174ResolverRecargaSinAcreditar;
 import bo.aportaya.nucleofinanciero.aplicacion.CU174ResolverRecargaSinAcreditar.Accion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU174ResolverRecargaSinAcreditar.EnBandeja;
@@ -13,6 +14,7 @@ import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.Optional;
@@ -28,14 +30,35 @@ abstract class RutasDeRecargasSinAcreditar extends RutasDeConfirmacion {
     private SesionDeLaPeticion sesionDeTesoreria;
     private CuatroOjos cuatroOjos;
     private ObjectProvider<CU174ResolverRecargaSinAcreditar> cu174;
+    private ObjectProvider<AvisoDePagoDeRecarga> avisos;
 
     /** Por setter: el constructor de {@link BilleteraController} no cambia y Spring lo inyecta antes de atender. */
     @Autowired
     void conRecargasSinAcreditar(
-            SesionDeLaPeticion sesion, CuatroOjos cuatroOjos, ObjectProvider<CU174ResolverRecargaSinAcreditar> cu174) {
+            SesionDeLaPeticion sesion,
+            CuatroOjos cuatroOjos,
+            ObjectProvider<CU174ResolverRecargaSinAcreditar> cu174,
+            ObjectProvider<AvisoDePagoDeRecarga> avisos) {
         this.sesionDeTesoreria = sesion;
         this.cuatroOjos = cuatroOjos;
         this.cu174 = cu174;
+        this.avisos = avisos;
+    }
+
+    /** Si el banco no confirma todavia, 503: la pasarela tiene que insistir. */
+    @Override
+    @Publico(
+            "CU-10: la pasarela no tiene JWT nuestro; se autentica con HMAC-SHA256 + ventana, y el aviso no acredita nada")
+    public ResponseEntity<Void> recibirAvisoDeRecarga(
+            String proveedorCodigo, String xFirma, String xTimestamp, String body) {
+        Traza.marcarCasoDeUso("CU-10", "aviso-de-recarga");
+        return ResponseEntity.status(
+                        switch (avisos.getObject().recibir(proveedorCodigo, body, xFirma, xTimestamp)) {
+                            case NO_AUTENTICO -> HttpStatus.UNAUTHORIZED;
+                            case RECIBIDO -> HttpStatus.NO_CONTENT;
+                            case REINTENTAR -> HttpStatus.SERVICE_UNAVAILABLE;
+                        })
+                .build();
     }
 
     @Override

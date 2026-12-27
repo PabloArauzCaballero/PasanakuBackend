@@ -205,6 +205,8 @@ DE_DESARROLLO = {
     "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
     # Completar entregas y coberturas viejas en la billetera: lo enciende una persona, despues de mirar el diagnostico.
     "COMPLETAR_BILLETERAS_HABILITADO": "false",
+    "RECARGA_AVISOS_PROVEEDOR": "SIMULADA",
+    "RECARGA_AVISOS_SECRETO": "secreto-local-del-aviso-de-recargas-no-es-el-real",
     "RECARGA_VENCIDAS_PLAZO": "PT72H",
     "RECARGA_VENCIDAS_CADA": "PT15M",
     # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
@@ -468,7 +470,7 @@ VARIABLES_SIN_PLACEHOLDER = {
     # nucleo-financiero · clave de su cuenta de servicio (ConfiguracionDeSocios: `@Value` con omision
     # ${NUCLEO_FINANCIERO_SERVICIO_CLAVE:}); el yml nombra telefono y semilla pero no la clave. Sin ella la cuenta queda
     # a medias y la billetera del socio responde 503 AP-CU148-02 (visto en TEST el 2026-12-08).
-    "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE", "SOCIOS_CUENTAS_PIMIENTA"],
+    "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE", "SOCIOS_CUENTAS_PIMIENTA", "RECARGA_AVISOS_SECRETO"],
     # notificaciones · push (ConfiguracionDePush, PR #642): interruptor + proveedor + credenciales de FCM HTTP v1.
     "notificaciones": [
         "ALARMAS_VIGIA_HABILITADO",
@@ -693,6 +695,8 @@ DE_ENTORNO = {
     # nucleo-financiero · completar en la billetera las entregas y coberturas viejas. Apagado hasta que Contabilidad revise la
     # consulta despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
     "COMPLETAR_BILLETERAS_HABILITADO": "${COMPLETAR_BILLETERAS_HABILITADO:-false}",
+    "RECARGA_AVISOS_PROVEEDOR": "${RECARGA_AVISOS_PROVEEDOR:-}",
+    "RECARGA_AVISOS_SECRETO": "${RECARGA_AVISOS_SECRETO:-}",
     "RECARGA_VENCIDAS_PLAZO": "${RECARGA_VENCIDAS_PLAZO:-PT72H}",
     "RECARGA_VENCIDAS_CADA": "${RECARGA_VENCIDAS_CADA:-PT15M}",
     # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
