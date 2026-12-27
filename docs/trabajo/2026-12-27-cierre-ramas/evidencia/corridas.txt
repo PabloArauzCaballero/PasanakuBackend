@@ -57,3 +57,8 @@ Tercera vuelta (sexta unida + cuatro arreglos)
   app test:front               2789, All tests passed
   backoffice (prueba nueva)    1 passed
   verificadores boveda y seguridad en verde tras corregir cifras; regenerar --rapido sin divergencia
+
+Sobre 3dd96297dc
+  SalidasDeDineroContratoTest  5, 0 fallas
+  app test:a11y                36 · test:goldens 546, todo en verde
+  backoffice test:front        359 archivos, 2646 passed · test:a11y 56 archivos, 126 passed

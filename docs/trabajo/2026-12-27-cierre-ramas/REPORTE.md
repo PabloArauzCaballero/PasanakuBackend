@@ -77,7 +77,8 @@ ninguna de este plan. De los planes de origen:
 ## Desvíos del plan
 - La sexta se unió antes de entrar a `dev`, a pedido de la coordinadora. Versiones de esta rama después de unirla: aportes 4.16.0, núcleo 3.55.0 (el reclamo quedó en 3.54.0 y las claves cerradas en 3.55.0), grupos 3.20.0. Las cifras de versión de más arriba son las de antes de unir.
 - Al unir aparecieron tres fallas de la sexta, corregidas acá: `test_front.sh` sin `despliegue` ni `enlaces`; los códigos CU-185 a 187 sin declarar como ajenos a la app; y «salir» de «frenar recuperación» iba a una ruta que no existe (ahora va al ingreso).
-- Tras unir no se volvieron a correr `test:a11y` ni `test:goldens` de la app, ni la suite completa del backoffice (se corrió solo la prueba nueva).
+- Después de unir se corrieron sobre 3dd96297dc: app `test:a11y` 36 y `test:goldens` 546; backoffice `test:front` 2646 y `test:a11y` 126, todo en verde.
+- La mergeadora marcó cinco rutas sin declarar en `SalidasDeDineroDeclaradas`; se declararon y `SalidasDeDineroContratoTest` pasa (5 de 5).
 - La coordinadora sumó tres pedidos después del primer cierre (M10 a M12).
 - Cuando la sexta tanda entre a `dev`, hay que unir `dev` en esta rama; al cierre `dev` seguía en 84c61c883.
 - La primera corrida completa de la app dejó dos archivos sin cargar (error del corredor); solos pasaron y la segunda corrida completa dio 2697 en verde.
