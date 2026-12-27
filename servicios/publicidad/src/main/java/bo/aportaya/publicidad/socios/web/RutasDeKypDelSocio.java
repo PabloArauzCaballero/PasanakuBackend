@@ -5,7 +5,9 @@ import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.CU175PaquetesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CargarExpediente;
+import bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CribarExpediente;
+import bo.aportaya.publicidad.web.generado.modelo.CoincidenciaDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaBeneficiariosFinales;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDeVersion;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDeExpediente;
@@ -14,14 +16,19 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaPaquete;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPaqueteDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaRepresentanteLegal;
 import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
+import bo.aportaya.publicidad.web.generado.modelo.FrenoDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDePaquetes;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCoincidencias;
 import bo.aportaya.publicidad.web.generado.modelo.Paquete;
 import bo.aportaya.publicidad.web.generado.modelo.PaqueteDelSocio;
+import bo.aportaya.publicidad.web.generado.modelo.ParticipacionEnExpediente;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * E7 (CU-143, CU-175): lo que se carga en el expediente, el cribado y los paquetes. Delgada: traduce y delega. Base
@@ -32,15 +39,53 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
     private ObjectProvider<CargarExpediente> cargar;
     private ObjectProvider<CribarExpediente> cribar;
     private ObjectProvider<CU175PaquetesDeSocio> paquetes;
+    private ObjectProvider<CoincidenciasDeSocio> coincidencias;
 
     @Autowired
     public void conKyp(
             ObjectProvider<CargarExpediente> cargar,
             ObjectProvider<CribarExpediente> cribar,
-            ObjectProvider<CU175PaquetesDeSocio> paquetes) {
+            ObjectProvider<CU175PaquetesDeSocio> paquetes,
+            ObjectProvider<CoincidenciasDeSocio> coincidencias) {
         this.cargar = cargar;
         this.cribar = cribar;
         this.paquetes = paquetes;
+        this.coincidencias = coincidencias;
+    }
+
+    @Override
+    @Permiso("CRIBADO_VER")
+    public ResponseEntity<PaginaDeCoincidencias> listarCoincidenciasDeSocios(
+            Boolean frenan, Integer limite, String cursor) {
+        Traza.marcarCasoDeUso("CU-143", "coincidencias");
+        return ResponseEntity.ok(MapeoDeCoincidencias.pagina(
+                coincidencias.getObject().listar(Boolean.TRUE.equals(frenan), limite, cursor, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("CRIBADO_VER")
+    public ResponseEntity<CoincidenciaDeSocio> verCoincidenciaDeSocio(UUID cribadoId) {
+        Traza.marcarCasoDeUso("CU-143", "coincidencia");
+        return ResponseEntity.ok(
+                MapeoDeCoincidencias.coincidencia(coincidencias.getObject().ver(cribadoId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("SERVICIO_CUMPLIMIENTO")
+    public ResponseEntity<ParticipacionEnExpediente> consultarParticipacionEnExpediente(UUID socioId, UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-143", "participacion");
+        return ResponseEntity.ok(new ParticipacionEnExpediente(
+                socioId,
+                usuarioId,
+                coincidencias.getObject().intervino(socioId, usuarioId, ipDeOrigen(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("SERVICIO_NUCLEO_FINANCIERO")
+    public ResponseEntity<FrenoDelSocio> consultarFrenoDelSocio(UUID socioId) {
+        Traza.marcarCasoDeUso("CU-143", "freno");
+        var f = coincidencias.getObject().freno(socioId, sesion.actual());
+        return ResponseEntity.ok(new FrenoDelSocio(socioId, f.frenado(), f.version()));
     }
 
     @Override
@@ -130,5 +175,14 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
         Traza.marcarCasoDeUso("CU-175", "habilitar");
         return ResponseEntity.ok(MapeoDePaquetes.delSocio(paquetes.getObject()
                 .habilitar(socioId, e.getPaqueteId(), e.getMotivo(), idempotencyKey.toString(), sesion.actual())));
+    }
+
+    /** La IP de quien pide, para el rastro de lectura (regla 90.2.7); detras del gateway la pone el proxy. */
+    protected static String ipDeOrigen() {
+        var atributos = RequestContextHolder.getRequestAttributes();
+        if (atributos instanceof ServletRequestAttributes servlet) {
+            return servlet.getRequest().getRemoteAddr();
+        }
+        return "127.0.0.1";
     }
 }

@@ -371,7 +371,7 @@ def esquemas_de_servicio():
 # lee, inserta y actualiza: guardar la respuesta es un UPDATE de la fila reservada. RLS: la aplica `fn_seg_aplicar_rls`
 # por tener `usuario_id` (esta en la lista de visibles por titular).
 ESQUEMAS_CON_IDEMPOTENCIA = {
-    "transparencia", "notificaciones", "auditoria", "tarifas", "erp", "publicidad", "garantia", "entregas",
+    "transparencia", "notificaciones", "auditoria", "cumplimiento", "tarifas", "erp", "publicidad", "garantia", "entregas",
 }
 INFRA_IDEMPOTENCIA = {"respuesta_idempotente": ["codigo_http", "cuerpo_respuesta", "hash_solicitud",
                                                  "registrada_en", "expira_en"]}

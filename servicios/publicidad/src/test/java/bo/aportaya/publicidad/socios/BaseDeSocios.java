@@ -7,7 +7,6 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
-import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
@@ -27,13 +26,13 @@ import bo.aportaya.publicidad.socios.aplicacion.ParecidoConLosDuenos;
 import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.aplicacion.VinculosConElNegocio;
-import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
-import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.BitacoraDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.DifusionDeMiembrosRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.OpinionesDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
@@ -70,6 +69,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     static final CargaDelExpedienteRepositorio cargaRepo = new CargaDelExpedienteRepositorio();
     static final PaquetesDeSocioRepositorio paquetesRepo = new PaquetesDeSocioRepositorio();
     static final UUID GENERAL = UUID.fromString("e7000000-0000-4000-8000-000000000001");
+    static final ControlesEnListasRepositorio controlesRepo = new ControlesEnListasRepositorio();
+    static final FrenoDelNegocio frenoRepo = new FrenoDelNegocio(new Outbox("publicidad"));
     static DataSourceTransactionManager transacciones;
     static Datos datos;
 
@@ -135,10 +136,20 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         nucleo = new DoblesDeSocios.Nucleo();
         almacen = new DoblesDeSocios.Almacen();
         accesos = new DoblesDeSocios.Accesos(identidad);
-        expedientes = new ExpedientesDeSocio(tx, expedientesRepo, cargaRepo, paquetesRepo, accesos, nucleo, config);
-        cargar = new CargarExpediente(tx, expedientesRepo, cargaRepo, expedientes, accesos, config, Reloj.delSistema());
+        expedientes = new ExpedientesDeSocio(
+                tx, expedientesRepo, cargaRepo, controlesRepo, paquetesRepo, accesos, nucleo, config);
+        cargar = new CargarExpediente(
+                tx, expedientesRepo, cargaRepo, controlesRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(
-                tx, expedientesRepo, cargaRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
+                tx,
+                expedientesRepo,
+                cargaRepo,
+                controlesRepo,
+                frenoRepo,
+                expedientes,
+                accesos,
+                cumplimiento,
+                Reloj.delSistema());
         cu175 = new CU175PaquetesDeSocio(
                 tx,
                 roles,
@@ -146,8 +157,6 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 new BitacoraDelSocio(),
                 new DifusionDeMiembrosRepositorio(),
                 Reloj.delSistema());
-        cu143 = new CU143AltaDeSocioConKyb(
-                tx, expedientesRepo, expedientes, cargaRepo, nucleo, new Outbox("publicidad"), Reloj.delSistema());
         documentos = new DocumentosDelExpediente(
                 tx, expedientesRepo, new DocumentosDelSocioRepositorio(), cargaRepo, almacen, Reloj.delSistema());
         var usuariosRepo = new UsuariosDelSocioRepositorio();
@@ -163,6 +172,16 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         var parecido = new ParecidoConLosDuenos(documentosEnKyc, accesos, java.time.Duration.ofMillis(1500));
         vinculos = new VinculosConElNegocio(
                 tx, usuariosRepo, new PartesDeclaradasRepositorio(), parecido, Reloj.delSistema());
+        cu143 = new CU143AltaDeSocioConKyb(
+                tx,
+                expedientesRepo,
+                expedientes,
+                cargaRepo,
+                controlesRepo,
+                vinculos,
+                nucleo,
+                new Outbox("publicidad"),
+                Reloj.delSistema());
         cu145 = new CU145UsuariosDelSocio(tx, roles, usuariosRepo, accesos, delNegocio, apoyo);
         cambios = new CambiarAccesoDelUsuario(tx, usuariosRepo, accesos, delNegocio, apoyo);
         cu146 = new CU146PerfilDelSocio(tx, roles);
@@ -240,36 +259,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 socio, List.of(beneficiario("Persona Duena", "1000001", "100")), version(socio), sesionDe(operador));
     }
 
-    static BeneficiarioFinal beneficiario(String nombre, String documento, String porcentaje) {
-        return new BeneficiarioFinal(
-                UUID.randomUUID(),
-                nombre,
-                documento,
-                BeneficiarioFinal.Criterio.PARTICIPACION,
-                new java.math.BigDecimal(porcentaje),
-                false,
-                null);
-    }
-
-    static int version(UUID socio) {
-        return contar(
-                "SELECT COALESCE(version, 0) FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio);
-    }
-
     void habilitarGeneral(UUID socio) {
         cu175.habilitar(socio, GENERAL, null, UUID.randomUUID().toString(), sesionDe(usuario()));
-    }
-
-    static boolean existe(UUID usuario) {
-        return contar("SELECT count(*) FROM identidad.usuario WHERE id = ?", usuario) == 1;
-    }
-
-    static AsignacionDeAcceso rol(String rol) {
-        return new AsignacionDeAcceso(rol, List.of(), true, java.util.Set.of());
-    }
-
-    static AsignacionDeAcceso aMedida(PermisoDelSocio... permisos) {
-        return new AsignacionDeAcceso("A_MEDIDA", List.of(permisos), true, java.util.Set.of());
     }
 
     /** Un socio ACTIVO (expediente aprobado con cuatro ojos) con una publicacion BORRADOR insertada por la fixtura. */
@@ -286,9 +277,5 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         return cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(usuario()))
                 .ficha()
                 .socioId();
-    }
-
-    static ArchivoPorLeer porLeer(byte[] datos) {
-        return ArchivoPorLeer.de(datos);
     }
 }
