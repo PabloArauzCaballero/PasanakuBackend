@@ -37,6 +37,23 @@ Se trasladan solo los commits propios de cada pedido, adaptados a lo que la base
 | Saldo ya gastado | nada a medias: va a la cola muerta |
 | Aviso repetido o en otro orden | mismo resultado final |
 
+## La regla de una orden devuelta (R-DES-10)
+
+**Se libera solo cuando cada pago hecho o posible tiene su devolución.** Liberar es dejar que la entrega se pague con otra orden.
+
+- **Pago hecho**: un intento exitoso o una referencia de pago informada por el banco, aunque no tenga su intento. Si las dos cuentas
+  no coinciden, vale la mayor.
+- **Pago posible**: un intento del que no se sabe si pagó (pendiente o sin respuesta).
+- **Devolución**: una referencia de devolución distinta, por el importe de la orden. La repetida no cuenta dos veces. La de otro importe
+  no cubre nada, y un pago de otro importe no lo cubre ninguna hasta que una persona cierre su incidencia.
+
+La cuenta se define una sola vez, en `entregas.fn_des_pagos_sin_devolver`. La usan el servicio, para decidir, y el disparador, para
+impedir. Mientras falte una devolución no se libera ni se resuelve sola ninguna incidencia: una orden sin confirmar queda `RETENIDA`; una
+confirmada sigue `ACREDITADA`, con la entrega cobrada. `CU28CadaPagoConSuDevolucionTest` recorre la tabla: 0, 1 y 2 pagos; 0, 1 y 2
+devoluciones; con y sin un intento sin desenlace; y los dos órdenes de llegada.
+
+En `nucleo-financiero`, el contra-asiento de la devolución se anota como devolución de su movimiento (R-BIL-51) en la misma transacción.
+
 ## Verificación
 
 Pruebas con PostgreSQL y rol de servicio reales, y Kafka real en la unión entre servicios; que fallen sin el cambio. Esquema aplicado dos

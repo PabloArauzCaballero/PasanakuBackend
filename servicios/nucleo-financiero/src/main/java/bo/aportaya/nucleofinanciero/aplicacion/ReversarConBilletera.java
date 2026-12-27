@@ -118,7 +118,8 @@ public class ReversarConBilletera {
         var previa = libro.porClaveIdempotencia(dsl, sinTitular, "AJUSTE", clave);
         var queda = devoluciones.devolvible(dsl, movimiento.id());
         boolean yaReversada = reversos.yaFueReversada(dsl, movimiento.id());
-        // La segunda condicion: una persona ya reverso ese movimiento con CU-14 y la plata volvio. Si el reverso dejo una
+        // La segunda condicion: una persona ya reverso ese movimiento con CU-14 y la plata volvio. Si el reverso dejo
+        // una
         // restitucion pendiente, la plata no volvio: eso no se da por hecho.
         if (previa.isPresent() || (yaReversada && queda.signum() == 0)) {
             return new Salida(Resultado.YA_APLICADA, previa, Optional.of(contra));

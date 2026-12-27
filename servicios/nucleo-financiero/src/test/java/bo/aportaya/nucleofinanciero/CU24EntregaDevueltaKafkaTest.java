@@ -101,14 +101,17 @@ class CU24EntregaDevueltaKafkaTest extends BaseDeEntregas {
                         TimeUnit.MILLISECONDS.sleep(200);
                     }
                     TimeUnit.SECONDS.sleep(2); // que terminen de leerse las repetidas
-                    assertThat(asientosDe(id)).as("pago, contra-asiento y pago nuevo").isEqualTo(3);
+                    assertThat(asientosDe(id))
+                            .as("pago, contra-asiento y pago nuevo")
+                            .isEqualTo(3);
                     assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("0.00");
                 });
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void enviar(KafkaTemplate kafka, EventoRecibido evento) throws Exception {
-        var r = new ProducerRecord<>("aportaya." + evento.tipo(), "clave", evento.carga().toString());
+        var r = new ProducerRecord<>(
+                "aportaya." + evento.tipo(), "clave", evento.carga().toString());
         r.headers().add("type", evento.tipo().getBytes(StandardCharsets.UTF_8));
         r.headers().add("event_id", evento.eventoId().toString().getBytes(StandardCharsets.UTF_8));
         r.headers().add("correlation_id", evento.correlationId().toString().getBytes(StandardCharsets.UTF_8));

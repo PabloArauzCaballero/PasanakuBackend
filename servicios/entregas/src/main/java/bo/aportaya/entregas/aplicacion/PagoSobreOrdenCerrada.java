@@ -4,6 +4,7 @@ import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaIntento;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
 import bo.aportaya.entregas.infraestructura.DevolucionRepositorio;
+import bo.aportaya.entregas.infraestructura.DevolucionRepositorio.Hecho;
 import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import java.time.OffsetDateTime;
 import org.jooq.DSLContext;
@@ -19,6 +20,7 @@ final class PagoSobreOrdenCerrada {
 
     private final RetencionDeOrdenRepositorio retenciones;
     private final RetencionEnVuelo retencion;
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
     private final int slaHoras;
 
     PagoSobreOrdenCerrada(RetencionDeOrdenRepositorio retenciones, RetencionEnVuelo retencion, int slaHoras) {
@@ -51,7 +53,8 @@ final class PagoSobreOrdenCerrada {
                         dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia)) {
             return;
         }
-        retenciones.abrirIncidencia(
+        retencion.aclararConOtroPago(dsl, orden, entrada, ahora);
+        var incidencia = retenciones.abrirIncidencia(
                 dsl,
                 orden.entregaId(),
                 orden.id(),
@@ -62,13 +65,17 @@ final class PagoSobreOrdenCerrada {
                         + ", ya acreditada con otra referencia: posible doble pago. Conciliar con el proveedor.",
                 slaHoras,
                 ahora);
+        if (deOtroImporte(orden, entrada)) {
+            devoluciones.decirQueFue(dsl, incidencia, Hecho.PAGO_DE_OTRO_IMPORTE);
+        }
         BITACORA.warn("CU-28 · R10-37 otro pago sobre orden acreditada: orden={}", orden.id());
     }
 
     /**
      * El proveedor informa el pago de una orden que el banco YA devolvio. Si es la primera noticia de ese pago, es la confirmacion
      * que venia atras de la devolucion: se anota y nada se mueve. Si trae otra referencia u otro importe, puede ser un segundo
-     * pago: incidencia CRITICA, y mientras siga abierta no se emite otra orden (R10-43).
+     * pago: incidencia CRITICA, y mientras siga abierta no se emite otra orden (R10-43). Si el banco ya habia devuelto tambien ese,
+     * queda resuelta en el acto.
      */
     private SalidaIntento sobreDevuelta(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
         var nada = new SalidaIntento(null, orden.estado(), 0, null, false);
@@ -77,15 +84,14 @@ final class PagoSobreOrdenCerrada {
             return nada;
         }
         var conocida = retenciones.pagoInformado(dsl, orden.id());
-        boolean otroImporte =
-                entrada.montoAcreditado() != null && !entrada.montoAcreditado().equals(orden.monto());
+        boolean otroImporte = deOtroImporte(orden, entrada);
         retenciones.anotarPagoInformado(dsl, orden.id(), referencia);
         if (!otroImporte && (conocida.isEmpty() || conocida.get().equals(referencia))) {
             return nada;
         }
         if (!retenciones.hayIncidenciaDeReferencia(
                 dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia)) {
-            retenciones.abrirIncidencia(
+            var incidencia = retenciones.abrirIncidencia(
                     dsl,
                     orden.entregaId(),
                     orden.id(),
@@ -97,6 +103,12 @@ final class PagoSobreOrdenCerrada {
                             + " pagar de nuevo.",
                     slaHoras,
                     ahora);
+            if (otroImporte) {
+                devoluciones.decirQueFue(dsl, incidencia, Hecho.PAGO_DE_OTRO_IMPORTE);
+            } else if (devoluciones.pagosSinDevolver(dsl, orden.id(), null) <= 0) {
+                devoluciones.resolverIncidencias(
+                        dsl, orden.id(), "Cada pago de la orden tiene su devolucion: este ya habia vuelto.", ahora);
+            }
             BITACORA.warn("CU-28 · otro pago sobre orden devuelta: orden={}", orden.id());
         }
         return nada;
@@ -131,5 +143,9 @@ final class PagoSobreOrdenCerrada {
                 ahora);
         BITACORA.warn("CU-28 · H19 pago informado sobre orden rechazada: orden={}", orden.id());
         return new SalidaIntento(orden.id(), orden.estado(), numero, null, true);
+    }
+
+    private static boolean deOtroImporte(Orden orden, EntradaRespuesta entrada) {
+        return entrada.montoAcreditado() != null && !entrada.montoAcreditado().equals(orden.monto());
     }
 }

@@ -18,14 +18,14 @@ import org.junit.jupiter.params.provider.MethodSource;
 class CU28CadaPagoConSuDevolucionTest extends EscenarioDeDevolucion {
 
     static Stream<Arguments> casos() {
-        return IntStream.range(0, 36)
-                .mapToObj(i -> Arguments.of(i / 12, i / 4 % 3, i / 2 % 2 == 1, i % 2 == 1));
+        return IntStream.range(0, 36).mapToObj(i -> Arguments.of(i / 12, i / 4 % 3, i / 2 % 2 == 1, i % 2 == 1));
     }
 
     @ParameterizedTest(name = "{0} pagos, {1} devoluciones, intento sin desenlace: {2}, devoluciones primero: {3}")
     @MethodSource("casos")
-    @DisplayName("Dados unos pagos y unas devoluciones · Cuando llegan en cualquier orden · Entonces la entrega se libera"
-            + " solo si cada pago hecho o posible tiene su devolución")
+    @DisplayName(
+            "Dados unos pagos y unas devoluciones · Cuando llegan en cualquier orden · Entonces la entrega se libera"
+                    + " solo si cada pago hecho o posible tiene su devolución")
     void tabla(int pagos, int devoluciones, boolean sinDesenlace, boolean devolucionesPrimero) {
         Caso c = caso(true, true);
         UUID orden = emitida(c);
@@ -53,7 +53,9 @@ class CU28CadaPagoConSuDevolucionTest extends EscenarioDeDevolucion {
         if (liberada) {
             assertThat(estadoDeLaEntrega(c)).isEqualTo("AUTORIZADA");
             boolean volvioDeMas = devoluciones > hechosOPosibles;
-            assertThat(incidencias(c)).as("solo por la plata que volvio de mas").isEqualTo(volvioDeMas && devoluciones == 2 ? 1 : 0);
+            assertThat(incidencias(c))
+                    .as("solo por la plata que volvio de mas")
+                    .isEqualTo(volvioDeMas && devoluciones == 2 ? 1 : 0);
             if (!volvioDeMas) {
                 assertThat(emitida(c)).isNotNull();
             }
@@ -73,7 +75,8 @@ class CU28CadaPagoConSuDevolucionTest extends EscenarioDeDevolucion {
     }
 
     private void devolver(UUID orden, String n, int cuantas) {
-        IntStream.rangeClosed(1, cuantas).forEach(i -> devolucion(orden, "DEV-" + n + "-" + i, "CUENTA_CERRADA", "6000.00"));
+        IntStream.rangeClosed(1, cuantas)
+                .forEach(i -> devolucion(orden, "DEV-" + n + "-" + i, "ERROR_DEL_BANCO", "6000.00"));
     }
 
     /** Un intento por cada pago hecho o posible, todos sin respuesta todavia. Sin ninguno, el que hubo fallo. */

@@ -5039,7 +5039,7 @@ END $r_gar_18$;
 | R-DES-06 | Una incidencia de entrega sin autor solo si la abrió el sistema; la de una persona siempre lo lleva | Trazabilidad · debido proceso | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-07 | Una orden en vuelo cuya cuenta destino dejó de estar apta no se acredita ni se reintenta: queda RETENIDA; solo una RETENIDA se anula, y no la anula ni quien la emitió (R10-18) ni quien cobra la entrega (condición 105); si llegó al proveedor, solo con su cancelación confirmada (R10-23); y con un intento de desenlace desconocido no pasa a RECHAZADA aunque se agoten los intentos: queda RETENIDA hasta conciliar (R10-33) | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez de primera mano y solo sobre una PENDIENTE (P-25); una RECHAZADA con revision pedida (EN_REVISION) la vuelve a decidir un segundo operador distinto del que rechazo, en otra fila append-only (P-25b) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
-| R-DES-10 | Una orden devuelta por el banco guarda cuándo, con qué referencia y por qué, y es final: la entrega se paga con otra orden | Integridad del pago · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
+| R-DES-10 | Una orden devuelta por el banco guarda cuándo, con qué referencia y por qué, y es final: la entrega se paga con otra orden. Se libera solo cuando cada pago hecho o posible tiene su devolución | Integridad del pago · regla 91.1.3 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-09 | Una deducción por entrega y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-22 Liquidar y entregar el fondo]] |
 
 ```sql
@@ -5143,14 +5143,42 @@ END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
 -- llego al proveedor (intento PENDIENTE o TIMEOUT) no pasa a CANCELADA sin la referencia de la cancelacion que el
 -- proveedor confirmo, ni con un pago informado: nunca dos pagos. R10-33: tampoco pasa a RECHAZADA (que libera la
 -- entrega y deja emitir otra orden): con un intento PENDIENTE o TIMEOUT la orden queda RETENIDA hasta conciliar.
--- R-DES-10 · lo que volvio explica UN pago: el ya informado o, si ninguno se informo, el del unico intento abierto. Con otro del
--- que no se sabe, liberar la entrega podria pagarla dos veces.
-CREATE OR REPLACE FUNCTION entregas.fn_des_queda_otro_sin_desenlace(p_orden UUID) RETURNS BOOLEAN AS $$
-  SELECT count(*) FILTER (WHERE i.resultado IN ('PENDIENTE', 'TIMEOUT')) >
-         CASE WHEN bool_or(i.resultado = 'EXITOSO')
-                OR EXISTS (SELECT 1 FROM entregas.orden_desembolso o WHERE o.id = p_orden AND o.referencia_proveedor IS NOT NULL)
-              THEN 0 ELSE 1 END
-    FROM entregas.intento_desembolso i WHERE i.orden_desembolso_id = p_orden
+-- R-DES-10 · una orden devuelta se libera solo cuando cada pago hecho o posible tiene su devolucion. Es la unica definicion: la usan
+-- el servicio y el disparador. Pagos hechos: los intentos EXITOSO o las referencias de pago informadas (la de la orden y las que
+-- quedaron en incidencias), lo que sea mas. Pagos posibles: los intentos PENDIENTE y TIMEOUT. Devoluciones: referencias distintas,
+-- por el importe de la orden. Un pago informado por otro importe no lo cubre ninguna hasta que una persona cierre su incidencia.
+CREATE OR REPLACE FUNCTION entregas.fn_des_pagos_sin_devolver(p_orden UUID, p_devolucion TEXT) RETURNS INTEGER AS $$
+  WITH orden AS (
+    SELECT o.id, o.entrega_id, o.referencia_proveedor, o.devolucion_ref FROM entregas.orden_desembolso o WHERE o.id = p_orden
+  ), avisos AS (
+    SELECT e.valor ->> 'referenciaProveedor' AS referencia, coalesce(e.valor ->> 'hecho', 'PAGO') AS hecho, i.tipo,
+           i.estado NOT IN ('RESUELTA', 'CERRADA') AS abierta
+      FROM orden o
+      JOIN entregas.incidencia_entrega i ON i.entrega_id = o.entrega_id
+      CROSS JOIN LATERAL jsonb_array_elements(
+             CASE WHEN jsonb_typeof(i.evidencias) = 'array' THEN i.evidencias ELSE '[]'::jsonb END) AS e(valor)
+     WHERE e.valor ->> 'ordenId' = p_orden::text AND e.valor ->> 'referenciaProveedor' IS NOT NULL
+  ), pagos AS (
+    SELECT o.referencia_proveedor AS referencia FROM orden o WHERE o.referencia_proveedor IS NOT NULL
+    UNION
+    SELECT a.referencia FROM avisos a
+     WHERE a.hecho = 'PAGO_DE_OTRO_IMPORTE'
+        OR (a.hecho = 'PAGO' AND a.tipo IN ('CUENTA_DESTINO_NO_VERIFICADA', 'MONTO_NO_COINCIDE', 'ENTREGA_DUPLICADA'))
+  ), devoluciones AS (
+    SELECT p_devolucion AS referencia WHERE p_devolucion IS NOT NULL
+    UNION
+    SELECT o.devolucion_ref FROM orden o WHERE o.devolucion_ref IS NOT NULL
+    UNION
+    SELECT a.referencia FROM avisos a WHERE a.hecho = 'DEVOLUCION'
+  ), intentos AS (
+    SELECT count(*) FILTER (WHERE i.resultado = 'EXITOSO') AS hechos,
+           count(*) FILTER (WHERE i.resultado IN ('PENDIENTE', 'TIMEOUT')) AS posibles
+      FROM entregas.intento_desembolso i WHERE i.orden_desembolso_id = p_orden
+  )
+  SELECT (greatest(i.hechos, (SELECT count(*) FROM pagos)) + i.posibles - (SELECT count(*) FROM devoluciones)
+          + (SELECT count(*) FROM avisos a
+              WHERE a.abierta AND (a.hecho = 'PAGO_DE_OTRO_IMPORTE' OR (a.hecho = 'PAGO' AND a.tipo = 'MONTO_NO_COINCIDE'))))::integer
+    FROM intentos i
 $$ LANGUAGE sql STABLE;
 
 CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
@@ -5162,8 +5190,9 @@ BEGIN
   IF TG_OP = 'UPDATE' AND OLD.estado = 'DEVUELTA_POR_BANCO' THEN
     RAISE EXCEPTION 'R-DES-10: el banco devolvio la orden %: se paga con otra orden', NEW.id;
   END IF;
-  IF TG_OP = 'UPDATE' AND NEW.estado = 'DEVUELTA_POR_BANCO' AND entregas.fn_des_queda_otro_sin_desenlace(NEW.id) THEN
-    RAISE EXCEPTION 'R-DES-10: la orden % tiene otro intento con desenlace desconocido: no se libera sin conciliar', NEW.id;
+  IF TG_OP = 'UPDATE' AND NEW.estado = 'DEVUELTA_POR_BANCO'
+     AND entregas.fn_des_pagos_sin_devolver(NEW.id, NEW.devolucion_ref) > 0 THEN
+    RAISE EXCEPTION 'R-DES-10: la orden % tiene pagos hechos o posibles sin su devolucion: no se libera sin conciliar', NEW.id;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
      AND EXISTS (SELECT 1 FROM intento_desembolso i

@@ -94,8 +94,9 @@ class CU24DevolucionAnotadaTest extends BaseDeEntregas {
     void conUnReversoSinAutorizar() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();
-        UUID movimiento =
-                entregar(pago(id, a.grupo(), 1, "500.00", "0.00")).transaccionId().orElseThrow();
+        UUID movimiento = entregar(pago(id, a.grupo(), 1, "500.00", "0.00"))
+                .transaccionId()
+                .orElseThrow();
         var pide = operador();
         var autoriza = operador();
         var pedida = conRolReal(() -> reversoCU.solicitar(

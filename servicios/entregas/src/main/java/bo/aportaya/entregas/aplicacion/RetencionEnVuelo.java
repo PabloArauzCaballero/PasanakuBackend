@@ -239,6 +239,11 @@ final class RetencionEnVuelo {
         return new SalidaIntento(orden.id(), estado, numero, null, true);
     }
 
+    /** Otro pago informado de la misma orden: si quedaba un intento sin desenlace, es ese. Si no, no se inventa una fila. */
+    void aclararConOtroPago(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
+        desembolsos.cerrarIntentoAclarado(dsl, orden.id(), ahora, "EXITOSO", null, entrada.mensajeProveedor());
+    }
+
     int cerrarIntento(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
         // R10-23: un TIMEOUT es desenlace desconocido (la orden pudo pagarse), no un fallo.
         String resultado =

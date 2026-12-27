@@ -91,11 +91,55 @@ public class DevolucionRepositorio {
     }
 
     /**
-     * ¿Queda otro intento de la orden del que no se sepa si pago? Lo que volvio explica UN pago: el ya informado o, si ninguno se
-     * informo, el del unico intento abierto. Liberar la entrega con otro sin aclarar permitiria pagarla dos veces (R-DES-10).
+     * R-DES-10 · se libera solo cuando cada pago hecho o posible tiene su devolucion: cuantos quedan sin la suya, contando ya la de
+     * {@code devolucion} (null: solo las anotadas). La cuenta es de la base, la misma que usa el disparador.
      */
-    public boolean quedaOtroSinDesenlace(DSLContext dsl, UUID ordenId) {
-        return dsl.fetchSingle("SELECT entregas.fn_des_queda_otro_sin_desenlace(?)", ordenId)
+    public int pagosSinDevolver(DSLContext dsl, UUID ordenId, String devolucion) {
+        return dsl.fetchSingle("SELECT entregas.fn_des_pagos_sin_devolver(?, ?)", ordenId, devolucion)
+                .get(0, Integer.class);
+    }
+
+    /** ¿Ese hecho, con esa referencia, ya tiene su incidencia? Una por aviso, aunque se repita o ya este resuelta. */
+    public boolean yaAnotada(DSLContext dsl, UUID ordenId, String referencia, Hecho hecho) {
+        return dsl.fetchSingle(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM entregas.incidencia_entrega WHERE evidencias @> jsonb_build_array(
+                               jsonb_build_object('ordenId', ?::text, 'referenciaProveedor', ?::text, 'hecho', ?::text)))""",
+                        ordenId.toString(),
+                        referencia,
+                        hecho.name())
                 .get(0, Boolean.class);
+    }
+
+    /** La incidencia recien abierta dice que hecho la causo: es lo que cuenta {@link #pagosSinDevolver}. */
+    public void decirQueFue(DSLContext dsl, UUID incidenciaId, Hecho hecho) {
+        dsl.execute(
+                "UPDATE entregas.incidencia_entrega SET evidencias = jsonb_set(evidencias, '{0,hecho}', to_jsonb(?::text)) WHERE id = ?",
+                hecho.name(),
+                incidenciaId);
+    }
+
+    /**
+     * Cada pago de la orden ya tiene su devolucion: lo que estaba abierto por esos pagos y esas devoluciones queda resuelto. Lo que
+     * volvio por otro importe, o una cancelacion que contradice al pago, no: lo cierra una persona.
+     */
+    public void resolverIncidencias(DSLContext dsl, UUID ordenId, String resolucion, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE entregas.incidencia_entrega SET estado = 'RESUELTA', resolucion = ?, resuelta_en = ?::timestamptz
+                 WHERE estado IN ('ABIERTA', 'EN_GESTION', 'ESCALADA')
+                   AND evidencias @> jsonb_build_array(jsonb_build_object('ordenId', ?::text))
+                   AND (tipo IN ('DESEMBOLSO_RECHAZADO', 'CUENTA_DESTINO_NO_VERIFICADA', 'ENTREGA_DUPLICADA')
+                        OR evidencias @> '[{"hecho": "DEVOLUCION"}]')""",
+                resolucion,
+                ahora,
+                ordenId.toString());
+    }
+
+    /** Lo que el banco informo, en la evidencia de su incidencia. Sin decirlo, es un pago por el importe de la orden. */
+    public enum Hecho {
+        DEVOLUCION,
+        DEVOLUCION_DE_OTRO_IMPORTE,
+        PAGO_DE_OTRO_IMPORTE
     }
 }
