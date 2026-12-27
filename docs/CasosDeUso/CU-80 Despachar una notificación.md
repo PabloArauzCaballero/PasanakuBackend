@@ -170,6 +170,18 @@ Dado un destinatario en lista de supresión
 Cuando se procesa el evento
 Entonces el estado es SUPRIMIDA con su motivo y no hay envío
 
+Dado un pedido de aviso de soporte
+Cuando se registra
+Entonces queda un solo evento para el despacho
+
+Dado alguien que pidió no recibir una categoría
+Cuando quien administra un grupo consulta
+Entonces se le dice que sí para esa y que no para otra
+
+Dado alguien que pidió no recibir nada
+Cuando quien administra un grupo consulta por cualquier categoría
+Entonces se le dice que sí
+
 Dado un evento fuera del horario permitido
 Cuando se procesa
 Entonces queda REPROGRAMADA para la primera hora hábil

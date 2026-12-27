@@ -24,7 +24,8 @@ class CU80PedidosConRolRealTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("correcto · un pedido de aviso de soporte deja un solo evento para el despacho")
+    @DisplayName(
+            "Dado un pedido de aviso de soporte · Cuando se registra · Entonces queda un solo evento para el despacho")
     void elPedidoQuedaEnElOutbox() {
         var solicitar = new SolicitarAviso(new Datos(dsl), new Outbox("notificaciones"));
         UUID destinatario = fixtura.usuario();
@@ -41,7 +42,9 @@ class CU80PedidosConRolRealTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite · la baja de una categoria vale para esa y no para otra")
+    @DisplayName(
+            "Dado alguien que pidio no recibir una categoria · Cuando quien administra un grupo consulta · Entonces se le dice que si"
+                    + " para esa y que no para otra")
     void laBajaSeVeSinSerElTitular() {
         String correo = darDeBaja("COMERCIAL");
         var consulta = new ConsultarSupresion(new Datos(dsl), new SupresionRepositorio());
@@ -55,7 +58,9 @@ class CU80PedidosConRolRealTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("correcto · la baja de todas vale para cualquier categoria que se consulte")
+    @DisplayName(
+            "Dado alguien que pidio no recibir nada · Cuando quien administra un grupo consulta por cualquier categoria · Entonces"
+                    + " se le dice que si")
     void laBajaDeTodasValeParaCualquierCategoria() {
         String correo = darDeBaja("TODAS");
         var consulta = new ConsultarSupresion(new Datos(dsl), new SupresionRepositorio());
