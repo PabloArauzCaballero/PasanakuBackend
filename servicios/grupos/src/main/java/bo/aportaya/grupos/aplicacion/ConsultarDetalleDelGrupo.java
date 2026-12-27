@@ -177,7 +177,8 @@ public class ConsultarDetalleDelGrupo {
             String estado,
             boolean esOrganizador,
             boolean soyYo,
-            Integer turno) {
+            Integer turno,
+            UUID participanteId) {
         public Integrante(
                 int numero,
                 UUID cupoId,
@@ -186,7 +187,7 @@ public class ConsultarDetalleDelGrupo {
                 boolean esOrganizador,
                 boolean soyYo,
                 Integer turno) {
-            this(numero, cupoId, null, nombre, estado, esOrganizador, soyYo, turno);
+            this(numero, cupoId, null, nombre, estado, esOrganizador, soyYo, turno, null);
         }
     }
 
@@ -210,7 +211,6 @@ public class ConsultarDetalleDelGrupo {
             Integer reglamentoVersion,
             boolean reglamentoPendienteDeAceptar,
             OrdenDeCobro ordenDeCobro) {
-
         /** Sin la version del reglamento ni su aceptacion pendiente: la forma de la ronda 1 del 2026-10-30. */
         @SuppressWarnings("checkstyle:ParameterNumber")
         public Detalle(

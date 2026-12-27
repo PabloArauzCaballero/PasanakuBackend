@@ -5,10 +5,13 @@ import bo.aportaya.notificaciones.dominio.VariablesDelAviso;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 /** Que avisa el arranque de un grupo. El evento trae todo: no se le pregunta nada a {@code grupos}. */
@@ -70,5 +73,37 @@ final class LecturaDelGrupo {
         } catch (DateTimeParseException ilegible) {
             throw new IllegalArgumentException(campo + " no se puede leer", ilegible);
         }
+    }
+
+    /**
+     * Los turnos de un grupo recien ordenado: un aviso por persona, con todos los suyos. Un evento con UN solo turno es un
+     * cambio de titular (el grupo mas chico tiene tres cupos): quienes lo acordaron ya lo saben.
+     */
+    static List<Aviso> turnos(JsonNode cuerpo) {
+        JsonNode turnos = cuerpo.path("turnos");
+        if (!turnos.isArray()) {
+            throw new IllegalArgumentException("turnos no cumple el pacto");
+        }
+        if (turnos.size() <= 1) {
+            return List.of();
+        }
+        Map<UUID, TreeSet<Integer>> porPersona = new LinkedHashMap<>();
+        for (JsonNode turno : turnos) {
+            int numero = turno.path("numero").asInt();
+            if (numero < 1 || numero > turnos.size()) {
+                throw new IllegalArgumentException("El numero de turno no cumple el pacto");
+            }
+            if (turno.hasNonNull("titularUsuarioId")) { // pacto v1: sin el usuario no se adivina de quien es
+                porPersona
+                        .computeIfAbsent(LecturaDeMovimientos.uuid(turno, "titularUsuarioId"), u -> new TreeSet<>())
+                        .add(numero);
+            }
+        }
+        List<Aviso> avisos = new ArrayList<>();
+        porPersona.forEach((usuario, suyos) -> avisos.add(new Aviso(
+                "TURNO_ASIGNADO",
+                usuario,
+                Map.of("turno", VariablesDelAviso.enumerar(suyos), "total", String.valueOf(turnos.size())))));
+        return avisos;
     }
 }

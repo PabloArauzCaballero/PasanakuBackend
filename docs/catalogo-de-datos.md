@@ -3930,7 +3930,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Casos de uso que la nombran.** CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `entrega_fondo`, `orden_desembolso`, `verificacion_cuenta_destino`. Reglas nombradas: `uq_cuenta_benef_hash`, `ck_cuenta_benef_hash_completo`, `ck_cuenta_benef_verificada`, `ck_cuenta_benef_verificada_ref`, `uq_cuenta_benef_principal`, `ck_cuenta_bancaria_sin_claro`, `ck_cuenta_bancaria_version_llave`.
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `entrega_fondo`, `orden_desembolso`, `verificacion_cuenta_destino`. Reglas nombradas: `uq_cuenta_benef_hash`, `ck_cuenta_benef_hash_completo`, `ck_cuenta_benef_verificada`, `ck_cuenta_benef_verificada_ref`, `uq_cuenta_benef_principal`, `ck_cuenta_bancaria_sin_claro`, `ck_cuenta_bancaria_version_llave`, `ix_cuenta_benef_por_verificar`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3951,6 +3951,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `verificada_en` | TIMESTAMPTZ | Marca temporal o fecha de verificada en `cuenta_bancaria_beneficiario`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `verificacion_ref` | VARCHAR(120) | Atributo que representa verificacion ref en el modelo de `cuenta_bancaria_beneficiario`. | VARCHAR(120), opcional. | NINGUNA |
 | `bloqueada_hasta` | TIMESTAMPTZ | Atributo que representa bloqueada hasta en el modelo de `cuenta_bancaria_beneficiario`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `en_espera_desde` | TIMESTAMPTZ | Atributo que representa en espera desde en el modelo de `cuenta_bancaria_beneficiario`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `deduccion_entrega`
 
@@ -4271,7 +4272,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_bancaria_beneficiario`, `entrega_fondo`. La referencian `intento_desembolso`. Reglas nombradas: `uq_orden_desembolso_clave`, `ck_orden_desembolso_monto`, `ck_orden_desembolso_acreditada`, `uq_orden_desembolso_viva_por_entrega`, `ck_orden_desembolso_anulada`.
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_bancaria_beneficiario`, `entrega_fondo`. La referencian `intento_desembolso`. Reglas nombradas: `uq_orden_desembolso_clave`, `ck_orden_desembolso_monto`, `ck_orden_desembolso_acreditada`, `uq_orden_desembolso_viva_de_entrega`, `ck_orden_desembolso_anulada`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4291,6 +4292,9 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `anulada_en` | TIMESTAMPTZ | Marca temporal o fecha de anulada en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `motivo_anulacion` | VARCHAR(300) | Atributo que representa motivo anulacion en el modelo de `orden_desembolso`. | VARCHAR(300), opcional. | NINGUNA |
 | `cancelacion_proveedor_ref` | VARCHAR(80) | Atributo que representa cancelacion proveedor ref en el modelo de `orden_desembolso`. | VARCHAR(80), opcional. | NINGUNA |
+| `devuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de devuelta en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `devolucion_ref` | VARCHAR(80) | Atributo que representa devolucion ref en el modelo de `orden_desembolso`. | VARCHAR(80), opcional, restricción única. | NINGUNA |
+| `motivo_devolucion` | VARCHAR(40) | Atributo que representa motivo devolucion en el modelo de `orden_desembolso`. | VARCHAR(40), opcional. | NINGUNA |
 
 ### `pedido_refondeo`
 
@@ -6880,6 +6884,8 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 
 `requiereReemplazo` refleja la realidad: en la mayoría de los grupos no te podés ir sin dejar quién ocupe tu lugar, porque tu salida deja un hueco en la bolsa de todos los períodos restantes.
 
+`yaHabiaCobrado` guarda si esa persona ya había cobrado su turno al irse. La posición no alcanza para saberlo: se puede quedar en cero sin haber cobrado. De eso depende de quién es la bolsa si el banco devuelve el pago. Vacío en los retiros de antes que no se pueden reconstruir: lo resuelve una persona.
+
 **Por qué existe.** Sin ella, la salida es un cambio de estado sin cálculo, sin aprobación y sin constancia de lo acordado.
 
 **Casos de uso que la nombran.** CU-65 Retirarse de un grupo (`solicitarRetiro`)
@@ -6899,6 +6905,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 | `liquidacion_calculada` | DECIMAL(14,2) | Atributo que representa liquidacion calculada en el modelo de `solicitud_retiro`. | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `deuda_al_irse` | DECIMAL(14,2) | Atributo que representa deuda al irse en el modelo de `solicitud_retiro`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
+| `ya_habia_cobrado` | BOOLEAN | Atributo que representa ya habia cobrado en el modelo de `solicitud_retiro`. | BOOLEAN, opcional. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
 
 ### `sorteo_turnos`
@@ -7022,6 +7029,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `confirmado_en` | TIMESTAMPTZ | Marca temporal o fecha de confirmado en `turno`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `entrega_id` | UUID | Identificador de referencia para el concepto de entrega en `turno`. | UUID, opcional. | NINGUNA |
 | `cobrado_por` | UUID | Atributo que representa cobrado por en el modelo de `turno`. | UUID, opcional. | NINGUNA |
+| `devuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de devuelto en `turno`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `voto_participante`
 
@@ -10391,7 +10399,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Si la plata no alcanza, el pago tiene que quedar a la vista y nunca figurar hecho. Sin la fila, lo que falta pagar no está escrito en ningún lado.
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `transaccion_billetera`. Reglas nombradas: `uq_reparto_del_cierre_referencia`, `ck_reparto_del_cierre_pagado`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `transaccion_billetera`. Reglas nombradas: `uq_reparto_del_cierre_referencia`, `ck_reparto_del_cierre_estado`, `ck_reparto_del_cierre_pagado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10627,7 +10635,7 @@ Que la transacción sea una entidad separada de sus movimientos es lo que permit
 
 **Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión · CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `ingresarReclamoPropio`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`) · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-149 Retirar el saldo del socio · CU-174 Resolver una recarga sin acreditar · CU-192 Controlar que toda operación con plata tenga su asiento · CU-215 Repartir lo que queda al terminar el grupo
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `grupos.grupo`, `identidad.dispositivo`, `identidad.sesion`, `identidad.usuario`. La referencian `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.registro_operacion_relevante`, `devolucion_de_movimiento`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `recarga_sin_acreditar`, `reparto_del_cierre`, `retencion_saldo`, `reverso_transaccion`, `solicitud_reverso`, `tarifas.cargo_comision`, `tarifas.costo_proveedor_operacion`, `tarifas.devolucion_comision`, `transferencia_p2p`. Reglas nombradas: `uq_tx_idem`, `uq_tx_inversion_origen`, `uq_tx_rescate_origen`, `uq_tx_compra_mercado_origen`, `uq_tx_compra_aliado_origen`, `uq_tx_entrega_origen`, `uq_tx_cobertura_origen`, `ck_transaccion_billetera_moneda`, `uq_transaccion_billetera_asiento`, `ck_transferencia_con_asiento`, `ix_transaccion_ocurrida`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `grupos.grupo`, `identidad.dispositivo`, `identidad.sesion`, `identidad.usuario`. La referencian `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.registro_operacion_relevante`, `devolucion_de_movimiento`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `recarga_sin_acreditar`, `reparto_del_cierre`, `retencion_saldo`, `reverso_transaccion`, `solicitud_reverso`, `tarifas.cargo_comision`, `tarifas.costo_proveedor_operacion`, `tarifas.devolucion_comision`, `transferencia_p2p`. Reglas nombradas: `uq_tx_idem`, `uq_tx_inversion_origen`, `uq_tx_rescate_origen`, `uq_tx_compra_mercado_origen`, `uq_tx_compra_aliado_origen`, `ix_tx_entrega_origen`, `uq_tx_cobertura_origen`, `ck_transaccion_billetera_moneda`, `uq_transaccion_billetera_asiento`, `ck_transferencia_con_asiento`, `ix_transaccion_ocurrida`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

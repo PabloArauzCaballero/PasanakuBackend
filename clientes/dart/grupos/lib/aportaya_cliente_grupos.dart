@@ -18,6 +18,7 @@ export 'package:aportaya_cliente_grupos/src/model/admisibilidad_de_pago.dart';
 export 'package:aportaya_cliente_grupos/src/model/alias_resuelto.dart';
 export 'package:aportaya_cliente_grupos/src/model/calendario_de_aportes.dart';
 export 'package:aportaya_cliente_grupos/src/model/canje_invitacion.dart';
+export 'package:aportaya_cliente_grupos/src/model/companero_identificado.dart';
 export 'package:aportaya_cliente_grupos/src/model/creador_de_grupo.dart';
 export 'package:aportaya_cliente_grupos/src/model/cupo_de_backoffice.dart';
 export 'package:aportaya_cliente_grupos/src/model/cupo_del_calendario.dart';
@@ -36,6 +37,7 @@ export 'package:aportaya_cliente_grupos/src/model/entrada_decision_ingreso.dart'
 export 'package:aportaya_cliente_grupos/src/model/entrada_enlace_invitacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_firma_de_reglamento.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_grupo.dart';
+export 'package:aportaya_cliente_grupos/src/model/entrada_identificar_companero.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_invitacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_postulacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_resolver_alias.dart';

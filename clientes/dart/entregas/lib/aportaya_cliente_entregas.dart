@@ -11,6 +11,7 @@ export 'package:aportaya_cliente_entregas/src/auth/oauth.dart';
 
 export 'package:aportaya_cliente_entregas/src/api/default_api.dart';
 
+export 'package:aportaya_cliente_entregas/src/model/cuenta_en_cola.dart';
 export 'package:aportaya_cliente_entregas/src/model/cuenta_por_confirmar.dart';
 export 'package:aportaya_cliente_entregas/src/model/cuenta_por_verificar.dart';
 export 'package:aportaya_cliente_entregas/src/model/desembolso_en_lista.dart';
@@ -41,6 +42,7 @@ export 'package:aportaya_cliente_entregas/src/model/mi_cobro_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/mi_cuenta_de_cobro.dart';
 export 'package:aportaya_cliente_entregas/src/model/mi_cuenta_de_cobro_cuenta.dart';
 export 'package:aportaya_cliente_entregas/src/model/orden_viva_de_entrega.dart';
+export 'package:aportaya_cliente_entregas/src/model/pagina_de_cuentas_por_verificar.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_desembolsos.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_entregas.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_entregas_detenidas.dart';

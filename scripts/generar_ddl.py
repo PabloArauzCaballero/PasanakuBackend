@@ -139,6 +139,9 @@ COLUMNAS_AGREGADAS = {
     ("solicitud_reverso", "motivo_rechazo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
     ("solicitud_retiro", "deuda_al_irse"),
+    # 2026-12-27 · CU-65: si ya habia cobrado su turno al irse. NULL en los retiros de antes hasta que un aviso de ese turno lo
+    # completa, y si no se puede saber.
+    ("solicitud_retiro", "ya_habia_cobrado"),
     # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
     ("solicitud_retiro", "clave_idempotencia"),
     # 2026-12-25 · CU-215: con que entrega se cobro el turno y que participante la cobro. NULL en los que no se cobraron y en los
@@ -238,6 +241,11 @@ COLUMNAS_AGREGADAS = {
     ("preferencia_pago_automatico", "encendido_por"),
     # 2026-12-27 · la constancia que cierra una corrida apunta a la que la abrio. NULL en la que abre.
     ("corrida_pago_automatico", "inicio_id"),
+    # 2026-12-27 · cuando devolvio el banco el ultimo pago del turno. NULL en los que nunca se devolvieron.
+    ("turno", "devuelto_en"),
+    # 2026-12-25 · CU-18: desde cuando la cuenta espera que alguien la verifique (registro o pedido de revision). Ordena la
+    # cola del operador. NULL en las de antes: no se guardaba y no se inventa una fecha; salen primero (regla 97.4.1).
+    ("cuenta_bancaria_beneficiario", "en_espera_desde"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
@@ -387,6 +395,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-02 · EJEC10 (R10-23): la referencia con que el proveedor CONFIRMO la cancelacion de una orden que le habia
     # llegado. Sin ella la base no deja pasar a CANCELADA una orden con intento abierto (nunca dos pagos).
     ("orden_desembolso", "cancelacion_proveedor_ref"),
+    # 2026-12-25 · el banco devolvio la plata de la orden: cuando, con que referencia y por que codigo. NULL en las demas.
+    ("orden_desembolso", "devuelta_en"),
+    ("orden_desembolso", "devolucion_ref"),
+    ("orden_desembolso", "motivo_devolucion"),
     # 2026-12-02 · EJEC10 (R10-27, P-25b): la decision RECHAZADA que una revision vuelve a decidir. NULL en todas las filas
     # de antes (decisiones de primera mano) y en toda decision de primera mano.
     ("verificacion_cuenta_destino", "revisa_a_id"),
@@ -566,7 +578,7 @@ VALORES = {
     ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
     ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
     ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
-    ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO"],
+    ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO", "ANULADO"],
     ("orden_retiro", "estado"):
         ["BORRADOR", "PENDIENTE", "AUTORIZADA", "EN_PROCESO",
          "PAGADA", "RECHAZADA", "REVERSADA"],

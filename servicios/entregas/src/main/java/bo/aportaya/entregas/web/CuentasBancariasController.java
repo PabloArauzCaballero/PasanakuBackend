@@ -1,12 +1,12 @@
 package bo.aportaya.entregas.web;
 
+import bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar;
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro;
 import bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada;
 import bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir;
 import bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba;
-import bo.aportaya.entregas.dominio.LigaduraDeCuenta;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.entregas.web.generado.CuentasBancariasApi;
 import bo.aportaya.entregas.web.generado.modelo.CuentaPorConfirmar;
@@ -16,9 +16,9 @@ import bo.aportaya.entregas.web.generado.modelo.Disponibilidad;
 import bo.aportaya.entregas.web.generado.modelo.EntradaCuentaPrincipal;
 import bo.aportaya.entregas.web.generado.modelo.EntradaRegistroCuenta;
 import bo.aportaya.entregas.web.generado.modelo.EntradaVerificacionOperador;
-import bo.aportaya.entregas.web.generado.modelo.LigaduraDeCuentaDestino;
 import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobro;
 import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobroCuenta;
+import bo.aportaya.entregas.web.generado.modelo.PaginaDeCuentasPorVerificar;
 import bo.aportaya.entregas.web.generado.modelo.SalidaRegistroCuenta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionCuenta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionDePrueba;
@@ -31,6 +31,7 @@ import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -60,6 +61,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
     private final ConsultarMiCuentaDeCobro miCuenta;
     private final VerificacionDeCuentaDePrueba verificacionDePrueba;
     private final RevisarCuentaPorDecidir porDecidir;
+    private final CU18ListarCuentasPorVerificar porVerificar;
 
     public CuentasBancariasController(
             CU18RegistrarCuentaDestino cu18,
@@ -69,7 +71,8 @@ public class CuentasBancariasController implements CuentasBancariasApi {
             SesionDeLaPeticion sesion,
             ConsultarMiCuentaDeCobro miCuenta,
             VerificacionDeCuentaDePrueba verificacionDePrueba,
-            RevisarCuentaPorDecidir porDecidir) {
+            RevisarCuentaPorDecidir porDecidir,
+            CU18ListarCuentasPorVerificar porVerificar) {
         this.cu18 = cu18;
         this.confirmadas = confirmadas;
         this.verificacionPorOperador = verificacionPorOperador;
@@ -78,6 +81,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         this.miCuenta = miCuenta;
         this.verificacionDePrueba = verificacionDePrueba;
         this.porDecidir = porDecidir;
+        this.porVerificar = porVerificar;
     }
 
     /**
@@ -139,6 +143,20 @@ public class CuentasBancariasController implements CuentasBancariasApi {
     public ResponseEntity<CuentaPorVerificar> consultarCuentaPorVerificar(UUID cuentaId) {
         Traza.marcarCasoDeUso("CU-18", cuentaId.toString());
         return ResponseEntity.ok(MapeoDeEntregas.cuenta(porDecidir.ver(cuentaId, ip(), sesion.actual())));
+    }
+
+    /** Condicion 78 · la cola del operador. El motivo solo ayuda a la pantalla: al decidir, la regla se aplica de nuevo. */
+    @Override
+    @Permiso("VERIFICACION_RESOLVER")
+    public ResponseEntity<PaginaDeCuentasPorVerificar> listarCuentasPorVerificar(
+            Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-18", "por-verificar");
+        // Un cursor a medias es entrada mal formada (400 AP-VAL-02), no una regla del caso de uso.
+        if (despuesDeFecha != null && despuesDeId == null) {
+            throw new jakarta.validation.ConstraintViolationException("cursor a medias", java.util.Set.of());
+        }
+        return ResponseEntity.ok(ColaDeCuentas.respuesta(
+                porVerificar.pagina(limite, despuesDeFecha, despuesDeId, ip(), sesion.actual())));
     }
 
     /**
@@ -217,30 +235,15 @@ public class CuentasBancariasController implements CuentasBancariasApi {
     public ResponseEntity<CuentaPorConfirmar> prepararCuentaDestino(EntradaRegistroCuenta cuerpo) {
         var ctx = sesion.actual();
         Traza.marcarCasoDeUso("CU-18", "preparar-registro");
-        return ResponseEntity.ok(porConfirmar(confirmadas.prepararRegistro(propia(cuerpo, ctx), ctx)));
+        return ResponseEntity.ok(MapeoDeEntregas.porConfirmar(confirmadas.prepararRegistro(propia(cuerpo, ctx), ctx)));
     }
 
     @Override
     @Permiso("BILLETERA_OPERAR")
     public ResponseEntity<CuentaPorConfirmar> prepararCuentaPrincipal(UUID cuentaId) {
         Traza.marcarCasoDeUso("CU-18", cuentaId.toString());
-        return ResponseEntity.ok(porConfirmar(confirmadas.prepararPrincipal(cuentaId, sesion.actual())));
-    }
-
-    private static CuentaPorConfirmar porConfirmar(CuentaDestinoConfirmada.PorConfirmar acto) {
-        var ligadura = new LigaduraDeCuentaDestino();
-        ligadura.setCuentaBilleteraId(acto.ligadura().usuarioId());
-        ligadura.setInstrumentoDestinoId(acto.ligadura().destinoId());
-        ligadura.setMonto(LigaduraDeCuenta.MONTO);
-        ligadura.setMoneda(acto.ligadura().moneda());
-        ligadura.setClaveIdempotencia(acto.ligadura().clave());
-        var respuesta = new CuentaPorConfirmar();
-        respuesta.setNumeroEnmascarado(acto.numeroEnmascarado());
-        respuesta.setEntidadFinanciera(acto.entidad());
-        respuesta.setHayQueConfirmar(acto.hayQueConfirmar());
-        respuesta.setProposito(LigaduraDeCuenta.PROPOSITO);
-        respuesta.setLigadura(ligadura);
-        return respuesta;
+        return ResponseEntity.ok(
+                MapeoDeEntregas.porConfirmar(confirmadas.prepararPrincipal(cuentaId, sesion.actual())));
     }
 
     @Override

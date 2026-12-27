@@ -102,6 +102,7 @@ public class CU65Retirarse {
                     posicion.tipo() == PosicionAlRetirarse.Tipo.ACREEDORA && arranco,
                     posicion.monto().monto(),
                     entrada.deudaVigente().monto(),
+                    ciclo.yaCobro(),
                     entrada.clave(),
                     ahora);
             // La persona LEE su fila de participante y no la escribe (politica de fila): la salida la escribe el

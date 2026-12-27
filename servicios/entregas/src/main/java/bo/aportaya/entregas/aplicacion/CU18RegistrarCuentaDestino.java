@@ -152,7 +152,8 @@ public class CU18RegistrarCuentaDestino {
                     entrada.titularNombre(),
                     entrada.titularDocumento(),
                     entrada.moneda(),
-                    primera);
+                    primera,
+                    reloj.ahora().atOffset(ZoneOffset.UTC));
 
             outbox.emitir(
                     dsl,
@@ -182,17 +183,16 @@ public class CU18RegistrarCuentaDestino {
     }
 
     /**
-     * P-25b (decision de Pablo del 2026-12-02, R10-27) · volver a registrar la MISMA cuenta rechazada, igual o corregida, es pedir su
-     * revision: {@link PedidoDeRevision#aplicar} dice en que estado queda. Queda en la bitacora y se anuncia; la decision RECHAZADA no
-     * se toca. Si dos pedidos llegan juntos, el {@code UPDATE ... WHERE estado = 'RECHAZADA'} deja pasar uno.
+     * P-25b · volver a registrar la MISMA cuenta rechazada, igual o corregida, es pedir su revision: {@link PedidoDeRevision#aplicar}
+     * dice en que estado queda. Queda en la bitacora y se anuncia; la decision RECHAZADA no se toca y, de dos pedidos juntos, pasa uno.
      */
     private SalidaRegistro pedirRevision(
             org.jooq.DSLContext dsl, Cuenta previa, EntradaRegistro entrada, ContextoSesion ctx) {
         var pedida = CuentaYaRegistrada.conQueDatos(previa, entrada);
-        var quedo = PedidoDeRevision.aplicar(dsl, previa.id(), pedida);
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var quedo = PedidoDeRevision.aplicar(dsl, previa.id(), pedida, ahora);
         if (quedo.isPresent()) {
             UUID correlacion = UUID.fromString(ctx.traza().id());
-            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             PedidoDeRevision.bitacora(dsl, previa, pedida, quedo.get(), ctx.rol(), correlacion, ahora);
             outbox.emitir(
                     dsl,

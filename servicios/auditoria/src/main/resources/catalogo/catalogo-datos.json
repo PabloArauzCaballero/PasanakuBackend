@@ -90,7 +90,7 @@
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
    "tablas": 21,
    "tablasDeNegocio": 15,
-   "columnas": 224,
+   "columnas": 228,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 30,
    "tablasDeNegocio": 26,
-   "columnas": 328,
+   "columnas": 330,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -31011,7 +31011,8 @@
     "ck_cuenta_benef_verificada_ref",
     "uq_cuenta_benef_principal",
     "ck_cuenta_bancaria_sin_claro",
-    "ck_cuenta_bancaria_version_llave"
+    "ck_cuenta_bancaria_version_llave",
+    "ix_cuenta_benef_por_verificar"
    ],
    "columnas": [
     {
@@ -31185,6 +31186,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "en_espera_desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa en espera desde en el modelo de cuenta_bancaria_beneficiario.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -31233,7 +31244,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian entrega_fondo, orden_desembolso, verificacion_cuenta_destino. Reglas nombradas: uq_cuenta_benef_hash, ck_cuenta_benef_hash_completo, ck_cuenta_benef_verificada, ck_cuenta_benef_verificada_ref, uq_cuenta_benef_principal, ck_cuenta_bancaria_sin_claro, ck_cuenta_bancaria_version_llave.",
+   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian entrega_fondo, orden_desembolso, verificacion_cuenta_destino. Reglas nombradas: uq_cuenta_benef_hash, ck_cuenta_benef_hash_completo, ck_cuenta_benef_verificada, ck_cuenta_benef_verificada_ref, uq_cuenta_benef_principal, ck_cuenta_bancaria_sin_claro, ck_cuenta_bancaria_version_llave, ix_cuenta_benef_por_verificar.",
    "clasificacion": {
     "personales": 2,
     "financieros": 0,
@@ -33450,7 +33461,7 @@
     "uq_orden_desembolso_clave",
     "ck_orden_desembolso_monto",
     "ck_orden_desembolso_acreditada",
-    "uq_orden_desembolso_viva_por_entrega",
+    "uq_orden_desembolso_viva_de_entrega",
     "ck_orden_desembolso_anulada"
    ],
    "columnas": [
@@ -33620,6 +33631,37 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(80), opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "devuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de devuelta en orden_desembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "devolucion_ref",
+     "tipo": "VARCHAR(80)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa devolucion ref en el modelo de orden_desembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), opcional, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "motivo_devolucion",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo devolucion en el modelo de orden_desembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -33668,7 +33710,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_bancaria_beneficiario, entrega_fondo. La referencian intento_desembolso. Reglas nombradas: uq_orden_desembolso_clave, ck_orden_desembolso_monto, ck_orden_desembolso_acreditada, uq_orden_desembolso_viva_por_entrega, ck_orden_desembolso_anulada.",
+   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_bancaria_beneficiario, entrega_fondo. La referencian intento_desembolso. Reglas nombradas: uq_orden_desembolso_clave, ck_orden_desembolso_monto, ck_orden_desembolso_acreditada, uq_orden_desembolso_viva_de_entrega, ck_orden_desembolso_anulada.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -54485,7 +54527,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "El pedido de un participante de salir del grupo antes de que termine.",
-    "negocio": "Convierte \"me voy\" en un proceso con número. liquidacionCalculada responde la pregunta económica: si ya aporté 6 períodos y todavía no cobré, ¿cuánto me corresponde? Si ya cobré y me quiero ir sin seguir aportando, ¿cuánto debo? Ese cálculo es la fuente de la mitad de los conflictos de un pasanaku y tiene que estar explícito. requiereReemplazo refleja la realidad: en la mayoría de los grupos no te podés ir sin dejar quién ocupe tu lugar, porque tu salida deja un hueco en la bolsa de todos los períodos restantes.",
+    "negocio": "Convierte \"me voy\" en un proceso con número. liquidacionCalculada responde la pregunta económica: si ya aporté 6 períodos y todavía no cobré, ¿cuánto me corresponde? Si ya cobré y me quiero ir sin seguir aportando, ¿cuánto debo? Ese cálculo es la fuente de la mitad de los conflictos de un pasanaku y tiene que estar explícito. requiereReemplazo refleja la realidad: en la mayoría de los grupos no te podés ir sin dejar quién ocupe tu lugar, porque tu salida deja un hueco en la bolsa de todos los períodos restantes. yaHabiaCobrado guarda si esa persona ya había cobrado su turno al irse. La posición no alcanza para saberlo: se puede quedar en cero sin haber cobrado. De eso depende de quién es la bolsa si el banco devuelve el pago. Vacío en los retiros de antes que no se pueden reconstruir: lo resuelve una persona.",
     "porQue": "Sin ella, la salida es un cambio de estado sin cálculo, sin aprobación y sin constancia de lo acordado."
    },
    "reglas": [
@@ -54608,6 +54650,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), opcional, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "ya_habia_cobrado",
+     "tipo": "BOOLEAN",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa ya habia cobrado en el modelo de solicitud_retiro.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "clave_idempotencia",
@@ -55464,6 +55516,16 @@
      "negocio": "Atributo que representa cobrado por en el modelo de turno.",
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "devuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de devuelto en turno.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
@@ -86549,9 +86611,10 @@
     "negocio": "Cuando alguien se va a mitad de ciclo, el turno que sigue cobra de menos y la plata de su propio turno queda en el grupo. Esta tabla dice a quién le toca cada peso y si ya lo recibió.",
     "porQue": "Si la plata no alcanza, el pago tiene que quedar a la vista y nunca figurar hecho. Sin la fila, lo que falta pagar no está escrito en ningún lado."
    },
-   "notaDeSistema": "Una fila por turno y otra por retiro (R-BIL-50). PAGADO exige su transacción. El importe sale del libro propio, no del aviso. No se borra.",
+   "notaDeSistema": "Una fila por turno y otra por retiro (R-BIL-50). PAGADO exige su transacción. El importe sale del libro propio, no del aviso. No se borra: si el banco devolvió esa entrega y ya no se hace de nuevo, completar su bolsa queda ANULADO.",
    "reglas": [
     "uq_reparto_del_cierre_referencia",
+    "ck_reparto_del_cierre_estado",
     "ck_reparto_del_cierre_pagado"
    ],
    "columnas": [
@@ -86713,7 +86776,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de transaccion_billetera. Reglas nombradas: uq_reparto_del_cierre_referencia, ck_reparto_del_cierre_pagado.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de transaccion_billetera. Reglas nombradas: uq_reparto_del_cierre_referencia, ck_reparto_del_cierre_estado, ck_reparto_del_cierre_pagado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -88418,7 +88481,7 @@
     "uq_tx_rescate_origen",
     "uq_tx_compra_mercado_origen",
     "uq_tx_compra_aliado_origen",
-    "uq_tx_entrega_origen",
+    "ix_tx_entrega_origen",
     "uq_tx_cobertura_origen",
     "ck_transaccion_billetera_moneda",
     "uq_transaccion_billetera_asiento",
@@ -88914,7 +88977,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, devolucion_de_movimiento, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, recarga_sin_acreditar, reparto_del_cierre, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, uq_tx_entrega_origen, uq_tx_cobertura_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ck_transferencia_con_asiento, ix_transaccion_ocurrida.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, devolucion_de_movimiento, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, recarga_sin_acreditar, reparto_del_cierre, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, ix_tx_entrega_origen, uq_tx_cobertura_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ck_transferencia_con_asiento, ix_transaccion_ocurrida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

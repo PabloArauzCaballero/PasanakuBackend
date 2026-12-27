@@ -637,7 +637,9 @@ COMMENT ON COLUMN grupos.traspaso_cupo.fecha IS '[NEGOCIO] Fecha calendario corr
 COMMENT ON COLUMN grupos.traspaso_cupo.revertido_en IS '[NEGOCIO] Marca temporal o fecha de revertido en `traspaso_cupo`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE grupos.solicitud_retiro IS '[NEGOCIO] El pedido de un participante de salir del grupo antes de que termine.. Convierte "me voy" en un proceso con número. `liquidacionCalculada` responde la pregunta económica: si ya aporté 6 períodos y todavía no cobré, ¿cuánto me corresponde? Si ya cobré y me quiero ir sin seguir aportando, ¿cuánto debo? Ese cálculo es la fuente de la mitad de los conflictos de un pasanaku y tiene que estar explícito.
 
-`requiereReemplazo` refleja la realidad: en la mayoría de los grupos no te podés ir sin dejar quién ocupe tu lugar, porque tu salida deja un hueco en la bolsa de todos los períodos restantes. [SISTEMA] Esquema `grupos`, servicio dueño `grupos`.';
+`requiereReemplazo` refleja la realidad: en la mayoría de los grupos no te podés ir sin dejar quién ocupe tu lugar, porque tu salida deja un hueco en la bolsa de todos los períodos restantes.
+
+`yaHabiaCobrado` guarda si esa persona ya había cobrado su turno al irse. La posición no alcanza para saberlo: se puede quedar en cero sin haber cobrado. De eso depende de quién es la bolsa si el banco devuelve el pago. Vacío en los retiros de antes que no se pueden reconstruir: lo resuelve una persona. [SISTEMA] Esquema `grupos`, servicio dueño `grupos`.';
 COMMENT ON COLUMN grupos.solicitud_retiro.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN grupos.solicitud_retiro.participante_id IS '[NEGOCIO] Referencia al miembro participante en el círculo de ahorro pasanaku. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `participante`, restricción UNIQUE.';
 COMMENT ON COLUMN grupos.solicitud_retiro.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(200), obligatoria (NOT NULL).';
@@ -649,6 +651,7 @@ COMMENT ON COLUMN grupos.solicitud_retiro.requiere_reemplazo IS '[NEGOCIO] Atrib
 COMMENT ON COLUMN grupos.solicitud_retiro.liquidacion_calculada IS '[NEGOCIO] Atributo que representa liquidacion calculada en el modelo de `solicitud_retiro`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.solicitud_retiro.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN grupos.solicitud_retiro.deuda_al_irse IS '[NEGOCIO] Atributo que representa deuda al irse en el modelo de `solicitud_retiro`. [SISTEMA] decimal(14,2), opcional, sensibilidad FINANCIERO.';
+COMMENT ON COLUMN grupos.solicitud_retiro.ya_habia_cobrado IS '[NEGOCIO] Atributo que representa ya habia cobrado en el modelo de `solicitud_retiro`. [SISTEMA] boolean, opcional.';
 COMMENT ON COLUMN grupos.solicitud_retiro.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
 COMMENT ON TABLE grupos.solicitud_ingreso IS '[NEGOCIO] La postulación de un usuario a un grupo abierto.. Es el filtro de entrada de los grupos públicos o por enlace. `puntajeCompatibilidad` y `evaluarAutomaticamente()` permiten que el sistema pre-evalúe: reputación suficiente, sin deuda abierta, capacidad declarada compatible con el aporte, sin restricciones vigentes (M1). El organizador —humano o digital— recibe la solicitud ya calificada en vez de tener que investigar a cada postulante. [SISTEMA] Esquema `grupos`, servicio dueño `grupos`.';
 COMMENT ON COLUMN grupos.solicitud_ingreso.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
@@ -757,6 +760,7 @@ COMMENT ON COLUMN grupos.turno.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe 
 COMMENT ON COLUMN grupos.turno.confirmado_en IS '[NEGOCIO] Marca temporal o fecha de confirmado en `turno`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN grupos.turno.entrega_id IS '[NEGOCIO] Identificador de referencia para el concepto de entrega en `turno`. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN grupos.turno.cobrado_por IS '[NEGOCIO] Atributo que representa cobrado por en el modelo de `turno`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN grupos.turno.devuelto_en IS '[NEGOCIO] Marca temporal o fecha de devuelto en `turno`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE grupos.sorteo_turnos IS '[NEGOCIO] El sorteo del orden de cobro, con esquema criptográfico *commit-reveal* verificable.. **Esta entidad existe por una sola razón: el orden de cobro es el punto de desconfianza número uno del pasanaku.** Todo el mundo sospecha que el organizador acomodó el sorteo para que él o su gente cobre primero. En el pasanaku presencial esto se resuelve sorteando delante de todos con papelitos en una bolsa. Digitalmente hay que reconstruir esa garantía.
 
 El mecanismo:
@@ -1439,6 +1443,7 @@ COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.metodo_verificacion IS '
 COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.verificada_en IS '[NEGOCIO] Marca temporal o fecha de verificada en `cuenta_bancaria_beneficiario`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.verificacion_ref IS '[NEGOCIO] Atributo que representa verificacion ref en el modelo de `cuenta_bancaria_beneficiario`. [SISTEMA] varchar(120), opcional.';
 COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.bloqueada_hasta IS '[NEGOCIO] Atributo que representa bloqueada hasta en el modelo de `cuenta_bancaria_beneficiario`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.en_espera_desde IS '[NEGOCIO] Atributo que representa en espera desde en el modelo de `cuenta_bancaria_beneficiario`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE entregas.orden_desembolso IS '[NEGOCIO] La instrucción concreta al proveedor de pagos para transferir el neto a la cuenta del beneficiario.. Separa la decisión (la entrega autorizada) de la ejecución (la transferencia). Eso importa porque una transferencia puede fallar, ser devuelta por el banco o quedar en proceso durante horas, **sin que eso signifique que la entrega deba recalcularse**. La entrega ya está decidida; lo que se reintenta es el desembolso.
 
 `glosa` es lo que el beneficiario ve en su extracto bancario. Que diga "Pasanaku Los Amigos - Periodo 7" en vez de un código interno es una diferencia real para que la persona reconozca de dónde vino la plata. [SISTEMA] Esquema `entregas`, servicio dueño `entregas`.';
@@ -1458,6 +1463,9 @@ COMMENT ON COLUMN entregas.orden_desembolso.anulada_por IS '[NEGOCIO] Atributo q
 COMMENT ON COLUMN entregas.orden_desembolso.anulada_en IS '[NEGOCIO] Marca temporal o fecha de anulada en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN entregas.orden_desembolso.motivo_anulacion IS '[NEGOCIO] Atributo que representa motivo anulacion en el modelo de `orden_desembolso`. [SISTEMA] varchar(300), opcional.';
 COMMENT ON COLUMN entregas.orden_desembolso.cancelacion_proveedor_ref IS '[NEGOCIO] Atributo que representa cancelacion proveedor ref en el modelo de `orden_desembolso`. [SISTEMA] varchar(80), opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.devuelta_en IS '[NEGOCIO] Marca temporal o fecha de devuelta en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.devolucion_ref IS '[NEGOCIO] Atributo que representa devolucion ref en el modelo de `orden_desembolso`. [SISTEMA] varchar(80), opcional, restricción UNIQUE.';
+COMMENT ON COLUMN entregas.orden_desembolso.motivo_devolucion IS '[NEGOCIO] Atributo que representa motivo devolucion en el modelo de `orden_desembolso`. [SISTEMA] varchar(40), opcional.';
 COMMENT ON TABLE entregas.intento_desembolso IS '[NEGOCIO] Cada ejecución de una orden de desembolso, con el resultado que devolvió el proveedor.. Guarda por qué falló y cuándo se puede reintentar (`reintentableEn`). Cuando el beneficiario reclama que no le llegó, el `mensajeProveedor` dice si fue "cuenta inexistente", "cuenta bloqueada" o "servicio no disponible" — tres diagnósticos que llevan a tres acciones distintas.
 
 `programarReintento()` implementa backoff: no tiene sentido reintentar cada segundo contra un banco caído. [SISTEMA] Esquema `entregas`, servicio dueño `entregas`.';

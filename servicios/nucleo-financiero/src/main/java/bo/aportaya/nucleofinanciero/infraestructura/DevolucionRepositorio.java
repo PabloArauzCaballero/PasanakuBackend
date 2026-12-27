@@ -62,6 +62,14 @@ public class DevolucionRepositorio {
                 solicitudDeRetiro);
     }
 
+    /** Si por ese retiro ya se cerro algun aporte: su deuda ya se desconto, y lo que llegue despues vuelve entero. */
+    public boolean yaLiquidado(DSLContext dsl, UUID solicitudDeRetiro) {
+        return dsl.fetchOne(
+                        "SELECT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento WHERE solicitud_retiro_id = ? AND via = 'CIERRE')",
+                        solicitudDeRetiro)
+                .get(0, Boolean.class);
+    }
+
     /** Las vias que devuelven con una transaccion propia. */
     public enum Via {
         REEMBOLSO,

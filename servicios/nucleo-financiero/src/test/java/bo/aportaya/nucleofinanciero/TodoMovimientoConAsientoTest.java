@@ -67,6 +67,7 @@ class TodoMovimientoConAsientoTest {
                     "CU13PagarAlAliado", "sin socio, nace con el; con socio, por evento (AsentarEnElMayorLoDelSocio)"),
             Map.entry("ConsumoDeDevolucionDelFondo", "uno solo por el total, que pide garantia por su evento"),
             Map.entry("CU14ReversarTransaccion", "nace con el contra-asiento del original, si el original tiene"),
+            Map.entry("ReversarConBilletera", "nace con el contra-asiento de la entrega que el banco devolvio"),
             Map.entry("CU13EjecutarConDestino", "nace con el, o se rechaza"),
             Map.entry("CU12AcreditarRescate", "nace con el; sin la cuenta se paga igual y el control lo informa"));
 

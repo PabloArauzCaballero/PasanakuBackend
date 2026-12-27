@@ -91,6 +91,44 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     }
 
     @Override
+    public Companero companero(ComoSeLoElige como, String valor) {
+        var pregunta = java.util.Map.of(como == ComoSeLoElige.ALIAS ? "alias" : "participanteId", valor);
+        try {
+            var r = resolucion
+                    .post()
+                    .uri("/grupos/participantes/companero")
+                    .headers(ClienteDeServicio::propagarElToken)
+                    .body(pregunta)
+                    .retrieve()
+                    .body(Identificado.class);
+            if (r == null || r.resultado() == null || (r.resultado() == Cuantas.UNA && r.usuarioId() == null)) {
+                throw sinRespuesta();
+            }
+            return new Companero(
+                    r.resultado(),
+                    r.resultado() == Cuantas.UNA ? Optional.of(r.usuarioId()) : Optional.empty(),
+                    Optional.ofNullable(r.nombreEnElGrupo()),
+                    Optional.ofNullable(r.grupoNombre()));
+        } catch (RestClientResponseException respondio) {
+            int estado = respondio.getStatusCode().value();
+            if (estado == 400 || estado == 422) {
+                return Companero.ninguna();
+            }
+            if (estado != 404) {
+                throw sinRespuesta();
+            }
+        } catch (RestClientException corte) {
+            throw sinRespuesta();
+        }
+        // Un `grupos` de antes de la condicion 159 no tiene esa ruta: por el nombre se resuelve como hasta ahora.
+        return como == ComoSeLoElige.ALIAS
+                ? usuarioDelAlias(valor)
+                        .map(u -> new Companero(Cuantas.UNA, Optional.of(u), Optional.empty(), Optional.empty()))
+                        .orElseGet(Companero::ninguna)
+                : Companero.ninguna();
+    }
+
+    @Override
     public boolean tieneObligacionesAbiertas(UUID usuarioId) {
         try {
             return compromisosDe(usuarioId)
@@ -179,6 +217,9 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                 .map(a -> a.gruposActivos() > 0)
                 .orElse(true);
     }
+
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    private record Identificado(Cuantas resultado, UUID usuarioId, String nombreEnElGrupo, String grupoNombre) {}
 
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Alias(boolean existe, UUID usuarioId) {}

@@ -42,6 +42,17 @@ END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_referencia_proveedor
   ON entregas.orden_desembolso (referencia_proveedor);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'entregas' AND c.relname = 'uq_orden_desembolso_devolucion_ref'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX entregas.uq_orden_desembolso_devolucion_ref;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_devolucion_ref
+  ON entregas.orden_desembolso (devolucion_ref);
+
 CREATE INDEX IF NOT EXISTS ix_intento_desembolso_orden_desembolso_id
   ON entregas.intento_desembolso (orden_desembolso_id);
 

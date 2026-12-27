@@ -13,10 +13,8 @@ import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 
@@ -37,6 +35,7 @@ final class LecturaDeMovimientos {
     static final String RECARGO_POR_DEVOLVER = "aportaya.aportes.recargo_por_devolver";
     static final String ENTREGA_ACREDITADA = "aportaya.entregas.desembolso_acreditado";
     static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
+    static final String ENTREGA_DEVUELTA = "aportaya.entregas.desembolso_devuelto";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
     static final String CUENTA_EN_REVISION = "aportaya.entregas.cuenta_destino_revision_pedida";
     static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
@@ -84,6 +83,7 @@ final class LecturaDeMovimientos {
                     case ENTREGA_ACREDITADA ->
                         deDinero("ENTREGA_ACREDITADA", "usuarioId", "entregaId", cuerpo, agregado);
                     case ENTREGA_RECHAZADA -> LecturaDeRechazos.entrega(cuerpo, agregado);
+                    case ENTREGA_DEVUELTA -> LecturaDeRechazos.devuelta(cuerpo, agregado);
                     case CUENTA_REGISTRADA ->
                         List.of(new Aviso(
                                 "CUENTA_DE_RETIRO_REGISTRADA",
@@ -119,7 +119,7 @@ final class LecturaDeMovimientos {
                     case ENTREGA_EN_ESPERA -> aSuPersona("ENTREGA_EN_ESPERA", cuerpo);
                     case PAGO_PEDIDO -> aSuPersona("ENTREGA_DESTRABADA", cuerpo);
                     case GRUPO_INICIADO -> LecturaDelGrupo.completo(cuerpo);
-                    case TURNOS -> deTurnos(cuerpo);
+                    case TURNOS -> LecturaDelGrupo.turnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
         Instant ocurridoEn = ocurridoEn(registro);
@@ -216,38 +216,6 @@ final class LecturaDeMovimientos {
         List<Aviso> avisos = new ArrayList<>();
         cuerpo.path("usuarioIds")
                 .forEach(id -> avisos.add(new Aviso("PASANAKU_TERMINADO", UUID.fromString(id.asText()), Map.of())));
-        return avisos;
-    }
-
-    /**
-     * Los turnos de un grupo recien ordenado: un aviso por persona, con todos los suyos. Un evento con UN solo turno es un
-     * cambio de titular (el grupo mas chico tiene tres cupos): quienes lo acordaron ya lo saben.
-     */
-    private static List<Aviso> deTurnos(JsonNode cuerpo) {
-        JsonNode turnos = cuerpo.path("turnos");
-        if (!turnos.isArray()) {
-            throw new IllegalArgumentException("turnos no cumple el pacto");
-        }
-        if (turnos.size() <= 1) {
-            return List.of();
-        }
-        Map<UUID, TreeSet<Integer>> porPersona = new LinkedHashMap<>();
-        for (JsonNode turno : turnos) {
-            int numero = turno.path("numero").asInt();
-            if (numero < 1 || numero > turnos.size()) {
-                throw new IllegalArgumentException("El numero de turno no cumple el pacto");
-            }
-            if (turno.hasNonNull("titularUsuarioId")) { // pacto v1: sin el usuario no se adivina de quien es
-                porPersona
-                        .computeIfAbsent(uuid(turno, "titularUsuarioId"), u -> new TreeSet<>())
-                        .add(numero);
-            }
-        }
-        List<Aviso> avisos = new ArrayList<>();
-        porPersona.forEach((usuario, suyos) -> avisos.add(new Aviso(
-                "TURNO_ASIGNADO",
-                usuario,
-                Map.of("turno", VariablesDelAviso.enumerar(suyos), "total", String.valueOf(turnos.size())))));
         return avisos;
     }
 

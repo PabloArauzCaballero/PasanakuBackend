@@ -73,6 +73,20 @@ public class Consultas {
         return usuarios.stream().findFirst().map(bo.aportaya.grupos.dominio.Companero::usuarioId);
     }
 
+    /** CU-12 (condicion 159): cero, una o mas de una persona. Nunca elige entre varias. */
+    @Transactional(readOnly = true)
+    public java.util.List<bo.aportaya.grupos.dominio.Companero> companeros(
+            Optional<String> alias, Optional<UUID> participante, ContextoSesion ctx) {
+        if (participante.isPresent()) {
+            UUID[] queVe = datos.conContexto(ctx, companeros::participacionesQueVe);
+            return datos
+                    .conContexto(sistema(ctx), dsl -> companeros.elDe(dsl, queVe, participante.get(), ctx.usuarioId()))
+                    .stream()
+                    .toList();
+        }
+        return alias.map(nombre -> porNombre(nombre, false, ctx)).orElseGet(java.util.List::of);
+    }
+
     private java.util.List<bo.aportaya.grupos.dominio.Companero> porNombre(
             String nombre, boolean conmigo, ContextoSesion ctx) {
         UUID[] queVe = datos.conContexto(ctx, companeros::participacionesQueVe);

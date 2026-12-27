@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
  * integracion verificada.
  *
  * <p>Formato del cuerpo (propio del doble): {@code {"eventoId","ordenId","exitoso","referencia","codigoError",
- * "mensaje","monto","moneda"}}. Cualquier campo obligatorio ausente o mal formado es {@link AvisoIlegible}; nunca se
+ * "mensaje","monto","moneda","tipo"}}; sin {@code tipo} es un pago. Cualquier campo obligatorio ausente o mal formado es {@link AvisoIlegible}; nunca se
  * adivina un valor. El secreto sale de la configuracion y es obligatorio: sin el, el servicio no arranca.
  */
 @Component
@@ -64,8 +64,15 @@ public class ProveedorDeDesembolsoSimulado implements ProveedorDeDesembolso {
             throw new AvisoIlegible("exitoso debe ser booleano");
         }
         boolean exitoso = raiz.get("exitoso").asBoolean();
+        Tipo tipo = tipoDe(raiz);
+        if (tipo == Tipo.DEVOLUCION && exitoso) {
+            throw new AvisoIlegible("una devolucion no es un pago exitoso");
+        }
+        if (tipo == Tipo.DEVOLUCION) {
+            texto(raiz, "codigoError");
+        }
         Dinero monto = null;
-        if (exitoso) {
+        if (exitoso || tipo == Tipo.DEVOLUCION) {
             try {
                 monto = Dinero.de(new BigDecimal(texto(raiz, "monto")), Moneda.valueOf(texto(raiz, "moneda")));
             } catch (IllegalArgumentException e) {
@@ -82,7 +89,19 @@ public class ProveedorDeDesembolsoSimulado implements ProveedorDeDesembolso {
                 raiz.path("referencia").asText(null),
                 raiz.path("codigoError").asText(null),
                 raiz.path("mensaje").asText(null),
-                monto);
+                monto,
+                tipo);
+    }
+
+    private static Tipo tipoDe(JsonNode raiz) throws AvisoIlegible {
+        if (!raiz.hasNonNull("tipo")) {
+            return Tipo.PAGO;
+        }
+        try {
+            return Tipo.valueOf(texto(raiz, "tipo"));
+        } catch (IllegalArgumentException e) {
+            throw new AvisoIlegible("tipo desconocido");
+        }
     }
 
     private static String texto(JsonNode raiz, String campo) throws AvisoIlegible {

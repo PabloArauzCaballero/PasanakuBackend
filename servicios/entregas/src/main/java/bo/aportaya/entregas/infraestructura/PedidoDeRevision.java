@@ -27,9 +27,9 @@ public final class PedidoDeRevision {
      *
      * <p>La precondicion va en la escritura: una PENDIENTE, EN_REVISION o VERIFICADA no cambia, y devuelve vacio. El numero, el
      * titular, si es la principal y el enfriamiento no se tocan; la decision RECHAZADA queda en {@code verificacion_ref} y en su fila
-     * append-only.
+     * append-only. Espera en la cola desde {@code ahora}: el pedido, no el registro.
      */
-    public static Optional<String> aplicar(DSLContext dsl, UUID cuentaId, Datos pedida) {
+    public static Optional<String> aplicar(DSLContext dsl, UUID cuentaId, Datos pedida, OffsetDateTime ahora) {
         var revisable = DSL.exists(decisionesDe(cuentaId)
                 .and(DSL.field("d.decision", String.class).eq("RECHAZADA"))
                 .and(DSL.field("d.id").cast(String.class).eq(DSL.field("c.verificacion_ref", String.class))));
@@ -47,6 +47,7 @@ public final class PedidoDeRevision {
                 .set(DSL.field("entidad_financiera", String.class), pedida.entidad())
                 .set(DSL.field("tipo_cuenta", String.class), pedida.tipo())
                 .set(DSL.field("moneda", String.class), pedida.moneda())
+                .set(DSL.field("en_espera_desde", OffsetDateTime.class), ahora)
                 .where(DSL.field("c.id", UUID.class).eq(cuentaId))
                 .and(DSL.field("c.estado_verificacion", String.class).eq("RECHAZADA"))
                 .and(revisable.or(DSL.notExists(decisionesDe(cuentaId))))

@@ -767,6 +767,7 @@ entity "solicitud_retiro" as retiro {
   liquidacion_calculada : DECIMAL(14,2)
   moneda : CHAR(3) <<NULL>>
   deuda_al_irse : DECIMAL(14,2) <<NULL>>
+  ya_habia_cobrado : BOOLEAN <<NULL>>
   clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
@@ -886,6 +887,7 @@ entity "turno" as turno {
   confirmado_en : TIMESTAMPTZ <<NULL>>
   entrega_id : UUID <<NULL, polimorfica>>
   cobrado_por : UUID <<NULL, polimorfica>>
+  devuelto_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "sorteo_turnos" as sorteo {

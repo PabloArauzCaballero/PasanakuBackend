@@ -805,9 +805,33 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_mercado_origen
 -- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_aliado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
--- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue.
-CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_entrega_origen
+-- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue; salvo que el banco haya devuelto
+-- la salida anterior, que se sabe porque su asiento tiene contra-asiento. Un indice no puede mirar otra fila: es un
+-- trigger, con el mismo candado por origen que toma quien asienta, para que dos salidas simultaneas no pasen juntas.
+DROP INDEX IF EXISTS uq_tx_entrega_origen;
+CREATE INDEX IF NOT EXISTS ix_tx_entrega_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO';
+
+CREATE OR REPLACE FUNCTION fn_bil_una_salida_por_entrega() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('mayor:ENTREGA:' || NEW.origen_id::text, 0));
+  IF EXISTS (
+    SELECT 1 FROM transaccion_billetera t
+     WHERE t.tipo = 'ENTREGA_DE_FONDO' AND t.origen_id = NEW.origen_id
+       AND NOT EXISTS (SELECT 1 FROM asiento_contable r WHERE r.asiento_reversa_id = t.asiento_contable_id)
+  ) THEN
+    RAISE EXCEPTION 'R-BIL-24: la entrega % ya salio de la billetera del grupo y esa salida no fue devuelta', NEW.origen_id
+      USING ERRCODE = 'unique_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_tx_una_salida_por_entrega ON transaccion_billetera;
+CREATE TRIGGER tg_tx_una_salida_por_entrega
+  BEFORE INSERT ON transaccion_billetera
+  FOR EACH ROW WHEN (NEW.tipo = 'ENTREGA_DE_FONDO')
+  EXECUTE FUNCTION fn_bil_una_salida_por_entrega();
+
 -- Y una cobertura sale del fondo hacia el grupo una sola vez.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_cobertura_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COBERTURA_GARANTIA';
@@ -4973,6 +4997,10 @@ CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
 -- R-BIL-50 · el reparto al terminar el grupo (CU-215)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reparto_del_cierre_referencia
   ON reparto_del_cierre (tipo, referencia_id);
+-- La tabla existe desde antes de ANULADO: CREATE TABLE no la toca y la lista vieja no lo admite.
+ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_estado;
+ALTER TABLE reparto_del_cierre
+  ADD CONSTRAINT ck_reparto_del_cierre_estado CHECK (estado IN ('PENDIENTE', 'PAGADO', 'ANULADO'));
 ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_pagado;
 ALTER TABLE reparto_del_cierre
   ADD CONSTRAINT ck_reparto_del_cierre_pagado CHECK (
@@ -5626,10 +5654,27 @@ ALTER TABLE orden_desembolso
 -- la entrega. Cambia el predicado, asi que el indice va con nombre nuevo y el anterior se retira (un
 -- CREATE ... IF NOT EXISTS no le cambia el predicado a uno que ya existe). RETENIDA sigue viva: una orden con la
 -- cuenta en duda no deja emitir otra hasta que alguien la resuelva.
+-- Una orden DEVUELTA_POR_BANCO tampoco es viva: la plata volvio y la entrega se paga con otra. Mismo cuidado con el nombre.
 DROP INDEX IF EXISTS uq_orden_desembolso_entrega_viva;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_por_entrega
+DROP INDEX IF EXISTS uq_orden_desembolso_viva_por_entrega;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_de_entrega
   ON orden_desembolso (entrega_id)
-  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'));
+  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA', 'DEVUELTA_POR_BANCO'));
+
+-- R-DES-10 · los datos de la devolucion van con ella y solo con ella; y es final: una orden devuelta no vuelve a pagar.
+-- NOT VALID: el estado existia desde antes sin estos datos y hay bases con filas asi (las semillas de dev y volumen); obliga
+-- a toda fila nueva y no rompe la actualizacion. Se agrega solo si no existe, para no deshacer un VALIDATE posterior.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_orden_desembolso_devuelta') THEN
+    ALTER TABLE orden_desembolso
+      ADD CONSTRAINT ck_orden_desembolso_devuelta CHECK (
+            (estado = 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NOT NULL AND devolucion_ref IS NOT NULL AND motivo_devolucion IS NOT NULL)
+         OR (estado <> 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NULL AND devolucion_ref IS NULL AND motivo_devolucion IS NULL)) NOT VALID;
+  END IF;
+END $$;
 
 -- R10-18 · quien anulo, cuando y por que van con la anulacion (pedida o hecha, R10-23), y solo con ella.
 ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_anulada;
@@ -5697,11 +5742,69 @@ END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
 -- llego al proveedor (intento PENDIENTE o TIMEOUT) no pasa a CANCELADA sin la referencia de la cancelacion que el
 -- proveedor confirmo, ni con un pago informado: nunca dos pagos. R10-33: tampoco pasa a RECHAZADA (que libera la
 -- entrega y deja emitir otra orden): con un intento PENDIENTE o TIMEOUT la orden queda RETENIDA hasta conciliar.
+-- R-DES-10 · una orden devuelta se libera solo cuando cada pago hecho o posible tiene su devolucion. Es la unica definicion: la usan
+-- el servicio y el disparador. Pagos hechos: los intentos EXITOSO o las referencias de pago informadas (la de la orden y las que
+-- quedaron en incidencias), lo que sea mas. Pagos posibles: los intentos PENDIENTE y TIMEOUT. Devoluciones: referencias distintas,
+-- de esta orden y por su importe; la repetida no suma. Un pago informado por otro importe frena por su lado: ninguna devolucion, ni de
+-- mas, lo compensa, hasta que una persona cierre su incidencia. La cuenta es greatest(hechos + posibles - devoluciones, 0) + los de
+-- otro importe abiertos.
+CREATE OR REPLACE FUNCTION entregas.fn_des_pagos_sin_devolver(p_orden UUID, p_devolucion TEXT) RETURNS INTEGER AS $$
+  WITH orden AS (
+    SELECT o.id, o.entrega_id, o.referencia_proveedor, o.devolucion_ref FROM entregas.orden_desembolso o WHERE o.id = p_orden
+  ), avisos AS (
+    SELECT e.valor ->> 'referenciaProveedor' AS referencia, coalesce(e.valor ->> 'hecho', 'PAGO') AS hecho, i.tipo,
+           i.estado NOT IN ('RESUELTA', 'CERRADA') AS abierta
+      FROM orden o
+      JOIN entregas.incidencia_entrega i ON i.entrega_id = o.entrega_id
+      CROSS JOIN LATERAL jsonb_array_elements(
+             CASE WHEN jsonb_typeof(i.evidencias) = 'array' THEN i.evidencias ELSE '[]'::jsonb END) AS e(valor)
+     WHERE e.valor ->> 'ordenId' = p_orden::text AND e.valor ->> 'referenciaProveedor' IS NOT NULL
+  ), pagos AS (
+    SELECT o.referencia_proveedor AS referencia FROM orden o WHERE o.referencia_proveedor IS NOT NULL
+    UNION
+    SELECT a.referencia FROM avisos a
+     WHERE a.hecho = 'PAGO_DE_OTRO_IMPORTE'
+        OR (a.hecho = 'PAGO' AND a.tipo IN ('CUENTA_DESTINO_NO_VERIFICADA', 'MONTO_NO_COINCIDE', 'ENTREGA_DUPLICADA'))
+  ), informadas AS (
+    SELECT p_devolucion AS referencia WHERE p_devolucion IS NOT NULL
+    UNION
+    SELECT a.referencia FROM avisos a WHERE a.hecho = 'DEVOLUCION'
+  ), devoluciones AS (
+    SELECT o.devolucion_ref AS referencia FROM orden o WHERE o.devolucion_ref IS NOT NULL
+    UNION
+    -- Cuenta la de esta orden y por su importe: no la que tambien vino por otro importe, ni la que el banco ya uso en otra orden.
+    SELECT d.referencia FROM informadas d
+     WHERE NOT EXISTS (SELECT 1 FROM avisos a WHERE a.referencia = d.referencia AND a.hecho = 'DEVOLUCION_DE_OTRO_IMPORTE')
+       AND NOT EXISTS (SELECT 1 FROM entregas.orden_desembolso x WHERE x.devolucion_ref = d.referencia AND x.id <> p_orden)
+       AND NOT EXISTS (SELECT 1 FROM entregas.incidencia_entrega x
+                         CROSS JOIN LATERAL jsonb_array_elements(
+                                CASE WHEN jsonb_typeof(x.evidencias) = 'array' THEN x.evidencias ELSE '[]'::jsonb END) AS e(valor)
+                        WHERE e.valor ->> 'referenciaProveedor' = d.referencia AND e.valor ->> 'ordenId' <> p_orden::text
+                          AND e.valor ->> 'hecho' LIKE 'DEVOLUCION%')
+  ), intentos AS (
+    SELECT count(*) FILTER (WHERE i.resultado = 'EXITOSO') AS hechos,
+           count(*) FILTER (WHERE i.resultado IN ('PENDIENTE', 'TIMEOUT')) AS posibles
+      FROM entregas.intento_desembolso i WHERE i.orden_desembolso_id = p_orden
+  )
+  SELECT (greatest(greatest(i.hechos, (SELECT count(*) FROM pagos)) + i.posibles - (SELECT count(*) FROM devoluciones), 0)
+          -- Un pago de otro importe frena por su lado: una devolucion de mas no lo compensa. Lo cierra una persona.
+          + (SELECT count(*) FROM avisos a
+              WHERE a.abierta AND (a.hecho = 'PAGO_DE_OTRO_IMPORTE' OR (a.hecho = 'PAGO' AND a.tipo = 'MONTO_NO_COINCIDE'))))::integer
+    FROM intentos i
+$$ LANGUAGE sql STABLE;
+
 CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
 DECLARE v_motivo TEXT; v_ejecutor UUID;
 BEGIN
   IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
     RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.estado = 'DEVUELTA_POR_BANCO' THEN
+    RAISE EXCEPTION 'R-DES-10: el banco devolvio la orden %: se paga con otra orden', NEW.id;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.estado = 'DEVUELTA_POR_BANCO'
+     AND entregas.fn_des_pagos_sin_devolver(NEW.id, NEW.devolucion_ref) > 0 THEN
+    RAISE EXCEPTION 'R-DES-10: la orden % tiene pagos hechos o posibles sin su devolucion: no se libera sin conciliar', NEW.id;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
      AND EXISTS (SELECT 1 FROM intento_desembolso i
@@ -7275,6 +7378,10 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos' AS consumidor
       FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.desembolso_acreditado' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
     UNION ALL
+    -- El contra-asiento de una entrega que el banco devolvio.
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.entrega_reversada' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
       FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devengada' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
     UNION ALL
@@ -7593,6 +7700,8 @@ CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_dinero ON tarifas.evento_dominio (o
   WHERE tipo IN ('tarifas.comision_devengada', 'tarifas.comision_devuelta');
 CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_dinero ON entregas.evento_dominio (ocurrido_en)
   WHERE tipo = 'entregas.desembolso_acreditado';
+CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_reversada ON entregas.evento_dominio (ocurrido_en)
+  WHERE tipo = 'entregas.entrega_reversada';
 CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.evento_dominio (ocurrido_en)
   WHERE tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado', 'nucleo_financiero.transaccion_reversada');
 -- ALR-61: los debitos de cuotas, que se miran todos.
@@ -9271,6 +9380,9 @@ CREATE INDEX IF NOT EXISTS ix_revision_kyc_vencidas ON revision_periodica_kyc (f
   WHERE estado <> 'EJECUTADA';
 CREATE INDEX IF NOT EXISTS ix_ddd_por_vencer ON debida_diligencia (vence_en)
   WHERE estado = 'COMPLETA';
+-- CU-18 · la cola del operador: la cuenta destino que mas espera, primero (sin fecha = anterior a guardarla)
+CREATE INDEX IF NOT EXISTS ix_cuenta_benef_por_verificar ON cuenta_bancaria_beneficiario (en_espera_desde NULLS FIRST, id)
+  WHERE estado_verificacion IN ('PENDIENTE','EN_REVISION');
 
 -- Extracto y auditoría de dinero
 CREATE INDEX IF NOT EXISTS ix_movimiento_cuenta_fecha

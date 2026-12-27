@@ -371,6 +371,14 @@ Entonces el primero ve un solo aviso y el segundo no lo ve, no lo cuenta ni lo p
 Dado un aviso dirigido a un permiso que una persona ya marcó
 Cuando lo mira otra con el mismo permiso
 Entonces figura leído también para ella y conserva quién lo leyó primero
+
+Dado un cobro que el banco devolvió porque la cuenta está cerrada
+Cuando notificaciones lo consume
+Entonces el beneficiario recibe una sola vez qué corregir y que su plata sigue reservada
+
+Dado un cobro devuelto y vuelto a pagar
+Cuando se acredita el segundo pago
+Entonces el beneficiario también recibe ese aviso
 ```
 
 ## Ver también

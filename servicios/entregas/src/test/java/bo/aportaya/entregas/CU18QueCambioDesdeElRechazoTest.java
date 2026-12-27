@@ -68,7 +68,10 @@ class CU18QueCambioDesdeElRechazoTest extends BaseDeCorreccion {
                 .conContexto(
                         contextoDe(c.titularId()),
                         d -> PedidoDeRevision.aplicar(
-                                d, c.cuentaId(), new PedidoDeRevision.Datos("Otro banco", "CORRIENTE", "USD"))));
+                                d,
+                                c.cuentaId(),
+                                new PedidoDeRevision.Datos("Otro banco", "CORRIENTE", "USD"),
+                                java.time.OffsetDateTime.now())));
         assertThat(quedo).isEmpty();
         assertThat(datos(c.cuentaId())).isEqualTo(antes);
     }

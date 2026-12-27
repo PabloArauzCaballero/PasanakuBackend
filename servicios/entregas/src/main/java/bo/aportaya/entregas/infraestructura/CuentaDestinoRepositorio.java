@@ -79,7 +79,8 @@ public class CuentaDestinoRepositorio {
             String titularNombre,
             String titularDocumento,
             String moneda,
-            boolean esPrincipal) {
+            boolean esPrincipal,
+            OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
@@ -96,6 +97,7 @@ public class CuentaDestinoRepositorio {
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("es_principal", Boolean.class), esPrincipal)
                 .set(DSL.field("estado_verificacion", String.class), "PENDIENTE")
+                .set(DSL.field("en_espera_desde", OffsetDateTime.class), ahora)
                 .execute();
         return id;
     }

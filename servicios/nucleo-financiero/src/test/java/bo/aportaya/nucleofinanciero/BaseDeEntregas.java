@@ -7,6 +7,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeReembolsos;
 import bo.aportaya.nucleofinanciero.aplicacion.ReembolsoEjecutado;
+import bo.aportaya.nucleofinanciero.aplicacion.ReversarConBilletera;
 import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
 import bo.aportaya.nucleofinanciero.infraestructura.AporteAplicadoRepositorio;
@@ -15,6 +16,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.AsientosSinBilleteraReposito
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -32,6 +34,7 @@ abstract class BaseDeEntregas extends BaseDeAportes {
 
     protected static final ObjectMapper JSON = new ObjectMapper();
     protected static AsentarConBilletera entregas;
+    protected static ReversarConBilletera devueltas;
     protected static ConsumoDeAsientos soloAsiento;
     protected static ConsumoDeReembolsos reembolsos;
 
@@ -56,19 +59,30 @@ abstract class BaseDeEntregas extends BaseDeAportes {
                 Reloj.delSistema());
         soloAsiento = new ConsumoDeAsientos(
                 new Datos(dsl), registrar, new AsientoRepositorio(), new CuentaContableRepositorio(), logicas);
+        var billeteras = new BilleterasDelHecho(
+                new CuentaBilleteraRepositorio(),
+                new DestinoRepositorio(),
+                new CuentaContableRepositorio(),
+                logicas,
+                new Outbox("nucleo_financiero"),
+                Reloj.delSistema(),
+                puente);
+        devueltas = new ReversarConBilletera(
+                new Datos(dsl),
+                soloAsiento,
+                new AsientoRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                billeteras,
+                new AsientosSinBilleteraRepositorio(),
+                new ReversoRepositorio(),
+                libroReal,
+                Reloj.delSistema());
         entregas = new AsentarConBilletera(
                 new Datos(dsl),
                 soloAsiento,
                 new AsientoRepositorio(),
                 new CuentaBilleteraRepositorio(),
-                new BilleterasDelHecho(
-                        new CuentaBilleteraRepositorio(),
-                        new DestinoRepositorio(),
-                        new CuentaContableRepositorio(),
-                        logicas,
-                        new Outbox("nucleo_financiero"),
-                        Reloj.delSistema(),
-                        puente),
+                billeteras,
                 new AsientosSinBilleteraRepositorio(),
                 libroReal,
                 Reloj.delSistema());
@@ -100,6 +114,29 @@ abstract class BaseDeEntregas extends BaseDeAportes {
             partida(partidas.addObject(), "FONDO_DE_GARANTIA", "0.00", alFondo);
         }
         return new EventoRecibido(UUID.randomUUID(), HechoConBilletera.ENTREGA.evento(), UUID.randomUUID(), carga);
+    }
+
+    protected static EventoRecibido pago(UUID entrega, UUID grupo, int numero, String neto, String alFondo) {
+        var evento = entrega(entrega, grupo, neto, alFondo);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) evento.carga()).put("numeroDePago", numero);
+        return evento;
+    }
+
+    /** Las partidas del pago con debe y haber intercambiados, como {@code AsientoDeEntrega.inverso()} de entregas. */
+    protected static EventoRecibido devolucion(UUID entrega, UUID grupo, int numero, String neto, String alFondo) {
+        com.fasterxml.jackson.databind.node.ObjectNode carga =
+                pago(entrega, grupo, numero, neto, alFondo).carga().deepCopy();
+        carga.at("/asiento/partidas").forEach(p -> {
+            String debe = p.get("debe").asText();
+            ((com.fasterxml.jackson.databind.node.ObjectNode) p)
+                    .put("debe", p.get("haber").asText())
+                    .put("haber", debe);
+        });
+        return new EventoRecibido(UUID.randomUUID(), ReversarConBilletera.EVENTO, UUID.randomUUID(), carga);
+    }
+
+    protected static AsentarConBilletera.Salida devolver(EventoRecibido e) {
+        return conRolReal(() -> devueltas.procesar(e));
     }
 
     protected static void partida(

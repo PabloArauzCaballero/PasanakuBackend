@@ -20,6 +20,7 @@ final class LecturasDelDetalle {
                         """
                         SELECT c.numero, c.id AS cupo_id, c.estado AS estado_cupo,
                                p.usuario_id,
+                               CASE WHEN p.estado = 'ACTIVO' AND p.usuario_id <> ? THEN p.id END AS transferible,
                         """
                                 + NombreVisible.DE_P
                                 + """
@@ -39,6 +40,7 @@ final class LecturasDelDetalle {
                          ORDER BY c.numero
                         """,
                         usuarioId,
+                        usuarioId,
                         grupoId)
                 .map(f -> new ConsultarDetalleDelGrupo.Integrante(
                         f.get("numero", Integer.class),
@@ -49,7 +51,8 @@ final class LecturasDelDetalle {
                                 f.get("estado_cupo", String.class), f.get("estado", String.class)),
                         Boolean.TRUE.equals(f.get("es_organizador", Boolean.class)),
                         Boolean.TRUE.equals(f.get("soy_yo", Boolean.class)),
-                        f.get("turno", Integer.class)));
+                        f.get("turno", Integer.class),
+                        f.get("transferible", UUID.class)));
     }
 
     /** Si el participante tiene un cupo RESERVADO u OCUPADO. */

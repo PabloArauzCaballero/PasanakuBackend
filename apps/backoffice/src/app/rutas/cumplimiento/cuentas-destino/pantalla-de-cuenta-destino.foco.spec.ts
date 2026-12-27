@@ -8,15 +8,14 @@ import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
 import { Sesion } from '../../../nucleo/sesion'
-import { boton, CODIGO, CUENTA, firmarCuenta, GW, llenar, mirar, MOTIVO, URL, vista } from './cuenta-destino.pruebas'
+import { boton, CODIGO, FILA, firmarCuenta, GW, llenar, mirar, MOTIVO, URL, vista } from './cuenta-destino.pruebas'
 import { PantallaDeCuentaDestino } from './pantalla-de-cuenta-destino'
 import { textosCuentaDestino as T } from './textos'
 
-const OTRA = CUENTA.replace('c0', 'd1')
 const EN_REVISION = { ...vista, estado: 'EN_REVISION', entidadFinanciera: 'Otro banco', moneda: 'USD' }
 
-/** P-25 · dónde queda el foco, de qué cuenta es el error y qué cambió desde el rechazo **[UI contra HTTP simulado]**. */
-describe('PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se revisa', () => {
+/** P-25 · dónde queda el foco, el error de la cuenta y qué cambió desde el rechazo **[UI contra HTTP simulado]**. */
+describe('PantallaDeCuentaDestino · foco, error de la cuenta y rechazo que se revisa', () => {
   let http: HttpTestingController
   beforeEach(() => {
     olvidarIntentos()
@@ -33,21 +32,40 @@ describe('PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se rev
 
   async function abrir() {
     const f = TestBed.createComponent(PantallaDeCuentaDestino)
+    f.componentRef.setInput('cuenta', FILA)
     document.body.append(f.nativeElement as HTMLElement)
     f.detectChanges()
     await f.whenStable()
     return { f, el: f.nativeElement as HTMLElement }
   }
 
-  it('correcto: al traer la cuenta el foco queda en sus datos', async () => {
+  /** El primer pedido falla: queda a la vista el botón para pedir los datos. */
+  async function sinDatos(f: Awaited<ReturnType<typeof abrir>>['f'], codigo = 'AP-GW-503', status = 503) {
+    http.expectOne(URL).flush({ codigo, mensaje: 'crudo', trazaId: 't' }, { status, statusText: 'x' })
+    await f.whenStable()
+  }
+
+  it('correcto: los datos que llegan solos al abrir no sacan el foco del título', async () => {
     const { f, el } = await abrir()
+    const titulo = el.querySelector('h1') as HTMLElement
+    titulo.setAttribute('tabindex', '-1')
+    titulo.focus()
+    await mirar(f, http)
+    expect(el.querySelector('[data-testid=datos-de-la-cuenta]')).toBeTruthy()
+    expect(document.activeElement).toBe(titulo)
+  })
+
+  it('correcto: al pedirlos con el botón el foco queda en los datos', async () => {
+    const { f, el } = await abrir()
+    await sinDatos(f)
+    boton(el, T.mirar)!.focus()
     await mirar(f, http)
     expect(document.activeElement).toBe(el.querySelector('[data-testid=datos-de-la-cuenta]'))
   })
 
   it('límite: si la persona ya pasó a otro campo mientras se buscaba, el foco no se le quita', async () => {
     const { f, el } = await abrir()
-    llenar(f, { cuenta: CUENTA })
+    await sinDatos(f)
     boton(el, T.mirar)!.click()
     const motivo = el.querySelector('textarea') as HTMLTextAreaElement
     motivo.focus()
@@ -71,22 +89,20 @@ describe('PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se rev
     expect(await axe(el)).toHaveNoViolations()
   })
 
-  it('inválido: el error de una cuenta recibe el foco y no queda debajo de otra', async () => {
+  it('inválido: si al pedirlos con el botón fallan, el error recibe el foco', async () => {
     const { f, el } = await abrir()
-    llenar(f, { cuenta: CUENTA })
+    await sinDatos(f)
+    boton(el, T.mirar)!.focus()
     boton(el, T.mirar)!.click()
-    http.expectOne(URL).flush({ codigo: 'AP-CU18-04', mensaje: 'crudo', trazaId: 't' }, { status: 404, statusText: 'x' })
-    await f.whenStable()
+    await sinDatos(f, 'AP-CU18-04', 404)
     const error = el.querySelector('[data-foco=mirada]')
     expect(error?.textContent).toContain(T.errores.noExiste)
     expect(document.activeElement).toBe(error)
-    llenar(f, { cuenta: OTRA })
-    expect(el.textContent).not.toContain(T.errores.noExiste)
   })
 
   it('correcto: en una revisión dice el motivo del rechazo y qué cambió, sin lo que quedó igual', async () => {
     const { f, el } = await abrir()
-    await mirar(f, http, CUENTA, { ...EN_REVISION, rechazoPrevio: { motivo: 'No coincide el banco', entidadFinanciera: 'Banco de prueba', tipoCuenta: 'AHORRO', moneda: 'BOB' } })
+    await mirar(f, http, { ...EN_REVISION, rechazoPrevio: { motivo: 'No coincide el banco', entidadFinanciera: 'Banco de prueba', tipoCuenta: 'AHORRO', moneda: 'BOB' } })
     const previo = el.querySelector('[data-testid=rechazo-previo]') as HTMLElement
     expect(previo.textContent).toContain('No coincide el banco')
     expect(previo.textContent).toMatch(/Banco o billetera:.*antes Banco de prueba,.*ahora Otro banco\./)
@@ -100,7 +116,7 @@ describe('PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se rev
     [{ motivo: 'No coincide el banco' }, T.rechazoPrevio.sinRegistro],
   ])('límite: si nada cambió, o no quedó registrado, lo dice', async (rechazoPrevio, texto) => {
     const { f, el } = await abrir()
-    await mirar(f, http, CUENTA, { ...EN_REVISION, rechazoPrevio })
+    await mirar(f, http, { ...EN_REVISION, rechazoPrevio })
     expect(el.querySelector('[data-testid=rechazo-previo]')?.textContent).toContain(texto)
     expect(el.querySelectorAll('[data-testid=rechazo-previo] li')).toHaveLength(0)
   })
@@ -112,27 +128,10 @@ describe('PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se rev
     ['solo el de ahora', 'Otro banco', 'Banco •••', 'USD', 1],
   ])('límite: con el banco tapado en %s, avisa que no se sabe y nunca dice que son los mismos', async (_, antes, ahora, moneda, cambios) => {
     const { f, el } = await abrir()
-    await mirar(f, http, CUENTA, { ...EN_REVISION, entidadFinanciera: ahora, rechazoPrevio: { motivo: 'No coincide el banco', entidadFinanciera: antes, tipoCuenta: 'AHORRO', moneda } })
+    await mirar(f, http, { ...EN_REVISION, entidadFinanciera: ahora, rechazoPrevio: { motivo: 'No coincide el banco', entidadFinanciera: antes, tipoCuenta: 'AHORRO', moneda } })
     const previo = el.querySelector('[data-testid=rechazo-previo]') as HTMLElement
     expect(previo.textContent).toContain(T.rechazoPrevio.tapado)
     expect(previo.textContent).not.toContain('son los mismos')
     expect(previo.querySelectorAll('li')).toHaveLength(cambios)
-  })
-
-  it('correcto: una cuenta elegida en otra vista se mira sola, y elegir otra deja lo anterior', async () => {
-    const { f, el } = await abrir()
-    f.componentRef.setInput('elegida', CUENTA)
-    f.detectChanges()
-    http.expectOne(URL).flush(vista)
-    await f.whenStable()
-    expect((el.querySelector('ap-campo input') as HTMLInputElement).value).toBe(CUENTA)
-    expect(el.querySelector('[data-testid=datos-de-la-cuenta]')?.textContent).toContain('Banco de prueba')
-    llenar(f, { decision: 'VERIFICADA', motivo: MOTIVO })
-    f.componentRef.setInput('elegida', OTRA)
-    f.detectChanges()
-    http.expectOne(URL.replace(CUENTA, OTRA)).flush({ ...vista, cuentaId: OTRA, entidadFinanciera: 'Otro banco' })
-    await f.whenStable()
-    expect(el.querySelector('[data-testid=datos-de-la-cuenta]')?.textContent).toContain('Otro banco')
-    expect((el.querySelector('textarea') as HTMLTextAreaElement).value).toBe('')
   })
 })

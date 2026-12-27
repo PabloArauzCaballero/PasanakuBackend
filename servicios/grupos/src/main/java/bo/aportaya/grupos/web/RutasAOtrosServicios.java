@@ -80,6 +80,14 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
     }
 
     @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.CompaneroIdentificado> identificarCompanero(
+            bo.aportaya.grupos.web.generado.modelo.EntradaIdentificarCompanero entrada) {
+        Traza.marcarCasoDeUso("CU-12", sesion.actual().usuarioId().toString());
+        return respuestas.identificarCompanero(entrada.getAlias(), entrada.getParticipanteId(), sesion.actual());
+    }
+
+    @Override
     @Permiso("BILLETERA_VER")
     @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
     public ResponseEntity<ActividadEnGrupos> consultarActividad(UUID usuarioId) {

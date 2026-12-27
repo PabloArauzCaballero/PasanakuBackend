@@ -79,7 +79,7 @@ public class PagarReparto {
     }
 
     /** Dentro de la transaccion de quien llama. */
-    int pagar(DSLContext dsl, UUID grupoId, ContextoSesion ctx) {
+    int pagar(DSLContext dsl, UUID grupoId, List<UUID> sinNuevaEntrega, ContextoSesion ctx) {
         // Sin candado todavia: solo para saber que billeteras tomar. Se vuelve a leer con las billeteras tomadas.
         var previstos = repartos.pendientes(dsl, grupoId);
         if (previstos.isEmpty()) {
@@ -93,10 +93,7 @@ public class PagarReparto {
                 .sorted()
                 .forEach(id -> cuentas.bloquear(dsl, id));
 
-        Dinero queda = cuentas.ver(dsl, delGrupo)
-                .orElseThrow()
-                .disponible()
-                .menos(Dinero.de(repartos.deQuienEspero(dsl, grupoId, delGrupo), moneda));
+        Dinero queda = repartible(dsl, grupoId, delGrupo, sinNuevaEntrega, moneda);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         boolean alcanza = true;
         int pagados = 0;
@@ -183,17 +180,23 @@ public class PagarReparto {
                 .forEach(id -> cuentas.bloquear(dsl, id));
     }
 
-    /** Lo que hay en la billetera del grupo que no es de nadie: ni recargo de quien espero ni un pago anotado (R-BIL-52). */
-    Dinero sinDueno(DSLContext dsl, UUID grupoId, Moneda moneda) {
+    /** Lo que hay en la billetera del grupo que no es de nadie: ni recargo de quien espero, ni una entrega devuelta, ni un pago anotado (R-BIL-52). */
+    Dinero sinDueno(DSLContext dsl, UUID grupoId, List<UUID> sinNuevaEntrega, Moneda moneda) {
         UUID delGrupo = billeteraDelGrupo(dsl, grupoId, moneda);
-        Dinero queda = cuentas.ver(dsl, delGrupo)
-                .orElseThrow()
-                .disponible()
-                .menos(Dinero.de(repartos.deQuienEspero(dsl, grupoId, delGrupo), moneda));
+        Dinero queda = repartible(dsl, grupoId, delGrupo, sinNuevaEntrega, moneda);
         for (PagoDeReparto p : repartos.pendientes(dsl, grupoId)) {
             queda = queda.menos(p.monto());
         }
         return queda.esNegativo() ? Dinero.cero(moneda) : queda;
+    }
+
+    /** Lo que hay en la billetera del grupo sin lo que ya es de alguien por otra via: tampoco lo que se va a pagar de nuevo. */
+    private Dinero repartible(DSLContext dsl, UUID grupoId, UUID delGrupo, List<UUID> sinNuevaEntrega, Moneda moneda) {
+        return cuentas.ver(dsl, delGrupo)
+                .orElseThrow()
+                .disponible()
+                .menos(Dinero.de(repartos.deQuienEspero(dsl, grupoId, delGrupo), moneda))
+                .menos(Dinero.de(repartos.devueltoSinPagar(dsl, grupoId, delGrupo, sinNuevaEntrega), moneda));
     }
 
     UUID billeteraDelGrupo(DSLContext dsl, UUID grupoId, Moneda moneda) {

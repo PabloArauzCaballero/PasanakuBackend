@@ -16,7 +16,7 @@ import { textosCuentaDestino } from '../textos'
  * DOBLE DECLARADO (regla 65): el contrato es `entregas.yaml` 2.10.0 de EJEC-10 (rama `claude/mvp-ejec10-entregas-stepup`,
  * sin integrar; el cliente generado de esta rama es 2.2.0 y no tiene la operación). Los tipos de abajo son el espejo de
  * `EntradaVerificacionOperador` / `SalidaVerificacionOperador` sin un campo de más; se reemplazan por los generados al
- * integrar EJEC-10. El contrato no publica un listado de cuentas por verificar: la pantalla trabaja con el identificador.
+ * integrar EJEC-10. La cuenta llega elegida de la lista (`listarCuentasPorVerificar`, 7.1.0).
  */
 export type DecisionDeCuenta = 'VERIFICADA' | 'RECHAZADA'
 export type EntradaVerificacionOperador = { decision: DecisionDeCuenta; motivo: string; evidenciaMfa?: string; huellaRevisada: string }
