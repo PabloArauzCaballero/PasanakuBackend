@@ -1,0 +1,19 @@
+Código de salida de cada scripts/verificar_*.py (0 = sin problemas)
+0 verificar_boveda
+0 verificar_carriles
+0 verificar_contratos_limites
+0 verificar_criterios
+0 verificar_dinero_del_erp
+0 verificar_estados_frontend
+0 verificar_eventos_sin_oyente
+0 verificar_frontend
+0 verificar_identidad_local
+0 verificar_maqueta
+0 verificar_matriz_negativa
+0 verificar_narrativas
+0 verificar_porcentajes
+0 verificar_pruebas_web
+0 verificar_rol_real
+0 verificar_rutas_frontend
+0 verificar_seguridad
+0 verificar_tarifas

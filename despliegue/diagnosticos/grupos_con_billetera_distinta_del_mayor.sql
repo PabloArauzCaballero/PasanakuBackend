@@ -10,11 +10,13 @@ SELECT a.id AS asiento_id, a.numero, a.origen_tipo, a.origen_id, a.grupo_id, a.f
   FROM nucleo_financiero.asiento_contable a
   JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
   JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id AND c.codigo = '2.1.02'
- WHERE a.origen_tipo IN ('ENTREGA', 'COBERTURA') AND a.estado = 'CONFIRMADO'
+ WHERE a.origen_tipo IN ('ENTREGA', 'COBERTURA') AND a.estado = 'CONFIRMADO' AND a.asiento_reversa_id IS NULL
    AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable r WHERE r.asiento_reversa_id = a.id)
    AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
                     WHERE t.tipo = CASE a.origen_tipo WHEN 'ENTREGA' THEN 'ENTREGA_DE_FONDO' ELSE 'COBERTURA_GARANTIA' END
-                      AND (t.origen_id = a.origen_id OR t.id = a.origen_id OR t.asiento_contable_id = a.id))
+                      AND (t.origen_id = a.origen_id OR t.id = a.origen_id OR t.asiento_contable_id = a.id)
+                      AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable d
+                                       WHERE d.asiento_reversa_id = t.asiento_contable_id))
  GROUP BY a.id, m.moneda;
 
 BEGIN TRANSACTION READ ONLY;
@@ -48,5 +50,12 @@ SELECT b.grupo_id, b.moneda, b.saldo_disponible AS billetera, sum(p.baja_el_pozo
 
 \echo '3) Entregas y coberturas asentadas sin grupo: no se sabe de que billetera son. Tambien a mano'
 SELECT asiento_id, origen_tipo, origen_id, fecha FROM pendientes WHERE grupo_id IS NULL ORDER BY numero;
+
+\echo '4) La misma entrega o cobertura asentada mas de una vez, sin devolucion. Con una sola fila NO se enciende: la mira Contabilidad'
+SELECT a.origen_tipo, a.origen_id, count(*) AS veces, array_agg(a.id ORDER BY a.numero) AS asientos
+  FROM nucleo_financiero.asiento_contable a
+ WHERE a.origen_tipo IN ('ENTREGA', 'COBERTURA') AND a.estado = 'CONFIRMADO' AND a.asiento_reversa_id IS NULL
+   AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable r WHERE r.asiento_reversa_id = a.id)
+ GROUP BY a.origen_tipo, a.origen_id HAVING count(*) > 1 ORDER BY min(a.numero);
 
 ROLLBACK;

@@ -50,6 +50,10 @@ aportaya:
     # Lo que vive una orden de recarga antes de expirar: el plazo para pagar. Si el banco cuenta despues que se pago, se
     # acredita igual (CU-174).
     vigencia-de-la-orden: PT30M
+    # El aviso firmado de la pasarela. El secreto llega por RECARGA_AVISOS_SECRETO y no lleva valor en este archivo (regla 90.3.4):
+    # ausente, la ruta rechaza todo; con menos de 32 caracteres, el servicio no arranca.
+    avisos:
+      proveedor: ${RECARGA_AVISOS_PROVEEDOR:}
     # Cuanto tiempo, y cada cuanto, se le sigue preguntando al banco por una recarga vencida. 72 horas es PROVISORIO: depende de
     # cuanto tarde en confirmar la pasarela que se elija.
     vencidas:
@@ -163,15 +167,19 @@ aportaya:
 
   socios:
     retiros:
-      # MKT Ola 2 (CU-149, D4, D15; ADR-065): el retiro del saldo del socio. APAGADO por omision: produccion queda asi
-      # hasta el dictamen L-11; el compose de TEST lo enciende. Las reglas son configuracion a confirmar con
-      # Cumplimiento (A2-2): enfriamiento tras registrar o cambiar la cuenta del negocio, sin comision ni minimo.
+      # MKT Ola 2 (CU-149, D4, D15; ADR-065): el retiro del saldo del socio. APAGADO por omision en todos los
+      # entornos, TEST incluido: el compose lo manda en false y nadie lo enciende hasta que publicidad conteste si el
+      # negocio esta frenado (sin esa consulta cada retiro se rechaza). Produccion, ademas, hasta el dictamen L-11. Las
+      # reglas son configuracion a confirmar con Cumplimiento (A2-2): enfriamiento tras registrar o cambiar la cuenta del
+      # negocio, sin comision ni minimo.
       habilitados: ${SOCIOS_RETIROS_HABILITADOS:false}
-      # Con el perfil `production`, encender los retiros exige declarar que el dictamen L-11 existe: sin esto el
-      # servicio no arranca (GuardiaDeRetirosDeSocio, hallazgo H3 de R0 #620). En TEST no se mira.
+      # Los pedidos desde aca salen solos (fecha con zona). Los anteriores, o todos si falta, esperan dos firmas de Tesoreria.
+      despacho-desde: ${SOCIOS_RETIROS_DESPACHO_DESDE:}
       # El codigo confirma ESTE retiro (billetera, cuenta bancaria, importe y clave). En false admite uno sin ligar: solo en
       # un perfil de prueba y mientras el portal no lo mande (GuardiaDeSimulaciones).
       exigir-confirmacion-ligada: ${SOCIOS_RETIRO_EXIGIR_LIGADO:true}
+      # Con el perfil `production`, encender los retiros exige declarar que el dictamen L-11 existe: sin esto el
+      # servicio no arranca (GuardiaDeRetirosDeSocio, hallazgo H3 de R0 #620). En TEST no se mira.
       dictamen-l11: ${SOCIOS_RETIROS_DICTAMEN_L11:false}
       enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
       minimo: "0.00"
@@ -210,7 +218,7 @@ aportaya:
       cron: "0 10 4 * * *"
     completar-billeteras:
       # Entregas y coberturas asentadas antes del 2026-12-25 que no movieron la billetera del grupo. APAGADO: mueve saldos que
-      # ya existen. Contabilidad revisa primero despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
+      # ya existen. Contabilidad sigue antes docs/operacion/completar-billeteras.md.
       habilitado: ${COMPLETAR_BILLETERAS_HABILITADO:false}
       cron: "0 20 * * * *"
     consumo-de-aportes:
@@ -369,6 +377,22 @@ resilience4j:
     instances:
       # MKT Ola 2: publicidad.consultarRepresentacion. El 404 (no representa) es respuesta, no falla.
       representacion:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      # publicidad.consultarVinculo: abierto o sin respuesta, nadie firma la liberacion de un retiro de negocio.
+      vinculos:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      # publicidad.consultarFrenoDelSocio: abierto o sin respuesta, no sale plata de un negocio.
+      freno:
         sliding-window-type: COUNT_BASED
         sliding-window-size: 10
         minimum-number-of-calls: 5

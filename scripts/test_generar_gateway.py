@@ -20,8 +20,12 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import yaml  # noqa: E402
+
 import generar_gateway as gg  # noqa: E402
 from modelo import PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES  # noqa: E402
+
+AVISOS = {"aportes--publico--recibirwebhookpasarela", "nucleo-financiero--publico--recibiravisoderecarga"}
 
 
 def _rutas(config):
@@ -500,6 +504,8 @@ class GenerarGatewayTest(unittest.TestCase):
         for nombre, (servicio, r) in self.rutas.items():
             if "--en-vivo--" in nombre:
                 continue  # su limite propio por minuto lo prueba test_el_canal_en_vivo_*
+            if nombre in AVISOS:
+                continue  # los suyos los prueba test_los_avisos_de_la_pasarela_*
             limite = _plugins(r).get("rate-limiting")
             camino_de_la_route = r["paths"][0]
             sensible = any(
@@ -516,6 +522,31 @@ class GenerarGatewayTest(unittest.TestCase):
             else:
                 self.assertIsNone(limite, nombre)
         self.assertIn("rate-limiting", _plugins(self.rutas["identidad--publico--autenticar"][1]))
+
+    def test_los_avisos_de_la_pasarela_llevan_tope_de_frecuencia_y_de_tamano(self):
+        for perfil, config in (("local", self.local), ("test", self.test), ("produccion", self.desplegado)):
+            rutas = {r["name"]: r for s in config["services"] for r in s["routes"]}
+            for nombre in AVISOS:
+                plugins = _plugins(rutas[nombre])
+                self.assertEqual(set(plugins), {"rate-limiting", "request-size-limiting"}, (perfil, nombre))
+                limite = plugins["rate-limiting"]
+                # Por IP y sin Redis: si Redis cae, los pagos siguen entrando. Mas alto que el de las rutas sensibles.
+                self.assertEqual((limite["limit_by"], limite["policy"]), ("ip", "local"), nombre)
+                self.assertNotIn("redis", limite)
+                self.assertGreater(limite["second"], gg.LIMITE_SENSIBLE_POR_SEGUNDO)
+                self.assertLess(limite["second"], gg.LIMITE_GLOBAL_POR_SEGUNDO)
+                tamano = plugins["request-size-limiting"]
+                self.assertEqual(tamano["size_unit"], "kilobytes")
+        # Ninguna otra route lleva el de tamano, y las dos operaciones existen: un nombre mal escrito no deja una sin tope.
+        con_tamano = {n for n, (_, r) in self.rutas.items() if "request-size-limiting" in _plugins(r)}
+        self.assertEqual(con_tamano, AVISOS)
+
+    def test_el_tope_de_tamano_admite_el_cuerpo_mas_grande_del_contrato(self):
+        for servicio, camino in (("aportes", "/pagos/webhooks/{proveedorCodigo}"),
+                                 ("nucleo-financiero", "/billetera/avisos-de-recarga/{proveedorCodigo}")):
+            contrato = yaml.safe_load((RAIZ / f"servicios/{servicio}/src/main/resources/openapi/{servicio}.yaml").read_text("utf-8"))
+            cuerpo = contrato["paths"][camino]["post"]["requestBody"]["content"]["text/plain"]["schema"]
+            self.assertLessEqual(cuerpo["maxLength"] * 4, gg.TOPE_DE_AVISO_KB * 1024, servicio)
 
     # --- Ola 3 · L2 (H3.S2.M6, ADR-071): el canal en vivo del chat ------------------------------------------
     def test_el_canal_en_vivo_es_una_route_exacta_get_sin_jwt_con_limite_por_ip(self):

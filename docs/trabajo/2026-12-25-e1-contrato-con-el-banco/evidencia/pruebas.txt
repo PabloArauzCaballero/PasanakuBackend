@@ -1,0 +1,28 @@
+$ ./gradlew comun-dominio:check comun-pruebas:{check,contractTest} nucleo-financiero:{check,webTest,integrationTest,contractTest} auditoria:{check,webTest,integrationTest} comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 16m 7s
+83 actionable tasks: 12 executed, 8 from cache, 63 up-to-date
+
+nucleo-financiero/build/test-results/test -> 179 pruebas, 0 fallas, 0 omitidas
+  CU11ContratoConElBancoTest: 6 pruebas, 0 fallas
+  CU11RetirosProveedorSimuladoContratoTest: 5 pruebas, 0 fallas
+  CU149ContratoConElBancoTest: 6 pruebas, 0 fallas
+  CU149RetiroIgualTest: 2 pruebas, 0 fallas
+  CU149RetiroRepetidoTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 1106 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 196 pruebas, 0 fallas, 0 omitidas
+  CU11RetirosProveedorSimuladoContratoTest: 5 pruebas, 0 fallas
+nucleo-financiero/build/test-results/contractTest -> 33 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 93 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 122 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+<testsuite name="bo.aportaya.plataforma.dominio.BancoPagadorTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.plataforma.pruebas.BancoDeEnsayoTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.plataforma.pruebas.QuienPagaPorBancoTest" tests="6" skipped="0" failures="0" errors="0"
+
+Se ejecutaron en esta corrida las 1.518 de nucleo-financiero y el barrido. auditoria, comun-dominio y las unitarias de
+comun-pruebas no cambiaron desde su corrida anterior: Gradle las dio por vigentes y no las repitio.
+
+$ grep -rn instruirPago servicios --include=*.java --include=*.yaml
+(nada)
+
+Generados y verificadores de scripts/: sin diferencias, todos rc=0.
