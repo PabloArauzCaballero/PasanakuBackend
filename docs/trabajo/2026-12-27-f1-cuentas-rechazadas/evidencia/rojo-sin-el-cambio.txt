@@ -1,0 +1,11 @@
+# Sin la comparacion de la huella ni la confirmacion de ese rechazo (dos condiciones anuladas a mano y repuestas)
+CU18CorregirNoSaltaControlesTest > rechaza · la rechazan entre que se prepara y se registra: sin confirmar ESE rechazo no se pide la revisión FAILED
+CU18DecidirLoQueSeVioTest > rechaza · la cuenta se corrigió después de mirarla: AP-CU18-20, no se decide nada y la misma evidencia sirve para decidir lo que hay ahora FAILED
+CU18DecidirLoQueSeVioTest > limite · corregida y vuelta a los datos del principio después de otro rechazo: tampoco es la que se miró FAILED
+CU18DecidirLoQueSeVioTest > concurrencia · la corrección se está guardando cuando llega la decisión: la decisión espera y ve la cuenta cambiada FAILED
+10 tests completed, 4 failed
+
+# Con el codigo sin atar al rechazo
+CU18CorregirNoSaltaControlesTest > rechaza · el código de una corrección no sirve para otra después de otro rechazo: AP-CU18-18 y nada cambia FAILED
+CU18CorregirNoSaltaControlesTest > rechaza · la rechazan entre que se prepara y se registra: sin confirmar ESE rechazo no se pide la revisión FAILED
+4 tests completed, 2 failed
