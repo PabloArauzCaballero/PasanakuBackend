@@ -2,7 +2,7 @@
 
 > **Todavía sin código final: no correr el paso 1 hasta que la orquestadora mande la hoja nueva.** El paso 1 de abajo es el del plan anterior.
 
-**De 08:00 a 10:00 se prepara, y TEST sigue andando. De 10:00 a 16:00 se hace el pase, y TEST está cerrado.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se leen las últimas líneas.
+**TEST está caído. De 08:00 a 10:00 se mira y se prepara; de 10:00 a 16:00 se hace el pase.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se leen las últimas líneas.
 
 ## Cómo se trabaja
 
@@ -36,6 +36,7 @@ El paso 1 termina con: `codigo del pase: cb3a47fbf · guia: 657a7c267b1cc1f9d5cf
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
+| 1-bis | `bash pase/pase.sh mirar`. Solo lee. Mandar todo lo que muestra a la orquestadora | Dice `CAMINO 1` o `CAMINO 2`. Con `CAMINO 3`, no correr nada más |
 | 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas de los servicios y del almacén de archivos |
 | 3 | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar la lista [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) y guardar. **No redesplegar.** Las claves se miran con `less secretos/ARCHIVO`; se sale con `q`. Las ocho del almacén están en `secretos/almacen-test.env` | Todo lo de la lista quedó cargado. El paso 5 lo revisa |
 | 4 | `bash pase/pase.sh correo` y escribir una dirección propia | `SEGUIR`, **y** llegó el correo |

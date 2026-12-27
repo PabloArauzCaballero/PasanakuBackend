@@ -75,6 +75,18 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 **No encender las inversiones (`INVERSIONES_ORDENES_HABILITADAS`, y con el aliado `INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7. Los retiros de negocios, además, no se encienden en ningún ambiente hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez (orquestadora). El resto de los requisitos está en `RIESGOS-MAIN.md`.
 
+## Paso 0 · Cómo está TEST (solo lee)
+
+`bash pase/pase.sh mirar`, apenas instalados los guiones. No detiene, no arranca y no escribe en la base, y anda también con la base caída. Muestra el despliegue automático y su registro, los contenedores, la versión desplegada, los respaldos que hay y si el esquema es el de antes o el nuevo. Se manda entero a la orquestadora. Termina en uno de tres caminos:
+
+| Dice | Qué pasa |
+|---|---|
+| `CAMINO 1` | La base está sana con el esquema de antes. Es lo ensayado: seguir con la hoja corta |
+| `CAMINO 2` | El esquema nuevo ya está aplicado, entero o en parte. Se sigue igual: el trabajo de esquema se puede repetir y completa lo que falte. **El respaldo de hoy ya no sirve para volver a `2cb096d08`** y `volver` se niega. El del despliegue que lo aplicó, si existe, figura en «Respaldos»: avisar antes de seguir |
+| `CAMINO 3` | La base no contesta. **Parar** y avisar. No correr nada más |
+
+Si además dice `TEST esta caido`, el pase no le exige estar andando: no espera pedidos en camino ni 17 servicios que detener. El respaldo y su prueba siguen siendo obligatorios.
+
 ## Antes de empezar
 
 - [ ] **Lo primero: la corrida completa del CI**, abajo, dice `SEGUIR`. El verde normal de `dev` no alcanza, porque saltea lo que no cambió.
@@ -1520,13 +1532,13 @@ Con `PARAR`, no hay pase hoy. No se cierra desde las 12:00: con 6 horas se llega
 [ "$(sql -tAc 'SELECT rolsuper OR (rolbypassrls AND rolcreatedb) FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS o CREATEDB, ver paso 2-B"
 ```
 
-Y que `test` sea todavía el que se comparó con el pase. Si se movió, hay cambios que esta guía no conoce:
+Y que `test` tenga algo que esta guía conoce: lo que corría, la fusión del 27/12 (`9720b345`, ya hecha) o el código del pase. Con cualquier otra cosa, hay cambios que esta guía no conoce:
 
 <!-- pase: preparar,cerrar | seguir -->
 ```bash
 test_es() { git -C repo diff --quiet "$1" FETCH_HEAD -- . ':!docs'; }
-# con «cerrar» ya terminado, la fusion del pase es lo esperado: asi se puede repetir «preparar». Al correr «cerrar» esa marca no esta.
-git -C repo fetch -q origin test && { test_es 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 || { bien cerrar && test_es "$PASE"; }; } && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
+# se admiten tres: lo que corria, la fusion ya hecha del 27/12 (#1209) y el codigo del pase.
+git -C repo fetch -q origin test && { test_es 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 || test_es 9720b345fa8fbf682fad9d8bb2193f9a8c176d8d || test_es "$PASE"; } && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
 ```
 
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
@@ -1543,7 +1555,7 @@ docker ps -q --filter name='^gateway-' | xargs -r docker stop
 
 <!-- pase: cerrar | seguir -->
 ```bash
-for i in $(seq 20); do P=$(sin_publicar | awk -F'|' '{s+=$2; n++} END {print (n>=15) ? s+0 : "sin leer"}'); echo "pendientes: $P"; [ "$P" = 0 ] && break; sleep 15; done; [ "$P" = 0 ] && echo SEGUIR || echo PARAR
+for i in $(seq 20); do P=$(sin_publicar | awk -F'|' '{s+=$2; n++} END {print (n>=15) ? s+0 : "sin leer"}'); echo "pendientes: $P"; { [ "$P" = 0 ] || [ -e pase/estado/caido ]; } && break; sleep 15; done; if [ "$P" = 0 ]; then echo SEGUIR; elif [ -e pase/estado/caido ] && [ "$P" != "sin leer" ]; then echo "AVISAR: TEST estaba caido y quedan $P mensajes sin publicar: van dentro del respaldo y salen solos al arrancar"; echo SEGUIR; else echo PARAR; fi
 ```
 
 Con `PARAR`, no respaldar todavía: ver qué servicio no baja, con `sin_publicar`, y avisar. Reabrir con `docker start` del gateway si se va a demorar. Se vuelven a contar los mensajes apartados, ya con todo quieto: volver atrás restaura la base, no Kafka, y así se sabe cuáles son del pase:
@@ -1745,7 +1757,10 @@ guardadas() {
   local v mal=0 s c
   v=$(cut -c1-12 ultimo-construido); [ ${#v} = 12 ] || { echo "PARAR: no se lee ultimo-construido"; return; }
   for s in $(ls repo/servicios); do
-    c=$(docker ps -a --format '{{.Names}}' | grep "^$s-" | head -1); [ -n "$c" ] || { echo "$s: no encuentro su contenedor"; mal=1; continue; }
+    c=$(docker ps -a --format '{{.Names}}' | grep "^$s-" | head -1)
+    if [ -z "$c" ] && [ -e pase/estado/caido ]; then # sin contenedor, vale que la imagen con su etiqueta exista
+      docker image inspect "aportaya/$s:sha-$v" >/dev/null 2>&1 || { echo "$s: no hay imagen de $v"; mal=1; }; continue; fi
+    [ -n "$c" ] || { echo "$s: no encuentro su contenedor"; mal=1; continue; }
     [ "$(docker image inspect -f '{{.Id}}' "aportaya/$s:sha-$v" 2>/dev/null)" = "$(docker inspect -f '{{.Image}}' "$c")" ] || { echo "$s: falta guardar su imagen"; mal=1; }
   done
   docker image inspect "aportaya/kong:sha-$v" >/dev/null 2>&1 || { echo "kong: falta guardar su imagen"; mal=1; }
@@ -1766,7 +1781,9 @@ ya_desplegado() { [ "$(cat ultimo-construido)" = "$(git -C repo ls-remote origin
 detener() {
   ya_desplegado && { echo "ya esta desplegado, no se detiene nada: SEGUIR"; return; }
   [ -e pase/estado/base-tocada ] || [ "$(los_17 | wc -l)" != 17 ] || los_17 > respaldos/servicios-detenidos.txt
-  [ "$(cat respaldos/servicios-detenidos.txt 2>/dev/null | wc -l)" = 17 ] || { echo "PARAR: no son 17"; return; }
+  # con TEST caido (paso 0) no hay 17 que anotar: se detiene lo que ande, y queda anotado para «reabrir»
+  [ ! -e pase/estado/caido ] || [ -e pase/estado/base-tocada ] || los_17 > respaldos/servicios-detenidos.txt
+  [ -e pase/estado/caido ] || [ "$(cat respaldos/servicios-detenidos.txt 2>/dev/null | wc -l)" = 17 ] || { echo "PARAR: no son 17"; return; }
   los_17 | xargs -r docker stop | wc -l
   [ "$(los_17 | wc -l)" = 0 ] && echo SEGUIR || echo "PARAR: alguno sigue andando"
 }
@@ -1783,6 +1800,7 @@ saltar_avisos() {
   local m=respaldos/avisos-de-cuentas-salteados t=aportaya.entregas.cuenta_destino_revision_pedida s
   [ -s $m ] && { echo "ya se hizo el $(cat $m): SEGUIR"; return; }
   ya_desplegado && { echo "la version nueva ya esta desplegada, no se saltea nada: SEGUIR"; return; }
+  grep -q "^9720b345" desplegados 2>/dev/null && { echo "la version del 27/12 ya corrio y su notificaciones ya leyo ese canal: no se saltea nada: SEGUIR"; return; }
   [ "$(los_17 | wc -l)" = 0 ] || { echo "PARAR: hay servicios andando"; return; }
   s=$(docker exec -e KAFKA_HEAP_OPTS=-Xmx64m aportaya-kafka kafka-consumer-groups --bootstrap-server kafka:9092 --group notificaciones-avisos-de-movimientos --topic $t --reset-offsets --to-latest --execute 2>&1)
   echo "$s"; grep -qE "$t +[0-9]+ +[0-9]+" <<< "$s" && { date > $m; echo SEGUIR; } || echo "PARAR: Kafka no movio el grupo"

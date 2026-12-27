@@ -16,7 +16,7 @@ PASE=$(cat guiones/PASE)
 guardar() { git diff --quiet -- "$1" || git commit -q -m "docs(pase): $2 [skip ci]" ${ATRIBUCION:+-m "$ATRIBUCION"} -- "$1"; } # ATRIBUCION: las lineas que pida el entorno de quien fija
 guardar guiones/PASE "codigo del pase ${PASE:0:9}"
 # Si despues de lo fijado solo cambiaron instalar.sh, la hoja o los reportes, lo que se instala es lo mismo y no se mueve.
-INSTALA=(GUIA-DEL-PASE.md guiones/PASE guiones/pase.sh guiones/juicios.sh guiones/extraer.py consultas ensayo/probar-correo.py)
+INSTALA=(GUIA-DEL-PASE.md guiones/PASE guiones/pase.sh guiones/juicios.sh guiones/mirar.sh guiones/extraer.py consultas ensayo/probar-correo.py)
 G=$(git log -1 --format=%H -- "${INSTALA[@]}")
 sed -i "s/^FIJADO=.*/FIJADO=$G/" guiones/instalar.sh
 grep -qx "FIJADO=$G" guiones/instalar.sh || no "instalar.sh no quedo con el commit de los guiones"

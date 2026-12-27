@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Corre, en orden, los comandos de la guia del pase. Uso: bash pase/pase.sh <etapa>
-#   cuentas · correo · preparar · canales · cerrar · desplegar · comprobar · confirmar · abrir   (y reabrir · volver · abandonar · ver)
+#   mirar · cuentas · correo · preparar · canales · cerrar · desplegar · comprobar · confirmar · abrir   (y reabrir · volver · abandonar · ver)
 # Las que cambian TEST paran en el primer PARAR. Las que solo miran siguen, y al final dicen todo lo que hay que resolver.
 # Los nombres de aca llevan «_» para no chocar con los de los comandos de la guia, que corren en esta misma terminal.
 _RAIZ=${APORTAYA_RAIZ:-/opt/aportaya}
 cd "$_RAIZ" || exit 1
 _P=$_RAIZ/pase; _ETAPA=${1:-}; _SALIDAS=$_RAIZ/respaldos/pase; mkdir -p "$_SALIDAS" "$_P/estado"; chmod 700 "$_RAIZ/respaldos" "$_SALIDAS"; [ ! -d secretos ] || chmod 700 secretos
 if [ "$_ETAPA" = ver ]; then grep -H . "$_P"/estado/* 2> /dev/null | sed 's|.*/||'; tail -n 5 logs/autodespliegue.log; exit 0; fi
-case $_ETAPA in cuentas | correo | preparar | canales | cerrar | desplegar | comprobar | confirmar | abrir | reabrir | volver | abandonar) ;; *) sed -n '2,3p' "$0"; exit 2 ;; esac
+case $_ETAPA in mirar | cuentas | correo | preparar | canales | cerrar | desplegar | comprobar | confirmar | abrir | reabrir | volver | abandonar) ;; *) sed -n '2,3p' "$0"; exit 2 ;; esac
 # La direccion publica no esta escrita en ningun guion: la da quien corre el comando. Asi un ensayo nunca llama a TEST.
 if [ "$_ETAPA" = comprobar ] && ! [[ ${DOMINIO_DE_TEST:-} =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]; then
   echo "PARAR: falta la direccion de TEST. Copiar entero el comando de la hoja corta, desde DOMINIO_DE_TEST="; exit 1; fi
@@ -15,6 +15,8 @@ trap '' HUP # si se corta la conexion, sigue; con «ver» se mira por donde va
 exec 8> "$_P/.corriendo"; flock -n 8 || { echo "PARAR: ya hay una etapa corriendo. Mirar con: bash pase/pase.sh ver"; exit 1; }
 ( cd "$_P" && [ -s huella ] && sha256sum --quiet -c huella ) > /dev/null 2>&1 || { echo "PARAR: los guiones estan incompletos o alguien los cambio. Repetir el paso 1 de la hoja corta"; exit 1; }
 export PASE GUIA; GUIA=$(cat "$_P/version-de-la-guia"); PASE=$(tr -d '[:space:]' < "$_P/PASE")
+# solo lee, y tiene que andar tambien con la base caida: por eso va antes de todo lo que la necesita
+if [ "$_ETAPA" = mirar ]; then . "$_P/mirar.sh" 2>&1 | tee "$_SALIDAS/resumen-mirar.txt"; exit "${PIPESTATUS[0]}"; fi
 PG=aportaya-postgres
 # Si el paso 4-B se corto, la base puede quedar detenida, o con el nombre provisorio que le pone Docker al recrearla
 # («<codigo>_aportaya-postgres»). Se termina ese cambio de nombre: es el mismo contenedor, con el mismo volumen.
@@ -143,6 +145,7 @@ case $_ETAPA in
   volver)
     [ -s respaldos/pase-en-curso.txt ] || { echo "PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora"; exit 1; }
     if [ ! -e "$_P/estado/base-devuelta" ]; then
+      [ ! -e "$_P/estado/esquema-ya-nuevo" ] || { echo "PARAR: antes del pase la base ya tenia el esquema nuevo: este respaldo no sirve para volver a la version de antes. Lo decide la orquestadora (ver el paso 0 de la guia)"; exit 1; }
       tocada || { echo "PARAR: la base no se cambio, no hay nada que volver atras. Para abrir TEST como estaba: bash pase/pase.sh reabrir"; exit 1; }
 echo "Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este respaldo:"; _D=$(cut -d' ' -f1 respaldos/pase-en-curso.txt)
       echo "  respaldo de las $(TZ=America/La_Paz date -r "$_D" '+%H:%M del %d/%m' 2> /dev/null || echo '(no esta el archivo)'), hora de Bolivia"

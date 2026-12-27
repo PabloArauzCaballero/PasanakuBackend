@@ -20,7 +20,7 @@ PASE=$(tr -d '[:space:]' < "$G/PASE")
 git -C repo fetch -q origin "$PASE" || { echo "PARAR: GitHub no encuentra el codigo $PASE"; exit 1; }
 mkdir "$T/nuevo"
 python3 "$G/extraer.py" "$T/$DOCS/GUIA-DEL-PASE.md" "$T/nuevo/bloques"
-cp "$G/pase.sh" "$G/juicios.sh" "$G/PASE" "$T/nuevo/"
+cp "$G/pase.sh" "$G/juicios.sh" "$G/mirar.sh" "$G/PASE" "$T/nuevo/"
 echo "$VERSION" > "$T/nuevo/version-de-la-guia"
 # Todo lo que las etapas ejecutan se copia ahora, y queda en la huella: ninguna lo vuelve a buscar en GitHub.
 mkdir -p "$T/nuevo/textos/guia/ensayo" "$T/nuevo/textos/pase"
