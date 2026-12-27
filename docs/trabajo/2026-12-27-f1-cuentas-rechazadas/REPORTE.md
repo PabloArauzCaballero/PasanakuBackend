@@ -1,8 +1,9 @@
-> **AVANCE: 4 / 4 — 100 %.** Falta la revisión de otra persona.
+> **AVANCE: 9 / 9 — 100 %.** Falta la revisión de otra persona.
 
 # Reporte — La cuenta de cobro rechazada se corrige, y el operador decide la cuenta que miró
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cuentas-rechazadas-20261227`, sobre `74df444e3`
+- Segunda entrega (H2): las correcciones de la primera revisión, sobre `6e5cf2033`.
 - Peldaño de evidencia: `TESTED`. Servidor con base y rol reales; la pantalla contra un servidor doble. No se recorrió la pantalla
   contra el servicio levantado ni se tocó TEST.
 
@@ -18,6 +19,19 @@
 | Simulado | Ejemplo de la operación nueva | `test:front` | PASS, 819 |
 | App | Cuenta destino, cobro y sus capturas | `flutter test` de los tres archivos | PASS, 32 |
 
+### H2
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H2.S1.M1–M2 | Una rechazada sin decisión de operador vuelve a PENDIENTE; mirar rechaza lo mismo que decidir | `integrationTest --tests '*CU18RechazadaSinDecision*'` | PASS, 6 |
+| H2.S1.M3 | El operador ve el motivo y qué cambió; la escritura solo toca una RECHAZADA | `integrationTest --tests '*CU18QueCambio*'` | PASS, 2 |
+| H2.S1.M4 | Aviso `CUENTA_DE_COBRO_EN_REVISION` a su titular | `:servicios:notificaciones:integrationTest --tests '*AvisosDeMovimientosRepositorio*'` | PASS, 27 |
+| H2.S1.M5 | Foco, error por cuenta, qué cambió y cuenta elegida | `ng test` de cuentas-destino; `playwright test verificacion-cuenta-destino` | PASS, 43 y 5 |
+| H2 (rojo) | Sin cada control, las pruebas fallan | [salida](./evidencia/rojo-h2.txt) | 2 de 8, 3 de 8 y 1 de 27 en rojo |
+| H2 (servicio) | `entregas` completo, por tandas | [conteos](./evidencia/conteos-entregas.txt) | PASS: @@ |
+| H2 (resto) | Backoffice completo y simulado | `test:front` de cada uno | PASS, 2452 y 819 |
+
+Capturas miradas de H2: el aviso en 390×700, y el rechazo que se revisa en 390 claro y 1440 oscuro. Sin cortes ni desbordes.
+
 Capturas miradas: datos de la cuenta en 390 claro y 1440 oscuro, y el aviso de cambio en 768 claro. Sin cortes ni desbordes. El
 resto de anchos se generó y no se miró. No se suben: el repo las ignora.
 
@@ -29,6 +43,9 @@ resto de anchos se generó y no se miró. No se suben: el repo las ignora.
 - La pantalla no traía los datos de la cuenta, así que hizo falta una operación de lectura nueva.
 
 ## Para desplegar
+- Primero la base (tres columnas que admiten NULL y las semillas del aviso) y el tema `aportaya.entregas.cuenta_destino_revision_pedida`;
+  después `notificaciones`; al final `entregas` con el backoffice.
+- `despliegue/diagnosticos/cuentas_rechazadas_sin_decision.sql`, antes y después: dice cuántas no tienen decisión y si se pueden decidir.
 - `entregas` 7.0.0 pide `huellaRevisada`: el servicio y el backoffice van juntos.
 
 ## Cierre

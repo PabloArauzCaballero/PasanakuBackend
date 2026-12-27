@@ -160,7 +160,8 @@ public class CU18RegistrarCuentaDestino {
                             "entregas.cuenta_destino_registrada",
                             "cuenta_bancaria_beneficiario",
                             cuentaId,
-                            // El evento lleva el ENMASCARADO, nunca el numero: se replica, se archiva y se lee en veinte lugares.
+                            // El evento lleva el ENMASCARADO, nunca el numero: se replica, se archiva y se lee en
+                            // veinte lugares.
                             Map.of(
                                     "usuarioId", ctx.usuarioId().toString(),
                                     "numeroEnmascarado", enmascarada.enmascarado(),
@@ -186,10 +187,7 @@ public class CU18RegistrarCuentaDestino {
      * se toca. Si dos pedidos llegan juntos, el {@code UPDATE ... WHERE estado = 'RECHAZADA'} deja pasar uno.
      */
     private SalidaRegistro pedirRevision(
-            org.jooq.DSLContext dsl,
-            Cuenta previa,
-            EntradaRegistro entrada,
-            ContextoSesion ctx) {
+            org.jooq.DSLContext dsl, Cuenta previa, EntradaRegistro entrada, ContextoSesion ctx) {
         var pedida = CuentaYaRegistrada.conQueDatos(previa, entrada);
         var quedo = PedidoDeRevision.aplicar(dsl, previa.id(), pedida);
         if (quedo.isPresent()) {
@@ -208,7 +206,8 @@ public class CU18RegistrarCuentaDestino {
         } else {
             CuentaYaRegistrada.exigirMismosDatos(previa, entrada); // ya no estaba rechazada: nada se corrigio
         }
-        String estado = quedo.or(() -> cuentas.ver(dsl, previa.id()).map(Cuenta::estadoVerificacion)).orElseThrow();
+        String estado = quedo.or(() -> cuentas.ver(dsl, previa.id()).map(Cuenta::estadoVerificacion))
+                .orElseThrow();
         return new SalidaRegistro(previa.id(), previa.enmascarado(), estado, false, pedida.entidad());
     }
 

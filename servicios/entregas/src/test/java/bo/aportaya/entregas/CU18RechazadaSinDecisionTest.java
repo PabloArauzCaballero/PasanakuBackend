@@ -104,8 +104,9 @@ class CU18RechazadaSinDecisionTest extends BaseDeCorreccion {
 
     @ParameterizedTest(name = "referencia {0}")
     @ValueSource(strings = {"PRUEBA:c1800000-0000-4000-8000-000000000009", ""})
-    @DisplayName("Dada una cuenta EN_REVISION sin decisión detrás · Cuando un operador la decide · Entonces es su primera"
-            + " decisión y, si la rechaza, el titular puede volver a pedirla")
+    @DisplayName(
+            "Dada una cuenta EN_REVISION sin decisión detrás · Cuando un operador la decide · Entonces es su primera"
+                    + " decisión y, si la rechaza, el titular puede volver a pedirla")
     void laQueYaEstabaEnRevision(String referencia) {
         Cuenta c = pendiente();
         UUID id = c.cuentaId();
