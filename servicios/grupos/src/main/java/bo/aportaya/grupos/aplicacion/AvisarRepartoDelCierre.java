@@ -24,8 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
  * entrega, cuanto era la bolsa completa y quien se retiro. No dice cuanto salio ni cuanto aporto cada uno: eso lo lee el dueño
  * del libro (regla 91.1.5).
  *
- * <p>Sale una vez por grupo, por el outbox; y otra si despues el banco devuelve una entrega que no se hace de nuevo. Quien lo
- * recibe suma solo lo que no sabia.
+ * <p>Sale una vez por grupo, por el outbox; y otra si despues el banco devuelve una entrega que no se hace de nuevo. Que sea una
+ * sola depende del candado: el del trabajo ({@code grupos-reparto-del-cierre}) y la fila del grupo tomada hasta confirmar. Ninguna
+ * restriccion de la base lo impide. Si igual saliera repetido no se mueve plata: quien lo recibe suma solo lo que no sabia.
  */
 @Service
 public class AvisarRepartoDelCierre {
@@ -49,9 +50,9 @@ public class AvisarRepartoDelCierre {
     public static final OffsetDateTime NADA = OffsetDateTime.of(1970, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
     /**
-     * {@code reemitirDesde}: vuelve a mandar, una sola vez, los avisos con {@code sinNuevaEntrega} anteriores a ese momento, para
-     * cuando los recibio un {@code nucleo-financiero} que no leia ese campo. Uno futuro espera a que llegue: si no, los
-     * mandaria en cada vuelta.
+     * {@code reemitirDesde}: vuelve a mandar los avisos con {@code sinNuevaEntrega} anteriores a ese momento, una sola vez mientras
+     * valga ese mismo candado, para cuando los recibio un {@code nucleo-financiero} que no leia ese campo. Uno futuro espera a que
+     * llegue: si no, los mandaria en cada vuelta.
      *
      * @return cuantos grupos se avisaron en esta vuelta.
      */

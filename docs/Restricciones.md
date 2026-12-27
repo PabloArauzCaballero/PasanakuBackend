@@ -7496,6 +7496,20 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ, sin_revisar BIGINT) AS $$
    WHERE l.estado = 'PENDIENTE' AND l.pendiente_desde < now() - make_interval(days => p_dias)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-72 · grupos con un pago devuelto por el banco a alguien que se retiro y del que no se sabe si ya habia cobrado: nadie lo puede
+-- pagar ni repartir hasta que una persona lo diga. Cuantos y desde cuando se devolvio el mas viejo: ni que grupo ni quien. Es la misma
+-- regla que RepartoDelGrupoRepositorio.NO_SE_SABE_DE_QUIEN: las compara CU65AlarmaDeTurnoSinDuenoTest.
+CREATE OR REPLACE FUNCTION fn_ops_devueltas_sin_saber_de_quien()
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(DISTINCT t.grupo_id), min(t.devuelto_en)
+    FROM grupos.turno t
+   WHERE t.estado <> 'COBRADO' AND t.devuelto_en IS NOT NULL
+     AND EXISTS (SELECT 1 FROM grupos.solicitud_retiro s WHERE s.participante_id = t.cobrado_por AND s.ya_habia_cobrado IS NULL)
+     AND NOT EXISTS (SELECT 1 FROM grupos.solicitud_retiro s WHERE s.participante_id = t.cobrado_por AND s.ya_habia_cobrado)
+     AND NOT EXISTS (SELECT 1 FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
+                      WHERE c.id = t.cupo_id AND p.estado IN ('ACEPTADO_PENDIENTE_FIRMA', 'ACTIVO', 'EN_MORA', 'SUSPENDIDO'))
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
 -- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
 CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
@@ -7565,6 +7579,8 @@ REVOKE ALL ON FUNCTION fn_ops_accesos_sin_verificar() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_accesos_sin_verificar() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_logros_pendientes(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_logros_pendientes(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_devueltas_sin_saber_de_quien() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_devueltas_sin_saber_de_quien() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;

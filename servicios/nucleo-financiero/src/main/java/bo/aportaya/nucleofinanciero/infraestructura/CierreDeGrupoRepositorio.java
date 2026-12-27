@@ -87,8 +87,8 @@ public class CierreDeGrupoRepositorio {
     }
 
     /**
-     * SQL: el banco devolvio una entrega del grupo {@code c} y todavia no se pago de nuevo, y se tiene que pagar. La misma cuenta
-     * que {@link RepartoRepositorio#devueltoSinPagar}, que aparta esa plata.
+     * SQL: el banco devolvio una entrega del grupo {@code c}, no se pago de nuevo y grupos no dijo que ya no se haga. Puede que
+     * haya que pagarla, o confirmar de quien es: aca no se sabe. La misma cuenta que {@link RepartoRepositorio#devueltoSinPagar}, que aparta esa plata.
      */
     private static final String DEVUELTA_SIN_PAGAR =
             """
@@ -102,8 +102,8 @@ public class CierreDeGrupoRepositorio {
             """;
 
     /**
-     * Para Tesoreria, el mas viejo primero: los que esperan el asiento de una entrega, los que esperan que se pague de nuevo una
-     * devuelta (frena a los demas) y los que tienen plata sin dueño.
+     * Para Tesoreria, el mas viejo primero: los que esperan el asiento de una entrega, los que esperan que se pague de nuevo o se
+     * aclare una devuelta (frena a los demas) y los que tienen plata sin dueño.
      */
     public List<CierrePorRevisar> porRevisar(DSLContext dsl, Optional<UUID> despuesDe, int limite) {
         return dsl.fetch(
@@ -131,7 +131,7 @@ public class CierreDeGrupoRepositorio {
     }
 
     private static CierrePorRevisar.Motivo motivo(boolean faltaElAsiento, boolean devueltaSinPagar) {
-        // Primero la devuelta: mientras no se pague de nuevo tampoco tiene asiento, y lo que hay que hacer es pagarla.
+        // Primero la devuelta: mientras no se resuelva tampoco tiene asiento, y es por donde hay que empezar.
         if (devueltaSinPagar) {
             return CierrePorRevisar.Motivo.FALTA_PAGAR_UNA_ENTREGA_DEVUELTA;
         }

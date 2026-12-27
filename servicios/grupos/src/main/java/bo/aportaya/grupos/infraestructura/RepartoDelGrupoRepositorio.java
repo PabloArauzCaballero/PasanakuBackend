@@ -39,7 +39,8 @@ public class RepartoDelGrupoRepositorio {
             "t.estado <> 'COBRADO' AND t.devuelto_en IS NOT NULL AND t.entrega_id IS NOT NULL AND %s IS NULL AND NOT %s"
                     .formatted(TurnoRepositorio.DUENO, TurnoRepositorio.SIN_SABER_DE_QUIEN);
 
-    /** Un turno devuelto que nadie puede cobrar ni repartir: no se sabe si quien lo cobro ya habia cobrado cuando se fue. */
+    /** Un turno devuelto que nadie puede cobrar ni repartir: no se sabe si quien lo cobro ya habia cobrado cuando se fue. ALR-72
+     * mira lo mismo ({@code fn_ops_devueltas_sin_saber_de_quien}). */
     private static final String NO_SE_SABE_DE_QUIEN =
             "EXISTS (SELECT 1 FROM grupos.turno t WHERE t.grupo_id = g.id AND %s IS NULL AND %s)"
                     .formatted(TurnoRepositorio.DUENO, TurnoRepositorio.SIN_SABER_DE_QUIEN);

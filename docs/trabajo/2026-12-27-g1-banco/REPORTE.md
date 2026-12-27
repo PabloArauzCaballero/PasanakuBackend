@@ -45,13 +45,29 @@ retiró después de cobrar y espera su pago nuevo no figura además entre quiene
 | Segundo aviso con alguien ya liquidado | Solo la prueba que faltaba: el código ya lo hacía bien | `CU215SinNuevaEntregaTest` |
 | Restricción de `ANULADO` | Se quita una sola vez | Esquema aplicado dos veces |
 
+### Últimos retoques
+
+| Punto | Qué cambió | Prueba |
+|---|---|---|
+| Motivo de una entrega devuelta | El texto dice «hay que pagarla de nuevo o confirmar de quién es». El código del contrato no cambia | `cierres-por-revisar.spec.ts` |
+| «No se sabe» de quién es | Alarma propia, `ALR-72`: cuántos grupos y desde cuándo, sin datos de personas | `CU65AlarmaDeTurnoSinDuenoTest` (2) y el ensayo de abajo |
+| «Una sola vez» | Se dice que depende del candado, y que repetir no mueve plata | — |
+| Dos pruebas que faltaban | Una devuelta que no se hace de nuevo deja de figurar por pagar; el pago nuevo que llega antes que la devolución del anterior | `CU215CierreQueSeRetomaTest`, `CU65DeQuienEsElTurnoDevueltoTest` |
+| De quién es un turno | La prueba pregunta con identidad de sistema | `BaseDeTurnoDevuelto` |
+
+**Ensayo de `ALR-72`**, con las consultas reales entrando como `rol_alarmas` (`despliegue/alertas/probar_con_el_rol.py`, que corre en el CI):
+suena con uno que no se sabe, y calla si el dato está o si el cupo ya tiene otro dueño; 52 consultas, 0 fallas. De punta a punta, en una
+base propia con catálogos: en orden → disparada para `TESORERIA` → sigue vigente sin repetirse → resuelta al escribir la respuesta con la
+sentencia del procedimiento, que la segunda vez no cambia nada.
+
 ### Retiros de antes, sin el dato
 
 Se completa con el primer aviso sobre un turno suyo, antes de aplicarlo. `ACREEDORA` es siempre «no». Las demás salen de cuándo se entregó
 algún turno suyo y de cuándo `grupos` anotó que cobró: si los dos son anteriores al retiro, «sí»; si los dos son posteriores, «no».
 
-**Si no coinciden o falta uno, queda vacío y no se supone nada**: ese turno no se paga, no se anula ni se reparte, y el grupo espera. El
-trabajo de `grupos` escribe en cada vuelta cuántos hay. Para verlos:
+**Si no coinciden o falta uno, queda vacío y no se supone nada**: ese turno no se paga, no se anula ni se reparte, y el grupo espera. Suena
+`ALR-72`, con la cantidad y la fecha del más viejo. Qué hacer: `docs/operacion/alarmas/ALR-72-entrega-devuelta-sin-saber-de-quien.md`. Para
+verlos:
 
 ```sql
 SELECT s.id AS solicitud, s.posicion, s.solicitado_en, t.id AS turno, t.confirmado_en AS entregado,
@@ -73,15 +89,28 @@ Para destrabarlo, con `nucleo-financiero` ya en esta versión:
 
 1. En `grupos`, poner `GRUPOS_REPARTO_REEMITIR_DESDE` con la hora en que `nucleo-financiero` quedó arriba, con
    zona: `2026-12-28T10:00:00-04:00`. Mal escrita, `grupos` no levanta. Una hora futura espera a que llegue.
-2. En la vuelta siguiente (cada 10 minutos) sale otra vez cada aviso con `sinNuevaEntrega` anterior a esa hora. Uno solo por grupo, aunque
-   el servicio se reinicie o haya varias réplicas.
-3. `nucleo-financiero` suma solo lo que no sabía: el que ya lo tenía no cambia nada, así que se puede repetir con otra hora.
+2. En la vuelta siguiente (cada 10 minutos) sale otra vez cada aviso con `sinNuevaEntrega` anterior a esa hora. Uno solo por grupo,
+   también si el servicio se reinicia. Con varias réplicas, que sea uno solo **depende del candado** del trabajo
+   (`grupos-reparto-del-cierre`) y de la fila del grupo, tomada hasta confirmar: ninguna restricción de la base lo impide.
+3. `nucleo-financiero` suma solo lo que no sabía: el que ya lo tenía no cambia nada. Repetir el aviso, por el motivo que sea,
+   no mueve plata, así que se puede volver a mandar con otra hora.
 4. Comprobar en los cierres por revisar que esos grupos salieron. Después se puede quitar la variable.
 
-### Un pago devuelto con dueño frena a los demás
+### Una entrega devuelta frena a los demás
 
-Mientras no se le pague de nuevo a quien lo tenía que cobrar, los demás de ese grupo no reciben lo suyo aunque haya plata: su parte no se
-puede calcular sin ese asiento. Al pagarle, todo cierra. Ahora Tesorería lo ve con su motivo. Pagar a los demás antes es una regla nueva:
+En los cierres por revisar se lee «El banco devolvió una entrega: hay que pagarla de nuevo o confirmar de quién es». Se intenta pagar por
+`entregas` (quién lo ordena es la decisión 1), y su respuesta dice cuál de las dos es:
+
+- **La acepta**: el turno tiene dueño. Al asentarse el pago, el grupo sigue solo.
+- **La rechaza con `AP-CU28-26`**: hoy ese turno no tiene dueño. **No insistir ni pagar por otro lado.** Mirar en `grupos` por qué:
+  1. Suena `ALR-72`, o el grupo está en su consulta: no se sabe si quien se retiró ya había cobrado. Seguir ese procedimiento. Si había
+     cobrado, el turno es suyo y se paga; si no, `grupos` avisa que no se hace y su plata entra al reparto.
+  2. No está ahí: `grupos` ya sabe que no se hace, y `nucleo-financiero` no lo tiene. Esperar una vuelta (10 minutos). Si sigue, el aviso lo
+     recibió una versión anterior: volver a mandarlo con `GRUPOS_REPARTO_REEMITIR_DESDE` (arriba).
+- **La rechaza con otro código**: es una condición del pago (la cuenta, los topes, la doble autorización). Se resuelve esa y se vuelve a pedir.
+
+Mientras no se resuelva, los demás de ese grupo no reciben lo suyo aunque haya plata: su parte no se
+puede calcular sin ese asiento. Tesorería lo ve con su motivo. Pagar a los demás antes es una regla nueva:
 queda como decisión.
 
 ### Condiciones antes de encender el proveedor
@@ -184,6 +213,11 @@ anterior: 10 de 25 en `entregas` (2 del pago, 5 de la aclaración y 3 de la refe
 En la tercera, quitando cada arreglo: 8 de 14 en `grupos` y 2 de 12 en `nucleo-financiero`. Las de quien sí había cobrado y la de `ACREEDORA` pasan
 con y sin el cambio, como corresponde.
 
+En los últimos retoques se repitieron unidad, web y contrato de `grupos` y `nucleo-financiero` (los mismos conteos), `CU65*` (66) y
+`CU215*` (36) con base y rol reales, `comun-pruebas` (72), el simulado (820) y repartos y cierres del backoffice (8). Sin
+`completarSiYaHabiaCobrado` al marcar el cobro falla solo la prueba del pago nuevo que llega antes; sin mirar `sinNuevaEntrega` en los
+cierres por revisar, solo la de la devuelta que no se hace de nuevo.
+
 `scripts/regenerar.sh --rapido` al día, esquema aplicado dos veces sin error y los 17 `scripts/verificar_*.py` en verde.
 
 **Sin comprobar:** no hay Flutter en este entorno, así que la línea de la app (`AP-CU12-20` como rechazo definitivo) no se compiló ni se
@@ -192,7 +226,7 @@ probó. `typecheck` del backoffice da 33 errores, todos por el cliente de `publi
 ## Base y contratos
 
 - `orden_desembolso`: `devuelta_en`, `devolucion_ref` (única), `motivo_devolucion` y estado `DEVUELTA_POR_BANCO`. `turno`: `devuelto_en`.
-  `cuenta_bancaria_beneficiario`: `en_espera_desde` e índice de la cola. Función `fn_des_pagos_sin_devolver` y su disparador.
+  `cuenta_bancaria_beneficiario`: `en_espera_desde` e índice de la cola. Función `fn_des_pagos_sin_devolver` y su disparador; `fn_ops_devueltas_sin_saber_de_quien`, solo para `rol_alarmas`.
 - `entregas` 6.5.0 (`listarCuentasPorVerificar`), `grupos` 3.14.0 (`identificarCompanero`, `participanteId`), `nucleo-financiero` 3.49.0
   (destino `PARTICIPANTE`, `nombreEnElGrupo`, `grupoNombre`). Todos compatibles, sin campos obligatorios nuevos.
 - `nucleo-financiero` 3.48.0 ya lo usa `claude/f1-g2-tarifas-20261227`: por eso esta va en 3.49.0.
