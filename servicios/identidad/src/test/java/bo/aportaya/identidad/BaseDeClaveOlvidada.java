@@ -189,7 +189,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
 
     /** Los mismos valores que {@code 13-politicas-de-token}. */
     static void sembrarPolitica(DSLContext dsl) {
-        siembra.execute(
+        dsl.execute(
                 """
                 INSERT INTO identidad.politica_token
                     (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora,
