@@ -1,4 +1,4 @@
-> **AVANCE: 13 / 13 — 100 %.**
+> **AVANCE: 14 / 14 — 100 %.**
 
 # Reporte — Cuarta tanda hacia `dev`
 
@@ -29,6 +29,7 @@
 | H1.S2.M4 | Archivos grandes y accesos de negocio unidos, con todo repetido | los comandos de arriba | PASS |
 | H1.S2.M5 | Pago automático final (`0e85b93a3`) unido, con todo repetido | los comandos de arriba | PASS |
 | H1.S2.M6 | Plataforma unida, con todo repetido, y el ensayo de alarmas entero sobre la unión | los de arriba y `ensayo_alarmas.sh` | PASS, 0 fallas · [alarmas](./evidencia/alarmas.txt) |
+| H1.S2.M7 | Los códigos de las fixturas salen de un contador (`SufijoUnico`) y no de los primeros caracteres de un UUID, que en la CI chocaron una vez | `CU12ClaveCompartidaTest`, `testBarrido` y clases de cada servicio | PASS · [pruebas](./evidencia/pruebas.txt) |
 | H1.S1.M7 | Un único orden de despliegue | abajo | HECHO |
 
 ## Choques y cómo se resolvieron
@@ -123,6 +124,7 @@ Ninguna microtarea. La CI y las demás piezas de la tanda van después.
 
 ## Riesgos residuales
 - Los de cada pieza, en su reporte.
+- `CU152MemoriaMinioRealTest` dio un rojo con la máquina cargada: 112 MB ocupados y tolera 104. Repetida sola, 90. No se cambió: puede volver en la CI.
 - La punta de cada pieza queda fija: lo que su rama sume después no entra solo.
 
 ## Decisiones y ambigüedades

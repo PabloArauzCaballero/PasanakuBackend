@@ -43,3 +43,8 @@ auditoria test, catalogo de datos: 17 pruebas, 0 fallas, 0 salteadas
 conversaciones integrationTest, CU155: 29 pruebas, 0 fallas, 0 salteadas
 ensayo_alarmas.sh: 0 fallas (alarmas.txt) · ensayo_metricas.py: 42 casos, salida 0 · test_avisos.py y test_generar_compose.py: salida 0
 scripts/regenerar.sh: dos corridas completas, ninguna cambio un archivo
+
+# Codigos de prueba que no se repiten
+spotlessApply testClasses testBarrido (todos los modulos), SufijoUnicoTest y nucleo-financiero (CU12ClaveCompartidaTest 22 de 22, CU24 y otras: 120 pruebas): BUILD SUCCESSFUL, 0 fallas
+una o mas clases por fixtura cambiada, ultima corrida de cada servicio (pruebas/fallas): comun-mensajeria 55/0 · auditoria 8/0 · conversaciones 7/0 · cumplimiento 20/0 · entregas 125/0 · erp 8/0 · garantia 19/0 · grupos 34/0 · identidad 31/0 · inversiones 8/0 · notificaciones 23/0 · nucleo-financiero 38/0 · organizador 56/0 · publicidad 10/0 · tarifas 19/0 · transparencia 146/0
+CU152MemoriaMinioRealTest (heap de 180 MB): un rojo con la maquina cargada, 112 MB y tolera 104; repetida sola: 90 MB, en verde

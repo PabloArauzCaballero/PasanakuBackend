@@ -36,6 +36,7 @@
 | H1.S2.M4 | Sumar `fe169277e` y repetir lo mismo | Las mismas condiciones; ALR-68 y ALR-69 en la lista | los mismos comandos | HECHO |
 | H1.S2.M5 | Sumar `0e85b93a3`, el retoque final del pago automático, y repetir lo mismo | Las mismas condiciones | los mismos comandos | HECHO |
 | H1.S2.M6 | Sumar `53eba838e` y repetir lo mismo | Las mismas condiciones, y 0 fallas en el ensayo de alarmas | los mismos comandos y `ensayo_alarmas.sh` | HECHO |
+| H1.S2.M7 | Códigos de prueba que no se repitan en columnas únicas | Salen de un contador | `SufijoUnicoTest`, `CU12ClaveCompartidaTest`, `testBarrido` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
