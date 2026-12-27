@@ -40,6 +40,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_prueba_de_contin
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_reclamo_propio.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_requerimiento_de_autoridad.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_resolucion_de_cribado.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/entrada_resolucion_de_tarea.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_respuesta_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_respuesta_requerimiento.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_riesgo_operativo.dart';
@@ -52,6 +53,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/formulario_de_operacion.
 export 'package:aportaya_cliente_cumplimiento/src/model/freno_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/incidente_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/interesados_de_asunto.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/limite_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/operacion_sin_formulario.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/operacion_sin_medir.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_actas.dart';
@@ -64,6 +66,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_pruebas_de_con
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_reclamos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_reportes_regulatorios.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_requerimientos.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_tareas_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/prueba_de_continuidad_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/reclamo_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/reporte_regulatorio_en_lista.dart';
@@ -85,5 +88,6 @@ export 'package:aportaya_cliente_cumplimiento/src/model/salida_reporte_regulator
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_requerimiento_de_autoridad.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_respuesta_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_riesgo_operativo.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/tarea_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/voto_de_sesion.dart';
 

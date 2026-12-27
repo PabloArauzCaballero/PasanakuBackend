@@ -38,7 +38,8 @@ normas: [ASFI RNSF Libro 4 Título I — 5 días hábiles, prórroga a 10, conse
    (`FAVORABLE`, `DESFAVORABLE`, `PARCIAL`, `DESISTIDO`).
 6. Si el resultado es favorable y hay monto reclamado, **la reparación es
    obligatoria** antes de cerrar: [[CU-33 Devolver comisión y emitir nota de crédito]]
-   o transacción de resarcimiento (`R-CON-04`).
+   o transacción de resarcimiento (`R-CON-04`). Tiene que ser la devolución de ese reclamo y esa persona, por el
+   mismo monto y moneda, ya autorizada por otra persona (`R-CON-10`): se comprueba con `tarifas` antes de cerrar.
 7. Se fija `conservar_hasta` = 10 años y se marca `incluido_en_reporte_mensual`
    para el envío periódico al supervisor.
 
@@ -49,6 +50,9 @@ normas: [ASFI RNSF Libro 4 Título I — 5 días hábiles, prórroga a 10, conse
 | 5a | Requiere más análisis | Dentro de los 5 días se comunica al cliente la fecha de respuesta: `plazo_prorrogado_hasta` (máximo 10 días) y `prorroga_comunicada_al_cliente_en` (`R-CON-02`) |
 | 5b | Se necesita más de 10 días | Además se comunica por escrito al supervisor y al cliente con justificación: `prorroga_comunicada_al_organismo_en` + `justificacion_prorroga` (`R-CON-03`) |
 | 5c | Vence sin respuesta | Aparece en el tablero de vencidos y escala a [[hallazgo_auditoria]] |
+| 6a | Se rechaza la devolución que se había pedido por el reclamo | Queda una sola tarea para quien los atiende, con fecha límite (`R-CON-09`). No se reabre el reclamo ni se le contesta a la persona: lo decide alguien |
+| 6b | La devolución no es de ese reclamo, no coincide el monto o la moneda, o nadie la autorizó | `AP-CU52-10`: el reclamo sigue abierto (`R-CON-10`). Un `PARCIAL` admite devolver menos |
+| 6c | `tarifas` no contesta | `AP-CU52-11`: no se cierra a favor sin comprobar; se vuelve a probar |
 | — | El cliente no queda conforme | [[CU-53 Elevar un reclamo a segunda instancia]] |
 | 4a | El reclamo revela una falla sistémica | Se abre [[evento_riesgo_operativo]] y se evalúa comunicación proactiva a otros afectados |
 
@@ -85,6 +89,14 @@ export const ErroresCU52 = {
   RECLAMO_INEXISTENTE: 'AP-CU52-05',
   RECLAMO_YA_CERRADO: 'AP-CU52-06',
   FILTRO_DE_BANDEJA_INVALIDO: 'AP-CU52-07',
+  CLAVE_DE_OTRO_RECLAMO: 'AP-CU52-08',
+  MONTO_SIN_MONEDA: 'AP-CU52-09',
+  DEVOLUCION_NO_CORRESPONDE: 'AP-CU52-10',
+  DEVOLUCION_SIN_COMPROBAR: 'AP-CU52-11',
+  TAREA_INEXISTENTE: 'AP-CU52-12',
+  TAREA_DE_OTRA_PERSONA: 'AP-CU52-13',
+  QUIEN_RECHAZO_NO_ATIENDE: 'AP-CU52-14',
+  NOTA_INSUFICIENTE: 'AP-CU52-15',
 } as const
 ```
 
@@ -93,6 +105,14 @@ export const ErroresCU52 = {
 | `PUNTO_RECLAMO_INACTIVO` | El canal elegido no está habilitado |
 | `PRORROGA_EXCEDIDA` | La prórroga supera el máximo sin comunicación al organismo (R-CON-03) |
 | `FALTA_REPARACION` | Reclamo favorable con monto exige devolución asociada (R-CON-04) |
+| `CLAVE_DE_OTRO_RECLAMO` | La misma clave de idempotencia llegó con otro reclamo |
+| `MONTO_SIN_MONEDA` | Un importe se reclama con su moneda |
+| `DEVOLUCION_NO_CORRESPONDE` | La devolución no es la de ese reclamo, o nadie la autorizó (R-CON-10) |
+| `DEVOLUCION_SIN_COMPROBAR` | No se pudo comprobar: el reclamo sigue abierto (R-CON-10) |
+| `TAREA_INEXISTENTE` | La tarea no existe, o es del reclamo de quien mira |
+| `TAREA_DE_OTRA_PERSONA` | La tiene otra persona, nadie la tomó o ya está resuelta |
+| `QUIEN_RECHAZO_NO_ATIENDE` | Quien rechazó la devolución no atiende su tarea (R-CON-09) |
+| `NOTA_INSUFICIENTE` | La nota no explica qué se decidió |
 | `PLAZO_VENCIDO` | Se responde igual y escala a hallazgo |
 | `RECLAMO_INEXISTENTE` | El reclamo que se consulta, prorroga o responde no existe |
 | `RECLAMO_YA_CERRADO` | El reclamo ya tiene otra respuesta (un reintento idéntico del mismo responsable devuelve el recibo, no este error) |
@@ -141,7 +161,7 @@ trae `moneda` OPCIONAL y se guarda en `reclamo_cliente.moneda`; un monto sin mon
 
 ## Restricciones aplicables
 
-`R-CON-01` · `R-CON-02` · `R-CON-03` · `R-CON-04` · `R-CON-05` · `R-AUD-08`
+`R-CON-01` · `R-CON-02` · `R-CON-03` · `R-CON-04` · `R-CON-05` · `R-CON-09` · `R-CON-10` · `R-AUD-08`
 
 ## Evidencia que deja
 
@@ -162,6 +182,18 @@ Entonces plazo_prorrogado_hasta no excede 10 días hábiles
 Dado un reclamo con resultado FAVORABLE y monto reclamado de Bs 18
 Cuando se intenta cerrar sin devolución asociada
 Entonces el cierre se rechaza
+
+Dado un reclamo con monto y su devolución ya autorizada por el mismo monto
+Cuando se responde a favor con esa devolución
+Entonces el reclamo queda cerrado
+
+Dada una tarea de un reclamo ya contestado y otra que vence antes
+Cuando se listan
+Entonces la urgente va primero
+
+Dado un reclamo que espera su devolución
+Cuando quien la autoriza pregunta la fecha límite
+Entonces recibe solo la fecha
 
 # Bandeja y ficha del Punto de Reclamo (backoffice carril A)
 Dados tres reclamos abiertos, uno con prorroga
