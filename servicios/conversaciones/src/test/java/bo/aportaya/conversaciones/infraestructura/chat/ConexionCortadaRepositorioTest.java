@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import bo.aportaya.conversaciones.dominio.RolDeSocio;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.GrupoComoElServicio;
 import com.zaxxer.hikari.HikariDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -15,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import javax.sql.DataSource;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.jooq.SQLDialect;
 import org.jooq.exception.DataAccessException;
@@ -37,8 +39,8 @@ class ConexionCortadaRepositorioTest {
     void cortadaEnMedio() throws Exception {
         UUID socio = UUID.randomUUID();
         UUID usuario = usuario();
-        try (var grupo = new HikariDataSource()) {
-            var miembros = sobre(grupo, null);
+        try (var grupo = grupo(null)) {
+            var miembros = sobre(grupo);
             assertThat(miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, true, 1, AHORA))
                     .isTrue();
 
@@ -67,8 +69,8 @@ class ConexionCortadaRepositorioTest {
     void sinElBloqueo() throws Exception {
         UUID socio = UUID.randomUUID();
         UUID usuario = usuario();
-        try (var grupo = new HikariDataSource()) {
-            var miembros = sobre(grupo, "SET lock_timeout = '200ms'");
+        try (var grupo = grupo("SET lock_timeout = '200ms'")) {
+            var miembros = sobre(grupo);
             miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, true, 1, AHORA);
             try (Connection retiene = reteniendo(socio)) {
                 sinTopeYConEco(miembros, socio, usuario, "55P03");
@@ -81,8 +83,8 @@ class ConexionCortadaRepositorioTest {
     @DisplayName(
             "la baja que encuentra la base en solo lectura se reintenta sin tope, aunque restaurar el rol tambien falle")
     void enSoloLectura() {
-        try (var grupo = new HikariDataSource()) {
-            var miembros = sobre(grupo, "SET default_transaction_read_only = on");
+        try (var grupo = grupo("SET default_transaction_read_only = on")) {
+            var miembros = sobre(grupo);
             sinTopeYConEco(miembros, UUID.randomUUID(), usuario(), "25006");
         }
     }
@@ -104,10 +106,11 @@ class ConexionCortadaRepositorioTest {
                 new ConsumerRecord<>(ConsumidorDeMiembrosKafka.TEMA, 0, 0, "k", "v"), falla, 7);
     }
 
-    private static MiembrosDelSocioPorReplica sobre(HikariDataSource grupo, String alConectar) {
-        grupo.setDataSource(ComoElServicio.conRol("svc_conversaciones"));
-        grupo.setMaximumPoolSize(2);
-        grupo.setConnectionInitSql(alConectar);
+    private static HikariDataSource grupo(String alConectar) {
+        return GrupoComoElServicio.conRol("svc_conversaciones", 2, alConectar);
+    }
+
+    private static MiembrosDelSocioPorReplica sobre(DataSource grupo) {
         return new MiembrosDelSocioPorReplica(
                 DSL.using(new TransactionAwareDataSourceProxy(grupo), SQLDialect.POSTGRES),
                 new DataSourceTransactionManager(grupo));
