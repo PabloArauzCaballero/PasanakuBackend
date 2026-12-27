@@ -9,7 +9,6 @@ billetera de beneficiario: 95bd6e65 saldo=3050.00
 billetera de beneficiario: b3f951c0 saldo=50.00
 billetera de beneficiario: bd6f91f3 saldo=3050.00
 billetera de beneficiario: d8b11e08 saldo=50.00
-transacciones de devolucion=4
 aportaya.garantia.fondo_devuelto:0:0
 aportaya.garantia.fondo_devuelto.DLT:0:0
 -- interruptor APAGADO, despues del aviso
@@ -20,7 +19,6 @@ billetera de beneficiario: 95bd6e65 saldo=3050.00
 billetera de beneficiario: b3f951c0 saldo=50.00
 billetera de beneficiario: bd6f91f3 saldo=3050.00
 billetera de beneficiario: d8b11e08 saldo=50.00
-transacciones de devolucion=4
 aportaya.garantia.fondo_devuelto:0:2
 aportaya.garantia.fondo_devuelto.DLT:0:0
 -- interruptor encendido, antes de completar las precondiciones: los dos avisos van a la cola muerta y no se acredita a nadie (DLT=2, DEVOLUCION=0)
