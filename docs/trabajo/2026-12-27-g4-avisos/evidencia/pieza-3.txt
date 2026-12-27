@@ -1,0 +1,41 @@
+# #986 · sin el acto en la lista
+  ROJO bo.aportaya.identidad.contrato.StepUpV2ContratoCambiarProveedorTest E6 · limite: no le sirve a un servicio de dinero, ni la de un servicio de dinero sirve para notificaciones
+  ROJO bo.aportaya.identidad.contrato.StepUpV2ContratoCambiarProveedorTest E6 · contrato: el payload es exactamente el que consume notificaciones, sin monto ni moneda
+servicios/identidad test casos 11 fallas 2 salteadas 0
+
+# #986 · con la lista abierta de mas para la audiencia nueva
+
+# #986 · con el cambio
+
+# pantalla · tipos contra el cliente de la base, y contra el nuevo
+src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.ts(71,3): error TS2353: Object literal may only specify known properties, and 'CAMBIAR_PROVEEDOR_DE_MENSAJERIA' does n
+tsc con el cliente nuevo: 0 errores
+
+# pantalla · con el codigo de la base
+      Tests  5 failed | 3 passed (8)
+     × correcto: la segunda persona aprueba firmando ESE cambio 171ms
+     × correcto: pedir el apagado firma el proveedor con el segundo factor y avisa que falta otra persona 146ms
+     × correcto: rechazar pide motivo y no segundo factor 81ms
+     × límite: con el interruptor apagado no se ofrece nada que vaya a fallar y se explica 116ms
+     × límite: si no se sabe cómo trabajan los proveedores, quien aprueba lo lee en vez de una consecuencia supuesta 111ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+# pantalla · con el cambio (src/app/rutas/sistemas)
+ Test Files  77 passed (77)
+      Tests  368 passed (368)
+
+$ playwright test e2e/visual-proveedores.e2e.ts   (servidor simulado, declarado)
+  ✓   1 [chromium] › e2e/visual-proveedores.e2e.ts:68:9 › lista, ficha y pedido de cambio con teclado — movil × light (4.8s)
+  ✓   2 [chromium] › e2e/visual-proveedores.e2e.ts:90:9 › aprobar y rechazar un pedido — movil × light (3.7s)
+  ✓   3 [chromium] › e2e/visual-proveedores.e2e.ts:68:9 › lista, ficha y pedido de cambio con teclado — movil × dark (4.4s)
+  ✓   4 [chromium] › e2e/visual-proveedores.e2e.ts:90:9 › aprobar y rechazar un pedido — movil × dark (2.9s)
+  ✓   5 [chromium] › e2e/visual-proveedores.e2e.ts:68:9 › lista, ficha y pedido de cambio con teclado — tablet × light (4.0s)
+  ✓   6 [chromium] › e2e/visual-proveedores.e2e.ts:90:9 › aprobar y rechazar un pedido — tablet × light (3.3s)
+  ✓   7 [chromium] › e2e/visual-proveedores.e2e.ts:68:9 › lista, ficha y pedido de cambio con teclado — tablet × dark (3.9s)
+  ✓   8 [chromium] › e2e/visual-proveedores.e2e.ts:90:9 › aprobar y rechazar un pedido — tablet × dark (2.8s)
+  ✓   9 [chromium] › e2e/visual-proveedores.e2e.ts:68:9 › lista, ficha y pedido de cambio con teclado — escritorio × light (4.7s)
+  ✓  10 [chromium] › e2e/visual-proveedores.e2e.ts:90:9 › aprobar y rechazar un pedido — escritorio × light (4.8s)
+  ✓  11 [chromium] › e2e/visual-proveedores.e2e.ts:68:9 › lista, ficha y pedido de cambio con teclado — escritorio × dark (4.7s)
+  ✓  12 [chromium] › e2e/visual-proveedores.e2e.ts:90:9 › aprobar y rechazar un pedido — escritorio × dark (3.5s)
+  ✓  13 [chromium] › e2e/visual-proveedores.e2e.ts:107:5 › parcial: sin los datos de operación la lista sigue y lo dice — escritorio × light (2.7s)
+  13 passed (3.0m)

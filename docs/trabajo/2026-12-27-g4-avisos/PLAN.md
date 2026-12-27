@@ -13,54 +13,54 @@
 ## H1 — Las cinco piezas sobre la base actual
 **CA:** Dada la base `b192dbb85`, cuando se suma cada pieza, entonces hace lo suyo y las pruebas del módulo siguen en verde.
 **DoD:** los comandos de abajo, con su salida en `evidencia/`.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS
 
 ### H1.S1 — Notificaciones respeta la baja general (#1117)
 **CA:** Dado quien contestó «BAJA», cuando se pregunta si se le puede escribir por cualquier categoría, entonces la respuesta es que no quiere recibir.
-**DoD:** `./gradlew :servicios:notificaciones:test`. **Estado:** TODO
+**DoD:** `./gradlew :servicios:notificaciones:test`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La consulta mira también la baja de todas las categorías | «Sí» para las tres categorías; «no» para otro contacto | `CU80PedidosConRolRealTest` | TODO |
-| H1.S1.M2 | Las pruebas del servicio corren con su rol de base | Ninguna conexión del código probado es la del dueño | `verificar_rol_real.py` y las pruebas del módulo | TODO |
+| H1.S1.M1 | La consulta mira también la baja de todas las categorías | «Sí» para las tres categorías; «no» para otro contacto | `CU80PedidosConRolRealTest` | HECHO |
+| H1.S1.M2 | Las pruebas del servicio corren con su rol de base | Ninguna conexión del código probado es la del dueño | `verificar_rol_real.py` y las pruebas del módulo | HECHO |
 
 ### H1.S2 — El rechazo por límite dice cuánto queda (#1180)
 **CA:** Dado un límite, cuando la operación lo supera, entonces quien la pidió recibe lo disponible como dato con su moneda, y el importe no está en el texto ni en el evento.
-**DoD:** pruebas de CU-40 y CU-11 de nucleo-financiero. **Estado:** TODO
+**DoD:** pruebas de CU-40 y CU-11 de nucleo-financiero. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `detalle.disponible` y `detalle.moneda` | Cadena exacta; el menor entre ventanas; nunca negativo | `EvaluacionDeTopeTest`, `CU40CuantoQuedaTest`, `CU40Test` | TODO |
-| H1.S2.M2 | El importe sale del texto y del evento | Ni la bitácora ni `limite_rechazo` lo traen | `CU40CuantoQuedaTest` | TODO |
-| H1.S2.M3 | Contrato 3.47.0 | Aditivo y declarado | `regenerar.sh --rapido` sin diferencias | TODO |
+| H1.S2.M1 | `detalle.disponible` y `detalle.moneda` | Cadena exacta; el menor entre ventanas; nunca negativo | `EvaluacionDeTopeTest`, `CU40CuantoQuedaTest`, `CU40Test` | HECHO |
+| H1.S2.M2 | El importe sale del texto y del evento | Ni la bitácora ni `limite_rechazo` lo traen | `CU40CuantoQuedaTest` | HECHO |
+| H1.S2.M3 | Contrato 3.47.0 | Aditivo y declarado | `regenerar.sh --rapido` sin diferencias | HECHO |
 
 ### H1.S3 — El segundo factor para cambiar un proveedor de mensajería (#986)
 **CA:** Dado quien opera la plataforma, cuando pide o aprueba un cambio, entonces identidad firma ese acto y solo ese para notificaciones.
-**DoD:** pruebas de step-up de identidad y de la pantalla. **Estado:** TODO
+**DoD:** pruebas de step-up de identidad y de la pantalla. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | El par (acto, servicio) entra a la lista cerrada | Se firma con su recurso y sin importe | `StepUpV2ContratoCambiarProveedorTest` | TODO |
-| H1.S3.M2 | Nada más pasa a poder firmarse | Todo otro par con notificaciones se rechaza | la misma prueba, recorriendo todos los actos | TODO |
-| H1.S3.M3 | La pantalla ofrece los cambios | Botones visibles con permiso; sin él, no | `pantalla-proveedores.cambios.spec.ts` | TODO |
+| H1.S3.M1 | El par (acto, servicio) entra a la lista cerrada | Se firma con su recurso y sin importe | `StepUpV2ContratoCambiarProveedorTest` | A MEDIAS |
+| H1.S3.M2 | Nada más pasa a poder firmarse | Todo otro par con notificaciones se rechaza | la misma prueba, recorriendo todos los actos | A MEDIAS |
+| H1.S3.M3 | La pantalla ofrece los cambios | Botones visibles con permiso; sin él, no | `pantalla-proveedores.cambios.spec.ts` | HECHO |
 
 ### H1.S4 — CI (#1050)
 **CA:** Dado un cambio en la app, cuando corre CI, entonces corren sus cinco pruebas de navegador, y ningún trabajo queda sin límite de tiempo.
-**DoD:** los YAML se leen; disparadores, permisos y secretos idénticos a la base. **Estado:** TODO
+**DoD:** los YAML se leen; disparadores, permisos y secretos idénticos a la base. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | `test:navegador` y su paso | Corre en `app-goldens` | lectura del YAML; correrlo pide Flutter | TODO |
-| H1.S4.M2 | `timeout-minutes` en cada trabajo | Cero trabajos sin límite, según lo medido | script de comprobación | TODO |
+| H1.S4.M1 | `test:navegador` y su paso | Corre en `app-goldens` | lectura del YAML; correrlo pide Flutter | HECHO |
+| H1.S4.M2 | `timeout-minutes` en cada trabajo | Cero trabajos sin límite, según lo medido | script de comprobación | HECHO |
 
 ### H1.S5 — Alarma del control del ERP (#1112)
 **CA:** Dado que el control diario falla, no corre o deja documentos sin avisar, cuando se evalúa, entonces suena; cuando se arregla, calla.
-**DoD:** `ensayo_metricas.py` y los contratos de alarmas. **Estado:** TODO
+**DoD:** `ensayo_metricas.py` y los contratos de alarmas. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | Confirmar que cada medida existe en el código | Solo pasa lo que alguien publica | búsqueda en `servicios/` y `plataforma/` | TODO |
-| H1.S5.M2 | ALR-67 con su procedimiento | Suena y calla en los casos del ensayo | `ensayo_metricas.py`, `comun-pruebas` | TODO |
+| H1.S5.M1 | Confirmar que cada medida existe en el código | Solo pasa lo que alguien publica | búsqueda en `servicios/` y `plataforma/` | A MEDIAS |
+| H1.S5.M2 | ALR-67 con su procedimiento | Suena y calla en los casos del ensayo | `ensayo_metricas.py`, `comun-pruebas` | A MEDIAS |
 
 ### H1.S6 — Cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |

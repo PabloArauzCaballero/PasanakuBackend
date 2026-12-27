@@ -1,0 +1,43 @@
+$ yarn workspace @aportaya/movil test:navegador   (Flutter y Chrome del contenedor)
+00:00 +0: test/web/captura_web_test.dart: correcto: una foto 1080p en una URL blob se lee y se acepta
+00:00 +1: test/web/captura_web_test.dart: límite: una foto chica en blob se lee y se rechaza con motivo, sin colgar
+00:00 +2: test/web/captura_web_test.dart: inválido: borrar la copia local de un blob no lanza
+00:04 +3: test/web/camara_web_test.dart: correcto: sin detección, JPEG
+00:04 +4: test/web/camara_web_test.dart: límite: con detección pedida en la web no lanza y va JPEG
+00:04 +5: All tests passed!
+RC chrome 0
+
+# los flujos contra la base
+ci sin limite: ['dependencias'] · lo demas igual a la base: True · disparadores iguales: True · permisos iguales: True
+boveda-y-esquema sin limite: [] · lo demas igual a la base: True · disparadores iguales: True · permisos iguales: True
+pages-landing sin limite: [] · lo demas igual a la base: True · disparadores iguales: True · permisos iguales: True
+secretos nuevos: ninguno
+
+# duraciones medidas en minutos (solo lectura)
+boveda-y-esquema.yml | Bóveda, seguridad, carriles y despliegue coherentes | n 30 | max 0.9 | max ok 0.9
+boveda-y-esquema.yml | Esquema, semillas y prueba de humo sobre PostgreSQL real | n 30 | max 3.4 | max ok 3.4
+ci.yml | App — goldens (Linux) | n 50 | max 11.8 | max ok 11.8
+ci.yml | App — navegación en simulador iOS (macOS) | n 29 | max 26.9 | max ok 26.9
+ci.yml | Base efimera, semillas y permisos | n 84 | max 1.1 | max ok 1.1
+ci.yml | Clientes Dart (build_runner) | n 59 | max 9.8 | max ok 9.8
+ci.yml | Contratos y clientes generados | n 74 | max 3.4 | max ok 3.4
+ci.yml | Corredores (parte 1 de 4) | n 13 | max 18.1 | max ok 18.1
+ci.yml | Corredores (parte 2 de 4) | n 10 | max 24.6 | max ok 24.6
+ci.yml | Corredores (parte 3 de 4) | n 11 | max 23.1 | max ok 23.1
+ci.yml | Corredores (parte 4 de 4) | n 12 | max 22.8 | max ok 22.8
+ci.yml | Dependencias vulnerables (OSV-Scanner) / osv-scan | n 51 | max 1.0 | max ok 1.0
+ci.yml | Dependencias, secretos e imagen | n 80 | max 5.3 | max ok 5.3
+ci.yml | Detectar impacto del cambio | n 85 | max 0.8 | max ok 0.8
+ci.yml | Formato, reglas propias y compilacion | n 72 | max 16.6 | max ok 16.6
+ci.yml | Frontend — E2E del backoffice (parte 1 de 3) | n 56 | max 18.5 | max ok 18.5
+ci.yml | Frontend — E2E del backoffice (parte 2 de 3) | n 51 | max 23.1 | max ok 21.2
+ci.yml | Frontend — E2E del backoffice (parte 3 de 3) | n 57 | max 18.9 | max ok 15.1
+ci.yml | Frontend — Flutter y Angular (ADR-044) | n 75 | max 60.1 | max ok 60.1
+ci.yml | Frontend — lint, pruebas, builds y catálogo | n 50 | max 21.2 | max ok 21.2
+ci.yml | La boveda y el esquema no divergen | n 79 | max 8.2 | max ok 8.2
+ci.yml | Los cinco corredores | n 62 | max 72.1 | max ok 72.1
+ci.yml | Portal del socio — lint, test, build, E2E y capturas | n 70 | max 12.1 | max ok 12.1
+ci.yml | Punta a punta financiero — nucleo-financiero y outbox | n 25 | max 4.5 | max ok 4.5
+ci.yml | Release iOS (macOS) | n 22 | max 42.7 | max ok 42.7
+ci.yml | bootJar y docker build, multietapa y sin root | n 62 | max 8.1 | max ok 8.1
+pages-landing.yml | deploy | n 9 | max 0.4 | max ok 0.4
