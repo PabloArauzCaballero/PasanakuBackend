@@ -19,7 +19,6 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaControlContable;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
@@ -50,7 +49,6 @@ abstract class RutasDeDiferenciasContables extends RutasDeRetirosPendientes {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
     public ResponseEntity<SalidaControlContable> verControlContable() {
         Traza.marcarCasoDeUso("CU-230", "ultimo");
         var salida = new SalidaControlContable();
@@ -64,7 +62,6 @@ abstract class RutasDeDiferenciasContables extends RutasDeRetirosPendientes {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"CONTABILIDAD"})
     public ResponseEntity<PaginaDeCasosContables> listarCasosContables(
             Boolean soloSinCerrar, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         Traza.marcarCasoDeUso("CU-230", "casos");
@@ -90,8 +87,7 @@ abstract class RutasDeDiferenciasContables extends RutasDeRetirosPendientes {
     }
 
     @Override
-    @Permiso("CONTABILIDAD")
-    @PermisoAlternativo({"TESORERIA"})
+    @Permiso("CONTABILIDAD_CASOS_EXPLICAR")
     public ResponseEntity<Void> explicarCasoContable(UUID casoId, EntradaExplicacionDeCaso cuerpo) {
         Traza.marcarCasoDeUso("CU-230", casoId.toString());
         resolver.getObject().explicar(casoId, cuerpo.getExplicacion(), sesionDelControl.actual());
@@ -99,7 +95,7 @@ abstract class RutasDeDiferenciasContables extends RutasDeRetirosPendientes {
     }
 
     @Override
-    @Permiso("CONTABILIDAD")
+    @Permiso("CONTABILIDAD_CASOS_RESOLVER")
     public ResponseEntity<Void> devolverCasoContable(UUID casoId, EntradaDevolucionDeCaso cuerpo) {
         Traza.marcarCasoDeUso("CU-230", casoId.toString());
         resolver.getObject().devolver(casoId, cuerpo.getMotivo(), sesionDelControl.actual());
@@ -107,7 +103,7 @@ abstract class RutasDeDiferenciasContables extends RutasDeRetirosPendientes {
     }
 
     @Override
-    @Permiso("CONTABILIDAD")
+    @Permiso("CONTABILIDAD_CASOS_RESOLVER")
     public ResponseEntity<Void> cerrarCasoContable(UUID casoId) {
         Traza.marcarCasoDeUso("CU-230", casoId.toString());
         resolver.getObject().cerrar(casoId, sesionDelControl.actual());

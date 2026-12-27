@@ -574,6 +574,24 @@
           "exige_motivo": true
         },
         {
+          "codigo": "CONTABILIDAD_CASOS_EXPLICAR",
+          "descripcion": "Explicar una diferencia del libro contra su origen (CU-230)",
+          "recurso": "caso_contable",
+          "accion": "EXPLICAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CONTABILIDAD_CASOS_RESOLVER",
+          "descripcion": "Devolver o cerrar un caso de diferencia contable (CU-230)",
+          "recurso": "caso_contable",
+          "accion": "RESOLVER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "CONTABILIDAD_ERP_PRESUPUESTO",
           "descripcion": "Crear y aprobar presupuestos por centro de costo",
           "recurso": "presupuesto",
@@ -4415,6 +4433,36 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CONTABILIDAD_ERP_REPORTES"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_CASOS_EXPLICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_CASOS_EXPLICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_CASOS_RESOLVER"
           }
         },
         {

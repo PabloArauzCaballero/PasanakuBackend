@@ -37,7 +37,7 @@ class CU230RolRealTest extends BaseDelLibro {
         var mayor = get("/contabilidad/reportes/mayor")
                 .param("desde", DIA)
                 .param("hasta", DIA)
-                .param("cuentaCodigo", "1.1.01");
+                .param("cuentaCodigo", FixturaDeEspejo.actual().codigoCustodia());
         assertThat(estado(mayor, "CONTABILIDAD_LIBRO_LEER")).isEqualTo(403);
         assertThat(estado(mayor, "CONTABILIDAD_ERP_REPORTES")).isEqualTo(200);
     }

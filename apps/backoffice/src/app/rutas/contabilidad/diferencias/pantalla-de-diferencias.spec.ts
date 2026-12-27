@@ -58,7 +58,7 @@ describe('PantallaDeDiferencias · CU-230', () => {
 
   beforeEach(() => {
     http = configurarListado([])
-    TestBed.inject(Sesion).abrir('t', ['CONTABILIDAD', 'AUDITORIA_LEER'], 'CONTABILIDAD', YO)
+    TestBed.inject(Sesion).abrir('t', ['CONTABILIDAD', 'AUDITORIA_LEER', 'CONTABILIDAD_CASOS_EXPLICAR', 'CONTABILIDAD_CASOS_RESOLVER'], 'CONTABILIDAD', YO)
   })
 
   async function montar(respuesta: object, casos: CasoContable[]) {
@@ -180,10 +180,10 @@ describe('PantallaDeDiferencias · CU-230', () => {
 
   it('los pasos según quién mira', () => {
     const quien = (sujeto: string, ...permisos: string[]) => ({ sujeto, puede: (p: string) => permisos.includes(p) })
-    expect(pasosPosibles(caso(), quien(YO, 'TESORERIA')).pasos).toEqual(['explicar'])
+    expect(pasosPosibles(caso(), quien(YO, 'CONTABILIDAD_CASOS_EXPLICAR')).pasos).toEqual(['explicar'])
     expect(pasosPosibles(caso(), quien(YO, 'AUDITORIA_LEER')).motivo).toBe('sinPermiso')
-    expect(pasosPosibles(explicado(OTRA), quien(YO, 'TESORERIA')).motivo).toBe('sinPermiso')
-    expect(pasosPosibles(explicado(OTRA), quien(YO, 'CONTABILIDAD')).pasos).toEqual(['cerrar', 'devolver'])
-    expect(pasosPosibles(caso({ estado: 'CERRADO' } as Partial<CasoContable>), quien(YO, 'CONTABILIDAD')).motivo).toBe('cerrado')
+    expect(pasosPosibles(explicado(OTRA), quien(YO, 'CONTABILIDAD_CASOS_EXPLICAR')).motivo).toBe('sinPermiso')
+    expect(pasosPosibles(explicado(OTRA), quien(YO, 'CONTABILIDAD_CASOS_RESOLVER')).pasos).toEqual(['cerrar', 'devolver'])
+    expect(pasosPosibles(caso({ estado: 'CERRADO' } as Partial<CasoContable>), quien(YO, 'CONTABILIDAD_CASOS_RESOLVER')).motivo).toBe('cerrado')
   })
 })
