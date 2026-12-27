@@ -10921,7 +10921,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Se detuvo una votación de tu grupo",
-          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada de lo que se votó y tu grupo sigue igual. Si tenés dudas, escribinos desde Ayuda.",
+          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada y tu grupo sigue igual. ¿Dudas? Escribinos desde Ayuda.",
           "variables": {
             "fecha": "string",
             "grupo": "string",
@@ -10940,7 +10940,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Se detuvo una votación de tu grupo",
-          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada de lo que se votó y tu grupo sigue igual. Si tenés dudas, escribinos desde Ayuda.",
+          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada y tu grupo sigue igual. ¿Dudas? Escribinos desde Ayuda.",
           "variables": {
             "fecha": "string",
             "grupo": "string",
@@ -10959,7 +10959,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Se detuvo una votación de tu grupo",
-          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada de lo que se votó y tu grupo sigue igual. Si tenés dudas, escribinos desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada y tu grupo sigue igual. ¿Dudas? Escribinos desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "grupo": "string",

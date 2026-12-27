@@ -94,7 +94,9 @@ export const MENU: readonly Grupo[] = [
           { ruta: '/operacion/solicitudes-escaladas', texto: 'Solicitudes escaladas', icono: 'bandera', requiere: [OPERACION, p('SOLICITUD_INGRESO_VER')] },
         ],
       },
-      { ruta: 'soporte', texto: 'Soporte', prefijos: ['/soporte'], pantallas: [{ ruta: '/soporte/tickets', texto: 'Tickets', icono: 'mensaje', requiere: [p('ver:soporte'), p('TICKET_ATENDER')] }] }, // CU-161
+      { ruta: 'soporte', texto: 'Soporte', prefijos: ['/soporte'], pantallas: [
+          { ruta: '/soporte/tickets', texto: 'Tickets', icono: 'mensaje', requiere: [p('ver:soporte'), p('TICKET_ATENDER')] }, // CU-161
+          { ruta: '/soporte/votaciones', texto: 'Votaciones', icono: 'grupo', requiere: [p('ver:soporte'), p('VOTACION_FRENAR')] }] }, // CU-63
       ENTRADA_DE_CUMPLIMIENTO,
       {
         ruta: 'contabilidad',
