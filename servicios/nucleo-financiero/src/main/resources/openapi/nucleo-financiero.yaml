@@ -4609,6 +4609,10 @@ components:
         saldoDisponiblePosterior: { $ref: '#/components/schemas/Dinero' }
         saldoRetenidoPosterior: { $ref: '#/components/schemas/Dinero' }
         glosa: { type: string, maxLength: 160 }
+        descripcion:
+          type: string
+          maxLength: 200
+          description: Que fue el movimiento, dicho para la persona (la misma frase del extracto PDF y CSV). Es lo que se muestra.
         registradoEn: { type: string, format: date-time }
     PaginaDeOperacionesConfirmadas:
       type: object

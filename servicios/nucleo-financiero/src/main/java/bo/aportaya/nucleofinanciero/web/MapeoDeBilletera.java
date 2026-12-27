@@ -81,6 +81,7 @@ final class MapeoDeBilletera {
                     fila.setSaldoDisponiblePosterior(dinero(movimiento.saldoDisponiblePosterior()));
                     fila.setSaldoRetenidoPosterior(dinero(movimiento.saldoRetenidoPosterior()));
                     fila.setGlosa(TextoDelMovimiento.legible(movimiento.glosa()));
+                    fila.setDescripcion(movimiento.descripcion());
                     fila.setRegistradoEn(movimiento.registradoEn());
                     return fila;
                 })
