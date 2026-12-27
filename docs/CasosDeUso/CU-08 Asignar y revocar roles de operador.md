@@ -190,6 +190,9 @@ export const ErroresCU08 = {
 | `EXCEPCION_NO_VIGENTE` | `AP-CU08-22` · la excepción ya se resolvió o venció |
 | `PLAZO_DE_EXCEPCION_INVALIDO` | `AP-CU08-23` · el vencimiento no es futuro o pasa de 24 horas (valor provisorio, D-4) |
 
+Decisión D-1 (2026-12-27): una vez aplicada, los administradores no reciben de nuevo las tareas que dejaron (`R-SEG-32`), y
+Seguridad no baja de dos personas activas sin nombrar antes a otra (`R-SEG-33`); hoy la base rechaza el cambio como dato inválido.
+
 ### Contrato de eventos (bitácora y aviso) · forma v1
 
 Cada acto deja, **en la misma transacción** (outbox), dos eventos. El consumidor de la
@@ -623,6 +626,26 @@ Entonces la base la rechaza
 Dada una excepcion aprobada
 Cuando se estira el rol mas alla de su plazo
 Entonces la base lo rechaza
+
+Dado personas en los cargos que reciben
+Cuando se aplica D-1
+Entonces el administrador general no mueve plata ni restablece claves y sus tareas pasan a Tesoreria
+
+Dado D-1 aplicada
+Cuando se va quien recibio la tarea y se siembra otra vez
+Entonces el administrador sigue sin ella
+
+Dado D-1 aplicada
+Cuando se concede la tarea a mano al administrador
+Entonces la base lo rechaza
+
+Dado D-1 aplicada
+Cuando la penultima persona de Seguridad pierde el cargo o se suspende sin relevo
+Entonces se rechaza
+
+Dado D-1 aplicada
+Cuando hay relevo nombrado o se contiene una cuenta comprometida
+Entonces no se bloquea
 ```
 
 ## Ver también

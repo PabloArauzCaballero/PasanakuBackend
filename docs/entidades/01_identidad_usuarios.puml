@@ -1110,6 +1110,13 @@ entity "excepcion_segregacion" as excseg {
   motivo_resolucion : VARCHAR(160) <<NULL>>
 }
 
+entity "decision_de_acceso" as decacc {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(10) <<UQ>>
+  aplicada_en : TIMESTAMPTZ <<DEFAULT now()>>
+}
+
 entity "cuenta_servicio" as ctasvc {
   * id : UUID <<PK>>
   --
