@@ -1,0 +1,221 @@
+2026-12-24-caos | H5.S1.M5 | BLOQUEADO (DEC | D3 reembolso de cobro QR
+2026-12-24-caos | H5.S1.M6 | BLOQUEADO (DEC | D5 oyentes sin productor
+2026-12-24-caos | H5.S1.M7 | TODO | D9 y D10 sin registro durable
+2026-12-25-a1-auditoria | H4.S2.M1 | A MEDIAS (COTI | Retirar — feliz / peor / límite
+2026-12-25-a1-auditoria | H4.S2.M2 | A MEDIAS (NO E | Pagar a negocio — feliz / peor / límite
+2026-12-25-a1-auditoria | H4.S3.M11 | A MEDIAS — **P | Ciclo de grupo INICIADO: aporte+transferencia que solo sumados cruzan, cuota por QR externo, y entrega del pozo completo
+2026-12-25-a1-auditoria | H4.S3.M2 | A MEDIAS — **( | Caso UIF de E18 por HTTP: carga (webhook), retiro y aporte cruzando 1.000 USD/3d con cuenta de nivel alto
+2026-12-25-a1-auditoria | H4.S4.M6 | TODO — PEDIDO  | Devolución del fondo de garantía (`garantia.fondo_devuelto`) con el interruptor false→true: acredita la billetera de cada persona una sola vez + mayor + persona sin bille
+2026-12-25-a1-auditoria | H4.S4.M7 | A MEDIAS — **C | Comisión devengada/devuelta con el interruptor + **condición 28** (comisión apunta a cuenta de título)
+2026-12-25-d1-pases | H4.S1.M1 | TODO | Reensayo con el `dev` final
+2026-12-25-d1-pases | H4.S1.M2 | TODO | Rama y PR a `test`
+2026-12-25-d1-pases | H4.S1.M3 | TODO | Rama y PR a `main`
+2026-12-25-d1-pases | H4.S1.M4 | TODO | REPORTE.md
+2026-12-25-e1-cerrar-una-clave | H1.S1.M1 | A MEDIAS | La marca en la base
+2026-12-25-e1-cerrar-una-clave | H1.S1.M2 | A MEDIAS | Cerrar la de una persona
+2026-12-25-e1-cerrar-una-clave | H1.S1.M3 | A MEDIAS | La carrera
+2026-12-25-e1-cerrar-una-clave | H1.S1.M4 | A MEDIAS | El retiro de un negocio
+2026-12-25-e1-cerrar-una-clave | H1.S2.M1 | A MEDIAS | Pagar una cuota
+2026-12-25-e1-cerrar-una-clave | H1.S2.M3 | A MEDIAS | Los códigos, escritos
+2026-12-25-e1-cerrar-una-clave | H1.S2.M4 | A MEDIAS | Regresión
+2026-12-25-e1-cuota-tras-recuperar-clave | H1.S1.M6 | A MEDIAS | Con `identidad` y `grupos` reales
+2026-12-25-e1-dinero-servidor | H4.S2.M18 | TODO: PR CHICO | Transferir: distinguir «no se pudo comprobar» de «no existe», rechazar transferirse a una misma y mensajes claros para importe cero o texto inválido (P2 de A1)
+2026-12-25-e1-dinero-servidor | H4.S2.M6 | TODO: ESCRITO /TODO: LO DESTR | Volver a encender los dos interruptores en TEST
+2026-12-25-e1-dinero-servidor | H4.S2.M7 | TODO: PR APART | El correo del código dice qué se autoriza
+2026-12-25-e1-dinero-servidor | H6.S1.M2 | A MEDIAS: AL D/A MEDIAS: GATE | Generados al día (gateway, compose, postman, catálogos, flujos)
+2026-12-25-e1-dinero-servidor | H6.S1.M3 | A MEDIAS: PR 1/EN CURSO: PR 1 | REPORTE, PR a `dev` y aviso
+2026-12-25-e1-movimientos-legibles | H1.S1.M1 | A MEDIAS | Sin identificador
+2026-12-25-e1-movimientos-legibles | H1.S1.M2 | A MEDIAS | Regresión
+2026-12-25-e1-sin-importes-en-la-bitacora | H1.S1.M1 | A MEDIAS | Solo el código
+2026-12-25-e1-sin-importes-en-la-bitacora | H1.S1.M2 | A MEDIAS | El disponible, a su dueño
+2026-12-25-e1-sin-importes-en-la-bitacora | H1.S1.M3 | A MEDIAS | Regresión
+2026-12-25-e10-errores-latencia | H1.S2.M1 | TODO | App web: sacar las fuentes que nadie usa (2,3 MB comprimidos)
+2026-12-25-e10-errores-latencia | H1.S2.M2 | TODO | App web: brotli precompilado y huella para assets y arranque
+2026-12-25-e10-errores-latencia | H4.S1.M1 | TODO | Lista de colas muertas y fallidos con motivo en palabras, sin cuerpo del mensaje
+2026-12-25-e10-errores-latencia | H4.S1.M2 | TODO | Reproceso con permiso, motivo y rastro
+2026-12-25-e10-errores-latencia | H4.S1.M3 | TODO | Pantalla
+2026-12-25-e10-errores-latencia | H5.S1.M1 | TODO | Medir el primer pedido con `minimum-idle` 0 y con 1
+2026-12-25-e10-errores-latencia | H5.S1.M2 | TODO | Aplicar lo medido (el compose lo cambia E6)
+2026-12-25-e10-errores-latencia | H5.S1.M3 | TODO | Buscar qué lectura pública justifica caché
+2026-12-25-e11-asiento-de-transferencias | H1.S2.M1 | A MEDIAS: ESCR | Contrato, detalle del asiento y exportación
+2026-12-25-e11-asiento-de-transferencias | H1.S2.M2 | A MEDIAS: ESCR | El control distingue las transferencias anteriores
+2026-12-25-e11-avisos-con-lo-justo | H1.S1.M4 | A MEDIAS: REGR | Regresión de `grupos` y `entregas`, y PR
+2026-12-25-e11-bandeja-de-retiros | H1.S2.M3 | A MEDIAS | Tres anchos y dos temas mirados
+2026-12-25-e11-bandeja-de-retiros | H1.S3.M1 | A MEDIAS | Generados, controles y regresión
+2026-12-25-e11-bandeja-de-retiros | H1.S3.M2 | A MEDIAS | REPORTE y PR
+2026-12-25-e11-libro-asientos | H3.S1.M3 | A MEDIAS: REPO | REPORTE, PR a `dev` y aviso
+2026-12-25-e11-reparto-del-cierre | H1.S4.M4 | A MEDIAS: RAMA | PR
+2026-12-25-e11-rescate-de-inversion | H2.S1.M3 | A MEDIAS: PR A | REPORTE, PR y avisos
+2026-12-25-e11-retencion-en-reclamo | H1.S2.M2 | A MEDIAS: REPO | REPORTE, PR y aviso a E3, E5, R1
+2026-12-25-e11-retiro-con-cuota-vencida | H1.S1.M6 | A MEDIAS: REGR | Regresión, controles y PR
+2026-12-25-e11-reversar-un-reverso | H1.S1.M8 | TODO: ESPERA E | Revisión de R1 y PR
+2026-12-25-e11-turno-devuelto | H1.S2.M2 | A MEDIAS: RAMA | PR
+2026-12-25-e12-autenticador | H6.S1.M7 | BLOQUEADO: `NO | El aviso de seguridad llega al correo
+2026-12-25-e12f-avisos-de-dinero | H2.S1.M4 | TODO | Lo mismo contra los eventos reales de `publicidad`
+2026-12-25-e12j-avisos-que-faltan | H1.S1.M5 | TODO | Lo mismo contra los eventos reales
+2026-12-25-e12q-avisos-de-resoluciones | H2.S1.M1 | TODO | `garantia.usuario_restringido` y `restriccion_levantada`, cuando entre #1065 (E4 está cambiando ese código)
+2026-12-25-e12q-avisos-de-resoluciones | H2.S1.M2 | TODO | `aportes.recargo_generado`
+2026-12-25-e12q-avisos-de-resoluciones | H3.S1.M1 | DESCARTADO/TODO | Modelo y carga de la lista, con segunda persona
+2026-12-25-e12q-avisos-de-resoluciones | H3.S1.M2 | DESCARTADO/TODO | Aviso por persona y conteo real
+2026-12-25-e12q-avisos-de-resoluciones | H3.S1.M3 | DESCARTADO/TODO | Pantalla con fallidos y «sin constancia de aviso»
+2026-12-25-e12q-avisos-de-resoluciones | H3.S2.M1 | TODO | Aviso a todas las personas activas, por tandas
+2026-12-25-e12q-avisos-de-resoluciones | H3.S2.M2 | TODO | El preaviso arranca con la constancia
+2026-12-25-e12r-simulador-de-costos | H1.S2.M3 | BLOQUEADO | Volver a encender el simulador
+2026-12-25-e12x-corrida-6 | H1.S2.M4 | A MEDIAS | Java: identidad, grupos, notificaciones y plataforma
+2026-12-25-e12x-corrida-6 | H1.S2.M6 | A MEDIAS | App
+2026-12-25-e12y-cancelar-una-votacion | H2.S1.M1 | TODO | Permiso propio para Soporte y Riesgos
+2026-12-25-e12y-cancelar-una-votacion | H2.S1.M2 | TODO | Frenar con motivo, quién y cuándo guardados
+2026-12-25-e12y-cancelar-una-votacion | H2.S1.M3 | TODO | Aviso a todo el grupo
+2026-12-25-e12y-cancelar-una-votacion | H2.S2.M1 | TODO | Buscar la votación y frenarla
+2026-12-25-e12y-cancelar-una-votacion | H2.S2.M2 | TODO | La app avisa a quien propuso, antes de votar, que después no va a poder cancelar
+2026-12-25-e13-aviso-superusuarios | H1.S1.M4 | BLOQUEADO (ACC | Un correo de verdad llega a una casilla
+2026-12-25-e13-roles-segregacion | H1.S1.M2 | A MEDIAS | Permisos nuevos, pares y concesiones corregidas
+2026-12-25-e13-roles-segregacion | H1.S1.M3 | TODO | Duplicados fuera de las asignaciones nuevas
+2026-12-25-e13-roles-segregacion | H1.S2.M4 | TODO | Excepción temporal con segunda persona
+2026-12-25-e13-roles-segregacion | H1.S2.M5 | TODO | Pantalla de asignación y excepciones
+2026-12-25-e13-roles-segregacion | H1.S3.M18 | BLOQUEADO (ESP | `SUPPORT_MANAGER`
+2026-12-25-e13-roles-segregacion | H1.S3.M3 | A MEDIAS | Resto de las rutas, por servicio y con su dueña
+2026-12-25-e13-roles-segregacion | H1.S4.M5 | TODO | Se aprueba el contenido, no solo la dirección: guardar el hash de la respuesta
+2026-12-25-e13-roles-segregacion | H2.S1.M3 | TODO | Descarga enmascarada y con rastro
+2026-12-25-e13-roles-segregacion | H2.S1.M4 | TODO | `LECTURA_GENERAL`
+2026-12-25-e13-roles-segregacion | H2.S1.M5 | TODO | Pantalla del padrón
+2026-12-25-e13-roles-segregacion | H2.S1.M9 | BLOQUEADO (DEC | No decide una identidad quien no puede ver el documento
+2026-12-25-e13-roles-segregacion | H2.S2.M1 | TODO | Vencimiento de la revelación
+2026-12-25-e13-roles-segregacion | H3.S1.M1 | TODO | Correo registrado como canal verificado
+2026-12-25-e13-roles-segregacion | H3.S1.M3 | TODO | Reintento y alarma si no sale
+2026-12-25-e13-roles-segregacion | H4.S1.M1 | TODO | Accesos sin uso y constancia de revisión
+2026-12-25-e13-roles-segregacion | H4.S1.M11 | TODO | Cargar por pantalla la ficha a una cuenta interna existente, entre dos personas (condición 289, PRODUCCIÓN)
+2026-12-25-e13-roles-segregacion | H4.S1.M3 | TODO | Siembra de los 14 roles raíz, sobre la de #993
+2026-12-25-e13-roles-segregacion | H4.S1.M5 | TODO | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla
+2026-12-25-e14-erp-comercial | H2.S2.M31 | TODO | Nota de crédito sobre una cuenta por cobrar, con su asiento inverso; E8 la pide por evento con ajusteId y facturaPublicidadId, en la moneda de la cuenta; si deja saldo a 
+2026-12-25-e14-erp-comercial | H2.S2.M49 | TODO | La alarma de hechos sin asentar falla, y no calla, si le falta el parámetro de minutos (P3 de R5, después de TEST)
+2026-12-25-e14-erp-comercial | H2.S2.M50 | TODO | El ensayo de alarmas provoca el incidente de `ALR-59` (P3 de R5, después de TEST)
+2026-12-25-e14-erp-comercial | H2.S2.M53 | TODO | La cuenta bancaria del proveedor, cifrada y enmascarada (condición 292, PRODUCCIÓN)
+2026-12-25-e14-erp-comercial | H2.S2.M54 | TODO | Los P3 de R4 en el archivo de la factura (después de TEST)
+2026-12-25-e14-erp-comercial | H2.S2.M55 | TODO | Cobrar cero tiene su propio código en el servidor; al pagar se mira el importe y no la moneda del alta (P3 de R1, después de TEST)
+2026-12-25-e14-erp-comercial | H2.S3.M5 | TODO | Ficha de la factura con su asiento
+2026-12-25-e15-contabilidad-extracto | H2.S1.M1 | A MEDIAS | `-h2` · Comisión devengada entra al mayor
+2026-12-25-e15-contabilidad-extracto | H2.S1.M10 | A MEDIAS (FALT | `-h18` (#1156) · Condiciones 28 y 30: el devengo usa la subcuenta y uno republicado no duplica
+2026-12-25-e15-contabilidad-extracto | H2.S1.M6 | A MEDIAS | `-h6` · Asientos de negocios encendidos, o el servicio no arranca
+2026-12-25-e15-contabilidad-extracto | H2.S1.M7 | BLOQUEADO: `DE | `-h7` · La cuota por QR reembolsada vuelve al saldo de la persona
+2026-12-25-e15-contabilidad-extracto | H2.S1.M8 | A MEDIAS (`-H1 | `aportes` dice EJECUTADO solo cuando la plata se movió
+2026-12-25-e15-contabilidad-extracto | H2.S1.M9 | A MEDIAS | Transferencia entre personas, propia, con la regla de E11 (`-h5`)
+2026-12-25-e15-contabilidad-extracto | H3.S1.M1 | A MEDIAS (`-H1 | `-h17` · Comparar el libro con las billeteras por masa, cada billetera con sus movimientos y la custodia con el banco (R-CTB-25)
+2026-12-25-e15-contabilidad-extracto | H3.S1.M2 | A MEDIAS (`-H1 | ALR-47 (descuadre) y ALR-48 (no corrió), pactadas con E6
+2026-12-25-e15-contabilidad-extracto | H3.S1.M3 | A MEDIAS (`-H1 | Caso para Contabilidad: lo cierra otra persona distinta de quien lo explica (R-CTB-26)
+2026-12-25-e15-contabilidad-extracto | H3.S1.M6 | A MEDIAS | `tarifas`: el aviso de precio nuevo no consta como hecho hasta que el envío conste (con E12)
+2026-12-25-e15-contabilidad-extracto | H3.S1.M7 | A MEDIAS (`-H1 | Endpoints del control y de los casos
+2026-12-25-e15-contabilidad-extracto | H3.S1.M8 | A MEDIAS (`-H1 | Pantalla del backoffice
+2026-12-25-e15-contabilidad-extracto | H3.S1.M9 | TODO | Notas de crédito de publicidad sin asentar: visibles, con cantidad y antigüedad, y frenan el cierre de su mes (después de la 121)
+2026-12-25-e15-contabilidad-extracto | H4.S1.M12 | A MEDIAS (APP: | `-h20` · Un período anterior a la cuenta: no se emite y dice qué día se abrió; si empieza antes, el documento lo dice
+2026-12-25-e15-contabilidad-extracto | H4.S1.M9 | TODO | Los seis P3 de R2 y el de R1
+2026-12-25-e15-contabilidad-extracto | H4.S2.M1 | A MEDIAS | App: elegir mes o rango, descargar y compartir
+2026-12-25-e15-contabilidad-extracto | H5.S1.M1 | TODO | Servidor
+2026-12-25-e15-contabilidad-extracto | H5.S1.M2 | TODO | Backoffice
+2026-12-25-e15-contabilidad-extracto | H6.S1.M1 | TODO | Generados y verificadores
+2026-12-25-e15-contabilidad-extracto | H6.S1.M2 | TODO | Regresión del módulo
+2026-12-25-e15-contabilidad-extracto | H6.S1.M3 | TODO | Reporte y aviso a R1
+2026-12-25-e15-corrida-10 | H1.S1.M4 | A MEDIAS: SOLO | Suites de los servicios tocados, en la punta final
+2026-12-25-e15-corrida-10 | H1.S1.M5 | A MEDIAS: EN L | Frontend
+2026-12-25-e15-corrida-10 | H1.S1.M6 | A MEDIAS: #995 | Sumar #995, #1076, la 203 de E6, la `-h16` de E5 y la corrida 9
+2026-12-25-e15-tramo-2b | H1.S1.M7 | A MEDIAS | Integración de los ocho servicios que cambian
+2026-12-25-e16-declaracion-con-vencimiento | H1.S1.M17 | TODO | El portal muestra a cuál reemplaza, con enlace
+2026-12-25-e16-motor-tableros | H1.S1.M4 | TODO | Áreas por cargo (C5, C6), cuando los permisos de E13 estén en `dev`
+2026-12-25-e16-motor-tableros | H1.S2.M6 | TODO | Valor en curso, solo cantidades no sensibles
+2026-12-25-e16-motor-tableros | H1.S2.M9 | TODO | Retención corregida con versión nueva (C7) y fórmula de comisiones (C8)
+2026-12-25-e16-motor-tableros | H1.S3.M15 | TODO | Los desgloses se ocultan con su total (sale de M5: hoy no hay ninguno, se escribe con el primero)
+2026-12-25-e16-motor-tableros | H2.S1.M4 | TODO | Metas fijadas antes del período
+2026-12-25-e16-motor-tableros | H2.S1.M5 | TODO | Avisos de umbral
+2026-12-25-e16-motor-tableros | H3.S1.M1 | TODO | Contabilidad
+2026-12-25-e16-motor-tableros | H3.S1.M2 | TODO | Riesgos y mora
+2026-12-25-e16-motor-tableros | H3.S1.M3 | TODO | Cumplimiento y Soporte
+2026-12-25-e16-motor-tableros | H3.S1.M4 | TODO | Operaciones
+2026-12-25-e16-motor-tableros | H3.S1.M5 | TODO | Marketing
+2026-12-25-e16-motor-tableros | H3.S1.M6 | TODO | Comercial
+2026-12-25-e16-motor-tableros | H3.S1.M7 | TODO | Sistemas y Dirección
+2026-12-25-e16-motor-tableros | H3.S1.M8 | TODO | Descarga en CSV y PDF
+2026-12-25-e16-motor-tableros | H3.S1.M9 | TODO | CU-58 genera y entrega el archivo, con permiso, rastro y vencimiento
+2026-12-25-e17-acceso-personas | H1.S1.M10 | TODO | Toda ruta que saca plata pide segundo factor o está exceptuada con su motivo
+2026-12-25-e17-acceso-personas | H1.S2.M2 | A MEDIAS | El retiro en espera dice desde cuándo se puede
+2026-12-25-e17-acceso-personas | H1.S2.M3 | A MEDIAS | Capturas en tres anchos y dos temas
+2026-12-25-e17-acceso-personas | H1.S3.M5 | A MEDIAS/TODO | Pantallas de la app y del backoffice
+2026-12-25-e18-cribado-personas | H3.S2.M15 | TODO | Causa común, de punta a punta
+2026-12-25-e18-uif-eventos | H2.S2.M2 | A MEDIAS | Prueba visual
+2026-12-25-e4-app-marketplace | H7.S1.M2 | TODO | Comparar con el contrato publicado y recorrerlo con el servidor
+2026-12-25-e4-corrida-5 | H1.S1.M3 | A MEDIAS | Backend entero
+2026-12-25-e4-corrida-5 | H1.S1.M6 | A MEDIAS | CI del PR, con turno de F1
+2026-12-25-e4-cuenta-suspendida | H1.S2.M5 | TODO: `PROCESA | Una cuota con el pago en proceso ofrece «Ver cómo va» y no pagar otra vez
+2026-12-25-e4-cuenta-suspendida | H1.S2.M6 | TODO: SE CONEC | Botón de soporte solo si el servidor lo tiene encendido
+2026-12-25-e4-cuenta-suspendida | H1.S3.M3 | TODO | Repetir el recorrido con E17 y E1 reales: el doble no reemplaza esta integración
+2026-12-25-e4-descargo-por-mora | H2.S2.M4 | TODO | «Anular» con motivo y segunda persona
+2026-12-25-e4-reclamo-que-frena | H1.S2.M2 | A MEDIAS | El ensayo usa la cuenta real
+2026-12-25-e5-autorizar-reversos | H1.S2.M3 | DESCARTADO: EL/TODO | Pedir un reverso desde una transacción
+2026-12-25-e5-aviso-al-caso-de-origen | H1.S2.M1 | TODO | Tareas en la bandeja de reclamos
+2026-12-25-e5-aviso-al-caso-de-origen | H1.S2.M2 | TODO | Sacar del diálogo de rechazo «hoy no se entera solo»
+2026-12-25-e5-aviso-al-caso-de-origen | H2.S1.M1 | TODO | Origen opcional al pedir: clase e identificador
+2026-12-25-e5-aviso-al-caso-de-origen | H2.S1.M2 | TODO | El dueño del caso comprueba que es de la misma persona
+2026-12-25-e5-aviso-al-caso-de-origen | H2.S1.M3 | TODO | `aportes` avisa el rechazo por outbox
+2026-12-25-e5-aviso-al-caso-de-origen | H2.S1.M4 | TODO | `conversaciones` deja la nota y reasigna
+2026-12-25-e5-aviso-al-caso-de-origen | H2.S1.M5 | TODO | `cumplimiento` usa la misma tarea del H1
+2026-12-25-e5-aviso-al-caso-de-origen | H3.S1.M4 | TODO | Lo pendiente de autorizar muestra la fecha límite del reclamo, con alarma antes de vencer
+2026-12-25-e5-soporte | H6.S1.M2 | TODO | Consumidor de miembros que alimenta `miembro_socio_chat`
+2026-12-25-e5-soporte | H7.S2.M5 | TODO | Conectar con `publicidad` y el núcleo reales
+2026-12-25-e5-soporte | H8.S1.M6 | TODO | El permiso sembrado y asignado a una jefatura
+2026-12-25-e6-observabilidad-proveedores | H8.S1.M8 | BLOQUEADO | El correo, contra la operación real de `identidad`
+2026-12-25-e7-kyp-proveedores | H5.S8.M13 | TODO | Cumplimiento ve en el caso qué retiros salieron después de la hora de confirmación (pedido de la orquestadora)
+2026-12-25-e7-kyp-proveedores | H5.S8.M14 | TODO | Cumplimiento libera una sola devolución de un negocio frenado, por otra persona que la que confirmó (provisorio, lo confirma Cumplimiento)
+2026-12-25-e7-vinculos-con-un-negocio | H1.S1.M1 | TODO | `kyc` compara el documento de una persona contra una lista, sobre lo de E18
+2026-12-25-e7-vinculos-con-un-negocio | H1.S1.M3 | TODO | La operación de E3 suma dueños y representantes, por documento y por nombre
+2026-12-25-e7-vinculos-con-un-negocio | H1.S1.M4 | TODO | Rastro de cada consulta, sin nombres ni documentos
+2026-12-25-e7-vinculos-con-un-negocio | H1.S1.M5 | TODO | Con servicios reales: quien fue dueño no firma un retiro
+2026-12-25-e7-vinculos-con-un-negocio | H1.S1.M6 | TODO | Declaración de no tener relación con un negocio, para quien no tiene documento
+2026-12-25-e7-vinculos-con-un-negocio | H1.S1.M7 | TODO | Cuántas personas que hoy firman necesitan documento o declaración, y si algún negocio se queda sin quien firme
+2026-12-25-e7-vinculos-con-un-negocio | H1.S1.M8 | TODO | El procedimiento de Cumplimiento dice que una designación equivocada deja a esa persona afuera de ese negocio para siempre
+2026-12-25-e8-push-anuncios | H2.S3.M1 | DESCARTADO: PA/TODO | Push «te respondieron» de soporte
+2026-12-25-e8-push-anuncios | H2.S3.M2 | DESCARTADO: LO/TODO | Cola muerta de los dos oyentes que faltan
+2026-12-25-e8-push-anuncios | H3.S1.M7 | TODO | Corregir una factura NO cobrada con un documento inverso (patrón `nota_credito_debito`), con dos personas. La nota de crédito resta en `FacturacionRepositorio.facturados(
+2026-12-25-e9-motor-links | H2.S1.M1 | TODO | Modelo de página y versión inmutable
+2026-12-25-e9-motor-links | H2.S1.M2 | TODO | Borrador, publicar, restaurar, aprobación
+2026-12-25-e9-motor-links | H2.S1.M3 | TODO | Editor y vista previa
+2026-12-25-e9-motor-links | H2.S1.M4 | TODO | Página pública en `apps/web`
+2026-12-25-e9-motor-links | H3.S1.M1 | TODO | Contador diario atómico
+2026-12-25-e9-motor-links | H3.S1.M2 | TODO | Bots aparte y sin IP
+2026-12-25-e9-motor-links | H3.S1.M3 | TODO | Contar no frena la redirección
+2026-12-25-e9-motor-links | H3.S1.M4 | TODO | Pantalla de estadísticas
+2026-12-25-e9-motor-links | H4.S1.M1 | TODO | Android e iPhone declaran `/e/` y `/q/`
+2026-12-25-e9-motor-links | H4.S1.M2 | TODO | Archivos de asociación por configuración
+2026-12-25-e9-motor-links | H4.S1.M3 | TODO | La app resuelve el código
+2026-12-25-e9-motor-links | H4.S1.M4 | TODO | Sin la app: web o tienda
+2026-12-25-r4-revision | H1.S1.M6 | TODO | Revisiones de PRODUCCIÓN pendientes
+2026-12-25-r6-revision-roles-erp-tableros | H3.S1.M1 | BLOQUEADO | Ejecutar el resto de E13
+2026-12-25-r6-revision-roles-erp-tableros | H3.S1.M108 | TODO | E14 y E1, partes de producción, e2a4d11dd y 46b9cfc38
+2026-12-25-r6-revision-roles-erp-tableros | H3.S1.M2 | BLOQUEADO | Ejecutar el resto de E14
+2026-12-25-r6-revision-roles-erp-tableros | H3.S1.M3 | BLOQUEADO | Ejecutar el resto de E16
+2026-12-25-restitucion-pendiente | H1.S1.M4 | A MEDIAS | Alarma por antigüedad (ALR-19), en la rama `-h10`, sobre las alarmas de #1026
+2026-12-25-s5-kong-intermitente | H1.S1.M3 | A MEDIAS | Causa demostrada y corrección (PRODUCT_BUG/TEST_BUG)
+2026-12-25-t1-semantica-ios | H1.S1.M4 | A MEDIAS | Verlo en el simulador real
+2026-12-25-t2-integracion | H1.S2.M4 | A MEDIAS: COMP | Suites de módulos tocados
+2026-12-25-t2-integracion | H1.S2.M5 | A MEDIAS: CON  | Webs compilan y prueban
+2026-12-25-t2-integracion | H1.S2.M6 | A MEDIAS: EN L | App compila y prueba
+2026-12-25-t2-integracion | H1.S2.M7 | A MEDIAS: FALL | Guardias del repositorio
+2026-12-25-t2-integracion | H3.S3.M7 | TODO | Sello de un grupo de más de un año (E10)
+2026-12-25-t2-integracion | H3.S3.M8 | A MEDIAS: LA C | App contra el stack
+2026-12-25-t2-integracion | H3.S5.M10 | A MEDIAS: VERS | Matriz de lo mostrado sin filas de dinero o identidad en «sin probar»
+2026-12-25-t2-integracion | H3.S5.M5 | A MEDIAS: QUIE | Fotos y audios del chat (condición 262)
+2026-12-26-e1-saldo-convive-con-1191 | H1.S1.M4 | TODO | Regresión
+2026-12-26-e1-transferencia-igual-avisa | H1.S1.M5 | A MEDIAS: LAS /EN CURSO | Regresión
+2026-12-26-e1-union-pagar-por-un-banco | H1.S1.M3 | A MEDIAS | Regresión
+2026-12-26-e1-union-pagar-por-un-banco | H1.S1.M4 | TODO | Revisión
+2026-12-26-e13-ultima-union-para-test | H1.S1.M6 | TODO | CI completo
+2026-12-26-e4-app-invitaciones | H1.S1.M5 | BLOQUEADO | 312 · anular una invitación de otra sesión u otro teléfono
+2026-12-26-e4-app-invitaciones | H1.S1.M6 | BLOQUEADO (`DE | 312 · llegar a «Invitar a un número» desde el grupo
+2026-12-26-e4-destinos-vivos | H1.S1.M3 | BLOQUEADO | En verde con la 224
+2026-12-26-e4-textos-menores-288 | H1.S1.M6 | TODO | El enlace del grupo avisa si ya hay un pedido tuyo
+2026-12-26-e5-corrida-chica | H1.S1.M11 | A MEDIAS | E2E completo del backoffice en DejaVu Sans
+2026-12-26-e5-corrida-chica | H1.S1.M9 | DESCARTADO/TODO | Sumar el extracto corregido, con visto de R2
+2026-12-26-e5-mis-reclamos | H1.S1.M2 | A MEDIAS: EL C | App: pantalla y accesos
+2026-12-26-s2-guia-pase-completo | H1.S3.M7 | A MEDIAS: LOS  | Etapas `preparar`, `comprobar`, `confirmar` y `abrir` con servicios de verdad
+2026-12-26-s4-dinero-app | H7.S1.M2 | A MEDIAS: LA S | App: textos que dicen qué se puede hacer
+2026-12-26-tanda-tres | H1.S1.M4 | TODO | CI del PR en verde
+2026-12-26-tanda-tres | H1.S1.M5 | TODO | Fusionar y comprobar
+2026-12-27-g3-mora | H1.S5.M7 | PENDIENTE | Cambio de cuenta en el mismo teléfono con una clave pendiente
