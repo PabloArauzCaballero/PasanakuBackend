@@ -24,7 +24,7 @@ RUN node packages/tokens/scripts/a-dart.mjs
 FROM debian:trixie-slim AS construccion
 ARG FLUTTER_VERSION=3.44.8
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git curl unzip xz-utils ca-certificates \
+    && apt-get install -y --no-install-recommends git curl unzip xz-utils ca-certificates brotli \
     && rm -rf /var/lib/apt/lists/*
 RUN git clone --depth 1 --branch ${FLUTTER_VERSION} https://github.com/flutter/flutter.git /flutter
 ENV PATH="/flutter/bin:/flutter/bin/cache/dart-sdk/bin:${PATH}"
@@ -64,6 +64,7 @@ RUN flutter build web --release \
       --dart-define=API=${ORIGEN}/api/v1 \
       --dart-define=HOSTS_PERMITIDOS=${HOSTS_PERMITIDOS} \
       --dart-define=PAGOS_DE_PRUEBA=${PAGOS_DE_PRUEBA} \
+    && dart docker/podar_fuentes.dart build/web \
     && bash docker/huella-web.sh build/web
 
 # ---------------------------------------------------------------- ejecucion ---

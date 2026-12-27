@@ -11,15 +11,18 @@ pids=()
 trap 'kill "${pids[@]}" 2>/dev/null || true; rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/web/assets"
-echo '<html>inicio</html>' > "$tmp/web/index.html"
+echo '<html>inicio<script src="flutter_bootstrap.js"></script></html>' > "$tmp/web/index.html"
 echo 'console.log(1)' > "$tmp/web/main.dart.js"
-printf '%s' '_flutter.buildConfig = {"builds":[{"compileTarget":"dart2js","mainJsPath":"main.dart.js"}]};' \
-  > "$tmp/web/flutter_bootstrap.js"
+printf '%s\n' '_flutter.buildConfig = {"builds":[{"compileTarget":"dart2js","mainJsPath":"main.dart.js"}]};' \
+  '_flutter.loader.load({' '});' > "$tmp/web/flutter_bootstrap.js"
 echo '{}' > "$tmp/web/assets/FontManifest.json"
+echo '{}' > "$tmp/web/version.json"
 cp "$aca/assetlinks.json" "$tmp/web/assetlinks.json"
 ASOCIACION_DIR="$tmp/asociacion" WEB_DIR="$tmp/web" APPLE_TEAM_ID=ABCDE12345 sh "$aca/asociacion-de-enlaces.sh"
 bash "$aca/huella-web.sh" "$tmp/web"
 conhuella="$(basename "$tmp"/web/main.dart.*.js)"
+arranque="$(basename "$tmp"/web/flutter_bootstrap.*.js)"
+assets="$(basename "$tmp"/web/r-*)"
 
 cat > "$tmp/gateway.mjs" <<'JS'
 import http from 'node:http';
@@ -74,11 +77,24 @@ cabecera() { curl -s -D - -o /dev/null "$2" | tr -d '\r' | awk -v n="$1" 'tolowe
 un_ano='public, max-age=31536000, immutable'
 ver 'con huella: un año' "$un_ano" "$(cabecera cache-control "$base/$conhuella")"
 ver 'con huella: nosniff' 'nosniff' "$(cabecera x-content-type-options "$base/$conhuella")"
-for r in / /index.html /flutter_bootstrap.js /assets/FontManifest.json /una/ruta/de/la/app; do
+for r in / /index.html /version.json /una/ruta/de/la/app; do
   ver "sin huella $r: revalida" 'no-cache' "$(cabecera cache-control "$base$r")"
 done
-etag="$(cabecera etag "$base/flutter_bootstrap.js")"
-ver 'revalidar sin cambios: 304' 304 "$(estado -H "If-None-Match: $etag" "$base/flutter_bootstrap.js")"
+etag="$(cabecera etag "$base/index.html")"
+ver 'revalidar sin cambios: 304' 304 "$(estado -H "If-None-Match: $etag" "$base/index.html")"
+ver 'el arranque y los assets: un año' "$un_ano $un_ano" "$(cabecera cache-control "$base/$arranque") $(cabecera cache-control "$base/$assets/assets/FontManifest.json")"
+ver 'index.html nombra el arranque con huella' 1 "$(grep -c "src=\"$arranque\"" "$tmp/web/index.html")"
+ver 'el arranque dice dónde están los assets' 1 "$(grep -c "assetBase: \"$assets/\"" "$tmp/web/$arranque")"
+con_br() { curl -s -D - -o "$tmp/cuerpo" -H 'Accept-Encoding: gzip, br' "$1" | tr -d '\r'; }
+for r in "$conhuella" "$arranque" "$assets/assets/FontManifest.json"; do
+  ver "brotli $r" 'Content-Encoding: br' "$(con_br "$base/$r" | grep -i '^content-encoding')"
+  ver "brotli $r: es el mismo contenido" "$(sha256sum < "$tmp/web/$r")" "$(brotli -dc "$tmp/cuerpo" | sha256sum)"
+  ver "sin brotli $r: llega entero y sin marca" "$(sha256sum < "$tmp/web/$r")" "$(curl -s "$base/$r" | sha256sum)"
+  ver "sin brotli $r: sin Content-Encoding" '' "$(cabecera content-encoding "$base/$r")"
+done
+ver 'brotli: el tipo sigue siendo JavaScript' 'application/javascript' "$(cabecera content-type "$base/$conhuella")"
+ver 'asset que no está: 404' 404 "$(estado "$base/$assets/assets/no.json")"
+ver 'ese 404 no se marca comprimido' '' "$(con_br "$base/$assets/assets/no.json" | grep -i '^content-encoding')"
 ver 'con huella que no está: 404' 404 "$(estado "$base/main.dart.0123456789abcdef.js")"
 ver 'ese 404 no se guarda' '' "$(cabecera cache-control "$base/main.dart.0123456789abcdef.js")"
 ver 'el nombre viejo ya no existe como script' "$(cat "$tmp/web/index.html")" "$(curl -s "$base/main.dart.js")"
