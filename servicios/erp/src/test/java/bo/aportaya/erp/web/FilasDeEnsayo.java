@@ -32,7 +32,11 @@ final class FilasDeEnsayo {
                 false,
                 Optional.empty(),
                 true,
-                true);
+                true,
+                true,
+                Optional.of(bob("115.04")),
+                false,
+                Optional.empty());
     }
 
     static FilasDeErp.CuentaPorCobrar cuenta(UUID id, UUID otro) {

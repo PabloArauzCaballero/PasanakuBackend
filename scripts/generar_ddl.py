@@ -162,6 +162,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
     ("cuenta_por_cobrar", "abierta_por"),
     ("factura_proveedor", "cuenta_gasto_id"),
+    # 2026-12-25 · E14 (condicion 155): el IVA que dice la factura, cargado y no calculado. NULL si no se cargo.
+    ("factura_proveedor", "iva_declarado"),
+    # 2026-12-25 · E14 (R-CTB-55): si al aprobarla hizo falta otra firma. NULL en las de antes: no hizo falta.
+    ("aprobacion_factura_proveedor", "exige_segunda"),
     ("cobro_cuenta_por_cobrar", "registrado_por"),
     # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
     ("cobro_cuenta_por_cobrar", "clave_idempotencia"),
@@ -186,6 +190,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · ADR-075 (motor de soporte): para que canal vale el boleto del WebSocket. NULL en los de antes y en
     # los del chat del marketplace, que siguen valiendo solo para el chat.
     ("boleto_tiempo_real", "ambito"),
+    # 2026-12-25 · E14 (R-CTB-57): el pago cargado con un dato equivocado que este corrige, y si quien pidio corregirlo dijo que
+    # no habia otra persona. NULL en lo demas y en los de antes.
+    ("pago_a_proveedor", "reemplaza_a"),
+    ("anulacion_de_documento", "sin_otra_persona"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
     # ADR-087 · cuantas veces por dia ve el anuncio la misma persona. NULL en los conjuntos de antes: no tenian tope.

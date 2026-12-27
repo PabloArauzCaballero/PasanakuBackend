@@ -1,5 +1,6 @@
 package bo.aportaya.erp.web;
 
+import static bo.aportaya.erp.web.PermisosDeContabilidad.COMPRA_GRANDE;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.CUENTAS_POR_PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.REPORTES;
@@ -90,7 +91,7 @@ abstract class ListadosDeErpController implements ErpApi {
 
     @Override
     @Permiso("CONTABILIDAD_ERP_CUENTAS_POR_PAGAR")
-    @PermisoAlternativo({PAGAR, REPORTES})
+    @PermisoAlternativo({PAGAR, REPORTES, COMPRA_GRANDE})
     public ResponseEntity<PaginaDeFacturas> listarFacturasDeProveedor(
             List<String> estados, Integer limite, LocalDate antesDe, UUID antesDeId) {
         Traza.marcarCasoDeUso("CU-103", "facturas");

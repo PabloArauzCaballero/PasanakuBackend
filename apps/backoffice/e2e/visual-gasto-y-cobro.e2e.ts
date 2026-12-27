@@ -14,7 +14,7 @@ for (const v of VIEWPORTS) {
       page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()) })
       await page.setViewportSize({ width: v.width, height: v.height })
       await page.emulateMedia({ colorScheme: tema })
-      await page.route('**/erp/facturas-de-proveedor?**', (r) => r.fulfill({ json: { items: [factura(1, true), { ...factura(2, false), estado: 'PAGADA_PARCIAL', montoPagado: bob('200.00'), saldoPendiente: bob('1040.50') }, { ...factura(3, false), estado: 'ANULADA', anulacionSinAsentar: true }] } }))
+      await page.route('**/erp/facturas-de-proveedor?**', (r) => r.fulfill({ json: { items: [{ ...factura(1, true), ivaDeclarado: bob('161.27') }, { ...factura(2, false), estado: 'PAGADA_PARCIAL', montoPagado: bob('200.00'), saldoPendiente: bob('1040.50') }, { ...factura(3, false), estado: 'ANULADA', anulacionSinAsentar: true }] } }))
       await page.route('**/erp/ordenes-de-compra?**', (r) => r.fulfill({ json: { items: [] } }))
       await page.route('**/erp/cuentas-por-cobrar?**', (r) => r.fulfill({ json: { items: [cuenta(1, { abiertaPorLaSesion: true, sinAsentar: 1 }), cuenta(2, { sinAutor: true }), cuenta(3, { estado: 'COBRADA_PARCIAL', cobrado: bob('50.00'), saldoPendiente: bob('250.00'), sinAsentar: 3 }), cuenta(4, { estado: 'ANULADA', sinAsentar: 0, anulacionSinAsentar: true })] } }))
       await iniciarSesionDePrueba(page, ['CONTABILIDAD_ERP_PAGAR', 'CONTABILIDAD_ERP_COBRAR', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR'])

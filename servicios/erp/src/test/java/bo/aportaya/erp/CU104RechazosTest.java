@@ -67,7 +67,7 @@ class CU104RechazosTest extends BaseDeErp {
 
     @Test
     @DisplayName(
-            "Dado una cuenta abierta, cuando se cobra cero, menos o con tres decimales, entonces AP-CU104-09 y no queda cobro")
+            "Dada una cuenta por cobrar pendiente, cuando Tesorería registra un cobro de cero, negativo o con tres decimales, entonces el sistema devuelve IMPORTE_NO_ADMITIDO y no queda cobro")
     void unCobroSinImporteSeRechaza() {
         UUID cuentaId = cuenta("900.00");
         for (String monto : List.of("0.00", "-1.00", "10.001")) {

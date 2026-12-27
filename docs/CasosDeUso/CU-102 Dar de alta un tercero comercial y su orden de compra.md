@@ -81,6 +81,7 @@ export const ErroresCU102 = {
   IMPORTE_NO_ADMITIDO: 'AP-CU102-06',
   RECONFIRMACION_NO_ADMITIDA: 'AP-CU102-07',
   ORDEN_REPETIDA: 'AP-CU102-08',
+  DOCUMENTO_SIN_IDENTIFICAR: 'AP-CU102-09',
 } as const
 ```
 
@@ -94,6 +95,7 @@ export const ErroresCU102 = {
 | `IMPORTE_NO_ADMITIDO` | La orden no es en bolivianos, o su importe no es positivo con hasta dos decimales |
 | `RECONFIRMACION_NO_ADMITIDA` | El documento ya tiene autor o no existe, falta el motivo, o esa persona ya aprobó o pagó con él |
 | `ORDEN_REPETIDA` | Ya hay una orden de compra con ese número |
+| `DOCUMENTO_SIN_IDENTIFICAR` | El documento no tiene letras ni números, o son todos ceros (`R-CTB-04`) |
 
 **Listado del backoffice (carril A).** `GET /erp/ordenes-de-compra` (`listarOrdenesDeCompra`) devuelve las órdenes de la más reciente a la más antigua (cursor `(creadaEn, id)`), con número, proveedor por razón social, centro de costo, estado y monto con moneda. No devuelve la descripción libre de la orden ni el documento o el contacto del tercero (respuesta mínima). Quien registra facturas la lee porque factura contra la orden. Exige `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU102-04` y no una lista vacía.
 

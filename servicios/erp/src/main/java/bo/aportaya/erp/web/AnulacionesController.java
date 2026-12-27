@@ -68,7 +68,8 @@ abstract class AnulacionesController extends ListadosDeErpController {
                 pagoId,
                 cuerpo.getMotivo(),
                 Optional.of(Caso.valueOf(cuerpo.getCaso().getValue())),
-                Optional.ofNullable(cuerpo.getNumeroDevolucion())));
+                Optional.ofNullable(cuerpo.getNumeroDevolucion()),
+                Boolean.TRUE.equals(cuerpo.getSinOtraPersona())));
     }
 
     @Override

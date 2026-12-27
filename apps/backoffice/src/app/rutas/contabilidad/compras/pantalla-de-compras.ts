@@ -9,17 +9,20 @@ import { TablaDeOrdenes } from './tabla-de-ordenes'
 import { TablaDeProveedores } from './tabla-de-proveedores'
 import { TablaDeFacturas } from './tabla-de-facturas'
 import { TablaDeDocumentosSinAutor } from './tabla-de-documentos-sin-autor'
+import { TopeDeCompraVigente } from './tope-de-compra'
+import { APROBAR_COMPRA_GRANDE } from '../dominio/cu211-tope'
 import { textosContabilidad } from '../textos'
 
-const [COMPRAS, POR_PAGAR, PAGAR] = ['CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR'] as const
+const [COMPRAS, POR_PAGAR, PAGAR, GRANDE] = ['CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR', APROBAR_COMPRA_GRANDE] as const
 
 /** Cada pestaña pide lo mismo que el servidor para leer su lista: así nadie abre una que solo le devuelve un rechazo. */
 const PESTANAS: readonly (Pestana & { requiere: readonly string[] })[] = [
   { valor: 'proveedores', texto: 'Proveedores', requiere: [COMPRAS, POR_PAGAR] },
   { valor: 'ordenes', texto: 'Órdenes de compra', requiere: [COMPRAS, POR_PAGAR] },
-  { valor: 'facturas', texto: 'Facturas de proveedor', requiere: [POR_PAGAR, PAGAR] },
+  { valor: 'facturas', texto: 'Facturas de proveedor', requiere: [POR_PAGAR, PAGAR, GRANDE] },
   { valor: 'anulaciones', texto: 'Anulaciones', requiere: [POR_PAGAR, PAGAR] },
   { valor: 'sin-autor', texto: 'Por reconfirmar', requiere: [COMPRAS, POR_PAGAR] },
+  { valor: 'tope', texto: 'Compras grandes', requiere: [COMPRAS, POR_PAGAR, PAGAR, GRANDE] },
 ]
 
 /**
@@ -34,7 +37,7 @@ const PESTANAS: readonly (Pestana & { requiere: readonly string[] })[] = [
 @Component({
   selector: 'ap-pantalla-de-compras',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, Pestanas, TablaDeOrdenes, TablaDeProveedores, TablaDeFacturas, TablaDeAnulaciones, TablaDeDocumentosSinAutor],
+  imports: [Alerta, CabeceraDePagina, Pestanas, TablaDeOrdenes, TablaDeProveedores, TablaDeFacturas, TablaDeAnulaciones, TablaDeDocumentosSinAutor, TopeDeCompraVigente],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Contabilidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -49,6 +52,8 @@ const PESTANAS: readonly (Pestana & { requiere: readonly string[] })[] = [
           <ap-tabla-de-anulaciones />
         } @else if (pestana() === 'sin-autor') {
           <ap-tabla-de-documentos-sin-autor />
+        } @else if (pestana() === 'tope') {
+          <ap-tope-de-compra />
         } @else {
           <ap-tabla-de-facturas />
         }

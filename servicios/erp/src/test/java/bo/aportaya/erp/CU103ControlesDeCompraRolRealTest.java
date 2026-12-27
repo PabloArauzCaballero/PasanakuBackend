@@ -97,7 +97,7 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
 
     @Test
     @DisplayName(
-            "una factura de antes en dolares se paga en dolares: al pagar se mira el importe y no la moneda del alta")
+            "Dada una factura de antes en dólares, cuando Tesorería la paga en dólares, entonces se registra el pago aunque hoy se cargue solo en bolivianos")
     void unaViejaSePagaEnSuMoneda() {
         UUID enDolares = facturaVieja("USD", cargador.usuarioId(), aprobador.usuarioId());
         var pago = new EntradaPago(

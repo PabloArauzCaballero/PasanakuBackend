@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo;
-import bo.aportaya.erp.aplicacion.CU101Presupuestar;
 import bo.aportaya.erp.aplicacion.CU102AltaDeTercero;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
@@ -45,6 +44,14 @@ import org.springframework.test.web.servlet.ResultActions;
  * {@code CU103RechazosTest}.
  */
 @PruebaWeb(ErpController.class)
+@MockitoBean(
+        types = {
+            bo.aportaya.erp.aplicacion.CU101Presupuestar.class,
+            bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor.class,
+            bo.aportaya.erp.aplicacion.CU210AnularDocumento.class,
+            bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra.class,
+            bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura.class
+        })
 class PagoDeFacturaWebTest {
 
     private static final UUID FACTURA = UUID.fromString("f0000000-0000-4000-8000-000000000011");
@@ -59,9 +66,6 @@ class PagoDeFacturaWebTest {
     private CU100AbrirCerrarPeriodo cu100;
 
     @MockitoBean
-    private CU101Presupuestar cu101;
-
-    @MockitoBean
     private CU102AltaDeTercero cu102;
 
     @MockitoBean
@@ -69,12 +73,6 @@ class PagoDeFacturaWebTest {
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
-
-    @MockitoBean
-    private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
-
-    @MockitoBean
-    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
 
     @MockitoBean
     private CU104CobrarCuenta cu104;

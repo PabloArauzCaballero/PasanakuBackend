@@ -147,6 +147,10 @@ Dada una cuenta_por_cobrar marcada INCOBRABLE
 Cuando se intenta registrar un cobro sobre ella
 Entonces el sistema devuelve CUENTA_YA_INCOBRABLE
 
+Dada una cuenta por cobrar pendiente
+Cuando Tesorería registra un cobro de cero, negativo o con tres decimales
+Entonces el sistema devuelve IMPORTE_NO_ADMITIDO y no queda cobro
+
 # Listado del backoffice (backoffice carril A)
 Dada una cuenta por cobrar cobrada en parte y otra incobrable
 Cuando Tesoreria lista las cuentas por cobrar

@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/13-contabilidad-financiera-y-erp
 modulo: "13 — Contabilidad Financiera y ERP"
-relaciones_fk: 55
+relaciones_fk: 60
 ---
 
 # 13 — Contabilidad Financiera y ERP · relaciones
 
-Las **55 claves foráneas** que salen de las tablas de este módulo.
+Las **60 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -67,5 +67,10 @@ Las **55 claves foráneas** que salen de las tablas de este módulo.
 | [[reconfirmacion_de_autor.reconfirmada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[resolucion_de_anulacion.anulacion_de_documento_id → anulacion_de_documento]] | [[anulacion_de_documento]] | — | no |
 | [[resolucion_de_anulacion.resuelta_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[resolucion_de_tope.resuelto_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[resolucion_de_tope.tope_de_compra_id → tope_de_compra]] | [[tope_de_compra]] | — | no |
+| [[segunda_aprobacion_factura.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[segunda_aprobacion_factura.factura_proveedor_id → factura_proveedor]] | [[factura_proveedor]] | — | no |
 | [[tercero_comercial.creado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[tercero_comercial.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | sí |
+| [[tope_de_compra.propuesto_por → usuario]] | [[usuario]] | ↗ 01 | sí |

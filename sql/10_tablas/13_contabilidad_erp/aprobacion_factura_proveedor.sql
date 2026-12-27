@@ -7,10 +7,11 @@ CREATE TABLE IF NOT EXISTS erp.aprobacion_factura_proveedor (
   factura_proveedor_id               UUID NOT NULL,
   aprobada_por                       UUID NOT NULL,
   aprobada_en                        TIMESTAMPTZ NOT NULL,
+  exige_segunda                      BOOLEAN,
   CONSTRAINT pk_aprobacion_factura_proveedor PRIMARY KEY (id)
 );
 
-COMMENT ON TABLE erp.aprobacion_factura_proveedor IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Quién aprobó la factura y cuándo. Una sola por factura.';
+COMMENT ON TABLE erp.aprobacion_factura_proveedor IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Quién aprobó la factura y cuándo, y si por su importe hacía falta otra firma. Una sola por factura.';
 COMMENT ON COLUMN erp.aprobacion_factura_proveedor.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN erp.aprobacion_factura_proveedor.factura_proveedor_id IS 'FK, UQ';
 COMMENT ON COLUMN erp.aprobacion_factura_proveedor.aprobada_por IS 'FK, IDX';

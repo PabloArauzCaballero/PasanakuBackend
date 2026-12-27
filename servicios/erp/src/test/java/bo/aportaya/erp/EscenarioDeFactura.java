@@ -20,7 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
  */
 abstract class EscenarioDeFactura extends BaseDeErp {
 
-    // Libres de 1584 (calendario gregoriano) a 1699 y de 1890 a 1939: 166 casos.
+    // Libres de 1584 (calendario gregoriano) a 1699 de 1890 a 1939 y de 1970 a 1999: 196 casos.
     private static final AtomicInteger ANIO = new AtomicInteger(1583);
 
     protected int anio;
@@ -33,8 +33,8 @@ abstract class EscenarioDeFactura extends BaseDeErp {
     @BeforeEach
     void escenario() {
         int siguiente = ANIO.incrementAndGet();
-        anio = siguiente < 1700 ? siguiente : siguiente + 190;
-        assertThat(anio).as("sin años libres para esta clase").isLessThan(1940);
+        anio = siguiente < 1700 ? siguiente : siguiente < 1750 ? siguiente + 190 : siguiente + 220;
+        assertThat(anio).as("sin años libres para esta clase").isLessThan(2000);
         cargador = contextoDe(fixtura.usuario());
         aprobador = contextoDe(fixtura.usuario());
         tesoreria = contextoDe(fixtura.usuario());

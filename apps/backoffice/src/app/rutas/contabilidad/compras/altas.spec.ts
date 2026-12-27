@@ -50,6 +50,16 @@ describe('NuevoProveedor', () => {
     expect(errorDe(f, 'NIT o documento')).not.toContain('ya está registrado')
   })
 
+  it('error · un documento sin letras ni números se explica en su campo', async () => {
+    const { http, f } = await abrir(NuevoProveedor)
+    escribir(f, 'Nombre o razón social', 'Imprenta Sur')
+    escribir(f, 'NIT o documento', '---')
+    await enviar(f, 'Dar de alta')
+    http.expectOne(`${GW}/erp/terceros`).flush({ codigo: 'AP-CU102-09' }, { status: 422, statusText: 'x' })
+    await esperar(f)
+    expect(errorDe(f, 'NIT o documento')).toContain('con sus letras y números')
+  })
+
   it('error · sin servicio, el aviso va arriba y no se pierde nada', async () => {
     const { http, f } = await abrir(NuevoProveedor)
     escribir(f, 'Nombre o razón social', 'Imprenta Sur')

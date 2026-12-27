@@ -10,7 +10,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 enum RechazoDeAnulacion {
     NO_EXISTE(1, "Ese documento no existe, o ya nacio anulado."),
     YA_PEDIDA(2, "Ese documento ya tiene una anulacion pedida o confirmada."),
-    CON_MOVIMIENTOS(3, "Tiene pagos o cobros vigentes: asi no se anula."),
+    CON_MOVIMIENTOS(3, "Tiene pagos o cobros vigentes, o un pago que falta volver a cargar: asi no se anula."),
     MISMA_PERSONA(4, "La confirma otra persona que quien la pidio o intervino en el documento."),
     FALTAN_DATOS(
             5,
@@ -20,7 +20,9 @@ enum RechazoDeAnulacion {
     DEVOLUCION_REPETIDA(10, "Ese numero de devolucion ya respalda otra anulacion."),
     SIN_AUTOR(
             11,
-            "No consta quien cargo la factura, abrio la cuenta o registro el cobro: asi no se sabe si confirma otra persona.");
+            "No consta quien cargo la factura, abrio la cuenta o registro el cobro: asi no se sabe si confirma otra persona."),
+    YA_CORREGIDO(12, "Ese pago ya es la correccion de otro: no se corrige dos veces."),
+    LO_PIDE_OTRA(13, "Quien registro el pago no pide corregirlo, salvo que deje dicho que no hay otra persona.");
 
     private final int numero;
     private final String texto;

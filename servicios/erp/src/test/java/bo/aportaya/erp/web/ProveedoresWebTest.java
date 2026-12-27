@@ -61,6 +61,12 @@ class ProveedoresWebTest {
     private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra topes;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura archivos;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104;
 
     @MockitoBean

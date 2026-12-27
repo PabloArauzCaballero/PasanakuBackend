@@ -49,7 +49,7 @@ const EXPORTABLES = [
         @switch (columna.clave) {
           @case ('documentoTipo') { <span class="texto">{{ documento(a) }}</span> }
           @case ('monto') { <ap-monto [monto]="a.monto.monto" [moneda]="a.monto.moneda" etiqueta="Monto del documento" /> }
-          @case ('motivo') { <span class="texto">{{ a.motivo }}@if (a.caso) { <small>{{ caso(a) }}</small> }</span> }
+          @case ('motivo') { <span class="texto">{{ a.motivo }}@if (a.caso) { <small>{{ caso(a) }}</small> }@if (a.sinOtraPersona) { <small>La pidió quien registró el pago: dejó dicho que no hay otra persona.</small> }</span> }
           @case ('solicitadaEn') { <ap-fecha [iso]="a.solicitadaEn" [conHora]="false" /> }
           @default { <span class="texto">{{ a.terceroRazonSocial ?? 'Sin tercero' }}</span> }
         }

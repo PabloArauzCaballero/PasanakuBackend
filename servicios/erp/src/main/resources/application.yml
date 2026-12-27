@@ -6,6 +6,11 @@ spring:
   threads:
     virtual:
       enabled: false              # ADR-076: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
+  servlet:
+    multipart:
+      # El tope que declara AmbitoArchivo.FACTURA. Rechazar en el borde evita leer ocho megas para despues decir que no.
+      max-file-size: 8MB
+      max-request-size: 10MB
   datasource:
     url: ${BD_URL}                  # por PgBouncer, modo transaccion
     username: svc_erp
@@ -31,6 +36,12 @@ aportaya:
     operaciones-retomables: POST /erp/cuentas-por-cobrar/{id}/cobros,POST /erp/facturas-de-proveedor~4c7fd32b
     en-proceso: PT1M
   esquema: erp
+  archivos:
+    url: ${ARCHIVOS_URL}
+    usuario: ${ARCHIVOS_USUARIO}
+    clave: ${ARCHIVOS_CLAVE}
+    bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
+    carpeta: factura    # lo unico que alcanza su cuenta del almacen (CuentaDelAlmacen)
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
