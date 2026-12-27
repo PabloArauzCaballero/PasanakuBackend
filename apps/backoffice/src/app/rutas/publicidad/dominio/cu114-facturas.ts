@@ -80,6 +80,7 @@ const porCodigo: Record<string, string> = {
   'AP-CU114-14': 'Esa factura ya tiene una corrección: alguien la pidió antes.',
   'AP-CU114-15': 'La corrección la resuelve una persona distinta de quien la pidió.',
   'AP-CU114-16': 'Esa corrección ya se resolvió.',
+  'AP-CU114-18': 'Aprobar correcciones está apagado hasta que Contabilidad pueda cerrar la cuenta anterior.',
 }
 
 export function rechazoDeCorreccion(e: unknown): Rechazo {

@@ -96452,6 +96452,12 @@
         "http": null,
         "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-18",
+        "http": null,
+        "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -96697,6 +96703,12 @@
         "codigo": "AP-CU114-17",
         "http": null,
         "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-18",
+        "http": null,
+        "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -96951,6 +96963,12 @@
         "http": null,
         "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-18",
+        "http": null,
+        "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -97027,6 +97045,13 @@
       "nombre": "PaginaDeFacturas",
       "campos": [
         {
+          "nombre": "aprobacionHabilitada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Si es falso"
+        },
+        {
           "nombre": "items",
           "tipo": "array",
           "requerido": true,
@@ -97047,6 +97072,7 @@
       "despuesDe": "ejemplo-uuid"
     },
     "payloadRespuesta": {
+      "aprobacionHabilitada": true,
       "items": [
         {}
       ],
@@ -97159,6 +97185,12 @@
         "codigo": "AP-CU114-17",
         "http": null,
         "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-18",
+        "http": null,
+        "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -97397,6 +97429,12 @@
         "http": null,
         "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-18",
+        "http": null,
+        "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -97633,6 +97671,12 @@
         "codigo": "AP-CU114-17",
         "http": null,
         "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-18",
+        "http": null,
+        "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

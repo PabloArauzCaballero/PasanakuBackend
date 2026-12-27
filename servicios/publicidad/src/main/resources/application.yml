@@ -68,6 +68,10 @@ aportaya:
   publicidad:
     # ADR-087: elegir publico por historial de compras usa datos de la persona. Apagado hasta que Legal lo confirme.
     publicos-por-compras: ${PUBLICIDAD_PUBLICOS_POR_COMPRAS:false}
+    # CU-114: aprobar la correccion de una factura. Apagado hasta que erp consuma publicidad.factura_publicidad_corregida
+    # y cierre la cuenta por cobrar anterior; si no, el mismo consumo se cobra dos veces.
+    correccion-de-facturas:
+      aprobacion-habilitada: ${PUBLICIDAD_APROBAR_CORRECCIONES:false}
     # CU-183: cuanta gente es un publico, para quien lo elige. Con menos personas no se dice: describiria a personas.
     tamano-de-publico:
       dias: 30

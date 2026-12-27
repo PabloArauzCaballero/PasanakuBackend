@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
@@ -16,12 +17,13 @@ import { DialogoDeCorreccion, type PedidoDeCorreccion } from './dialogo-de-corre
 @Component({
   selector: 'ap-pantalla-de-facturas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, CabeceraDePagina, ChipEstado, DialogoDeCorreccion, ListadoDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeCorreccion, ListadoDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.titulo" [descripcion]="t.proposito">
         <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="pagina.isLoading()" (pulsado)="pagina.reload()">Volver a consultar</ap-boton>
       </ap-cabecera-de-pagina>
+      @if (apagada()) { <ap-alerta tono="aviso" titulo="Aprobación apagada">{{ t.apagada }}</ap-alerta> }
       @if (aviso(); as texto) { <p class="nota" role="status">{{ texto }}</p> }
       <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por socio o período." [exportables]="exportables" nombreDeRegistros="facturas" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" (reintentar)="pagina.reload()">
         <ng-template #celda let-f let-c="columna">
@@ -32,7 +34,7 @@ import { DialogoDeCorreccion, type PedidoDeCorreccion } from './dialogo-de-corre
                 @case ('corregible') { <ap-boton variante="secundario" tamano="sm" (pulsado)="pedido.set({ factura: f, accion: 'pedir' })">Corregir<span class="solo-lector"> la factura de {{ f.razonSocial }} de {{ f.periodo }}</span></ap-boton> }
                 @case ('por-resolver') {
                   <span class="dos">
-                    <ap-boton variante="primario" tamano="sm" (pulsado)="pedido.set({ factura: f, accion: 'aprobar' })">Aprobar<span class="solo-lector"> la corrección de {{ f.razonSocial }} de {{ f.periodo }}</span></ap-boton>
+                    @if (!apagada()) { <ap-boton variante="primario" tamano="sm" (pulsado)="pedido.set({ factura: f, accion: 'aprobar' })">Aprobar<span class="solo-lector"> la corrección de {{ f.razonSocial }} de {{ f.periodo }}</span></ap-boton> }
                     <ap-boton variante="fantasma" tamano="sm" (pulsado)="pedido.set({ factura: f, accion: 'rechazar' })">Rechazar<span class="solo-lector"> la corrección de {{ f.razonSocial }} de {{ f.periodo }}</span></ap-boton>
                   </span>
                 }
@@ -65,6 +67,7 @@ export class PantallaDeFacturas {
   private readonly salida = computed(() => (this.pagina.hasValue() ? this.pagina.value() : undefined))
   protected readonly siguiente = computed(() => this.salida()?.siguiente ?? null)
   private readonly filas = computed(() => this.salida()?.items.map(filaDeFactura) ?? [])
+  protected readonly apagada = computed(() => this.salida()?.aprobacionHabilitada === false)
   protected readonly tono = (f: FilaDeFactura) => situaciones[f.situacion].tono
   protected readonly listado = crearListado<FilaDeFactura>({
     filas: this.filas,
