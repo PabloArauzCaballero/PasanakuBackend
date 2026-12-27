@@ -16,6 +16,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.Locale;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -66,7 +67,7 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
 
     @BeforeEach
     void sembrar() {
-        codigo = "PRV_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
+        codigo = "PRV_" + SufijoUnico.nuevo().toUpperCase(Locale.ROOT);
         proveedor = nuevo(codigo, "SMS");
     }
 

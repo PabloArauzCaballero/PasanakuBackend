@@ -32,6 +32,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -168,7 +169,7 @@ abstract class BaseDelChat {
                 estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Chat', 'Prueba', ?,
                 DATE '1990-01-01', 'ACTIVO', 'COMPLETO', 'es', 'America/La_Paz', now())""",
                 id,
-                "CHT-" + id.toString().substring(0, 8),
+                "CHT-" + SufijoUnico.nuevo(),
                 "+591" + TELEFONO.incrementAndGet());
         return id;
     }

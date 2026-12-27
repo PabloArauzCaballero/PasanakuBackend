@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision.EntradaCotizacion;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision.SalidaCotizacion;
 import bo.aportaya.tarifas.aplicacion.DevengarComisionDeOrdenCobrada;
@@ -50,7 +51,7 @@ abstract class BaseDeComisionDeOrdenCobrada extends BaseDeTarifas {
     }
 
     protected static String corto() {
-        return UUID.randomUUID().toString().substring(0, 8);
+        return SufijoUnico.nuevo();
     }
 
     protected static Dinero bob(String monto) {

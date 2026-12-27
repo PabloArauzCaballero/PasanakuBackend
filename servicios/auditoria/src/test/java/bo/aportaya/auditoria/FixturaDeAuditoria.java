@@ -1,5 +1,6 @@
 package bo.aportaya.auditoria;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -91,7 +92,7 @@ class FixturaDeAuditoria {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "AUD-" + id.toString().substring(0, 8),
+                "AUD-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }

@@ -3,6 +3,7 @@ package bo.aportaya.cumplimiento;
 import bo.aportaya.cumplimiento.aplicacion.CU41RegistrarPcc01.EntradaUmbral;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -38,7 +39,7 @@ abstract class BaseDeCU43 extends BaseDeCumplimiento {
         usuario = fixtura.usuario();
         cuenta = uif.cuentaBilletera(usuario, "USD");
         umbralId = uif.umbral("PCC-01", "CARGA_BILLETERA", true, "1000.00", 3);
-        codigo = "PCC01-" + UUID.randomUUID().toString().substring(0, 6);
+        codigo = "PCC01-" + SufijoUnico.nuevo();
         uif.catalogoDeReporte(codigo, "UIF", 15);
         fechaDelPeriodo =
                 LocalDate.now(ZoneOffset.UTC).minusMonths(MES.getAndIncrement()).withDayOfMonth(10);
@@ -57,7 +58,7 @@ abstract class BaseDeCU43 extends BaseDeCumplimiento {
      * prueba de que el organismo recibio. Cada prueba trae la suya.
      */
     protected String constancia() {
-        return "C-" + UUID.randomUUID().toString().substring(0, 8);
+        return "C-" + SufijoUnico.nuevo();
     }
 
     /** Deja n formularios PCC-01 del periodo, ya con su declaracion tomada. */

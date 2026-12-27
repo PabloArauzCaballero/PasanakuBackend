@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import bo.aportaya.nucleofinanciero.aplicacion.AporteCobrado;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
@@ -17,7 +18,7 @@ abstract class BaseDeRecargo extends BaseDeAportes {
 
     @BeforeAll
     static void mapeoDelFondo() {
-        reservaRespaldo = "RR.BOB." + UUID.randomUUID().toString().substring(0, 6);
+        reservaRespaldo = "RR.BOB." + SufijoUnico.nuevo();
         contable.cuentaDeMovimiento(reservaRespaldo, "PASIVO", "ACREEDORA", "BOB");
         MAPEO.put("FONDO_DE_GARANTIA.BOB", reservaRespaldo);
     }
@@ -42,7 +43,7 @@ abstract class BaseDeRecargo extends BaseDeAportes {
                 VALUES (?, ?, 'FONDO_GRUPO', ?, 'BOB', 'ACTIVA', 'ESTANDAR', 0, 0, false, now(), 0)
                 """,
                 id,
-                "FGR-" + id.toString().substring(0, 12),
+                "FGR-" + SufijoUnico.nuevo(),
                 grupo);
         return id;
     }

@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -65,7 +66,7 @@ abstract class BaseDeIndicadoresDeGarantia extends BaseDeGarantia {
         fixtura.aportarAlFondo(fondo, escenario.participanteId(), saldo, saldo);
         var expediente = transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(
-                        "EXP-" + UUID.randomUUID().toString().substring(0, 8),
+                        "EXP-" + SufijoUnico.nuevo(),
                         usuario,
                         escenario.participanteId(),
                         escenario.grupoId(),
@@ -116,7 +117,7 @@ abstract class BaseDeIndicadoresDeGarantia extends BaseDeGarantia {
                 instante);
         var expediente = transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(
-                        "EXP-" + UUID.randomUUID().toString().substring(0, 8),
+                        "EXP-" + SufijoUnico.nuevo(),
                         usuario,
                         escenario.participanteId(),
                         escenario.grupoId(),

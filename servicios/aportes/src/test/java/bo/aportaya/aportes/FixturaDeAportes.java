@@ -1,5 +1,6 @@
 package bo.aportaya.aportes;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -28,7 +29,7 @@ final class FixturaDeAportes {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "APO-" + id.toString().substring(0, 8),
+                "APO-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }
@@ -49,7 +50,7 @@ final class FixturaDeAportes {
                         'SORTEO_ALEATORIO', 'PRIVADO', true, 'BASICO', 0, 3, true, false, 0, 0.600)
                 """,
                 id,
-                "GRP-" + id.toString().substring(0, 8));
+                "GRP-" + SufijoUnico.nuevo());
         return id;
     }
 

@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -30,7 +31,7 @@ final class FixturaDeCumplimiento {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "CUM-" + id.toString().substring(0, 8),
+                "CUM-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }
@@ -103,7 +104,7 @@ final class FixturaDeCumplimiento {
                 VALUES (?, ?, ?, ?, ?, 'https://aportaya.bo/contrato.pdf', ?, false, now() - interval '1 day')
                 """,
                 id,
-                "CTO-" + id.toString().substring(0, 8),
+                "CTO-" + SufijoUnico.nuevo(),
                 (short) version,
                 tipo,
                 estado,
@@ -132,7 +133,7 @@ final class FixturaDeCumplimiento {
                         now() - interval '10 days', 'https://aportaya.bo/tarifario', repeat('t', 64))
                 """,
                 id,
-                "TAR-" + id.toString().substring(0, 8));
+                "TAR-" + SufijoUnico.nuevo());
         return id;
     }
 

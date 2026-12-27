@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante.EntradaAnunciante;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU183GestionarAnuncio;
@@ -59,7 +60,7 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
                 .fetch(
                         "UPDATE publicidad.espacio_publicitario SET activo = false WHERE tipo = 'BANNER_INICIO' AND activo RETURNING id")
                 .map(f -> f.get("id", UUID.class));
-        fixtura.espacio("INI-" + UUID.randomUUID().toString().substring(0, 8), "BANNER_INICIO", 2, true);
+        fixtura.espacio("INI-" + SufijoUnico.nuevo(), "BANNER_INICIO", 2, true);
         String[][] publicos = {{"TODAS", "Todas las personas"}, {"ANDROID", "Android"}, {"SIN_COMPRAS", "Sin compras"}};
         for (String[] p : publicos) {
             dslFixtura.execute(

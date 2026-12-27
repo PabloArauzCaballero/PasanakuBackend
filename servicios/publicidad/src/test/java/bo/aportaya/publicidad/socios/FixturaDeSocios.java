@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.socios;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.jooq.DSLContext;
@@ -24,7 +25,7 @@ abstract class FixturaDeSocios {
                 VALUES (?, ?, 'Prueba', 'Socios', ?, DATE '1990-01-01', 'ACTIVO', 'COMPLETO', 'es', 'America/La_Paz', now())
                 """,
                 id,
-                "SOC-" + id.toString().substring(0, 8),
+                "SOC-" + SufijoUnico.nuevo(),
                 "+5917" + String.format("%07d", n % 10_000_000L));
         return id;
     }

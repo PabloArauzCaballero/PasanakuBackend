@@ -1,5 +1,6 @@
 package bo.aportaya.tarifas;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -35,7 +36,7 @@ class FixturaDeTarifas {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "TAR-" + id.toString().substring(0, 8),
+                "TAR-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }

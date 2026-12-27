@@ -1,5 +1,6 @@
 package bo.aportaya.transparencia;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jooq.DSLContext;
@@ -27,7 +28,7 @@ class FixturaDeTransparencia {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "TRA-" + id.toString().substring(0, 8),
+                "TRA-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }
@@ -47,7 +48,7 @@ class FixturaDeTransparencia {
                         'SORTEO_ALEATORIO', 'PRIVADO', true, 'BASICO', 0, 3, true, true, 10.00, 0.600)
                 """,
                 id,
-                "GRP-" + id.toString().substring(0, 8));
+                "GRP-" + SufijoUnico.nuevo());
         return id;
     }
 

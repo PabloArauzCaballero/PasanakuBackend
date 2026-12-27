@@ -16,6 +16,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -40,7 +41,7 @@ abstract class BaseDeExpediente extends BaseDeGarantia {
         ContextoSesion gestor = contextoDe(fixtura.usuario());
         var salida = transaccion.execute(t -> expedienteSinAvisoCU.declarar(
                 new EntradaDeclaracion(
-                        "EXP-" + UUID.randomUUID().toString().substring(0, 8),
+                        "EXP-" + SufijoUnico.nuevo(),
                         usuario,
                         e.participanteId(),
                         e.grupoId(),

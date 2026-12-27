@@ -23,6 +23,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -155,7 +156,7 @@ abstract class BaseDeGobiernoCU08 {
 
     /** Un rol GLOBAL con codigo unico y, si se pide, uno o mas permisos (existentes o nuevos). */
     protected static UUID rol(String... permisos) {
-        UUID rol = fixtura.rolGlobal("GU_B_" + UUID.randomUUID().toString().substring(0, 8));
+        UUID rol = fixtura.rolGlobal("GU_B_" + SufijoUnico.nuevo());
         for (String permiso : permisos) {
             fixtura.darPermisoAlRol(rol, permiso(permiso));
         }

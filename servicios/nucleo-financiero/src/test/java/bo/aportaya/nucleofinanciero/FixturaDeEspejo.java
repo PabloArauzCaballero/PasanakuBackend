@@ -9,6 +9,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -33,7 +34,7 @@ record FixturaDeEspejo(
     }
 
     static FixturaDeEspejo armar(DSLContext dsl, FixturaDeNucleoFinanciero contable, UUID puente) {
-        String sufijo = puente.toString().substring(0, 8);
+        String sufijo = SufijoUnico.nuevo();
         String custodia = "RC-1-" + sufijo;
         String saldos = "RC-2-" + sufijo;
         UUID cuentaCustodia = contable.cuentaDeMovimiento(custodia, "ACTIVO", "DEUDORA");

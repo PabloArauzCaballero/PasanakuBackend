@@ -20,6 +20,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -36,7 +37,7 @@ abstract class BaseDeEntregas extends BaseDeAportes {
 
     @BeforeAll
     static void armarEntregas() {
-        String s = UUID.randomUUID().toString().substring(0, 6);
+        String s = SufijoUnico.nuevo();
         contable.cuentaDeMovimiento("CU.BOB." + s, "ACTIVO", "DEUDORA", "BOB");
         contable.cuentaDeMovimiento("FG.BOB." + s, "PASIVO", "ACREEDORA", "BOB");
         MAPEO.put("POZO_GRUPO.BOB", MAPEO.get("SALDO_GRUPOS.BOB")); // la misma cuenta, como en application.yml

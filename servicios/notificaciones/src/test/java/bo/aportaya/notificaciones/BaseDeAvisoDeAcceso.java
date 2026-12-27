@@ -5,6 +5,7 @@ import bo.aportaya.notificaciones.aplicacion.AvisoDeAccesoDeOperador.Aviso;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -59,12 +60,7 @@ abstract class BaseDeAvisoDeAcceso extends BaseDeNotificaciones {
             // inactivo hasta que operaciones lo encienda, asi que el escenario declara esa precondicion: un proveedor
             // de correo activo, dentro de la misma transaccion que se deshace.
             fixtura.proveedor(
-                    "CORREO_ACCESO_" + UUID.randomUUID().toString().substring(0, 8),
-                    "CORREO",
-                    3,
-                    new java.math.BigDecimal("0.0200"),
-                    100,
-                    true);
+                    "CORREO_ACCESO_" + SufijoUnico.nuevo(), "CORREO", 3, new java.math.BigDecimal("0.0200"), 100, true);
             escenario.run();
             return null;
         });

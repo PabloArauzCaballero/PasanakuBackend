@@ -29,6 +29,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -203,7 +204,7 @@ abstract class BaseDePushDelChat {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "PSH-" + id.toString().substring(0, 8),
+                "PSH-" + SufijoUnico.nuevo(),
                 "+5917" + (1_000_000 + Math.abs(id.hashCode() % 8_999_999)));
         return id;
     }

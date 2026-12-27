@@ -23,6 +23,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -153,8 +154,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 usuario);
         fixtura.credencial(
                 usuario, hasheador.hashear(UUID.randomUUID().toString().toCharArray()));
-        fixtura.asignarRol(
-                usuario, fixtura.rolGlobal("OPC" + UUID.randomUUID().toString().substring(0, 8)));
+        fixtura.asignarRol(usuario, fixtura.rolGlobal("OPC" + SufijoUnico.nuevo()));
         return usuario;
     }
 

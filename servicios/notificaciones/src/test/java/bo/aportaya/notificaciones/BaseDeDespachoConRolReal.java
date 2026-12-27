@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -97,10 +98,8 @@ abstract class BaseDeDespachoConRolReal extends BaseDeNotificaciones {
     }
 
     protected UUID envioEnCola(UUID proveedorId, int maxIntentos, String particion, int intentos, int minutosAtras) {
-        UUID evento = fixtura.evento(
-                "aporte.recordatorio." + UUID.randomUUID().toString().substring(0, 8), "COBRANZA", true, "ALTA");
-        UUID version =
-                fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, "IN_APP", "hola");
+        UUID evento = fixtura.evento("aporte.recordatorio." + SufijoUnico.nuevo(), "COBRANZA", true, "ALTA");
+        UUID version = fixtura.plantilla("PL-" + SufijoUnico.nuevo(), evento, "IN_APP", "hola");
         UUID notificacion = UUID.randomUUID();
         dslFixtura.execute(
                 """
