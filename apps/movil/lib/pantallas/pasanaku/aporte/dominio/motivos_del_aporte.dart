@@ -27,7 +27,12 @@ bool bloqueaLaCuota(Object? error) =>
 /// Rechazos que cambian lo que la app sabe de la cuota: se vuelve a leer del servidor.
 bool invalidaLaCuota(Object? error) =>
     error is ErrorDeApi &&
-    const {'AP-CU21-01', 'AP-CU21-02', 'AP-CU21-04'}.contains(error.codigo);
+    const {
+      'AP-CU21-01',
+      'AP-CU21-02',
+      'AP-CU21-04',
+      'AP-CU21-18',
+    }.contains(error.codigo);
 
 /// Por qué el botón de pagar está apagado, o `null` si se puede pagar.
 String? motivoParaNoPagar({
@@ -37,6 +42,7 @@ String? motivoParaNoPagar({
 }) {
   final c = cuota.value;
   if (c != null && c.pagada) return TextosDelAporte.yaPagaste;
+  if (c != null && c.pagoEnProceso) return TextosDelAporte.enProceso;
   if (bloqueaLaCuota(errorDelPago)) return TextosDelAporte.noAdmitePago;
   final deLaCuota = switch (cuota) {
     AsyncData(value: final o) when !o.admitePago =>

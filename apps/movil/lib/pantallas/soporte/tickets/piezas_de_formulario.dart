@@ -105,3 +105,22 @@ class SobreQueOperacion extends StatelessWidget {
     ),
   );
 }
+
+/// Debajo del formulario: la foto va después, y la otra puerta es un reclamo.
+class LoDemasDelTicket extends StatelessWidget {
+  const LoDemasDelTicket({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SizedBox(height: Espacio.s2),
+      Text(
+        TextosDeTickets.fotoDespues,
+        style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
+      ),
+      const SizedBox(height: Espacio.s4),
+      const OtraPuerta.alReclamo(),
+    ],
+  );
+}

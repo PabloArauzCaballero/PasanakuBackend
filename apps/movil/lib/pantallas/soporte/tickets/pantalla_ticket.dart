@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../proveedores/sesion.dart';
 import 'accesos_a_soporte.dart';
 import 'burbuja_de_soporte.dart';
 import 'fallo_de_soporte.dart';
@@ -34,6 +35,8 @@ class PantallaTicket extends ConsumerWidget {
     final hilo = ref.watch(proveedor);
     final acciones = ref.read(proveedor.notifier);
     final ticket = hilo.value?.ticket;
+    // Con la cuenta suspendida se lee y se contesta; ni fotos ni cerrar (CU-160).
+    final limitada = ref.watch(sesionProvider).limitada;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -54,7 +57,7 @@ class PantallaTicket extends ConsumerWidget {
                   estado: s,
                   alPedirAnteriores: () =>
                       _avisando(context, acciones.cargarAnteriores),
-                  alCerrar: () => _cerrar(context, acciones),
+                  alCerrar: limitada ? null : () => _cerrar(context, acciones),
                 ),
               ),
             ),
@@ -68,6 +71,7 @@ class PantallaTicket extends ConsumerWidget {
               )
             else if (ticket != null)
               RedactorDeSoporte(
+                conFoto: !limitada,
                 enviar: (texto, foto) =>
                     acciones.enviar(texto: texto, rutaDeFoto: foto),
               ),
@@ -116,7 +120,7 @@ class _Mensajes extends ConsumerWidget {
   });
   final EstadoDelHiloDeSoporte estado;
   final VoidCallback alPedirAnteriores;
-  final VoidCallback alCerrar;
+  final VoidCallback? alCerrar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -167,7 +171,7 @@ class _Mensajes extends ConsumerWidget {
         titulo: aviso.titulo,
         detalle: aviso.detalle,
         tono: tonoDe(k.estado),
-        accion: k.estado == EstadoDeTicket.cerrado
+        accion: k.estado == EstadoDeTicket.cerrado || alCerrar == null
             ? null
             : Boton(
                 texto: TextosDeTickets.cerrar,

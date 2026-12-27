@@ -1,3 +1,4 @@
+import '../proveedores/sesion.dart';
 import 'aviso_de_verificacion.dart';
 import 'escritorio/corte.dart';
 import 'rama_con_transicion.dart';
@@ -83,7 +84,10 @@ class ShellPrincipal extends ConsumerWidget {
     // H7: en la web de escritorio el menú lateral lo pone `EscritorioDeLaApp`, por
     // encima del navegador; acá solo se saca la barra. El cuerpo queda en el mismo lugar
     // del árbol en los dos casos: cruzar el corte no recrea al vigilante (R-D-09).
-    if (esEscritorio(context)) return Scaffold(body: cuerpo);
+    // Una cuenta suspendida no puede entrar a ningún destino de la barra (CU-134).
+    if (esEscritorio(context) || ref.watch(sesionProvider).limitada) {
+      return Scaffold(body: cuerpo);
+    }
     return Scaffold(
       body: cuerpo,
       bottomNavigationBar: MarcaDeTutorial(

@@ -9,6 +9,10 @@ abstract final class TextosDelAporte {
       'Aportar $importe · venció el $fecha';
   static const vencidaSigue = 'Esta cuota ya venció y todavía se puede pagar.';
   static const yaPagaste = 'Ya pagaste esta cuota';
+  static const enProceso = 'Tu pago está en proceso';
+  static const enProcesoDetalle =
+      'Falta que se descuente de tu saldo. No hace falta que pagues de nuevo.';
+  static const verComoQuedo = 'Ver cómo quedó';
   static const noAdmitePago = 'Esta cuota no admite pagos ahora';
   static const sinMontoPendiente = 'Esta cuota no tiene monto pendiente';
   static const sinLectura = 'Todavía no podemos leer tu cuota';

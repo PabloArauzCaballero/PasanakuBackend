@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../proveedores/idempotencia.dart';
+import '../../../proveedores/sesion.dart';
 import 'accesos_a_soporte.dart';
 import 'fallo_de_soporte.dart';
 import 'piezas_de_formulario.dart';
@@ -184,13 +185,8 @@ class _Estado extends ConsumerState<PantallaNuevoTicket> {
                     ? TextosDeTickets.faltaDescripcion
                     : null,
               ),
-              const SizedBox(height: Espacio.s2),
-              Text(
-                TextosDeTickets.fotoDespues,
-                style: Tipo.cuerpoChico.copyWith(color: t.text2),
-              ),
-              aire,
-              const OtraPuerta.alReclamo(),
+              // Con la cuenta suspendida no se mandan fotos ni se abre un reclamo.
+              if (!ref.watch(sesionProvider).limitada) const LoDemasDelTicket(),
             ],
           ),
         ),
