@@ -239,6 +239,8 @@ ALTER TABLE nucleo_financiero.estado_cuenta_billetera ADD COLUMN IF NOT EXISTS s
 COMMENT ON COLUMN nucleo_financiero.estado_cuenta_billetera.solicitado_por IS 'FK, NULL';
 ALTER TABLE nucleo_financiero.instrumento_fondeo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.socio_comercial_id IS 'NULL, IDX, polimorfica';
+ALTER TABLE nucleo_financiero.movimiento_contable ADD COLUMN IF NOT EXISTS auxiliar_id UUID;
+COMMENT ON COLUMN nucleo_financiero.movimiento_contable.auxiliar_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE nucleo_financiero.orden_recarga ADD COLUMN IF NOT EXISTS ultima_consulta_en TIMESTAMPTZ;
 COMMENT ON COLUMN nucleo_financiero.orden_recarga.ultima_consulta_en IS 'NULL';
 ALTER TABLE nucleo_financiero.orden_retiro ADD COLUMN IF NOT EXISTS enviada_en TIMESTAMPTZ;

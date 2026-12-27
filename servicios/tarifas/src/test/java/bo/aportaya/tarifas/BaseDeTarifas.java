@@ -130,7 +130,8 @@ abstract class BaseDeTarifas {
                         .formatted(
                                 Integer.toHexString(facturaId.hashCode()).toUpperCase(java.util.Locale.ROOT),
                                 momento.toInstant().toEpochMilli()));
-        tarifarioCU = new CU34PublicarTarifario(datos, new CambioTarifarioRepositorio(), outbox, Reloj.delSistema());
+        tarifarioCU = new CU34PublicarTarifario(
+                datos, new CambioTarifarioRepositorio(), outbox, Reloj.delSistema(), false);
         liquidacionCU = new CU35CerrarLiquidacion(datos, new LiquidacionRepositorio(), outbox, Reloj.delSistema());
         precioCU = new CU36ResolverPrecio(datos, new SegmentoRepositorio(), outbox);
     }

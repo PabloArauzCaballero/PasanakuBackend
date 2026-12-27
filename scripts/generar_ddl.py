@@ -103,6 +103,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
+    ("movimiento_contable", "auxiliar_id"),
     # 2026-12-27 · CU-145: la version de un cambio de acceso que no se pudo aplicar. NULL en las filas de antes: no hay ninguna.
     ("miembro_socio_chat", "version_sin_aplicar"),
     # 2026-12-27 · R-GRP-24: el tope del recargo que fijo el grupo, en su moneda. NULL en los de antes y en los que no lo
@@ -1487,6 +1489,8 @@ def escribir_permisos_finales():
           "--   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.",
           "REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;",
           "GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;",
+          "-- R-CTB-26 · los pasos de un caso los escribe la base (tg_caso_contable_paso); el servicio no puede inventar uno.",
+          "REVOKE INSERT ON nucleo_financiero.paso_caso_contable FROM svc_nucleo_financiero;",
           ""]
     L += _grants_de_borrado()
     L += _revocaciones_de_escritura()

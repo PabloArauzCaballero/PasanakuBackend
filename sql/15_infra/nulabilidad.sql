@@ -841,6 +841,13 @@ ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN monto_bloqueado DROP NO
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN registrado_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN retencion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN vence_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.caso_contable ALTER COLUMN cerrado_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.caso_contable ALTER COLUMN cerrado_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.caso_contable ALTER COLUMN devuelto_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.caso_contable ALTER COLUMN explicacion DROP NOT NULL;
+ALTER TABLE nucleo_financiero.caso_contable ALTER COLUMN explicado_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.caso_contable ALTER COLUMN explicado_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.caso_contable ALTER COLUMN motivo_devolucion DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cierre_diario ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cierre_diario ALTER COLUMN reabierto_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.conciliacion_custodia ALTER COLUMN cierre_diario_id DROP NOT NULL;
@@ -890,6 +897,7 @@ ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN socio_comercial_id
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN token_proveedor DROP NOT NULL;
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN verificado_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.movimiento_contable ALTER COLUMN auxiliar_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.movimiento_custodia ALTER COLUMN movimiento_bancario_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN acreditada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN cotizacion_id DROP NOT NULL;
@@ -917,6 +925,8 @@ ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN referencia_proveedor DRO
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN retencion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN ventana_enfriamiento_hasta DROP NOT NULL;
+ALTER TABLE nucleo_financiero.paso_caso_contable ALTER COLUMN hecho_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.paso_caso_contable ALTER COLUMN nota DROP NOT NULL;
 ALTER TABLE nucleo_financiero.politica_billetera ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.qr_transferencia ALTER COLUMN concepto DROP NOT NULL;
 ALTER TABLE nucleo_financiero.qr_transferencia ALTER COLUMN expira_en DROP NOT NULL;
@@ -933,6 +943,8 @@ ALTER TABLE nucleo_financiero.reparto_del_cierre ALTER COLUMN transaccion_id DRO
 ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN motivo_rechazo DROP NOT NULL;
 ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN revisada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN revisada_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.resultado_control_contable ALTER COLUMN fecha_origen DROP NOT NULL;
+ALTER TABLE nucleo_financiero.resultado_control_contable ALTER COLUMN segun_origen DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN expira_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_por DROP NOT NULL;

@@ -112,6 +112,11 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU240-05': 'Solo quien armó el tablero puede cambiarlo. Podés hacer una copia.',
   'AP-CU241-01': 'Esa área no puede ver todos los indicadores del tablero. Sacá los que no ve o elegí otra.',
   // GU-C · cuenta del operador (`/cuenta/*`). Cada pantalla de `rutas/acceso` los mapea además a su campo.
+  'AP-CU230-01': 'Ese caso no existe.',
+  'AP-CU230-02': 'Este caso ya cambió. Cerrá y volvé a abrirlo para ver cómo está.',
+  'AP-CU230-03': 'Vos explicaste este caso: lo tiene que revisar otra persona.',
+  'AP-CU230-04': 'El último control todavía no da igual. El caso se cierra cuando la diferencia esté corregida.',
+  'AP-CU230-05': 'No se pudo seguir la lista. Volvé a la primera página.',
   'AP-CU09-01': 'La clave actual no coincide. Revisala y probá de nuevo.',
   'AP-CU09-02': 'Esa clave no sirve: usá una más larga y que no contenga tu teléfono ni tu documento.',
   'AP-CU09-03': 'Esa clave ya la usaste antes. Elegí una distinta de las anteriores.',

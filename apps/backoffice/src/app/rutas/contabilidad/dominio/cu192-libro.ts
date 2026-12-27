@@ -15,7 +15,7 @@ import { GATEWAY } from '../../../nucleo/gateway'
 import type { PedirPorCursor } from '../../../nucleo/tabla/cursor'
 
 /**
- * CU-192 y CU-193 · el libro de asientos, su control y su exportación (`nucleo-financiero.yaml` 3.1.0). Todo es `GET`: acá no
+ * CU-192 y CU-193 · el libro de asientos, su control y su exportación (`nucleo-financiero.yaml` 3.51.0). Todo es `GET`: acá no
  * hay forma de crear, corregir ni borrar un asiento. Los totales y si cuadra los calcula el servidor desde el mayor; el
  * navegador no suma importes.
  */
@@ -72,6 +72,11 @@ export function libroContable() {
     /** CU-193 · el archivo que arma el servidor. El hash va en la cabecera: se muestra, no se recalcula. */
     async exportar(filtros: Filtros): Promise<{ archivo: Blob; hash: string | null }> {
       const r = await firstValueFrom(http.get(`${base}/contabilidad/asientos/exportacion`, { params: parametrosDelLibro(filtros), observe: 'response', responseType: 'blob' }))
+      return { archivo: r.body ?? new Blob(), hash: r.headers.get('X-Hash-Contenido') }
+    },
+    /** CU-193 · sumas y saldos, o el mayor de una cuenta, con los días pedidos. */
+    async reporte(cual: 'sumas-y-saldos' | 'mayor', params: Record<string, string>): Promise<{ archivo: Blob; hash: string | null }> {
+      const r = await firstValueFrom(http.get(`${base}/contabilidad/reportes/${cual}`, { params, observe: 'response', responseType: 'blob' }))
       return { archivo: r.body ?? new Blob(), hash: r.headers.get('X-Hash-Contenido') }
     },
   }

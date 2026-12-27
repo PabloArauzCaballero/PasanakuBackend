@@ -80,8 +80,9 @@ class OperacionesConfirmadasRepositorioTest extends BaseDeBilletera {
     /** R-CTB-19: una transferencia no entra sin su asiento. */
     private static Optional<UUID> asientoDe(DSLContext d, String tipo, UUID id, Dinero importe, ContextoSesion quien) {
         return "TRANSFERENCIA_P2P".equals(tipo)
-                ? Optional.of(Datos.comoSistema(
-                        d, () -> FixturaDeEspejo.actual().transferencia().asentar(d, id, importe, quien)))
+                ? Optional.of(Datos.comoSistema(d, () -> FixturaDeEspejo.actual()
+                        .transferencia()
+                        .asentar(d, id, importe, UUID.randomUUID(), UUID.randomUUID(), quien)))
                 : Optional.empty();
     }
 

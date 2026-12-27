@@ -71,6 +71,18 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
                 .map(f -> f.get(0) + " " + f.get(1) + " " + f.get(2));
     }
 
+    /** De que billetera es cada linea, debe primero. */
+    private static List<String> billeterasDe(UUID transaccionId) {
+        return dsl.fetch(
+                        """
+                        SELECT m.auxiliar_id FROM nucleo_financiero.asiento_contable a
+                          JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
+                         WHERE a.origen_id = ? ORDER BY a.numero, m.debe DESC
+                        """,
+                        transaccionId)
+                .map(f -> String.valueOf(f.get(0)));
+    }
+
     @Test
     @DisplayName(
             "cuadre: entre personas: debe y haber en el pasivo con las personas, enlazado, y repetir la clave no repite el asiento")
@@ -81,6 +93,7 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
 
         Asentado.exigir(dslFixtura, t);
         assertThat(lineas(t)).containsExactly(usuarios + " 120.50 0.00", usuarios + " 0.00 120.50");
+        assertThat(billeterasDe(t)).containsExactly(origen.toString(), destino.toString());
         assertThat(contar(
                         """
                         SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
@@ -133,7 +146,13 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
     void sinCuentaDelPlan() {
         Throwable rechazo = catchThrowable(() -> transaccion.execute(t -> FixturaDeEspejo.actual()
                 .transferencia()
-                .asentar(dsl, UUID.randomUUID(), Dinero.de("5.00", Moneda.USD), ctx)));
+                .asentar(
+                        dsl,
+                        UUID.randomUUID(),
+                        Dinero.de("5.00", Moneda.USD),
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        ctx)));
 
         assertThat(rechazo).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
                         e.codigo().valor())

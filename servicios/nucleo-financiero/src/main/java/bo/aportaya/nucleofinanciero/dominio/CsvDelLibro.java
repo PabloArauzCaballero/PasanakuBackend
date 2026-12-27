@@ -47,7 +47,8 @@ public final class CsvDelLibro {
             "Debe",
             "Haber",
             "Moneda",
-            "Cuadra");
+            "Cuadra",
+            "Billetera");
 
     private CsvDelLibro() {}
 
@@ -61,7 +62,7 @@ public final class CsvDelLibro {
             boolean cuadra = AsientoDelLibro.cuadra(suyas);
             if (suyas.isEmpty()) {
                 // Un asiento sin lineas tambien se exporta: esconderlo seria esconder el problema.
-                filas.add(fila(Stream.concat(cabecera(a, numeros), Stream.of("", "", "", "", "", "No"))));
+                filas.add(fila(Stream.concat(cabecera(a, numeros), Stream.of("", "", "", "", "", "No", ""))));
             }
             for (Linea l : suyas) {
                 filas.add(fila(Stream.concat(
@@ -72,7 +73,8 @@ public final class CsvDelLibro {
                                 importe(l.debe()),
                                 importe(l.haber()),
                                 l.moneda(),
-                                cuadra ? "Sí" : "No"))));
+                                cuadra ? "Sí" : "No",
+                                l.auxiliarId().map(UUID::toString).orElse("")))));
             }
         }
         filas.add("");
@@ -98,7 +100,7 @@ public final class CsvDelLibro {
                 a.operacion().map(o -> o.id().toString()).orElse(a.origenId().toString()));
     }
 
-    private static String fila(Stream<String> celdas) {
+    static String fila(Stream<String> celdas) {
         return celdas.map(CsvDelLibro::celda).collect(Collectors.joining(","));
     }
 
@@ -112,12 +114,12 @@ public final class CsvDelLibro {
      * Un texto que empieza como formula se antepone con comilla simple para que la planilla no lo ejecute. Cuenta el primer
      * caracter visible: hay planillas que ignoran los espacios de adelante y leen los signos de ancho completo como los comunes.
      */
-    private static String texto(String valor) {
+    static String texto(String valor) {
         String seguro = FORMULA_ADENTRO.matcher(valor).replaceAll("$1$2'$3");
         return FORMULA.matcher(valor).lookingAt() ? "'" + seguro : seguro;
     }
 
-    private static String importe(BigDecimal monto) {
+    static String importe(BigDecimal monto) {
         return monto.setScale(2, RoundingMode.UNNECESSARY).toPlainString();
     }
 }

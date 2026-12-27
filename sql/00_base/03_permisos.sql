@@ -220,6 +220,7 @@ REVOKE UPDATE, DELETE ON inversiones.comprobante_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON garantia.constancia_aviso_expediente FROM svc_garantia;
+REVOKE UPDATE, DELETE ON nucleo_financiero.control_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.control_saldo_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON aportes.corrida_pago_automatico FROM svc_aportes;
@@ -272,6 +273,7 @@ REVOKE UPDATE, DELETE ON conversaciones.nota_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
+REVOKE UPDATE, DELETE ON nucleo_financiero.paso_caso_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
 REVOKE UPDATE, DELETE ON notificaciones.politica_marketing FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON erp.reconfirmacion_de_autor FROM svc_erp;
@@ -298,6 +300,7 @@ REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cump
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON erp.resolucion_de_anulacion FROM svc_erp;
 REVOKE UPDATE, DELETE ON auditoria.respaldo_registrado FROM svc_auditoria;
+REVOKE UPDATE, DELETE ON nucleo_financiero.resultado_control_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON garantia.reverso_sin_recargo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON transparencia.snapshot_reputacion FROM svc_transparencia;
@@ -313,6 +316,8 @@ REVOKE UPDATE, DELETE ON aportes.webhook_pasarela FROM svc_aportes;
 --   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.
 REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;
 GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;
+-- R-CTB-26 · los pasos de un caso los escribe la base (tg_caso_contable_paso); el servicio no puede inventar uno.
+REVOKE INSERT ON nucleo_financiero.paso_caso_contable FROM svc_nucleo_financiero;
 
 -- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:
 --   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.
