@@ -15,3 +15,4 @@ servicios/nucleo-financiero webTest casos 246 fallas 0 salteadas 0
 servicios/nucleo-financiero contractTest casos 30 fallas 0 salteadas 0
 servicios/nucleo-financiero integrationTest casos 143 fallas 0 salteadas 0
 servicios/nucleo-financiero integrationTest casos 197 fallas 0 salteadas 0
+servicios/nucleo-financiero integrationTest casos 21 fallas 0 salteadas 0

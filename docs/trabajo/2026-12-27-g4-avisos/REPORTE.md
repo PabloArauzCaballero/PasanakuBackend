@@ -36,7 +36,7 @@ Riesgo residual: la evidencia se ata al proveedor o al cambio, no a si se encien
 
 ## No cubierto
 - Las pruebas de `identidad` corrieron con `dev` unida. Las completas de notificaciones y nucleo-financiero son de antes de unirla; `dev` no
-  tocó esos dos servicios.
+  tocó esos dos servicios, y después se repitieron 24 casos de los dos, en verde.
 - El ciclo de dos personas por HTTP, con `identidad` y `notificaciones` reales, no se repitió sobre esta base. La pantalla se probó contra un
   servidor simulado.
 - La app todavía no muestra `disponible`: dice que se superó el límite, sin la cifra.

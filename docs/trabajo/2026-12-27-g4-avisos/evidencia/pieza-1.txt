@@ -10,3 +10,6 @@ test 217 · webTest 109 · contractTest 1 · integrationTest 404 · fallas 0 · 
 $ python3 scripts/verificar_rol_real.py
 notificaciones       operaciones= 47 con_rol_real= 47 huecos=  0 conexiones_sueltas= 0
 TOTAL operaciones=768 con_rol_real=708 huecos=60
+
+# #1117 · la prueba nueva, con dev unida y los nombres finales
+servicios/notificaciones integrationTest casos 3 fallas 0 salteadas 0 · spotlessCheck en verde
