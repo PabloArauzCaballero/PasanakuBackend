@@ -52,6 +52,8 @@ ALTER TABLE conversaciones.boleto_tiempo_real ADD COLUMN IF NOT EXISTS ambito VA
 ALTER TABLE conversaciones.boleto_tiempo_real DROP CONSTRAINT IF EXISTS ck_boleto_tiempo_real_ambito;
 ALTER TABLE conversaciones.boleto_tiempo_real ADD CONSTRAINT ck_boleto_tiempo_real_ambito CHECK (ambito IN ('CHAT', 'SOPORTE_OPERADOR', 'SOPORTE_PERSONA'));
 COMMENT ON COLUMN conversaciones.boleto_tiempo_real.ambito IS 'CK, NULL';
+ALTER TABLE conversaciones.miembro_socio_chat ADD COLUMN IF NOT EXISTS version_sin_aplicar BIGINT;
+COMMENT ON COLUMN conversaciones.miembro_socio_chat.version_sin_aplicar IS 'NULL';
 ALTER TABLE conversaciones.ticket_atencion ADD COLUMN IF NOT EXISTS cuenta_suspendida BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE conversaciones.ticket_atencion ADD COLUMN IF NOT EXISTS referencia_verificada BOOLEAN;
 COMMENT ON COLUMN conversaciones.ticket_atencion.referencia_verificada IS 'NULL';

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26 y 29) con series inventadas, usando las consultas REALES de reglas.yml.
+"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26, 29 y 62) con series inventadas, usando las consultas REALES de reglas.yml.
 
     python3 despliegue/ensayos/alarmas/ensayo_metricas.py            (usa promtool dentro de prom/prometheus, con Docker)
 
@@ -24,6 +24,7 @@ SUPER = "identidad_avisos_sin_superusuario_total"
 NEGOCIO, CADENAS = "aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total", "aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos"
 LIBRO, SELLO = "aportaya_mayor_consumo_encendido", "aportaya_transparencia_control_del_sello_"
 TITULAR = "entregas_titularidad_sin_comprobar_total"
+SIN_MARCAR = "aportaya_chat_accesos_sin_marcar_total"
 # Una muestra cada 5 minutos: 12 por hora. El control del sello corre a diario; `exito` es la hora (en segundos) del ultimo bueno.
 DIA = 288
 
@@ -61,6 +62,10 @@ CASOS = [
     ("ALR-24", "un reinicio vuelve el contador a cero y pasa otra vez", "5m", {NEGOCIO: f"3x{DIA * 2} 1x{DIA}"}, {2700: CALLA, 2900: SUENA}),
     ("ALR-26", "corre todos los dias", "5m", {CADENAS: f"0x{DIA} 86400x{DIA} 172800x{DIA} 259200x{DIA}"}, {1700: CALLA, 3000: CALLA, 5000: CALLA}),
     ("ALR-26", "dejo de correr despues del primer dia", "5m", {CADENAS: f"3600x{DIA * 4}"}, {1500: CALLA, 1700: SUENA, 5000: SUENA}),
+    ("ALR-62", "nunca paso: el contador nace en cero", "1m", {SIN_MARCAR: "0x60"}, {30: CALLA}),
+    ("ALR-62", "se esta reintentando: suena, y calla cuando se arregla", "1m", {SIN_MARCAR: "0x10 1+12x10 121x40"},
+     {8: CALLA, 13: SUENA, 25: SUENA, 55: CALLA}),
+    ("ALR-62", "conversaciones todavia no informa la medida", "1m", {}, {30: CALLA}),
     ("ALR-29", "nunca fallo", "1m", {}, {30: CALLA}),
     ("ALR-29", "la credencial no sirve: suena al primer caso", "1m", {TITULAR + '{causa="http_401"}': "_x20 1x60"}, {18: CALLA, 22: SUENA, 50: CALLA}),
     ("ALR-29", "un corte de un minuto no despierta a nadie", "1m", {TITULAR + '{causa="red"}': "_x20 3x60"}, {22: CALLA, 40: CALLA}),

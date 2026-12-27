@@ -881,6 +881,42 @@ reglas:
     evidencia: |
       SELECT cuantos FROM aportes.fn_ops_accesos_de_negocio_sin_avisar()
 
+  - id: ALR-61
+    nombre: accesos_de_negocio_sin_verificar
+    aviso: "Hay personas sin entrar a los chats de un negocio porque un cambio de su acceso no se pudo aplicar. Seguí el procedimiento."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Los chats recibieron un alta, un cambio o una baja de alguien que atiende un negocio y no lo pudieron aplicar: esa persona
+      queda sin acceso a ese negocio hasta que se aplique.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_COLA_DETENIDA
+    runbook: docs/operacion/alarmas/ALR-61-accesos-de-negocio-sin-verificar.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_accesos_sin_verificar()
+    evidencia: |
+      SELECT cuantos FROM aportes.fn_ops_accesos_sin_verificar()
+
+  - id: ALR-62
+    nombre: accesos_de_negocio_sin_marcar
+    aviso: "Un cambio en quién atiende un negocio no se puede guardar en los chats. Es urgente: puede haber accesos que ya no corresponden."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Los chats no pudieron aplicar ni marcar un cambio de acceso y lo reintentan sin fin. El acceso sigue como estaba y los
+      cambios que vienen detras esperan.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_COLA_DETENIDA
+    runbook: docs/operacion/alarmas/ALR-62-accesos-de-negocio-sin-marcar.md
+    fuente: prometheus
+    detector: |
+      ceil(sum((aportaya_chat_accesos_sin_marcar_total - aportaya_chat_accesos_sin_marcar_total offset 15m) >= 0 or aportaya_chat_accesos_sin_marcar_total) > 0)
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:

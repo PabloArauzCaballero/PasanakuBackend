@@ -24,7 +24,7 @@ import org.springframework.util.backoff.FixedBackOff;
 
 /**
  * CU-145 · quien atiende un negocio no se pierde: con la base caida, el aviso se reintenta SIN tope y en su orden. Con el tope
- * comun iba a la cola muerta al minuto. Tambien sin tope la baja que no se pudo ni aplicar ni marcar. Solo este tema: su
+ * comun iba a la cola muerta al minuto. Tambien sin tope el cambio que no se pudo ni aplicar ni marcar. Solo este tema: su
  * consumidor es propio y no demora a nadie mas. Toda otra falla sigue con el tope comun y va a la cola muerta.
  */
 @Configuration
@@ -47,7 +47,7 @@ public class ReintentoDeMiembros {
     /** {@code null}: rige la espera comun, con su tope. */
     static BackOff espera(ConsumerRecord<?, ?> registro, Exception falla, long cadaMilisegundos) {
         return ConsumidorDeMiembrosKafka.TEMA.equals(registro.topic())
-                        && (porqueLaBaseNoEsta(falla) || esUnaBajaSinAplicar(falla))
+                        && (porqueLaBaseNoEsta(falla) || esUnAccesoSinMarcar(falla))
                 ? new FixedBackOff(cadaMilisegundos, FixedBackOff.UNLIMITED_ATTEMPTS)
                 : null;
     }
@@ -86,9 +86,9 @@ public class ReintentoDeMiembros {
         return pasajera;
     }
 
-    private static boolean esUnaBajaSinAplicar(Throwable falla) {
+    private static boolean esUnAccesoSinMarcar(Throwable falla) {
         for (Throwable t = falla; t != null; t = t.getCause()) {
-            if (t instanceof ConsumidorDeMiembrosKafka.BajaSinAplicar) {
+            if (t instanceof ConsumidorDeMiembrosKafka.AccesoSinMarcar) {
                 return true;
             }
         }

@@ -1,0 +1,6 @@
+# Migracion sobre una base con datos (esquema anterior + 1 fila sintetica), aplicada dos veces
+antes: 1 fila(s)
+aplicar.sql corrida 1: salida 0
+filas=1 activas=1 con_marca=0
+aplicar.sql corrida 2: salida 0
+filas=1 activas=1 con_marca=0

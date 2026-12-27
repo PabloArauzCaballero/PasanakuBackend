@@ -102,6 +102,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-27 · CU-145: la version de un cambio de acceso que no se pudo aplicar. NULL en las filas de antes: no hay ninguna.
+    ("miembro_socio_chat", "version_sin_aplicar"),
     # 2026-12-25 · E7 (CU-143): si el cribado se hizo contra listas inventadas. NULL en los de antes, que se leen como
     # simulados: hasta hoy nunca hubo una fuente real.
     ("cribado_contraparte", "listas_simuladas"),
