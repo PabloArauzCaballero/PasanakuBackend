@@ -35,14 +35,14 @@ Se traen con `cherry-pick`, sin merge. Lo demás que muestran los PR (#1130 y #1
 
 ## H2 — Identidad se prueba con su rol real (#1110)
 **CA:** Dada cualquier prueba de integración de identidad, cuando corre el caso de uso, entonces la base lo ve como `svc_identidad`.
-**DoD:** `:servicios:identidad:check` en verde y `verificar_rol_real.py` con tope cero. **Estado:** TODO
+**DoD:** `:servicios:identidad:check` en verde y `verificar_rol_real.py` con tope cero. **Estado:** HECHO
 
 ### H2.S1 — Integración
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Traer los commits sobre las pruebas actuales | Compila y no se pierde ninguna prueba | conteo antes y después | TODO |
-| H2.S1.M2 | Adaptar las pruebas nuevas de la base | 0 rojas | `:servicios:identidad:check` | TODO |
-| H2.S1.M3 | Operaciones nuevas con su prueba de rol real | Tope en cero | `verificar_rol_real.py` | TODO |
+| H2.S1.M1 | Traer los commits sobre las pruebas actuales | Compila y no se pierde ninguna prueba | conteo antes y después | HECHO |
+| H2.S1.M2 | Adaptar las pruebas nuevas de la base | 0 rojas | `:servicios:identidad:check` | HECHO |
+| H2.S1.M3 | Operaciones nuevas con su prueba de rol real | Tope de identidad en cero | `verificar_rol_real.py` | HECHO |
 
 ## H3 — Cada servicio con su cuenta del almacén (#1100)
 **CA:** Dada la cuenta de un servicio, cuando pide un archivo ajeno, entonces recibe 403; los suyos, incluso los guardados antes, se siguen leyendo.

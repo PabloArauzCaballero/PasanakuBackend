@@ -12,20 +12,20 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
+import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -48,10 +48,9 @@ class ProgresoDeTutorialRepositorioTest {
 
     @BeforeAll
     static void preparar() {
-        var pg = BaseDePrueba.contenedor();
-        var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        DataSource ds = ComoElServicio.dueno();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
+        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
         fixtura = new FixturaDeIdentidad(dsl);
         Reloj fijo = () -> AHORA;
         progreso = new ProgresoDeTutoriales(new Datos(dsl), new ProgresoDeTutorialRepositorio(), fijo);

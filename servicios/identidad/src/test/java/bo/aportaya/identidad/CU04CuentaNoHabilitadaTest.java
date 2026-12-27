@@ -186,7 +186,8 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
         var repositorio = new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos));
         transaccion.execute(e -> {
             dsl.execute(SEARCH_PATH_DEL_SERVICIO);
-            return repositorio.desbloquear(dsl, interno, "verificado por soporte", operador, ahora);
+            return TransaccionesDePrueba.comoOperador(
+                    dsl, operador, d -> repositorio.desbloquear(d, interno, "verificado por soporte", operador, ahora));
         });
 
         assertThat(bloqueoQueLeeElLogin(interno)).isFalse();

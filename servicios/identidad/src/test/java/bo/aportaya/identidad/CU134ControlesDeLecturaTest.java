@@ -200,8 +200,9 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
         UUID participante = persona();
         return transaccion.execute(estado -> {
             estado.setRollbackOnly();
-            dsl.execute(
-                    "UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'aislamiento de la prueba' WHERE revocada_en IS NULL");
+            TransaccionesDePrueba.comoDueno(dsl)
+                    .execute(
+                            "UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'aislamiento de la prueba' WHERE revocada_en IS NULL");
             dsl.execute("SET LOCAL ROLE svc_identidad");
             return consultaCon(120, 30, metricas)
                     .revelar(participante, "TELEFONO", MOTIVO, EVIDENCIA, "10.0.0.1", como(operador));

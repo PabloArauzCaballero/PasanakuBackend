@@ -11,7 +11,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Ids;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,13 +19,13 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -46,10 +46,9 @@ class CU69TokenInvitacionTest {
 
     @BeforeAll
     static void preparar() {
-        var pg = BaseDePrueba.contenedor();
-        var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        DataSource ds = ComoElServicio.dueno();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
+        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
         fixtura = new FixturaDeIdentidad(dsl);
         var secretos = new SecretoDeInvitacion("secreto-sintetico-exclusivo-pruebas-cu69-0000");
         emitir = new EmitirTokenDeInvitacion(new Datos(dsl), AHORA::get, Ids.seguros(), secretos);

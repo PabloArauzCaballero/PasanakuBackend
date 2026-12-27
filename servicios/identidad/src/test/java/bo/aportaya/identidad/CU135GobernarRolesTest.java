@@ -191,7 +191,7 @@ class CU135GobernarRolesTest extends BaseDeGobiernoCU08 {
                             ErrorDeNegocio.class,
                             e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU135-10"));
 
-            dsl.execute(
+            semilla.execute(
                     """
                     UPDATE identidad.asignacion_rol
                        SET revocada_en = now(), motivo_revocacion = 'prueba'

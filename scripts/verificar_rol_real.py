@@ -9,7 +9,7 @@ Cada operacion del contrato, probada con el rol REAL de su servicio (ADR-093).
 
 El usuario del contenedor de pruebas es superusuario: omite las politicas de fila y los GRANT. Una operacion probada solo
 con esa conexion puede estar en verde y responder 42501 en TEST. Por eso el codigo bajo prueba entra con `svc_*`
-(`ComoElServicio.conRol`, o `SET ROLE svc_*` en las pruebas que levantan Spring). Dos controles:
+(`ComoElServicio.conRol`, `TransaccionesDePrueba.conRol`, o `SET ROLE svc_*` en las pruebas que levantan Spring). Dos controles:
 
   1. CONEXION. Una prueba no abre su propia conexion a la base (`new DriverManagerDataSource`, Hikari, `DriverManager`) y
      no le da al codigo la del dueno (`new Datos(dslFixtura)`). Las que ya lo hacian estan contadas en el tope.
@@ -39,7 +39,7 @@ if hasattr(sys.stdout, "reconfigure"):
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 TOPE = RAIZ / "docs" / "auditoria-produccion" / "rol-real-tope.json"
 
-RE_ROL = re.compile(r"ComoElServicio\s*\.\s*(?:conRol\(\s*\"svc_|servicio\(\))|SET (?:LOCAL )?ROLE svc_|role=svc_")
+RE_ROL = re.compile(r"ComoElServicio\s*\.\s*servicio\(\)|(?:ComoElServicio|TransaccionesDePrueba)\s*\.\s*conRol\(\s*\"svc_|SET (?:LOCAL )?ROLE svc_|role=svc_")
 RE_CONEXION = re.compile(r"new (?:DriverManagerDataSource|HikariDataSource)\(|DriverManager\.getConnection\(")
 RE_DUENO_AL_CODIGO = re.compile(r"new Datos\(\s*(?:dslFixtura|dslDelDueno|[^;]*ComoElServicio\s*\.\s*dueno)")
 RE_CLASE = re.compile(r"\bclass (\w+)(?:<[^>{]*>)?(?:\s+extends (\w+))?")

@@ -116,7 +116,7 @@ class CU08AvisoASuperusuariosTest extends BaseDeGobiernoCU08 {
         enTransaccionQueSeDeshace(() -> {
             UUID suspendido = operador();
             fixtura.asignarRol(suspendido, rolLlamado("SYSTEMS_ADMIN"), operador());
-            dsl.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
+            semilla.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
             UUID clave = UUID.randomUUID();
 
             assertThatThrownBy(() -> avisar(operador(), clave, 48))

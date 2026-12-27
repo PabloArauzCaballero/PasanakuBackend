@@ -45,6 +45,7 @@ class ArranqueEntradaMalFormadaTest {
         registro.add("spring.datasource.url", contenedor::getJdbcUrl);
         registro.add("spring.datasource.username", contenedor::getUsername);
         registro.add("spring.datasource.password", contenedor::getPassword);
+        registro.add("spring.datasource.hikari.connection-init-sql", () -> "SET ROLE svc_identidad");
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");

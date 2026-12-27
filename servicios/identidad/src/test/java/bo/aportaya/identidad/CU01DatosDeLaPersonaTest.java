@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -72,7 +73,11 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
     }
 
     private void insertar(UUID id, String nombres, String apellidos, LocalDate fecha) {
-        dsl.execute(
+        insertar(dsl, id, nombres, apellidos, fecha);
+    }
+
+    private static void insertar(DSLContext base, UUID id, String nombres, String apellidos, LocalDate fecha) {
+        base.execute(
                 """
                 INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164,
                     fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
@@ -109,13 +114,16 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
     @DisplayName("rechaza · una cuenta vieja mal cargada se sigue usando, pero no puede cambiar a otra fecha de menor")
     void laCuentaVieja() {
         transaccion.executeWithoutResult(e -> {
+            // Lo que se prueba es la regla de la base: preparar la cuenta vieja apaga un trigger, cosa del dueno de la
+            // tabla.
+            var dueno = TransaccionesDePrueba.comoDueno(dsl);
             UUID vieja = UUID.randomUUID();
             // Como quedo antes de R-SEG-31: el trigger no estaba. DDL dentro de la transaccion que se deshace.
-            dsl.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_datos_de_la_persona");
-            insertar(vieja, "Ana", "Quispe", HOY.minusYears(15));
-            dsl.execute("ALTER TABLE identidad.usuario ENABLE TRIGGER tg_datos_de_la_persona");
+            dueno.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_datos_de_la_persona");
+            insertar(dueno, vieja, "Ana", "Quispe", HOY.minusYears(15));
+            dueno.execute("ALTER TABLE identidad.usuario ENABLE TRIGGER tg_datos_de_la_persona");
 
-            assertThat(dsl.execute(
+            assertThat(dueno.execute(
                             """
                             UPDATE identidad.usuario SET estado = 'SUSPENDIDO', nombres = nombres,
                                 fecha_nacimiento = fecha_nacimiento
@@ -123,12 +131,12 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
                             """,
                             vieja))
                     .isEqualTo(1);
-            assertThat(dsl.execute(
+            assertThat(dueno.execute(
                             "UPDATE identidad.usuario SET fecha_nacimiento = ? WHERE id = ?",
                             HOY.minusYears(30),
                             vieja))
                     .isEqualTo(1);
-            assertThatThrownBy(() -> dsl.execute(
+            assertThatThrownBy(() -> dueno.execute(
                             "UPDATE identidad.usuario SET fecha_nacimiento = ? WHERE id = ?",
                             HOY.minusYears(16),
                             vieja))
@@ -142,22 +150,23 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
             "rechaza · nada: una cuenta vieja menor, con fecha futura, sin fecha o sin nombre admite cualquier otro cambio")
     void laCuentaViejaNoSeTraba() {
         transaccion.executeWithoutResult(e -> {
+            var dueno = TransaccionesDePrueba.comoDueno(dsl);
             // Datos que ya estaban antes de las dos reglas (R-SEG-18 y R-SEG-31).
-            dsl.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_datos_de_la_persona");
-            dsl.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_fecha_nacimiento_obligatoria");
+            dueno.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_datos_de_la_persona");
+            dueno.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_fecha_nacimiento_obligatoria");
             var viejas = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
-            insertar(viejas.get(0), "Ana", "Quispe", HOY.minusYears(15));
-            insertar(viejas.get(1), "Ana", "Quispe", HOY.plusYears(1));
-            insertar(viejas.get(2), "Ana", "Quispe", null);
-            insertar(viejas.get(3), " ", "...", LocalDate.of(1990, 1, 1));
-            dsl.execute("ALTER TABLE identidad.usuario ENABLE TRIGGER tg_datos_de_la_persona");
-            dsl.execute("ALTER TABLE identidad.usuario ENABLE TRIGGER tg_fecha_nacimiento_obligatoria");
-            dsl.execute("SET CONSTRAINTS ALL IMMEDIATE");
+            insertar(dueno, viejas.get(0), "Ana", "Quispe", HOY.minusYears(15));
+            insertar(dueno, viejas.get(1), "Ana", "Quispe", HOY.plusYears(1));
+            insertar(dueno, viejas.get(2), "Ana", "Quispe", null);
+            insertar(dueno, viejas.get(3), " ", "...", LocalDate.of(1990, 1, 1));
+            dueno.execute("ALTER TABLE identidad.usuario ENABLE TRIGGER tg_datos_de_la_persona");
+            dueno.execute("ALTER TABLE identidad.usuario ENABLE TRIGGER tg_fecha_nacimiento_obligatoria");
+            dueno.execute("SET CONSTRAINTS ALL IMMEDIATE");
 
             for (UUID vieja : viejas) {
                 // Correo, telefono, bloqueo, conocimiento del cliente, ingreso y baja: todo lo que no es el dato mal
                 // cargado.
-                assertThat(dsl.execute(
+                assertThat(dueno.execute(
                                 """
                                 UPDATE identidad.usuario
                                    SET correo = ?, correo_verificado_en = now(), telefono_e164 = ?, estado = 'SUSPENDIDO',
@@ -169,19 +178,19 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
                                 vieja))
                         .isEqualTo(1);
                 // La clave vive en otra tabla: se crea y se cambia igual.
-                dsl.execute(
+                dueno.execute(
                         """
                         INSERT INTO identidad.credencial_acceso
                             (id, usuario_id, hash_contrasena, algoritmo, parametros_kdf, requiere_cambio, cambiada_en)
                         VALUES (gen_random_uuid(), ?, 'hash-sintetico', 'ARGON2ID', '{}'::jsonb, false, now())
                         """,
                         vieja);
-                assertThat(dsl.execute(
+                assertThat(dueno.execute(
                                 "UPDATE identidad.credencial_acceso SET hash_contrasena = 'otro', cambiada_en = now() WHERE usuario_id = ?",
                                 vieja))
                         .isEqualTo(1);
                 // Y el dato malo se corrige.
-                assertThat(dsl.execute(
+                assertThat(dueno.execute(
                                 "UPDATE identidad.usuario SET nombres = 'Ana', apellidos = 'Quispe', fecha_nacimiento = ? WHERE id = ?",
                                 HOY.minusYears(30),
                                 vieja))

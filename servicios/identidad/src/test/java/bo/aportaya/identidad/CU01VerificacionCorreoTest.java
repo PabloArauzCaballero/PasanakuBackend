@@ -39,6 +39,12 @@ class CU01VerificacionCorreoTest extends BaseDeCorreoDelAlta {
                 emitida.verificacionId(), destino, codigoEntregado.get(), "127.0.0.1", "prueba-integracion", contexto);
         assertThat(estado(emitida.verificacionId())).isEqualTo("CONSUMIDO");
 
+        // Quien pregunta es kyc: con el correo confirmado pasa, con otro correo no.
+        var kyc = bo.aportaya.plataforma.dominio.ContextoSesion.de(UUID.randomUUID(), "BACKOFFICE", contexto.traza());
+        comprobar.ejecutar(emitida.verificacionId(), destino, kyc);
+        assertThatThrownBy(() -> comprobar.ejecutar(emitida.verificacionId(), "otra@example.test", kyc))
+                .hasMessageContaining("no corresponde a un correo confirmado");
+
         var creada = registrar.ejecutar(entrada(destino, emitida.verificacionId(), sufijo), contexto);
         assertThat(creada.usuarioId()).isNotNull();
         assertThat(usuarioDelToken(emitida.verificacionId())).isEqualTo(creada.usuarioId());
