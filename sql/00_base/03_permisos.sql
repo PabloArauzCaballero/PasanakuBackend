@@ -222,6 +222,7 @@ REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversion
 REVOKE UPDATE, DELETE ON garantia.constancia_aviso_expediente FROM svc_garantia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.control_saldo_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
+REVOKE UPDATE, DELETE ON aportes.corrida_pago_automatico FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON grupos.decision_ingreso FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.depreciacion_activo FROM svc_erp;

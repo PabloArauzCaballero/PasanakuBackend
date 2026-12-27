@@ -582,6 +582,8 @@ APPEND_ONLY = {
     "hecho_contable_recibido",
     # R-CTB-22 · la constancia de cada control: retocarla esconderia una diferencia.
     "control_saldo_contable",
+    # ALR-62 · la constancia de cada corrida del pago automatico: retocarla esconderia cuotas sin pedir.
+    "corrida_pago_automatico",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # R-CTB-21 (ADR-097) · cada extracto entregado prueba que se entrego: corregirlo es emitir otro.

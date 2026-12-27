@@ -6861,6 +6861,52 @@ RETURNS TABLE (cuantos BIGINT) AS $$
    WHERE r.rol IS NOT NULL AND (r.version_difundida IS NULL OR r.version_difundida < coalesce(r.version, 0))
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-61 · cuotas que nucleo-financiero debito y aportes no puede dar por pagadas: el pago figura rechazado, o no existe. Sale de
+-- lo guardado y no de un contador, que se pierde si aportes se cae. Deja de contar cuando el debito se revierte y la plata vuelve.
+CREATE OR REPLACE FUNCTION fn_ops_debitos_sin_cuota()
+RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  WITH debitos AS (
+    SELECT e.ocurrido_en, (e.payload ->> 'pagoId')::uuid AS pago_id, (e.payload ->> 'transaccionId')::uuid AS transaccion_id
+      FROM nucleo_financiero.evento_dominio e WHERE e.tipo = 'nucleo_financiero.aporte_aplicado'
+  ), sin_cuota AS (
+    SELECT d.*, CASE WHEN EXISTS (SELECT 1 FROM aportes.pago p WHERE p.id = d.pago_id) THEN 'RECHAZADO' ELSE 'SIN_PAGO' END AS motivo
+      FROM debitos d
+     WHERE NOT EXISTS (SELECT 1 FROM aportes.pago p WHERE p.id = d.pago_id)
+        OR EXISTS (SELECT 1 FROM aportes.historial_estado_pago h WHERE h.pago_id = d.pago_id AND h.estado_nuevo = 'RECHAZADO')
+  )
+  SELECT s.motivo, count(*), min(s.ocurrido_en)
+    FROM sin_cuota s
+   WHERE NOT EXISTS (SELECT 1 FROM nucleo_financiero.reverso_transaccion r
+                      WHERE r.transaccion_original_id = s.transaccion_id AND r.estado = 'EJECUTADO'
+                        AND r.transaccion_reverso_id IS NOT NULL)
+   GROUP BY s.motivo
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-62 · el pago automatico, segun la ultima constancia. Cada corrida deja una fila; la del dia es a las 00:30 de La Paz y se le da
+-- hasta la 01:00. SIN_CORRIDA: falta la de hoy, y cuenta a quienes ya lo tenian encendido a esa hora. SIN_TERMINAR: la ultima se
+-- corto. SIN_PEDIR: cuotas que la ultima no pudo pedir. Con la funcion apagada no hay nadie encendido ni corridas: no cuenta nada.
+CREATE OR REPLACE FUNCTION fn_ops_pago_automatico(p_ahora TIMESTAMPTZ)
+RETURNS TABLE (motivo TEXT, cuantas BIGINT, ultima_corrida TIMESTAMPTZ) AS $$
+  WITH reloj AS (
+    SELECT (p_ahora AT TIME ZONE 'America/La_Paz')::date AS hoy,
+           (p_ahora AT TIME ZONE 'America/La_Paz')::time >= TIME '01:00' AS ya_debia_correr
+  ), ultima AS (
+    SELECT c.* FROM aportes.corrida_pago_automatico c, reloj r
+     WHERE c.corrida_en <= p_ahora AND c.dia >= CASE WHEN r.ya_debia_correr THEN r.hoy ELSE r.hoy - 1 END
+     ORDER BY c.corrida_en DESC, c.id DESC LIMIT 1
+  )
+  SELECT 'SIN_CORRIDA', count(*), (SELECT max(c.corrida_en) FROM aportes.corrida_pago_automatico c)
+    FROM aportes.preferencia_pago_automatico p, reloj r
+   WHERE p.activo AND p.encendido_por IS NOT NULL AND r.ya_debia_correr
+     AND p.actualizado_en < (r.hoy + TIME '00:30') AT TIME ZONE 'America/La_Paz'
+     AND NOT EXISTS (SELECT 1 FROM ultima)
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'SIN_TERMINAR', 1, u.corrida_en FROM ultima u WHERE NOT u.terminada
+  UNION ALL
+  SELECT 'SIN_PEDIR', u.sin_datos + u.fallidas, u.corrida_en FROM ultima u WHERE u.sin_datos + u.fallidas > 0
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
 -- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
 CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
@@ -6922,6 +6968,10 @@ REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_debitos_sin_cuota() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_debitos_sin_cuota() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_pago_automatico(TIMESTAMPTZ) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_pago_automatico(TIMESTAMPTZ) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;

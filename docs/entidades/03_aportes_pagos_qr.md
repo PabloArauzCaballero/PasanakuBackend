@@ -121,12 +121,29 @@ cobro se pide **al vencer** la fecha límite de pago, y cada día mientras la cu
 cuota **completa**; si no alcanza no se cobra nada, se le avisa y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
 nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
 `encendido_por` es quien lo encendió: si la participación cambia de manos, a la persona nueva no se le
-cobra hasta que lo encienda ella. Vacío cuando está apagado y en las filas anteriores a esa columna, que no se cobran.
+cobra hasta que lo encienda ella. Vacío cuando la persona lo apaga y en las filas anteriores a esa columna, que no se cobran.
 
 **Por qué debe existir.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin
 tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace
 el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo
 no cobra dos veces.
+
+---
+
+### `CorridaPagoAutomatico` / `corrida_pago_automatico`
+
+**Qué es.** La constancia de cada corrida del pago automático: de qué día, a qué hora, si terminó y qué
+pasó con las cuotas que miró.
+
+**Para qué sirve (negocio).** Quien lo encendió cree que su cuota se paga sola. Si una corrida no se hizo o
+dejó cuotas sin pedir, Operación tiene que enterarse ese mismo día (ALR-62).
+
+**Por qué debe existir.** Un número en la memoria del servicio se pierde al reiniciar, y con dos réplicas
+cada una tiene el suyo. Sin constancia no se distingue «no había nada que pedir» de «no corrió».
+
+**A nivel de sistema.** Una fila por corrida, que no se edita ni se borra. Solo cantidades: ni personas, ni
+cuotas, ni importes. `terminada` es falso cuando la corrida se cortó; en ese caso las cantidades son las de lo que
+alcanzó a mirar.
 
 ---
 
