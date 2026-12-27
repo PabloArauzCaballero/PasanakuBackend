@@ -1460,6 +1460,21 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /publicidad/facturas:
+    get:
+      operationId: listarFacturasDePublicidad
+      summary: CU-114 · Las facturas de publicidad, con sus cobros y correcciones
+      description: De la mas nueva a la mas vieja. La siguiente pagina se pide con `despuesDe` igual a `siguiente`.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Una pagina de facturas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeFacturas' }
+
   /publicidad/facturas/{facturaId}/correcciones:
     post:
       operationId: solicitarCorreccionDeFactura
@@ -3914,6 +3929,29 @@ components:
       required: true
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeFacturas:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/FacturaDePublicidad' }
+        siguiente: { type: string, format: uuid }
+    FacturaDePublicidad:
+      type: object
+      required: [facturaPublicidadId, razonSocial, periodo, montoTotal, moneda, generadaEn, conCobros]
+      properties:
+        facturaPublicidadId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        periodo: { type: string }
+        montoTotal: { type: string, description: Importe decimal como texto }
+        moneda: { type: string }
+        generadaEn: { type: string, format: date-time }
+        conCobros: { type: boolean }
+        correccion: { $ref: '#/components/schemas/NotaDeCredito' }
+        motivo: { type: string }
+        pedidaPorMi: { type: boolean }
     NotaDeCredito:
       type: object
       required: [notaId, facturaPublicidadId, monto, moneda, estado]

@@ -96945,6 +96945,209 @@
     }
   },
   {
+    "id": "publicidad-listarFacturasDePublicidad",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/publicidad/facturas",
+    "operationId": "listarFacturasDePublicidad",
+    "modulo": "publicidad",
+    "cu": "CU-114",
+    "proposito": "CU-114 · Las facturas de publicidad, con sus cobros y correcciones",
+    "explicacionNegocio": "De la mas nueva a la mas vieja. La siguiente pagina se pide con `despuesDe` igual a `siguiente`.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarFacturasDePublicidad`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarFacturasDePublicidad",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeFacturas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "siguiente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo siguiente de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "siguiente": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de facturas",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "AP-CU114-01",
+        "http": null,
+        "condicion": "SIN_CONSUMO_EN_EL_PERIODO · no hay obligacion de facturar cero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-02",
+        "http": null,
+        "condicion": "PERIODO_YA_LIQUIDADO · un periodo por cuenta (R-PUB-06)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-03",
+        "http": null,
+        "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-08",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_USADO · un comprobante respalda una sola factura (R-PUB-41)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-10",
+        "http": null,
+        "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-12",
+        "http": null,
+        "condicion": "FACTURA_INEXISTENTE · no hay factura que corregir",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-13",
+        "http": null,
+        "condicion": "FACTURA_YA_COBRADA · con cobros no se corrige con la nota: lo resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-14",
+        "http": null,
+        "condicion": "FACTURA_YA_CORREGIDA · una sola nota pendiente o aprobada por factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-15",
+        "http": null,
+        "condicion": "MISMA_PERSONA · quien pide la correccion no la resuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-16",
+        "http": null,
+        "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "publicidad-solicitarCorreccionDeFactura",
     "servicio": "publicidad",
     "metodo": "POST",

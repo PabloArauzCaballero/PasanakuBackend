@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core'
 import type { PaginaVisible } from 'clientes/angular/publicidad/model/paginaVisible'
+import { BloquesDePaginaVista } from '@aportaya/ui/bloques-de-pagina/bloques-de-pagina-vista'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { GATEWAY } from '../nucleo/gateway'
 
@@ -11,28 +12,13 @@ import { GATEWAY } from '../nucleo/gateway'
 @Component({
   selector: 'ap-bloques-de-pagina',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EstadoDePantalla],
+  imports: [EstadoDePantalla, BloquesDePaginaVista],
   template: `
     <ap-estado-de-pantalla [recurso]="pagina" mensajeVacio="Esta página no está disponible." etiquetaDeCarga="Cargando la página" (reintentar)="pagina.reload()">
       @if (pagina.hasValue()) {
-        <div class="bloques">
-          @for (b of pagina.value().bloques; track b.posicion) {
-            @switch (b.tipo) {
-              @case ('TITULO') { <h2>{{ b.texto }}</h2> }
-              @case ('TEXTO') { <p>{{ b.texto }}</p> }
-              @case ('ENLACE') { <a [href]="destino(b.posicion)" rel="noreferrer">{{ b.texto }}</a> }
-            }
-          }
-        </div>
+        <ap-bloques-de-pagina-vista [bloques]="pagina.value().bloques" [direccionDe]="destino" />
       }
     </ap-estado-de-pantalla>
-  `,
-  styles: `
-    .bloques { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); text-align: center; overflow-wrap: anywhere; }
-    h2, p { margin: 0; }
-    p { white-space: pre-line; }
-    a { display: flex; align-items: center; justify-content: center; min-height: var(--area-tactil); padding: var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); color: var(--brand-texto); font: var(--t-cuerpo-fuerte); text-decoration: none; }
-    a:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
   `,
 })
 export class BloquesDePagina {
@@ -45,7 +31,5 @@ export class BloquesDePagina {
     return `${this.gateway}/paginas-de-enlaces/publicas/${encodeURIComponent(this.codigo())}`
   }
 
-  protected destino(posicion: number): string {
-    return `${this.base()}/bloques/${posicion}`
-  }
+  protected readonly destino = (posicion: number): string => `${this.base()}/bloques/${posicion}`
 }

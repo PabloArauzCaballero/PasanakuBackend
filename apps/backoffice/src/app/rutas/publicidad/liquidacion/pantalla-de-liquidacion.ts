@@ -54,6 +54,7 @@ import { importeSinMoneda } from '../../operacion/comun/importe-sin-moneda'
         }
       </ap-estado-de-pantalla>
       <ap-meses-por-facturar (elegido)="formulario.elegir($event)" />
+      <a class="enlace" routerLink="/publicidad/facturas"><ap-icono nombre="recibo" tamano="s4" />Ver facturas emitidas y corregir una</a>
     </section>
 
     <ap-dialogo [titulo]="t.liquidar" [textoDeConfirmar]="t.liquidar" [(abierto)]="dialogoAbierto" [cargando]="liquidando()" (confirmar)="confirmarLiquidar()" (cancelar)="dialogoAbierto.set(false)">

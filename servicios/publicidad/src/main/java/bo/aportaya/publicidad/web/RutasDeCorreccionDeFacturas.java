@@ -5,6 +5,8 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.CU114CorregirFactura;
 import bo.aportaya.publicidad.dominio.NotaDeCredito;
+import bo.aportaya.publicidad.web.generado.modelo.FacturaDePublicidad;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDeFacturas;
 import bo.aportaya.publicidad.web.generado.modelo.ResolverCorreccionDeFacturaRequest;
 import bo.aportaya.publicidad.web.generado.modelo.SolicitarCorreccionDeFacturaRequest;
 import java.util.UUID;
@@ -22,6 +24,38 @@ abstract class RutasDeCorreccionDeFacturas extends RutasDeLaEntregaYLaLiquidacio
     void conCorreccion(SesionDeLaPeticion sesion, CU114CorregirFactura correccion) {
         this.sesionDeCorreccion = sesion;
         this.correccion = correccion;
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_LIQUIDAR")
+    public ResponseEntity<PaginaDeFacturas> listarFacturasDePublicidad(Integer limite, UUID despuesDe) {
+        Traza.marcarCasoDeUso("CU-114", "facturas");
+        var yo = sesionDeCorreccion.actual();
+        var filas = correccion.facturas(despuesDe, limite + 1, yo);
+        var pagina = new PaginaDeFacturas();
+        var visibles = filas.size() > limite ? filas.subList(0, limite) : filas;
+        pagina.setItems(visibles.stream()
+                .map(f -> {
+                    var vista = new FacturaDePublicidad();
+                    vista.setFacturaPublicidadId(f.id());
+                    vista.setRazonSocial(f.razonSocial());
+                    vista.setPeriodo(f.periodo());
+                    vista.setMontoTotal(f.monto().toPlainString());
+                    vista.setMoneda(f.moneda());
+                    vista.setGeneradaEn(f.generadaEn());
+                    vista.setConCobros(f.conCobros());
+                    if (f.nota() != null) {
+                        vista.setCorreccion(vista(f.nota()));
+                        vista.setMotivo(f.nota().motivo());
+                        vista.setPedidaPorMi(f.nota().solicitadaPor().equals(yo.usuarioId()));
+                    }
+                    return vista;
+                })
+                .toList());
+        if (filas.size() > limite) {
+            pagina.setSiguiente(visibles.get(limite - 1).id());
+        }
+        return ResponseEntity.ok(pagina);
     }
 
     @Override

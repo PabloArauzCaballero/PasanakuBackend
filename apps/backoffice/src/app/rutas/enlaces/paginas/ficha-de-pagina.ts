@@ -18,7 +18,7 @@ import { AprobacionDeVersion } from './aprobacion-de-version'
 import { EditorDeBloques } from './editor-de-bloques'
 import { textosPaginas } from './textos-de-paginas'
 import { VersionesDePagina } from './versiones-de-pagina'
-import { VistaPreviaDePagina } from './vista-previa'
+import { BloquesDePaginaVista } from '@aportaya/ui/bloques-de-pagina/bloques-de-pagina-vista'
 
 const t = textosPaginas
 
@@ -26,7 +26,7 @@ const t = textosPaginas
 @Component({
   selector: 'ap-ficha-de-pagina',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AperturasPorDia, AprobacionDeVersion, Boton, CabeceraDePagina, Campo, EditorDeBloques, ErrorDeEnvio, Esqueleto, EstadoDeError, EstadoVacio, RouterLink, VersionesDePagina, VistaPreviaDePagina],
+  imports: [Alerta, AperturasPorDia, AprobacionDeVersion, Boton, CabeceraDePagina, Campo, EditorDeBloques, ErrorDeEnvio, Esqueleto, EstadoDeError, EstadoVacio, RouterLink, VersionesDePagina, BloquesDePaginaVista],
   template: `
     <section class="pantalla">
       <a class="volver" routerLink="/enlaces/paginas">← {{ t.volver }}</a>
@@ -55,7 +55,7 @@ const t = textosPaginas
             <ap-versiones-de-pagina class="tarjeta" [paginaId]="p.paginaId" [version]="p.version" [puedeRestaurar]="puedeGestionar" (restaurada)="poner($event, t.guardado)" />
           </div>
           <div class="columna">
-            <div class="tarjeta"><h2>{{ t.vistaPrevia }}</h2><ap-vista-previa-de-pagina [bloques]="bloques()" /></div>
+            <div class="tarjeta"><h2>{{ t.vistaPrevia }}</h2><ap-bloques-de-pagina-vista [bloques]="bloques()" /></div>
             <ap-aperturas-por-dia class="tarjeta" recurso="paginas-de-enlaces" [id]="p.paginaId" />
           </div>
         </div>

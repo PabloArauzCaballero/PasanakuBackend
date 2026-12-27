@@ -1,8 +1,10 @@
 package bo.aportaya.publicidad.infraestructura;
 
+import bo.aportaya.publicidad.dominio.FacturaCorregible;
 import bo.aportaya.publicidad.dominio.NotaDeCredito;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -33,6 +35,47 @@ public class NotaDeCreditoRepositorio {
                         facturaId)
                 .fetch()
                 .isEmpty();
+    }
+
+    /** De la mas nueva a la mas vieja; {@code despuesDe} es la ultima factura de la pagina anterior, o nada. */
+    public List<FacturaCorregible> facturas(DSLContext dsl, UUID despuesDe, int limite) {
+        return dsl.resultQuery(
+                        """
+                        SELECT f.id, an.razon_social_facturacion, f.periodo, f.monto_total, f.moneda, f.generada_en,
+                               (f.estado = 'COBRADA' OR EXISTS (SELECT 1 FROM publicidad.cobro_de_factura_publicidad c
+                                  WHERE c.factura_publicidad_id = f.id AND c.cobrado_en IS NOT NULL)) AS con_cobros,
+                               n.id AS nota_id, n.motivo, n.estado AS nota_estado, n.solicitada_por
+                          FROM publicidad.factura_publicidad f
+                          JOIN publicidad.cuenta_publicitaria cta ON cta.id = f.cuenta_publicitaria_id
+                          JOIN publicidad.anunciante an ON an.id = cta.anunciante_id
+                          LEFT JOIN publicidad.nota_credito_publicidad n
+                                 ON n.factura_publicidad_id = f.id AND n.estado <> 'RECHAZADA'
+                         WHERE ?::uuid IS NULL OR (f.generada_en, f.id) <
+                               (SELECT u.generada_en, u.id FROM publicidad.factura_publicidad u WHERE u.id = ?::uuid)
+                         ORDER BY f.generada_en DESC, f.id DESC
+                         LIMIT ?
+                        """,
+                        despuesDe,
+                        despuesDe,
+                        limite)
+                .fetch(f -> new FacturaCorregible(
+                        f.get("id", UUID.class),
+                        f.get("razon_social_facturacion", String.class),
+                        f.get("periodo", String.class),
+                        f.get("monto_total", BigDecimal.class),
+                        f.get("moneda", String.class),
+                        f.get("generada_en", OffsetDateTime.class),
+                        f.get("con_cobros", Boolean.class),
+                        f.get("nota_id", UUID.class) == null
+                                ? null
+                                : new NotaDeCredito(
+                                        f.get("nota_id", UUID.class),
+                                        f.get("id", UUID.class),
+                                        f.get("motivo", String.class),
+                                        f.get("monto_total", BigDecimal.class),
+                                        f.get("moneda", String.class),
+                                        f.get("nota_estado", String.class),
+                                        f.get("solicitada_por", UUID.class))));
     }
 
     /** La nota pendiente o aprobada de la factura, si tiene una. */

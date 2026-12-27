@@ -7,11 +7,13 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.publicidad.dominio.FacturaCorregible;
 import bo.aportaya.publicidad.dominio.NotaDeCredito;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.NotaDeCreditoRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -44,6 +46,12 @@ public class CU114CorregirFactura {
         this.anunciantes = anunciantes;
         this.outbox = outbox;
         this.reloj = reloj;
+    }
+
+    @Transactional(readOnly = true)
+    public List<FacturaCorregible> facturas(UUID despuesDe, int limite, ContextoSesion ctx) {
+        return datos.conContexto(
+                CU114LiquidarPublicidad.comoProceso(ctx), dsl -> notas.facturas(dsl, despuesDe, limite));
     }
 
     /** La primera persona: queda pendiente y no cambia nada de lo facturado. */
