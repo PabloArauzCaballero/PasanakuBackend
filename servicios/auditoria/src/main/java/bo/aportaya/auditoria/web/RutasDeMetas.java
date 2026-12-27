@@ -86,6 +86,7 @@ abstract class RutasDeMetas extends RutasDeTableros {
         return ResponseEntity.ok(aContrato(meta, quien.ctx().usuarioId()));
     }
 
+    // Quien perdio su area sigue siendo operador: puede ver su aviso y apagarlo.
     @Override
     @Permiso("AUDITORIA_LEER")
     @PermisoAlternativo({
@@ -98,7 +99,6 @@ abstract class RutasDeMetas extends RutasDeTableros {
         "TABLERO_MARKETING_VER",
         "TABLERO_COMERCIAL_VER",
         "TABLERO_SISTEMAS_VER",
-        // Quien perdio su area sigue siendo operador: puede ver su aviso y apagarlo.
         "BACKOFFICE",
         "OPERADOR"
     })
@@ -110,6 +110,7 @@ abstract class RutasDeMetas extends RutasDeTableros {
                 hallado.items().stream().map(RutasDeMetas::aContrato).toList(), pagina, limite, hallado.total()));
     }
 
+    // Quien perdio su area sigue siendo operador: puede ver su aviso y apagarlo.
     @Override
     @Permiso("AUDITORIA_LEER")
     @PermisoAlternativo({
@@ -122,7 +123,6 @@ abstract class RutasDeMetas extends RutasDeTableros {
         "TABLERO_MARKETING_VER",
         "TABLERO_COMERCIAL_VER",
         "TABLERO_SISTEMAS_VER",
-        // Quien perdio su area sigue siendo operador: puede ver su aviso y apagarlo.
         "BACKOFFICE",
         "OPERADOR"
     })
