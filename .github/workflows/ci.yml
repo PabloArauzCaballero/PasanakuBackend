@@ -849,11 +849,11 @@ jobs:
     # Runner propio (Mac de Pablo, label ios-sim-mac, decision de Pablo 2026-12-09): los macos-15 de
     # GitHub quedaban en fila y se cancelaban sin arrancar. Verificado en esa Mac con Xcode 26.6 y el
     # runtime iOS 26.5: patrol arranque_y_registro_test 1/1 en 30 s.
-    runs-on: [self-hosted, ios-sim-mac]
+    runs-on: macos-15
     needs: [detectar-cambios, frontend-piezas]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend-piezas.result == 'success' }}
     env:
-      DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       # La Mac es propia y no se borra entre corridas. Avisa y no frena: todavia no se midio cuanto hace falta.
       - name: integracion · espacio libre en la Mac
