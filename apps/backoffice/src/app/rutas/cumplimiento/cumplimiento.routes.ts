@@ -41,11 +41,11 @@ export const rutasCumplimiento: Routes = [
     title: 'Expediente de identidad · AportaYa',
   },
   {
-    // P-25 · verificación de la cuenta destino por operador (step-up v2 atado a la cuenta). Contra doble de entregas 2.9.1.
+    // P-25 · la lista de cuentas por verificar y la decisión de un operador (step-up v2 atado a la cuenta).
     path: 'cuentas-destino',
     canMatch: [guardiaDe('cuentas-destino')],
-    loadComponent: () => import('./cuentas-destino/pantalla-de-cuenta-destino').then((m) => m.PantallaDeCuentaDestino),
-    title: 'Cuenta destino · AportaYa',
+    loadComponent: () => import('./cuentas-destino/pantalla-de-cuentas-por-verificar').then((m) => m.PantallaDeCuentasPorVerificar),
+    title: 'Cuentas destino · AportaYa',
   },
   {
     path: 'negocios', // CU-143 · los documentos de un negocio, que solo abre Cumplimiento
