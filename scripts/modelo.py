@@ -624,7 +624,7 @@ APPEND_ONLY = {
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
     "enlace_asiento_documento", "aprobacion_factura_proveedor", "reconfirmacion_de_autor",
     "anulacion_de_documento", "resolucion_de_anulacion", "ejecucion_presupuestaria",
-    "segunda_aprobacion_factura", "tope_de_compra", "resolucion_de_tope", "archivo_de_factura",
+    "segunda_aprobacion_factura", "tope_de_compra", "resolucion_de_tope", "archivo_de_factura", "nota_de_credito",
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---
@@ -700,7 +700,9 @@ CK_AMPLIADOS = {
     "anulacion_de_documento": ["documento_tipo", "caso"],
     # 2026-12-25 · R-CTB-23: los documentos del ERP que faltaban como origen de un asiento: PAGO_PROVEEDOR, CUENTA_POR_COBRAR y
     # COBRO_ERP (COBRO_CXC es de garantia, el pago de una deuda). Sin esta entrada la base ya aplicada los rechaza.
+    # 2026-12-27 · R-CTB-59: y la nota de credito, con su hecho.
     "asiento_contable": ["origen_tipo"],
+    "hecho_contable_recibido": ["hecho", "origen_tipo"],
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
     # entrada la base ya aplicada no lo acepta.
     "periodo_contable": ["estado"],

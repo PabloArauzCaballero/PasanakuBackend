@@ -107,14 +107,17 @@ public class CobranzasRepositorio {
         if (cuenta == null) {
             return Optional.empty();
         }
-        // La misma suma con que la base frena un cobro de mas (R-CTB-06).
-        BigDecimal cobrado = dsl.fetchOne("SELECT erp.fn_ctb_saldado('CUENTA_POR_COBRAR', ?)", id)
-                .get(0, BigDecimal.class);
+        // La misma suma con que la base frena un cobro de mas (R-CTB-06); lo acreditado por notas no es plata que
+        // entro.
+        var saldado =
+                dsl.fetchOne("SELECT erp.fn_ctb_saldado('CUENTA_POR_COBRAR', ?), erp.fn_ctb_acreditado(?)", id, id);
+        BigDecimal acreditado = saldado.get(1, BigDecimal.class);
 
         return Optional.of(new Cuenta(
                 cuenta.get("id", UUID.class),
                 cuenta.get("monto", BigDecimal.class),
-                cobrado,
+                saldado.get(0, BigDecimal.class).subtract(acreditado),
+                acreditado,
                 cuenta.get("moneda", String.class),
                 cuenta.get("estado", String.class),
                 cuenta.get("con_anulacion", Boolean.class),
@@ -186,9 +189,16 @@ public class CobranzasRepositorio {
             UUID id,
             BigDecimal monto,
             BigDecimal montoCobrado,
+            BigDecimal acreditado,
             String moneda,
             String estado,
             boolean conAnulacion,
             UUID autor,
-            HechoContable.Procedencia procedencia) {}
+            HechoContable.Procedencia procedencia) {
+
+        /** Lo que falta cobrar si lo cobrado fuera {@code cobrado}. */
+        public BigDecimal saldoCon(BigDecimal cobrado) {
+            return monto.subtract(acreditado).subtract(cobrado);
+        }
+    }
 }

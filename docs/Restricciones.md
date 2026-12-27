@@ -5991,6 +5991,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-56 | El tope de compra se cambia entre dos personas y rige desde su fecha, nunca hacia atrás. La última decisión confirmada cancela la que estaba programada y no había empezado | Control interno | [[CU-211 Fijar el tope de la segunda aprobación]] |
 | R-CTB-57 | Un pago cargado con un dato equivocado se vuelve a cargar una sola vez, en la misma factura; el nuevo dice a cuál reemplaza y es el único que puede repetir su comprobante. Lo pide otra persona que quien lo registró, salvo que deje dicho que no hay otra | Control interno · segregación | [[CU-210 Anular un documento de compra o de cobro]] |
 | R-CTB-58 | El archivo de una factura no se cambia ni se borra: guarda su huella, quién lo subió y cuándo, y sólo en la carpeta de esa factura. Hasta cinco por factura, y ninguno más si está anulada | Código de Comercio · respaldo de la compra | [[CU-212 Guardar el archivo de una factura]] |
+| R-CTB-59 | Una nota de crédito baja el saldo de una cuenta por cobrar una sola vez, en su moneda y sin pasarse de lo que falta cobrar; si dejaría un saldo a favor, no entra hasta que Contabilidad decida | Código de Comercio · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
@@ -6073,7 +6074,8 @@ ALTER TABLE hecho_contable_recibido
        (hecho = 'FACTURA_APROBADA' AND origen_tipo = 'FACTURA_PROVEEDOR')
     OR (hecho = 'PAGO_REGISTRADO'  AND origen_tipo = 'PAGO_PROVEEDOR')
     OR (hecho = 'CUENTA_ABIERTA'   AND origen_tipo = 'CUENTA_POR_COBRAR')
-    OR (hecho = 'COBRO_REGISTRADO' AND origen_tipo = 'COBRO_ERP')),
+    OR (hecho = 'COBRO_REGISTRADO' AND origen_tipo = 'COBRO_ERP')
+    OR (hecho = 'NOTA_DE_CREDITO_EMITIDA' AND origen_tipo = 'NOTA_DE_CREDITO')),
   ADD CONSTRAINT ck_hecho_contable_completo CHECK (
        (anulacion_id IS NOT NULL AND moneda IS NULL AND conceptos IS NULL)
     OR (anulacion_id IS NULL AND moneda IS NOT NULL AND conceptos IS NOT NULL
@@ -6082,10 +6084,16 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_hecho_contable_original
   ON hecho_contable_recibido (origen_tipo, origen_id) WHERE anulacion_id IS NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_hecho_contable_anulado
   ON hecho_contable_recibido (origen_tipo, origen_id) WHERE anulacion_id IS NOT NULL;
+-- Se rehace una vez: el de antes no miraba las notas de crédito.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'uq_asiento_contable_documento_erp' AND indexdef NOT LIKE '%NOTA_DE_CREDITO%') THEN
+    DROP INDEX nucleo_financiero.uq_asiento_contable_documento_erp;
+  END IF;
+END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_asiento_contable_documento_erp
   ON asiento_contable (origen_tipo, origen_id)
   WHERE asiento_reversa_id IS NULL
-    AND origen_tipo IN ('FACTURA_PROVEEDOR', 'PAGO_PROVEEDOR', 'CUENTA_POR_COBRAR', 'COBRO_ERP');
+    AND origen_tipo IN ('FACTURA_PROVEEDOR', 'PAGO_PROVEEDOR', 'CUENTA_POR_COBRAR', 'COBRO_ERP', 'NOTA_DE_CREDITO');
 
 -- ALR-59 · compras, pagos, ventas y cobros de la empresa que el libro no tiene. Dos motivos: NO_LLEGO, el ERP lo avisó y el libro no
 -- lo guardó (no salió, no lo procesó o lo rechazó); EN_ESPERA, lo guardó y todavía no lo pudo asentar (una cuenta sin definir o
@@ -6147,7 +6155,7 @@ BEGIN
     FROM movimiento_contable m JOIN cuenta_contable c ON c.id = m.cuenta_id
    WHERE m.asiento_id = NEW.asiento_id;
   IF v_de_la_gente AND (v_de_la_empresa
-       OR v_origen IN ('FACTURA_PROVEEDOR', 'PAGO_PROVEEDOR', 'CUENTA_POR_COBRAR', 'COBRO_ERP')) THEN
+       OR v_origen IN ('FACTURA_PROVEEDOR', 'PAGO_PROVEEDOR', 'CUENTA_POR_COBRAR', 'COBRO_ERP', 'NOTA_DE_CREDITO')) THEN
     RAISE EXCEPTION 'R-CTB-24: el asiento % mezcla plata de la empresa con plata de la gente', NEW.asiento_id;
   END IF;
   RETURN NEW;
@@ -7156,8 +7164,11 @@ BEGIN
        SELECT 1 FROM cobro_cuenta_por_cobrar k
         WHERE k.cuenta_por_cobrar_id = NEW.documento_id AND NOT erp.fn_ctb_anulado('COBRO', k.id)
        UNION ALL
-       SELECT 1 FROM cuenta_por_cobrar c WHERE c.id = NEW.documento_id AND c.monto_cobrado > 0) THEN
-    RAISE EXCEPTION 'R-CTB-18/CON_MOVIMIENTOS: la cuenta % tiene cobros sin anular', NEW.documento_id;
+       SELECT 1 FROM cuenta_por_cobrar c WHERE c.id = NEW.documento_id AND c.monto_cobrado > 0
+       UNION ALL
+       -- Con una nota, el contra-asiento de la cuenta entera restaría dos veces lo mismo.
+       SELECT 1 FROM nota_de_credito n WHERE n.cuenta_por_cobrar_id = NEW.documento_id) THEN
+    RAISE EXCEPTION 'R-CTB-18/CON_MOVIMIENTOS: la cuenta % tiene cobros sin anular o una nota de crédito', NEW.documento_id;
   END IF;
   -- Cada devolución del banco respalda un solo pago o cobro. El candado va por el número: dos pedidos a la vez se ven.
   IF NEW.numero_devolucion IS NOT NULL THEN
@@ -7241,7 +7252,13 @@ CREATE TRIGGER tg_cobro_sin_anulacion
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_sin_anulacion();
 
 -- R-CTB-04 y R-CTB-06 · no se paga ni se cobra más que el saldo
--- Lo pagado o cobrado: lo que un documento de antes traía anotado en su fila, más sus movimientos sin anular.
+-- Lo que las notas de crédito ya le bajaron a una cuenta por cobrar (R-CTB-59).
+CREATE OR REPLACE FUNCTION erp.fn_ctb_acreditado(p_id UUID) RETURNS NUMERIC AS $$
+  SELECT coalesce(sum(n.monto), 0) FROM erp.nota_de_credito n WHERE n.cuenta_por_cobrar_id = p_id
+$$ LANGUAGE sql STABLE;
+
+-- Lo pagado o cobrado: lo que un documento de antes traía anotado en su fila, más sus movimientos sin anular. En una cuenta por
+-- cobrar suma también sus notas de crédito: lo que queda es lo que todavía se le puede cobrar.
 CREATE OR REPLACE FUNCTION erp.fn_ctb_saldado(p_tipo TEXT, p_id UUID) RETURNS NUMERIC AS $$
   SELECT CASE p_tipo
     WHEN 'FACTURA' THEN (SELECT f.monto_pagado FROM erp.factura_proveedor f WHERE f.id = p_id)
@@ -7249,7 +7266,8 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_saldado(p_tipo TEXT, p_id UUID) RETURNS NU
                             WHERE p.factura_proveedor_id = p_id AND NOT erp.fn_ctb_anulado('PAGO', p.id))
     ELSE (SELECT c.monto_cobrado FROM erp.cuenta_por_cobrar c WHERE c.id = p_id)
          + (SELECT coalesce(sum(k.monto), 0) FROM erp.cobro_cuenta_por_cobrar k
-             WHERE k.cuenta_por_cobrar_id = p_id AND NOT erp.fn_ctb_anulado('COBRO', k.id)) END
+             WHERE k.cuenta_por_cobrar_id = p_id AND NOT erp.fn_ctb_anulado('COBRO', k.id))
+         + erp.fn_ctb_acreditado(p_id) END
 $$ LANGUAGE sql STABLE;
 
 -- Se suma después de tomar el candado del documento: dos movimientos a la vez se evalúan uno detrás de otro. El nombre de los
@@ -7286,6 +7304,31 @@ CREATE TRIGGER tg_pago_proveedor_tope
 CREATE TRIGGER tg_cobro_tope
   BEFORE INSERT ON cobro_cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_hasta_el_saldo();
+
+-- R-CTB-59 · la nota de crédito baja el saldo de una cuenta por cobrar, sin pasarse
+-- Si lo cobrado y la nota juntos superan la cuenta, queda un saldo a favor del cliente: no entra hasta que Contabilidad decida.
+CREATE OR REPLACE FUNCTION fn_ctb_nota_de_credito() RETURNS trigger AS $$
+DECLARE v_monto NUMERIC; v_moneda CHAR(3);
+BEGIN
+  PERFORM fn_ctb_candado_del_documento('CUENTA_POR_COBRAR', NEW.cuenta_por_cobrar_id);
+  SELECT monto, moneda INTO v_monto, v_moneda FROM cuenta_por_cobrar WHERE id = NEW.cuenta_por_cobrar_id;
+  IF NEW.moneda IS DISTINCT FROM v_moneda THEN
+    RAISE EXCEPTION 'R-CTB-59: la cuenta % es en % y la nota en %', NEW.cuenta_por_cobrar_id, v_moneda, NEW.moneda;
+  END IF;
+  IF erp.fn_ctb_anulado('CUENTA_POR_COBRAR', NEW.cuenta_por_cobrar_id)
+     OR erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', NEW.cuenta_por_cobrar_id) THEN
+    RAISE EXCEPTION 'R-CTB-59: la cuenta % está anulada o tiene una anulación pedida', NEW.cuenta_por_cobrar_id;
+  END IF;
+  IF erp.fn_ctb_saldado('CUENTA_POR_COBRAR', NEW.cuenta_por_cobrar_id) + NEW.monto > v_monto THEN
+    RAISE EXCEPTION 'R-CTB-59: la nota de la cuenta % supera su saldo', NEW.cuenta_por_cobrar_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_nota_de_credito ON nota_de_credito;
+CREATE TRIGGER tg_nota_de_credito
+  BEFORE INSERT ON nota_de_credito
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_nota_de_credito();
 
 CREATE OR REPLACE FUNCTION fn_ctb_correccion_de_factura() RETURNS trigger AS $$
 BEGIN

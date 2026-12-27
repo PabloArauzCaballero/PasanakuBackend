@@ -50,6 +50,7 @@ final class FilasDeEnsayo {
                 "COBRADA_PARCIAL",
                 bob("500.00"),
                 bob("120.40"),
+                bob("0.00"),
                 bob("379.60"),
                 false,
                 true,

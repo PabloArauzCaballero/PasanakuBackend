@@ -133,7 +133,7 @@
 openapi: 3.1.0
 info:
   title: erp
-  version: 1.4.0
+  version: 1.5.0
   description: >-
     Servicio erp. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -991,7 +991,7 @@ paths:
           required: false
           schema:
             type: array
-            items: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA] }
+            items: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA, ACREDITADA] }
             minItems: 1
             maxItems: 5
           style: form
@@ -1759,9 +1759,12 @@ components:
         terceroComercialId: { type: [string, 'null'], format: uuid }
         terceroRazonSocial: { type: [string, 'null'] }
         fechaVencimiento: { type: string, format: date }
-        estado: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA] }
+        estado: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA, ACREDITADA] }
         monto: { $ref: '#/components/schemas/Dinero' }
         cobrado: { $ref: '#/components/schemas/Dinero' }
+        acreditado:
+          description: Lo que le bajaron sus notas de credito (R-CTB-59). El saldo es monto menos cobrado menos acreditado.
+          $ref: '#/components/schemas/Dinero'
         saldoPendiente: { $ref: '#/components/schemas/Dinero' }
         anulacionPendiente:
           type: boolean

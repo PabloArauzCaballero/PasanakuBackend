@@ -556,7 +556,7 @@ package "Contabilidad de doble partida" {
     - numero: Long <<correlativo>>
     - fecha: DateTime
     - glosa: String
-    - origenTipo: String <<PAGO | ENTREGA | COBERTURA | COMISION | BILLETERA | AJUSTE | FACTURA_PROVEEDOR | PAGO_PROVEEDOR | CUENTA_POR_COBRAR | COBRO_ERP | COBRO_CXC | DEPRECIACION_ACTIVO>>
+    - origenTipo: String <<PAGO | ENTREGA | COBERTURA | COMISION | BILLETERA | AJUSTE | FACTURA_PROVEEDOR | PAGO_PROVEEDOR | CUENTA_POR_COBRAR | COBRO_ERP | NOTA_DE_CREDITO | COBRO_CXC | DEPRECIACION_ACTIVO>>
     - origenId: UUID
     - grupoId: UUID
     - estado: String <<BORRADOR | CONFIRMADO | REVERSADO>>
@@ -583,8 +583,8 @@ package "Contabilidad de doble partida" {
 
   class HechoContableRecibido {
     - id: UUID
-    - hecho: String <<FACTURA_APROBADA | PAGO_REGISTRADO | CUENTA_ABIERTA | COBRO_REGISTRADO>>
-    - origenTipo: String <<FACTURA_PROVEEDOR | PAGO_PROVEEDOR | CUENTA_POR_COBRAR | COBRO_ERP>>
+    - hecho: String <<FACTURA_APROBADA | PAGO_REGISTRADO | CUENTA_ABIERTA | COBRO_REGISTRADO | NOTA_DE_CREDITO_EMITIDA>>
+    - origenTipo: String <<FACTURA_PROVEEDOR | PAGO_PROVEEDOR | CUENTA_POR_COBRAR | COBRO_ERP | NOTA_DE_CREDITO>>
     - origenId: UUID
     - anulacionId: UUID <<solo si avisa que el hecho se anulo>>
     - fecha: Date
@@ -1172,7 +1172,7 @@ entity "movimiento_contable" as movcta {
 entity "hecho_contable_recibido" as hechorec {
   * id : UUID <<PK>>
   --
-  hecho : VARCHAR(20) <<CK>>
+  hecho : VARCHAR(30) <<CK>>
   origen_tipo : VARCHAR(20) <<CK>>
   origen_id : UUID <<IDX, polimorfica>>
   anulacion_id : UUID <<NULL, polimorfica>>

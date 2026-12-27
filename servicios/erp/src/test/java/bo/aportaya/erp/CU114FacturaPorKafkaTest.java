@@ -226,8 +226,35 @@ class CU114FacturaPorKafkaTest {
                 .isZero();
     }
 
+    @Test
+    @DisplayName("La corrección que llega antes que su factura espera su cuenta y le baja el saldo, una sola vez")
+    void correccionAntesQueLaFactura() throws Exception {
+        UUID factura = UUID.randomUUID();
+        UUID ajuste = UUID.randomUUID();
+        String correccion = JSON.writeValueAsString(Map.of(
+                "ajusteId",
+                ajuste.toString(),
+                "facturaPublicidadId",
+                factura.toString(),
+                "monto",
+                "125.50",
+                "moneda",
+                "BOB"));
+        publicar("aportaya.publicidad.factura_publicidad_corregida", UUID.randomUUID(), correccion);
+        facturar(factura);
+        publicar("aportaya.publicidad.factura_publicidad_corregida", UUID.randomUUID(), correccion);
+
+        String notas =
+                "SELECT count(*)::int FROM erp.nota_de_credito n JOIN erp.cuenta_por_cobrar c ON c.id = n.cuenta_por_cobrar_id WHERE n.id = ? AND c.origen_id = ?";
+        esperar("la nota", () -> contar(notas, ajuste, factura) == 1);
+    }
+
     private static void publicar(UUID evento, String cuerpo) throws Exception {
-        var r = new ProducerRecord<String, String>(TEMA, UUID.randomUUID().toString(), cuerpo);
+        publicar(TEMA, evento, cuerpo);
+    }
+
+    private static void publicar(String tema, UUID evento, String cuerpo) throws Exception {
+        var r = new ProducerRecord<String, String>(tema, UUID.randomUUID().toString(), cuerpo);
         r.headers().add("event_id", evento.toString().getBytes(StandardCharsets.UTF_8));
         r.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
         kafka.send(r).get(30, TimeUnit.SECONDS);

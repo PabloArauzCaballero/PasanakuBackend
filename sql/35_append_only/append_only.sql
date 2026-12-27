@@ -353,6 +353,11 @@ CREATE TRIGGER tg_movimiento_fondo_append_only
   BEFORE UPDATE OR DELETE ON garantia.movimiento_fondo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_nota_de_credito_append_only ON erp.nota_de_credito;
+CREATE TRIGGER tg_nota_de_credito_append_only
+  BEFORE UPDATE OR DELETE ON erp.nota_de_credito
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_nota_ticket_append_only ON conversaciones.nota_ticket;
 CREATE TRIGGER tg_nota_ticket_append_only
   BEFORE UPDATE OR DELETE ON conversaciones.nota_ticket
