@@ -551,6 +551,61 @@ paths:
         '429':
           description: Demasiados errores en un minuto; Retry-After dice cuanto esperar
 
+  /plataforma/colas-muertas:
+    get:
+      operationId: listarColasMuertas             # CU-191
+      tags: [colasMuertas]
+      summary: Los mensajes que ningun consumidor pudo procesar, con su motivo en palabras y sin el cuerpo
+      responses:
+        '200':
+          description: La bandeja. Con `disponible` en falso la cola no respondio y la lista va vacia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BandejaDeColasMuertas' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+
+  /plataforma/colas-muertas/{topico}/reprocesos:
+    post:
+      operationId: reprocesarColaMuerta           # CU-191
+      tags: [colasMuertas]
+      summary: Vuelve a entregar lo pendiente de un topico; repetirlo no duplica el efecto
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: topico
+          in: path
+          required: true
+          schema: { type: string, maxLength: 150, pattern: '^aportaya\.[a-z_]+\.[a-z_]+$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReprocesarCola' }
+      responses:
+        '200':
+          description: Cuantos se volvieron a entregar y cuantos quedaron apartados por el tope
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultadoDeReproceso' }
+        '400':
+          description: Un campo fuera de su dominio (AP-VAL)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin INCIDENTE_GESTIONAR
+        '409':
+          description: AP-CU191-01 NADA_QUE_REPROCESAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU191-02 COLA_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /plataforma/incidentes:
     post:
       operationId: declararIncidente             # CU-159
@@ -1361,6 +1416,39 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    BandejaDeColasMuertas:
+      type: object
+      required: [disponible, mensajes]
+      properties:
+        disponible: { type: boolean }
+        mensajes:
+          type: array
+          maxItems: 2000
+          items: { $ref: '#/components/schemas/MensajeSinProcesar' }
+    MensajeSinProcesar:
+      type: object
+      required: [topico, particion, posicion, motivo, cayo, reprocesos, situacion]
+      properties:
+        topico: { type: string }
+        particion: { type: integer, format: int32 }
+        posicion: { type: integer, format: int64 }
+        eventoId: { type: [string, 'null'] }
+        motivo: { type: string, description: La clase del error dicha en palabras, nunca su mensaje }
+        cayo: { type: string, format: date-time }
+        reprocesos: { type: integer, format: int32 }
+        situacion: { type: string, enum: [PENDIENTE, ESTACIONADO] }
+    EntradaReprocesarCola:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    ResultadoDeReproceso:
+      type: object
+      required: [republicados, estacionados]
+      properties:
+        republicados: { type: integer, format: int32 }
+        estacionados: { type: integer, format: int32 }
     GranularidadDeTablero: { type: string, enum: [DIA, MES, ANIO] }
     FormaDeTarjeta: { type: string, enum: [CIFRA, LINEA, BARRAS, TABLA] }
     AreaDeTablero: { type: string, enum: [FINANCIERO, COMERCIAL, SISTEMAS] }

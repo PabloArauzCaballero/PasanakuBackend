@@ -112,6 +112,16 @@ public class ConfiguracionMensajeria {
         return new ReprocesoDeColaMuerta(kafka, consumidores, tope, metricas.getIfAvailable());
     }
 
+    /** CU-191 · leer lo que hay en las colas muertas, para la bandeja de operaciones. */
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnBean(org.springframework.kafka.core.ConsumerFactory.class)
+    public LectorDeColasMuertas lectorDeColasMuertas(
+            org.springframework.kafka.core.ConsumerFactory<?, ?> consumidores,
+            @Value("${aportaya.kafka.reproceso.tope:3}") int tope) {
+        return new LectorDeColasMuertas(consumidores, tope);
+    }
+
     /** R12-02 · el reproceso como proceso de una vez ({@link ReprocesoPorArranque}); solo con la propiedad. */
     @Bean
     @ConditionalOnBean(ReprocesoDeColaMuerta.class)

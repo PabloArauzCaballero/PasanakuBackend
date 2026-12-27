@@ -24,7 +24,7 @@ import org.springframework.http.ResponseEntity;
  * CU-189 y CU-190 · La recepcion de errores de los clientes y su atencion. Recibir va sin sesion: el error que mas importa es el que no deja entrar. Lo
  * que la protege es el contrato cerrado, el tope de cuerpo y de frecuencia, y que nada de lo recibido se devuelve.
  */
-abstract class RutasDeErroresDeCliente extends RutasDeIncidentes {
+abstract class RutasDeErroresDeCliente extends RutasDeColasMuertas {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000e189");
 
@@ -36,8 +36,9 @@ abstract class RutasDeErroresDeCliente extends RutasDeIncidentes {
             CU189RegistrarErrorDeCliente cu189,
             CU190AtenderErroresDeClientes cu190,
             CU159GestionarIncidente cu159,
+            bo.aportaya.auditoria.aplicacion.CU191AtenderColasMuertas cu191,
             SesionDeLaPeticion sesion) {
-        super(cu159, sesion);
+        super(cu191, cu159, sesion);
         this.cu189 = cu189;
         this.cu190 = cu190;
         this.sesion = sesion;

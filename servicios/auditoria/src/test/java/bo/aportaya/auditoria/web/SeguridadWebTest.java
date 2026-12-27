@@ -86,4 +86,7 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private bo.aportaya.auditoria.aplicacion.CU190AtenderErroresDeClientes cu190;
+
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.CU191AtenderColasMuertas cu191;
 }
