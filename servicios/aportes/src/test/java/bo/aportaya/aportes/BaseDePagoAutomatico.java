@@ -87,12 +87,17 @@ abstract class BaseDePagoAutomatico extends BaseDeAportes {
         return BaseDeCalendario.mora(Reloj.delSistema());
     }
 
+    /** A quien se le pregunta por la participacion. */
+    protected DatosAjenosDelPagoAutomatico ajenos() {
+        return grupos;
+    }
+
     protected Resultado correr() {
         return new PagoAutomaticoAlVencer(
                         new Datos(dsl),
                         new PagoAutomaticoRepositorio(),
                         conSaldo(),
-                        grupos,
+                        ajenos(),
                         reloj,
                         transaccion.getTransactionManager())
                 .correr(sistema());
