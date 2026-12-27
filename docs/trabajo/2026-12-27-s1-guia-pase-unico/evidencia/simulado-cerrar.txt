@@ -1,0 +1,15 @@
+== punto de partida
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 2cb096d08
+cerrar · comando 090 (a los 0s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 094 (a los 0.3s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 095 (a los 2s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 096 (a los 0.4s): YA HABIA TERMINADO · estado al cortar: SEGUIR · al repetir: SEGUIR
+cerrar · comando 096 (a los 1.2s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+cerrar · comando 096 (a los 0.8s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 605 tablas
+   andando: 18 de 19 · construido: 2cb096d08
+   base con init: true
+cerrar · comando 097 (a los 0.1s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+guiones de antes guardados: bin-antes-20261227T185052Z
+FIN

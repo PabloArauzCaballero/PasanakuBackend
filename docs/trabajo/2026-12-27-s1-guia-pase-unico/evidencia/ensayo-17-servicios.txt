@@ -1,0 +1,38 @@
+# 17 servicios, 2cb096d08 -> d2060b89a y vuelta (contenedor de la nube, 4 nucleos)
+[17:50:41] C. VUELTA ATRAS: respaldo restaurado y codigo viejo
+[17:50:41]    todo detenido
+[17:50:49]    respaldo restaurado: 8s
+[17:50:55]    nombres cambiados y PgBouncer arriba
+[17:52:40]    sanos: 18 de 18 en 104s
+[17:53:18]    el gateway ve a todos: SEGUIR a los 142s
+[17:53:18]    CORTE TOTAL de la vuelta atras: 157s
+## vuelta
+BIEN ingreso con segundo factor: HTTP 200 
+BIEN leer el perfil propio: HTTP 200 
+BIEN leer el perfil sin token: HTTP 401 
+BIEN pedir la bandeja de grupos (403 si el rol no puede): HTTP 403 AP-SEG-01
+BIEN abrir el segundo factor de un retiro: HTTP 201 
+BIEN enrolar otro autenticador: HTTP 422 AP-CU04-09
+BIEN ver la billetera propia: HTTP 200 
+mayor: suma global 0.00; transacciones descuadradas 0
+operaciones mal: 0
+[17:53:31] almacen, crear: bien  publicidad: solo paginas-de-enlaces, publicidad, socios
+[17:53:44] almacen, comprobar: SEGUIR: 32 combinaciones, cada servicio alcanza solo lo suyo
+[17:53:44] B. PASE. Se cierra la entrada (gateway abajo): empieza el corte
+[17:53:55]    respaldo: 616 ms, 5239275 bytes
+[17:54:24]    trabajo de esquema: 28s; 1 listo
+[17:54:29]    servicios viejos detenidos: 5s
+[17:54:31]    aviso de cuentas salteado: 1 particion(es)
+[17:56:39]    sanos: 18 de 18 en 128s
+[17:56:39]    el gateway ve a todos: SEGUIR a los 128s
+[17:56:39]    CORTE TOTAL sin contar construccion de imagenes: 175s
+## nuevo
+BIEN ingreso con segundo factor: HTTP 200 
+BIEN leer el perfil propio: HTTP 200 
+BIEN leer el perfil sin token: HTTP 401 
+BIEN pedir la bandeja de grupos (403 si el rol no puede): HTTP 403 AP-SEG-01
+BIEN abrir el segundo factor de un retiro: HTTP 201 
+BIEN enrolar otro autenticador: HTTP 422 AP-CU04-09
+BIEN ver la billetera propia: HTTP 200 
+mayor: suma global 0.00; transacciones descuadradas 0
+operaciones mal: 0

@@ -1,0 +1,32 @@
+bien falta una cuenta en Coolify                          PARAR · Paso 1-B · Probar la lectura de Coolify (no cambia nada) · guia, linea 399
+bien un interruptor mal cargado                           PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 539
+bien un interruptor que va apagado                        PARAR · Paso 1-D · Reemplazo, disolución y traspaso, sin cargar · guia, linea 598
+bien el despliegue automatico sigue activo                PARAR: el despliegue automatico no quedo detenido · Paso 2 · Frenar lo automático · guia, linea 662
+bien son las 17                                           PARAR · Paso 4 · La hora · guia, linea 1508
+bien alguien fusiono en test antes de tiempo              PARAR · Paso 4 · La hora · guia, linea 1526
+bien la base no contesta                                  PARAR: una consulta fallo (1) · Paso 4 · La hora · guia, linea 1519
+bien sin escribir la palabra                              No se hizo nada.
+bien todo sano: cerrar                                    SEGUIR
+bien sin fusionar                                         PARAR · Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR · guia, linea 1662
+bien la app nueva no salio                                PARAR · Paso 5 · Esperar la app nueva antes de construir · guia, linea 1679
+bien un guion del servidor no es el del pase              PARAR: no son los guiones de test · Paso 6 · Antes de lanzarlo · guia, linea 1734
+bien el despliegue falla                                  PARAR: no termino en «listo en d2060b8», sino en «[2026-12-27T09:00:00] SIN DESPLEGAR - 1 construccion fallo». No abrir la entrada · Paso 6 · Lo
+bien reabrir despues de eso                               PARAR: la base ya pudo cambiar, y el codigo de antes no sirve con ella. Usar «volver»
+bien hay un despliegue por detras                         PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien todo sano: desplegar                                 SEGUIR
+bien faltan canales                                       PARAR · Seis frenos, antes de avisar que TEST volvió · 1 · Ningún canal sin crear · guia, linea 1992
+bien retiros de negocios encendidos                       PARAR · Seis frenos, antes de avisar que TEST volvió · 4 · Los retiros de negocios, apagados · guia, linea 2022
+bien una pagina no contesta                               PARAR: alguna pagina no contesta bien · Paso 7 · Comprobar · guia, linea 1922
+bien todo sano: comprobar                                 SEGUIR
+bien sin la direccion de TEST                             PARAR: falta la direccion de TEST. Copiar entero el comando de la hoja corta, desde DOMINIO_DE_TEST=
+   andando con la imagen del esquema: alarmas
+bien sin el arreglo de alarmas: comprobar                 PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien sin el arreglo de alarmas: confirmar                 PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien sin el arreglo de alarmas: abrir                     PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien sin el arreglo de alarmas: volver                    PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+   con el arreglo, confirmar corre 27 comandos; dice «por detras» 0 veces
+bien el cambio de base sigue por detras                   PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pase.sh ver» y repetir cuando termine
+bien abrir                                                SEGUIR
+0
+bien volver despues de abrir                              PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora
+bien ninguna llamada a la direccion publica

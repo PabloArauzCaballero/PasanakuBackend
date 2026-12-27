@@ -16,12 +16,14 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Lista única de variables | toda variable nueva obligatoria u apagada está en VARIABLES.md y en `cargadas` | comparación con el compose | TODO |
-| H1.S1.M2 | Cuentas del almacén por guion | `cuentas` las crea y comprueba | salida del simulado | TODO |
-| H1.S1.M3 | Consultas previas y posteriores | cada diagnóstico corre en su etapa y frena | simulado + base real | TODO |
-| H1.S1.M4 | Aviso de cuentas salteado una sola vez | repetir `desplegar` no lo repite | dos corridas | TODO |
-| H1.S1.M5 | Piezas, memoria del servidor, apagados y vuelta atrás | `piezas` da SEGUIR sobre el código | salida pegada | TODO |
-| H1.S1.M6 | Hoja corta y aviso al día | sin fechas ni pasos viejos | lectura | TODO |
+| H1.S1.M1 | Lista única de variables | toda variable nueva obligatoria u apagada está en VARIABLES.md y en `cargadas` | comparación con el compose | HECHO |
+| H1.S1.M2 | Cuentas del almacén por guion | `cuentas` las crea y comprueba | salida del simulado | HECHO |
+| H1.S1.M3 | Consultas previas y posteriores | cada diagnóstico corre en su etapa y frena | simulado + base real | HECHO |
+| H1.S1.M4 | Aviso de cuentas salteado una sola vez | repetir `desplegar` no lo repite | dos corridas | HECHO |
+| H1.S1.M5 | Piezas, memoria del servidor, apagados y vuelta atrás | `piezas` da SEGUIR sobre el código | salida pegada | HECHO |
+| H1.S1.M6 | Hoja corta y aviso al día | sin fechas ni pasos viejos | lectura | A MEDIAS: falta que `fijar.sh` ponga el código final y el aviso de «sin código» |
+| H1.S1.M7 | Sumar la sexta tanda | su diferencia está en la guía | `git diff` de la rama | TODO: la rama no existía a las 19:00 UTC |
+| H1.S1.M8 | Rehacer los pasos para `test` ya movido (#1209) | la guía no da PARAR por la fusión ya hecha | servidor simulado | TODO: falta saber qué corre hoy en TEST |
 
 ## H2 — Ensayo y memoria
 **CA:** ida y vuelta desde `2cb096d08` sin perder filas; memoria de identidad medida.
@@ -29,9 +31,9 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Datos ida y vuelta | 0 tablas pierden filas | `datos.sh` | TODO |
-| H2.S1.M2 | 17 servicios ida y vuelta | sanos en las tres fases | `todo.sh` | TODO |
-| H2.S1.M3 | Memoria de identidad | cifra libre bajo carga | `docker stats` | TODO |
+| H2.S1.M1 | Datos ida y vuelta | 0 tablas pierden filas | `datos.sh` | HECHO |
+| H2.S1.M2 | 17 servicios ida y vuelta | sanos en las tres fases | `todo.sh` | HECHO |
+| H2.S1.M3 | Memoria de identidad | cifra libre bajo carga | `docker stats` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

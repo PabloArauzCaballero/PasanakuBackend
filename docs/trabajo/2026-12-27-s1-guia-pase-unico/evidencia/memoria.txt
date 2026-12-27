@@ -1,0 +1,7 @@
+identidad, codigo nuevo (d2060b89a): tope 1024 MB, heap 35 %, 4 ingresos a la vez. docker stats y memory.peak del cgroup.
+  24 ingresos simultaneos, 90 s:  708 con 200; maximo 612,7 MB; reinicios 0
+  96 ingresos simultaneos, 180 s: 1738 con 200, 36 con 429, 64 con 503; maximo 635,9 MB (pico del cgroup 637,8 MB); reinicios 0; OOM no
+identidad, codigo de hoy (2cb096d08) en el ensayo: tope 512 MB, -Xmx256m (ajuste del ensayo, no de TEST).
+  96 ingresos simultaneos: ningun 200, 11 a 16 reinicios; dmesg: «Memory cgroup out of memory: Killed process (java) anon-rss:519364kB»
+almacen (MinIO) al crear y comprobar las cuentas: en reposo 311 MB, maximo 710 MB; con tope de 256 MB el kernel lo detuvo (OOMKilled=true).
+  crear 8 s, comprobar 16 s.

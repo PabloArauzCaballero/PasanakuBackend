@@ -1,0 +1,76 @@
+== La hora
+bien cerrar a las 12                                            PARAR · Paso 4 · La hora · guia, linea 1508
+     entradas abiertas: 1
+bien cerrar a las 11                                            SEGUIR
+     entradas abiertas: 0
+bien repetir cerrar a las 13, con TEST ya cerrado               SEGUIR
+== 4 · Kafka caido
+bien cerrar con Kafka caido                                     PARAR · Paso 4 · Dejar que termine lo que quedó en camino · guia, linea 1552
+PARAR · Paso 4 · Dejar que termine lo que quedó en camino · guia, linea 1552
+bien el comando que cuenta los apartados, solo, con Kafka caido PARAR · Paso 4 · Dejar que termine lo que quedó en camino · guia, linea 1552
+bien cerrar con Kafka andando                                   SEGUIR
+== 2 · Un cargo cambia entre preparar y desplegar
+bien desplegar dice la salida                                   PARAR: cambio un cargo despues de «preparar». Avisar, repetir «bash pase/pase.sh preparar» y, con SEGUIR, «bash pase/pase.sh desplegar» · Paso 5 · El mensaje de la fusión no puede decir [skip ci], tampoco si viene del título del PR · guia,
+bien preparar corre con TEST cerrado y fusionado, y para solo en lo mismo que antes (5)
+bien preparar volvio a tomar la lista de cargos
+bien desplegar no sigue: esa ultima preparar no dio SEGUIR      PARAR: antes hay que terminar bien «preparar», con este mismo codigo (d2060b89a)
+bien desplegar a las 14, despues de repetir preparar            SEGUIR
+bien y avisa por la hora
+bien preparar con la lista de cargos mal                        PARAR: no se pudo leer · Paso 3 · Personas con funciones incompatibles · guia, linea 1370
+bien y queda la lista anterior
+== 1 · Reinicios
+bien preparar avisa los reinicios viejos                        SEGUIR
+bien desplegar toma la cuenta                                   SEGUIR
+bien reinicios viejos, todo sano                                SEGUIR
+bien grupos se reinicia ahora                                   PARAR: grupos-wrygskquwzzetpjxqhdjjjwu-179839756672 se reinicio 1 veces. Avisar; repetir «confirmar» en 15 minutos · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+bien repetir, sin reinicios nuevos                              [1/1] Entre comprobar y confirmar · Topes de cada contenedor ... AVISAR: reinicios desde «desplegar»: 1 grupos. 
+bien y queda como AVISAR
+bien grupos se reinicia otra vez                                PARAR: un servicio se reinicio dos veces o mas desde «desplegar»: 2 grupos. No se borra repitiendo: avisar a la orquestadora · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+bien repetir: no se borra solo                                  PARAR: un servicio se reinicio dos veces o mas desde «desplegar»: 2 grupos. No se borra repitiendo: avisar a la orquestadora · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+bien una vez antes del Redeploy y otra despues                  PARAR: un servicio se reinicio dos veces o mas desde «desplegar»: 2 grupos. No se borra repitiendo: avisar a la orquestadora · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+bien Kafka se reinicia ahora                                    PARAR: aportaya-kafka se reinicio 1 veces. Avisar; repetir «confirmar» en 15 minutos · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+bien grupos sin salud                                           PARAR: grupos-wrygskquwzzetpjxqhdjjjwu-179839756672 no esta sano (unhealthy). Avisar; repetir «confirmar» en 15 minutos · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+bien repetir, sigue sin salud                                   PARAR: grupos-wrygskquwzzetpjxqhdjjjwu-179839756672 no esta sano (unhealthy). Avisar; repetir «confirmar» en 15 minutos · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+bien un servicio detenido                                       PARAR: esta detenido grafana-abcdefghijklmnopqrstuvwx-111111111111 (exited, salida 137). Avisar; repetir «confirmar» en 15 minutos · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+bien repetir, sigue detenido                                    PARAR: esta detenido grafana-abcdefghijklmnopqrstuvwx-111111111111 (exited, salida 137). Avisar; repetir «confirmar» en 15 minutos · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+bien ya estaba detenido antes del pase                          SEGUIR
+bien detenido, con otro igual andando                           SEGUIR
+bien se reinicia otro proyecto de la maquina: avisa y sigue     [1/1] Entre comprobar y confirmar · Topes de cada contenedor ... AVISAR: otroproyecto-web-abc se reinicio 1 veces
+bien despues del Redeploy, contenedores nuevos                  SEGUIR
+bien despues del Redeploy, identidad se reinicio                PARAR: identidad-mkprbaixokvbdoritiyltubb-888888888888 se reinicio 1 veces. Avisar; repetir «confirmar» en 15 minutos · Entre comprobar y confirmar · Topes de cada contenedor · guia, linea 2322
+== 3 · Cerrar la entrada por un PARAR y volver
+bien comprobar con una pagina caida                             PARAR: alguna pagina no contesta bien · Paso 7 · Comprobar · guia, linea 1922
+     entradas abiertas: 0
+bien comprobar no abre si se esta volviendo atras               PARAR: se esta volviendo a la version de antes. Terminar con «volver»
+     entradas abiertas: 0
+bien repetir comprobar abre la entrada                          SEGUIR
+     entradas abiertas: 1
+== 4 · Kafka caido en confirmar
+bien confirmar con Kafka caido                                  PARAR · Entre comprobar y confirmar · Otras colas que crecieron · guia, linea 2414
+bien confirmar con Kafka andando                                SEGUIR
+== 5 · Listas simuladas
+bien las dos en true                                            SEGUIR
+bien CRIBADO_LISTAS_SIMULADAS sin cargar                        PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 539
+cargar CRIBADO_LISTAS_SIMULADAS=true
+bien CRIBADO_LISTAS_SIMULADAS en false                          PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 539
+bien CRIBADO_DOBLE_DISPONIBLE sin cargar                        PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 539
+cargar CRIBADO_DOBLE_DISPONIBLE=true
+bien CRIBADO_DOBLE_DISPONIBLE en false                          PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 539
+bien sin el freno, no cargada: la prueba lo nota (SEGUIR)       SEGUIR
+== 6 · Dinero que no cuadra: lo viejo avisa, lo nuevo frena
+bien preparar avisa lo que ya estaba                            [2/2] Paso 3 · Cuáles son, una por una ... AVISAR: ya estan asi hoy, antes del pase, y no lo frenan: 1 entrega sin su asiento; 11 cuota pagada sin su cobro en el libro; 6 cuota pagada sin pagos que alcancen. Avisar a Contabilidad y a E11
+bien el resumen no lleva identificadores
+bien cerrar anota lo viejo y sigue                              SEGUIR
+     anotadas al cerrar: 18
+bien filas viejas: avisa y sigue                                [3/4] Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados ... AVISAR: ya estaba asi antes de cerrar, sigue sin explicar: 1 entrega sin su asiento; 11 cuota pagada sin su cobro en el libro; 6 cuota
+bien y las muestra como AVISAR
+     12 pagos, 1 entregas
+bien un cobro nuevo sin libro                                   PARAR: dinero que no cuadra y es NUEVO desde el cierre: 1 cuota pagada sin su cobro en el libro. Avisar a la orquestadora · Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados · guia, linea 2245
+     filas ahora: 18
+bien una vieja reemplazada por otra nueva, misma cantidad       PARAR: dinero que no cuadra y es NUEVO desde el cierre: 1 cuota pagada sin su cobro en el libro. Avisar a la orquestadora · Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados · guia, linea 2245
+bien sin el arreglo, comparando cantidades: la prueba lo nota   [3/4] Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados ... AVISAR: ya estaba asi antes de cerrar, sigue sin explicar: 1 entrega sin su asiento; 11 cuota pagada sin su cobro en el libro; 6 cuota
+bien sin la nueva, y una vieja resuelta                         [3/4] Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados ... AVISAR: ya estaba asi antes de cerrar, sigue sin explicar: 1 entrega sin su asiento; 10 cuota pagada sin su cobro en el libro; 6 cuota
+bien una entrega nueva sin asiento                              PARAR: dinero que no cuadra y es NUEVO desde el cierre: 1 entrega sin su asiento. Avisar a la orquestadora · Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados · guia, linea 2245
+bien sin lo anotado al cerrar                                   PARAR: no se pudieron leer las filas de dinero, o no estan las de antes de cerrar · Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados · guia, linea 2245
+bien ninguna llamada a la direccion publica
+FIN

@@ -1,0 +1,99 @@
+[1/5] Paso 1 · Las cuentas de servicio ... SEGUIR
+[2/5] Paso 1 · Las cuentas de servicio ... SEGUIR
+[3/5] Paso 1 · Las cuentas de servicio ... SEGUIR
+[4/5] Paso 1 · Las cuentas de alarmas y notificaciones se preparan ahora, y nacen después ... SEGUIR
+[5/5] Paso 1 · Las cuentas del almacén de archivos ... SEGUIR
+SEGUIR
+[1/81] Antes de empezar · Corrida completa del CI ... PARAR
+    PARAR: no hay una corrida completa de este codigo, o no se pudo leer
+[2/81] Antes de empezar · Cómo está TEST de verdad, no solo qué dice la rama ... SEGUIR
+[3/81] Antes de empezar · Qué versión corre hoy TEST ... SEGUIR
+[4/81] Antes de empezar · Que los servicios de #1183 y #1190 hayan quedado arriba ... SEGUIR
+[5/81] Antes de empezar · Que #1001 esté desplegado de verdad ... SEGUIR
+[6/81] Antes de empezar · Piezas del pase ... SEGUIR
+[7/81] Paso 1-B · Probar la lectura de Coolify (no cambia nada) ... SEGUIR
+[8/81] Paso 1-B · Un token por cada cuenta, con lo cargado en Coolify ... PARAR
+    PARAR: sin token grupos, entregas, inversiones, garantia, kyc, nucleo-financiero, erp, cumplimiento, publicidad, transparencia, aportes
+[9/81] Paso 1-B · Las cuentas del almacén, con lo cargado en Coolify ... SEGUIR
+[10/81] Paso 1-B · La clave de las entregas de la tienda ... SEGUIR
+[11/81] Paso 1-C · 2. Nadie del personal queda afuera ... AVISAR
+[12/81] Paso 1-D · Anotar con qué valores corre TEST (no cambia nada) ... SEGUIR
+[13/81] Paso 1-D · Que esté cargado todo lo de «Qué cargar» ... SEGUIR
+[14/81] Paso 1-D · Interruptores que tienen que seguir apagados ... SEGUIR
+[15/81] Paso 1-D · Topes de correo viejos ... SEGUIR
+[16/81] Paso 1-D · Reemplazo, disolución y traspaso, sin cargar ... SEGUIR
+[17/81] Paso 1-D · Interruptores bien escritos ... SEGUIR
+[18/81] Paso 1-E · Se hace primero, y se puede hacer ya mismo ... AVISAR
+[19/81] Paso 2 · Para que la app web de TEST ofrezca «Simular carga» ... SEGUIR
+[20/81] Paso 2-B · Mirar la base (no cambia nada) ... ANOTADO
+[21/81] Paso 3 · Mirar los datos (no cambia nada) ... AVISAR: entregas sin asiento: 1 · personas de Contabilidad: 0
+[22/81] Paso 3 · El registro en el mayor, en este orden y sin saltear ninguno ... ANOTADO
+[23/81] Paso 3 · Devoluciones del fondo y comisiones devueltas ... SEGUIR
+[24/81] Paso 3 · Devoluciones del fondo y comisiones devueltas ... ANOTADO
+[25/81] Paso 3 · Administradores y altas del personal ... AVISAR: que Sistemas revise esta lista de cargos
+[26/81] Paso 3 · Grupos con plata que ya se entregó ... ANOTADO
+[27/81] Paso 3 · Participantes con la cuenta suspendida ... SEGUIR
+[28/81] Paso 3 · Participantes con la cuenta suspendida ... SEGUIR
+[29/81] Paso 3 · Compras con el plazo cumplido ... SEGUIR
+[30/81] Paso 3 · Descargos ya aceptados ... SEGUIR
+[31/81] Paso 3 · Inversiones vivas ... SEGUIR
+[32/81] Paso 3 · Administradores sin ficha de personal ... PARAR
+    PARAR: administradores|sin ficha = 2|2, NINGUNO TIENE
+[33/81] Paso 3 · Expedientes de medidas sobre cuentas, abiertos ... SEGUIR
+[34/81] Paso 3 · Catálogo de impuestos ... SEGUIR
+[35/81] Paso 3 · Control previo del libro ... SEGUIR
+[36/81] Paso 3 · Días ya cerrados ... SEGUIR
+[37/81] Paso 3 · Reembolsos que figuran pagados y no volvieron a ninguna billetera ... SEGUIR
+[38/81] Paso 3 · Reversos de cuotas que entraron por QR ... SEGUIR
+[39/81] Paso 3 · Personas que pidieron irse de un grupo y siguen activas ... ANOTADO
+[40/81] Paso 3 · Cuentas con datos de registro inválidos ... ANOTADO
+[41/81] Paso 3 · Grupos terminados, retiros y devoluciones ... ANOTADO
+[42/81] Paso 3 · Pago automático ya activado ... ANOTADO
+[43/81] Paso 3 · Entregas ya pagadas sin fecha ni monto ... SEGUIR
+[44/81] Paso 3 · Movimientos repetidos ... SEGUIR
+[45/81] Paso 3 · Transferencias viejas a un grupo ... ANOTADO
+[46/81] Paso 3 · Retiros sin terminar ... AVISAR: hay retiros sin terminar
+[47/81] Paso 3 · Expedientes de mora ... ANOTADO
+[48/81] Paso 3 · Tipo de cambio ... AVISAR
+     BOB a USD | toda operacion en bolivianos     | 0.143678 | MANUAL | 2026-12-27 | no vence sola | SEGUIR
+[49/81] Paso 3 · Ancho de las columnas de avisos ... ANOTADO
+[50/81] Paso 3 · Retiros de grupos y reembolsos, si el pase trae el paquete de E11 ... SEGUIR
+[51/81] Paso 3 · Saldos contables, si el pase trae #1094 ... SEGUIR
+[52/81] Paso 3 · Tamaño de las tablas ... ANOTADO
+[53/81] Paso 3 · Nivel de identidad que se le pide al representante de un negocio, si el pase trae #977 ... SEGUIR
+[54/81] Paso 3 · Control de listas ... ANOTADO
+[55/81] Paso 3 · Mensajes apartados por error ... SEGUIR
+[56/81] Paso 3 · Cuotas pagadas cuya plata ya volvió ... ANOTADO
+[57/81] Paso 3 · Reversos de cuotas que ya se deshicieron ... ANOTADO
+[58/81] Paso 3 · Reversos deshechos, de cualquier movimiento ... ANOTADO
+[59/81] Paso 3 · Cuotas que figuran pagadas y cuyo cobro el libro rechazó o no tiene ... ANOTADO
+[60/81] Paso 3 · Cuáles son, una por una ... AVISAR: ya estan asi hoy, antes del pase, y no lo frenan: 1 entrega sin su asiento; 11 cuota pagada sin su cobro en el libro; 6 cuota pagada sin pagos qu
+[61/81] Paso 3 · Superusuarios que no recibirían los avisos de seguridad ... SEGUIR
+[62/81] Paso 3 · Fondos de garantía ... PARAR
+    PARAR
+[63/81] Paso 3 · Eventos que no salieron (espera 5 minutos) ... SEGUIR
+[64/81] Paso 3 · Porcentajes de tarifas e impuestos, si el pase trae #1158 ... SEGUIR
+[65/81] Paso 3 · Medidas sobre cuentas sin aviso registrado ... ANOTADO
+[66/81] Paso 3 · Disoluciones, reemplazos y traspasos ya iniciados ... ANOTADO
+[67/81] Paso 3 · Personas aprobadas con la cuenta trabada ... ANOTADO
+[68/81] Paso 3 · Personas con funciones incompatibles ... SEGUIR
+[69/81] Paso 3 · Cuentas de servicio y fondo de garantía ... SEGUIR
+[70/81] Paso 3-D · Cuentas de cobro rechazadas sin decisión de un operador ... ANOTADO
+[71/81] Paso 3-D · Topes de recargo ... SEGUIR
+[72/81] Paso 3-D · Porcentajes y tarifario ... SEGUIR
+[73/81] Paso 3-D · Porcentajes y tarifario ... SEGUIR
+[74/81] Paso 3-D · Que toda operación tenga su tarifa ... AVISAR: falta la tarifa de COMPRA_A_ALIADO; la cargan los datos iniciales y se mira al desplegar
+     PARAR     |                    1 |      1 |      0 | 
+[75/81] Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando) ... PARAR: no se pudo construir el esquema nuevo
+    PARAR: no se pudo construir el esquema nuevo
+[76/81] Paso 3-C · Se hace en la preparación ... SEGUIR
+[77/81] Paso 3-C · Se hace en la preparación ... ANOTADO
+[78/81] Paso 4 · La hora ... SEGUIR
+[79/81] Paso 4 · La hora ... SEGUIR
+[80/81] Paso 6 · Que las imágenes viejas queden guardadas ... SEGUIR
+PARAR · Antes de empezar · Corrida completa del CI · guia, linea 116
+PARAR · Paso 1-B · Un token por cada cuenta, con lo cargado en Coolify · guia, linea 422
+PARAR · Paso 3 · Administradores sin ficha de personal · guia, linea 880
+PARAR · Paso 3 · Fondos de garantía · guia, linea 1291
+PARAR: no se pudo construir el esquema nuevo · Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando) · guia, linea 1438
+PARAR: 5 sin resolver

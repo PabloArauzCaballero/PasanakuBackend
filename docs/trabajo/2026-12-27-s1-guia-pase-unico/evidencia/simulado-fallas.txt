@@ -1,0 +1,70 @@
+== correo
+bien Gmail contesta bien                            SEGUIR
+bien Gmail rechaza la credencial                    PARAR: Gmail rechazo pedir el permiso: HTTP 400. Si es 400 o 401 al pedir el permiso, la credencial vencio
+bien sin destino                                    PARAR: falta el destino
+bien Coolify caido                                  PARAR: NOTIFICATION_EMAIL_PROVIDER no es gmail_api en Coolify
+bien falta NOTIFICATION_EMAIL_PROVIDER en Coolify   PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 539
+bien falta GMAIL_REFRESH_TOKEN en Coolify           PARAR · Paso 1-D · Que esté cargado todo lo de «Qué cargar» · guia, linea 539
+== cuentas
+bien el guion de cuentas no llega al final          PARAR: el guion de cuentas no llego al final · Paso 1 · Las cuentas de servicio · guia, linea 334
+bien sano                                           SEGUIR
+== lecturas que fallan
+   Paso 3 · Transferencias viejas a un grupo
+   Paso 3 · Tipo de cambio
+   Paso 3 · Tamaño de las tablas
+   Paso 3 · Control de listas
+bien sano                                           SEGUIR
+bien la base corta las consultas                    PARAR: una consulta fallo (3) · Paso 3 · Transferencias viejas a un grupo · guia, linea 1050
+3
+bien falta una tabla                                PARAR: una consulta fallo (3) · Paso 3 · Transferencias viejas a un grupo · guia, linea 1050
+bien Coolify caido al preparar                      PARAR: no se pudieron leer de Coolify las cuentas de servicio · Paso 1-B · Probar la lectura de Coolify (no cambia nada) · guia, linea 399
+4
+bien falta un archivo instalado                     PARAR: los guiones estan incompletos o alguien los cambio. Repetir el paso 1 de la hoja corta
+== canales
+   canales en Kafka: 422
+bien preparar dijo PARAR                            PARAR: antes hay que terminar bien «preparar», con este mismo codigo (d2060b89a)
+   canales en Kafka: 422
+bien Kafka con poca memoria                         PARAR: Kafka tiene menos memoria de la necesaria · Paso 3-C · Se hace en la preparación · guia, linea 1491
+   canales en Kafka: 422
+bien a preparar solo le falta el CI                 PARAR SOLO POR EL CI: falta la corrida completa del codigo final; avisar a la orquestadora. Se puede seguir con «canales»; para «cerrar» hay que repetir «preparar» 
+SOLO-CI
+bien canales, con eso                               SEGUIR
+   canales en Kafka: 557
+bien cerrar, con eso                                PARAR: antes hay que terminar bien «preparar», hace menos de 12 horas, con este mismo codigo (d2060b89a)
+bien cerrar sin canales                             PARAR: antes hay que terminar bien «canales», con este mismo codigo (d2060b89a)
+== volver
+bien cerrar                                         SEGUIR
+34 personas y 25 movimientos
+bien volver, sin haber cambiado la base             PARAR: la base no se cambio, no hay nada que volver atras. Para abrir TEST como estaba: bash pase/pase.sh reabrir
+SEGUIR
+34 personas y 25 movimientos
+con una persona mas, cargada despues del respaldo: 35 personas y 25 movimientos
+bien respaldo cortado                               PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo �
+35 personas y 25 movimientos
+bien respaldo cortado casi al final                 PARAR: el respaldo no se pudo restaurar entero. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del
+35 personas y 25 movimientos
+bien respaldo ausente                               PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo �
+35 personas y 25 movimientos
+bien sin lugar en el disco                          PARAR: no hay lugar en el disco para restaurar: libres 1000 KB, hacen falta 90514. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que s
+35 personas y 25 movimientos
+bien ya se abrio, y escribe VOLVER                  No se hizo nada.
+Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este respaldo:
+  respaldo de las 14:53 del 27/12, hora de Bolivia
+  se pierden: 0 importe BOB
+  se pierden: 0 movimientos BOB
+  se pierden: 1 personas 
+  TEST YA SE ABRIO con la version nueva: hay personas que pudieron cargar datos.
+35 personas y 25 movimientos
+   conexiones de alarmas: 1
+bien ya se abrio, con la palabra completa           SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+34 personas y 25 movimientos
+   andando: 19
+bien volver otra vez                                PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora
+== reabrir
+bien cerrar                                         SEGUIR
+bien abandonar con TEST cerrado                     PARAR: TEST esta cerrado. Antes, «reabrir»
+bien reabrir                                        SEGUIR: TEST esta abierto con la version de antes. El despliegue automatico sigue en pausa: si la orquestadora ya fusiono, tiene que deshacerlo. Si el pase no se hace: ba
+bien volver despues de reabrir                      PARAR: no hay un pase en curso. Si ya se corrio «abrir» o «reabrir», volver atras borraria lo cargado despues: lo decide la orquestadora
+bien abandonar con la fusion sin deshacer           PARAR: test no tiene lo que esta desplegado. La orquestadora tiene que deshacer la fusion antes de prender lo automatico
+bien abandonar                                      SEGUIR: el despliegue automatico quedo prendido, y el pase abandonado
+0

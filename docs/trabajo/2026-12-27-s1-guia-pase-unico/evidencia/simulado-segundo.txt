@@ -1,0 +1,23 @@
+== punto de partida
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 2cb096d08
+== segundo pase, cortado con el cambio de base a medio aplicar
+SEGUIR
+desplegar · comando 108 ([ "$(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "select count(*) from information_schema.tables where table_type=\$\$BASE TABLE\$\$")" -gt 610 ]): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 669 tablas
+   andando: 19 de 19 · construido: d2060b89a
+== volver
+SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 0ab7b6b73
+== tercer pase, cortado con los servicios a medio reemplazar
+SEGUIR
+desplegar · comando 108 ([ "$(grep -c " si$" sim/contenedores)" -ge 6 ]): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 669 tablas
+   andando: 19 de 19 · construido: d2060b89a
+== volver, cortado al volver a desplegar
+volver · comando 160 (a los 4s): cortado · estado al cortar: ninguno · al repetir: SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 131e0111f
+volver
+FIN

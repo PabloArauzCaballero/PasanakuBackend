@@ -1,0 +1,19 @@
+== punto de partida
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 2cb096d08
+SEGUIR
+== desplegar
+desplegar · comando 102 (a los 0.1s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+desplegar · comando 106 (a los 0s): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+desplegar · comando 108 (a los 6s): YA HABIA TERMINADO · estado al cortar: SEGUIR · al repetir: SEGUIR
+34 personas, 669 tablas
+   andando: 19 de 19 · construido: d2060b89a
+== desplegar otra vez, ya desplegado
+SEGUIR
+34 personas, 669 tablas
+   andando: 19 de 19 · construido: d2060b89a
+== volver
+volver · comando 158 (a los 3s): cortado · estado al cortar: ninguno · al repetir: SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 927b0be1a
+FIN
