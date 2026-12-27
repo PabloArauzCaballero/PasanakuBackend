@@ -46,6 +46,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @PruebaWeb(ErpController.class)
 @MockitoBean(
         types = {
+            bo.aportaya.erp.aplicacion.CU102CuentaDeProveedor.class,
             bo.aportaya.erp.aplicacion.CU101Presupuestar.class,
             bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor.class,
             bo.aportaya.erp.aplicacion.CU210AnularDocumento.class,

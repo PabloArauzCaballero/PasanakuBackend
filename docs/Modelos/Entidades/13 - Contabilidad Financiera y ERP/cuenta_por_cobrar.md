@@ -10,7 +10,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 11
 fk_salientes: 1
-fk_entrantes: 2
+fk_entrantes: 3
 append_only: true
 ---
 
@@ -41,6 +41,7 @@ append_only: true
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_cxc_cobrado` | CHECK | `monto`, `monto_cobrado` |
+| `uq_cuenta_por_cobrar_factura_publicidad` | UNIQUE parcial | `origen_id` |
 
 ## Claves foráneas salientes
 
@@ -54,10 +55,11 @@ append_only: true
 | --- | --- | :-: | --- |
 | [[cobro_cuenta_por_cobrar]] | `cuenta_por_cobrar_id` | 13 | [[cobro_cuenta_por_cobrar.cuenta_por_cobrar_id → cuenta_por_cobrar]] |
 | [[factura_publicidad]] | `cuenta_por_cobrar_id` | ↗ 14 | [[factura_publicidad.cuenta_por_cobrar_id → cuenta_por_cobrar]] |
+| [[nota_de_credito]] | `cuenta_por_cobrar_id` | 13 | [[nota_de_credito.cuenta_por_cobrar_id → cuenta_por_cobrar]] |
 
 ## Entidades vecinas
 
-[[cobro_cuenta_por_cobrar]] · [[factura_publicidad]] · [[tercero_comercial]]
+[[cobro_cuenta_por_cobrar]] · [[factura_publicidad]] · [[nota_de_credito]] · [[tercero_comercial]]
 
 ## Notas del modelo
 

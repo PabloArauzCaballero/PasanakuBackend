@@ -10,7 +10,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 18
 fk_salientes: 7
-fk_entrantes: 5
+fk_entrantes: 6
 append_only: true
 ---
 
@@ -71,13 +71,14 @@ append_only: true
 | --- | --- | :-: | --- |
 | [[activo_fijo]] | `factura_proveedor_id` | 13 | [[activo_fijo.factura_proveedor_id → factura_proveedor]] |
 | [[aprobacion_factura_proveedor]] | `factura_proveedor_id` | 13 | [[aprobacion_factura_proveedor.factura_proveedor_id → factura_proveedor]] |
+| [[archivo_de_factura]] | `factura_proveedor_id` | 13 | [[archivo_de_factura.factura_proveedor_id → factura_proveedor]] |
 | [[ejecucion_presupuestaria]] | `factura_proveedor_id` | 13 | [[ejecucion_presupuestaria.factura_proveedor_id → factura_proveedor]] |
 | [[pago_a_proveedor]] | `factura_proveedor_id` | 13 | [[pago_a_proveedor.factura_proveedor_id → factura_proveedor]] |
 | [[segunda_aprobacion_factura]] | `factura_proveedor_id` | 13 | [[segunda_aprobacion_factura.factura_proveedor_id → factura_proveedor]] |
 
 ## Entidades vecinas
 
-[[activo_fijo]] · [[aprobacion_factura_proveedor]] · [[asiento_contable]] · [[centro_costo]] · [[cuenta_contable]] · [[ejecucion_presupuestaria]] · [[orden_compra]] · [[pago_a_proveedor]] · [[segunda_aprobacion_factura]] · [[tercero_comercial]] · [[usuario]]
+[[activo_fijo]] · [[aprobacion_factura_proveedor]] · [[archivo_de_factura]] · [[asiento_contable]] · [[centro_costo]] · [[cuenta_contable]] · [[ejecucion_presupuestaria]] · [[orden_compra]] · [[pago_a_proveedor]] · [[segunda_aprobacion_factura]] · [[tercero_comercial]] · [[usuario]]
 
 ## Ver también
 

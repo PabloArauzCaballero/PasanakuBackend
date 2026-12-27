@@ -6002,6 +6002,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-57 | Un pago cargado con un dato equivocado se vuelve a cargar una sola vez, en la misma factura; el nuevo dice a cuál reemplaza y es el único que puede repetir su comprobante. Lo pide otra persona que quien lo registró, salvo que deje dicho que no hay otra | Control interno · segregación | [[CU-210 Anular un documento de compra o de cobro]] |
 | R-CTB-58 | El archivo de una factura no se cambia ni se borra: guarda su huella, quién lo subió y cuándo, y sólo en la carpeta de esa factura. Hasta cinco por factura, y ninguno más si está anulada | Código de Comercio · respaldo de la compra | [[CU-212 Guardar el archivo de una factura]] |
 | R-CTB-59 | Una nota de crédito baja el saldo de una cuenta por cobrar una sola vez, en su moneda y sin pasarse de lo que falta cobrar; si dejaría un saldo a favor, no entra hasta que Contabilidad decida | Código de Comercio · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
+| R-CTB-60 | La cuenta bancaria de un proveedor la propone una persona y la confirma otra; después hay una espera antes de pagarle, y ninguna de las dos autoriza esos pagos. El número se guarda cifrado y sólo se ven sus últimos cuatro dígitos | Control interno (fraude por cambio de cuenta) | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
@@ -7500,6 +7501,108 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_tope_vigente(p_moneda TEXT, p_dia DATE) RE
    WHERE x.desde <= p_dia
    ORDER BY x.provisorio, x.desde DESC, x.resuelto_en DESC NULLS LAST, x.propuesto_en DESC LIMIT 1
 $$ LANGUAGE sql STABLE;
+
+-- R-CTB-60 · la cuenta bancaria de un proveedor: la propone una persona, la confirma otra y hay una espera antes de pagarle
+-- El número va cifrado por el servicio; acá sólo se ven sus últimos cuatro dígitos (R-SEG-01).
+ALTER TABLE cuenta_de_proveedor
+  ADD CONSTRAINT ck_cuenta_de_proveedor_sin_claro CHECK (
+      numero_enmascarado ~ '^\*{4}[0-9]{4}$' AND numero_cuenta_cifrado LIKE 'enc:v1:%');
+ALTER TABLE cuenta_de_proveedor
+  ADD CONSTRAINT ck_cuenta_de_proveedor_version_llave CHECK (version_llave >= 1);
+
+-- Una confirmada dice desde cuándo se le paga, siempre después de confirmarla; una descartada no.
+ALTER TABLE resolucion_de_cuenta_de_proveedor
+  ADD CONSTRAINT ck_resolucion_de_cuenta_espera CHECK (
+      (resultado = 'CONFIRMADA' AND pagable_desde IS NOT NULL AND pagable_desde > resuelta_en)
+   OR (resultado = 'DESCARTADA' AND pagable_desde IS NULL));
+
+CREATE OR REPLACE FUNCTION erp.fn_ctb_candado_de_cuentas(p_tercero UUID) RETURNS void AS $$
+  SELECT pg_advisory_xact_lock(hashtextextended('cuenta_de_proveedor|' || p_tercero, 0::bigint))
+$$ LANGUAGE sql;
+
+-- La última confirmada es la que vale; nula si el proveedor no tiene ninguna.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_cuenta_vigente(p_tercero UUID) RETURNS UUID AS $$
+  SELECT c.id FROM erp.cuenta_de_proveedor c
+    JOIN erp.resolucion_de_cuenta_de_proveedor r ON r.cuenta_de_proveedor_id = c.id AND r.resultado = 'CONFIRMADA'
+   WHERE c.tercero_comercial_id = p_tercero
+   ORDER BY r.resuelta_en DESC, c.propuesta_en DESC, c.id DESC LIMIT 1
+$$ LANGUAGE sql STABLE;
+
+-- Hasta cuándo no entra un pago porque el proveedor cambió su cuenta; nulo si no hay espera. Volver a cargar un pago que se
+-- anuló por un dato equivocado (R-CTB-57) no espera por la plata que ya salió: hasta su importe, y sólo si fue antes del cambio.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_espera_de_la_cuenta(p_factura UUID, p_monto NUMERIC, p_reemplaza_a UUID)
+RETURNS TIMESTAMPTZ AS $$
+  SELECT r.pagable_desde FROM erp.factura_proveedor f
+    JOIN erp.resolucion_de_cuenta_de_proveedor r
+      ON r.cuenta_de_proveedor_id = erp.fn_ctb_cuenta_vigente(f.tercero_comercial_id)
+   WHERE f.id = p_factura AND r.pagable_desde > clock_timestamp()
+     AND NOT EXISTS (SELECT 1 FROM erp.pago_a_proveedor a
+                      WHERE a.id = p_reemplaza_a AND a.factura_proveedor_id = p_factura
+                        AND a.monto >= p_monto AND a.fecha_pago < r.resuelta_en)
+$$ LANGUAGE sql VOLATILE;
+
+-- Quien propuso o confirmó la cuenta vigente no autoriza lo que se paga en ella.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_intervino_en_la_cuenta(p_factura UUID, p_persona UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.factura_proveedor f
+                   JOIN erp.cuenta_de_proveedor c ON c.id = erp.fn_ctb_cuenta_vigente(f.tercero_comercial_id)
+                   JOIN erp.resolucion_de_cuenta_de_proveedor r ON r.cuenta_de_proveedor_id = c.id
+                  WHERE f.id = p_factura AND p_persona IN (c.propuesta_por, r.resuelta_por))
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION fn_ctb_proponer_cuenta() RETURNS trigger AS $$
+BEGIN
+  PERFORM erp.fn_ctb_candado_de_cuentas(NEW.tercero_comercial_id);
+  IF NOT EXISTS (SELECT 1 FROM tercero_comercial WHERE id = NEW.tercero_comercial_id AND tipo IN ('PROVEEDOR', 'AMBOS')) THEN
+    RAISE EXCEPTION 'R-CTB-60/NO_ES_PROVEEDOR: % no es un proveedor', NEW.tercero_comercial_id;
+  END IF;
+  IF EXISTS (SELECT 1 FROM cuenta_de_proveedor c
+              WHERE c.tercero_comercial_id = NEW.tercero_comercial_id
+                AND NOT EXISTS (SELECT 1 FROM resolucion_de_cuenta_de_proveedor r WHERE r.cuenta_de_proveedor_id = c.id)) THEN
+    RAISE EXCEPTION 'R-CTB-60/YA_PROPUESTA: ya hay una cuenta de ese proveedor esperando respuesta';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_cuenta_de_proveedor_proponer
+  BEFORE INSERT ON cuenta_de_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_proponer_cuenta();
+
+CREATE OR REPLACE FUNCTION fn_ctb_resolver_cuenta() RETURNS trigger AS $$
+DECLARE v_cuenta cuenta_de_proveedor%ROWTYPE;
+BEGIN
+  SELECT * INTO v_cuenta FROM cuenta_de_proveedor WHERE id = NEW.cuenta_de_proveedor_id;
+  PERFORM erp.fn_ctb_candado_de_cuentas(v_cuenta.tercero_comercial_id);
+  IF NEW.resultado = 'CONFIRMADA' AND NEW.resuelta_por = v_cuenta.propuesta_por THEN
+    RAISE EXCEPTION 'R-CTB-60/MISMA_PERSONA: quien propuso la cuenta no la confirma';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_resolucion_de_cuenta_segregacion
+  BEFORE INSERT ON resolucion_de_cuenta_de_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_resolver_cuenta();
+
+-- El candado hace que un pago y una confirmación a la vez se vean.
+CREATE OR REPLACE FUNCTION fn_ctb_pago_sin_espera() RETURNS trigger AS $$
+DECLARE v_hasta TIMESTAMPTZ;
+BEGIN
+  PERFORM erp.fn_ctb_candado_de_cuentas(
+    (SELECT tercero_comercial_id FROM factura_proveedor WHERE id = NEW.factura_proveedor_id));
+  IF erp.fn_ctb_intervino_en_la_cuenta(NEW.factura_proveedor_id, NEW.autorizado_por) THEN
+    RAISE EXCEPTION 'R-CTB-60: % intervino en la cuenta del proveedor; no autoriza el pago de la factura %',
+      NEW.autorizado_por, NEW.factura_proveedor_id;
+  END IF;
+  v_hasta := erp.fn_ctb_espera_de_la_cuenta(NEW.factura_proveedor_id, NEW.monto, NEW.reemplaza_a);
+  IF v_hasta IS NOT NULL THEN
+    RAISE EXCEPTION 'R-CTB-60: la cuenta del proveedor de la factura % cambió; no se le paga hasta %',
+      NEW.factura_proveedor_id, v_hasta;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_pago_proveedor_sin_espera
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_sin_espera();
 
 -- R-CTB-55 · desde el tope, otra persona más
 CREATE OR REPLACE FUNCTION fn_ctb_exige_segunda() RETURNS trigger AS $$

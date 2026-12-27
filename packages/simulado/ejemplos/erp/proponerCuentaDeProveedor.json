@@ -1,0 +1,50 @@
+{
+  "servicio": "erp",
+  "operacion": "proponerCuentaDeProveedor",
+  "metodo": "post",
+  "ruta": "/erp/terceros/{terceroId}/cuentas",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "cuentaId": "cd1b56d9-6ac0-4499-87db-c24037dbeb72"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "cuentaId": "cd1b56d9-6ac0-4499-87db-c24037dbeb72"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "cuentaId": "cd1b56d9-6ac0-4499-87db-c24037dbeb72"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "cuentaId": "cd1b56d9-6ac0-4499-87db-c24037dbeb72"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU102-11",
+        "mensaje": "Cuenta ya propuesta",
+        "detalle": {},
+        "trazaId": "traza-proponerCuentaDeProveedor-rechazo"
+      }
+    }
+  }
+}

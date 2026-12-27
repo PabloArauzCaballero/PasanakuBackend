@@ -111,6 +111,8 @@ de operar publicidad, no solo el ingreso que genera.
 | `segunda_aprobacion_factura` | La otra firma de una compra grande: una persona distinta de todas las demás. |
 | `tope_de_compra` | Desde qué importe una compra lleva dos aprobaciones, y desde qué día rige. |
 | `resolucion_de_tope` | Quién confirmó o descartó un cambio del tope: otra persona que quien lo propuso. |
+| `cuenta_de_proveedor` | La cuenta bancaria donde cobra un proveedor. El número va cifrado y se muestra enmascarado; cambiarla es agregar otra. |
+| `resolucion_de_cuenta_de_proveedor` | Quién confirmó o descartó esa cuenta: otra persona que quien la propuso. Dice desde cuándo se le puede pagar. |
 | `anulacion_de_documento` | Quién pidió anular una factura, un pago, una cuenta por cobrar o un cobro, y por qué. El documento no se toca. |
 | `resolucion_de_anulacion` | Quién la confirmó o la descartó. Una sola por pedido, y la confirma otra persona. |
 | `ejecucion_presupuestaria` | Cuánto gastó cada factura en su partida, y la devolución si la factura se anula. Una vez cada una. |

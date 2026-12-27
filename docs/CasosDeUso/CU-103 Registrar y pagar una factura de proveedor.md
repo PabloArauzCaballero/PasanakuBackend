@@ -134,6 +134,7 @@ export const ErroresCU103 = {
   FALTA_SEGUNDA_APROBACION: 'AP-CU103-14',
   YA_INTERVINO: 'AP-CU103-15',
   PAGO_POR_VOLVER_A_CARGAR: 'AP-CU103-16',
+  PROVEEDOR_EN_ESPERA: 'AP-CU103-17',
 } as const
 ```
 
@@ -155,6 +156,7 @@ export const ErroresCU103 = {
 | `FALTA_SEGUNDA_APROBACION` | Se quiere pagar una factura que llega al tope y espera otra firma |
 | `YA_INTERVINO` | Da la segunda aprobación quien cargó, pidió o aprobó la compra, o dio de alta al proveedor |
 | `PAGO_POR_VOLVER_A_CARGAR` | La factura tiene un pago por volver a cargar y este no dice que lo corrige, o lo dice y no hay ninguno (`R-CTB-57`) |
+| `PROVEEDOR_EN_ESPERA` | La cuenta del proveedor cambió y todavía no pasó la espera (`R-CTB-60`) |
 
 **Listado del backoffice (carril A).** `GET /erp/facturas-de-proveedor` (`listarFacturasDeProveedor`) es la cola de cuentas por pagar, de la emisión más reciente a la más antigua (cursor `(fechaEmision, id)`). Lo pagado, el saldo y el estado se **derivan de `pago_a_proveedor`**, igual que al pagar: la factura es append-only y sus columnas `monto_pagado` y `estado` se quedan como nacieron. `aprobadaPorLaSesion` la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Tesorería la lee con `CONTABILIDAD_ERP_PAGAR` porque paga desde ella. Exige `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`, `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU103-06` y no una lista vacía.
 
@@ -189,7 +191,7 @@ export const ErroresCU103 = {
 ## Restricciones aplicables
 
 `R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11` · `R-CTB-12` · `R-CTB-13` · `R-CTB-55` ·
-`R-CTB-15` · `R-CTB-16` · `R-CTB-51` · `R-CTB-57`
+`R-CTB-15` · `R-CTB-16` · `R-CTB-51` · `R-CTB-57` · `R-CTB-60`
 
 ## Evidencia que deja
 
@@ -199,6 +201,14 @@ export const ErroresCU103 = {
 ## Criterios de aceptación
 
 ```gherkin
+Dada una cuenta confirmada que todavía espera
+Cuando Tesorería paga al proveedor
+Entonces el sistema devuelve PROVEEDOR_EN_ESPERA y no queda pago; cumplida la espera, se paga
+
+Dada una cuenta vigente
+Cuando quiere pagar quien la propuso o quien la confirmó
+Entonces el sistema devuelve MISMO_APROBADOR_Y_PAGADOR; otra persona paga
+
 Dada una factura de antes en dólares
 Cuando Tesorería la paga en dólares
 Entonces se registra el pago aunque hoy se cargue solo en bolivianos
