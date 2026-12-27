@@ -6,6 +6,9 @@ ver() { local m=MAL; echo "${4:-}" | bash pase/pase.sh "$3" > sim/c.log 2>&1; gr
 q() { docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "$1"; }
 filas() { q 'select (select count(*) from identidad.usuario)||$$ personas, $$||(select count(*) from nucleo_financiero.movimiento_contable)||$$ movimientos$$'; }
 apagar() { sed -i 's/ si$/ no/' sim/contenedores; }
+echo "== el bloque suelto de MIRAR.md, como se pega"
+git -C gh.git show guia:docs/trabajo/2026-12-25-d1-pases/MIRAR.md | sed -n '/^```bash$/,/^```$/p' | sed '1d;$d' > sim/mirar-pegado.sh; ls pase/estado | sort > sim/e1; bash sim/mirar-pegado.sh > sim/pegado.log 2>&1
+grep -q '^CAMINO 1' sim/pegado.log && ls pase/estado | sort | cmp -s - sim/e1 && echo "bien dice camino 1 y no anota nada" || { echo "MAL  el bloque suelto"; tail -15 sim/pegado.log; }
 echo "== camino 1"; ver "con TEST andando: camino 1" '^CAMINO 1' mirar; [ ! -e pase/estado/caido ] && echo "bien no se anota caido" || echo "MAL  anoto caido con TEST andando"
 apagar; ver "con TEST caido: camino 1 y lo anota" '^TEST esta caido' mirar
 git -C gh.git update-ref refs/heads/test 507606e4ac2a066f67bc5c350eb34acde8a1a951
