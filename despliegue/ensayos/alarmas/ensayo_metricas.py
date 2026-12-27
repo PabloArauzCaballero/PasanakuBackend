@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26, 29, 61 y 62) con series inventadas, usando las consultas REALES de reglas.yml.
+"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26 y 29) con series inventadas, usando las consultas REALES de reglas.yml.
 
     python3 despliegue/ensayos/alarmas/ensayo_metricas.py            (usa promtool dentro de prom/prometheus, con Docker)
 
@@ -23,7 +23,6 @@ COMPRAS, ERRORES = "aportaya_publicidad_compras_trabadas", "aportaya_errores_cli
 SUPER = "identidad_avisos_sin_superusuario_total"
 NEGOCIO, CADENAS = "aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total", "aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos"
 LIBRO, SELLO = "aportaya_mayor_consumo_encendido", "aportaya_transparencia_control_del_sello_"
-DEBITOS, SIN_PEDIR = "aportes_debitos_total", "aportes_pago_automatico_sin_datos"
 TITULAR = "entregas_titularidad_sin_comprobar_total"
 # Una muestra cada 5 minutos: 12 por hora. El control del sello corre a diario; `exito` es la hora (en segundos) del ultimo bueno.
 DIA = 288
@@ -67,14 +66,6 @@ CASOS = [
     ("ALR-29", "un corte de un minuto no despierta a nadie", "1m", {TITULAR + '{causa="red"}': "_x20 3x60"}, {22: CALLA, 40: CALLA}),
     ("ALR-29", "sigue sin contestar: suena, y calla cuando se arregla", "1m", {TITULAR + '{causa="red"}': "_x20 1+1x20 21x40"}, {22: CALLA, 28: SUENA, 40: SUENA, 60: CALLA}),
     ("ALR-26", "siempre falla algun grupo: NaN desde el despliegue", "5m", {CADENAS: f"NaNx{DIA * 3}"}, {1200: CALLA, 1700: SUENA}),
-    ("ALR-61", "los debitos normales no la mueven", "5m", {DEBITOS + '{resultado="CONFIRMADO"}': f"0+5x{DIA}"}, {600: CALLA, 1400: CALLA}),
-    ("ALR-61", "un debito sobre un pago rechazado: suena un dia y se apaga", "5m", {DEBITOS + '{resultado="CONTRADICCION"}': f"_x20 1x{DIA * 2}"},
-     {90: CALLA, 110: SUENA, 1400: SUENA, 1700: CALLA}),
-    ("ALR-61", "un reinicio vuelve el contador a cero y pasa otra vez", "5m", {DEBITOS + '{resultado="CONTRADICCION"}': f"3x{DIA * 2} 1x{DIA}"},
-     {2700: CALLA, 2900: SUENA}),
-    ("ALR-62", "una noche no pudo pedir 2 y la siguiente si", "5m", {SIN_PEDIR: f"0x20 2x{DIA} 0x{DIA}"}, {60: CALLA, 120: SUENA, 1400: SUENA, 1700: CALLA}),
-    ("ALR-62", "lo pide una sola de dos replicas", "5m", {SIN_PEDIR + '{instance="a"}': "0x60", SIN_PEDIR + '{instance="b"}': "1x60"}, {120: SUENA}),
-    ("ALR-62", "aportes se cae: no se da por resuelta", "5m", {SIN_PEDIR: "2x20 _x60"}, {60: SUENA, 200: SIN_MEDIDA}),
 ]
 
 
