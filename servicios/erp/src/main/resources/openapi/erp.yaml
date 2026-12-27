@@ -103,6 +103,7 @@
 #   AP-CU104-07  CUENTA_YA_ABIERTA            · una factura de publicidad tiene una sola cuenta (R-CTB-30)
 #   AP-CU104-08  CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)
 #   AP-CU104-09  IMPORTE_NO_ADMITIDO          · mayor que cero y hasta dos decimales
+#   AP-CU104-10  CUENTA_POR_CORREGIR          · R-CTB-59: publicidad corrigio su factura y la nota de credito todavia no entro
 #
 # CU-105 · Depreciar un activo fijo
 #   AP-CU105-01  DEPRECIACION_YA_CALCULADA    · ya hay cuota de ese activo en ese mes
