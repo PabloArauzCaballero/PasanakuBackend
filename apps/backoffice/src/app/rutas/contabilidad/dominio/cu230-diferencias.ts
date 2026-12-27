@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
 import { firstValueFrom, type Observable } from 'rxjs'
 import type { CasoContable } from 'clientes/angular/nucleo-financiero/model/casoContable'
-import type { ControlContable } from 'clientes/angular/nucleo-financiero/model/controlContable'
+import type { ControlDelLibro } from 'clientes/angular/nucleo-financiero/model/controlDelLibro'
 import type { PaginaDeCasosContables } from 'clientes/angular/nucleo-financiero/model/paginaDeCasosContables'
 import type { ResultadoDeComparacion } from 'clientes/angular/nucleo-financiero/model/resultadoDeComparacion'
 import type { SalidaControlContable } from 'clientes/angular/nucleo-financiero/model/salidaControlContable'
@@ -11,7 +11,7 @@ import { cargadorPorCursor } from '../../../nucleo/tabla/cursor'
 import type { CargadorDePagina } from '../../../nucleo/tabla/tipos'
 import { aPaginaPorCursor, type CursorErp } from './contrato-erp'
 
-export type { CasoContable, ControlContable, ResultadoDeComparacion }
+export type { CasoContable, ControlDelLibro, ResultadoDeComparacion }
 
 /**
  * CU-230 · el control diario del libro contable y sus casos (`nucleo-financiero.yaml`). La pantalla no calcula ninguna diferencia:
@@ -19,7 +19,7 @@ export type { CasoContable, ControlContable, ResultadoDeComparacion }
  */
 export type PasoDelCaso = 'explicar' | 'devolver' | 'cerrar'
 
-export function crearLecturaDelControl(): () => Promise<ControlContable | null> {
+export function crearLecturaDelControl(): () => Promise<ControlDelLibro | null> {
   const http = inject(HttpClient)
   const url = `${inject(GATEWAY)}/contabilidad/control-diario`
   return async () => (await firstValueFrom(http.get<SalidaControlContable>(url))).control ?? null

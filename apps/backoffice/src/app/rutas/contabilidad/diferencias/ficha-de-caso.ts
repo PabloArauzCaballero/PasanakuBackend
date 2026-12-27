@@ -82,7 +82,8 @@ export class FichaDeCaso {
   protected readonly errorDeNota = computed(() => (this.intentado() && this.faltaNota() ? t.cortito : undefined))
   private readonly enviar = crearPasoDelCaso()
 
-  protected elegir(valor: string): void {
+  protected elegir(valor: string | null): void {
+    if (!valor) return
     this.paso.set(valor as PasoDelCaso)
     this.errorDeEnvio.set(null)
   }

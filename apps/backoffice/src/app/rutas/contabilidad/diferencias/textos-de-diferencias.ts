@@ -8,7 +8,7 @@ export const textosDeDiferencias = {
   nuncaCorrioDetalle: 'Corre todas las madrugadas. Si mañana sigue así, avisale a Sistemas.',
   todoIgual: 'Todo lo que se pudo comparar coincide.',
   hayDiferencias: (n: number) => (n === 1 ? 'Hay 1 diferencia.' : `Hay ${n} diferencias.`),
-  faltaComparar: (n: number) => (n === 1 ? '1 comparación quedó sin dato: no sabemos si coincide.' : `${n} comparaciones quedaron sin dato: no sabemos si coinciden.`),
+  faltaComparar: (n: number) => (n === 1 ? '1 comparación quedó sin dato: no sabemos si da igual.' : `${n} comparaciones quedaron sin dato: no sabemos si dan igual.`),
   soloLasPrimeras: 'Se muestran las primeras 100, con las diferencias adelante.',
   comparaciones: { MASA: 'Cuenta del libro', BILLETERA: 'Billetera', CUSTODIA: 'Custodia' } as Readonly<Record<string, string>>,
   claves: {
@@ -25,6 +25,7 @@ export const textosDeDiferencias = {
   casos: 'Casos',
   sinCasos: 'No hay casos.',
   sinCasosDetalle: 'Cuando una diferencia sigue en dos controles seguidos, aparece acá.',
+  sinCasosConFiltro: 'No hay casos. Con «Quitar filtros» se buscan también los cerrados.',
   ver: 'Ver el caso',
   filtro: 'Qué casos ver',
   estados: { ABIERTO: 'Sin explicar', EXPLICADO: 'Falta cerrar', CERRADO: 'Cerrado' } as Readonly<Record<string, string>>,

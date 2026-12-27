@@ -46,7 +46,7 @@ const EXPORTABLES = [
       <ap-resultado-del-control />
       <h2>{{ t.casos }}</h2>
       @if (hecho(); as paso) { <ap-alerta tono="ok">{{ t.hecho[paso] }}</ap-alerta> }
-      <ap-tabla-por-cursor [titulo]="t.casos" [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="casos" [textoVacio]="t.sinCasos" [explicacionVacio]="t.sinCasosDetalle" ayudaDeBusqueda="Busca en la página cargada.">
+      <ap-tabla-por-cursor [titulo]="t.casos" [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="casos" [textoVacio]="t.sinCasos" [textoSinCoincidencias]="t.sinCasosConFiltro" [explicacionVacio]="t.sinCasosDetalle" ayudaDeBusqueda="Busca en la página cargada.">
         <ng-template #celda let-c let-columna="columna">
           @switch (columna.clave) {
             @case ('clave') { <span class="texto">{{ nombre(c) }}</span> }

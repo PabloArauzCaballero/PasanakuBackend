@@ -7,13 +7,13 @@ import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
-import { crearLecturaDelControl, type ControlContable, type ResultadoDeComparacion } from '../dominio/cu230-diferencias'
+import { crearLecturaDelControl, type ControlDelLibro, type ResultadoDeComparacion } from '../dominio/cu230-diferencias'
 import { leerError } from '../listado/listado-por-cursor'
 import { nombreDeLaClave, textosDeDiferencias } from './textos-de-diferencias'
 
 const t = textosDeDiferencias
 
-type Estado = { tipo: 'cargando' } | { tipo: 'error'; mensaje: string; trazaId?: string } | { tipo: 'listo'; control: ControlContable | null }
+type Estado = { tipo: 'cargando' } | { tipo: 'error'; mensaje: string; trazaId?: string } | { tipo: 'listo'; control: ControlDelLibro | null }
 
 const COLUMNAS: Columna<ResultadoDeComparacion>[] = [
   { clave: 'clave', titulo: 'Qué se comparó' },
@@ -82,7 +82,7 @@ export class ResultadoDelControl {
     this.cargar()
   }
 
-  protected control(): ControlContable | null {
+  protected control(): ControlDelLibro | null {
     const e = this.estado()
     return e.tipo === 'listo' ? e.control : null
   }
