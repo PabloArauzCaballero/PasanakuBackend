@@ -5146,7 +5146,9 @@ END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
 -- R-DES-10 · una orden devuelta se libera solo cuando cada pago hecho o posible tiene su devolucion. Es la unica definicion: la usan
 -- el servicio y el disparador. Pagos hechos: los intentos EXITOSO o las referencias de pago informadas (la de la orden y las que
 -- quedaron en incidencias), lo que sea mas. Pagos posibles: los intentos PENDIENTE y TIMEOUT. Devoluciones: referencias distintas,
--- por el importe de la orden. Un pago informado por otro importe no lo cubre ninguna hasta que una persona cierre su incidencia.
+-- de esta orden y por su importe; la repetida no suma. Un pago informado por otro importe frena por su lado: ninguna devolucion, ni de
+-- mas, lo compensa, hasta que una persona cierre su incidencia. La cuenta es greatest(hechos + posibles - devoluciones, 0) + los de
+-- otro importe abiertos.
 CREATE OR REPLACE FUNCTION entregas.fn_des_pagos_sin_devolver(p_orden UUID, p_devolucion TEXT) RETURNS INTEGER AS $$
   WITH orden AS (
     SELECT o.id, o.entrega_id, o.referencia_proveedor, o.devolucion_ref FROM entregas.orden_desembolso o WHERE o.id = p_orden

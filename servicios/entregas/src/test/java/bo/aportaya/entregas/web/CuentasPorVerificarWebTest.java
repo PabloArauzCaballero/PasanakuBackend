@@ -44,6 +44,9 @@ class CuentasPorVerificarWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada confirmadas;
+
+    @MockitoBean
     private CU18ListarCuentasPorVerificar porVerificar;
 
     @MockitoBean

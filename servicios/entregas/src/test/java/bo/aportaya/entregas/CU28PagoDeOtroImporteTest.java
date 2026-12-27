@@ -109,7 +109,6 @@ class CU28PagoDeOtroImporteTest extends EscenarioDeDevolucion {
                 """
                 SELECT count(*)::int FROM entregas.incidencia_entrega WHERE entrega_id = ? AND estado = ?
                    AND evidencias -> 0 ->> 'referenciaProveedor' LIKE 'OTRO-%'""",
-                c.entregaId(),
-                estado);
+                c.entregaId(), estado);
     }
 }

@@ -47,7 +47,8 @@ public class DevolucionDelBanco {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(DevolucionDelBanco.class);
 
-    private static final String CON_OTRO_PAGO = "devolvio la plata de un pago y hay otro, hecho o posible, sin su devolucion";
+    private static final String CON_OTRO_PAGO =
+            "devolvio la plata de un pago y hay otro, hecho o posible, sin su devolucion";
     private static final String CUBIERTO = "Cada pago de la orden, hecho o posible, tiene su devolucion.";
 
     public enum Resultado {
@@ -149,8 +150,7 @@ public class DevolucionDelBanco {
     private Salida deshacer(
             DSLContext dsl, Orden orden, Entrega entrega, Entrada entrada, ContextoSesion ctx, OffsetDateTime ahora) {
         if (devoluciones.pagosSinDevolver(dsl, orden.id(), entrada.referencia()) > 0) {
-            return conciliar(
-                    dsl, orden, entrada, RetencionDeOrdenRepositorio.TIPO_CONTRADICCION, CON_OTRO_PAGO, ahora);
+            return conciliar(dsl, orden, entrada, RetencionDeOrdenRepositorio.TIPO_CONTRADICCION, CON_OTRO_PAGO, ahora);
         }
         String motivo = marcar(dsl, orden, entrada, ahora);
         boolean movida = entregas.cambiarEstado(

@@ -227,6 +227,12 @@ class CU28DevolucionDelBancoTest extends EscenarioDeDevolucion {
 
         assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE entregas.orden_desembolso SET estado = 'DEVUELTA_POR_BANCO' WHERE id = ?", orden))
+                .as("sin devolucion que cubra el pago")
+                .hasMessageContaining("R-DES-10");
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        "UPDATE entregas.orden_desembolso SET estado = 'DEVUELTA_POR_BANCO', devolucion_ref = 'DEV-8' WHERE id = ?",
+                        orden))
+                .as("con la referencia, pero sin fecha ni motivo")
                 .hasMessageContaining("ck_orden_desembolso_devuelta");
         devolucion(orden, "DEV-9", "CUENTA_CERRADA", "6000.00");
         assertThatThrownBy(() -> dslFixtura.execute(

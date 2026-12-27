@@ -44,13 +44,20 @@ Se trasladan solo los commits propios de cada pedido, adaptados a lo que la base
 - **Pago hecho**: un intento exitoso o una referencia de pago informada por el banco, aunque no tenga su intento. Si las dos cuentas
   no coinciden, vale la mayor.
 - **Pago posible**: un intento del que no se sabe si pagó (pendiente o sin respuesta).
-- **Devolución**: una referencia de devolución distinta, por el importe de la orden. La repetida no cuenta dos veces. La de otro importe
-  no cubre nada, y un pago de otro importe no lo cubre ninguna hasta que una persona cierre su incidencia.
+- **Devolución**: una referencia de devolución distinta, de esa orden y por su importe. No cuentan la repetida, la que vino por otro
+  importe (tampoco si después dice el de la orden) ni la que el banco ya usó en otra orden: esas quedan para conciliar.
+- **Pago de otro importe**: frena por su lado. Ninguna devolución lo compensa, aunque lleguen de más; lo cierra solo una persona.
+
+La cuenta es `máximo(hechos + posibles − devoluciones, 0) + pagos de otro importe sin cerrar`, y se libera con cero.
+
+El aviso del banco trae la orden, el importe y la referencia de la devolución, pero no la del pago que devuelve. Por eso una
+devolución se empareja con su pago por la orden y el importe, una a una.
 
 La cuenta se define una sola vez, en `entregas.fn_des_pagos_sin_devolver`. La usan el servicio, para decidir, y el disparador, para
 impedir. Mientras falte una devolución no se libera ni se resuelve sola ninguna incidencia: una orden sin confirmar queda `RETENIDA`; una
 confirmada sigue `ACREDITADA`, con la entrega cobrada. `CU28CadaPagoConSuDevolucionTest` recorre la tabla: 0, 1 y 2 pagos; 0, 1 y 2
-devoluciones; con y sin un intento sin desenlace; y los dos órdenes de llegada.
+devoluciones; con y sin un intento sin desenlace; y los dos órdenes de llegada. `CU28PagoDeOtroImporteTest` recorre un pago de otro
+importe con 0, 1 y 2 devoluciones, la repetida y la de otra orden.
 
 En `nucleo-financiero`, el contra-asiento de la devolución se anota como devolución de su movimiento (R-BIL-51) en la misma transacción.
 

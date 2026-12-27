@@ -130,7 +130,8 @@ public class DevolucionRepositorio {
                  WHERE estado IN ('ABIERTA', 'EN_GESTION', 'ESCALADA')
                    AND evidencias @> jsonb_build_array(jsonb_build_object('ordenId', ?::text))
                    AND (tipo IN ('DESEMBOLSO_RECHAZADO', 'CUENTA_DESTINO_NO_VERIFICADA', 'ENTREGA_DUPLICADA')
-                        OR evidencias @> '[{"hecho": "DEVOLUCION"}]')""",
+                        OR evidencias @> '[{"hecho": "DEVOLUCION"}]')
+                   AND NOT evidencias @> '[{"hecho": "PAGO_DE_OTRO_IMPORTE"}]'""",
                 resolucion,
                 ahora,
                 ordenId.toString());

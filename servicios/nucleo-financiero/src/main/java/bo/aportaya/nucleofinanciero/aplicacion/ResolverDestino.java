@@ -57,7 +57,8 @@ public class ResolverDestino {
                     CodigoError.de(12, 20),
                     "Hay mas de una persona con ese nombre en tus grupos. No se mando nada: elegila de la lista del grupo.");
         }
-        // {@code grupos} no cuenta a quien pregunta: si no hay nadie mas, se mira si el nombre es el suyo para decirselo.
+        // {@code grupos} no cuenta a quien pregunta: si no hay nadie mas, se mira si el nombre es el suyo para
+        // decirselo.
         var usuario = porParticipacion || companero.usuario().isPresent()
                 ? companero.usuario()
                 : afuera.usuarioDelAlias(valor).filter(ctx.usuarioId()::equals);

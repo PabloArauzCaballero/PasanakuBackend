@@ -151,7 +151,8 @@ class HechosPorHttpAliasTest {
     void companeroSinRespuesta() {
         respuesta = "{}";
         for (var como : ComoSeLoElige.values()) {
-            String valor = como == ComoSeLoElige.ALIAS ? "Ana" : UUID.randomUUID().toString();
+            String valor =
+                    como == ComoSeLoElige.ALIAS ? "Ana" : UUID.randomUUID().toString();
             for (int fallo : new int[] {200, 500, 503, 401, 403, 429}) {
                 estado = fallo;
                 assertThatThrownBy(() -> hechos.companero(como, valor))
