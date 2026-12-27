@@ -58,6 +58,7 @@ public class PagoAutomaticoDiario {
             var ctx = ContextoSesion.deSistema(
                     PROCESO, new Traza(UUID.randomUUID().toString()));
             if (!ajenos.conectado()) {
+                sinDatos.set(0);
                 int apagadas = apagar.correr(ctx);
                 if (apagadas > 0) {
                     LOG.warn("pago automatico · no esta conectado: apagado y avisado a {} participacion(es)", apagadas);
@@ -74,6 +75,8 @@ public class PagoAutomaticoDiario {
                     r.fallidas());
             sinDatos.set(r.sinDatos() + r.fallidas());
         } catch (RuntimeException fallo) {
+            // No se sabe cuantas quedaron sin pedir: que se note igual (ALR-62).
+            sinDatos.accumulateAndGet(1, Math::max);
             LOG.warn("pago automatico · la corrida fallo: {}", fallo.getClass().getSimpleName());
         }
     }

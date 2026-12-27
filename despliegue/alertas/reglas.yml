@@ -881,6 +881,43 @@ reglas:
     evidencia: |
       SELECT cuantos FROM aportes.fn_ops_accesos_de_negocio_sin_avisar()
 
+  - id: ALR-61
+    nombre: cuota_debitada_sin_figurar_pagada
+    aviso: "Se debitó una cuota cuyo pago figura rechazado. Alguien pagó y la cuota no lo muestra: seguí el procedimiento."
+    enlace: /tablero
+    descripcion: >-
+      En las ultimas 24 horas nucleo-financiero aviso el debito de un pago que en aportes ya figuraba rechazado. La plata salio y la
+      cuota sigue pendiente.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_CUOTA_DEBITADA_SIN_PAGAR
+    runbook: docs/operacion/alarmas/ALR-61-cuota-debitada-sin-figurar-pagada.md
+    fuente: prometheus
+    # Contador: suena 24 horas desde cada aumento. La resta con `offset`, como en ALR-17 y ALR-24.
+    detector: |
+      ceil(sum((aportes_debitos_total{resultado="CONTRADICCION"} - aportes_debitos_total{resultado="CONTRADICCION"} offset 24h) >= 0 or aportes_debitos_total{resultado="CONTRADICCION"}) > 0)
+
+  - id: ALR-62
+    nombre: pago_automatico_sin_pedir
+    aviso: "Hay cuotas con pago automático que no se pudieron pedir. Esas personas creen que se pagan solas: hay que resolverlo hoy."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      La ultima corrida del pago automatico (00:30, La Paz) no pudo pedir una o mas cuotas: grupos no contesto, el pedido fallo o la
+      corrida no termino. Se vuelve a intentar a la noche siguiente si la cuota sigue en gracia.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_PAGO_AUTOMATICO_SIN_PEDIR
+    runbook: docs/operacion/alarmas/ALR-62-pago-automatico-sin-pedir.md
+    fuente: prometheus
+    # Vale hasta la corrida siguiente; un reinicio de aportes la vuelve a cero. Maximo entre replicas: corre una sola.
+    requiere: count(last_over_time(aportes_pago_automatico_sin_datos[15m]))
+    detector: |
+      max(last_over_time(aportes_pago_automatico_sin_datos[15m]) > 0)
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:
