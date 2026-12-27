@@ -80,7 +80,7 @@ class TablaDeMovimientos extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final hablado =
-        '${_fecha(m.registradoEn)}, ${m.glosa}, ${entra ? 'entrada' : 'salida'}, '
+        '${_fecha(m.registradoEn)}, ${m.descripcion ?? m.glosa}, ${entra ? 'entrada' : 'salida'}, '
         '${entra ? '' : 'menos '}${formatearMonto(monto: absoluto, moneda: m.monto.moneda.value)}';
     return TableRow(
       decoration: separador,
@@ -103,7 +103,7 @@ class TablaDeMovimientos extends StatelessWidget {
         celda(
           ExcludeSemantics(
             child: Text(
-              m.glosa,
+              m.descripcion ?? m.glosa,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Tipo.cuerpo.copyWith(color: t.text),

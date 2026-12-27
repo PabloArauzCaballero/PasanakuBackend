@@ -126,6 +126,16 @@ class _Servidor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (!options.path.endsWith('/invitaciones')) return handler.next(options);
+    // La lista de «Invitaciones sin usar» no es parte de estos casos: vacía.
+    if (options.method == 'GET') {
+      return handler.resolve(
+        Response<Object>(
+          requestOptions: options,
+          statusCode: 200,
+          data: const {'invitaciones': <Object>[]},
+        ),
+      );
+    }
     final (estado, codigo) = respuestas[telefonos.length];
     telefonos.add(
       (jsonDecode(options.data as String) as Map)['telefonoInvitado'],

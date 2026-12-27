@@ -67,10 +67,18 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.53.0
+  version: 3.55.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.55.0 (2026-12-27) · ADITIVO (condicion 194). `cerrarClaveDeBilletera` y `cerrarClaveDeRetiroDeSocio`: quien no recibio respuesta
+    pregunta con la misma `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Toda operacion con una clave cerrada
+    responde 409 AP-CU00-06, y ese rechazo es definitivo: se puede empezar de nuevo con otra clave.
+
+    3.54.0 (2026-12-27) · RECLAMO DE ENTREGA (R-BIL-40), aditivo y solo para `SERVICIO_PUBLICIDAD`: `congelarRetencionDeCompra` y
+    `resolverReclamoDeCompra`. Con el reclamo abierto la retencion no vence, y `liberarRetencionDeCompra` responde AP-CU13-15;
+    `marcarEjecucionPendiente` y `pagarAlAliado` siguen y cierran el reclamo. Ninguna compra sin reclamo cambia.
 
     3.53.0 (2026-12-27) · ADITIVO. `consultarTitularDeRetiroPendiente` (sobre que negocio se declara, con rastro) y
     `RetiroPendiente.propuestaPropia`, para no ofrecer la segunda firma a quien puso la primera. Aditivo.
@@ -976,7 +984,76 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU13-03 RETENCION_YA_EJECUTADA (o entrega ya confirmada) · AP-CU13-05 MOTIVO_INCOMPATIBLE
-          # AP-CU13-09 SOLO_SERVICIO
+          # AP-CU13-09 SOLO_SERVICIO · AP-CU13-15 COMPRA_EN_RECLAMO (3.54.0)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/reclamo:
+    post:
+      operationId: congelarRetencionDeCompra    # CU-13 / CU-139
+      summary: Deja quieta la plata de una compra mientras hay un reclamo de entrega
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403)
+        cuando el negocio dice que entrego y el cliente no lo confirma. Con el reclamo abierto la retencion no vence y no se
+        cancela (R-BIL-40); sigue VIGENTE. Solo una `COMPRA_A_ALIADO` vigente, sin vencer y sin la entrega confirmada.
+        Repetirlo con el mismo `reclamoId` responde igual.
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReclamoDeCompra' }
+      responses:
+        '200':
+          description: Congelada (o ya lo estaba por ese mismo reclamo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaReclamoDeCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 vencida, entregada o cerrada · AP-CU13-05 · AP-CU13-09 · AP-CU13-14 RECLAMO_DE_OTRA_COMPRA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/reclamo/resolucion:
+    post:
+      operationId: resolverReclamoDeCompra      # CU-13 / CU-139
+      summary: Paga la compra al negocio o la devuelve al cliente, segun lo que decidio soporte
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` con la decision de una persona. `NEGOCIO` hace el mismo pago que
+        `pagarAlAliado`: asiento, comision e idempotencia. `CLIENTE` libera la retencion: la plata vuelve a su disponible, el
+        mayor no cambia y `retencion_liberada` sale con `motivo` RECLAMO_RESUELTO. Ocurre una sola vez: repetir la misma
+        decision responde igual y la contraria, AP-CU13-03. Si antes se entrego con el codigo, el reclamo ya quedo resuelto a
+        favor del negocio. Si `tarifas` no responde, no se paga y el reclamo sigue abierto (AP-CU13-11).
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeReclamo' }
+      responses:
+        '200':
+          description: Resuelto (o la misma respuesta si se repite). Sin saldos de la persona.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaReclamoDeCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 ya resuelto al reves · AP-CU13-05 · AP-CU13-09 · AP-CU13-11 · AP-CU13-14 RECLAMO_DE_OTRA_COMPRA
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -1182,6 +1259,43 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
           description: Sin AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/{cuentaId}/claves/cierre:
+    post:
+      operationId: cerrarClaveDeBilletera       # CU-11 / CU-12 (3.36.0)
+      summary: Que paso con un retiro, una transferencia o un pago que no contesto
+      description: >-
+        `Idempotency-Key` es la del pedido original, no una nueva. PREGUNTAR CIERRA: si no se hizo, ya no se puede hacer. Por eso se
+        pregunta recien pasados 60 segundos del ultimo envio, cuando no puede quedar ninguno en curso. No mueve plata. La clave de
+        otra persona contesta igual que una que no existe. Repetirla contesta lo mismo.
+      parameters:
+        - { name: cuentaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCierreDeClave' }
+      responses:
+        '200':
+          description: >-
+            HECHA: existio, y `estado` dice como esta. En RECHAZADA o REVERSADA la plata volvio: no es «salio». CERRADA: no se hizo y ya
+            no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-06.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeClave' }
+        '409':
+          description: AP-CU00-02 · se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: AP-CU11-16 · la billetera no existe o no es tuya
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -3349,6 +3463,45 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billeteras-de-socio/{socioId}/retiros/claves/cierre:
+    post:
+      operationId: cerrarClaveDeRetiroDeSocio   # CU-149 (3.36.0)
+      summary: Que paso con un retiro del negocio que no contesto
+      description: >-
+        Como `cerrarClaveDeBilletera`, para el retiro del negocio. Mismo permiso que pedirlo: solo ADMIN. Funciona aunque los retiros
+        esten apagados. Un negocio sin billetera no pudo pedir ninguno: 422 AP-CU11-01.
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: >-
+            HECHA: existio, y `estado` dice como esta. En RECHAZADA o REVERSADA la plata volvio: no es «salio». CERRADA: no se hizo y ya
+            no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-06.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeClave' }
+        '409':
+          description: AP-CU00-02 · se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { description: No representa al socio (o no existe) }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin PORTAL_SOCIO · AP-CU149-02 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /billeteras-de-socio/{socioId}/retiros/enviados:
     get:
       operationId: consultarRetirosEnviadosDesde  # CU-149 (3.34.0)
@@ -4224,6 +4377,31 @@ components:
         retencionId:   { type: string, format: uuid }
         montoAlAliado: { $ref: '#/components/schemas/Dinero' }
         comision:      { $ref: '#/components/schemas/Dinero' }
+    EntradaReclamoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [reclamoId]
+      properties:
+        reclamoId: { type: string, format: uuid }
+    EntradaResolucionDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, aFavorDe]
+      properties:
+        reclamoId: { type: string, format: uuid }
+        aFavorDe:  { type: string, enum: [NEGOCIO, CLIENTE] }
+    SalidaReclamoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [retencionId, reclamoId]
+      properties:
+        retencionId: { type: string, format: uuid }
+        reclamoId:   { type: string, format: uuid }
+        aFavorDe:
+          type: string
+          enum: [NEGOCIO, CLIENTE]
+          description: Solo con el reclamo ya resuelto.
+        resueltoEn: { type: string, format: date-time }
     EntradaAcreditacionRescate:
       type: object
       additionalProperties: false
@@ -4746,6 +4924,10 @@ components:
         saldoDisponiblePosterior: { $ref: '#/components/schemas/Dinero' }
         saldoRetenidoPosterior: { $ref: '#/components/schemas/Dinero' }
         glosa: { type: string, maxLength: 160 }
+        descripcion:
+          type: string
+          maxLength: 200
+          description: Que fue el movimiento, dicho para la persona (la misma frase del extracto PDF y CSV). Es lo que se muestra.
         registradoEn: { type: string, format: date-time }
     PaginaDeOperacionesConfirmadas:
       type: object
@@ -5029,6 +5211,25 @@ components:
         destinoEnmascarado: { type: [string, 'null'], maxLength: 30 }
         solicitadoEn: { type: string, format: date-time }
         pagadoEn: { type: [string, 'null'], format: date-time }
+    EntradaCierreDeClave:
+      type: object
+      additionalProperties: false
+      required: [operacion]
+      properties:
+        operacion: { type: string, enum: [RETIRO, TRANSFERENCIA, PAGO_QR] }
+    CierreDeClave:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [HECHA, CERRADA] }
+        operacionId: { type: [string, 'null'], format: uuid, description: El retiro o el comprobante; solo si HECHA }
+        estado:
+          type: [string, 'null']
+          description: >-
+            El del retiro (AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA) o el del movimiento (APLICADA, REVERSADA); solo si HECHA
+        monto: { $ref: '#/components/schemas/Dinero' }
+        hechaEn: { type: [string, 'null'], format: date-time }
     PaginaDeRetirosEnviados:
       type: object
       additionalProperties: false

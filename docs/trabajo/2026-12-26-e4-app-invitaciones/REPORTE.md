@@ -1,4 +1,6 @@
-> **AVANCE: 6 / 8 — 75 %.**
+> **AVANCE: 8 / 8 — 100 %.**
+>
+> Actualizado el 2026-12-27: GET de invitaciones sin usar (grupos 3.20.0) y su lista en la app, con pruebas de servidor y de pantalla en verde y capturas miradas. H1.S1.M6 hecho por decisión de la coordinadora: botón «Invitar a un número» desde el grupo. Las secciones de abajo describen el estado anterior; el detalle vigente está en [el reporte del cierre](../2026-12-27-cierre-ramas/REPORTE.md).
 
 # Reporte — Invitaciones en la app (309, 311, 312)
 

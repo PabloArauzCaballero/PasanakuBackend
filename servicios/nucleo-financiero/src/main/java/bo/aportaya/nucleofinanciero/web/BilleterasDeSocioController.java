@@ -4,12 +4,14 @@ import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CerrarClaveDeRetiro;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarRetirosEnviados;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.web.ErroresDeSocios;
 import bo.aportaya.nucleofinanciero.socios.web.RespuestasDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.BilleterasDeSocioApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.BilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.CierreDeClave;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaBancariaDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCuentaBancariaDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRetiroDeSocio;
@@ -57,6 +59,7 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     private final ObjectProvider<BanderaDeRetirosDeSocio> bandera;
     private final ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.EmitirQrDeNegocio> qr;
     private final ObjectProvider<ConsultarRetirosEnviados> enviados;
+    private final ObjectProvider<CerrarClaveDeRetiro> cierres;
 
     public BilleterasDeSocioController(
             SesionDeLaPeticion sesion,
@@ -65,7 +68,9 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
             ObjectProvider<CU149RetirarSaldoDelSocio> retiros,
             ObjectProvider<BanderaDeRetirosDeSocio> bandera,
             ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.EmitirQrDeNegocio> qr,
-            ObjectProvider<ConsultarRetirosEnviados> enviados) {
+            ObjectProvider<ConsultarRetirosEnviados> enviados,
+            ObjectProvider<CerrarClaveDeRetiro> cierres) {
+        this.cierres = cierres;
         this.enviados = enviados;
         this.sesion = sesion;
         this.billetera = billetera;
@@ -149,6 +154,14 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
         var pagina = retiros.getObject()
                 .listar(socioId, limite == null ? 20 : limite, Optional.ofNullable(cursor), sesion.actual());
         return ResponseEntity.ok(RespuestasDeSocio.retiros(pagina));
+    }
+
+    @Override
+    @Permiso("PORTAL_SOCIO")
+    public ResponseEntity<CierreDeClave> cerrarClaveDeRetiroDeSocio(UUID socioId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-149", "cierre-de-clave");
+        return ResponseEntity.ok(RutasDeRetirosPropios.cierre(
+                cierres.getObject().cerrar(socioId, idempotencyKey.toString(), sesion.actual())));
     }
 
     @Override

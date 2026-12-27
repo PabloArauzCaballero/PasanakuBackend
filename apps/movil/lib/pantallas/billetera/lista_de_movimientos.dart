@@ -106,7 +106,7 @@ class FilaDeMovimiento extends StatelessWidget {
     final crudo = movimiento.monto.monto;
     final absoluto = crudo.startsWith('-') ? crudo.substring(1) : crudo;
     return diseno.FilaDeMovimiento(
-      concepto: movimiento.glosa,
+      concepto: movimiento.descripcion ?? movimiento.glosa,
       // El signo lo da `sentido`; `Dinero` admite «-» y el contrato no dice si viene, así que
       // se normaliza para no escribir nunca «--».
       monto: esCredito ? absoluto : '-$absoluto',
@@ -116,7 +116,7 @@ class FilaDeMovimiento extends StatelessWidget {
       onTap: () => verMovimientoYPedirAyuda(
         context,
         movimientoId: movimiento.id,
-        concepto: movimiento.glosa,
+        concepto: movimiento.descripcion ?? movimiento.glosa,
         importe:
             '${esCredito ? '+' : '\u2212'}${formatearMonto(monto: absoluto, moneda: movimiento.monto.moneda.value)}',
         cuando: Fecha.formatear(movimiento.registradoEn.toIso8601String()),

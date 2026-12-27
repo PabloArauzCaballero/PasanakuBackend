@@ -4,11 +4,11 @@ package bo.aportaya.nucleofinanciero.dominio;
  * Que fue cada movimiento, dicho para la persona. La glosa del libro lleva identificadores internos; la unica que se muestra
  * es la de una transferencia, porque es el concepto que alguien escribio para que el otro lo lea.
  */
-final class DescripcionDeMovimiento {
+public final class DescripcionDeMovimiento {
 
     private DescripcionDeMovimiento() {}
 
-    static String de(String tipo, boolean credito, String glosa) {
+    public static String de(String tipo, boolean credito, String glosa) {
         return switch (tipo) {
             case "RECARGA" -> "Depósito a tu cuenta";
             case "RETIRO" -> "Retiro a tu banco";

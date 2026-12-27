@@ -194,11 +194,13 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
                                 bob("500.00"),
                                 bob("0.00"),
                                 "Recarga",
+                                "Depósito a tu cuenta",
                                 OffsetDateTime.of(2026, 10, 17, 12, 0, 0, 0, ZoneOffset.UTC)))));
 
         mvc.perform(get("/billetera/{id}/movimientos", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.movimientos[0].monto.monto").value("500.00"));
+                .andExpect(jsonPath("$.movimientos[0].monto.monto").value("500.00"))
+                .andExpect(jsonPath("$.movimientos[0].descripcion").value("Depósito a tu cuenta"));
         mvc.perform(get("/billetera/{id}/movimientos", CUENTA)
                         .param("limite", "101")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))

@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.DescripcionDeMovimiento;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
@@ -81,9 +82,12 @@ public class ConsultarMovimientosBilletera {
                         reloj.ahora().atOffset(ZoneOffset.UTC),
                         "CU-13: movimientos de otra persona (BILLETERA_VER_TERCEROS)");
             }
+            var recientes = movimientos.recientes(dsl, cuenta.id(), cuenta.moneda(), cantidad);
+            var tipos = movimientos.tiposDe(
+                    dsl, recientes.stream().map(m -> m.id()).toList());
             return new Salida(
                     cuenta.id(),
-                    movimientos.recientes(dsl, cuenta.id(), cuenta.moneda(), cantidad).stream()
+                    recientes.stream()
                             .map(m -> new Movimiento(
                                     m.id(),
                                     m.sentido(),
@@ -91,6 +95,8 @@ public class ConsultarMovimientosBilletera {
                                     m.saldoDisponiblePosterior(),
                                     m.saldoRetenidoPosterior(),
                                     m.glosa(),
+                                    DescripcionDeMovimiento.de(
+                                            tipos.getOrDefault(m.id(), ""), "CREDITO".equals(m.sentido()), m.glosa()),
                                     m.registradoEn()))
                             .toList());
         });
@@ -106,5 +112,6 @@ public class ConsultarMovimientosBilletera {
             Dinero saldoDisponiblePosterior,
             Dinero saldoRetenidoPosterior,
             String glosa,
+            String descripcion,
             OffsetDateTime registradoEn) {}
 }
