@@ -87,13 +87,7 @@ abstract class RutasDeEtapas extends RutasDeCalificaciones {
      */
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({
-        "SOPORTE",
-        "SOLICITUD_INGRESO_VER",
-        "SOLICITUD_INGRESO_RESOLVER",
-        "AUDITORIA_LEER",
-        "SERVICIO_GRUPOS"
-    })
+    @PermisoAlternativo({"SOLICITUD_INGRESO_VER", "SOLICITUD_INGRESO_RESOLVER", "AUDITORIA_LEER", "SERVICIO_GRUPOS"})
     public ResponseEntity<List<EtapaDelCatalogo>> listarEtapas() {
         Traza.marcarCasoDeUso("ETAPAS", "catalogo");
 

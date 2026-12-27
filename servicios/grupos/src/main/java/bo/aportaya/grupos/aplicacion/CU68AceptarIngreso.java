@@ -102,7 +102,7 @@ public class CU68AceptarIngreso {
     }
 
     private static void exigirBackoffice(ContextoSesion ctx) {
-        if (!"BACKOFFICE".equals(ctx.rol()) && !"ADMIN_PLATAFORMA".equals(ctx.rol())) {
+        if (!"BACKOFFICE".equals(ctx.rol())) {
             throw error("Solo backoffice puede resolver la admisión.");
         }
     }
@@ -215,7 +215,7 @@ public class CU68AceptarIngreso {
     public List<DecisionDeIngreso> historial(UUID solicitudId, ContextoSesion ctx, String ipOrigen) {
         return datos.conContexto(ctx, dsl -> {
             var solicitud = admision.ver(dsl, solicitudId);
-            boolean backoffice = "BACKOFFICE".equals(ctx.rol()) || "ADMIN_PLATAFORMA".equals(ctx.rol());
+            boolean backoffice = "BACKOFFICE".equals(ctx.rol());
             if (!backoffice && !admision.esAdministrador(dsl, solicitud.grupoId(), ctx.usuarioId())) {
                 throw error("El expediente de decisión requiere permisos de revisión.");
             }
