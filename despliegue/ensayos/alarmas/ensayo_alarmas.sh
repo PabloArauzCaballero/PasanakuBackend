@@ -4,7 +4,7 @@
 #   bash C:/Users/Usuario/.claude/ram-guard/heavy.sh bash despliegue/ensayos/alarmas/ensayo_alarmas.sh
 #
 # PostgreSQL desechable en Docker (127.0.0.1:${PUERTO}, 5439 por omision), con el esquema real.
-# Fases: (0) en orden no suena nada; (1) se inyectan los seis incidentes y suenan las seis,
+# Fases: (0) recien creada suenan solo las tres que avisan que algo no empezo, y en orden no suena nada; (1) se inyectan los seis incidentes y suenan las seis,
 # cada una con su responsable por rol y el cuerpo de notificacion que `notificaciones` espera;
 # (2) una alarma abierta no se repite en el registro; (3) se responde segun el procedimiento y las
 # seis se resuelven, con su duracion; (4) sin nadie a quien avisar la alarma falla en voz alta.
@@ -78,6 +78,21 @@ VALUES (uuid_in(md5('s2:otorgante')::cstring), 'S2OTORGANTE', 'Sintetico', 'Otor
 INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)
 SELECT uuid_in(md5('s2:' || r.codigo)::cstring), r.id, 'GLOBAL', uuid_in(md5('s2:otorgante')::cstring), now()
   FROM identidad.rol r WHERE r.codigo IN ('TESORERIA','OFICIAL_CUMPLIMIENTO','SOPORTE','RESPONSABLE_SEGURIDAD');
+SQL
+
+paso "F1 una base recien creada: suenan SOLO las tres que avisan que algo no empezo a funcionar"
+# Es lo que dicen sus reglas: ALR-06 (nadie de seguridad confirmo su correo), ALR-25 (nunca se cargo una cotizacion) y ALR-28 (el
+# control de saldos nunca corrio). En su propio registro: el de las fases siguientes empieza en orden.
+: > "$TMP/f1-recien-creada.jsonl"
+alarmas --registro "$TMP/f1-recien-creada.jsonl" > "$TMP/f1.txt" 2>&1
+SUENAN="$(sed -n 's/^\[\(ALR-[0-9]*\)\].*DISPARADA.*/\1/p' "$TMP/f1.txt" | sort | tr '\n' ' ')"
+[ "$SUENAN" = "ALR-06 ALR-25 ALR-28 " ] && echo "   OK $SUENAN" || falla "F1: en una base recien creada debian sonar ALR-06 ALR-25 ALR-28 y sonaron: $SUENAN"
+sql <<'SQL'
+-- Lo que un entorno en marcha ya tiene. Todo es sintetico: la cotizacion no es la del Banco Central.
+UPDATE identidad.usuario SET correo_verificado_en = now() WHERE nombres = 'Sintetico';
+INSERT INTO catalogo.tipo_cambio (moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en)
+VALUES ('USD', 'BOB', (now() AT TIME ZONE 'America/La_Paz')::date, 1, 'BCB', 'ensayo-sintetico', now());
+INSERT INTO nucleo_financiero.control_saldo_contable (corrido_en, cuentas_revisadas, cuentas_distintas, detalle) VALUES (now(), 0, 0, '[]');
 SQL
 
 paso "F1 todo en orden: no debe sonar nada (una operacion anterior a la vigencia de los umbrales es un dato, no una alarma)"

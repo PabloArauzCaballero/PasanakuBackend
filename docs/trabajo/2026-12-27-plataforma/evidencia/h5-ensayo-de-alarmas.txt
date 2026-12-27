@@ -1,0 +1,34 @@
+Ensayo de alarmas · 2026-12-27
+
+Antes: FAIL. En una base recien creada suenan ALR-06, ALR-25 y ALR-28, como dicen sus reglas; el ensayo llamaba a eso «todo en orden».
+Ahora comprueba que en esa base suenen solo esas tres, le carga lo que un entorno en marcha ya tiene y sigue. Ninguna alarma se toco.
+
+$ PYTHON=python3 bash despliegue/ensayos/alarmas/ensayo_alarmas.sh
+== F0 base desechable con el esquema real y los catalogos
+== F1 una base recien creada: suenan SOLO las tres que avisan que algo no empezo a funcionar
+   OK ALR-06 ALR-25 ALR-28 
+== F1 todo en orden: no debe sonar nada (una operacion anterior a la vigencia de los umbrales es un dato, no una alarma)
+   OK rc=0
+== F2 INYECCION de los seis incidentes
+== F3 el responsable por rol, el escalamiento y el cuerpo de la notificacion
+   EntradaNotificacion exige ['datos', 'destinatarioId', 'evento']; alarmas registradas: 6
+== F4 una alarma abierta NO se repite en el registro (se informa como vigente)
+== F5 RESPUESTA segun los procedimientos (docs/operacion/alarmas/*) y resolucion
+== F6 sin nadie a quien avisar la alarma FALLA en voz alta (rc=4), no calla
+   OK rc=4 (alarma sin destinatario)
+== REGISTRO DE RESPUESTA (alarmas.jsonl, resumido)
+   07:44:15 DISPARADA ALR-01 CRITICA  conteo=1 avisado_a=TESORERIA procedimiento=docs/operacion/alarmas/ALR-01-brecha-de-caja.md
+   07:44:16 DISPARADA ALR-02 ALTA     conteo=1 avisado_a=SOPORTE procedimiento=docs/operacion/alarmas/ALR-02-atraso-de-aportes.md
+   07:44:16 DISPARADA ALR-03 ALTA     conteo=4 avisado_a=RESPONSABLE_SEGURIDAD procedimiento=docs/operacion/alarmas/ALR-03-cola-detenida.md
+   07:44:17 DISPARADA ALR-04 CRITICA  conteo=1 avisado_a=TESORERIA procedimiento=docs/operacion/alarmas/ALR-04-conciliacion-vencida.md
+   07:44:17 DISPARADA ALR-07 CRITICA  conteo=1 avisado_a=OFICIAL_CUMPLIMIENTO procedimiento=docs/operacion/alarmas/ALR-07-control-de-operaciones.md
+   07:44:19 DISPARADA ALR-54 CRITICA  conteo=1 avisado_a=RESPONSABLE_SEGURIDAD procedimiento=docs/operacion/alarmas/ALR-54-caso-retenido.md
+   07:44:24 RESUELTA  ALR-01 duracion=8.9 s
+   07:44:24 RESUELTA  ALR-02 duracion=8.7 s
+   07:44:25 RESUELTA  ALR-03 duracion=8.4 s
+   07:44:25 RESUELTA  ALR-04 duracion=8.1 s
+   07:44:25 RESUELTA  ALR-07 duracion=7.9 s
+   07:44:27 RESUELTA  ALR-54 duracion=7.6 s
+   07:44:28 DISPARADA ALR-01 CRITICA  conteo=1 avisado_a=None procedimiento=docs/operacion/alarmas/ALR-01-brecha-de-caja.md
+fallas: 0
+ENSAYO DE ALARMAS: PASS
