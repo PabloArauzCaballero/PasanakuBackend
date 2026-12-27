@@ -1005,6 +1005,10 @@ bash despliegue/host/cuentas-del-almacen.sh comprobar "$N"    # SEGUIR
 3. **Vuelta atrás.** Antes de `retirar`: volver a cargar los valores de antes y desplegar. Después: primero
    `cuentas-del-almacen.sh reactivar`, que las vuelve a prender, y luego lo mismo.
    Si se rotó porque una clave quedó expuesta, no reactivar: eso la vuelve a hacer servir. Rotar otra vez con otro archivo.
+   `reactivar` prende también las cuentas retiradas en rotaciones anteriores, no solo las de la última. Mirar antes la lista
+   (`mc admin user list`): si alguna se retiró porque su clave quedó expuesta, no usarlo.
+4. `retirar` mira los contenedores en marcha de este servidor. Uno **detenido**, o en otra máquina, que todavía tenga una cuenta de antes
+   no se ve, y después no puede entrar al almacén. Antes de correrlo, revisar con `docker ps -a` que no quede ninguno por volver a prender.
 
 Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas y las ocho del almacén con las
 que pide el compose. Si falta una **no despliega**, deja los nombres en `logs/autodespliegue.log` y lo que corre no se toca; al

@@ -1,14 +1,65 @@
 # sql/ y semillas de esta rama, dos veces, sobre una base con el esquema, las semillas y los datos de prueba de dev (4d162bbba),
 # mas dos preferencias de pago automatico y una decision de cuenta guardadas antes
 dev: 577 tablas, 2647 filas
-vuelta 1: esquema salida 0, semillas salida 0, 578 tablas, 2668 filas
-vuelta 2: esquema salida 0, semillas salida 0, 578 tablas, 2668 filas
+vuelta 1: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
+vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 
 ## esquema, de dev a la primera vuelta
+> CREATE INDEX ix_aportes_evtdom_agregado ON aportes.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_auditoria_evtdom_agregado ON auditoria.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_conversaciones_evtdom_agregado ON conversaciones.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_corrida_pago_automatico_dia ON aportes.corrida_pago_automatico USING btree (dia)
 > CREATE INDEX ix_corrida_pago_automatico_inicio_id ON aportes.corrida_pago_automatico USING btree (inicio_id)
+> CREATE INDEX ix_cumplimiento_evtdom_agregado ON cumplimiento.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_entregas_evtdom_agregado ON entregas.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_erp_evtdom_agregado ON erp.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_garantia_evtdom_agregado ON garantia.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_grupos_evtdom_agregado ON grupos.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_identidad_evtdom_agregado ON identidad.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_inversiones_evtdom_agregado ON inversiones.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_kyc_evtdom_agregado ON kyc.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_notificaciones_evtdom_agregado ON notificaciones.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero.evento_dominio USING btree (ocurrido_en) WHERE ((tipo)::text = 'nucleo_financiero.aporte_aplicado'::text)
+> CREATE INDEX ix_nucleo_financiero_evtdom_agregado ON nucleo_financiero.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_organizador_evtdom_agregado ON organizador.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_publicidad_evtdom_agregado ON publicidad.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_tarifas_evtdom_agregado ON tarifas.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_transparencia_evtdom_agregado ON transparencia.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE UNIQUE INDEX pk_aportes_evtapart ON aportes.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_auditoria_evtapart ON auditoria.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_conversaciones_evtapart ON conversaciones.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX pk_corrida_pago_automatico ON aportes.corrida_pago_automatico USING btree (id)
+> CREATE UNIQUE INDEX pk_cumplimiento_evtapart ON cumplimiento.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_entregas_evtapart ON entregas.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_erp_evtapart ON erp.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_garantia_evtapart ON garantia.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_grupos_evtapart ON grupos.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_identidad_evtapart ON identidad.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_inversiones_evtapart ON inversiones.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_kyc_evtapart ON kyc.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_notificaciones_evtapart ON notificaciones.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_nucleo_financiero_evtapart ON nucleo_financiero.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_organizador_evtapart ON organizador.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_publicidad_evtapart ON publicidad.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_tarifas_evtapart ON tarifas.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_transparencia_evtapart ON transparencia.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX uq_aportes_evtapart_abierto ON aportes.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_auditoria_evtapart_abierto ON auditoria.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_conversaciones_evtapart_abierto ON conversaciones.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_cumplimiento_evtapart_abierto ON cumplimiento.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_entregas_evtapart_abierto ON entregas.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_erp_evtapart_abierto ON erp.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_garantia_evtapart_abierto ON garantia.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_grupos_evtapart_abierto ON grupos.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_identidad_evtapart_abierto ON identidad.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_inversiones_evtapart_abierto ON inversiones.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_kyc_evtapart_abierto ON kyc.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_notificaciones_evtapart_abierto ON notificaciones.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_nucleo_financiero_evtapart_abierto ON nucleo_financiero.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_organizador_evtapart_abierto ON organizador.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_publicidad_evtapart_abierto ON publicidad.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_tarifas_evtapart_abierto ON tarifas.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_transparencia_evtapart_abierto ON transparencia.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > col|aportes|corrida_pago_automatico|corrida_en|timestamp with time zone|NO|
 > col|aportes|corrida_pago_automatico|dia|date|NO|
 > col|aportes|corrida_pago_automatico|fallidas|integer|NO|
@@ -18,11 +69,181 @@ vuelta 2: esquema salida 0, semillas salida 0, 578 tablas, 2668 filas
 > col|aportes|corrida_pago_automatico|pedidas|integer|NO|
 > col|aportes|corrida_pago_automatico|sin_datos|integer|NO|
 > col|aportes|corrida_pago_automatico|terminada|boolean|NO|false
+> col|aportes|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|aportes|evento_apartado|confirmado_por|character varying|YES|
+> col|aportes|evento_apartado|evento_id|uuid|NO|
+> col|aportes|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|aportes|evento_apartado|motivo_vuelta|character varying|YES|
+> col|aportes|evento_apartado|motivo|character varying|NO|
+> col|aportes|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|aportes|evento_apartado|propuesto_por|character varying|NO|
+> col|aportes|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|aportes|evento_apartado|vuelto_por|character varying|YES|
 > col|aportes|preferencia_pago_automatico|encendido_por|uuid|YES|
+> col|auditoria|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|auditoria|evento_apartado|confirmado_por|character varying|YES|
+> col|auditoria|evento_apartado|evento_id|uuid|NO|
+> col|auditoria|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|auditoria|evento_apartado|motivo_vuelta|character varying|YES|
+> col|auditoria|evento_apartado|motivo|character varying|NO|
+> col|auditoria|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|auditoria|evento_apartado|propuesto_por|character varying|NO|
+> col|auditoria|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|auditoria|evento_apartado|vuelto_por|character varying|YES|
+> col|conversaciones|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|conversaciones|evento_apartado|confirmado_por|character varying|YES|
+> col|conversaciones|evento_apartado|evento_id|uuid|NO|
+> col|conversaciones|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|conversaciones|evento_apartado|motivo_vuelta|character varying|YES|
+> col|conversaciones|evento_apartado|motivo|character varying|NO|
+> col|conversaciones|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|conversaciones|evento_apartado|propuesto_por|character varying|NO|
+> col|conversaciones|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|conversaciones|evento_apartado|vuelto_por|character varying|YES|
 > col|conversaciones|miembro_socio_chat|version_sin_aplicar|bigint|YES|
+> col|cumplimiento|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|cumplimiento|evento_apartado|confirmado_por|character varying|YES|
+> col|cumplimiento|evento_apartado|evento_id|uuid|NO|
+> col|cumplimiento|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|cumplimiento|evento_apartado|motivo_vuelta|character varying|YES|
+> col|cumplimiento|evento_apartado|motivo|character varying|NO|
+> col|cumplimiento|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|cumplimiento|evento_apartado|propuesto_por|character varying|NO|
+> col|cumplimiento|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|cumplimiento|evento_apartado|vuelto_por|character varying|YES|
+> col|entregas|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|entregas|evento_apartado|confirmado_por|character varying|YES|
+> col|entregas|evento_apartado|evento_id|uuid|NO|
+> col|entregas|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|entregas|evento_apartado|motivo_vuelta|character varying|YES|
+> col|entregas|evento_apartado|motivo|character varying|NO|
+> col|entregas|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|entregas|evento_apartado|propuesto_por|character varying|NO|
+> col|entregas|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|entregas|evento_apartado|vuelto_por|character varying|YES|
 > col|entregas|verificacion_cuenta_destino|entidad_decidida|character varying|YES|
 > col|entregas|verificacion_cuenta_destino|moneda_decidida|character|YES|
 > col|entregas|verificacion_cuenta_destino|tipo_decidido|character varying|YES|
+> col|erp|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|erp|evento_apartado|confirmado_por|character varying|YES|
+> col|erp|evento_apartado|evento_id|uuid|NO|
+> col|erp|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|erp|evento_apartado|motivo_vuelta|character varying|YES|
+> col|erp|evento_apartado|motivo|character varying|NO|
+> col|erp|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|erp|evento_apartado|propuesto_por|character varying|NO|
+> col|erp|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|erp|evento_apartado|vuelto_por|character varying|YES|
+> col|garantia|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|garantia|evento_apartado|confirmado_por|character varying|YES|
+> col|garantia|evento_apartado|evento_id|uuid|NO|
+> col|garantia|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|garantia|evento_apartado|motivo_vuelta|character varying|YES|
+> col|garantia|evento_apartado|motivo|character varying|NO|
+> col|garantia|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|garantia|evento_apartado|propuesto_por|character varying|NO|
+> col|garantia|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|garantia|evento_apartado|vuelto_por|character varying|YES|
+> col|grupos|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|grupos|evento_apartado|confirmado_por|character varying|YES|
+> col|grupos|evento_apartado|evento_id|uuid|NO|
+> col|grupos|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|grupos|evento_apartado|motivo_vuelta|character varying|YES|
+> col|grupos|evento_apartado|motivo|character varying|NO|
+> col|grupos|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|grupos|evento_apartado|propuesto_por|character varying|NO|
+> col|grupos|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|grupos|evento_apartado|vuelto_por|character varying|YES|
+> col|identidad|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|identidad|evento_apartado|confirmado_por|character varying|YES|
+> col|identidad|evento_apartado|evento_id|uuid|NO|
+> col|identidad|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|identidad|evento_apartado|motivo_vuelta|character varying|YES|
+> col|identidad|evento_apartado|motivo|character varying|NO|
+> col|identidad|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|identidad|evento_apartado|propuesto_por|character varying|NO|
+> col|identidad|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|identidad|evento_apartado|vuelto_por|character varying|YES|
+> col|inversiones|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|inversiones|evento_apartado|confirmado_por|character varying|YES|
+> col|inversiones|evento_apartado|evento_id|uuid|NO|
+> col|inversiones|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|inversiones|evento_apartado|motivo_vuelta|character varying|YES|
+> col|inversiones|evento_apartado|motivo|character varying|NO|
+> col|inversiones|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|inversiones|evento_apartado|propuesto_por|character varying|NO|
+> col|inversiones|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|inversiones|evento_apartado|vuelto_por|character varying|YES|
+> col|kyc|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|kyc|evento_apartado|confirmado_por|character varying|YES|
+> col|kyc|evento_apartado|evento_id|uuid|NO|
+> col|kyc|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|kyc|evento_apartado|motivo_vuelta|character varying|YES|
+> col|kyc|evento_apartado|motivo|character varying|NO|
+> col|kyc|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|kyc|evento_apartado|propuesto_por|character varying|NO|
+> col|kyc|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|kyc|evento_apartado|vuelto_por|character varying|YES|
+> col|notificaciones|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|notificaciones|evento_apartado|confirmado_por|character varying|YES|
+> col|notificaciones|evento_apartado|evento_id|uuid|NO|
+> col|notificaciones|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|notificaciones|evento_apartado|motivo_vuelta|character varying|YES|
+> col|notificaciones|evento_apartado|motivo|character varying|NO|
+> col|notificaciones|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|notificaciones|evento_apartado|propuesto_por|character varying|NO|
+> col|notificaciones|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|notificaciones|evento_apartado|vuelto_por|character varying|YES|
+> col|nucleo_financiero|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|nucleo_financiero|evento_apartado|confirmado_por|character varying|YES|
+> col|nucleo_financiero|evento_apartado|evento_id|uuid|NO|
+> col|nucleo_financiero|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|nucleo_financiero|evento_apartado|motivo_vuelta|character varying|YES|
+> col|nucleo_financiero|evento_apartado|motivo|character varying|NO|
+> col|nucleo_financiero|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|nucleo_financiero|evento_apartado|propuesto_por|character varying|NO|
+> col|nucleo_financiero|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|nucleo_financiero|evento_apartado|vuelto_por|character varying|YES|
+> col|organizador|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|organizador|evento_apartado|confirmado_por|character varying|YES|
+> col|organizador|evento_apartado|evento_id|uuid|NO|
+> col|organizador|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|organizador|evento_apartado|motivo_vuelta|character varying|YES|
+> col|organizador|evento_apartado|motivo|character varying|NO|
+> col|organizador|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|organizador|evento_apartado|propuesto_por|character varying|NO|
+> col|organizador|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|organizador|evento_apartado|vuelto_por|character varying|YES|
+> col|publicidad|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|publicidad|evento_apartado|confirmado_por|character varying|YES|
+> col|publicidad|evento_apartado|evento_id|uuid|NO|
+> col|publicidad|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|publicidad|evento_apartado|motivo_vuelta|character varying|YES|
+> col|publicidad|evento_apartado|motivo|character varying|NO|
+> col|publicidad|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|publicidad|evento_apartado|propuesto_por|character varying|NO|
+> col|publicidad|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|publicidad|evento_apartado|vuelto_por|character varying|YES|
+> col|tarifas|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|tarifas|evento_apartado|confirmado_por|character varying|YES|
+> col|tarifas|evento_apartado|evento_id|uuid|NO|
+> col|tarifas|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|tarifas|evento_apartado|motivo_vuelta|character varying|YES|
+> col|tarifas|evento_apartado|motivo|character varying|NO|
+> col|tarifas|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|tarifas|evento_apartado|propuesto_por|character varying|NO|
+> col|tarifas|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|tarifas|evento_apartado|vuelto_por|character varying|YES|
+> col|transparencia|evento_apartado|confirmado_en|timestamp with time zone|YES|
+> col|transparencia|evento_apartado|confirmado_por|character varying|YES|
+> col|transparencia|evento_apartado|evento_id|uuid|NO|
+> col|transparencia|evento_apartado|id|uuid|NO|gen_random_uuid()
+> col|transparencia|evento_apartado|motivo_vuelta|character varying|YES|
+> col|transparencia|evento_apartado|motivo|character varying|NO|
+> col|transparencia|evento_apartado|propuesto_en|timestamp with time zone|NO|now()
+> col|transparencia|evento_apartado|propuesto_por|character varying|NO|
+> col|transparencia|evento_apartado|vuelto_en|timestamp with time zone|YES|
+> col|transparencia|evento_apartado|vuelto_por|character varying|YES|
 > disparador|aportes.corrida_pago_automatico|tg_corrida_pago_automatico_append_only
 > funcion|aportes.fn_ops_accesos_sin_verificar()|ff3baaa01cbfd3d7b909e1dba9f20d8d|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_debitos_sin_cuota()|8e90476200fd788b33a485bebad53269|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
@@ -37,23 +258,363 @@ vuelta 2: esquema salida 0, semillas salida 0, 578 tablas, 2668 filas
 > permiso|aportes|corrida_pago_automatico|rol_auditor|SELECT
 > permiso|aportes|corrida_pago_automatico|svc_aportes|INSERT
 > permiso|aportes|corrida_pago_automatico|svc_aportes|SELECT
+> permiso|aportes|evento_apartado|pasanaku|DELETE
+> permiso|aportes|evento_apartado|pasanaku|INSERT
+> permiso|aportes|evento_apartado|pasanaku|REFERENCES
+> permiso|aportes|evento_apartado|pasanaku|SELECT
+> permiso|aportes|evento_apartado|pasanaku|TRIGGER
+> permiso|aportes|evento_apartado|pasanaku|TRUNCATE
+> permiso|aportes|evento_apartado|pasanaku|UPDATE
+> permiso|aportes|evento_apartado|rol_auditor|SELECT
+> permiso|aportes|evento_apartado|svc_aportes|INSERT
+> permiso|aportes|evento_apartado|svc_aportes|SELECT
+> permiso|auditoria|evento_apartado|pasanaku|DELETE
+> permiso|auditoria|evento_apartado|pasanaku|INSERT
+> permiso|auditoria|evento_apartado|pasanaku|REFERENCES
+> permiso|auditoria|evento_apartado|pasanaku|SELECT
+> permiso|auditoria|evento_apartado|pasanaku|TRIGGER
+> permiso|auditoria|evento_apartado|pasanaku|TRUNCATE
+> permiso|auditoria|evento_apartado|pasanaku|UPDATE
+> permiso|auditoria|evento_apartado|rol_auditor|SELECT
+> permiso|auditoria|evento_apartado|svc_auditoria|INSERT
+> permiso|auditoria|evento_apartado|svc_auditoria|SELECT
+> permiso|conversaciones|evento_apartado|pasanaku|DELETE
+> permiso|conversaciones|evento_apartado|pasanaku|INSERT
+> permiso|conversaciones|evento_apartado|pasanaku|REFERENCES
+> permiso|conversaciones|evento_apartado|pasanaku|SELECT
+> permiso|conversaciones|evento_apartado|pasanaku|TRIGGER
+> permiso|conversaciones|evento_apartado|pasanaku|TRUNCATE
+> permiso|conversaciones|evento_apartado|pasanaku|UPDATE
+> permiso|conversaciones|evento_apartado|rol_auditor|SELECT
+> permiso|conversaciones|evento_apartado|svc_conversaciones|INSERT
+> permiso|conversaciones|evento_apartado|svc_conversaciones|SELECT
+> permiso|cumplimiento|evento_apartado|pasanaku|DELETE
+> permiso|cumplimiento|evento_apartado|pasanaku|INSERT
+> permiso|cumplimiento|evento_apartado|pasanaku|REFERENCES
+> permiso|cumplimiento|evento_apartado|pasanaku|SELECT
+> permiso|cumplimiento|evento_apartado|pasanaku|TRIGGER
+> permiso|cumplimiento|evento_apartado|pasanaku|TRUNCATE
+> permiso|cumplimiento|evento_apartado|pasanaku|UPDATE
+> permiso|cumplimiento|evento_apartado|rol_auditor|SELECT
+> permiso|cumplimiento|evento_apartado|svc_cumplimiento|INSERT
+> permiso|cumplimiento|evento_apartado|svc_cumplimiento|SELECT
+> permiso|entregas|evento_apartado|pasanaku|DELETE
+> permiso|entregas|evento_apartado|pasanaku|INSERT
+> permiso|entregas|evento_apartado|pasanaku|REFERENCES
+> permiso|entregas|evento_apartado|pasanaku|SELECT
+> permiso|entregas|evento_apartado|pasanaku|TRIGGER
+> permiso|entregas|evento_apartado|pasanaku|TRUNCATE
+> permiso|entregas|evento_apartado|pasanaku|UPDATE
+> permiso|entregas|evento_apartado|rol_auditor|SELECT
+> permiso|entregas|evento_apartado|svc_entregas|INSERT
+> permiso|entregas|evento_apartado|svc_entregas|SELECT
+> permiso|erp|evento_apartado|pasanaku|DELETE
+> permiso|erp|evento_apartado|pasanaku|INSERT
+> permiso|erp|evento_apartado|pasanaku|REFERENCES
+> permiso|erp|evento_apartado|pasanaku|SELECT
+> permiso|erp|evento_apartado|pasanaku|TRIGGER
+> permiso|erp|evento_apartado|pasanaku|TRUNCATE
+> permiso|erp|evento_apartado|pasanaku|UPDATE
+> permiso|erp|evento_apartado|rol_auditor|SELECT
+> permiso|erp|evento_apartado|svc_erp|INSERT
+> permiso|erp|evento_apartado|svc_erp|SELECT
+> permiso|garantia|evento_apartado|pasanaku|DELETE
+> permiso|garantia|evento_apartado|pasanaku|INSERT
+> permiso|garantia|evento_apartado|pasanaku|REFERENCES
+> permiso|garantia|evento_apartado|pasanaku|SELECT
+> permiso|garantia|evento_apartado|pasanaku|TRIGGER
+> permiso|garantia|evento_apartado|pasanaku|TRUNCATE
+> permiso|garantia|evento_apartado|pasanaku|UPDATE
+> permiso|garantia|evento_apartado|rol_auditor|SELECT
+> permiso|garantia|evento_apartado|svc_garantia|INSERT
+> permiso|garantia|evento_apartado|svc_garantia|SELECT
+> permiso|grupos|evento_apartado|pasanaku|DELETE
+> permiso|grupos|evento_apartado|pasanaku|INSERT
+> permiso|grupos|evento_apartado|pasanaku|REFERENCES
+> permiso|grupos|evento_apartado|pasanaku|SELECT
+> permiso|grupos|evento_apartado|pasanaku|TRIGGER
+> permiso|grupos|evento_apartado|pasanaku|TRUNCATE
+> permiso|grupos|evento_apartado|pasanaku|UPDATE
+> permiso|grupos|evento_apartado|rol_auditor|SELECT
+> permiso|grupos|evento_apartado|svc_grupos|INSERT
+> permiso|grupos|evento_apartado|svc_grupos|SELECT
+> permiso|identidad|evento_apartado|pasanaku|DELETE
+> permiso|identidad|evento_apartado|pasanaku|INSERT
+> permiso|identidad|evento_apartado|pasanaku|REFERENCES
+> permiso|identidad|evento_apartado|pasanaku|SELECT
+> permiso|identidad|evento_apartado|pasanaku|TRIGGER
+> permiso|identidad|evento_apartado|pasanaku|TRUNCATE
+> permiso|identidad|evento_apartado|pasanaku|UPDATE
+> permiso|identidad|evento_apartado|rol_auditor|SELECT
+> permiso|identidad|evento_apartado|svc_identidad|INSERT
+> permiso|identidad|evento_apartado|svc_identidad|SELECT
+> permiso|inversiones|evento_apartado|pasanaku|DELETE
+> permiso|inversiones|evento_apartado|pasanaku|INSERT
+> permiso|inversiones|evento_apartado|pasanaku|REFERENCES
+> permiso|inversiones|evento_apartado|pasanaku|SELECT
+> permiso|inversiones|evento_apartado|pasanaku|TRIGGER
+> permiso|inversiones|evento_apartado|pasanaku|TRUNCATE
+> permiso|inversiones|evento_apartado|pasanaku|UPDATE
+> permiso|inversiones|evento_apartado|rol_auditor|SELECT
+> permiso|inversiones|evento_apartado|svc_inversiones|INSERT
+> permiso|inversiones|evento_apartado|svc_inversiones|SELECT
+> permiso|kyc|evento_apartado|pasanaku|DELETE
+> permiso|kyc|evento_apartado|pasanaku|INSERT
+> permiso|kyc|evento_apartado|pasanaku|REFERENCES
+> permiso|kyc|evento_apartado|pasanaku|SELECT
+> permiso|kyc|evento_apartado|pasanaku|TRIGGER
+> permiso|kyc|evento_apartado|pasanaku|TRUNCATE
+> permiso|kyc|evento_apartado|pasanaku|UPDATE
+> permiso|kyc|evento_apartado|rol_auditor|SELECT
+> permiso|kyc|evento_apartado|svc_kyc|INSERT
+> permiso|kyc|evento_apartado|svc_kyc|SELECT
+> permiso|notificaciones|evento_apartado|pasanaku|DELETE
+> permiso|notificaciones|evento_apartado|pasanaku|INSERT
+> permiso|notificaciones|evento_apartado|pasanaku|REFERENCES
+> permiso|notificaciones|evento_apartado|pasanaku|SELECT
+> permiso|notificaciones|evento_apartado|pasanaku|TRIGGER
+> permiso|notificaciones|evento_apartado|pasanaku|TRUNCATE
+> permiso|notificaciones|evento_apartado|pasanaku|UPDATE
+> permiso|notificaciones|evento_apartado|rol_auditor|SELECT
+> permiso|notificaciones|evento_apartado|svc_notificaciones|INSERT
+> permiso|notificaciones|evento_apartado|svc_notificaciones|SELECT
+> permiso|nucleo_financiero|evento_apartado|pasanaku|DELETE
+> permiso|nucleo_financiero|evento_apartado|pasanaku|INSERT
+> permiso|nucleo_financiero|evento_apartado|pasanaku|REFERENCES
+> permiso|nucleo_financiero|evento_apartado|pasanaku|SELECT
+> permiso|nucleo_financiero|evento_apartado|pasanaku|TRIGGER
+> permiso|nucleo_financiero|evento_apartado|pasanaku|TRUNCATE
+> permiso|nucleo_financiero|evento_apartado|pasanaku|UPDATE
+> permiso|nucleo_financiero|evento_apartado|rol_auditor|SELECT
+> permiso|nucleo_financiero|evento_apartado|svc_nucleo_financiero|INSERT
+> permiso|nucleo_financiero|evento_apartado|svc_nucleo_financiero|SELECT
+> permiso|organizador|evento_apartado|pasanaku|DELETE
+> permiso|organizador|evento_apartado|pasanaku|INSERT
+> permiso|organizador|evento_apartado|pasanaku|REFERENCES
+> permiso|organizador|evento_apartado|pasanaku|SELECT
+> permiso|organizador|evento_apartado|pasanaku|TRIGGER
+> permiso|organizador|evento_apartado|pasanaku|TRUNCATE
+> permiso|organizador|evento_apartado|pasanaku|UPDATE
+> permiso|organizador|evento_apartado|rol_auditor|SELECT
+> permiso|organizador|evento_apartado|svc_organizador|INSERT
+> permiso|organizador|evento_apartado|svc_organizador|SELECT
+> permiso|publicidad|evento_apartado|pasanaku|DELETE
+> permiso|publicidad|evento_apartado|pasanaku|INSERT
+> permiso|publicidad|evento_apartado|pasanaku|REFERENCES
+> permiso|publicidad|evento_apartado|pasanaku|SELECT
+> permiso|publicidad|evento_apartado|pasanaku|TRIGGER
+> permiso|publicidad|evento_apartado|pasanaku|TRUNCATE
+> permiso|publicidad|evento_apartado|pasanaku|UPDATE
+> permiso|publicidad|evento_apartado|rol_auditor|SELECT
+> permiso|publicidad|evento_apartado|svc_publicidad|INSERT
+> permiso|publicidad|evento_apartado|svc_publicidad|SELECT
+> permiso|tarifas|evento_apartado|pasanaku|DELETE
+> permiso|tarifas|evento_apartado|pasanaku|INSERT
+> permiso|tarifas|evento_apartado|pasanaku|REFERENCES
+> permiso|tarifas|evento_apartado|pasanaku|SELECT
+> permiso|tarifas|evento_apartado|pasanaku|TRIGGER
+> permiso|tarifas|evento_apartado|pasanaku|TRUNCATE
+> permiso|tarifas|evento_apartado|pasanaku|UPDATE
+> permiso|tarifas|evento_apartado|rol_auditor|SELECT
+> permiso|tarifas|evento_apartado|svc_tarifas|INSERT
+> permiso|tarifas|evento_apartado|svc_tarifas|SELECT
+> permiso|transparencia|evento_apartado|pasanaku|DELETE
+> permiso|transparencia|evento_apartado|pasanaku|INSERT
+> permiso|transparencia|evento_apartado|pasanaku|REFERENCES
+> permiso|transparencia|evento_apartado|pasanaku|SELECT
+> permiso|transparencia|evento_apartado|pasanaku|TRIGGER
+> permiso|transparencia|evento_apartado|pasanaku|TRUNCATE
+> permiso|transparencia|evento_apartado|pasanaku|UPDATE
+> permiso|transparencia|evento_apartado|rol_auditor|SELECT
+> permiso|transparencia|evento_apartado|svc_transparencia|INSERT
+> permiso|transparencia|evento_apartado|svc_transparencia|SELECT
 > restriccion|aportes.corrida_pago_automatico|fk_corrida_pago_automatico_inicio_id|FOREIGN KEY (inicio_id) REFERENCES aportes.corrida_pago_automatico(id) ON UPDATE CASCADE ON DELETE SET NULL
 > restriccion|aportes.corrida_pago_automatico|pk_corrida_pago_automatico|PRIMARY KEY (id)
+> restriccion|aportes.evento_apartado|ck_aportes_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|aportes.evento_apartado|ck_aportes_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|aportes.evento_apartado|ck_aportes_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|aportes.evento_apartado|ck_aportes_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|aportes.evento_apartado|ck_aportes_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|aportes.evento_apartado|fk_aportes_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES aportes.evento_dominio(id)
+> restriccion|aportes.evento_apartado|pk_aportes_evtapart|PRIMARY KEY (id)
+< restriccion|aportes.evento_dominio|ck_aportes_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|aportes.evento_dominio|ck_aportes_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|auditoria.evento_apartado|ck_auditoria_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|auditoria.evento_apartado|ck_auditoria_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|auditoria.evento_apartado|ck_auditoria_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|auditoria.evento_apartado|ck_auditoria_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|auditoria.evento_apartado|ck_auditoria_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|auditoria.evento_apartado|fk_auditoria_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES auditoria.evento_dominio(id)
+> restriccion|auditoria.evento_apartado|pk_auditoria_evtapart|PRIMARY KEY (id)
+< restriccion|auditoria.evento_dominio|ck_auditoria_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|auditoria.evento_dominio|ck_auditoria_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|conversaciones.evento_apartado|ck_conversaciones_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|conversaciones.evento_apartado|ck_conversaciones_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|conversaciones.evento_apartado|ck_conversaciones_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|conversaciones.evento_apartado|ck_conversaciones_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|conversaciones.evento_apartado|ck_conversaciones_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|conversaciones.evento_apartado|fk_conversaciones_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES conversaciones.evento_dominio(id)
+> restriccion|conversaciones.evento_apartado|pk_conversaciones_evtapart|PRIMARY KEY (id)
+< restriccion|conversaciones.evento_dominio|ck_conversaciones_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|conversaciones.evento_dominio|ck_conversaciones_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|cumplimiento.evento_apartado|ck_cumplimiento_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|cumplimiento.evento_apartado|ck_cumplimiento_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|cumplimiento.evento_apartado|ck_cumplimiento_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|cumplimiento.evento_apartado|ck_cumplimiento_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|cumplimiento.evento_apartado|ck_cumplimiento_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|cumplimiento.evento_apartado|fk_cumplimiento_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES cumplimiento.evento_dominio(id)
+> restriccion|cumplimiento.evento_apartado|pk_cumplimiento_evtapart|PRIMARY KEY (id)
+< restriccion|cumplimiento.evento_dominio|ck_cumplimiento_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|cumplimiento.evento_dominio|ck_cumplimiento_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|entregas.evento_apartado|ck_entregas_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|entregas.evento_apartado|ck_entregas_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|entregas.evento_apartado|ck_entregas_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|entregas.evento_apartado|ck_entregas_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|entregas.evento_apartado|ck_entregas_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|entregas.evento_apartado|fk_entregas_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES entregas.evento_dominio(id)
+> restriccion|entregas.evento_apartado|pk_entregas_evtapart|PRIMARY KEY (id)
+< restriccion|entregas.evento_dominio|ck_entregas_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|entregas.evento_dominio|ck_entregas_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|erp.evento_apartado|ck_erp_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|erp.evento_apartado|ck_erp_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|erp.evento_apartado|ck_erp_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|erp.evento_apartado|ck_erp_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|erp.evento_apartado|ck_erp_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|erp.evento_apartado|fk_erp_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES erp.evento_dominio(id)
+> restriccion|erp.evento_apartado|pk_erp_evtapart|PRIMARY KEY (id)
+< restriccion|erp.evento_dominio|ck_erp_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|erp.evento_dominio|ck_erp_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|garantia.evento_apartado|ck_garantia_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|garantia.evento_apartado|ck_garantia_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|garantia.evento_apartado|ck_garantia_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|garantia.evento_apartado|ck_garantia_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|garantia.evento_apartado|ck_garantia_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|garantia.evento_apartado|fk_garantia_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES garantia.evento_dominio(id)
+> restriccion|garantia.evento_apartado|pk_garantia_evtapart|PRIMARY KEY (id)
+< restriccion|garantia.evento_dominio|ck_garantia_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|garantia.evento_dominio|ck_garantia_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|grupos.evento_apartado|ck_grupos_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|grupos.evento_apartado|ck_grupos_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|grupos.evento_apartado|ck_grupos_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|grupos.evento_apartado|ck_grupos_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|grupos.evento_apartado|ck_grupos_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|grupos.evento_apartado|fk_grupos_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES grupos.evento_dominio(id)
+> restriccion|grupos.evento_apartado|pk_grupos_evtapart|PRIMARY KEY (id)
+< restriccion|grupos.evento_dominio|ck_grupos_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|grupos.evento_dominio|ck_grupos_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|identidad.evento_apartado|ck_identidad_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|identidad.evento_apartado|ck_identidad_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|identidad.evento_apartado|ck_identidad_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|identidad.evento_apartado|ck_identidad_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|identidad.evento_apartado|ck_identidad_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|identidad.evento_apartado|fk_identidad_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES identidad.evento_dominio(id)
+> restriccion|identidad.evento_apartado|pk_identidad_evtapart|PRIMARY KEY (id)
+< restriccion|identidad.evento_dominio|ck_identidad_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|identidad.evento_dominio|ck_identidad_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|inversiones.evento_apartado|ck_inversiones_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|inversiones.evento_apartado|ck_inversiones_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|inversiones.evento_apartado|ck_inversiones_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|inversiones.evento_apartado|ck_inversiones_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|inversiones.evento_apartado|ck_inversiones_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|inversiones.evento_apartado|fk_inversiones_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES inversiones.evento_dominio(id)
+> restriccion|inversiones.evento_apartado|pk_inversiones_evtapart|PRIMARY KEY (id)
+< restriccion|inversiones.evento_dominio|ck_inversiones_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|inversiones.evento_dominio|ck_inversiones_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|kyc.evento_apartado|ck_kyc_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|kyc.evento_apartado|ck_kyc_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|kyc.evento_apartado|ck_kyc_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|kyc.evento_apartado|ck_kyc_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|kyc.evento_apartado|ck_kyc_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|kyc.evento_apartado|fk_kyc_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES kyc.evento_dominio(id)
+> restriccion|kyc.evento_apartado|pk_kyc_evtapart|PRIMARY KEY (id)
+< restriccion|kyc.evento_dominio|ck_kyc_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|kyc.evento_dominio|ck_kyc_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|notificaciones.evento_apartado|ck_notificaciones_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|notificaciones.evento_apartado|ck_notificaciones_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|notificaciones.evento_apartado|ck_notificaciones_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|notificaciones.evento_apartado|ck_notificaciones_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|notificaciones.evento_apartado|ck_notificaciones_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|notificaciones.evento_apartado|fk_notificaciones_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES notificaciones.evento_dominio(id)
+> restriccion|notificaciones.evento_apartado|pk_notificaciones_evtapart|PRIMARY KEY (id)
+< restriccion|notificaciones.evento_dominio|ck_notificaciones_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|notificaciones.evento_dominio|ck_notificaciones_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|nucleo_financiero.evento_apartado|ck_nucleo_financiero_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|nucleo_financiero.evento_apartado|ck_nucleo_financiero_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|nucleo_financiero.evento_apartado|ck_nucleo_financiero_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|nucleo_financiero.evento_apartado|ck_nucleo_financiero_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|nucleo_financiero.evento_apartado|ck_nucleo_financiero_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|nucleo_financiero.evento_apartado|fk_nucleo_financiero_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES nucleo_financiero.evento_dominio(id)
+> restriccion|nucleo_financiero.evento_apartado|pk_nucleo_financiero_evtapart|PRIMARY KEY (id)
+< restriccion|nucleo_financiero.evento_dominio|ck_nucleo_financiero_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|nucleo_financiero.evento_dominio|ck_nucleo_financiero_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|organizador.evento_apartado|ck_organizador_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|organizador.evento_apartado|ck_organizador_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|organizador.evento_apartado|ck_organizador_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|organizador.evento_apartado|ck_organizador_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|organizador.evento_apartado|ck_organizador_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|organizador.evento_apartado|fk_organizador_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES organizador.evento_dominio(id)
+> restriccion|organizador.evento_apartado|pk_organizador_evtapart|PRIMARY KEY (id)
+< restriccion|organizador.evento_dominio|ck_organizador_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|organizador.evento_dominio|ck_organizador_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|publicidad.evento_apartado|ck_publicidad_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|publicidad.evento_apartado|ck_publicidad_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|publicidad.evento_apartado|ck_publicidad_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|publicidad.evento_apartado|ck_publicidad_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|publicidad.evento_apartado|ck_publicidad_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|publicidad.evento_apartado|fk_publicidad_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES publicidad.evento_dominio(id)
+> restriccion|publicidad.evento_apartado|pk_publicidad_evtapart|PRIMARY KEY (id)
+< restriccion|publicidad.evento_dominio|ck_publicidad_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|publicidad.evento_dominio|ck_publicidad_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|tarifas.evento_apartado|ck_tarifas_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|tarifas.evento_apartado|ck_tarifas_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|tarifas.evento_apartado|ck_tarifas_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|tarifas.evento_apartado|ck_tarifas_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|tarifas.evento_apartado|ck_tarifas_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|tarifas.evento_apartado|fk_tarifas_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES tarifas.evento_dominio(id)
+> restriccion|tarifas.evento_apartado|pk_tarifas_evtapart|PRIMARY KEY (id)
+< restriccion|tarifas.evento_dominio|ck_tarifas_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|tarifas.evento_dominio|ck_tarifas_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|transparencia.evento_apartado|ck_transparencia_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
+> restriccion|transparencia.evento_apartado|ck_transparencia_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
+> restriccion|transparencia.evento_apartado|ck_transparencia_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
+> restriccion|transparencia.evento_apartado|ck_transparencia_evtapart_propone|CHECK ((btrim((propuesto_por)::text) <> ''::text))
+> restriccion|transparencia.evento_apartado|ck_transparencia_evtapart_vuelta|CHECK ((((vuelto_en IS NULL) = (vuelto_por IS NULL)) AND ((vuelto_en IS NULL) = (motivo_vuelta IS NULL))))
+> restriccion|transparencia.evento_apartado|fk_transparencia_evtapart_evento|FOREIGN KEY (evento_id) REFERENCES transparencia.evento_dominio(id)
+> restriccion|transparencia.evento_apartado|pk_transparencia_evtapart|PRIMARY KEY (id)
+< restriccion|transparencia.evento_dominio|ck_transparencia_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
+> restriccion|transparencia.evento_dominio|ck_transparencia_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
 ## esquema, entre la primera y la segunda: 0 lineas
 ## esquema, entre la base actualizada y una nueva: 0 lineas
 
 ## datos, de dev a la primera vuelta (tabla|filas|huella)
 > aportes.corrida_pago_automatico|0|d41d8cd98f00b204e9800998ecf8427e
-< aportes.preferencia_pago_automatico|2|67ba1d004f8a362de9b7ce6a6ed9c2ba
-> aportes.preferencia_pago_automatico|2|04ed026ff0970c73f784b7f87dd98bfe
-< entregas.verificacion_cuenta_destino|1|5192c348c2dcec6d70281299cd8c152f
-> entregas.verificacion_cuenta_destino|1|140426790690190251362fc3008aeae7
-< notificaciones.evento_notificable|84|d19e56488f9b01a12128fc8d846996f7
-> notificaciones.evento_notificable|87|8628f4c523c05363f38e45243322bbe9
-< notificaciones.plantilla_mensaje|257|16273153afd6ffd9b8f89aeeb8ab5e40
-> notificaciones.plantilla_mensaje|266|90b69f203f56f380e1c97ef667d0fe9d
-< notificaciones.version_plantilla|289|252685fafe67f10c1bee71dea0e0f726
-> notificaciones.version_plantilla|298|1836fb213584d050429cc4b05326b5bc
+> aportes.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+< aportes.preferencia_pago_automatico|2|1a28e13d949c9a9885de36cab799dcfb
+> aportes.preferencia_pago_automatico|2|1399627ddba78552da458ef176413b02
+> auditoria.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> conversaciones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> cumplimiento.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> entregas.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+< entregas.verificacion_cuenta_destino|1|05db414a9e9a06f808ef859c27d0c486
+> entregas.verificacion_cuenta_destino|1|aca05a3e9b68ec5c67c75590e652a671
+> erp.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> garantia.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> grupos.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> identidad.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> inversiones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> kyc.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> notificaciones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+< notificaciones.evento_notificable|84|84a0f24890e9dcee073bd04754a2ade0
+> notificaciones.evento_notificable|87|d7c2c110d26840aae59ab56c19a9ce2a
+< notificaciones.plantilla_mensaje|257|36f4371fb99c51a6882a283a28065d7a
+> notificaciones.plantilla_mensaje|266|169608366e444672f78d23a6ccd35c4c
+< notificaciones.version_plantilla|289|8bf13791d8f45968c82f54d8240b5a8a
+> notificaciones.version_plantilla|298|06185783816803aa5d872e6b7d97ad50
+> nucleo_financiero.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> organizador.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> publicidad.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> tarifas.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> transparencia.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 ## datos, entre la primera y la segunda: 0 lineas
 
 ## lo guardado antes sigue
@@ -63,4 +624,4 @@ miembros de negocio en el chat 0
 
 ## base nueva
 prueba_humo.sql: 193 OK, 0 FALLA
-alarmas leidas con su rol (probar_con_el_rol.py): 56 consultas con rol_alarmas: 0 fallas
+alarmas leidas con su rol (probar_con_el_rol.py): 58 consultas con rol_alarmas: 0 fallas

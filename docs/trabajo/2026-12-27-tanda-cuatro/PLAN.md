@@ -1,15 +1,15 @@
 # Plan — Cuarta tanda hacia `dev`
 
 - Fecha: 2026-12-27 · Repos afectados: PasanakuBackend · Predecesor: `docs/trabajo/2026-12-26-tanda-tres` · Rama: `claude/f1-tanda-cuatro-20261227`, desde `dev` `4d162bbba`
-- Resultado observable: una rama con las cuatro piezas aprobadas unidas, generados al día y un solo orden de despliegue.
+- Resultado observable: una rama con las cinco piezas aprobadas unidas, generados al día y un solo orden de despliegue.
 - Kill-test: una pieza que no sea antecesora de la rama, o una corrida de los generadores que cambie algo.
 
 ## Alcance
-- IN: avisos (`83e58ebff`), cuentas rechazadas (`a62b58e00`), pago automático apagado (`47b0cdfa5`, después `c210b37d7` y al final `0e85b93a3`), archivos y accesos de negocio (`fe169277e`) y cuatro ajustes de la revisión.
+- IN: avisos (`83e58ebff`), cuentas rechazadas (`a62b58e00`), pago automático apagado (`47b0cdfa5`, después `c210b37d7` y al final `0e85b93a3`), archivos y accesos de negocio (`fe169277e`), plataforma (`53eba838e`) y cuatro ajustes de la revisión.
 - OUT: abrir el PR, encender el pago automático y las suites completas, que corre la CI. Las demás piezas de la tanda se suman después.
 
-## H1 — Las cuatro piezas en una rama
-**CA:** Dadas las cuatro piezas aprobadas, cuando se unen, entonces ninguna pierde lo suyo y la base de `dev` se actualiza sin tocar sus datos.
+## H1 — Las cinco piezas en una rama
+**CA:** Dadas las cinco piezas aprobadas, cuando se unen, entonces ninguna pierde lo suyo y la base de `dev` se actualiza sin tocar sus datos.
 **DoD:** los comandos de abajo. **Estado:** HECHO
 
 ### H1.S1 — Unión, ajustes y comprobación
@@ -17,7 +17,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Unir las cuatro, con commits de fusión | Las cuatro y `dev` son antecesores | `git merge-base --is-ancestor` | HECHO |
+| H1.S1.M1 | Unir las cinco, con commits de fusión | Las cinco y `dev` son antecesores | `git merge-base --is-ancestor` | HECHO |
 | H1.S1.M2 | Generados al día | La segunda corrida no cambia nada | `bash scripts/regenerar.sh`, dos veces | HECHO |
 | H1.S1.M3 | Base de `dev` con datos | Dos vueltas; la segunda no cambia nada | `sql/aplicar.sql` y `sembrar.sql` | HECHO |
 | H1.S1.M4 | Cuatro ajustes de la revisión | Los dos de código fallan sin el cambio | `CU18RechazadaSinDecisionTest`, `dialogo-de-acto-correo.spec.ts` | HECHO |
@@ -35,6 +35,7 @@
 | H1.S2.M3 | Sumar `c210b37d7` y repetir M2, M3, M5 y M6 | Las mismas condiciones | los mismos comandos | HECHO |
 | H1.S2.M4 | Sumar `fe169277e` y repetir lo mismo | Las mismas condiciones; ALR-68 y ALR-69 en la lista | los mismos comandos | HECHO |
 | H1.S2.M5 | Sumar `0e85b93a3`, el retoque final del pago automático, y repetir lo mismo | Las mismas condiciones | los mismos comandos | HECHO |
+| H1.S2.M6 | Sumar `53eba838e` y repetir lo mismo | Las mismas condiciones, y 0 fallas en el ensayo de alarmas | los mismos comandos y `ensayo_alarmas.sh` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

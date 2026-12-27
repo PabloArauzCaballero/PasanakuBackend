@@ -5,11 +5,13 @@ a62b58e00 esta
 c210b37d7 esta
 0e85b93a3 esta
 fe169277e esta
+53eba838e esta
 f4ba6eaa7 no esta
 1e8b4b37d no esta
 3e5991fe2 no esta
 0c9c8e696 no esta
 
+b66ccf23a merge: plataforma [skip ci]
 26db2c363 merge: retoque final del pago automatico [skip ci]
 ac27efe83 merge: documentos grandes, memoria y accesos de negocio [skip ci]
 a4f8f79e0 merge: pago automatico, apagado, hasta c210b37d7 [skip ci]
