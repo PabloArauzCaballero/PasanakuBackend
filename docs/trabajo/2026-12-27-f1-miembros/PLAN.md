@@ -9,7 +9,7 @@
 - IN: consumidor de `miembro_de_socio_actualizado`, su réplica y su política de reintento; pruebas.
 - OUT: esquema, otros temas, `comun-mensajeria`, publicidad.
 - Ambigüedades: un alta o cambio de rol que falla sobre una fila existente también deja el acceso sin verificar (supuesto:
-  ante la duda se niega). A confirmar con la coordinación.
+  ante la duda se niega). Confirmado por la coordinación el 2026-12-27.
 
 ## H1 — El acceso no queda abierto
 **CA:** Dado un miembro activo, cuando su baja no se puede aplicar, entonces deja de entrar, el aviso queda para reprocesar y
@@ -27,6 +27,7 @@ los siguientes se aplican.
 | H1.S1.M1 | Prueba en rojo | La baja fallida deja el acceso abierto con el código actual | `integrationTest --tests '*CU155*'` falla | HECHO |
 | H1.S1.M2 | Marcar sin verificar (fila inactiva, sin avanzar la versión) | Niega; el reproceso la corrige; un aviso viejo no toca uno nuevo | la misma, en verde | HECHO |
 | H1.S1.M3 | Si tampoco se puede marcar, una baja se reintenta sin tope | No va a la cola de fallidos; se aplica al arreglarse | `test --tests '*ReintentoDeMiembros*'` e integración | HECHO |
+| H1.S1.M5 | El procedimiento de la alarma dice qué mirar | ALR-60 nombra los dos mensajes de la bitácora | `verificar_boveda.py` | HECHO |
 | H1.S1.M4 | Regresión y reporte | Todo en verde | comandos del hito | HECHO |
 
 ## Riesgos
