@@ -293,3 +293,11 @@ nucleo-financiero 3.46.0 · aportes 4.12.0 o 5.1.0 · grupos 3.14.0 · garantia 
 cumplimiento 3.8.0 · conversaciones 0.6.0 · transparencia 1.4.0 · auditoria 1.3.0 · tarifas 6.5.0 · notificaciones 1.7.0 ·
 entregas 6.5.0 · erp 1.4.0 · ALR-67 · R-BIL-63 · R-UIF-26 · R-SEG-24 · R-GAR-30 · R-TAR-29 · AP-CU12-26 · AP-CU19-21 ·
 AP-CU20-11 · AP-CU25-19 · AP-CU30-14 · AP-CU68-22. La última condición usada es la 316.
+
+## Domingo 27/12, 13:16 de Bolivia
+
+- `dev` = `01862b914a4ca2f0df35d46466b9c2ed8605bbfa`: entró la cuarta tanda (#1208, `4a458dfd2`), con la CI completa en verde. No va en el pase del lunes, que sigue sobre `cb3a47fbf`.
+- Quinta tanda: `claude/f1-tanda-cinco-20261227`, `d2060b89a`, CI 52142824688 y dos revisiones en marcha. Entra a `dev` con las dos cosas en verde.
+- Sexta tanda: las cuatro ramas `claude/f1-cierre-*-20261227`, cuando terminen y se revisen. Después, ERP y dinero (sesiones archivadas).
+- 28 PR cerrados porque su trabajo ya está en `dev`; las ramas siguen.
+- Si «Release iOS» falla por falta de Mac o por artefactos de GitHub, se relanzan solo los trabajos fallidos.
