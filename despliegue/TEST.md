@@ -1004,6 +1004,7 @@ bash despliegue/host/cuentas-del-almacen.sh comprobar "$N"    # SEGUIR
    para y no apaga ninguna. Si la clave pudo quedar expuesta, no dejar este paso para después. Recién entonces, `shred -u "$N"`.
 3. **Vuelta atrás.** Antes de `retirar`: volver a cargar los valores de antes y desplegar. Después: primero
    `cuentas-del-almacen.sh reactivar`, que las vuelve a prender, y luego lo mismo.
+   Si se rotó porque una clave quedó expuesta, no reactivar: eso la vuelve a hacer servir. Rotar otra vez con otro archivo.
 
 Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas y las ocho del almacén con las
 que pide el compose. Si falta una **no despliega**, deja los nombres en `logs/autodespliegue.log` y lo que corre no se toca; al

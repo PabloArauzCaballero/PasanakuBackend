@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 18 — 100 %.**
+> **AVANCE: 22 / 22 — 100 %.**
 
 # Reporte — Plataforma: avisos en orden, identidad con su rol real y cuentas del almacén
 
@@ -16,6 +16,10 @@
 | H5.S1.M1 | `dev` `4d162bbba` unida; no cambió ningún archivo | `git merge-base --is-ancestor` | PASS, en `55e6ee826` |
 | H5.S1.M2 | El ensayo de alarmas pasa entero; ninguna alarma se tocó | `ensayo_alarmas.sh` | PASS, en `83d8ce653` · [evidencia](./evidencia/h5-ensayo-de-alarmas.txt) |
 | H5.S1.M3 | Vuelta atrás con avisos apartados, ensayada y escrita en `despliegue/TEST.md` | `probar_vuelta_atras_con_apartados.sh` | PASS, 22 comprobaciones · [evidencia](./evidencia/h5-vuelta-atras.txt) |
+| H6.S1.M1 | `crear` no cambia la clave de una cuenta que existe: con otro archivo para sin tocar nada. Cortado en 26 puntos distintos, se terminó siempre con el mismo archivo | `probar_cuentas_del_almacen.sh` | PASS, 54 comprobaciones; con el guion anterior, las 8 de «otro archivo» fallan · [evidencia](./evidencia/h6-cuentas-del-almacen.txt) |
+| H6.S1.M2 | `rotar` crea cuentas nuevas sin cortar las que están en uso; `retirar` las apaga después y `reactivar` las devuelve | el mismo ensayo | PASS |
+| H6.S1.M3 | En las pruebas de identidad, el código entra con `svc_identidad` también fuera de una transacción | `ConexionConRolRepositorioTest` y los corredores de identidad | PASS, 1.368 pruebas · [evidencia](./evidencia/h6-rol-fuera-de-transaccion.txt) |
+| H6.S1.M4 | La vuelta atrás con avisos apartados, también en la ficha de ALR-54 | lectura y `verificar_*.py` | PASS |
 
 ## A medias
 Ninguna.
@@ -39,7 +43,9 @@ Para volver atrás: el código anterior lee y guarda con la cuenta principal, si
 primero se lo devuelve con `VOLVER`, que solo existe en la imagen nueva: el paso está en `despliegue/TEST.md`.
 
 ## No cubierto
-- La versión de MinIO del servidor (2025-09-07): su imagen no se pudo descargar. Se usó la del 2025-07-23.
+- La versión de MinIO del servidor (2025-09-07), con lo agregado en H6: acá se usó la del 2025-07-23. La revisión independiente
+  compiló la del servidor y las 29 comprobaciones de la entrega anterior pasan ahí también; las 25 nuevas no se corrieron en ella.
+- `servicios/kyc` tiene su propio `TransaccionesDePrueba`, de antes y fuera de este trabajo: no se tocó.
 - La clave principal del almacén, si tiene `:`, no la admite `mc`: el guion para sin cambiar nada.
 - En la vuelta atrás, que el código anterior publique el aviso devuelto: se comprobó que queda en espera y primero, no su salida.
 - El comando de ALR-54 dentro del servidor: se corrió el mismo proceso con el jar del servicio, no con su contenedor.
@@ -54,9 +60,13 @@ primero se lo devuelve con `VOLVER`, que solo existe en la imagen nueva: el paso
 - **#1100:** se agregó `probar_cuentas_del_almacen.sh`, que ensaya el paso con archivos guardados de antes.
 - **#1110:** once pruebas de la base preparaban datos con la conexión equivocada; se corrigió la preparación. Cinco nombres de
   prueba pasaron a la forma `rls: …`, porque no son criterios de la bóveda. El tope solo se bajó en identidad.
+- **H6:** al entrar siempre con el rol del servicio, dos pruebas de identidad dejaron de pasar porque llamaban a un repositorio sin
+  sesión. Ahora la abren, como hace su caso de uso. Otras tres esperaban «ninguno» sin sesión, y habrían pasado sin mirar nada:
+  también la abren, y dos llevan al lado el caso contrario.
 - **#1154:** la alarma ALR-54 recibió destinatario y permiso de lectura por columnas, como las demás de la base.
 
 ## Riesgos residuales
+- `retirar` mira los contenedores en marcha de ese servidor. Uno detenido, o en otra máquina, que use una cuenta vieja no se ve.
 - Mientras convivan réplicas viejas y nuevas, una vieja puede adelantar un aviso.
 - Un aviso que tomó un proceso que murió retiene a los de su caso hasta 5 minutos.
 - En un entorno recién creado suenan ALR-06, ALR-25 y ALR-28 hasta que el personal confirma su correo, se carga la cotización y corre
