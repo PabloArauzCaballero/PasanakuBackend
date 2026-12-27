@@ -49,6 +49,9 @@ class IndicadoresPermisosWebTest {
     private CU98PublicarTablero cu98;
 
     @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.DescargarTablero descargarTablero;
+
+    @MockitoBean
     private bo.aportaya.auditoria.aplicacion.EndpointsDelDia endpointsDelDia;
 
     @MockitoBean
@@ -120,6 +123,19 @@ class IndicadoresPermisosWebTest {
     void sistemas() throws Exception {
         assertThat(familiasPedidasCon("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER"))
                 .containsExactly("Plataforma");
+    }
+
+    @Test
+    @DisplayName("tableros · la descarga pide las mismas areas y publicacion que la pantalla, no todas")
+    void descargaRespetaLasAreas() throws Exception {
+        when(descargarTablero.ejecutar(any(), any(), any(), any(), any())).thenReturn(new byte[0]);
+        mvc.perform(get("/indicadores/archivo")
+                        .param("periodo", "2026-09")
+                        .param("formato", "CSV")
+                        .with(Sesiones.como("BACKOFFICE", "TABLERO_SOPORTE_VER")))
+                .andExpect(status().isOk());
+        verify(descargarTablero)
+                .ejecutar(eq("2026-09"), any(), any(), eq(java.util.Set.of("Soporte")), eq(Publico.AREAS));
     }
 
     @Test

@@ -4,9 +4,11 @@ import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134LiberarEntrega;
 import bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales;
+import bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente;
 import bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo;
 import bo.aportaya.identidad.dominio.TextoDePermisoDeAvisos;
 import bo.aportaya.identidad.web.generado.modelo.EntradaPermisoDeAvisos;
+import bo.aportaya.identidad.web.generado.modelo.PermisoComprobado;
 import bo.aportaya.identidad.web.generado.modelo.PermisoDeAvisos;
 import bo.aportaya.identidad.web.generado.modelo.PermisosDeAvisosVigentes;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -42,6 +44,20 @@ abstract class RutasDePermisoDeAvisos extends RutasDeTutoriales {
     @Autowired
     void conPermisoDeAvisos(CU181PermitirAvisosComerciales avisos) {
         this.avisos = avisos;
+    }
+
+    private ComprobarPermisoVigente comprobacion;
+
+    @Autowired
+    void conComprobacionDePermisos(ComprobarPermisoVigente comprobacion) {
+        this.comprobacion = comprobacion;
+    }
+
+    @Override
+    @Permiso("SERVICIO_NOTIFICACIONES")
+    public ResponseEntity<PermisoComprobado> comprobarPermisoVigente(UUID usuario, List<String> alguno) {
+        Traza.marcarCasoDeUso("CU-98", "comprobar-permiso-vigente");
+        return ResponseEntity.ok(new PermisoComprobado(comprobacion.alguno(usuario, alguno, sesion.actual())));
     }
 
     @Override

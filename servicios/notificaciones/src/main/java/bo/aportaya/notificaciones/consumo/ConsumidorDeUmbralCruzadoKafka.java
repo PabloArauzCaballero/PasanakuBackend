@@ -6,6 +6,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -41,10 +43,21 @@ public class ConsumidorDeUmbralCruzadoKafka {
                     UUID.fromString(carga.path("personaId").asText()),
                     carga.path("codigo").asText(),
                     carga.path("nombre").asText(),
+                    requiere(carga),
                     correlacion);
         } catch (JsonProcessingException ilegible) {
             throw new IllegalArgumentException("El aviso de umbral no es JSON", ilegible);
         }
+    }
+
+    private static List<String> requiere(JsonNode carga) {
+        JsonNode lista = carga.path("requiereAlguno");
+        if (!lista.isArray()) {
+            throw new IllegalArgumentException("El aviso no dice con que permisos se ve el indicador");
+        }
+        var codigos = new ArrayList<String>();
+        lista.forEach(c -> codigos.add(c.asText()));
+        return codigos;
     }
 
     private static String cabecera(ConsumerRecord<String, String> mensaje, String nombre) {

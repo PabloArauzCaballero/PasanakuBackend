@@ -227,6 +227,10 @@ abstract class RutasDeTableros implements IndicadoresApi {
     }
 
     /** Lo que puede ver lo dice el servidor con la sesion, nunca el pedido. */
+    protected final Set<String> permisosDeLaSesion() {
+        return quien.permisos();
+    }
+
     protected final Lector lector() {
         var ctx = quien.actual();
         var permisos = quien.permisos();

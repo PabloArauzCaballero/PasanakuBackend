@@ -16,8 +16,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Tableros · los indicadores de FINANZAS cuyo dueño es el mayor: saldo cargado, saldo retirado, intereses por mora
- * cobrados, aportes, comisiones cobradas,
- * transferencias entre personas e ingresos por publicidad. Las definiciones (formula, fuente, minimo de casos) viven en
+ * cobrados, aportes, comisiones cobradas
+ * y transferencias entre personas. Las definiciones (formula, fuente, minimo de casos) viven en
  * {@code infra/seeders/minimos/23-indicadores-tableros.json}; la privacidad por minimo de casos la aplica CU-98 al publicar.
  *
  * <p>Un calculo por moneda, nunca sumadas (regla 91.1.2). La que no tuvo operaciones sale sin valor, con su motivo.
@@ -55,14 +55,6 @@ public class IndicadoresFinancieros implements CalculadorDeIndicadores {
                     "TRANSFERENCIA_P2P",
                     "TRANSFERIDO_ENTRE_PERSONAS",
                     "Transferido entre personas"));
-            // Los anunciantes son pocos y el mayor no dice de quien es cada factura, asi que no hay como contarlos:
-            // queda
-            // para quien ya ve el libro (ADR-098).
-            calculados.add(dinero(
-                            "INGRESOS_PUBLICIDAD",
-                            "Ingresos por publicidad",
-                            mayor.ingresosDeCuenta(dsl, "4.2", periodo.rango(), moneda))
-                    .soloParaElLibro());
         }
         return List.copyOf(calculados);
     }

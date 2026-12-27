@@ -10,6 +10,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,12 +24,15 @@ class CU80AvisoDeUmbralTest extends BaseDeNotificaciones {
 
     private static AvisoDeUmbralCruzado avisos;
     private static String semilla;
+    private static final Set<UUID> SIN_PERMISO = new HashSet<>();
+    private static final List<String> PIDE = List.of("TABLERO_RIESGOS_VER");
 
     @BeforeAll
     static void leerElCatalogoReal() throws IOException {
         semilla =
                 Files.readString(raiz().resolve("sql/60_semillas/15-eventos-y-plantillas.sql"), StandardCharsets.UTF_8);
-        avisos = new AvisoDeUmbralCruzado(new Datos(dsl), new NotificacionRepositorio(), despachoCU);
+        avisos = new AvisoDeUmbralCruzado(
+                new Datos(dsl), new NotificacionRepositorio(), despachoCU, (p, pide, c) -> !SIN_PERMISO.contains(p));
     }
 
     @Test
@@ -37,7 +43,7 @@ class CU80AvisoDeUmbralTest extends BaseDeNotificaciones {
             UUID quien = fixtura.usuario();
             fixtura.canalVerificado(quien, "CORREO", "um-" + quien.toString().substring(0, 8) + "@ejemplo.test");
             UUID evento = UUID.randomUUID();
-            var aviso = new Aviso(quien, "TASA_MORA", "Tasa de mora", UUID.randomUUID());
+            var aviso = new Aviso(quien, "TASA_MORA", "Tasa de mora", PIDE, UUID.randomUUID());
 
             assertThat(comoServicio(() -> avisos.registrar(evento, aviso))).isTrue();
             assertThat(comoServicio(() -> avisos.registrar(evento, aviso))).isFalse();
@@ -53,6 +59,23 @@ class CU80AvisoDeUmbralTest extends BaseDeNotificaciones {
             assertThat(correos.get(0).get(0, String.class))
                     .contains("Tasa de mora (TASA_MORA)")
                     .doesNotContain("{{");
+        });
+    }
+
+    @Test
+    @DisplayName("rechaza mandar el correo a quien ya no tiene el permiso que ve el indicador")
+    void sinPermisoNoSale() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID quien = fixtura.usuario();
+            fixtura.canalVerificado(quien, "CORREO", "um-" + quien.toString().substring(0, 8) + "@ejemplo.test");
+            SIN_PERMISO.add(quien);
+            var aviso = new Aviso(quien, "TASA_MORA", "Tasa de mora", PIDE, UUID.randomUUID());
+
+            assertThat(comoServicio(() -> avisos.registrar(UUID.randomUUID(), aviso)))
+                    .isFalse();
+
+            assertThat(dsl.fetch("SELECT 1 FROM notificaciones.notificacion WHERE usuario_id = ?", quien))
+                    .isEmpty();
         });
     }
 

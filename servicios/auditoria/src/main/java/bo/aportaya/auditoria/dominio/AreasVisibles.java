@@ -39,7 +39,7 @@ public final class AreasVisibles {
 
     /** La union de lo que habilitan los permisos, o todas si el cargo es de los que ven todo. Vacia si nada habilita. */
     public static Set<String> para(String rol, Set<String> permisos, Set<String> cargosQueVenTodo) {
-        if (cargosQueVenTodo.contains(rol)) {
+        if (veTodo(rol, permisos, cargosQueVenTodo)) {
             return TODAS;
         }
         var visibles = new TreeSet<String>();
@@ -49,6 +49,14 @@ public final class AreasVisibles {
             }
         });
         return Set.copyOf(visibles);
+    }
+
+    /**
+     * El {@code rol} de un operador real es BACKOFFICE u OPERADOR: el codigo de cada cargo vigente viaja entre sus
+     * {@code permisos} (identidad, {@code EmitirAcceso}).
+     */
+    static boolean veTodo(String rol, Set<String> permisos, Set<String> cargosQueVenTodo) {
+        return cargosQueVenTodo.contains(rol) || permisos.stream().anyMatch(cargosQueVenTodo::contains);
     }
 
     /** Las areas que habilita ese permiso solo. */

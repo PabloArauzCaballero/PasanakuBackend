@@ -36,6 +36,17 @@ class AreasVisiblesTest {
     }
 
     @Test
+    @DisplayName("correcto: con el token real (rol BACKOFFICE u OPERADOR) el cargo viaja entre los permisos")
+    void tokenReal() {
+        assertThat(ve("BACKOFFICE", "AUDITORIA_LEER", "TABLERO_VER", "AUDITOR_INTERNO"))
+                .isEqualTo(AreasVisibles.TODAS);
+        assertThat(ve("OPERADOR", "TABLERO_VER", "EXECUTIVE_READONLY")).isEqualTo(AreasVisibles.TODAS);
+        assertThat(AreaDeTablero.de("BACKOFFICE", Set.of("AUDITOR_INTERNO"), TODO))
+                .hasSize(AreaDeTablero.values().length);
+        assertThat(ve("BACKOFFICE", "AUDITORIA_LEER", "FRAUD_ANALYST")).isEmpty();
+    }
+
+    @Test
     @DisplayName("inválido: AUDITORIA_LEER solo, o ningún permiso de tablero, no abre ninguna area")
     void ninguna() {
         assertThat(ve("FRAUD_ANALYST", "AUDITORIA_LEER")).isEmpty();
