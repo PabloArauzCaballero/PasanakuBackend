@@ -1,9 +1,9 @@
-> **AVANCE: 9 / 17 — 52,9 %.**
+> **AVANCE: 13 / 17 — 76,5 %.** Las cuatro restantes se descartaron.
 
 # Reporte — Quinta tanda hacia `dev`
 
-- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-tanda-cinco-20261227`, sobre la cuarta (`4a458dfd2`). Sin PR abierto.
-- Peldaño: `RUNS` para la unión: compila todo y no queda ningún rojo conocido, pero la integración entera corre en la CI sobre el SHA final. Nada se desplegó.
+- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-tanda-cinco-20261227`, sobre la cuarta (`4a458dfd2`). PR #1210, fusionado en `dev` el 2026-12-27 a las 19:03 UTC (`84c61c883`).
+- Peldaño: `TESTED`: CI completa en verde sobre `d2060b89a` (corrida 52142824688). `dev` quedó con el mismo árbol. Nada se desplegó.
 
 ## Qué entró
 | Orden | De | Qué trae |
@@ -77,27 +77,17 @@ Va después de la cuarta tanda, y no cambia el orden de ella.
 | H1.S1.M12 | Los arreglos de la segunda revisión | `*CU149NegocioFrenado*`, `*CU149DespachoDeNegocio*`, `*CU11DespachoDeRetiros*` | PASS; sin los arreglos fallan las cuatro pruebas nuevas · la misma evidencia |
 | H1.S1.M13 | La pantalla para firmar la liberación | `test:front`, a11y y E2E visual | PASS: 2484, 121 y 36; capturas miradas en 3 tamaños y 2 temas · la misma evidencia |
 | H1.S2.M1 | Generados al día y los 18 verificadores en 0 | `regenerar.sh --rapido`, `generateOpenApiClients`, `@aportaya/simulado build`, `verificar_*.py` | PASS · [verificadores](./evidencia/verificadores.txt) |
+| H1.S1.M5 y H1.S2.M2 | #1172 y la integración de los módulos tocados | CI completa, `workflow_dispatch` de `ci.yml` | PASS sobre `d2060b89a`, corrida 52142824688 |
+| H1.S2.M3 y M4 | CI completa, visto de dos revisores, PR y fusión a `dev` | `gh api …/pulls/1210` | `merged: true`, `84c61c883`, fusionado por la cuenta `alovida-salud` |
 
 ## A medias
-### H1.S1.M5 — #1172, asentar atrasados
-- Qué anda: compila; unitarias, web y contratos en verde, y la integración de `comun-mensajeria` y `nucleo-financiero`.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: que termine, en la CI sobre el SHA final, la integración de `aportes`, `entregas`, `garantia` y `tarifas`.
-- Dónde quedó: en esta rama, que compila.
-
-### H1.S2.M2 — Pruebas de los módulos tocados
-- Qué anda: lo de arriba, y los rojos que aparecieron, corregidos.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: la misma integración, y la app Flutter.
-- Dónde quedó: las corre la CI sobre el SHA final.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S1.M6, M7 | DESCARTADO | La cuarta tanda ya lo trae |
 | H1.S1.M8, M9 | DESCARTADO | Van en la sexta tanda |
-| H1.S2.M3 | TODO | Que termine la CI sobre el SHA final |
-| H1.S2.M4 | TODO | Que #1208 esté en `dev`, la CI en verde y el visto de la revisión sobre ese SHA |
 
 ## Evidencia
 - [Pruebas](./evidencia/pruebas.txt) y [verificadores](./evidencia/verificadores.txt).

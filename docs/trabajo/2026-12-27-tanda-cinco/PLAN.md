@@ -12,10 +12,10 @@
 
 ## H1 — La unión
 **CA:** Dada la cuarta tanda, cuando se suma cada pendiente, entonces su código y sus pruebas están y lo de la cuarta sigue igual.
-**DoD:** pruebas de los módulos tocados, `verificar_*.py` y CI completa en verde. **Estado:** A MEDIAS
+**DoD:** pruebas de los módulos tocados, `verificar_*.py` y CI completa en verde. **Estado:** HECHO
 
 ### H1.S1 — Sumar de a uno
-**CA:** cada pendiente está adentro, o afuera con su motivo. **DoD:** los comandos de abajo. **Estado:** A MEDIAS
+**CA:** cada pendiente está adentro, o afuera con su motivo. **DoD:** los comandos de abajo. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@
 | H1.S1.M2 | #1118, #1125 y #1181, por su unión `ae358b3fe` | Adentro, con sus 4 rojos corregidos | `:servicios:nucleo-financiero` completo → verde | HECHO |
 | H1.S1.M3 | #1185 | Adentro | el mismo → verde | HECHO |
 | H1.S1.M4 | #1119, solo `9dd5dbf7e` | El aviso apura y no acredita | `*CU10AvisoDeRecarga*` → verde | HECHO |
-| H1.S1.M5 | #1172 | Adentro | `comun-mensajeria`, `*Atrasados*` → verde | A MEDIAS (unido y compila; falta terminar la integración entera, que corre en la CI sobre el SHA final) |
+| H1.S1.M5 | #1172 | Adentro | `comun-mensajeria`, `*Atrasados*` → verde | HECHO |
 | H1.S1.M6 | #1110 | Adentro | `:servicios:identidad:integrationTest`, `verificar_rol_real.py` → verde | DESCARTADO (la cuarta tanda trae ese trabajo ya terminado; comparado por contenido) |
 | H1.S1.M7 | #1100 | Adentro o reemplazado | `probar_reconstruir.sh`, pruebas de archivos → verde | DESCARTADO (la cuarta tanda trae ese trabajo ya terminado; comparado por contenido) |
 | H1.S1.M8 | #985 o `cierre-links` | Entra una sola versión | `:servicios:publicidad`, backoffice → verde | DESCARTADO (va en la sexta tanda, con `cierre-links`; lo pidió la coordinadora) |
@@ -34,14 +34,14 @@
 | H1.S1.M13 | Pantalla para firmar la liberación de retiros | Las dos operaciones de liberar tienen pantalla | `liberar-retiros.spec.ts`, `tareas-por-rol.spec.ts`, E2E visual → verde | HECHO |
 
 ### H1.S2 — Comprobar y entregar
-**CA:** la unión la revisa otra persona y la CI completa da verde. **DoD:** los comandos de abajo. **Estado:** TODO
+**CA:** la unión la revisa otra persona y la CI completa da verde. **DoD:** los comandos de abajo. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Generados y controles | Sin divergencia | `regenerar.sh`, `verificar_*.py` → 0 | HECHO |
-| H1.S2.M2 | Pruebas de los módulos tocados | Sin fallas ni salteadas | Gradle y yarn → verde | A MEDIAS (sin rojos conocidos; la suite entera corre en la CI sobre el SHA final) |
-| H1.S2.M3 | CI completa | Todos los trabajos en verde | `workflow_dispatch` de `ci.yml` | TODO |
-| H1.S2.M4 | PR a `dev` y fusión | Con visto sobre el SHA y CI en verde | REST con `sha` exacto | TODO |
+| H1.S2.M2 | Pruebas de los módulos tocados | Sin fallas ni salteadas | Gradle y yarn → verde | HECHO |
+| H1.S2.M3 | CI completa | Todos los trabajos en verde | `workflow_dispatch` de `ci.yml` | HECHO |
+| H1.S2.M4 | PR a `dev` y fusión | Con visto sobre el SHA y CI en verde | REST con `sha` exacto | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
