@@ -48,7 +48,8 @@ public record CuentaPorDecidir(
                 verificacionRef == null ? "" : verificacionRef
             }) {
                 byte[] bytes = dato.getBytes(StandardCharsets.UTF_8);
-                resumen.update(ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
+                resumen.update(
+                        ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
                 resumen.update(bytes);
             }
             return HexFormat.of().formatHex(resumen.digest());

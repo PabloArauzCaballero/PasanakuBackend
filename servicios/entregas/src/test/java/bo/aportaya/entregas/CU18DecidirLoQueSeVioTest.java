@@ -53,12 +53,14 @@ class CU18DecidirLoQueSeVioTest extends BaseDeCorreccion {
                 """
                 SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
                 AND tipo_dato = 'CUENTA_BANCARIA'""",
-                operador, titular);
+                operador,
+                titular);
     }
 
     @Test
-    @DisplayName("Dada una cuenta por decidir · Cuando un operador la mira · Entonces ve el banco, el tipo, la moneda y el"
-            + " número enmascarado · Y la lectura queda registrada · Y decide con lo que vio")
+    @DisplayName(
+            "Dada una cuenta por decidir · Cuando un operador la mira · Entonces ve el banco, el tipo, la moneda y el"
+                    + " número enmascarado · Y la lectura queda registrada · Y decide con lo que vio")
     void mirarYDecidir() {
         Cuenta c = pendiente();
         var op = operador();
@@ -70,17 +72,20 @@ class CU18DecidirLoQueSeVioTest extends BaseDeCorreccion {
         assertThat(vista.numeroEnmascarado()).endsWith("6677").doesNotContain("4055566677");
         assertThat(vista.huella()).matches("^[0-9a-f]{64}$").isEqualTo(huella(c.cuentaId()));
         assertThat(lecturas(op.usuarioId(), c.titularId())).isEqualTo(1);
-        decidirLoVisto(c.cuentaId(), vista.huella(), "VERIFICADA", evidencia(op, c.cuentaId()), "v-" + c.cuentaId(), op);
+        decidirLoVisto(
+                c.cuentaId(), vista.huella(), "VERIFICADA", evidencia(op, c.cuentaId()), "v-" + c.cuentaId(), op);
         assertThat(estado(c.cuentaId())).isEqualTo("VERIFICADA");
     }
 
     @Test
-    @DisplayName("rechaza · mirar es de operador, no de la cuenta propia ni de una decidida, y no deja rastro si no la muestra")
+    @DisplayName(
+            "rechaza · mirar es de operador, no de la cuenta propia ni de una decidida, y no deja rastro si no la muestra")
     void quienPuedeMirar() {
         Cuenta c = pendiente();
         falla(() -> mirar(c.cuentaId(), contextoDe(c.titularId())), "AP-CU18-11");
         falla(() -> mirar(c.cuentaId(), contextoDe(fixtura.usuario())), "AP-CU18-11");
-        var titularOperador = ContextoSesion.de(c.titularId(), "BACKOFFICE", operador().traza());
+        var titularOperador =
+                ContextoSesion.de(c.titularId(), "BACKOFFICE", operador().traza());
         falla(() -> mirar(c.cuentaId(), titularOperador), "AP-CU18-10");
         falla(() -> mirar(UUID.randomUUID(), operador()), "AP-CU18-04");
         rechazar(c.cuentaId());
@@ -90,8 +95,9 @@ class CU18DecidirLoQueSeVioTest extends BaseDeCorreccion {
     }
 
     @Test
-    @DisplayName("rechaza · la cuenta se corrigió después de mirarla: AP-CU18-20, no se decide nada y la misma evidencia"
-            + " sirve para decidir lo que hay ahora")
+    @DisplayName(
+            "rechaza · la cuenta se corrigió después de mirarla: AP-CU18-20, no se decide nada y la misma evidencia"
+                    + " sirve para decidir lo que hay ahora")
     void datosCambiados() {
         Cuenta c = rechazada();
         UUID id = c.cuentaId();
@@ -116,7 +122,8 @@ class CU18DecidirLoQueSeVioTest extends BaseDeCorreccion {
     }
 
     @Test
-    @DisplayName("limite · corregida y vuelta a los datos del principio después de otro rechazo: tampoco es la que se miró")
+    @DisplayName(
+            "limite · corregida y vuelta a los datos del principio después de otro rechazo: tampoco es la que se miró")
     void vueltaALosMismosDatos() {
         Cuenta c = rechazada();
         UUID id = c.cuentaId();
@@ -130,8 +137,9 @@ class CU18DecidirLoQueSeVioTest extends BaseDeCorreccion {
     }
 
     @Test
-    @DisplayName("concurrencia · la corrección se está guardando cuando llega la decisión: la decisión espera y ve la cuenta"
-            + " cambiada")
+    @DisplayName(
+            "concurrencia · la corrección se está guardando cuando llega la decisión: la decisión espera y ve la cuenta"
+                    + " cambiada")
     void correccionYDecisionALaVez() throws Exception {
         Cuenta c = rechazada();
         UUID id = c.cuentaId();
@@ -152,7 +160,8 @@ class CU18DecidirLoQueSeVioTest extends BaseDeCorreccion {
     }
 
     @Test
-    @DisplayName("concurrencia · la decisión y la corrección esperan la misma fila: nunca queda verificada con datos no mirados")
+    @DisplayName(
+            "concurrencia · la decisión y la corrección esperan la misma fila: nunca queda verificada con datos no mirados")
     void lasDosEsperan() throws Exception {
         for (int vuelta = 0; vuelta < 5; vuelta++) {
             Cuenta c = rechazada();

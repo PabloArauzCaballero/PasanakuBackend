@@ -89,11 +89,7 @@ public class CuentaDestinoConfirmada {
         boolean yaEsta =
                 registrada.filter(c -> !CuentaYaRegistrada.rechazada(c)).isPresent();
         var ligadura = LigaduraDeCuenta.deRegistro(
-                ctx.usuarioId(),
-                numero.hash(),
-                entrada.entidadFinanciera(),
-                entrada.tipoCuenta(),
-                entrada.moneda());
+                ctx.usuarioId(), numero.hash(), entrada.entidadFinanciera(), entrada.tipoCuenta(), entrada.moneda());
         return new PorConfirmar(
                 numero.enmascarado(),
                 registrada
@@ -110,8 +106,7 @@ public class CuentaDestinoConfirmada {
     public SalidaRegistro registrar(EntradaRegistro entrada, Optional<String> evidencia, ContextoSesion ctx) {
         var acto = prepararRegistro(entrada, ctx);
         exigir(acto, evidencia);
-        return transaccion.execute(
-                t -> cu18.registrar(entrada, acto.ligadura().clave(), ctx));
+        return transaccion.execute(t -> cu18.registrar(entrada, acto.ligadura().clave(), ctx));
     }
 
     public PorConfirmar prepararPrincipal(UUID cuentaId, ContextoSesion ctx) {

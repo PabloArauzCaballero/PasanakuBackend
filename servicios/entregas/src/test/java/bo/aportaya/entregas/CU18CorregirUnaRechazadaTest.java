@@ -2,7 +2,6 @@ package bo.aportaya.entregas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

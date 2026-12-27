@@ -26,7 +26,8 @@ class CU18CorregirNoSaltaControlesTest extends BaseDeCorreccion {
     }
 
     @Test
-    @DisplayName("rechaza · el código de una corrección no sirve para otra después de otro rechazo: AP-CU18-18 y nada cambia")
+    @DisplayName(
+            "rechaza · el código de una corrección no sirve para otra después de otro rechazo: AP-CU18-18 y nada cambia")
     void codigoDeOtroRechazo() {
         Cuenta c = rechazada();
         String codigo = confirmar(c, CORREGIDA);
@@ -44,7 +45,8 @@ class CU18CorregirNoSaltaControlesTest extends BaseDeCorreccion {
     }
 
     @Test
-    @DisplayName("rechaza · la rechazan entre que se prepara y se registra: sin confirmar ESE rechazo no se pide la revisión")
+    @DisplayName(
+            "rechaza · la rechazan entre que se prepara y se registra: sin confirmar ESE rechazo no se pide la revisión")
     void rechazadaMientrasSeRegistra() {
         Cuenta c = pendiente();
         var preparado = confirmadas.prepararRegistro(ORIGINAL, contextoDe(c.titularId()));
@@ -53,15 +55,16 @@ class CU18CorregirNoSaltaControlesTest extends BaseDeCorreccion {
         String antes = fila(c.cuentaId());
 
         falla(
-                () -> comoServicio(() -> cuentaCU.registrar(
-                        ORIGINAL, preparado.ligadura().clave(), contextoDe(c.titularId()))),
+                () -> comoServicio(
+                        () -> cuentaCU.registrar(ORIGINAL, preparado.ligadura().clave(), contextoDe(c.titularId()))),
                 "AP-CU18-18");
         falla(() -> comoServicio(() -> cuentaCU.registrar(CORREGIDA, contextoDe(c.titularId()))), "AP-CU18-18");
         assertThat(fila(c.cuentaId())).isEqualTo(antes);
     }
 
     @Test
-    @DisplayName("limite · corregir una rechazada no toca la VERIFICADA principal, y al verificarla empieza su enfriamiento")
+    @DisplayName(
+            "limite · corregir una rechazada no toca la VERIFICADA principal, y al verificarla empieza su enfriamiento")
     void ajenaALaVerificada() {
         Cuenta principal = pendiente();
         var titular = contextoDe(principal.titularId());
@@ -91,15 +94,17 @@ class CU18CorregirNoSaltaControlesTest extends BaseDeCorreccion {
                 .isFalse();
 
         var decision = decidir(segunda, "VERIFICADA", evidencia(op, segunda), "s-" + segunda, op);
-        assertThat(decision.disponibleDesde()).isAfter(java.time.OffsetDateTime.now().plusHours(23));
+        assertThat(decision.disponibleDesde())
+                .isAfter(java.time.OffsetDateTime.now().plusHours(23));
         assertThat(comoServicio(() -> cuentaCU.disponibilidad(segunda, titular)).disponible())
                 .isFalse();
         assertThat(fila(verificada)).isEqualTo(antes);
     }
 
     @Test
-    @DisplayName("rechaza · con el mismo número, otra persona registra la suya: no alcanza ni ve la rechazada ajena, y el código"
-            + " de una no le sirve a la otra")
+    @DisplayName(
+            "rechaza · con el mismo número, otra persona registra la suya: no alcanza ni ve la rechazada ajena, y el código"
+                    + " de una no le sirve a la otra")
     void cuentaDeOtraPersona() {
         Cuenta c = rechazada();
         String antes = fila(c.cuentaId());

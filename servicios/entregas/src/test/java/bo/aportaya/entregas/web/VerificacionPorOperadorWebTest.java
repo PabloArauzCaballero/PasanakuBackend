@@ -96,18 +96,19 @@ class VerificacionPorOperadorWebTest {
     @DisplayName("rechaza · P-25: sin Idempotency-Key, decision fuera del enumerado o campos no declarados es 400")
     void cuerpoInvalido() throws Exception {
         decidir(CUERPO, null, "BACKOFFICE", "VERIFICACION_RESOLVER").andExpect(status().isBadRequest());
-        decidir(
-                        CUERPO.replace("VERIFICADA", "APROBADA"),
-                        CLAVE,
-                        "BACKOFFICE",
-                        "VERIFICACION_RESOLVER")
+        decidir(CUERPO.replace("VERIFICADA", "APROBADA"), CLAVE, "BACKOFFICE", "VERIFICACION_RESOLVER")
                 .andExpect(status().isBadRequest());
-        decidir(
-                        CUERPO.replace("}", ",\"bloqueadaHasta\":null}"),
-                        CLAVE,
-                        "BACKOFFICE",
-                        "VERIFICACION_RESOLVER")
+        decidir(CUERPO.replace("}", ",\"bloqueadaHasta\":null}"), CLAVE, "BACKOFFICE", "VERIFICACION_RESOLVER")
                 .andExpect(status().isBadRequest());
+        // 7.0.0: sin decir que cuenta se miro, o con algo que no es una huella, no se decide.
+        for (String huella : new String[] {"", ",\"huellaRevisada\":null", ",\"huellaRevisada\":\"abc\""}) {
+            decidir(
+                            "{\"decision\":\"VERIFICADA\",\"motivo\":\"Comprobante bancario revisado\"" + huella + "}",
+                            CLAVE,
+                            "BACKOFFICE",
+                            "VERIFICACION_RESOLVER")
+                    .andExpect(status().isBadRequest());
+        }
         verifyNoInteractions(verificacion);
     }
 
