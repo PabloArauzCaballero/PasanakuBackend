@@ -14,7 +14,7 @@ normas: [ADR-075, Regla 91.4 (debido proceso), Regla 90.2.7 (rastro de lectura)]
 
 ## Actores y disparador
 
-- **Actor principal:** un operador con `TICKET_ATENDER`, que propone, y **otra persona** con `REVERSO_AUTORIZAR`, que confirma.
+- **Actor principal:** un operador con `TICKET_ATENDER`, que propone, y **otra persona** con `RECLAMO_DE_ENTREGA_CONFIRMAR`, que confirma.
 - **Actores secundarios:** el cliente de la compra y el negocio que reclama (desde su portal, en `publicidad`).
 - **Disparador:** `publicidad.reclamo_de_entrega_abierto`, que sale solo cuando el núcleo ya congeló la retención.
 
@@ -29,7 +29,7 @@ normas: [ADR-075, Regla 91.4 (debido proceso), Regla 90.2.7 (rastro de lectura)]
 2. El cliente tiene 3 días hábiles para contestar. La fecha la fija `publicidad` (`responderHasta`), para que todas las pantallas digan la misma, y es el vencimiento del ticket.
 3. El cliente contesta en el hilo, o desde su compra (`publicidad.reclamo_de_entrega_respondido`, que entra al hilo como un mensaje suyo): el reclamo pasa a `EN_REVISION` y corre el plazo normal de soporte.
 4. Un operador toma el ticket, conversa y **propone** `NEGOCIO` o `CLIENTE` con un motivo. No se publica nada ni se mueve dinero.
-5. Otra persona con permiso para autorizar devoluciones **confirma** (o rechaza, y se puede proponer de nuevo). Confirmar pide además el segundo factor (step-up atado al reclamo y su importe). Las dos salidas mueven dinero, así que las dos se confirman; rechazar no lo mueve y queda en una persona. Al confirmar, el cliente lee el motivo en el hilo.
+5. Otra persona con `RECLAMO_DE_ENTREGA_CONFIRMAR` **confirma** (o rechaza, y se puede proponer de nuevo). Confirmar pide además el segundo factor (step-up atado al reclamo y su importe). Las dos salidas mueven dinero, así que las dos se confirman; rechazar no lo mueve y queda en una persona. Al confirmar, el cliente lee el motivo en el hilo.
 6. Sale `conversaciones.reclamo_de_entrega_resuelto`. `publicidad` se lo pide al núcleo: pagar al negocio o liberar al cliente. La compra figura pagada recién cuando el núcleo devuelve la transacción.
 
 ## Flujos alternativos
@@ -108,7 +108,7 @@ El negocio abre el reclamo con `reclamarEntregaDeVenta`; los códigos AP-CU162-0
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `conversaciones.reclamo_de_entrega_resuelto` · `conversaciones.ticket_respondido` | `publicidad.reclamo_de_entrega_abierto` · `publicidad.reclamo_de_entrega_respondido` · `publicidad.reclamo_de_entrega_cerrado` | `TICKET_ATENDER` propone · `REVERSO_AUTORIZAR` confirma |
+| `conversaciones.reclamo_de_entrega_resuelto` · `conversaciones.ticket_respondido` | `publicidad.reclamo_de_entrega_abierto` · `publicidad.reclamo_de_entrega_respondido` · `publicidad.reclamo_de_entrega_cerrado` | `TICKET_ATENDER` propone · `RECLAMO_DE_ENTREGA_CONFIRMAR` confirma |
 
 ## Interfaz
 
