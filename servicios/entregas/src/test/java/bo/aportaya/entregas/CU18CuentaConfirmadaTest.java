@@ -256,7 +256,7 @@ class CU18CuentaConfirmadaTest extends BaseDeEntregas {
         assertThat(confirmadas
                         .registrar(datos, Optional.of(evidencia(acto)), de(persona))
                         .estado())
-                .isEqualTo("EN_REVISION");
+                .isEqualTo("PENDIENTE");
     }
 
     @Test

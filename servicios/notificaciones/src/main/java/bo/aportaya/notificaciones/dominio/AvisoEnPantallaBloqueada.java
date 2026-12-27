@@ -125,6 +125,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "¿No la registraste vos? Tocá acá y avisanos ahora.",
                     AYUDA),
             hecho(
+                    "CUENTA_DE_COBRO_EN_REVISION",
+                    "Pediste revisar una cuenta",
+                    "¿No fuiste vos? Tocá acá y avisanos ahora.",
+                    AYUDA),
+            hecho(
                     "CUENTA_DE_NEGOCIO_CAMBIADA",
                     "Cambió la cuenta de cobro del negocio",
                     "¿No fue nadie del negocio? Tocá acá y avisanos ahora.",

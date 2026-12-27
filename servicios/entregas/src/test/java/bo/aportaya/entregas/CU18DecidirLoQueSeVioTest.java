@@ -3,19 +3,13 @@ package bo.aportaya.entregas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
-import bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir;
 import bo.aportaya.entregas.dominio.CuentaPorDecidir;
-import bo.aportaya.entregas.infraestructura.LecturaDelBeneficiarioRepositorio;
-import bo.aportaya.entregas.infraestructura.VerificacionDeCuentaRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Reloj;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -24,19 +18,8 @@ class CU18DecidirLoQueSeVioTest extends BaseDeCorreccion {
 
     private static final EntradaRegistro ORIGINAL = con("Banco", "AHORRO", "BOB");
 
-    private RevisarCuentaPorDecidir revisar;
-
-    @BeforeEach
-    void armarLectura() {
-        revisar = new RevisarCuentaPorDecidir(
-                new Datos(dsl),
-                new VerificacionDeCuentaRepositorio(),
-                new LecturaDelBeneficiarioRepositorio(),
-                Reloj.delSistema());
-    }
-
     private CuentaPorDecidir mirar(UUID cuenta, ContextoSesion quien) {
-        return comoServicio(() -> revisar.ver(cuenta, "10.0.0.9", quien));
+        return ver(cuenta, quien).cuenta();
     }
 
     private void rechazar(UUID cuenta) {
@@ -46,15 +29,6 @@ class CU18DecidirLoQueSeVioTest extends BaseDeCorreccion {
 
     private void corregir(Cuenta c, EntradaRegistro entrada) {
         assertThat(registrar(c, entrada, confirmar(c, entrada)).estado()).isEqualTo("EN_REVISION");
-    }
-
-    private int lecturas(UUID operador, UUID titular) {
-        return contar(
-                """
-                SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
-                AND tipo_dato = 'CUENTA_BANCARIA'""",
-                operador,
-                titular);
     }
 
     @Test

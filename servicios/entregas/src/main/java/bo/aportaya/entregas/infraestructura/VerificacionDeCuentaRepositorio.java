@@ -1,6 +1,7 @@
 package bo.aportaya.entregas.infraestructura;
 
 import bo.aportaya.entregas.dominio.CuentaPorDecidir;
+import bo.aportaya.entregas.dominio.RechazoPrevio;
 import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -40,12 +41,40 @@ public class VerificacionDeCuentaRepositorio {
                 .fetchOptional(this::aDecision);
     }
 
-    /** Una decision por su id (la que una revision vuelve a decidir). */
-    public Optional<Decision> porId(DSLContext dsl, UUID id) {
+    /** P-25b · la decision RECHAZADA que la cuenta tiene como referencia: la que una revision vuelve a decidir. */
+    public Optional<Decision> rechazoVigente(DSLContext dsl, UUID cuentaId) {
         return dsl.select(campos())
                 .from(TABLA)
-                .where(DSL.field("id", UUID.class).eq(id))
+                .where(DSL.field("cuenta_destino_id", UUID.class).eq(cuentaId))
+                .and(DSL.field("decision", String.class).eq("RECHAZADA"))
+                .and(DSL.field("id")
+                        .cast(String.class)
+                        .eq(DSL.select(DSL.field("verificacion_ref", String.class))
+                                .from(CUENTA)
+                                .where(DSL.field("id", UUID.class).eq(cuentaId))))
                 .fetchOptional(this::aDecision);
+    }
+
+    /** Por que se rechazo y sobre que datos, sin lo que parezca un numero: el motivo tambien se escribe a mano. */
+    public RechazoPrevio rechazo(DSLContext dsl, Decision d) {
+        return dsl.select(
+                        DSL.field("entidad_decidida", String.class),
+                        DSL.field("tipo_decidido", String.class),
+                        DSL.field("moneda_decidida", String.class))
+                .from(TABLA)
+                .where(DSL.field("id", UUID.class).eq(d.id()))
+                .fetchSingle(r ->
+                        new RechazoPrevio(TextoSinDatosPersonales.de(d.motivo()), r.value1(), r.value2(), r.value3()));
+    }
+
+    /** EN_REVISION sin decision detras → PENDIENTE, sin referencia: la base exige revisar algo o decidir una PENDIENTE (R-DES-08). */
+    public void volverAPendiente(DSLContext dsl, UUID cuentaId) {
+        dsl.update(CUENTA)
+                .set(DSL.field("estado_verificacion", String.class), "PENDIENTE")
+                .setNull(DSL.field("verificacion_ref", String.class))
+                .where(DSL.field("id", UUID.class).eq(cuentaId))
+                .and(DSL.field("estado_verificacion", String.class).eq("EN_REVISION"))
+                .execute();
     }
 
     /** P-25b · la revision que ya se tomo sobre esa decision, si existe (una sola: uq de {@code revisa_a_id}). */
@@ -104,7 +133,7 @@ public class VerificacionDeCuentaRepositorio {
     }
 
     /** {@code true} si se guardo; {@code false} si choco con otra decision de la cuenta, la revision, el jti o la clave. */
-    public boolean guardar(DSLContext dsl, Decision d) {
+    public boolean guardar(DSLContext dsl, Decision d, CuentaPorDecidir sobre) {
         return dsl.insertInto(TABLA)
                         .set(DSL.field("id", UUID.class), d.id())
                         .set(DSL.field("cuenta_destino_id", UUID.class), d.cuentaId())
@@ -116,6 +145,10 @@ public class VerificacionDeCuentaRepositorio {
                         .set(DSL.field("decidida_en", OffsetDateTime.class), d.decididaEn())
                         .set(DSL.field("bloqueada_hasta", OffsetDateTime.class), d.bloqueadaHasta())
                         .set(DSL.field("revisa_a_id", UUID.class), d.revisaA())
+                        // El titular puede corregir la fila de la cuenta: aca queda sobre que se decidio.
+                        .set(DSL.field("entidad_decidida", String.class), TextoSinDatosPersonales.de(sobre.entidad()))
+                        .set(DSL.field("tipo_decidido", String.class), sobre.tipo())
+                        .set(DSL.field("moneda_decidida", String.class), sobre.moneda())
                         .onConflictDoNothing()
                         .execute()
                 == 1;

@@ -120,26 +120,9 @@ public class CU18VerificarPorOperador {
             if (ganadoraDelLock.isPresent()) {
                 return reintento(ganadoraDelLock.get(), cuentaId, entrada, ctx);
             }
-            if (cuenta.titularId().equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(18, 10), "No decidis sobre tu propia cuenta: la decide otro operador.");
-            }
-            UUID revisaA = null;
-            if (EN_REVISION.equals(cuenta.estado())) {
-                // P-25b: la decision revisada es la que la cuenta tiene como referencia (la ultima RECHAZADA).
-                var revisada = cuenta.verificacionRef() == null
-                        ? java.util.Optional.<Decision>empty()
-                        : verificaciones.porId(dsl, UUID.fromString(cuenta.verificacionRef()));
-                if (revisada.isEmpty() || !"RECHAZADA".equals(revisada.get().decision())) {
-                    throw new YaDecidida(cuentaId, cuenta.estado());
-                }
-                if (revisada.get().verificadaPor().equals(ctx.usuarioId())) {
-                    throw new MismoOperadorQueRechazo();
-                }
-                revisaA = revisada.get().id();
-            } else if (!"PENDIENTE".equals(cuenta.estado())) {
-                throw new YaDecidida(cuentaId, cuenta.estado());
-            }
+            // P-25b: la decision revisada es la ultima RECHAZADA de la cuenta.
+            var revisada = CuentaDecidible.exigir(verificaciones, dsl, cuenta, ctx.usuarioId());
+            UUID revisaA = revisada.map(Decision::id).orElse(null);
             RevisarCuentaPorDecidir.exigirLaMisma(cuenta, entrada.huellaRevisada());
             var valida = stepUp.exigirSinMonto(
                     ctx, cuentaId, entrada.evidenciaMfa(), ExigenciaDeStepUp.Acto.VERIFICAR_CUENTA_DESTINO);
@@ -158,7 +141,12 @@ public class CU18VerificarPorOperador {
                     ahora,
                     verificada ? ahora.plus(enfriamiento.vigente()) : null,
                     revisaA);
-            if (!verificaciones.guardar(dsl, decision)) {
+            String estadoAnterior = cuenta.estado();
+            if (revisaA == null && EN_REVISION.equals(estadoAnterior)) {
+                verificaciones.volverAPendiente(dsl, cuentaId); // no hay decision que revisar: esta es la primera
+                estadoAnterior = "PENDIENTE";
+            }
+            if (!verificaciones.guardar(dsl, decision, cuenta)) {
                 // Otro pedido gano la carrera entre la lectura y la escritura: la clave, la cuenta, la revision o el
                 // jti.
                 var ganadora = verificaciones.porClave(dsl, clave);
@@ -173,7 +161,7 @@ public class CU18VerificarPorOperador {
                 }
                 throw ExigenciaDeStepUp.yaUsada(ExigenciaDeStepUp.Acto.VERIFICAR_CUENTA_DESTINO);
             }
-            if (!verificaciones.aplicar(dsl, decision, cuenta.estado())) {
+            if (!verificaciones.aplicar(dsl, decision, estadoAnterior)) {
                 throw new YaDecidida(cuentaId, "decidida");
             }
             verificaciones.bitacora(

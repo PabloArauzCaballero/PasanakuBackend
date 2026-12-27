@@ -663,6 +663,9 @@ entity "verificacion_cuenta_destino" as verifcta {
   clave_idempotencia : VARCHAR(80) <<UQ, una decision por clave>>
   decidida_en : TIMESTAMPTZ
   bloqueada_hasta : TIMESTAMPTZ <<NULL>>
+  entidad_decidida : VARCHAR(60) <<NULL, el banco sobre el que se decidio>>
+  tipo_decidido : VARCHAR(15) <<NULL, el tipo de cuenta sobre el que se decidio>>
+  moneda_decidida : CHAR(3) <<NULL, la moneda sobre la que se decidio>>
 }
 
 entrega ||--o{ deduc : "descuenta"

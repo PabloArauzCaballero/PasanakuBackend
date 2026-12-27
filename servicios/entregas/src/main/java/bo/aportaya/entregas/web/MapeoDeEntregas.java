@@ -2,6 +2,7 @@ package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
+import bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir;
 import bo.aportaya.entregas.dominio.CuentaPorDecidir;
 import bo.aportaya.entregas.web.generado.modelo.CuentaPorVerificar;
 import bo.aportaya.entregas.web.generado.modelo.Dinero;
@@ -16,8 +17,10 @@ import bo.aportaya.entregas.web.generado.modelo.MiCobroEntrega;
 import bo.aportaya.entregas.web.generado.modelo.OrdenVivaDeEntrega;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregasDetenidas;
+import bo.aportaya.entregas.web.generado.modelo.RechazoQueSeRevisa;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
@@ -33,15 +36,24 @@ final class MapeoDeEntregas {
                 Moneda.valueOf(valor.getMoneda().getValue()));
     }
 
-    static CuentaPorVerificar cuenta(CuentaPorDecidir c) {
+    static CuentaPorVerificar cuenta(RevisarCuentaPorDecidir.Vista vista) {
+        CuentaPorDecidir c = vista.cuenta();
         var salida = new CuentaPorVerificar();
         salida.setCuentaId(c.id());
         salida.setNumeroEnmascarado(c.numeroEnmascarado());
-        salida.setEntidadFinanciera(c.entidad());
+        salida.setEntidadFinanciera(TextoSinDatosPersonales.de(c.entidad())); // la escribio la persona
         salida.setTipoCuenta(CuentaPorVerificar.TipoCuentaEnum.fromValue(c.tipo()));
         salida.setMoneda(CuentaPorVerificar.MonedaEnum.fromValue(c.moneda()));
         salida.setEstado(CuentaPorVerificar.EstadoEnum.fromValue(c.estado()));
         salida.setHuella(c.huella());
+        vista.rechazo().ifPresent(r -> {
+            var previo = new RechazoQueSeRevisa();
+            previo.setMotivo(r.motivo());
+            previo.setEntidadFinanciera(r.entidad());
+            previo.setTipoCuenta(r.tipo());
+            previo.setMoneda(r.moneda());
+            salida.setRechazoPrevio(previo);
+        });
         return salida;
     }
 

@@ -410,7 +410,10 @@ ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN omitida_por DROP NOT NU
 ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN valor_esperado DROP NOT NULL;
 ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN valor_obtenido DROP NOT NULL;
 ALTER TABLE entregas.verificacion_cuenta_destino ALTER COLUMN bloqueada_hasta DROP NOT NULL;
+ALTER TABLE entregas.verificacion_cuenta_destino ALTER COLUMN entidad_decidida DROP NOT NULL;
+ALTER TABLE entregas.verificacion_cuenta_destino ALTER COLUMN moneda_decidida DROP NOT NULL;
 ALTER TABLE entregas.verificacion_cuenta_destino ALTER COLUMN revisa_a_id DROP NOT NULL;
+ALTER TABLE entregas.verificacion_cuenta_destino ALTER COLUMN tipo_decidido DROP NOT NULL;
 ALTER TABLE erp.activo_fijo ALTER COLUMN centro_costo_id DROP NOT NULL;
 ALTER TABLE erp.activo_fijo ALTER COLUMN factura_proveedor_id DROP NOT NULL;
 ALTER TABLE erp.anulacion_de_documento ALTER COLUMN caso DROP NOT NULL;

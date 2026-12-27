@@ -5,10 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
 import bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada;
+import bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
+import bo.aportaya.entregas.infraestructura.LecturaDelBeneficiarioRepositorio;
 import bo.aportaya.entregas.infraestructura.SegundoFactorDeCuentaDePrueba;
+import bo.aportaya.entregas.infraestructura.VerificacionDeCuentaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,6 +42,25 @@ abstract class BaseDeCorreccion extends BaseDeVerificacionPorOperador {
                 VERSION_LLAVE,
                 true,
                 new SimpleMeterRegistry());
+    }
+
+    /** Lo que ve un operador antes de decidir. */
+    protected RevisarCuentaPorDecidir.Vista ver(UUID cuenta, ContextoSesion quien) {
+        var revisar = new RevisarCuentaPorDecidir(
+                new Datos(dsl),
+                new VerificacionDeCuentaRepositorio(),
+                new LecturaDelBeneficiarioRepositorio(),
+                Reloj.delSistema());
+        return comoServicio(() -> revisar.ver(cuenta, "10.0.0.9", quien));
+    }
+
+    protected int lecturas(UUID operador, UUID titular) {
+        return contar(
+                """
+                SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+                AND tipo_dato = 'CUENTA_BANCARIA'""",
+                operador,
+                titular);
     }
 
     protected static EntradaRegistro con(String banco, String tipo, String moneda) {

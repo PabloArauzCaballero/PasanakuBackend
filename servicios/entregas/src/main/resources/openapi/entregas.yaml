@@ -524,8 +524,8 @@ paths:
       summary: Los datos de una cuenta destino que un operador va a decidir
       description: >-
         Lo que mira el operador antes de `verificarCuentaPorOperador`, con la `huella` que despues manda en `huellaRevisada`.
-        Solo una cuenta PENDIENTE o EN_REVISION. Respuesta minima (96.5.3): el numero solo enmascarado, sin nombre ni documento del
-        titular. Sesion BACKOFFICE con VERIFICACION_RESOLVER; el titular no mira aca la suya. La lectura queda en
+        Solo una cuenta que esa persona puede decidir. En una revision trae el motivo del rechazo y sobre que datos fue. Respuesta
+        minima (96.5.3): el numero solo enmascarado, sin nombre ni documento del titular. Sesion BACKOFFICE con VERIFICACION_RESOLVER; el titular no mira aca la suya. La lectura queda en
         `comun.registro_acceso_datos` (90.2.7).
       parameters:
         - name: cuentaId
@@ -552,7 +552,9 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU18-10 el titular no decide sobre su propia cuenta
         '403':
-          description: Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)
+          description: >-
+            Sin VERIFICACION_RESOLVER, AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador) o AP-CU18-15 (quien rechazo no revisa su
+            propia decision)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1611,6 +1613,20 @@ components:
           type: string
           pattern: '^[0-9a-f]{64}$'
           description: Resume la cuenta como esta ahora. Se manda sin interpretar en `huellaRevisada`.
+        rechazoPrevio:
+          $ref: '#/components/schemas/RechazoQueSeRevisa'
+    RechazoQueSeRevisa:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      description: >-
+        Solo en una revision (P-25b): por que se rechazo y sobre que datos, para ver que corrigio el titular. Lo que parezca un numero
+        de cuenta o de documento va tapado. Sin los datos en las decisiones anteriores a 7.0.0, que no los guardaban.
+      properties:
+        motivo:            { type: string, maxLength: 300 }
+        entidadFinanciera: { type: string, maxLength: 60 }
+        tipoCuenta:        { type: string, maxLength: 15 }
+        moneda:            { type: string, maxLength: 3 }
     EntradaVerificacionOperador:
       type: object
       additionalProperties: false

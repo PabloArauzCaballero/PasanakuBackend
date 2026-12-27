@@ -185,7 +185,7 @@ public class CU18RegistrarCuentaDestino {
      * P-25b (decision de Pablo del 2026-12-02, R10-27) · el titular vuelve a registrar la MISMA cuenta real que un operador
      * rechazo, igual o con el banco, el tipo o la moneda corregidos: es su pedido de revision. La cuenta pasa a {@code EN_REVISION} (sin cuenta nueva: el hash la identifica),
      * queda en la bitacora y se anuncia, y la decide un segundo operador ({@link CU18VerificarPorOperador}). La decision
-     * RECHAZADA no se toca. Si dos pedidos llegan juntos, el {@code UPDATE ... WHERE estado = 'RECHAZADA'} deja pasar uno.
+     * RECHAZADA no se toca; sin ella, vuelve a PENDIENTE. Si dos pedidos llegan juntos, el {@code UPDATE ... WHERE estado = 'RECHAZADA'} deja pasar uno.
      */
     private SalidaRegistro pedirRevision(
             org.jooq.DSLContext dsl,
@@ -193,10 +193,11 @@ public class CU18RegistrarCuentaDestino {
             EntradaRegistro entrada,
             ContextoSesion ctx) {
         var pedida = CuentaYaRegistrada.conQueDatos(previa, entrada);
-        if (PedidoDeRevision.aplicar(dsl, previa.id(), pedida)) {
+        var quedo = PedidoDeRevision.aplicar(dsl, previa.id(), pedida);
+        if (quedo.isPresent()) {
             UUID correlacion = UUID.fromString(ctx.traza().id());
-            PedidoDeRevision.bitacora(
-                    dsl, previa, pedida, ctx.rol(), correlacion, reloj.ahora().atOffset(ZoneOffset.UTC));
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+            PedidoDeRevision.bitacora(dsl, previa, pedida, quedo.get(), ctx.rol(), correlacion, ahora);
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -209,7 +210,8 @@ public class CU18RegistrarCuentaDestino {
         } else {
             CuentaYaRegistrada.exigirMismosDatos(previa, entrada); // ya no estaba rechazada: nada se corrigio
         }
-        return new SalidaRegistro(previa.id(), previa.enmascarado(), "EN_REVISION", false, pedida.entidad());
+        return new SalidaRegistro(
+                previa.id(), previa.enmascarado(), quedo.orElse("EN_REVISION"), false, pedida.entidad());
     }
 
     /** Los tres metodos de titularidad que define CU-18 (paso 4). Ningun otro, y ninguno lo cierra el titular. */

@@ -18,10 +18,12 @@ import bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada;
 import bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir;
 import bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba;
 import bo.aportaya.entregas.dominio.CuentaPorDecidir;
+import bo.aportaya.entregas.dominio.RechazoPrevio;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.util.Optional;
 import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.DisplayName;
@@ -84,35 +86,45 @@ class CuentaPorVerificarWebTest {
                 UUID.randomUUID(),
                 "hash-del-numero",
                 "****6677",
-                "Banco",
+                "Banco 4055566677",
                 "AHORRO",
                 "BOB",
                 "Titular Sintetico",
                 "6100200",
                 "EN_REVISION",
                 null);
-        when(porDecidir.ver(eq(CUENTA), any(), any())).thenReturn(cuenta);
+        when(porDecidir.ver(eq(CUENTA), any(), any()))
+                .thenReturn(new RevisarCuentaPorDecidir.Vista(
+                        cuenta,
+                        Optional.of(new RechazoPrevio("No coincide el banco", "Banco viejo", "CORRIENTE", null))));
         mvc.perform(get(RUTA).with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.numeroEnmascarado").value("****6677"))
-                .andExpect(jsonPath("$.entidadFinanciera").value("Banco"))
+                .andExpect(jsonPath("$.entidadFinanciera").value("Banco •••"))
                 .andExpect(jsonPath("$.tipoCuenta").value("AHORRO"))
                 .andExpect(jsonPath("$.moneda").value("BOB"))
                 .andExpect(jsonPath("$.estado").value("EN_REVISION"))
                 .andExpect(jsonPath("$.huella").value(cuenta.huella()))
+                .andExpect(jsonPath("$.rechazoPrevio.motivo").value("No coincide el banco"))
+                .andExpect(jsonPath("$.rechazoPrevio.entidadFinanciera").value("Banco viejo"))
+                .andExpect(jsonPath("$.rechazoPrevio.tipoCuenta").value("CORRIENTE"))
+                .andExpect(jsonPath("$.rechazoPrevio.moneda").doesNotExist())
                 .andExpect(content().string(Matchers.not(Matchers.containsString("Sintetico"))))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("6100200"))))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("hash-del-numero"))));
     }
 
     @Test
-    @DisplayName("rechaza · no operador 403 AP-CU18-11 · no existe 404 AP-CU18-04 · ya decidida 409 AP-CU18-12")
+    @DisplayName(
+            "rechaza · no operador 403 AP-CU18-11 · no existe 404 AP-CU18-04 · ya decidida 409 AP-CU18-12 · la rechazó quien mira 403 AP-CU18-15")
     void codigos() throws Exception {
         when(porDecidir.ver(any(), any(), any()))
                 .thenThrow(new ActoDeOperador.SoloOperador(CodigoError.de(18, 11)))
                 .thenThrow(new CU18VerificarPorOperador.CuentaNoEncontrada(CUENTA))
-                .thenThrow(new CU18VerificarPorOperador.YaDecidida(CUENTA, "VERIFICADA"));
-        for (var esperado : new Object[][] {{403, "AP-CU18-11"}, {404, "AP-CU18-04"}, {409, "AP-CU18-12"}}) {
+                .thenThrow(new CU18VerificarPorOperador.YaDecidida(CUENTA, "VERIFICADA"))
+                .thenThrow(new CU18VerificarPorOperador.MismoOperadorQueRechazo());
+        for (var esperado :
+                new Object[][] {{403, "AP-CU18-11"}, {404, "AP-CU18-04"}, {409, "AP-CU18-12"}, {403, "AP-CU18-15"}}) {
             mvc.perform(get(RUTA).with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
                     .andExpect(status().is((int) esperado[0]))
                     .andExpect(jsonPath("$.codigo").value(esperado[1]));

@@ -373,6 +373,11 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-02 · EJEC10 (R10-27, P-25b): la decision RECHAZADA que una revision vuelve a decidir. NULL en todas las filas
     # de antes (decisiones de primera mano) y en toda decision de primera mano.
     ("verificacion_cuenta_destino", "revisa_a_id"),
+    # 2026-12-27 · CU-18: sobre que banco, tipo y moneda se decidio. Una rechazada se corrige sobre la misma fila, y quien la
+    # revisa tiene que ver que cambio. NULL en las decisiones de antes: no se guardaba y no se inventa.
+    ("verificacion_cuenta_destino", "entidad_decidida"),
+    ("verificacion_cuenta_destino", "tipo_decidido"),
+    ("verificacion_cuenta_destino", "moneda_decidida"),
     # 2026-12-02 · B-27 (EJEC-6): la estructura de control declarada no se borra (R-AUD-08, Ley 393, 10 anios):
     # re-declarar marca las filas anteriores como sustituidas. NULL = vigente; las filas de antes nacen vigentes.
     ("beneficiario_final", "sustituido_en"),

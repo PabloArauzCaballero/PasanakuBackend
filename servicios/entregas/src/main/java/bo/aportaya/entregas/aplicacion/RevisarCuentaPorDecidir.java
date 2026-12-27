@@ -1,6 +1,7 @@
 package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.dominio.CuentaPorDecidir;
+import bo.aportaya.entregas.dominio.RechazoPrevio;
 import bo.aportaya.entregas.infraestructura.LecturaDelBeneficiarioRepositorio;
 import bo.aportaya.entregas.infraestructura.VerificacionDeCuentaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -11,7 +12,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.ZoneOffset;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,8 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class RevisarCuentaPorDecidir {
-
-    private static final Set<String> SE_DECIDE = Set.of("PENDIENTE", CU18VerificarPorOperador.EN_REVISION);
 
     private final Datos datos;
     private final VerificacionDeCuentaRepositorio verificaciones;
@@ -42,24 +41,21 @@ public class RevisarCuentaPorDecidir {
     }
 
     @Transactional
-    public CuentaPorDecidir ver(UUID cuentaId, String ip, ContextoSesion ctx) {
+    public Vista ver(UUID cuentaId, String ip, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, CodigoError.de(18, 11)); // antes de la base
         return datos.conContexto(ctx, dsl -> {
             var cuenta = verificaciones
                     .ver(dsl, cuentaId)
                     .orElseThrow(() -> new CU18VerificarPorOperador.CuentaNoEncontrada(cuentaId));
-            if (cuenta.titularId().equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(18, 10), "No decidis sobre tu propia cuenta: la decide otro operador.");
-            }
-            if (!SE_DECIDE.contains(cuenta.estado())) {
-                throw new CU18VerificarPorOperador.YaDecidida(cuentaId, cuenta.estado());
-            }
+            var revisada = CuentaDecidible.exigir(verificaciones, dsl, cuenta, ctx.usuarioId());
             lecturas.registrarRevisionDeCuenta(
                     dsl, ctx.usuarioId(), cuenta.titularId(), ip, reloj.ahora().atOffset(ZoneOffset.UTC));
-            return cuenta;
+            return new Vista(cuenta, revisada.map(d -> verificaciones.rechazo(dsl, d)));
         });
     }
+
+    /** La cuenta y, si es una revision, el rechazo que se revisa. */
+    public record Vista(CuentaPorDecidir cuenta, Optional<RechazoPrevio> rechazo) {}
 
     /** AP-CU18-13: sin decir que se miro no hay decision. */
     static void exigirRevisada(String huella) {
