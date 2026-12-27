@@ -46,6 +46,7 @@ parametros:
   compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
+  reembolso_minutos: 30     # minutos que un reembolso aprobado puede estar en camino; el libro reintenta antes (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
 
 # E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
@@ -1099,6 +1100,25 @@ reglas:
         FROM aportes.fn_ops_control_contable()
     evidencia: |
       SELECT ultima_corrida, sin_dato FROM aportes.fn_ops_control_contable()
+
+  - id: ALR-75
+    nombre: reembolso_sin_confirmar
+    aviso: "Hay reembolsos aprobados que todavía no llegaron a la billetera de la persona. Seguí el procedimiento."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Un reembolso aprobado lleva mas de :reembolso_minutos minutos en camino: el libro no confirmo que movio la plata. El aviso no
+      salio, el libro lo esta reintentando (por ejemplo, la cuenta del grupo sin saldo) o quedo en la cola muerta.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: CONTABILIDAD
+    evento_notificable: OPERACION_REEMBOLSO_SIN_CONFIRMAR
+    runbook: docs/operacion/alarmas/ALR-75-reembolso-sin-confirmar.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_reembolsos_sin_confirmar(:reembolso_minutos)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_reembolsos_sin_confirmar(:reembolso_minutos)
 
   # CU-52: lo que espera autorizacion muestra su fecha limite en el backoffice; esta avisa aunque nadie abra esa pantalla.
   - id: ALR-77

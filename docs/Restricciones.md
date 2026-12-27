@@ -1393,6 +1393,24 @@ ALTER TABLE historial_estado_reembolso
 ALTER TABLE aportes.reembolso DROP CONSTRAINT IF EXISTS ck_reembolso_origen_entero;
 ALTER TABLE aportes.reembolso ADD CONSTRAINT ck_reembolso_origen_entero CHECK ((origen_clase IS NULL) = (origen_id IS NULL));
 
+-- ALR-75 · reembolsos aprobados que el libro todavía no confirmó: la plata figura en camino y puede haberse trabado (un reintento
+-- que no sale, o el mensaje en la cola muerta). Solo cuántos y desde cuándo.
+CREATE OR REPLACE FUNCTION aportes.fn_ops_reembolsos_sin_confirmar(p_minutos INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(h.fecha_hora)
+    FROM aportes.historial_estado_reembolso h
+   WHERE h.estado_nuevo = 'APROBADO'
+     AND h.fecha_hora <= now() - make_interval(mins => p_minutos)
+     AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_reembolso d
+                      WHERE d.reembolso_id = h.reembolso_id AND d.estado_anterior = 'APROBADO')
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION aportes.fn_ops_reembolsos_sin_confirmar(INTEGER) FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION aportes.fn_ops_reembolsos_sin_confirmar(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
+
 -- R-BIL-57 · quien pagó la cuota no decide su reembolso. SECURITY DEFINER de alcance mínimo: contesta sin depender de las
 -- políticas de fila de la sesión. Retirar el propio pedido sigue permitido. Un pago automático no dice quién pagó: eso lo
 -- comprueba el servicio con `grupos`.

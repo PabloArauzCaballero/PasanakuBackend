@@ -677,7 +677,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: EJECUTADO",
+          "validacion": "@NotNull / Requerido; Valores: APROBADO, EJECUTADO",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -702,7 +702,7 @@
     },
     "payloadRespuesta": {
       "reembolsoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "EJECUTADO",
+      "estado": "APROBADO",
       "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "estadoObligacion": "Ejemplo de texto"
     },
@@ -710,7 +710,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Reembolso ejecutado",
+        "condicion": "Reembolso aprobado (en camino); EJECUTADO cuando el libro confirma que movio la plata",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -2405,6 +2405,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "3.0.0 · Viene siempre (opcional por la misma razon que `estadoPago`). La persona ya mando a pagarla con su saldo y falta el debito: no se puede pagar otra vez. Se lee junto con `estado`: si es false, `estado` ya es el definitivo."
+        },
+        {
+          "nombre": "devolucionEnCamino",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo devolucionEnCamino de la operación"
         }
       ]
     },
@@ -2422,7 +2429,11 @@
       },
       "estado": "ANULADO",
       "vence": "2026-10-20",
-      "pagoEnProceso": true
+      "pagoEnProceso": true,
+      "devolucionEnCamino": {
+        "monto": {},
+        "moneda": {}
+      }
     },
     "decisiones": [
       {

@@ -216,7 +216,8 @@ public class PagoRepositorio {
     }
 
     /**
-     * Aprueba y ejecuta. El {@code WHERE estado = 'SOLICITADO'} decide la carrera: dos
+     * Aprueba: queda {@code APROBADO}, en camino, hasta que el libro confirme que movio la plata. El {@code WHERE estado =
+     * 'SOLICITADO'} decide la carrera: dos
      * aprobaciones simultaneas no devuelven la plata dos veces. R8-23: y el pago tiene que seguir vigente
      * ({@code ACREDITADO}/{@code CONCILIADO}); sobre un pago {@code REVERSADO} ni con reversa no aplicada (R8-27), nada.
      */
@@ -226,7 +227,7 @@ public class PagoRepositorio {
                         """
                         INSERT INTO aportes.historial_estado_reembolso
                             (id, reembolso_id, estado_anterior, estado_nuevo, ejecutado_por, fecha_hora)
-                        SELECT gen_random_uuid(), r.id, 'SOLICITADO', 'EJECUTADO', ?, ?::timestamptz
+                        SELECT gen_random_uuid(), r.id, 'SOLICITADO', 'APROBADO', ?, ?::timestamptz
                           FROM aportes.reembolso r
                           JOIN aportes.pago ON pago.id = r.pago_id
                          WHERE r.id = ?

@@ -91,7 +91,7 @@ class CU19QuienPagoNoApruebaTest extends BaseDeAportes {
         UUID tercera = fixtura.usuario();
         assertThat(comoServicio(() -> aprobacionCU.aprobar(reembolso, delCargo(tercera)))
                         .estado())
-                .isEqualTo("EJECUTADO");
+                .isEqualTo("APROBADO");
     }
 
     @Test
@@ -152,11 +152,11 @@ class CU19QuienPagoNoApruebaTest extends BaseDeAportes {
                 .hasToString("AP-CU21-07");
         assertThat(comoServicio(() -> aprobacionCU.aprobar(ajeno, delCargo(cuarta)))
                         .estado())
-                .isEqualTo("EJECUTADO");
+                .isEqualTo("APROBADO");
         // El reintento de quien ya lo aprobo contesta igual, y no depende de grupos.
         assertThat(comoServicio(() -> aprobacion(p -> Optional.empty()).aprobar(ajeno, delCargo(cuarta)))
                         .estado())
-                .isEqualTo("EJECUTADO");
+                .isEqualTo("APROBADO");
     }
 
     @Test
@@ -182,7 +182,7 @@ class CU19QuienPagoNoApruebaTest extends BaseDeAportes {
         assertThat(contar(
                         """
                         SELECT count(*)::int FROM aportes.historial_estado_reembolso
-                         WHERE reembolso_id = ? AND estado_nuevo = 'EJECUTADO' AND ejecutado_por = ?
+                         WHERE reembolso_id = ? AND estado_nuevo = 'APROBADO' AND ejecutado_por = ?
                         """,
                         reembolso,
                         tercera))

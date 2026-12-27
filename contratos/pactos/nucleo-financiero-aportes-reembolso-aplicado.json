@@ -1,0 +1,29 @@
+{
+  "productor": "nucleo-financiero",
+  "consumidor": "aportes",
+  "version": 1,
+  "descripcion": "El libro devolvio la plata de un reembolso aprobado: aportes lo pasa de APROBADO a EJECUTADO. Es el mismo aviso que consume garantia (nucleo-financiero-garantia-reembolso-aplicado.json).",
+  "topico": "aportaya.nucleo_financiero.reembolso_aplicado",
+  "tipo": "nucleo_financiero.reembolso_aplicado",
+  "agregado": "reembolso",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "reembolsoId": "uuid del reembolso de aportes",
+    "pagoId": "uuid del pago que se devolvio"
+  },
+  "consumidorExige": [
+    "reembolsoId",
+    "pagoId"
+  ],
+  "ejemplo": {
+    "reembolsoId": "e0000000-0000-4000-8000-000000000011",
+    "pagoId": "e0000000-0000-4000-8000-000000000001"
+  },
+  "garantias": [
+    "repetido no cambia nada",
+    "un reembolso ya rechazado no vuelve a ejecutado"
+  ]
+}
