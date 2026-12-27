@@ -103,3 +103,38 @@ Salidas de psql sobre bases descartables, 2026-12-27. Los casos se prepararon pa
  PARAR     |      3
 (1 row)
 
+== Desde H1.S10: frena solo la que rige, y el código incluye redondeo e impuestos
+== la que rige cobra el retiro
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ PARAR     |                    1 |      0 |      1 | b82252f20e58
+== con su codigo
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ SEGUIR    |                    1 |      0 |      1 | b82252f20e58
+== cambia precio_incluye_impuesto, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | f
+ PARAR     |                    1 |      0 |      1 | 2383be910734
+== cambia gravado_iva, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | t   | f  | t
+ PARAR     |                    1 |      0 |      1 | 1717d4e7dff9
+== cambia gravado_it, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | t  | t
+ PARAR     |                    1 |      0 |      1 | 0eb87e9375f9
+== cambia el redondeo, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | MAS_CERCANO 0.1000 | f   | f  | t
+ PARAR     |                    1 |      0 |      1 | 583ce85f1beb
+== cambia la alicuota del IVA, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ PARAR     |                    1 |      0 |      1 | c860704cecfd
+== cambia la alicuota del IT, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ PARAR     |                    1 |      0 |      1 | 46993e607c42
+== todo como estaba
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ SEGUIR    |                    1 |      0 |      1 | b82252f20e58
+== a la que rige le falta la recarga
+ FRENA  |       1 | VIGENTE | RECARGA_ACREDITADA
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO | COM_RETIRO |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ PARAR     |                    1 |      1 |      1 | 6c443aff5ec1
+== tarifario_antes_del_esquema.sql con un redondeo de medio centavo
+ REDONDEO_SIN_CENTAVO | BOB_IMPUESTO |         | 0.0050
+ PARAR     |      1

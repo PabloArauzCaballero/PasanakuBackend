@@ -1,6 +1,6 @@
 # Reporte — Tarifas: nombres del catálogo, tarifa explícita, simulación pública y controles
 
-> **AVANCE: 25 / 25 — 100 %.**
+> **AVANCE: 31 / 31 — 100 %.**
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-g2-tarifas-20261227`, sobre `b192dbb85`, con `dev` `4d162bbba` unido
 - Peldaño: pruebas con PostgreSQL real en los módulos tocados. Nada de esto se probó en TEST.
@@ -18,6 +18,9 @@
 | H1.S9.M1 a M5 | Lo que entra es lo que se avisó: se guarda al avisar y se compara al entrar; lo publicado no se edita; el servicio y la base usan la misma función y el mismo redondeo | `*CU34LoAvisadoTest`, `*CU34MismaCuentaTest` | 0 fallas · antes y después en `evidencia/preaviso-en-la-base.txt` |
 | H1.S9.M6 | La consulta previa lista recarga, retiro y compra y pide confirmar lo que no es gratuito; otra cuenta las filas que el esquema nuevo no admite | `psql -f despliegue/diagnosticos/tarifario_antes_del_esquema.sql` | SEGUIR y PARAR · `evidencia/diagnosticos.txt` |
 | H1.S9.M7 | Textos del backoffice, ejemplo del simulado e instructivo | `ng test`, `vitest run` | 0 fallas · `evidencia/pruebas.txt` |
+| H1.S10.M1 a M4 | El plazo de un aviso empieza cuando se da y no se acorta; editar, avisar y poner en vigencia toman la misma fila; código, versión y fecha de cierre no se mueven | `*CU34ElAvisoNoSeAcortaTest`, `*CU34ReglasDeLaBaseTest` | 0 fallas · `evidencia/pruebas.txt`, `evidencia/sin-el-cambio.txt` |
+| H1.S10.M5 | La consulta previa frena solo por la versión que rige y su código incluye redondeo e impuestos; el instructivo es un archivo que se ensaya | `psql -f docs/operacion/corregir-tarifario-en-preaviso.sql` | corrido entero · `evidencia/instructivo-de-preaviso.txt` |
+| H1.S10.M6 | Pruebas del impuesto simulado, del redondeo entre bordes y de los precios avisados | `*CU30SimulacionPublicaTest`, `*CU34MismaCuentaTest` | 0 fallas |
 | H1.S7.M1 | Regresión de los módulos tocados | Gradle por partes, `verificar_*.py`, `test_controles_en_rojo.py` | `evidencia/pruebas.txt` |
 
 ## A medias

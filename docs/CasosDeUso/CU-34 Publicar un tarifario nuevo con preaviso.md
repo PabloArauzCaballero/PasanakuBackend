@@ -39,7 +39,7 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
 5. El tarifario pasa a `EN_PREAVISO`; se notifica por los canales registrados y se
    guardan `fecha_aviso`, `canal_aviso`, `usuarios_notificados` y `precios_avisados`: los
    precios, tramos, impuestos, moneda y redondeo que se avisaron. Desde ahí la versión no
-   se edita (`R-TAR-02`).
+   se edita (`R-TAR-02`), y la fecha, el tipo y los días del aviso tampoco (`R-TAR-08`).
 6. Se publica el documento: [[documento_publicado]] `tipo='TARIFARIO'` con
    `url_publica`, `hash_documento` y `vigente_desde`.
 7. Cumplido el preaviso, el tarifario pasa a `VIGENTE` y el anterior a
@@ -55,6 +55,7 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
 | 4c | Se publicó sin preaviso y cobra más, o algo nuevo, respecto de la versión que rige (por ejemplo, rebaja una versión que todavía no entró) | `AP-CU34-01`: se publica como `INCREMENTO`, con su preaviso, o espera a que entre la anterior |
 | 4d | Hay que corregir una versión ya avisada | Vuelve a `BORRADOR`, pierde su aviso, se corrige y se avisa otra vez: el plazo arranca de nuevo. Pasos en `docs/operacion/corregir-tarifario-en-preaviso.md` |
 | 4e | Lo que va a entrar cobra más de lo que se avisó (por ejemplo, subió un impuesto que se suma) | `AP-CU34-01`: hace falta un aviso nuevo |
+| 4f | Se edita una versión a la vez que se la avisa o se la pone en vigencia | La segunda operación espera a la primera y se resuelve con lo que ella dejó |
 | 5a | El cambio habilita rescisión sin costo | `permite_rescision_sin_costo=true`; el usuario puede cerrar su cuenta sin cargos ([[CU-16 Cerrar billetera y devolver saldo]]) |
 | 7a | Se detecta un error después de publicar | No se edita: se emite la versión N+2 con la corrección |
 

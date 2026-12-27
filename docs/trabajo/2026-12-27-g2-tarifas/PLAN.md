@@ -85,6 +85,17 @@
 | H1.S9.M6 | Controles previos | Lista lo que se empieza a cobrar y pide confirmarlo; cuenta las filas que las reglas nuevas no admiten | `evidencia/diagnosticos.txt` | HECHO |
 | H1.S9.M7 | Textos y ejemplo | AP-CU34-01, 07 y 08 en el backoffice; AP-CU30-01 con 422 en el simulado; instructivo para corregir una versión en preaviso | pruebas del backoffice y del simulado | HECHO |
 
+### H1.S10 — El plazo empieza con el aviso, y nada cambia mientras se decide (revisión de H1.S9)
+**CA:** Dada una versión avisada, cuando alguien quiere acortar su plazo o editarla a la vez que entra, entonces la base lo rechaza o lo hace esperar. **DoD:** los de la tabla. **Estado:** HECHO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S10.M1 | La marca de la siembra es del dueño | Con el rol del servicio no se suma un concepto ni un tramo a lo que rige | `*CU34ElAvisoNoSeAcortaTest` | HECHO |
+| H1.S10.M2 | El aviso dado no se mueve | Fecha, tipo, días y precios avisados quedan; un aviso nuevo toma la hora de la base | la misma clase | HECHO |
+| H1.S10.M3 | Editar, avisar y poner en vigencia se esperan | Dos transacciones de verdad: la segunda espera y decide con lo que dejó la primera | la misma clase | HECHO |
+| H1.S10.M4 | Código, versión, cierre y redondeo | Se fijan en `BORRADOR`; `SUSTITUIDO` solo desde `VIGENTE`; el redondeo es de centavos justos | `*CU34ReglasDeLaBaseTest` | HECHO |
+| H1.S10.M5 | Consulta previa e instructivo | Frena solo por la que rige; el código incluye redondeo e impuestos; el instructivo se ensaya y corta solo | `evidencia/diagnosticos.txt`, `evidencia/instructivo-de-preaviso.txt` | HECHO |
+| H1.S10.M6 | Pruebas que faltaban | Impuesto en la simulación, suba que solo da el redondeo, precios avisados escritos a mano | `*CU30SimulacionPublicaTest`, `*CU34MismaCuentaTest` | HECHO |
+
 ### H1.S7 — Regresión
 **CA:** Dados los módulos tocados, cuando se corren, entonces 0 fallas. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
