@@ -1,9 +1,9 @@
 # Reporte — Cierre de links, errores/latencia y anuncios
 
-> **AVANCE: 21 / 23 — 91,3 %.**
+> **AVANCE: 22 / 23 — 95,7 %.**
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
-- De las filas de PENDIENTES.txt del área: **19 hechas de 21**; 1 a medias, 1 bloqueada y 2 ya descartadas en su plan.
+- De las filas de PENDIENTES.txt del área: **20 hechas de 21** (una de ellas, iPhone, contra un doble); 1 a medias y 2 ya descartadas en su plan.
 - Peldaño de evidencia: `TESTED` (regla 30). Las pantallas se ejercitaron con respuestas dobles; nada se probó desplegado.
 
 ## Completado
@@ -15,6 +15,7 @@ El commit y la prueba de cada fila están en [PLAN.md](./PLAN.md) y en el plan d
 | H0 | El enlace corto (E9 H1, PR #985) unido a la rama | `:servicios:publicidad` test, webTest, integrationTest | PASS |
 | H1.S1 | Páginas de enlaces: versiones inmutables, aprobación por otra persona, editor y página pública | `CU186Test`, `ficha-de-pagina.spec.ts`, `pagina-de-enlaces.spec.ts` | PASS |
 | H1.S2 | Aperturas por día, robots aparte, sin IP; contar no falla la redirección | `CU187Test`, `ContadorDeAperturasTest` | PASS |
+| H1.S3.M1 | Android declara `/e/` y `/q/`; iPhone **contra un doble** de la decisión de iOS (aceptado, límite e inválido), no en un iPhone | `flutter test test/enlaces`, `probar-nginx.sh` | PASS |
 | H1.S3.M2-M4 | La app resuelve el código, sin la app va a la web o a la tienda, asociación por configuración | `flutter test test/enlaces`, `probar-nginx.sh` | PASS |
 | H2.S1 | La app web no baja fuentes que no usa; huella y brotli | `evidencia/e10-h1-s2-app-web.txt` | 43 pedidos / 14,2 MB → 13 / 1,7 MB |
 | H2.S2.M2-M3 | Reproceso de la cola muerta con permiso, motivo y rastro, y su pantalla | `CU191Test`, `CU191WebTest`, `pantalla-colas-muertas.spec.ts` | PASS |
@@ -34,7 +35,6 @@ El commit y la prueba de cada fila están en [PLAN.md](./PLAN.md) y en el plan d
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S3.M1 (E9 H4.S1.M1) | BLOQUEADO | El dueño, con la cuenta de Apple: activar Associated Domains y firmar con `RunnerConEnlaces.entitlements`. Android está |
 | E8 H2.S3.M1 y M2 | DESCARTADO | Ya lo estaban: pasaron a E5 y E12 |
 
 También esperan al dueño, sin bloquear ninguna fila: dominio de enlaces, Team ID, huella de la firma de Android y fichas de las tiendas.
@@ -47,7 +47,7 @@ Todo es configuración; sin ella los archivos de asociación responden 404 y el 
   2081 pruebas, 0 fallas (publicidad repetida tras el último cambio)
 yarn ng test (backoffice)            397 archivos, 2631 pruebas, 0 fallas; typecheck y lint OK
 yarn test:front (apps/web)           25 archivos, 148 pruebas, 0 fallas; typecheck OK
-flutter test (pruebas de enlaces y relacionadas)   329 pruebas, 0 fallas
+flutter test (pruebas de enlaces y relacionadas)   329 pruebas, 0 fallas; test/enlaces 15 de 15 con el doble de iOS
 playwright                           publicidad-facturas-y-paginas 2 de 2; web-pagina-de-enlaces 1 de 1
 esquema en PostgreSQL 16             aplicar ×2 y semillas OK; prueba de humo: 197 OK de 197, 0 problemas
 esquema sobre una base de `test` con datos   dos veces por los dos caminos, sin perder filas, igual que una nueva
@@ -75,6 +75,8 @@ dos, caída de `erp`, ni traza de punta a punta. `publicidad` decide con los avi
 
 ## No cubierto
 
+- **iPhone real:** la app todavía no firma con el permiso de dominios asociados. El dueño, con la cuenta de Apple, activa
+  Associated Domains, firma con `RunnerConEnlaces.entitlements` y toca un enlace en un teléfono.
 - Nada probado contra un despliegue, un teléfono, ni los dominios reales.
 - `listarBloques` se midió solo en la base, con datos sintéticos; no la red ni HTTP.
 - La pantalla de facturas y la página pública se vieron con respuestas dobles.

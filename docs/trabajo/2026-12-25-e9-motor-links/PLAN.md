@@ -92,7 +92,7 @@
 **CA:** lo que falta es configuración. **DoD:** pruebas de la app y de nginx. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Android e iPhone declaran `/e/` y `/q/` | manifiesto y entitlements con dominio variable | `flutter test` | BLOQUEADO (iPhone): Android y el archivo de permisos de iOS están (`8e05434f17`, `flutter test test/enlaces`); lo destraba el dueño con la cuenta de Apple, firmando con `RunnerConEnlaces.entitlements` |
+| H4.S1.M1 | Android e iPhone declaran `/e/` y `/q/` | manifiesto y entitlements con dominio variable | `flutter test` | HECHO contra doble (regla 65): contrato de asociación de iOS en sus tres niveles, aceptado, límite e inválido (`asociacion_ios_doble_test.dart`, `probar-nginx.sh`). Pendiente con iPhone real: el dueño firma con `RunnerConEnlaces.entitlements` desde su cuenta de Apple |
 | H4.S1.M2 | Archivos de asociación por configuración | sin Team ID responde 404, no un valor inventado | `curl` contra nginx real | HECHO: `2eb2b05e99`, `probar-nginx.sh`. Los valores de producción (Team ID, huella, dominio) los pone el dueño |
 | H4.S1.M3 | La app resuelve el código | destino propio abre pantalla; ajeno, el navegador | `flutter test` | HECHO: `8e05434f17`, `flutter test test/enlaces` |
 | H4.S1.M4 | Sin la app: web o tienda | elegible por enlace; sin tienda configurada va a la web | `integrationTest --tests '*CU188*'` | HECHO: `d19d95f23f`, casos `cu188_*` de `CU187Test` |
