@@ -104,21 +104,26 @@ public class IndicadoresDelMayorRepositorio {
     }
 
     /**
-     * Ingresos por comisiones: el HABER neto de las cuentas 4.1 (Ingresos por comisiones) del plan, en el periodo. Suma tambien los
-     * contra-asientos, que nacen REVERSADO (R-AUD-11): sin ellos una comision devuelta entera seguia contando. Los casos
-     * son comisiones, no asientos: contar los contra-asientos pasaria el minimo que protege a las personas.
+     * El HABER neto de una cuenta del plan y sus hijas en el periodo: 4.1 son los ingresos por comisiones y 4.2 los de
+     * publicidad. Suma tambien los contra-asientos, que nacen REVERSADO (R-AUD-11): sin ellos un ingreso devuelto entero
+     * seguia contando. Los casos son origenes, no asientos: contar los contra-asientos pasaria el minimo que protege.
      */
-    public Total ingresosPorComision(DSLContext dsl, Periodo periodo, Moneda moneda) {
-        org.jooq.Record r = dsl.fetchOne(
+    public Total ingresosDeCuenta(DSLContext dsl, String cuenta, Periodo periodo, Moneda moneda) {
+        org.jooq.Record r = dsl.fetchSingle(
                 """
                         SELECT COALESCE(SUM(m.haber - m.debe), 0), count(DISTINCT a.origen_id)
                           FROM nucleo_financiero.movimiento_contable m
                           JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
                           JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id AND a.estado IN ('CONFIRMADO', 'REVERSADO')
-                         WHERE (c.codigo = '4.1' OR c.codigo LIKE '4.1.%') AND m.moneda = ?
+                         WHERE (c.codigo = ? OR c.codigo LIKE ? || '.%') AND m.moneda = ?
                            AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                         """,
-                moneda.name(), periodo.inicio(), periodo.fin());
+                cuenta, cuenta, moneda.name(), periodo.inicio(), periodo.fin());
         return new Total(Dinero.de(r.get(0, BigDecimal.class), moneda), r.get(1, Long.class));
+    }
+
+    /** Ingresos por comisiones: las cuentas 4.1 del plan. */
+    public Total ingresosPorComision(DSLContext dsl, Periodo periodo, Moneda moneda) {
+        return ingresosDeCuenta(dsl, "4.1", periodo, moneda);
     }
 }

@@ -1,0 +1,15 @@
+Union con dev ebbd719f3 (contiene #978, #1062, #1084, #1056 y #1101). 20 archivos en conflicto, todos de lista o de cifra.
+Resueltos a mano: menu y matriz de roles del backoffice, roles y permisos, prueba de humo (71 tablas selladas), ADR y cifras.
+
+[pruebas, salteadas, fallas, errores]
+publicidad   integrationTest 280,0,0,0 · test 161 · webTest 201 · testBarrido 2
+identidad    integrationTest 500,0,0,0 · test 272 · webTest 238 · testBarrido 3
+comun-pruebas testBarrido 10 · contractTest 22
+backoffice   tipos y lint 0 · 1861 pruebas · 110 de accesibilidad · 477 capturas de referencia y 4 de enlaces, 0 fallas
+esquema      en limpio y sembrado dos veces: 0 · humo 158 OK, 0 FALLA
+             migrado desde dev 6f953ac69 y desde test, comparado con el de limpio: 0 diferencias en 17934 elementos
+             (columnas, restricciones, indices, disparadores, funciones, politicas de fila y permisos)
+verificadores boveda, criterios, seguridad, carriles, contratos, rol real, matriz negativa: 0
+scripts/regenerar.sh: nada cambio
+
+identidad, backoffice y esquema se corrieron con dev 6f953ac69; lo que entro despues no toca esas partes.

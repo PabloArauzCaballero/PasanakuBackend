@@ -12,7 +12,6 @@ import bo.aportaya.auditoria.web.generado.modelo.PaginaDeErroresDeCliente;
 import bo.aportaya.auditoria.web.generado.modelo.SuperficieDeCliente;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -24,7 +23,7 @@ import org.springframework.http.ResponseEntity;
  * CU-189 y CU-190 · La recepcion de errores de los clientes y su atencion. Recibir va sin sesion: el error que mas importa es el que no deja entrar. Lo
  * que la protege es el contrato cerrado, el tope de cuerpo y de frecuencia, y que nada de lo recibido se devuelve.
  */
-abstract class RutasDeErroresDeCliente extends RutasDeIncidentes {
+abstract class RutasDeErroresDeCliente extends RutasDeColasMuertas {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000e189");
 
@@ -36,8 +35,9 @@ abstract class RutasDeErroresDeCliente extends RutasDeIncidentes {
             CU189RegistrarErrorDeCliente cu189,
             CU190AtenderErroresDeClientes cu190,
             CU159GestionarIncidente cu159,
+            bo.aportaya.auditoria.aplicacion.CU191AtenderColasMuertas cu191,
             SesionDeLaPeticion sesion) {
-        super(cu159, sesion);
+        super(cu191, cu159, sesion);
         this.cu189 = cu189;
         this.cu190 = cu190;
         this.sesion = sesion;
@@ -45,7 +45,6 @@ abstract class RutasDeErroresDeCliente extends RutasDeIncidentes {
 
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<PaginaDeErroresDeCliente> listarErroresDeCliente(
             EstadoDeErrorDeCliente estado, SuperficieDeCliente superficie, Integer pagina, Integer limite) {
         Traza.marcarCasoDeUso("CU-190", "listar");
@@ -61,7 +60,6 @@ abstract class RutasDeErroresDeCliente extends RutasDeIncidentes {
 
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<FichaDeErrorDeCliente> consultarErrorDeCliente(UUID errorId) {
         Traza.marcarCasoDeUso("CU-190", errorId.toString());
         return ResponseEntity.ok(MapeoDeErroresDeCliente.aContrato(cu190.ficha(errorId, sesion.actual())));

@@ -2,6 +2,8 @@ package bo.aportaya.aportes.infraestructura;
 
 import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
@@ -26,6 +28,20 @@ public class PersonasDeAportesRepositorio {
                                     WHERE c.usuario_pagador_id IS NOT NULL) v
                             ORDER BY v.participante_id, v.orden)
             """;
+
+    /** De quien es una cuota. Vacio si no se pudo identificar: a esa no se le avisa, no se adivina. */
+    public Optional<UUID> deLaCuota(DSLContext dsl, UUID obligacionId) {
+        return dsl.resultQuery(
+                        "{0} {1}",
+                        DSL.sql(QUIEN),
+                        DSL.sql(
+                                """
+                                SELECT q.usuario_id FROM aportes.obligacion_aporte o
+                                  JOIN quien q ON q.participante_id = o.participante_id WHERE o.id = ?
+                                """,
+                                obligacionId))
+                .fetchOptional(0, UUID.class);
+    }
 
     /** En la tasa de mora: las que no pagaron a tiempo, y como tope las que tenian algo que pagar. */
     public PersonasDetras deLaTasaDeMora(DSLContext dsl, LocalDate desde, LocalDate hasta) {

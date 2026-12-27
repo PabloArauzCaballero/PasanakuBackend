@@ -1,0 +1,66 @@
+{
+  "servicio": "publicidad",
+  "operacion": "solicitarCorreccionDeFactura",
+  "metodo": "post",
+  "ruta": "/publicidad/facturas/{facturaId}/correcciones",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "notaId": "780ffcd1-0425-4dcd-8c2a-111c7c35ea9e",
+        "facturaPublicidadId": "f68b5388-16b4-46ec-803f-e5640d400a74",
+        "monto": "monto",
+        "moneda": "moneda",
+        "estado": "PENDIENTE"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "notaId": "780ffcd1-0425-4dcd-8c2a-111c7c35ea9e",
+        "facturaPublicidadId": "f68b5388-16b4-46ec-803f-e5640d400a74",
+        "monto": "monto",
+        "moneda": "moneda",
+        "estado": "PENDIENTE"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "notaId": "780ffcd1-0425-4dcd-8c2a-111c7c35ea9e",
+        "facturaPublicidadId": "f68b5388-16b4-46ec-803f-e5640d400a74",
+        "monto": "monto",
+        "moneda": "moneda",
+        "estado": "PENDIENTE"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "notaId": "780ffcd1-0425-4dcd-8c2a-111c7c35ea9e",
+        "facturaPublicidadId": "f68b5388-16b4-46ec-803f-e5640d400a74",
+        "monto": "monto",
+        "moneda": "moneda",
+        "estado": "PENDIENTE"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU114-14",
+        "mensaje": "La operación fue rechazada por la regla AP-CU114-14.",
+        "detalle": {},
+        "trazaId": "traza-solicitarCorreccionDeFactura-rechazo"
+      }
+    }
+  }
+}

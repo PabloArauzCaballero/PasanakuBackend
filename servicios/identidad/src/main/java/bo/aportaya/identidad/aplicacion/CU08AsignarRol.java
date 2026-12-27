@@ -3,9 +3,11 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.dominio.AmbitoDeRol;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
 import bo.aportaya.identidad.dominio.PermisosEfectivos;
+import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.dominio.SegregacionDeFunciones;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.ClaseDeRol;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -69,6 +71,7 @@ public class CU08AsignarRol {
                 throw new ErrorDeNegocio(CodigoError.de(8, 2), "Un rol de grupo necesita decir de que grupo se trata.");
             }
 
+            exigirRolQueSeSigueDando(dsl, entrada.rolId(), ambitoDelRol);
             Set<String> resultantes = exigirSinConflicto(dsl, entrada.usuarioId(), entrada.rolId(), ahora);
 
             UUID asignacionId = escribir(dsl, entrada, ctx, ahora);
@@ -106,6 +109,16 @@ public class CU08AsignarRol {
                 throw new ErrorDeNegocio(CodigoError.de(8, 3), "Nadie autoriza y ejecuta la misma operacion.");
             }
             throw rechazo;
+        }
+    }
+
+    /** Un rol duplicado ya no se da por ningun camino; el que ya lo tiene lo conserva. */
+    void exigirRolQueSeSigueDando(DSLContext dsl, UUID rolId, String ambito) {
+        String codigo = gobierno.codigoDelRol(dsl, rolId).orElse("");
+        if (RolesParaPersonalInterno.admite(codigo, ambito)
+                && RolesParaPersonalInterno.esDuplicado(ClaseDeRol.de(dsl, rolId))) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "El rol " + codigo + " es un duplicado y ya no se asigna; usa el rol de tu area");
         }
     }
 

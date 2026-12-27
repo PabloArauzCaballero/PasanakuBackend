@@ -50,8 +50,8 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Pantalla de pedido y pantalla de código y clave nueva | Los cuatro estados resueltos, sin doble envío, datos preservados ante un fallo | `flutter test test/identidad/clave_olvidada_test.dart` | HECHO |
-| H1.S2.M2 | El retiro en espera dice desde cuándo se puede | Se lee la fecha, no un código | `flutter test` de la pantalla de retiro | A MEDIAS |
-| H1.S2.M3 | Capturas en tres anchos y dos temas | Miradas, sin desbordes | artifact de CI | A MEDIAS |
+| H1.S2.M2 | El retiro en espera dice desde cuándo se puede | Se lee la fecha, no un código | `flutter test test/widget/pantalla_retirar_segundo_factor_test.dart` | HECHO (`bfdea24dfb`; caso AP-CU09-14) |
+| H1.S2.M3 | Capturas en tres anchos y dos temas | Miradas, sin desbordes | capturas locales miradas (encargo del 27-12); el artifact sale con el PR | HECHO (`c9ea1aa886`; 132 capturas de la app, incluye H1.S3.M5) |
 | H1.S2.M4 | Recorrido entero con servicios reales | Pedir, cambiar, entrar con la nueva; la vieja no entra | guion → `evidencia/h1-recorrido.txt` | HECHO |
 
 ### H1.S3 — Vía asistida (perdió también el correo o el teléfono)
@@ -65,7 +65,7 @@
 | H1.S3.M2 | Expediente y pedido sin sesión | Misma respuesta exista o no la cuenta; exige correo nuevo confirmado | `integrationTest --tests '*CU09RecuperacionAsistida*'` y recorrido real | HECHO |
 | H1.S3.M3 | Verificación y aprobación de dos personas | La base rechaza que sea la misma persona | `integrationTest --tests '*FirmasDeRecuperacion*'` y recorrido real | HECHO |
 | H1.S3.M4 | Espera, aviso a los canales viejos y derecho a frenarla | El dueño la cancela desde el aviso o ingresando | `integrationTest --tests '*Asistida*'` y recorrido real | HECHO |
-| H1.S3.M5 | Pantallas de la app y del backoffice | Tres anchos y dos temas, miradas | artifact de CI | A MEDIAS |
+| H1.S3.M5 | Pantallas de la app y del backoffice | Tres anchos y dos temas, miradas | capturas locales miradas (encargo del 27-12); el artifact sale con el PR | HECHO (`bfdea24dfb`; app, y backoffice 30 de 30 con respuestas simuladas) |
 
 ## H2 — Altas con datos válidos (P1)
 
@@ -110,7 +110,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M9 | La cuota propia queda fuera de la espera | Cuota propia pasa; la de otro y la de un grupo posterior a recuperar, no | `integrationTest --tests '*CuotaTrasRecuperarClave*'` y recorrido con cuatro servicios (rama `-h7`) | HECHO |
-| H1.S1.M10 | Toda ruta que saca plata pide segundo factor o está exceptuada con su motivo | Una ruta nueva sin declarar hace fallar la prueba | `test --tests '*SalidasDeDinero*'` | TODO |
+| H1.S1.M10 | Toda ruta que saca plata pide segundo factor o está exceptuada con su motivo | Una ruta nueva sin declarar hace fallar la prueba | `:plataforma:comun-pruebas:contractTest --tests '*SalidasDeDineroContratoTest'` | HECHO (`bfdea24dfb`; 5 de 5) |
 
 ## Agregado después del plan
 

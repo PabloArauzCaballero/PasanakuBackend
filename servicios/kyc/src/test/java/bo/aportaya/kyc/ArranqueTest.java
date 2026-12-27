@@ -42,6 +42,7 @@ class ArranqueTest {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        registro.add("DOCUMENTO_HUELLA_CLAVE", () -> "");
         // H4.S3.M4: el expediente guarda fotos. El almacen no se toca al arrancar, como en identidad.
         registro.add("ARCHIVOS_URL", () -> "http://archivos-de-prueba:9000");
         registro.add("ARCHIVOS_USUARIO", () -> "prueba");
@@ -67,6 +68,7 @@ class ArranqueTest {
             "/kyc/borradores/consulta",
             "/kyc/borradores/eliminacion",
             "/kyc/diligencias-reforzadas/comprobacion",
+            "/kyc/documentos/comparacion",
             "/kyc/verificaciones/aprobadas-vigentes");
 
     @Autowired
@@ -116,6 +118,7 @@ class ArranqueTest {
             "--spring.kafka.bootstrap-servers=localhost:9092",
             "--aportaya.jwt.jwks-uri=http://identidad:8080/.well-known/jwks.json",
             "--SEGURIDAD_PIMIENTA=pimienta-de-prueba",
+            "--DOCUMENTO_HUELLA_CLAVE=",
             "--ARCHIVOS_URL=http://archivos-de-prueba:9000",
             "--ARCHIVOS_USUARIO=prueba",
             "--ARCHIVOS_CLAVE=prueba"

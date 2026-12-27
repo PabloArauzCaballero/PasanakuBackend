@@ -1,0 +1,34 @@
+{
+  "consumidor": "notificaciones",
+  "productor": "identidad",
+  "version": 1,
+  "estado": "VIGENTE",
+  "descripcion": "CU-98 (D4): antes de mandar el correo de un umbral cruzado, notificaciones pregunta si la persona sigue teniendo alguno de los permisos o cargos que ven ese indicador. Si identidad no contesta, no se manda.",
+  "identidades": {
+    "SERVICIO_NOTIFICACIONES": "Authorization: Bearer <token de la cuenta de servicio de notificaciones>"
+  },
+  "interacciones": [
+    {
+      "id": "lo-tiene",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/identidad/permisos-vigentes/comprobacion?usuario=e0000000-0000-4000-8000-000000000031&alguno=TABLERO_RIESGOS_VER,AUDITOR_INTERNO",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": ["vigente"],
+        "ejemplo": { "vigente": true }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/identidad/permisos-vigentes/comprobacion?usuario=e0000000-0000-4000-8000-000000000031&alguno=AUDITOR_INTERNO",
+        "identidad": "PARTICIPANTE"
+      },
+      "respuesta": { "estado": 403 }
+    }
+  ]
+}

@@ -20,6 +20,19 @@ enum ContextoErrorApi {
   /// cuenta no hay expediente abierto, y el servidor no lo dice antes; este rechazo es el paso que lo explica.
   /// F1.L4.M20: el 409 es un expediente ya resuelto, cuya evidencia no se reemplaza.
   subidaDeExpediente,
+
+  /// `POST /billetera/transferencias` y su consulta de destino: comparten códigos con pagar por QR, y
+  /// ahí `AP-CU12-02` es «no podés pagarte a vos», no «esa persona no está».
+  transferencia,
+}
+
+/// Campos que el contrato permite deducir sin interpretar el `detalle` opaco.
+enum CampoDeErrorApi {
+  contrasena,
+  fechaExpiracion,
+  nombres,
+  apellidos,
+  fechaNacimiento,
 }
 
 /// El texto de un rechazo que depende de dónde ocurrió, o `null` si no hay uno propio.

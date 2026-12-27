@@ -82,9 +82,9 @@ abstract class RutasDeClaveOlvidada implements CuentaApi {
         return hayTelefono ? cuerpo.getTelefonoE164() : cuerpo.getCorreo();
     }
 
-    private InvitacionesDeCuenta.Origen origenDelPedido() {
+    protected final InvitacionesDeCuenta.Origen origenDelPedido() {
         return new InvitacionesDeCuenta.Origen(
-                Optional.ofNullable(peticionActual.getRemoteAddr()).orElse("0.0.0.0"),
+                OrigenDeLaPeticion.real(peticionActual),
                 Optional.ofNullable(peticionActual.getHeader("User-Agent")).orElse("desconocido"),
                 new Traza(bo.aportaya.plataforma.web.traza.Traza.actual()));
     }

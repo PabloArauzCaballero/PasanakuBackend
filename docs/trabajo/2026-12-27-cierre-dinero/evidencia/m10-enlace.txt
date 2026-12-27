@@ -1,0 +1,5 @@
+M10 · el enlace avisa si ya hay un pedido tuyo (e4 288 H1.S1.M6) · 2026-12-27
+grupos 3.19.0: webTest GruposEnlaceDelGrupoWeb* 7 verdes; base CU69EnlaceDeGrupoTest verde (el pedido propio se cuenta, el de otra persona no).
+App: pantallas_enlace_del_grupo, enlace_estados, solicitudes_del_grupo, aportar_obligacion y test/identidad: 318 verdes.
+Sin el cambio: 1 roja de 7 en el servidor y 1 roja en la app.
+Capturas miradas: 360, 768 y 1280 px, dos temas y letra al doble.

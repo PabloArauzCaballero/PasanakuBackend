@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { iniciarSesionDePrueba, navegarSinRecargar } from '../apoyo/sesion-e2e'
-import { avisar, escribeLaPersona, estadoInicial, instalarDoble, T1 } from './doble-de-soporte'
+import { avisar, conReclamo, escribeLaPersona, estadoInicial, instalarDoble, T1, T4 } from './doble-de-soporte'
 
 /** CU-161 · 3 viewports × 2 temas, movimiento reducido, **backend simulado**. Capturas en `.playwright/backoffice/visual/soporte/` (gitignored). */
 const VIEWPORTS = [
@@ -26,7 +26,7 @@ for (const v of VIEWPORTS) {
       await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
       const e = estadoInicial()
       await instalarDoble(page, e)
-      await iniciarSesionDePrueba(page, ['TICKET_ATENDER', 'PARTICIPANTES_LEER'], 'SOPORTE')
+      await iniciarSesionDePrueba(page, ['TICKET_ATENDER', 'PARTICIPANTES_LEER', 'RESPUESTA_SOPORTE_EDITAR'], 'SOPORTE')
 
       await navegarSinRecargar(page, '/soporte/tickets?vista=TODOS')
       await expect(page.getByText('Pagué mi aporte y no aparece')).toBeVisible()
@@ -71,6 +71,50 @@ for (const v of VIEWPORTS) {
       await page.getByRole('dialog').getByRole('button', { name: 'Esperar a la persona' }).click()
       await expect(page.getByRole('dialog').getByText('Contale a la persona qué necesitás de ella.')).toBeVisible()
       await foto('7-esperar')
+      await page.keyboard.press('Escape')
+
+      conReclamo(e)
+      await navegarSinRecargar(page, `/soporte/tickets/${T4}`)
+      await page.getByRole('button', { name: 'Tomar ticket' }).click()
+      await expect(page.getByRole('button', { name: 'A favor del negocio' })).toBeDisabled()
+      await foto('8-reclamo')
+      await page.getByRole('button', { name: 'A favor del cliente' }).click()
+      await page.getByLabel('Por qué se decide así').fill('El negocio no mandó ninguna prueba de la entrega.')
+      await foto('9-decidir')
+      await page.getByRole('dialog').getByRole('button', { name: 'Decidir a favor del cliente' }).click()
+      await expect(page.getByText('Resuelto a favor del cliente')).toBeVisible()
+      await foto('10-decidido')
+
+      await navegarSinRecargar(page, `/soporte/tickets/${T1}`)
+      await page.getByRole('button', { name: 'Usar una respuesta guardada' }).click()
+      await page.getByRole('radio', { name: /Pago por QR/ }).check()
+      await foto('11-elegir-respuesta')
+      await page.getByRole('button', { name: 'Ponerla en el borrador' }).click()
+      await expect(page.getByLabel('Tu respuesta a la persona')).toHaveValue(/hasta un día hábil/)
+      Object.assign(e.tickets.find((t) => t.ticketId === T4)!, { estado: 'CERRADO', encuesta: { puntaje: 4, comentario: 'Me contestaron rápido y me explicaron bien.', creadaEn: new Date().toISOString() } })
+      await navegarSinRecargar(page, `/soporte/tickets/${T4}`)
+      await expect(page.getByText('4 de 5')).toBeVisible()
+      await foto('12-encuesta')
+      await navegarSinRecargar(page, '/soporte/respuestas')
+      await expect(page.getByText('2 respuestas')).toBeVisible()
+      await foto('13-respuestas')
+      await page.getByRole('button', { name: /^Ver cambios/ }).first().click()
+      await expect(page.getByText('La creó Ana')).toBeVisible()
+      await foto('16-cambios')
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Nueva respuesta' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click()
+      await expect(page.getByText('Escribí un título de 3 a 80 letras.')).toBeVisible()
+      await foto('14-nueva-respuesta')
+      await page.getByRole('dialog').getByLabel('Título').fill('Retiro en camino')
+      await page.getByRole('dialog').getByLabel('Texto para la persona').fill('Tu retiro ya salió. El banco lo acredita en el día.')
+      await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click()
+      await expect(page.getByText('3 respuestas')).toBeVisible()
+      e.respuestas = []
+      await navegarSinRecargar(page, '/soporte/tickets')
+      await navegarSinRecargar(page, '/soporte/respuestas')
+      await expect(page.getByText('Todavía no hay respuestas guardadas.')).toBeVisible()
+      await foto('15-respuestas-vacia')
       expect(errores).toEqual([])
     })
   }

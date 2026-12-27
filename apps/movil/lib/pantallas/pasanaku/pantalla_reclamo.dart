@@ -25,18 +25,19 @@ class PantallaReclamo extends ConsumerStatefulWidget {
 
 class _Estado extends ConsumerState<PantallaReclamo> {
   final _descripcion = TextEditingController();
+  final _producto = TextEditingController();
   final _importe = TextEditingController();
   final _focoImporte = FocusNode();
   final _focoMotivo = FocusNode();
   final _focoProducto = FocusNode();
   final _focoDescripcion = FocusNode();
   CategoriaDeReclamo? _motivo;
-  ProductoReclamado? _producto;
   bool _intento = false;
 
   @override
   void dispose() {
     _descripcion.dispose();
+    _producto.dispose();
     _importe.dispose();
     _focoImporte.dispose();
     _focoMotivo.dispose();
@@ -45,12 +46,13 @@ class _Estado extends ConsumerState<PantallaReclamo> {
     super.dispose();
   }
 
+  bool get _productoMal => _producto.text.trim().isEmpty;
   bool get _descripcionMal => _descripcion.text.trim().isEmpty;
 
   void _enviar() {
     setState(() => _intento = true);
     if (_motivo == null) return _focoMotivo.requestFocus();
-    if (_producto == null) return _focoProducto.requestFocus();
+    if (_productoMal) return _focoProducto.requestFocus();
     if (_descripcionMal) return _focoDescripcion.requestFocus();
     // Lo que no es un importe no se manda callado como si no se hubiera escrito.
     final monto = CampoMonto.aCadenaDelContrato(_importe.text);
@@ -59,7 +61,7 @@ class _Estado extends ConsumerState<PantallaReclamo> {
     }
     ref.read(ingresarReclamoProvider.notifier).enviar((
       categoria: _motivo!,
-      producto: _producto!,
+      producto: _producto.text.trim(),
       descripcion: _descripcion.text.trim(),
       monto: monto,
     ));
@@ -117,18 +119,17 @@ class _Estado extends ConsumerState<PantallaReclamo> {
                     : null,
               ),
               aire,
-              CampoDeSeleccion<ProductoReclamado>(
+              Campo(
                 etiqueta: TextosDelReclamo.producto,
                 ejemplo: TextosDelReclamo.productoEjemplo,
+                controlador: _producto,
                 foco: _focoProducto,
-                valor: _producto,
                 habilitado: !enviando,
-                opciones: [
-                  for (final p in ProductoReclamado.values)
-                    (valor: p, texto: p.texto, detalle: null),
+                formateadores: [
+                  LengthLimitingTextInputFormatter(largoDeProducto),
                 ],
-                onElegida: (v) => setState(() => _producto = v),
-                error: _intento && _producto == null
+                onChanged: (_) => setState(() {}),
+                error: _intento && _productoMal
                     ? TextosDelReclamo.faltaProducto
                     : null,
               ),

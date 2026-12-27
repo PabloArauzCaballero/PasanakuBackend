@@ -29,7 +29,7 @@ describe('PestanasDeSeccion', () => {
     expect(principal?.querySelectorAll('a ap-icono').length).toBe(7)
     expect(principal?.querySelector('a.activa')?.textContent?.trim()).toBe('Integraciones')
     expect(sub?.getAttribute('aria-label')).toBe('Pantallas de Integraciones')
-    expect(textos(sub)).toEqual(['Proveedores', 'Outbox por servicio', 'Webhooks'])
+    expect(textos(sub)).toEqual(['Proveedores', 'Outbox por servicio', 'Mensajes sin procesar', 'Webhooks'])
     const actual = el.querySelector('a[aria-current="page"]')
     expect(actual?.textContent?.trim()).toBe('Outbox por servicio')
     expect(actual?.getAttribute('href')).toBe('/sistemas/outbox')

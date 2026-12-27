@@ -60,7 +60,7 @@ public class CU240ArmarTablero {
     }
 
     /** Quien pregunta y que puede ver, resuelto en el servidor con su sesion. */
-    public record Lector(ContextoSesion ctx, Set<String> familias, Set<AreaDeTablero> areas) {}
+    public record Lector(ContextoSesion ctx, Set<String> duenos, Set<AreaDeTablero> areas) {}
 
     /** Un tablero visto por alguien: si es suyo, y los indicadores que no puede ver. */
     public record Vista(Tablero tablero, boolean propio, Set<String> sinPermiso) {}
@@ -70,7 +70,7 @@ public class CU240ArmarTablero {
     @Transactional(readOnly = true)
     public List<IndicadorDisponible> disponibles(Lector lector) {
         return datos.conContexto(lector.ctx(), dsl -> tableros.catalogo(dsl, ahora()).stream()
-                .filter(d -> lector.familias().contains(d.familia()))
+                .filter(d -> lector.duenos().contains(d.duenoFamilia()))
                 .toList());
     }
 
@@ -78,7 +78,7 @@ public class CU240ArmarTablero {
     public Pagina listar(Lector lector, int pagina, int limite) {
         return datos.conContexto(lector.ctx(), dsl -> {
             var hallados = tableros.visibles(dsl, yo(lector), lector.areas(), pagina, limite);
-            Set<String> puedeVer = puedeVer(dsl, lector.familias());
+            Set<String> puedeVer = puedeVer(dsl, lector.duenos());
             return new Pagina(
                     hallados.tableros().stream()
                             .map(t -> vista(t, lector, puedeVer))
@@ -105,7 +105,7 @@ public class CU240ArmarTablero {
                 dsl -> guardarNuevo(
                         dsl,
                         clave,
-                        () -> vista(dsl, id, lector).tablero().armado().copia(puedeVer(dsl, lector.familias())),
+                        () -> vista(dsl, id, lector).tablero().armado().copia(puedeVer(dsl, lector.duenos())),
                         lector));
     }
 
@@ -173,7 +173,7 @@ public class CU240ArmarTablero {
 
     /** El mismo mensaje para el que no existe y el de otra area: no se le confirma a nadie que hay. */
     private void exigirDisponibles(DSLContext dsl, Armado armado, Lector lector) {
-        Set<String> puedeVer = puedeVer(dsl, lector.familias());
+        Set<String> puedeVer = puedeVer(dsl, lector.duenos());
         List<String> codigos = armado.tarjetas().stream().map(Tarjeta::codigo).toList();
         List<String> no = codigos.stream().filter(c -> !puedeVer.contains(c)).toList();
         if (codigos.isEmpty() || !no.isEmpty()) {
@@ -196,7 +196,7 @@ public class CU240ArmarTablero {
     Vista vista(DSLContext dsl, UUID id, Lector lector) {
         Tablero tablero = tableros.visible(dsl, id, yo(lector), lector.areas())
                 .orElseThrow(() -> new ConEstado(404, INEXISTENTE, "No existe ese tablero."));
-        return vista(tablero, lector, puedeVer(dsl, lector.familias()));
+        return vista(tablero, lector, puedeVer(dsl, lector.duenos()));
     }
 
     private static Vista vista(Tablero t, Lector lector, Set<String> puedeVer) {
@@ -209,9 +209,9 @@ public class CU240ArmarTablero {
                         .collect(Collectors.toSet()));
     }
 
-    private Set<String> puedeVer(DSLContext dsl, Set<String> familias) {
+    private Set<String> puedeVer(DSLContext dsl, Set<String> duenos) {
         return tableros.catalogo(dsl, ahora()).stream()
-                .filter(d -> familias.contains(d.familia()))
+                .filter(d -> duenos.contains(d.duenoFamilia()))
                 .map(IndicadorDisponible::codigo)
                 .collect(Collectors.toSet());
     }

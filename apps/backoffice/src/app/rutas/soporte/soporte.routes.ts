@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router'
-import { requierePermiso } from '../../nucleo/permisos'
+import { aterrizaje, requierePermiso } from '../../nucleo/permisos'
 
-/** CU-161 · Soporte. Las dos pantallas exigen `TICKET_ATENDER`; el servidor lo vuelve a exigir en cada pedido. */
+/** Soporte: los tickets y las respuestas guardadas (CU-161, `TICKET_ATENDER`) y las votaciones (CU-63, `VOTACION_FRENAR`). El servidor vuelve a exigirlos en cada pedido. */
 export const rutasSoporte: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'tickets' },
+  { path: '', pathMatch: 'full', redirectTo: aterrizaje('soporte', 'tickets') },
   {
     path: 'tickets',
     canMatch: [requierePermiso('TICKET_ATENDER')],
@@ -11,9 +11,21 @@ export const rutasSoporte: Routes = [
     title: 'Tickets de soporte · AportaYa',
   },
   {
+    path: 'respuestas',
+    canMatch: [requierePermiso('TICKET_ATENDER')],
+    loadComponent: () => import('./respuestas/pantalla-de-respuestas').then((m) => m.PantallaDeRespuestas),
+    title: 'Respuestas guardadas · AportaYa',
+  },
+  {
     path: 'tickets/:ticketId',
     canMatch: [requierePermiso('TICKET_ATENDER')],
     loadComponent: () => import('./ficha/pantalla-de-ticket').then((m) => m.PantallaDeTicket),
     title: 'Ticket · AportaYa',
+  },
+  {
+    path: 'votaciones',
+    canMatch: [requierePermiso('VOTACION_FRENAR')],
+    loadComponent: () => import('./votaciones/pantalla-de-votaciones').then((m) => m.PantallaDeVotaciones),
+    title: 'Votaciones · AportaYa',
   },
 ]

@@ -31,6 +31,13 @@ final List<RouteBase> rutasSoporte = [
     ),
   ),
   GoRoute(
+    path: '/soporte/tickets/nuevo/seguridad',
+    name: 'soporte.ticketDeSeguridad',
+    // «¿No fuiste vos?» en un aviso. Ruta fija: un aviso no puede traer parámetros.
+    builder: (context, state) =>
+        const PantallaNuevoTicket(tema: CategoriaDeTicket.seguridad),
+  ),
+  GoRoute(
     path: '/soporte/tickets/:ticketId',
     name: 'soporte.ticket',
     builder: (context, state) =>

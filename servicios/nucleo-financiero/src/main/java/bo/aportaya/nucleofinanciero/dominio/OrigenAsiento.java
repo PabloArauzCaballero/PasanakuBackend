@@ -13,5 +13,6 @@ public enum OrigenAsiento {
     FACTURA_PROVEEDOR,
     PAGO_PROVEEDOR,
     CUENTA_POR_COBRAR,
-    COBRO_ERP
+    COBRO_ERP,
+    NOTA_DE_CREDITO
 }

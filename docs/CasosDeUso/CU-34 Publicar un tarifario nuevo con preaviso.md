@@ -40,6 +40,10 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
    guardan `fecha_aviso`, `canal_aviso`, `usuarios_notificados` y `precios_avisados`: los
    precios, tramos, impuestos, moneda y redondeo que se avisaron. Desde ahí la versión no
    se edita (`R-TAR-02`), y la fecha, el tipo y los días del aviso tampoco (`R-TAR-08`).
+
+   Con `TARIFAS_PREAVISO_DESDE_CONSTANCIA` encendido (apagado hasta que `notificaciones` envíe el aviso), publicar no es
+   haber avisado: `fecha_aviso` y `usuarios_notificados` se anotan cuando consta que el aviso quedó en la bandeja de la
+   última persona, el plazo se cuenta desde esa hora y la vigencia solo se corre hacia más tarde.
 6. Se publica el documento: [[documento_publicado]] `tipo='TARIFARIO'` con
    `url_publica`, `hash_documento` y `vigente_desde`.
 7. Cumplido el preaviso, el tarifario pasa a `VIGENTE` y el anterior a
@@ -51,6 +55,7 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 4a | Se intenta activar sin cumplir el preaviso | La transición a `VIGENTE` se rechaza |
+| 5b | El envío falla, no llegó a todos o no tuvo a quién llegar | El preaviso no empieza: el tarifario nuevo no puede pasar a `VIGENTE` |
 | 4b | Reducción de comisiones | Puede entrar en vigencia sin preaviso, pero igual se publica y se registra |
 | 4c | Se publicó sin preaviso y cobra más, o algo nuevo, respecto de la versión que rige (por ejemplo, rebaja una versión que todavía no entró) | `AP-CU34-01`: se publica como `INCREMENTO`, con su preaviso, o espera a que entre la anterior |
 | 4d | Hay que corregir una versión ya avisada | Vuelve a `BORRADOR`, pierde su aviso, se corrige y se avisa otra vez: el plazo arranca de nuevo. Pasos en `docs/operacion/corregir-tarifario-en-preaviso.md` |

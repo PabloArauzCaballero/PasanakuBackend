@@ -21,6 +21,7 @@ class ObligacionAbierta {
     required this.pendiente,
     required this.estado,
     required this.vence,
+    this.pagoEnProceso = false,
   });
   final String obligacionId;
   final String grupoId;
@@ -33,6 +34,10 @@ class ObligacionAbierta {
 
   /// Fecha de calendario del vencimiento (`format: date`).
   final DateTime vence;
+
+  /// Ya se mandó a pagar y falta el débito: no se puede pagar otra vez (`pagoEnProceso`, aportes 3.0.0).
+  /// Cuando vuelve a falso, [estado] es el definitivo.
+  final bool pagoEnProceso;
 
   /// Solo el estado `PAGADO` del servidor dice que está pagada (R3-02): un pendiente en cero
   /// no alcanza para afirmarlo.

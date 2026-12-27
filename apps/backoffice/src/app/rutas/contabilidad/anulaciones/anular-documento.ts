@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
+import { Casilla } from '@aportaya/ui/casilla/casilla'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
@@ -18,7 +19,7 @@ import { textosContabilidad } from '../textos'
 @Component({
   selector: 'ap-anular-documento',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, AreaDeTexto, Campo, Dialogo, ErrorDeEnvio, GrupoRadio, Icono],
+  imports: [AccionesDeFila, AreaDeTexto, Campo, Casilla, Dialogo, ErrorDeEnvio, GrupoRadio, Icono],
   template: `
     @if (puede()) {
       <ap-acciones-de-fila [fila]="nombre()">
@@ -33,6 +34,13 @@ import { textosContabilidad } from '../textos'
           <ap-grupo-radio nombre="caso-de-anulacion" etiqueta="Qué pasó con el dinero" [opciones]="casos()" [(elegido)]="caso" />
           @if (errores().caso; as e) { <p class="error" role="alert">{{ e }}</p> }
           @if (caso() === 'DINERO_VOLVIO') { <ap-campo etiqueta="Número de la devolución" [(valor)]="numero" [error]="errores().numero" ayuda="Está en el comprobante del banco." /> }
+          @if (caso() === 'DATO_EQUIVOCADO') {
+            <p>Cuando otra persona lo confirme, volvé a registrar el pago con los datos correctos: puede llevar el mismo comprobante, una sola vez. No transfieras de nuevo.</p>
+            @if (registradoPorLaSesion()) {
+              <ap-casilla [(marcada)]="sinOtraPersona">Yo registré este pago y no hay otra persona que pueda pedirlo. Queda guardado.</ap-casilla>
+              @if (faltaDecirlo()) { <p class="error" role="alert">Lo pide otra persona. Si no hay otra, marcá la casilla.</p> }
+            }
+          }
         }
         <ap-area-de-texto etiqueta="Motivo" [(valor)]="motivo" [error]="errores().motivo" [maximo]="300" />
       </ap-dialogo>
@@ -47,12 +55,14 @@ export class AnularDocumento {
   protected readonly t = textosContabilidad.anulaciones
   protected readonly mueveDinero = mueveDinero
   protected readonly casos = computed(() =>
-    (this.tipo() === 'PAGO' ? (['NUNCA_SALIO', 'DINERO_VOLVIO'] as const) : (['NUNCA_ENTRO', 'DINERO_VOLVIO'] as const)).map((valor) => ({ valor, texto: this.t.caso(this.tipo(), valor) })),
+    (this.tipo() === 'PAGO' ? (['NUNCA_SALIO', 'DINERO_VOLVIO', 'DATO_EQUIVOCADO'] as const) : (['NUNCA_ENTRO', 'DINERO_VOLVIO'] as const)).map((valor) => ({ valor, texto: this.t.caso(this.tipo(), valor) })),
   )
   readonly tipo = input.required<DocumentoAnulable>()
   readonly documentoId = input.required<string>()
   /** Cómo se llama el documento: «Factura F-0001», «Pago de Bs 100,00». */
   readonly nombre = input.required<string>()
+  /** Cierto si esta cuenta registró el pago: corregirlo lo pide otra persona (R-CTB-57). */
+  readonly registradoPorLaSesion = input(false)
   /** Solo tras el 2xx del servidor. */
   readonly pedida = output<void>()
 
@@ -66,10 +76,14 @@ export class AnularDocumento {
   protected readonly errorDeEnvio = signal<ErrorTraducido | null>(null)
   private readonly intentado = signal(false)
   protected readonly errores = computed(() => (this.intentado() ? faltantes(this.tipo(), this.motivo(), this.caso(), this.numero()) : {}))
+  protected readonly sinOtraPersona = signal(false)
+  private readonly loPideQuienLoRegistro = computed(() => this.registradoPorLaSesion() && this.caso() === 'DATO_EQUIVOCADO')
+  protected readonly faltaDecirlo = computed(() => this.intentado() && this.loPideQuienLoRegistro() && !this.sinOtraPersona())
   private readonly pedir = crearPedidoDeAnulacion()
 
   protected abrir(): void {
     for (const s of [this.motivo, this.caso, this.numero]) s.set('')
+    this.sinOtraPersona.set(false)
     this.intentado.set(false)
     this.errorDeEnvio.set(null)
     this.abierto.set(true)
@@ -81,10 +95,10 @@ export class AnularDocumento {
 
   protected enviar(): void {
     this.intentado.set(true)
-    if (this.enviando() || Object.keys(this.errores()).length > 0) return
+    if (this.enviando() || this.faltaDecirlo() || Object.keys(this.errores()).length > 0) return
     this.enviando.set(true)
     this.errorDeEnvio.set(null)
-    const delDinero = mueveDinero(this.tipo()) ? { caso: this.caso() as CasoDelDinero, ...(this.caso() === 'DINERO_VOLVIO' ? { numeroDevolucion: this.numero().trim() } : {}) } : {}
+    const delDinero = mueveDinero(this.tipo()) ? { caso: this.caso() as CasoDelDinero, ...(this.caso() === 'DINERO_VOLVIO' ? { numeroDevolucion: this.numero().trim() } : {}), ...(this.loPideQuienLoRegistro() ? { sinOtraPersona: true as const } : {}) } : {}
     this.pedir(this.tipo(), this.documentoId(), { motivo: this.motivo().trim(), ...delDinero }).subscribe({
       next: () => {
         this.enviando.set(false)

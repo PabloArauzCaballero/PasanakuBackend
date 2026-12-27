@@ -1,2 +1,5 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
 #include "Generated.xcconfig"
+
+// CU-188 · el dominio de los enlaces cortos. Sin decidir: hoy el de la app web de TEST.
+DOMINIO_DE_ENLACES=app.aportaya.161.97.85.216.sslip.io

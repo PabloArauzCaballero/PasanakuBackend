@@ -35,7 +35,7 @@ public class HechosPorInformarRepositorio {
                   FROM erp.factura_proveedor f
                   LEFT JOIN erp.aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
                  WHERE f.asiento_contable_id IS NULL AND f.estado <> 'ANULADA'
-                   AND (a.id IS NOT NULL OR f.estado <> 'REGISTRADA')
+                   AND (a.id IS NOT NULL OR f.estado <> 'REGISTRADA') AND NOT erp.fn_ctb_espera_segunda(f.id)
                    AND NOT erp.fn_ctb_anulado('FACTURA', f.id)
                 UNION ALL
                 SELECT 'PAGO_REGISTRADO', p.id, 'factura_proveedor|' || p.factura_proveedor_id,
@@ -56,7 +56,13 @@ public class HechosPorInformarRepositorio {
                        c.origen_tipo, c.origen_id
                   FROM erp.cobro_cuenta_por_cobrar k
                   JOIN erp.cuenta_por_cobrar c ON c.id = k.cuenta_por_cobrar_id
-                 WHERE k.asiento_contable_id IS NULL AND NOT erp.fn_ctb_anulado('COBRO', k.id)) t
+                 WHERE k.asiento_contable_id IS NULL AND NOT erp.fn_ctb_anulado('COBRO', k.id)
+                UNION ALL
+                SELECT 'NOTA_DE_CREDITO_EMITIDA', n.id, 'cuenta_por_cobrar|' || c.id,
+                       (n.emitida_en AT TIME ZONE 'America/La_Paz')::date, n.moneda, n.monto, NULL, NULL,
+                       c.origen_tipo, c.origen_id
+                  FROM erp.nota_de_credito n
+                  JOIN erp.cuenta_por_cobrar c ON c.id = n.cuenta_por_cobrar_id) t
              WHERE NOT EXISTS (SELECT 1 FROM erp.evento_dominio e
                                 WHERE e.tipo = 'erp.hecho_contable' AND e.agregado_id = t.id
                                   AND e.payload->>'hecho' = t.hecho)) d
@@ -125,6 +131,25 @@ public class HechosPorInformarRepositorio {
                 .groupBy(HECHO_INFORMADO)
                 .orderBy(HECHO_INFORMADO)
                 .fetch(HechosPorInformarRepositorio::falta);
+    }
+
+    /**
+     * Documentos que el ERP da por vigentes y cuyo asiento Contabilidad revirtio desde el libro, por tipo de origen: el
+     * listado dice una cosa y el balance otra hasta que se anulen tambien aca.
+     */
+    public List<Falta> revertidosEnElLibro(DSLContext dsl) {
+        return dsl.fetch(
+                        """
+                SELECT l.origen_tipo AS hecho, count(*)::int AS cuantos
+                  FROM erp.enlace_asiento_documento l
+                 WHERE l.hecho = 'ANULACION'
+                   AND NOT erp.fn_ctb_anulado(CASE l.origen_tipo WHEN 'FACTURA_PROVEEDOR' THEN 'FACTURA'
+                                                                 WHEN 'PAGO_PROVEEDOR' THEN 'PAGO'
+                                                                 WHEN 'COBRO_ERP' THEN 'COBRO'
+                                                                 ELSE l.origen_tipo END, l.origen_id)
+                 GROUP BY l.origen_tipo ORDER BY l.origen_tipo
+                """)
+                .map(HechosPorInformarRepositorio::falta);
     }
 
     /** Cuantos documentos de cada hecho no se pudieron informar. */

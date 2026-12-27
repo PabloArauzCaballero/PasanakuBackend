@@ -10,8 +10,8 @@ import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Movimiento;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Resultado;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Tipo;
 import bo.aportaya.erp.infraestructura.HechosPorInformarRepositorio;
-import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
-import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio.CuentaPorCobrar;
+import bo.aportaya.erp.infraestructura.ListadoDeCuentasPorCobrarRepositorio;
+import bo.aportaya.erp.infraestructura.ListadoDeCuentasPorCobrarRepositorio.CuentaPorCobrar;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.math.BigDecimal;
 import java.util.List;
@@ -49,7 +49,7 @@ class CU210AnularCobroTest extends EscenarioDeAnulacion {
     }
 
     private CuentaPorCobrar enLista() {
-        return transaccion.execute(t -> new ListadosDeTercerosRepositorio()
+        return transaccion.execute(t -> new ListadoDeCuentasPorCobrarRepositorio()
                         .cuentasPorCobrar(
                                 dslFixtura,
                                 pide.usuarioId(),

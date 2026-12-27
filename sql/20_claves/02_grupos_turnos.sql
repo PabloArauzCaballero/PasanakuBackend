@@ -89,6 +89,11 @@ ALTER TABLE grupos.enlace_grupo
   ADD CONSTRAINT fk_enlace_grupo_grupo_id
   FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE grupos.freno_acuerdo DROP CONSTRAINT IF EXISTS fk_freno_acuerdo_acuerdo_id;
+ALTER TABLE grupos.freno_acuerdo
+  ADD CONSTRAINT fk_freno_acuerdo_acuerdo_id
+  FOREIGN KEY (acuerdo_id) REFERENCES grupos.acuerdo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE grupos.grupo DROP CONSTRAINT IF EXISTS fk_grupo_organizador_id;
 ALTER TABLE grupos.grupo
   ADD CONSTRAINT fk_grupo_organizador_id

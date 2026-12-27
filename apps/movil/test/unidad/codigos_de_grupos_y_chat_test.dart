@@ -38,7 +38,9 @@ String _deSoporte(String codigo, {int estado = 422}) {
 
 /// El texto que muestra la app ante [codigo]: el del catálogo general o el de su pantalla.
 String _textoDe(String servicio, String codigo) {
-  if (codigo.startsWith('AP-CU160-')) return _deSoporte(codigo);
+  if (codigo.startsWith('AP-CU160-') || codigo.startsWith('AP-CU162-')) {
+    return _deSoporte(codigo);
+  }
   if (servicio == 'conversaciones') {
     return FalloDelChat.desde(estado: 422, codigo: codigo).mensaje;
   }
@@ -50,10 +52,12 @@ String _textoDe(String servicio, String codigo) {
   return mensajeDeEtapaOInicio(error) ?? mensajeDeFirma(error);
 }
 
-const _votar = 'la app todavía no permite votar';
 const _plazos = 'cálculo de plazos y feriados: lo usan operadores y servicios';
 const _delOperador = 'atender un ticket: lo hace un operador en el backoffice';
 const _delNegocio = 'lo hace el negocio en su portal';
+const _respuestasGuardadas =
+    'respuestas guardadas: el equipo, en el backoffice';
+const _reclamoDeEntrega = 'decidir un reclamo de entrega: un operador';
 const _denunciaDeResena = 'la app todavía no permite denunciar una reseña';
 
 /// Los que están en el contrato y no llegan a la app, con el porqué.
@@ -67,11 +71,11 @@ const _noLlegan = <String, String>{
   'AP-CU59-04': _plazos,
   'AP-CU59-05': _plazos,
   'AP-CU59-06': _plazos,
-  'AP-CU63-03': _votar,
-  'AP-CU63-04': _votar,
-  'AP-CU63-05': _votar,
+  'AP-CU63-05': 'reservado: el servidor no lo emite',
   'AP-CU63-07': 'la app todavía no permite disolver un grupo',
   'AP-CU63-08': 'la app todavía no permite cancelar una votación',
+  'AP-CU63-10': 'la app todavía no permite cancelar una votación',
+  'AP-CU63-11': 'detener una votación lo hace un operador',
   'AP-CU65-03': 'reservado: el servidor no lo emite',
   'AP-CU69-02':
       'se contesta como enviada, para no revelar un dato del invitado',
@@ -85,6 +89,12 @@ const _noLlegan = <String, String>{
   'AP-CU161-02': _delOperador,
   'AP-CU161-03': _delOperador,
   'AP-CU161-04': _delOperador,
+  'AP-CU161-05': _respuestasGuardadas,
+  'AP-CU161-06': _respuestasGuardadas,
+  'AP-CU161-07': _respuestasGuardadas,
+  'AP-CU162-01': _reclamoDeEntrega,
+  'AP-CU162-02': _reclamoDeEntrega,
+  'AP-CU162-03': _reclamoDeEntrega,
   'AP-CU156-02': 'la app solo ofrece las duraciones admitidas',
   'AP-CU158-03': 'lo hace un operador',
   'AP-CU141-04': _delNegocio,
@@ -115,6 +125,9 @@ const _casosAjenos = <String, String>{
   'AP-CU168-': 'sucursales: $_delNegocio',
   'AP-CU175-': 'paquetes del negocio: operadores',
   'AP-CU183-': 'alta de anuncios: operadores, en el backoffice',
+  'AP-CU185-': 'enlaces cortos: el equipo, en el backoffice',
+  'AP-CU186-': 'páginas de enlaces: el equipo, en el backoffice',
+  'AP-CU187-': 'clics y conversiones de enlaces: el equipo, en el backoffice',
 };
 
 void main() {

@@ -87,6 +87,31 @@ class CU33PendientesTest extends BaseDeTarifas {
                 .devolucionId();
     }
 
+    @Test
+    @DisplayName(
+            "Dada una devolución pedida por un reclamo y otra sin reclamo · Cuando otra persona mira lo pendiente · Entonces solo la primera dice de qué reclamo nació")
+    void deQueReclamo() {
+        UUID devengo = devengoFacturado();
+        UUID pide = fixtura.usuario();
+        UUID otra = fixtura.usuario();
+        UUID reclamo = facturacion.reclamo(pago);
+        UUID sinReclamo = pide(pide, devengo, "1.00");
+        UUID conReclamo = comoServicio(() -> devolucionCU.solicitar(
+                        new CU33DevolverComision.EntradaSolicitud(
+                                devengo,
+                                "RECLAMO_PROCEDENTE",
+                                "Reclamo procedente",
+                                Dinero.de("2.00", Moneda.BOB),
+                                "ABONO_BILLETERA",
+                                Optional.of(reclamo),
+                                UUID.randomUUID().toString()),
+                        responsable(pide)))
+                .devolucionId();
+
+        assertThat(una(otra, conReclamo).pendiente().reclamoId()).isEqualTo(reclamo);
+        assertThat(una(otra, sinReclamo).pendiente().reclamoId()).isNull();
+    }
+
     private List<Fila> todas(UUID quien) {
         var filas = new ArrayList<Fila>();
         OffsetDateTime desde = null;

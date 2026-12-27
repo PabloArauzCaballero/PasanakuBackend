@@ -1,0 +1,23 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU24MatrizContableTest"   (plan sembrado + application.yml desplegado)
+MATRIZ | tarifas.comision_devengada | RECHAZADO ERROR: R-CTB-02: la cuenta 4.1 es sumarizadora; no recibe movimientos directos
+MATRIZ | entregas.desembolso_acreditado | REGISTRADO 2.1.02 D 100.00 / 1.1.01 H 100.00 · debe=100.00 haber=100.00
+MATRIZ | entregas.desembolso_acreditado (repone el fondo) | REGISTRADO 2.1.02 D 100.00 / 1.1.01 H 90.00 / 2.1.03 H 10.00 · debe=100.00 haber=100.00
+MATRIZ | entregas.desembolso_acreditado (AJUSTE_ACORDADO) | RECHAZADO La cuenta logica «DEDUCCION_AJUSTE_ACORDADO» no tiene codigo en el plan de cuentas para BOB.
+MATRIZ | entregas.desembolso_acreditado (APORTE_PROPIO_DEL_PERIODO) | RECHAZADO La cuenta logica «DEDUCCION_APORTE_PROPIO_DEL_PERIODO» no tiene codigo en el plan de cuentas para BOB.
+MATRIZ | entregas.desembolso_acreditado (COMISION_PLATAFORMA) | RECHAZADO La cuenta logica «DEDUCCION_COMISION_PLATAFORMA» no tiene codigo en el plan de cuentas para BOB.
+MATRIZ | entregas.desembolso_acreditado (COSTO_TRANSFERENCIA) | RECHAZADO La cuenta logica «DEDUCCION_COSTO_TRANSFERENCIA» no tiene codigo en el plan de cuentas para BOB.
+MATRIZ | entregas.desembolso_acreditado (DEUDA_VENCIDA_PROPIA) | RECHAZADO La cuenta logica «DEDUCCION_DEUDA_VENCIDA_PROPIA» no tiene codigo en el plan de cuentas para BOB.
+MATRIZ | entregas.desembolso_acreditado (RECARGO_MORA_PROPIO) | RECHAZADO La cuenta logica «DEDUCCION_RECARGO_MORA_PROPIO» no tiene codigo en el plan de cuentas para BOB.
+MATRIZ | entregas.desembolso_acreditado (RETENCION_IMPUESTO) | RECHAZADO La cuenta logica «DEDUCCION_RETENCION_IMPUESTO» no tiene codigo en el plan de cuentas para BOB.
+MATRIZ | garantia.cobertura_aplicada | REGISTRADO 1.2.02 D 50.00 / 2.1.03 D 50.00 / 2.1.02 H 50.00 / 2.1.03 H 50.00 · debe=100.00 haber=100.00
+MATRIZ | garantia.deuda_abonada | REGISTRADO 1.1.02 D 50.00 / 1.2.02 H 50.00 · debe=50.00 haber=50.00
+MATRIZ | garantia.recargo_aplicado | REGISTRADO 1.2.02 D 3.00 / 2.1.03 H 3.00 · debe=3.00 haber=3.00
+MATRIZ | garantia.fondo_cerrado | REGISTRADO 2.1.03 D 5.00 / 1.2.02 H 5.00 · debe=5.00 haber=5.00
+MATRIZ | garantia.fondo_devuelto | REGISTRADO 2.1.03 D 40.00 / 2.1.01 H 40.00 · debe=40.00 haber=40.00
+exit 1
+
+$ integrationTest de los hechos que nacen en el nucleo
+(corridas: CU10AsientoEspejo 6, CU11CostoDelRetiro 4, CU12PagoANegocioPorQr 5, CU12Rescate 12, CU12 10, CUConsumoDeRecargo 11; 0 fallos)
+
+$ asiento automatico con fecha dentro de un periodo CERRADO (psql, deshecho)
+ACEPTADO en periodo cerrado | tiene_numero=t | periodo_contable_id=(nulo)

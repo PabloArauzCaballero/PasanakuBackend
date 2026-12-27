@@ -45,4 +45,18 @@ describe('ElegirGasto', () => {
     await enviar(f, 'Cargar la factura')
     expect(http.expectOne(`${GW}/erp/facturas-de-proveedor`).request.body).not.toHaveProperty('centroCostoId')
   })
+
+  it('límite · el IVA es opcional y viaja como lo dice la factura; igual al total no se envía', async () => {
+    const { http, f } = await abrir(NuevaFactura, { orden: orden() })
+    opciones(http)
+    await esperar(f)
+    llenarFactura(f, '10,00')
+    escribir(f, 'IVA que dice la factura (opcional)', '10,00')
+    await enviar(f, 'Cargar la factura')
+    http.expectNone(`${GW}/erp/facturas-de-proveedor`)
+    expect(textoDe(f)).toContain('Copialo de la factura')
+    escribir(f, 'IVA que dice la factura (opcional)', '1,15')
+    await enviar(f, 'Cargar la factura')
+    expect(http.expectOne(`${GW}/erp/facturas-de-proveedor`).request.body).toMatchObject({ monto: '10.00', ivaDeclarado: '1.15' })
+  })
 })

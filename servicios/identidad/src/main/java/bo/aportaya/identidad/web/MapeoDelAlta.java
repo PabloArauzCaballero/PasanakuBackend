@@ -5,6 +5,7 @@ import bo.aportaya.identidad.dominio.CanalDeVerificacion;
 import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
 import bo.aportaya.identidad.web.generado.modelo.Documento;
 import bo.aportaya.identidad.web.generado.modelo.EntradaRegistro;
+import bo.aportaya.plataforma.dominio.HuellasDeDocumento;
 
 /** Del cuerpo del alta a la entrada del caso de uso: traduce, sin logica de negocio. */
 final class MapeoDelAlta {
@@ -12,10 +13,10 @@ final class MapeoDelAlta {
     private MapeoDelAlta() {}
 
     static CU01RegistrarUsuario.EntradaRegistro mapear(
-            EntradaRegistro cuerpo, String pimienta, String ip, String agente) {
+            EntradaRegistro cuerpo, String pimienta, HuellasDeDocumento huellas, String ip, String agente) {
         // Sin documento, la cuenta se abre y la verificacion se hace despues.
         DocumentoDeIdentidad documento =
-                cuerpo.getDocumento() == null ? null : documentoDe(cuerpo.getDocumento(), pimienta);
+                cuerpo.getDocumento() == null ? null : documentoDe(cuerpo.getDocumento(), pimienta, huellas);
         return new CU01RegistrarUsuario.EntradaRegistro(
                 cuerpo.getTelefonoE164(),
                 cuerpo.getNombres(),
@@ -41,19 +42,20 @@ final class MapeoDelAlta {
     }
 
     /** El documento del contrato al del dominio: el alta y {@code iniciarVerificacion} lo comparten. */
-    static DocumentoDeIdentidad documentoDe(Documento documento, String pimienta) {
+    static DocumentoDeIdentidad documentoDe(Documento documento, String pimienta, HuellasDeDocumento huellas) {
         return DocumentoDeIdentidad.de(
-                DocumentoDeIdentidad.Tipo.valueOf(
-                        tipoDelModelo(documento.getTipo().getValue())),
-                documento.getNumero(),
-                pimienta,
-                "BO",
-                // La extension solo la lleva el CI; el contrato la deja opcional
-                // porque depende del tipo, y el dominio es el que la exige.
-                documento.getLugarExpedicion() == null
-                        ? null
-                        : documento.getLugarExpedicion().getValue(),
-                documento.getFechaExpiracion());
+                        DocumentoDeIdentidad.Tipo.valueOf(
+                                tipoDelModelo(documento.getTipo().getValue())),
+                        documento.getNumero(),
+                        pimienta,
+                        "BO",
+                        // La extension solo la lleva el CI; el contrato la deja opcional
+                        // porque depende del tipo, y el dominio es el que la exige.
+                        documento.getLugarExpedicion() == null
+                                ? null
+                                : documento.getLugarExpedicion().getValue(),
+                        documento.getFechaExpiracion())
+                .conHuella(huellas, documento.getNumero());
     }
 
     /** El cifrado real lo hace el adaptador de archivos; aca la frontera. */

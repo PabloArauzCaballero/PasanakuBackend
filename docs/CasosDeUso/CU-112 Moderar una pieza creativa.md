@@ -148,4 +148,4 @@ Entonces responde 422 y la imagen sigue pendiente
 
 ## Ver también
 
-[[CU-111 Crear y aprobar una campaña publicitaria]] · [[CU-113 Entregar un anuncio y medir su desempeño]] · [[CU-138 Consultar el catálogo de aliados]]
+[[CU-111 Crear y aprobar una campaña publicitaria]] · [[CU-113 Entregar un anuncio y medir su desempeño]] · [[CU-138 Consultar el catálogo de aliados]] · [[CU-185 Crear y administrar un enlace corto con su QR]]

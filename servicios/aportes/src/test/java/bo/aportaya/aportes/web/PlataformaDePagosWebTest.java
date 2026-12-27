@@ -79,7 +79,7 @@ class PlataformaDePagosWebTest {
                         OffsetDateTime.parse("2026-10-29T10:00:00Z"),
                         Optional.empty(),
                         3)));
-        mvc.perform(get("/pagos/webhooks-recibidos").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+        mvc.perform(get("/pagos/webhooks-recibidos").with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].estado").value("FALLIDO"))
                 .andExpect(jsonPath("$[0].firmaValida").value(false))
@@ -102,6 +102,10 @@ class PlataformaDePagosWebTest {
     @Test
     @DisplayName("autorizacion · 403 con un permiso de operacion (el que reembolsa no ve integraciones)")
     void sinPermiso() throws Exception {
+        mvc.perform(get("/pagos/proveedores").with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/pagos/webhooks-recibidos").with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
         mvc.perform(get("/pagos/proveedores").with(Sesiones.como("TESORERIA", "BILLETERA_OPERAR")))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/pagos/webhooks-recibidos").with(Sesiones.como("TESORERIA", "BILLETERA_OPERAR")))

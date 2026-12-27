@@ -81,7 +81,7 @@ public class IndicadorRepositorio {
                         DSL.field("k.nombre", String.class).as("nombre"),
                         loQueVe(publico, "valor", BigDecimal.class).as("valor"),
                         UNIDAD.as("unidad"),
-                        DSL.field("k.meta", BigDecimal.class).as("meta"),
+                        MetaRepositorio.VIGENTE.as("meta"),
                         DSL.when(directo(publico), DSL.field("k.variacion_periodo_anterior", BigDecimal.class))
                                 .as("variacion_periodo_anterior"),
                         DSL.field("k.provisorio", Boolean.class).as("provisorio"),

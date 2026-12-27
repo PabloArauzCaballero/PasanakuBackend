@@ -237,6 +237,37 @@ sql -c "UPDATE conversaciones.miembro_socio_chat SET version_origen = 2, version
 alarmas --registro "$TMP/f7.jsonl" > "$TMP/f7b.txt" 2>&1
 [ "$(grep '"regla": "ALR-68"' "$TMP/f7.jsonl" | grep -c 'alarma_resuelta')" = 1 ] && echo "   OK resuelta" || falla "F7: ALR-68 no se resolvio"
 
+paso "F8 ALR-59: un pago de la empresa que el libro no recibio y otro que espera asiento suenan, y callan al asentarse"
+# En su propio registro y mirando solo su regla, como F7. Uno por motivo: NO_LLEGO y EN_ESPERA; el tercero es de hace un minuto y
+# todavia esta en plazo. El segundo entra sin su mensaje de Kafka y los asientos sin sus lineas: replica, SOLO en esta sesion.
+sql <<'SQL'
+INSERT INTO erp.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado, publicado_en)
+SELECT 'erp.hecho_contable', 'comprobante_erp', p.id, jsonb_build_object('hecho', 'PAGO_REGISTRADO', 'origenTipo', 'PAGO_PROVEEDOR', 'origenId', p.id::text),
+       gen_random_uuid(), now() - p.hace, 'PUBLICADO', now()
+  FROM (VALUES (uuid_in(md5('s2:pago-1')::cstring), interval '1 hour'), (uuid_in(md5('s2:pago-3')::cstring), interval '1 minute')) p(id, hace);
+BEGIN;
+SET LOCAL session_replication_role = replica;
+INSERT INTO nucleo_financiero.hecho_contable_recibido (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, evento_id, correlacion_id, recibido_en)
+VALUES ('PAGO_REGISTRADO', 'PAGO_PROVEEDOR', uuid_in(md5('s2:pago-2')::cstring), current_date, 'BOB', '{"TOTAL": "10.00"}', gen_random_uuid(), gen_random_uuid(), now() - interval '1 hour');
+COMMIT;
+SQL
+: > "$TMP/f8.jsonl"
+alarmas --registro "$TMP/f8.jsonl" > "$TMP/f8.txt" 2>&1
+grep '^\[ALR-59\]' "$TMP/f8.txt" | sed 's/^/   /'
+grep -q '^\[ALR-59\].*DISPARADA' "$TMP/f8.txt" || falla "F8: ALR-59 NO sono"
+[ "$(grep '"regla": "ALR-59"' "$TMP/f8.jsonl" | grep -c '"conteo": 2[,}]')" = 1 ] || falla "F8: ALR-59 debia contar DOS: uno que no llego y uno que espera"
+sql <<'SQL'
+BEGIN;
+SET LOCAL session_replication_role = replica;
+INSERT INTO nucleo_financiero.hecho_contable_recibido (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, evento_id, correlacion_id)
+VALUES ('PAGO_REGISTRADO', 'PAGO_PROVEEDOR', uuid_in(md5('s2:pago-1')::cstring), current_date, 'BOB', '{"TOTAL": "10.00"}', gen_random_uuid(), gen_random_uuid());
+INSERT INTO nucleo_financiero.asiento_contable (fecha, glosa, origen_tipo, origen_id, estado)
+SELECT now(), 'ensayo sintetico', 'PAGO_PROVEEDOR', id, 'CONFIRMADO' FROM (VALUES (uuid_in(md5('s2:pago-1')::cstring)), (uuid_in(md5('s2:pago-2')::cstring))) p(id);
+COMMIT;
+SQL
+alarmas --registro "$TMP/f8.jsonl" > "$TMP/f8b.txt" 2>&1
+[ "$(grep '"regla": "ALR-59"' "$TMP/f8.jsonl" | grep -c 'alarma_resuelta')" = 1 ] && echo "   OK resuelta" || falla "F8: ALR-59 no se resolvio"
+
 paso "REGISTRO DE RESPUESTA (alarmas.jsonl, resumido)"
 "$PY" - "$REGISTRO" <<'PY'
 import json, sys

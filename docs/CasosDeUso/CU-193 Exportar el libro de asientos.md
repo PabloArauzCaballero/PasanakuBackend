@@ -39,6 +39,17 @@ normas: [Ley 393 (libros y conservación), Regla 90.2.7]
 | 2a | El rastro no se puede escribir | No se entrega el archivo: sin rastro no hay exportación |
 | 3a | Un texto empieza como una fórmula (`=`, `+`, `-`, `@`) | Se antepone una comilla simple para que la planilla no lo ejecute |
 
+## Mayor y sumas y saldos
+
+El diario es la exportación de arriba. Sobre el mismo libro salen dos reportes, con los días de Bolivia:
+
+- **Sumas y saldos** (`GET /contabilidad/reportes/sumas-y-saldos`): por cuenta, saldo al empezar, debe, haber y saldo
+  final, y el total del debe y del haber por moneda, que tienen que coincidir.
+- **Mayor** (`GET /contabilidad/reportes/mayor`): una cuenta, con saldo inicial, cada línea con su saldo corrido y saldo
+  final. Hasta 5000 asientos.
+
+El saldo lleva el signo de la naturaleza de la cuenta. Los dos se suman desde las líneas del mayor y dejan su rastro.
+
 ## Postcondiciones
 
 - El archivo no se guarda en el servidor ni tiene un enlace que pueda reenviarse.
@@ -50,12 +61,14 @@ normas: [Ley 393 (libros y conservación), Regla 90.2.7]
 ```ts
 export const ErroresCU193 = {
   EXPORTACION_DEMASIADO_GRANDE: 'AP-CU193-01',
+  CUENTA_CONTABLE_INEXISTENTE: 'AP-CU193-02',
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `EXPORTACION_DEMASIADO_GRANDE` | El filtro trae más asientos que el tope |
+| `CUENTA_CONTABLE_INEXISTENTE` | El código pedido en el mayor no está en el plan |
 
 ## Descomposición atómica
 
@@ -100,6 +113,14 @@ Entonces el archivo sale con cero asientos
 Dado un detalle que empieza como una fórmula
 Cuando se exporta
 Entonces la planilla lo lee como texto
+
+Dado un periodo
+Cuando se baja sumas y saldos
+Entonces debe y haber coinciden y el saldo es el del mayor
+
+Dada una cuenta
+Cuando se baja su mayor
+Entonces corre el saldo desde el inicial y queda quien lo saco
 ```
 
 ## Ver también

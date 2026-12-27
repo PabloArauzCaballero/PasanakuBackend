@@ -35,7 +35,10 @@ public class CierresDelEjercicioRepositorio {
                          WHERE f.fecha_emision BETWEEN p.fecha_inicio AND p.fecha_fin AND f.estado = 'REGISTRADA'
                            AND NOT erp.fn_ctb_anulado('FACTURA', f.id)
                            AND NOT EXISTS (SELECT 1 FROM erp.aprobacion_factura_proveedor a
-                                            WHERE a.factura_proveedor_id = f.id)) AS facturas_sin_aprobar
+                                            WHERE a.factura_proveedor_id = f.id)) AS facturas_sin_aprobar,
+                       (SELECT count(*) FROM erp.factura_proveedor f
+                         WHERE f.fecha_emision BETWEEN p.fecha_inicio AND p.fecha_fin AND erp.fn_ctb_espera_segunda(f.id)
+                           AND NOT erp.fn_ctb_anulado('FACTURA', f.id)) AS facturas_sin_segunda
                   FROM erp.periodo_contable p
                   LEFT JOIN erp.cierre_periodo_contable c ON c.periodo_contable_id = p.id
                  WHERE p.ejercicio_fiscal_id = ?
@@ -51,7 +54,8 @@ public class CierresDelEjercicioRepositorio {
                         f.get("cerrado_en", OffsetDateTime.class),
                         f.get("total_debe", BigDecimal.class),
                         f.get("total_haber", BigDecimal.class),
-                        f.get("facturas_sin_aprobar", Integer.class)));
+                        f.get("facturas_sin_aprobar", Integer.class),
+                        f.get("facturas_sin_segunda", Integer.class)));
     }
 
     public record Ejercicio(UUID id, int anio, String estado) {}
@@ -65,5 +69,6 @@ public class CierresDelEjercicioRepositorio {
             OffsetDateTime cerradoEn,
             BigDecimal totalDebe,
             BigDecimal totalHaber,
-            int facturasSinAprobar) {}
+            int facturasSinAprobar,
+            int facturasSinSegunda) {}
 }

@@ -13,7 +13,7 @@ const cum = (ruta: string, texto: string, icono: NombreDeIcono): Pantalla => ({ 
 export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
   ruta: 'cumplimiento',
   texto: 'Cumplimiento',
-  prefijos: ['/cumplimiento'],
+  prefijos: ['/cumplimiento', '/acceso/recuperaciones-asistidas'],
   pantallas: [
     {
       // P-25 (B-59): la cuenta destino la decide el mismo permiso que la cola de identidad; se agrupa para no pasar
@@ -50,6 +50,8 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
         cum('continuidad', 'Pruebas de continuidad', 'actividad'),
         cum('seguridad/incidentes', 'Incidentes de seguridad', 'candado'),
         cum('participantes', 'Participantes', 'persona'),
+        // E17: la verifica soporte, que no tiene Configuración; va junto a la búsqueda de personas.
+        { ruta: '/acceso/recuperaciones-asistidas', texto: 'Recuperar cuentas de personas', icono: 'llave', requiere: [{ permisos: ['RECUPERACION_PERSONA_VERIFICAR', 'RECUPERACION_PERSONA_APROBAR'] }] },
       ],
     },
   ],

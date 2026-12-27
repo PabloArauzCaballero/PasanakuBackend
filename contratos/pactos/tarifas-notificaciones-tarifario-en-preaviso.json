@@ -1,0 +1,25 @@
+{
+ "productor": "tarifas",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-34. tarifas publico una version de precios. notificaciones avisa a la gente que no rige antes de entraEnVigencia; esa fecha puede correrse para mas tarde, nunca antes. diasPreaviso 0: el cambio no exige preaviso y tarifas no espera respuesta. La clave del mensaje es tarifarioId.",
+ "topico": "aportaya.tarifas.tarifario_en_preaviso",
+ "tipo": "tarifas.tarifario_en_preaviso",
+ "agregado": "tarifario",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "consumidorExige": [
+  "tarifarioId",
+  "entraEnVigencia",
+  "diasPreaviso"
+ ],
+ "ejemplo": {
+  "tarifarioId": "e1500000-0000-4000-8000-000000000001",
+  "codigo": "TARIFA-GENERAL",
+  "version": "2",
+  "entraEnVigencia": "2027-01-27T14:00:00Z",
+  "diasPreaviso": "30"
+ }
+}

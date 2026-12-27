@@ -160,7 +160,17 @@ class GruposEnlaceDelGrupoWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Pasanaku del barrio"))
                 .andExpect(jsonPath("$.montoAporte").value("500.00"))
-                .andExpect(jsonPath("$.cuposLibres").value(2));
+                .andExpect(jsonPath("$.cuposLibres").value(2))
+                .andExpect(jsonPath("$.yaPediste").value(false));
+
+        // 288 · con un pedido suyo esperando, la app lo dice en vez de ofrecer pedir de nuevo.
+        when(enlaces.pendienteDe(eq(GRUPO), any())).thenReturn(Optional.of(UUID.randomUUID()));
+        mvc.perform(post("/grupos/enlace-del-grupo/consultar")
+                        .with(Sesiones.como("PARTICIPANTE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"codigo\":\"" + CODIGO + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.yaPediste").value(true));
     }
 
     @Test

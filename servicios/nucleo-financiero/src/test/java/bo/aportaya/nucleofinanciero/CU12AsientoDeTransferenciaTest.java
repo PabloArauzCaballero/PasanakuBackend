@@ -5,11 +5,18 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
+import bo.aportaya.nucleofinanciero.aplicacion.IndicadoresFinancieros;
+import bo.aportaya.nucleofinanciero.infraestructura.IndicadoresDelMayorRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -71,6 +78,18 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
                 .map(f -> f.get(0) + " " + f.get(1) + " " + f.get(2));
     }
 
+    /** De que billetera es cada linea, debe primero. */
+    private static List<String> billeterasDe(UUID transaccionId) {
+        return dsl.fetch(
+                        """
+                        SELECT m.auxiliar_id FROM nucleo_financiero.asiento_contable a
+                          JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
+                         WHERE a.origen_id = ? ORDER BY a.numero, m.debe DESC
+                        """,
+                        transaccionId)
+                .map(f -> String.valueOf(f.get(0)));
+    }
+
     @Test
     @DisplayName(
             "cuadre: entre personas: debe y haber en el pasivo con las personas, enlazado, y repetir la clave no repite el asiento")
@@ -81,6 +100,7 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
 
         Asentado.exigir(dslFixtura, t);
         assertThat(lineas(t)).containsExactly(usuarios + " 120.50 0.00", usuarios + " 0.00 120.50");
+        assertThat(billeterasDe(t)).containsExactly(origen.toString(), destino.toString());
         assertThat(contar(
                         """
                         SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
@@ -90,6 +110,43 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
                         t))
                 .isEqualTo(1);
         System.out.println("ASIENTO | entre personas | " + lineas(t));
+    }
+
+    @Test
+    @DisplayName("Dado dos transferencias entre personas y el reverso de una"
+            + " · Cuando se calcula lo transferido del día"
+            + " · Entonces suma solo la que sigue en pie, leída del mayor")
+    void transferidoDelDia() {
+        BigDecimal antes = transferidoHoy();
+
+        transferir(destino, bob("120.50"), "tab-a-" + remitente);
+        UUID devuelta = transferir(destino, bob("80.00"), "tab-b-" + remitente);
+        Reversos.pedirYAutorizar(
+                transaccion,
+                reversoCU,
+                new EntradaReverso(
+                        "r-" + devuelta, devuelta, "ERROR_OPERATIVO", "Se transfirio a la persona equivocada"),
+                operadorDe(fixtura.usuario()),
+                fixtura.usuario());
+
+        assertThat(transferidoHoy().subtract(antes)).isEqualByComparingTo("120.50");
+    }
+
+    /** El indicador tal como se publica, calculado como lo hace el servicio: en contexto de sistema. */
+    private BigDecimal transferidoHoy() {
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        var hoy = PeriodoDeTablero.dia(LocalDate.now(Reloj.ZONA));
+        return transaccion
+                .execute(t -> new Datos(dsl)
+                        .conContexto(sistema, d -> new IndicadoresFinancieros(new IndicadoresDelMayorRepositorio())
+                                .calcular(d, hoy)))
+                .stream()
+                .map(c -> c.indicador())
+                .filter(i -> i.codigo().equals("TRANSFERIDO_ENTRE_PERSONAS") && i.moneda() == Moneda.BOB)
+                .map(i -> i.valor() == null ? BigDecimal.ZERO : i.valor())
+                .findFirst()
+                .orElseThrow();
     }
 
     @Test
@@ -133,7 +190,13 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
     void sinCuentaDelPlan() {
         Throwable rechazo = catchThrowable(() -> transaccion.execute(t -> FixturaDeEspejo.actual()
                 .transferencia()
-                .asentar(dsl, UUID.randomUUID(), Dinero.de("5.00", Moneda.USD), ctx)));
+                .asentar(
+                        dsl,
+                        UUID.randomUUID(),
+                        Dinero.de("5.00", Moneda.USD),
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        ctx)));
 
         assertThat(rechazo).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
                         e.codigo().valor())
