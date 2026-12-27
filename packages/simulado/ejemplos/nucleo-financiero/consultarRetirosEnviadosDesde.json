@@ -1,0 +1,62 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarRetirosEnviadosDesde",
+  "metodo": "get",
+  "ruta": "/billeteras-de-socio/{socioId}/retiros/enviados",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenId": "b8733321-3eac-416d-86df-124cf71f548e",
+            "estado": "PAGADA",
+            "neto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "pedidoEn": "2026-01-15T10:30:00Z",
+            "enviadoEn": "2026-01-15T10:30:00Z",
+            "pagadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenId": "b8733321-3eac-416d-86df-124cf71f548e",
+            "estado": "PAGADA",
+            "neto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "pedidoEn": "2026-01-15T10:30:00Z",
+            "enviadoEn": "2026-01-15T10:30:00Z",
+            "pagadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU148-04",
+        "mensaje": "Cursor no valido",
+        "detalle": {},
+        "trazaId": "traza-consultarRetirosEnviadosDesde-rechazo"
+      }
+    }
+  }
+}

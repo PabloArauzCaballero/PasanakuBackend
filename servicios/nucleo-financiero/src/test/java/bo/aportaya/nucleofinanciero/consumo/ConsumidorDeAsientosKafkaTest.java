@@ -109,12 +109,16 @@ class ConsumidorDeAsientosKafkaTest {
         // H1.S2.M1: la comision devengada se suma a la lista; D24: tambien los movimientos del FONDO del
         // grupo (plata de los participantes: devolucion, cobertura, abono, recargo y cierre). Lo prohibido sigue sin
         // estar.
+        // Y los mismos, reenviados: AtrasadosContratoTest mira que cada uno tenga su tema propio.
         var entrega = ConsumidorDeAsientosKafka.class
                 .getMethod("alEntregar", ConsumerRecord.class)
                 .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
-        assertThat(entrega.topics()).containsExactly("aportaya.entregas.desembolso_acreditado");
+        assertThat(entrega.topics())
+                .containsExactlyInAnyOrder(
+                        "aportaya.entregas.desembolso_acreditado", "aportaya.entregas.desembolso_acreditado.atrasados");
         assertThat(entrega.groupId()).as("sigue desde lo ya leido").isEqualTo(escucha.groupId());
         assertThat(escucha.topics())
+                .filteredOn(tema -> !tema.endsWith(".atrasados"))
                 .containsExactlyInAnyOrder(
                         "aportaya.tarifas.comision_devengada",
                         "aportaya.garantia.fondo_devuelto",
@@ -137,7 +141,10 @@ class ConsumidorDeAsientosKafkaTest {
         var asientos = ConsumidorDeAsientosKafka.class
                 .getMethod("alRecibir", ConsumerRecord.class)
                 .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
-        assertThat(resolver.topics()).containsExactly("aportaya.aportes.pago_por_aplicar_reversada");
+        assertThat(resolver.topics())
+                .containsExactlyInAnyOrder(
+                        "aportaya.aportes.pago_por_aplicar_reversada",
+                        "aportaya.aportes.pago_por_aplicar_reversada.atrasados");
         assertThat(resolver.groupId()).isNotEqualTo(asientos.groupId());
     }
 
@@ -151,7 +158,9 @@ class ConsumidorDeAsientosKafkaTest {
         var asientos = ConsumidorDeAsientosKafka.class
                 .getMethod("alRecibir", ConsumerRecord.class)
                 .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
-        assertThat(devolucion.topics()).containsExactly("aportaya.entregas.entrega_reversada");
+        assertThat(devolucion.topics())
+                .containsExactlyInAnyOrder(
+                        "aportaya.entregas.entrega_reversada", "aportaya.entregas.entrega_reversada.atrasados");
         assertThat(devolucion.groupId()).isNotEqualTo(asientos.groupId());
     }
 }

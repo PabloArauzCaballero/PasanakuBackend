@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.FrenoDeSocioRepositorio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AccesoDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
@@ -48,6 +49,7 @@ class CU148MutantesDeLaBilleteraTest extends BaseDeSocios {
                 new BilleteraDeSocioRepositorio(),
                 new bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepositorio(),
                 new BanderaDeRetirosDeSocio(true),
+                new FrenoDeSocioRepositorio(),
                 Reloj.delSistema());
         persona = usuario();
         cuenta = billetera(persona, "1000.00");

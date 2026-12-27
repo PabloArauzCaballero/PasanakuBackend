@@ -16,6 +16,8 @@ import bo.aportaya.nucleofinanciero.infraestructura.AsientosSinBilleteraReposito
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -225,6 +227,37 @@ abstract class BaseDeEntregas extends BaseDeAportes {
                 .execute(t -> soloAsiento.procesar(evento))
                 .asientoId()
                 .orElseThrow();
+    }
+
+    /** El asiento y su movimiento como los guardaba el codigo anterior: con la clave del origen, no la del asiento. */
+    protected static UUID movidaConLaClaveVieja(
+            HechoConBilletera hecho, EventoRecibido evento, UUID origen, UUID sale, UUID entra, String monto) {
+        UUID asiento = soloAsentar(evento);
+        Dinero importe = Dinero.de(monto, Moneda.BOB);
+        return conRolReal(() -> libroReal.registrarVinculada(
+                dsl,
+                UUID.randomUUID(),
+                hecho.tipoDeTransaccion(),
+                hecho.origenDeTransaccion(),
+                origen,
+                "API",
+                importe,
+                hecho.prefijoDeClave() + origen,
+                Optional.empty(),
+                java.util.List.of(
+                        Pata.debito(sale, importe, "clave vieja"), Pata.credito(entra, importe, "clave vieja")),
+                new Vinculos(
+                        Optional.of(
+                                UUID.fromString(evento.carga().get("grupoId").asText())),
+                        Optional.of(asiento)),
+                java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC)));
+    }
+
+    protected int movimientosDe(HechoConBilletera hecho, UUID origen) {
+        return contar(
+                "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = ? AND origen_id = ?",
+                hecho.tipoDeTransaccion(),
+                origen);
     }
 
     /** El mismo caso de uso, con la transaccion que en produccion abre Spring. */

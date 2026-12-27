@@ -19,11 +19,13 @@ import org.junit.jupiter.api.Test;
  */
 class AlarmasDeDineroContratoTest {
 
-    /** Los unicos oyentes de nucleo que no mueven ni asientan plata: abren billeteras. Uno nuevo se vigila o se agrega aca. */
+    /** Los unicos oyentes de nucleo que no mueven ni asientan plata: abren o frenan billeteras. Uno nuevo se vigila o se agrega aca. */
     private static final Set<String> SIN_DINERO = Set.of(
             "ConsumidorDeUsuariosKafka.java",
             "ConsumidorDeGruposKafka.java",
             "ConsumidorDeDiligenciasElevadasKafka.java",
+            // Frena o libera al negocio. Si el aviso se pierde, el retiro lo pregunta igual antes de salir.
+            "ConsumidorDeFrenosDeSociosKafka.java",
             // Los hechos de la empresa los vigila ALR-59.
             "ConsumidorDeHechosDelErpKafka.java");
 

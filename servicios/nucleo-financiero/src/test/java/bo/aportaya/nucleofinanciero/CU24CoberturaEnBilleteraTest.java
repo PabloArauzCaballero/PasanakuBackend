@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera.Resultado;
 import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
+import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
 import bo.aportaya.nucleofinanciero.trabajos.CompletarBilleteras;
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -140,5 +141,32 @@ class CU24CoberturaEnBilleteraTest extends BaseDeEntregas {
             assertThat(asientosDe(id)).isEqualTo(1);
             assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("200.00");
         }
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: una cobertura guardada con la clave vieja no cubre otra vez cuando su aviso se repite con otro mensaje")
+    void conLaClaveVieja() {
+        var a = grupoConFaltante();
+        UUID id = UUID.randomUUID();
+        UUID fondo = new DestinoRepositorio()
+                .cuentaDelFondoDelGrupoEn(dsl, a.grupo(), "BOB")
+                .orElseThrow();
+        UUID vieja = movidaConLaClaveVieja(
+                HechoConBilletera.COBERTURA,
+                cobertura(id, a.grupo(), "50.00"),
+                id,
+                fondo,
+                a.billeteraDelGrupo(),
+                "50.00");
+
+        var repetida = entregar(cobertura(id, a.grupo(), "50.00"));
+
+        assertThat(repetida.resultado()).isEqualTo(Resultado.YA_APLICADA);
+        assertThat(repetida.transaccionId()).contains(vieja);
+        assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("500.00");
+        assertThat(saldoDelFondo(a.grupo())).isEqualByComparingTo("30.00");
+        assertThat(movimientosDe(HechoConBilletera.COBERTURA, id)).isEqualTo(1);
+        assertThat(asientosDe(id)).isEqualTo(1);
     }
 }

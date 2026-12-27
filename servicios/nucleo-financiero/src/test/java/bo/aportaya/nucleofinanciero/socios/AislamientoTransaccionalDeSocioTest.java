@@ -99,6 +99,7 @@ class AislamientoTransaccionalDeSocioTest extends BaseDeRetiroDeSocio {
                 Dinero.de("100.00", Moneda.BOB),
                 STEP_UP_VALIDO,
                 UUID.randomUUID().toString(),
+                false,
                 admin);
         var pagina = cu.listar(socio, 10, Optional.empty(), admin);
 

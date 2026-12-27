@@ -725,8 +725,9 @@ declara con valor por omision). El unico modo que acepta un perfil productivo es
 
 **`APORTAYA_CORS_ORIGENES`** (nueva en el compose, gateway y servicios): solo la leen los perfiles
 `staging`/`production`; con `local` no tiene efecto. Hoy no hay que cargarla. Pero **TEST no puede pasar a
-`production` todavia**: `nucleo-financiero` no arranca (no existe un `ProveedorDeRetiro` fuera de `local`/`test`,
-`ProveedorDeRetiroLocal.java:38`; `docs/evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
+`production` todavia**: no hay un banco real que pague los retiros. Los dos `ProveedorDeRetiros` que
+existen son de prueba: con `DesembolsosProveedorLocal` el servicio no arranca ahi (`GuardiaDeSimulaciones`), y
+`RetirosProveedorSimulado` queda deshabilitado, asi que ningun retiro sale. Se queda en `PERFIL_SPRING=local`.
 
 > **Corrección (2026-12-05, H3.S4.M6): desde que el gateway es Kong (ADR-060), en TEST
 > `APORTAYA_CORS_ORIGENES` es OBLIGATORIA y no puede estar vacía.** Lo de arriba sigue valiendo

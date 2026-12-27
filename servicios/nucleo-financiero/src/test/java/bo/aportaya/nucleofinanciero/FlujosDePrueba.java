@@ -4,6 +4,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RechazarRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11InstruirRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion;
+import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio;
 import bo.aportaya.nucleofinanciero.aplicacion.OrdenesExistentes;
 import bo.aportaya.nucleofinanciero.aplicacion.QrDeLaRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
@@ -15,9 +16,11 @@ import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DiscrepanciaRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.FrenoDeSocioRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RecargaSinAcreditarRepositorio;
+import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -116,11 +119,34 @@ final class FlujosDePrueba {
 
     /** El despacho de retiros: casos de uso transaccionales reales y el proveedor que se le pase. */
     static RetirosConProveedor retiros(ProveedorDeRetiros proveedor) {
+        // De una persona: a publicidad no se le pregunta nada.
+        return retiros(proveedor, socio -> {
+            throw new IllegalStateException("el retiro de una persona no consulta el freno de un negocio");
+        });
+    }
+
+    static RetirosConProveedor retiros(ProveedorDeRetiros proveedor, FrenoDeSocios publicidad) {
         var manager = BaseDeBilletera.transaccion.getTransactionManager();
         var dsl = BaseDeBilletera.dsl;
+        var frenos = new FrenoDelNegocio(
+                new Datos(dsl), manager, new FrenoDeSocioRepositorio(), publicidad, Reloj.delSistema());
         return new RetirosConProveedor(
                 TransaccionalDePrueba.conTransaccion(
-                        new CU11InstruirRetiro(new Datos(dsl), new OrdenRetiroRepositorio(), Reloj.delSistema()),
+                        new CU11InstruirRetiro(
+                                new Datos(dsl),
+                                new OrdenRetiroRepositorio(),
+                                frenos,
+                                new bo.aportaya.nucleofinanciero.aplicacion.LiberarRetiros(
+                                        new Datos(dsl),
+                                        manager,
+                                        new bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio(),
+                                        new bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio(
+                                                false),
+                                        (negocio, persona) -> {
+                                            throw new IllegalStateException("el retiro de una persona no se libera");
+                                        },
+                                        null),
+                                Reloj.delSistema()),
                         manager),
                 TransaccionalDePrueba.conTransaccion(BaseDeBilletera.retiroCU, manager),
                 proveedor,
@@ -130,6 +156,7 @@ final class FlujosDePrueba {
                                 new DiscrepanciaRepositorio(),
                                 new Outbox("nucleo_financiero"),
                                 Reloj.delSistema()),
-                        manager));
+                        manager),
+                frenos);
     }
 }
