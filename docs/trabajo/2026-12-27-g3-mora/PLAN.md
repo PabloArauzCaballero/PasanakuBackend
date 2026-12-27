@@ -23,23 +23,23 @@ Los archivos generados no se copian: se regeneran con `scripts/regenerar.sh --ra
 ## H1 — Las tres piezas sobre la base actual
 **CA:** Dada la base actual, cuando se suma cada pieza, entonces su comportamiento queda probado y el resto no cambia.
 **DoD:** suites de los módulos tocados en verde · `regenerar.sh --rapido` sin cambios · los `verificar_*.py` en verde.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Expediente solo a quien debe (R-GAR-30, R-GAR-31)
 **CA:** Dada una cuota avisada, cuando se paga, se anula o se le corre la fecha antes de confirmar, entonces a la persona no se le avisa ni se le muestra nada.
 **DoD:** pruebas de `aportes` y `garantia` con PostgreSQL, rol del servicio, Kafka y `aportes` reales.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `aportes` informa saldo exigible, días, fin de gracia y pago en curso | pacto en los dos lados | `CU67ObligacionParaDeclaracionTest`, `ObligacionParaDeclaracionPactoWebTest` | EN CURSO |
-| H1.S1.M2 | `garantia` guarda el aviso en su cola y confirma antes de avisar | una fila por cuota | `CU25ColaDeAvisosDeMoraTest` | EN CURSO |
-| H1.S1.M3 | Se conserva `aFavor.aplicar` y la lectura de la apelación | sus pruebas siguen en verde | `CU25AtrasoDesestimadoTest`, `CU25LecturaDeApelacionesTest` | EN CURSO |
-| H1.S1.M4 | Carrera entre el pago y la apertura, en los dos órdenes | sin aviso si pagó antes; un solo expediente si no | prueba con `aportes` real | EN CURSO |
-| H1.S1.M5 | Avisos repetidos y fuera de orden | un expediente y un aviso | prueba con Kafka real | EN CURSO |
-| H1.S1.M6 | Mensajes en vuelo durante el despliegue | lo ya leído por la versión anterior no se repite | prueba de la cola | EN CURSO |
-| H1.S1.M8 | El expediente guarda la moneda de lo que se debía | un grupo en dólares no lee «BOB» | `CU25AbrirYConfirmarTest` | EN CURSO |
-| H1.S1.M7 | El esquema se aplica sobre una base que ya existe | dos veces, sin perder filas | `scripts/ci/esquema_sobre_base_existente.sh b192dbb85` | EN CURSO |
+| H1.S1.M1 | `aportes` informa saldo exigible, días, fin de gracia y pago en curso | pacto en los dos lados | `CU67ObligacionParaDeclaracionTest`, `ObligacionParaDeclaracionPactoWebTest` | HECHO |
+| H1.S1.M2 | `garantia` guarda el aviso en su cola y confirma antes de avisar | una fila por cuota | `CU25ColaDeAvisosDeMoraTest` | HECHO |
+| H1.S1.M3 | Se conserva `aFavor.aplicar` y la lectura de la apelación | sus pruebas siguen en verde | `CU25AtrasoDesestimadoTest`, `CU25LecturaDeApelacionesTest` | HECHO |
+| H1.S1.M4 | Carrera entre el pago y la apertura, en los dos órdenes | sin aviso si pagó antes; un solo expediente si no | prueba con `aportes` real | HECHO |
+| H1.S1.M5 | Avisos repetidos y fuera de orden | un expediente y un aviso | prueba con Kafka real | HECHO |
+| H1.S1.M6 | Mensajes en vuelo durante el despliegue | lo ya leído por la versión anterior no se repite | prueba de la cola | HECHO |
+| H1.S1.M8 | El expediente guarda la moneda de lo que se debía | un grupo en dólares no lee «BOB» | `CU25AbrirYConfirmarTest` | HECHO |
+| H1.S1.M7 | El esquema se aplica sobre una base que ya existe | dos veces, sin perder filas | `scripts/ci/esquema_sobre_base_existente.sh b192dbb85` | HECHO |
 
 ### H1.S2 — Cada grupo fija el tope de su recargo por mora (#1137, R-GRP-24)
 **Decisión de la persona dueña (2026-12-27):** el tope lo fija cada grupo y nunca pasa de 100. Reemplaza lo que hacía #1137 (saltear el
@@ -47,25 +47,25 @@ recargo de un grupo en otra moneda).
 **CA:** Dado un grupo que fija su tope al crearse, cuando se vence una cuota, entonces el recargo llega como mucho a ese tope, en la moneda
 del grupo, y nunca a más que la cuota.
 **DoD:** pruebas de `grupos` y `aportes` con PostgreSQL y el rol de cada servicio, que fallan sin el cambio.
-**Estado:** EN CURSO
+**Estado:** HECHO
 **Supuestos:** (1) se fija al crear el grupo; con el grupo en marcha no cambia. (2) Sin tope propio rige el de la política general, leído en
 la moneda del grupo. (3) El tope es mayor que cero: un grupo no se queda sin recargo por esta vía. (4) La tasa no la elige el grupo.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `grupos` recibe y guarda el tope, y lo pone en el reglamento | 100 entra, 100,01 no | `CU20TopeDelRecargoTest` | EN CURSO |
-| H1.S2.M2 | El tope viaja en `grupo_iniciado` y con el grupo en marcha no cambia | campo opcional en el pacto | `CU69TopeDelRecargoAlIniciarTest`, `PactoGrupoIniciadoTest` | EN CURSO |
-| H1.S2.M3 | `aportes` crea la política del grupo y calcula con ella | dos grupos, dos topes; uno en dólares | `CU21TopeDelGrupoTest` | EN CURSO |
+| H1.S2.M1 | `grupos` recibe y guarda el tope, y lo pone en el reglamento | 100 entra, 100,01 no | `CU20TopeDelRecargoTest` | HECHO |
+| H1.S2.M2 | El tope viaja en `grupo_iniciado` y con el grupo en marcha no cambia | campo opcional en el pacto | `CU69TopeDelRecargoAlIniciarTest`, `PactoGrupoIniciadoTest` | HECHO |
+| H1.S2.M3 | `aportes` crea la política del grupo y calcula con ella | dos grupos, dos topes; uno en dólares | `CU21TopeDelGrupoTest` | HECHO |
 | H1.S2.M4 | El campo en la app | anotado qué falta | sin Flutter en este entorno | DIFERIDO |
 
 ### H1.S3 — El grupo perfecto espera el descargo (#1150)
 **CA:** Dado un ciclo cerrado con un descargo abierto, cuando el descargo se resuelve, entonces el logro se evalúa una vez.
 **DoD:** `GrupoPerfectoPendienteResilienciaTest` y la suite de `transparencia`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | El logro queda pendiente y se retoma | una fila por ciclo, un logro | prueba con PostgreSQL y rol reales | EN CURSO |
+| H1.S3.M1 | El logro queda pendiente y se retoma | una fila por ciclo, un logro | prueba con PostgreSQL y rol reales | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
