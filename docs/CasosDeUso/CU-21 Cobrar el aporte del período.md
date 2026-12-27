@@ -74,7 +74,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 3b | El pago sale de la billetera y `nucleo-financiero` no puede debitarlo: no alcanza el saldo (`AP-CU12-01`) o la billetera está cerrada o congelada (`AP-CU12-03`) | `nucleo-financiero` no mueve nada y publica `aporte_no_aplicado`; el pago pasa de `EN_PROCESO` a `RECHAZADO`. La cuota nunca dejó de estar pendiente. Si ya venció, la mora la decide el trabajo diario, no el rechazo |
 | 3c | `nucleo-financiero` no contesta | El pago sigue `EN_PROCESO`: la persona lee «procesando», no puede pagar esa cuota otra vez y no corren la mora ni el recargo. Al volver, se debita una sola vez |
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
-| 6a | Vence el plazo de gracia | Se genera recargo y, superado el umbral, [[registro_incumplimiento]] |
+| 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`), y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
 
@@ -247,6 +247,10 @@ Entonces cada obligación recibe un pago distinto
 Dado un pago no conciliado con el extracto
 Cuando se intenta cerrar el día
 Entonces el cierre_diario no puede marcarse cuadrado
+
+Dados dos grupos con topes distintos y la misma cuota vencida
+Cuando corre el recargo diario
+Entonces cada uno paga hasta su propio tope, en su moneda, y nunca más que la cuota
 
 Dado un aporte vencido con política de mora
 Cuando corre el proceso diario

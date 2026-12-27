@@ -1,5 +1,7 @@
 package bo.aportaya.aportes.aplicacion;
 
+import bo.aportaya.aportes.dominio.RecargoDeMora;
+import bo.aportaya.aportes.infraestructura.PoliticaDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -7,6 +9,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,7 +57,31 @@ public class CU21AbrirPrimeraCuota {
             int numeroDePeriodo,
             LocalDate fechaLimitePago,
             LocalDate fechaFinGracia,
-            List<Cupo> cupos) {}
+            List<Cupo> cupos,
+            Optional<Dinero> topeDelRecargo) {
+
+        /** Sin tope propio (R-GRP-24): rige la politica general. */
+        public GrupoIniciado(
+                UUID eventoId,
+                UUID correlationId,
+                UUID grupoId,
+                UUID periodoId,
+                int numeroDePeriodo,
+                LocalDate fechaLimitePago,
+                LocalDate fechaFinGracia,
+                List<Cupo> cupos) {
+            this(
+                    eventoId,
+                    correlationId,
+                    grupoId,
+                    periodoId,
+                    numeroDePeriodo,
+                    fechaLimitePago,
+                    fechaFinGracia,
+                    cupos,
+                    Optional.empty());
+        }
+    }
 
     public record Cupo(UUID cupoId, UUID participanteId, Dinero montoAporte) {}
 
@@ -63,6 +90,7 @@ public class CU21AbrirPrimeraCuota {
     private final Datos datos;
     private final Consumidos consumidos;
     private final RegistroDelCalendario registro;
+    private final PoliticaDelGrupoRepositorio politicas = new PoliticaDelGrupoRepositorio();
 
     public CU21AbrirPrimeraCuota(Datos datos, Consumidos consumidos, RegistroDelCalendario registro) {
         this.datos = datos;
@@ -79,6 +107,12 @@ public class CU21AbrirPrimeraCuota {
         if (!nuevo) {
             return new Salida(Resultado.DUPLICADO, 0);
         }
+        // Antes que las cuotas: nacen apuntando a la politica del grupo.
+        e.topeDelRecargo()
+                .ifPresent(tope -> datos.conContexto(ctx, dsl -> {
+                    politicas.fijarTope(dsl, e.grupoId(), tope);
+                    return null;
+                }));
         var periodo = new CalendarioDelPeriodo.Periodo(
                 e.periodoId(),
                 e.grupoId(),
@@ -104,6 +138,9 @@ public class CU21AbrirPrimeraCuota {
         }
         if (e.fechaFinGracia().isBefore(e.fechaLimitePago())) {
             throw new IllegalArgumentException("El fin de gracia es anterior al vencimiento");
+        }
+        if (e.topeDelRecargo().filter(t -> !RecargoDeMora.topeAdmisible(t)).isPresent()) {
+            throw new IllegalArgumentException("El tope del recargo del grupo no es valido (R-GRP-24)");
         }
         for (Cupo c : e.cupos()) {
             if (c.montoAporte() == null || c.montoAporte().monto().signum() <= 0) {

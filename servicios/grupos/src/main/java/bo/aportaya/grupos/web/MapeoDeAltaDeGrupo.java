@@ -73,7 +73,8 @@ final class MapeoDeAltaDeGrupo {
                         .map(HechosDeOtrosServicios.Contacto::nombre)
                         .orElse(null),
                 repeticion.getAsBoolean() ? BigDecimal.ZERO : etapaMinima(cuerpo, afuera, usuarioId, aporte),
-                cuerpo.getEtapaMinima());
+                cuerpo.getEtapaMinima(),
+                java.util.Optional.ofNullable(cuerpo.getTopeRecargoMora()).map(MapeoDeGrupos::dinero));
     }
 
     /**

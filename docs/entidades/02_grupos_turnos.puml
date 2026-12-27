@@ -107,6 +107,7 @@ package "Definicion del Grupo" {
     - reputacionMinima: Decimal
     - diasGracia: Integer
     - aplicaRecargoMora: Boolean
+    - topeRecargoMora: Decimal <<en la moneda del grupo; null = el de la politica general>>
     - usaFondoGarantia: Boolean
     - porcentajeFondoGarantia: Decimal
     - quorumDecisiones: Decimal <<ej. 0.66>>
@@ -643,6 +644,7 @@ entity "grupo" as grupo {
   reputacion_minima : DECIMAL(6,2)
   dias_gracia : SMALLINT
   aplica_recargo_mora : BOOLEAN
+  tope_recargo_mora : DECIMAL(14,2) <<NULL>>
   usa_fondo_garantia : BOOLEAN
   porcentaje_fondo_garantia : DECIMAL(5,2)
   quorum_decisiones : DECIMAL(4,3)

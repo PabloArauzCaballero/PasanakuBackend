@@ -3689,6 +3689,7 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-20 | El sorteo se compromete solo con el grupo `CONFORMADO` —todos los cupos ocupados, o iniciado por el organizador con al menos el 75 % (`ceil(0,75 × cupos_totales)`) y achicado a los ocupados— y con el primer aporte **acreditado** en cada cupo ocupado. Plata prometida no habilita el sorteo. *Histórica desde ADR-059 (2026-12-02): ya no hay sorteo; el orden se fija al iniciar por la calificación (R-GRP-21) y la cuota 1 nace al iniciar* | Confianza · Decisión del dueño 2026-10-30 | [[CU-60 Sortear los turnos]] · [[CU-21 Cobrar el aporte del período]] |
 | R-GRP-21 | El orden de cobro de un grupo iniciado desde 2026-12-02 sale de la calificación interna congelada al iniciar: una foto por cupo, con el puntaje usado (o sin historial) y sus factores, que no se reescribe | Transparencia · Decisión del usuario 2026-12-01/02 (ADR-059) | [[CU-137 Asignar el orden de cobro por calificación]] |
 | R-GRP-22 | El recargo por mora respeta el tope legal (D34, Código Civil arts. 409, 410, 412, 413 y 534): la política porcentual no pasa de 3 % mensual, el recargo no se capitaliza (no hay `DIARIO_COMPUESTO`) y todos los recargos de una cuota suman a lo sumo la cuota | Usura · Decisión de Pablo 2026-12-10 (D34), provisional hasta el asesor jurídico | [[CU-21 Cobrar el aporte del período]] · [[CU-132 Registrar, aprobar y congelar parámetros financieros]] |
+| R-GRP-24 | El tope del recargo por mora lo fija cada grupo al crearse, en la moneda del grupo, y nunca pasa de 100. Con el grupo en marcha no cambia. Quien no lo fija usa el de la política general, leído en la moneda de su grupo | Transparencia del costo · Decisión del dueño 2026-12-27 | [[CU-20 Crear grupo y congelar tarifario]] · [[CU-21 Cobrar el aporte del período]] |
 
 ```sql
 -- R-GRP-01 · una entrega por turno y por período
@@ -3755,6 +3756,49 @@ DROP TRIGGER IF EXISTS tg_recargo_no_supera_la_cuota ON obligacion_aporte;
 CREATE TRIGGER tg_recargo_no_supera_la_cuota
   BEFORE INSERT OR UPDATE OF monto_esperado, estado ON obligacion_aporte
   FOR EACH ROW EXECUTE FUNCTION fn_grp_recargo_no_supera_la_cuota();
+
+-- R-GRP-24 · el tope del recargo por mora: lo fija cada grupo, en la moneda del grupo, y nunca pasa de 100. R-GRP-22 sigue
+-- mandando: ni la tasa ni la cuota cambian. Con el grupo en marcha el tope no cambia.
+ALTER TABLE grupo DROP CONSTRAINT IF EXISTS ck_grupo_tope_recargo_mora;
+ALTER TABLE grupo
+  ADD CONSTRAINT ck_grupo_tope_recargo_mora CHECK (
+      tope_recargo_mora IS NULL OR (tope_recargo_mora > 0 AND tope_recargo_mora <= 100)
+  );
+ALTER TABLE politica_mora DROP CONSTRAINT IF EXISTS ck_politica_mora_tope_maximo;
+ALTER TABLE politica_mora
+  ADD CONSTRAINT ck_politica_mora_tope_maximo CHECK (tope_recargo > 0 AND tope_recargo <= 100);
+-- Un grupo tiene una sola política propia.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_politica_mora_grupo
+  ON politica_mora (grupo_id) WHERE grupo_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION fn_grp_tope_recargo_no_cambia() RETURNS trigger AS $$
+BEGIN
+  IF NEW.tope_recargo_mora IS DISTINCT FROM OLD.tope_recargo_mora
+     AND OLD.estado NOT IN ('BORRADOR', 'ABIERTO_A_INSCRIPCION') THEN
+    RAISE EXCEPTION 'R-GRP-24: el tope del recargo por mora no cambia con el grupo en marcha';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_grupo_tope_recargo_no_cambia ON grupo;
+CREATE TRIGGER tg_grupo_tope_recargo_no_cambia
+  BEFORE UPDATE OF tope_recargo_mora ON grupo
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_tope_recargo_no_cambia();
+
+-- La política de un grupo nace cuando el grupo arranca: desde ahí su tope tampoco cambia.
+CREATE OR REPLACE FUNCTION fn_grp_tope_de_politica_no_cambia() RETURNS trigger AS $$
+BEGIN
+  IF OLD.grupo_id IS NOT NULL
+     AND (NEW.tope_recargo IS DISTINCT FROM OLD.tope_recargo OR NEW.grupo_id IS DISTINCT FROM OLD.grupo_id) THEN
+    RAISE EXCEPTION 'R-GRP-24: el tope del recargo por mora no cambia con el grupo en marcha';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_politica_mora_tope_no_cambia ON politica_mora;
+CREATE TRIGGER tg_politica_mora_tope_no_cambia
+  BEFORE UPDATE OF tope_recargo, grupo_id ON politica_mora
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_tope_de_politica_no_cambia();
 
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos

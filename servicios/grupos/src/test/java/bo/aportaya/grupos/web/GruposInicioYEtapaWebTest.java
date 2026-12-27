@@ -186,6 +186,10 @@ class GruposInicioYEtapaWebTest {
         }
 
         private ResultActions crear(String etapaMinima, int cupos, String aporte) throws Exception {
+            return crear(etapaMinima, cupos, aporte, "");
+        }
+
+        private ResultActions crear(String etapaMinima, int cupos, String aporte, String masCampos) throws Exception {
             String etapa = etapaMinima == null ? "" : ",\"etapaMinima\":\"" + etapaMinima + "\"";
             return mvc.perform(post("/grupos")
                     .with(Sesiones.como("ORGANIZADOR", "GRUPO_CREAR"))
@@ -195,9 +199,9 @@ class GruposInicioYEtapaWebTest {
                             """
                             {"nombre":"Pasanaku del barrio","montoAporte":{"monto":"%s","moneda":"BOB"},
                              "periodicidad":"MENSUAL","cupos":%d,"diaCobro":5,
-                             "fechaDeInicio":"2026-12-01"%s}
+                             "fechaDeInicio":"2026-12-01"%s%s}
                             """
-                                    .formatted(aporte, cupos, etapa)));
+                                    .formatted(aporte, cupos, etapa, masCampos)));
         }
 
         private BigDecimal minimaGuardada() {
@@ -277,6 +281,20 @@ class GruposInicioYEtapaWebTest {
             var entrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
             verify(cu20).ejecutar(entrada.capture(), any());
             assertThat(entrada.getValue().etapaMinimaPedida()).isEqualTo("BAJA");
+        }
+
+        @Test
+        @DisplayName("el tope del recargo que fija el grupo llega al caso de uso con su moneda; omitido, no llega ninguno")
+        void topeDelRecargo() throws Exception {
+            crear("BAJA", 10, "500.00", ",\"topeRecargoMora\":{\"monto\":\"35.50\",\"moneda\":\"BOB\"}")
+                    .andExpect(status().isAccepted());
+            crear("BAJA", 10, "500.00").andExpect(status().isAccepted());
+            var entrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
+            verify(cu20, org.mockito.Mockito.times(2)).ejecutar(entrada.capture(), any());
+            assertThat(entrada.getAllValues().get(0).topeDelRecargo())
+                    .contains(bo.aportaya.plataforma.dominio.Dinero.de(
+                            "35.50", bo.aportaya.plataforma.dominio.Moneda.BOB));
+            assertThat(entrada.getAllValues().get(1).topeDelRecargo()).isEmpty();
         }
 
         @Test

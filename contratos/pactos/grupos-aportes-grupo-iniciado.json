@@ -11,6 +11,7 @@
     "grupoId": "uuid del grupo (clave del mensaje)",
     "grupoNombre": "nombre del grupo; lo usa notificaciones para el aviso de grupo completo (desde 2026-12-25)",
     "moneda": "ISO-4217 del aporte (BOB)",
+    "topeRecargoMora": "OPCIONAL (desde 2026-12-27, R-GRP-24): cadena decimal con dos decimales, en `moneda`; el tope del recargo por mora que fijo el grupo, mayor que cero y hasta 100.00. Sin el campo rige la politica general",
     "cuposTotales": "entero: los cupos del grupo ya achicado (= cupos OCUPADO = periodos)",
     "iniciadoEn": "ISO-8601 con zona, UTC",
     "periodo.periodoId": "uuid de grupos.periodo numero 1",

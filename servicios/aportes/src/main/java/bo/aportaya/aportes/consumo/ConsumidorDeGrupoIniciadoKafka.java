@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -86,7 +87,11 @@ public class ConsumidorDeGrupoIniciadoKafka {
                     periodo.path("numero").asInt(0),
                     fecha(periodo, "fechaLimitePago"),
                     fecha(periodo, "fechaFinGracia"),
-                    List.copyOf(leidos));
+                    List.copyOf(leidos),
+                    // Opcional (2026-12-27): los eventos de antes y los grupos sin tope propio no lo traen.
+                    cuerpo.hasNonNull("topeRecargoMora")
+                            ? Optional.of(Dinero.de(texto(cuerpo, "topeRecargoMora"), moneda))
+                            : Optional.empty());
         } catch (JsonProcessingException | IllegalArgumentException | DateTimeParseException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }

@@ -76,4 +76,23 @@ class PactoGrupoIniciadoTest {
             assertThat(nodo).as(ruta).isNotNull();
         }
     }
+
+    @Test
+    @DisplayName("el tope del recargo es opcional: si viaja se lee en la moneda del grupo, y sin el rige la politica general")
+    void topeDelRecargo() throws Exception {
+        var conTope = (com.fasterxml.jackson.databind.node.ObjectNode)
+                pacto().get("ejemplo").deepCopy();
+        assertThat(ConsumidorDeGrupoIniciadoKafka.leer(registro(conTope)).topeDelRecargo())
+                .isEmpty();
+        conTope.put("topeRecargoMora", "35.50");
+        assertThat(ConsumidorDeGrupoIniciadoKafka.leer(registro(conTope)).topeDelRecargo())
+                .contains(bo.aportaya.plataforma.dominio.Dinero.de("35.50", Moneda.BOB));
+    }
+
+    private static ConsumerRecord<String, String> registro(JsonNode cuerpo) {
+        var r = new ConsumerRecord<>("aportaya.grupos.grupo_iniciado", 0, 0L, "clave", cuerpo.toString());
+        r.headers().add("event_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+        r.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+        return r;
+    }
 }
