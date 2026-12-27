@@ -1,7 +1,7 @@
 > **AVANCE: 26 / 30 — 86,7 %.**
 
 > [!warning] Cierre del 27-12
-> La rama compartida `claude/f1-cierre-roles-20261227` trae en rojo, por cambios ajenos a este lote, `RutasPorRolContratoTest` (cinco roles de `RolesParaPersonalInterno`) y el límite de líneas de `matriz-de-roles.spec.ts`. No se tocaron.
+> En `ed74a9484e`, `RutasPorRolContratoTest` (roles de `RolesParaPersonalInterno`) y `contrato_completo_test.dart` (`consultarTitularDelTicket`) están en rojo por cambios de otros lotes. No se tocaron.
 
 # Reporte — Acceso de personas
 
@@ -32,9 +32,9 @@
 
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S3 | La vía asistida entra en la base, con el cupo de correos, el rol real del servicio en sus pruebas y el texto de sus avisos (`bfdea24dfb`) | `:servicios:identidad:integrationTest`, `:servicios:notificaciones:integrationTest` | identidad 767 de 768 (una de tiempo, ver No cubierto); notificaciones en verde |
+| H1.S3 | La vía asistida entra en la base, con el cupo de correos, el rol real del servicio en sus pruebas y el texto de sus avisos (`bfdea24dfb`) | `:servicios:identidad:integrationTest`, `:servicios:notificaciones:integrationTest` | identidad `integrationTest` y `test` completos en verde sobre `ed74a9484e`; notificaciones en verde |
 | H1.S1.M10 | Cada ruta que cambia estado donde se mueve plata está declarada: con segundo factor, exceptuada con motivo o sin salida | `:plataforma:comun-pruebas:contractTest --tests '*SalidasDeDineroContratoTest'` | 5 de 5 |
-| H1.S2.M2 | La pantalla de retiro dice desde cuándo se puede ante `AP-CU09-14` | `bash apps/movil/scripts/test_front.sh` | 2718 en verde |
+| H1.S2.M2 | La pantalla de retiro dice desde cuándo se puede ante `AP-CU09-14` | `bash apps/movil/scripts/test_front.sh` | 2718 en verde antes de la última unión; después, en rojo solo `contrato_completo_test.dart` |
 | H1.S2.M3, H1.S3.M5 | Tres anchos y dos temas, miradas, sin desbordes | generadores de capturas y `playwright test e2e/visual-recuperaciones-asistidas.e2e.ts` | 132 de la app; 30 de 30 del backoffice |
 
 ## A medias
