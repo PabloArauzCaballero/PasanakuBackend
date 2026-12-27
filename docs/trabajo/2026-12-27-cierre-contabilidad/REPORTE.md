@@ -82,12 +82,16 @@ flutter test --dart-define=PAGOS_DE_PRUEBA=true        +3295 ~4: All tests passe
 yarn lint 12/12 · yarn typecheck 17/17
 ng test backoffice (billetera) 28/28 · web (comprobador) 12/12
 python3 -I scripts/test_generar_gateway.py             Ran 43 tests, OK
+nucleo-financiero test+webTest+integrationTest · comun-documentos test   0 fallas
+comun-pruebas contractTest   2 fallas: AlarmasContrato y AlarmasEsperadas (ALR-73/74); ya corregidas en la rama de la unión
+scripts/verificar_*.py       0 fallan (con los dos nombres de prueba corregidos)
 ```
 
 ## No cubierto
 - Android, iOS y teléfono real: la app se probó solo con `flutter test`; no se tomaron capturas de la app.
 - Servicios reales corriendo juntos y caída de un dependido (regla 98.8).
-- El CI no corrió: los commits intermedios llevan `[skip ci]`.
+- El CI no corrió sobre los commits intermedios (llevan `[skip ci]`); su resultado sobre el último no está leído.
+- Las suites completas del backoffice y la web no se repitieron después de la revisión del extracto: solo las pruebas de lo tocado, lint y typecheck.
 
 ## Desvíos del plan
 - La parte de «cada línea dice su billetera» de `1d0483716` se portó a mano: unir el commit entero chocaba con la base.

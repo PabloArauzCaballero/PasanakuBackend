@@ -170,12 +170,13 @@ class CU15ComprobarExtractoTest extends BaseDeExtracto {
 
     @Test
     @DisplayName(
-            "límite: en una cuenta migrada, el día con movimientos anterior a la apertura también tiene que cerrarse")
+            "cuadre: en una cuenta migrada, el día con movimientos anterior a la apertura también tiene que cerrarse")
     void diaSinCerrarAntesDeLaApertura() {
         String leyenda = "Cierre;incluye días que Contabilidad todavía no cerró.";
         var p = conSaldo();
         dueno.execute(
-                "UPDATE nucleo_financiero.cuenta_billetera SET fecha_apertura = '2026-11-06T12:00:00-04:00' WHERE id = ?", p.cuenta());
+                "UPDATE nucleo_financiero.cuenta_billetera SET fecha_apertura = '2026-11-06T12:00:00-04:00' WHERE id = ?",
+                p.cuenta());
         fixtura.cierreDelDia(p.cuenta(), LocalDate.parse("2026-11-06"), new BigDecimal("123.45"), 0);
 
         assertThat(renglones(bajar(p, "2026-11-05", "2026-11-06", Formato.CSV))).contains(leyenda);

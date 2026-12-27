@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 class CU15TopeDeTiempoTest {
 
     @Test
-    @DisplayName("emitir el extracto declara un tope de tiempo en la transaccion de afuera")
+    @DisplayName("concurrencia: emitir el extracto declara un tope de tiempo en la transaccion de afuera")
     void emitirTieneTope() {
         var emitir = Arrays.stream(CU15EmitirExtracto.class.getMethods())
                 .filter(m -> m.getName().equals("emitir"))
