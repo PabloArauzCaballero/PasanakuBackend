@@ -33,9 +33,20 @@ public final class RolesParaPersonalInterno {
 
     /** Los 14 roles raiz de la matriz (E13, INVENTARIO-Y-MATRIZ §3). Los demas internos son especialidades de su area. */
     public static final Set<String> RAIZ = Set.of(
-            "SUPER_ADMIN", "EXECUTIVE_READONLY", "SYSTEMS_ADMIN", "RESPONSABLE_SEGURIDAD", "INTERNAL_IDENTITY_ADMIN",
-            "RESPONSABLE_RIESGOS", "OFICIAL_CUMPLIMIENTO", "TESORERIA", "CONTABILIDAD", "OPERATIONS_MANAGER",
-            "SOPORTE", "OPERADOR_PUBLICIDAD", "COMERCIAL", "AUDITOR_INTERNO");
+            "SUPER_ADMIN",
+            "EXECUTIVE_READONLY",
+            "SYSTEMS_ADMIN",
+            "RESPONSABLE_SEGURIDAD",
+            "INTERNAL_IDENTITY_ADMIN",
+            "RESPONSABLE_RIESGOS",
+            "OFICIAL_CUMPLIMIENTO",
+            "TESORERIA",
+            "CONTABILIDAD",
+            "OPERATIONS_MANAGER",
+            "SOPORTE",
+            "OPERADOR_PUBLICIDAD",
+            "COMERCIAL",
+            "AUDITOR_INTERNO");
 
     private RolesParaPersonalInterno() {}
 

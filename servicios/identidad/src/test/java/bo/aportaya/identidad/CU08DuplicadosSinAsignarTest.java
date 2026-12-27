@@ -57,7 +57,8 @@ class CU08DuplicadosSinAsignarTest extends BaseDeGobiernoCU08 {
     }
 
     @Test
-    @DisplayName("Dado el catálogo de roles · Cuando se listan los que se pueden dar · Entonces los originales y la jefatura financiera se ofrecen y los duplicados no")
+    @DisplayName(
+            "Dado el catálogo de roles · Cuando se listan los que se pueden dar · Entonces los originales y la jefatura financiera se ofrecen y los duplicados no")
     void queSeOfrece() {
         for (String codigo : new String[] {"SOPORTE", "OFICIAL_CUMPLIMIENTO", "FINANCE_MANAGER", "SUPER_ADMIN"}) {
             assertThat(RolesParaPersonalInterno.admiteAsignacionNueva(codigo, "GLOBAL"))
