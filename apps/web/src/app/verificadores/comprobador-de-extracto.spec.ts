@@ -96,6 +96,15 @@ describe('ComprobadorDeExtracto', () => {
     expect(fixture.nativeElement.querySelector('input[type=file]')).toBeNull()
   })
 
+  it('dice que el código no vence', async () => {
+    abrir()
+    await escribir(CODIGO)
+    await responder({ autentico: true, emitidoEn: '2026-12-01T13:30:00Z', desde: '2026-11-01', hasta: '2026-11-30', huellaDelArchivo: 'a' })
+
+    expect(fixture.nativeElement.textContent).toContain('El código no vence')
+    http.verify()
+  })
+
   it('distingue el archivo original del modificado sin mandarlo a ningún lado', async () => {
     abrir()
     await escribir(CODIGO)
