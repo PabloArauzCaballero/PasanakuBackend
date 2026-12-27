@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { boton, configurar, esperar, GW, montar, texto } from '../../publicidad/publicidad.apoyo'
 import { PantallaDeVotaciones } from './pantalla-de-votaciones'
-import type { Votacion } from './votaciones'
+import type { Votacion } from '../dominio/cu63-votaciones'
 
 const URL = `${GW}/acuerdos/votaciones`
 const ID = '00000000-0000-4000-8000-0000000000c1'
@@ -127,7 +127,7 @@ describe('PantallaDeVotaciones · CU-63', () => {
     await esperar(f)
     await abrirDialogo(f, MOTIVO)
     const claves: (string | null)[] = []
-    for (const _ of [1, 2]) {
+    while (claves.length < 2) {
       confirmar().click()
       await esperar(f)
       const envio = http.expectOne({ method: 'POST', url: `${GW}/acuerdos/${ID}/freno` })

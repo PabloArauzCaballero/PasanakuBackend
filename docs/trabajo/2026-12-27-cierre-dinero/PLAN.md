@@ -21,12 +21,12 @@
 
 | ID | Microtarea (origen) | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M0 | Traer la condición 195 (e12y H1) | Una votación la cancela solo quien la propuso y sin votos | `:servicios:grupos:integrationTest --tests '*CU63Cancelar*'` → verde | TODO |
-| H1.S1.M1 | Permiso propio (e12y H2.S1.M1) | Otro rol recibe 403 | prueba web de `grupos` y semilla dos veces → verde | TODO |
-| H1.S1.M2 | Frenar con motivo, quién y cuándo (e12y H2.S1.M2) | Sin motivo 400; el rastro no se edita | prueba de base con el rol del servicio → verde | TODO |
-| H1.S1.M3 | Aviso a todo el grupo (e12y H2.S1.M3) | Uno por integrante, sin nombres ni motivo interno | prueba de `notificaciones` → verde | TODO |
-| H1.S1.M4 | Buscar y frenar en el backoffice (e12y H2.S2.M1) | Cuatro estados, sin doble envío | specs del backoffice y capturas miradas | TODO |
-| H1.S1.M5 | La app avisa antes de votar (e12y H2.S2.M2) | Antes de confirmar y solo a quien propuso | `flutter test` y capturas miradas | TODO |
+| H1.S1.M0 | Traer la condición 195 (e12y H1) | Una votación la cancela solo quien la propuso y sin votos | `:servicios:grupos:integrationTest --tests '*CU63Cancelar*'` → verde | HECHO |
+| H1.S1.M1 | Permiso propio (e12y H2.S1.M1) | Otro rol recibe 403 | prueba web de `grupos` y semilla dos veces → verde | HECHO |
+| H1.S1.M2 | Frenar con motivo, quién y cuándo (e12y H2.S1.M2) | Sin motivo 400; el rastro no se edita | prueba de base con el rol del servicio → verde | HECHO |
+| H1.S1.M3 | Aviso a todo el grupo (e12y H2.S1.M3) | Uno por integrante, sin nombres ni motivo interno | prueba de `notificaciones` → verde | HECHO |
+| H1.S1.M4 | Buscar y frenar en el backoffice (e12y H2.S2.M1) | Cuatro estados, sin doble envío | specs del backoffice y capturas miradas | HECHO |
+| H1.S1.M5 | La app avisa antes de votar (e12y H2.S2.M2) | Antes de confirmar y solo a quien propuso | `flutter test` y capturas miradas | HECHO |
 | H1.S1.M6 | Mensajes al transferir (e1 H4.S2.M18) | «No se pudo comprobar» ≠ «no existe»; a una misma se rechaza; importe cero y texto inválido, claros | pruebas de `nucleo-financiero` y de la app → verde | TODO |
 | H1.S1.M7 | El correo del código dice qué se autoriza (e1 H4.S2.M7) | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` → verde | TODO |
 | H1.S1.M8 | «Ver cómo va» en una cuota en proceso (e4 suspendida H1.S2.M5) | No se ofrece un segundo pago | `flutter test test/cuenta_suspendida` → verde | TODO |

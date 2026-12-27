@@ -74,7 +74,8 @@ class CU63FrenarTest extends BaseDeCU63 {
     }
 
     @Test
-    @DisplayName("frena una votacion aunque tenga votos: queda cancelada, con motivo, quien y cuando")
+    @DisplayName(
+            "Dada una votación abierta que ya tiene votos · Cuando Soporte o Riesgos la frenan con un motivo · Entonces queda CANCELADO, sin aplicar nada, con el motivo, quién y cuándo")
     void frenaConVotos() {
         votar(acuerdo, fixtura.participantesConCupo(grupo, 3).get(0), "A_FAVOR");
 
@@ -92,7 +93,7 @@ class CU63FrenarTest extends BaseDeCU63 {
 
     @Test
     @DisplayName(
-            "avisa una vez a todo el grupo, sin el motivo ni quien la freno o la propuso; repetir no avisa de nuevo")
+            "Dada una votación frenada · Cuando se avisa al grupo · Entonces cada integrante recibe un solo aviso, sin el motivo ni nombres")
     void avisaUnaVez() {
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 3);
         Freno primero = frenarla(MOTIVO);
@@ -113,7 +114,8 @@ class CU63FrenarTest extends BaseDeCU63 {
     }
 
     @Test
-    @DisplayName("el aviso lleva exactamente los campos del pacto con notificaciones")
+    @DisplayName(
+            "Dada una votación frenada · Cuando el evento sale hacia notificaciones · Entonces lleva exactamente los campos del pacto")
     void cumpleElPacto() throws Exception {
         frenarla(MOTIVO);
 
@@ -145,7 +147,8 @@ class CU63FrenarTest extends BaseDeCU63 {
     }
 
     @Test
-    @DisplayName("R-GRP-25 rechaza editar o borrar la constancia, una sin motivo y que la lea una persona del grupo")
+    @DisplayName(
+            "rechaza por R-GRP-25 editar o borrar la constancia, una sin motivo y que la lea una persona del grupo")
     void laConstanciaNoSeEdita() {
         frenarla(MOTIVO);
 
@@ -157,9 +160,12 @@ class CU63FrenarTest extends BaseDeCU63 {
         assertThat(rechazaLaBase("UPDATE grupos.freno_acuerdo SET motivo = 'otra cosa distinta'"))
                 .contains("append-only");
         UUID otro = proponer(fixtura.grupoConformado(3), "DISOLUCION", new BigDecimal("0.900"), Optional.empty());
-        assertThat(rechazaLaBase("INSERT INTO grupos.freno_acuerdo (acuerdo_id, motivo, frenado_por, frenado_en)"
-                        + " VALUES ('" + otro + "', '              x', '" + operador + "', now())"))
-                .contains("ck_freno_acuerdo_motivo");
+        String sinMotivo =
+                """
+                INSERT INTO grupos.freno_acuerdo (acuerdo_id, motivo, frenado_por, frenado_en)
+                VALUES ('%s', '              x', '%s', now())
+                """;
+        assertThat(rechazaLaBase(sinMotivo.formatted(otro, operador))).contains("ck_freno_acuerdo_motivo");
         Integer loQueVeLaPersona = transaccion.execute(
                 e -> new Datos(dsl).conContexto(contexto(), d -> d.fetch("SELECT 1 FROM grupos.freno_acuerdo")
                         .size()));
@@ -167,7 +173,8 @@ class CU63FrenarTest extends BaseDeCU63 {
     }
 
     @Test
-    @DisplayName("se encuentra por nombre, codigo o identificador; ya frenada, solo si se piden todas")
+    @DisplayName(
+            "Dada una votación de un grupo · Cuando Soporte la busca por nombre, código o identificador · Entonces la encuentra, y ya frenada solo si pide todas")
     void seEncuentra() {
         var g = dslFixtura.fetchOne("SELECT nombre, codigo_publico FROM grupos.grupo WHERE id = ?", grupo);
         String nombre = g.get("nombre", String.class);

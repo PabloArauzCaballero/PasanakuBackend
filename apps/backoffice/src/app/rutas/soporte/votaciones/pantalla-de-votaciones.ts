@@ -10,7 +10,7 @@ import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { DialogoDeFreno } from './dialogo-de-freno'
 import { ESTADOS, textosDeVotaciones, TIPOS, votosDe } from './textos'
-import { TEXTO_MAXIMO, TEXTO_MINIMO, votacionesDe, type Busqueda, type Votacion } from './votaciones'
+import { TEXTO_MAXIMO, TEXTO_MINIMO, votacionesDe, type Busqueda, type Votacion } from '../dominio/cu63-votaciones'
 
 /**
  * CU-63 — **Las votaciones de un grupo, para detener una con problemas.** Exige `VOTACION_FRENAR` (Soporte y Riesgos). La

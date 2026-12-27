@@ -29,28 +29,28 @@
 ## H2 — Frenar un abuso
 **CA:** Dada una votación abusiva, cuando Soporte o Riesgos la frena con un motivo, entonces se detiene aunque tenga votos, todo el grupo recibe un aviso y queda quién y por qué.
 **DoD:** suites de grupos y notificaciones, pantalla mirada en tres tamaños y dos temas.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H2.S1 — Servidor y aviso
 **CA:** sin motivo o sin permiso no se frena nada.
 **DoD:** la tabla.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Permiso propio para Soporte y Riesgos | Otro rol recibe 403 | prueba web de `grupos` y semilla dos veces → PASS | TODO |
-| H2.S1.M2 | Frenar con motivo, quién y cuándo guardados | Sin motivo, 400; el rastro no se edita | prueba de base con el rol del servicio → PASS | TODO |
-| H2.S1.M3 | Aviso a todo el grupo | Uno por integrante, sin nombrar a nadie ni el motivo interno | prueba de `notificaciones` → PASS | TODO |
+| H2.S1.M1 | Permiso propio para Soporte y Riesgos | Otro rol recibe 403 | prueba web de `grupos` y semilla dos veces → PASS | HECHO |
+| H2.S1.M2 | Frenar con motivo, quién y cuándo guardados | Sin motivo, 400; el rastro no se edita | prueba de base con el rol del servicio → PASS | HECHO |
+| H2.S1.M3 | Aviso a todo el grupo | Uno por integrante, sin nombrar a nadie ni el motivo interno | prueba de `notificaciones` → PASS | HECHO |
 
 ### H2.S2 — Pantalla
 **CA:** se frena desde el backoffice, con confirmación y motivo.
 **DoD:** la tabla.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Buscar la votación y frenarla | Cuatro estados, sin doble envío | `yarn test:front` y capturas miradas | TODO |
-| H2.S2.M2 | La app avisa a quien propuso, antes de votar, que después no va a poder cancelar | El aviso se ve antes de confirmar el voto, y solo a quien propuso | `flutter test` y capturas miradas | TODO |
+| H2.S2.M1 | Buscar la votación y frenarla | Cuatro estados, sin doble envío | `yarn test:front` y capturas miradas | HECHO |
+| H2.S2.M2 | La app avisa a quien propuso, antes de votar, que después no va a poder cancelar | El aviso se ve antes de confirmar el voto, y solo a quien propuso | `flutter test` y capturas miradas | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

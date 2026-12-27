@@ -1,5 +1,5 @@
 import type { Tono } from '@aportaya/ui/tono/tono'
-import type { EstadoDeVotacion, TipoDeVotacion } from './votaciones'
+import type { EstadoDeVotacion, TipoDeVotacion } from '../dominio/cu63-votaciones'
 
 /** Los textos de «Votaciones» (CU-63). El motivo queda en el registro interno: al grupo solo le llega que se detuvo. */
 export const ESTADOS: Readonly<Record<EstadoDeVotacion, { texto: string; tono: Tono }>> = {

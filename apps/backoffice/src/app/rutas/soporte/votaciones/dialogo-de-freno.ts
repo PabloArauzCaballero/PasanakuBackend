@@ -5,7 +5,7 @@ import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { claveDeIdempotencia } from '../../../nucleo/idempotencia.interceptor'
 import { textosDeVotaciones, TIPOS } from './textos'
-import { frenoDeVotaciones, MOTIVO_MAXIMO, MOTIVO_MINIMO, NO_SE_PUEDE_FRENAR, traducir, type Votacion } from './votaciones'
+import { frenoDeVotaciones, MOTIVO_MAXIMO, MOTIVO_MINIMO, NO_SE_PUEDE_FRENAR, traducir, type Votacion } from '../dominio/cu63-votaciones'
 
 /**
  * CU-63 · Detener una votación: dice qué pasa, exige el motivo y manda una sola vez. Ante un error queda abierto con lo
