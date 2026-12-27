@@ -53,8 +53,8 @@ class RolesControllerWebTest {
     }
 
     @Test
-    @DisplayName("GU-13 · con asignablesAPersonalInterno=true no vienen los de participante, grupo, anunciante ni"
-            + " servicio")
+    @DisplayName("GU-13 · con asignablesAPersonalInterno=true no vienen los de participante, grupo, anunciante,"
+            + " servicio ni los duplicados")
     void soloLosAsignablesAPersonalInterno() throws Exception {
         when(casoDeUso.listarRoles(any())).thenReturn(catalogoMezclado());
 
@@ -74,7 +74,7 @@ class RolesControllerWebTest {
 
         mvc.perform(get("/roles").with(Sesiones.como("INTERNAL_IDENTITY_ADMIN", "ROLES_INTERNOS_LEER")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(7));
+                .andExpect(jsonPath("$.length()").value(8));
     }
 
     @Test
@@ -93,6 +93,7 @@ class RolesControllerWebTest {
                 rol("ANUNCIANTE", "GLOBAL"),
                 rol("SERVICIO_ENTREGAS", "GLOBAL"),
                 rol("SUPERVISOR_CUMPLIMIENTO", "GLOBAL"),
+                rol("SUPPORT_AGENT", "GLOBAL"),
                 rol("COMITE_DE_GRUPO", "GRUPO"));
     }
 

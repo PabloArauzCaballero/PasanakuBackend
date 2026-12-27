@@ -14,17 +14,17 @@
 No están en la base: recuperación asistida (`e17 -h2`), soporte H7/H8 (`e5 -h3`, `-h6`), aviso de devolución rechazada (`e5 -h18`), mis reclamos (`e5 -h29`).
 
 ## H1 — Lo pendiente del área está cerrado o explicado
-**CA:** cada fila del área tiene estado real con prueba o motivo. **DoD:** pruebas de los módulos tocados y `verificar_*.py` en verde. **Estado:** EN CURSO
+**CA:** cada fila del área tiene estado real con prueba o motivo. **DoD:** pruebas de los módulos tocados y `verificar_*.py` en verde. **Estado:** A MEDIAS
 
 ### H1.S1 — Lotes
-**CA:** cada lote sube su avance a la rama. **DoD:** su salida en `evidencia/`. **Estado:** EN CURSO
+**CA:** cada lote sube su avance a la rama. **DoD:** su salida en `evidencia/`. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Lote A: recuperación asistida y acceso de personas (E17) | En la base con sus pruebas | suites de identidad, app y backoffice | EN CURSO |
-| H1.S1.M2 | Lote B: soporte H6 a H8 y SUPPORT_MANAGER | En la base con sus pruebas | suites de conversaciones, app y backoffice | EN CURSO |
-| H1.S1.M3 | Lote C: reclamos (aviso de devolución rechazada y mis reclamos) | En la base con sus pruebas | suites de cumplimiento, tarifas, aportes, conversaciones | EN CURSO |
-| H1.S1.M4 | Lote D: roles en identidad (E13) | En la base con sus pruebas | suites de identidad y backoffice | EN CURSO |
+| H1.S1.M1 | Lote A: recuperación asistida y acceso de personas (E17) | En la base con sus pruebas | suites de identidad, app y backoffice | A MEDIAS |
+| H1.S1.M2 | Lote B: soporte H6 a H8 y SUPPORT_MANAGER | En la base con sus pruebas | suites de conversaciones, app y backoffice | A MEDIAS |
+| H1.S1.M3 | Lote C: reclamos (aviso de devolución rechazada y mis reclamos) | En la base con sus pruebas | suites de cumplimiento, tarifas, aportes, conversaciones | A MEDIAS |
+| H1.S1.M4 | Lote D: roles en identidad (E13) | En la base con sus pruebas | suites de identidad y backoffice | A MEDIAS |
 | H1.S1.M5 | Lote E: rutas por permiso, hash de respuesta, lectura general, alarma de correo | En la base con sus pruebas | barrido y suites | TODO |
 | H1.S1.M6 | Revisiones R4 y R6 | Estado por fila | lista con motivo | TODO |
 | H1.S1.M7 | Cierre: verificadores, capturas, reporte | Verde o rojo declarado | salidas pegadas | TODO |

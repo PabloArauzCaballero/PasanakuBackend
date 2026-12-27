@@ -23,7 +23,20 @@ public final class RolesParaPersonalInterno {
     private static final Set<String> AJENOS_AL_PERSONAL = Set.of("PARTICIPANTE", "ORGANIZADOR", "ANUNCIANTE");
     private static final String PREFIJO_DE_SERVICIO = "SERVICIO_";
 
+    /**
+     * Duplicados de otro rol (mismos permisos). No se ofrecen ni se dan de nuevo; las asignaciones vigentes siguen
+     * valiendo (E13 H1.S1.M3). {@code FINANCE_MANAGER} queda afuera de la lista por D-8 y {@code ADMIN_PLATAFORMA} porque
+     * tiene permisos que {@code SUPER_ADMIN} no (D-1, sin decidir).
+     */
+    private static final Set<String> DUPLICADOS = Set.of(
+            "RISK_MANAGER", "COMPLIANCE_MANAGER", "COMPLIANCE_ANALYST", "AUDITOR_READONLY", "SUPPORT_AGENT");
+
     private RolesParaPersonalInterno() {}
+
+    /** Lo que se le puede dar <em>desde ahora</em> a una persona: lo que admite el personal, menos los duplicados. */
+    public static boolean admiteAsignacionNueva(String codigo, String ambito) {
+        return admite(codigo, ambito) && !DUPLICADOS.contains(codigo);
+    }
 
     public static boolean admite(String codigo, String ambito) {
         return !AmbitoDeRol.GRUPO.name().equals(ambito)

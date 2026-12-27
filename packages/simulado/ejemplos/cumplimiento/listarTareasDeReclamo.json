@@ -1,0 +1,70 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "listarTareasDeReclamo",
+  "metodo": "get",
+  "ruta": "/reclamos/tareas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "tareaId": "dc42bd1e-0397-43f4-8fd5-beeadfd9c112",
+            "reclamoId": "ec4abf5e-29da-4756-8590-88081624f6b4",
+            "codigo": "codigo",
+            "devolucionId": "23222bf5-c4be-47f9-879c-8c0ce7e0d3ee",
+            "motivo": "ENTREGA_ANULADA",
+            "retirada": true,
+            "rechazadaEn": "2026-01-15T10:30:00Z",
+            "venceEn": "2026-01-15T10:30:00Z",
+            "estado": "PENDIENTE",
+            "urgente": true,
+            "laRechazaste": true,
+            "laTenes": true,
+            "tomadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "hayMas": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "tareaId": "dc42bd1e-0397-43f4-8fd5-beeadfd9c112",
+            "reclamoId": "ec4abf5e-29da-4756-8590-88081624f6b4",
+            "codigo": "codigo",
+            "devolucionId": "23222bf5-c4be-47f9-879c-8c0ce7e0d3ee",
+            "motivo": "ENTREGA_ANULADA",
+            "retirada": true,
+            "rechazadaEn": "2026-01-15T10:30:00Z",
+            "venceEn": "2026-01-15T10:30:00Z",
+            "estado": "PENDIENTE",
+            "urgente": true,
+            "laRechazaste": true,
+            "laTenes": true,
+            "tomadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU52-07",
+        "mensaje": "Filtro de bandeja invalido",
+        "detalle": {},
+        "trazaId": "traza-listarTareasDeReclamo-rechazo"
+      }
+    }
+  }
+}
