@@ -76,6 +76,19 @@ Se traen con `cherry-pick`, sin merge. Lo demás que muestran los PR (#1130 y #1
 | H5.S1.M2 | Ensayo de alarmas | Pasa entero, sin tocar ninguna alarma | `ensayo_alarmas.sh` → PASS | HECHO |
 | H5.S1.M3 | Vuelta atrás con avisos apartados | Ensayada y escrita en la guía | `probar_vuelta_atras_con_apartados.sh` → fallas: 0 | HECHO |
 
+## H6 — Lo que pidió la revisión independiente
+**CA:** Dadas las cuentas del almacén ya creadas, cuando se corre `crear` con otro archivo, entonces para sin cambiar ninguna.
+**DoD:** los comandos de cada fila.
+**Estado:** EN CURSO
+
+### H6.S1 — Tres correcciones
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | `crear` no cambia la clave de una cuenta que existe; un corte se puede repetir | Para sin tocar nada; cortado en cualquier punto, se termina con el mismo archivo | `probar_cuentas_del_almacen.sh` → fallas: 0, y con fallas usando el guion anterior | EN CURSO |
+| H6.S1.M2 | Rotar es una orden aparte, con su vuelta atrás | Las cuentas en uso siguen andando hasta `retirar`; `reactivar` las devuelve | el mismo ensayo | EN CURSO |
+| H6.S1.M3 | Las pruebas de identidad entran con el rol del servicio también fuera de una transacción | 0 rojas | `ConexionConRolRealTest` y `:servicios:identidad:check` | EN CURSO |
+| H6.S1.M4 | Vuelta atrás con apartados en la ficha de ALR-54 | La ficha lleva al paso ensayado | lectura y `verificar_*.py` | EN CURSO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

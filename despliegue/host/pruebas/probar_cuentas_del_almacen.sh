@@ -10,7 +10,7 @@ GUION=$(cd "$(dirname "$0")/.." && pwd)/cuentas-del-almacen.sh
 IMAGEN=${IMAGEN_MINIO:-quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z}
 export ALMACEN_CONTENEDOR=prueba-almacen-$$ ARCHIVOS_BUCKET=aportaya-archivos
 T=$(mktemp -d)
-trap 'docker rm -f "$ALMACEN_CONTENEDOR" >/dev/null 2>&1 || true; rm -rf "$T"' EXIT
+trap 'docker rm -f "$ALMACEN_CONTENEDOR" "$ALMACEN_CONTENEDOR-servicio" >/dev/null 2>&1 || true; rm -rf "$T"' EXIT
 FALLAS=0 HECHAS=0
 exigir() { # nombre · orden...
   local nombre=$1; shift; HECHAS=$((HECHAS + 1))
@@ -73,5 +73,56 @@ exigir "crear se niega" dice "PARAR: kyc tiene otros permisos" bash "$GUION" cre
 exigir "comprobar dice a donde llega" dice "MAL   kyc alcanza chat/" bash "$GUION" comprobar "$A"
 principal admin policy detach a readwrite --user svc-kyc >/dev/null
 exigir "sin el permiso de mas vuelve a SEGUIR" dice SEGUIR bash "$GUION" comprobar "$A"
+
+echo "== crear con OTRO archivo no pisa las cuentas en uso"
+exigir "para y dice cual" dice "MAL   svc-kyc ya existe y" bash "$GUION" crear "$T/otro.env"
+exigir "sale distinto de cero" no bash "$GUION" crear "$T/otro.env"
+exigir "no deja un archivo con claves que no sirven" no test -e "$T/otro.env"
+exigir "las que estaban siguen andando" dice SEGUIR bash "$GUION" comprobar "$A"
+sed 's/^KYC_ARCHIVOS_CLAVE=.*/KYC_ARCHIVOS_CLAVE=0000000000/' "$A" >"$T/mala.env"
+exigir "tampoco con una clave que no es la suya" dice "PARAR: no se cambio nada" bash "$GUION" crear "$T/mala.env"
+grep -v PUBLICIDAD "$A" >"$T/falta.env"; cp "$T/falta.env" "$T/falta.antes"
+exigir "ni si falta una sola" dice "MAL   svc-publicidad ya existe y" bash "$GUION" crear "$T/falta.env"
+exigir "y el archivo queda como estaba" cmp "$T/falta.env" "$T/falta.antes"
+exigir "las que estaban siguen andando" dice SEGUIR bash "$GUION" comprobar "$A"
+
+echo "== un corte en el primer «crear» se termina corriendolo de nuevo"
+for u in svc-kyc svc-identidad svc-conversaciones svc-publicidad; do principal admin user remove a "$u" >/dev/null; done
+mkdir "$T/bin"; DOCKER=$(command -v docker)
+# Corta el guion en la llamada numero $CORTE al almacen, antes de hacerla.
+printf '%s\n' '#!/usr/bin/env bash' 'n=$(($(cat "$CUENTA") + 1)); echo "$n" >"$CUENTA"; [ "$n" -lt "$CORTE" ] || { kill -9 "$PPID"; exit 1; }' "exec $DOCKER \"\$@\"" >"$T/bin/docker"
+chmod +x "$T/bin/docker"; export CUENTA="$T/llamadas"
+cortes=0 mal=''
+for CORTE in $(seq 3 28); do
+  export CORTE; echo 0 >"$CUENTA"; rm -f "$T/corte.env"
+  { PATH="$T/bin:$PATH" bash "$GUION" crear "$T/corte.env"; } >/dev/null 2>&1 || cortes=$((cortes + 1))
+  # La segunda la termina; la tercera comprueba que las cuatro claves del archivo sean las de sus cuentas.
+  { bash "$GUION" crear "$T/corte.env" && bash "$GUION" crear "$T/corte.env"; } >"$T/salida" 2>&1 || mal+=" $CORTE"
+  for u in svc-kyc svc-identidad svc-conversaciones svc-publicidad; do principal admin user remove a "$u" >/dev/null 2>&1 || true; done
+done
+exigir "cortado en $cortes lugares distintos, siempre se pudo terminar" test -z "$mal" -a "$cortes" -ge 20
+rm -f "$A"; bash "$GUION" crear "$A" >/dev/null
+exigir "y de punta a punta: SEGUIR" dice SEGUIR bash "$GUION" comprobar "$A"
+
+echo "== rotar: cuentas nuevas sin cortar las que estan en uso"
+N=$T/nuevas.env
+exigir "no acepta el archivo que ya se usa" dice "PARAR" bash "$GUION" rotar "$A"
+exigir "rotar" bash "$GUION" rotar "$N"
+exigir "el archivo solo lo lee su duenio" test "$(stat -c %a "$N")" = 600
+cp "$N" "$T/nuevas.antes"
+exigir "repetirlo no cambia nada" bash "$GUION" rotar "$N"
+exigir "ni el archivo" cmp "$N" "$T/nuevas.antes"
+exigir "las nuevas: SEGUIR" dice SEGUIR bash "$GUION" comprobar "$N"
+exigir "las de antes: SEGUIR" dice SEGUIR bash "$GUION" comprobar "$A"
+docker run -d --name "$ALMACEN_CONTENEDOR-servicio" --entrypoint sleep -e ARCHIVOS_USUARIO=svc-kyc "$IMAGEN" 600 >/dev/null
+exigir "retirar para si un servicio en marcha usa una de antes" dice "PARAR: svc-kyc la usa" bash "$GUION" retirar "$N"
+exigir "y no apaga ninguna" dice SEGUIR bash "$GUION" comprobar "$A"
+docker rm -f "$ALMACEN_CONTENEDOR-servicio" >/dev/null
+exigir "retirar" bash "$GUION" retirar "$N"
+exigir "las de antes ya no entran" no bash "$GUION" comprobar "$A"
+exigir "las nuevas siguen" dice SEGUIR bash "$GUION" comprobar "$N"
+exigir "crear con las apagadas para" dice "PARAR: no se cambio nada" bash "$GUION" crear "$A"
+exigir "vuelta atras: reactivar" bash "$GUION" reactivar
+exigir "las de antes entran otra vez" dice SEGUIR bash "$GUION" comprobar "$A"
 echo "pruebas: $HECHAS, fallas: $FALLAS"
 [ "$FALLAS" = 0 ]

@@ -980,11 +980,30 @@ bash despliegue/host/cuentas-del-almacen.sh crear "$A"        # cuatro líneas �
 bash despliegue/host/cuentas-del-almacen.sh comprobar "$A"    # tiene que decir SEGUIR
 ```
 
-Cargar en Coolify las ocho variables que quedaron en ese archivo y después borrarlo con `shred -u "$A"`. Los archivos ya guardados no se
+Cargar en Coolify las ocho variables que quedaron en ese archivo y después borrarlo con `shred -u "$A"`. Si `crear` se corta a la mitad, se
+corre otra vez **con el mismo archivo** y termina. Los archivos ya guardados no se
 mueven. Para volver atrás alcanza con el código anterior, que usa la cuenta principal. Lo que ya corre sigue con la
 cuenta principal hasta que se lo reemplaza, así que durante el cambio las dos versiones leen y guardan. Con perfil `local` o `test`
 el servicio no se comprueba solo al arrancar: ahí el control es `comprobar`. El paso entero se ensaya con
 `despliegue/host/pruebas/probar_cuentas_del_almacen.sh`.
+
+**`crear` nunca cambia la clave de una cuenta que existe.** Con un archivo nuevo, o con uno que no trae la clave de cada una, dice
+`PARAR: no se cambio nada`: cambiarla dejaría a los servicios sin almacén hasta el despliegue siguiente.
+
+**Cambiar las claves (rotar)**, porque se perdió el archivo o porque una pudo quedar expuesta. Es una orden aparte: crea cuentas nuevas,
+con otro nombre, y las que están en uso siguen andando.
+
+```bash
+N=$(mktemp -d)/cuentas-nuevas.env
+bash despliegue/host/cuentas-del-almacen.sh rotar "$N"        # si se corta, repetir con el mismo archivo
+bash despliegue/host/cuentas-del-almacen.sh comprobar "$N"    # SEGUIR
+```
+
+1. Anotar en el gestor de claves los ocho valores que Coolify tiene hoy: son la vuelta atrás. Cargar los nuevos y desplegar.
+2. Con todo desplegado y andando, `cuentas-del-almacen.sh retirar "$N"` apaga las de antes. Si un contenedor en marcha todavía usa una,
+   para y no apaga ninguna. Si la clave pudo quedar expuesta, no dejar este paso para después. Recién entonces, `shred -u "$N"`.
+3. **Vuelta atrás.** Antes de `retirar`: volver a cargar los valores de antes y desplegar. Después: primero
+   `cuentas-del-almacen.sh reactivar`, que las vuelve a prender, y luego lo mismo.
 
 Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas y las ocho del almacén con las
 que pide el compose. Si falta una **no despliega**, deja los nombres en `logs/autodespliegue.log` y lo que corre no se toca; al

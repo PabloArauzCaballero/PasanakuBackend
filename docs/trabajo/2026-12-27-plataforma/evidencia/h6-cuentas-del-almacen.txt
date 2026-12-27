@@ -1,0 +1,85 @@
+H6 · crear no pisa cuentas en uso; rotar, retirar y reactivar · 2026-12-27
+MinIO real: bitnamilegacy/minio:2025.7.23 (RELEASE.2025-07-23T15-54-02Z).
+
+$ IMAGEN_MINIO=bitnamilegacy/minio:2025.7.23-debian-12-r3 despliegue/host/pruebas/probar_cuentas_del_almacen.sh
+== antes de crearlas
+  ok     comprobar sin haber creado: PARAR
+== crear, dos veces
+  ok     crea las cuatro
+  ok     el archivo solo lo lee su duenio
+  ok     deja ocho variables
+  ok     la segunda vez no falla
+  ok     y no cambia ninguna clave
+  ok     comprobar: SEGUIR
+  ok     no muestra claves
+== lo que ya estaba guardado se sigue leyendo, por los dos lados
+  ok     identidad lee perfil/u1/foto-1.jpg
+  ok     kyc lee identidad/u1/anverso-1.jpg
+  ok     conversaciones lee chat/c1/imagen-1.jpg
+  ok     publicidad lee socios/s1/documentos/d1
+  ok     publicidad lee socios/s1/productos/p1
+  ok     publicidad lee socios/s1/catalogo/k1
+  ok     publicidad lee publicidad/anuncios/a1
+  ok     la cuenta principal sigue leyendo: lo que corre no se corta
+  ok     un enlace armado antes sigue sirviendo
+== y lo nuevo tambien lo lee la version anterior, por si hay que volver
+  ok     la principal lee lo que guardo la cuenta nueva
+== nadie alcanza lo ajeno, ni borra lo suyo
+  ok     identidad no lee un documento de identidad
+  ok     conversaciones no lee un documento de identidad
+  ok     publicidad no lee un documento de identidad
+  ok     kyc no lee un adjunto
+  ok     kyc no borra el suyo
+  ok     ni lo borra version por version
+  ok     conversaciones marca de baja el suyo
+  ok     kyc no marca
+== un permiso de mas se nota
+  ok     crear se niega
+  ok     comprobar dice a donde llega
+  ok     sin el permiso de mas vuelve a SEGUIR
+== crear con OTRO archivo no pisa las cuentas en uso
+  ok     para y dice cual
+  ok     sale distinto de cero
+  ok     no deja un archivo con claves que no sirven
+  ok     las que estaban siguen andando
+  ok     tampoco con una clave que no es la suya
+  ok     ni si falta una sola
+  ok     y el archivo queda como estaba
+  ok     las que estaban siguen andando
+== un corte en el primer «crear» se termina corriendolo de nuevo
+  ok     cortado en 26 lugares distintos, siempre se pudo terminar
+  ok     y de punta a punta: SEGUIR
+== rotar: cuentas nuevas sin cortar las que estan en uso
+  ok     no acepta el archivo que ya se usa
+  ok     rotar
+  ok     el archivo solo lo lee su duenio
+  ok     repetirlo no cambia nada
+  ok     ni el archivo
+  ok     las nuevas: SEGUIR
+  ok     las de antes: SEGUIR
+  ok     retirar para si un servicio en marcha usa una de antes
+  ok     y no apaga ninguna
+  ok     retirar
+  ok     las de antes ya no entran
+  ok     las nuevas siguen
+  ok     crear con las apagadas para
+  ok     vuelta atras: reactivar
+  ok     las de antes entran otra vez
+pruebas: 54, fallas: 0
+FIN rc=0
+
+Las mismas comprobaciones contra el guion anterior (0fa0dd982), sin la seccion de cortes; corta al pedirle «rotar», que no conoce:
+== crear con OTRO archivo no pisa las cuentas en uso
+  FALLA  para y dice cual
+  FALLA  sale distinto de cero
+  FALLA  no deja un archivo con claves que no sirven
+  FALLA  las que estaban siguen andando
+  FALLA  tampoco con una clave que no es la suya
+  FALLA  ni si falta una sola
+  FALLA  y el archivo queda como estaba
+  FALLA  las que estaban siguen andando
+== rotar: cuentas nuevas sin cortar las que estan en uso
+  FALLA  no acepta el archivo que ya se usa
+  FALLA  rotar
+  FALLA  el archivo solo lo lee su duenio
+FIN rc=1
