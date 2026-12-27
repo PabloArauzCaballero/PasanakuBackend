@@ -54,7 +54,7 @@ elif a[0] == 'exec' and 'coolify' in a:
     v = dict(l.rstrip('\n').split('=', 1) for l in open(F + '/coolify.env'))
     if '$ver=explode' in todo: print('\n'.join(k + '=' + x for k, x in sorted(v.items())))
     elif '_ARCHIVOS_(' in todo: print('\n'.join(k + '=' + x for k, x in v.items() if re.match('(KYC|IDENTIDAD|CONVERSACIONES|PUBLICIDAD)_ARCHIVOS_', k)))
-    elif 'CUENTAS_LEIDAS' in todo: print('\n'.join('CON_VALOR=' + k for k, x in v.items() if x and '_SERVICIO_' in k) + '\nPERFIL_DE_PRUEBA\nCUENTAS_LEIDAS')
+    elif 'CUENTAS_LEIDAS' in todo: print('\n'.join('CON_VALOR=' + k for k, x in v.items() if x and ('_SERVICIO_' in k or '_ARCHIVOS_' in k)) + '\nPERFIL_DE_PRUEBA\nCUENTAS_LEIDAS')
     elif 'aplicacion 13' in todo: print('aplicacion 13: aportaya-api', end='')
     elif 'GMAIL_' in todo:
         import base64; print('\n'.join(k + '=' + base64.b64encode(x.encode()).decode() for k, x in v.items() if k.startswith(('GMAIL_', 'NOTIFICATION_EMAIL_PROVIDER'))))

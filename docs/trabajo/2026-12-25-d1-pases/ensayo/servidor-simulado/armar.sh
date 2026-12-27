@@ -24,7 +24,7 @@ volumes:
 Y
 docker compose -p pgserv -f pg/docker-compose.yml up -d > /dev/null 2>&1; P=aportaya-postgres
 until docker exec $P psql -h 127.0.0.1 -U pasanaku -tAc 'select 1' > /dev/null 2>&1; do sleep 1; done
-M=aportaya-minio; docker run -d --name $M -e MINIO_ROOT_USER=raiz-de-ensayo -e MINIO_ROOT_PASSWORD=clave-de-ensayo-1234 "${SIM_MINIO:-d1-minio:local}" > /dev/null
+M=aportaya-minio; docker run -d --name $M -e MINIO_ROOT_USER=raiz-de-ensayo -e MINIO_ROOT_PASSWORD=clave-de-ensayo-1234 --entrypoint minio "${SIM_MINIO:-d1-minio:local}" server /tmp/datos > /dev/null # sin el arranque de la imagen, que sin red no termina
 until docker exec $M sh -c 'mc alias set l http://127.0.0.1:9000 raiz-de-ensayo clave-de-ensayo-1234 > /dev/null 2>&1 && mc mb -p l/aportaya-archivos > /dev/null'; do sleep 1; done
 docker exec $P bash -c 'ln -sfn /t/antes/sql /sql && PGUSER=pasanaku PGPASSWORD=ensayo PGHOST=127.0.0.1 PGDATABASE=pasanaku ROLES_CLAVE=ensayo bash /t/antes/despliegue/aplicar-esquema.sh' > logs/esquema.log 2>&1
 docker exec $P psql -U pasanaku -qc "ALTER DATABASE pasanaku SET app.entorno='dev'"
