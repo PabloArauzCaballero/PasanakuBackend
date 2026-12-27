@@ -475,6 +475,8 @@ RUTAS_SENSIBLES = {
     # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
     "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros",
                           "/plataforma/errores-de-cliente"],  # CU-189: recepcion publica
+    # CU-185 y CU-186: sin sesion, y cada apertura se cuenta: la tasa evita que una sola IP infle las cifras.
+    "publicidad":        ["/enlaces/ir", "/paginas-de-enlaces/publicas"],
 }
 
 # Tope propio por IP de una operacion publica, ademas del de RUTAS_SENSIBLES. CU-189: con 10 por segundo una sola IP

@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 public class ConsultarAperturas {
 
     private static final int POR_OMISION = 30;
-    private static final int MAXIMO = 366;
+    private static final int DIAS_DE_UN_ANIO = 366;
 
     private final TransaccionDeSocios transaccion;
     private final AperturaRepositorio aperturas;
@@ -54,7 +54,7 @@ public class ConsultarAperturas {
     private Rango leer(String tipo, UUID id, LocalDate desde, LocalDate hasta, ContextoSesion ctx) {
         LocalDate fin = hasta == null ? LocalDate.ofInstant(reloj.ahora(), ContadorDeAperturas.BOLIVIA) : hasta;
         LocalDate inicio = desde == null ? fin.minusDays(POR_OMISION - 1L) : desde;
-        if (inicio.isAfter(fin) || ChronoUnit.DAYS.between(inicio, fin) >= MAXIMO) {
+        if (inicio.isAfter(fin) || ChronoUnit.DAYS.between(inicio, fin) >= DIAS_DE_UN_ANIO) {
             throw new ErrorDeNegocio(CodigoError.de(187, 1), "Elegí un rango de hasta un año, en orden.");
         }
         var filas = transaccion.en(ctx, dsl -> {

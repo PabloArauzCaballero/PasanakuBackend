@@ -22,7 +22,7 @@ import org.springframework.kafka.core.ConsumerFactory;
 public class LectorDeColasMuertas {
 
     /** Por particion, los ultimos: la bandeja es para atender, no para archivar. */
-    static final int TOPE_POR_PARTICION = 100;
+    static final int ULTIMOS_POR_PARTICION = 100;
 
     private static final Duration ESPERA = Duration.ofMillis(500);
     private static final Duration PLAZO = Duration.ofSeconds(10);
@@ -89,7 +89,7 @@ public class LectorDeColasMuertas {
             var fin = lector.endOffsets(particiones);
             var inicio = lector.beginningOffsets(particiones);
             var confirmado = lector.committed(java.util.Set.copyOf(particiones));
-            particiones.forEach(p -> lector.seek(p, Math.max(inicio.get(p), fin.get(p) - TOPE_POR_PARTICION)));
+            particiones.forEach(p -> lector.seek(p, Math.max(inicio.get(p), fin.get(p) - ULTIMOS_POR_PARTICION)));
             long hasta = System.nanoTime() + PLAZO.toNanos();
             while (particiones.stream().anyMatch(p -> lector.position(p) < fin.get(p)) && System.nanoTime() < hasta) {
                 for (ConsumerRecord<?, ?> r : lector.poll(ESPERA)) {

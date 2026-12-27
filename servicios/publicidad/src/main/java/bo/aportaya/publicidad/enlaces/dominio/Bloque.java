@@ -9,7 +9,7 @@ public record Bloque(String tipo, String texto, String destino) {
     public static final String TITULO = "TITULO";
     public static final String TEXTO = "TEXTO";
     public static final String ENLACE = "ENLACE";
-    public static final int MAXIMO = 40;
+    public static final int BLOQUES_POR_PAGINA = 40;
 
     private static final int LARGO_CORTO = 80;
     private static final int LARGO_TEXTO = 500;
@@ -41,8 +41,8 @@ public record Bloque(String tipo, String texto, String destino) {
 
     /** Los bloques limpios y con el destino ya interpretado (la misma regla que un enlace corto, R-ENL-02). */
     public static List<Bloque> validados(List<Bloque> bloques) throws NoAdmitido {
-        if (bloques.size() > MAXIMO) {
-            throw new NoAdmitido(MAXIMO, "DEMASIADOS_BLOQUES");
+        if (bloques.size() > BLOQUES_POR_PAGINA) {
+            throw new NoAdmitido(BLOQUES_POR_PAGINA, "DEMASIADOS_BLOQUES");
         }
         var salida = new ArrayList<Bloque>(bloques.size());
         for (int i = 0; i < bloques.size(); i++) {
