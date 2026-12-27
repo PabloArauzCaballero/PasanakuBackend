@@ -61,8 +61,8 @@ Se traen con `cherry-pick`, sin merge. Lo demás que muestran los PR (#1130 y #1
 ### H4.S1 — Gates y reporte
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Verificadores | Todos en verde | `scripts/verificar_*.py` | TODO |
-| H4.S1.M2 | Reporte | Con avance, orden de despliegue y pendientes | `REPORTE.md` | TODO |
+| H4.S1.M1 | Verificadores | Todos en verde | `scripts/verificar_*.py` | HECHO |
+| H4.S1.M2 | Reporte | Con avance, orden de despliegue y pendientes | `REPORTE.md` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

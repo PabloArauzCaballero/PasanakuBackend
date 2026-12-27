@@ -71,3 +71,9 @@ El servicio entero, arrancado sin perfil de prueba (se comporta como produccion)
 
 $ ./gradlew --continue :plataforma:comun-archivos:check spotlessCheck y las pruebas *Arranque* de los cuatro servicios
 BUILD SUCCESSFUL in 2m 15s
+
+$ ./gradlew --continue :servicios:{kyc,publicidad,conversaciones}:{test,webTest,contractTest,integrationTest,check}
+BUILD SUCCESSFUL in 10m 23s
+servicios/kyc: 232 pruebas, 0 rojas, 0 salteadas
+servicios/publicidad: 1035 pruebas, 0 rojas, 0 salteadas
+servicios/conversaciones: 428 pruebas, 0 rojas, 0 salteadas
