@@ -1,4 +1,4 @@
-> **AVANCE: 31 / 31 — 100 %.**
+> **AVANCE: 38 / 38 — 100 %.**
 
 # Reporte — Fotos sin metadatos, subidas acotadas y grupo «En curso» (111, 127 y 225)
 
@@ -38,6 +38,13 @@
 | H7.S1.M5 | Chat, soporte y perfil: hasta 8000 de lado y 25 millones de píxeles, leídos de la cabecera | `MedidasDeFotoTest`, `CU152DescargasMinioRealTest` | PASS |
 | H7.S1.M6 | El archivo se cierra ante un rechazo; los 640 MB quedan en `despliegue/TEST.md` y ADR-025 | `identidad`, `kyc` | PASS |
 | H7.S1.M7 | En el contenedor, 40 descargas y 20 subidas a la vez: el proceso sigue vivo y sin cortes. Con el código anterior cae en la primera tanda | [`medir_subidas.py`](evidencia/medir_subidas.py) `descargas` | PASS · [medición](evidencia/127-descargas.txt) |
+| H8.S1.M1 | Identidad con Java al 35 %: pico de 880 MB no recuperables de 1024 en el caso pesado (con 45 %, 980) | `medir_identidad.py` | PASS · [medición](evidencia/127-identidad-memoria.txt) |
+| H8.S1.M2 | Conversaciones con 640 MiB y Java en unos 172 MB: en 60 tandas, techo de 517 MB y sin muertes | `medir_subidas.py … vueltas=60` | PASS · [medición](evidencia/127-conversaciones-640.txt) |
+| H8.S1.M3 | La prueba de memoria corre con heap propio de 180 MB y tolera una foto | `conversaciones:memoriaTest` | PASS (90 MB ocupados, base 34, cupo 60) |
+| H8.S1.M4 | Sin la excepción de `GET` en `FiltroDePlazo`; el rechazo por medidas dice el motivo | `conversaciones:integrationTest` | PASS |
+| H8.S1.M5 | El lugar se devuelve ante un `Error`; la imagen se cierra si falla la cabecera | `comun-dominio:test`, `publicidad:test` | PASS |
+| H8.S1.M6 | El 503 no dice «subiendo»; un cliente que corta no es `ERROR` | `ClienteQueCortaTest` | PASS · [sin el cambio](evidencia/127-ajustes2-sin-el-cambio.txt) |
+| H8.S1.M7 | El servidor de TEST necesita **256 MiB más en total** (publicidad y conversaciones, 128 cada uno) | `despliegue/TEST.md`, ADR-025 | PASS |
 
 ## A medias
 ninguna
@@ -82,15 +89,15 @@ El portal de socios muestra también su texto general de servicio no disponible.
 - La prueba de memoria del chat ahora reintenta las subidas que reciben 503: con 4 s de espera ya no entran las 40 de una vez
 - El ZIP limpio conserva el orden en que llegó, y la prueba que lo miraba se ajustó
 - La imagen medida es la del Dockerfile sin su paso de `apt`, por no tener salida a esos repositorios
-- Una lectura ya no pasa por el filtro de plazo (`FiltroDePlazo`): ese filtro retenía la respuesta entera en memoria
+- La excepción de `GET` en `FiltroDePlazo` se quitó tras la revisión: hoy nadie manda `Idempotency-Key` en una lectura
 - Los resultados de entrega de publicidad llevan el archivo abierto: se lee una sola vez. Una prueba se ajustó por eso
 - Se agregó el control del titular de KYC antes de recibir, que no estaba en el plan
 - Error propio, corregido: `113a109c0`, `b3b9f7bc6` y `ac3ac063e` llevan el cupo sin efecto, porque quedó la versión usada para
   demostrar la falla. Lo encontró la regresión y lo corrige `e4ee6f190`. No usar esos tres por separado
 
 ## Riesgos residuales
-- **Margen de memoria chico.** Con descargas y subidas mezcladas, conversaciones llega al tope de 512 MB (25 a 50 MB de eso es caché
-  de disco que el sistema recupera) y publicidad a 582 de 640
+- **Memoria.** Margen medido: identidad 144 MB y conversaciones 123 MB; publicidad llega a 582 de 640 y kyc queda en 512
+- **Pendiente, sin hacer:** limpieza por lote de los objetos guardados antes del cambio
 - Entregar un adjunto **guardado antes** de este cambio pide lugar: con muchas descargas a la vez, algunas reciben 503
 - Con el cupo del chat a 58 MB, una foto de 10 MB ocupa 57: el margen de esa prueba es de 1 MB. Entra de a una; bajar más el
   porcentaje de Java la haría fallar. Lo que ocupa de más sobre las 5 copias son los búferes del cliente del almacén
@@ -98,8 +105,7 @@ El portal de socios muestra también su texto general de servicio no disponible.
 - Si el ZIP del catálogo trae dos fotos con el mismo nombre, queda la última y no se avisa. Ya era así
 - La planilla XLSX se guarda tal como llega, con sus propiedades de autor. Ya era así
 - El nombre original sigue guardándose en los demás archivos; solo se quitó en la foto de perfil
-- Publicidad pasa de 512 a **640 MB**: confirmar que el servidor tiene ese lugar. Kyc y conversaciones quedan en 512 con
-  otras opciones de Java; el margen medido es de unos 40 MB
+- Publicidad y conversaciones pasan a **640 MiB**: confirmar que el servidor tiene 256 MiB libres más
 - En WebP quedan dos casos anteriores a este cambio sin tratar: `VP8X` con bytes de más y trozos dentro de `ANMF`
 - Con muchas subidas a la vez, la mayoría recibe un 503 reintentable y la persona tiene que volver a mandar
 - Lo guardado antes de este cambio sigue con metadatos en el almacén; se limpia al entregarlo (285)

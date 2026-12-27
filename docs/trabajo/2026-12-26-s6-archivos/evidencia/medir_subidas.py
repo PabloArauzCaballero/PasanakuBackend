@@ -141,7 +141,7 @@ ambiente = {"ARCHIVOS_BUCKET": "aportaya-archivos", "ARCHIVOS_CLAVE": "clave-de-
             "SEGURIDAD_PIMIENTA": "pimienta-de-ensayo", "SPRING_PROFILES_ACTIVE": "staging"}
 if JAVA:
     ambiente["JDK_JAVA_OPTIONS"] = JAVA
-ambiente |= dict(x.split("=", 1) for x in sys.argv[4:] if "=" in x and not x.startswith("servicio="))
+ambiente |= dict(x.split("=", 1) for x in sys.argv[4:] if "=" in x and not x.startswith(("servicio=", "vueltas=")))
 corre("docker", "run", "-d", "--name", NOMBRE, "--network", "s6net", "-p", "127.0.0.1:18080:8080", "--cpus", "1", "--memory", LIMITE,
       "--read-only", "--tmpfs", "/tmp", *[x for k, v in ambiente.items() for x in ("-e", f"{k}={v}")], IMAGEN)
 for _ in range(120):
@@ -256,5 +256,5 @@ if "descargas" in sys.argv:
                   "export MC_CONFIG_DIR=/tmp/mc; mc alias set l http://127.0.0.1:9000 $MINIO_ROOT_USER $MINIO_ROOT_PASSWORD >/dev/null; "
                   f"mc cp --quiet /tmp/viejo.jpg l/aportaya-archivos/{c.split('://')[1]} >/dev/null")
         print(f"\n{len(claves)} objetos reescritos sin la marca")
-        for vuelta in range(8):
+        for vuelta in range(next((int(x[8:]) for x in sys.argv if x.startswith("vueltas=")), 8)):
             mezclada(f"mezcla {vuelta + 1}: con lo de antes, que se limpia al entregar", (rutas * 4)[:40], documentos[:20])

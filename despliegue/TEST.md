@@ -1044,8 +1044,9 @@ al tope, lo primero a recortar en `despliegue/observabilidad/prometheus.yml` son
 
 Prometheus guarda 15 días o 2 GB, lo que se cumpla primero.
 
-**Memoria de los servicios que reciben y entregan archivos.** `publicidad` pide **640 MiB** (los demás, 512): recibe catálogos de
-hasta 50 MB y lo recibido queda en `/tmp`, que en el contenedor también es memoria. `publicidad`, `conversaciones` y `kyc`
+**Memoria de los servicios que reciben y entregan archivos.** `publicidad` y `conversaciones` piden **640 MiB** (128 más cada uno,
+**256 MiB más en total** en el servidor): lo que se recibe queda en `/tmp`, que en el contenedor también es memoria. `identidad` sigue
+con 1024 MiB y Java toma menos (35 %). `publicidad`, `conversaciones` y `kyc`
 arrancan Java con su propio porcentaje y con el recolector en serie (`JDK_JAVA_OPTIONS` del compose, generado desde el descriptor).
 Antes de desplegar, comprobar que el servidor tiene ese lugar. Mediciones en `docs/trabajo/2026-12-26-s6-archivos/evidencia/`.
 

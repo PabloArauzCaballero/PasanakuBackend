@@ -118,17 +118,17 @@
 ## H8 — Ajustes de la segunda revisión de la 127
 **CA:** Dado el servidor de TEST con sus límites, cuando llegan a la vez ingresos, descargas y subidas, entonces identidad y conversaciones conservan margen de memoria y ningún proceso muere.
 **DoD:** pruebas dirigidas, regresión de los módulos tocados y medición con las imágenes reales.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H8.S1.M1 | Identidad: Java al 35 % | Con 20 ingresos y 10 descargas queda margen bajo 1024 MB | medición con la imagen | TODO |
-| H8.S1.M2 | Conversaciones: 640 MiB con Java en ~173 MB | 60 tandas seguidas: se ve el techo, sin muertes | medición con la imagen | TODO |
-| H8.S1.M3 | Prueba de memoria con heap propio de 180 MB y tolerancia de una foto | No depende del heap de la máquina | `conversaciones:memoriaTest` | TODO |
-| H8.S1.M4 | Quitar la excepción de GET en `FiltroDePlazo`; el rechazo por medidas dice el motivo | prueba dirigida | `conversaciones:integrationTest` | TODO |
-| H8.S1.M5 | El lugar se libera ante `Error`; la imagen se cierra si falla la cabecera | prueba dirigida | pruebas del módulo | TODO |
-| H8.S1.M6 | El 503 no dice «subiendo»; un cliente que corta no es ERROR | prueba dirigida | `comun-web:webTest` | TODO |
-| H8.S1.M7 | Memoria total del servidor de TEST anotada; limpieza por lote anotada como pendiente | está en el reporte | `verificar_boveda.py` | TODO |
+| H8.S1.M1 | Identidad: Java al 35 % | Con 20 ingresos y 10 descargas queda margen bajo 1024 MB | medición con la imagen | HECHO |
+| H8.S1.M2 | Conversaciones: 640 MiB con Java en ~173 MB | 60 tandas seguidas: se ve el techo, sin muertes | medición con la imagen | HECHO |
+| H8.S1.M3 | Prueba de memoria con heap propio de 180 MB y tolerancia de una foto | No depende del heap de la máquina | `conversaciones:memoriaTest` | HECHO |
+| H8.S1.M4 | Quitar la excepción de GET en `FiltroDePlazo`; el rechazo por medidas dice el motivo | prueba dirigida | `conversaciones:integrationTest` | HECHO |
+| H8.S1.M5 | El lugar se libera ante `Error`; la imagen se cierra si falla la cabecera | prueba dirigida | pruebas del módulo | HECHO |
+| H8.S1.M6 | El 503 no dice «subiendo»; un cliente que corta no es ERROR | prueba dirigida | `comun-web:webTest` | HECHO |
+| H8.S1.M7 | Memoria total del servidor de TEST anotada; limpieza por lote anotada como pendiente | está en el reporte | `verificar_boveda.py` | HECHO |
 
 ## Riesgos
 | Riesgo | Mitigación |
